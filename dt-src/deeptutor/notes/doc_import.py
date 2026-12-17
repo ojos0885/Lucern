@@ -10,6 +10,7 @@ import re
 import stat
 from typing import Any
 import xml.etree.ElementTree as ET
+import xml.parsers.expat as expat
 import zipfile
 
 from deeptutor.notes.blocks import blocks_to_markdown, import_markdown_blocks
@@ -113,9 +114,25 @@ def _safe_parse_xml(raw: bytes) -> ET.Element:
             "DOCX XML contains forbidden DTD or ENTITY declaration",
             code="security_violation",
         )
+    checker = expat.ParserCreate()
+
+    def _forbid(*_args: object, **_kwargs: object) -> None:
+        raise NoteDocumentImportError(
+            "DOCX XML contains forbidden DTD or ENTITY declaration",
+            code="security_violation",
+        )
+
+    checker.StartDoctypeDeclHandler = _forbid
+    checker.EntityDeclHandler = _forbid
+    checker.UnparsedEntityDeclHandler = _forbid
+    checker.NotationDeclHandler = _forbid
+    checker.ExternalEntityRefHandler = lambda *_a: 0
     try:
+        checker.Parse(raw, True)
         return ET.fromstring(raw)
-    except ET.ParseError as exc:
+    except NoteDocumentImportError:
+        raise
+    except (expat.ExpatError, ET.ParseError) as exc:
         raise NoteDocumentImportError(
             f"Malformed DOCX XML content: {exc}", code="invalid_archive"
         ) from exc
@@ -154,16 +171,24 @@ def _extract_run_markdown(run: ET.Element) -> str:
     rpr = run.find(f"{_W_NS}rPr")
     bold = _is_toggle_enabled(rpr, "b")
     italic = _is_toggle_enabled(rpr, "i")
-    leading_ws = text[: len(text) - len(text.lstrip(" "))]
-    trailing_ws = text[len(text.rstrip(" ")) :]
-    core = text.strip(" ")
-    if bold and italic:
-        core = f"***{core}***"
-    elif bold:
-        core = f"**{core}**"
-    elif italic:
-        core = f"*{core}*"
-    return f"{leading_ws}{core}{trailing_ws}"
+    if not (bold or italic):
+        return text
+
+    def _style_segment(segment: str) -> str:
+        if not segment.strip():
+            return segment
+        leading_ws = segment[: len(segment) - len(segment.lstrip(" \t"))]
+        trailing_ws = segment[len(segment.rstrip(" \t")) :]
+        core = segment.strip(" \t")
+        if bold and italic:
+            core = f"***{core}***"
+        elif bold:
+            core = f"**{core}**"
+        elif italic:
+            core = f"*{core}*"
+        return f"{leading_ws}{core}{trailing_ws}"
+
+    return "\n".join(_style_segment(line) for line in text.split("\n"))
 
 
 def _extract_paragraph_markdown(para: ET.Element) -> str:
@@ -216,7 +241,9 @@ def _extract_table_markdown(tbl: ET.Element) -> str:
         row_cells: list[str] = []
         for tc in tr.findall(f"{_W_NS}tc"):
             cell_lines = [
-                _extract_paragraph_markdown(p).replace("|", "\\|")
+                _extract_paragraph_markdown(p)
+                .replace("|", "\\|")
+                .replace("\n", "<br>")
                 for p in tc.findall(f"{_W_NS}p")
             ]
             cell_text = " ".join(line.strip() for line in cell_lines if line.strip())
@@ -290,6 +317,11 @@ def extract_docx_markdown(
 
         doc_info = members.get("word/document.xml")
         if doc_info is None:
+            for member_name, member_info in members.items():
+                if member_name.lower() == "word/document.xml":
+                    doc_info = member_info
+                    break
+        if doc_info is None:
             raise NoteDocumentImportError(
                 "DOCX archive is missing word/document.xml", code="invalid_archive"
             )
@@ -302,16 +334,23 @@ def extract_docx_markdown(
         return ""
 
     blocks: list[str] = []
-    for child in body:
-        if child.tag == f"{_W_NS}p":
-            md = _extract_paragraph_markdown(child)
-            if md:
-                blocks.append(md)
-        elif child.tag == f"{_W_NS}tbl":
-            table_md = _extract_table_markdown(child)
-            if table_md:
-                blocks.append(table_md)
 
+    def _collect_body_blocks(container: ET.Element) -> None:
+        for child in container:
+            if child.tag == f"{_W_NS}p":
+                md = _extract_paragraph_markdown(child)
+                if md:
+                    blocks.append(md)
+            elif child.tag == f"{_W_NS}tbl":
+                table_md = _extract_table_markdown(child)
+                if table_md:
+                    blocks.append(table_md)
+            elif child.tag == f"{_W_NS}sdt":
+                sdt_content = child.find(f"{_W_NS}sdtContent")
+                if sdt_content is not None:
+                    _collect_body_blocks(sdt_content)
+
+    _collect_body_blocks(body)
     return "\n\n".join(blocks).strip()
 
 
@@ -342,14 +381,24 @@ def extract_text_layer_pdf_markdown(
 
     if getattr(reader, "is_encrypted", False):
         try:
-            reader.decrypt("")
+            decrypted = reader.decrypt("")
         except Exception as exc:
             raise NoteDocumentImportError(
                 "Encrypted PDF cannot be imported into notes directly",
                 code="invalid_archive",
             ) from exc
+        if not decrypted:
+            raise NoteDocumentImportError(
+                "Encrypted PDF cannot be imported into notes directly",
+                code="invalid_archive",
+            )
 
-    total_pages = len(reader.pages)
+    try:
+        total_pages = len(reader.pages)
+    except Exception as exc:
+        raise NoteDocumentImportError(
+            f"Unable to read PDF pages: {exc}", code="invalid_archive"
+        ) from exc
     if total_pages == 0:
         raise NoteDocumentImportError("PDF contains no pages", code="empty_document")
 
@@ -358,7 +407,13 @@ def extract_text_layer_pdf_markdown(
     non_ws_chars = 0
 
     for idx in range(pages_to_read):
-        raw_page_text = reader.pages[idx].extract_text() or ""
+        try:
+            raw_page_text = reader.pages[idx].extract_text() or ""
+        except Exception as exc:
+            raise NoteDocumentImportError(
+                f"Unable to extract text from PDF page {idx + 1}: {exc}",
+                code="invalid_archive",
+            ) from exc
         cleaned_lines = [
             re.sub(r"[ \t]+", " ", line).strip()
             for line in raw_page_text.replace("\r\n", "\n").splitlines()

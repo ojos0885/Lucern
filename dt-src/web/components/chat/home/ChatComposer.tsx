@@ -1162,6 +1162,13 @@ function ChatComposer({
         ? onSend(content, { pedagogyTurn: { cognitive_lens: activeLens } })
         : onSend(content);
       if (sendResult === false) return false;
+      const clearPersistedDraft = () => {
+        if (restoredDraftRef.current && !restoreFailedRef.current) {
+          void enqueueDraftWrite(() => saveWorkspaceDraft(
+            { text: "", attachments: [] }, location.workspaceId, location.pathname,
+          )).catch(() => {});
+        }
+      };
       const restoreFailedDraft = () => {
         if (!content) return;
         const currentText = inputHandleRef.current?.getValue() ?? "";
@@ -1173,27 +1180,29 @@ function ChatComposer({
           if (activeLens) setPendingLens(activeLens);
         }
       };
-      if (
+      const isAsyncSend = Boolean(
         sendResult &&
-        typeof (sendResult as Promise<unknown>).then === "function"
-      ) {
+          typeof (sendResult as Promise<unknown>).then === "function",
+      );
+      if (isAsyncSend) {
         void (sendResult as Promise<unknown>).then(
           (resolved) => {
-            if (resolved === false) restoreFailedDraft();
+            if (resolved === false) {
+              restoreFailedDraft();
+            } else {
+              clearPersistedDraft();
+            }
           },
           () => {
             restoreFailedDraft();
           },
         );
+      } else {
+        // The turn runtime owns rejected/failed submissions. Clear only the
+        // hydrated composer draft, after any older autosave finishes.
+        clearPersistedDraft();
       }
       if (activeLens) setPendingLens(null);
-      // The turn runtime owns rejected/failed submissions. Clear only the
-      // hydrated composer draft, after any older autosave finishes.
-      if (restoredDraftRef.current && !restoreFailedRef.current) {
-        void enqueueDraftWrite(() => saveWorkspaceDraft(
-          { text: "", attachments: [] }, location.workspaceId, location.pathname,
-        )).catch(() => {});
-      }
       draftSignal?.set(false);
       setHasContent(false);
       setVoiceRawTranscript(null);

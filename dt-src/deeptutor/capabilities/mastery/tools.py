@@ -352,6 +352,136 @@ async def _resolve_pending_choice(
     return options, resolved_expected
 
 
+async def _grade_choice_with_statement_evaluation(
+    service: Any,
+    path_id: str,
+    *,
+    answer: str,
+    question_id: str,
+    evaluation: Any,
+    choice_options: dict[str, str],
+    expected_answer: str,
+    scheduler: Any,
+    session_id: str,
+    turn_id: str,
+) -> tuple[Any, Any, bool]:
+    """Commit a statement-verified choice verdict or statement-enriched semantic judgment.
+
+    ``service.grade_interaction_semantic`` evaluates ``interaction.user_answer`` /
+    raw ``answer`` via ``semantic.exact_verdict`` (which ignores ``answer_for_grading``).
+    When :func:`evaluate_choice_selection` detects a letter-vs-statement conflict,
+    resolves a letterless reference answer by statement, or enriches a bare letter
+    with its selected statement for the semantic judge, run the same fenced
+    assessment contract here and commit through ``service.grade_interaction``.
+    """
+    from deeptutor.learning import semantic_assessment as semantic
+    from deeptutor.learning.lesson_evidence import LessonUnavailable, objective_fingerprint
+    from deeptutor.learning.service import MasteryInteractionError
+
+    interaction = (
+        service.store.get_interaction(path_id, question_id)
+        if question_id
+        else service.store.get_active_interaction(path_id)
+    )
+    if interaction is None:
+        legacy_progress = service.store.load(path_id)
+        legacy = legacy_progress.pending_question if legacy_progress else None
+        if legacy is not None and (not question_id or legacy.question_id == question_id):
+            interaction = service.record_question_answer(
+                path_id,
+                answer,
+                interaction_id=question_id,
+                session_id=session_id,
+                turn_id=turn_id,
+            )
+    if interaction is None or interaction.status in {
+        InteractionStatus.GRADED,
+        InteractionStatus.ABANDONED,
+    }:
+        return service.grade_interaction(
+            path_id,
+            answer=answer,
+            question_id=question_id,
+            answer_for_grading=evaluation.answer_for_grading,
+            expected_answer=expected_answer,
+            resolved_choice_options=choice_options or None,
+            scheduler=scheduler,
+            session_id=session_id,
+            turn_id=turn_id,
+        )
+
+    progress = service.store.load(path_id)
+    state = semantic.fingerprint(interaction.model_dump())
+    question = interaction.question
+    objectives: dict[str, str] = {}
+    source_updates: dict[str, Any] = {}
+    verdicts: dict[str, Any] = {}
+
+    try:
+        if question.knowledge_point_id.startswith("detour:"):
+            from deeptutor.learning.policy import resolve_active_objective
+
+            vkp, _, _ = resolve_active_objective(progress, question.knowledge_point_id)
+            objectives[question.knowledge_point_id] = semantic.fingerprint(
+                vkp.model_dump() if vkp is not None else question.knowledge_point_id
+            )
+        else:
+            if question.source_evidence and not question.source_evidence.get("assessment_contract"):
+                await semantic.bind_question(service.store, progress, question, None)
+                source_updates[question.question_id] = question.source_evidence
+            semantic.validate_question(service.store, progress, question)
+            objectives[question.knowledge_point_id] = objective_fingerprint(
+                progress, question.knowledge_point_id
+            )
+
+        if evaluation.is_correct is not None and not evaluation.requires_semantic_judge:
+            feedback = (
+                question.explanation or "Checked against the selected option statement."
+                if evaluation.is_correct
+                else (
+                    question.explanation
+                    or "Selected statement does not match the correct option."
+                )
+            )
+            verdict = semantic.Verdict(
+                result="correct" if evaluation.is_correct else "incorrect",
+                confidence=1,
+                feedback=feedback,
+            )
+            verdict._grading_method = "option_statement_match"
+            verdicts[question.question_id] = verdict.receipt()
+        else:
+            item = {
+                **semantic.question_contract(question),
+                "options": choice_options or question.choice_map,
+                "expected_answer": expected_answer or question.expected_answer,
+                "answer": evaluation.answer_for_grading or answer,
+                "source_evidence": question.source_evidence,
+            }
+            decisions = await semantic.judge_answers(None, [item])
+            verdicts.update({key: value.receipt() for key, value in decisions.items()})
+    except (semantic.AssessmentUnavailable, LessonUnavailable) as exc:
+        raise MasteryInteractionError(str(exc)) from exc
+
+    return service.grade_interaction(
+        path_id,
+        answer=answer,
+        question_id=question_id,
+        answer_for_grading=evaluation.answer_for_grading,
+        expected_answer=expected_answer,
+        resolved_choice_options=choice_options or None,
+        scheduler=scheduler,
+        session_id=session_id,
+        turn_id=turn_id,
+        _assessment={
+            "state": state,
+            "objectives": objectives,
+            "verdicts": verdicts,
+            "sources": source_updates,
+        },
+    )
+
+
 def _source_material_id(path_id: str, evidence: dict | None = None) -> str:
     """Use the actual selected book when the attempt identifies it unambiguously."""
     from deeptutor.learning.models import TopicSourceKind
@@ -1914,6 +2044,7 @@ class MasteryGradeTool(BaseTool):
         choice_options: dict[str, str] = {}
         expected_answer = pending.expected_answer if pending is not None else ""
         answer_for_grading = answer
+        choice_evaluation = None
         if (
             pending is not None
             and pending.question_type == "choice"
@@ -1925,6 +2056,7 @@ class MasteryGradeTool(BaseTool):
                 pending, _resolve_turn_id(kwargs)
             )
             evaluation = evaluate_choice_selection(answer, expected_answer, choice_options)
+            choice_evaluation = evaluation
             if evaluation.expected_label:
                 expected_answer = evaluation.expected_label
             if evaluation.selected_label and not evaluation.requires_semantic_judge:
@@ -1949,18 +2081,50 @@ class MasteryGradeTool(BaseTool):
                 answer_for_grading = evaluation.answer_for_grading or answer
         from deeptutor.learning.service import MasteryInteractionError
 
-        try:
-            progress, interaction, replayed = await service.grade_interaction_semantic(
-                path_id,
-                answer=answer,
-                question_id=submitted_question_id,
-                answer_for_grading=answer_for_grading,
-                expected_answer=expected_answer if pending is not None else None,
-                resolved_choice_options=choice_options or None,
-                scheduler=scheduler,
-                session_id=_resolve_session_id(kwargs),
-                turn_id=_resolve_turn_id(kwargs),
+        use_statement_graded_commit = bool(
+            choice_evaluation is not None
+            and pending is not None
+            and not pending.visual_context
+            and (
+                choice_evaluation.statement_conflict
+                or (
+                    not choice_evaluation.expected_label
+                    and (choice_evaluation.selected_label or choice_evaluation.is_correct is not None)
+                )
+                or (
+                    choice_evaluation.expected_label
+                    and choice_evaluation.expected_label
+                    != resolve_answer(pending.expected_answer, choice_options)
+                )
             )
+        )
+
+        try:
+            if use_statement_graded_commit:
+                progress, interaction, replayed = await _grade_choice_with_statement_evaluation(
+                    service,
+                    path_id,
+                    answer=answer,
+                    question_id=submitted_question_id,
+                    evaluation=choice_evaluation,
+                    choice_options=choice_options,
+                    expected_answer=expected_answer,
+                    scheduler=scheduler,
+                    session_id=_resolve_session_id(kwargs),
+                    turn_id=_resolve_turn_id(kwargs),
+                )
+            else:
+                progress, interaction, replayed = await service.grade_interaction_semantic(
+                    path_id,
+                    answer=answer,
+                    question_id=submitted_question_id,
+                    answer_for_grading=answer_for_grading,
+                    expected_answer=expected_answer if pending is not None else None,
+                    resolved_choice_options=choice_options or None,
+                    scheduler=scheduler,
+                    session_id=_resolve_session_id(kwargs),
+                    turn_id=_resolve_turn_id(kwargs),
+                )
         except MasteryInteractionError as exc:
             # The common way to land here now is grading something the runtime
             # already ruled on: an answer sent from a card is graded before the

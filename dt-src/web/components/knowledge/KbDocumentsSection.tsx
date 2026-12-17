@@ -57,9 +57,12 @@ export default function KbDocumentsSection({
   const [folders, setFolders] = useState<string[]>([]);
   const [destSubdir, setDestSubdir] = useState("");
   const [replaceExisting, setReplaceExisting] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    setReplaceExisting(false);
+    setUploadError(null);
     void listKnowledgeBaseFiles(kb.name)
       .then((entries) => {
         if (cancelled) return;
@@ -153,11 +156,20 @@ export default function KbDocumentsSection({
   const handleSubmit = async () => {
     if (!canSubmit) return;
     setSubmitting(true);
+    setUploadError(null);
     try {
       if (hasZipSelected && replaceExisting) {
         const formData = new FormData();
+        const relPaths: string[] = [];
         for (const file of selection.validFiles) {
           formData.append("files", file);
+          const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
+          relPaths.push(rel || file.name);
+        }
+        if (relPaths.some((p) => p.includes("/"))) {
+          for (const rel of relPaths) {
+            formData.append("rel_paths", rel);
+          }
         }
         if (destSubdir) {
           formData.append("dest_subdir", destSubdir);
@@ -168,13 +180,35 @@ export default function KbDocumentsSection({
           { method: "POST", body: formData },
         );
         if (!res.ok) {
-          throw new Error(`Upload failed (${res.status})`);
+          let detail = `Upload failed (${res.status})`;
+          try {
+            const payload = (await res.json()) as { detail?: string | { message?: string } };
+            if (typeof payload.detail === "string" && payload.detail.trim()) {
+              detail = payload.detail.trim();
+            } else if (
+              payload.detail &&
+              typeof payload.detail === "object" &&
+              typeof payload.detail.message === "string"
+            ) {
+              detail = payload.detail.message;
+            }
+          } catch {
+            // Keep HTTP status fallback when response body is not JSON.
+          }
+          setUploadError(detail);
+          return;
         }
       } else {
         await onUpload(selection.validFiles, destSubdir || undefined);
       }
       setFiles([]);
       setReplaceExisting(false);
+    } catch (err) {
+      if (hasZipSelected && replaceExisting) {
+        setUploadError(err instanceof Error ? err.message : String(err));
+      } else {
+        throw err;
+      }
     } finally {
       setSubmitting(false);
     }
@@ -245,9 +279,22 @@ export default function KbDocumentsSection({
         />
       )}
 
+      {uploadError && (
+        <div
+          role="alert"
+          data-testid="kb-zip-upload-error"
+          className="rounded-lg border border-[var(--destructive)] bg-[var(--card)] px-3 py-2 text-xs text-[var(--destructive)]"
+        >
+          {uploadError}
+        </div>
+      )}
+
       <FileDropZone
         files={files}
-        onChange={setFiles}
+        onChange={(next) => {
+          setFiles(next);
+          setUploadError(null);
+        }}
         uploadPolicy={policyForProvider}
         disabled={!canUpload || isUploadingHere}
       />

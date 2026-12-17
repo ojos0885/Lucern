@@ -306,17 +306,34 @@ def generate_fresh_task_id(
 
     Active (non-terminal) tasks keep idempotent reuse for the same ``task_key``,
     while terminal tasks (``completed`` / ``error`` / ``cancelled``) release the
-    key so a new run never collides with stale progress or log streams (#3393).
+    key and detach ``task_key`` from their archived metadata so later cleanup
+    never evicts the new running task and runs never collide (#3393).
     """
     manager = task_manager or TaskIDManager.get_instance()
+    manager.cleanup_old_tasks()
     with manager._lock:
         existing_id = manager._task_ids.get(task_key)
         if existing_id is not None:
-            metadata = manager._task_metadata.get(existing_id) or {}
-            status = str(metadata.get("status") or "").lower()
-            if status in _TERMINAL_TASK_STATUSES:
+            metadata = manager._task_metadata.get(existing_id)
+            status = str((metadata or {}).get("status") or "").lower()
+            if metadata is None or status in _TERMINAL_TASK_STATUSES:
+                if metadata is not None:
+                    metadata["task_key"] = None
                 manager._task_ids.pop(task_key, None)
-    return manager.generate_task_id(task_type, task_key)
+            else:
+                return existing_id
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        unique_id = uuid4().hex[:8]
+        task_id = f"{task_type}_{timestamp}_{unique_id}"
+        manager._task_ids[task_key] = task_id
+        manager._task_metadata[task_id] = {
+            "task_type": task_type,
+            "task_key": task_key,
+            "created_at": datetime.now().isoformat(),
+            "status": "running",
+        }
+        return task_id
 
 
 def _build_unique_task_id(task_type: str, task_key_prefix: str) -> str:

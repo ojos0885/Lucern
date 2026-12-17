@@ -2747,6 +2747,7 @@ export default function ChatWorkspace() {
         restoreDraft(content);
         if (isDisplayedSession(targetKey)) {
           setAttachments(previousAttachments);
+          showAttachmentError(t("chatQuote.sendFailedKept"));
         }
       };
       if (state.isStreaming) {
@@ -2852,6 +2853,7 @@ export default function ChatWorkspace() {
       selectedNotebookRecords.length,
       selectedQuestionEntries.length,
       sendMessage,
+      showAttachmentError,
       queueMessage,
       retrying,
       shouldAutoScrollRef,

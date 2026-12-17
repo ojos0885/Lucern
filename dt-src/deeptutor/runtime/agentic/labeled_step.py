@@ -54,7 +54,7 @@ from deeptutor.runtime.agentic.usage import (
 )
 from deeptutor.runtime.stream_bus import StreamBus
 from deeptutor.services.llm import clean_thinking_tags
-from deeptutor.services.llm.types import finish_was_truncated
+from deeptutor.services.llm.types import finish_allows_tools, finish_was_truncated
 from deeptutor.services.llm.capabilities import disable_response_format_at_runtime
 from deeptutor.services.llm.multimodal import should_degrade_to_text, strip_image_parts_inplace
 from deeptutor.services.llm.prompt_cache import create_with_cache_fallback
@@ -738,7 +738,8 @@ async def run_labeled_step(
         tool_calls=ordered_tool_calls,
         finish_reason=finish_reason_seen,
         raw_finish_reason=raw_finish_reason_seen or finish_reason_seen,
-        incomplete_tool_arguments=incomplete_tool_args_seen or tc_acc.has_incomplete_arguments,
+        incomplete_tool_arguments=incomplete_tool_args_seen
+        or (tc_acc.has_incomplete_arguments and not finish_allows_tools(finish_reason_seen)),
         stream_idle_timeout=stream_idle_timeout,
         reasoning_content=reasoning_acc_text,
         thinking_blocks=tuple(thinking_blocks),

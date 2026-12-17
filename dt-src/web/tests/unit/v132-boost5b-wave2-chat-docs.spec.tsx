@@ -23,6 +23,7 @@ import { QuotedPassage } from "@/components/chat/home/QuotedPassage";
 import { ChatMessageList } from "@/features/chat/messages/ChatMessageList";
 import {
   extractDocxXmlToMarkdown,
+  extractZipEntryBytes,
   NoteImportClientError,
   parseNoteImportFile,
 } from "@/components/notebook/note-document-importer";
@@ -484,3 +485,270 @@ describe("Boost #5B — i18n namespace parity (wave2Docs.* & chatQuote.*)", () =
     }
   });
 });
+
+function buildStoreOnlyZip(entries: Array<{ name: string; data: Uint8Array }>): ArrayBuffer {
+  const encoder = new TextEncoder();
+  const localParts: Uint8Array[] = [];
+  const centralParts: Uint8Array[] = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = encoder.encode(entry.name);
+    const local = new Uint8Array(30 + nameBytes.length + entry.data.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(8, 0, true); // STORE
+    lv.setUint32(18, entry.data.length, true);
+    lv.setUint32(22, entry.data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    local.set(nameBytes, 30);
+    local.set(entry.data, 30 + nameBytes.length);
+    localParts.push(local);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint32(20, entry.data.length, true);
+    cv.setUint32(24, entry.data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    central.set(nameBytes, 46);
+    centralParts.push(central);
+
+    offset += local.length;
+  }
+
+  const cdStart = offset;
+  let cdSize = 0;
+  for (const part of centralParts) cdSize += part.length;
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, cdStart, true);
+
+  const total = cdStart + cdSize + 22;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const p of [...localParts, ...centralParts, eocd]) {
+    out.set(p, pos);
+    pos += p.length;
+  }
+  return out.buffer;
+}
+
+describe("Boost #5B — Hardening regressions", () => {
+  it("guards currency prose ('$5 to $10', '$5 (tax-free) and $10') and mixed currency+LaTeX bubbles", () => {
+    expect(escapeCurrencyDollarsForMath("Costs $5 to $10 or $12 and $15")).toBe(
+      "Costs \\$5 to \\$10 or \\$12 and \\$15",
+    );
+    expect(
+      hasExplicitUserLatex("The shirt costs $5 (tax-free) and the pants cost $10"),
+    ).toBe(false);
+    expect(
+      shouldRenderUserMath("The shirt costs $5 (tax-free) and the pants cost $10", false),
+    ).toBe(false);
+
+    render(
+      <ChatMessageList
+        messages={[
+          {
+            id: 201,
+            role: "user",
+            content: "Ticket is $5 to $10, solve $$x^2 = 4$$",
+          },
+        ]}
+        isStreaming={false}
+        onCopyAssistantMessage={vi.fn().mockResolvedValue(undefined)}
+        onRegenerateMessage={vi.fn()}
+        onSubmitUserReply={vi.fn()}
+      />,
+    );
+    expect(document.body.textContent).toContain("$5 to $10");
+    expect(document.querySelector(".katex")).not.toBeNull();
+  });
+
+  it("scopes quote-reply selection to the clicked message and preserves messageId on context menu", () => {
+    const onQuoteReply = vi.fn();
+    render(
+      <ChatMessageList
+        messages={[
+          { id: 1, role: "user", content: "Question 1", parentMessageId: null },
+          { id: 10, role: "assistant", content: "First assistant answer about optics.", parentMessageId: 1 },
+          { id: 2, role: "user", content: "Question 2", parentMessageId: 10 },
+          { id: 20, role: "assistant", content: "Second assistant answer about thermodynamics.", parentMessageId: 2 },
+        ]}
+        isStreaming={false}
+        onCopyAssistantMessage={vi.fn().mockResolvedValue(undefined)}
+        onRegenerateMessage={vi.fn()}
+        onSubmitUserReply={vi.fn()}
+        onQuoteReply={onQuoteReply}
+      />,
+    );
+
+    // Right-click second assistant message and click "Quote reply" -> must include messageId: 20
+    const secondBubble = document.querySelector("[data-chat-message-id='20']")!;
+    expect(secondBubble).not.toBeNull();
+    fireEvent.contextMenu(secondBubble);
+    const ctxQuoteItem = screen.getByRole("menuitem", { name: /Quote reply/i });
+    fireEvent.click(ctxQuoteItem);
+    expect(onQuoteReply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        messageId: 20,
+        role: "assistant",
+      }),
+    );
+
+    // Selecting text inside message 10 must NOT bleed into clicking quote-reply on message 20
+    onQuoteReply.mockClear();
+    const firstBubble = document.querySelector("[data-chat-message-id='10']")!;
+    expect(firstBubble).not.toBeNull();
+    const selectionSpy = vi.spyOn(window, "getSelection").mockReturnValue({
+      isCollapsed: false,
+      anchorNode: firstBubble,
+      focusNode: firstBubble,
+      toString: () => "optics",
+    } as unknown as Selection);
+    try {
+      const quoteButtons = screen.getAllByTestId("quote-reply-btn");
+      expect(quoteButtons).toHaveLength(2);
+      fireEvent.click(quoteButtons[1]);
+      expect(onQuoteReply).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageId: 20,
+          quote: expect.stringContaining("thermodynamics"),
+        }),
+      );
+      // Clicking quote-reply on message 10 itself SHOULD capture its own selection "optics"
+      onQuoteReply.mockClear();
+      fireEvent.click(quoteButtons[0]);
+      expect(onQuoteReply).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageId: 10,
+          quote: "optics",
+        }),
+      );
+    } finally {
+      selectionSpy.mockRestore();
+    }
+  });
+
+  it("rejects Zip Slip entries appearing after word/document.xml and extracts DOCX SDT/tables", async () => {
+    const encoder = new TextEncoder();
+    const evilZip = buildStoreOnlyZip([
+      {
+        name: "word/document.xml",
+        data: encoder.encode(
+          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hello</w:t></w:r></w:p></w:body></w:document>',
+        ),
+      },
+      { name: "../../evil.txt", data: encoder.encode("pwned") },
+    ]);
+    await expect(extractZipEntryBytes(evilZip, "word/document.xml")).rejects.toMatchObject({
+      code: "invalid_archive",
+    });
+
+    const sdtMd = extractDocxXmlToMarkdown(
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        "<w:body><w:sdt><w:sdtContent>" +
+        '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Control Heading</w:t></w:r></w:p>' +
+        "</w:sdtContent></w:sdt>" +
+        "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>A</w:t><w:br/><w:t>B</w:t></w:r></w:p></w:tc></w:tr></w:tbl>" +
+        "</w:body></w:document>",
+    );
+    expect(sdtMd).toContain("# Control Heading");
+    expect(sdtMd).toContain("A<br>B");
+  });
+
+  it("retains NoteDocumentImportModal edits when parent re-renders with new notebooks array", async () => {
+    const initialNotebooks = [
+      { id: "nb-1", name: "Physics", description: "", record_count: 0, created_at: 0, updated_at: 0 },
+    ];
+    const { rerender } = render(
+      <NoteDocumentImportModal
+        open
+        notebooks={initialNotebooks}
+        defaultNotebookId="nb-1"
+        onClose={vi.fn()}
+        onImported={vi.fn()}
+      />,
+    );
+
+    const fileInput = screen.getByTestId("note-import-file-input") as HTMLInputElement;
+    const mdFile = new File(["# Draft Title\n\nOriginal content."], "draft.md", {
+      type: "text/markdown",
+    });
+    fireEvent.change(fileInput, { target: { files: [mdFile] } });
+
+    const titleInput = (await screen.findByTestId("note-import-title-input")) as HTMLInputElement;
+    fireEvent.change(titleInput, { target: { value: "My Custom Edited Title" } });
+
+    // Parent re-renders with a brand-new array reference while modal stays open
+    rerender(
+      <NoteDocumentImportModal
+        open
+        notebooks={[...initialNotebooks]}
+        defaultNotebookId="nb-1"
+        onClose={vi.fn()}
+        onImported={vi.fn()}
+      />,
+    );
+
+    expect((screen.getByTestId("note-import-title-input") as HTMLInputElement).value).toBe(
+      "My Custom Edited Title",
+    );
+  });
+
+  it("shows an inline alert when course .zip replace_existing upload returns HTTP 400", async () => {
+    knowledgeApiMocks.listKnowledgeBaseFiles.mockResolvedValue([]);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ detail: "Rejected archive: symlink blocked" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    try {
+      const { container } = render(
+        <KbDocumentsSection
+          kb={{
+            name: "physics-101",
+            is_default: false,
+            status: "ready",
+            statistics: { rag_provider: "native", rag_initialized: true },
+          }}
+          uploadPolicy={{
+            extensions: [".md", ".pdf", ".zip"],
+            accept: ".md,.pdf,.zip",
+            max_file_size_bytes: 50 * 1024 * 1024,
+          }}
+          history={[]}
+          onClearHistory={vi.fn()}
+          onUpload={vi.fn()}
+        />,
+      );
+
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const courseZip = new File(["PK\x03\x04"], "course-pack.zip", {
+        type: "application/zip",
+      });
+      fireEvent.change(fileInput, { target: { files: [courseZip] } });
+
+      const toggle = await screen.findByTestId("kb-zip-replace-toggle");
+      fireEvent.click(toggle);
+      fireEvent.click(screen.getByRole("button", { name: /^Upload$/i }));
+
+      const alert = await screen.findByTestId("kb-zip-upload-error");
+      expect(alert.textContent).toContain("symlink blocked");
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+});
+

@@ -7,9 +7,10 @@ const CHANGE_EVENT = "lucern:user-math-pref-change";
 
 const DISPLAY_LATEX_RE = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\begin\{[a-zA-Z*]+\}/;
 const EXPLICIT_PAREN_LATEX_RE = /\\\([\s\S]+?\\\)/;
-const INLINE_DOLLAR_RE = /(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$/g;
+// Closing `$` must not immediately precede a digit (`$10`) per Pandoc/GFM math rules.
+const INLINE_DOLLAR_RE = /(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/g;
 const CURRENCY_RANGE_RE =
-  /(^|[^\w\\])\$(\d[\d,]*(?:\.\d{1,2})?)(\s*[-–—~to到至]\s*)\$(\d[\d,]*(?:\.\d{1,2})?)/gi;
+  /(^|[^\w\\])\$(\d[\d,]*(?:\.\d{1,2})?)(\s*(?:[-–—~]|to|and|or|到|至)\s*)\$(\d[\d,]*(?:\.\d{1,2})?)/gi;
 const CURRENCY_ONLY_SPAN_RE =
   /^\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:[-–—~+,]|to|and|or|per|\/(?:mo|yr|day|hr|kg|lb|ea)|[kmb%]))*$/i;
 const LATEX_SIGNAL_RE = /(?:\\[A-Za-z]+|[_^]|\\{|\\}|[=<>±×÷∑∫√∞≤≥≠≈])/;
@@ -88,7 +89,9 @@ export function writeUserMathRenderPreference(enabled: boolean): void {
 }
 
 export function useUserMathRenderPreference(): [boolean, (next: boolean) => void] {
-  const [enabled, setEnabled] = useState<boolean>(() => readUserMathRenderPreference());
+  // Always start with `false` on SSR and initial hydration pass so server HTML
+  // and client first paint match, then synchronize from localStorage in effect.
+  const [enabled, setEnabled] = useState<boolean>(false);
 
   useEffect(() => {
     setEnabled(readUserMathRenderPreference());

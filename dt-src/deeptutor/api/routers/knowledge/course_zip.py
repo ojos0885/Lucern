@@ -23,6 +23,16 @@ _CHUNK_SIZE = 64 * 1024
 
 _BAD_SEGMENT_CHARS = re.compile(r'[\\:*?"<>|\x00-\x1f]')
 _WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
+_WINDOWS_RESERVED_NAMES = frozenset(
+    {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        *(f"COM{i}" for i in range(1, 10)),
+        *(f"LPT{i}" for i in range(1, 10)),
+    }
+)
 _NESTED_ARCHIVE_EXTS = frozenset({".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar"})
 
 
@@ -74,6 +84,9 @@ def _sanitize_course_rel_path(
         safe_seg = _BAD_SEGMENT_CHARS.sub("", raw_seg).strip().rstrip(".")
         if not safe_seg or safe_seg in (".", ".."):
             return None, "security:invalid_segment"
+        base_stem = safe_seg.split(".", 1)[0].upper()
+        if base_stem in _WINDOWS_RESERVED_NAMES:
+            return None, "security:reserved_name"
         cleaned_segments.append(safe_seg[:128])
 
     if not cleaned_segments:
@@ -172,6 +185,11 @@ def extract_course_zip_safe(
     try:
         with zipfile.ZipFile(zip_path, "r") as zf:
             infos = zf.infolist()
+            max_total_entries = max(cfg.max_files * 10, 5000)
+            if len(infos) > max_total_entries:
+                raise ArchiveTooLargeError(
+                    f"Archive exceeds maximum total entry limit ({len(infos)} > {max_total_entries})."
+                )
             file_count = 0
             declared_total = 0
 
@@ -242,6 +260,10 @@ def extract_course_zip_safe(
             streamed_total = 0
             for info, safe_rel in candidates:
                 dest_path = target_dir / Path(*safe_rel.split("/"))
+                # Verify existing ancestor components BEFORE creating any directories,
+                # so an existing on-disk symlink can never redirect mkdir outside target_dir.
+                _assert_no_symlink_components(target_dir, dest_path)
+
                 # Track directories we create so rollback cleans them up cleanly.
                 missing_parents: list[Path] = []
                 parent = dest_path.parent

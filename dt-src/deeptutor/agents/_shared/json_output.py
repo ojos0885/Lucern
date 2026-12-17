@@ -10,6 +10,7 @@ from deeptutor.utils.json_parser import parse_json_response
 from deeptutor.utils.latex.json_escape import sanitize_latex_json_escapes
 
 _LEADING_THINK_BLOCK_RE = re.compile(r"^\s*<think>.*?</think>\s*", re.IGNORECASE | re.DOTALL)
+_UNCLOSED_LEADING_THINK_RE = re.compile(r"^\s*<think\b", re.IGNORECASE)
 _CODE_FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)\s*```", re.IGNORECASE)
 
 
@@ -23,16 +24,21 @@ def _strip_leading_think_blocks(raw: str) -> tuple[str, bool]:
             break
         had_think = True
         stripped = stripped[match.end() :]
+    if _UNCLOSED_LEADING_THINK_RE.match(stripped):
+        # Never fall back to draft JSON inside an unclosed `<think>` reasoning block.
+        return "", True
     return stripped.strip(), had_think
 
 
 def _try_load_object(candidate: str) -> dict[str, Any] | None:
-    for text in (candidate, sanitize_latex_json_escapes(candidate)):
+    sanitized = sanitize_latex_json_escapes(candidate)
+    sources = (candidate,) if sanitized == candidate else (candidate, sanitized)
+    for text in sources:
         try:
             parsed = json.loads(text)
             if isinstance(parsed, dict):
                 return parsed
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, RecursionError):
             continue
     return None
 
@@ -41,8 +47,10 @@ def _scan_top_level_json_objects(text: str) -> list[tuple[int, dict[str, Any]]]:
     """Scan every ``{`` sequentially so prose/LaTeX braces before JSON never jump past it (#3638)."""
     decoder = json.JSONDecoder()
     candidates: list[tuple[int, dict[str, Any]]] = []
+    sanitized = sanitize_latex_json_escapes(text)
+    sources = (text,) if sanitized == text else (text, sanitized)
 
-    for source in (text, sanitize_latex_json_escapes(text)):
+    for source in sources:
         pos = 0
         length = len(source)
         while pos < length:
@@ -51,7 +59,7 @@ def _scan_top_level_json_objects(text: str) -> list[tuple[int, dict[str, Any]]]:
                 break
             try:
                 value, end = decoder.raw_decode(source, start)
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, RecursionError):
                 # Advance by 1 character (never err.pos) so unclosed braces or
                 # quotes in natural language / LaTeX prefixes cannot skip the real object.
                 pos = start + 1
@@ -61,8 +69,6 @@ def _scan_top_level_json_objects(text: str) -> list[tuple[int, dict[str, Any]]]:
                 pos = end
             else:
                 pos = start + 1
-        if candidates:
-            break
     return candidates
 
 
@@ -93,26 +99,25 @@ def extract_json_object(text: str) -> dict[str, Any]:
         if direct_body is not None:
             return direct_body
 
-    # 3. Try fenced blocks first (largest valid JSON object wins).
-    fenced_objects: list[tuple[int, dict[str, Any]]] = []
+    # 3. Collect valid JSON objects from both fenced blocks and top-level brace
+    #    scans so neither LaTeX/prose braces nor embedded fenced examples inside
+    #    a JSON string can shadow the real top-level JSON object (#3638).
+    candidates: list[tuple[int, dict[str, Any]]] = []
     for match in _CODE_FENCE_RE.finditer(body):
         block = match.group(1).strip()
         if not block:
             continue
         loaded = _try_load_object(block)
         if loaded is not None:
-            fenced_objects.append((len(block), loaded))
+            candidates.append((len(block), loaded))
         else:
-            fenced_objects.extend(_scan_top_level_json_objects(block))
-    if fenced_objects:
-        return max(fenced_objects, key=lambda item: item[0])[1]
+            candidates.extend(_scan_top_level_json_objects(block))
 
-    # 4. Scan every `{` across the non-reasoning body, skipping LaTeX/prose braces.
-    scanned = _scan_top_level_json_objects(body)
-    if scanned:
-        return max(scanned, key=lambda item: item[0])[1]
+    candidates.extend(_scan_top_level_json_objects(body))
+    if candidates:
+        return max(candidates, key=lambda item: item[0])[1]
 
-    # 5. Final fallback to shared repair parser on the stripped body only.
+    # 4. Final fallback to shared repair parser on the stripped body only.
     parsed = parse_json_response(body, fallback=None)
     if isinstance(parsed, dict):
         return parsed

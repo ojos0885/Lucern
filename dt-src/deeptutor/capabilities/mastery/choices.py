@@ -261,6 +261,23 @@ async def recover_options_from_turn(store: Any, turn_id: str, question: str) -> 
 _MARKDOWN_WRAP_RE = re.compile(r"(?:\*\*|__|~~|`)")
 _TRAILING_PUNCT_RE = re.compile(r"[\s.。!！?？;；,，:：]+$")
 _LEADING_BULLET_RE = re.compile(r"^\s*[-*+•]\s+")
+_CHOICE_STATEMENT_PREFIX_RE = re.compile(
+    r"^\s*(?:[(\（\[【]\s*([A-Za-z])\s*[)\）\]】]\s*([.:：、\-–—]?\s*)|([A-Za-z])\s*(?:[.:：、)）]\s*|\s+[-–—]\s+))(.+)$",
+    re.DOTALL,
+)
+
+
+def _split_choice_label_and_statement(text: str) -> tuple[str, str]:
+    """Extract an option label plus accompanying statement, including ``(A) ...`` / ``（A）...``."""
+    label, body = split_label_and_body(text)
+    if label:
+        return label, body
+    match = _CHOICE_STATEMENT_PREFIX_RE.match(text)
+    if match is None:
+        return "", text
+    resolved_label = (match.group(1) or match.group(3) or "").upper()
+    resolved_body = (match.group(4) or "").strip()
+    return resolved_label, resolved_body
 
 
 def _options_case_sensitive(options: Mapping[str, str]) -> bool:
@@ -335,7 +352,7 @@ def evaluate_choice_selection(
     if not expected_label and bodies_present:
         expected_label = resolve_option_by_statement(raw_expected, choice_map)
     if expected_label and bodies_present:
-        exp_prefix, exp_body = split_label_and_body(raw_expected)
+        exp_prefix, exp_body = _split_choice_label_and_statement(raw_expected)
         if exp_prefix and exp_body:
             body_label = resolve_option_by_statement(exp_body, choice_map)
             if body_label and body_label != exp_prefix:
@@ -348,7 +365,7 @@ def evaluate_choice_selection(
     statement_conflict = False
     selected_label = ""
     selected_statement = ""
-    user_prefix, user_body = split_label_and_body(raw_user)
+    user_prefix, user_body = _split_choice_label_and_statement(raw_user)
 
     if bodies_present and user_prefix and user_body and user_prefix in choice_map:
         body_match = resolve_option_by_statement(user_body, choice_map)

@@ -38,6 +38,7 @@ export function NoteDocumentImportModal({
 }: NoteDocumentImportModalProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const wasOpenRef = useRef(false);
   const [targetNotebookId, setTargetNotebookId] = useState<string>(
     defaultNotebookId || notebooks[0]?.id || "",
   );
@@ -49,7 +50,9 @@ export function NoteDocumentImportModal({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    const opening = open && !wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (!opening) return;
     setTargetNotebookId(defaultNotebookId || notebooks[0]?.id || "");
     setParsed(null);
     setTitle("");
@@ -58,6 +61,12 @@ export function NoteDocumentImportModal({
     setParsing(false);
     setSaving(false);
   }, [open, defaultNotebookId, notebooks]);
+
+  useEffect(() => {
+    if (!open || targetNotebookId) return;
+    const fallbackId = defaultNotebookId || notebooks[0]?.id || "";
+    if (fallbackId) setTargetNotebookId(fallbackId);
+  }, [open, targetNotebookId, defaultNotebookId, notebooks]);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -110,7 +119,10 @@ export function NoteDocumentImportModal({
     try {
       if (onImported) {
         await onImported(payload);
-      } else if (payload.notebookId) {
+      } else {
+        if (!payload.notebookId) {
+          throw new Error(t("wave2Docs.importTargetNotebook"));
+        }
         const res = await apiFetch(apiUrl("/api/notebooks/actions/add-record"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },

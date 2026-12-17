@@ -3,6 +3,8 @@
 export const NOTE_IMPORT_ACCEPT = ".md,.markdown,.docx,.pdf";
 export const MAX_NOTE_IMPORT_BYTES = 25 * 1024 * 1024;
 const MAX_DOCX_XML_BYTES = 16 * 1024 * 1024;
+const MAX_DOCX_ENTRIES = 500;
+const WINDOWS_DRIVE_RE = /^[A-Za-z]:/;
 
 export type NoteImportErrorCode =
   | "unsupported_format"
@@ -62,24 +64,36 @@ async function inflateRawBytes(compressed: Uint8Array): Promise<Uint8Array> {
   const writer = stream.writable.getWriter();
   const copy = new Uint8Array(compressed.byteLength);
   copy.set(compressed);
-  void writer.write(copy);
-  void writer.close();
+  // Swallow write/close rejections on the writer side so corrupt streams surface
+  // through reader.read() instead of producing an unhandled promise rejection.
+  const writePromise = writer.write(copy).then(() => writer.close()).catch(() => undefined);
   const reader = stream.readable.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    if (value) {
-      total += value.byteLength;
-      if (total > MAX_DOCX_XML_BYTES) {
-        throw new NoteImportClientError(
-          "too_large",
-          "Expanded DOCX XML exceeds safe size limit.",
-        );
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > MAX_DOCX_XML_BYTES) {
+          await reader.cancel().catch(() => undefined);
+          throw new NoteImportClientError(
+            "too_large",
+            "Expanded DOCX XML exceeds safe size limit.",
+          );
+        }
+        chunks.push(value);
       }
-      chunks.push(value);
     }
+  } catch (err) {
+    if (err instanceof NoteImportClientError) throw err;
+    throw new NoteImportClientError(
+      "invalid_archive",
+      "Corrupt or unsupported compressed DOCX entry.",
+    );
+  } finally {
+    await writePromise;
   }
   const out = new Uint8Array(total);
   let offset = 0;
@@ -96,6 +110,9 @@ export async function extractZipEntryBytes(
   targetEntryName: string,
 ): Promise<Uint8Array | null> {
   const bytes = new Uint8Array(buffer);
+  if (bytes.length < 22) {
+    throw new NoteImportClientError("invalid_archive", "Invalid DOCX ZIP archive.");
+  }
   const view = new DataView(buffer);
   const decoder = new TextDecoder("utf-8");
 
@@ -113,9 +130,25 @@ export async function extractZipEntryBytes(
   }
 
   const entryCount = readUint16LE(view, eocdOffset + 10);
+  if (entryCount > MAX_DOCX_ENTRIES) {
+    throw new NoteImportClientError("too_large", "DOCX archive exceeds maximum entry limit.");
+  }
   const cdOffset = readUint32LE(view, eocdOffset + 16);
   let cursor = cdOffset;
+  const normalizedTarget = targetEntryName.replace(/\\/g, "/").replace(/^\.\//, "");
+  const lowerTarget = normalizedTarget.toLowerCase();
 
+  let matched:
+    | {
+        compressionMethod: number;
+        compressedSize: number;
+        uncompressedSize: number;
+        localHeaderOffset: number;
+      }
+    | null = null;
+
+  // Validate EVERY central-directory entry before extracting so a Zip Slip entry
+  // appearing after `word/document.xml` can never slip past validation.
   for (let i = 0; i < entryCount; i += 1) {
     if (cursor + 46 > bytes.length || readUint32LE(view, cursor) !== 0x02014b50) {
       throw new NoteImportClientError("invalid_archive", "Corrupt DOCX central directory.");
@@ -127,12 +160,17 @@ export async function extractZipEntryBytes(
     const extraLen = readUint16LE(view, cursor + 30);
     const commentLen = readUint16LE(view, cursor + 32);
     const localHeaderOffset = readUint32LE(view, cursor + 42);
+    if (cursor + 46 + nameLen + extraLen + commentLen > bytes.length) {
+      throw new NoteImportClientError("invalid_archive", "Truncated DOCX central directory.");
+    }
     const rawName = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLen));
     cursor += 46 + nameLen + extraLen + commentLen;
 
     const normalizedName = rawName.replace(/\\/g, "/");
     if (
+      normalizedName.includes("\0") ||
       normalizedName.startsWith("/") ||
+      WINDOWS_DRIVE_RE.test(normalizedName) ||
       normalizedName.split("/").includes("..")
     ) {
       throw new NoteImportClientError(
@@ -141,33 +179,48 @@ export async function extractZipEntryBytes(
       );
     }
 
-    if (normalizedName !== targetEntryName) continue;
-    if (uncompressedSize > MAX_DOCX_XML_BYTES) {
-      throw new NoteImportClientError("too_large", "DOCX entry exceeds size ceiling.");
-    }
+    const cleanedName = normalizedName.replace(/^\.\//, "");
     if (
-      localHeaderOffset + 30 > bytes.length ||
-      readUint32LE(view, localHeaderOffset) !== 0x04034b50
+      cleanedName === normalizedTarget ||
+      (!matched && cleanedName.toLowerCase() === lowerTarget)
     ) {
-      throw new NoteImportClientError("invalid_archive", "Corrupt DOCX local file header.");
+      matched = {
+        compressionMethod,
+        compressedSize,
+        uncompressedSize,
+        localHeaderOffset,
+      };
     }
-    const localNameLen = readUint16LE(view, localHeaderOffset + 26);
-    const localExtraLen = readUint16LE(view, localHeaderOffset + 28);
-    const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
-    const slice = bytes.subarray(dataStart, dataStart + compressedSize);
-
-    if (compressionMethod === 0) {
-      return slice;
-    }
-    if (compressionMethod === 8) {
-      return inflateRawBytes(slice);
-    }
-    throw new NoteImportClientError(
-      "invalid_archive",
-      `Unsupported DOCX compression method: ${compressionMethod}`,
-    );
   }
-  return null;
+
+  if (!matched) return null;
+  if (matched.uncompressedSize > MAX_DOCX_XML_BYTES) {
+    throw new NoteImportClientError("too_large", "DOCX entry exceeds size ceiling.");
+  }
+  if (
+    matched.localHeaderOffset + 30 > bytes.length ||
+    readUint32LE(view, matched.localHeaderOffset) !== 0x04034b50
+  ) {
+    throw new NoteImportClientError("invalid_archive", "Corrupt DOCX local file header.");
+  }
+  const localNameLen = readUint16LE(view, matched.localHeaderOffset + 26);
+  const localExtraLen = readUint16LE(view, matched.localHeaderOffset + 28);
+  const dataStart = matched.localHeaderOffset + 30 + localNameLen + localExtraLen;
+  if (dataStart > bytes.length || dataStart + matched.compressedSize > bytes.length) {
+    throw new NoteImportClientError("invalid_archive", "Truncated DOCX entry payload.");
+  }
+  const slice = bytes.subarray(dataStart, dataStart + matched.compressedSize);
+
+  if (matched.compressionMethod === 0) {
+    return slice;
+  }
+  if (matched.compressionMethod === 8) {
+    return inflateRawBytes(slice);
+  }
+  throw new NoteImportClientError(
+    "invalid_archive",
+    `Unsupported DOCX compression method: ${matched.compressionMethod}`,
+  );
 }
 
 function localName(node: Element): string {
@@ -267,7 +320,9 @@ function extractTableMarkdown(table: Element): string {
   for (const tr of childElements(table, "tr")) {
     const cells = childElements(tr, "tc").map((tc) =>
       childElements(tc, "p")
-        .map((p) => extractParagraphMarkdown(p).replace(/\|/g, "\\|"))
+        .map((p) =>
+          extractParagraphMarkdown(p).replace(/\|/g, "\\|").replace(/\n/g, "<br>"),
+        )
         .filter(Boolean)
         .join(" "),
     );
@@ -300,30 +355,41 @@ export function extractDocxXmlToMarkdown(xmlText: string): string {
   if (!body) return "";
 
   const blocks: string[] = [];
-  for (const child of childElements(body)) {
-    const name = localName(child);
-    if (name === "p") {
-      const md = extractParagraphMarkdown(child);
-      if (md) blocks.push(md);
-    } else if (name === "tbl") {
-      const md = extractTableMarkdown(child);
-      if (md) blocks.push(md);
+  const collectBlocks = (container: Element) => {
+    for (const child of childElements(container)) {
+      const name = localName(child);
+      if (name === "p") {
+        const md = extractParagraphMarkdown(child);
+        if (md) blocks.push(md);
+      } else if (name === "tbl") {
+        const md = extractTableMarkdown(child);
+        if (md) blocks.push(md);
+      } else if (name === "sdt") {
+        const sdtContent = childElements(child, "sdtcontent")[0];
+        if (sdtContent) collectBlocks(sdtContent);
+      }
     }
-  }
+  };
+  collectBlocks(body);
   return blocks.join("\n\n").trim();
 }
 
 async function extractPdfTextLayerMarkdown(
   buffer: ArrayBuffer,
 ): Promise<{ markdown: string; pageCount: number }> {
-  const pdfjs = await import("pdfjs-dist");
-  const loadingTask = pdfjs.getDocument({
-    data: new Uint8Array(buffer),
-    disableAutoFetch: true,
-    disableStream: true,
-  });
-  const pdf = await loadingTask.promise;
+  const { loadPdfjs, pdfjsCMapUrl, pdfjsWasmUrl } = await import("@/lib/pdfjs-loader");
+  const pdfjs = await loadPdfjs();
+  let loadingTask: ReturnType<typeof pdfjs.getDocument> | null = null;
   try {
+    loadingTask = pdfjs.getDocument({
+      data: new Uint8Array(buffer),
+      cMapUrl: pdfjsCMapUrl(),
+      cMapPacked: true,
+      wasmUrl: pdfjsWasmUrl(),
+      disableAutoFetch: true,
+      disableStream: true,
+    });
+    const pdf = await loadingTask.promise;
     const pageCount = pdf.numPages;
     const sections: string[] = [];
     let nonWhitespace = 0;
@@ -331,10 +397,24 @@ async function extractPdfTextLayerMarkdown(
     for (let pageNumber = 1; pageNumber <= limit; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
-      const text = content.items
-        .map((item) => ("str" in item && typeof item.str === "string" ? item.str : ""))
-        .join(" ")
-        .replace(/[ \t]+/g, " ")
+      const lines: string[] = [];
+      let currentLine = "";
+      for (const item of content.items) {
+        if (!("str" in item) || typeof item.str !== "string") continue;
+        if (item.str) {
+          currentLine = currentLine ? `${currentLine} ${item.str}` : item.str;
+        }
+        if ("hasEOL" in item && item.hasEOL) {
+          lines.push(currentLine.replace(/[ \t]+/g, " ").trim());
+          currentLine = "";
+        }
+      }
+      if (currentLine.trim()) {
+        lines.push(currentLine.replace(/[ \t]+/g, " ").trim());
+      }
+      const text = lines
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
         .trim();
       nonWhitespace += text.replace(/\s+/g, "").length;
       if (text) {
@@ -348,8 +428,16 @@ async function extractPdfTextLayerMarkdown(
       );
     }
     return { markdown: sections.join("\n\n").trim(), pageCount };
+  } catch (err) {
+    if (err instanceof NoteImportClientError) throw err;
+    throw new NoteImportClientError(
+      "invalid_archive",
+      err instanceof Error ? err.message : "Unable to read PDF document.",
+    );
   } finally {
-    await loadingTask.destroy();
+    if (loadingTask) {
+      await loadingTask.destroy().catch(() => undefined);
+    }
   }
 }
 

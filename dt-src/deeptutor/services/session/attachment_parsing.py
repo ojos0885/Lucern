@@ -16,6 +16,7 @@ import stat
 from typing import Any
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
+import xml.parsers.expat as expat
 import zipfile
 
 from deeptutor.services.config.runtime_settings import get_chat_attachment_limits
@@ -41,6 +42,10 @@ _WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
 class EpubExtractionError(ValueError):
     """Raised when an EPUB archive fails security validation or cannot be parsed."""
 
+    def __init__(self, message: str, *, security: bool = False) -> None:
+        super().__init__(message)
+        self.security = security
+
 
 def _is_pdf_filename(filename: str) -> bool:
     return filename.lower().endswith(".pdf")
@@ -53,16 +58,24 @@ def _is_epub_filename(filename: str) -> bool:
 def _validate_zip_member_path(name: str) -> str:
     """Validate and normalize a POSIX ZIP member path, blocking Zip Slip."""
     if not name or "\x00" in name:
-        raise EpubExtractionError("EPUB archive contains an invalid empty or NUL path")
+        raise EpubExtractionError(
+            "EPUB archive contains an invalid empty or NUL path", security=True
+        )
     normalized = name.replace("\\", "/")
     if normalized.startswith("/") or _WINDOWS_DRIVE_RE.match(normalized):
-        raise EpubExtractionError(f"EPUB archive contains absolute path entry: {name!r}")
+        raise EpubExtractionError(
+            f"EPUB archive contains absolute path entry: {name!r}", security=True
+        )
     parts = [part for part in normalized.split("/") if part not in ("", ".")]
     if any(part == ".." for part in parts):
-        raise EpubExtractionError(f"EPUB archive contains path traversal entry: {name!r}")
+        raise EpubExtractionError(
+            f"EPUB archive contains path traversal entry: {name!r}", security=True
+        )
     cleaned = posixpath.normpath("/".join(parts)) if parts else ""
     if not cleaned or cleaned == "." or cleaned.startswith("..") or cleaned.startswith("/"):
-        raise EpubExtractionError(f"EPUB archive contains unsafe member path: {name!r}")
+        raise EpubExtractionError(
+            f"EPUB archive contains unsafe member path: {name!r}", security=True
+        )
     return cleaned
 
 
@@ -78,7 +91,8 @@ def _validate_epub_archive(
     infos = zf.infolist()
     if len(infos) > max_entries:
         raise EpubExtractionError(
-            f"EPUB archive exceeds maximum entry limit ({len(infos)} > {max_entries})"
+            f"EPUB archive exceeds maximum entry limit ({len(infos)} > {max_entries})",
+            security=True,
         )
 
     member_map: dict[str, zipfile.ZipInfo] = {}
@@ -87,7 +101,8 @@ def _validate_epub_archive(
         mode = (info.external_attr >> 16) & 0xFFFF
         if stat.S_ISLNK(mode):
             raise EpubExtractionError(
-                f"EPUB archive contains forbidden symbolic link: {info.filename!r}"
+                f"EPUB archive contains forbidden symbolic link: {info.filename!r}",
+                security=True,
             )
         if info.is_dir():
             # Still reject traversal directory entries.
@@ -99,15 +114,19 @@ def _validate_epub_archive(
         safe_name = _validate_zip_member_path(info.filename)
         if info.file_size > max_entry_bytes:
             raise EpubExtractionError(
-                f"EPUB entry {safe_name!r} exceeds maximum uncompressed size limit"
+                f"EPUB entry {safe_name!r} exceeds maximum uncompressed size limit",
+                security=True,
             )
         total_declared += info.file_size
         if total_declared > max_total_bytes:
-            raise EpubExtractionError("EPUB archive exceeds total uncompressed size limit")
+            raise EpubExtractionError(
+                "EPUB archive exceeds total uncompressed size limit", security=True
+            )
         if info.file_size > 1_048_576:
             if info.compress_size <= 0 or (info.file_size / info.compress_size) > max_ratio:
                 raise EpubExtractionError(
-                    f"EPUB entry {safe_name!r} exceeds safe compression ratio limit"
+                    f"EPUB entry {safe_name!r} exceeds safe compression ratio limit",
+                    security=True,
                 )
         member_map[safe_name] = info
     return member_map
@@ -132,21 +151,42 @@ def _read_zip_member_bounded(
             budget[0] -= len(chunk)
             if entry_read > max_entry_bytes:
                 raise EpubExtractionError(
-                    f"EPUB entry {info.filename!r} exceeded streaming size limit"
+                    f"EPUB entry {info.filename!r} exceeded streaming size limit",
+                    security=True,
                 )
             if budget[0] < 0:
-                raise EpubExtractionError("EPUB archive exceeded total streaming extraction limit")
+                raise EpubExtractionError(
+                    "EPUB archive exceeded total streaming extraction limit",
+                    security=True,
+                )
             chunks.append(chunk)
     return b"".join(chunks)
 
 
 def _safe_parse_xml(raw: bytes) -> ET.Element:
-    """Parse XML strictly while rejecting DTD/XXE declarations."""
+    """Parse XML strictly while rejecting DTD/XXE declarations in any encoding (UTF-8/16/32)."""
     if _XML_FORBIDDEN_DECL_RE.search(raw):
-        raise EpubExtractionError("EPUB XML contains forbidden DTD or ENTITY declaration")
+        raise EpubExtractionError(
+            "EPUB XML contains forbidden DTD or ENTITY declaration", security=True
+        )
+    checker = expat.ParserCreate()
+
+    def _forbid(*_args: object, **_kwargs: object) -> None:
+        raise EpubExtractionError(
+            "EPUB XML contains forbidden DTD or ENTITY declaration", security=True
+        )
+
+    checker.StartDoctypeDeclHandler = _forbid
+    checker.EntityDeclHandler = _forbid
+    checker.UnparsedEntityDeclHandler = _forbid
+    checker.NotationDeclHandler = _forbid
+    checker.ExternalEntityRefHandler = lambda *_a: 0
     try:
+        checker.Parse(raw, True)
         return ET.fromstring(raw)
-    except ET.ParseError as exc:
+    except EpubExtractionError:
+        raise
+    except (expat.ExpatError, ET.ParseError) as exc:
         raise EpubExtractionError(f"Malformed XML inside EPUB archive: {exc}") from exc
 
 
@@ -221,12 +261,18 @@ class _EpubHtmlTextExtractor(HTMLParser):
         return "\n".join(collapsed).strip()
 
 
+def _decode_xhtml_bytes(raw: bytes) -> str:
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", errors="replace")
+    return raw.decode("utf-8", errors="replace")
+
+
 def _extract_html_text(raw: bytes) -> str:
-    if _XML_FORBIDDEN_DECL_RE.search(raw[:4096]):
-        # Reject explicit external/internal ENTITY declarations inside XHTML chapters too.
-        if re.search(rb"<!\s*ENTITY\b", raw, re.IGNORECASE):
-            raise EpubExtractionError("EPUB chapter contains forbidden ENTITY declaration")
-    text = raw.decode("utf-8", errors="replace")
+    text = _decode_xhtml_bytes(raw)
+    if re.search(r"<!\s*ENTITY\b", text, re.IGNORECASE):
+        raise EpubExtractionError(
+            "EPUB chapter contains forbidden ENTITY declaration", security=True
+        )
     parser = _EpubHtmlTextExtractor()
     parser.feed(text)
     parser.close()
@@ -235,15 +281,19 @@ def _extract_html_text(raw: bytes) -> str:
 
 def _resolve_epub_href(base_dir: str, href: str) -> str:
     """Resolve an OPF manifest href against the OPF directory safely."""
-    clean_href = unquote(href.split("#", 1)[0]).strip()
+    clean_href = unquote(href.split("#", 1)[0].split("?", 1)[0]).strip()
     if not clean_href:
         raise EpubExtractionError("EPUB manifest contains empty href")
     if clean_href.startswith("/") or _WINDOWS_DRIVE_RE.match(clean_href):
-        raise EpubExtractionError(f"EPUB manifest href escapes archive root: {href!r}")
+        raise EpubExtractionError(
+            f"EPUB manifest href escapes archive root: {href!r}", security=True
+        )
     joined = posixpath.join(base_dir, clean_href) if base_dir else clean_href
     normalized = posixpath.normpath(joined.replace("\\", "/"))
     if normalized.startswith("..") or normalized.startswith("/"):
-        raise EpubExtractionError(f"EPUB manifest href traverses outside archive: {href!r}")
+        raise EpubExtractionError(
+            f"EPUB manifest href traverses outside archive: {href!r}", security=True
+        )
     return _validate_zip_member_path(normalized)
 
 
@@ -273,12 +323,18 @@ def extract_epub_text_from_bytes(
             max_total_bytes=max_total_bytes,
             max_ratio=max_ratio,
         )
+        member_map_lower = {path.lower(): path for path in member_map}
         budget = [max_total_bytes]
 
         ordered_chapters: list[str] = []
         book_title = ""
 
-        container_info = member_map.get("META-INF/container.xml")
+        container_key = (
+            "META-INF/container.xml"
+            if "META-INF/container.xml" in member_map
+            else member_map_lower.get("meta-inf/container.xml")
+        )
+        container_info = member_map.get(container_key) if container_key else None
         if container_info is not None:
             container_bytes = _read_zip_member_bounded(
                 zf, container_info, budget, max_entry_bytes=max_entry_bytes
@@ -292,12 +348,17 @@ def extract_epub_text_from_bytes(
                         opf_path = _validate_zip_member_path(candidate)
                         break
 
-            if opf_path and opf_path in member_map:
+            resolved_opf = (
+                opf_path
+                if opf_path in member_map
+                else member_map_lower.get(opf_path.lower(), "")
+            )
+            if resolved_opf and resolved_opf in member_map:
                 opf_bytes = _read_zip_member_bounded(
-                    zf, member_map[opf_path], budget, max_entry_bytes=max_entry_bytes
+                    zf, member_map[resolved_opf], budget, max_entry_bytes=max_entry_bytes
                 )
                 opf_root = _safe_parse_xml(opf_bytes)
-                opf_dir = posixpath.dirname(opf_path)
+                opf_dir = posixpath.dirname(resolved_opf)
 
                 manifest: dict[str, tuple[str, str]] = {}
                 spine_ids: list[str] = []
@@ -327,9 +388,14 @@ def extract_epub_text_from_bytes(
                     ):
                         continue
                     resolved = _resolve_epub_href(opf_dir, href)
-                    if resolved in member_map and resolved not in seen_paths:
-                        seen_paths.add(resolved)
-                        ordered_chapters.append(resolved)
+                    actual = (
+                        resolved
+                        if resolved in member_map
+                        else member_map_lower.get(resolved.lower())
+                    )
+                    if actual and actual not in seen_paths:
+                        seen_paths.add(actual)
+                        ordered_chapters.append(actual)
 
         if not ordered_chapters:
             ordered_chapters = sorted(
@@ -440,6 +506,7 @@ async def parse_chat_pdf_attachments(
             )
             error = ""
             text = ""
+            security_rejected = False
             fallback_text = previous_text.strip()[:cap]
             if not cap:
                 error = "total extracted-text quota exceeded"
@@ -451,13 +518,16 @@ async def parse_chat_pdf_attachments(
                         text = await asyncio.to_thread(
                             extract_epub_text_from_path,
                             path,
+                            max_chars=cap + 256,
                             max_file_bytes=limits.max_file_bytes,
                         )
                     elif record.get("base64"):
                         raw_bytes = base64.b64decode(str(record.get("base64") or ""), validate=False)
                         if len(raw_bytes) > limits.max_file_bytes:
                             raise EpubExtractionError("EPUB exceeds the per-file size limit")
-                        text = await asyncio.to_thread(extract_epub_text_from_bytes, raw_bytes)
+                        text = await asyncio.to_thread(
+                            extract_epub_text_from_bytes, raw_bytes, max_chars=cap + 256
+                        )
                     else:
                         error = "stored EPUB attachment could not be found"
                     if not error and not text.strip():
@@ -465,6 +535,8 @@ async def parse_chat_pdf_attachments(
                 except (EpubExtractionError, binascii.Error, ValueError, OSError) as exc:
                     logger.info("EPUB extraction failed for chat attachment %s: %s", filename, exc)
                     error = str(exc)
+                    if isinstance(exc, EpubExtractionError) and exc.security:
+                        security_rejected = True
 
             if text:
                 if len(text) > cap:
@@ -486,7 +558,7 @@ async def parse_chat_pdf_attachments(
                 )
                 phase = "completed"
                 detail = "EPUB extraction completed"
-            elif fallback_text:
+            elif fallback_text and not security_rejected:
                 text = fallback_text
                 record["extracted_text"] = text
                 record["extracted_chars"] = len(text)
@@ -658,6 +730,8 @@ def _matches_filename_context(context: str, filename: str) -> bool:
         context == exact_header
         or context.startswith(f"{exact_header}\n")
         or context.startswith(f"[File: {filename} - ")
+        or context.startswith(f"[File: {filename} \u2014 ")
+        or context.startswith(f"[File: {filename} \u2013 ")
     )
 
 

@@ -24,6 +24,28 @@ _QUOTE_REPLY_FILENAME_RE = re.compile(
 )
 
 
+class QuotedText(str):
+    """A plain string quote that also carries optional reply-provenance metadata."""
+
+    source_message_id: str | None
+    source_role: str | None
+    filename: str | None
+
+    def __new__(
+        cls,
+        text: str,
+        *,
+        source_message_id: str | None = None,
+        source_role: str | None = None,
+        filename: str | None = None,
+    ) -> QuotedText:
+        obj = super().__new__(cls, text)
+        obj.source_message_id = source_message_id
+        obj.source_role = source_role
+        obj.filename = filename
+        return obj
+
+
 @dataclass(frozen=True)
 class StructuredQuote:
     """A decoded quoted passage with optional source-message provenance."""
@@ -107,15 +129,37 @@ def read_structured_quotes(records: list[dict]) -> list[StructuredQuote]:
 
 
 def read_quotes(records: list[dict]) -> list[str]:
-    """Decode every quote record in place and return their texts in order."""
-    return [quote.text for quote in read_structured_quotes(records)]
+    """Decode every quote record in place and return their texts in order.
+
+    Returns :class:`QuotedText` instances (``str`` subclasses) so callers that
+    treat quotes as plain strings remain unchanged while :func:`quote_block` and
+    :func:`with_quotes` preserve reply provenance in live chat turns.
+    """
+    return [
+        QuotedText(
+            quote.text,
+            source_message_id=quote.source_message_id,
+            source_role=quote.source_role,
+            filename=quote.filename,
+        )
+        for quote in read_structured_quotes(records)
+    ]
 
 
 def quote_block(quotes: list[str]) -> str:
     """The passages as the model reads them, ahead of the learner's words."""
     if not quotes:
         return ""
-    blocks = ["\n".join(f"> {line}" if line else ">" for line in q.splitlines()) for q in quotes]
+    blocks: list[str] = []
+    for q in quotes:
+        source_message_id = getattr(q, "source_message_id", None)
+        source_role = getattr(q, "source_role", None)
+        header = ""
+        if source_message_id:
+            role_label = source_role or "assistant"
+            header = f"[Reply to {role_label} message: {source_message_id}]\n"
+        body = "\n".join(f"> {line}" if line else ">" for line in q.splitlines())
+        blocks.append(f"{header}{body}")
     return (
         "[Quoted Passages — selected by the learner; the message below is about them]\n"
         + "\n\n".join(blocks)
@@ -147,6 +191,7 @@ def with_quotes(user_message: str, quotes: list[str]) -> str:
 
 __all__ = [
     "QUOTE_ATTACHMENT_TYPE",
+    "QuotedText",
     "StructuredQuote",
     "is_quote",
     "quote_block",

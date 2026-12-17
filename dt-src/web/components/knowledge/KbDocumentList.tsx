@@ -257,6 +257,11 @@ export default function KbDocumentList({
   );
   const totalPages = Math.max(1, Math.ceil(visibleRows.length / KB_LIST_PAGE_SIZE));
   const safePageIndex = Math.min(pageIndex, totalPages - 1);
+  useEffect(() => {
+    if (pageIndex > totalPages - 1) {
+      setPageIndex(Math.max(0, totalPages - 1));
+    }
+  }, [pageIndex, totalPages]);
   const pagedRows = useMemo(() => {
     if (visibleRows.length <= KB_LIST_PAGE_SIZE) return visibleRows;
     const start = safePageIndex * KB_LIST_PAGE_SIZE;

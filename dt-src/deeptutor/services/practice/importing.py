@@ -494,6 +494,7 @@ def _resolve_csv_delimiter(content: str, suffix: str) -> str:
                 delimiter=delimiter,
                 quotechar='"',
                 doublequote=True,
+                skipinitialspace=(delimiter != "\t"),
             )
             for row in reader:
                 if any(cell.strip() for cell in row):
@@ -524,7 +525,10 @@ def _parse_rows_csv(content: str, suffix: str) -> list[list[str]]:
         delimiter=delimiter,
         quotechar='"',
         doublequote=True,
+        skipinitialspace=(delimiter != "\t"),
     ):
+        if not rows and not any(cell.strip() for cell in row):
+            continue
         if len(row) > MAX_COLUMNS:
             raise ValueError("Import at most 64 columns at a time")
         if any(_is_dangerous_formula_cell(val) for val in row):

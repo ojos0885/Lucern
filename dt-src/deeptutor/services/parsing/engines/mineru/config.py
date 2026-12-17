@@ -28,7 +28,7 @@ MAX_PAGES_PER_PART_CEILING = 200
 DEFAULT_MAX_PAGES_PER_PART = 180
 
 
-_FALSE_STRINGS = frozenset({"0", "false", "no", "off", "n", ""})
+_FALSE_STRINGS = frozenset({"0", "false", "no", "off", "n"})
 _TRUE_STRINGS = frozenset({"1", "true", "yes", "on", "y"})
 
 
@@ -42,6 +42,8 @@ def _coerce_bool(value: object, *, default: bool) -> bool:
         return bool(value)
     if isinstance(value, str):
         normalized = value.strip().lower()
+        if not normalized:
+            return default
         if normalized in _FALSE_STRINGS:
             return False
         if normalized in _TRUE_STRINGS:

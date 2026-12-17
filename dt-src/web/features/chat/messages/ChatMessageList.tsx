@@ -1783,12 +1783,14 @@ export function RoughActionButton({
   icon: Icon,
   label,
   onClick,
+  onMouseDown,
   disabled,
   testId,
 }: {
   icon: LucideIcon;
   label: string;
-  onClick: () => void;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onMouseDown?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   disabled?: boolean;
   testId?: string;
 }) {
@@ -1797,6 +1799,7 @@ export function RoughActionButton({
       <button
         type="button"
         data-testid={testId}
+        onMouseDown={onMouseDown}
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
@@ -2086,10 +2089,9 @@ export const UserMessage = memo(function UserMessage({
   const hasMathCandidate =
     msg.content.includes("$") || msg.content.includes("\\");
   const renderUserMath = shouldRenderUserMath(msg.content, userMathEnabled);
-  const renderedUserText =
-    renderUserMath && userMathEnabled
-      ? escapeCurrencyDollarsForMath(msg.content)
-      : msg.content;
+  const renderedUserText = renderUserMath
+    ? escapeCurrencyDollarsForMath(msg.content)
+    : msg.content;
   const handedTo = parseAnswerBy(snap?.config?.answer_by);
   const refTreeItems: ContextTreeItem[] = [
     ...(consultation ? [{
@@ -2981,6 +2983,8 @@ export const ChatMessageList = memo(function ChatMessageList({
     y: number;
     role: "user" | "assistant";
     text: string;
+    messageId?: number | string;
+    selectedText?: string;
     turnUserId: number | null;
   } | null>(null);
 
@@ -2991,6 +2995,8 @@ export const ChatMessageList = memo(function ChatMessageList({
   const contextMenuItems = (target: {
     role: "user" | "assistant";
     text: string;
+    messageId?: number | string;
+    selectedText?: string;
     turnUserId: number | null;
   }): ContextMenuItem[] => {
     const items: ContextMenuItem[] = [
@@ -3006,7 +3012,8 @@ export const ChatMessageList = memo(function ChatMessageList({
         icon: Quote,
         onSelect: () =>
           onQuoteReply({
-            quote: buildQuoteExcerpt(target.text),
+            quote: target.selectedText || buildQuoteExcerpt(target.text),
+            messageId: target.messageId,
             role: "assistant",
           }),
       });
@@ -3331,6 +3338,8 @@ export const ChatMessageList = memo(function ChatMessageList({
                 y: event.clientY,
                 role: "assistant",
                 text: visibleAnswer || "",
+                messageId: msg.id,
+                selectedText: getActiveQuoteSelection(event.currentTarget),
                 turnUserId: deletableTurnUserId,
               });
             }}
@@ -3568,8 +3577,15 @@ export const ChatMessageList = memo(function ChatMessageList({
                         icon={Quote}
                         label={t("chatQuote.replyAction")}
                         testId="quote-reply-btn"
-                        onClick={() => {
-                          const selected = getActiveQuoteSelection();
+                        onMouseDown={(event) => {
+                          // Prevent mousedown focus shift from collapsing the learner's text selection.
+                          event.preventDefault();
+                        }}
+                        onClick={(event) => {
+                          const container = event.currentTarget.closest(
+                            "[data-chat-message-role='assistant']",
+                          );
+                          const selected = getActiveQuoteSelection(container);
                           onQuoteReply({
                             quote: selected || buildQuoteExcerpt(visibleAnswer),
                             messageId: msg.id,
@@ -3661,11 +3677,18 @@ export const ChatMessageList = memo(function ChatMessageList({
 
 ChatMessageList.displayName = "ChatMessageList";
 
-function getActiveQuoteSelection(): string {
+function getActiveQuoteSelection(container: Element | null): string {
   if (typeof window === "undefined") return "";
   try {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) return "";
+    if (container) {
+      const anchor = sel.anchorNode;
+      const focus = sel.focusNode;
+      if (!anchor || !focus || !container.contains(anchor) || !container.contains(focus)) {
+        return "";
+      }
+    }
     return sel.toString().trim().slice(0, 600);
   } catch {
     return "";

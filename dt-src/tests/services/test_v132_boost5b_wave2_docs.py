@@ -906,3 +906,375 @@ def test_note_import_rejects_unsupported_and_empty_inputs() -> None:
         parse_document_for_note(b"   \n\t  ", "blank.md")
     assert empty_md.value.code == "empty_document"
 
+
+def test_attachment_em_dash_slot_replacement_and_utf16_xxe_guards() -> None:
+    from deeptutor.services.session.attachment_parsing import (
+        _replace_context,
+        _safe_parse_xml as parse_epub_xml,
+    )
+    from deeptutor.notes.doc_import import _safe_parse_xml as parse_docx_xml
+
+    # Em-dash slots produced by document_extractor.py must be replaced in place without losing order (#3640).
+    contexts = [
+        "[File: report.pdf \u2014 could not be read: scanned image PDF]",
+        "[File: report.pdf]\nNative text page 2",
+    ]
+    claimed: set[int] = set()
+    _replace_context(
+        contexts,
+        "report.pdf",
+        "OCR page 1",
+        "",
+        claimed_indices=claimed,
+        previous_text="",
+    )
+    _replace_context(
+        contexts,
+        "report.pdf",
+        "Parsed page 2",
+        "",
+        claimed_indices=claimed,
+        previous_text="Native text page 2",
+    )
+    assert contexts == [
+        "[File: report.pdf]\nOCR page 1",
+        "[File: report.pdf]\nParsed page 2",
+    ]
+
+    # UTF-16 encoded XML DTD/ENTITY must be rejected by Expat handlers in both EPUB & DOCX parsers.
+    utf16_xxe = (
+        '<?xml version="1.0" encoding="utf-16"?>'
+        '<!DOCTYPE root [<!ENTITY boom "expanded">]>'
+        "<root>&boom;</root>"
+    ).encode("utf-16")
+    with pytest.raises(EpubExtractionError, match="DTD|ENTITY"):
+        parse_epub_xml(utf16_xxe)
+    with pytest.raises(NoteDocumentImportError) as docx_xxe:
+        parse_docx_xml(utf16_xxe)
+    assert docx_xxe.value.code == "security_violation"
+
+
+@pytest.mark.asyncio
+async def test_epub_security_violation_does_not_fallback_to_prior_text(tmp_path: Path) -> None:
+    store = LocalDiskAttachmentStore(tmp_path / "attachments")
+    evil_buf = io.BytesIO()
+    with zipfile.ZipFile(evil_buf, "w") as zf:
+        zf.writestr("../../escape.txt", "evil")
+        zf.writestr("ch1.xhtml", "<html><body>Hi</body></html>")
+    await store.put(
+        session_id="sess-sec",
+        attachment_id="ep-sec",
+        filename="evil.epub",
+        data=evil_buf.getvalue(),
+        mime_type="application/epub+zip",
+    )
+    records = [
+        {
+            "id": "ep-sec",
+            "filename": "evil.epub",
+            "extracted_text": "stale prior text",
+            "extracted_chars": 16,
+        }
+    ]
+    updated, contexts = await parse_chat_pdf_attachments(
+        records,
+        attachment_store=store,
+        session_id="sess-sec",
+        document_texts=["[File: evil.epub]\nstale prior text"],
+    )
+    assert updated[0]["extracted_text"] == ""
+    assert "extraction_error" in updated[0]
+    assert "could not be read" in contexts[0]
+
+
+def test_quote_reply_provenance_flows_through_live_read_quotes_and_with_quotes() -> None:
+    from deeptutor.services.session.quote_attachments import quote_block, with_quotes
+
+    records = [
+        {
+            "type": "quote",
+            "filename": "quote-reply-assistant-msg99.md",
+            "base64": base64.b64encode("Conservation of momentum".encode("utf-8")).decode("ascii"),
+        },
+        {
+            "type": "quote",
+            "filename": "quote.md",
+            "base64": base64.b64encode("Plain clip".encode("utf-8")).decode("ascii"),
+        },
+    ]
+    quotes = read_quotes(records)
+    assert quotes == ["Conservation of momentum", "Plain clip"]
+    rendered_block = quote_block(quotes)
+    assert "[Reply to assistant message: msg99]" in rendered_block
+    assert "> Conservation of momentum" in rendered_block
+    assert "[Reply to" not in quote_block([quotes[1]])
+    combined = with_quotes("Why does this hold?", quotes)
+    assert combined.endswith("Why does this hold?")
+    assert "[Reply to assistant message: msg99]" in combined
+
+
+def test_note_import_encrypted_pdf_and_docx_sdt_table_br() -> None:
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    writer.encrypt("top-secret")
+    enc_buf = io.BytesIO()
+    writer.write(enc_buf)
+    with pytest.raises(NoteDocumentImportError) as exc:
+        parse_document_for_note(enc_buf.getvalue(), "locked.pdf")
+    assert exc.value.code == "invalid_archive"
+
+    # DOCX with <w:sdt>/<w:sdtContent> and multi-line table cell (<w:br/>)
+    sdt_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        "<w:body>"
+        "<w:sdt><w:sdtContent>"
+        '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>SDT Title</w:t></w:r></w:p>'
+        "</w:sdtContent></w:sdt>"
+        "<w:tbl>"
+        "<w:tr><w:tc><w:p><w:r><w:t>Col</w:t></w:r></w:p></w:tc></w:tr>"
+        "<w:tr><w:tc><w:p><w:r><w:t>Line 1</w:t><w:br/><w:t>Line 2</w:t></w:r></w:p></w:tc></w:tr>"
+        "</w:tbl>"
+        "</w:body></w:document>"
+    )
+    docx_buf = io.BytesIO()
+    with zipfile.ZipFile(docx_buf, "w") as zf:
+        zf.writestr("word/document.xml", sdt_xml)
+    imported = parse_document_for_note(docx_buf.getvalue(), "sdt.docx")
+    assert imported.title == "SDT Title"
+    assert "Line 1<br>Line 2" in imported.markdown
+
+
+def test_course_zip_reserved_names_and_task_id_cleanup_safety(tmp_path: Path) -> None:
+    bad_zip = tmp_path / "reserved.zip"
+    with zipfile.ZipFile(bad_zip, "w") as zf:
+        zf.writestr("Chapter1/CON.md", "reserved windows name")
+        zf.writestr("Chapter1/valid.md", "ok")
+    res = extract_course_zip_safe(bad_zip, tmp_path / "out", allowed_extensions={".md"})
+    assert [p.name for p in res.extracted] == ["valid.md"]
+    assert any("reserved_name" in item for item in res.blocked_security)
+
+    # #3393: Evicting an old completed task must NOT clobber the active rotated task for the same key.
+    mgr = TaskIDManager()
+    mgr._task_ids = {}
+    mgr._task_metadata = {}
+    first = generate_fresh_task_id("kb_upload", "kb_rotated", task_manager=mgr)
+    mgr.update_task_status(first, "completed")
+    second = generate_fresh_task_id("kb_upload", "kb_rotated", task_manager=mgr)
+    assert second != first
+    mgr._task_metadata[first]["finished_at"] = "2020-01-01T00:00:00"
+    mgr.cleanup_old_tasks()
+    assert mgr.get_task_id("kb_rotated") == second
+
+
+def test_mineru_empty_string_bool_preserves_defaults() -> None:
+    cfg = MinerUConfig(enable_formula="", enable_table="", is_ocr="")
+    assert cfg.enable_formula is True
+    assert cfg.enable_table is True
+    assert cfg.is_ocr is False
+
+
+@pytest.mark.asyncio
+async def test_mastery_grade_tool_end_to_end_statement_conflict_and_letterless_semantic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import asyncio
+
+    from deeptutor.capabilities.mastery.tools import MasteryGradeTool
+    from deeptutor.learning import semantic_assessment as semantic
+    from deeptutor.learning.models import (
+        KnowledgePoint,
+        LearningModule,
+        PendingOption,
+        PendingQuestion,
+    )
+    from deeptutor.learning.service import LearningService
+    from deeptutor.learning.storage import LearningStore
+
+    store = LearningStore(tmp_path / "learning")
+    service = LearningService(store)
+    service.replace_modules_for_path(
+        "path-1",
+        [
+            LearningModule(
+                id="m1",
+                name="Mechanics",
+                order=1,
+                knowledge_points=[
+                    KnowledgePoint(
+                        id="kp1", name="Newton Laws", type="concept", module_id="m1"
+                    )
+                ],
+            )
+        ],
+        name="Physics",
+    )
+    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr(
+        "deeptutor.capabilities.mastery.tools._sync_mastery_attempt_to_question_bank",
+        lambda **_kw: asyncio.sleep(0),
+    )
+
+    options = [
+        PendingOption(label="A", body="Velocity is constant"),
+        PendingOption(label="B", body="Acceleration is zero"),
+        PendingOption(label="C", body="Net force causes acceleration"),
+    ]
+
+    # Case 1: Parenthesized prefix conflict "(C) Velocity is constant" vs expected "C" must grade INCORRECT!
+    q1 = PendingQuestion(
+        question_id="q-conflict",
+        knowledge_point_id="kp1",
+        module_id="m1",
+        prompt="Which statement describes Newton's second law?",
+        question_type="choice",
+        options=options,
+        expected_answer="C",
+        explanation="F = ma means net force causes acceleration.",
+    )
+    service.register_question("path-1", q1, session_id="s1", turn_id="t1")
+    tool = MasteryGradeTool()
+    res1 = await tool.execute(
+        question_id="q-conflict",
+        answer="(C) Velocity is constant",
+        _mastery_path_id="path-1",
+        _session_id="s1",
+        _turn_id="t1",
+        _learner_message="(C) Velocity is constant",
+    )
+    assert res1.success is True
+    assert json.loads(res1.content)["is_correct"] is False
+
+    # Case 2: Letterless paraphrased expected_answer -> semantic judge receives "C: Net force causes acceleration"!
+    q2 = PendingQuestion(
+        question_id="q-semantic",
+        knowledge_point_id="kp1",
+        module_id="m1",
+        prompt="Which statement matches F = ma?",
+        question_type="choice",
+        options=options,
+        expected_answer="A resultant force accelerates mass",
+        explanation="Net force produces acceleration.",
+    )
+    service.register_question("path-1", q2, session_id="s1", turn_id="t2")
+    captured_items: list[dict] = []
+
+    async def fake_judge(_config, items):
+        captured_items.extend(items)
+        return {
+            item["question_id"]: semantic.Verdict(
+                result="correct", confidence=0.95, feedback="Matches selected statement."
+            )
+            for item in items
+        }
+
+    monkeypatch.setattr(semantic, "judge_answers", fake_judge)
+    res2 = await tool.execute(
+        question_id="q-semantic",
+        answer="C",
+        _mastery_path_id="path-1",
+        _session_id="s1",
+        _turn_id="t2",
+        _learner_message="C",
+    )
+    assert res2.success is True
+    assert json.loads(res2.content)["is_correct"] is True
+    assert len(captured_items) == 1
+    assert captured_items[0]["answer"] == "C: Net force causes acceleration"
+
+
+def test_extract_json_object_unclosed_think_embedded_fence_and_latex_shadow() -> None:
+    with pytest.raises(json.JSONDecodeError):
+        extract_json_object('<think>Draft {"fake": 1}')
+
+    embedded = '根据集合 {a, b}，结果如下：\n' + json.dumps(
+        {"example": "```json\n{}\n```", "score": 95}
+    )
+    assert extract_json_object(embedded) == {"example": "```json\n{}\n```", "score": 95}
+
+    shadow = (
+        '根据集合 {a, b}，小例子 {"ok": true}，最终输出：'
+        '{"expr": "\\alpha + \\beta", "score": 98}'
+    ).replace("\\\\alpha", "\\alpha").replace("\\\\beta", "\\beta")
+    parsed = extract_json_object(shadow)
+    assert parsed["score"] == 98
+    assert "alpha" in parsed["expr"]
+
+
+def test_practice_csv_skipinitialspace_and_leading_blank_lines() -> None:
+    spaced_csv = b'\n\nstem, options, answer\n"Q1", "A, B", "A"\n'
+    rows = parse_rows(spaced_csv, "spaced.csv")
+    assert len(rows) == 1
+    assert rows[0][1] == {"stem": "Q1", "options": "A, B", "answer": "A"}
+
+
+@pytest.mark.asyncio
+async def test_labeled_step_preserves_json_repair_on_complete_tool_calls_finish() -> None:
+    from deeptutor.runtime.agentic.labeled_step import run_labeled_step
+    from deeptutor.runtime.stream_bus import StreamBus
+
+    async def _fake_stream():
+        yield SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    finish_reason=None,
+                    provider_specific_fields={},
+                    delta=SimpleNamespace(
+                        content="TOOL",
+                        reasoning_content=None,
+                        tool_calls=[
+                            SimpleNamespace(
+                                index=0,
+                                id="call_ok",
+                                function=SimpleNamespace(
+                                    name="read_source",
+                                    arguments='{"source_id": "doc-1",}',
+                                ),
+                            )
+                        ],
+                    ),
+                )
+            ],
+            usage=None,
+        )
+        yield SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    finish_reason="tool_calls",
+                    provider_specific_fields={},
+                    delta=SimpleNamespace(content="", reasoning_content=None, tool_calls=None),
+                )
+            ],
+            usage=None,
+        )
+
+    class _FakeClient:
+        class chat:
+            class completions:
+                @staticmethod
+                async def create(**_kwargs):
+                    return _fake_stream()
+
+    step = await run_labeled_step(
+        client=_FakeClient(),
+        model="gpt-test",
+        messages=[{"role": "user", "content": "hi"}],
+        completion_kwargs={},
+        binding="openai",
+        tool_schemas=[{"type": "function", "function": {"name": "read_source"}}],
+        allowed_labels=("TOOL", "FINAL"),
+        final_labels=frozenset({"FINAL"}),
+        tool_label="TOOL",
+        iter_meta={},
+        stream=StreamBus(),
+        source="test",
+        stage="work",
+    )
+    assert step.finish_reason == "tool_calls"
+    # Complete non-truncated tool_calls finish allows dispatch_tool_calls to repair minor JSON quirks.
+    assert step.incomplete_tool_arguments is False
+
+
+
