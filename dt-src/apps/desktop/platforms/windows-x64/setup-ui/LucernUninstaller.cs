@@ -836,7 +836,7 @@ namespace Lucern.Uninstaller
 
             string selfExe = Assembly.GetExecutingAssembly().Location;
             string installDir = !string.IsNullOrEmpty(overrideDir) ? overrideDir : Path.GetDirectoryName(selfExe);
-            string version = "1.3.0";
+            string version = "1.3.1";
             try
             {
                 object[] attrs = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyInformationalVersionAttribute), false);
