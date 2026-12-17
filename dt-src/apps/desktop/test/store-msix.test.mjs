@@ -96,7 +96,7 @@ test('buildAppxManifestXml emits exact Partner Center identity, runFullTrust, an
   assert.match(xml, /<Resource Language="en-us" \/>/);
 
   const pri = buildPriConfigXml();
-  assert.match(pri, /startIndexAt="Assets"/);
+  assert.match(pri, /startIndexAt="\\"/);
   assert.doesNotMatch(pri, /autoResourcePackage/);
 });
 

@@ -129,13 +129,13 @@ export function buildAppxManifestXml({
 }
 
 /**
- * Minimal MakePri config indexing only our Assets folder with scale/targetsize qualifiers
- * (avoiding app/resources/runtime/ where Python/Node libraries have non-MRT paths).
+ * Minimal MakePri config indexing from the dedicated PRI staging root so
+ * Assets\*.scale-*.png resolve under exact package-relative URIs (Assets\StoreLogo.png, etc.).
  */
 export function buildPriConfigXml() {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <resources targetOsVersion="10.0.0" majorVersion="1">
-  <index root="\\" startIndexAt="Assets">
+  <index root="\\" startIndexAt="\\">
     <default>
       <qualifier name="Language" value="zh-cn" />
       <qualifier name="Contrast" value="standard" />
@@ -350,7 +350,10 @@ export async function buildWindowsStoreMsix({
 
   const stageDir = await mkdtemp(path.join(os.tmpdir(), 'lucern-msix-'));
   try {
-    const assetsDir = path.join(stageDir, 'Assets');
+    // Isolate Assets\ under priRoot so makepri indexes ONLY Assets\ while preserving
+    // the "Assets\" prefix in resources.pri (Files/Assets/StoreLogo.png, etc.).
+    const priRoot = path.join(stageDir, 'pri-root');
+    const assetsDir = path.join(priRoot, 'Assets');
     const manifestPath = path.join(stageDir, 'AppxManifest.xml');
     const sentinelFile = path.join(stageDir, STORE_SENTINEL_FILE);
     const mapFile = path.join(stageDir, 'mapping.txt');
@@ -375,7 +378,7 @@ export async function buildWindowsStoreMsix({
       await writeFile(priConfig, buildPriConfigXml(), 'utf8');
       execFileSync(
         makepri,
-        ['new', '/pr', stageDir, '/cf', priConfig, '/mn', manifestPath, '/of', priPath, '/o'],
+        ['new', '/pr', priRoot, '/cf', priConfig, '/mn', manifestPath, '/of', priPath, '/o'],
         { stdio: 'inherit' },
       );
     }
