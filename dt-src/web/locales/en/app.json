@@ -13902,5 +13902,22 @@
   "video.jumpBackToMoment": "Jump back to video",
   "video.multiPartBadge": "Parts ({{count}})",
   "video.seriesEpisodesBadge": "Episodes ({{count}})",
-  "video.slideFallbackQuote": "Core board derivation from this video segment"
+  "video.slideFallbackQuote": "Core board derivation from this video segment",
+  "About & Updates": "About & Updates",
+  "AI Models & Multimodal": "AI Models & Multimodal",
+  "Course settings": "Course settings",
+  "Document Parsing Engines": "Document Parsing Engines",
+  "Geek & Advanced": "Geek & Advanced",
+  "General & About": "General & About",
+  "Learning & Workspaces": "Learning & Workspaces",
+  "Learning Preferences": "Learning Preferences",
+  "Learning Progress": "Learning Progress",
+  "Materials & Workspaces": "Materials & Workspaces",
+  "Network & Proxy": "Network & Proxy",
+  "Privacy & Memory": "Privacy & Memory",
+  "Study hours, mastery coverage, and review history across subjects": "Study hours, mastery coverage, and review history across subjects",
+  "System appearance": "System appearance",
+  "Voice & Multimodal": "Voice & Multimodal",
+  "reviewWorkbench.hero.fireSavedPositive": "Implicit mastery saved you {{count}} reviews in the last 7 days",
+  "reviewWorkbench.hero.fireSavedZero": "Implicit mastery active — solving higher-level problems automatically credits prerequisites"
 }

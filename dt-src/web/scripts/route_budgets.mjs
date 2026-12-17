@@ -26,7 +26,7 @@ const ROUTE_TARGETS = [
   { route: "/learning", requestPath: "/learning", budgetKb: 285 },
   { route: "/learning/reading/materials", requestPath: "/learning/reading/materials", budgetKb: 550 },
   { route: "/learning/mastery", requestPath: "/learning/mastery", budgetKb: 760 },
-  { route: "/knowledge-bases", requestPath: "/knowledge-bases", budgetKb: 550 },
+  { route: "/learning/reading/materials?view=packs", requestPath: "/learning/reading/materials?view=packs", budgetKb: 550 },
   { route: "/co-writer", requestPath: "/co-writer", budgetKb: 470 },
   { route: "/co-writer/[docId]", requestPath: "/co-writer/perf-budget", budgetKb: 515 },
   {

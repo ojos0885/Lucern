@@ -480,11 +480,12 @@ declare global {
 
 export const browserRoute = (url?: string, seconds?: number, openSidecar?: boolean) => {
   const qs = new URLSearchParams();
+  qs.set("view", "video");
   qs.set("tab", "browser");
   if (url) qs.set("url", url);
   if (typeof seconds === "number" && seconds > 0) qs.set("t", String(Math.floor(seconds)));
   if (openSidecar) qs.set("sidecar", "1");
-  return `/learning/watching?${qs.toString()}`;
+  return `/learning/reading/materials?${qs.toString()}`;
 };
 
 export interface LectureSidecarPersistedState {

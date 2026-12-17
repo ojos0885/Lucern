@@ -12,13 +12,6 @@ import { fetchZeroKeyReadiness, activateHostedTrial, type ZeroKeyReadinessRespon
 import { getSamplePacksStatus } from "@/lib/practice-export-api";
 import { listReadingLibraryMaterials } from "@/lib/reading-workspace-api";
 import { invalidateLLMOptionsCache } from "@/lib/llm-options";
-import {
-  onDesktopWindowFocus,
-  readClipboardApiKeyCandidate,
-  confirmClipboardKey,
-  dismissClipboardKey,
-  type ClipboardHint,
-} from "@/lib/desktop-bridge";
 import { recordBetaEvent } from "@/lib/beta-telemetry";
 import { scopedUrl } from "@/lib/workspace-scope";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
@@ -96,10 +89,6 @@ function LaunchpadContent({
   const [error, setError] = useState("");
   const currentProbe = useRef<AbortController | null>(null);
   const activation = useRef<AbortController | null>(null);
-  const [hint, setHint] = useState<ClipboardHint | null>(null);
-  const [confirmed, setConfirmed] = useState("");
-  const [canSuggest, setCanSuggest] = useState(true);
-  const consent = useRef(0);
 
   // Reliably switch to Step 2 and close any open sample preview whenever
   // a model-requiring action increments reopenSignal (even after returning to Step 1).
@@ -111,7 +100,6 @@ function LaunchpadContent({
     if (reopenSignal > 0) {
       setChoice(initialTab && initialTab !== "sample" ? initialTab : "apikey");
       setSamplePreviewOpen(false);
-      setCanSuggest(true);
       setError("");
     }
   } else if (initialTab !== prevInitialTab) {
@@ -172,67 +160,7 @@ function LaunchpadContent({
       void recordBetaEvent("onboarding_launchpad_viewed", {meta: {surface: "chat"}});
     }
   }, [embedded, tab]);
-  const hintRef = useRef<ClipboardHint | null>(null);
-  useEffect(() => {
-    hintRef.current = hint;
-  }, [hint]);
-  useEffect(() => {
-    if (embedded || !admin || tab === "local" || !canSuggest || busy || confirmed) return;
-    let active = true;
-    let inFlight = false;
-    const checkClipboard = async () => {
-      if (!active || inFlight) return;
-      inFlight = true;
-      try {
-        const candidate = await readClipboardApiKeyCandidate();
-        if (!active) return;
-        if ((hintRef.current?.fingerprint ?? null) === (candidate?.fingerprint ?? null)) {
-          return;
-        }
-        hintRef.current = candidate;
-        setHint(candidate);
-      } finally {
-        inFlight = false;
-      }
-    };
-    const onTrigger = () => {
-      void checkClipboard();
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") {
-        void checkClipboard();
-      }
-    };
-    void checkClipboard();
-    const unsubDesktopFocus = onDesktopWindowFocus(onTrigger);
-    window.addEventListener("focus", onTrigger);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      active = false;
-      unsubDesktopFocus();
-      window.removeEventListener("focus", onTrigger);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [admin, embedded, tab, canSuggest, busy, confirmed]);
-  useEffect(() => () => { consent.current++; }, []);
-  function cancelSuggestion() {
-    consent.current++;
-    if (hint) dismissClipboardKey(hint);
-    setHint(null);
-    setConfirmed("");
-  }
-  async function acceptSuggestion(candidate: ClipboardHint) {
-    const generation = ++consent.current;
-    setHint(null);
-    const input = await confirmClipboardKey(candidate);
-    if (!input || consent.current !== generation) return;
-    setError("");
-    setConfirmed(input);
-    setChoice("apikey");
-  }
   function navigate(next: Tab) {
-    cancelSuggestion();
-    setCanSuggest(true);
     setChoice(next);
     if (next !== "sample") setSamplePreviewOpen(false);
     setError("");
@@ -240,7 +168,6 @@ function LaunchpadContent({
   async function ready() { await Promise.allSettled([refresh()]); onReady(); }
   async function connect(trial = false) {
     if (busy || activation.current) return;
-    cancelSuggestion();
     const controller = new AbortController();
     activation.current = controller;
     setBusy(true); setError("");
@@ -317,7 +244,6 @@ function LaunchpadContent({
                 variant="ghost"
                 data-testid="wizard-close-btn"
                 onClick={() => {
-                  cancelSuggestion();
                   onDismiss();
                 }}
               >
@@ -326,33 +252,6 @@ function LaunchpadContent({
             ) : null}
           </div>
         </header>
-
-        {hint && canSuggest && !busy && !embedded && admin && tab !== "local" ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3 text-sm text-foreground">
-            <span role="status">
-              {t("wizard.clipboardDetected", {
-                provider: hint.providerHint,
-                preview: hint.maskedPreview,
-              })}
-            </span>
-            <Button
-              size="sm"
-              data-testid="clipboard-confirm"
-              data-fingerprint={hint.fingerprint}
-              onClick={() => void acceptSuggestion(hint)}
-            >
-              {t("wizard.clipboardConfirm")}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              data-testid="clipboard-ignore"
-              onClick={cancelSuggestion}
-            >
-              {t("wizard.clipboardIgnore")}
-            </Button>
-          </div>
-        ) : null}
 
         {admin && probe?.recommended?.chat_model && tab !== "local" ? (
           <InlineAlert
@@ -542,9 +441,6 @@ function LaunchpadContent({
 
             {tab === "apikey" ? (
               <CloudFreeKeyStep
-                confirmedInput={confirmed}
-                onConsumed={() => setConfirmed("")}
-                onSuggestionAllowed={setCanSuggest}
                 embedded={embedded}
                 onReady={() => void ready()}
                 onSelectLocal={() => navigate("local")}

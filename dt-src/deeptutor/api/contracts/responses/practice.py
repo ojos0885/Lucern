@@ -2428,6 +2428,7 @@ class BootstrapPracticeSummary(ResponsePayload):
     vacation_note: str = ""
     vacation_suppressed_due_count: int = 0
     needs_post_vacation_ramp: bool = False
+    fire_saved_reviews_7d: int = 0
     unavailable_workspaces: list[str] = Field(default_factory=list)
 
 

@@ -274,70 +274,31 @@ describe("4-Lane Zero-Threshold First-Run Onboarding", () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it.each(["ignore", "cancel"])("keeps %s local and suppresses repeated discovery", async action => {
-    const release = vi.fn();
-    const desktop = {confirmClipboardKey: release, readClipboardKeyCandidate: vi.fn().mockResolvedValue({
-      detected: true, providerHint: "GEMINI", maskedPreview: "…1234", fingerprint: action,
-    })};
+  it("never silently reads clipboard on mount, window focus, or visibility change (privacy redline)", async () => {
+    const readText = vi.fn().mockResolvedValue("sk-secret-clipboard-key-1234567890");
+    const desktop = {
+      confirmClipboardKey: vi.fn(),
+      readClipboardKeyCandidate: vi.fn().mockResolvedValue({
+        detected: true,
+        providerHint: "GEMINI",
+        maskedPreview: "…1234",
+        fingerprint: "fp",
+      }),
+    };
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { readText } });
     vi.stubGlobal("deeptutorDesktop", desktop);
     try {
-      const close = vi.fn();
-      render(<FirstRunModelWizard onReady={vi.fn()} onDismiss={close} />);
-      await screen.findByTestId("clipboard-ignore");
-      fireEvent.click(screen.getByTestId(action === "ignore" ? "clipboard-ignore" : "wizard-close-btn"));
+      render(<FirstRunModelWizard onReady={vi.fn()} onDismiss={vi.fn()} />);
       fireEvent.focus(window);
-      await waitFor(() => expect(desktop.readClipboardKeyCandidate.mock.calls.length).toBeGreaterThan(1));
+      document.dispatchEvent(new Event("visibilitychange"));
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      expect(readText).not.toHaveBeenCalled();
+      expect(desktop.readClipboardKeyCandidate).not.toHaveBeenCalled();
+      expect(desktop.confirmClipboardKey).not.toHaveBeenCalled();
       expect(screen.queryByTestId("clipboard-confirm")).toBeNull();
-      expect(release).not.toHaveBeenCalled();
-      expect(mocks.apiFetch.mock.calls.filter(([url]) => /auto-detect-key|smart-paste|catalog\/apply|fetch-models/.test(url))).toHaveLength(0);
-    } finally { vi.unstubAllGlobals(); }
-  });
-
-  it("releases a clipboard key on confirmation and enters automatically once verified", async () => {
-    const onReady = vi.fn();
-    const prevDesktop = (window as unknown as { deeptutorDesktop?: unknown }).deeptutorDesktop;
-    (window as unknown as { deeptutorDesktop?: unknown }).deeptutorDesktop = {
-      readClipboardKeyCandidate: vi.fn().mockResolvedValue({ detected: true, providerHint: "GEMINI", maskedPreview: "…7890", fingerprint: "confirmed" }),
-      confirmClipboardKey: vi.fn().mockResolvedValue({key: "AIzaSyClipboardAutoFillKey1234567890"}),
-    };
-    const baseImpl = mocks.apiFetch.getMockImplementation();
-    mocks.apiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
-      if (url.includes("/api/settings/auto-detect-key")) {
-        return new Response(
-          JSON.stringify({
-            detected: true,
-            verified: true,
-            provider_id: "gemini",
-            base_url: "https://generativelanguage.googleapis.com/v1beta/openai/",
-            models: ["gemini-2.5-flash"],
-          }),
-          { status: 200 },
-        );
-      }
-      if (url.includes("/api/settings/catalog/apply")) {
-        return new Response(JSON.stringify({ ok: true }), { status: 200 });
-      }
-      if (url.includes("/api/settings/catalog")) {
-        return new Response(
-          JSON.stringify({
-            profiles: [],
-            active: { llm: null, embedding: null, tts: null },
-          }),
-          { status: 200 },
-        );
-      }
-      return baseImpl ? baseImpl(url, init) : new Response(JSON.stringify({}), { status: 200 });
-    });
-    try {
-      render(<FirstRunModelWizard onReady={onReady} />);
-      const confirm = await screen.findByTestId("clipboard-confirm");
-      expect(mocks.apiFetch.mock.calls.some(([url]) => url.includes("auto-detect-key"))).toBe(false);
-      fireEvent.click(confirm);
-      const input = (await screen.findByTestId("wizard-apikey-input")) as HTMLInputElement;
-      await waitFor(() => expect(input.value).toBe("AIzaSyClipboardAutoFillKey1234567890"));
-      await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1), { timeout: 3000 });
+      expect(screen.queryByTestId("clipboard-ignore")).toBeNull();
     } finally {
-      (window as unknown as { deeptutorDesktop?: unknown }).deeptutorDesktop = prevDesktop;
+      vi.unstubAllGlobals();
     }
   });
 });

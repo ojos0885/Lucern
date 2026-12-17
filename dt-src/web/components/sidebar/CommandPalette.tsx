@@ -313,7 +313,7 @@ export function CommandPalette({
           .filter((row) => {
             if (seenPlaceHrefs.has(row.href)) return false
             // Keep Knowledge Bases, Personalization, and Memory searchable in ⌘K; gate extra spaces behind Labs when idle.
-            if (!labsExtensions && !['/knowledge-bases', '/personalization', '/memory'].includes(row.href)) {
+            if (!labsExtensions && !['/learning/reading/materials?view=packs', '/knowledge-bases', '/personalization', '/memory'].includes(row.href)) {
               return false
             }
             seenPlaceHrefs.add(row.href)
@@ -359,7 +359,7 @@ export function CommandPalette({
         : []
     const retiredPlaces: PaletteItem[] = [
       {
-        href: '/learning/outcomes',
+        href: '/notebooks?tab=cheatsheets',
         id: 'retired:outcomes',
         label: t('outputs.title'),
         detail: t('studio.domain.knowledge'),

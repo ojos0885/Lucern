@@ -53,7 +53,11 @@ const RichCodeBlockPreview = dynamic(
   { ssr: false },
 );
 
-export default function AppearanceSettingsPage() {
+export default function AppearanceSettingsPage({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
   const { t } = useTranslation();
   const studioCopy = useStudioSettingsCopy();
   const {
@@ -103,37 +107,88 @@ export default function AppearanceSettingsPage() {
 
   return (
     <div data-tour="tour-appearance">
-      <SettingsPageHeader
-        title={t("Appearance")}
-        description={t(
-          "Theme, reading typography, and code blocks save and apply immediately.",
-        )}
-      />
+      {!embedded && (
+        <SettingsPageHeader
+          title={t("Appearance")}
+          description={t(
+            "Theme, reading typography, and code blocks save and apply immediately.",
+          )}
+        />
+      )}
 
-      <SettingSection
-        title={t("Theme")}
-        description={t(
-          "Pick the colour palette and interface style. Each tile previews the theme it applies.",
-        )}
-      >
-        <div className="py-3.5">
-          <div className="dt-theme-shelf">
-            {themeChoices.map(({ value: id, label }) => (
-              <ThemePreviewCard
-                key={id}
-                theme={id}
-                label={t(label)}
-                selected={theme === id}
-                onSelect={updateTheme}
+      {!embedded ? (
+        <SettingSection
+          title={t("Theme")}
+          description={t(
+            "Pick the colour palette and interface style. Each tile previews the theme it applies.",
+          )}
+        >
+          <div className="py-3.5">
+            <div className="dt-theme-shelf">
+              {themeChoices.map(({ value: id, label }) => (
+                <ThemePreviewCard
+                  key={id}
+                  theme={id}
+                  label={t(label)}
+                  selected={theme === id}
+                  onSelect={updateTheme}
+                />
+              ))}
+            </div>
+            <p className="mt-4 text-[12px] leading-relaxed text-[var(--muted-foreground)]">
+              {t("System follows the device's light or dark appearance.")}
+            </p>
+          </div>
+          {theme === "system" &&
+            (
+              [
+                {
+                  key: "light",
+                  title: studioCopy("system_light_title"),
+                  desc: studioCopy("system_light_desc"),
+                  value: systemLightTheme,
+                  onChange: updateSystemLightTheme,
+                },
+                {
+                  key: "dark",
+                  title: studioCopy("system_dark_title"),
+                  desc: studioCopy("system_dark_desc"),
+                  value: systemDarkTheme,
+                  onChange: updateSystemDarkTheme,
+                },
+              ] as const
+            ).map((pair) => (
+              <SettingRow
+                key={pair.key}
+                title={pair.title}
+                description={pair.desc}
+                control={
+                  <select
+                    aria-label={pair.title}
+                    value={pair.value}
+                    onChange={(event) => void pair.onChange(event.target.value as Theme)}
+                    className={selectClass}
+                  >
+                    {paletteOptions.map((option) => (
+                      <option
+                        key={option.id}
+                        value={option.id}
+                        className={selectOptionClass}
+                      >
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                }
               />
             ))}
-          </div>
-          <p className="mt-4 text-[12px] leading-relaxed text-[var(--muted-foreground)]">
-            {t("System follows the device's light or dark appearance.")}
-          </p>
-        </div>
-        {theme === "system" &&
-          (
+        </SettingSection>
+      ) : theme === "system" ? (
+        <SettingSection
+          title={t("System appearance")}
+          description={t("System follows the device's light or dark appearance.")}
+        >
+          {(
             [
               {
                 key: "light",
@@ -175,7 +230,8 @@ export default function AppearanceSettingsPage() {
               }
             />
           ))}
-      </SettingSection>
+        </SettingSection>
+      ) : null}
 
       <SettingSection
         title={t("Study companion")}

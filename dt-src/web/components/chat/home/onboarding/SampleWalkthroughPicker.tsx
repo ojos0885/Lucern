@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { recordBetaEvent } from '@/lib/beta-telemetry'
 import { readingCollectionRoute } from '@/lib/learning-routes'
@@ -75,6 +75,8 @@ interface Props {
   cognitiveBand?: CognitiveBand | null
   samplePacksOrder?: readonly string[] | null
   layout?: 'grid' | 'stack'
+  /** When true, clicking a sample pack installs and opens the reader directly in 1 click. */
+  directLaunch?: boolean
 }
 
 export function SampleWalkthroughPicker({
@@ -85,16 +87,30 @@ export function SampleWalkthroughPicker({
   cognitiveBand,
   samplePacksOrder,
   layout = 'grid',
+  directLaunch = false,
 }: Props) {
   const orderedIds = orderSamplePacks(cognitiveBand, samplePacksOrder)
   const { t } = useTranslation()
   const lang: Locale = language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
   const [selection, setSelection] = useState<Selection | null>(null)
+  const [launchingPack, setLaunchingPack] = useState<WalkthroughPackId | null>(null)
+  const [directLaunchError, setDirectLaunchError] = useState<WalkthroughPackId | null>(null)
   const pending = useRef<symbol | null>(null)
+  const mountedRef = useRef(true)
   const heading = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      pending.current = null
+    }
+  }, [])
   const headingId = useId()
   const chosen =
-    selection?.language === lang && selection.workspace === activeWorkspaceId() ? selection : null
+    !directLaunch && selection?.language === lang && selection.workspace === activeWorkspaceId()
+      ? selection
+      : null
   const id = chosen?.id
   const page = id ? workbooks[id][lang] : undefined
 
@@ -112,8 +128,13 @@ export function SampleWalkthroughPicker({
     const current: Selection = { id: pack, language: lang, workspace }
     const token = Symbol()
     pending.current = token
-    setSelection(current)
-    onPreviewChange?.(true)
+    if (directLaunch) {
+      setLaunchingPack(pack)
+      setDirectLaunchError(null)
+    } else {
+      setSelection(current)
+      onPreviewChange?.(true)
+    }
     if (testIdPrefix === 'wizard-sample') {
       void recordBetaEvent('onboarding_mode_selected', {
         statusCode: 'sample',
@@ -122,11 +143,25 @@ export function SampleWalkthroughPicker({
     }
     void installSamplePack(pack, lang, workspace)
       .then(result => {
-        if (pending.current !== token || workspace !== activeWorkspaceId()) return
+        if (!mountedRef.current || pending.current !== token || workspace !== activeWorkspaceId()) return
         let href = result.read_href
         if (!href && result.workspace_id && result.material_id) {
           const query = new URLSearchParams({ material: result.material_id, unit: '1' })
           href = readingCollectionRoute(result.workspace_id, '') + '?' + query
+        }
+        void recordBetaEvent('sample_pack_installed', {
+          statusCode: 'sample',
+          meta: { mode: 'sample', pack_id: pack, ui_language: lang },
+        })
+        if (directLaunch) {
+          setLaunchingPack(null)
+          const target = href || result.practice_href
+          if (target) {
+            onOpen(target)
+          } else {
+            setDirectLaunchError(pack)
+          }
+          return
         }
         setSelection({
           ...current,
@@ -134,30 +169,36 @@ export function SampleWalkthroughPicker({
           practiceHref: result.practice_href,
           failed: !href && !result.practice_href,
         })
-        void recordBetaEvent('sample_pack_installed', {
-          statusCode: 'sample',
-          meta: { mode: 'sample', pack_id: pack, ui_language: lang },
-        })
       })
       .catch(() => {
-        if (pending.current === token) setSelection({ ...current, failed: true })
+        if (!mountedRef.current || pending.current !== token) return
+        if (directLaunch) {
+          setLaunchingPack(null)
+          setDirectLaunchError(pack)
+          return
+        }
+        setSelection({ ...current, failed: true })
       })
   }
 
   if (!chosen || !page) {
     return (
+      <div className="space-y-2">
       <div
         data-testid={`${testIdPrefix}-panel`}
         className={layout === 'stack' ? 'grid gap-1.5' : 'grid gap-2.5 sm:grid-cols-3'}
       >
-        {orderedIds.map(pack => (
+        {orderedIds.map(pack => {
+          const isLaunching = directLaunch && launchingPack === pack
+          return (
           <button
             key={pack}
             type="button"
             data-liquid-control="button"
             data-testid={`${testIdPrefix}-install-${testIds[pack]}`}
+            disabled={directLaunch && launchingPack !== null}
             onClick={() => select(pack)}
-            className={`group flex w-full min-w-0 items-center gap-2.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] text-left transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--secondary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+            className={`group flex w-full min-w-0 items-center gap-2.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] text-left transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--secondary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-60 ${
               layout === 'stack' ? 'min-h-[48px] px-2.5 py-1.5' : 'min-h-[60px] p-2.5'
             }`}
           >
@@ -173,13 +214,31 @@ export function SampleWalkthroughPicker({
                 {t(teaserKeys[pack])}
               </span>
             </span>
-            <ArrowRight
-              size={14}
-              aria-hidden="true"
-              className="shrink-0 text-[var(--muted-foreground)] transition-transform duration-short ease-standard motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
-            />
+            {isLaunching ? (
+              <Loader2
+                size={14}
+                aria-hidden="true"
+                className="shrink-0 animate-spin text-[var(--primary)] motion-reduce:animate-none"
+              />
+            ) : (
+              <ArrowRight
+                size={14}
+                aria-hidden="true"
+                className="shrink-0 text-[var(--muted-foreground)] transition-transform duration-short ease-standard motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
+              />
+            )}
           </button>
-        ))}
+          )
+        })}
+      </div>
+      {directLaunch && directLaunchError && (
+        <div role="alert" className="flex items-center justify-end gap-2 text-xs text-[var(--muted-foreground)]">
+          <span>{t('samplePreview.saveFailed')}</span>
+          <Button type="button" size="sm" variant="ghost" onClick={() => select(directLaunchError)}>
+            {t('samplePreview.retry')}
+          </Button>
+        </div>
+      )}
       </div>
     )
   }

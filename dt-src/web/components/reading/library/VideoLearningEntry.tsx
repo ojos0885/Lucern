@@ -49,7 +49,7 @@ export default function VideoLearningEntry() {
         <div className="flex flex-wrap items-center gap-1.5">
           {desktopBrowserCapable && (
             <Link
-              href="/learning/video-browser"
+              href="/learning/reading/materials?view=video&tab=browser"
               className="inline-flex h-8 items-center rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-medium hover:bg-[var(--muted)]"
             >
               {videoText('browser_title')}

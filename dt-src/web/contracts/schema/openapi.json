@@ -5950,6 +5950,11 @@
             "title": "Extra New Today",
             "type": "integer"
           },
+          "fire_saved_reviews_7d": {
+            "default": 0,
+            "title": "Fire Saved Reviews 7D",
+            "type": "integer"
+          },
           "mistakes": {
             "title": "Mistakes",
             "type": "integer"
@@ -66744,6 +66749,11 @@
           "extra_new_today": {
             "default": 0,
             "title": "Extra New Today",
+            "type": "integer"
+          },
+          "fire_saved_reviews_7d": {
+            "default": 0,
+            "title": "Fire Saved Reviews 7D",
             "type": "integer"
           },
           "mistakes": {

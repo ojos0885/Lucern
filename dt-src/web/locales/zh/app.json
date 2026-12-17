@@ -13902,5 +13902,22 @@
   "video.jumpBackToMoment": "跳回视频原处",
   "video.multiPartBadge": "多P选集（{{count}}P）",
   "video.seriesEpisodesBadge": "课程分集（{{count}}）",
-  "video.slideFallbackQuote": "该视频片段板书核心推导"
+  "video.slideFallbackQuote": "该视频片段板书核心推导",
+  "About & Updates": "关于与更新",
+  "AI Models & Multimodal": "AI 模型与多模态",
+  "Course settings": "课程设置",
+  "Document Parsing Engines": "文档解析引擎",
+  "Geek & Advanced": "极客与高级选项",
+  "General & About": "常规与关于",
+  "Learning & Workspaces": "学习与工作区",
+  "Learning Preferences": "学习偏好",
+  "Learning Progress": "学习进度",
+  "Materials & Workspaces": "资料与工作区",
+  "Network & Proxy": "网络与代理",
+  "Privacy & Memory": "隐私与记忆",
+  "Study hours, mastery coverage, and review history across subjects": "查看各学科的累计学习时长、知识点掌握度与近期复习轨迹",
+  "System appearance": "系统外观配对",
+  "Voice & Multimodal": "语音与多模态",
+  "reviewWorkbench.hero.fireSavedPositive": "关联记忆联动近 7 天已替你省下 {{count}} 题重复复习",
+  "reviewWorkbench.hero.fireSavedZero": "关联记忆联动已就绪 — 攻克高阶题将自动替你省下前置基础题"
 }

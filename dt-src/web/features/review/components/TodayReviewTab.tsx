@@ -15,6 +15,7 @@ import {
   Loader2,
   Palmtree,
   ShieldCheck,
+  Sparkles,
   Wind,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -298,6 +299,18 @@ export function TodayReviewTab({
   const currentDesiredRetention =
     typeof summary?.desired_retention === "number" ? summary.desired_retention : 0.9;
   const isLowMaintenanceMode = currentDesiredRetention <= 0.78;
+  const fireSavedCount = Math.max(0, Number(summary?.fire_saved_reviews_7d ?? 0));
+  const showVacationBanner = Boolean(
+    !isFocusedStudySurface && (isVacationActive || needsVacationRamp),
+  );
+  const topBannerKind: "vacation" | "overdue" | "low_maintenance" | null =
+    showVacationBanner
+      ? "vacation"
+      : showTopOverdueRescue
+        ? "overdue"
+        : !isFocusedStudySurface && isLowMaintenanceMode
+          ? "low_maintenance"
+          : null;
 
   const handleSmoothOverdueFromTop = async (spreadDays: number) => {
     if (smoothingOverdueDays !== null || restarting15) return;
@@ -461,167 +474,160 @@ export function TodayReviewTab({
 
   return (
     <div className="space-y-4">
-      <GuidedDailyDirectorCard
-        subjectId={effectiveSubjectId}
-        workspaceId={scope === "*" ? undefined : scope}
-        compact
-        onPlanUpdated={onRefresh}
-      />
-
-      {!isFocusedStudySurface && (isVacationActive || needsVacationRamp) && (
-        <SemanticCallout
-          tone="warning"
-          data-testid="vacation-active-banner"
-          title={
-            isVacationActive
-              ? summary?.vacation_until
-                ? t("reviewWorkbench.vacation.activeBannerTitle", {
-                    until: summary.vacation_until,
-                    defaultValue: "休假缓冲保护中 · 至 {{until}}",
-                  })
-                : t("reviewWorkbench.vacation.activeBannerTitleNoDate", {
-                    defaultValue: "休假缓冲保护中",
-                  })
-              : t("reviewWorkbench.vacation.rampBannerTitle", {
-                  defaultValue: "休假已结束 · 可选 3–5 天平滑接回",
-                })
-          }
-          action={
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-testid="vacation-banner-resume-btn"
-                disabled={resumingVacation}
-                onClick={() => void handleResumeFromBanner()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
-              >
-                {resumingVacation ? (
-                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : (
-                  <ShieldCheck size={12} className="text-[var(--primary)]" aria-hidden="true" />
-                )}
-                <span>
-                  {t("reviewWorkbench.vacation.resumeRampBtn", {
-                    defaultValue: "提前复工 · 3–5 天平滑接回",
-                  })}
-                </span>
-              </button>
-              <button
-                type="button"
-                data-testid="vacation-banner-manage-btn"
-                onClick={() => setVacationSheetOpen(true)}
-                className="inline-flex h-8 items-center rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-muted hover:text-[var(--foreground)]"
-              >
-                {t("reviewWorkbench.vacation.manageBtn", {
-                  defaultValue: "调整缓冲",
-                })}
-              </button>
-            </div>
-          }
-        >
-          <p className="text-[12.5px] tabular-nums">
-            {isVacationActive
-              ? t("reviewWorkbench.vacation.activeBannerBody", {
-                  count: summary?.vacation_suppressed_due_count ?? 0,
-                  defaultValue:
-                    "已温和暂存 {{count}} 道到期复习，未篡改或冻结真实记忆曲线与掌握度。",
-                })
-              : t("reviewWorkbench.vacation.rampBannerBody", {
-                  defaultValue:
-                    "可将积累的待复习卡片温和分散至未来 3–5 天，避免单日集中爆发。",
-                })}
-            {isVacationActive && (summary?.vacation_daily_cap ?? 0) > 0
-              ? ` · ${t("reviewWorkbench.vacation.activeBannerCappedNote", {
-                  cap: summary?.vacation_daily_cap ?? 0,
-                  defaultValue: "轻量限流：每日最多 {{cap}} 题。",
-                })}`
-              : ""}
-          </p>
-        </SemanticCallout>
-      )}
-
-      {!isFocusedStudySurface && isLowMaintenanceMode && (
-        <SemanticCallout
-          tone="info"
-          data-testid="low-maintenance-active-banner"
-          title={t("closedLoop.lowMaintenanceBannerTitle", {
-            retention: Math.round(currentDesiredRetention * 100),
-          })}
-          action={
-            <button
-              type="button"
-              data-testid="low-maintenance-restore-btn"
-              disabled={togglingMaintenance || savingTarget}
-              onClick={() => void handleToggleLowMaintenance(false)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
+      {topBannerKind !== null && (
+        <div data-testid="today-top-banner-slot">
+          {topBannerKind === "vacation" ? (
+            <SemanticCallout
+              tone="warning"
+              data-testid="vacation-active-banner"
+              title={
+                isVacationActive
+                  ? summary?.vacation_until
+                    ? t("reviewWorkbench.vacation.activeBannerTitle", {
+                        until: summary.vacation_until,
+                        defaultValue: "休假缓冲保护中 · 至 {{until}}",
+                      })
+                    : t("reviewWorkbench.vacation.activeBannerTitleNoDate", {
+                        defaultValue: "休假缓冲保护中",
+                      })
+                  : t("reviewWorkbench.vacation.rampBannerTitle", {
+                      defaultValue: "休假已结束 · 可选 3–5 天平滑接回",
+                    })
+              }
+              action={
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="vacation-banner-resume-btn"
+                    disabled={resumingVacation}
+                    onClick={() => void handleResumeFromBanner()}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
+                  >
+                    {resumingVacation ? (
+                      <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    ) : (
+                      <ShieldCheck size={12} className="text-[var(--primary)]" aria-hidden="true" />
+                    )}
+                    <span>
+                      {t("reviewWorkbench.vacation.resumeRampBtn", {
+                        defaultValue: "提前复工 · 3–5 天平滑接回",
+                      })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="vacation-banner-manage-btn"
+                    onClick={() => setVacationSheetOpen(true)}
+                    className="inline-flex h-8 items-center rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-muted hover:text-[var(--foreground)]"
+                  >
+                    {t("reviewWorkbench.vacation.manageBtn", {
+                      defaultValue: "调整缓冲",
+                    })}
+                  </button>
+                </div>
+              }
             >
-              {togglingMaintenance ? (
-                <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              ) : (
-                <ShieldCheck size={12} className="text-[var(--primary)]" aria-hidden="true" />
-              )}
-              <span>{t("closedLoop.lowMaintenanceRestoreBtn")}</span>
-            </button>
-          }
-        >
-          <p className="text-[12.5px] text-[var(--muted-foreground)]">
-            {t("closedLoop.lowMaintenanceBannerBody")}
-          </p>
-        </SemanticCallout>
-      )}
-
-      {showTopOverdueRescue && (
-        <SemanticCallout
-          tone="warning"
-          data-testid="today-overdue-rescue-card"
-          title={t("r79.backlogAlertTitle", { count: overdueRescueCount })}
-          action={
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-testid="today-rescue-15-start-btn"
-                disabled={restarting15 || smoothingOverdueDays !== null || starting}
-                onClick={() => void handleGuiltFree15Restart()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-45"
-              >
-                {restarting15 ? (
-                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : (
-                  <Wind size={12} aria-hidden="true" />
-                )}
-                <span>{t("r79.guiltFree15RestartBtn")}</span>
-              </button>
-              <button
-                type="button"
-                data-testid="today-smooth-3d-btn"
-                disabled={restarting15 || smoothingOverdueDays !== null}
-                onClick={() => void handleSmoothOverdueFromTop(3)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-45"
-              >
-                {smoothingOverdueDays === 3 ? (
-                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : null}
-                <span>{t("r79.smooth3DaysBtn")}</span>
-              </button>
-              <button
-                type="button"
-                data-testid="today-smooth-5d-btn"
-                disabled={restarting15 || smoothingOverdueDays !== null}
-                onClick={() => void handleSmoothOverdueFromTop(5)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-45"
-              >
-                {smoothingOverdueDays === 5 ? (
-                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : null}
-                <span>{t("r79.smooth5DaysBtn")}</span>
-              </button>
-            </div>
-          }
-        >
-          <p className="text-[12.5px] text-[var(--muted-foreground)]">
-            {t("r79.backlogAlertSubtitle")}
-          </p>
-        </SemanticCallout>
+              <p className="text-[12.5px] tabular-nums">
+                {isVacationActive
+                  ? t("reviewWorkbench.vacation.activeBannerBody", {
+                      count: summary?.vacation_suppressed_due_count ?? 0,
+                      defaultValue:
+                        "已温和暂存 {{count}} 道到期复习，未篡改或冻结真实记忆曲线与掌握度。",
+                    })
+                  : t("reviewWorkbench.vacation.rampBannerBody", {
+                      defaultValue:
+                        "可将积累的待复习卡片温和分散至未来 3–5 天，避免单日集中爆发。",
+                    })}
+                {isVacationActive && (summary?.vacation_daily_cap ?? 0) > 0
+                  ? ` · ${t("reviewWorkbench.vacation.activeBannerCappedNote", {
+                      cap: summary?.vacation_daily_cap ?? 0,
+                      defaultValue: "轻量限流：每日最多 {{cap}} 题。",
+                    })}`
+                  : ""}
+              </p>
+            </SemanticCallout>
+          ) : topBannerKind === "overdue" ? (
+            <SemanticCallout
+              tone="warning"
+              data-testid="today-overdue-rescue-card"
+              title={t("r79.backlogAlertTitle", { count: overdueRescueCount })}
+              action={
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="today-rescue-15-start-btn"
+                    disabled={restarting15 || smoothingOverdueDays !== null || starting}
+                    onClick={() => void handleGuiltFree15Restart()}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-45"
+                  >
+                    {restarting15 ? (
+                      <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    ) : (
+                      <Wind size={12} aria-hidden="true" />
+                    )}
+                    <span>{t("r79.guiltFree15RestartBtn")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="today-smooth-3d-btn"
+                    disabled={restarting15 || smoothingOverdueDays !== null}
+                    onClick={() => void handleSmoothOverdueFromTop(3)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-45"
+                  >
+                    {smoothingOverdueDays === 3 ? (
+                      <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    ) : null}
+                    <span>{t("r79.smooth3DaysBtn")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="today-smooth-5d-btn"
+                    disabled={restarting15 || smoothingOverdueDays !== null}
+                    onClick={() => void handleSmoothOverdueFromTop(5)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-45"
+                  >
+                    {smoothingOverdueDays === 5 ? (
+                      <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    ) : null}
+                    <span>{t("r79.smooth5DaysBtn")}</span>
+                  </button>
+                </div>
+              }
+            >
+              <p className="text-[12.5px] text-[var(--muted-foreground)]">
+                {t("r79.backlogAlertSubtitle")}
+              </p>
+            </SemanticCallout>
+          ) : (
+            <SemanticCallout
+              tone="info"
+              data-testid="low-maintenance-active-banner"
+              title={t("closedLoop.lowMaintenanceBannerTitle", {
+                retention: Math.round(currentDesiredRetention * 100),
+              })}
+              action={
+                <button
+                  type="button"
+                  data-testid="low-maintenance-restore-btn"
+                  disabled={togglingMaintenance || savingTarget}
+                  onClick={() => void handleToggleLowMaintenance(false)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
+                >
+                  {togglingMaintenance ? (
+                    <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  ) : (
+                    <ShieldCheck size={12} className="text-[var(--primary)]" aria-hidden="true" />
+                  )}
+                  <span>{t("closedLoop.lowMaintenanceRestoreBtn")}</span>
+                </button>
+              }
+            >
+              <p className="text-[12.5px] text-[var(--muted-foreground)]">
+                {t("closedLoop.lowMaintenanceBannerBody")}
+              </p>
+            </SemanticCallout>
+          )}
+        </div>
       )}
 
       <section
@@ -742,6 +748,21 @@ export function TodayReviewTab({
 
             {summary && !isFocusedStudySurface && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div
+                  data-testid="review-fire-saved-pill"
+                  data-fire-saved={String(fireSavedCount)}
+                  className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-success/30 bg-success-surface px-2.5 py-1.5 text-[12.5px] text-[var(--success-foreground)]"
+                >
+                  <Sparkles size={13} className="shrink-0 text-[var(--success)]" aria-hidden="true" />
+                  <span className="font-medium tabular-nums">
+                    {fireSavedCount > 0
+                      ? t("reviewWorkbench.hero.fireSavedPositive", {
+                          count: fireSavedCount,
+                        })
+                      : t("reviewWorkbench.hero.fireSavedZero")}
+                  </span>
+                </div>
+
                 {summary.due > 0 && typeof summary.avg_retrievability === "number" && (
                   <div
                     data-testid="review-fsrs-forecast"
@@ -927,7 +948,7 @@ export function TodayReviewTab({
           </div>
 
           <div className="flex max-w-full flex-col items-stretch gap-2 xl:items-end">
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 data-testid="start-daily-learning-btn"
@@ -1140,6 +1161,13 @@ export function TodayReviewTab({
           )}
       </section>
 
+      <GuidedDailyDirectorCard
+        subjectId={effectiveSubjectId}
+        workspaceId={scope === "*" ? undefined : scope}
+        compact
+        onPlanUpdated={onRefresh}
+      />
+
       {stagedInbox && (
         <StagedInboxCallout
           visibleStagedItems={visibleStagedItems}
@@ -1252,7 +1280,7 @@ export function TodayReviewTab({
                 revision={revision}
                 totalCards={summary?.total ?? 0}
                 dueCount={isGentleNoDebtView ? 0 : (totalTodayDue ?? summary?.due ?? 0)}
-                hideBacklogRescue={showTopOverdueRescue}
+                hideBacklogRescue
                 onStartQuickContract={(limit) => onStart(scope, limit)}
                 onOpenAnkiImport={onOpenImport}
                 onChanged={(msg) => {

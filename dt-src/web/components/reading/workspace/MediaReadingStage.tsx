@@ -1818,7 +1818,7 @@ export function MediaReadingStage({
                 {material.source_url && (
                   <div className="flex items-center gap-2">
                     <Link
-                      href={`/learning/watching?tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`}
+                      href={`/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`}
                       className="inline-flex min-h-8 items-center rounded-lg bg-[var(--primary)] px-3 py-1 text-xs font-medium text-[var(--primary-foreground)] hover:opacity-90"
                     >
                       {t("Continue in Learning Browser")}

@@ -112,14 +112,19 @@ describe("WP-08 /chat Purification & 6-Core Settings Consolidation", () => {
       "/settings/general",
       "/settings/llm",
       "/settings/voice",
-      "/settings/knowledge",
-      "/settings/sync",
+      "/settings/starters",
+      "/settings/workspace",
+      "/settings/network",
       "/settings/data-migration",
       "/settings/about",
     ]);
+    expect(coreLinks.length).toBeLessThanOrEqual(8);
 
     const advancedDrawer = screen.getByTestId("settings-advanced-drawer");
     expect(advancedDrawer).not.toHaveAttribute("open");
+    expect(
+      within(advancedDrawer).getByRole("link", { name: /Document Parsing Engines/i }),
+    ).toHaveAttribute("href", "/settings/knowledge");
     const coreTexts = coreLinks.map((a) => a.textContent?.trim()).filter(Boolean);
     const advancedGroupHeaders = Array.from(advancedDrawer.querySelectorAll("p")).map((p) =>
       p.textContent?.trim(),

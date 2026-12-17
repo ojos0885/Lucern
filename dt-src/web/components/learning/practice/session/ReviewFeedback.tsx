@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import Markdown from '@/components/common/MarkdownRenderer'
 import { IsomorphicTransferCard } from '../IsomorphicTransferCard'
 import { TargetedMicroRemediationCard } from '../TargetedMicroRemediationCard'
@@ -39,14 +38,6 @@ const LazyTasteFeedbackPills = dynamic(
   () =>
     import('@/features/mistake-triage/components/TasteFeedbackPills').then(
       module => module.TasteFeedbackPills,
-    ),
-  { ssr: false },
-)
-
-const LazyWebAiRelayModal = dynamic(
-  () =>
-    import('@/features/mistake-triage/components/WebAiRelayModal').then(
-      module => module.WebAiRelayModal,
     ),
   { ssr: false },
 )
@@ -120,12 +111,7 @@ export function ReviewFeedback({
     (question?.assessment_modality as AssessmentModality | undefined) ??
     inferClientAssessmentModality(entry)
   const isStemSymbolic = effectiveModality === 'stem_symbolic'
-  const [relayOpen, setRelayOpen] = useState(false)
   const resolvedEntryId = entry.id ?? id
-  const parsedLocator =
-    entry.section_id && /^\d+$/.test(entry.section_id.trim())
-      ? Number.parseInt(entry.section_id.trim(), 10)
-      : null
   const parsedVideoTimestampSec = parseVideoTimestampSectionId(entry.section_id)
   const rawVideoTimestampHref =
     parsedVideoTimestampSec !== null
@@ -535,7 +521,6 @@ export function ReviewFeedback({
                 {t('Appeal saved — the original answer and verdict are kept.')}
               </p>
             )}
-
             {parsedVideoTimestampSec !== null && videoTimestampHref && (
               <Link
                 href={videoTimestampHref}
@@ -551,19 +536,6 @@ export function ReviewFeedback({
               </Link>
             )}
 
-            <button
-              type="button"
-              data-testid="review-open-web-ai-relay-btn"
-              onClick={() => setRelayOpen(true)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-            >
-              <Sparkles size={12.5} aria-hidden="true" />
-              <span>
-                {t('v1_1_triage.relay.openTriggerBtn', {
-                  defaultValue: '免 Key 网页 AI 接力',
-                })}
-              </span>
-            </button>
             <FeynmanTriggerButton testId="review-feynman-rubric-btn" detail={{ conceptTitle: entry.section_title?.trim() || (entry.question ? entry.question.trim().slice(0, 80) : t('feynmanRubric.defaultMistakeConcept')), conceptSummary: reference?.explanation || reference?.correct_answer || '', sourceContext: entry.question ?? '', entryId: Number.isFinite(resolvedEntryId) && resolvedEntryId > 0 ? resolvedEntryId : undefined, kcId: entry.knowledge_point_id || undefined, materialId: entry.material_id || undefined, workspaceId, entrySource: 'mistake_review' }} />
           </div>
 
@@ -640,20 +612,6 @@ export function ReviewFeedback({
           </div>
         )}
       </div>
-
-      {relayOpen && (
-        <LazyWebAiRelayModal
-          isOpen={relayOpen}
-          onClose={() => setRelayOpen(false)}
-          entryId={Number.isFinite(resolvedEntryId) && resolvedEntryId > 0 ? resolvedEntryId : null}
-          kcId={entry.knowledge_point_id ?? ''}
-          materialId={entry.material_id ?? ''}
-          locator={parsedLocator}
-          question={entry.question ?? ''}
-          userAnswer={answer}
-          workspaceId={workspaceId}
-        />
-      )}
     </>
   )
 }

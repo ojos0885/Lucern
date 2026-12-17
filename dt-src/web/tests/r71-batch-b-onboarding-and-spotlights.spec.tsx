@@ -7,6 +7,14 @@ import { resetAllFeatureSpotlights } from "@/lib/feature-spotlights";
 import DocumentParsingSettingsPage from "@/features/settings/sections/DocumentParsingSettingsSection";
 import * as exportApi from "@/lib/practice-export-api";
 
+const pushMock = vi.hoisted(() => vi.fn());
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock, replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => "/learning/reading/materials",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
@@ -112,9 +120,12 @@ describe("R71 Batch B · Day-1 Sample Packs, Spotlights & Parsing Scenarios", ()
     expect(screen.getByTestId("sample-pack-install-exam-cert")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("sample-pack-install-stem"));
-    expect(screen.getByRole("article").querySelector("mark")?.textContent).toMatch(/患病/);
     await waitFor(() => expect(installSpy).toHaveBeenCalledWith("stem_math", "zh", expect.any(String)));
-    fireEvent.click(await screen.findByTestId("sample-pack-open-reader"));
+    await waitFor(() =>
+      expect(pushMock).toHaveBeenCalledWith(
+        expect.stringContaining("/learning/reading/ws_sample_1?material=mat_sample_1&unit=1"),
+      ),
+    );
 
     expect(await screen.findByTestId("sample-pack-active-strip")).toBeTruthy();
     expect(screen.getByTestId("sample-pack-open-reader")).toBeTruthy();

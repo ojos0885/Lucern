@@ -344,7 +344,7 @@ export function MaterialFailure({
     <div className="m-auto max-w-prose p-8 text-center">
       <p className="font-medium">{t("Archived video")}</p>
       <p className="my-3 text-sm leading-6 text-[var(--muted-foreground)]">{t("Video playback for this source has been retired. Previously saved subtitles and notes are kept.")}</p>
-      <Link className="text-sm text-[var(--primary)] underline underline-offset-4" href="/learning/reading?video=1">{t("Study a YouTube video")}</Link>
+      <Link className="text-sm text-[var(--primary)] underline underline-offset-4" href="/learning/reading/materials?view=video">{t("Study a YouTube video")}</Link>
     </div>
   );
   return (
