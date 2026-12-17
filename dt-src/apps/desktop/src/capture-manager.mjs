@@ -52,6 +52,7 @@ export function createCaptureManager({
   navigateMainWindow = () => {},
   approveFile = () => {},
   recognizeFn = recognizeCapturedImage,
+  handoffDeliveryTimeoutMs = 1200,
   onError = () => {},
 } = {}) {
   let active = false;
@@ -63,9 +64,18 @@ export function createCaptureManager({
   let activePngBuffer = null;
   let activeCapturePayload = null;
   let pendingHandoff = null;
+  let cancelPendingHandoffDelivery = null;
   let listenersRegistered = false;
   let ipcCleanup = [];
   let disposed = false;
+
+  function clearPendingHandoffDelivery() {
+    if (typeof cancelPendingHandoffDelivery === 'function') {
+      const cancel = cancelPendingHandoffDelivery;
+      cancelPendingHandoffDelivery = null;
+      try { cancel(); } catch {}
+    }
+  }
 
   function releaseScreenCaptures() {
     displayCaptures.clear();
@@ -355,10 +365,9 @@ export function createCaptureManager({
         alreadyOnChat = Boolean(curUrl && new URL(curUrl).pathname === '/chat');
       } catch {}
 
-      try { navigateMainWindow('/chat'); } catch {}
-
       const deliverHandoff = () => {
-        const target = getTargetWebContents();
+        if (disposed) return;
+        const target = getTargetWebContents() ?? targetBeforeNav;
         if (target && !target.isDestroyed?.()) {
           try {
             target.send('desktop:capture-handoff', handoff);
@@ -366,21 +375,47 @@ export function createCaptureManager({
         }
       };
 
-      const targetNow = getTargetWebContents();
-      if (targetNow && !targetNow.isDestroyed?.()) {
-        if (!alreadyOnChat && typeof targetNow.once === 'function') {
-          let delivered = false;
-          const sendOnce = () => {
-            if (delivered) return;
-            delivered = true;
-            deliverHandoff();
-          };
-          targetNow.once('did-finish-load', sendOnce);
-          const fallbackTimer = setTimeout(sendOnce, 1200);
-          fallbackTimer.unref?.();
-        } else {
+      clearPendingHandoffDelivery();
+      if (targetBeforeNav && !targetBeforeNav.isDestroyed?.() && !alreadyOnChat && typeof targetBeforeNav.once === 'function') {
+        let delivered = false;
+        let fallbackTimer = null;
+        const cleanup = () => {
+          if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+          targetBeforeNav.removeListener?.('did-finish-load', sendOnce);
+          if (cancelPendingHandoffDelivery === cancelDelivery) {
+            cancelPendingHandoffDelivery = null;
+          }
+        };
+        const cancelDelivery = () => {
+          delivered = true;
+          cleanup();
+        };
+        const sendOnce = () => {
+          if (delivered) return;
+          delivered = true;
+          cleanup();
           deliverHandoff();
+        };
+        cancelPendingHandoffDelivery = cancelDelivery;
+        targetBeforeNav.once('did-finish-load', sendOnce);
+        let navigatedOk = false;
+        try {
+          navigatedOk = navigateMainWindow('/chat') !== false;
+        } catch {
+          navigatedOk = false;
         }
+        if (!navigatedOk) {
+          sendOnce();
+        } else if (!delivered) {
+          fallbackTimer = setTimeout(sendOnce, handoffDeliveryTimeoutMs);
+          fallbackTimer.unref?.();
+        }
+      } else {
+        try { navigateMainWindow('/chat'); } catch {}
+        deliverHandoff();
       }
       return { ok: true, savedPath: handoff.savedPath };
     });
@@ -425,6 +460,13 @@ export function createCaptureManager({
       if (!active || disposed) {
         releaseScreenCaptures();
         return { ok: false, reason: 'cancelled' };
+      }
+
+      const hasUsableSource = Array.isArray(sources) && sources.some(s => s?.thumbnail && !s.thumbnail.isEmpty?.());
+      if (!hasUsableSource) {
+        active = false;
+        releaseScreenCaptures();
+        return { ok: false, reason: 'no_screen_sources' };
       }
 
       const language = getLanguage();
@@ -543,6 +585,7 @@ export function createCaptureManager({
 
   function dispose() {
     disposed = true;
+    clearPendingHandoffDelivery();
     cancelActiveCapture();
     destroyResultWindow();
     pendingHandoff = null;

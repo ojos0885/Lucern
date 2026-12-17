@@ -374,6 +374,148 @@ test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) bef
   assert.equal(mockContents.listenerCount('did-finish-load'), 1);
 });
 
+test('createPdfHandoffBridge supersedes stale in-flight/navigating PDFs on rapid double-open and preserves unflushed cold-start queue across early consumePendingPdf', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-pdf-race-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+
+  const pdfA = path.join(dir, 'first.pdf');
+  const pdfB = path.join(dir, 'second.pdf');
+  const pdfC = path.join(dir, 'third.pdf');
+  await writeFile(pdfA, '%PDF-1.7\nA\n%%EOF', 'utf8');
+  await writeFile(pdfB, '%PDF-1.7\nB\n%%EOF', 'utf8');
+  await writeFile(pdfC, '%PDF-1.7\nC\n%%EOF', 'utf8');
+
+  // 1. Rapid B while A's navigation did-finish-load is still armed -> A must be cancelled, only B delivered
+  let loading = false;
+  let uploads = 0;
+  const sent = [];
+  const navigated = [];
+  const wc = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
+    isLoading: () => loading,
+    getURL: () => 'http://127.0.0.1:3782/chat',
+    send: (ch, payload) => sent.push({ ch, payload }),
+  });
+
+  const bridge = createPdfHandoffBridge({
+    getTargetWebContents: () => wc,
+    getBackendOrigin: () => 'http://127.0.0.1:8001',
+    handoffDeliveryTimeoutMs: 500,
+    getFetchImpl: () => async (url) => {
+      if (url.includes('/materials')) {
+        uploads += 1;
+        return { ok: true, status: 200, json: async () => ({ material_id: `mat_${uploads}`, title: `Doc ${uploads}` }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          workspaces: [{ workspace_id: `rw_${uploads}`, tabs: [{ material: { material_id: `mat_${uploads}` } }] }],
+        }),
+      };
+    },
+    navigateMainWindow: route => {
+      navigated.push(route);
+      loading = true;
+      return true;
+    },
+  });
+  bridge.attachWebContents(wc);
+
+  bridge.capturePdf(['Lucern.exe', pdfA]);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(navigated.length, 1);
+  assert.equal(wc.listenerCount('did-finish-load'), 2);
+
+  // User opens PDF B before A's navigation finishes loading -> A's armed delivery must be cancelled immediately!
+  bridge.capturePdf(['Lucern.exe', pdfB]);
+  assert.equal(wc.listenerCount('did-finish-load'), 1, 'superseded PDF A listener must be removed immediately');
+
+  loading = false;
+  wc.emit('did-finish-load');
+  await new Promise(r => setTimeout(r, 25));
+  loading = false;
+  wc.emit('did-finish-load');
+  await new Promise(r => setTimeout(r, 25));
+
+  assert.deepEqual(sent.map(s => s.payload.materialId), ['mat_2'], 'stale superseded PDF A must never be sent');
+  assert.equal(wc.listenerCount('did-finish-load'), 1);
+
+  // 2. Rapid C while B's upload is still awaiting network -> B's late upload result must NOT navigate or emit!
+  let resolveSlowUpload;
+  let uploadSeq = 0;
+  const sent2 = [];
+  const nav2 = [];
+  const wc2 = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
+    isLoading: () => false,
+    getURL: () => 'http://127.0.0.1:3782/chat',
+    send: (ch, payload) => sent2.push({ ch, payload }),
+  });
+  const bridge2 = createPdfHandoffBridge({
+    getTargetWebContents: () => wc2,
+    getBackendOrigin: () => 'http://127.0.0.1:8001',
+    handoffDeliveryTimeoutMs: 30,
+    getFetchImpl: () => async (url) => {
+      if (url.includes('/materials')) {
+        uploadSeq += 1;
+        const seq = uploadSeq;
+        if (seq === 1) {
+          await new Promise(r => { resolveSlowUpload = r; });
+        }
+        return { ok: true, status: 200, json: async () => ({ material_id: `slow_${seq}`, title: `Doc ${seq}` }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          workspaces: [{ workspace_id: `rw_s${uploadSeq}`, tabs: [{ material: { material_id: `slow_${uploadSeq}` } }] }],
+        }),
+      };
+    },
+    navigateMainWindow: route => { nav2.push(route); return true; },
+  });
+  bridge2.capturePdf(['Lucern.exe', pdfB]);
+  await new Promise(r => setTimeout(r, 10));
+  bridge2.capturePdf(['Lucern.exe', pdfC]);
+  resolveSlowUpload();
+  await new Promise(r => setTimeout(r, 60));
+  assert.deepEqual(nav2, ['/learning/reading/rw_s2?material=slow_2']);
+  assert.deepEqual(sent2.map(s => s.payload.materialId), ['slow_2']);
+
+  // 3. Cold-start early consumePendingPdf() before flush must NOT wipe queuedPdf or return raw un-imported object
+  let coldUploads = 0;
+  const coldSent = [];
+  const bridge3 = createPdfHandoffBridge({
+    getTargetWebContents: () => ({ isDestroyed: () => false, isLoading: () => true }),
+    getBackendOrigin: () => 'http://127.0.0.1:8001',
+    getFetchImpl: () => async (url) => {
+      if (url.includes('/materials')) {
+        coldUploads += 1;
+        return { ok: true, status: 200, json: async () => ({ material_id: 'cold_1', title: 'Cold' }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ workspaces: [{ workspace_id: 'rw_cold', tabs: [{ material: { material_id: 'cold_1' } }] }] }),
+      };
+    },
+  });
+  bridge3.capturePdf(['Lucern.exe', pdfA]);
+  assert.ok(bridge3.peekPendingPdf(), 'peekPendingPdf must report queued cold-start PDF');
+  assert.equal(bridge3.consumePendingPdf(), null, 'early consumePendingPdf must not swallow unflushed cold-start PDF');
+  const flushed = await bridge3.flushToTarget({
+    isDestroyed: () => false,
+    isLoading: () => false,
+    send: (ch, payload) => coldSent.push({ ch, payload }),
+  });
+  assert.equal(flushed, true);
+  assert.equal(coldUploads, 1);
+  assert.equal(coldSent.length, 1);
+  assert.equal(bridge3.consumePendingPdf().materialId, 'cold_1');
+  assert.equal(bridge3.consumePendingPdf(), null);
+});
+
 test('promoteSignedWindowsInstaller promotes direct *-Setup.exe and falls back to extracting SignPath .zip archives', async t => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-promote-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -411,4 +553,22 @@ test('promoteSignedWindowsInstaller promotes direct *-Setup.exe and falls back t
   const expectedPortableHash = await computeSha256(path.join(outDir, portableName));
   assert.ok(zipSums.includes(`${expectedSetupHash}  ${setupName}`));
   assert.ok(zipSums.includes(`${expectedPortableHash}  ${portableName}`));
+
+  // 3. Renamed single .exe inside SignPath ZIP + metaPath overwrites canonical Setup.exe without leaving duplicates
+  const signedRenamedDir = path.join(dir, 'signed-renamed');
+  const renamedStageDir = path.join(dir, 'renamed-stage');
+  await mkdir(signedRenamedDir, { recursive: true });
+  await mkdir(renamedStageDir, { recursive: true });
+  await writeFile(path.join(renamedStageDir, 'signed-artifact.exe'), 'SIGNED-RENAMED-EXE', 'utf8');
+  const renamedZip = path.join(signedRenamedDir, 'artifact.zip');
+  execFileSync(systemTar(), ['--format', 'zip', '-cf', renamedZip, '-C', renamedStageDir, 'signed-artifact.exe'], { stdio: 'inherit' });
+  const metaPath = path.join(dir, 'repack-meta.json');
+  await writeFile(metaPath, JSON.stringify({ installer: path.join(outDir, setupName) }), 'utf8');
+
+  const renamedRes = await promoteSignedWindowsInstaller({ signedDir: signedRenamedDir, outDir, metaPath });
+  assert.equal(path.basename(renamedRes.installer), setupName);
+  assert.equal(await readFile(path.join(outDir, setupName), 'utf8'), 'SIGNED-RENAMED-EXE');
+  assert.equal(await exists(path.join(outDir, 'signed-artifact.exe')), false, 'must overwrite canonical Setup.exe instead of leaving duplicate');
+  const renamedSums = await readFile(renamedRes.sha256Sums, 'utf8');
+  assert.ok(renamedSums.includes(`${await computeSha256(path.join(outDir, setupName))}  ${setupName}`));
 });

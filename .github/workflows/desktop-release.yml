@@ -330,7 +330,7 @@ jobs:
 
       - name: Promote signed Windows installer and refresh SHA256SUMS
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
-        run: node scripts/repack-signed-windows.mjs --promote-setup --signed-dir out/signed --out-dir out
+        run: node scripts/repack-signed-windows.mjs --promote-setup --signed-dir out/signed --out-dir out --meta out/signpath-inner/repack-meta.json
 
       - name: Attest the shipped desktop SBOM (attempt 1)
         id: attest_sbom_1

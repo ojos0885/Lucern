@@ -76,6 +76,7 @@ export interface PdfHandoffPayload {
   sizeBytes: number
   imported: boolean
   materialId: string | null
+  workspaceId?: string | null
   route: string
 }
 

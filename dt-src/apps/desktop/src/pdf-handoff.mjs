@@ -80,10 +80,20 @@ export function createPdfHandoffBridge({
 } = {}) {
   /** Unflushed PDF awaiting upload & navigation (cleared once flushed so did-finish-load never loops). */
   let queuedPdf = null;
-  /** Latest handoff payload retrievable by renderer via consumePendingPdf(). */
+  /** Latest flushed handoff payload retrievable by renderer via consumePendingPdf(). */
   let pendingConsumer = null;
   let importing = false;
+  let handoffGeneration = 0;
+  let cancelPendingDelivery = null;
   const attachedContents = new WeakSet();
+
+  function clearPendingDelivery() {
+    if (typeof cancelPendingDelivery === 'function') {
+      const cancel = cancelPendingDelivery;
+      cancelPendingDelivery = null;
+      try { cancel(); } catch {}
+    }
+  }
 
   async function resolveReadingWorkspaceId(backendOrigin, fetchImpl, materialId, title) {
     try {
@@ -190,6 +200,10 @@ export function createPdfHandoffBridge({
     importing = true;
     try {
       const importRes = await importPdfToReading(current);
+      // If a newer PDF superseded this one while uploading, discard stale result without navigating or sending.
+      if (current.generation !== handoffGeneration) {
+        return false;
+      }
       if (importRes.retryable) {
         // Backend wasn't ready yet; keep queued unless a newer PDF superseded it.
         if (!queuedPdf) queuedPdf = current;
@@ -206,13 +220,15 @@ export function createPdfHandoffBridge({
         route: importRes.route || '/learning/reading/materials',
       };
 
-      if (pendingConsumer?.capturedAt === current.capturedAt && pendingConsumer?.path === current.path) {
-        pendingConsumer = { ...current, ...payload };
-      }
+      pendingConsumer = payload;
 
       const deliverHandoff = () => {
-        const target = getTargetWebContents() ?? contents;
-        if (target && !target.isDestroyed?.()) {
+        if (current.generation !== handoffGeneration) return;
+        const latest = getTargetWebContents();
+        const target = latest && !latest.isDestroyed?.() && typeof latest.send === 'function'
+          ? latest
+          : contents;
+        if (target && !target.isDestroyed?.() && typeof target.send === 'function') {
           try {
             target.send('desktop:pdf-handoff', payload);
           } catch {}
@@ -231,20 +247,32 @@ export function createPdfHandoffBridge({
         } catch {}
       }
 
+      clearPendingDelivery();
       const waitForNavigation = shouldNavigate && !alreadyOnRoute && typeof contents.once === 'function';
       if (waitForNavigation) {
         let delivered = false;
         let fallbackTimer = null;
-        const sendOnce = () => {
-          if (delivered) return;
-          delivered = true;
+        const cleanup = () => {
           if (fallbackTimer) {
             clearTimeout(fallbackTimer);
             fallbackTimer = null;
           }
           contents.removeListener?.('did-finish-load', sendOnce);
+          if (cancelPendingDelivery === cancelDelivery) {
+            cancelPendingDelivery = null;
+          }
+        };
+        const cancelDelivery = () => {
+          delivered = true;
+          cleanup();
+        };
+        const sendOnce = () => {
+          if (delivered) return;
+          delivered = true;
+          cleanup();
           deliverHandoff();
         };
+        cancelPendingDelivery = cancelDelivery;
         contents.once('did-finish-load', sendOnce);
         let navigatedOk = false;
         try {
@@ -292,14 +320,17 @@ export function createPdfHandoffBridge({
     if (!info) return null;
 
     try { approvePdfFile(info.path); } catch {}
+    handoffGeneration += 1;
+    clearPendingDelivery();
     const entry = {
       path: info.path,
       fileName: info.fileName,
       sizeBytes: info.sizeBytes,
       capturedAt: Date.now(),
+      generation: handoffGeneration,
     };
     queuedPdf = entry;
-    pendingConsumer = entry;
+    pendingConsumer = null;
 
     try { focusWindow(); } catch {}
 
@@ -313,12 +344,11 @@ export function createPdfHandoffBridge({
   function consumePendingPdf() {
     const item = pendingConsumer;
     pendingConsumer = null;
-    queuedPdf = null;
     return item;
   }
 
   function peekPendingPdf() {
-    return pendingConsumer;
+    return queuedPdf ?? pendingConsumer;
   }
 
   return {

@@ -135,6 +135,26 @@
     });
   });
 
+  window.addEventListener('pointercancel', () => {
+    if (!dragging) return;
+    dragging = false;
+    if (activePointerId !== null) {
+      try { document.documentElement.releasePointerCapture?.(activePointerId); } catch {}
+      activePointerId = null;
+    }
+    selectionEl.hidden = true;
+    hintEl.hidden = false;
+    renderBackdrop();
+  });
+
+  window.addEventListener('resize', () => {
+    if (dragging) {
+      updateBox();
+    } else {
+      renderBackdrop();
+    }
+  });
+
   window.addEventListener('contextmenu', event => {
     event.preventDefault();
     window.captureOverlay?.cancel?.();

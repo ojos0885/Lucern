@@ -35,7 +35,9 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   const workspaceBat = path.join(runtimeHome, 'run.bat');
   const outsideSecret = path.join(outsideDir, 'secret.txt');
   const approvedPdf = path.join(outsideDir, 'textbook.pdf');
+  const disguisedPdf = path.join(outsideDir, 'disguised.pdf');
   const approvedPng = path.join(outsideDir, 'snip-capture.png');
+  const disguisedPng = path.join(outsideDir, 'disguised-exe.png');
   const emptyPng = path.join(outsideDir, 'empty-capture.png');
   const outsideExe = path.join(outsideDir, 'payload.exe');
 
@@ -46,7 +48,9 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   await writeFile(workspaceBat, '@echo off', 'utf8');
   await writeFile(outsideSecret, 'TOP SECRET', 'utf8');
   await writeFile(approvedPdf, '%PDF-1.7\ncontent', 'utf8');
+  await writeFile(disguisedPdf, 'plain text not a pdf', 'utf8');
   await writeFile(approvedPng, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]));
+  await writeFile(disguisedPng, 'MZ-fake-png-executable', 'utf8');
   await writeFile(emptyPng, '');
   await writeFile(outsideExe, 'MZ-outside', 'utf8');
   await writeFile(
@@ -79,11 +83,16 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   assert.equal(opened.length, 4);
   assert.equal(shown.length, 1);
 
-  // Rejects outside path, traversal, null bytes, device paths, UNC shares, NTFS ADS, trailing dots, relative paths
+  // Rejects outside path, traversal, control chars, device paths, UNC shares (incl. mixed-slash), DOS devices, ADS, trailing dots
   assert.equal(hasUnsafePathSyntax('C:\\foo\\..\\bar'), true);
   assert.equal(hasUnsafePathSyntax('\\\\.\\PhysicalDrive0'), true);
   assert.equal(hasUnsafePathSyntax('\\\\evil-smb.example\\share\\book.pdf'), true);
   assert.equal(hasUnsafePathSyntax('//evil-smb.example/share/book.pdf'), true);
+  assert.equal(hasUnsafePathSyntax('\\/evil-smb.example/share/book.pdf'), true);
+  assert.equal(hasUnsafePathSyntax('/\\evil-smb.example\\share\\book.pdf'), true);
+  assert.equal(hasUnsafePathSyntax('C:\\workspace\\CON.pdf'), true);
+  assert.equal(hasUnsafePathSyntax('C:\\workspace\\NUL'), true);
+  assert.equal(hasUnsafePathSyntax('C:\\workspace\\a\tb.pdf'), true);
   assert.equal(hasUnsafePathSyntax('C:\\workspace\\evil.exe::$DATA'), true);
   assert.equal(hasUnsafePathSyntax('C:\\workspace\\run.bat.'), true);
   assert.equal(hasUnsafePathSyntax('C:\\foo\0.pdf'), true);
@@ -104,7 +113,9 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   assert.equal(validatePdfHandoffPath(approvedPng).ok, false, 'validatePdfHandoffPath must stay strictly .pdf-only');
   assert.equal(validatePdfHandoffPath(approvedPng).reason, 'not_pdf_extension');
   assert.equal(guard.approveFile(approvedPdf), true);
+  assert.equal(guard.approveFile(disguisedPdf), false, 'approveFile must enforce %PDF- magic header for .pdf');
   assert.equal(guard.approveFile(approvedPng), true);
+  assert.equal(guard.approveFile(disguisedPng), false, 'approveFile must enforce 8-byte PNG signature for .png');
   assert.equal(guard.approveFile(emptyPng), false);
   assert.equal(guard.approveFile(outsideSecret), false);
   assert.equal(guard.approveFile(outsideExe), false);

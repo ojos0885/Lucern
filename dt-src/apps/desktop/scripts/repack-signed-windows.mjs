@@ -77,21 +77,32 @@ async function resolveSignedInnerBinaries(signedInnerDir, tarCommand) {
   }
 }
 
-export async function resolveSignedSetupInstaller(signedDir, tarCommand = systemTar()) {
+async function pickSetupExeInDir(dir) {
   const isSetupExe = name => name.toLowerCase().endsWith('-setup.exe');
-  let signedSetup = (await findFilesRecursive(signedDir, isSetupExe))[0] ?? null;
+  const setupMatches = (await findFilesRecursive(dir, isSetupExe)).sort();
+  if (setupMatches.length > 0) return setupMatches[0];
+  // Fallback: SignPath single-file signing may rename the output .exe without keeping the '-Setup.exe' suffix.
+  const exeMatches = (await findFilesRecursive(
+    dir,
+    name => name.toLowerCase().endsWith('.exe') && name.toLowerCase() !== 'uninstall lucern.exe',
+  )).sort();
+  return exeMatches.length === 1 ? exeMatches[0] : null;
+}
+
+export async function resolveSignedSetupInstaller(signedDir, tarCommand = systemTar()) {
+  let signedSetup = await pickSetupExeInDir(signedDir);
   let extractedDir = null;
 
   try {
     if (!signedSetup) {
       // SignPath may deliver a ZIP archive inside output-artifact-directory.
-      const zipFiles = await findFilesRecursive(signedDir, name => name.toLowerCase().endsWith('.zip'));
+      const zipFiles = (await findFilesRecursive(signedDir, name => name.toLowerCase().endsWith('.zip'))).sort();
       if (zipFiles.length > 0) {
         extractedDir = await mkdtemp(path.join(os.tmpdir(), 'lucern-signpath-setup-extract-'));
         for (const zipPath of zipFiles) {
           execFileSync(tarCommand, ['-xf', zipPath, '-C', extractedDir], { stdio: 'inherit' });
         }
-        signedSetup = (await findFilesRecursive(extractedDir, isSetupExe))[0] ?? null;
+        signedSetup = await pickSetupExeInDir(extractedDir);
       }
     }
 
@@ -114,20 +125,46 @@ export async function resolveSignedSetupInstaller(signedDir, tarCommand = system
 export async function promoteSignedWindowsInstaller({
   signedDir,
   outDir,
+  metaPath = '',
   tarCommand = systemTar(),
 } = {}) {
   const resolved = await resolveSignedSetupInstaller(signedDir, tarCommand);
   try {
-    const destSetup = path.join(outDir, path.basename(resolved.signedSetup));
+    let targetName = '';
+    if (metaPath) {
+      try {
+        const meta = JSON.parse(await readFile(metaPath, 'utf8'));
+        if (typeof meta?.installer === 'string' && meta.installer.trim()) {
+          targetName = path.basename(meta.installer.trim());
+        }
+      } catch {
+        // Fall back to existing outDir *-Setup.exe or signedSetup basename.
+      }
+    }
+    const existingEntries = await readdir(outDir, { withFileTypes: true });
+    if (!targetName) {
+      const existingSetups = existingEntries
+        .filter(e => e.isFile() && e.name.toLowerCase().endsWith('-setup.exe'))
+        .map(e => e.name)
+        .sort();
+      if (existingSetups.length === 1) {
+        targetName = existingSetups[0];
+      }
+    }
+    const destSetup = path.join(outDir, targetName || path.basename(resolved.signedSetup));
     await copyFile(resolved.signedSetup, destSetup);
     const outEntries = await readdir(outDir, { withFileTypes: true });
     const files = outEntries
-      .filter(e => e.isFile() && (
-        e.name.endsWith('-Setup.exe')
-        || e.name.endsWith('-Portable.zip')
-        || e.name.endsWith('.tar.gz')
-        || e.name.endsWith('.manifest.json')
-      ))
+      .filter(e => {
+        if (!e.isFile()) return false;
+        const lower = e.name.toLowerCase();
+        return (
+          lower.endsWith('-setup.exe')
+          || lower.endsWith('-portable.zip')
+          || lower.endsWith('.tar.gz')
+          || lower.endsWith('.manifest.json')
+        );
+      })
       .map(e => e.name)
       .sort()
       .map(name => path.join(outDir, name));
@@ -206,7 +243,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let promoteSetup = false;
   let signedDir = '';
   let outDir = path.resolve('out');
-  let metaPath = path.resolve('out/signpath-inner/repack-meta.json');
+  let metaPath = '';
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--promote-setup') promoteSetup = true;
     else if (argv[i] === '--signed-dir' && argv[i + 1]) signedDir = path.resolve(argv[++i]);
@@ -217,11 +254,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const result = await promoteSignedWindowsInstaller({
       signedDir: signedDir || path.resolve('out/signed'),
       outDir,
+      metaPath,
     });
     console.log(`[repack-signed-windows] Promoted ${path.basename(result.installer)} and refreshed SHA256SUMS.txt`);
   } else {
     const result = await repackSignedWindowsArtifacts({
-      metaPath,
+      metaPath: metaPath || path.resolve('out/signpath-inner/repack-meta.json'),
       signedInnerDir: signedDir || path.resolve('out/signed-inner'),
     });
     console.log(`[repack-signed-windows] Rebuilt ${path.basename(result.portable)} and ${path.basename(result.installer)}`);

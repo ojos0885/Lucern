@@ -160,6 +160,8 @@ test('popout window manager places first popout on secondary monitor, shares ses
   assert.equal(created[2].minimized, false);
 
   // Merge all closes all pop-outs, focuses main window, and navigates main window to active pop-out route
+  // Even when Date.now() does not advance (same millisecond), monotonic focusOrder guarantees open2 stays first!
+  assert.equal(manager.listPopouts()[0].id, open2.id);
   const merged = manager.mergeAllPopouts();
   assert.equal(merged.ok, true);
   assert.equal(merged.mergedCount, 2);
@@ -167,6 +169,22 @@ test('popout window manager places first popout on secondary monitor, shares ses
   assert.equal(manager.listPopouts().length, 0);
   assert.equal(mainFocused, 1);
   assert.deepEqual(mainNavigated, ['/learning/practice']);
+
+  // Verify same-millisecond focus ordering explicitly under frozen Date.now()
+  const realDateNow = Date.now;
+  Date.now = () => 1_700_000_000_000;
+  try {
+    const a = await manager.openPopout('/chat');
+    const b = await manager.openPopout('/learning/practice');
+    assert.equal(manager.listPopouts()[0].id, b.id);
+    manager.focusPopout(a.id);
+    assert.equal(manager.listPopouts()[0].id, a.id);
+    assert.equal(manager.focusPopout().id, a.id);
+    const mergedFrozen = manager.mergeAllPopouts({ navigateMain: false });
+    assert.equal(mergedFrozen.lastPath, '/chat');
+  } finally {
+    Date.now = realDateNow;
+  }
 
   manager.disposeAll();
 });

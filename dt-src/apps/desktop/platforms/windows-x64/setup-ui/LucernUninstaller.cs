@@ -317,6 +317,9 @@ namespace Lucern.Uninstaller
                 SafeDeleteFile(Path.Combine(rootDir, "active.json"));
                 SafeDeleteFile(Path.Combine(rootDir, "upgrade.json"));
                 SafeDeleteFile(Path.Combine(rootDir, "window-bounds.json"));
+                SafeDeleteFile(Path.Combine(rootDir, "popout-bounds.json"));
+                SafeDeleteFile(Path.Combine(rootDir, "desktop-os-config.json"));
+                SafeDeleteFile(Path.Combine(rootDir, "content-zoom.json"));
                 SafeRemoveEmptyDir(rootDir);
             }
         }

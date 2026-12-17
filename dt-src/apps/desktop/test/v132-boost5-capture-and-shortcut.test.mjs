@@ -489,6 +489,98 @@ test('capture-manager re-applies result widget bounds on negative-coordinate sec
   mgr.dispose();
 });
 
+test('capture-manager fails closed on zero screen sources and cleans up send-to-lucern did-finish-load listener/timer cleanly', async () => {
+  const overlayJsPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/capture-overlay.js');
+  const overlayJs = await readFile(overlayJsPath, 'utf8');
+  assert.match(overlayJs, /addEventListener\(\s*['"]resize['"]/);
+  assert.match(overlayJs, /addEventListener\(\s*['"]pointercancel['"]/);
+
+  // 1. Zero screen sources must NOT trap the user in a blank fullscreen overlay
+  let overlayConstructed = 0;
+  class CountingWindow extends EventEmitter {
+    constructor(opts) {
+      super();
+      overlayConstructed += 1;
+      this.opts = opts;
+      this.destroyed = false;
+      this.webContents = { send: () => {}, setWindowOpenHandler: () => {}, isDestroyed: () => this.destroyed };
+    }
+    setMenu() {}
+    setBounds() {}
+    setAlwaysOnTop() {}
+    async loadFile() {}
+    show() {}
+    focus() {}
+    isDestroyed() { return this.destroyed; }
+    destroy() { this.destroyed = true; this.emit('closed'); }
+  }
+  const emptyMgr = createCaptureManager({
+    BrowserWindow: CountingWindow,
+    screen: { getAllDisplays: () => [{ id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 }, scaleFactor: 1 }] },
+    desktopCapturer: { getSources: async () => [] },
+    ipcMain: { on: () => {}, removeListener: () => {}, handle: () => {}, removeHandler: () => {} },
+  });
+  const emptyRes = await emptyMgr.startCapture();
+  assert.equal(emptyRes.ok, false);
+  assert.equal(emptyRes.reason, 'no_screen_sources');
+  assert.equal(overlayConstructed, 0);
+  assert.equal(emptyMgr.stats().active, false);
+  emptyMgr.dispose();
+
+  // 2. send-to-lucern registers did-finish-load BEFORE navigateMainWindow and cleans listener on fallback timer
+  const ipcHandlers = new Map();
+  const sent = [];
+  let listenerCountAtNav = -1;
+  const targetWc = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
+    getURL: () => 'http://127.0.0.1:3782/learning/reading/rw_1',
+    send: (ch, payload) => sent.push({ ch, payload }),
+  });
+  const fakePng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+  const created = [];
+  class MockWin extends CountingWindow {
+    constructor(opts) {
+      super(opts);
+      created.push(this);
+    }
+  }
+  const mgr = createCaptureManager({
+    BrowserWindow: MockWin,
+    screen: {
+      getAllDisplays: () => [{ id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1040 }, scaleFactor: 1 }],
+      getCursorScreenPoint: () => ({ x: 10, y: 10 }),
+      getDisplayNearestPoint: () => ({ id: 1 }),
+    },
+    desktopCapturer: {
+      getSources: async () => [{ display_id: '1', thumbnail: { getSize: () => ({ width: 1920, height: 1080 }), crop: () => ({ toPNG: () => fakePng }) } }],
+    },
+    ipcMain: {
+      on: () => {},
+      removeListener: () => {},
+      handle: (ch, fn) => ipcHandlers.set(ch, fn),
+      removeHandler: ch => ipcHandlers.delete(ch),
+    },
+    getTargetWebContents: () => targetWc,
+    navigateMainWindow: () => {
+      listenerCountAtNav = targetWc.listenerCount('did-finish-load');
+      return true;
+    },
+    handoffDeliveryTimeoutMs: 30,
+    recognizeFn: async () => ({ ok: true, coreLatex: 'x=1', latex: '$x=1$', fallback: false, savedPath: '' }),
+  });
+
+  await mgr.startCapture();
+  await mgr.handleSelectionPayload({ displayId: 1, rect: { x: 10, y: 10, width: 100, height: 60 } });
+  const resultWin = created[1];
+  await ipcHandlers.get('capture-result:send-to-lucern')({ sender: resultWin.webContents }, { latex: '$x=1$', coreLatex: 'x=1' });
+  assert.equal(listenerCountAtNav, 1, 'did-finish-load listener must be registered BEFORE navigateMainWindow');
+  assert.equal(sent.length, 0, 'must wait for did-finish-load or fallback timer');
+  await new Promise(r => setTimeout(r, 60));
+  assert.equal(sent.length, 1);
+  assert.equal(targetWc.listenerCount('did-finish-load'), 0, 'fallback timer must clean up did-finish-load listener');
+  mgr.dispose();
+});
+
 test('idle desktop-os controllers stay far below the 25 MB memory redline', () => {
   const heapBefore = process.memoryUsage().heapUsed;
   const shortcutMgr = createCaptureShortcutManager({ globalShortcut: { register: () => true, unregister: () => {}, isRegistered: () => false } });

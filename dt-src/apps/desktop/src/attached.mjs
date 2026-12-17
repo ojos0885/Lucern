@@ -774,6 +774,7 @@ if (!app.requestSingleInstanceLock()) {
     const prefs = await appearance();
     nativeTheme.themeSource = resolveNativeThemeSource(prefs.theme);
     const palette = resolveDesktopThemePalette(prefs, nativeTheme.shouldUseDarkColors);
+    let currentBg = palette.bg;
     const interfaceDir = path.join(home, 'data/user/settings');
     watchAppearance = () => { try {
       if (interfaceWatcher) return;
@@ -786,6 +787,8 @@ if (!app.requestSingleInstanceLock()) {
           const nextSrc = resolveNativeThemeSource(next.theme);
           if (nativeTheme.themeSource !== nextSrc) nativeTheme.themeSource = nextSrc;
           const nextPal = resolveDesktopThemePalette(next, nativeTheme.shouldUseDarkColors);
+          currentBg = nextPal.bg;
+          choices?.refresh();
           if (window && !window.isDestroyed()) window.setBackgroundColor(nextPal.bg);
         }, 150);
       });
@@ -878,7 +881,7 @@ if (!app.requestSingleInstanceLock()) {
           return '/chat';
         }
       },
-      getBackgroundColor: () => palette.bg,
+      getBackgroundColor: () => currentBg,
       focusMainWindow: focusAttachedMainWindow,
       navigateMainWindow: navigateMainRoute,
       onAttachWebContents: (popContents, popWin) => {

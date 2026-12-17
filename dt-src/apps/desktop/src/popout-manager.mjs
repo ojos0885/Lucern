@@ -135,9 +135,15 @@ export function createPopoutManager({
   maxPopouts = MAX_POPOUT_WINDOWS,
 } = {}) {
   let nextId = 1;
-  /** @type {Map<string, { id: string, window: any, path: string, createdAt: number, lastFocusedAt: number }>} */
+  let focusSeq = 0;
+  /** @type {Map<string, { id: string, window: any, path: string, createdAt: number, lastFocusedAt: number, focusOrder: number }>} */
   const popouts = new Map();
   let disposed = false;
+
+  function markFocused(entry) {
+    entry.lastFocusedAt = Date.now();
+    entry.focusOrder = ++focusSeq;
+  }
 
   function pruneDestroyed() {
     for (const [id, entry] of popouts) {
@@ -176,7 +182,7 @@ export function createPopoutManager({
   function listPopouts() {
     pruneDestroyed();
     return [...popouts.values()]
-      .sort((a, b) => b.lastFocusedAt - a.lastFocusedAt)
+      .sort((a, b) => b.focusOrder - a.focusOrder)
       .map(entry => ({
         id: entry.id,
         path: currentRouteOf(entry.window, entry.path),
@@ -190,7 +196,7 @@ export function createPopoutManager({
     if (entry.window.isMinimized?.()) entry.window.restore?.();
     if (typeof entry.window.show === 'function') entry.window.show();
     if (typeof entry.window.focus === 'function') entry.window.focus();
-    entry.lastFocusedAt = Date.now();
+    markFocused(entry);
     return true;
   }
 
@@ -201,7 +207,7 @@ export function createPopoutManager({
     }
     const target = id && popouts.has(id)
       ? popouts.get(id)
-      : [...popouts.values()].sort((a, b) => b.lastFocusedAt - a.lastFocusedAt)[0];
+      : [...popouts.values()].sort((a, b) => b.focusOrder - a.focusOrder)[0];
     const focused = focusEntry(target);
     return { ok: focused, focused, id: target?.id ?? null, count: popouts.size };
   }
@@ -227,7 +233,7 @@ export function createPopoutManager({
 
     // Enforce bounded pop-out window count to preserve memory redline (< 50 MB / popout)
     if (popouts.size >= maxPopouts) {
-      const oldest = [...popouts.values()].sort((a, b) => a.lastFocusedAt - b.lastFocusedAt)[0];
+      const oldest = [...popouts.values()].sort((a, b) => a.focusOrder - b.focusOrder)[0];
       if (oldest && !oldest.window.isDestroyed?.()) {
         const t0 = performance.now();
         try {
@@ -304,6 +310,7 @@ export function createPopoutManager({
       path: target.path,
       createdAt: Date.now(),
       lastFocusedAt: Date.now(),
+      focusOrder: ++focusSeq,
     };
     popouts.set(id, entry);
 
@@ -312,7 +319,7 @@ export function createPopoutManager({
     }
 
     popWin.on('focus', () => {
-      entry.lastFocusedAt = Date.now();
+      markFocused(entry);
       if (!popWin.isDestroyed?.() && !popWin.webContents?.isDestroyed?.()) {
         popWin.webContents.send?.('desktop:window-focus');
       }
@@ -355,7 +362,7 @@ export function createPopoutManager({
 
   function mergeAllPopouts({ navigateMain = true } = {}) {
     pruneDestroyed();
-    const sorted = [...popouts.values()].sort((a, b) => b.lastFocusedAt - a.lastFocusedAt);
+    const sorted = [...popouts.values()].sort((a, b) => b.focusOrder - a.focusOrder);
     const mergedCount = sorted.length;
     const lastPath = sorted[0] ? currentRouteOf(sorted[0].window, sorted[0].path) : null;
 

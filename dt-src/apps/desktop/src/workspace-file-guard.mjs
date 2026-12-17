@@ -27,16 +27,18 @@ function getNodeSqlite() {
 }
 
 const DEFAULT_MAX_PDF_BYTES = 200 * 1024 * 1024; // 200 MiB (matches backend MAX_BOOK_BYTES)
-const APPROVED_FILE_EXTENSIONS = new Set(['.pdf', '.png']);
+const DEFAULT_MAX_PNG_BYTES = 50 * 1024 * 1024; // 50 MiB max approved capture screenshot
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const WIN32_RESERVED_DEVICE_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 
 export const BLOCKED_OPEN_EXTENSIONS = new Set([
-  '.exe', '.bat', '.cmd', '.com', '.msi', '.msp', '.msu',
+  '.exe', '.bat', '.cmd', '.com', '.msi', '.msp', '.msu', '.msix', '.appx',
   '.ps1', '.psm1', '.psd1', '.vbs', '.vbe', '.js', '.jse',
-  '.wsf', '.wsh', '.scr', '.pif', '.cpl', '.msc', '.hta',
+  '.wsf', '.wsh', '.scr', '.pif', '.cpl', '.msc', '.hta', '.chm', '.diagcab',
   '.lnk', '.url', '.reg', '.dll', '.sys', '.drv', '.ocx',
   '.sh', '.bash', '.zsh', '.command', '.app', '.dmg', '.pkg',
-  '.jar', '.jnlp', '.py', '.pyc', '.rb', '.pl', '.php',
-  '.inf', '.scf', '.settingcontent-ms', '.appref-ms',
+  '.jar', '.jnlp', '.py', '.pyw', '.pyc', '.rb', '.pl', '.php',
+  '.inf', '.scf', '.settingcontent-ms', '.appref-ms', '.library-ms', '.searchconnector-ms',
 ]);
 
 function normalizeComparePath(rawPath, platform = process.platform) {
@@ -51,18 +53,21 @@ export function hasUnsafePathSyntax(rawPath) {
   if (typeof rawPath !== 'string') return true;
   const trimmed = rawPath.trim();
   if (!trimmed || trimmed.length > 4096) return true;
-  if (/[\0\r\n]/.test(trimmed)) return true;
-  // Block Windows Win32 device namespace prefixes (\\.\, \\?\) AND UNC/SMB shares (\\server\share, //server/share)
-  if (/^\\\\/.test(trimmed) || /^\/\//.test(trimmed)) return true;
+  // Block ASCII control characters (null bytes, CR, LF, tabs, escape sequences)
+  if (/[\x00-\x1f\x7f]/.test(trimmed)) return true;
+  // Block Windows Win32 device namespace prefixes (\\.\, \\?\) AND UNC/SMB shares (\\, //, \/, /\)
+  if (/^[\\/]{2}/.test(trimmed)) return true;
   // Block Windows NTFS Alternate Data Streams (any ':' after an optional drive-letter prefix like C:)
   const afterDrive = /^[A-Za-z]:/.test(trimmed) ? trimmed.slice(2) : trimmed;
   if (afterDrive.includes(':')) return true;
-  // Reject explicit traversal segments and trailing-dot/space Win32 extension-spoofing segments
+  // Reject explicit traversal segments, trailing-dot/space Win32 spoofing, and Win32 reserved device names
   const segments = trimmed.split(/[\\/]+/);
   for (let i = 0; i < segments.length; i += 1) {
     const seg = segments[i];
     if (seg === '..') return true;
-    if (i > 0 && seg && seg !== '.' && /[.\s]$/.test(seg)) return true;
+    if (i > 0 && seg && seg !== '.' && (/[.\s]$/.test(seg) || WIN32_RESERVED_DEVICE_RE.test(seg))) {
+      return true;
+    }
   }
   return false;
 }
@@ -268,6 +273,48 @@ export function validatePdfHandoffPath(rawPath, options = {}) {
   };
 }
 
+function resolveRealOrAncestor(rawPath, fsOps) {
+  const normalized = path.resolve(rawPath);
+  try {
+    return fsOps.realpathSync(normalized);
+  } catch {
+    // Walk up to the closest existing ancestor and resolve symlinks there before re-attaching tail segments.
+    let current = normalized;
+    const tail = [];
+    while (true) {
+      const parent = path.dirname(current);
+      if (!parent || parent === current) return normalized;
+      tail.unshift(path.basename(current));
+      current = parent;
+      try {
+        const realAncestor = fsOps.realpathSync(current);
+        return path.join(realAncestor, ...tail);
+      } catch {
+        // Keep walking up.
+      }
+    }
+  }
+}
+
+function hasValidPngSignature(filePath, fsOps) {
+  if (typeof fsOps.openSync !== 'function' || typeof fsOps.readSync !== 'function' || typeof fsOps.closeSync !== 'function') {
+    return false;
+  }
+  let fd;
+  try {
+    fd = fsOps.openSync(filePath, 'r');
+    const header = Buffer.alloc(PNG_MAGIC.length);
+    const bytesRead = fsOps.readSync(fd, header, 0, PNG_MAGIC.length, 0);
+    return bytesRead === PNG_MAGIC.length && header.equals(PNG_MAGIC);
+  } catch {
+    return false;
+  } finally {
+    if (fd !== undefined) {
+      try { fsOps.closeSync(fd); } catch {}
+    }
+  }
+}
+
 /**
  * Create a scoped workspace filesystem guard for `shell.openPath` and `shell.showItemInFolder`.
  */
@@ -290,14 +337,7 @@ export function createWorkspaceFileGuard({
     for (const candidate of rawList) {
       if (typeof candidate !== 'string' || !candidate.trim() || hasUnsafePathSyntax(candidate)) continue;
       if (!path.isAbsolute(candidate.trim())) continue;
-      let real;
-      try {
-        real = fsOps.realpathSync(candidate.trim());
-      } catch {
-        // Directory may not yet exist on disk (e.g. logs before first error); fall back to normalized path
-        // only when its closest existing ancestor has no symlink escape mismatch.
-        real = path.resolve(candidate.trim());
-      }
+      const real = resolveRealOrAncestor(candidate.trim(), fsOps);
       const key = normalizeComparePath(real, platform);
       if (!seen.has(key)) {
         seen.add(key);
@@ -314,25 +354,32 @@ export function createWorkspaceFileGuard({
       return false;
     }
     const rawExt = path.extname(cleaned).toLowerCase();
-    if (!APPROVED_FILE_EXTENSIONS.has(rawExt) || BLOCKED_OPEN_EXTENSIONS.has(rawExt)) {
-      return false;
-    }
-
     let realPath;
-    let stat;
-    try {
-      fsOps.lstatSync(cleaned);
-      realPath = fsOps.realpathSync(cleaned);
-      stat = fsOps.statSync(realPath);
-    } catch {
-      return false;
-    }
 
-    if (!stat.isFile() || stat.size <= 0 || stat.size > DEFAULT_MAX_PDF_BYTES) {
-      return false;
-    }
-    const realExt = path.extname(realPath).toLowerCase();
-    if (realExt !== rawExt || !APPROVED_FILE_EXTENSIONS.has(realExt) || BLOCKED_OPEN_EXTENSIONS.has(realExt)) {
+    if (rawExt === '.pdf') {
+      const checked = validatePdfHandoffPath(cleaned, { fsOps });
+      if (!checked.ok) return false;
+      realPath = checked.path;
+    } else if (rawExt === '.png') {
+      let stat;
+      try {
+        fsOps.lstatSync(cleaned);
+        realPath = fsOps.realpathSync(cleaned);
+        stat = fsOps.statSync(realPath);
+      } catch {
+        return false;
+      }
+      if (!stat.isFile() || stat.size < PNG_MAGIC.length || stat.size > DEFAULT_MAX_PNG_BYTES) {
+        return false;
+      }
+      const realExt = path.extname(realPath).toLowerCase();
+      if (realExt !== '.png' || BLOCKED_OPEN_EXTENSIONS.has(realExt)) {
+        return false;
+      }
+      if (!hasValidPngSignature(realPath, fsOps)) {
+        return false;
+      }
+    } else {
       return false;
     }
 
