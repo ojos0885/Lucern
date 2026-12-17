@@ -49,6 +49,7 @@ export interface WhiteboardSubtitleBarProps {
   language?: "zh" | "en";
   paceMode?: WhiteboardPaceMode;
   onPaceModeChange?: (mode: WhiteboardPaceMode) => void;
+  hidePaceModeControl?: boolean;
   dataSaverMode?: boolean;
   pausedByInterrupt?: boolean;
   pauseSignal?: number;
@@ -271,6 +272,7 @@ export function WhiteboardSubtitleBar({
   language = "zh",
   paceMode: controlledPaceMode,
   onPaceModeChange,
+  hidePaceModeControl = false,
   dataSaverMode: dataSaverModeProp,
   pausedByInterrupt = false,
   pauseSignal,
@@ -1814,35 +1816,37 @@ export function WhiteboardSubtitleBar({
                 </span>
               ) : null}
 
-              <div
-                role="group"
-                data-testid="wb-pace-mode-group"
-                aria-label={t("whiteboard.paceGroupAria", {
-                  defaultValue: "Narration pace",
-                })}
-                className="inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5"
-              >
-                {paceModeOptions.map(({ mode, label, ariaLabel }) => {
-                  const active = activePaceMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      data-testid={`wb-pace-mode-${mode}`}
-                      aria-pressed={active}
-                      aria-label={ariaLabel}
-                      onClick={() => handleSelectPaceMode(mode)}
-                      className={`rounded-full px-2 py-0.5 text-[12px] font-medium transition-colors ${
-                        active
-                          ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                          : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
+              {!hidePaceModeControl ? (
+                <div
+                  role="group"
+                  data-testid="wb-pace-mode-group"
+                  aria-label={t("whiteboard.paceGroupAria", {
+                    defaultValue: "Narration pace",
+                  })}
+                  className="inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5"
+                >
+                  {paceModeOptions.map(({ mode, label, ariaLabel }) => {
+                    const active = activePaceMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        data-testid={`wb-pace-mode-${mode}`}
+                        aria-pressed={active}
+                        aria-label={ariaLabel}
+                        onClick={() => handleSelectPaceMode(mode)}
+                        className={`rounded-full px-2 py-0.5 text-[12px] font-medium transition-colors ${
+                          active
+                            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
 
               <div
                 role="group"

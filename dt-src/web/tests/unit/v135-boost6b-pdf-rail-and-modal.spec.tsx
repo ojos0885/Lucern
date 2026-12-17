@@ -1260,4 +1260,54 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     expect(loadPageExcerpt).toHaveBeenCalledTimes(1);
     expect(loadPageExcerpt).not.toHaveBeenCalledWith("mat_calc_002", 43, expect.anything());
   });
+
+  it("renders GFM markdown tables and KaTeX in frame tabs, passes paceMode to subtitle slot, and supports hidden duplicate pace bar", () => {
+    inlineMathControl.useReal = true;
+    const base = makeSampleLecture();
+    const tableLecture = makeSampleLecture({
+      frames: [
+        {
+          ...base.frames[0],
+          keypoint_zh: "用定义求 $f'(x)$ 符号表",
+          blocks: [
+            {
+              id: "cf1_tbl",
+              kind: "board_markdown",
+              markdown:
+                "| 区间 | $f'(x)$ | 单调性 |\n|:---:|:---:|:---:|\n| $(-\\infty, -1)$ | $+$ | 递增 |\n| $(-1, 1)$ | $-$ | 递减 |",
+              tone: "neutral",
+            },
+          ],
+        },
+        base.frames[1],
+      ],
+    });
+    const seenPaceModes: string[] = [];
+    render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={tableLecture}
+        language="zh"
+        renderSubtitleBar={({ frameIndex, totalFrames, paceMode }) => {
+          seenPaceModes.push(`${frameIndex}/${totalFrames}:${paceMode}`);
+          return <div data-testid="slot-pace-sync">{`${frameIndex}/${totalFrames}:${paceMode}`}</div>;
+        }}
+      />,
+    );
+
+    const board = screen.getByTestId("custom-lecture-board-cf1_tbl");
+    expect(board.querySelector("table")).not.toBeNull();
+    expect(board.querySelectorAll("thead th").length).toBe(3);
+    expect(board.querySelectorAll("tbody tr").length).toBe(2);
+    expect(board.textContent).not.toContain(":---:");
+
+    const tab1 = screen.getByTestId("custom-lecture-frame-tab-1");
+    expect(tab1.querySelector(".katex")).not.toBeNull();
+    expect(tab1.textContent).not.toContain("$f'(x)$");
+
+    expect(screen.getByTestId("slot-pace-sync")).toHaveTextContent("1/2:standard");
+    expect(seenPaceModes[seenPaceModes.length - 1]).toBe("1/2:standard");
+  });
 });

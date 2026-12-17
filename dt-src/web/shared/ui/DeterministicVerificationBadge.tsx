@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState, type CSSProperties } from "react";
+import { InlineMathText } from "./InlineMathText";
 import {
   AlertTriangle,
   Atom,
@@ -251,6 +252,18 @@ export interface DeterministicVerificationBadgeProps {
   className?: string;
 }
 
+function formatBadgeQuantityValue(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (trimmed.includes("$") || trimmed.includes("\\(") || trimmed.includes("\\[")) {
+    return trimmed;
+  }
+  if (/\\[A-Za-z]+|\^\{|_\{/.test(trimmed)) {
+    return `$${trimmed}$`;
+  }
+  return trimmed;
+}
+
 export function DeterministicVerificationBadge({
   subjectId,
   surface,
@@ -404,7 +417,7 @@ export function DeterministicVerificationBadge({
           role="region"
           aria-label={`${subjectLabel} ${engineLabel}`}
           data-testid="deterministic-verification-details"
-          className="mt-2 space-y-2.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-3 text-xs text-[var(--foreground)]"
+          className="mt-2 max-w-[min(92vw,540px)] space-y-2.5 overflow-x-auto rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-3 text-xs text-[var(--foreground)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -432,24 +445,36 @@ export function DeterministicVerificationBadge({
                 })}
               </div>
               <dl className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {resolved.quantities.map((qty, idx) => (
-                  <div
-                    key={`${qty.label}-${idx}`}
-                    data-testid={`deterministic-quantity-${idx}`}
-                    className="flex items-baseline justify-between gap-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5"
-                  >
-                    <dt className="truncate text-[var(--muted-foreground)]">
-                      {qty.label}
-                    </dt>
-                    <dd className="shrink-0 font-mono font-semibold tabular-nums text-[var(--foreground)]">
-                      {qty.value}
-                      {qty.unit &&
-                      !qty.value.trim().endsWith(qty.unit.trim())
-                        ? ` ${qty.unit}`
-                        : ""}
-                    </dd>
-                  </div>
-                ))}
+                {resolved.quantities.map((qty, idx) => {
+                  const fullVal = `${qty.value}${
+                    qty.unit && !qty.value.trim().endsWith(qty.unit.trim())
+                      ? ` ${qty.unit}`
+                      : ""
+                  }`;
+                  const formattedVal = formatBadgeQuantityValue(fullVal);
+                  const hasMath =
+                    formattedVal.includes("$") ||
+                    formattedVal.includes("\\(") ||
+                    formattedVal.includes("\\[");
+                  return (
+                    <div
+                      key={`${qty.label}-${idx}`}
+                      data-testid={`deterministic-quantity-${idx}`}
+                      className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5"
+                    >
+                      <dt className="shrink-0 text-[var(--muted-foreground)]">
+                        {qty.label}
+                      </dt>
+                      <dd className="min-w-0 break-words font-mono font-semibold tabular-nums text-[var(--foreground)]">
+                        {hasMath ? (
+                          <InlineMathText text={formattedVal} />
+                        ) : (
+                          fullVal
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
               </dl>
             </div>
           ) : null}

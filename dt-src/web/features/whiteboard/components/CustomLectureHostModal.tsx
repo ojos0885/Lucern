@@ -137,6 +137,7 @@ export interface CustomLectureSubtitleSlotContext {
   frameIndex: number;
   totalFrames: number;
   language: CustomLectureLanguage;
+  paceMode: CustomLecturePaceMode;
   onPrevFrame: () => void;
   onNextFrame: () => void;
 }
@@ -216,8 +217,16 @@ type ParsedMdBlock =
   | { kind: "ul"; items: string[] }
   | { kind: "ol"; items: string[] }
   | { kind: "quote"; lines: string[] }
+  | { kind: "table"; headers: string[]; rows: string[][] }
   | { kind: "math_block"; tex: string }
   | { kind: "paragraph"; lines: string[] };
+
+const MD_TABLE_SEP_RE = /^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$/;
+
+function splitMdTableRow(line: string): string[] {
+  const stripped = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  return stripped.split("|").map((cell) => cell.trim());
+}
 
 function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
   const rawLines = (markdown || "").replace(/\r\n/g, "\n").split("\n");
@@ -285,6 +294,23 @@ function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
       blocks.push({ kind: "quote", lines: qLines });
       continue;
     }
+    if (
+      trimmed.includes("|") &&
+      idx + 1 < rawLines.length &&
+      MD_TABLE_SEP_RE.test(rawLines[idx + 1].trim())
+    ) {
+      const headers = splitMdTableRow(trimmed);
+      idx += 2;
+      const rows: string[][] = [];
+      while (idx < rawLines.length) {
+        const rowLine = rawLines[idx].trim();
+        if (!rowLine || !rowLine.includes("|")) break;
+        rows.push(splitMdTableRow(rowLine));
+        idx += 1;
+      }
+      blocks.push({ kind: "table", headers, rows });
+      continue;
+    }
     const pLines: string[] = [];
     while (idx < rawLines.length) {
       const line = rawLines[idx].trim();
@@ -294,7 +320,10 @@ function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
         /^#{1,4}\s+/.test(line) ||
         /^[-*+]\s+/.test(line) ||
         /^\d+\.\s+/.test(line) ||
-        line.startsWith(">")
+        line.startsWith(">") ||
+        (line.includes("|") &&
+          idx + 1 < rawLines.length &&
+          MD_TABLE_SEP_RE.test(rawLines[idx + 1].trim()))
       ) {
         break;
       }
@@ -359,6 +388,46 @@ function BoardMarkdownView({ markdown }: { markdown: string }) {
                 <div key={lIdx}>{renderFormattedLine(l)}</div>
               ))}
             </blockquote>
+          );
+        }
+        if (block.kind === "table") {
+          return (
+            <div
+              key={bIdx}
+              className="overflow-x-auto rounded-[var(--dt-radius-md)] border border-[var(--border)]"
+            >
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border)] bg-[var(--secondary)]">
+                    {block.headers.map((head, hIdx) => (
+                      <th
+                        key={hIdx}
+                        className="px-2.5 py-1.5 font-semibold text-[var(--foreground)]"
+                      >
+                        {renderFormattedLine(head)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rIdx) => (
+                    <tr
+                      key={rIdx}
+                      className="border-b border-[var(--border)] last:border-b-0"
+                    >
+                      {block.headers.map((_, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className="px-2.5 py-1.5 text-[var(--foreground)]"
+                        >
+                          {renderFormattedLine(row[cIdx] ?? "")}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         }
         return (
@@ -1534,10 +1603,10 @@ export function CustomLectureHostModal({
       ) : null}
 
       {/* Main Split Workspace: Whiteboard Canvas + Optional Side-by-Side PDF Rail */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
         {pdfRailSide === "left" ? pdfRailElement : null}
 
-        <div className="wb-dot-grid flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="wb-dot-grid flex min-h-[240px] min-w-0 flex-1 flex-col overflow-hidden md:min-h-0">
           {displayFrames.length === 0 ? (
             <div
               data-testid="custom-lecture-empty-state"
@@ -1593,7 +1662,9 @@ export function CustomLectureHostModal({
                       }`}
                     >
                       <span className="wb-mono-num">{idx + 1}</span>
-                      <span className="max-w-[140px] truncate">{frame.keypoint_zh}</span>
+                      <span className="max-w-[140px] truncate">
+                        <InlineMathText text={frame.keypoint_zh} />
+                      </span>
                     </button>
                   );
                 })}
@@ -1694,6 +1765,7 @@ export function CustomLectureHostModal({
                       frameIndex: safeFrameIdx + 1,
                       totalFrames: displayFrames.length,
                       language: effectiveLanguage,
+                      paceMode: activePace,
                       onPrevFrame: handlePrevFrame,
                       onNextFrame: handleNextFrame,
                     })

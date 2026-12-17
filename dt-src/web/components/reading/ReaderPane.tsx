@@ -2214,7 +2214,7 @@ export function ReaderPane({
         defaultValue: "Explain this passage on the interactive whiteboard",
       }),
       onClick: () => {
-        const rawUnit = Number(material.unit);
+        const rawUnit = Number(selection.locator);
         const pageNumber = Number.isFinite(rawUnit) && rawUnit >= 1 ? Math.floor(rawUnit) : 1;
         dispatchOpenCustomLecture({
           request: {

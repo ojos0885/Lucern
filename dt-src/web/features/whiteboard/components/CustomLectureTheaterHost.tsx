@@ -146,14 +146,17 @@ export default function CustomLectureTheaterHost() {
   );
 
   const renderSubtitleBar = useCallback((ctx: CustomLectureSubtitleSlotContext) => {
+    const zeroBasedIndex = Math.max(0, ctx.frameIndex - 1);
     return (
       <WhiteboardSubtitleBar
         frameId={ctx.frame.frame_id}
         narration={ctx.frame.narration}
         language={ctx.language}
-        frameIndex={ctx.frameIndex}
+        paceMode={ctx.paceMode}
+        hidePaceModeControl
+        frameIndex={zeroBasedIndex}
         totalFrames={ctx.totalFrames}
-        isFinalFrame={ctx.frameIndex === ctx.totalFrames - 1}
+        isFinalFrame={zeroBasedIndex >= ctx.totalFrames - 1}
         onPrevFrame={ctx.onPrevFrame}
         onNextFrame={ctx.onNextFrame}
       />

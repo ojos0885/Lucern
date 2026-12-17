@@ -304,15 +304,15 @@ export function WhiteboardPdfReferenceRail({
 
   const sideBorderClass =
     side === "left"
-      ? "border-r border-[var(--border)]"
-      : "border-l border-[var(--border)]";
+      ? "border-b border-[var(--border)] md:border-b-0 md:border-r"
+      : "border-t border-[var(--border)] md:border-t-0 md:border-l";
 
   if (!open) {
     return (
       <div
         data-testid="wb-pdf-rail-collapsed"
         data-side={side}
-        className={`flex shrink-0 flex-col items-center justify-start bg-[var(--card)] px-2 py-3 ${sideBorderClass} ${className}`}
+        className={`flex shrink-0 flex-row items-center justify-end bg-[var(--card)] px-2 py-2 md:flex-col md:justify-start md:py-3 ${sideBorderClass} ${className}`}
       >
         <button
           type="button"
@@ -347,7 +347,7 @@ export function WhiteboardPdfReferenceRail({
       aria-label={t("whiteboard.pdfRail.regionAria", {
         defaultValue: isEn ? "PDF source reference rail" : "原书 PDF 对照侧栏",
       })}
-      className={`flex w-full shrink-0 flex-col bg-[var(--card)] text-[var(--foreground)] lg:w-[340px] ${sideBorderClass} ${className}`}
+      className={`flex max-h-[40%] w-full shrink-0 flex-col overflow-y-auto bg-[var(--card)] text-[var(--foreground)] md:max-h-none md:w-[300px] lg:w-[340px] ${sideBorderClass} ${className}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2.5">

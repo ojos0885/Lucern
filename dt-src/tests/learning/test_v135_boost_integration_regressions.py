@@ -229,3 +229,60 @@ def test_p1_6c_split_routers_and_chinese_copy_cleanliness() -> None:
     labels = {q["label"] for q in stem_summary["verified_quantities"]}
     assert "期望值" in labels
     assert "expected" not in labels
+
+
+@pytest.mark.asyncio
+async def test_live_probe_regressions_token_budget_katex_power_and_fraction_linear() -> None:
+    """Regressions uncovered by real-API v1.3.5 theater probes:
+    1) Reasoning models need >=7000 max_tokens for standard/socratic decks and >=4000 for fast_45s.
+    2) Algebraic Unicode powers like `2(3a²b+a-b)-3(2a²b-a+b)-5b` stay in one `$...$` span.
+    3) Fractional/bracket linear equations get a SymPy-verified linear variant, while quadratics stay guarded.
+    """
+    from deeptutor.learning.whiteboard_compiler import _normalize_board_katex
+    from deeptutor.services.practice.lecture_closure import _try_sympy_linear_perturbation
+
+    captured_caps: list[int] = []
+
+    class _CapClient:
+        config = SimpleNamespace(
+            api_key="sk-test",
+            model="deepseek-ai/DeepSeek-V4.1-Flash",
+            binding="openai",
+            base_url="http://127.0.0.1:18765/v1",
+            reasoning_effort="low",
+        )
+
+        async def complete_messages(self, messages, **kwargs):
+            captured_caps.append(int(kwargs["max_tokens"]))
+            return "{}"
+
+    compiler = CustomLectureCompiler(llm_client_factory=lambda: _CapClient())
+    await compiler.compile(CustomLectureRequest(question_text="求函数 f(x)=x^3-3x 的极值", pace_mode="standard"))
+    await compiler.compile(CustomLectureRequest(question_text="求函数 f(x)=x^3-3x 的极值", pace_mode="fast_45s"))
+    assert captured_caps == [7000, 4000]
+
+    norm = _normalize_board_katex("已知 a-2b=3，求代数式 2(3a²b+a-b)-3(2a²b-a+b)-5b 的值。")
+    assert "$2(3a^2b+a-b)-3(2a^2b-a+b)-5b$" in norm
+    assert "$2(3a^2b$" not in norm
+
+    frac_var = _try_sympy_linear_perturbation(
+        "解方程：(x+4)/2 - (2x-1)/3 = 1",
+        "x=8",
+        subject_id="j_math",
+        seed_key="frac_linear_probe",
+        language="zh",
+    )
+    assert frac_var is not None
+    assert frac_var["generator_mode"] == "deterministic_sympy_perturbation"
+    assert "(x+4)/2 - (2x-1)/3 =" in frac_var["question"]
+    assert frac_var["expected_answer"] != "8"
+    assert "-1x" not in frac_var["explanation"] and "1x" not in frac_var["explanation"]
+
+    quad_var = _try_sympy_linear_perturbation(
+        "解一元二次方程 x^2 - 5x + 6 = 0",
+        "x=2,3",
+        subject_id="j_math",
+        seed_key="quad_guard_probe",
+        language="zh",
+    )
+    assert quad_var is None

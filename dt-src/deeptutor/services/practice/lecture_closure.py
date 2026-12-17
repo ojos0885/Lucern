@@ -594,6 +594,110 @@ def _try_sympy_linear_perturbation(
             "verification_summary": summary,
         }
 
+    if not has_nonlinear_term:
+        general = _try_sympy_general_linear_perturbation(
+            question, correct_answer, subject_id=subject_id, seed_key=seed_key, language=language
+        )
+        if general is not None:
+            return general
+
+    return None
+
+
+_LINEAR_EQ_CANDIDATE_RE = re.compile(r"(?<![A-Za-z0-9_^])[0-9xX+\-*/().\s]+=[0-9xX+\-*/().\s]+(?![A-Za-z0-9_^])")
+
+
+def _try_sympy_general_linear_perturbation(
+    question: str,
+    correct_answer: str,
+    *,
+    subject_id: str,
+    seed_key: str,
+    language: str,
+) -> dict[str, Any] | None:
+    """Fraction / bracket one-variable linear equations, e.g. ``(x+4)/2 - (2x-1)/3 = 1``.
+
+    Keeps the left side verbatim (same 去分母/去括号 structure) and only moves the
+    right-hand constant so the new integer solution differs; SymPy verifies it.
+    """
+    import sympy as sp
+    from sympy.parsing.sympy_parser import (
+        implicit_multiplication_application,
+        parse_expr,
+        standard_transformations,
+    )
+
+    zh = language.lower().startswith("zh")
+    norm = question.replace("（", "(").replace("）", ")").replace("－", "-").replace("＋", "+").replace("÷", "/")
+    x = sp.Symbol("x")
+    transforms = (*standard_transformations, implicit_multiplication_application)
+    for cand in _LINEAR_EQ_CANDIDATE_RE.findall(norm):
+        if cand.count("=") != 1 or "x" not in cand.lower() or len(cand) > 160 or "**" in cand:
+            continue
+        lhs_txt, rhs_txt = (part.strip() for part in cand.split("="))
+        if not lhs_txt or not rhs_txt:
+            continue
+        try:
+            lhs = parse_expr(lhs_txt.lower(), local_dict={"x": x}, transformations=transforms, evaluate=True)
+            rhs = parse_expr(rhs_txt.lower(), local_dict={"x": x}, transformations=transforms, evaluate=True)
+            if x in rhs.free_symbols or lhs.free_symbols != {x}:
+                continue
+            poly = sp.Poly(sp.together(lhs - rhs).as_numer_denom()[0], x)
+        except Exception:  # noqa: BLE001 - untrusted text; any parse failure means "not this pattern"
+            continue
+        if poly.degree() != 1 or sp.together(lhs).as_numer_denom()[1].has(x):
+            continue
+        slope = sp.nsimplify(sp.diff(lhs, x))
+        lhs0 = sp.nsimplify(lhs.subs(x, 0))
+        orig_sol = sp.solve(sp.Eq(lhs, rhs), x)
+        offset = _seed_int(seed_key, 9)
+        for step in range(30):
+            x_new = ((offset + step) % 15) - 4
+            rhs_new = slope * x_new + lhs0
+            if not rhs_new.is_integer or (orig_sol and x_new == orig_sol[0]) or rhs_new == rhs:
+                continue
+            if sp.solve(sp.Eq(lhs, rhs_new), x) != [x_new]:
+                continue
+            denom = sp.ilcm(*[sp.fraction(sp.nsimplify(t))[1] for t in sp.Add.make_args(sp.expand(lhs))]) or 1
+            cleared = sp.expand((lhs - rhs_new) * denom)
+            a_coef = cleared.coeff(x, 1)
+            a_term = "x" if a_coef == 1 else ("-x" if a_coef == -1 else f"{a_coef}x")
+            const = -cleared.subs(x, 0)
+            eq_str = f"{lhs_txt} = {rhs_new}"
+            summary = build_ten_subject_verification_summary(
+                subject_id,
+                surface="whiteboard",
+                language=language,
+                expression=eq_str,
+                verified_quantities=[{"label": "x", "value": str(x_new), "exact": str(x_new)}],
+                steps=[
+                    {"index": 1, "title": "去分母并整理" if zh else "Clear denominators", "result": f"{a_term} = {const}"},
+                    {"index": 2, "title": "系数化为 1" if zh else "Divide by coefficient", "result": f"x = {x_new}"},
+                ],
+            )
+            has_frac = denom != 1
+            hint_zh = (
+                "先两边同乘各分母的最小公倍数去分母（分子要加括号），再去括号、移项、合并同类项。"
+                if has_frac
+                else "先去括号（注意括号前的负号），再移项、合并同类项，最后系数化为 1。"
+            )
+            prefix = f"两边同乘 {denom} 去分母后" if has_frac else "去括号"
+            return {
+                "question_mode": "symbolic",
+                "question": f"【同构变式】解方程：${eq_str}$，求 $x$ 的值。"
+                if zh
+                else f"[Isomorphic Variant] Solve ${eq_str}$ for $x$.",
+                "options": {},
+                "expected_answer": str(x_new),
+                "accepted_variants": [str(x_new), f"x={x_new}", f"x = {x_new}"],
+                "hint": hint_zh if zh else "Clear denominators/brackets first, then collect like terms.",
+                "explanation": f"{prefix}、移项合并得 ${a_term} = {const}$，解得 $x = {x_new}$。"
+                if zh
+                else f"Clearing and collecting gives ${a_term} = {const}$, so $x = {x_new}$.",
+                "generator_mode": "deterministic_sympy_perturbation",
+                "verification_badge": "sympy",
+                "verification_summary": summary,
+            }
     return None
 
 

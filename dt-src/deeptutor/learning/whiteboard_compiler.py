@@ -127,6 +127,7 @@ _UNICODE_SUB_MAP = str.maketrans("₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼ�
 _UNICODE_SUP_MAP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ", "0123456789+-ni")
 _UNICODE_SUB_RUN_RE = re.compile(r"[₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊₋]+")
 _UNICODE_SUP_RUN_RE = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ]+")
+_ALGEBRAIC_UNICODE_POWER_RE = re.compile(r"((?<![A-Za-z])[a-z]|\))([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)(?![⁺⁻])")
 _MIXED_UNICODE_TOKEN_RE = re.compile(
     r"(?<![A-Za-z0-9_$\\])"
     r"([A-Za-z0-9()]+(?:[₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊₋]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ]+)+[A-Za-z0-9()₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ]*)"
@@ -1053,6 +1054,13 @@ def _normalize_board_katex(text: str) -> str:
     # (keep lowercase `\neq`, `\nu`, `\nabla`, `\notin`, etc. intact)
     if "\\n" in masked:
         masked = re.sub(r"\\n(?![a-z])", "\n", masked)
+
+    # Algebraic Unicode powers (a², x³, (x+1)²) -> ASCII ^ so Pass 1B wraps the whole
+    # expression; otherwise Pass 3 wraps only the token and splits `2(3a²b+a-b)`.
+    # Single lowercase-letter / `)` bases only: keeps units (cm³) and ions (Cu²⁺) intact.
+    masked = _ALGEBRAIC_UNICODE_POWER_RE.sub(
+        lambda m: f"{m.group(1)}^{m.group(2).translate(_UNICODE_SUP_MAP)}", masked
+    )
 
     # Pass 1: Standalone bare math lines -> $$...$$ (normalizing <=, >=, !=)
     lines_out: list[str] = []

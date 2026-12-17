@@ -3926,7 +3926,10 @@ class CustomLectureCompiler:
             )
 
         sys_prompt, user_prompt = _build_director_prompts(req, facts)
-        max_tokens = 1800 if req.data_saver_mode or req.pace_mode == "fast_45s" else 3000
+        # Reasoning models (reasoning_effort >= medium) bill hidden reasoning against
+        # max_tokens; live DeepSeek-V4.1 runs used up to ~2.3k reasoning tokens, so a
+        # 3k cap truncated the JSON deck (empty / cut-off content -> invalid_llm_output).
+        max_tokens = 4000 if req.data_saver_mode or req.pace_mode == "fast_45s" else 7000
 
         try:
             messages = [
