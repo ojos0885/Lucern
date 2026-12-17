@@ -22,6 +22,7 @@ import {
 import { QuotedPassage } from "@/components/chat/home/QuotedPassage";
 import { ChatMessageList } from "@/features/chat/messages/ChatMessageList";
 import {
+  decodeDocxXmlBytes,
   extractDocxXmlToMarkdown,
   extractZipEntryBytes,
   NoteImportClientError,
@@ -486,7 +487,9 @@ describe("Boost #5B — i18n namespace parity (wave2Docs.* & chatQuote.*)", () =
   });
 });
 
-function buildStoreOnlyZip(entries: Array<{ name: string; data: Uint8Array }>): ArrayBuffer {
+function buildStoreOnlyZip(
+  entries: Array<{ name: string; data: Uint8Array; externalAttr?: number }>,
+): ArrayBuffer {
   const encoder = new TextEncoder();
   const localParts: Uint8Array[] = [];
   const centralParts: Uint8Array[] = [];
@@ -515,6 +518,9 @@ function buildStoreOnlyZip(entries: Array<{ name: string; data: Uint8Array }>): 
     cv.setUint32(20, entry.data.length, true);
     cv.setUint32(24, entry.data.length, true);
     cv.setUint16(28, nameBytes.length, true);
+    if (entry.externalAttr !== undefined) {
+      cv.setUint32(38, entry.externalAttr >>> 0, true);
+    }
     cv.setUint32(42, offset, true);
     central.set(nameBytes, 46);
     centralParts.push(central);
@@ -749,6 +755,250 @@ describe("Boost #5B — Hardening regressions", () => {
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+
+  it("refreshes KB file cache/folders and shows status feedback after replace_existing .zip upload succeeds", async () => {
+    knowledgeApiMocks.listKnowledgeBaseFiles
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { name: "Course101", type: "folder" },
+        { name: "Course101/Chapter01/intro.md", type: "file", size: 120 },
+      ]);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          message: "Uploaded 2 files. Processing in background.",
+          files: ["Course101/Chapter01/intro.md", "Course101/Chapter02/lab.md"],
+          task_id: "kb_upload_1",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    try {
+      const { container } = render(
+        <KbDocumentsSection
+          kb={{
+            name: "physics-101",
+            is_default: false,
+            status: "ready",
+            statistics: { rag_provider: "native", rag_initialized: true },
+          }}
+          uploadPolicy={{
+            extensions: [".md", ".pdf", ".zip"],
+            accept: ".md,.pdf,.zip",
+            max_file_size_bytes: 50 * 1024 * 1024,
+          }}
+          history={[]}
+          onClearHistory={vi.fn()}
+          onUpload={vi.fn()}
+        />,
+      );
+
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const courseZip = new File(["PK\x03\x04"], "course-pack.zip", {
+        type: "application/zip",
+      });
+      fireEvent.change(fileInput, { target: { files: [courseZip] } });
+
+      const toggle = await screen.findByTestId("kb-zip-replace-toggle");
+      fireEvent.click(toggle);
+      fireEvent.click(screen.getByRole("button", { name: /^Upload$/i }));
+
+      const statusBanner = await screen.findByTestId("kb-zip-upload-success");
+      expect(statusBanner.getAttribute("role")).toBe("status");
+      expect(statusBanner.textContent).toContain("2");
+      expect(knowledgeApiMocks.listKnowledgeBaseFiles).toHaveBeenCalledWith(
+        "physics-101",
+        { force: true },
+      );
+
+      // Selecting another file immediately exposes the newly refreshed folder in the picker
+      const followupMd = new File(["# Note"], "notes.md", { type: "text/markdown" });
+      fireEvent.change(fileInput, { target: { files: [followupMd] } });
+      expect(await screen.findByRole("option", { name: "Course101" })).toBeTruthy();
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it("renders the EPUB badge cleanly on .epub attachment chips in ChatComposer", async () => {
+    const emptyRef = { current: null };
+    render(
+      <ChatComposer
+        composerRef={emptyRef}
+        capMenuRef={emptyRef}
+        capBtnRef={emptyRef}
+        spaceMenuRef={emptyRef}
+        spaceBtnRef={emptyRef}
+        dragCounter={{ current: 0 }}
+        dragging={false}
+        capMenuOpen={false}
+        spaceMenuOpen={false}
+        hasMessages
+        attachments={[
+          {
+            type: "file",
+            filename: "mechanics.epub",
+            mimeType: "application/epub+zip",
+            base64: "UEsDBBQ=",
+          },
+          {
+            type: "file",
+            filename: "handout.pdf",
+            mimeType: "application/pdf",
+            base64: "JVBERi0=",
+          },
+        ]}
+        attachmentError={null}
+        activeCap={{
+          value: "",
+          label: "Chat",
+          description: "Chat",
+          icon: MessageSquare,
+          allowedTools: [],
+        }}
+        knowledgeBases={[]}
+        llmOptions={[]}
+        activeLLMDefault={null}
+        llmSelection={null}
+        llmOptionsLoading={false}
+        llmOptionsError={false}
+        selectedBookReferences={[]}
+        selectedNotebookRecords={[]}
+        selectedHistorySessions={[]}
+        selectedAgentSessions={[]}
+        selectedQuestionEntries={[]}
+        notebookReferenceGroups={[]}
+        selectedPersona={null}
+        selectedMemoryFiles={[]}
+        selectedKnowledgeBases={[]}
+        isStreaming={false}
+        isVisualizeMode={false}
+        capabilityNeedsConfig={false}
+        capabilityConfigConfirmed
+        onRequestConfigConfirm={vi.fn()}
+        capabilities={[]}
+        onSetCapMenuOpen={vi.fn()}
+        onSetSpaceMenuOpen={vi.fn()}
+        onToggleKB={vi.fn()}
+        onSelectLLM={vi.fn()}
+        onSelectNotebookPicker={vi.fn()}
+        onSelectBookPicker={vi.fn()}
+        onSelectHistoryPicker={vi.fn()}
+        onSelectQuestionBankPicker={vi.fn()}
+        onSelectPersonaPicker={vi.fn()}
+        onSelectMemoryPicker={vi.fn()}
+        onClearPersona={vi.fn()}
+        onToggleMemoryFile={vi.fn()}
+        onSend={vi.fn()}
+        onRemoveAttachment={vi.fn()}
+        onRemoveHistory={vi.fn()}
+        onRemoveAgent={vi.fn()}
+        onRemoveBookReference={vi.fn()}
+        onRemoveNotebook={vi.fn()}
+        onRemoveQuestion={vi.fn()}
+        onDragEnter={vi.fn()}
+        onDragLeave={vi.fn()}
+        onDragOver={vi.fn()}
+        onDrop={vi.fn()}
+        onPaste={vi.fn()}
+        onAddFiles={vi.fn()}
+        onSelectCapability={vi.fn()}
+        onCancelStreaming={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("mechanics.epub")).toBeTruthy();
+    expect(screen.getByText("EPUB")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "EPUB · mechanics.epub" })).toBeTruthy();
+    expect(screen.getByText("handout.pdf")).toBeTruthy();
+  });
+
+  it("decodes UTF-8 BOM / UTF-16LE / UTF-16BE DOCX XML safely and blocks UTF-16 XXE and ZIP symlinks", async () => {
+    const encodeUtf16 = (text: string, endian: "le" | "be", withBom = true): Uint8Array => {
+      const bomLen = withBom ? 2 : 0;
+      const out = new Uint8Array(bomLen + text.length * 2);
+      if (withBom) {
+        out[0] = endian === "le" ? 0xff : 0xfe;
+        out[1] = endian === "le" ? 0xfe : 0xff;
+      }
+      for (let i = 0; i < text.length; i += 1) {
+        const code = text.charCodeAt(i);
+        const pos = bomLen + i * 2;
+        if (endian === "le") {
+          out[pos] = code & 0xff;
+          out[pos + 1] = code >> 8;
+        } else {
+          out[pos] = code >> 8;
+          out[pos + 1] = code & 0xff;
+        }
+      }
+      return out;
+    };
+
+    const validXml =
+      '<?xml version="1.0" encoding="utf-16"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      "<w:body><w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr>" +
+      "<w:r><w:t>Quantum Optics</w:t></w:r></w:p></w:body></w:document>";
+
+    // UTF-8 BOM
+    const utf8Bom = new Uint8Array([
+      0xef,
+      0xbb,
+      0xbf,
+      ...new TextEncoder().encode(validXml.replace("utf-16", "utf-8")),
+    ]);
+    expect(extractDocxXmlToMarkdown(decodeDocxXmlBytes(utf8Bom))).toBe("# Quantum Optics");
+
+    // UTF-16LE with BOM via full File import
+    const utf16LeDocx = buildStoreOnlyZip([
+      { name: "word/document.xml", data: encodeUtf16(validXml, "le", true) },
+    ]);
+    const leFile = new File([utf16LeDocx], "le.docx", {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+    const parsedLe = await parseNoteImportFile(leFile);
+    expect(parsedLe.title).toBe("Quantum Optics");
+    expect(parsedLe.markdown).toBe("# Quantum Optics");
+
+    // UTF-16BE with BOM
+    const utf16BeDocx = buildStoreOnlyZip([
+      { name: "word/document.xml", data: encodeUtf16(validXml, "be", true) },
+    ]);
+    const beFile = new File([utf16BeDocx], "be.docx", {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+    const parsedBe = await parseNoteImportFile(beFile);
+    expect(parsedBe.markdown).toBe("# Quantum Optics");
+
+    // UTF-16LE & UTF-16BE encoded XXE DTD/ENTITY payloads must be rejected!
+    const xxeXml =
+      '<?xml version="1.0" encoding="utf-16"?>' +
+      '<!DOCTYPE w:document [<!ENTITY boom "expanded">]>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      "<w:body><w:p><w:r><w:t>&boom;</w:t></w:r></w:p></w:body></w:document>";
+    for (const endian of ["le", "be"] as const) {
+      const evilBuf = buildStoreOnlyZip([
+        { name: "word/document.xml", data: encodeUtf16(xxeXml, endian, true) },
+      ]);
+      const evilFile = new File([evilBuf], `xxe-${endian}.docx`);
+      await expect(parseNoteImportFile(evilFile)).rejects.toMatchObject({
+        code: "invalid_archive",
+      });
+    }
+
+    // ZIP symlink entry (Unix mode 0o120777 in upper 16 bits of externalAttr) must be rejected
+    const symlinkZip = buildStoreOnlyZip([
+      {
+        name: "word/document.xml",
+        data: new TextEncoder().encode("/etc/passwd"),
+        externalAttr: 0o120777 << 16,
+      },
+    ]);
+    await expect(extractZipEntryBytes(symlinkZip, "word/document.xml")).rejects.toMatchObject({
+      code: "invalid_archive",
+    });
   });
 });
 

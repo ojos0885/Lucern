@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch, apiUrl } from "@/lib/api";
+
 export const NOTE_IMPORT_ACCEPT = ".md,.markdown,.docx,.pdf";
 export const MAX_NOTE_IMPORT_BYTES = 25 * 1024 * 1024;
 const MAX_DOCX_XML_BYTES = 16 * 1024 * 1024;
@@ -159,9 +161,17 @@ export async function extractZipEntryBytes(
     const nameLen = readUint16LE(view, cursor + 28);
     const extraLen = readUint16LE(view, cursor + 30);
     const commentLen = readUint16LE(view, cursor + 32);
+    const externalAttr = readUint32LE(view, cursor + 38);
     const localHeaderOffset = readUint32LE(view, cursor + 42);
     if (cursor + 46 + nameLen + extraLen + commentLen > bytes.length) {
       throw new NoteImportClientError("invalid_archive", "Truncated DOCX central directory.");
+    }
+    const unixMode = (externalAttr >>> 16) & 0xffff;
+    if ((unixMode & 0o170000) === 0o120000) {
+      throw new NoteImportClientError(
+        "invalid_archive",
+        "DOCX archive contains symbolic link entry.",
+      );
     }
     const rawName = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLen));
     cursor += 46 + nameLen + extraLen + commentLen;
@@ -212,6 +222,9 @@ export async function extractZipEntryBytes(
   const slice = bytes.subarray(dataStart, dataStart + matched.compressedSize);
 
   if (matched.compressionMethod === 0) {
+    if (slice.byteLength > MAX_DOCX_XML_BYTES) {
+      throw new NoteImportClientError("too_large", "DOCX entry exceeds size ceiling.");
+    }
     return slice;
   }
   if (matched.compressionMethod === 8) {
@@ -337,15 +350,59 @@ function extractTableMarkdown(table: Element): string {
   return [header, sep, ...body].join("\n");
 }
 
+/** Decode raw DOCX XML bytes safely, handling UTF-8 BOM and UTF-16LE/BE encodings. */
+export function decodeDocxXmlBytes(bytes: Uint8Array): string {
+  let decoded: string;
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    decoded = new TextDecoder("utf-8").decode(bytes.subarray(3));
+  } else if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    decoded = new TextDecoder("utf-16le").decode(bytes.subarray(2));
+  } else if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    decoded = new TextDecoder("utf-16be").decode(bytes.subarray(2));
+  } else if (
+    bytes.length >= 4 &&
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x3c &&
+    bytes[2] === 0x00 &&
+    (bytes[3] === 0x3f || bytes[3] === 0x21 || (bytes[3] >= 0x41 && bytes[3] <= 0x7a))
+  ) {
+    decoded = new TextDecoder("utf-16be").decode(bytes);
+  } else if (
+    bytes.length >= 4 &&
+    bytes[0] === 0x3c &&
+    bytes[1] === 0x00 &&
+    (bytes[2] === 0x3f || bytes[2] === 0x21 || (bytes[2] >= 0x41 && bytes[2] <= 0x7a)) &&
+    bytes[3] === 0x00
+  ) {
+    decoded = new TextDecoder("utf-16le").decode(bytes);
+  } else {
+    decoded = new TextDecoder("utf-8").decode(bytes);
+  }
+  return decoded.replace(/^\uFEFF/, "");
+}
+
 /** Convert WordprocessingML `word/document.xml` text safely into Markdown. */
 export function extractDocxXmlToMarkdown(xmlText: string): string {
-  if (/<!\s*(?:DOCTYPE|ENTITY|ELEMENT|ATTLIST)\b/i.test(xmlText)) {
+  const cleanedXml = xmlText.replace(/^\uFEFF/, "");
+  if (cleanedXml.includes("\0")) {
+    throw new NoteImportClientError(
+      "invalid_archive",
+      "DOCX XML contains unexpected NUL byte.",
+    );
+  }
+  if (/<!\s*(?:DOCTYPE|ENTITY|ELEMENT|ATTLIST|NOTATION)\b/i.test(cleanedXml)) {
     throw new NoteImportClientError(
       "invalid_archive",
       "DOCX XML contains forbidden DTD or ENTITY declaration.",
     );
   }
-  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+  const doc = new DOMParser().parseFromString(cleanedXml, "application/xml");
+  if (doc.doctype) {
+    throw new NoteImportClientError(
+      "invalid_archive",
+      "DOCX XML contains forbidden DTD or ENTITY declaration.",
+    );
+  }
   const parseErr = doc.getElementsByTagName("parsererror");
   if (parseErr.length > 0) {
     throw new NoteImportClientError("invalid_archive", "Malformed DOCX XML content.");
@@ -476,7 +533,7 @@ export async function parseNoteImportFile(
         "DOCX file is missing word/document.xml.",
       );
     }
-    const xmlText = new TextDecoder("utf-8").decode(xmlBytes);
+    const xmlText = decodeDocxXmlBytes(xmlBytes);
     const markdown = extractDocxXmlToMarkdown(xmlText);
     if (!markdown) {
       throw new NoteImportClientError("empty_document", "DOCX contains no readable text.");
@@ -505,4 +562,37 @@ export async function parseNoteImportFile(
     "unsupported_format",
     "Unsupported file format.",
   );
+}
+
+export interface SaveImportedNotePayload {
+  notebookId: string;
+  title: string;
+  markdown: string;
+  sourceFormat: "markdown" | "docx" | "pdf";
+  sourceFilename: string;
+}
+
+/** Persist an imported editable document page into the selected notebook. */
+export async function saveImportedNoteRecord(
+  payload: SaveImportedNotePayload,
+): Promise<void> {
+  const res = await apiFetch(apiUrl("/api/notebooks/actions/add-record"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      notebook_ids: [payload.notebookId],
+      record_type: "co_writer",
+      title: payload.title,
+      user_query: payload.sourceFilename,
+      output: payload.markdown,
+      metadata: {
+        source_format: payload.sourceFormat,
+        source_filename: payload.sourceFilename,
+        editable: true,
+      },
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
 }

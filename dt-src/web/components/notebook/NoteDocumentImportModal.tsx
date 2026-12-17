@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { FileUp, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Dialog } from "@/shared/ui/Dialog";
-import { apiFetch, apiUrl } from "@/lib/api";
 import type { NotebookSummary } from "@/lib/notebook-api";
 import {
   NOTE_IMPORT_ACCEPT,
   NoteImportClientError,
   parseNoteImportFile,
+  saveImportedNoteRecord,
   type ParsedNoteImportResult,
 } from "./note-document-importer";
 
@@ -123,25 +123,7 @@ export function NoteDocumentImportModal({
         if (!payload.notebookId) {
           throw new Error(t("wave2Docs.importTargetNotebook"));
         }
-        const res = await apiFetch(apiUrl("/api/notebooks/actions/add-record"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            notebook_ids: [payload.notebookId],
-            record_type: "co_writer",
-            title: payload.title,
-            user_query: payload.sourceFilename,
-            output: payload.markdown,
-            metadata: {
-              source_format: payload.sourceFormat,
-              source_filename: payload.sourceFilename,
-              editable: true,
-            },
-          }),
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+        await saveImportedNoteRecord(payload);
       }
       onClose();
     } catch (err) {

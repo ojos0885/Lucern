@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "lucern:chat:user-math-render";
 const CHANGE_EVENT = "lucern:user-math-pref-change";
@@ -69,55 +69,51 @@ export function shouldRenderUserMath(text: string, prefEnabled: boolean): boolea
   return hasExplicitUserLatex(text);
 }
 
+let fallbackUserMathPref = false;
+
 export function readUserMathRenderPreference(): boolean {
   if (typeof window === "undefined") return false;
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "1";
   } catch {
-    return false;
+    return fallbackUserMathPref;
   }
 }
 
 export function writeUserMathRenderPreference(enabled: boolean): void {
+  fallbackUserMathPref = enabled;
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
   } catch {
-    // Ignore private-mode / quota errors; in-memory state still updates.
+    // Ignore private-mode / quota errors; in-memory fallback still updates.
   }
   window.dispatchEvent(new CustomEvent<boolean>(CHANGE_EVENT, { detail: enabled }));
 }
 
-export function useUserMathRenderPreference(): [boolean, (next: boolean) => void] {
-  // Always start with `false` on SSR and initial hydration pass so server HTML
-  // and client first paint match, then synchronize from localStorage in effect.
-  const [enabled, setEnabled] = useState<boolean>(false);
+function subscribeUserMathRenderPreference(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === STORAGE_KEY) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener(CHANGE_EVENT, onStoreChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
 
-  useEffect(() => {
-    setEnabled(readUserMathRenderPreference());
-    const onCustom = (event: Event) => {
-      const detail = (event as CustomEvent<boolean>).detail;
-      if (typeof detail === "boolean") {
-        setEnabled(detail);
-      } else {
-        setEnabled(readUserMathRenderPreference());
-      }
-    };
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) {
-        setEnabled(event.newValue === "1");
-      }
-    };
-    window.addEventListener(CHANGE_EVENT, onCustom);
-    window.addEventListener("storage", onStorage);
-    return () => {
-      window.removeEventListener(CHANGE_EVENT, onCustom);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, []);
+export function useUserMathRenderPreference(): [boolean, (next: boolean) => void] {
+  const enabled = useSyncExternalStore(
+    subscribeUserMathRenderPreference,
+    readUserMathRenderPreference,
+    () => false,
+  );
 
   const update = useCallback((next: boolean) => {
-    setEnabled(next);
     writeUserMathRenderPreference(next);
   }, []);
 

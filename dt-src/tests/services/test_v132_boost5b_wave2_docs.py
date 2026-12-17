@@ -1277,4 +1277,236 @@ async def test_labeled_step_preserves_json_repair_on_complete_tool_calls_finish(
     assert step.incomplete_tool_arguments is False
 
 
+@pytest.mark.asyncio
+async def test_mastery_grade_group_choice_leaves_statement_verification_and_semantic_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import asyncio
+
+    from deeptutor.capabilities.mastery.tools import MasteryGradeTool
+    from deeptutor.learning import semantic_assessment as semantic
+    from deeptutor.learning.models import (
+        KnowledgePoint,
+        LearningModule,
+        PendingOption,
+        PendingQuestion,
+    )
+    from deeptutor.learning.service import LearningService
+    from deeptutor.learning.storage import LearningStore
+
+    store = LearningStore(tmp_path / "learning_group")
+    service = LearningService(store)
+    service.replace_modules_for_path(
+        "path-g",
+        [
+            LearningModule(
+                id="m1",
+                name="Mechanics",
+                order=1,
+                knowledge_points=[
+                    KnowledgePoint(
+                        id="kp1", name="Newton Second Law", type="memory", module_id="m1"
+                    ),
+                    KnowledgePoint(
+                        id="kp2", name="Force Concept", type="memory", module_id="m1"
+                    ),
+                    KnowledgePoint(
+                        id="kp3", name="Work Units", type="memory", module_id="m1"
+                    ),
+                ],
+            )
+        ],
+        name="Physics Group",
+    )
+    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr(
+        "deeptutor.capabilities.mastery.tools._sync_mastery_attempt_to_question_bank",
+        lambda **_kw: asyncio.sleep(0),
+    )
+
+    options = [
+        PendingOption(label="A", body="Velocity is constant"),
+        PendingOption(label="B", body="Acceleration is zero"),
+        PendingOption(label="C", body="Net force causes acceleration"),
+    ]
+    group_q = PendingQuestion(
+        question_id="grp-1",
+        knowledge_point_id="kp1",
+        module_id="m1",
+        prompt="Mechanics group check",
+        question_type="group",
+        expected_answer="",
+        questions=[
+            PendingQuestion(
+                question_id="gq-conflict",
+                knowledge_point_id="kp1",
+                module_id="m1",
+                prompt="Which statement matches F = ma?",
+                question_type="choice",
+                options=options,
+                expected_answer="C",
+                explanation="Net force produces acceleration.",
+            ),
+            PendingQuestion(
+                question_id="gq-letterless",
+                knowledge_point_id="kp2",
+                module_id="m1",
+                prompt="Pick the statement describing net force.",
+                question_type="choice",
+                options=options,
+                expected_answer="A resultant force accelerates mass",
+                explanation="Resultant force accelerates mass.",
+            ),
+            PendingQuestion(
+                question_id="gq-short",
+                knowledge_point_id="kp3",
+                module_id="m1",
+                prompt="SI unit of work?",
+                question_type="short",
+                expected_answer="Joule",
+                explanation="Work is measured in Joules.",
+            ),
+        ],
+    )
+    service.register_question("path-g", group_q, session_id="s1", turn_id="t1")
+
+    captured_items: list[dict] = []
+
+    async def fake_judge(_config, items):
+        captured_items.extend(items)
+        return {
+            item["question_id"]: semantic.Verdict(
+                result="correct", confidence=0.95, feedback="Matches selected statement."
+            )
+            for item in items
+        }
+
+    monkeypatch.setattr(semantic, "judge_answers", fake_judge)
+    tool = MasteryGradeTool()
+
+    # Step 1: Partial grading — choice leaf with statement conflict "(C) Velocity is constant"
+    # must grade INCORRECT via option_statement_match without calling the semantic judge!
+    partial = await tool.execute(
+        question_id="grp-1",
+        answers={"gq-conflict": "(C) Velocity is constant"},
+        _mastery_path_id="path-g",
+        _session_id="s1",
+        _turn_id="t1",
+        _learner_message="(C) Velocity is constant",
+    )
+    assert partial.success is True
+    partial_data = json.loads(partial.content)
+    assert partial_data["complete"] is False
+    assert partial_data["remaining_question_ids"] == ["gq-letterless", "gq-short"]
+    assert captured_items == []
+    conflict_row = partial_data["result"]["results"][0]
+    assert conflict_row["question_id"] == "gq-conflict"
+    assert conflict_row["is_correct"] is False
+    assert conflict_row["grading_method"] == "option_statement_match"
+
+    # Step 2: Complete remaining leaves — bare "C" on letterless reference answer must send
+    # "C: Net force causes acceleration" to the semantic judge, while "Joule" grades exact.
+    finished = await tool.execute(
+        question_id="grp-1",
+        answers={"gq-letterless": "C", "gq-short": "Joule"},
+        _mastery_path_id="path-g",
+        _session_id="s1",
+        _turn_id="t2",
+        _learner_message="C and Joule",
+    )
+    assert finished.success is True
+    finished_data = json.loads(finished.content)
+    assert finished_data["complete"] is True
+    assert finished_data["remaining_question_ids"] == []
+    assert finished_data["is_correct"] is False  # 1 wrong + 2 right
+    by_id = {row["question_id"]: row for row in finished_data["result"]["results"]}
+    assert by_id["gq-conflict"]["is_correct"] is False
+    assert by_id["gq-letterless"]["is_correct"] is True
+    assert by_id["gq-short"]["is_correct"] is True
+    assert len(captured_items) == 1
+    assert captured_items[0]["question_id"] == "gq-letterless"
+    assert captured_items[0]["answer"] == "C: Net force causes acceleration"
+
+    # Step 3: Idempotent replay of completed group does not re-invoke semantic judge
+    captured_items.clear()
+    replayed = await tool.execute(
+        question_id="grp-1",
+        answers={"gq-conflict": "(C) Velocity is constant", "gq-letterless": "C", "gq-short": "Joule"},
+        _mastery_path_id="path-g",
+        _session_id="s1",
+        _turn_id="t3",
+    )
+    assert replayed.success is True
+    assert json.loads(replayed.content)["replayed"] is True
+    assert captured_items == []
+
+    # Step 4: Second group — statement with trailing punctuation grades deterministically,
+    # and label + custom contradicting prose routes to semantic judge with full prose.
+    group_q2 = PendingQuestion(
+        question_id="grp-2",
+        knowledge_point_id="kp1",
+        module_id="m1",
+        prompt="Second mechanics group",
+        question_type="group",
+        expected_answer="",
+        questions=[
+            PendingQuestion(
+                question_id="gq2-punct",
+                knowledge_point_id="kp1",
+                module_id="m1",
+                prompt="Statement with punctuation",
+                question_type="choice",
+                options=options,
+                expected_answer="C",
+                explanation="Net force produces acceleration.",
+            ),
+            PendingQuestion(
+                question_id="gq2-custom",
+                knowledge_point_id="kp2",
+                module_id="m1",
+                prompt="Custom prose conflict",
+                question_type="choice",
+                options=options,
+                expected_answer="C",
+                explanation="Net force produces acceleration.",
+            ),
+        ],
+    )
+    service.register_question("path-g", group_q2, session_id="s1", turn_id="t4")
+
+    async def fake_judge_reject(_config, items):
+        captured_items.extend(items)
+        return {
+            item["question_id"]: semantic.Verdict(
+                result="incorrect",
+                confidence=0.95,
+                feedback="Stated formula contradicts F=ma.",
+            )
+            for item in items
+        }
+
+    monkeypatch.setattr(semantic, "judge_answers", fake_judge_reject)
+    res_grp2 = await tool.execute(
+        question_id="grp-2",
+        answers={
+            "gq2-punct": "**Net force causes acceleration**.",
+            "gq2-custom": "C: Force equals mass times velocity",
+        },
+        _mastery_path_id="path-g",
+        _session_id="s1",
+        _turn_id="t4",
+        _learner_message="**Net force causes acceleration**. C: Force equals mass times velocity",
+    )
+    assert res_grp2.success is True
+    grp2_rows = {row["question_id"]: row for row in json.loads(res_grp2.content)["result"]["results"]}
+    assert grp2_rows["gq2-punct"]["is_correct"] is True
+    assert grp2_rows["gq2-punct"]["grading_method"] == "option_statement_match"
+    assert grp2_rows["gq2-custom"]["is_correct"] is False
+    # Only gq2-custom needed the semantic judge, receiving the conflicting prose!
+    assert len(captured_items) == 1
+    assert captured_items[0]["question_id"] == "gq2-custom"
+    assert captured_items[0]["answer"] == "C: Force equals mass times velocity"
+
+
+
 

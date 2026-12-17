@@ -2027,6 +2027,7 @@ export const UserMessage = memo(function UserMessage({
   // the Edit button to surface — ``editMessage`` in the context handles
   // the optimistic case by triggering a session reload to resolve the
   // real id before submitting the branch.
+  const [userMathEnabled, setUserMathEnabled] = useUserMathRenderPreference();
   const [replacementAvailable, setReplacementAvailable] = useState(false);
   const needsReplacement = Boolean(msg.failedSubmission && onEdit);
   useEffect(() => {
@@ -2085,7 +2086,6 @@ export const UserMessage = memo(function UserMessage({
   // snapshot's Space references — rendered as one collapsed tree under
   // the bubble (the sent-message mirror of the composer's tree).
   const snap = msg.requestSnapshot;
-  const [userMathEnabled, setUserMathEnabled] = useUserMathRenderPreference();
   const hasMathCandidate =
     msg.content.includes("$") || msg.content.includes("\\");
   const renderUserMath = shouldRenderUserMath(msg.content, userMathEnabled);
@@ -3311,16 +3311,6 @@ export const ChatMessageList = memo(function ChatMessageList({
                   : undefined)
               }
               onPrefillComposer={onPrefillInput ?? onRetryUserMessage}
-              onQuoteReply={
-                onQuoteReply
-                  ? (quote) =>
-                      onQuoteReply({
-                        quote,
-                        messageId: msg.id,
-                        role: "assistant",
-                      })
-                  : undefined
-              }
             />
           ) : null;
 

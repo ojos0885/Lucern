@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FolderInput, Loader2, RefreshCw, Upload } from "lucide-react";
-import { apiFetch, apiUrl } from "@/lib/api";
 import {
   listKnowledgeBaseFiles,
   type KnowledgeUploadPolicy,
 } from "@/features/knowledge/api/files";
+import { uploadCourseZipWithReplace } from "./course-zip-upload";
 import {
   kbCanUploadDocuments,
   kbNeedsReindex,
@@ -58,11 +58,21 @@ export default function KbDocumentsSection({
   const [destSubdir, setDestSubdir] = useState("");
   const [replaceExisting, setReplaceExisting] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     setReplaceExisting(false);
     setUploadError(null);
+    setUploadSuccess(null);
     void listKnowledgeBaseFiles(kb.name)
       .then((entries) => {
         if (cancelled) return;
@@ -157,60 +167,53 @@ export default function KbDocumentsSection({
     if (!canSubmit) return;
     setSubmitting(true);
     setUploadError(null);
+    setUploadSuccess(null);
     try {
       if (hasZipSelected && replaceExisting) {
-        const formData = new FormData();
-        const relPaths: string[] = [];
-        for (const file of selection.validFiles) {
-          formData.append("files", file);
-          const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
-          relPaths.push(rel || file.name);
-        }
-        if (relPaths.some((p) => p.includes("/"))) {
-          for (const rel of relPaths) {
-            formData.append("rel_paths", rel);
-          }
-        }
-        if (destSubdir) {
-          formData.append("dest_subdir", destSubdir);
-        }
-        formData.append("replace_existing", "true");
-        const res = await apiFetch(
-          apiUrl(`/api/knowledge-bases/${encodeURIComponent(kb.name)}/upload`),
-          { method: "POST", body: formData },
+        const result = await uploadCourseZipWithReplace(
+          kb.name,
+          selection.validFiles,
+          { destSubdir: destSubdir || undefined },
         );
-        if (!res.ok) {
-          let detail = `Upload failed (${res.status})`;
-          try {
-            const payload = (await res.json()) as { detail?: string | { message?: string } };
-            if (typeof payload.detail === "string" && payload.detail.trim()) {
-              detail = payload.detail.trim();
-            } else if (
-              payload.detail &&
-              typeof payload.detail === "object" &&
-              typeof payload.detail.message === "string"
-            ) {
-              detail = payload.detail.message;
-            }
-          } catch {
-            // Keep HTTP status fallback when response body is not JSON.
+        const importedCount =
+          result.files.length > 0 ? result.files.length : selection.validFiles.length;
+        try {
+          const refreshed = await listKnowledgeBaseFiles(kb.name, { force: true });
+          if (mountedRef.current) {
+            setFolders(
+              refreshed
+                .filter((entry) => entry.type === "folder")
+                .map((entry) => entry.name)
+                .sort((a, b) => a.localeCompare(b)),
+            );
           }
-          setUploadError(detail);
-          return;
+        } catch {
+          // Upload already succeeded; keep existing folder list if refresh fails transiently.
+        }
+        if (mountedRef.current) {
+          setUploadSuccess(
+            t("wave2Docs.courseZipReimportSuccess", { count: importedCount }),
+          );
         }
       } else {
         await onUpload(selection.validFiles, destSubdir || undefined);
       }
-      setFiles([]);
-      setReplaceExisting(false);
+      if (mountedRef.current) {
+        setFiles([]);
+        setReplaceExisting(false);
+      }
     } catch (err) {
       if (hasZipSelected && replaceExisting) {
-        setUploadError(err instanceof Error ? err.message : String(err));
+        if (mountedRef.current) {
+          setUploadError(err instanceof Error ? err.message : String(err));
+        }
       } else {
         throw err;
       }
     } finally {
-      setSubmitting(false);
+      if (mountedRef.current) {
+        setSubmitting(false);
+      }
     }
   };
 
@@ -289,11 +292,22 @@ export default function KbDocumentsSection({
         </div>
       )}
 
+      {uploadSuccess && (
+        <div
+          role="status"
+          data-testid="kb-zip-upload-success"
+          className="rounded-lg border border-[var(--border)] bg-[var(--accent)] px-3 py-2 text-xs text-[var(--foreground)]"
+        >
+          {uploadSuccess}
+        </div>
+      )}
+
       <FileDropZone
         files={files}
         onChange={(next) => {
           setFiles(next);
           setUploadError(null);
+          setUploadSuccess(null);
         }}
         uploadPolicy={policyForProvider}
         disabled={!canUpload || isUploadingHere}

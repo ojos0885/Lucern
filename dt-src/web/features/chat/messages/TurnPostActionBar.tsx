@@ -150,7 +150,6 @@ export interface TurnPostActionBarProps {
   onSendFollowup?: (prompt: string) => void;
   onPedagogyAction?: (action: TurnPedagogyActionPayload) => void;
   onPrefillComposer?: (text: string) => void;
-  onQuoteReply?: (quote: string) => void;
   stepBranchAnchors?: readonly StepBranchAnchor[];
   stepScaffoldSessionId?: string | null;
   onSubmitStepBranch?: StepBranchDrawerProps["onSubmitBranch"];
@@ -184,7 +183,6 @@ export function TurnPostActionBar({
   onSendFollowup,
   onPedagogyAction,
   onPrefillComposer,
-  onQuoteReply: _onQuoteReply,
   stepBranchAnchors,
   stepScaffoldSessionId,
   onSubmitStepBranch,

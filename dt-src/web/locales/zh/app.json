@@ -13962,6 +13962,7 @@
   "wave2Docs.importTargetNotebook": "保存至笔记本",
   "wave2Docs.courseZipHint": "课程 .zip 包将自动完整保留多级章节目录层级。",
   "wave2Docs.courseZipOverwriteLabel": "安全重导：覆盖更新同名同路径文件",
+  "wave2Docs.courseZipReimportSuccess": "已安全重导课程压缩包中的 {{count}} 个文件，正在后台排队索引。",
   "wave2Docs.listShowingRange": "当前显示 {{shown}} / {{total}} 项",
   "wave2Docs.listLoadMore": "再展开 {{count}} 项",
   "wave2Docs.listCollapseExtra": "收起至前 {{count}} 项",

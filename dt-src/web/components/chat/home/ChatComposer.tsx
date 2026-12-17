@@ -55,6 +55,7 @@ import {
 } from "lucide-react";
 import {
   CHAT_ATTACHMENT_ACCEPT,
+  isEpubFile,
 } from "@/features/chat/controllers/pending-attachments";
 import type { CognitiveLensId, PedagogyTurnClientConfig } from "@/features/pedagogy/model/types";
 import { useTranslation } from "react-i18next";
@@ -1359,22 +1360,23 @@ function ChatComposer({
           ]
         : []),
       // Quotes are drawn as passages above the input, not listed as files.
-      ...attachments.flatMap((file, index): ContextTreeItem[] =>
-        isQuoteAttachment(file)
-          ? []
-          : [
-              {
-                key: `file-${index}`,
-                icon: Paperclip,
-                kind: t("Attach files"),
-                label: file.filename,
-                thumbnailUrl:
-                  file.type === "image" ? file.previewUrl : undefined,
-                onClick: () => onPreviewAttachment?.(index),
-                onRemove: () => onRemoveAttachment(index),
-              },
-            ],
-      ),
+      ...attachments.flatMap((file, index): ContextTreeItem[] => {
+        if (isQuoteAttachment(file)) return [];
+        const epub = isEpubFile({ name: file.filename, type: file.mimeType });
+        return [
+          {
+            key: `file-${index}`,
+            icon: epub ? BookOpen : Paperclip,
+            kind: epub ? t("wave2Docs.epubBadge") : t("Attach files"),
+            label: file.filename,
+            showKind: epub || undefined,
+            thumbnailUrl:
+              file.type === "image" ? file.previewUrl : undefined,
+            onClick: () => onPreviewAttachment?.(index),
+            onRemove: () => onRemoveAttachment(index),
+          },
+        ];
+      }),
       ...selectedKnowledgeBases.map((id): ContextTreeItem => ({
         key: `kb-${id}`,
         icon: Database,

@@ -1516,7 +1516,9 @@ export default function NotebookConsole({
           defaultNotebookId={selectedId}
           onClose={() => setImportDocOpen(false)}
           onImported={async (payload) => {
-            const { apiFetch, apiUrl } = await import("@/lib/api");
+            const { saveImportedNoteRecord } = await import(
+              "./note-document-importer"
+            );
             let notebookId = payload.notebookId;
             if (!notebookId) {
               const created = await createNotebook({
@@ -1524,25 +1526,7 @@ export default function NotebookConsole({
               });
               notebookId = created.id;
             }
-            const res = await apiFetch(apiUrl("/api/notebooks/actions/add-record"), {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                notebook_ids: [notebookId],
-                record_type: "co_writer",
-                title: payload.title,
-                user_query: payload.sourceFilename,
-                output: payload.markdown,
-                metadata: {
-                  source_format: payload.sourceFormat,
-                  source_filename: payload.sourceFilename,
-                  editable: true,
-                },
-              }),
-            });
-            if (!res.ok) {
-              throw new Error(`HTTP ${res.status}`);
-            }
+            await saveImportedNoteRecord({ ...payload, notebookId });
             notify(t("wave2Docs.importSuccess"), { tone: "success" });
             await library.reload();
           }}

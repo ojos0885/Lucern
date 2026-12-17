@@ -123,11 +123,10 @@ export default function KbFilePreview({
   // Master-detail caps the inline pane height; fullscreen lets a tall PDF use
   // the whole window so you're not stuck reading half a page at a time.
   const [fullscreen, setFullscreen] = useState(false);
-  const [breadcrumbExpanded, setBreadcrumbExpanded] = useState(false);
-
-  useEffect(() => {
-    setBreadcrumbExpanded(false);
-  }, [source?.filename]);
+  const [expandedFilename, setExpandedFilename] = useState<string | null>(null);
+  const breadcrumbExpanded = Boolean(
+    source?.filename && expandedFilename === source.filename,
+  );
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -276,7 +275,7 @@ export default function KbFilePreview({
                           aria-label={t("wave2Docs.breadcrumbExpand", {
                             count: segments.length,
                           })}
-                          onClick={() => setBreadcrumbExpanded(true)}
+                          onClick={() => setExpandedFilename(source.filename)}
                           className="rounded px-1 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                         >
                           …
@@ -299,7 +298,7 @@ export default function KbFilePreview({
                   <button
                     type="button"
                     data-testid="kb-breadcrumb-collapse-btn"
-                    onClick={() => setBreadcrumbExpanded(false)}
+                    onClick={() => setExpandedFilename(null)}
                     className="ml-1 rounded px-1 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                   >
                     {t("wave2Docs.breadcrumbCollapse")}
