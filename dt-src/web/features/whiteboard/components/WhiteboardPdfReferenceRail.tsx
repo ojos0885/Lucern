@@ -139,11 +139,13 @@ export function WhiteboardPdfReferenceRail({
 
   const [followFramePage, setFollowFramePage] = useState(true);
   const [manualPage, setManualPage] = useState<number>(() => resolvedFramePage);
-  const [pageTextMap, setPageTextMap] = useState<Record<number, string>>({});
+  const [pageTextMap, setPageTextMap] = useState<Record<string, string>>({});
   const [loadingPage, setLoadingPage] = useState(false);
   const [errorPage, setErrorPage] = useState<number | null>(null);
-  const [requestSeq, setRequestSeq] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
+  const pageTextMapRef = useRef<Record<string, string>>({});
+  const loadPageExcerptRef = useRef(loadPageExcerpt);
+  loadPageExcerptRef.current = loadPageExcerpt;
 
   const displayedPage = followFramePage ? resolvedFramePage : manualPage;
   const anchorPage = Math.max(1, Math.floor(pdfAnchor?.page_number ?? 1));
@@ -151,7 +153,8 @@ export function WhiteboardPdfReferenceRail({
 
   const materialId = (pdfAnchor?.material_id || "").trim();
   const excerptText = (pdfAnchor?.excerpt_text || "").trim();
-  const cachedPageText = pageTextMap[displayedPage];
+  const pageCacheKey = materialId ? `${materialId}:${displayedPage}` : "";
+  const cachedPageText = pageCacheKey ? pageTextMap[pageCacheKey] : undefined;
   const hasLoadErrorOnCurrentPage = errorPage === displayedPage;
 
   // Reset cached excerpts if the underlying material changes
@@ -160,10 +163,11 @@ export function WhiteboardPdfReferenceRail({
     if (prevMaterialRef.current !== materialId) {
       prevMaterialRef.current = materialId;
       abortRef.current?.abort();
+      abortRef.current = null;
+      pageTextMapRef.current = {};
       setPageTextMap({});
       setLoadingPage(false);
       setErrorPage(null);
-      setRequestSeq(0);
       setFollowFramePage(true);
       setManualPage(resolvedFramePage);
     }
@@ -191,41 +195,52 @@ export function WhiteboardPdfReferenceRail({
       setLoadingPage(true);
       setErrorPage((prev) => (prev === pageNum ? null : prev));
       try {
-        const loader = loadPageExcerpt ?? defaultDynamicPageExcerptLoader;
+        const loader = loadPageExcerptRef.current ?? defaultDynamicPageExcerptLoader;
         const unit = await loader(materialId, pageNum, controller.signal);
         if (controller.signal.aborted) return;
         const snippet = extractReadableSnippet(unit.text);
-        setPageTextMap((prev) => ({ ...prev, [pageNum]: snippet }));
+        const cacheKey = `${materialId}:${pageNum}`;
+        pageTextMapRef.current = { ...pageTextMapRef.current, [cacheKey]: snippet };
+        setPageTextMap((prev) => ({ ...prev, [cacheKey]: snippet }));
       } catch {
         if (!controller.signal.aborted) {
           setErrorPage(pageNum);
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
           setLoadingPage(false);
         }
       }
     },
-    [loadPageExcerpt, materialId],
+    [materialId],
   );
 
   useEffect(() => {
-    if (!open || !materialId) return;
+    if (!open || !materialId) {
+      setLoadingPage(false);
+      return;
+    }
+    const cacheKey = `${materialId}:${displayedPage}`;
     // Skip eager network fetch on the anchor page when excerpt_text is already provided inline
-    if (isOnAnchorPage && excerptText && requestSeq === 0) return;
-    if (cachedPageText !== undefined) return;
-    void triggerLoadPageText(displayedPage);
+    const shouldSkipAutoFetch =
+      (isOnAnchorPage && Boolean(excerptText)) ||
+      pageTextMapRef.current[cacheKey] !== undefined;
+    if (shouldSkipAutoFetch) {
+      setLoadingPage(false);
+    } else {
+      void triggerLoadPageText(displayedPage);
+    }
     return () => {
       abortRef.current?.abort();
+      abortRef.current = null;
     };
   }, [
-    cachedPageText,
     displayedPage,
     excerptText,
     isOnAnchorPage,
     materialId,
     open,
-    requestSeq,
     triggerLoadPageText,
   ]);
 
@@ -503,14 +518,14 @@ export function WhiteboardPdfReferenceRail({
                 })}
               </span>
             </span>
-            {materialId && !cachedPageText && !loadingPage ? (
+            {materialId &&
+            cachedPageText === undefined &&
+            !loadingPage &&
+            !hasLoadErrorOnCurrentPage ? (
               <button
                 type="button"
                 data-testid="wb-pdf-rail-load-page-btn"
-                onClick={() => {
-                  setRequestSeq((n) => n + 1);
-                  void triggerLoadPageText(displayedPage);
-                }}
+                onClick={() => void triggerLoadPageText(displayedPage)}
                 className="text-xs font-medium text-[var(--primary)] hover:underline"
               >
                 {t("whiteboard.pdfRail.loadPageText", {
@@ -557,13 +572,26 @@ export function WhiteboardPdfReferenceRail({
                 })}
               </button>
             </div>
-          ) : cachedPageText ? (
-            <div
-              data-testid="wb-pdf-rail-page-text"
-              className="whitespace-pre-line text-xs leading-6 text-[var(--foreground)]"
-            >
-              <InlineMathText text={cachedPageText} />
-            </div>
+          ) : cachedPageText !== undefined ? (
+            cachedPageText.length > 0 ? (
+              <div
+                data-testid="wb-pdf-rail-page-text"
+                className="whitespace-pre-line text-xs leading-6 text-[var(--foreground)]"
+              >
+                <InlineMathText text={cachedPageText} />
+              </div>
+            ) : (
+              <p
+                data-testid="wb-pdf-rail-page-empty"
+                className="m-0 text-xs leading-5 text-[var(--muted-foreground)]"
+              >
+                {t("whiteboard.pdfRail.emptyPageText", {
+                  defaultValue: isEn
+                    ? "No extractable text was found on this page."
+                    : "该页未提取到可显示的文本内容。",
+                })}
+              </p>
+            )
           ) : (
             <p className="m-0 text-xs leading-5 text-[var(--muted-foreground)]">
               {t("whiteboard.pdfRail.lazyHint", {

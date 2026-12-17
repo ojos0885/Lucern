@@ -2463,7 +2463,7 @@ def _build_closure_seed(
     variant_hint = (
         f"Generate an isomorphic practice variant preserving the {facts.solver_domain} structure with fresh numerical parameters."
         if is_en
-        else f"保留本题的解题结构与易错拐点，替换具体数值或边界条件生成一道同构巩固变式题。"
+        else "保留本题的解题结构与易错拐点，替换具体数值或边界条件生成一道同构巩固变式题。"
     )
     return ClosureSeedSpec(
         wrong_question_capture_ready=True,
@@ -3183,7 +3183,7 @@ def _compile_deterministic_custom_deck(
                 "核心一步推导" if not is_en else "Core Verified Step",
                 step_md,
                 (
-                    f"第二幕直击核心算式：严格按公式代入求解，结果已经过符号引擎逐项核验。"
+                    "第二幕直击核心算式：严格按公式代入求解，结果已经过符号引擎逐项核验。"
                     if not is_en
                     else "Frame 2 hits the core derivation directly with exact symbolic verification."
                 ),
@@ -3209,7 +3209,7 @@ def _compile_deterministic_custom_deck(
                 "题意拆解与模型识别" if not is_en else "Problem & Model Identification",
                 intro_md,
                 (
-                    f"我们先看题干给出了哪些已知量、要求解什么目标，明确背后的核心模型。"
+                    "我们先看题干给出了哪些已知量、要求解什么目标，明确背后的核心模型。"
                     if not is_en
                     else "Let us first extract the givens, identify the target unknown, and select the governing model."
                 ),

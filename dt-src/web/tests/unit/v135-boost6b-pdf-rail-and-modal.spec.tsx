@@ -717,4 +717,290 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     expect(screen.queryByTestId("wb-pdf-rail-error")).not.toBeInTheDocument();
     expect(screen.getByTestId("wb-pdf-rail-page-text")).toHaveTextContent("合力决定加速度");
   });
+
+  it("loads anchor page text exactly once without self-aborting, hides load button on error, and caches empty extracted pages", async () => {
+    const signals: AbortSignal[] = [];
+    const loadPageExcerpt = vi.fn(
+      async (_materialId: string, pageNumber: number, signal?: AbortSignal) => {
+        if (signal) signals.push(signal);
+        if (pageNumber === 42) {
+          return { locator: 42, text: "第 42 页完整原文：质量 m = 2 kg 的物块。" };
+        }
+        if (pageNumber === 43) {
+          return { locator: 43, text: "   \n43\n   " };
+        }
+        throw new Error("page 44 failed");
+      },
+    );
+
+    render(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={makeSamplePdfAnchor()}
+        activeFrameId="cf1"
+        open={true}
+        onToggleOpen={vi.fn()}
+        language="zh"
+        loadPageExcerpt={loadPageExcerpt}
+      />,
+    );
+
+    // 1) Clicking load-page-btn on anchor page calls loadPageExcerpt EXACTLY ONCE with non-aborted signal
+    expect(loadPageExcerpt).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-load-page-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("wb-pdf-rail-page-text")).toHaveTextContent(
+        "第 42 页完整原文",
+      );
+    });
+    expect(loadPageExcerpt).toHaveBeenCalledTimes(1);
+    expect(loadPageExcerpt).toHaveBeenCalledWith(
+      "mat_phys_001",
+      42,
+      expect.any(AbortSignal),
+    );
+    expect(signals[0]?.aborted).toBe(false);
+    expect(screen.queryByTestId("wb-pdf-rail-load-page-btn")).not.toBeInTheDocument();
+
+    // 2) Empty extracted page ("") is treated as cached (not uncached) and hides load button
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-next-page"));
+    await waitFor(() => {
+      expect(screen.getByTestId("wb-pdf-rail-page-empty")).toBeInTheDocument();
+    });
+    expect(screen.queryByTestId("wb-pdf-rail-load-page-btn")).not.toBeInTheDocument();
+    expect(loadPageExcerpt).toHaveBeenCalledTimes(2);
+
+    // 3) Error page shows retry button ONLY (never both load-page-btn and retry-btn simultaneously)
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-next-page"));
+    await waitFor(() => {
+      expect(screen.getByTestId("wb-pdf-rail-error")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("wb-pdf-rail-retry-btn")).toBeInTheDocument();
+    expect(screen.queryByTestId("wb-pdf-rail-load-page-btn")).not.toBeInTheDocument();
+
+    // 4) Stepping back to empty cached page 43 MUST NOT trigger a redundant fetch
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-prev-page"));
+    expect(screen.getByTestId("wb-pdf-rail-page-empty")).toBeInTheDocument();
+    expect(loadPageExcerpt).toHaveBeenCalledTimes(3);
+  });
+
+  it("preserves partial streamingFrames on mid-stream failure and cleanly replaces them on the first fresh frame of retry", async () => {
+    const base = makeSampleLecture();
+    const oldFrame1 = {
+      ...base.frames[0],
+      frame_id: "old_cf1",
+      keypoint_zh: "旧尝试第1幕",
+      blocks: [
+        {
+          id: "old_b1",
+          kind: "board_markdown" as const,
+          markdown: "旧流第一幕内容：已渲染并需保留",
+          tone: "neutral" as const,
+        },
+      ],
+    };
+    const oldFrame2 = {
+      ...base.frames[1],
+      frame_id: "old_cf2",
+      keypoint_zh: "旧尝试第2幕",
+      blocks: [
+        {
+          id: "old_b2",
+          kind: "board_markdown" as const,
+          markdown: "旧流第二幕内容：绝不能混入新重试",
+          tone: "neutral" as const,
+        },
+      ],
+    };
+    const newFrame1 = {
+      ...base.frames[0],
+      frame_id: "new_cf1",
+      keypoint_zh: "新重试第1幕",
+      blocks: [
+        {
+          id: "new_b1",
+          kind: "board_markdown" as const,
+          markdown: "新重试第一幕内容：干净替换旧流",
+          tone: "neutral" as const,
+        },
+      ],
+    };
+    const newFinalLecture = makeSampleLecture({
+      deck_id: "deck:custom:recovered_socratic",
+      frames: [newFrame1, base.frames[2]],
+      total_frames: 2,
+      custom_meta: {
+        ...base.custom_meta,
+        pace_mode: "socratic",
+      },
+    });
+
+    const retryStreamGate: { finish: (() => void) | null } = { finish: null };
+    const streamMock = vi
+      .fn()
+      // Attempt 1 (initial standard stream): renders 2 partial frames, then fails mid-stream with 429
+      .mockImplementationOnce(async (_payload, callbacks) => {
+        callbacks?.onVerifiedFacts?.(base.custom_meta.verified_facts);
+        callbacks?.onFrameReady?.({
+          frame_index: 1,
+          total_frames: 3,
+          is_first_frame: true,
+          frame: oldFrame1,
+        });
+        callbacks?.onFrameReady?.({
+          frame_index: 2,
+          total_frames: 3,
+          is_first_frame: false,
+          frame: oldFrame2,
+        });
+        throw new CustomLectureApiError("Rate limited (429)", {
+          kind: "rate_limited_429",
+          status: 429,
+        });
+      })
+      // Attempt 2 (switch to socratic): fails immediately BEFORE emitting any fresh frame
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      // Attempt 3 (banner retry of socratic): emits fresh frame 1, pauses so we can inspect mid-stream state, then finishes
+      .mockImplementationOnce(async (_payload, callbacks) => {
+        callbacks?.onFrameReady?.({
+          frame_index: 1,
+          total_frames: 2,
+          is_first_frame: true,
+          frame: newFrame1,
+        });
+        await new Promise<void>((resolve) => {
+          retryStreamGate.finish = resolve;
+        });
+        callbacks?.onFrameReady?.({
+          frame_index: 2,
+          total_frames: 2,
+          is_first_frame: false,
+          frame: base.frames[2],
+        });
+        callbacks?.onDone?.(newFinalLecture);
+        return newFinalLecture;
+      });
+
+    render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={null}
+        useStreaming={true}
+        streamLectureFn={streamMock}
+        loadPageExcerpt={vi.fn().mockResolvedValue({ locator: 42, text: "原文" })}
+      />,
+    );
+
+    // 1) Attempt 1 fails mid-stream -> both partial frames preserved
+    await waitFor(() => {
+      expect(screen.getByTestId("custom-lecture-guard-banner")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("custom-lecture-frame-tab-1")).toHaveTextContent("旧尝试第1幕");
+    expect(screen.getByTestId("custom-lecture-frame-tab-2")).toHaveTextContent("旧尝试第2幕");
+
+    // Step to partial frame 2
+    fireEvent.click(screen.getByTestId("custom-lecture-frame-tab-2"));
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveAttribute(
+      "data-frame-id",
+      "old_cf2",
+    );
+
+    // 2) Pace switch to socratic fails before any frame arrives -> old partial frames preserved & pace reverted to standard
+    fireEvent.click(screen.getByTestId("custom-lecture-pace-socratic"));
+    await waitFor(() => {
+      expect(streamMock).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("custom-lecture-guard-banner")).toHaveTextContent("网络请求失败");
+    });
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveAttribute(
+      "data-frame-id",
+      "old_cf2",
+    );
+    expect(screen.getByTestId("custom-lecture-pace-standard")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    // 3) Click banner Retry -> Attempt 3 emits first fresh frame (new_cf1)
+    // CRITICAL: Must REPLACE [old_cf1, old_cf2] cleanly instead of merging [new_cf1, old_cf2]!
+    fireEvent.click(screen.getByTestId("custom-lecture-banner-retry-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("custom-lecture-canvas")).toHaveAttribute(
+        "data-frame-id",
+        "new_cf1",
+      );
+    });
+    expect(screen.getByTestId("custom-lecture-frame-tab-1")).toHaveTextContent("新重试第1幕");
+    expect(screen.queryByTestId("custom-lecture-frame-tab-2")).not.toBeInTheDocument();
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveTextContent(
+      "新重试第一幕内容：干净替换旧流",
+    );
+    expect(screen.getByTestId("custom-lecture-canvas")).not.toHaveTextContent("旧流第二幕");
+
+    // 4) Complete Attempt 3 -> committed lecture commits cleanly with socratic active
+    retryStreamGate.finish?.();
+    await waitFor(() => {
+      expect(screen.getByTestId("custom-lecture-closure-slot")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("custom-lecture-frame-tab-2")).toBeInTheDocument();
+    expect(screen.getByTestId("custom-lecture-pace-socratic")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("avoids double-wrapping already delimited SymPy expressions and allows repeated Escape dismissal if onClose keeps modal open", async () => {
+    const onClose = vi.fn();
+    const lecture = makeSampleLecture({
+      custom_meta: {
+        ...makeSampleLecture().custom_meta,
+        verified_facts: {
+          ...makeSampleLecture().custom_meta.verified_facts,
+          expressions: [
+            "$a = 5\\,\\text{m/s}^2$",
+            "G_\\parallel = 10\\,\\text{N}",
+            "\\(x = 2\\)",
+          ],
+        },
+      },
+    });
+
+    render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={onClose}
+        request={baseRequest}
+        initialLecture={lecture}
+        useStreaming={false}
+        compileLectureFn={vi.fn()}
+      />,
+    );
+
+    // 1) Verification badge details do NOT double-wrap expressions that already have math delimiters
+    fireEvent.click(screen.getByTestId("custom-lecture-verification-badge"));
+    const details = screen.getByTestId("custom-lecture-verification-details");
+    expect(details.textContent).toContain("$a = 5\\,\\text{m/s}^2$");
+    expect(details.textContent).not.toContain("$$a = 5\\,\\text{m/s}^2$$");
+    expect(details.textContent).toContain("$G_\\parallel = 10\\,\\text{N}$");
+    expect(details.textContent).toContain("\\(x = 2\\)");
+    expect(details.textContent).not.toContain("$\\(x = 2\\)$");
+
+    // 2) Escape dismissal calls onClose; same-turn duplicate native close is deduplicated;
+    //    if parent keeps open=true, subsequent Escape MUST still invoke onClose!
+    const dialogEl = screen.getByTestId("custom-lecture-host-modal");
+    fireEvent(dialogEl, new Event("cancel", { cancelable: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // Same-tick native close right after cancel is deduplicated
+    fireEvent(dialogEl, new Event("close"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Second Escape while modal remains open MUST NOT be blocked
+    fireEvent(dialogEl, new Event("cancel", { cancelable: true }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+
+    // After microtask flush, a standalone native close also invokes onClose
+    await Promise.resolve();
+    fireEvent(dialogEl, new Event("close"));
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
 });

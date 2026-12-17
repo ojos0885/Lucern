@@ -17,6 +17,8 @@ import pytest
 
 from deeptutor.api.routers.custom_lecture import (
     get_custom_lecture_compiler,
+)
+from deeptutor.api.routers.custom_lecture import (
     router as custom_lecture_router,
 )
 from deeptutor.learning.custom_lecture_compiler import (

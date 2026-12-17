@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { ensureMathDelimited } from "@/lib/latex-normalize";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import type {
   CausalDependencyTreeSpec,
@@ -511,7 +512,7 @@ function DefaultVerificationBadge({
             <div className="space-y-1 border-t border-[var(--border)] pt-1.5">
               {verifiedFacts.expressions.map((expr, idx) => (
                 <div key={idx} className="wb-mono-num text-xs text-[var(--muted-foreground)]">
-                  <InlineMathText text={`$${expr}$`} />
+                  <InlineMathText text={ensureMathDelimited(expr)} inlineDisplayMath />
                 </div>
               ))}
             </div>
@@ -783,6 +784,7 @@ export function CustomLectureHostModal({
     }
     if (nextId !== prevInitialIdRef.current) {
       prevInitialIdRef.current = nextId;
+      streamingPaceRef.current = null;
       setCommittedLecture(initialLecture);
       setStreamingFrames([]);
       setVerifiedFactsPreview(initialLecture.custom_meta.verified_facts);
@@ -853,6 +855,7 @@ export function CustomLectureHostModal({
   committedRef.current = committedLecture;
   const streamingFramesRef = useRef<WhiteboardLessonFrame[]>(streamingFrames);
   streamingFramesRef.current = streamingFrames;
+  const streamingPaceRef = useRef<CustomLecturePaceMode | null>(null);
 
   const runCompile = useCallback(
     async (
@@ -876,6 +879,7 @@ export function CustomLectureHostModal({
       if (!keepExistingCanvas) {
         committedRef.current = null;
         streamingFramesRef.current = [];
+        streamingPaceRef.current = null;
         setCommittedLecture(null);
         setVerifiedFactsPreview(null);
         setActiveFrameIdx(0);
@@ -887,6 +891,7 @@ export function CustomLectureHostModal({
         pace_mode: targetPace,
         language: effectiveLanguage,
       };
+      const attemptFrames: WhiteboardLessonFrame[] = [];
 
       try {
         let result: CustomLectureResponse | null = null;
@@ -909,16 +914,29 @@ export function CustomLectureHostModal({
             },
             onFrameReady: (ev) => {
               if (reqSeqRef.current !== seq) return;
-              // During initial load (no committed lecture yet), stream frames live for fast TTFF.
-              // During regeneration, keep the previous committed canvas untouched until the new lecture completes!
+              // During initial load or recovery from a partial stream (no committed lecture yet),
+              // stream frames live for fast TTFF. On the first fresh frame of a new attempt,
+              // replace any stale partial frames from an earlier failed attempt instead of merging.
+              // During regeneration with a committed lecture, keep the previous committed canvas
+              // untouched until the new lecture completes!
               if (!committedRef.current) {
-                setStreamingFrames((prev) => {
-                  const next = prev.filter((f) => f.frame_index !== ev.frame.frame_index);
-                  next.push(ev.frame);
-                  next.sort((a, b) => a.frame_index - b.frame_index);
-                  streamingFramesRef.current = next;
-                  return next;
-                });
+                const isFirstForAttempt = attemptFrames.length === 0;
+                const existingIdx = attemptFrames.findIndex(
+                  (f) => f.frame_index === ev.frame.frame_index,
+                );
+                if (existingIdx >= 0) {
+                  attemptFrames[existingIdx] = ev.frame;
+                } else {
+                  attemptFrames.push(ev.frame);
+                  attemptFrames.sort((a, b) => a.frame_index - b.frame_index);
+                }
+                const nextSnapshot = [...attemptFrames];
+                streamingFramesRef.current = nextSnapshot;
+                setStreamingFrames(nextSnapshot);
+                if (isFirstForAttempt) {
+                  streamingPaceRef.current = targetPace;
+                  setActiveFrameIdx(0);
+                }
               }
             },
           });
@@ -936,6 +954,7 @@ export function CustomLectureHostModal({
 
         committedRef.current = result;
         streamingFramesRef.current = [];
+        streamingPaceRef.current = null;
         setCommittedLecture(result);
         setStreamingFrames([]);
         setVerifiedFactsPreview(result.custom_meta.verified_facts);
@@ -965,6 +984,8 @@ export function CustomLectureHostModal({
           // CANVAS-GUARD INVARIANT: NEVER clear rendered frames or activeFrameIdx on error!
           if (existing) {
             setActivePace(existing.custom_meta.pace_mode);
+          } else if (streamingPaceRef.current) {
+            setActivePace(streamingPaceRef.current);
           }
           setStatus("error_preserved");
           setTopNotice({
@@ -1019,16 +1040,16 @@ export function CustomLectureHostModal({
   }, [effectiveLanguage, request]);
 
   const lastLoadedSigRef = useRef<string>("");
-  const dismissedThisOpenRef = useRef(false);
+  const skipNextNativeCloseRef = useRef(false);
   useEffect(() => {
     if (!open) {
       // Cancel any in-flight compilation immediately when modal closes
       reqSeqRef.current += 1;
       abortRef.current?.abort();
-      dismissedThisOpenRef.current = false;
+      skipNextNativeCloseRef.current = false;
       return;
     }
-    dismissedThisOpenRef.current = false;
+    skipNextNativeCloseRef.current = false;
     if (initialLecture && committedRef.current?.deck_id === initialLecture.deck_id) {
       return;
     }
@@ -1240,17 +1261,21 @@ export function CustomLectureHostModal({
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
-        if (!dismissedThisOpenRef.current) {
-          dismissedThisOpenRef.current = true;
-          onClose();
-        }
+        skipNextNativeCloseRef.current = true;
+        queueMicrotask(() => {
+          skipNextNativeCloseRef.current = false;
+        });
+        onClose();
       }}
       onClose={() => {
         if (dialogRef.current) {
           dialogRef.current.returnValue = "";
         }
-        if (open && !dismissedThisOpenRef.current) {
-          dismissedThisOpenRef.current = true;
+        if (skipNextNativeCloseRef.current) {
+          skipNextNativeCloseRef.current = false;
+          return;
+        }
+        if (open) {
           onClose();
         }
       }}
