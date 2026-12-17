@@ -267,6 +267,91 @@ describe("Boost #6C: LectureQuickCheckOverlay (10s QuickCheck & End-of-Lecture C
     expect(onSubmit).toHaveBeenCalledWith("B");
     expect(screen.getByTestId("quickcheck-feedback-panel").textContent).toContain("二阶导符号");
   });
+
+  it("fires onCountdownElapsed once across re-renders, handles submit errors, and resets closure state on source change", async () => {
+    vi.useFakeTimers();
+    const onElapsed = vi.fn();
+    const { rerender, unmount } = render(
+      <LectureQuickCheckOverlay
+        mode="quick_check"
+        quickCheck={SAMPLE_QUICK_CHECK}
+        countdownSeconds={2}
+        onCountdownElapsed={() => onElapsed()}
+      />,
+    );
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(onElapsed).toHaveBeenCalledTimes(1);
+
+    // Parent re-renders with a fresh inline callback after timer hit 0 -> MUST NOT re-fire
+    rerender(
+      <LectureQuickCheckOverlay
+        mode="quick_check"
+        quickCheck={SAMPLE_QUICK_CHECK}
+        countdownSeconds={2}
+        onCountdownElapsed={() => onElapsed()}
+      />,
+    );
+    expect(onElapsed).toHaveBeenCalledTimes(1);
+    unmount();
+    vi.useRealTimers();
+
+    // Rejected onSubmitAnswer surfaces clean error without unhandled rejection
+    const failingSubmit = vi.fn().mockRejectedValue(new Error("Verifier offline"));
+    const { unmount: unmountErr } = render(
+      <LectureQuickCheckOverlay
+        mode="quick_check"
+        quickCheck={SAMPLE_QUICK_CHECK}
+        onSubmitAnswer={failingSubmit}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("quickcheck-answer-input"), {
+      target: { value: "0" },
+    });
+    fireEvent.click(screen.getByTestId("quickcheck-submit-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("quickcheck-submit-error")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("quickcheck-submit-error").textContent).toContain("Verifier offline");
+    unmountErr();
+
+    // Changing closureSource resets previous closure result; empty source disables trigger
+    const mockClosure: LectureClosureResult = {
+      notebook_item_id: 99,
+      fsrs_scheduled: true,
+      isomorphic_variant: {
+        variant_id: "v_99",
+        question_mode: "choice",
+        question: "变式 Q1",
+        options: { A: "1", B: "2" },
+        expected_answer: "A",
+      },
+    };
+    const { rerender: rerenderEnd } = render(
+      <LectureQuickCheckOverlay
+        mode="end_card"
+        closureSource={{ question: "第一题", deck_id: "d1", frame_id: "f1" }}
+        onCollectAndGenerate={vi.fn().mockResolvedValue(mockClosure)}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("lecture-closure-trigger"));
+    await waitFor(() => {
+      expect(screen.getByTestId("lecture-closure-variant-panel")).toBeInTheDocument();
+    });
+    rerenderEnd(
+      <LectureQuickCheckOverlay
+        mode="end_card"
+        closureSource={{ question: "第二题", deck_id: "d2", frame_id: "f2" }}
+        onCollectAndGenerate={vi.fn().mockResolvedValue(mockClosure)}
+      />,
+    );
+    expect(screen.queryByTestId("lecture-closure-variant-panel")).toBeNull();
+    expect(screen.getByTestId("lecture-closure-trigger")).not.toBeDisabled();
+
+    rerenderEnd(<LectureQuickCheckOverlay mode="end_card" closureSource={null} />);
+    expect(screen.getByTestId("lecture-closure-trigger")).toBeDisabled();
+  });
 });
 
 describe("Boost #6C: DeterministicVerificationBadge (10 STEM subjects × 4 surfaces)", () => {
@@ -344,6 +429,28 @@ describe("Boost #6C: DeterministicVerificationBadge (10 STEM subjects × 4 surfa
     );
     expect(screen.getByTestId("deterministic-verification-trigger").textContent).toContain(
       "待复核",
+    );
+  });
+
+  it("handles unexpected runtime engine/surface gracefully and displays custom summary engine label", () => {
+    render(
+      <DeterministicVerificationBadge
+        subjectId="u_linalg"
+        // @ts-expect-error testing runtime resilience against unexpected backend strings
+        engineType="unknown_engine"
+        // @ts-expect-error testing runtime resilience against unexpected backend strings
+        surface="unknown_surface"
+        summary={{
+          subject_id: "u_linalg",
+          engine_type: "sympy_symbolic",
+          engine_label_zh: "SymPy 矩阵符号验算",
+          verified: true,
+        }}
+        defaultOpen
+      />,
+    );
+    expect(screen.getByTestId("deterministic-verification-details").textContent).toContain(
+      "SymPy 矩阵符号验算",
     );
   });
 });
@@ -461,5 +568,49 @@ describe("Boost #6C: NumericCurvePreviewCard (FunctionMicroElement reuse + non-c
       expect(screen.getByTestId("numeric-curve-empty-fallback")).toBeInTheDocument();
     });
     expect(screen.getByTestId("numeric-curve-empty-fallback").textContent).toContain("HTTP 400");
+  });
+
+  it("renders singularities, respects custom surface, and does not wipe degraded state on identical initialData re-render", async () => {
+    const withSingularity: NumericCurveApiResponse = {
+      ...SAMPLE_CURVE_RESPONSE,
+      verification_meta: {
+        ...SAMPLE_CURVE_RESPONSE.verification_meta,
+        exact_landmarks: {
+          ...SAMPLE_CURVE_RESPONSE.verification_meta.exact_landmarks,
+          singularities: [{ curve_id: "c1", x: 0, y: 1, kind: "removable", exact_x: "0", limit: "1" }],
+        },
+      },
+    };
+    const failFetch = vi.fn().mockRejectedValue(new Error("Timeout 408"));
+    const { rerender } = render(
+      <NumericCurvePreviewCard
+        initialData={{ ...withSingularity }}
+        request={{ expressions: ["sin(x)/x"], x_range: [-4, 4] }}
+        subjectId="u_calc"
+        surface="chat"
+        fetchCurve={failFetch}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("numeric-curve-degraded-banner")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("deterministic-verification-badge")).toHaveAttribute(
+      "data-surface",
+      "chat",
+    );
+    expect(screen.getByTestId("numeric-curve-landmarks-bar").textContent).toContain("奇点");
+
+    // Re-rendering with a fresh shallow-cloned identical initialData object MUST NOT wipe degradedError
+    rerender(
+      <NumericCurvePreviewCard
+        initialData={{ ...withSingularity }}
+        request={{ expressions: ["sin(x)/x"], x_range: [-4, 4] }}
+        subjectId="u_calc"
+        surface="chat"
+        fetchCurve={failFetch}
+      />,
+    );
+    expect(screen.getByTestId("numeric-curve-degraded-banner")).toBeInTheDocument();
+    expect(screen.getByTestId("numeric-curve-degraded-banner").textContent).toContain("Timeout 408");
   });
 });

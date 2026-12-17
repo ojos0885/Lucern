@@ -311,11 +311,17 @@ export function DeterministicVerificationBadge({
   const subjectLabel = t(resolved.meta.labelKey, {
     defaultValue: isEn ? resolved.meta.defaultEn : resolved.meta.defaultZh,
   });
-  const engineCopy = ENGINE_COPY[resolved.engineType];
+  const engineCopy =
+    ENGINE_COPY[resolved.engineType] ?? ENGINE_COPY.sympy_symbolic;
   const engineLabel = t(engineCopy.key, {
     defaultValue: isEn ? engineCopy.en : engineCopy.zh,
   });
-  const surfaceCopy = SURFACE_COPY[resolved.surface];
+  const detailEngineLabel =
+    (isEn ? summary?.engine_label_en : summary?.engine_label_zh) ||
+    summary?.engine_label ||
+    engineLabel;
+  const surfaceCopy =
+    SURFACE_COPY[resolved.surface] ?? SURFACE_COPY.whiteboard;
   const surfaceLabel = t(surfaceCopy.key, {
     defaultValue: isEn ? surfaceCopy.en : surfaceCopy.zh,
   });
@@ -404,7 +410,7 @@ export function DeterministicVerificationBadge({
                 <span>{subjectLabel}</span>
               </span>
               <span className="font-medium text-[var(--foreground-secondary)]">
-                {engineLabel}
+                {detailEngineLabel}
               </span>
             </div>
             <span className="rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">

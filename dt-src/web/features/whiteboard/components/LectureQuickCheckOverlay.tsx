@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   BookmarkPlus,
   CheckCircle2,
@@ -148,7 +148,11 @@ export function LectureQuickCheckOverlay({
   const [paused, setPaused] = useState(false);
   const [answerDraft, setAnswerDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<QuickCheckSubmitFeedback | null>(null);
+  const elapsedFiredRef = useRef(false);
+  const onElapsedRef = useRef(onCountdownElapsed);
+  onElapsedRef.current = onCountdownElapsed;
 
   // End-card closure state
   const [closureLoading, setClosureLoading] = useState(false);
@@ -158,39 +162,60 @@ export function LectureQuickCheckOverlay({
   );
   const [variantDraft, setVariantDraft] = useState("");
   const [showVariantHint, setShowVariantHint] = useState(false);
+  const [variantSubmitting, setVariantSubmitting] = useState(false);
+  const [variantError, setVariantError] = useState<string | null>(null);
   const [variantGraded, setVariantGraded] = useState<{
     correct: boolean;
     explanation: string;
   } | null>(null);
+
+  const closureSourceKey = `${closureSource?.deck_id ?? ""}|${closureSource?.frame_id ?? ""}|${closureSource?.question_id ?? ""}|${closureSource?.question ?? ""}`;
 
   // Reset countdown when a new QuickCheck mounts
   useEffect(() => {
     setRemainingSeconds(totalSeconds);
     setPaused(false);
     setAnswerDraft("");
+    setSubmitError(null);
     setFeedback(null);
+    elapsedFiredRef.current = false;
   }, [quickCheck?.check_id, totalSeconds, mode]);
 
+  // Reset end-card closure state when moving to a different lecture source question
   useEffect(() => {
-    if (mode !== "quick_check" || paused || feedback !== null || remainingSeconds <= 0) {
+    setClosureLoading(false);
+    setClosureError(null);
+    setClosureResult(null);
+    setVariantDraft("");
+    setShowVariantHint(false);
+    setVariantSubmitting(false);
+    setVariantError(null);
+    setVariantGraded(null);
+  }, [closureSourceKey]);
+
+  const timerFinished = remainingSeconds <= 0;
+
+  useEffect(() => {
+    if (mode !== "quick_check" || paused || feedback !== null || timerFinished) {
       return;
     }
     const timer = window.setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          return 0;
-        }
-        return prev - 1;
-      });
+      setRemainingSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [mode, paused, feedback, remainingSeconds]);
+  }, [mode, paused, feedback, timerFinished]);
 
   useEffect(() => {
-    if (mode === "quick_check" && remainingSeconds === 0 && feedback === null) {
-      onCountdownElapsed?.();
+    if (
+      mode === "quick_check" &&
+      remainingSeconds === 0 &&
+      feedback === null &&
+      !elapsedFiredRef.current
+    ) {
+      elapsedFiredRef.current = true;
+      onElapsedRef.current?.();
     }
-  }, [mode, remainingSeconds, feedback, onCountdownElapsed]);
+  }, [mode, remainingSeconds, feedback]);
 
   const ringGeometry = useMemo(() => {
     const r = 17;
@@ -204,6 +229,7 @@ export function LectureQuickCheckOverlay({
     const cleaned = rawValue.trim();
     if (!cleaned || submitting) return;
     setSubmitting(true);
+    setSubmitError(null);
     try {
       if (onSubmitAnswer) {
         const res = await onSubmitAnswer(cleaned);
@@ -230,6 +256,16 @@ export function LectureQuickCheckOverlay({
                 }));
         setFeedback({ correct, explanation, verificationSummary });
       }
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : t("boost6c.quickCheck.submitError", {
+              defaultValue: isEn
+                ? "Could not verify right now — retry or skip."
+                : "暂时无法校验，请重试或直接跳过。",
+            }),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -240,10 +276,16 @@ export function LectureQuickCheckOverlay({
     void handleQuickCheckSubmit(answerDraft);
   };
 
+  const effectiveClosureQuestion = (
+    closureSource?.question ||
+    quickCheck?.question_zh ||
+    ""
+  ).trim();
+
   const handleCollectClosure = async () => {
-    if (closureLoading) return;
+    if (closureLoading || !effectiveClosureQuestion) return;
     const src: LectureClosureSource = closureSource ?? {
-      question: quickCheck?.question_zh || "",
+      question: effectiveClosureQuestion,
       correct_answer: quickCheck?.expected_answer_canonical || "",
       subject_id: subjectId,
       knowledge_point_id: quickCheck?.kc_id || "",
@@ -272,6 +314,7 @@ export function LectureQuickCheckOverlay({
       }
       setVariantDraft("");
       setVariantGraded(null);
+      setVariantError(null);
       setShowVariantHint(false);
     } catch (err) {
       setClosureError(err instanceof Error ? err.message : "Request failed");
@@ -283,25 +326,41 @@ export function LectureQuickCheckOverlay({
   const handleVariantSubmit = async (rawValue: string) => {
     const cleaned = rawValue.trim();
     const variant = closureResult?.isomorphic_variant;
-    if (!cleaned || !variant) return;
-    if (onGradeVariant) {
-      const graded = await onGradeVariant(variant, cleaned);
+    if (!cleaned || !variant || variantSubmitting) return;
+    setVariantSubmitting(true);
+    setVariantError(null);
+    try {
+      if (onGradeVariant) {
+        const graded = await onGradeVariant(variant, cleaned);
+        setVariantGraded({
+          correct: graded.correct,
+          explanation: graded.explanation ?? variant.explanation ?? "",
+        });
+        return;
+      }
+      const correct = evaluateLocalAnswer(
+        cleaned,
+        variant.expected_answer ?? "",
+        variant.accepted_variants ?? [],
+        variant.options,
+      );
       setVariantGraded({
-        correct: graded.correct,
-        explanation: graded.explanation ?? variant.explanation ?? "",
+        correct,
+        explanation: variant.explanation ?? "",
       });
-      return;
+    } catch (err) {
+      setVariantError(
+        err instanceof Error
+          ? err.message
+          : t("boost6c.closure.variantGradeError", {
+              defaultValue: isEn
+                ? "Could not grade variant — please try again."
+                : "变式判题失败，请重试。",
+            }),
+      );
+    } finally {
+      setVariantSubmitting(false);
     }
-    const correct = evaluateLocalAnswer(
-      cleaned,
-      variant.expected_answer ?? "",
-      variant.accepted_variants ?? [],
-      variant.options,
-    );
-    setVariantGraded({
-      correct,
-      explanation: variant.explanation ?? "",
-    });
   };
 
   if (mode === "quick_check") {
@@ -582,6 +641,15 @@ export function LectureQuickCheckOverlay({
             </div>
           </div>
         )}
+        {submitError && !feedback ? (
+          <p
+            role="alert"
+            data-testid="quickcheck-submit-error"
+            className="mt-2 rounded-[var(--dt-radius-md)] border border-warning/35 bg-warning-surface px-3 py-1.5 text-xs text-warning-foreground"
+          >
+            {submitError}
+          </p>
+        ) : null}
       </section>
     );
   }
@@ -641,7 +709,7 @@ export function LectureQuickCheckOverlay({
           <button
             type="button"
             data-testid="lecture-closure-trigger"
-            disabled={closureLoading}
+            disabled={closureLoading || !effectiveClosureQuestion}
             onClick={() => void handleCollectClosure()}
             className="inline-flex min-h-10 items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-4 text-xs font-semibold text-[var(--primary-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-55"
           >
@@ -770,8 +838,9 @@ export function LectureQuickCheckOverlay({
                       key={key}
                       type="button"
                       data-testid={`lecture-closure-variant-option-${key}`}
+                      disabled={variantSubmitting}
                       onClick={() => void handleVariantSubmit(key)}
-                      className="flex min-h-9 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-left text-sm text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                      className="flex min-h-9 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-left text-sm text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
                     >
                       <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--secondary)] font-mono text-xs font-semibold">
                         {key}
@@ -813,7 +882,7 @@ export function LectureQuickCheckOverlay({
                   <button
                     type="submit"
                     data-testid="lecture-closure-variant-submit"
-                    disabled={!variantDraft.trim()}
+                    disabled={variantSubmitting || !variantDraft.trim()}
                     className="inline-flex min-h-9 items-center rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3.5 text-xs font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
                   >
                     {t("boost6c.closure.variantSubmit", {
@@ -822,6 +891,16 @@ export function LectureQuickCheckOverlay({
                   </button>
                 </form>
               )}
+
+              {variantError ? (
+                <p
+                  role="alert"
+                  data-testid="lecture-closure-variant-error"
+                  className="rounded-[var(--dt-radius-md)] border border-warning/35 bg-warning-surface px-3 py-2 text-xs text-warning-foreground"
+                >
+                  {variantError}
+                </p>
+              ) : null}
 
               {variantGraded ? (
                 <div

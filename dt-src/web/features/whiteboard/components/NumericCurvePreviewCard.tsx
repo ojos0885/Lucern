@@ -9,6 +9,7 @@ import {
   DeterministicVerificationBadge,
   type StemSubjectId,
   type TenSubjectVerificationSummary,
+  type VerificationSurface,
   type VerifiedQuantityItem,
 } from "@/shared/ui/DeterministicVerificationBadge";
 
@@ -36,6 +37,15 @@ export interface NumericCurveLandmarkIntersection {
   exact_y?: string;
 }
 
+export interface NumericCurveLandmarkSingularity {
+  curve_id: string;
+  x: number;
+  y?: number;
+  kind: "pole" | "removable" | string;
+  exact_x?: string;
+  limit?: string;
+}
+
 export interface NumericCurveLandmarkIntegral {
   curve_id: string;
   x0: number;
@@ -54,6 +64,7 @@ export interface NumericCurveVerificationMeta {
     zeros?: NumericCurveLandmarkZero[];
     extrema?: NumericCurveLandmarkExtremum[];
     intersections?: NumericCurveLandmarkIntersection[];
+    singularities?: NumericCurveLandmarkSingularity[];
     integral?: NumericCurveLandmarkIntegral | null;
   };
 }
@@ -94,8 +105,10 @@ export interface NumericCurvePreviewCardProps {
   initialData?: NumericCurveApiResponse | null;
   request?: NumericCurveRequestPayload | null;
   subjectId?: StemSubjectId;
+  surface?: VerificationSurface;
   fetchCurve?: (
     payload: NumericCurveRequestPayload,
+    signal?: AbortSignal,
   ) => Promise<NumericCurveApiResponse>;
   onPinHighlight?: () => void;
   className?: string;
@@ -117,11 +130,13 @@ function isValidCurveResponse(
 
 async function defaultFetchCurve(
   payload: NumericCurveRequestPayload,
+  signal?: AbortSignal,
 ): Promise<NumericCurveApiResponse> {
   const response = await fetch("/api/lab/numeric-curve", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+    signal,
   });
   if (!response.ok) {
     let reason = `HTTP ${response.status}`;
@@ -140,6 +155,7 @@ export function NumericCurvePreviewCard({
   initialData = null,
   request = null,
   subjectId = "h_math",
+  surface = "whiteboard",
   fetchCurve,
   onPinHighlight,
   className = "",
@@ -155,13 +171,34 @@ export function NumericCurvePreviewCard({
   const [loading, setLoading] = useState(false);
   const [degradedError, setDegradedError] = useState<string | null>(null);
   const fetchSeqRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const initialDataSig = useMemo(
+    () =>
+      isValidCurveResponse(initialData)
+        ? JSON.stringify({
+            title_zh: initialData.title_zh,
+            x_range: initialData.x_range,
+            y_range: initialData.y_range,
+            curveIds: initialData.curves.map((c) => `${c.id}:${c.points.length}`),
+            elapsed: initialData.verification_meta?.elapsed_ms ?? null,
+          })
+        : "",
+    [initialData],
+  );
+  const lastInitialSigRef = useRef(initialDataSig);
 
   useEffect(() => {
-    if (isValidCurveResponse(initialData)) {
+    if (
+      initialDataSig &&
+      initialDataSig !== lastInitialSigRef.current &&
+      isValidCurveResponse(initialData)
+    ) {
+      lastInitialSigRef.current = initialDataSig;
       setLastValidData(initialData);
       setDegradedError(null);
     }
-  }, [initialData]);
+  }, [initialData, initialDataSig]);
 
   const requestKey = useMemo(
     () => (request ? JSON.stringify(request) : ""),
@@ -172,12 +209,15 @@ export function NumericCurvePreviewCard({
 
   const runFetch = useCallback(
     async (reqPayload: NumericCurveRequestPayload) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
       const seq = ++fetchSeqRef.current;
       setLoading(true);
       try {
         const loader = fetchCurve ?? defaultFetchCurve;
-        const next = await loader(reqPayload);
-        if (seq !== fetchSeqRef.current) return;
+        const next = await loader(reqPayload, controller.signal);
+        if (seq !== fetchSeqRef.current || controller.signal.aborted) return;
         if (!isValidCurveResponse(next)) {
           throw new Error(
             isEn ? "Curve response contained no plottable segments" : "返回曲线为空，无有效采样段",
@@ -186,7 +226,7 @@ export function NumericCurvePreviewCard({
         setLastValidData(next);
         setDegradedError(null);
       } catch (err) {
-        if (seq !== fetchSeqRef.current) return;
+        if (seq !== fetchSeqRef.current || controller.signal.aborted) return;
         setDegradedError(
           err instanceof Error
             ? err.message
@@ -207,6 +247,12 @@ export function NumericCurvePreviewCard({
     if (!requestKey || !requestRef.current) return;
     void runFetch(requestRef.current);
   }, [requestKey, runFetch]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   const derivedQuantities = useMemo<VerifiedQuantityItem[]>(() => {
     const landmarks = lastValidData?.verification_meta?.exact_landmarks;
@@ -239,6 +285,21 @@ export function NumericCurvePreviewCard({
       items.push({
         label: isEn ? "Intersection" : "交点",
         value: `(${inter.exact_x ?? inter.x}, ${inter.exact_y ?? inter.y})`,
+      });
+    }
+    for (const sing of (landmarks.singularities ?? []).slice(0, 2)) {
+      const isRem = sing.kind === "removable";
+      items.push({
+        label: isRem
+          ? isEn
+            ? "Removable"
+            : "可去奇点"
+          : isEn
+            ? "Pole"
+            : "极点",
+        value: isRem
+          ? `x = ${sing.exact_x ?? sing.x} → ${sing.limit ?? sing.y ?? ""}`
+          : `x = ${sing.exact_x ?? sing.x}`,
       });
     }
     if (landmarks.integral && typeof landmarks.integral.value === "number") {
@@ -332,7 +393,7 @@ export function NumericCurvePreviewCard({
           {lastValidData ? (
             <DeterministicVerificationBadge
               subjectId={resolvedSubject}
-              surface="whiteboard"
+              surface={surface}
               engineType="sympy_symbolic"
               verified={Boolean(
                 lastValidData.verification_meta?.sympy_verified,
@@ -392,6 +453,7 @@ export function NumericCurvePreviewCard({
           ((landmarks.zeros?.length ?? 0) > 0 ||
             (landmarks.extrema?.length ?? 0) > 0 ||
             (landmarks.intersections?.length ?? 0) > 0 ||
+            (landmarks.singularities?.length ?? 0) > 0 ||
             landmarks.integral) ? (
             <div
               data-testid="numeric-curve-landmarks-bar"
@@ -419,6 +481,21 @@ export function NumericCurvePreviewCard({
                     defaultValue: isEn ? "Intersections" : "交点",
                   })}
                   {`: ${landmarks.intersections!.slice(0, 2).map((p) => `(${p.exact_x ?? p.x}, ${p.exact_y ?? p.y})`).join(" · ")}`}
+                </span>
+              ) : null}
+              {(landmarks.singularities?.length ?? 0) > 0 ? (
+                <span className="rounded-full bg-[var(--card)] px-2.5 py-1 font-mono tabular-nums">
+                  {t("boost6c.curve.landmarksSingularities", {
+                    defaultValue: isEn ? "Singularities" : "奇点",
+                  })}
+                  {`: ${landmarks.singularities!
+                    .slice(0, 2)
+                    .map((s) =>
+                      s.kind === "removable"
+                        ? `x=${s.exact_x ?? s.x}→${s.limit ?? s.y ?? ""}`
+                        : `x=${s.exact_x ?? s.x}`,
+                    )
+                    .join(", ")}`}
                 </span>
               ) : null}
               {landmarks.integral ? (

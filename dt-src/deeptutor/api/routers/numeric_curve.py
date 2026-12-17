@@ -60,6 +60,7 @@ class NumericCurveRequest(BaseModel):
     title_zh: str = ""
     include_derivatives: bool = False
     subject_id: str = "h_math"
+    surface: Literal["chat", "whiteboard", "practice", "reading"] = "whiteboard"
     language: Literal["zh", "en"] = "zh"
     timeout_s: float = Field(default=DEFAULT_TIMEOUT_SECONDS)
 
@@ -158,6 +159,15 @@ def _landmark_quantities(result: dict[str, Any], *, zh: bool) -> list[dict[str, 
                 "exact": f"({item.get('exact_x', item.get('x'))}, {item.get('exact_y', item.get('y'))})",
             }
         )
+    for item in (landmarks.get("singularities") or [])[:2]:
+        is_rem = item.get("kind") == "removable"
+        lbl = ("可去奇点" if is_rem else "极点") if zh else ("removable" if is_rem else "pole")
+        val = (
+            f"x = {item.get('exact_x', item.get('x'))} → {item.get('limit', item.get('y'))}"
+            if is_rem
+            else f"x = {item.get('exact_x', item.get('x'))}"
+        )
+        quantities.append({"label": lbl, "value": val, "unit": "", "exact": val})
     integral = landmarks.get("integral")
     if isinstance(integral, dict) and integral.get("value") is not None:
         quantities.append(
@@ -210,7 +220,7 @@ async def plot_numeric_curve_endpoint(payload: NumericCurveRequest) -> NumericCu
     vm = result.get("verification_meta") or {}
     summary = build_ten_subject_verification_summary(
         resolved_subj,
-        surface="whiteboard",
+        surface=payload.surface,
         verified=bool(vm.get("sympy_verified", True)),
         elapsed_ms=vm.get("elapsed_ms"),
         engine_override="sympy_symbolic",

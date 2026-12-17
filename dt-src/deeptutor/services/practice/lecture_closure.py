@@ -434,22 +434,38 @@ def _try_sympy_linear_perturbation(
             expr_str = f"x^3 - {new_k}x"
             min_val = root_m**3 - new_k * root_m
             max_val = -min_val
-            ans = f"x = {root_m}" if ("极小" in question or "min" in question.lower()) else f"x = -{root_m}, x = {root_m}"
-            accepted = (
-                [str(root_m), f"x={root_m}", f"({root_m}, {min_val})"]
-                if ("极小" in question or "min" in question.lower())
-                else [f"-{root_m}, {root_m}", f"±{root_m}", f"x = ±{root_m}"]
-            )
-            q_text = (
-                f"【同构变式】已知函数 $f(x) = {expr_str}$，求该函数的驻点（导数 $f'(x)=0$ 的解）。"
-                if zh
-                else f"[Isomorphic Variant] Find the stationary points of $f(x) = {expr_str}$ where $f'(x) = 0$."
-            )
-            if "极小" in question or "min" in question.lower():
+            asks_min = "极小" in question or "min" in question.lower()
+            asks_max = (not asks_min) and ("极大" in question or "max" in question.lower())
+            if asks_min:
+                ans = f"x = {root_m}"
+                accepted = [str(root_m), f"x={root_m}", f"x = {root_m}", f"({root_m}, {min_val})"]
                 q_text = (
                     f"【同构变式】已知函数 $f(x) = {expr_str}$，求其极小值点的横坐标 $x$。"
                     if zh
                     else f"[Isomorphic Variant] Find the x-coordinate of the local minimum of $f(x) = {expr_str}$."
+                )
+            elif asks_max:
+                ans = f"x = -{root_m}"
+                accepted = [f"-{root_m}", f"x=-{root_m}", f"x = -{root_m}", f"(-{root_m}, {max_val})"]
+                q_text = (
+                    f"【同构变式】已知函数 $f(x) = {expr_str}$，求其极大值点的横坐标 $x$。"
+                    if zh
+                    else f"[Isomorphic Variant] Find the x-coordinate of the local maximum of $f(x) = {expr_str}$."
+                )
+            else:
+                ans = f"x = -{root_m}, x = {root_m}"
+                accepted = [
+                    f"-{root_m}, {root_m}",
+                    f"{root_m}, -{root_m}",
+                    f"±{root_m}",
+                    f"x = ±{root_m}",
+                    f"x=-{root_m},x={root_m}",
+                    f"x={root_m},x=-{root_m}",
+                ]
+                q_text = (
+                    f"【同构变式】已知函数 $f(x) = {expr_str}$，求该函数的驻点（导数 $f'(x)=0$ 的解）。"
+                    if zh
+                    else f"[Isomorphic Variant] Find the stationary points of $f(x) = {expr_str}$ where $f'(x) = 0$."
                 )
             exp_text = (
                 f"求导得 $f'(x) = 3x^2 - {new_k} = 3(x - {root_m})(x + {root_m})$，令 $f'(x)=0$ 得驻点 $x = -{root_m}$ 与 $x = {root_m}$；"
@@ -537,6 +553,30 @@ def _try_sympy_linear_perturbation(
     return None
 
 
+def _shuffle_mcq_options(
+    correct_text: str,
+    distractors: Sequence[str],
+    *,
+    seed_key: str,
+) -> tuple[dict[str, str], str]:
+    """Deterministically arrange 1 correct option + 3 distinct distractors across A/B/C/D."""
+    items = [correct_text, *list(distractors)[:3]]
+    if len(items) != 4 or len(set(items)) != 4:
+        raise ValueError(f"MCQ template options must have 4 distinct values, got {items!r}")
+    # Deterministic permutation across all 24 orderings so the correct letter varies across A/B/C/D
+    perm_idx = _seed_int(f"optperm:{seed_key}", 24)
+    pool = list(items)
+    ordered: list[str] = []
+    for rem in (4, 3, 2, 1):
+        pick = perm_idx % rem
+        perm_idx //= rem
+        ordered.append(pool.pop(pick))
+    letters = ("A", "B", "C", "D")
+    opts = {letter: text for letter, text in zip(letters, ordered)}
+    answer_key = next(letter for letter, text in opts.items() if text == correct_text)
+    return opts, answer_key
+
+
 def _build_subject_template_variant(
     subject_id: str,
     *,
@@ -551,7 +591,8 @@ def _build_subject_template_variant(
         r1, r2 = k, k + 2
         b_coef, c_coef = -(r1 + r2), r1 * r2
         ans = f"{r1 + r2}"
-        opts = {"A": f"{r1 + r2}", "B": f"{-(r1 + r2)}", "C": f"{c_coef}", "D": f"{r2 - r1}"}
+        correct_text = ans
+        distractors = [f"{-(r1 + r2)}", f"{c_coef}", f"{r2 - r1}"]
         q = (
             f"【同构变式】已知一元二次方程 $x^2 - {r1 + r2}x + {c_coef} = 0$ 的两根为 $x_1, x_2$，则 $x_1 + x_2$ 等于多少？"
             if zh
@@ -561,12 +602,11 @@ def _build_subject_template_variant(
         exp = f"由韦达定理 $x_1 + x_2 = -({b_coef})/1 = {r1 + r2}$（两根分别为 ${r1}$ 与 ${r2}$）。" if zh else f"By Vieta's formula, $x_1 + x_2 = -({b_coef})/1 = {r1 + r2}$."
         qty = [{"label": "x1 + x2", "value": ans, "exact": ans}, {"label": "x1 * x2", "value": str(c_coef), "exact": str(c_coef)}]
         steps = [{"index": 1, "title": "应用韦达定理" if zh else "Apply Vieta's formula", "result": f"x1 + x2 = {ans}"}]
-        answer_key = "A"
 
     elif subject_id == "h_math":
         a = k
-        ans_val = 2 * a
-        opts = {"A": f"{a}", "B": f"{ans_val}", "C": f"{a * a}", "D": f"{ans_val + 1}"}
+        correct_text = f"{a}"
+        distractors = [f"{-a}", f"{2 * a}", f"{a + 1}"]
         q = (
             f"【同构变式】设函数 $f(x) = x^2 - {2 * a}x + {a * a + 1}$，其对称轴与极小值点对应的横坐标 $x$ 是？"
             if zh
@@ -576,12 +616,12 @@ def _build_subject_template_variant(
         exp = f"$f'(x) = 2x - {2 * a} = 0 \\Rightarrow x = {a}$，且 $f''(x)=2>0$，故在 $x={a}$ 处取得极小值 $1$。" if zh else f"$f'(x) = 2x - {2 * a} = 0 \\Rightarrow x = {a}$."
         qty = [{"label": "x*", "value": str(a), "exact": str(a)}, {"label": "f(x*)", "value": "1", "exact": "1"}]
         steps = [{"index": 1, "title": "求导置零" if zh else "Solve f'(x)=0", "result": f"x = {a}"}]
-        answer_key = "A"
 
     elif subject_id == "u_calc":
         n = k
         val = n * n
-        opts = {"A": f"{val}", "B": f"{n}", "C": f"{2 * n}", "D": f"{val + n}"}
+        correct_text = f"{val}"
+        distractors = [f"{n}", f"{val + n}", f"{2 * n + 1}"]
         q = (
             f"【同构变式】计算定积分 $\\int_0^{{{n}}} 2x\\,dx$ 的精确值。"
             if zh
@@ -591,12 +631,12 @@ def _build_subject_template_variant(
         exp = f"$\\int_0^{{{n}}} 2x\\,dx = \\left.x^2\\right|_0^{{{n}}} = {n}^2 - 0 = {val}$。" if zh else f"$\\left.x^2\\right|_0^{{{n}}} = {val}$."
         qty = [{"label": "定积分" if zh else "integral", "value": str(val), "exact": str(val)}]
         steps = [{"index": 1, "title": "原函数代值" if zh else "Evaluate antiderivative", "result": f"{n}^2 - 0 = {val}"}]
-        answer_key = "A"
 
     elif subject_id == "u_linalg":
         a, d, b, c = k + 1, k, 1, 2
         det = a * d - b * c
-        opts = {"A": f"{det}", "B": f"{a * d + b * c}", "C": f"{a + d}", "D": f"{det - 2}"}
+        correct_text = f"{det}"
+        distractors = [f"{a * d + b * c}", f"{a + d}", f"{det - 2}"]
         q = (
             f"【同构变式】计算二阶矩阵 $A = \\begin{{pmatrix}} {a} & {b} \\\\ {c} & {d} \\end{{pmatrix}}$ 的行列式 $\\det(A)$。"
             if zh
@@ -606,12 +646,12 @@ def _build_subject_template_variant(
         exp = f"$\\det(A) = {a}\\times{d} - {b}\\times{c} = {a * d} - {b * c} = {det}$。" if zh else f"$\\det(A) = {a}\\cdot{d} - {b}\\cdot{c} = {det}$."
         qty = [{"label": "det(A)", "value": str(det), "exact": str(det)}, {"label": "tr(A)", "value": str(a + d), "exact": str(a + d)}]
         steps = [{"index": 1, "title": "主副对角线求差" if zh else "Compute ad - bc", "result": f"{a*d} - {b*c} = {det}"}]
-        answer_key = "A"
 
     elif subject_id == "u_prob":
         n_trials = k + 2
         mean_num = n_trials
-        opts = {"A": f"{mean_num}/2", "B": f"{mean_num}/4", "C": f"{mean_num}", "D": "1/2"}
+        correct_text = f"{mean_num}/2"
+        distractors = [f"{mean_num}/4", f"{mean_num}", "1/2"]
         q = (
             f"【同构变式】随机变量 $X \\sim B({n_trials}, 1/2)$，求期望 $E(X)$ 的精确分数。"
             if zh
@@ -621,13 +661,29 @@ def _build_subject_template_variant(
         exp = f"由二项分布期望公式得 $E(X) = np = {n_trials} \\times \\frac{{1}}{{2}} = \\frac{{{mean_num}}}{{2}}$，方差 $D(X) = \\frac{{{n_trials}}}{{4}}$。" if zh else f"$E(X) = np = {mean_num}/2$."
         qty = [{"label": "E(X)", "value": f"{mean_num}/2", "exact": f"{mean_num}/2"}, {"label": "Var(X)", "value": f"{n_trials}/4", "exact": f"{n_trials}/4"}]
         steps = [{"index": 1, "title": "二项分布期望公式" if zh else "Binomial expectation", "result": f"E(X) = {mean_num}/2"}]
-        answer_key = "A"
 
-    elif subject_id in ("j_phys", "h_phys"):
+    elif subject_id == "j_phys":
+        voltage = 3 * k
+        resistance = 3
+        current = k
+        correct_text = f"{current} A"
+        distractors = [f"{voltage} A", f"{current + 1} A", f"{current * 2} A"]
+        q = (
+            f"【同构变式】定值电阻 $R = {resistance}\\,\\Omega$ 两端电压 $U = {voltage}\\,\\mathrm{{V}}$，通过电阻的电流 $I$ 为？"
+            if zh
+            else f"[Isomorphic Variant] A {resistance} Ω resistor has voltage $U = {voltage}\\,\\mathrm{{V}}$ across it. Find current $I$."
+        )
+        hint = "应用欧姆定律 I = U / R，注意单位 V/Ω = A。" if zh else "Apply Ohm's law I = U / R and verify SI units."
+        exp = f"由欧姆定律 $I = U / R = {voltage}\\,\\mathrm{{V}} / {resistance}\\,\\Omega = {current}\\,\\mathrm{{A}}$。" if zh else f"$I = U / R = {current}\\,\\mathrm{{A}}$."
+        qty = [{"label": "I", "value": str(current), "unit": "A", "exact": f"{current} A"}]
+        steps = [{"index": 1, "title": "欧姆定律与单位量纲核验" if zh else "Ohm's law & unit check", "result": f"I = {current} A"}]
+
+    elif subject_id == "h_phys":
         mass = k
         acc = 3
         force = mass * acc
-        opts = {"A": f"{force} N", "B": f"{mass + acc} N", "C": f"{force * 2} N", "D": f"{acc} N"}
+        correct_text = f"{force} N"
+        distractors = [f"{mass + acc} N", f"{force * 2} N", f"{acc} N"]
         q = (
             f"【同构变式】质量 $m = {mass}\\,\\mathrm{{kg}}$ 的物体在光滑水平面上获得 $a = {acc}\\,\\mathrm{{m/s^2}}$ 的加速度，所受合外力 $F$ 大小为？"
             if zh
@@ -637,12 +693,12 @@ def _build_subject_template_variant(
         exp = f"由牛顿第二定律 $F = ma = {mass}\\,\\mathrm{{kg}} \\times {acc}\\,\\mathrm{{m/s^2}} = {force}\\,\\mathrm{{N}}$，量纲 $[M][L][T]^{{-2}}$ 齐次。" if zh else f"$F = ma = {force}\\,\\mathrm{{N}}$."
         qty = [{"label": "F", "value": str(force), "unit": "N", "exact": f"{force} N"}]
         steps = [{"index": 1, "title": "量纲与牛顿第二定律核验" if zh else "Newton II & dimensional check", "result": f"F = {force} N"}]
-        answer_key = "A"
 
-    elif subject_id in ("j_chem", "h_chem"):
+    elif subject_id == "j_chem":
         n_mol = k
         h2o_mol = n_mol
-        opts = {"A": f"{h2o_mol} mol", "B": f"{h2o_mol * 2} mol", "C": f"{max(1, h2o_mol - 1)} mol", "D": f"{h2o_mol / 2:.1f} mol"}
+        correct_text = f"{h2o_mol} mol"
+        distractors = [f"{h2o_mol * 2} mol", f"{h2o_mol + 1} mol", f"{h2o_mol - 1} mol"]
         q = (
             f"【同构变式】在配平反应 $2\\mathrm{{H}}_2 + \\mathrm{{O}}_2 \\xrightarrow{{\\text{{点燃}}}} 2\\mathrm{{H}}_2\\mathrm{{O}}$ 中，若消耗 ${n_mol}\\,\\mathrm{{mol}}$ $\\mathrm{{H}}_2$（氧气足量），可生成 $\\mathrm{{H}}_2\\mathrm{{O}}$ 的物质的量为？"
             if zh
@@ -652,21 +708,81 @@ def _build_subject_template_variant(
         exp = f"由配平计量比 $n(\\mathrm{{H}}_2) : n(\\mathrm{{H}}_2\\mathrm{{O}}) = 1 : 1$，消耗 ${n_mol}\\,\\mathrm{{mol}}$ $\\mathrm{{H}}_2$ 生成 ${h2o_mol}\\,\\mathrm{{mol}}$ $\\mathrm{{H}}_2\\mathrm{{O}}$。" if zh else f"Stoichiometric ratio 1:1 gives {h2o_mol} mol H2O."
         qty = [{"label": "n(H2O)", "value": str(h2o_mol), "unit": "mol", "exact": f"{h2o_mol} mol"}]
         steps = [{"index": 1, "title": "原子守恒与计量系数比" if zh else "Stoichiometry ratio", "result": f"n(H2O) = {h2o_mol} mol"}]
-        answer_key = "A"
+
+    elif subject_id == "h_chem":
+        n_fe = k
+        e_mol = 3 * n_fe
+        correct_text = f"{e_mol} mol"
+        distractors = [f"{2 * n_fe} mol", f"{n_fe} mol", f"{e_mol + 2} mol"]
+        q = (
+            f"【同构变式】在反应 $2\\mathrm{{Fe}} + 3\\mathrm{{Cl}}_2 \\xrightarrow{{\\Delta}} 2\\mathrm{{FeCl}}_3$ 中，${n_fe}\\,\\mathrm{{mol}}$ $\\mathrm{{Fe}}$ 完全反应时转移电子的物质的量为？"
+            if zh
+            else f"[Isomorphic Variant] In $2\\mathrm{{Fe}} + 3\\mathrm{{Cl}}_2 \\to 2\\mathrm{{FeCl}}_3$, how many moles of electrons transfer when {n_fe} mol Fe reacts completely?"
+        )
+        hint = "Fe 从 0 价升至 +3 价，每 1 mol Fe 失去 3 mol 电子。" if zh else "Fe oxidizes from 0 to +3, losing 3 mol e- per mol Fe."
+        exp = f"每个 $\\mathrm{{Fe}}$ 原子失去 3 个电子变为 $\\mathrm{{Fe}}^{{3+}}$，故 ${n_fe}\\,\\mathrm{{mol}}$ $\\mathrm{{Fe}}$ 转移电子 $3 \\times {n_fe} = {e_mol}\\,\\mathrm{{mol}}$。" if zh else f"Each Fe loses 3 e-, giving {e_mol} mol electrons."
+        qty = [{"label": "n(e-)", "value": str(e_mol), "unit": "mol", "exact": f"{e_mol} mol"}]
+        steps = [{"index": 1, "title": "氧化还原得失电子守恒" if zh else "Redox electron transfer", "result": f"n(e-) = {e_mol} mol"}]
 
     else:  # h_bio
-        opts = {"A": "1/4", "B": "1/2", "C": "3/4", "D": "1/8"}
-        q = (
-            "【同构变式】两株基因型均为 $Aa$ 的豌豆杂交（完全显性），子代 $F_1$ 中隐性纯合子 $aa$ 所占的理论比例为？"
-            if zh
-            else "[Isomorphic Variant] In a monohybrid cross $Aa \\times Aa$ (complete dominance), what fraction of $F_1$ is $aa$?"
-        )
-        hint = "写出亲本配子 A、a 各占 1/2，构建 2×2 Punnett 方阵计算。" if zh else "Use a 2x2 Punnett square with gametes A (1/2) and a (1/2)."
-        exp = "$Aa \\times Aa$ 产生 $AA : Aa : aa = 1 : 2 : 1$，故隐性纯合子 $aa$ 比例为 $1/4$。" if zh else "Punnett square yields AA:Aa:aa = 1:2:1, so P(aa) = 1/4."
-        qty = [{"label": "P(aa)", "value": "1/4", "exact": "1/4"}, {"label": "基因型比" if zh else "genotype ratio", "value": "1:2:1", "exact": "1:2:1"}]
-        steps = [{"index": 1, "title": "Punnett 方阵配子组合" if zh else "Punnett square segregation", "result": "AA:Aa:aa = 1:2:1 -> 1/4"}]
-        answer_key = "A"
+        bio_cases = {
+            2: (
+                "1/4",
+                ["1/2", "3/4", "1/8"],
+                "【同构变式】两株基因型均为 $Aa$ 的豌豆杂交（完全显性），子代 $F_1$ 中隐性纯合子 $aa$ 所占的理论比例为？",
+                "[Isomorphic Variant] In a monohybrid cross $Aa \\times Aa$ (complete dominance), what fraction of $F_1$ is $aa$?",
+                "写出亲本配子 A、a 各占 1/2，构建 2×2 Punnett 方阵计算。",
+                "Use a 2x2 Punnett square with gametes A (1/2) and a (1/2).",
+                "$Aa \\times Aa$ 产生 $AA : Aa : aa = 1 : 2 : 1$，故隐性纯合子 $aa$ 比例为 $1/4$。",
+                "Punnett square yields AA:Aa:aa = 1:2:1, so P(aa) = 1/4.",
+                "P(aa)",
+                "AA:Aa:aa = 1:2:1 -> 1/4",
+            ),
+            3: (
+                "1/2",
+                ["1/4", "3/4", "1/3"],
+                "【同构变式】基因型为 $Aa$ 与 $aa$ 的豌豆测交（完全显性），子代中显性性状个体所占的理论比例为？",
+                "[Isomorphic Variant] In a test cross $Aa \\times aa$ (complete dominance), what fraction of offspring show the dominant phenotype?",
+                "测交亲本 Aa 产生 A:a = 1:1，aa 只产生配子 a。",
+                "Aa produces gametes A and a equally (1:1); aa produces only a.",
+                "$Aa \\times aa$ 子代基因型比 $Aa : aa = 1 : 1$，显性性状（$Aa$）占 $1/2$。",
+                "Test cross yields Aa:aa = 1:1, so dominant fraction is 1/2.",
+                "P(Aa)",
+                "Aa:aa = 1:1 -> 1/2",
+            ),
+            4: (
+                "3/4",
+                ["1/4", "1/2", "2/3"],
+                "【同构变式】两株基因型均为 $Aa$ 的豌豆自交（完全显性），子代 $F_1$ 中表现为显性性状的理论比例为？",
+                "[Isomorphic Variant] In $Aa \\times Aa$ (complete dominance), what fraction of $F_1$ displays the dominant phenotype?",
+                "显性性状包含 AA 与 Aa 两类基因型。",
+                "Dominant phenotype includes both AA and Aa genotypes.",
+                "$Aa \\times Aa$ 产生 $AA : Aa : aa = 1 : 2 : 1$，显性性状 $A\\_$ 比例为 $(1+2)/4 = 3/4$。",
+                "AA (1/4) + Aa (2/4) gives 3/4 dominant phenotype.",
+                "P(A_)",
+                "AA+Aa = 3/4",
+            ),
+            5: (
+                "1/16",
+                ["3/16", "9/16", "1/4"],
+                "【同构变式】两对独立遗传基因的杂合子 $AaBb$ 自交（完全显性），子代中双隐性纯合子 $aabb$ 所占比例为？",
+                "[Isomorphic Variant] In a dihybrid cross $AaBb \\times AaBb$ (independent assortment), what fraction is $aabb$?",
+                "独立遗传满足乘法原理：P(aabb) = P(aa) × P(bb)。",
+                "By independent assortment, P(aabb) = P(aa) * P(bb).",
+                "$P(aa) = 1/4$ 且 $P(bb) = 1/4$，独立遗传得 $P(aabb) = 1/4 \\times 1/4 = 1/16$。",
+                "P(aa)=1/4 and P(bb)=1/4 give P(aabb) = 1/16.",
+                "P(aabb)",
+                "1/4 * 1/4 = 1/16",
+            ),
+        }
+        correct_text, distractors, q_zh, q_en, h_zh, h_en, e_zh, e_en, q_lbl, step_res = bio_cases[k]
+        q = q_zh if zh else q_en
+        hint = h_zh if zh else h_en
+        exp = e_zh if zh else e_en
+        qty = [{"label": q_lbl, "value": correct_text, "exact": correct_text}]
+        steps = [{"index": 1, "title": "Punnett 方阵配子组合" if zh else "Punnett square segregation", "result": step_res}]
 
+    opts, answer_key = _shuffle_mcq_options(correct_text, distractors, seed_key=f"{subject_id}:{seed_key}")
     summary = build_ten_subject_verification_summary(
         subject_id,
         surface="whiteboard",
@@ -732,20 +848,33 @@ async def collect_lecture_wrong_question_and_variant(
 
     resolved_db = Path(store.db_path)
 
-    # Ensure practice_review_state table + FSRS-6 triggers exist BEFORE upserting.
+    # Ensure practice_review_state table + FSRS-6 triggers exist BEFORE upserting,
+    # and check whether clean_session refers to a real active chat session.
+    bound_session = ""
     with open_sqlite(resolved_db) as conn:
         initialize_practice(conn)
+        if clean_session:
+            sess_row = conn.execute(
+                "SELECT id FROM sessions WHERE id = ? AND deleted_at IS NULL",
+                (clean_session,),
+            ).fetchone()
+            if sess_row is not None:
+                bound_session = clean_session
 
     digest = hashlib.sha256(
         f"{clean_deck}|{clean_frame}|{clean_kp}|{clean_question}".encode("utf-8")
     ).hexdigest()[:16]
     resolved_qid = str(question_id or "").strip() or f"wb_closure_{digest}"
-    origin_type = "conversation" if clean_session else "document_analysis"
-    origin_ref = clean_session if clean_session else f"whiteboard:{clean_deck or clean_mp or clean_kp or 'lecture'}"
+    origin_type = "conversation" if bound_session else "document_analysis"
+    origin_ref = (
+        bound_session
+        if bound_session
+        else f"whiteboard:{clean_deck or clean_session or clean_mp or clean_kp or 'lecture'}"
+    )
 
     clean_options = {str(k): str(v) for k, v in options.items()} if isinstance(options, Mapping) else {}
     entry_payload: dict[str, Any] = {
-        "session_id": clean_session,
+        "session_id": bound_session,
         "origin_type": origin_type,
         "origin_ref": origin_ref,
         "turn_id": clean_frame,
@@ -767,7 +896,7 @@ async def collect_lecture_wrong_question_and_variant(
         "suppress_fsrs": 0,
     }
 
-    await store.upsert_notebook_entries(clean_session or None, [entry_payload])
+    await store.upsert_notebook_entries(bound_session or None, [entry_payload])
     saved = await store.find_notebook_entry_by_origin(
         origin_type,
         origin_ref,
@@ -829,6 +958,8 @@ async def collect_lecture_wrong_question_and_variant(
     variant_core: dict[str, Any] | None = None
     if allow_llm_variant:
         try:
+            import json as _json
+
             from deeptutor.services.practice.isomorphic_variant_service import generate_variant
 
             llm_res = await generate_variant(
@@ -839,23 +970,41 @@ async def collect_lecture_wrong_question_and_variant(
                 misconception_code=misconception_code,
             )
             if isinstance(llm_res, dict) and llm_res.get("status") == "ready":
-                variant_core = {
-                    "variant_id": str(llm_res.get("variant_id") or f"var_{digest}"),
-                    "question_mode": str(llm_res.get("question_mode") or "written"),
-                    "question": str(llm_res.get("question") or ""),
-                    "options": dict(llm_res.get("options") or {}),
-                    "expected_answer": "",
-                    "accepted_variants": [],
-                    "hint": str(llm_res.get("hint") or ""),
-                    "explanation": "",
-                    "generator_mode": "controlled_llm_variant",
-                    "verification_badge": str(llm_res.get("verification_badge") or "blind_solver_saquet"),
-                    "verification_summary": build_ten_subject_verification_summary(
-                        resolved_subject,
-                        surface="whiteboard",
-                        language=language,
-                    ),
-                }
+                vid = str(llm_res.get("variant_id") or "")
+                stored_ans = ""
+                stored_exp = ""
+                if vid:
+                    with open_sqlite(resolved_db) as conn:
+                        vrow = conn.execute(
+                            "SELECT result_json FROM practice_verified_variants WHERE variant_id = ? AND entry_id = ?",
+                            (vid, entry_id),
+                        ).fetchone()
+                        if vrow is not None:
+                            rec = _json.loads(vrow[0])
+                            stored_ans = str(rec.get("answer") or "").strip()
+                            stored_exp = str(rec.get("explanation") or "").strip()
+                llm_opts = dict(llm_res.get("options") or {})
+                if stored_ans:
+                    accepted = [stored_ans]
+                    if stored_ans.upper() in llm_opts:
+                        accepted.append(str(llm_opts[stored_ans.upper()]))
+                    variant_core = {
+                        "variant_id": vid or f"var_{digest}",
+                        "question_mode": str(llm_res.get("question_mode") or "written"),
+                        "question": str(llm_res.get("question") or ""),
+                        "options": llm_opts,
+                        "expected_answer": stored_ans,
+                        "accepted_variants": accepted,
+                        "hint": str(llm_res.get("hint") or ""),
+                        "explanation": stored_exp,
+                        "generator_mode": "controlled_llm_variant",
+                        "verification_badge": str(llm_res.get("verification_badge") or "blind_solver_saquet"),
+                        "verification_summary": build_ten_subject_verification_summary(
+                            resolved_subject,
+                            surface="whiteboard",
+                            language=language,
+                        ),
+                    }
         except Exception:
             variant_core = None
 

@@ -153,7 +153,7 @@ async def test_curve_family_4_damped_oscillation_and_integral_shading() -> None:
     assert _nearest_err([e["x"] for e in lm["extrema"]], truth_ext_1) < 1e-6
     assert lm["integral"] is not None
     truth_area = float(sp.integrate(expr, (x, 0, 3)).evalf(15))
-    assert abs(lm["integral"]["value"] - truth_area) < 5e-4
+    assert abs(lm["integral"]["value"] - truth_area) < 1e-6
 
 
 @pytest.mark.asyncio
@@ -500,6 +500,7 @@ async def test_curve_edge_cases_negative_power_touching_zero_empty_domain_and_ti
 
 def test_numeric_curve_plotter_has_zero_host_sympy_or_matplotlib_imports() -> None:
     import ast
+
     from deeptutor.services.lab import numeric_curve_plotter
 
     src = Path(numeric_curve_plotter.__file__).read_text(encoding="utf-8")
@@ -513,4 +514,245 @@ def test_numeric_curve_plotter_has_zero_host_sympy_or_matplotlib_imports() -> No
     assert "sympy" not in imported
     assert "matplotlib" not in imported
     assert "subprocess" not in imported
+
+
+@pytest.mark.asyncio
+async def test_curve_regression_symmetric_grid_steep_zeros_endpoints_constants_and_nonpoly_poles() -> None:
+    # 1) Symmetric grids with default even sample_count=180 must find exact global extrema at x=0
+    for expr in ("cos(x)", "exp(-x**2)", "1/(x**2 + 1)"):
+        res = await plot_numeric_curves_async([expr], x_range=[-3.0, 3.0], sample_count=180)
+        assert res["verification_meta"]["elapsed_ms"] < 2000
+        ext = res["verification_meta"]["exact_landmarks"]["extrema"]
+        assert any(
+            e["kind"] == "local_max" and abs(e["x"]) < 1e-6 and abs(e["y"] - 1.0) < 1e-6
+            for e in ext
+        ), f"Missed symmetric peak (0, 1) for {expr}: {ext}"
+
+    # 2) Touching zero on symmetric grid: 1 - cos(x) finds BOTH local_min (0,0) and zero (0,0)
+    touch = await plot_numeric_curves_async(["1 - cos(x)"], x_range=[-3.0, 3.0], sample_count=180)
+    assert _nearest_err([z["x"] for z in touch["verification_meta"]["exact_landmarks"]["zeros"]], 0.0) < 1e-6
+    assert any(
+        e["kind"] == "local_min" and abs(e["x"]) < 1e-6 and abs(e["y"]) < 1e-6
+        for e in touch["verification_meta"]["exact_landmarks"]["extrema"]
+    )
+
+    # 3) High-amplitude steep curve 1000*sin(x) must NOT drop zeros
+    steep = await plot_numeric_curves_async(["1000*sin(x)"], x_range=[-4.0, 4.0], sample_count=180)
+    steep_zs = [z["x"] for z in steep["verification_meta"]["exact_landmarks"]["zeros"]]
+    for tz in (-math.pi, 0.0, math.pi):
+        assert _nearest_err(steep_zs, tz) < 1e-6
+
+    # 4) Right-endpoint zero sqrt(4-x) and domain-edge zero sqrt(x)
+    r_end = await plot_numeric_curves_async(["sqrt(4 - x)"], x_range=[0.0, 4.0], sample_count=180)
+    assert _nearest_err([z["x"] for z in r_end["verification_meta"]["exact_landmarks"]["zeros"]], 4.0) < 1e-6
+    r_dom = await plot_numeric_curves_async(["sqrt(x)"], x_range=[-2.0, 4.0], sample_count=180)
+    assert _nearest_err([z["x"] for z in r_dom["verification_meta"]["exact_landmarks"]["zeros"]], 0.0) < 1e-6
+
+    # 5) Constant expressions ("0", ["x", "2"]) must never crash
+    const_zero = await plot_numeric_curves_async(["0"], x_range=[-2.0, 2.0], sample_count=120)
+    assert len(const_zero["curves"]) == 1
+    x_vs_2 = await plot_numeric_curves_async(["x", "2"], x_range=[-3.0, 3.0], sample_count=140)
+    assert any(
+        abs(p["x"] - 2.0) < 1e-6 and abs(p["y"] - 2.0) < 1e-6
+        for p in x_vs_2["verification_meta"]["exact_landmarks"]["intersections"]
+    )
+
+    # 6) Non-polynomial poles: tan(x) at ±pi/2 and 1/sin(x) at {-pi, 0, pi}
+    tan_res = await plot_numeric_curves_async(["tan(x)"], x_range=[-4.0, 4.0], sample_count=180)
+    tan_poles = [s["x"] for s in tan_res["verification_meta"]["exact_landmarks"]["singularities"] if s["kind"] == "pole"]
+    assert _nearest_err(tan_poles, -math.pi / 2) < 1e-6
+    assert _nearest_err(tan_poles, math.pi / 2) < 1e-6
+
+    csc_res = await plot_numeric_curves_async(["1/sin(x)"], x_range=[-4.0, 4.0], sample_count=180)
+    csc_poles = [s["x"] for s in csc_res["verification_meta"]["exact_landmarks"]["singularities"] if s["kind"] == "pole"]
+    for tp in (-math.pi, 0.0, math.pi):
+        assert _nearest_err(csc_poles, tp) < 1e-6
+
+    # 7) Tangent intersection exp(x) vs x + 1 at (0, 1)
+    tang = await plot_numeric_curves_async(["exp(x)", "x + 1"], x_range=[-2.0, 2.0], sample_count=180)
+    assert any(
+        abs(p["x"] - 0.0) < 1e-6 and abs(p["y"] - 1.0) < 1e-6
+        for p in tang["verification_meta"]["exact_landmarks"]["intersections"]
+    )
+
+    # 8) All 1/x rendered points stay strictly within y_range (no SVG box overflow)
+    inv_res = await plot_numeric_curves_async(["1/x"], x_range=[-4.0, 4.0], sample_count=180)
+    ylo, yhi = inv_res["y_range"]
+    assert all(ylo <= pt[1] <= yhi for c in inv_res["curves"] for pt in c["points"])
+
+
+@pytest.mark.asyncio
+async def test_curve_regression_parametric_shaded_dense_4_curves_and_exponent_bomb_bypasses() -> None:
+    # 1) Parametric curve #1 + explicit polynomial #2 shaded must NOT crash with IndexError
+    mix_shade = await plot_numeric_curves_async(
+        [
+            {"id": "p1", "kind": "parametric", "x_expr": "cos(t)", "y_expr": "sin(t)", "t_range": [0.0, 2 * math.pi]},
+            {"id": "c2", "expr": "x**2"},
+        ],
+        x_range=[-2.0, 2.0],
+        shaded_area={"curve_id": "c2", "x0": 0.0, "x1": 2.0},
+        sample_count=160,
+    )
+    assert mix_shade["verification_meta"]["elapsed_ms"] < 2000
+    assert abs(mix_shade["verification_meta"]["exact_landmarks"]["integral"]["value"] - (8.0 / 3.0)) < 1e-6
+
+    # 2) Mixed explicit [-1, 1] + parametric circle centered at (2, 0) keeps parametric extrema at x=2
+    mix_off = await plot_numeric_curves_async(
+        [
+            {"id": "e1", "expr": "x"},
+            {"id": "p1", "kind": "parametric", "x_expr": "3*cos(t)+2", "y_expr": "3*sin(t)", "t_range": [0.0, 2 * math.pi]},
+        ],
+        x_range=[-1.0, 1.0],
+        sample_count=160,
+    )
+    p_ext = [e for e in mix_off["verification_meta"]["exact_landmarks"]["extrema"] if e["curve_id"] == "p1"]
+    assert any(abs(e["x"] - 2.0) < 1e-6 and abs(e["y"] - 3.0) < 1e-6 for e in p_ext)
+    assert any(abs(e["x"] - 2.0) < 1e-6 and abs(e["y"] + 3.0) < 1e-6 for e in p_ext)
+
+    # 3) Dense 4 transcendental curves + derivatives + shading succeeds <2s without AST cap failure
+    dense = await plot_numeric_curves_async(
+        [
+            "tan(x)+sqrt(abs(x))",
+            "asin(x/4)+acos(x/4)",
+            "sinh(x/3)+cosh(x/3)+log(abs(x)+1)",
+            "exp(-x**2)+floor(x)+ceil(x)+sign(x)",
+        ],
+        x_range=[-3.0, 3.0],
+        shaded_area=[-1.0, 1.0],
+        sample_count=160,
+        include_derivatives=True,
+    )
+    assert dense["verification_meta"]["sympy_verified"] is True
+    assert dense["verification_meta"]["elapsed_ms"] < 2000
+    assert len(dense["curves"]) >= 4
+
+    # 4) Duplicate curve IDs auto-disambiguated
+    dup = await plot_numeric_curves_async(
+        [{"id": "c1", "expr": "x"}, {"id": "c1", "expr": "x**2"}],
+        x_range=[-2.0, 2.0],
+        sample_count=140,
+    )
+    assert [c["id"] for c in dup["curves"]] == ["c1", "c1_2"]
+
+    # 5) Exponent-bomb bypass payloads & division by constant 0 & non-finite timeout fail closed with 400
+    for bad in ("10**(sin(0)+100000)", "((x+1)**25)**25", "((10**25)**25)", "1/0"):
+        with pytest.raises(NumericCurveError) as exc_b:
+            await plot_numeric_curves_async([bad], x_range=[-2.0, 2.0])
+        assert exc_b.value.status_code == 400
+
+    with pytest.raises(NumericCurveError) as exc_to:
+        await plot_numeric_curves_async(["x"], timeout_s=float("nan"))
+    assert exc_to.value.status_code == 400
+
+    # Legitimate low-degree nested power (x**2 + 1)**2 remains allowed
+    ok_pow = await plot_numeric_curves_async(["(x**2 + 1)**2"], x_range=[-2.0, 2.0], sample_count=140)
+    assert ok_pow["verification_meta"]["sympy_verified"] is True
+
+
+@pytest.mark.asyncio
+async def test_lecture_closure_regression_templates_uniqueness_session_fallback_cubic_max_and_practice_store(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import json
+
+    from deeptutor.services.practice.lecture_closure import _build_subject_template_variant
+    from deeptutor.services.practice.scheduler import schedule
+    from deeptutor.services.practice.storage import PracticeStore
+
+    # 1) All 10 subjects have 4 strictly distinct options, 4 question variations, and varied A/B/C/D answer keys
+    for sid in TEN_SUBJECT_IDS:
+        ans_keys = set()
+        q_set = set()
+        for seed_i in range(40):
+            v = _build_subject_template_variant(sid, seed_key=f"sweep_{seed_i}", language="zh")
+            vals = list(v["options"].values())
+            assert len(vals) == 4 and len(set(vals)) == 4, f"Duplicate options for {sid}: {v['options']}"
+            assert v["expected_answer"] in v["options"]
+            ans_keys.add(v["expected_answer"])
+            q_set.add(v["question"])
+        assert len(q_set) == 4, f"Expected 4 distinct templates for {sid}, got {len(q_set)}"
+        assert ans_keys == {"A", "B", "C", "D"}, f"Expected answer distribution across A-D for {sid}, got {ans_keys}"
+
+    # 2) Non-existent whiteboard session_id safely falls back without raising Session not found,
+    #    and cubic MAX question builds a local-maximum isomorphic variant
+    db_file = tmp_path / "closure_reg.db"
+    store = SQLiteSessionStore(db_path=db_file)
+    res = await collect_lecture_wrong_question_and_variant(
+        question="已知函数 f(x) = x^3 - 3x，求其极大值点的横坐标。",
+        correct_answer="x = -1",
+        user_answer="x = 1",
+        subject_id="u_calc",
+        session_id="wb_ephemeral_session_999",
+        store=store,
+    )
+    assert res["fsrs_scheduled"] is True
+    assert "极大值点" in res["isomorphic_variant"]["question"]
+    assert res["isomorphic_variant"]["expected_answer"].startswith("x = -")
+
+    # 3) PracticeStore reads captured mistake and FSRS-6 schedule advances cleanly
+    ps = PracticeStore(db_file)
+    ov = ps.overview("UTC")
+    assert ov["total"] >= 1 and ov["mistakes"] >= 1
+    with sqlite3.connect(db_file) as conn:
+        conn.row_factory = sqlite3.Row
+        row = dict(conn.execute("SELECT * FROM practice_review_state WHERE entry_id=?", (res["notebook_item_id"],)).fetchone())
+    next_state = schedule(row, "good", now=row["due_at"])
+    assert next_state["review_count"] == 1
+    assert next_state["stability"] > 0
+
+    # 4) allow_llm_variant=True populates answer/explanation from practice_verified_variants
+    async def _fake_generate_variant(db_path: Path, entry_id: int, **_kwargs):
+        with sqlite3.connect(db_path) as c:
+            c.execute(
+                """CREATE TABLE IF NOT EXISTS practice_verified_variants (
+                    variant_id TEXT PRIMARY KEY, entry_id INTEGER NOT NULL, source_version TEXT NOT NULL, result_json TEXT NOT NULL
+                )"""
+            )
+            rec = {
+                "public": {"variant_id": "llm_var_1", "question": "LLM 变式题", "options": {"A": "1", "B": "2", "C": "3", "D": "4"}},
+                "answer": "B",
+                "explanation": "LLM 精确推导过程",
+            }
+            c.execute(
+                "INSERT OR REPLACE INTO practice_verified_variants VALUES (?, ?, ?, ?)",
+                ("llm_var_1", entry_id, "v1", json.dumps(rec, ensure_ascii=False)),
+            )
+            c.commit()
+        return {
+            "status": "ready",
+            "variant_id": "llm_var_1",
+            "question_mode": "choice",
+            "question": "LLM 变式题",
+            "options": {"A": "1", "B": "2", "C": "3", "D": "4"},
+            "hint": "检查系数",
+            "verification_badge": "blind_solver_saquet",
+        }
+
+    monkeypatch.setattr(
+        "deeptutor.services.practice.isomorphic_variant_service.generate_variant",
+        _fake_generate_variant,
+    )
+    res_llm = await collect_lecture_wrong_question_and_variant(
+        question="通用概念辨析题",
+        subject_id="h_phys",
+        allow_llm_variant=True,
+        store=store,
+    )
+    assert res_llm["isomorphic_variant"]["generator_mode"] == "controlled_llm_variant"
+    assert res_llm["isomorphic_variant"]["expected_answer"] == "B"
+    assert "2" in res_llm["isomorphic_variant"]["accepted_variants"]
+    assert res_llm["isomorphic_variant"]["explanation"] == "LLM 精确推导过程"
+
+    # 5) Router exposes singularities in verification_summary and respects custom surface
+    client = TestClient(_build_test_app())
+    r_api = client.post(
+        "/api/lab/numeric-curve",
+        json={"expressions": ["1/x"], "x_range": [-3.0, 3.0], "surface": "practice"},
+    )
+    assert r_api.status_code == 200
+    body = r_api.json()
+    assert body["verification_summary"]["surface"] == "practice"
+    assert any(q["label"] == "极点" for q in body["verification_summary"]["verified_quantities"])
+
 
