@@ -82,6 +82,7 @@ import {
   Loader2,
   MessageSquare,
   Pencil,
+  Presentation,
   Quote,
   RefreshCcw,
   RotateCcw,
@@ -145,6 +146,7 @@ import {
 } from "@/components/chat/GeneratedOutputFileActions";
 import { PlayAudioButton } from "@/components/voice/SpeechButton";
 export { PlayAudioButton } from "@/components/voice/SpeechButton";
+import { dispatchOpenCustomLecture } from "@/features/whiteboard/model/custom-lecture-events";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 import { useVoicePlaybackRate } from "@/hooks/useVoicePlaybackRate";
 import {
@@ -3593,6 +3595,34 @@ export const ChatMessageList = memo(function ChatMessageList({
                         autoPlayFresh={
                           isLastAssistant && freshlyCompletedIndex === i
                         }
+                      />
+                    )}
+                    {showActions && !compactActions && visibleAnswer.trim() && (
+                      <RoughActionButton
+                        icon={Presentation}
+                        label={t("whiteboard.customLecture.launchBtn", {
+                          defaultValue: "Whiteboard Walkthrough",
+                        })}
+                        testId="chat-custom-lecture-btn"
+                        onClick={() => {
+                          let promptText = "";
+                          for (let back = i - 1; back >= 0; back -= 1) {
+                            const prev = messages[back];
+                            if (prev?.role === "user" && prev.content?.trim()) {
+                              promptText = prev.content.trim();
+                              break;
+                            }
+                          }
+                          const fallbackExcerpt = visibleAnswer.trim().slice(0, 800);
+                          dispatchOpenCustomLecture({
+                            request: {
+                              source_kind: "free_question",
+                              question_text: promptText || fallbackExcerpt,
+                            },
+                            workspaceId: activeWorkspaceId() ?? undefined,
+                            sessionId: sessionId ?? undefined,
+                          });
+                        }}
                       />
                     )}
                     {/* One way to try a turn again. Where the surface can

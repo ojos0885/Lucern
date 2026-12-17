@@ -590,10 +590,14 @@ def _extract_physics_inclined_plane_spec(text: str, subject_hint: str) -> dict[s
     if not is_incline:
         return None
 
-    # Honesty guard: reject multi-body, external-force, or uphill-motion incline problems where free-downhill model is wrong
+    # Honesty guard: reject multi-body, external-force, uphill-motion, or nonzero initial-velocity
+    # incline problems where the rest-release free-downhill model is invalid.
     if re.search(
         r"(?:拉力|推力|水平力|(?<!合)外力|弹簧|滑轮|轻绳|细绳|两物块|另一物块|木板|"
-        r"上滑|向上滑|向上运动|沿斜面上|初速度.{0,12}向上|"
+        r"上滑|向上滑|向上运动|沿斜面上|"
+        r"初速度(?!\s*(?:为|是|=)\s*0(?:\.0+)?(?![0-9.]))|"
+        r"(?<![A-Za-z])v_?0\s*=\s*(?!0(?:\.0+)?(?![0-9.]))\d|"
+        r"initial\s+(?:speed|velocity)(?!\s*(?:of|is|=)\s*0(?:\.0+)?(?![0-9.]))|"
         r"pulling\s+force|applied\s+force|pushing\s+force|spring|pulley|tension|rope|string|two\s+blocks|"
         r"up\s+the\s+incline|upward|slides?\s+up)",
         lower,
@@ -725,11 +729,15 @@ def _extract_physics_circuit_spec(text: str, subject_hint: str) -> dict[str, Any
     if not is_circuit:
         return None
 
-    # Honesty guard: reject dynamic/nonlinear circuit components not modeled by static DC Ohm's law
+    # Honesty guard: reject dynamic/nonlinear circuit components, unknown-EMF/branch-voltage prompts,
+    # or chained equalities (e.g. R1 = R2 = 6Ω) not modeled safely by the single-value resistor extractor.
     if re.search(
-        r"(?:滑动变阻器|滑片|电容|电感|二极管|交流|变压器|电桥|capacitor|inductor|diode|transformer|wheatstone)",
+        r"(?:滑动变阻器|滑片|电容|电感|二极管|交流|变压器|电桥|capacitor|inductor|diode|transformer|wheatstone|"
+        r"两端电压|分压|求(?:电源)?电动势|find\s+(?:the\s+)?emf|voltage\s+across\s+r)",
         lower,
     ):
+        return None
+    if re.search(r"(?<![A-Za-z])R_?\{?\d+\}?\s*=\s*R_?\{?\d+\}?", norm):
         return None
 
     # Voltage / EMF extraction (supports V, mV, kV)
@@ -829,6 +837,14 @@ def _extract_physics_circuit_spec(text: str, subject_hint: str) -> dict[str, Any
                 return None
     elif has_parallel and len(resistors) >= 2:
         topology = "parallel"
+    elif has_parallel:
+        # Parallel requested with <2 extracted resistors (e.g. "两个电阻 R=6Ω 并联") -> never collapse to series
+        return None
+    elif len(resistors) < 2 and re.search(
+        r"(?:两|三|四|五|多)(?:个|只|根)(?:相同(?:的)?)?电阻|\b(?:two|three|four|multiple)\s+(?:identical\s+)?resistors?\b",
+        lower,
+    ):
+        return None
     elif has_series or len(resistors) == 1:
         topology = "series"
     else:
@@ -1250,6 +1266,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                 "            curve_pts.append([round(xv, 4), round(yv, 4)])",
                 "out = {",
                 "    'domain': 'calculus',",
+                f"    'variable': {var!r},",
                 "    'expression': str(expr),",
                 "    'expression_latex': sp.latex(expr),",
                 "    'derivative': str(d1),",
@@ -1303,6 +1320,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     "                curve_pts.append([round(xv, 4), round(yv, 4)])",
                     "    out = {",
                     "        'domain': 'calculus',",
+                    f"        'variable': {var!r},",
                     "        'kind': 'definite_integral',",
                     "        'expression': str(expr),",
                     "        'expression_latex': sp.latex(expr),",
@@ -1330,6 +1348,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     "else:",
                     "    out = {",
                     "        'domain': 'calculus',",
+                    f"        'variable': {var!r},",
                     "        'kind': 'indefinite_integral',",
                     "        'expression': str(expr),",
                     "        'expression_latex': sp.latex(expr),",
@@ -2212,6 +2231,7 @@ def _build_sympy_micro_chart(
                 if is_en
                 else "SymPy 核验函数图像与关键极值点"
             )
+            var = str(cv.get("variable") or "x")
             spec = FunctionMicroElementSpec(
                 title_zh=title,
                 x_range=[float(x_range[0]), float(x_range[1])],
@@ -2219,7 +2239,7 @@ def _build_sympy_micro_chart(
                 curves=[
                     FunctionCurveItem(
                         id="f_curve",
-                        label=f"f(x) = {cv.get('expression', '')}",
+                        label=f"f({var}) = {cv.get('expression', '')}",
                         points=pts,
                         tone="focal",
                     )
@@ -2229,14 +2249,14 @@ def _build_sympy_micro_chart(
                 process_steps=[
                     FunctionProcessStepItem(
                         label="1. 求导" if not is_en else "1. Differentiate",
-                        description=f"f'(x) = {cv.get('derivative', cv.get('antiderivative', ''))}",
+                        description=f"f'({var}) = {cv.get('derivative', cv.get('antiderivative', ''))}",
                     ),
                     FunctionProcessStepItem(
                         label="2. 核验结论" if not is_en else "2. Verified Result",
                         description=str(cv.get("final_answer", "")),
                     ),
                 ],
-                x_label="x",
+                x_label=var,
                 y_label="y",
             )
             return MicroChartBlock(
@@ -2439,8 +2459,28 @@ def _has_configured_llm_credentials(client: Any) -> bool:
         # Custom test doubles / injected clients without a .config object are allowed to run
         return hasattr(client, "complete_messages") or hasattr(client, "complete")
     binding = str(getattr(cfg, "binding", "") or "").strip().lower()
-    if binding in {"ollama", "vllm", "lmstudio", "local", "llama_cpp", "local_llama"}:
+    provider_name = str(getattr(cfg, "provider_name", "") or "").strip().lower()
+    local_providers = {
+        "ollama",
+        "vllm",
+        "lmstudio",
+        "lm_studio",
+        "lemonade",
+        "local",
+        "llama_cpp",
+        "local_llama",
+    }
+    if binding in local_providers or provider_name in local_providers:
         return True
+    if provider_name:
+        try:
+            from deeptutor.services.provider_registry import find_by_name
+
+            entry = find_by_name(provider_name)
+            if entry is not None and getattr(entry, "is_local", False):
+                return True
+        except Exception:  # noqa: BLE001
+            pass
     get_key = getattr(cfg, "get_api_key", None)
     if callable(get_key):
         return bool(str(get_key() or "").strip())
@@ -2589,11 +2629,12 @@ def _build_quick_check_from_facts(
     domain = facts.solver_domain
 
     if facts.sympy_verified and domain == "calculus":
+        var = str(cv.get("variable") or "x")
         if step_role == "inflection" and cv.get("derivative"):
             deriv = str(cv["derivative"])
             deriv_fac = str(cv.get("derivative_factored") or "").strip()
             variants = _expr_human_variants(deriv)
-            variants.extend(f"f'(x)={v}" for v in list(variants)[:3])
+            variants.extend(f"f'({var})={v}" for v in list(variants)[:3])
             if deriv_fac and deriv_fac != deriv:
                 variants.extend(_expr_human_variants(deriv_fac))
             variants = list(dict.fromkeys(variants))
@@ -2601,14 +2642,14 @@ def _build_quick_check_from_facts(
                 check_id=f"{frame_id}_qc_deriv",
                 kc_id=kc_id,
                 question_zh=(
-                    "10s inflection check: What is the first derivative f'(x)?"
+                    f"10s inflection check: What is the first derivative f'({var})?"
                     if is_en
-                    else "10 秒拐点微测：先别往下看，原函数的一阶导数 f'(x) 等于什么？"
+                    else f"10 秒拐点微测：先别往下看，原函数的一阶导数 f'({var}) 等于什么？"
                 ),
                 expected_answer_canonical=deriv,
                 accepted_variants=variants,
                 sympy_expr=deriv,
-                praise_zh="导数求得非常准确，接下来直接令导数为 0 即可锁定驻点！" if not is_en else "Spot on! Now set f'(x)=0 to pinpoint critical points.",
+                praise_zh="导数求得非常准确，接下来直接令导数为 0 即可锁定驻点！" if not is_en else f"Spot on! Now set f'({var})=0 to pinpoint critical points.",
                 gentle_nudge_zh="逐项按幂函数求导法则检查系数与次数变化。" if not is_en else "Check each term's power rule coefficient and exponent.",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
@@ -2621,15 +2662,15 @@ def _build_quick_check_from_facts(
                 check_id=f"{frame_id}_qc_extrema",
                 kc_id=kc_id,
                 question_zh=(
-                    f"10s check: Substituting critical point x = {first_c['x']}, what is f({first_c['x']})?"
+                    f"10s check: Substituting critical point {var} = {first_c['x']}, what is f({first_c['x']})?"
                     if is_en
-                    else f"10 秒快检：将驻点 x = {first_c['x']} 代回原函数，函数值 f({first_c['x']}) 是多少？"
+                    else f"10 秒快检：将驻点 {var} = {first_c['x']} 代回原函数，函数值 f({first_c['x']}) 是多少？"
                 ),
                 expected_answer_canonical=ans,
                 accepted_variants=list(dict.fromkeys([ans, _format_number_clean(float(first_c["y_float"]), 4)])),
                 sympy_expr=ans,
                 praise_zh="代回无误，极值点坐标已经牢牢锁住！" if not is_en else "Exact value confirmed!",
-                gentle_nudge_zh="把驻点横坐标代回原函数 f(x)（注意不是代回导函数）。" if not is_en else "Substitute back into original f(x), not f'(x).",
+                gentle_nudge_zh=f"把驻点横坐标代回原函数 f({var})（注意不是代回导函数）。" if not is_en else f"Substitute back into original f({var}), not f'({var}).",
                 anchor_frame_id=frame_id,
                 anchor_block_id=board_id,
             )
@@ -2867,6 +2908,7 @@ def _format_verified_derivation_markdown(
         return step_md, pitfall_md
 
     if domain == "calculus":
+        var = str(cv.get("variable") or "x")
         if cv.get("kind") in ("definite_integral", "indefinite_integral"):
             expr_tex = cv.get("expression_latex", "")
             anti_tex = cv.get("antiderivative_latex", "")
@@ -2874,23 +2916,23 @@ def _format_verified_derivation_markdown(
                 lo, hi, val_tex = cv["lower"], cv["upper"], cv["definite_value_latex"]
                 step_md = (
                     f"### Step-by-Step Symbolic Integration\n"
-                    f"1. **Antiderivative**: $F(x) = {anti_tex}$\n"
+                    f"1. **Antiderivative**: $F({var}) = {anti_tex}$\n"
                     f"2. **Apply limits** $[{lo}, {hi}]$:\n"
-                    f"$$\\int_{{{lo}}}^{{{hi}}} ({expr_tex})\\,dx = F({hi}) - F({lo}) = {val_tex}$$"
+                    f"$$\\int_{{{lo}}}^{{{hi}}} ({expr_tex})\\,d{var} = F({hi}) - F({lo}) = {val_tex}$$"
                     if is_en
                     else f"### 分步求积（SymPy 精确核验）\n"
-                    f"1. **求原函数**：$F(x) = {anti_tex}$\n"
+                    f"1. **求原函数**：$F({var}) = {anti_tex}$\n"
                     f"2. **代入上下限** $[{lo}, {hi}]$：\n"
-                    f"$$\\int_{{{lo}}}^{{{hi}}} ({expr_tex})\\,dx = F({hi}) - F({lo}) = {val_tex}$$"
+                    f"$$\\int_{{{lo}}}^{{{hi}}} ({expr_tex})\\,d{var} = F({hi}) - F({lo}) = {val_tex}$$"
                 )
             else:
                 step_md = (
-                    f"$$\\int ({expr_tex})\\,dx = {anti_tex} + C$$"
+                    f"$$\\int ({expr_tex})\\,d{var} = {anti_tex} + C$$"
                 )
             pitfall_md = (
-                "### Pitfall Check\n- Verify the derivative $F'(x)$ matches the integrand and check the sign of $F(b)-F(a)$."
+                f"### Pitfall Check\n- Verify the derivative $F'({var})$ matches the integrand and check the sign of $F(b)-F(a)$."
                 if is_en
-                else "### 易错点与逆向验算\n- 求完原函数后反向求导核对 $F'(x)$ 是否还原被积函数；注意上限减下限的符号。"
+                else f"### 易错点与逆向验算\n- 求完原函数后反向求导核对 $F'({var})$ 是否还原被积函数；注意上限减下限的符号。"
             )
             return step_md, pitfall_md
 
@@ -2910,11 +2952,11 @@ def _format_verified_derivation_markdown(
             )
             if is_en:
                 crit_lines.append(
-                    f"- $x = {p['x_latex']}$: $f({p['x_latex']}) = {p['y_latex']}$, $f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
+                    f"- ${var} = {p['x_latex']}$: $f({p['x_latex']}) = {p['y_latex']}$, $f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
                 )
             else:
                 crit_lines.append(
-                    f"- $x = {p['x_latex']}$：$f({p['x_latex']}) = {p['y_latex']}$，$f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
+                    f"- ${var} = {p['x_latex']}$：$f({p['x_latex']}) = {p['y_latex']}$，$f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
                 )
         crit_block = "\n".join(crit_lines) if crit_lines else ("- No real stationary points." if is_en else "- 无实数驻点，函数全局单调。")
         extra_calc = ""
@@ -2922,42 +2964,42 @@ def _format_verified_derivation_markdown(
         gmin = cv.get("global_min")
         if gmax and gmin:
             extra_calc += (
-                f"\n5. **Closed-interval extrema**: max $= {gmax['y']}$ (at $x = {gmax['x']}$), min $= {gmin['y']}$ (at $x = {gmin['x']}$)"
+                f"\n5. **Closed-interval extrema**: max $= {gmax['y']}$ (at ${var} = {gmax['x']}$), min $= {gmin['y']}$ (at ${var} = {gmin['x']}$)"
                 if is_en
-                else f"\n5. **闭区间最值比较**：最大值 ${gmax['y']}$（$x = {gmax['x']}$），最小值 ${gmin['y']}$（$x = {gmin['x']}$）"
+                else f"\n5. **闭区间最值比较**：最大值 ${gmax['y']}$（${var} = {gmax['x']}$），最小值 ${gmin['y']}$（${var} = {gmin['x']}$）"
             )
         eval_pt = cv.get("eval_point")
         if eval_pt:
             step_num = 6 if (gmax and gmin) else 5
             extra_calc += (
-                f"\n{step_num}. **Evaluation / Tangent at $x = {eval_pt['x']}$**: $f({eval_pt['x']}) = {eval_pt['y']}$, slope $f'({eval_pt['x']}) = {eval_pt['slope']}$"
+                f"\n{step_num}. **Evaluation / Tangent at ${var} = {eval_pt['x']}$**: $f({eval_pt['x']}) = {eval_pt['y']}$, slope $f'({eval_pt['x']}) = {eval_pt['slope']}$"
                 if is_en
-                else f"\n{step_num}. **定点与切线斜率（$x = {eval_pt['x']}$）**：$f({eval_pt['x']}) = {eval_pt['y']}$，切线斜率 $f'({eval_pt['x']}) = {eval_pt['slope']}$"
+                else f"\n{step_num}. **定点与切线斜率（${var} = {eval_pt['x']}$）**：$f({eval_pt['x']}) = {eval_pt['y']}$，切线斜率 $f'({eval_pt['x']}) = {eval_pt['slope']}$"
             )
         if is_en:
             step_md = (
                 f"### SymPy Verified Derivative & Critical Points\n"
-                f"1. **Original function**: $f(x) = {f_tex}$\n"
-                f"2. **First derivative**: $f'(x) = {d1_display}$\n"
-                f"3. **Second derivative**: $f''(x) = {d2_tex}$\n"
-                f"4. **Solve $f'(x)=0$**:\n{crit_block}{extra_calc}"
+                f"1. **Original function**: $f({var}) = {f_tex}$\n"
+                f"2. **First derivative**: $f'({var}) = {d1_display}$\n"
+                f"3. **Second derivative**: $f''({var}) = {d2_tex}$\n"
+                f"4. **Solve $f'({var})=0$**:\n{crit_block}{extra_calc}"
             )
             pitfall_md = (
                 "### Pitfall Check\n"
-                "- Always substitute critical $x$ back into the **original** $f(x)$ (not $f'(x)$) to obtain extrema values.\n"
+                f"- Always substitute critical ${var}$ back into the **original** $f({var})$ (not $f'({var})$) to obtain extrema values.\n"
                 "- If a closed interval is given, compare interior extrema against both endpoints."
             )
         else:
             step_md = (
                 f"### 导数与极值点精确推导\n"
-                f"1. **原函数**：$f(x) = {f_tex}$\n"
-                f"2. **一阶导数**：$f'(x) = {d1_display}$\n"
-                f"3. **二阶导数判别**：$f''(x) = {d2_tex}$\n"
-                f"4. **令 $f'(x) = 0$ 得驻点与极值**：\n{crit_block}{extra_calc}"
+                f"1. **原函数**：$f({var}) = {f_tex}$\n"
+                f"2. **一阶导数**：$f'({var}) = {d1_display}$\n"
+                f"3. **二阶导数判别**：$f''({var}) = {d2_tex}$\n"
+                f"4. **令 $f'({var}) = 0$ 得驻点与极值**：\n{crit_block}{extra_calc}"
             )
             pitfall_md = (
                 "### 高频易错点核查\n"
-                "- **切勿代错式子**：求极值时必须把驻点代回**原函数** $f(x)$，而不是代回导函数 $f'(x)$。\n"
+                f"- **切勿代错式子**：求极值时必须把驻点代回**原函数** $f({var})$，而不是代回导函数 $f'({var})$。\n"
                 "- **区间最值别漏端点**：若题目限定闭区间 $[a, b]$，需将极值与端点值 $f(a), f(b)$ 统一比较。"
             )
         return step_md, pitfall_md

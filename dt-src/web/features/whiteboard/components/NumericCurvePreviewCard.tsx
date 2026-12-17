@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Clock, Loader2, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FunctionMicroElement } from "@/features/whiteboard/charts/FunctionMicroElement";
+import { postNumericCurveRequest } from "../transport/custom-lecture-api";
 import type { FunctionMicroElementSpec } from "@/features/whiteboard/transport/whiteboard-api";
 import {
   DeterministicVerificationBadge,
@@ -133,23 +134,7 @@ async function defaultFetchCurve(
   payload: NumericCurveRequestPayload,
   signal?: AbortSignal,
 ): Promise<NumericCurveApiResponse> {
-  const response = await fetch("/api/lab/numeric-curve", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    signal,
-  });
-  if (!response.ok) {
-    let reason = `HTTP ${response.status}`;
-    try {
-      const errBody = (await response.json()) as { detail?: string };
-      if (errBody?.detail) reason = errBody.detail;
-    } catch {
-      // keep HTTP status reason
-    }
-    throw new Error(reason);
-  }
-  return (await response.json()) as NumericCurveApiResponse;
+  return postNumericCurveRequest<NumericCurveApiResponse>(payload, signal);
 }
 
 export function NumericCurvePreviewCard({

@@ -1018,7 +1018,7 @@ export function CustomLectureHostModal({
         setActivePace(result.custom_meta.pace_mode);
         setActiveFrameIdx(0);
         setStatus("ready");
-        if (result.custom_meta.pdf_anchor) {
+        if (!keepExistingCanvas && result.custom_meta.pdf_anchor) {
           setPdfRailOpen(true);
         }
         if (result.custom_meta.degraded) {

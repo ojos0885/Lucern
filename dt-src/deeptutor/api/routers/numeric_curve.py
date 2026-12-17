@@ -24,6 +24,8 @@ from deeptutor.services.practice.lecture_closure import (
     resolve_stem_subject_id,
 )
 
+lab_router = APIRouter()
+closure_router = APIRouter()
 router = APIRouter(tags=["numeric-curve", "whiteboard-closure"])
 
 
@@ -130,9 +132,14 @@ def _landmark_quantities(result: dict[str, Any], *, zh: bool) -> list[dict[str, 
     landmarks = (result.get("verification_meta") or {}).get("exact_landmarks") or {}
     quantities: list[dict[str, str]] = []
     for item in (landmarks.get("extrema") or [])[:3]:
-        tag = "极大值" if item.get("kind") == "local_max" else ("极小值" if item.get("kind") == "local_min" else "驻点")
+        kind = str(item.get("kind") or "")
+        tag = "极大值" if kind == "local_max" else ("极小值" if kind == "local_min" else "驻点")
         if not zh:
-            tag = str(item.get("kind") or "extremum")
+            tag = (
+                "Local max"
+                if kind == "local_max"
+                else ("Local min" if kind == "local_min" else "Stationary")
+            )
         quantities.append(
             {
                 "label": tag,
@@ -181,7 +188,11 @@ def _landmark_quantities(result: dict[str, Any], *, zh: bool) -> list[dict[str, 
     return quantities
 
 
-@router.post("/api/lab/numeric-curve", response_model=NumericCurveResponse)
+@lab_router.post(
+    "/numeric-curve",
+    response_model=NumericCurveResponse,
+    response_model_exclude_none=True,
+)
 async def plot_numeric_curve_endpoint(payload: NumericCurveRequest) -> NumericCurveResponse:
     """Compute a SymPy-verified numeric curve spec inside an isolated pure-math subprocess."""
     expr_items: list[str | dict[str, Any]] = [
@@ -218,10 +229,12 @@ async def plot_numeric_curve_endpoint(payload: NumericCurveRequest) -> NumericCu
         for item in payload.expressions
     )
     vm = result.get("verification_meta") or {}
+    is_symbolic_mode = vm.get("verification_mode") == "symbolic"
+    verified_flag = bool(vm.get("sympy_verified", False))
     summary = build_ten_subject_verification_summary(
         resolved_subj,
         surface=payload.surface,
-        verified=bool(vm.get("sympy_verified", True)),
+        verified=verified_flag,
         elapsed_ms=vm.get("elapsed_ms"),
         engine_override="sympy_symbolic",
         expression=expr_summary,
@@ -229,17 +242,27 @@ async def plot_numeric_curve_endpoint(payload: NumericCurveRequest) -> NumericCu
         steps=[
             {
                 "index": 1,
-                "title": "pure_math_sandbox AST 白名单校验" if zh else "pure_math_sandbox AST whitelist check",
+                "title": "纯数学安全表达式校验" if zh else "Pure-math expression safety check",
                 "detail": expr_summary,
-                "result": "PASS",
+                "result": "通过" if zh else "Passed",
             },
             {
                 "index": 2,
-                "title": "隔离子进程 SymPy 符号求导与关键点精确求解"
-                if zh
-                else "Isolated subprocess SymPy symbolic & landmark verification",
-                "detail": f"{vm.get('sample_count', DEFAULT_SAMPLES)} pts · {vm.get('elapsed_ms', 0)} ms",
-                "result": "VERIFIED",
+                "title": (
+                    ("隔离子进程 SymPy 符号求导与关键点精确求解" if is_symbolic_mode else "隔离子进程 SymPy 解析与高精度数值关键点求解")
+                    if zh
+                    else (
+                        "Isolated subprocess SymPy symbolic & landmark verification"
+                        if is_symbolic_mode
+                        else "Isolated subprocess SymPy parse & high-precision numeric landmarks"
+                    )
+                ),
+                "detail": (
+                    f"{vm.get('sample_count', DEFAULT_SAMPLES)} 采样点 · {vm.get('elapsed_ms', 0)} ms"
+                    if zh
+                    else f"{vm.get('sample_count', DEFAULT_SAMPLES)} pts · {vm.get('elapsed_ms', 0)} ms"
+                ),
+                "result": ("已验算" if verified_flag else "待复核") if zh else ("Verified" if verified_flag else "Unverified"),
             },
         ],
         language=payload.language,
@@ -248,7 +271,7 @@ async def plot_numeric_curve_endpoint(payload: NumericCurveRequest) -> NumericCu
     return NumericCurveResponse(**result, verification_summary=summary)
 
 
-@router.post("/api/whiteboard/lecture-closure", response_model=LectureClosureResponse)
+@closure_router.post("/lecture-closure", response_model=LectureClosureResponse)
 async def whiteboard_lecture_closure_endpoint(
     payload: LectureClosureRequest,
 ) -> LectureClosureResponse:
@@ -276,6 +299,10 @@ async def whiteboard_lecture_closure_endpoint(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+router.include_router(lab_router, prefix="/api/lab")
+router.include_router(closure_router, prefix="/api/whiteboard")
+
+
 __all__ = [
     "CurveExpressionSpec",
     "LectureClosureRequest",
@@ -283,5 +310,7 @@ __all__ = [
     "NumericCurveRequest",
     "NumericCurveResponse",
     "ShadedAreaInput",
+    "closure_router",
+    "lab_router",
     "router",
 ]

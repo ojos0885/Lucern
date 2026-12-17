@@ -6,6 +6,7 @@ import "./workspace-surfaces.css";
 import ThemeScript from "@/components/ThemeScript";
 import ToastViewport from "@/components/common/ToastViewportLazy";
 import FeynmanHostLazy from "@/features/feynman/FeynmanHostLazy";
+import CustomLectureHostLazy from "@/features/whiteboard/components/CustomLectureHostLazy";
 import BillingBudgetNotifier from "@/components/common/BillingBudgetNotifierLazy";
 import DesktopUpdateNotifier from "@/components/common/DesktopUpdateNotifierLazy";
 import RootEffectsLazy from "@/components/common/RootEffectsLazy";
@@ -91,6 +92,7 @@ export default function RootLayout({
             <I18nClientBridge>{children}</I18nClientBridge>
             <ToastViewport />
             <FeynmanHostLazy />
+            <CustomLectureHostLazy />
             <BillingBudgetNotifier />
             <DesktopUpdateNotifier />
           </MotionProvider>

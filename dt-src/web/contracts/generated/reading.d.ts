@@ -1014,7 +1014,7 @@ export interface Paths {
           readonly dt_token?: string | null;
         };
       };
-      readonly requestBody: {
+      readonly requestBody?: {
         readonly content: {
           readonly "multipart/form-data": components["schemas"]["Body_upload_material_api_reading_materials_post"];
         };

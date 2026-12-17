@@ -1045,7 +1045,7 @@ async def test_lecture_closure_guards_quadratics_english_max_prob_fractions_and_
     # 5) StemVerifyResult with value already ending in unit must not duplicate unit
     sr = StemVerifyResult(passed=True, tier="stem_physics", details={"expected": "12 N", "unit": "N"})
     summary = build_ten_subject_verification_summary("h_phys", stem_result=sr)
-    assert summary["verified_quantities"] == [{"label": "expected", "value": "12 N", "unit": "", "exact": "12 N"}]
+    assert summary["verified_quantities"] == [{"label": "期望值", "value": "12 N", "unit": "", "exact": "12 N"}]
 
 
 

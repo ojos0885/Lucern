@@ -2725,7 +2725,9 @@ export interface components {
     /** Body_upload_material_api_reading_materials_post */
     readonly Body_upload_material_api_reading_materials_post: {
       /** File */
-      readonly file: string;
+      readonly file?: string | null;
+      /** Files */
+      readonly files?: readonly string[] | null;
       /** Material Kind */
       readonly material_kind?:
         ("auto" | "general" | "paper" | "textbook") | null;
@@ -5412,6 +5414,33 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /**
+     * ClosureSeedSpec
+     * @description Closure metadata enabling mistake capture and isomorphic variant generation (#6C).
+     */
+    readonly ClosureSeedSpec: {
+      /**
+       * Capture Summary
+       * @default
+       */
+      readonly capture_summary?: string;
+      /**
+       * Capture Title
+       * @default
+       */
+      readonly capture_title?: string;
+      /** Isomorphic Variant Seed */
+      readonly isomorphic_variant_seed?: {
+        readonly [key: string]: unknown;
+      };
+      /**
+       * Wrong Question Capture Ready
+       * @default true
+       */
+      readonly wrong_question_capture_ready?: boolean;
+      /** Wrong Question Id */
+      readonly wrong_question_id?: string | null;
+    };
     /** ColdStartDiagnosticGenerateRequest */
     readonly ColdStartDiagnosticGenerateRequest: {
       /**
@@ -7232,6 +7261,125 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /**
+     * CueTimelineItemInput
+     * @description One semantic narration cue submitted for measured timeline reconciliation.
+     */
+    readonly CueTimelineItemInput: {
+      /**
+       * Block Id
+       * @default
+       */
+      readonly block_id?: string;
+      /** Cue Id */
+      readonly cue_id: string;
+      /**
+       * End Ms
+       * @default 0
+       */
+      readonly end_ms?: number;
+      /** Measured Duration Ms */
+      readonly measured_duration_ms?: number | null;
+      /**
+       * Start Ms
+       * @default 0
+       */
+      readonly start_ms?: number;
+      /** Text */
+      readonly text: string;
+    };
+    /**
+     * CueTimelineRequest
+     * @description Batch cue timeline measurement & reconciliation request body.
+     */
+    readonly CueTimelineRequest: {
+      /** Cues */
+      readonly cues: readonly components["schemas"]["CueTimelineItemInput"][];
+      /**
+       * Data Saver Mode
+       * @default false
+       */
+      readonly data_saver_mode?: boolean;
+      /** Format */
+      readonly format?: string | null;
+      /**
+       * Include Audio Base64
+       * @default false
+       */
+      readonly include_audio_base64?: boolean;
+      /** Language */
+      readonly language?: string | null;
+      /**
+       * Max Concurrency
+       * @default 3
+       */
+      readonly max_concurrency?: number;
+      /**
+       * Pace Mode
+       * @default standard
+       * @enum {string}
+       */
+      readonly pace_mode?: "fast_45s" | "standard" | "socratic";
+      /**
+       * Synthesize Missing
+       * @default true
+       */
+      readonly synthesize_missing?: boolean;
+      /** Voice */
+      readonly voice?: string | null;
+    };
+    /**
+     * CueTimelineResponse
+     * @description Measured cue timeline response with residual drift diagnostics.
+     */
+    readonly CueTimelineResponse: {
+      /** Cues */
+      readonly cues: readonly components["schemas"]["ReconciledCueTimelineItem"][];
+      /**
+       * Degraded
+       * @default false
+       */
+      readonly degraded?: boolean;
+      /** Degraded Reason */
+      readonly degraded_reason?: string | null;
+      /** Max Drift Ms */
+      readonly max_drift_ms: number;
+      /**
+       * Pace Mode
+       * @enum {string}
+       */
+      readonly pace_mode: "fast_45s" | "standard" | "socratic";
+      /** Pre Reconcile Drift Ms */
+      readonly pre_reconcile_drift_ms: number;
+      /** Total Duration Ms */
+      readonly total_duration_ms: number;
+      /** Tts Tier */
+      readonly tts_tier: string;
+    };
+    /**
+     * CueTTSRequest
+     * @description Single-cue low-latency TTS request body.
+     */
+    readonly CueTTSRequest: {
+      /** Block Id */
+      readonly block_id?: string | null;
+      /** Cue Id */
+      readonly cue_id: string;
+      /** Format */
+      readonly format?: string | null;
+      /** Language */
+      readonly language?: string | null;
+      /**
+       * Pace Mode
+       * @default standard
+       * @enum {string}
+       */
+      readonly pace_mode?: "fast_45s" | "standard" | "socratic";
+      /** Text */
+      readonly text: string;
+      /** Voice */
+      readonly voice?: string | null;
+    };
     /** CuratedPackInstallRequest */
     readonly CuratedPackInstallRequest: {
       /**
@@ -7267,6 +7415,192 @@ export interface components {
       readonly priced_calls: number;
       /** Upper */
       readonly upper: string;
+    };
+    /** CurveExpressionSpec */
+    readonly CurveExpressionSpec: {
+      /**
+       * Expr
+       * @default
+       */
+      readonly expr?: string;
+      /**
+       * Id
+       * @default
+       */
+      readonly id?: string;
+      /** Include Derivative */
+      readonly include_derivative?: boolean | null;
+      /** Kind */
+      readonly kind?: ("explicit" | "parametric") | null;
+      /**
+       * Label
+       * @default
+       */
+      readonly label?: string;
+      /** T Range */
+      readonly t_range?: readonly number[] | null;
+      /** Tone */
+      readonly tone?: ("focal" | "info" | "ok" | "risk") | null;
+      /**
+       * X Expr
+       * @default
+       */
+      readonly x_expr?: string;
+      /**
+       * Y Expr
+       * @default
+       */
+      readonly y_expr?: string;
+    };
+    /**
+     * CustomLectureMeta
+     * @description Extension metadata carried alongside a WhiteboardLessonDeck.
+     */
+    readonly CustomLectureMeta: {
+      readonly closure_seed: components["schemas"]["ClosureSeedSpec"];
+      /**
+       * Data Saver Mode
+       * @default false
+       */
+      readonly data_saver_mode?: boolean;
+      /**
+       * Degraded
+       * @default false
+       */
+      readonly degraded?: boolean;
+      /** Degraded Reason */
+      readonly degraded_reason?: string | null;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Pace Mode
+       * @enum {string}
+       */
+      readonly pace_mode: "fast_45s" | "standard" | "socratic";
+      readonly pdf_anchor?: components["schemas"]["PdfAnchorSpec"] | null;
+      /**
+       * Reasoning Effort Applied
+       * @default medium
+       */
+      readonly reasoning_effort_applied?: string;
+      /**
+       * Source Kind
+       * @enum {string}
+       */
+      readonly source_kind:
+        "photo_problem" | "wrong_question" | "pdf_excerpt" | "free_question";
+      readonly verified_facts: components["schemas"]["VerifiedFactSheet"];
+    };
+    /**
+     * CustomLectureRequest
+     * @description Unified input contract across photo problems, wrong questions, PDF excerpts, and free questions.
+     */
+    readonly CustomLectureRequest: {
+      /**
+       * Data Saver Mode
+       * @default false
+       */
+      readonly data_saver_mode?: boolean;
+      /**
+       * Image Description
+       * @default
+       */
+      readonly image_description?: string;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Pace Mode
+       * @default standard
+       * @enum {string}
+       */
+      readonly pace_mode?: "fast_45s" | "standard" | "socratic";
+      readonly pdf_context?: components["schemas"]["PdfContextInput"] | null;
+      /**
+       * Question Text
+       * @default
+       */
+      readonly question_text?: string;
+      /**
+       * Source Kind
+       * @default free_question
+       * @enum {string}
+       */
+      readonly source_kind?:
+        "photo_problem" | "wrong_question" | "pdf_excerpt" | "free_question";
+      /**
+       * Subject Hint
+       * @default
+       */
+      readonly subject_hint?: string;
+      /** Wrong Question Id */
+      readonly wrong_question_id?: string | null;
+    };
+    /**
+     * CustomLectureResponse
+     * @description 100% WhiteboardLessonDeck-compatible response extended with ``custom_meta``.
+     */
+    readonly CustomLectureResponse: {
+      readonly custom_meta: components["schemas"]["CustomLectureMeta"];
+      /** Deck Id */
+      readonly deck_id: string;
+      /** Estimated Minutes */
+      readonly estimated_minutes: number;
+      /**
+       * Familiar Progress
+       * @default 0
+       */
+      readonly familiar_progress?: number;
+      /**
+       * Feynman Intuition Zh
+       * @default
+       */
+      readonly feynman_intuition_zh?: string;
+      /** Frames */
+      readonly frames?: readonly components["schemas"]["WhiteboardLessonFrame"][];
+      /** Kp Id */
+      readonly kp_id: string;
+      /** Last Frame Id */
+      readonly last_frame_id?: string | null;
+      /** Path Id */
+      readonly path_id: string;
+      /** Persistent Visual */
+      readonly persistent_visual?:
+        | components["schemas"]["KitLabBlock"]
+        | components["schemas"]["DiagramSvgBlock"]
+        | components["schemas"]["MicroChartBlock"]
+        | null;
+      readonly pinned_lab?: components["schemas"]["KitLabBlock"] | null;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      readonly schema_version?: 1;
+      /**
+       * Source Mode
+       * @enum {string}
+       */
+      readonly source_mode:
+        | "offline_s2d_a3"
+        | "offline_compiled"
+        | "local_tutor_stream"
+        | "cloud_llm_stream";
+      /** Subject Id */
+      readonly subject_id?: string | null;
+      /** Suggested Questions Zh */
+      readonly suggested_questions_zh?: readonly string[];
+      /** Topic Id */
+      readonly topic_id?: string | null;
+      /** Total Frames */
+      readonly total_frames: number;
     };
     /** DailyPlanSlotResponse */
     readonly DailyPlanSlotResponse: {
@@ -7768,6 +8102,78 @@ export interface components {
       readonly workspace_id: string;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** FunctionAnnotationItem */
+    readonly deeptutor__api__routers__numeric_curve__FunctionAnnotationItem: {
+      /** Text */
+      readonly text: string;
+      /** X */
+      readonly x: number;
+      /** Y */
+      readonly y: number;
+    };
+    /** FunctionCurveItem */
+    readonly deeptutor__api__routers__numeric_curve__FunctionCurveItem: {
+      /** Id */
+      readonly id: string;
+      /** Label */
+      readonly label: string;
+      /** Points */
+      readonly points: readonly (readonly number[])[];
+      /**
+       * Tone
+       * @enum {string}
+       */
+      readonly tone: "focal" | "info" | "ok" | "risk";
+    };
+    /** FunctionShadedArea */
+    readonly deeptutor__api__routers__numeric_curve__FunctionShadedArea: {
+      /** Curve Id */
+      readonly curve_id: string;
+      /** Label */
+      readonly label?: string | null;
+      /** X0 */
+      readonly x0: number;
+      /** X1 */
+      readonly x1: number;
+    };
+    /** FunctionAnnotationItem */
+    readonly deeptutor__learning__whiteboard_compiler__FunctionAnnotationItem: {
+      /** Text */
+      readonly text: string;
+      /** X */
+      readonly x: number;
+      /** Y */
+      readonly y: number;
+    };
+    /** FunctionCurveItem */
+    readonly deeptutor__learning__whiteboard_compiler__FunctionCurveItem: {
+      /** Id */
+      readonly id: string;
+      /** Label */
+      readonly label: string;
+      /** Points */
+      readonly points?: readonly (readonly number[])[];
+      /**
+       * Tone
+       * @default focal
+       * @enum {string}
+       */
+      readonly tone?: "focal" | "info" | "ok" | "risk";
+    };
+    /** FunctionShadedArea */
+    readonly deeptutor__learning__whiteboard_compiler__FunctionShadedArea: {
+      /** Curve Id */
+      readonly curve_id: string;
+      /**
+       * Label
+       * @default
+       */
+      readonly label?: string;
+      /** X0 */
+      readonly x0: number;
+      /** X1 */
+      readonly x1: number;
     };
     /** DefaultKnowledgeBaseUpdate */
     readonly DefaultKnowledgeBaseUpdate: {
@@ -12125,36 +12531,12 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
-    /** FunctionAnnotationItem */
-    readonly FunctionAnnotationItem: {
-      /** Text */
-      readonly text: string;
-      /** X */
-      readonly x: number;
-      /** Y */
-      readonly y: number;
-    };
-    /** FunctionCurveItem */
-    readonly FunctionCurveItem: {
-      /** Id */
-      readonly id: string;
-      /** Label */
-      readonly label: string;
-      /** Points */
-      readonly points?: readonly (readonly number[])[];
-      /**
-       * Tone
-       * @default focal
-       * @enum {string}
-       */
-      readonly tone?: "focal" | "info" | "ok" | "risk";
-    };
     /** FunctionMicroElementSpec */
     readonly FunctionMicroElementSpec: {
       /** Annotations */
-      readonly annotations?: readonly components["schemas"]["FunctionAnnotationItem"][];
+      readonly annotations?: readonly components["schemas"]["deeptutor__learning__whiteboard_compiler__FunctionAnnotationItem"][];
       /** Curves */
-      readonly curves?: readonly components["schemas"]["FunctionCurveItem"][];
+      readonly curves?: readonly components["schemas"]["deeptutor__learning__whiteboard_compiler__FunctionCurveItem"][];
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
@@ -12162,7 +12544,9 @@ export interface components {
       readonly kind: "function_micro_element";
       /** Process Steps */
       readonly process_steps?: readonly components["schemas"]["FunctionProcessStepItem"][];
-      readonly shaded_area?: components["schemas"]["FunctionShadedArea"] | null;
+      readonly shaded_area?:
+        | components["schemas"]["deeptutor__learning__whiteboard_compiler__FunctionShadedArea"]
+        | null;
       /** Title Zh */
       readonly title_zh: string;
       /**
@@ -12186,20 +12570,6 @@ export interface components {
       readonly description: string;
       /** Label */
       readonly label: string;
-    };
-    /** FunctionShadedArea */
-    readonly FunctionShadedArea: {
-      /** Curve Id */
-      readonly curve_id: string;
-      /**
-       * Label
-       * @default
-       */
-      readonly label?: string;
-      /** X0 */
-      readonly x0: number;
-      /** X1 */
-      readonly x1: number;
     };
     /** GatewayChange */
     readonly GatewayChange: {
@@ -20263,6 +20633,109 @@ export interface components {
        */
       readonly workspace_id?: string;
     };
+    /** LectureClosureRequest */
+    readonly LectureClosureRequest: {
+      /**
+       * Allow Llm Variant
+       * @default false
+       */
+      readonly allow_llm_variant?: boolean;
+      /**
+       * Correct Answer
+       * @default
+       */
+      readonly correct_answer?: string;
+      /**
+       * Deck Id
+       * @default
+       */
+      readonly deck_id?: string;
+      /**
+       * Explanation
+       * @default
+       */
+      readonly explanation?: string;
+      /**
+       * Frame Id
+       * @default
+       */
+      readonly frame_id?: string;
+      /**
+       * Knowledge Point Id
+       * @default
+       */
+      readonly knowledge_point_id?: string;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Mastery Path Id
+       * @default
+       */
+      readonly mastery_path_id?: string;
+      /**
+       * Misconception Code
+       * @default
+       */
+      readonly misconception_code?: string;
+      /** Options */
+      readonly options?: {
+        readonly [key: string]: string;
+      } | null;
+      /** Question */
+      readonly question: string;
+      /**
+       * Question Id
+       * @default
+       */
+      readonly question_id?: string;
+      /**
+       * Session Id
+       * @default
+       */
+      readonly session_id?: string;
+      /**
+       * Subject Id
+       * @default
+       */
+      readonly subject_id?: string;
+      /**
+       * User Answer
+       * @default
+       */
+      readonly user_answer?: string;
+    };
+    /** LectureClosureResponse */
+    readonly LectureClosureResponse: {
+      /**
+       * Fsrs Scheduled
+       * @default true
+       */
+      readonly fsrs_scheduled?: boolean;
+      /** Fsrs State */
+      readonly fsrs_state: {
+        readonly [key: string]: unknown;
+      };
+      /** Isomorphic Variant */
+      readonly isomorphic_variant: {
+        readonly [key: string]: unknown;
+      };
+      /**
+       * Mutates Verified Mastered
+       * @default false
+       * @constant
+       */
+      readonly mutates_verified_mastered?: false;
+      /** Notebook Item Id */
+      readonly notebook_item_id: number;
+      /** Verification Summary */
+      readonly verification_summary: {
+        readonly [key: string]: unknown;
+      };
+    };
     /** LectureDigestRequest */
     readonly LectureDigestRequest: {
       /** Blackboard Notes */
@@ -25138,6 +25611,85 @@ export interface components {
        */
       readonly kind?: string;
     };
+    /** NumericCurveRequest */
+    readonly NumericCurveRequest: {
+      /** Expressions */
+      readonly expressions: readonly (
+        string | components["schemas"]["CurveExpressionSpec"]
+      )[];
+      /**
+       * Include Derivatives
+       * @default false
+       */
+      readonly include_derivatives?: boolean;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Sample Count
+       * @default 180
+       */
+      readonly sample_count?: number;
+      /** Shaded Area */
+      readonly shaded_area?:
+        readonly number[] | components["schemas"]["ShadedAreaInput"] | null;
+      /**
+       * Subject Id
+       * @default h_math
+       */
+      readonly subject_id?: string;
+      /**
+       * Surface
+       * @default whiteboard
+       * @enum {string}
+       */
+      readonly surface?: "chat" | "whiteboard" | "practice" | "reading";
+      /**
+       * Timeout S
+       * @default 2
+       */
+      readonly timeout_s?: number;
+      /**
+       * Title Zh
+       * @default
+       */
+      readonly title_zh?: string;
+      /** X Range */
+      readonly x_range?: readonly number[];
+    };
+    /** NumericCurveResponse */
+    readonly NumericCurveResponse: {
+      /** Annotations */
+      readonly annotations?: readonly components["schemas"]["deeptutor__api__routers__numeric_curve__FunctionAnnotationItem"][];
+      /** Curves */
+      readonly curves: readonly components["schemas"]["deeptutor__api__routers__numeric_curve__FunctionCurveItem"][];
+      /**
+       * Kind
+       * @default function_micro_element
+       * @constant
+       */
+      readonly kind?: "function_micro_element";
+      readonly shaded_area?:
+        | components["schemas"]["deeptutor__api__routers__numeric_curve__FunctionShadedArea"]
+        | null;
+      /** Title Zh */
+      readonly title_zh: string;
+      /** Verification Meta */
+      readonly verification_meta: {
+        readonly [key: string]: unknown;
+      };
+      /** Verification Summary */
+      readonly verification_summary?: {
+        readonly [key: string]: unknown;
+      } | null;
+      /** X Range */
+      readonly x_range: readonly number[];
+      /** Y Range */
+      readonly y_range: readonly number[];
+    };
     /** ObsidianImportRequest */
     readonly ObsidianImportRequest: {
       /**
@@ -26799,6 +27351,71 @@ export interface components {
       readonly paused: "mistakes" | "mastery";
     } & {
       readonly [key: string]: unknown;
+    };
+    /**
+     * PdfAnchorSpec
+     * @description Side-by-side PDF reference anchor attached to a compiled custom lecture.
+     */
+    readonly PdfAnchorSpec: {
+      /**
+       * Excerpt Text
+       * @default
+       */
+      readonly excerpt_text?: string;
+      /** Frame Page Map */
+      readonly frame_page_map?: {
+        readonly [key: string]: number;
+      };
+      /**
+       * Material Id
+       * @default
+       */
+      readonly material_id?: string;
+      /**
+       * Page Number
+       * @default 1
+       */
+      readonly page_number?: number;
+      /**
+       * Quote Locator
+       * @default
+       */
+      readonly quote_locator?: string;
+      /**
+       * Title
+       * @default
+       */
+      readonly title?: string;
+    };
+    /**
+     * PdfContextInput
+     * @description Optional PDF source context anchoring a custom lecture to an original page.
+     */
+    readonly PdfContextInput: {
+      /**
+       * Excerpt Text
+       * @default
+       */
+      readonly excerpt_text?: string;
+      /**
+       * Material Id
+       * @default
+       */
+      readonly material_id?: string;
+      /** Page Anchors */
+      readonly page_anchors?: readonly number[];
+      /** Page Number */
+      readonly page_number?: number | null;
+      /**
+       * Quote Locator
+       * @default
+       */
+      readonly quote_locator?: string;
+      /**
+       * Title
+       * @default
+       */
+      readonly title?: string;
     };
     /** PdfPreciseAnchorPayload */
     readonly PdfPreciseAnchorPayload: {
@@ -30684,6 +31301,47 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /**
+     * ReconciledCueTimelineItem
+     * @description Reconciled cue timing entry returned by ``POST /tts/cues/timeline``.
+     */
+    readonly ReconciledCueTimelineItem: {
+      /** Actual Duration Ms */
+      readonly actual_duration_ms: number;
+      /** Actual End Ms */
+      readonly actual_end_ms: number;
+      /** Actual Start Ms */
+      readonly actual_start_ms: number;
+      /** Audio Base64 */
+      readonly audio_base64?: string | null;
+      /** Block Id */
+      readonly block_id: string;
+      /** Content Type */
+      readonly content_type?: string | null;
+      /** Cue Id */
+      readonly cue_id: string;
+      /**
+       * Degraded
+       * @default false
+       */
+      readonly degraded?: boolean;
+      /** Duration Source */
+      readonly duration_source: string;
+      /** Error Code */
+      readonly error_code?: string | null;
+      /** Estimated End Ms */
+      readonly estimated_end_ms: number;
+      /** Estimated Start Ms */
+      readonly estimated_start_ms: number;
+      /** Measured */
+      readonly measured: boolean;
+      /** Pause After Ms */
+      readonly pause_after_ms: number;
+      /** Provider */
+      readonly provider?: string | null;
+      /** Text */
+      readonly text: string;
+    };
     /** RecordIn */
     readonly RecordIn: {
       /** Issues */
@@ -33409,6 +34067,23 @@ export interface components {
       readonly warnings: readonly string[];
     } & {
       readonly [key: string]: unknown;
+    };
+    /** ShadedAreaInput */
+    readonly ShadedAreaInput: {
+      /**
+       * Curve Id
+       * @default
+       */
+      readonly curve_id?: string;
+      /**
+       * Label
+       * @default
+       */
+      readonly label?: string;
+      /** X0 */
+      readonly x0: number;
+      /** X1 */
+      readonly x1: number;
     };
     /** SheetBudgetWarning */
     readonly SheetBudgetWarning: {
@@ -40370,6 +41045,79 @@ export interface components {
       /** View Box */
       readonly view_box?: readonly number[];
     };
+    /**
+     * VerifiedFactCoordinate
+     * @description A SymPy-verified 2D key point (extremum, root, intercept, etc.).
+     */
+    readonly VerifiedFactCoordinate: {
+      /**
+       * Label
+       * @default
+       */
+      readonly label?: string;
+      /** X */
+      readonly x: number;
+      /** Y */
+      readonly y: number;
+    };
+    /**
+     * VerifiedFactSheet
+     * @description Read-only Stage-1 Grounded Fact Sheet computed before calling the director LLM.
+     */
+    readonly VerifiedFactSheet: {
+      /** Computed Values */
+      readonly computed_values?: {
+        readonly [key: string]: unknown;
+      };
+      /**
+       * Elapsed Ms
+       * @default 0
+       */
+      readonly elapsed_ms?: number;
+      /** Expressions */
+      readonly expressions?: readonly string[];
+      /** Key Coordinates */
+      readonly key_coordinates?: readonly components["schemas"]["VerifiedFactCoordinate"][];
+      /**
+       * Sandbox Mode
+       * @default none
+       */
+      readonly sandbox_mode?: string;
+      /**
+       * Solver Domain
+       * @default conceptual
+       * @enum {string}
+       */
+      readonly solver_domain?:
+        | "calculus"
+        | "algebra"
+        | "linear_algebra"
+        | "physics_mechanics"
+        | "physics_circuit"
+        | "chemistry_stoichiometry"
+        | "arithmetic"
+        | "conceptual";
+      /**
+       * Sympy Verified
+       * @default false
+       */
+      readonly sympy_verified?: boolean;
+      /**
+       * Verification Mode
+       * @default conceptual
+       * @enum {string}
+       */
+      readonly verification_mode?:
+        | "sympy_verified"
+        | "conceptual"
+        | "unverified_timeout"
+        | "unverified_error";
+      /**
+       * Verification Summary
+       * @default
+       */
+      readonly verification_summary?: string;
+    };
     /** VerifyBackupResponse */
     readonly VerifyBackupResponse: {
       /** Detail */
@@ -43234,6 +43982,8 @@ export type SchemaClosedLoopStatsResponse =
 export type SchemaClosedLoopStatsResponseTopRoiWeaknessesItem =
   components["schemas"]["ClosedLoopStatsResponseTopRoiWeaknessesItem"];
 
+export type SchemaClosureSeedSpec = components["schemas"]["ClosureSeedSpec"];
+
 export type SchemaColdStartDiagnosticGenerateRequest =
   components["schemas"]["ColdStartDiagnosticGenerateRequest"];
 
@@ -43496,12 +44246,35 @@ export type SchemaCreateWorkspacePayload =
 export type SchemaCreateWorkspaceResponse =
   components["schemas"]["CreateWorkspaceResponse"];
 
+export type SchemaCueTimelineItemInput =
+  components["schemas"]["CueTimelineItemInput"];
+
+export type SchemaCueTimelineRequest =
+  components["schemas"]["CueTimelineRequest"];
+
+export type SchemaCueTimelineResponse =
+  components["schemas"]["CueTimelineResponse"];
+
+export type SchemaCueTtsRequest = components["schemas"]["CueTTSRequest"];
+
 export type SchemaCuratedPackInstallRequest =
   components["schemas"]["CuratedPackInstallRequest"];
 
 export type SchemaCurrencyBounds = components["schemas"]["CurrencyBounds"];
 
 export type SchemaCurrencyTotal = components["schemas"]["CurrencyTotal"];
+
+export type SchemaCurveExpressionSpec =
+  components["schemas"]["CurveExpressionSpec"];
+
+export type SchemaCustomLectureMeta =
+  components["schemas"]["CustomLectureMeta"];
+
+export type SchemaCustomLectureRequest =
+  components["schemas"]["CustomLectureRequest"];
+
+export type SchemaCustomLectureResponse =
+  components["schemas"]["CustomLectureResponse"];
 
 export type SchemaDailyPlanSlotResponse =
   components["schemas"]["DailyPlanSlotResponse"];
@@ -43566,6 +44339,24 @@ export type SchemaDeeptutorApiContractsResponsesSettingsListWorkspacesResponse =
 
 export type SchemaDeeptutorApiContractsResponsesSettingsListWorkspacesResponseWorkspacesItem =
   components["schemas"]["deeptutor__api__contracts__responses__settings__ListWorkspacesResponseWorkspacesItem"];
+
+export type SchemaDeeptutorApiRoutersNumericCurveFunctionAnnotationItem =
+  components["schemas"]["deeptutor__api__routers__numeric_curve__FunctionAnnotationItem"];
+
+export type SchemaDeeptutorApiRoutersNumericCurveFunctionCurveItem =
+  components["schemas"]["deeptutor__api__routers__numeric_curve__FunctionCurveItem"];
+
+export type SchemaDeeptutorApiRoutersNumericCurveFunctionShadedArea =
+  components["schemas"]["deeptutor__api__routers__numeric_curve__FunctionShadedArea"];
+
+export type SchemaDeeptutorLearningWhiteboardCompilerFunctionAnnotationItem =
+  components["schemas"]["deeptutor__learning__whiteboard_compiler__FunctionAnnotationItem"];
+
+export type SchemaDeeptutorLearningWhiteboardCompilerFunctionCurveItem =
+  components["schemas"]["deeptutor__learning__whiteboard_compiler__FunctionCurveItem"];
+
+export type SchemaDeeptutorLearningWhiteboardCompilerFunctionShadedArea =
+  components["schemas"]["deeptutor__learning__whiteboard_compiler__FunctionShadedArea"];
 
 export type SchemaDefaultKnowledgeBaseUpdate =
   components["schemas"]["DefaultKnowledgeBaseUpdate"];
@@ -44188,20 +44979,11 @@ export type SchemaFreeDailyRequestObservation =
 export type SchemaFsrsOperationResponse =
   components["schemas"]["FsrsOperationResponse"];
 
-export type SchemaFunctionAnnotationItem =
-  components["schemas"]["FunctionAnnotationItem"];
-
-export type SchemaFunctionCurveItem =
-  components["schemas"]["FunctionCurveItem"];
-
 export type SchemaFunctionMicroElementSpec =
   components["schemas"]["FunctionMicroElementSpec"];
 
 export type SchemaFunctionProcessStepItem =
   components["schemas"]["FunctionProcessStepItem"];
-
-export type SchemaFunctionShadedArea =
-  components["schemas"]["FunctionShadedArea"];
 
 export type SchemaGatewayChange = components["schemas"]["GatewayChange"];
 
@@ -45493,6 +46275,12 @@ export type SchemaLectureCheckpointItem =
 export type SchemaLectureCheckpointUpsertRequest =
   components["schemas"]["LectureCheckpointUpsertRequest"];
 
+export type SchemaLectureClosureRequest =
+  components["schemas"]["LectureClosureRequest"];
+
+export type SchemaLectureClosureResponse =
+  components["schemas"]["LectureClosureResponse"];
+
 export type SchemaLectureDigestRequest =
   components["schemas"]["LectureDigestRequest"];
 
@@ -46140,6 +46928,12 @@ export type SchemaNotebookReference =
 
 export type SchemaNoteGeneration = components["schemas"]["NoteGeneration"];
 
+export type SchemaNumericCurveRequest =
+  components["schemas"]["NumericCurveRequest"];
+
+export type SchemaNumericCurveResponse =
+  components["schemas"]["NumericCurveResponse"];
+
 export type SchemaObsidianImportRequest =
   components["schemas"]["ObsidianImportRequest"];
 
@@ -46346,6 +47140,10 @@ export type SchemaPathReviewStrategyRequest =
 export type SchemaPauseRequest = components["schemas"]["PauseRequest"];
 
 export type SchemaPauseResponse = components["schemas"]["PauseResponse"];
+
+export type SchemaPdfAnchorSpec = components["schemas"]["PdfAnchorSpec"];
+
+export type SchemaPdfContextInput = components["schemas"]["PdfContextInput"];
 
 export type SchemaPdfPreciseAnchorPayload =
   components["schemas"]["PdfPreciseAnchorPayload"];
@@ -46796,6 +47594,9 @@ export type SchemaRecommendationResourceBudget =
 export type SchemaRecommendedRetrievalProfile =
   components["schemas"]["RecommendedRetrievalProfile"];
 
+export type SchemaReconciledCueTimelineItem =
+  components["schemas"]["ReconciledCueTimelineItem"];
+
 export type SchemaRecordIn = components["schemas"]["RecordIn"];
 
 export type SchemaRecordingStateRequest =
@@ -47212,6 +48013,8 @@ export type SchemaSetupShortcodeEncodeResponse =
 
 export type SchemaSetupShortcodePreviewResponse =
   components["schemas"]["SetupShortcodePreviewResponse"];
+
+export type SchemaShadedAreaInput = components["schemas"]["ShadedAreaInput"];
 
 export type SchemaSheetBudgetWarning =
   components["schemas"]["SheetBudgetWarning"];
@@ -48053,6 +48856,12 @@ export type SchemaVectorArrowItem = components["schemas"]["VectorArrowItem"];
 
 export type SchemaVectorForceDiagramSpec =
   components["schemas"]["VectorForceDiagramSpec"];
+
+export type SchemaVerifiedFactCoordinate =
+  components["schemas"]["VerifiedFactCoordinate"];
+
+export type SchemaVerifiedFactSheet =
+  components["schemas"]["VerifiedFactSheet"];
 
 export type SchemaVerifyBackupResponse =
   components["schemas"]["VerifyBackupResponse"];

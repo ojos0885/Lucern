@@ -7,8 +7,8 @@ v1.3.5 Boost #6B:
   `verified_facts` -> [`degraded`] -> `frame_ready` (frame 1 fast-first, then 2..N)
   -> `done`. Never terminates with HTTP 500 on missing API key / HTTP 429 / timeout.
 
-Mount note: `router` carries `prefix="/api/whiteboard"`, so attach directly via
-`app.include_router(custom_lecture.router)` without repeating the prefix.
+Mount note: `router` uses a bare `APIRouter()` and is mounted via
+`deeptutor/api/module_routes.py` with `policy="learning"`, `prefix="/api/whiteboard"`.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from deeptutor.learning.custom_lecture_compiler import (
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/whiteboard", tags=["whiteboard"])
+router = APIRouter()
 
 
 def get_custom_lecture_compiler() -> CustomLectureCompiler:
@@ -48,7 +48,6 @@ def _format_sse_event(event_name: str, data: dict[str, Any]) -> str:
     response_model=CustomLectureResponse,
     operation_id="compile_custom_whiteboard_lecture",
     summary="Compile a SymPy-grounded 3-6 frame whiteboard lecture from any problem, mistake, PDF excerpt, or free question",
-    openapi_extra={"x-contract-surface": "browser"},
 )
 async def compile_custom_lecture_endpoint(
     payload: CustomLectureRequest,
@@ -68,7 +67,6 @@ async def compile_custom_lecture_endpoint(
     responses=media_response("text/event-stream"),
     operation_id="stream_custom_whiteboard_lecture",
     summary="Stream SymPy verified facts and interactive whiteboard frames over SSE",
-    openapi_extra={"x-contract-surface": "browser"},
 )
 async def stream_custom_lecture_endpoint(
     payload: CustomLectureRequest,

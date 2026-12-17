@@ -68,7 +68,7 @@ class _MockDirectorLLM:
 
 def _build_test_app(compiler: CustomLectureCompiler) -> TestClient:
     app = FastAPI()
-    app.include_router(custom_lecture_router)
+    app.include_router(custom_lecture_router, prefix="/api/whiteboard")
     app.dependency_overrides[get_custom_lecture_compiler] = lambda: compiler
     return TestClient(app)
 

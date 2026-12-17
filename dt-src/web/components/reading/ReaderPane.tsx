@@ -19,6 +19,7 @@ import {
   looksLikeMathFormula,
   openLabIntent,
 } from "@/features/lab/model/lab-intent-bridge";
+import { dispatchOpenCustomLecture } from "@/features/whiteboard/model/custom-lecture-events";
 import { isSurfaceVisible } from "@/features/pedagogy/model/surface-visibility";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
 import { COGNITIVE_LENS_DESCRIPTORS } from "@/features/pedagogy/model/lenses";
@@ -2204,7 +2205,39 @@ export function ReaderPane({
           },
         }
       : null;
-    const prefix = labAction ? [labAction] : [];
+    const whiteboardAction: PopoverAiAction = {
+      key: "whiteboard-custom-lecture",
+      label: t("whiteboard.customLecture.launchShort", {
+        defaultValue: "Whiteboard",
+      }),
+      title: t("whiteboard.customLecture.launchPdfTitle", {
+        defaultValue: "Explain this passage on the interactive whiteboard",
+      }),
+      onClick: () => {
+        const rawUnit = Number(material.unit);
+        const pageNumber = Number.isFinite(rawUnit) && rawUnit >= 1 ? Math.floor(rawUnit) : 1;
+        dispatchOpenCustomLecture({
+          request: {
+            source_kind: "pdf_excerpt",
+            question_text: selectionText,
+            pdf_context: {
+              material_id: material.material_id,
+              page_number: pageNumber,
+              excerpt_text: selectionText,
+              quote_locator:
+                typeof selection.locator === "string"
+                  ? selection.locator
+                  : JSON.stringify(selection.locator ?? ""),
+              title: material.title,
+            },
+          },
+        });
+        setPopoverOpen(false);
+        clearSelection();
+        window.getSelection()?.removeAllRanges();
+      },
+    };
+    const prefix = labAction ? [labAction, whiteboardAction] : [whiteboardAction];
     return [...prefix, ...prompts, ...extensions];
   }, [
     readingActions,

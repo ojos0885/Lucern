@@ -3,7 +3,7 @@ import path from "node:path";
 import React from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { initI18n } from "@/i18n/init";
+import { ensureLanguage, initI18n } from "@/i18n/init";
 import { WhiteboardPdfReferenceRail } from "@/features/whiteboard/components/WhiteboardPdfReferenceRail";
 import { CustomLectureHostModal } from "@/features/whiteboard/components/CustomLectureHostModal";
 import {
@@ -27,8 +27,10 @@ vi.mock("@/shared/ui/InlineMathText", async (importOriginal) => {
   };
 });
 
-beforeAll(() => {
-  initI18n("zh");
+beforeAll(async () => {
+  await ensureLanguage("zh");
+  const inst = initI18n("zh");
+  await inst.changeLanguage("zh");
 });
 
 beforeEach(() => {

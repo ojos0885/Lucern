@@ -229,6 +229,12 @@ def _max_pow_degree(node: ast.AST, var_name: str = "x") -> float:
         mult = abs(exp_c) if (exp_c is not None and math.isfinite(exp_c)) else float(MAX_EXPONENT_LITERAL + 1)
         return max(1.0, base_deg) * max(1.0, mult)
     if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.Mult):
+            ld = _max_pow_degree(node.left, var_name)
+            rd = _max_pow_degree(node.right, var_name)
+            if _contains_pow(node.left) and _contains_pow(node.right):
+                return ld + rd
+            return max(ld, rd)
         return max(_max_pow_degree(node.left, var_name), _max_pow_degree(node.right, var_name))
     if isinstance(node, ast.UnaryOp):
         return _max_pow_degree(node.operand, var_name)
@@ -518,14 +524,21 @@ def _host_adaptive_simpson(
     tol: float = 1e-10,
     max_depth: int = 12,
     max_evals: int = 4000,
+    eval_budget: list[int] | None = None,
+    deadline: float | None = None,
 ) -> float:
     """Pure-stdlib adaptive Simpson quadrature on [a, b] (<1e-10 accuracy on smooth panels)."""
     if abs(b - a) < 1e-15:
         return 0.0
-    evals = [0]
+    budget = eval_budget if eval_budget is not None else [max_evals]
+
+    def _exhausted() -> bool:
+        return budget[0] <= 0 or (deadline is not None and time.perf_counter() > deadline)
 
     def _f(v: float) -> float:
-        evals[0] += 1
+        if _exhausted():
+            return float("nan")
+        budget[0] -= 1
         return float(fn(v))
 
     fa = _f(a)
@@ -547,8 +560,8 @@ def _host_adaptive_simpson(
         eps: float,
         depth: int,
     ) -> float:
-        if evals[0] >= max_evals:
-            return s_whole
+        if _exhausted():
+            return float("nan")
         lm = 0.5 * (lo + mid)
         rm = 0.5 * (mid + hi)
         flm = _f(lm)
@@ -724,6 +737,19 @@ def validate_and_compile_expression(raw: str, *, var_name: str = "x") -> Compile
                     "Zero raised to a negative power is undefined.",
                     status_code=400,
                     code="division_by_zero",
+                )
+            if (
+                base_const is not None
+                and math.isfinite(base_const)
+                and abs(base_const) > 0.0
+                and exp_const is not None
+                and math.isfinite(exp_const)
+                and abs(exp_const * math.log10(abs(base_const))) > 30.0
+            ):
+                raise NumericCurveError(
+                    "Constant power magnitude exceeds safe symbolic plotting bounds (|exp * log10(|base|)| <= 30).",
+                    status_code=400,
+                    code="exponent_too_large",
                 )
             if not (
                 exp_const is not None
@@ -1077,9 +1103,16 @@ def _build_worker_script(
         lines.extend(
             [
                 "def _rn(f, xs, ys):",
-                "    o = []",
+                "    o, n = [], len(ys)",
                 "    for i, (u, y) in enumerate(zip(xs, ys)):",
-                "        if ok(y) and abs(y) < 1e-12: o.append((u, '', 0.0))",
+                "        if ok(y) and abs(y) < 1e-12:",
+                "            yl = ys[i - 1] if i > 0 else NAN",
+                "            yr = ys[i + 1] if i + 1 < n else NAN",
+                "            fl, fr = ok(yl), ok(yr)",
+                "            sign_flip = fl and fr and yl * yr < 0",
+                "            thr = abs(y) * 10.0 + 1e-12",
+                "            isolated = ((fl and abs(yl) > 1e-9) or (fr and abs(yr) > 1e-9)) and (not fl or abs(yl) > thr) and (not fr or abs(yr) > thr)",
+                "            if sign_flip or isolated: o.append((u, '', 0.0))",
                 "        elif i and ok(y) and ok(ys[i - 1]) and y * ys[i - 1] < 0:",
                 "            r = _bis(f, xs[i - 1], u); v = f(r) if ok(r) else NAN",
                 "            if ok(v) and abs(v) < 1e-4: o.append((r, '', v))",
@@ -1598,516 +1631,593 @@ async def plot_numeric_curves_async(
             job_used = job_used or bool(out_b.job_object_used)
             sandbox_mode = out_b.mode
 
-    # Host-side validated-AST refinement (0 SymPy imports, 0 eval):
-    # detects odd-order & even-order non-polynomial poles (e.g. tan(x), 1/sin(x), 1/sin(x)**2)
-    # and domain-edge zeros (e.g. sqrt(x)), and propagates poles to derivative entries.
-    raw_curves_idx = list(raw_curves_idx)
-    raw_zeros = list(raw_zeros)
-    raw_extrema = list(raw_extrema)
-    raw_intersections = list(raw_intersections)
-    raw_singularities = list(raw_singularities)
-    poles_by_idx: dict[int, list[float]] = {}
-
-    for r_i, (idx, is_deriv, pts, poles) in enumerate(raw_curves_idx):
-        if is_deriv:
-            continue
-        src = parsed_curves[int(idx)]
-        if src.kind != "explicit":
-            continue
-        ast_body = src.compiled.ast_body
-
-        def fn_host(v: float, _b: ast.AST = ast_body) -> float:
-            return _eval_compiled_ast(_b, "x", v)
-
-        def inv_abs_host(v: float, _f: Any = fn_host) -> float:
-            w = _f(v)
-            if not math.isfinite(w):
-                return 0.0
-            return float("inf") if w == 0.0 else abs(1.0 / w)
-
-        extra_poles = list(poles)
-        for p_i in range(len(pts) - 1):
-            x0_p, y0_p = pts[p_i]
-            x1_p, y1_p = pts[p_i + 1]
-            if x0_p is None or x1_p is None:
-                continue
-            if y0_p is not None and y1_p is not None:
-                if y0_p * y1_p < 0.0 and (max(abs(y0_p), abs(y1_p)) > 3.0 or abs(y1_p - y0_p) > 3.0):
-                    rp = _host_bisect(
-                        lambda v, _f=fn_host: (1.0 / w) if (math.isfinite(w := _f(v)) and abs(w) > 1e-12) else 0.0,
-                        float(x0_p),
-                        float(x1_p),
-                    )
-                    if math.isfinite(rp):
-                        vr = fn_host(rp)
-                        if (not math.isfinite(vr) or abs(vr) > 1e4) and all(abs(rp - p) > 1e-3 for p in extra_poles):
-                            extra_poles.append(rp)
-                            raw_singularities.append((int(idx), rp, None, 0, "", ""))
-            elif (y0_p is None) != (y1_p is None):
-                left_valid = y0_p is not None
-                la, lb = float(x0_p), float(x1_p)
-                for _ in range(46):
-                    m = 0.5 * (la + lb)
-                    if math.isfinite(fn_host(m)) == left_valid:
-                        la = m
-                    else:
-                        lb = m
-                rz = la if left_valid else lb
-                vr = fn_host(rz)
-                if math.isfinite(vr) and abs(vr) < 1e-4:
-                    raw_zeros.append((int(idx), rz, "", vr))
-
-        # Pass 2: detect even-order & isolated-NaN poles (e.g. 1/sin(x)**2, 1/(cos(x)-1), 1/abs(x))
-        inv_grid = [
-            0.0 if (y is None or not math.isfinite(y)) else (float("inf") if y == 0.0 else abs(1.0 / y))
-            for _x, y in pts
-        ]
-        for k in range(1, len(pts) - 1):
-            xk, yk = pts[k]
-            xl, yl = pts[k - 1]
-            xr, yr = pts[k + 1]
-            if xk is None or xl is None or xr is None:
-                continue
-            if yk is None and yl is None and yr is None:
-                continue
-            ik = inv_grid[k]
-            if ik >= 0.25:
-                continue
-            if ik <= inv_grid[k - 1] and ik <= inv_grid[k + 1] and (ik < inv_grid[k - 1] or ik < inv_grid[k + 1]):
-                xa = float(xl)
-                xb = (
-                    float(pts[k + 2][0])
-                    if (
-                        k + 2 < len(pts)
-                        and pts[k + 2][0] is not None
-                        and abs(inv_grid[k + 1] - ik) <= 1e-12
-                    )
-                    else float(xr)
-                )
-                if any(xa <= p <= xb for p in extra_poles):
-                    continue
-                rp = _host_golden_min(inv_abs_host, xa, xb, n=72)
-                if not math.isfinite(rp):
-                    continue
-                vr = fn_host(rp)
-                is_divergent = (not math.isfinite(vr)) or abs(vr) > 1e6
-                vl_b = fn_host(rp - 1e-4)
-                vr_b = fn_host(rp + 1e-4)
-                il_b = inv_abs_host(rp - 1e-4)
-                ir_b = inv_abs_host(rp + 1e-4)
-                il_s = inv_abs_host(rp - 1e-6)
-                ir_s = inv_abs_host(rp + 1e-6)
-                if (
-                    is_divergent
-                    and math.isfinite(vl_b)
-                    and math.isfinite(vr_b)
-                    and inv_abs_host(rp) < 1e-6
-                    and il_s < 0.85 * il_b
-                    and ir_s < 0.85 * ir_b
-                    and all(abs(rp - p) > 1e-3 for p in extra_poles)
-                ):
-                    extra_poles.append(rp)
-                    raw_singularities.append((int(idx), rp, None, 0, "", ""))
-
-        # Boundary pole checks at x_range endpoints (e.g. 1/sin(x)**2 on [0, 4], tan(x) on [-pi/2, pi/2])
-        if len(pts) >= 2:
-            x_span_req = validated_x_range[1] - validated_x_range[0]
-            h_far = min(1e-4, 0.05 * x_span_req)
-            h_near = min(1e-6, 0.01 * h_far)
-            for end_x, direction in ((validated_x_range[0], 1.0), (validated_x_range[1], -1.0)):
-                if any(abs(end_x - p) <= 1e-3 for p in extra_poles):
-                    continue
-                v_end = fn_host(end_x)
-                i_end = inv_abs_host(end_x)
-                if ((not math.isfinite(v_end)) or abs(v_end) > 1e6) and i_end < 1e-6:
-                    v_far = fn_host(end_x + direction * h_far)
-                    i_far = inv_abs_host(end_x + direction * h_far)
-                    i_near = inv_abs_host(end_x + direction * h_near)
-                    if math.isfinite(v_far) and i_near < 0.85 * i_far and i_near < 1e-3:
-                        extra_poles.append(end_x)
-                        raw_singularities.append((int(idx), end_x, None, 0, "", ""))
-
-        if len(extra_poles) != len(poles):
-            raw_curves_idx[r_i] = (idx, is_deriv, pts, extra_poles)
-        poles_by_idx[int(idx)] = extra_poles
-
-    # Propagate all detected poles (including host-detected non-polynomial & even-order poles)
-    # to derivative curve entries (is_deriv=1) so derivative branches split cleanly across asymptotes.
-    for r_i, (idx, is_deriv, pts, poles) in enumerate(raw_curves_idx):
-        if not is_deriv:
-            continue
-        parent_poles = poles_by_idx.get(int(idx))
-        if not parent_poles:
-            continue
-        merged_poles = list(poles)
-        for p in parent_poles:
-            if all(abs(p - prev) > 1e-4 for prev in merged_poles):
-                merged_poles.append(p)
-        if len(merged_poles) != len(poles):
-            raw_curves_idx[r_i] = (idx, is_deriv, pts, merged_poles)
-
-    raw_curves: list[tuple[str, str, str, str, list[tuple[float | None, float | None]], list[float]]] = []
-    for idx, is_deriv, pts, poles in raw_curves_idx:
-        src = parsed_curves[int(idx)]
-        if is_deriv:
-            cid = f"{src.curve_id}_deriv"
-            lbl = f"d/dx({src.label})"
-            tone = "info" if src.tone == "focal" else "ok"
-            knd = "e"
-        else:
-            cid = src.curve_id
-            lbl = src.label
-            tone = src.tone
-            knd = "p" if src.kind == "parametric" else "e"
-        raw_curves.append((cid, lbl, tone, knd, pts, poles))
-
-    out_x_range, out_y_range, curves_out, seg_map = _segment_and_scale_curves(
-        raw_curves,
-        x_range=validated_x_range,
+    # Host-side validated-AST refinement (0 SymPy imports, 0 eval) runs off the event loop
+    # with a strict wall-clock deadline and bounded global evaluation budget so adversarial
+    # high-frequency oscillations can never exceed bounded_timeout or freeze FastAPI.
+    host_deadline = min(
+        max(t_start + bounded_timeout - 0.04, time.perf_counter() + 0.12),
+        time.perf_counter() + 0.55,
     )
+    single_batch_solved = len(batches) == 1
 
-    poles_by_cid: dict[str, list[float]] = {}
-    for cid, _lbl, _tone, _knd, _pts, poles in raw_curves:
-        poles_by_cid.setdefault(cid, []).extend(float(p) for p in poles)
+    def _run_host_postprocess() -> tuple[
+        list[float],
+        list[float],
+        list[dict[str, Any]],
+        list[dict[str, Any]],
+        list[dict[str, Any]],
+        list[dict[str, Any]],
+        list[dict[str, Any]],
+        dict[str, Any] | None,
+        dict[str, Any] | None,
+        list[dict[str, Any]],
+    ]:
+        nonlocal raw_curves_idx, raw_zeros, raw_extrema, raw_intersections, raw_singularities
+        raw_curves_idx = list(raw_curves_idx)
+        raw_zeros = list(raw_zeros)
+        raw_extrema = list(raw_extrema)
+        raw_intersections = list(raw_intersections)
+        raw_singularities = list(raw_singularities)
+        poles_by_idx: dict[int, list[float]] = {}
 
-    x_lo_req, x_hi_req = validated_x_range
-
-    zeros: list[dict[str, Any]] = []
-    seen_z: dict[str, list[float]] = {}
-    for idx, rx, rs, rv in raw_zeros[:48]:
-        if rx is None or rv is None:
-            continue
-        c_key = parsed_curves[int(idx)].curve_id
-        fx = float(rx)
-        frv = float(rv)
-        if not (math.isfinite(fx) and math.isfinite(frv) and abs(frv) < 1e-4):
-            continue
-        if not (x_lo_req - 1e-9 <= fx <= x_hi_req + 1e-9):
-            continue
-        if any(abs(fx - p) < 1e-3 for p in poles_by_cid.get(c_key, [])):
-            continue
-        bucket = seen_z.setdefault(c_key, [])
-        if any(abs(fx - prev) <= 1e-4 for prev in bucket):
-            continue
-        bucket.append(fx)
-        cx = _clean_float(fx, 10)
-        zeros.append({"curve_id": c_key, "x": cx, "y": 0.0, "exact_x": str(rs or cx)})
-
-    removables_by_cid: dict[str, list[float]] = {}
-    for idx, rx, ry, sk, rsx, _lim_s in raw_singularities[:24]:
-        if sk == 1 or str(sk) == "removable":
-            src_c = parsed_curves[int(idx)]
-            removables_by_cid.setdefault(src_c.curve_id, []).append(float(rx))
-            if ry is not None and src_c.kind == "explicit":
-                fx_r, fy_r = float(rx), float(ry)
-                yl_r = _eval_compiled_ast(src_c.compiled.ast_body, "x", fx_r - 1e-4)
-                yr_r = _eval_compiled_ast(src_c.compiled.ast_body, "x", fx_r + 1e-4)
-                if math.isfinite(yl_r) and math.isfinite(yr_r) and abs(yr_r - yl_r) < 1e-7:
-                    d2_est = -1.0 if (yr_r < fy_r and yl_r < fy_r) else (1.0 if (yr_r > fy_r and yl_r > fy_r) else 0.0)
-                    raw_extrema.insert(0, (int(idx), d2_est, fx_r, fy_r, rsx, 0.0))
-
-    extrema: list[dict[str, Any]] = []
-    seen_e: dict[str, list[tuple[float, float]]] = {}
-    for idx, d2v, rx, ry, rsx, d_resid in raw_extrema[:48]:
-        if rx is None or ry is None:
-            continue
-        src_curve = parsed_curves[int(idx)]
-        c_key = src_curve.curve_id
-        fx, fy = float(rx), float(ry)
-        if not (math.isfinite(fx) and math.isfinite(fy)):
-            continue
-        if src_curve.kind != "parametric" and not (x_lo_req - 1e-9 <= fx <= x_hi_req + 1e-9):
-            continue
-        if any(abs(fx - p) < 1e-3 for p in poles_by_cid.get(c_key, [])):
-            continue
-        near_rem = any(abs(fx - r) < 1e-3 for r in removables_by_cid.get(c_key, []))
-        if not near_rem:
-            if d_resid is None:
+        for r_i, (idx, is_deriv, pts, poles) in enumerate(raw_curves_idx):
+            if time.perf_counter() > host_deadline:
+                break
+            if is_deriv:
                 continue
-            f_dr = float(d_resid)
-            if f_dr == -1.0 and src_curve.kind == "explicit":
-                # Non-polynomial extremum candidate from worker: verify continuity & local extremum,
-                # and refine corner/cusp extrema (e.g. abs(x - 1.2345)) with host golden-section search.
-                ast_b = src_curve.compiled.ast_body
-                sg = 1.0 if (d2v is not None and float(d2v) > 0.0) else -1.0
-                e1, e2 = 1e-6, 1e-5
-                yl1 = _eval_compiled_ast(ast_b, "x", fx - e1)
-                yr1 = _eval_compiled_ast(ast_b, "x", fx + e1)
-                yl2 = _eval_compiled_ast(ast_b, "x", fx - e2)
-                yr2 = _eval_compiled_ast(ast_b, "x", fx + e2)
-                if not all(math.isfinite(v) for v in (yl1, yr1, yl2, yr2)):
-                    continue
-                d1_pre = max(abs(yl1 - fy), abs(yr1 - fy))
-                d2_pre = max(abs(yl2 - fy), abs(yr2 - fy))
-                # Dimensionless corner/asymmetry trigger: quadratic smooth extrema satisfy d1/d2 ~= 0.01
-                # and |yr2 - yl2| << d2, whereas corners (even tiny-amplitude or vertically shifted)
-                # violate either scaling or left-right symmetry.
-                if d1_pre > 0.03 * d2_pre + 1e-15 or abs(yr2 - yl2) > 0.15 * d2_pre + 1e-15:
-                    rx_ref = _host_golden_min(
-                        lambda v, _b=ast_b, _s=sg: _s * _eval_compiled_ast(_b, "x", v),
-                        max(x_lo_req, fx - 2e-5),
-                        min(x_hi_req, fx + 2e-5),
-                        n=60,
-                    )
-                    if math.isfinite(rx_ref):
-                        ry_ref = _eval_compiled_ast(ast_b, "x", rx_ref)
-                        if math.isfinite(ry_ref):
-                            fx, fy = rx_ref, ry_ref
-                            yl1 = _eval_compiled_ast(ast_b, "x", fx - e1)
-                            yr1 = _eval_compiled_ast(ast_b, "x", fx + e1)
-                            yl2 = _eval_compiled_ast(ast_b, "x", fx - e2)
-                            yr2 = _eval_compiled_ast(ast_b, "x", fx + e2)
-                            if not all(math.isfinite(v) for v in (yl1, yr1, yl2, yr2)):
-                                continue
-                d1 = max(abs(yl1 - fy), abs(yr1 - fy))
-                d2 = max(abs(yl2 - fy), abs(yr2 - fy))
-                y_outer_l = _eval_compiled_ast(ast_b, "x", max(x_lo_req, fx - 1e-3))
-                y_outer_r = _eval_compiled_ast(ast_b, "x", min(x_hi_req, fx + 1e-3))
-                scale_e = max(
-                    1.0,
-                    abs(fy),
-                    abs(y_outer_l - fy) if math.isfinite(y_outer_l) else 0.0,
-                    abs(y_outer_r - fy) if math.isfinite(y_outer_r) else 0.0,
-                )
-                if d1 > 0.05 * scale_e or d1 > 0.8 * d2 + 1e-12:
-                    continue
-                tol_dir = 1e-12 * max(1.0, abs(fy))
-                if sg * (yl2 - fy) < -tol_dir or sg * (yr2 - fy) < -tol_dir:
-                    continue
-                if (
-                    math.isfinite(y_outer_l)
-                    and math.isfinite(y_outer_r)
-                    and (sg * (y_outer_l - fy) <= 0.0 or sg * (y_outer_r - fy) <= 0.0)
-                ):
-                    continue
-            elif not math.isfinite(f_dr) or abs(f_dr) >= 1e-3:
+            src = parsed_curves[int(idx)]
+            if src.kind != "explicit":
                 continue
-        bucket = seen_e.setdefault(c_key, [])
-        if any(abs(fx - px) <= 1e-4 and abs(fy - py) <= 1e-4 for px, py in bucket):
-            continue
-        bucket.append((fx, fy))
-        fd2 = float(d2v) if d2v is not None and math.isfinite(float(d2v)) else 0.0
-        if abs(fd2) <= 1e-9 and near_rem and src_curve.kind == "explicit":
-            probe_y = _eval_compiled_ast(src_curve.compiled.ast_body, "x", fx + 1e-4)
-            if math.isfinite(probe_y) and abs(probe_y - fy) > 1e-12:
-                fd2 = -1.0 if probe_y < fy else 1.0
-        ek = "local_min" if fd2 > 1e-9 else ("local_max" if fd2 < -1e-9 else "stationary")
-        cx, cy = _clean_float(fx, 10), _clean_float(fy, 10)
-        extrema.append(
-            {
-                "curve_id": c_key,
-                "kind": ek,
-                "x": cx,
-                "y": cy,
-                "exact_x": str(rsx or cx),
-                "exact_y": str(cy),
-            }
-        )
-        if abs(fy) < 1e-7 and all(abs(fx - z) > 1e-4 for z in seen_z.get(c_key, [])):
-            seen_z.setdefault(c_key, []).append(fx)
-            zeros.append({"curve_id": c_key, "x": cx, "y": 0.0, "exact_x": str(rsx or cx)})
+            ast_body = src.compiled.ast_body
 
-    # Host-side tangent & cross-batch intersection refinement using validated ASTs
-    explicit_pairs = [
-        (i, c) for i, c in enumerate(parsed_curves) if c.kind == "explicit"
-    ]
-    if len(explicit_pairs) >= 2:
-        grid_n = max(samples, 160)
-        grid_xs = [x_lo_req + (x_hi_req - x_lo_req) * k / float(grid_n - 1) for k in range(grid_n)]
-        for a_pos, (i1, c1_obj) in enumerate(explicit_pairs):
-            b1 = c1_obj.compiled.ast_body
-            for i2, c2_obj in explicit_pairs[a_pos + 1 :]:
-                b2 = c2_obj.compiled.ast_body
+            def fn_host(v: float, _b: ast.AST = ast_body) -> float:
+                return _eval_compiled_ast(_b, "x", v)
 
-                def diff_fn(v: float, _b1: ast.AST = b1, _b2: ast.AST = b2) -> float:
-                    return _eval_compiled_ast(_b1, "x", v) - _eval_compiled_ast(_b2, "x", v)
-                gvals = [diff_fn(gx) for gx in grid_xs]
-                for gi in (0, len(grid_xs) - 1):
-                    if math.isfinite(gvals[gi]) and abs(gvals[gi]) < 1e-9:
-                        gx_e = grid_xs[gi]
-                        raw_intersections.append((i1, i2, gx_e, _eval_compiled_ast(b1, "x", gx_e), "", gvals[gi]))
-                for gi in range(len(grid_xs) - 1):
-                    ga, gb = gvals[gi], gvals[gi + 1]
-                    if math.isfinite(ga) and math.isfinite(gb) and ga * gb < 0.0:
-                        gm = diff_fn(0.5 * (grid_xs[gi] + grid_xs[gi + 1]))
-                        if math.isfinite(gm) and abs(gm) <= max(abs(ga), abs(gb)):
-                            rx_i = _host_bisect(diff_fn, grid_xs[gi], grid_xs[gi + 1])
-                            if math.isfinite(rx_i):
-                                raw_intersections.append(
-                                    (i1, i2, rx_i, _eval_compiled_ast(b1, "x", rx_i), "", diff_fn(rx_i))
-                                )
-                # Detect tangent intersections where |f1(x) - f2(x)| touches 0 without sign flip
-                abs_g = [abs(v) if math.isfinite(v) else float("inf") for v in gvals]
-                for gi in range(1, len(grid_xs) - 1):
-                    if abs_g[gi] <= abs_g[gi - 1] and abs_g[gi] <= abs_g[gi + 1] and abs_g[gi] < 0.5:
-                        rx_t = _host_golden_min(lambda v, _df=diff_fn: abs(_df(v)), grid_xs[gi - 1], grid_xs[gi + 1])
-                        if math.isfinite(rx_t):
-                            res_t = diff_fn(rx_t)
-                            if math.isfinite(res_t) and abs(res_t) < 1e-6:
-                                raw_intersections.append(
-                                    (i1, i2, rx_t, _eval_compiled_ast(b1, "x", rx_t), "", res_t)
-                                )
+            def inv_abs_host(v: float, _f: Any = fn_host) -> float:
+                w = _f(v)
+                if not math.isfinite(w):
+                    return 0.0
+                return float("inf") if w == 0.0 else abs(1.0 / w)
 
-    intersections: list[dict[str, Any]] = []
-    seen_i: dict[tuple[str, str], list[float]] = {}
-    for i1, i2, rx, ry, rsx, rv in raw_intersections[:64]:
-        if rx is None or ry is None or rv is None:
-            continue
-        c1 = parsed_curves[int(i1)].curve_id
-        c2 = parsed_curves[int(i2)].curve_id
-        fx, fy = float(rx), float(ry)
-        frv = float(rv)
-        if not (math.isfinite(fx) and math.isfinite(fy) and math.isfinite(frv) and abs(frv) < 1e-4):
-            continue
-        if not (x_lo_req - 1e-9 <= fx <= x_hi_req + 1e-9):
-            continue
-        if any(abs(fx - p) < 1e-3 for p in poles_by_cid.get(c1, []) + poles_by_cid.get(c2, [])):
-            continue
-        pair_bucket = seen_i.setdefault((c1, c2), [])
-        if any(abs(fx - prev) <= 1e-4 for prev in pair_bucket):
-            continue
-        pair_bucket.append(fx)
-        cx, cy = _clean_float(fx, 10), _clean_float(fy, 10)
-        intersections.append(
-            {
-                "curve_ids": [c1, c2],
-                "x": cx,
-                "y": cy,
-                "exact_x": str(rsx or cx),
-                "exact_y": str(cy),
-            }
-        )
-    singularities: list[dict[str, Any]] = []
-    seen_s: dict[str, list[float]] = {}
-    for idx, rx, ry, sk, rsx, lim_s in raw_singularities[:24]:
-        c_key = parsed_curves[int(idx)].curve_id
-        fx = float(rx)
-        sbucket = seen_s.setdefault(c_key, [])
-        if any(abs(fx - prev) <= 1e-4 for prev in sbucket):
-            continue
-        sbucket.append(fx)
-        cx = _clean_float(fx, 10)
-        singularities.append(
-            {
-                "curve_id": c_key,
-                "x": cx,
-                **({"y": _clean_float(ry, 10)} if ry is not None else {}),
-                "kind": "removable" if (sk == 1 or str(sk) == "removable") else "pole",
-                "exact_x": str(rsx or cx),
-                **({"limit": str(lim_s)} if lim_s else {}),
-            }
-        )
-    integral: dict[str, Any] | None = None
-    if raw_integral is not None and parsed_shade is not None:
-        int_cid = parsed_curves[int(raw_integral[0])].curve_id
-        sx0_chk, sx1_chk = float(parsed_shade["x0"]), float(parsed_shade["x1"])
-        if not any(sx0_chk <= p <= sx1_chk for p in poles_by_cid.get(int_cid, [])):
-            ival = _clean_float(raw_integral[1], 10)
-            integral = {
-                "curve_id": int_cid,
-                "x0": sx0_chk,
-                "x1": sx1_chk,
-                "value": ival,
-                "exact": str(raw_integral[2] or _clean_float(ival, 8)),
-            }
-    if integral is None and parsed_shade is not None:
-        # Pure-stdlib adaptive Simpson quadrature split across corners/extrema/removables (<1e-9 error)
-        sx0, sx1 = float(parsed_shade["x0"]), float(parsed_shade["x1"])
-        target_curve = next(
-            (c for c in parsed_curves if c.curve_id == parsed_shade["curve_id"]),
-            parsed_curves[0] if parsed_curves else None,
-        )
-        if target_curve is not None and target_curve.kind == "explicit":
-            t_cid = target_curve.curve_id
-            if not any(sx0 <= p <= sx1 for p in poles_by_cid.get(t_cid, [])):
-                rem_map = {
-                    float(s["x"]): float(s["y"])
-                    for s in singularities
-                    if s["curve_id"] == t_cid and s["kind"] == "removable" and "y" in s
-                }
-                t_body = target_curve.compiled.ast_body
-
-                def _eval_intg(xk: float) -> float:
-                    yk = _eval_compiled_ast(t_body, "x", xk)
-                    if math.isfinite(yk):
-                        return yk
-                    matched = next((ry for rx, ry in rem_map.items() if abs(xk - rx) < 1e-9), None)
-                    return matched if matched is not None else float("nan")
-
-                # Seed breakpoints with 16 uniform panels plus interior extrema/zeros/removables
-                n_base = 16
-                knots = [sx0 + (sx1 - sx0) * k / float(n_base) for k in range(n_base + 1)]
-                for item in extrema:
-                    if item["curve_id"] == t_cid and sx0 < float(item["x"]) < sx1:
-                        knots.append(float(item["x"]))
-                for item in zeros:
-                    if item["curve_id"] == t_cid and sx0 < float(item["x"]) < sx1:
-                        knots.append(float(item["x"]))
-                for rx in rem_map:
-                    if sx0 < rx < sx1:
-                        knots.append(rx)
-                knots.sort()
-                dedup_knots: list[float] = [knots[0]]
-                for kv in knots[1:]:
-                    if kv - dedup_knots[-1] > 1e-9:
-                        dedup_knots.append(kv)
-                if dedup_knots[-1] < sx1:
-                    dedup_knots[-1] = sx1
-
-                area = 0.0
-                valid_all = True
-                per_panel_tol = 1e-10 / max(1, len(dedup_knots) - 1)
-                for p_idx in range(len(dedup_knots) - 1):
-                    seg_val = _host_adaptive_simpson(
-                        _eval_intg,
-                        dedup_knots[p_idx],
-                        dedup_knots[p_idx + 1],
-                        tol=per_panel_tol,
-                    )
-                    if not math.isfinite(seg_val):
-                        valid_all = False
-                        break
-                    area += seg_val
-                if valid_all and math.isfinite(area):
-                    ival = _clean_float(area, 10)
-                    integral = {
-                        "curve_id": t_cid,
-                        "x0": sx0,
-                        "x1": sx1,
-                        "value": ival,
-                        "exact": str(_clean_float(area, 8)),
-                    }
-
-    shaded_spec: dict[str, Any] | None = None
-    if parsed_shade is not None and curves_out:
-        target_cid = parsed_shade["curve_id"]
-        target_meta = next((c for c in parsed_curves if c.curve_id == target_cid), None)
-        if target_meta is None or target_meta.kind == "explicit":
-            chosen_seg_id = target_cid
-            for seg_id, seg_x0, seg_x1 in seg_map.get(target_cid) or []:
-                if seg_x0 <= parsed_shade["x1"] and seg_x1 >= parsed_shade["x0"]:
-                    chosen_seg_id = seg_id
+            extra_poles = list(poles)
+            for p_i in range(len(pts) - 1):
+                if len(extra_poles) >= 24 or time.perf_counter() > host_deadline:
                     break
-            else:
-                if not any(c["id"] == chosen_seg_id for c in curves_out):
-                    chosen_seg_id = curves_out[0]["id"]
-            shade_label = parsed_shade["label"]
-            if not shade_label and isinstance(integral, dict) and integral.get("value") is not None:
-                shade_label = f"∫ = {_format_num(float(integral['value']))}"
-            shaded_spec = {
-                "curve_id": chosen_seg_id,
-                "x0": round(float(parsed_shade["x0"]), 6),
-                "x1": round(float(parsed_shade["x1"]), 6),
-                **({"label": shade_label} if shade_label else {}),
-            }
+                x0_p, y0_p = pts[p_i]
+                x1_p, y1_p = pts[p_i + 1]
+                if x0_p is None or x1_p is None:
+                    continue
+                if y0_p is not None and y1_p is not None:
+                    if y0_p * y1_p < 0.0 and (max(abs(y0_p), abs(y1_p)) > 3.0 or abs(y1_p - y0_p) > 3.0):
+                        rp = _host_bisect(
+                            lambda v, _f=fn_host: (1.0 / w) if (math.isfinite(w := _f(v)) and abs(w) > 1e-12) else 0.0,
+                            float(x0_p),
+                            float(x1_p),
+                        )
+                        if math.isfinite(rp):
+                            vr = fn_host(rp)
+                            if (not math.isfinite(vr) or abs(vr) > 1e4) and all(abs(rp - p) > 1e-3 for p in extra_poles):
+                                extra_poles.append(rp)
+                                raw_singularities.append((int(idx), rp, None, 0, "", ""))
+                elif (y0_p is None) != (y1_p is None):
+                    left_valid = y0_p is not None
+                    la, lb = float(x0_p), float(x1_p)
+                    for _ in range(46):
+                        m = 0.5 * (la + lb)
+                        if math.isfinite(fn_host(m)) == left_valid:
+                            la = m
+                        else:
+                            lb = m
+                    rz = la if left_valid else lb
+                    vr = fn_host(rz)
+                    if math.isfinite(vr) and abs(vr) < 1e-4:
+                        raw_zeros.append((int(idx), rz, "", vr))
 
-    annotations = _build_annotations(
-        x_range=out_x_range,
-        y_range=out_y_range,
-        zeros=zeros,
-        extrema=extrema,
-        intersections=intersections,
-    )
+            # Pass 2: detect even-order & isolated-NaN poles (e.g. 1/sin(x)**2, 1/(cos(x)-1), 1/abs(x))
+            inv_grid = [
+                0.0 if (y is None or not math.isfinite(y)) else (float("inf") if y == 0.0 else abs(1.0 / y))
+                for _x, y in pts
+            ]
+            for k in range(1, len(pts) - 1):
+                if len(extra_poles) >= 24 or time.perf_counter() > host_deadline:
+                    break
+                xk, yk = pts[k]
+                xl, yl = pts[k - 1]
+                xr, yr = pts[k + 1]
+                if xk is None or xl is None or xr is None:
+                    continue
+                if yk is None and yl is None and yr is None:
+                    continue
+                ik = inv_grid[k]
+                if ik >= 0.25:
+                    continue
+                if ik <= inv_grid[k - 1] and ik <= inv_grid[k + 1] and (ik < inv_grid[k - 1] or ik < inv_grid[k + 1]):
+                    xa = float(xl)
+                    xb = (
+                        float(pts[k + 2][0])
+                        if (
+                            k + 2 < len(pts)
+                            and pts[k + 2][0] is not None
+                            and abs(inv_grid[k + 1] - ik) <= 1e-12
+                        )
+                        else float(xr)
+                    )
+                    if any(xa <= p <= xb for p in extra_poles):
+                        continue
+                    rp = _host_golden_min(inv_abs_host, xa, xb, n=72)
+                    if not math.isfinite(rp):
+                        continue
+                    vr = fn_host(rp)
+                    is_divergent = (not math.isfinite(vr)) or abs(vr) > 1e6
+                    vl_b = fn_host(rp - 1e-4)
+                    vr_b = fn_host(rp + 1e-4)
+                    il_b = inv_abs_host(rp - 1e-4)
+                    ir_b = inv_abs_host(rp + 1e-4)
+                    il_s = inv_abs_host(rp - 1e-6)
+                    ir_s = inv_abs_host(rp + 1e-6)
+                    if (
+                        is_divergent
+                        and math.isfinite(vl_b)
+                        and math.isfinite(vr_b)
+                        and inv_abs_host(rp) < 1e-6
+                        and il_s < 0.85 * il_b
+                        and ir_s < 0.85 * ir_b
+                        and all(abs(rp - p) > 1e-3 for p in extra_poles)
+                    ):
+                        extra_poles.append(rp)
+                        raw_singularities.append((int(idx), rp, None, 0, "", ""))
+
+            # Boundary pole checks at x_range endpoints (e.g. 1/sin(x)**2 on [0, 4], tan(x) on [-pi/2, pi/2])
+            if len(pts) >= 2 and time.perf_counter() <= host_deadline:
+                x_span_req = validated_x_range[1] - validated_x_range[0]
+                h_far = min(1e-4, 0.05 * x_span_req)
+                h_near = min(1e-6, 0.01 * h_far)
+                for end_x, direction in ((validated_x_range[0], 1.0), (validated_x_range[1], -1.0)):
+                    if any(abs(end_x - p) <= 1e-3 for p in extra_poles):
+                        continue
+                    v_end = fn_host(end_x)
+                    i_end = inv_abs_host(end_x)
+                    if ((not math.isfinite(v_end)) or abs(v_end) > 1e6) and i_end < 1e-6:
+                        v_far = fn_host(end_x + direction * h_far)
+                        i_far = inv_abs_host(end_x + direction * h_far)
+                        i_near = inv_abs_host(end_x + direction * h_near)
+                        if math.isfinite(v_far) and i_near < 0.85 * i_far and i_near < 1e-3:
+                            extra_poles.append(end_x)
+                            raw_singularities.append((int(idx), end_x, None, 0, "", ""))
+
+            if len(extra_poles) != len(poles):
+                raw_curves_idx[r_i] = (idx, is_deriv, pts, extra_poles)
+            poles_by_idx[int(idx)] = extra_poles
+
+        # Propagate all detected poles (including host-detected non-polynomial & even-order poles)
+        # to derivative curve entries (is_deriv=1) so derivative branches split cleanly across asymptotes.
+        for r_i, (idx, is_deriv, pts, poles) in enumerate(raw_curves_idx):
+            if not is_deriv:
+                continue
+            parent_poles = poles_by_idx.get(int(idx))
+            if not parent_poles:
+                continue
+            merged_poles = list(poles)
+            for p in parent_poles:
+                if all(abs(p - prev) > 1e-4 for prev in merged_poles):
+                    merged_poles.append(p)
+            if len(merged_poles) != len(poles):
+                raw_curves_idx[r_i] = (idx, is_deriv, pts, merged_poles)
+
+        raw_curves: list[tuple[str, str, str, str, list[tuple[float | None, float | None]], list[float]]] = []
+        for idx, is_deriv, pts, poles in raw_curves_idx:
+            src = parsed_curves[int(idx)]
+            if is_deriv:
+                cid = f"{src.curve_id}_deriv"
+                lbl = f"d/dx({src.label})"
+                tone = "info" if src.tone == "focal" else "ok"
+                knd = "e"
+            else:
+                cid = src.curve_id
+                lbl = src.label
+                tone = src.tone
+                knd = "p" if src.kind == "parametric" else "e"
+            raw_curves.append((cid, lbl, tone, knd, pts, poles))
+
+        out_x_range, out_y_range, curves_out, seg_map = _segment_and_scale_curves(
+            raw_curves,
+            x_range=validated_x_range,
+        )
+
+        poles_by_cid: dict[str, list[float]] = {}
+        for cid, _lbl, _tone, _knd, _pts, poles in raw_curves:
+            poles_by_cid.setdefault(cid, []).extend(float(p) for p in poles)
+
+        x_lo_req, x_hi_req = validated_x_range
+
+        # Per-curve deduplication & cap (prevents a dense curve like sin(50*x) from starving later curves)
+        zeros: list[dict[str, Any]] = []
+        seen_z: dict[str, list[float]] = {}
+        for idx, rx, rs, rv in raw_zeros:
+            if rx is None or rv is None:
+                continue
+            c_key = parsed_curves[int(idx)].curve_id
+            bucket = seen_z.setdefault(c_key, [])
+            if len(bucket) >= 16:
+                continue
+            fx = float(rx)
+            frv = float(rv)
+            if not (math.isfinite(fx) and math.isfinite(frv) and abs(frv) < 1e-4):
+                continue
+            if not (x_lo_req - 1e-9 <= fx <= x_hi_req + 1e-9):
+                continue
+            if any(abs(fx - p) < 1e-3 for p in poles_by_cid.get(c_key, [])):
+                continue
+            if any(abs(fx - prev) <= 1e-4 for prev in bucket):
+                continue
+            bucket.append(fx)
+            cx = _clean_float(fx, 10)
+            zeros.append({"curve_id": c_key, "x": cx, "y": 0.0, "exact_x": str(rs or cx)})
+
+        removables_by_cid: dict[str, list[float]] = {}
+        for idx, rx, ry, sk, rsx, _lim_s in raw_singularities:
+            if sk == 1 or str(sk) == "removable":
+                src_c = parsed_curves[int(idx)]
+                rem_list = removables_by_cid.setdefault(src_c.curve_id, [])
+                if len(rem_list) >= 12:
+                    continue
+                rem_list.append(float(rx))
+                if ry is not None and src_c.kind == "explicit":
+                    fx_r, fy_r = float(rx), float(ry)
+                    yl_r = _eval_compiled_ast(src_c.compiled.ast_body, "x", fx_r - 1e-4)
+                    yr_r = _eval_compiled_ast(src_c.compiled.ast_body, "x", fx_r + 1e-4)
+                    if math.isfinite(yl_r) and math.isfinite(yr_r) and abs(yr_r - yl_r) < 1e-7:
+                        d2_est = -1.0 if (yr_r < fy_r and yl_r < fy_r) else (1.0 if (yr_r > fy_r and yl_r > fy_r) else 0.0)
+                        raw_extrema.insert(0, (int(idx), d2_est, fx_r, fy_r, rsx, 0.0))
+
+        extrema: list[dict[str, Any]] = []
+        seen_e: dict[str, list[tuple[float, float]]] = {}
+        for idx, d2v, rx, ry, rsx, d_resid in raw_extrema:
+            if rx is None or ry is None:
+                continue
+            src_curve = parsed_curves[int(idx)]
+            c_key = src_curve.curve_id
+            bucket = seen_e.setdefault(c_key, [])
+            if len(bucket) >= 16:
+                continue
+            fx, fy = float(rx), float(ry)
+            if not (math.isfinite(fx) and math.isfinite(fy)):
+                continue
+            if src_curve.kind != "parametric" and not (x_lo_req - 1e-9 <= fx <= x_hi_req + 1e-9):
+                continue
+            if any(abs(fx - p) < 1e-3 for p in poles_by_cid.get(c_key, [])):
+                continue
+            near_rem = any(abs(fx - r) < 1e-3 for r in removables_by_cid.get(c_key, []))
+            if not near_rem:
+                if d_resid is None:
+                    continue
+                f_dr = float(d_resid)
+                if f_dr == -1.0 and src_curve.kind == "explicit":
+                    if time.perf_counter() > host_deadline:
+                        continue
+                    ast_b = src_curve.compiled.ast_body
+                    sg = 1.0 if (d2v is not None and float(d2v) > 0.0) else -1.0
+                    e1, e2 = 1e-6, 1e-5
+                    yl1 = _eval_compiled_ast(ast_b, "x", fx - e1)
+                    yr1 = _eval_compiled_ast(ast_b, "x", fx + e1)
+                    yl2 = _eval_compiled_ast(ast_b, "x", fx - e2)
+                    yr2 = _eval_compiled_ast(ast_b, "x", fx + e2)
+                    if not all(math.isfinite(v) for v in (yl1, yr1, yl2, yr2)):
+                        continue
+                    d1_pre = max(abs(yl1 - fy), abs(yr1 - fy))
+                    d2_pre = max(abs(yl2 - fy), abs(yr2 - fy))
+                    if d1_pre > 0.03 * d2_pre + 1e-15 or abs(yr2 - yl2) > 0.15 * d2_pre + 1e-15:
+                        rx_ref = _host_golden_min(
+                            lambda v, _b=ast_b, _s=sg: _s * _eval_compiled_ast(_b, "x", v),
+                            max(x_lo_req, fx - 2e-5),
+                            min(x_hi_req, fx + 2e-5),
+                            n=60,
+                        )
+                        if math.isfinite(rx_ref):
+                            ry_ref = _eval_compiled_ast(ast_b, "x", rx_ref)
+                            if math.isfinite(ry_ref):
+                                fx, fy = rx_ref, ry_ref
+                                yl1 = _eval_compiled_ast(ast_b, "x", fx - e1)
+                                yr1 = _eval_compiled_ast(ast_b, "x", fx + e1)
+                                yl2 = _eval_compiled_ast(ast_b, "x", fx - e2)
+                                yr2 = _eval_compiled_ast(ast_b, "x", fx + e2)
+                                if not all(math.isfinite(v) for v in (yl1, yr1, yl2, yr2)):
+                                    continue
+                    d1 = max(abs(yl1 - fy), abs(yr1 - fy))
+                    d2 = max(abs(yl2 - fy), abs(yr2 - fy))
+                    y_outer_l = _eval_compiled_ast(ast_b, "x", max(x_lo_req, fx - 1e-3))
+                    y_outer_r = _eval_compiled_ast(ast_b, "x", min(x_hi_req, fx + 1e-3))
+                    scale_e = max(
+                        1.0,
+                        abs(fy),
+                        abs(y_outer_l - fy) if math.isfinite(y_outer_l) else 0.0,
+                        abs(y_outer_r - fy) if math.isfinite(y_outer_r) else 0.0,
+                    )
+                    if d1 > 0.05 * scale_e or d1 > 0.8 * d2 + 1e-12:
+                        continue
+                    tol_dir = 1e-12 * max(1.0, abs(fy))
+                    if sg * (yl2 - fy) < -tol_dir or sg * (yr2 - fy) < -tol_dir:
+                        continue
+                    if (
+                        math.isfinite(y_outer_l)
+                        and math.isfinite(y_outer_r)
+                        and (sg * (y_outer_l - fy) <= 0.0 or sg * (y_outer_r - fy) <= 0.0)
+                    ):
+                        continue
+                elif not math.isfinite(f_dr) or abs(f_dr) >= 1e-3:
+                    continue
+            if any(abs(fx - px) <= 1e-4 and abs(fy - py) <= 1e-4 for px, py in bucket):
+                continue
+            bucket.append((fx, fy))
+            fd2 = float(d2v) if d2v is not None and math.isfinite(float(d2v)) else 0.0
+            if abs(fd2) <= 1e-9 and near_rem and src_curve.kind == "explicit":
+                probe_y = _eval_compiled_ast(src_curve.compiled.ast_body, "x", fx + 1e-4)
+                if math.isfinite(probe_y) and abs(probe_y - fy) > 1e-12:
+                    fd2 = -1.0 if probe_y < fy else 1.0
+            ek = "local_min" if fd2 > 1e-9 else ("local_max" if fd2 < -1e-9 else "stationary")
+            cx, cy = _clean_float(fx, 10), _clean_float(fy, 10)
+            extrema.append(
+                {
+                    "curve_id": c_key,
+                    "kind": ek,
+                    "x": cx,
+                    "y": cy,
+                    "exact_x": str(rsx or cx),
+                    "exact_y": str(cy),
+                }
+            )
+            if abs(fy) < 1e-7 and len(seen_z.get(c_key, [])) < 16 and all(abs(fx - z) > 1e-4 for z in seen_z.get(c_key, [])):
+                seen_z.setdefault(c_key, []).append(fx)
+                zeros.append({"curve_id": c_key, "x": cx, "y": 0.0, "exact_x": str(rsx or cx)})
+
+        # Host-side tangent & cross-batch intersection refinement (deadline & per-pair bounded;
+        # skips polynomial pairs already solved symbolically in a single worker batch).
+        explicit_pairs = [
+            (i, c) for i, c in enumerate(parsed_curves) if c.kind == "explicit"
+        ]
+        if len(explicit_pairs) >= 2 and time.perf_counter() <= host_deadline:
+            grid_n = max(samples, 160)
+            grid_xs = [x_lo_req + (x_hi_req - x_lo_req) * k / float(grid_n - 1) for k in range(grid_n)]
+            for a_pos, (i1, c1_obj) in enumerate(explicit_pairs):
+                if time.perf_counter() > host_deadline:
+                    break
+                b1 = c1_obj.compiled.ast_body
+                c1_poly_ok = single_batch_solved and c1_obj.compiled.is_pure_poly and _max_poly_degree(b1, "x") <= 16
+                for i2, c2_obj in explicit_pairs[a_pos + 1 :]:
+                    if time.perf_counter() > host_deadline:
+                        break
+                    b2 = c2_obj.compiled.ast_body
+                    c2_poly_ok = single_batch_solved and c2_obj.compiled.is_pure_poly and _max_poly_degree(b2, "x") <= 16
+                    if c1_poly_ok and c2_poly_ok:
+                        continue
+
+                    def diff_fn(v: float, _b1: ast.AST = b1, _b2: ast.AST = b2) -> float:
+                        return _eval_compiled_ast(_b1, "x", v) - _eval_compiled_ast(_b2, "x", v)
+
+                    gvals = [diff_fn(gx) for gx in grid_xs]
+                    for gi in (0, len(grid_xs) - 1):
+                        if math.isfinite(gvals[gi]) and abs(gvals[gi]) < 1e-9:
+                            gx_e = grid_xs[gi]
+                            raw_intersections.append((i1, i2, gx_e, _eval_compiled_ast(b1, "x", gx_e), "", gvals[gi]))
+                    pair_bisect_count = 0
+                    for gi in range(len(grid_xs) - 1):
+                        if pair_bisect_count >= 24 or time.perf_counter() > host_deadline:
+                            break
+                        ga, gb = gvals[gi], gvals[gi + 1]
+                        if math.isfinite(ga) and math.isfinite(gb) and ga * gb < 0.0:
+                            gm = diff_fn(0.5 * (grid_xs[gi] + grid_xs[gi + 1]))
+                            if math.isfinite(gm) and abs(gm) <= max(abs(ga), abs(gb)):
+                                pair_bisect_count += 1
+                                rx_i = _host_bisect(diff_fn, grid_xs[gi], grid_xs[gi + 1])
+                                if math.isfinite(rx_i):
+                                    raw_intersections.append(
+                                        (i1, i2, rx_i, _eval_compiled_ast(b1, "x", rx_i), "", diff_fn(rx_i))
+                                    )
+                    abs_g = [abs(v) if math.isfinite(v) else float("inf") for v in gvals]
+                    pair_tan_count = 0
+                    for gi in range(1, len(grid_xs) - 1):
+                        if pair_tan_count >= 16 or time.perf_counter() > host_deadline:
+                            break
+                        if abs_g[gi] <= abs_g[gi - 1] and abs_g[gi] <= abs_g[gi + 1] and abs_g[gi] < 0.5:
+                            pair_tan_count += 1
+                            rx_t = _host_golden_min(lambda v, _df=diff_fn: abs(_df(v)), grid_xs[gi - 1], grid_xs[gi + 1])
+                            if math.isfinite(rx_t):
+                                res_t = diff_fn(rx_t)
+                                if math.isfinite(res_t) and abs(res_t) < 1e-6:
+                                    raw_intersections.append(
+                                        (i1, i2, rx_t, _eval_compiled_ast(b1, "x", rx_t), "", res_t)
+                                    )
+
+        intersections: list[dict[str, Any]] = []
+        seen_i: dict[tuple[str, str], list[float]] = {}
+        for i1, i2, rx, ry, rsx, rv in raw_intersections:
+            if rx is None or ry is None or rv is None:
+                continue
+            c1 = parsed_curves[int(i1)].curve_id
+            c2 = parsed_curves[int(i2)].curve_id
+            pair_bucket = seen_i.setdefault((c1, c2), [])
+            if len(pair_bucket) >= 16:
+                continue
+            fx, fy = float(rx), float(ry)
+            frv = float(rv)
+            if not (math.isfinite(fx) and math.isfinite(fy) and math.isfinite(frv) and abs(frv) < 1e-4):
+                continue
+            if not (x_lo_req - 1e-9 <= fx <= x_hi_req + 1e-9):
+                continue
+            if any(abs(fx - p) < 1e-3 for p in poles_by_cid.get(c1, []) + poles_by_cid.get(c2, [])):
+                continue
+            if any(abs(fx - prev) <= 1e-4 for prev in pair_bucket):
+                continue
+            pair_bucket.append(fx)
+            cx, cy = _clean_float(fx, 10), _clean_float(fy, 10)
+            intersections.append(
+                {
+                    "curve_ids": [c1, c2],
+                    "x": cx,
+                    "y": cy,
+                    "exact_x": str(rsx or cx),
+                    "exact_y": str(cy),
+                }
+            )
+        singularities: list[dict[str, Any]] = []
+        seen_s: dict[str, list[float]] = {}
+        for idx, rx, ry, sk, rsx, lim_s in raw_singularities:
+            c_key = parsed_curves[int(idx)].curve_id
+            sbucket = seen_s.setdefault(c_key, [])
+            if len(sbucket) >= 12:
+                continue
+            fx = float(rx)
+            if any(abs(fx - prev) <= 1e-4 for prev in sbucket):
+                continue
+            sbucket.append(fx)
+            cx = _clean_float(fx, 10)
+            singularities.append(
+                {
+                    "curve_id": c_key,
+                    "x": cx,
+                    **({"y": _clean_float(ry, 10)} if ry is not None else {}),
+                    "kind": "removable" if (sk == 1 or str(sk) == "removable") else "pole",
+                    "exact_x": str(rsx or cx),
+                    **({"limit": str(lim_s)} if lim_s else {}),
+                }
+            )
+        integral: dict[str, Any] | None = None
+        if raw_integral is not None and parsed_shade is not None:
+            int_cid = parsed_curves[int(raw_integral[0])].curve_id
+            sx0_chk, sx1_chk = float(parsed_shade["x0"]), float(parsed_shade["x1"])
+            if not any(sx0_chk <= p <= sx1_chk for p in poles_by_cid.get(int_cid, [])):
+                ival = _clean_float(raw_integral[1], 10)
+                integral = {
+                    "curve_id": int_cid,
+                    "x0": sx0_chk,
+                    "x1": sx1_chk,
+                    "value": ival,
+                    "exact": str(raw_integral[2] or _clean_float(ival, 8)),
+                }
+        if integral is None and parsed_shade is not None and time.perf_counter() <= host_deadline:
+            sx0, sx1 = float(parsed_shade["x0"]), float(parsed_shade["x1"])
+            target_curve = next(
+                (c for c in parsed_curves if c.curve_id == parsed_shade["curve_id"]),
+                parsed_curves[0] if parsed_curves else None,
+            )
+            if target_curve is not None and target_curve.kind == "explicit":
+                t_cid = target_curve.curve_id
+                if not any(sx0 <= p <= sx1 for p in poles_by_cid.get(t_cid, [])):
+                    rem_map = {
+                        float(s["x"]): float(s["y"])
+                        for s in singularities
+                        if s["curve_id"] == t_cid and s["kind"] == "removable" and "y" in s
+                    }
+                    t_body = target_curve.compiled.ast_body
+
+                    def _eval_intg(xk: float) -> float:
+                        yk = _eval_compiled_ast(t_body, "x", xk)
+                        if math.isfinite(yk):
+                            return yk
+                        matched = next((ry for rx, ry in rem_map.items() if abs(xk - rx) < 1e-9), None)
+                        return matched if matched is not None else float("nan")
+
+                    n_base = 16
+                    knots = [sx0 + (sx1 - sx0) * k / float(n_base) for k in range(n_base + 1)]
+                    for item in extrema:
+                        if item["curve_id"] == t_cid and sx0 < float(item["x"]) < sx1:
+                            knots.append(float(item["x"]))
+                    for item in zeros:
+                        if item["curve_id"] == t_cid and sx0 < float(item["x"]) < sx1:
+                            knots.append(float(item["x"]))
+                    for rx in rem_map:
+                        if sx0 < rx < sx1:
+                            knots.append(rx)
+                    knots.sort()
+                    dedup_knots: list[float] = [knots[0]]
+                    for kv in knots[1:]:
+                        if kv - dedup_knots[-1] > 1e-9:
+                            dedup_knots.append(kv)
+                    if dedup_knots[-1] < sx1:
+                        dedup_knots[-1] = sx1
+
+                    area = 0.0
+                    valid_all = True
+                    global_eval_budget = [12000]
+                    per_panel_tol = 1e-8 / max(1, len(dedup_knots) - 1)
+                    for p_idx in range(len(dedup_knots) - 1):
+                        seg_val = _host_adaptive_simpson(
+                            _eval_intg,
+                            dedup_knots[p_idx],
+                            dedup_knots[p_idx + 1],
+                            tol=per_panel_tol,
+                            eval_budget=global_eval_budget,
+                            deadline=host_deadline,
+                        )
+                        if not math.isfinite(seg_val):
+                            valid_all = False
+                            break
+                        area += seg_val
+                    if valid_all and math.isfinite(area):
+                        ival = _clean_float(area, 10)
+                        integral = {
+                            "curve_id": t_cid,
+                            "x0": sx0,
+                            "x1": sx1,
+                            "value": ival,
+                            "exact": str(_clean_float(area, 8)),
+                        }
+
+        shaded_spec: dict[str, Any] | None = None
+        if parsed_shade is not None and curves_out:
+            target_cid = parsed_shade["curve_id"]
+            target_meta = next((c for c in parsed_curves if c.curve_id == target_cid), None)
+            if target_meta is None or target_meta.kind == "explicit":
+                chosen_seg_id = target_cid
+                for seg_id, seg_x0, seg_x1 in seg_map.get(target_cid) or []:
+                    if seg_x0 <= parsed_shade["x1"] and seg_x1 >= parsed_shade["x0"]:
+                        chosen_seg_id = seg_id
+                        break
+                else:
+                    if not any(c["id"] == chosen_seg_id for c in curves_out):
+                        chosen_seg_id = curves_out[0]["id"]
+                shade_label = parsed_shade["label"]
+                if not shade_label and isinstance(integral, dict) and integral.get("value") is not None:
+                    shade_label = f"∫ = {_format_num(float(integral['value']))}"
+                shaded_spec = {
+                    "curve_id": chosen_seg_id,
+                    "x0": round(float(parsed_shade["x0"]), 6),
+                    "x1": round(float(parsed_shade["x1"]), 6),
+                    **({"label": shade_label} if shade_label else {}),
+                }
+
+        annotations = _build_annotations(
+            x_range=out_x_range,
+            y_range=out_y_range,
+            zeros=zeros,
+            extrema=extrema,
+            intersections=intersections,
+        )
+        return (
+            out_x_range,
+            out_y_range,
+            curves_out,
+            zeros,
+            extrema,
+            intersections,
+            singularities,
+            integral,
+            shaded_spec,
+            annotations,
+        )
+
+    (
+        out_x_range,
+        out_y_range,
+        curves_out,
+        zeros,
+        extrema,
+        intersections,
+        singularities,
+        integral,
+        shaded_spec,
+        annotations,
+    ) = await asyncio.to_thread(_run_host_postprocess)
 
     resolved_title = str(title_zh or "").strip() or (
         " · ".join(c.label for c in parsed_curves[:2])
@@ -2115,6 +2225,9 @@ async def plot_numeric_curves_async(
     )
 
     elapsed_ms = max(1, int(round((time.perf_counter() - t_start) * 1000)))
+    all_explicit_poly = bool(parsed_curves) and all(
+        c.kind == "explicit" and c.compiled.is_pure_poly for c in parsed_curves
+    )
 
     return {
         "kind": "function_micro_element",
@@ -2126,7 +2239,8 @@ async def plot_numeric_curves_async(
         "annotations": annotations,
         "verification_meta": {
             "elapsed_ms": elapsed_ms,
-            "sympy_verified": True,
+            "sympy_verified": bool(curves_out),
+            "verification_mode": "symbolic" if all_explicit_poly else "numeric_hybrid",
             "engine_type": "sympy_symbolic",
             "sandbox_mode": sandbox_mode,
             "child_peak_rss_bytes": peak_rss,

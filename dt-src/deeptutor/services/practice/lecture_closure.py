@@ -244,8 +244,22 @@ def resolve_stem_subject_id(
     return "h_math"
 
 
+_STEM_DETAIL_KEY_LABELS: dict[str, tuple[str, str]] = {
+    "expected": ("期望值", "Expected"),
+    "actual": ("提交值", "Actual"),
+    "value": ("计算值", "Value"),
+    "ratio": ("比值", "Ratio"),
+    "balanced": ("配平结果", "Balanced"),
+    "det": ("行列式", "Determinant"),
+    "rank": ("矩阵秩", "Rank"),
+    "unit": ("单位", "Unit"),
+}
+
+
 def _normalize_quantities(
     raw: Sequence[Mapping[str, Any]] | Mapping[str, Any] | None,
+    *,
+    zh: bool = True,
 ) -> list[dict[str, str]]:
     out: list[dict[str, str]] = []
     if raw is None:
@@ -266,7 +280,7 @@ def _normalize_quantities(
             continue
         out.append(
             {
-                "label": label or "量",
+                "label": label or ("量" if zh else "Value"),
                 "value": value,
                 "unit": str(item.get("unit") or "").strip(),
                 "exact": str(item.get("exact") or value).strip(),
@@ -275,7 +289,11 @@ def _normalize_quantities(
     return out
 
 
-def _normalize_steps(raw: Sequence[str | Mapping[str, Any]] | None) -> list[dict[str, Any]]:
+def _normalize_steps(
+    raw: Sequence[str | Mapping[str, Any]] | None,
+    *,
+    zh: bool = True,
+) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     if not raw:
         return out
@@ -292,7 +310,7 @@ def _normalize_steps(raw: Sequence[str | Mapping[str, Any]] | None) -> list[dict
                 out.append(
                     {
                         "index": int(item.get("index") or idx),
-                        "title": title or f"Step {idx}",
+                        "title": title or (f"第 {idx} 步" if zh else f"Step {idx}"),
                         "detail": detail,
                         "result": result,
                     }
@@ -330,8 +348,8 @@ def build_ten_subject_verification_summary(
         resolved_engine = engine_override
 
     zh = str(language or "zh").strip().lower().startswith("zh")
-    quantities = _normalize_quantities(verified_quantities)
-    norm_steps = _normalize_steps(steps)
+    quantities = _normalize_quantities(verified_quantities, zh=zh)
+    norm_steps = _normalize_steps(steps, zh=zh)
     is_verified = bool(verified)
 
     # Optional enrichment from a live ``StemVerifyResult`` instance
@@ -359,9 +377,10 @@ def build_ten_subject_verification_summary(
                         if not already_has_unit:
                             q_unit = detail_unit
                         attached_unit = True
+                    lbl_zh, lbl_en = _STEM_DETAIL_KEY_LABELS.get(key, (key, key))
                     quantities.append(
                         {
-                            "label": key,
+                            "label": lbl_zh if zh else lbl_en,
                             "value": val_str,
                             "unit": q_unit,
                             "exact": val_str,
@@ -393,7 +412,7 @@ def build_ten_subject_verification_summary(
         )
 
     eng_zh, eng_en = _ENGINE_LABELS[resolved_engine]
-    status_zh = "已验算" if is_verified else "未通过"
+    status_zh = "已验算" if is_verified else "待复核"
     status_en = "Verified" if is_verified else "Unverified"
 
     return {

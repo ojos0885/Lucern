@@ -12,6 +12,7 @@ import {
   History,
   MessageSquare,
   NotebookPen,
+  Presentation,
   RotateCcw,
   Tag,
   Trash2,
@@ -34,6 +35,7 @@ import { practiceMarkdown } from "@/lib/practice-content";
 import { filterChoiceOptionEntries } from "@/lib/practice-source-clean";
 import Tooltip from "@/shared/ui/Tooltip";
 import type { PracticeEvidence } from "@/lib/practice-api";
+import { dispatchOpenCustomLecture } from "@/features/whiteboard/model/custom-lecture-events";
 
 const SOURCE_LABELS: Record<NotebookEntry["source"], string> = {
   deep_question: "Deep Question",
@@ -804,6 +806,27 @@ export default function QuestionCard({
                 {t("Follow-up")}
               </Link>
             )}
+            {entry.question?.trim() ? (
+              <button
+                type="button"
+                data-testid={`question-card-custom-lecture-${entry.id}`}
+                onClick={() =>
+                  dispatchOpenCustomLecture({
+                    request: {
+                      source_kind: "wrong_question",
+                      question_text: entry.question ?? "",
+                      wrong_question_id: String(entry.id),
+                    },
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)]"
+              >
+                <Presentation size={11} className="text-[var(--primary)]" aria-hidden="true" />
+                {t("whiteboard.customLecture.launchShort", {
+                  defaultValue: "Whiteboard",
+                })}
+              </button>
+            ) : null}
           </div>
           {!!entry.practice?.is_mistake && !entry.resolved && (
             <span className="text-[var(--muted-foreground)]">

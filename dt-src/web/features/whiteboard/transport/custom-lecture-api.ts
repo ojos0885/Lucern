@@ -298,6 +298,69 @@ function parseSseFrame(rawFrame: string): { event: string; data: unknown } | nul
   }
 }
 
+function formatFastApiDetail(detail: unknown, fallback: string): string {
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const msgs = detail
+      .map((item) =>
+        item && typeof item === "object" && "msg" in item
+          ? String((item as { msg?: unknown }).msg ?? "")
+          : "",
+      )
+      .filter(Boolean);
+    if (msgs.length > 0) return msgs.join("; ");
+  }
+  return fallback;
+}
+
+export async function postLectureClosureRequest<TResponse>(
+  payload: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<TResponse> {
+  const response = await apiFetch(apiUrl("/api/whiteboard/lecture-closure"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+    skipAuthRedirect: true,
+  });
+  if (!response.ok) {
+    let reason = `HTTP ${response.status}`;
+    try {
+      const errBody = (await response.json()) as { detail?: unknown };
+      reason = formatFastApiDetail(errBody?.detail, reason);
+    } catch {
+      // keep HTTP status reason
+    }
+    throw new Error(reason);
+  }
+  return (await response.json()) as TResponse;
+}
+
+export async function postNumericCurveRequest<TResponse>(
+  payload: unknown,
+  signal?: AbortSignal,
+): Promise<TResponse> {
+  const response = await apiFetch(apiUrl("/api/lab/numeric-curve"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+    skipAuthRedirect: true,
+  });
+  if (!response.ok) {
+    let reason = `HTTP ${response.status}`;
+    try {
+      const errBody = (await response.json()) as { detail?: unknown };
+      reason = formatFastApiDetail(errBody?.detail, reason);
+    } catch {
+      // keep HTTP status reason
+    }
+    throw new Error(reason);
+  }
+  return (await response.json()) as TResponse;
+}
+
 export async function compileCustomLecture(
   payload: CustomLectureRequest,
   options?: CustomLectureRequestOptions,

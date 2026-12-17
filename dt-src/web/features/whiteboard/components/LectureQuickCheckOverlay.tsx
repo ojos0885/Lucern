@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { postLectureClosureRequest } from "../transport/custom-lecture-api";
 import {
   DeterministicVerificationBadge,
   type StemSubjectId,
@@ -323,25 +324,10 @@ export function LectureQuickCheckOverlay({
         if (seq !== closureSeqRef.current) return;
         setClosureResult(res);
       } else {
-        const response = await fetch("/api/whiteboard/lecture-closure", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...src,
-            language: isEn ? "en" : "zh",
-          }),
+        const data = await postLectureClosureRequest<LectureClosureResult>({
+          ...src,
+          language: isEn ? "en" : "zh",
         });
-        if (!response.ok) {
-          let reason = `HTTP ${response.status}`;
-          try {
-            const errBody = (await response.json()) as { detail?: string };
-            if (errBody?.detail) reason = errBody.detail;
-          } catch {
-            // keep HTTP status reason
-          }
-          throw new Error(reason);
-        }
-        const data = (await response.json()) as LectureClosureResult;
         if (seq !== closureSeqRef.current) return;
         setClosureResult(data);
       }

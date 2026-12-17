@@ -942,10 +942,6 @@ async def text_to_speech_cue(payload: CueTTSRequest) -> Response:
             "X-Lucern-Provider": sanitize_header_value(result.provider or tts_tier),
             "X-Lucern-TTS-Tier": tts_tier,
             "X-Lucern-Pace-Mode": result.pace_mode,
-            "Access-Control-Expose-Headers": (
-                "X-Lucern-Cue-Duration-Ms, X-Lucern-Cue-Id, X-Lucern-Provider, "
-                "X-Lucern-TTS-Tier, X-Lucern-Pace-Mode, X-Lucern-Duration-Source"
-            ),
         },
     )
 

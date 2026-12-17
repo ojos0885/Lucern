@@ -30,6 +30,7 @@ import math
 import re
 import struct
 from typing import Any, Literal
+from urllib.parse import quote
 import wave
 
 from deeptutor.services.voice import VoiceProviderError, synthesize_speech
@@ -85,8 +86,13 @@ _HEADER_UNSAFE_RE = re.compile(r"[\r\n\x00-\x1f\x7f]+")
 
 
 def sanitize_header_value(raw: str, *, max_len: int = 128) -> str:
-    """Strip CR/LF/control bytes before emitting custom HTTP response headers."""
+    """Strip CR/LF/control bytes and percent-encode non-ASCII for latin-1 HTTP headers."""
     cleaned = _HEADER_UNSAFE_RE.sub("", str(raw or "")).strip()
+    if not cleaned.isascii():
+        cleaned = "".join(
+            ch if 0x20 <= ord(ch) <= 0x7E else quote(ch, safe="")
+            for ch in cleaned
+        )
     return cleaned[:max_len]
 
 
@@ -350,11 +356,16 @@ def _measure_ogg_opus_duration_ms(data: bytes) -> int | None:
         idx = data.rfind(b"OggS", 0, search_end)
         if idx < 0:
             break
-        if idx + 27 <= len(data) and data[idx + 4] == 0:
-            granule = struct.unpack_from("<q", data, idx + 6)[0]
-            if granule > 0:
-                last_granule = granule
-                break
+        if idx + 27 <= len(data) and data[idx + 4] == 0 and (data[idx + 5] & ~0x07) == 0:
+            nseg = data[idx + 26]
+            lacing_end = idx + 27 + nseg
+            if lacing_end <= len(data):
+                page_end = lacing_end + sum(data[idx + 27 : lacing_end])
+                if page_end <= len(data):
+                    granule = struct.unpack_from("<q", data, idx + 6)[0]
+                    if granule > 0:
+                        last_granule = granule
+                        break
         search_end = idx
 
     if last_granule <= pre_skip:
@@ -427,7 +438,21 @@ def measure_audio_duration_ms(
         except (wave.Error, EOFError):
             pass
 
-    # 3. Compressed audio via audio_stitch canonical normalizer (ffmpeg when available)
+    # 3. Pure-Python MP3 frame header duration probe (avoids ffmpeg spawn latency on Cue 0)
+    if "mpeg" in lower_ct or "mp3" in lower_ct or audio_bytes[:3] == b"ID3" or (
+        len(audio_bytes) >= 2 and audio_bytes[0] == 0xFF and (audio_bytes[1] & 0xE0) == 0xE0
+    ):
+        mp3_ms = _measure_mp3_duration_ms(audio_bytes)
+        if mp3_ms is not None:
+            return mp3_ms, "mp3_frames"
+
+    # 4. Pure-Python Ogg/Opus granule duration probe (avoids ffmpeg spawn latency on Cue 0)
+    if "ogg" in lower_ct or "opus" in lower_ct or audio_bytes[:4] == b"OggS":
+        opus_ms = _measure_ogg_opus_duration_ms(audio_bytes)
+        if opus_ms is not None:
+            return opus_ms, "ogg_opus"
+
+    # 5. Other compressed containers (M4A/AAC/FLAC/WebM) via audio_stitch canonical normalizer
     try:
         canonical_pcm = normalize_to_canonical_pcm(audio_bytes, content_type)
         if canonical_pcm:
@@ -436,20 +461,6 @@ def measure_audio_duration_ms(
         pass
     except Exception:
         logger.debug("audio_stitch normalization skipped during cue duration probe", exc_info=True)
-
-    # 4. Pure-Python MP3 frame header duration probe
-    if "mpeg" in lower_ct or "mp3" in lower_ct or audio_bytes[:3] == b"ID3" or (
-        len(audio_bytes) >= 2 and audio_bytes[0] == 0xFF and (audio_bytes[1] & 0xE0) == 0xE0
-    ):
-        mp3_ms = _measure_mp3_duration_ms(audio_bytes)
-        if mp3_ms is not None:
-            return mp3_ms, "mp3_frames"
-
-    # 5. Pure-Python Ogg/Opus granule duration probe
-    if "ogg" in lower_ct or "opus" in lower_ct or audio_bytes[:4] == b"OggS":
-        opus_ms = _measure_ogg_opus_duration_ms(audio_bytes)
-        if opus_ms is not None:
-            return opus_ms, "ogg_opus"
 
     # 6. Safe fallback for synthetic / unrecognized blobs
     return estimate_cue_duration_ms(fallback_text, pace_mode=pace_mode), "estimated"

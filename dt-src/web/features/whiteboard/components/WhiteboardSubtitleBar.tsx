@@ -327,6 +327,7 @@ export function WhiteboardSubtitleBar({
   );
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const loadedAudioUrlRef = useRef<string | null>(null);
   const audioCacheRef = useRef<Map<string, CachedCueAudio>>(new Map());
   const deferredRevokeUrlsRef = useRef<Set<string>>(new Set());
   const playbackGenRef = useRef(0);
@@ -723,6 +724,7 @@ export function WhiteboardSubtitleBar({
           audioRef.current.onloadedmetadata = null;
           audioRef.current.ondurationchange = null;
           audioRef.current.src = "";
+          loadedAudioUrlRef.current = null;
         } catch {
           /* ignore */
         }
@@ -1258,6 +1260,7 @@ export function WhiteboardSubtitleBar({
 
         // Attach cue handlers BEFORE assigning src / calling load() so synchronous or rapid
         // loadedmetadata / error events are never missed or routed to a prior cue's handlers.
+        loadedAudioUrlRef.current = null;
         audio.onloadedmetadata = () => {
           if (gen !== playbackGenRef.current || activeAudioCueIndexRef.current !== idx) return;
           audioCueReadyRef.current = true;
@@ -1426,9 +1429,14 @@ export function WhiteboardSubtitleBar({
         const audio = audioRef.current ?? new Audio(narration.audio_url);
         audioRef.current = audio;
         const resumeMs = scheduler.getSnapshot().elapsedMs;
-        audioMetaLoadedRef.current = false;
+        const needsSrcAssign = loadedAudioUrlRef.current !== narration.audio_url;
+        if (needsSrcAssign) {
+          audioMetaLoadedRef.current = false;
+        } else if (audio.readyState >= 1) {
+          audioMetaLoadedRef.current = true;
+        }
         pendingAudioSeekSecRef.current = resumeMs > 0 ? resumeMs / 1000 : null;
-        if (resumeMs > 0) {
+        if (resumeMs > 0 && needsSrcAssign) {
           audio.onloadedmetadata = () => {
             audioMetaLoadedRef.current = true;
             const seekSec = pendingAudioSeekSecRef.current;
@@ -1449,8 +1457,9 @@ export function WhiteboardSubtitleBar({
         } else {
           audio.onloadedmetadata = null;
         }
-        if (audio.src !== narration.audio_url) {
+        if (needsSrcAssign) {
           audio.src = narration.audio_url;
+          loadedAudioUrlRef.current = narration.audio_url;
         }
         audio.playbackRate = getEffectivePlaybackRate(
           playbackRateRef.current,
