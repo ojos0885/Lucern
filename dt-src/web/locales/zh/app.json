@@ -13986,5 +13986,13 @@
   "wave2Docs.breadcrumbCollapse": "折叠过长路径",
   "wave2Docs.epubBadge": "EPUB",
   "wave2Docs.close": "关闭",
-  "wave2Docs.cancel": "取消"
+  "wave2Docs.cancel": "取消",
+  "practiceExport.top20PresetBtn": "高频 20 题 A4 重做卷",
+  "practiceExport.top20PresetAria": "一键筛选高频 20 道错题并生成 A4 重做卷",
+  "practiceExport.top20EmptyTitle": "当前错题库为空，完成练习并收录错题后即可生成高频 20 题 A4 重做卷",
+  "practiceExport.top20DefaultTitle": "Lucern · 高频 20 题 A4 错题重做卷",
+  "practiceExport.top20LoadedStatus": "已按遗忘频次与近期错因精选 {{count}} 道高频错题（卷号 {{worksheetId}}），可直接打印或下载 A4 自测卷。",
+  "practiceExport.top20LoadedNoSheetStatus": "已按遗忘频次与近期错因精选 {{count}} 道高频错题，可直接打印 A4 重做卷。",
+  "practiceExport.top20DownloadHtmlBtn": "下载高频 {{count}} 题 A4 自测卷",
+  "practiceExport.top20EmptyBankBanner": "当前筛选范围内暂无错题可生成高频 20 题重做卷，请先完成练习或切换筛选条件。"
 }

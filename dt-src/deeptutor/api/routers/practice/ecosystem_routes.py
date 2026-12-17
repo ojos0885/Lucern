@@ -50,6 +50,7 @@ router = APIRouter()
 class PracticeExportRequest(BaseModel):
     format: Literal["apkg", "markdown", "csv", "worksheet_json"] = "apkg"
     scope: Literal["mistakes", "due", "all"] = "mistakes"
+    preset: Literal["default", "top20_frequent"] = "default"
     entry_ids: list[int] | None = None
     material_id: str = Field(default="", max_length=200)
     kc_tag: str = Field(default="", max_length=200)
@@ -110,17 +111,27 @@ async def export_practice_cards_endpoint(payload: PracticeExportRequest):
 
     from deeptutor.multi_user.learning_access import assigned_reading_material_ids
     from deeptutor.services.practice.exporter import (
+        TOP20_FREQUENT_LIMIT,
+        TOP20_FREQUENT_PRESET,
         build_apkg_bytes,
         build_csv_export,
         build_markdown_export,
+        compute_worksheet_id,
         load_export_rows,
+        sanitize_worksheet_export_rows,
     )
 
     db_path = Path(get_sqlite_session_store().db_path)
+    effective_limit = (
+        min(payload.limit, TOP20_FREQUENT_LIMIT)
+        if payload.preset == TOP20_FREQUENT_PRESET
+        else payload.limit
+    )
     rows = await asyncio.to_thread(
         load_export_rows,
         db_path,
         scope=payload.scope,
+        preset=payload.preset,
         entry_ids=payload.entry_ids,
         material_id=payload.material_id,
         kc_tag=payload.kc_tag,
@@ -128,11 +139,19 @@ async def export_practice_cards_endpoint(payload: PracticeExportRequest):
         subject_id=payload.subject_id,
         module_id=payload.module_id,
         misconception_code=payload.misconception_code,
-        limit=payload.limit,
+        limit=effective_limit,
         allowed_material_ids=assigned_reading_material_ids(),
     )
     if payload.format == "worksheet_json":
-        return {"total": len(rows), "items": rows}
+        clean_items = await asyncio.to_thread(sanitize_worksheet_export_rows, rows)
+        return {
+            "total": len(clean_items),
+            "actual_count": len(clean_items),
+            "requested_limit": effective_limit,
+            "preset": payload.preset,
+            "worksheet_id": compute_worksheet_id(clean_items),
+            "items": clean_items,
+        }
     if payload.format == "apkg":
         try:
             apkg_bytes = await asyncio.to_thread(
@@ -189,10 +208,10 @@ async def push_practice_to_anki_connect_endpoint(payload: AnkiConnectPushRequest
         entry_ids=payload.entry_ids,
         material_id=payload.material_id,
         kc_tag=payload.kc_tag,
-        grade_band=payload.grade_band,
-        subject_id=payload.subject_id,
-        module_id=payload.module_id,
-        misconception_code=payload.misconception_code,
+        grade_band=getattr(payload, "grade_band", ""),
+        subject_id=getattr(payload, "subject_id", ""),
+        module_id=getattr(payload, "module_id", ""),
+        misconception_code=getattr(payload, "misconception_code", ""),
         limit=payload.limit,
         allowed_material_ids=assigned_reading_material_ids(),
     )
@@ -1121,14 +1140,19 @@ class AudioBriefGenerateRequest(BaseModel):
 
 class BlankSelfTestExportRequest(BaseModel):
     scope: Literal["mistakes", "due", "all"] = "mistakes"
+    preset: Literal["default", "top20_frequent"] = "default"
     format: Literal["html", "markdown"] = "html"
     entry_ids: list[int] | None = None
     material_id: str = Field(default="", max_length=160)
     kc_tag: str = Field(default="", max_length=160)
+    grade_band: str = Field(default="", max_length=32)
+    subject_id: str = Field(default="", max_length=128)
+    module_id: str = Field(default="", max_length=128)
+    misconception_code: str = Field(default="", max_length=64)
     title: str = Field(default="", max_length=160)
     language: str = Field(default="zh", max_length=16)
     limit: int = Field(default=30, ge=1, le=100)
-    include_qr: bool = False
+    include_qr: bool | None = None
 
 
 @router.post(
@@ -1208,21 +1232,31 @@ async def export_blank_self_test_endpoint(payload: BlankSelfTestExportRequest | 
 
     from deeptutor.multi_user.learning_access import assigned_reading_material_ids
     from deeptutor.services.practice.exporter import (
+        TOP20_FREQUENT_LIMIT,
+        TOP20_FREQUENT_PRESET,
         build_blank_self_test_html,
         build_blank_self_test_markdown,
+        compute_worksheet_id,
         load_export_rows,
     )
 
     req = payload or BlankSelfTestExportRequest()
+    is_top20 = req.preset == TOP20_FREQUENT_PRESET
+    effective_limit = min(req.limit, TOP20_FREQUENT_LIMIT) if is_top20 else req.limit
     db_path = Path(get_sqlite_session_store().db_path)
     rows = await asyncio.to_thread(
         load_export_rows,
         db_path,
         scope=req.scope,
+        preset=req.preset,
         entry_ids=req.entry_ids,
         material_id=req.material_id,
         kc_tag=req.kc_tag,
-        limit=req.limit,
+        grade_band=req.grade_band,
+        subject_id=req.subject_id,
+        module_id=req.module_id,
+        misconception_code=req.misconception_code,
+        limit=effective_limit,
         allowed_material_ids=assigned_reading_material_ids(),
     )
     if not rows:
@@ -1233,24 +1267,48 @@ async def export_blank_self_test_endpoint(payload: BlankSelfTestExportRequest | 
             else "No matching practice items to export."
         )
         raise HTTPException(status_code=404, detail=detail_msg)
+    ws_id = compute_worksheet_id(rows)
+    is_zh = str(req.language or "zh").strip().lower().startswith("zh")
+    resolved_title = (req.title or "").strip()
+    if not resolved_title and is_top20:
+        resolved_title = (
+            f"Lucern 高频错题 A4 重做卷（Top {len(rows)}）"
+            if is_zh
+            else f"Lucern Top {len(rows)} Frequent Mistakes A4 Redo Worksheet"
+        )
+    common_headers = {
+        "X-Lucern-Worksheet-Id": ws_id,
+        "X-Lucern-Item-Count": str(len(rows)),
+        "X-Lucern-Preset": req.preset,
+    }
     if req.format == "markdown":
-        md = build_blank_self_test_markdown(rows, title=req.title, language=req.language)
+        md = build_blank_self_test_markdown(rows, title=resolved_title, language=req.language)
+        filename = "lucern_top20_frequent_mistakes.md" if is_top20 else "lucern_blank_self_test.md"
         return Response(
             content=md.encode("utf-8"),
             media_type="text/markdown; charset=utf-8",
-            headers={"Content-Disposition": 'attachment; filename="lucern_blank_self_test.md"'},
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                **common_headers,
+            },
         )
+    effective_include_qr = is_top20 if req.include_qr is None else bool(req.include_qr)
     doc_html = await asyncio.to_thread(
         build_blank_self_test_html,
         rows,
-        title=req.title,
+        title=resolved_title,
         language=req.language,
-        include_qr=bool(getattr(req, "include_qr", False)),
+        worksheet_id=ws_id,
+        include_qr=effective_include_qr,
     )
+    filename = "lucern_top20_frequent_mistakes.html" if is_top20 else "lucern_blank_self_test.html"
     return Response(
         content=doc_html.encode("utf-8"),
         media_type="text/html; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="lucern_blank_self_test.html"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            **common_headers,
+        },
     )
 
 
