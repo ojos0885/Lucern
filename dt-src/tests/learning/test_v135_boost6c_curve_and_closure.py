@@ -1,0 +1,516 @@
+"""Lucern v1.3.5 Boost #6C backend tests:
+1. Local Python/SymPy (<2s) numeric curve plotter across 5+ real math/physics curve families
+   with exact landmark accuracy (<1e-6 vs independent SymPy ground truth).
+2. 100% fail-closed rejection of malicious injection payloads (imports, oversized powers, loops).
+3. End-of-lecture closure: Question Notebook persistence + FSRS-6 initial state + zero fake mastery
+   + offline deterministic isomorphic variant generation.
+4. 10-subject deterministic verification summary adapter across all 4 surfaces.
+5. Standalone FastAPI router endpoints (`POST /api/lab/numeric-curve` & `POST /api/whiteboard/lecture-closure`).
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import sqlite3
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+import sympy as sp
+
+from deeptutor.api.routers.numeric_curve import router as numeric_curve_router
+from deeptutor.services.lab.numeric_curve_plotter import (
+    NumericCurveError,
+    plot_numeric_curves_async,
+)
+from deeptutor.services.practice.lecture_closure import (
+    TEN_SUBJECT_IDS,
+    build_ten_subject_verification_summary,
+    collect_lecture_wrong_question_and_variant,
+)
+from deeptutor.services.practice.stem_verifiers.protocol import StemVerifyResult
+from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+
+
+def _build_test_app() -> FastAPI:
+    app = FastAPI()
+    app.include_router(numeric_curve_router)
+    return app
+
+
+def _nearest_err(values: list[float], target: float) -> float:
+    assert values, f"Expected landmark near {target}, got empty list"
+    return min(abs(v - target) for v in values)
+
+
+@pytest.mark.asyncio
+async def test_curve_family_1_singularity_pole_splits_cleanly_under_2s() -> None:
+    res = await plot_numeric_curves_async(["1/x"], x_range=[-4.0, 4.0], sample_count=180)
+    vm = res["verification_meta"]
+    assert res["kind"] == "function_micro_element"
+    assert vm["sympy_verified"] is True
+    assert vm["elapsed_ms"] < 2000
+
+    # Must split across pole x = 0 into left (x < 0) and right (x > 0) continuous branches
+    assert len(res["curves"]) == 2
+    left_pts = res["curves"][0]["points"]
+    right_pts = res["curves"][1]["points"]
+    assert all(px < 0.0 and py < 0.0 for px, py in left_pts)
+    assert all(px > 0.0 and py > 0.0 for px, py in right_pts)
+
+    lm = vm["exact_landmarks"]
+    assert lm["zeros"] == []
+    assert lm["extrema"] == []
+    assert any(s["kind"] == "pole" and abs(s["x"] - 0.0) < 1e-6 for s in lm["singularities"])
+
+
+@pytest.mark.asyncio
+async def test_curve_family_2_cubic_extrema_and_derivative_match_sympy_truth() -> None:
+    res = await plot_numeric_curves_async(
+        ["x**3 - 3*x"],
+        x_range=[-3.0, 3.0],
+        sample_count=180,
+        include_derivatives=True,
+    )
+    vm = res["verification_meta"]
+    assert vm["sympy_verified"] is True
+    assert vm["elapsed_ms"] < 2000
+    assert len(res["curves"]) == 2  # f(x) + d/dx(f(x))
+
+    # Independent SymPy ground truth
+    x = sp.Symbol("x", real=True)
+    expr = x**3 - 3 * x
+    truth_zeros = sorted(float(r.evalf(15)) for r in sp.solve(expr, x))
+    truth_crit = sorted(float(r.evalf(15)) for r in sp.solve(sp.diff(expr, x), x))
+
+    lm = vm["exact_landmarks"]
+    got_zeros = [z["x"] for z in lm["zeros"]]
+    for tz in truth_zeros:
+        assert _nearest_err(got_zeros, tz) < 1e-6
+
+    got_ext = lm["extrema"]
+    assert len(got_ext) == 2
+    max_pt = next(e for e in got_ext if e["kind"] == "local_max")
+    min_pt = next(e for e in got_ext if e["kind"] == "local_min")
+    assert abs(max_pt["x"] - truth_crit[0]) < 1e-6
+    assert abs(max_pt["y"] - 2.0) < 1e-6
+    assert abs(min_pt["x"] - truth_crit[1]) < 1e-6
+    assert abs(min_pt["y"] - (-2.0)) < 1e-6
+
+
+@pytest.mark.asyncio
+async def test_curve_family_3_sinc_removable_singularity_and_zeros() -> None:
+    res = await plot_numeric_curves_async(["sin(x)/x"], x_range=[-10.0, 10.0], sample_count=200)
+    vm = res["verification_meta"]
+    assert vm["sympy_verified"] is True
+    assert vm["elapsed_ms"] < 2000
+    assert len(res["curves"]) == 1  # smooth continuous curve through removable singularity x=0
+
+    lm = vm["exact_landmarks"]
+    assert any(
+        s["kind"] == "removable" and abs(s["x"] - 0.0) < 1e-6 and abs(s["y"] - 1.0) < 1e-6
+        for s in lm["singularities"]
+    )
+    got_zeros = [z["x"] for z in lm["zeros"]]
+    for k in (-3, -2, -1, 1, 2, 3):
+        assert _nearest_err(got_zeros, k * math.pi) < 1e-6
+
+    # Local max at (0, 1) and first side-minima near ±4.4934094579
+    x = sp.Symbol("x", real=True)
+    truth_min = float(sp.nsolve(sp.diff(sp.sin(x) / x, x), x, 4.5))
+    ext_xs = [e["x"] for e in lm["extrema"]]
+    assert _nearest_err(ext_xs, 0.0) < 1e-6
+    assert _nearest_err(ext_xs, truth_min) < 1e-6
+    assert _nearest_err(ext_xs, -truth_min) < 1e-6
+
+
+@pytest.mark.asyncio
+async def test_curve_family_4_damped_oscillation_and_integral_shading() -> None:
+    res = await plot_numeric_curves_async(
+        ["exp(-0.2*x)*cos(2*x)"],
+        x_range=[0.0, 8.0],
+        shaded_area=[0.0, 3.0],
+        sample_count=180,
+    )
+    vm = res["verification_meta"]
+    assert vm["sympy_verified"] is True
+    assert vm["elapsed_ms"] < 2000
+    assert res["shaded_area"] is not None
+    assert res["shaded_area"]["x0"] == 0.0
+    assert res["shaded_area"]["x1"] == 3.0
+
+    # Independent SymPy truth for zeros & first local minimum
+    x = sp.Symbol("x", real=True)
+    expr = sp.exp(-sp.Rational(1, 5) * x) * sp.cos(2 * x)
+    truth_zero_1 = float((sp.pi / 4).evalf(15))
+    truth_zero_2 = float((3 * sp.pi / 4).evalf(15))
+    truth_ext_1 = float(sp.nsolve(sp.diff(expr, x), x, 1.5))
+
+    lm = vm["exact_landmarks"]
+    assert _nearest_err([z["x"] for z in lm["zeros"]], truth_zero_1) < 1e-6
+    assert _nearest_err([z["x"] for z in lm["zeros"]], truth_zero_2) < 1e-6
+    assert _nearest_err([e["x"] for e in lm["extrema"]], truth_ext_1) < 1e-6
+    assert lm["integral"] is not None
+    truth_area = float(sp.integrate(expr, (x, 0, 3)).evalf(15))
+    assert abs(lm["integral"]["value"] - truth_area) < 5e-4
+
+
+@pytest.mark.asyncio
+async def test_curve_family_5_multi_curve_intersections_and_exact_poly_integral() -> None:
+    res = await plot_numeric_curves_async(
+        ["x**2", "x + 2"],
+        x_range=[-3.0, 4.0],
+        shaded_area={"curve_id": "c1", "x0": -1.0, "x1": 2.0},
+        sample_count=160,
+    )
+    vm = res["verification_meta"]
+    assert vm["sympy_verified"] is True
+    assert vm["elapsed_ms"] < 2000
+    assert len(res["curves"]) == 2
+
+    lm = vm["exact_landmarks"]
+    inter = sorted(lm["intersections"], key=lambda item: item["x"])
+    assert len(inter) == 2
+    assert abs(inter[0]["x"] - (-1.0)) < 1e-6 and abs(inter[0]["y"] - 1.0) < 1e-6
+    assert abs(inter[1]["x"] - 2.0) < 1e-6 and abs(inter[1]["y"] - 4.0) < 1e-6
+
+    # Exact integral of x^2 from -1 to 2 is (8 - (-1))/3 = 3
+    assert lm["integral"] is not None
+    assert abs(lm["integral"]["value"] - 3.0) < 1e-6
+    assert res["annotations"], "Expected annotations for intersections/extrema"
+
+
+@pytest.mark.asyncio
+async def test_curve_family_6_parametric_circle_and_four_curves_together() -> None:
+    param_res = await plot_numeric_curves_async(
+        [{"id": "circle", "kind": "parametric", "x_expr": "cos(t)", "y_expr": "sin(t)", "t_range": [0.0, 2 * math.pi]}],
+        x_range=[-2.0, 2.0],
+        sample_count=160,
+    )
+    assert param_res["verification_meta"]["elapsed_ms"] < 2000
+    ext = param_res["verification_meta"]["exact_landmarks"]["extrema"]
+    assert _nearest_err([e["y"] for e in ext], 1.0) < 1e-6
+    assert _nearest_err([e["y"] for e in ext], -1.0) < 1e-6
+
+    four_res = await plot_numeric_curves_async(
+        ["sin(x)/x", "x**3 - 3*x", "exp(-0.2*x)*cos(2*x)", "1/x"],
+        x_range=[-4.0, 4.0],
+        shaded_area=[-1.0, 1.0],
+        sample_count=160,
+    )
+    assert four_res["verification_meta"]["sympy_verified"] is True
+    assert four_res["verification_meta"]["elapsed_ms"] < 2000
+    assert len(four_res["curves"]) == 5  # 1/x splits into 2 segments + 3 continuous curves
+
+
+@pytest.mark.parametrize(
+    "malicious_payload",
+    [
+        "__import__('os').system('echo pwned')",
+        "__import__('subprocess').check_output(['whoami'])",
+        "open('/etc/passwd').read()",
+        "eval('1+1')",
+        "exec('import os')",
+        "os.listdir('.')",
+        "getattr(x, '__class__')",
+        "x**100000",
+        "10**100000",
+        "2**2**100",
+        "x^99999",
+        "while True: pass",
+        "for i in range(10**9): pass",
+        "(lambda f: f(f))(lambda f: f(f))",
+        "[x for x in range(10**8)]",
+        "x; import os",
+        "x\nimport subprocess",
+    ],
+)
+@pytest.mark.asyncio
+async def test_malicious_payloads_are_100_percent_fail_closed(malicious_payload: str) -> None:
+    with pytest.raises(NumericCurveError) as exc_info:
+        await plot_numeric_curves_async([malicious_payload], x_range=[-2.0, 2.0])
+    assert exc_info.value.status_code == 400
+
+
+def test_api_numeric_curve_success_and_400_on_malicious_payloads() -> None:
+    client = TestClient(_build_test_app())
+
+    ok_resp = client.post(
+        "/api/lab/numeric-curve",
+        json={
+            "expressions": ["x**3 - 3*x"],
+            "x_range": [-3.0, 3.0],
+            "shaded_area": [0.0, 2.0],
+            "sample_count": 150,
+            "subject_id": "u_calc",
+        },
+    )
+    assert ok_resp.status_code == 200
+    body = ok_resp.json()
+    assert body["kind"] == "function_micro_element"
+    assert body["verification_meta"]["sympy_verified"] is True
+    assert body["verification_meta"]["elapsed_ms"] < 2000
+    assert body["verification_summary"]["subject_id"] == "u_calc"
+    assert body["verification_summary"]["engine_type"] == "sympy_symbolic"
+
+    for payload in ("__import__('os').system('id')", "open('secret.txt')", "10**999999", "while True: pass"):
+        bad_resp = client.post(
+            "/api/lab/numeric-curve",
+            json={"expressions": [payload], "x_range": [-2.0, 2.0]},
+        )
+        assert bad_resp.status_code == 400, f"Expected 400 for {payload!r}, got {bad_resp.status_code}"
+
+
+@pytest.mark.asyncio
+async def test_lecture_closure_persists_notebook_fsrs6_zero_fake_mastery_and_variant(tmp_path: Path) -> None:
+    db_file = tmp_path / "chat_history.db"
+    store = SQLiteSessionStore(db_path=db_file)
+
+    res = await collect_lecture_wrong_question_and_variant(
+        question="已知函数 f(x) = x**3 - 3*x，求其极小值点的横坐标。",
+        correct_answer="x = 1",
+        user_answer="x = -1",
+        explanation="f'(x) = 3x^2 - 3 = 0 => x = ±1，二阶导 f''(1) = 6 > 0 为极小值点。",
+        subject_id="u_calc",
+        knowledge_point_id="u_calc.u03.t11.s2",
+        mastery_path_id="path_calc_demo",
+        deck_id="deck_001",
+        frame_id="frame_03",
+        store=store,
+    )
+
+    assert res["fsrs_scheduled"] is True
+    assert res["mutates_verified_mastered"] is False
+    item_id = res["notebook_item_id"]
+    assert isinstance(item_id, int) and item_id > 0
+
+    # Verify SQLite persistence in both notebook_entries and practice_review_state
+    with sqlite3.connect(db_file) as conn:
+        conn.row_factory = sqlite3.Row
+        nb = conn.execute("SELECT * FROM notebook_entries WHERE id = ?", (item_id,)).fetchone()
+        assert nb is not None
+        assert nb["is_correct"] == 0
+        assert nb["resolved"] == 0
+        assert nb["result"] == "incorrect"
+        assert nb["suppress_fsrs"] == 0
+        assert nb["subject_id"] == "u_calc"
+
+        rs = conn.execute("SELECT * FROM practice_review_state WHERE entry_id = ?", (item_id,)).fetchone()
+        assert rs is not None
+        assert rs["is_mistake"] == 1
+        assert rs["review_count"] == 0
+        assert rs["streak"] == 0
+        assert rs["lapses"] == 0
+        assert rs["card_state"] == "new"
+        assert rs["due_at"] > rs["first_wrong_at"]
+        assert abs((rs["due_at"] - rs["first_wrong_at"]) - 86400.0) < 5.0
+
+    # Verify FSRS state response contract
+    fsrs = res["fsrs_state"]
+    assert fsrs["scheduler_version"] == "fsrs-6"
+    assert fsrs["card_state"] == "new"
+    assert fsrs["review_count"] == 0
+
+    # Verify isomorphic variant was generated deterministically with distinct parameters/answer
+    variant = res["isomorphic_variant"]
+    assert variant["source_notebook_item_id"] == item_id
+    assert variant["subject_id"] == "u_calc"
+    assert variant["generator_mode"] == "deterministic_sympy_perturbation"
+    assert variant["expected_answer"] != "x = 1"
+    assert "x^3 - 3x" not in variant["question"]
+    assert variant["hint"] and variant["explanation"]
+
+    # Idempotency: clicking again for the same lecture question does not duplicate rows
+    res_repeat = await collect_lecture_wrong_question_and_variant(
+        question="已知函数 f(x) = x**3 - 3*x，求其极小值点的横坐标。",
+        correct_answer="x = 1",
+        user_answer="x = -1",
+        subject_id="u_calc",
+        knowledge_point_id="u_calc.u03.t11.s2",
+        mastery_path_id="path_calc_demo",
+        deck_id="deck_001",
+        frame_id="frame_03",
+        store=store,
+    )
+    assert res_repeat["notebook_item_id"] == item_id
+    with sqlite3.connect(db_file) as conn:
+        count = conn.execute("SELECT COUNT(*) FROM notebook_entries").fetchone()[0]
+        assert count == 1
+
+
+@pytest.mark.asyncio
+async def test_lecture_closure_covers_all_10_subjects_offline(tmp_path: Path) -> None:
+    store = SQLiteSessionStore(db_path=tmp_path / "all10.db")
+    for sid in TEN_SUBJECT_IDS:
+        res = await collect_lecture_wrong_question_and_variant(
+            question=f"[{sid}] 课堂核心例题复盘",
+            correct_answer="A",
+            user_answer="B",
+            subject_id=sid,
+            deck_id=f"deck_{sid}",
+            frame_id="f_end",
+            store=store,
+        )
+        assert res["fsrs_scheduled"] is True
+        assert res["mutates_verified_mastered"] is False
+        v = res["isomorphic_variant"]
+        assert v["subject_id"] == sid
+        assert v["question"] and v["expected_answer"] and v["explanation"]
+        assert v["verification_summary"]["subject_id"] == sid
+
+
+def test_ten_subject_verification_summary_covers_all_10_subjects_and_4_surfaces() -> None:
+    expected_engines = {
+        "j_math": "sympy_symbolic",
+        "h_math": "sympy_symbolic",
+        "u_calc": "sympy_symbolic",
+        "u_linalg": "sympy_symbolic",
+        "u_prob": "prob_exact",
+        "j_phys": "physics_dimensional",
+        "h_phys": "physics_dimensional",
+        "j_chem": "chem_stoichiometry",
+        "h_chem": "chem_stoichiometry",
+        "h_bio": "bio_genetics",
+    }
+    assert set(TEN_SUBJECT_IDS) == set(expected_engines.keys())
+
+    surfaces = ("chat", "whiteboard", "practice", "reading")
+    for idx, sid in enumerate(TEN_SUBJECT_IDS):
+        surface = surfaces[idx % len(surfaces)]
+        summary = build_ten_subject_verification_summary(
+            sid,
+            surface=surface,
+            elapsed_ms=120 + idx,
+            verified_quantities=[{"label": "主量", "value": str(idx + 1), "unit": ""}],
+            steps=["解析表达式", "完成确定性验算"],
+        )
+        assert summary["subject_id"] == sid
+        assert summary["engine_type"] == expected_engines[sid]
+        assert summary["surface"] == surface
+        assert summary["verified"] is True
+        assert summary["token_var"].startswith("--dt-subj-")
+        assert summary["token_wash_var"].endswith("-wash")
+        assert len(summary["verified_quantities"]) == 1
+        assert len(summary["steps"]) == 2
+        assert summary["subject_label_zh"] and summary["subject_label_en"]
+
+    # StemVerifyResult enrichment
+    stem_res = StemVerifyResult(
+        passed=True,
+        tier="stem_physics",
+        details={"expected": "12 N", "actual": "12 N", "unit": "N", "message": "量纲与数值完全一致"},
+    )
+    phys_summary = build_ten_subject_verification_summary("h_phys", stem_result=stem_res, surface="practice")
+    assert phys_summary["verified"] is True
+    assert phys_summary["engine_type"] == "physics_dimensional"
+    assert any(q["value"] == "12 N" for q in phys_summary["verified_quantities"])
+    assert any("量纲" in s["title"] for s in phys_summary["steps"])
+
+    # Unknown subject or invalid surface must fail closed
+    with pytest.raises(ValueError):
+        build_ten_subject_verification_summary("unknown_subject")
+    with pytest.raises(ValueError):
+        build_ten_subject_verification_summary("h_math", surface="invalid_surface")  # type: ignore[arg-type]
+
+
+def test_api_lecture_closure_endpoint_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    store = SQLiteSessionStore(db_path=tmp_path / "api_closure.db")
+    monkeypatch.setattr(
+        "deeptutor.services.practice.lecture_closure.get_sqlite_session_store",
+        lambda: store,
+    )
+
+    client = TestClient(_build_test_app())
+    resp = client.post(
+        "/api/whiteboard/lecture-closure",
+        json={
+            "question": "解一元一次方程 2x + 3 = 7",
+            "correct_answer": "2",
+            "user_answer": "5",
+            "subject_id": "j_math",
+            "deck_id": "deck_api",
+            "frame_id": "frame_end",
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["notebook_item_id"] > 0
+    assert data["fsrs_scheduled"] is True
+    assert data["mutates_verified_mastered"] is False
+    assert data["fsrs_state"]["scheduler_version"] == "fsrs-6"
+    assert data["isomorphic_variant"]["expected_answer"] != "2"
+    assert data["verification_summary"]["subject_id"] == "j_math"
+
+    # Invalid subject_id returns clean 400
+    bad = client.post(
+        "/api/whiteboard/lecture-closure",
+        json={"question": "测试题目", "subject_id": "nonexistent_subj"},
+    )
+    assert bad.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_curve_edge_cases_negative_power_touching_zero_empty_domain_and_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 1) Negative power x**(-1) detects pole and splits into 2 continuous branches
+    neg_pow = await plot_numeric_curves_async(["x**(-1)"], x_range=[-3.0, 3.0], sample_count=140)
+    assert neg_pow["verification_meta"]["elapsed_ms"] < 2000
+    assert len(neg_pow["curves"]) == 2
+    assert any(
+        s["kind"] == "pole" and abs(s["x"]) < 1e-6
+        for s in neg_pow["verification_meta"]["exact_landmarks"]["singularities"]
+    )
+
+    # 2) Touching zero x**2 finds single deduplicated zero (0, 0) + local_min (0, 0)
+    quad = await plot_numeric_curves_async(["x**2"], x_range=[-2.0, 2.0], sample_count=140)
+    assert len(quad["verification_meta"]["exact_landmarks"]["zeros"]) == 1
+    assert abs(quad["verification_meta"]["exact_landmarks"]["zeros"][0]["x"]) < 1e-6
+    assert quad["verification_meta"]["exact_landmarks"]["extrema"][0]["kind"] == "local_min"
+
+    # 3) Empty real domain sqrt(-1 - x**2) degrades gracefully without raising
+    empty_dom = await plot_numeric_curves_async(["sqrt(-1 - x**2)"], x_range=[-2.0, 2.0], sample_count=120)
+    assert empty_dom["curves"] == []
+    assert empty_dom["y_range"] == [-2.0, 2.0]
+
+    # 4) Out-of-range sample_count & non-overlapping shaded_area fail closed with 400
+    with pytest.raises(NumericCurveError) as exc_sc:
+        await plot_numeric_curves_async(["x"], sample_count=50)
+    assert exc_sc.value.status_code == 400
+    with pytest.raises(NumericCurveError) as exc_sh:
+        await plot_numeric_curves_async(["x"], x_range=[-2.0, 2.0], shaded_area=[5.0, 6.0])
+    assert exc_sh.value.status_code == 400
+
+    # 5) Subprocess hard timeout surfaces structured 408 NumericCurveError
+    from deeptutor.core.pure_math_sandbox import PureMathExecOutcome
+
+    async def _fake_timeout(*_args, **_kwargs):
+        return PureMathExecOutcome(exit_code=124, timed_out=True)
+
+    monkeypatch.setattr(
+        "deeptutor.services.lab.numeric_curve_plotter.run_ephemeral_sympy_worker_async",
+        _fake_timeout,
+    )
+    with pytest.raises(NumericCurveError) as exc_to:
+        await plot_numeric_curves_async(["x**2"], x_range=[-2.0, 2.0])
+    assert exc_to.value.status_code == 408
+    assert exc_to.value.code == "timeout"
+
+
+def test_numeric_curve_plotter_has_zero_host_sympy_or_matplotlib_imports() -> None:
+    import ast
+    from deeptutor.services.lab import numeric_curve_plotter
+
+    src = Path(numeric_curve_plotter.__file__).read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".")[0])
+    assert "sympy" not in imported
+    assert "matplotlib" not in imported
+    assert "subprocess" not in imported
+
