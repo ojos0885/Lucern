@@ -104,7 +104,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t01",
-      "name_zh": "可积必要条件（有界）与三类充分条件（连续/有限间断/单调）",
+      "name_zh": "闭区间黎曼可积必有界，连续、单调或有界且间断点有限分别充分",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -129,7 +129,7 @@
       "misconception_codes": [
         "uc_defint_mvt_cont_miss",
         "uc_discontinuity_type_err",
-        "uc_limit_arith_exist_req"
+        "uc_squeeze_mono_bound_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -232,7 +232,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t02",
-      "name_zh": "保号性、比较定理与 $\\lvert\\int_a^b f\\rvert\\le\\int_a^b\\lvert f\\rvert$ 估值比较大小",
+      "name_zh": "$a<b$ 时的保号性、比较定理与 $\\lvert\\int_a^b f\\rvert\\le\\int_a^b\\lvert f\\rvert$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -318,7 +318,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t03",
-      "name_zh": "积分第一中值定理与推广加权中值（$g(x)$ 不变号前提）",
+      "name_zh": "闭区间连续函数的积分中值定理及可积同号权函数的推广",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -343,7 +343,7 @@
       "misconception_codes": [
         "uc_defint_mvt_cont_miss",
         "uc_ivt_rolle_endpt_miss",
-        "uc_limit_arith_exist_req"
+        "uc_defint_signed_area_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -386,8 +386,8 @@
       ],
       "misconception_codes": [
         "uc_defint_mvt_cont_miss",
-        "uc_limit_arith_exist_req",
-        "uc_ineq_mono_endpt_sign"
+        "uc_riemann_sum_dx_range",
+        "uc_squeeze_mono_bound_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -428,9 +428,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "uc_defint_mvt_cont_miss",
-        "uc_ineq_mono_endpt_sign",
-        "uc_limit_arith_exist_req"
+        "uc_defint_signed_area_mix",
+        "coefficient_dropped",
+        "uc_squeeze_mono_bound_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -473,7 +473,7 @@
       "misconception_codes": [
         "uc_var_upper_int_chain",
         "uc_discontinuity_type_err",
-        "chain_rule_missing_inner"
+        "uc_diff_vs_cont_converse"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -491,7 +491,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t04",
-      "name_zh": "变上下限积分求导 $\\frac{d}{dx}\\int_{h(x)}^{g(x)}f(t)dt=f(g)g'-f(h)h'$ 标准链式",
+      "name_zh": "连续被积函数与可导上下限的链式法则 $\\frac{d}{dx}\\int_{h(x)}^{g(x)}f(t)dt=f(g)g'-f(h)h'$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -561,7 +561,7 @@
       "misconception_codes": [
         "uc_var_upper_int_chain",
         "uc_lhopital_not_indet",
-        "chain_rule_missing_inner"
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -603,8 +603,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_var_upper_int_chain",
-        "uc_inflection_f2_zero_only",
-        "chain_rule_missing_inner"
+        "uc_fermat_boundary_non_diff",
+        "uc_implicit_y_prime_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -622,7 +622,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t05",
-      "name_zh": "牛顿-莱布尼茨公式 $\\int_a^b f(x)dx=F(b)-F(a)$ 及连续前提核验",
+      "name_zh": "连续被积函数及其原函数的牛顿–莱布尼茨公式 $\\int_a^b f(x)dx=F(b)-F(a)$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -733,8 +733,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_defint_signed_area_mix",
-        "uc_improper_sing_missed",
-        "integral_bounds_not_updated"
+        "uc_discontinuity_type_err",
+        "uc_riemann_sum_dx_range"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -777,7 +777,7 @@
       "misconception_codes": [
         "integral_bounds_not_updated",
         "uc_defint_subst_non_mono",
-        "coefficient_dropped"
+        "chain_rule_missing_inner"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -840,7 +840,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t06",
-      "name_zh": "破除非单调换元陷阱（对称区间用 $u=x^2$ 致上下限归零）",
+      "name_zh": "非单调换元与对称区间的分支选择",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -864,7 +864,7 @@
       "misconception_codes": [
         "uc_defint_subst_non_mono",
         "integral_bounds_not_updated",
-        "coefficient_dropped"
+        "uc_subst_sqrt_quad_sign"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -924,7 +924,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t07",
-      "name_zh": "定积分分部积分 $[uv]_a^b-\\int_a^b v\\,du$ 边界项直接代值计算",
+      "name_zh": "分部积分的边界项与定积分求值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -949,7 +949,7 @@
       "misconception_codes": [
         "uc_ibp_sign_or_uv_swap",
         "integral_bounds_not_updated",
-        "coefficient_dropped"
+        "trig_function_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -967,7 +967,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t07",
-      "name_zh": "含抽象导数 $f'(x)/f''(x)$ 的定积分分部降阶化简",
+      "name_zh": "含抽象函数一阶或二阶导数的定积分分部降阶",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1224,7 +1224,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t09",
-      "name_zh": "华里士点火公式 $\\int_0^{\\pi/2}\\sin^n x\\,dx$ 奇偶系数规律速记（偶乘 $\\pi/2$）",
+      "name_zh": "华里士公式的递推和奇偶初值",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -1311,7 +1311,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t09",
-      "name_zh": "三角代换联用华里士公式秒算圆弧/根式定积分",
+      "name_zh": "三角代换与华里士公式计算圆弧和根式积分",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1336,7 +1336,7 @@
       "misconception_codes": [
         "uc_defint_sym_wallis_err",
         "integral_bounds_not_updated",
-        "trig_function_swap"
+        "uc_subst_sqrt_quad_sign"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1439,7 +1439,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t10",
-      "name_zh": "区间内部无界瑕点扫描拆分 $\\int_a^c+\\int_c^b$（彻底杜绝伪有限值）",
+      "name_zh": "内部无界点处的积分拆分与单侧极限",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1525,7 +1525,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t11",
-      "name_zh": "两类 $p$-积分标尺对照（无穷限 $p>1$ 收 vs 瑕积分 $p<1$ 收）",
+      "name_zh": "两类幂函数积分的收敛阈值",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -1594,7 +1594,7 @@
       "misconception_codes": [
         "uc_improper_p_test_swap",
         "uc_infinitesimal_order_swap",
-        "uc_limit_arith_exist_req"
+        "uc_squeeze_mono_bound_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1612,7 +1612,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u05",
       "topic_id": "u_calc.u05.t11",
-      "name_zh": "$\\Gamma(\\alpha)=\\int_0^{+\\infty}x^{\\alpha-1}e^{-x}dx$ 递推性质与概率积分应用",
+      "name_zh": "实数 $\\alpha>0$ 时 $\\Gamma(\\alpha)=\\int_0^{+\\infty}x^{\\alpha-1}e^{-x}dx$ 的递推与应用",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -1637,7 +1637,7 @@
       "misconception_codes": [
         "uc_improper_p_test_swap",
         "coefficient_dropped",
-        "uc_limit_arith_exist_req"
+        "uc_ibp_sign_or_uv_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",

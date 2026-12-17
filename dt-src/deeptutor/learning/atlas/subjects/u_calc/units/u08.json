@@ -68,7 +68,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u08",
       "topic_id": "u_calc.u08.t01",
-      "name_zh": "方向角、方向余弦 $\\cos^2\\alpha+\\cos^2\\beta+\\cos^2\\gamma=1$ 与向量投影",
+      "name_zh": "非零向量的方向角与方向余弦平方和、向量投影",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -258,7 +258,7 @@
       "misconception_codes": [
         "uc_vec_dot_vs_cross_mix",
         "coefficient_dropped",
-        "uc_cross_prod_sign_err"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -427,7 +427,7 @@
       "misconception_codes": [
         "uc_vec_dot_vs_cross_mix",
         "uc_cross_prod_sign_err",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -469,7 +469,7 @@
       "misconception_codes": [
         "uc_mixed_prod_vol_orient",
         "uc_cross_prod_sign_err",
-        "coefficient_dropped"
+        "uc_vec_dot_vs_cross_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -489,7 +489,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u08",
       "topic_id": "u_calc.u08.t04",
-      "name_zh": "平行六面体与四面体体积（$\\frac{1}{6}\\lvert[\\vec{a}\\vec{b}\\vec{c}]\\rvert$，必取绝对值）",
+      "name_zh": "平行六面体体积 $\\lvert[\\vec a\\vec b\\vec c]\\rvert$ 与同顶点三棱构成的四面体体积（前者的六分之一）",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -553,7 +553,7 @@
       "misconception_codes": [
         "uc_mixed_prod_vol_orient",
         "uc_vec_dot_vs_cross_mix",
-        "coefficient_dropped"
+        "uc_cross_prod_sign_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -638,7 +638,7 @@
       "misconception_codes": [
         "uc_cross_prod_sign_err",
         "uc_plane_line_normal_dir",
-        "coefficient_dropped"
+        "uc_vec_dot_vs_cross_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -784,7 +784,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u08",
       "topic_id": "u_calc.u08.t06",
-      "name_zh": "一般式（两平面交线）化对称式：叉积求 $\\vec{s}=\\vec{n}_1\\times\\vec{n}_2$ + 找定点",
+      "name_zh": "两个相交平面的公共直线、叉积方向与定点",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -807,7 +807,7 @@
       "misconception_codes": [
         "uc_line_general_dir_vec_err",
         "uc_cross_prod_sign_err",
-        "coefficient_dropped"
+        "uc_plane_line_normal_dir"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -849,7 +849,7 @@
       "misconception_codes": [
         "uc_line_general_dir_vec_err",
         "uc_point_line_plane_dist_err",
-        "coefficient_dropped"
+        "uc_plane_line_normal_dir"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -892,7 +892,7 @@
       "misconception_codes": [
         "uc_plane_line_normal_dir",
         "uc_line_general_dir_vec_err",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -935,7 +935,7 @@
       "misconception_codes": [
         "uc_plane_line_normal_dir",
         "uc_vec_dot_vs_cross_mix",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -978,7 +978,7 @@
       "misconception_codes": [
         "uc_point_line_plane_dist_err",
         "uc_cross_prod_sign_err",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1021,7 +1021,7 @@
       "misconception_codes": [
         "uc_mixed_prod_vol_orient",
         "uc_point_line_plane_dist_err",
-        "coefficient_dropped"
+        "uc_cross_prod_sign_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1064,7 +1064,7 @@
       "misconception_codes": [
         "uc_line_general_dir_vec_err",
         "uc_point_line_plane_dist_err",
-        "coefficient_dropped"
+        "uc_vec_dot_vs_cross_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1084,7 +1084,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u08",
       "topic_id": "u_calc.u08.t08",
-      "name_zh": "缺变量方程即柱面（母线平行于缺失坐标轴）与球面标准方程",
+      "name_zh": "缺变量时的柱面判别与球面标准方程",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1106,7 +1106,7 @@
       "misconception_codes": [
         "uc_quadric_proj_cylinder_err",
         "uc_rev_surface_axis_sub_err",
-        "coefficient_dropped"
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1126,7 +1126,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u08",
       "topic_id": "u_calc.u08.t08",
-      "name_zh": "坐标面曲线绕坐标轴旋转曲面方程（“绕谁谁不变，另元换 $\\pm\\sqrt{\\dots}$”）",
+      "name_zh": "坐标面曲线绕坐标轴旋转的方程与分支限制",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1148,7 +1148,7 @@
       "misconception_codes": [
         "uc_rev_surface_axis_sub_err",
         "uc_quadric_proj_cylinder_err",
-        "coefficient_dropped"
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1191,7 +1191,7 @@
       "misconception_codes": [
         "uc_rev_surface_axis_sub_err",
         "uc_line_general_dir_vec_err",
-        "coefficient_dropped"
+        "uc_quadric_proj_cylinder_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1211,7 +1211,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u08",
       "topic_id": "u_calc.u08.t09",
-      "name_zh": "九类常见二次曲面（椭球、单/双叶双曲、椭圆/双曲抛物面、锥面）图谱速记",
+      "name_zh": "二次曲面与柱面的标准方程和图形辨认",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -1274,7 +1274,7 @@
       "misconception_codes": [
         "uc_quadric_proj_cylinder_err",
         "uc_rev_surface_axis_sub_err",
-        "coefficient_dropped"
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1442,8 +1442,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_quadric_proj_cylinder_err",
-        "uc_rev_surface_axis_sub_err",
-        "coefficient_dropped"
+        "uc_domain_comp_inv_miss",
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",

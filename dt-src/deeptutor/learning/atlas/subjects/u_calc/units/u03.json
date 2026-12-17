@@ -43,7 +43,7 @@
       "misconception_codes": [
         "uc_fermat_boundary_non_diff",
         "uc_diff_vs_cont_converse",
-        "uc_ineq_mono_endpt_sign"
+        "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -86,7 +86,7 @@
       "misconception_codes": [
         "uc_ivt_rolle_endpt_miss",
         "uc_diff_vs_cont_converse",
-        "uc_ineq_mono_endpt_sign"
+        "uc_fermat_boundary_non_diff"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -104,7 +104,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t01",
-      "name_zh": "利用罗尔定理反推高次多项式导函数实根个数",
+      "name_zh": "用罗尔定理估计多项式导函数的不同实根个数下界",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -127,8 +127,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_fermat_boundary_non_diff",
-        "uc_ineq_mono_endpt_sign",
-        "uc_ivt_rolle_endpt_miss"
+        "uc_ivt_rolle_endpt_miss",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -213,7 +213,7 @@
       ],
       "misconception_codes": [
         "uc_ivt_rolle_endpt_miss",
-        "uc_quotient_rule_sign_denom",
+        "uc_domain_comp_inv_miss",
         "chain_rule_missing_inner"
       ],
       "verifier_binding": {
@@ -257,7 +257,7 @@
       "misconception_codes": [
         "uc_ivt_rolle_endpt_miss",
         "uc_ineq_mono_endpt_sign",
-        "chain_rule_missing_inner"
+        "uc_fermat_boundary_non_diff"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -299,7 +299,7 @@
       "misconception_codes": [
         "uc_ivt_rolle_endpt_miss",
         "uc_cauchy_mvt_g_prime_zero",
-        "chain_rule_missing_inner"
+        "uc_leibniz_binom_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -317,7 +317,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t03",
-      "name_zh": "拉格朗日中值定理几何意义、中值点精确求解与导数为零推常函数",
+      "name_zh": "拉格朗日中值定理、几何中值点与区间上导数恒零的推论",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -341,7 +341,7 @@
       "misconception_codes": [
         "uc_ivt_rolle_endpt_miss",
         "uc_diff_vs_cont_converse",
-        "uc_limit_arith_exist_req"
+        "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -359,7 +359,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t03",
-      "name_zh": "用拉格朗日定理证明典型双边不等式（$\\frac{x}{1+x}<\\ln(1+x)<x$ 等）",
+      "name_zh": "拉格朗日中值定理证明双边不等式，如 $x>0$ 时 $\\frac{x}{1+x}<\\ln(1+x)<x$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -385,7 +385,7 @@
       "misconception_codes": [
         "uc_ivt_rolle_endpt_miss",
         "uc_ineq_mono_endpt_sign",
-        "uc_limit_arith_exist_req"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -489,7 +489,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t04",
-      "name_zh": "柯西中值定理 $g'(x)\\neq 0$ 前提核验与参数曲线几何解释",
+      "name_zh": "柯西中值定理的乘积形式与 $g'\\ne0$ 时的比值形式",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -513,7 +513,7 @@
       "misconception_codes": [
         "uc_cauchy_mvt_g_prime_zero",
         "uc_ivt_rolle_endpt_miss",
-        "uc_ineq_mono_endpt_sign"
+        "uc_quotient_rule_sign_denom"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -557,7 +557,7 @@
       "misconception_codes": [
         "uc_cauchy_mvt_g_prime_zero",
         "uc_ivt_rolle_endpt_miss",
-        "uc_ineq_mono_endpt_sign"
+        "uc_domain_comp_inv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -599,7 +599,7 @@
       "misconception_codes": [
         "uc_cauchy_mvt_g_prime_zero",
         "uc_ivt_rolle_endpt_miss",
-        "uc_ineq_mono_endpt_sign"
+        "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -617,7 +617,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t05",
-      "name_zh": "洛必达法则三大前提（$0/0$ 或 $\\infty/\\infty$、去心可导、导数比极限存在）",
+      "name_zh": "洛必达法则的验型、去心邻域可导、分母导数非零与导数比极限",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -661,7 +661,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t05",
-      "name_zh": "标准 $0/0$ 与 $\\infty/\\infty$ 连续洛必达（每步先提非零因子与等价化简）",
+      "name_zh": "逐次核验 $0/0$ 与 $\\infty/\\infty$ 的洛必达法则及化简",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -730,7 +730,7 @@
       "misconception_codes": [
         "uc_lhopital_not_indet",
         "uc_lhopital_dne_converse",
-        "uc_limit_arith_exist_req"
+        "uc_squeeze_mono_bound_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -770,9 +770,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "uc_lhopital_dne_converse",
+        "uc_lhopital_not_indet",
         "uc_seq_subseq_conv_err",
-        "uc_limit_arith_exist_req"
+        "uc_lhopital_dne_converse"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -901,7 +901,7 @@
       "misconception_codes": [
         "uc_lhopital_not_indet",
         "uc_lhopital_power_indet_direct",
-        "uc_limit_arith_exist_req"
+        "uc_equiv_inf_in_sum"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1032,7 +1032,7 @@
       "misconception_codes": [
         "uc_taylor_remainder_order",
         "coefficient_dropped",
-        "uc_equiv_inf_in_sum"
+        "uc_taylor_center_shift_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1050,7 +1050,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t07",
-      "name_zh": "泰勒展开唯一性用于抽象函数系数与导数值互推",
+      "name_zh": "泰勒系数与相应阶导数的关系及由高阶可导性保证的唯一性",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1073,7 +1073,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_taylor_remainder_order",
-        "uc_leibniz_binom_miss",
+        "uc_taylor_center_shift_err",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1092,7 +1092,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t08",
-      "name_zh": "6 大基本麦克劳林展开（$e^x,\\sin,\\cos,\\ln(1+x),(1+x)^\\alpha,\\arctan/\\tan$）速记",
+      "name_zh": "常用初等函数的麦克劳林展开与系数辨析",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -1249,7 +1249,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_taylor_remainder_order",
-        "uc_limit_arith_exist_req",
+        "uc_equiv_inf_in_sum",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1268,7 +1268,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t09",
-      "name_zh": "借麦克劳林展开系数 $a_n=f^{(n)}(0)/n!$ 秒求原点高阶导数",
+      "name_zh": "从麦克劳林展开系数求零点的高阶导数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1311,7 +1311,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t09",
-      "name_zh": "二阶泰勒公式在端点或中点展开证明高阶导数界不等式（如 $\\lvert f''(\\xi)\\rvert\\ge \\dots$）",
+      "name_zh": "用泰勒公式中的二阶导数余项估计函数及导数的界",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1380,7 +1380,7 @@
       "misconception_codes": [
         "uc_taylor_remainder_order",
         "uc_fermat_boundary_non_diff",
-        "coefficient_dropped"
+        "uc_taylor_center_shift_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1422,7 +1422,7 @@
       "misconception_codes": [
         "uc_fermat_boundary_non_diff",
         "uc_ineq_mono_endpt_sign",
-        "uc_inflection_f2_zero_only"
+        "uc_discontinuity_type_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1466,7 +1466,7 @@
       "misconception_codes": [
         "uc_ineq_mono_endpt_sign",
         "uc_ivt_rolle_endpt_miss",
-        "uc_inflection_f2_zero_only"
+        "uc_one_sided_lim_sign"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1509,7 +1509,7 @@
       "misconception_codes": [
         "uc_ineq_mono_endpt_sign",
         "uc_fermat_boundary_non_diff",
-        "uc_inflection_f2_zero_only"
+        "uc_domain_comp_inv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1596,8 +1596,8 @@
       ],
       "misconception_codes": [
         "uc_fermat_boundary_non_diff",
-        "uc_ineq_mono_endpt_sign",
-        "coefficient_dropped"
+        "uc_ivt_rolle_endpt_miss",
+        "uc_ineq_mono_endpt_sign"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1615,7 +1615,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t11",
-      "name_zh": "几何/工程最优化建模（开区间唯一驻点即全局最值判别）",
+      "name_zh": "最优化建模中唯一驻点与全局最值的区别",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -1657,7 +1657,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t11",
-      "name_zh": "利润最大化（$MR=MC$）与平均成本最小化经济优化模型",
+      "name_zh": "利润的内点驻值条件 $MR=MC$、边界比较与平均成本最小化",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -1679,8 +1679,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_econ_demand_elasticity_err",
-        "uc_fermat_boundary_non_diff",
-        "uc_ineq_mono_endpt_sign"
+        "uc_econ_domain_nonneg_miss",
+        "uc_fermat_boundary_non_diff"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1828,7 +1828,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t13",
-      "name_zh": "弧微分 $ds=\\sqrt{1+y'^2}dx$ 与显式曲率 $K=\\frac{\\lvert y''\\rvert}{(1+y'^2)^{3/2}}$",
+      "name_zh": "弧长微元 $ds=\\sqrt{1+y'^2}\\,\\lvert dx\\rvert$ 与显式曲率 $K=\\frac{\\lvert y''\\rvert}{(1+y'^2)^{3/2}}$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1870,7 +1870,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t13",
-      "name_zh": "参数方程曲率公式 $K=\\frac{\\lvert x'y''-x''y'\\rvert}{(x'^2+y'^2)^{3/2}}$ 计算",
+      "name_zh": "正则参数曲线的曲率 $K=\\frac{\\lvert x'y''-x''y'\\rvert}{(x'^2+y'^2)^{3/2}}$",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1912,7 +1912,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u03",
       "topic_id": "u_calc.u03.t13",
-      "name_zh": "曲率半径 $R=1/K$、最大曲率点与曲率圆圆心坐标求解",
+      "name_zh": "正曲率处的曲率半径 $R=1/K$、曲率圆心与最大曲率点",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -1936,7 +1936,7 @@
       "misconception_codes": [
         "uc_curvature_denom_power",
         "uc_fermat_boundary_non_diff",
-        "chain_rule_missing_inner"
+        "uc_diff_invariance_misuse"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
