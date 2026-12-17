@@ -333,6 +333,11 @@ export function WhiteboardSubtitleBar({
   const pauseTimerRef = useRef<number | null>(null);
   const pauseProgressIntervalRef = useRef<number | null>(null);
   const inInterCuePauseRef = useRef(false);
+  const pendingInterCuePauseRef = useRef<{
+    gen: number;
+    nextCueIndex: number;
+    onDone: () => void;
+  } | null>(null);
   const audioCueReadyRef = useRef(false);
   const audioMetaLoadedRef = useRef(false);
   const webSpeechCueIndexRef = useRef<number | null>(null);
@@ -427,37 +432,61 @@ export function WhiteboardSubtitleBar({
       pauseProgressIntervalRef.current = null;
     }
     inInterCuePauseRef.current = false;
+    pendingInterCuePauseRef.current = null;
   }, []);
 
   const scheduleInterCuePause = useCallback(
     (
       gen: number,
+      pauseCueIndex: number,
+      nextCueIndex: number,
       fromMs: number,
       pauseMs: number,
-      nextStartMs: number,
       onDone: () => void,
     ) => {
       clearPendingPauseTimer();
       const scheduler = schedulerRef.current;
       const effRate = getEffectivePlaybackRate(playbackRateRef.current, paceModeRef.current);
       const waitMs = Math.max(40, Math.round(pauseMs / Math.max(0.5, effRate)));
-      inInterCuePauseRef.current = true;
-      const startedAt = Date.now();
+      const initialSnap = scheduler?.getSnapshot();
+      const initialPrevEnd = initialSnap?.cues[pauseCueIndex]?.actualEndMs ?? fromMs;
+      const initialOffsetIntoPause = Math.max(0, fromMs - initialPrevEnd);
       if (typeof window !== "undefined") {
+        inInterCuePauseRef.current = true;
+        pendingInterCuePauseRef.current = { gen, nextCueIndex, onDone };
+        const startedAt = Date.now();
         pauseProgressIntervalRef.current = window.setInterval(() => {
           if (gen !== playbackGenRef.current) {
             clearPendingPauseTimer();
             return;
           }
+          const latestSnap = scheduler?.getSnapshot();
+          const livePrevCue = latestSnap?.cues[pauseCueIndex];
+          const liveNextCue = latestSnap?.cues[nextCueIndex];
+          if (!livePrevCue || !liveNextCue) {
+            clearPendingPauseTimer();
+            return;
+          }
+          const liveNextStart = liveNextCue.actualStartMs;
+          const liveFrom = Math.min(liveNextStart, livePrevCue.actualEndMs + initialOffsetIntoPause);
+          if (livePrevCue.pauseAfterMs <= 0 || liveNextStart <= liveFrom) {
+            clearPendingPauseTimer();
+            scheduler?.setElapsedMs(liveNextStart);
+            onDone();
+            return;
+          }
           const ratio = Math.min(1, (Date.now() - startedAt) / waitMs);
-          const capMs = Math.max(fromMs, nextStartMs - 1);
-          const interpMs = Math.min(capMs, Math.round(fromMs + (nextStartMs - fromMs) * ratio));
+          const capMs = Math.max(liveFrom, liveNextStart - 1);
+          const interpMs = Math.min(capMs, Math.round(liveFrom + (liveNextStart - liveFrom) * ratio));
           scheduler?.setElapsedMs(interpMs);
         }, SILENT_TICK_INTERVAL_MS);
         pauseTimerRef.current = window.setTimeout(() => {
           clearPendingPauseTimer();
           if (gen !== playbackGenRef.current) return;
-          scheduler?.setElapsedMs(nextStartMs);
+          const liveNextCue = scheduler?.getSnapshot().cues[nextCueIndex];
+          if (liveNextCue) {
+            scheduler?.setElapsedMs(liveNextCue.actualStartMs);
+          }
           onDone();
         }, waitMs);
       }
@@ -550,14 +579,32 @@ export function WhiteboardSubtitleBar({
 
   useEffect(() => {
     paceModeRef.current = activePaceMode;
-    schedulerRef.current?.setPaceMode(activePaceMode);
+    const scheduler = schedulerRef.current;
+    const snap = scheduler?.setPaceMode(activePaceMode);
     if (audioRef.current) {
       audioRef.current.playbackRate = getEffectivePlaybackRate(
         playbackRateRef.current,
         activePaceMode,
       );
     }
-  }, [activePaceMode]);
+    const pendingPause = pendingInterCuePauseRef.current;
+    if (
+      inInterCuePauseRef.current &&
+      pendingPause &&
+      pendingPause.gen === playbackGenRef.current &&
+      snap
+    ) {
+      const prevCue = snap.cues[pendingPause.nextCueIndex - 1];
+      const nextCue = snap.cues[pendingPause.nextCueIndex];
+      if (!prevCue || prevCue.pauseAfterMs <= 0) {
+        clearPendingPauseTimer();
+        if (nextCue) {
+          scheduler?.setElapsedMs(nextCue.actualStartMs);
+          pendingPause.onDone();
+        }
+      }
+    }
+  }, [activePaceMode, clearPendingPauseTimer]);
 
   useEffect(() => {
     playbackRateRef.current = playbackRate;
@@ -658,6 +705,7 @@ export function WhiteboardSubtitleBar({
         pauseProgressIntervalRef.current = null;
       }
       inInterCuePauseRef.current = false;
+      pendingInterCuePauseRef.current = null;
       audioCueReadyRef.current = false;
       audioMetaLoadedRef.current = false;
       webSpeechCueIndexRef.current = null;
@@ -743,9 +791,9 @@ export function WhiteboardSubtitleBar({
         lastSyncedMs = localMs;
       };
 
-      const onTimeUpdate = () => syncAudio(true);
+      const onTimeUpdate = () => syncAudio(!usingNeuralAudio || audioMetaLoadedRef.current);
       const onLoadedMetadata = () => syncAudio(true);
-      const onDurationChange = () => syncAudio(audioMetaLoadedRef.current);
+      const onDurationChange = () => syncAudio(!usingNeuralAudio || audioMetaLoadedRef.current);
 
       el.addEventListener("timeupdate", onTimeUpdate);
       el.addEventListener("loadedmetadata", onLoadedMetadata);
@@ -950,7 +998,7 @@ export function WhiteboardSubtitleBar({
                   if (pauseMs > 0) {
                     const fromMs = doneCue?.actualEndMs ?? postSnap.elapsedMs;
                     scheduler.setElapsedMs(fromMs);
-                    scheduleInterCuePause(gen, fromMs, pauseMs, nextCue.actualStartMs, () => {
+                    scheduleInterCuePause(gen, idx, idx + 1, fromMs, pauseMs, () => {
                       speakCueAt(idx + 1);
                     });
                     return;
@@ -1196,14 +1244,14 @@ export function WhiteboardSubtitleBar({
             scheduler.syncAudioTime(idx, finishedCue.actualDurationMs);
           }
           if (idx + 1 < latestSnap.cues.length) {
-            const nextCue = latestSnap.cues[idx + 1];
             const pauseMs = finishedCue?.pauseAfterMs ?? 0;
             if (pauseMs > 0 && finishedCue) {
               scheduleInterCuePause(
                 gen,
+                idx,
+                idx + 1,
                 finishedCue.actualEndMs,
                 pauseMs,
-                nextCue.actualStartMs,
                 () => {
                   void playCueAt(idx + 1, 0, false);
                 },
@@ -1388,9 +1436,17 @@ export function WhiteboardSubtitleBar({
         const gen = ++playbackGenRef.current;
         clearPendingPauseTimer();
         audioCueReadyRef.current = false;
+        audioMetaLoadedRef.current = false;
+        scheduler.pause();
+        scheduler.setPlaying(true);
+        setSynthesizing(false);
         if (audioRef.current) {
           try {
             audioRef.current.pause();
+            audioRef.current.onended = null;
+            audioRef.current.onerror = null;
+            audioRef.current.onloadedmetadata = null;
+            audioRef.current.ondurationchange = null;
           } catch {
             /* ignore */
           }
@@ -1404,9 +1460,10 @@ export function WhiteboardSubtitleBar({
         }
         scheduleInterCuePause(
           gen,
+          target.cueIndex,
+          nextIdx,
           target.elapsedMs,
           target.remainingPauseMs,
-          nextCue.actualStartMs,
           () => {
             if (useNeural) {
               startNeuralFromCue(nextIdx, 0);
@@ -1495,10 +1552,17 @@ export function WhiteboardSubtitleBar({
           playbackGenRef.current += 1;
           clearPendingPauseTimer();
           audioCueReadyRef.current = false;
+          audioMetaLoadedRef.current = false;
           webSpeechCueIndexRef.current = null;
+          scheduler.pause();
+          setSynthesizing(false);
           if (audioRef.current) {
             try {
               audioRef.current.pause();
+              audioRef.current.onended = null;
+              audioRef.current.onerror = null;
+              audioRef.current.onloadedmetadata = null;
+              audioRef.current.ondurationchange = null;
             } catch {
               /* ignore */
             }

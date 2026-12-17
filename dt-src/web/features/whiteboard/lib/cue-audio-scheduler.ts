@@ -1008,6 +1008,9 @@ export class CueAudioScheduler {
     this.activeAbort?.abort();
     this.activeAbort = null;
     this.inFlight.clear();
+    this.cues = this.cues.map((cue) =>
+      cue.status === "loading" ? { ...cue, status: cue.audioUrl ? "ready" : "idle" } : cue,
+    );
     this.playing = false;
     this.synthesizing = false;
     return this.emit();

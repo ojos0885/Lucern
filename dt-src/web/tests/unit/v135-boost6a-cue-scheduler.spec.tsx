@@ -761,16 +761,27 @@ describe("Boost #6A: WhiteboardSubtitleBar + ChapterScrubberBar integration", ()
     });
     await waitFor(() => expect(audio.play).toHaveBeenCalledTimes(2));
 
-    // Cue 1 MUST reset currentTime to 0, and firing rAF BEFORE Cue 1 loadedmetadata must NOT overwrite 2100ms with 5600ms!
+    // Cue 1 MUST reset currentTime to 0, and firing rAF or timeupdate BEFORE Cue 1 loadedmetadata
+    // must NOT overwrite 2100ms with Cue 0's stale 5600ms duration!
     expect(audio.currentTime).toBe(0);
     act(() => {
       const latestRaf = rafCallbacks[rafCallbacks.length - 1];
       latestRaf?.(16);
+      audio.currentTime = 0.25;
+      audio.emit("timeupdate");
     });
     const slider = screen.getByTestId("wb-chapter-scrubber");
     // Expected total: Cue 0 (5600) + Cue 1 (2100) + Cue 2 (2100) = 9800 (NOT 5600 + 5600 + 2100 = 13300!)
     expect(slider).toHaveAttribute("aria-valuemax", "9800");
-    expect(slider).toHaveAttribute("aria-valuenow", "5600");
+    expect(slider).toHaveAttribute("aria-valuenow", "5850");
+
+    // Once Cue 1's own loadedmetadata fires with true duration 2.4s, duration backfill applies cleanly.
+    act(() => {
+      audio.duration = 2.4;
+      audio.emit("loadedmetadata");
+    });
+    expect(slider).toHaveAttribute("aria-valuemax", "10100");
+    expect(slider).toHaveAttribute("aria-valuenow", "5850");
   });
 
   it("keeps Web Speech ticker locked within the spoken cue until utter.onend and degrades cleanly on utter.onerror", async () => {
@@ -1092,5 +1103,298 @@ describe("Boost #6A: WhiteboardSubtitleBar + ChapterScrubberBar integration", ()
     fireEvent.click(screen.getByTestId("wb-pace-mode-fast_45s"));
     expect(onPaceModeChange).toHaveBeenCalledWith("fast_45s");
     expect(window.localStorage.getItem(WHITEBOARD_PACE_MODE_STORAGE_KEY)).toBeNull();
+  });
+
+  it("aborts in-flight Cue 0 load and background prefetches when entering drag pause so stale fetches cannot mutate elapsedMs or leave synthesizing spinning", async () => {
+    type DeferredCue = {
+      cueId: string;
+      signal?: AbortSignal;
+      resolve: (resp: unknown) => void;
+    };
+    const pendingCueFetches: DeferredCue[] = [];
+    const fetchedCueIds: string[] = [];
+
+    mocks.fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url === "/api/voice/capabilities") {
+        return {
+          ok: true,
+          json: async () => ({
+            tts_configured: true,
+            tts_free_fallback: true,
+            stt_configured: false,
+            active_tier: "local_onnx",
+            active_voice_quality: "local_neural",
+            active_tts_label: "Kokoro Local ONNX",
+          }),
+        };
+      }
+      if (url === "/api/voice/tts/cue") {
+        const parsed = JSON.parse(String(init?.body ?? "{}")) as { cue_id?: string };
+        const cueId = parsed.cue_id ?? "f1_cue_0";
+        fetchedCueIds.push(cueId);
+        if (cueId === "f1_cue_0" || cueId === "f1_cue_1") {
+          return new Promise((resolve) => {
+            pendingCueFetches.push({ cueId, signal: init?.signal ?? undefined, resolve });
+          });
+        }
+        return {
+          ok: true,
+          headers: new Headers({
+            "X-Lucern-Cue-Id": cueId,
+            "X-Lucern-Cue-Duration-Ms": "2200",
+            "X-Lucern-Provider": "local_onnx",
+            "X-Lucern-TTS-Tier": "local_onnx",
+          }),
+          blob: async () => new Blob([`wav-${cueId}`], { type: "audio/wav" }),
+        };
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
+    });
+
+    const onActiveBlockChange = vi.fn();
+    const narration = makeMultiCueNarration(5); // 5 * 2000 = 10000ms initial total
+
+    render(
+      <WhiteboardSubtitleBar
+        frameId="f_drag_inflight"
+        narration={narration}
+        language="zh"
+        onActiveBlockChange={onActiveBlockChange}
+      />,
+    );
+
+    await screen.findByTestId("wb-natural-voice-badge");
+    const playBtn = screen.getByTestId("wb-subtitle-play-btn");
+    const slider = screen.getByTestId("wb-chapter-scrubber");
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      right: 400,
+      top: 0,
+      bottom: 24,
+      width: 400,
+      height: 24,
+      toJSON: () => ({}),
+    });
+
+    // Click Play -> Cue 0 is in-flight and synthesizing spinner is active
+    fireEvent.click(playBtn);
+    await waitFor(() => expect(pendingCueFetches).toHaveLength(1));
+    expect(playBtn).toHaveAttribute("aria-busy", "true");
+    const staleCue0 = pendingCueFetches[0];
+    expect(staleCue0.cueId).toBe("f1_cue_0");
+    expect(staleCue0.signal?.aborted).toBe(false);
+
+    // Begin dragging to 45% (4500ms -> Cue 2) BEFORE Cue 0 resolves
+    fireEvent.mouseDown(slider, { button: 0, clientX: 180 });
+    expect(slider).toHaveAttribute("aria-valuenow", "4500");
+    expect(onActiveBlockChange).toHaveBeenLastCalledWith("block_2");
+    expect(playBtn).toHaveAttribute("aria-busy", "false");
+    expect(staleCue0.signal?.aborted).toBe(true);
+
+    // Even if the stale Cue 0 fetch ignores AbortSignal and resolves mid-drag with 5600ms duration,
+    // it MUST NOT mutate elapsedMs/totalDurationMs or launch Cue 1..2 background prefetches during drag!
+    await act(async () => {
+      staleCue0.resolve({
+        ok: true,
+        headers: new Headers({
+          "X-Lucern-Cue-Id": "f1_cue_0",
+          "X-Lucern-Cue-Duration-Ms": "5600",
+          "X-Lucern-Provider": "local_onnx",
+          "X-Lucern-TTS-Tier": "local_onnx",
+        }),
+        blob: async () => new Blob(["stale-cue0"], { type: "audio/wav" }),
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(slider).toHaveAttribute("aria-valuenow", "4500");
+    expect(slider).toHaveAttribute("aria-valuemax", "10000");
+    expect(playBtn).toHaveAttribute("aria-busy", "false");
+    expect(fetchedCueIds).toEqual(["f1_cue_0"]);
+
+    // Release drag -> commits cleanly to Cue 2 and starts playing
+    fireEvent.mouseUp(window);
+    await waitFor(() => expect(FakeAudio.instances[0]?.play).toHaveBeenCalledTimes(1));
+    expect(fetchedCueIds[1]).toBe("f1_cue_2");
+    expect(onActiveBlockChange).toHaveBeenLastCalledWith("block_2");
+
+    // Part 2: Verify an in-flight background prefetch is also aborted when entering drag pause
+    // Jump back to Cue 0 so Cue 0 resolves immediately and Cue 1 background prefetch stays pending
+    fireEvent.click(screen.getByTestId("wb-chapter-cue-0"));
+    await waitFor(() => expect(pendingCueFetches).toHaveLength(2));
+    const cue0Retry = pendingCueFetches[1];
+    expect(cue0Retry.cueId).toBe("f1_cue_0");
+    await act(async () => {
+      cue0Retry.resolve({
+        ok: true,
+        headers: new Headers({
+          "X-Lucern-Cue-Id": "f1_cue_0",
+          "X-Lucern-Cue-Duration-Ms": "2000",
+          "X-Lucern-Provider": "local_onnx",
+          "X-Lucern-TTS-Tier": "local_onnx",
+        }),
+        blob: async () => new Blob(["cue0-ok"], { type: "audio/wav" }),
+      });
+    });
+    await waitFor(() => expect(pendingCueFetches.some((p) => p.cueId === "f1_cue_1")).toBe(true));
+    const stalePrefetchCue1 = pendingCueFetches.find((p) => p.cueId === "f1_cue_1")!;
+    expect(stalePrefetchCue1.signal?.aborted).toBe(false);
+
+    // Drag into Cue 4 -> enters drag pause and aborts Cue 1 prefetch
+    const maxBeforeDrag2 = slider.getAttribute("aria-valuemax");
+    fireEvent.mouseDown(slider, { button: 0, clientX: 360 }); // 90% -> Cue 4
+    expect(stalePrefetchCue1.signal?.aborted).toBe(true);
+    const valDuringDrag2 = slider.getAttribute("aria-valuenow");
+
+    await act(async () => {
+      stalePrefetchCue1.resolve({
+        ok: true,
+        headers: new Headers({
+          "X-Lucern-Cue-Id": "f1_cue_1",
+          "X-Lucern-Cue-Duration-Ms": "9000",
+          "X-Lucern-Provider": "local_onnx",
+          "X-Lucern-TTS-Tier": "local_onnx",
+        }),
+        blob: async () => new Blob(["stale-cue1"], { type: "audio/wav" }),
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(slider).toHaveAttribute("aria-valuenow", valDuringDrag2);
+    expect(slider).toHaveAttribute("aria-valuemax", maxBeforeDrag2);
+    fireEvent.mouseUp(window);
+    await waitFor(() => expect(FakeAudio.instances[0]?.play).toHaveBeenCalledTimes(3));
+    expect(onActiveBlockChange).toHaveBeenLastCalledWith("block_4");
+  });
+
+  it("flushes cleanly to live Cue i+1 start when switching paceMode from socratic to standard or fast_45s mid-pause", async () => {
+    vi.useFakeTimers();
+    try {
+      stubNeuralCapabilities();
+      const onActiveBlockChange = vi.fn();
+      const narration = makeMultiCueNarration(3);
+
+      const first = render(
+        <WhiteboardSubtitleBar
+          frameId="f_soc_switch"
+          narration={narration}
+          language="zh"
+          onActiveBlockChange={onActiveBlockChange}
+        />,
+      );
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      // Enter socratic mode and start playback
+      fireEvent.click(screen.getByTestId("wb-pace-mode-socratic"));
+      fireEvent.click(screen.getByTestId("wb-subtitle-play-btn"));
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      const audio = FakeAudio.instances[0];
+      expect(audio?.play).toHaveBeenCalledTimes(1);
+
+      // End Cue 0 (5600ms) -> enters Socratic 800ms pause gap [5600, 6400)
+      act(() => {
+        audio.duration = 5.6;
+        audio.emit("loadedmetadata");
+        audio.currentTime = 5.6;
+        audio.emit("ended");
+      });
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      const slider = screen.getByTestId("wb-chapter-scrubber");
+      const midPauseVal = Number(slider.getAttribute("aria-valuenow"));
+      expect(midPauseVal).toBeGreaterThan(5600);
+      expect(midPauseVal).toBeLessThan(6400);
+      expect(audio.play).toHaveBeenCalledTimes(1);
+
+      // Switch paceMode from socratic -> standard mid-pause:
+      // MUST immediately flush to Cue 1's live start (5600ms) and NEVER overshoot to stale 6400ms!
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("wb-pace-mode-standard"));
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(audio.play).toHaveBeenCalledTimes(2);
+      expect(audio.playbackRate).toBe(1);
+      expect(onActiveBlockChange).toHaveBeenLastCalledWith("block_1");
+      expect(slider).toHaveAttribute("aria-valuenow", "5600");
+      expect(slider).toHaveAttribute("aria-valuemax", "9800");
+
+      // Advance well past the original 842ms Socratic pause timer:
+      // elapsedMs must NOT drift to stale 6400ms and audio.play must NOT re-fire!
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(slider).toHaveAttribute("aria-valuenow", "5600");
+      expect(audio.play).toHaveBeenCalledTimes(2);
+      first.unmount();
+
+      // Also verify socratic -> fast_45s flush during Web Speech fallback inter-cue pause
+      const utterances: Array<{ text: string; rate: number; onend: (() => void) | null }> = [];
+      class MockUtterance {
+        text: string;
+        lang = "";
+        rate = 1;
+        onend: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        constructor(t: string) {
+          this.text = t;
+          utterances.push(this);
+        }
+      }
+      vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+      vi.stubGlobal("speechSynthesis", { speak: vi.fn(), cancel: vi.fn() });
+      mocks.fetch.mockResolvedValue({ ok: false, status: 500 });
+      resetWhiteboardVoiceCacheForTest();
+
+      const onBlockWebSpeech = vi.fn();
+      render(
+        <WhiteboardSubtitleBar
+          frameId="f_soc_ws"
+          narration={makeMultiCueNarration(2)}
+          language="zh"
+          onActiveBlockChange={onBlockWebSpeech}
+        />,
+      );
+      fireEvent.click(screen.getByTestId("wb-pace-mode-socratic"));
+      fireEvent.click(screen.getByTestId("wb-subtitle-play-btn"));
+      expect(utterances).toHaveLength(1);
+
+      // End Cue 0 -> enters Socratic 800ms pause [2000, 2800)
+      act(() => {
+        utterances[0]?.onend?.();
+      });
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
+      expect(utterances).toHaveLength(1);
+
+      // Switch socratic -> fast_45s mid-pause: immediately speaks Cue 1 at 1.15x and starts at 2000ms
+      fireEvent.click(screen.getByTestId("wb-pace-mode-fast_45s"));
+      expect(utterances).toHaveLength(2);
+      expect(utterances[1]?.rate).toBe(1.15);
+      expect(onBlockWebSpeech).toHaveBeenLastCalledWith("block_1");
+      expect(screen.getByTestId("wb-chapter-scrubber")).toHaveAttribute("aria-valuenow", "2000");
+
+      // Advance past old Socratic pause timer: Cue 1 is NOT re-spoken!
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(utterances).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -379,10 +379,10 @@ def measure_audio_duration_ms(
         raise ValueError("Cannot measure duration of empty audio bytes.")
 
     from deeptutor.capabilities.audio_overview.audio_stitch import (
-        AudioStitchError,
         CANONICAL_CHANNELS,
         CANONICAL_SAMPLE_RATE,
         CANONICAL_SAMPLE_WIDTH,
+        AudioStitchError,
         normalize_to_canonical_pcm,
         pcm16_duration_ms,
     )
@@ -901,16 +901,23 @@ async def synthesize_cue_timeline(
         await _run_one(normalized_cues[0])
 
         # Step 2: Prefetch remaining cues with bounded concurrency (capped to Cue 1 in data_saver_mode).
-        if not rate_limited_halt and len(normalized_cues) > 1:
+        if len(normalized_cues) > 1:
             tail = normalized_cues[1:2] if data_saver_mode else normalized_cues[1:]
-            concurrency = max(1, min(6, int(max_concurrency)))
-            sem = asyncio.Semaphore(concurrency)
+            if rate_limited_halt:
+                for item in tail:
+                    idx = item["index"]
+                    if measured_durations[idx] is None:
+                        degraded_flags[idx] = True
+                        error_codes[idx] = "rate_limited"
+            else:
+                concurrency = max(1, min(6, int(max_concurrency)))
+                sem = asyncio.Semaphore(concurrency)
 
-            async def _bounded_run(item: dict[str, Any]) -> None:
-                async with sem:
-                    await _run_one(item)
+                async def _bounded_run(item: dict[str, Any]) -> None:
+                    async with sem:
+                        await _run_one(item)
 
-            await asyncio.gather(*(_bounded_run(item) for item in tail))
+                await asyncio.gather(*(_bounded_run(item) for item in tail))
 
     reconciliation = reconcile_cue_timings(
         normalized_cues,

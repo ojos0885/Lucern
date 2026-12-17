@@ -400,6 +400,8 @@ def test_tts_cues_timeline_graceful_degradation_on_429_and_timeout(
     assert body_429["cues"][1]["degraded"] is True
     assert body_429["cues"][1]["error_code"] == "rate_limited"
     assert body_429["cues"][1]["actual_start_ms"] == 5600
+    assert body_429["cues"][2]["degraded"] is True
+    assert body_429["cues"][2]["error_code"] == "rate_limited"
     assert body_429["cues"][2]["actual_start_ms"] == 7600
 
     # Case B: Timeout on Cue 1 degrades only Cue 1 while Cue 0 and Cue 2 keep measured durations
@@ -595,3 +597,122 @@ async def test_synthesize_cue_audio_include_base64_and_validation() -> None:
 
     with pytest.raises(ValueError, match="text"):
         await synthesize_cue_audio("c0", "   ", synthesizer=ok_synth)
+
+
+@pytest.mark.asyncio
+async def test_tts_cues_timeline_cue0_429_degrades_intended_tail_consistently(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When Cue 0 hits 429, every unmeasured cue in the intended tail must be marked
+    ``degraded=True, error_code="rate_limited"`` without invoking quota_guard or synthesizer."""
+    monkeypatch.setattr(
+        provider_runtime,
+        "resolve_tts_runtime_config",
+        lambda **_: SimpleNamespace(provider_name="siliconflow", base_url="https://api.siliconflow.cn/v1"),
+    )
+
+    quota_calls = 0
+    synth_calls: list[str] = []
+
+    def _always_429_quota() -> None:
+        nonlocal quota_calls
+        quota_calls += 1
+        raise HTTPException(status_code=429, detail="Daily voice allowance reached")
+
+    async def _recording_synth(text: str, **_kwargs: Any) -> tuple[bytes, str]:
+        synth_calls.append(text)
+        return _make_wav_bytes(2000), "audio/wav"
+
+    monkeypatch.setattr(voice_router, "_reserve_learner_voice_call", _always_429_quota)
+    monkeypatch.setattr(voice_router, "synthesize_speech", _recording_synth)
+
+    # 1. Normal mode: Cue 0..2 all marked rate_limited; quota checked only for Cue 0, synthesizer never called
+    resp = client.post(
+        "/api/voice/tts/cues/timeline",
+        json={
+            "cues": [
+                {"cue_id": "c0", "block_id": "b0", "text": "第一句", "start_ms": 0, "end_ms": 2000},
+                {"cue_id": "c1", "block_id": "b1", "text": "第二句", "start_ms": 2000, "end_ms": 4000},
+                {"cue_id": "c2", "block_id": "b2", "text": "第三句", "start_ms": 4000, "end_ms": 6000},
+            ],
+            "pace_mode": "standard",
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["degraded"] is True
+    assert body["degraded_reason"] == "rate_limited"
+    assert quota_calls == 1
+    assert synth_calls == []
+    assert [(c["degraded"], c["error_code"]) for c in body["cues"]] == [
+        (True, "rate_limited"),
+        (True, "rate_limited"),
+        (True, "rate_limited"),
+    ]
+
+    # 2. data_saver_mode=True: intended tail is only Cue 1 (Cue 2..3 are outside data_saver tail)
+    quota_calls = 0
+    resp_saver = client.post(
+        "/api/voice/tts/cues/timeline",
+        json={
+            "cues": [
+                {"cue_id": "c0", "block_id": "b0", "text": "第一句", "start_ms": 0, "end_ms": 2000},
+                {"cue_id": "c1", "block_id": "b1", "text": "第二句", "start_ms": 2000, "end_ms": 4000},
+                {"cue_id": "c2", "block_id": "b2", "text": "第三句", "start_ms": 4000, "end_ms": 6000},
+                {"cue_id": "c3", "block_id": "b3", "text": "第四句", "start_ms": 6000, "end_ms": 8000},
+            ],
+            "data_saver_mode": True,
+        },
+    )
+    assert resp_saver.status_code == 200, resp_saver.text
+    saver_body = resp_saver.json()
+    assert saver_body["degraded"] is True
+    assert saver_body["degraded_reason"] == "rate_limited"
+    assert quota_calls == 1
+    assert synth_calls == []
+    assert [(c["degraded"], c["error_code"]) for c in saver_body["cues"]] == [
+        (True, "rate_limited"),
+        (True, "rate_limited"),
+        (False, None),
+        (False, None),
+    ]
+
+    # 3. Pre-measured cue in tail stays non-degraded while unmeasured tail cues are marked rate_limited
+    direct_quota_calls: list[str] = []
+    direct_synth_calls: list[str] = []
+
+    async def _direct_quota(txt: str) -> None:
+        direct_quota_calls.append(txt)
+
+    async def _upstream_429_synth(text: str, **_kwargs: Any) -> tuple[bytes, str]:
+        direct_synth_calls.append(text)
+        raise VoiceProviderHTTPError("Too many requests", status_code=429)
+
+    batch = await synthesize_cue_timeline(
+        [
+            {"cue_id": "c0", "block_id": "b0", "text": "cue0", "start_ms": 0, "end_ms": 1500},
+            {
+                "cue_id": "c1",
+                "block_id": "b1",
+                "text": "cue1",
+                "start_ms": 1500,
+                "end_ms": 3000,
+                "measured_duration_ms": 2500,
+            },
+            {"cue_id": "c2", "block_id": "b2", "text": "cue2", "start_ms": 3000, "end_ms": 4500},
+        ],
+        synthesizer=_upstream_429_synth,
+        quota_guard=_direct_quota,
+        provider_resolver=lambda _t: "siliconflow",
+    )
+    assert direct_quota_calls == ["cue0"]
+    assert direct_synth_calls == ["cue0"]
+    assert batch.degraded is True
+    assert batch.degraded_reason == "rate_limited"
+    assert [(it.degraded, it.error_code, it.timing.measured) for it in batch.items] == [
+        (True, "rate_limited", False),
+        (False, None, True),
+        (True, "rate_limited", False),
+    ]
+    assert batch.items[1].timing.actual_duration_ms == 2500
