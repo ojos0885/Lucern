@@ -143,7 +143,7 @@ _GENERIC_PLACEHOLDER_TITLES = frozenset(
 
 def _resolve_scope(workspace_id: str | None = None) -> tuple[str, str]:
     raw_ws = str(workspace_id or "").strip()
-    ws_arg = None if raw_ws in {"", "*"} else raw_ws
+    ws_arg = None if raw_ws in {"", "*"} or raw_ws.startswith("rw_") else raw_ws
     try:
         from deeptutor.multi_user.context import current_account_id
         from deeptutor.services.cognition.identity import scope_keys

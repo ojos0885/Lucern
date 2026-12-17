@@ -25,6 +25,7 @@ import { activeWorkspaceId } from "@/lib/workspace-scope";
 import type { OpenFeynmanRubricDetail } from "./events";
 import {
   evaluateFeynmanRubric,
+  normalizeContentWorkspaceId,
   type FeynmanRubricResponse,
 } from "./feynman-client";
 import { FeynmanVoiceInput } from "./FeynmanVoiceInput";
@@ -238,7 +239,9 @@ export function FeynmanRubricDialog({
         .startsWith("en")
         ? "auto"
         : "zh";
-      const ws = (request.workspaceId ?? activeWorkspaceId()) || undefined;
+      const ws =
+        normalizeContentWorkspaceId(request.workspaceId) ??
+        normalizeContentWorkspaceId(activeWorkspaceId());
       const response = await evaluateFeynmanRubric(
         {
           concept_title: request.conceptTitle,

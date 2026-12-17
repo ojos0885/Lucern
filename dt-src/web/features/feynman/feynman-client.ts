@@ -73,6 +73,20 @@ export interface FeynmanRubricResponse {
 
 const EVALUATE_TIMEOUT_MS = 30_000;
 
+/**
+ * Strip non-content workspace scopes (such as Reading Desk IDs `rw_*` or wildcard `*`)
+ * before attaching `dt_workspace` or persisting cognitive KC mastery scope.
+ */
+export function normalizeContentWorkspaceId(
+  workspaceId?: string | null,
+): string | undefined {
+  const trimmed = (workspaceId ?? "").trim();
+  if (!trimmed || trimmed === "*" || trimmed.startsWith("rw_")) {
+    return undefined;
+  }
+  return trimmed;
+}
+
 export async function evaluateFeynmanRubric(
   payload: FeynmanRubricRequest,
   workspaceId?: string,
@@ -106,9 +120,10 @@ export async function evaluateFeynmanRubric(
     }, timeoutMs);
   }
 
+  const scopeWs = normalizeContentWorkspaceId(workspaceId);
   try {
     return await requestJson<FeynmanRubricResponse>(
-      scopedUrl("/api/feynman/evaluate", workspaceId),
+      scopedUrl("/api/feynman/evaluate", scopeWs),
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

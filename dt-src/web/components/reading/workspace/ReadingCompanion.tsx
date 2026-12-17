@@ -1115,7 +1115,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               }
             />
             <div className="px-4 pb-2">
-              <FeynmanTriggerButton testId="reading-guide-feynman-btn" compact detail={{ conceptTitle: material.title || material.filename, sourceContext: scopePageRange ? `p.${scopePageRange.pageFrom}-${scopePageRange.pageTo}` : `p.${currentPage}`, materialId: material.material_id, workspaceId, entrySource: "reading_checkpoint" }} />
+              <FeynmanTriggerButton testId="reading-guide-feynman-btn" compact detail={{ conceptTitle: material.title || material.filename, sourceContext: scopePageRange ? `p.${scopePageRange.pageFrom}-${scopePageRange.pageTo}` : `p.${currentPage}`, materialId: material.material_id, entrySource: "reading_checkpoint" }} />
             </div>
             <CompanionGuideEmptyState
               offline={hasConfiguredModel === false}
@@ -1353,7 +1353,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                   pageTo: scopePageRange.pageTo,
                 });
               }}
-              onOpenFeynmanRubric={() => dispatchOpenFeynmanRubric({ conceptTitle: material?.title || material?.filename || t("feynmanRubric.defaultReadingConcept"), sourceContext: scopePageRange ? `p.${scopePageRange.pageFrom}-${scopePageRange.pageTo}` : `p.${currentPage}`, materialId: material?.material_id, workspaceId, entrySource: "reading_checkpoint" })}
+              onOpenFeynmanRubric={() => dispatchOpenFeynmanRubric({ conceptTitle: material?.title || material?.filename || t("feynmanRubric.defaultReadingConcept"), sourceContext: scopePageRange ? `p.${scopePageRange.pageFrom}-${scopePageRange.pageTo}` : `p.${currentPage}`, materialId: material?.material_id, entrySource: "reading_checkpoint" })}
               onDismissCheckpoint={() => {
                 setDismissedSectionKeys((prev) => {
                   const next = new Set(prev);

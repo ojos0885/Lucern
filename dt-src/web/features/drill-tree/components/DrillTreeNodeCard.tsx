@@ -524,7 +524,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
         {/* v1.2.9 Root Turn On-Demand Upgrade Chips + Local-Only Self-Rating */}
         {!isRootTurn && !node.streaming && node.status !== "error" && (
           <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-2">
-            <FeynmanTriggerButton testId={`drill-feynman-${node.node_id}`} compact detail={{ conceptTitle: node.question, conceptSummary: (node.answer_markdown || "").slice(0, 1200), sourceContext: node.anchor_quote || "", materialId: node.material_id || undefined, workspaceId: node.workspace_id || undefined, sessionId: node.session_id || undefined, entrySource: "drill_tree" }} />
+            <FeynmanTriggerButton testId={`drill-feynman-${node.node_id}`} compact detail={{ conceptTitle: node.question, conceptSummary: (node.answer_markdown || "").slice(0, 1200), sourceContext: node.anchor_quote || "", materialId: node.material_id || undefined, workspaceId: node.workspace_id && !node.workspace_id.startsWith("rw_") ? node.workspace_id : undefined, sessionId: node.session_id || undefined, entrySource: "drill_tree" }} />
           </div>
         )}
         {isRootTurn && backingTurn && !backingTurn.streaming && (
@@ -560,7 +560,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
                 <ListChecks size={12} aria-hidden="true" />
                 <span>{t("readingSpeed.fastAsk.upgradeQuiz")}</span>
               </button>
-              <FeynmanTriggerButton testId="fast-ask-upgrade-feynman" compact detail={{ conceptTitle: node.question, conceptSummary: (node.answer_markdown || "").slice(0, 1200), sourceContext: node.anchor_quote || "", materialId: node.material_id || undefined, workspaceId: node.workspace_id || undefined, sessionId: node.session_id || undefined, entrySource: "drill_tree" }} />
+              <FeynmanTriggerButton testId="fast-ask-upgrade-feynman" compact detail={{ conceptTitle: node.question, conceptSummary: (node.answer_markdown || "").slice(0, 1200), sourceContext: node.anchor_quote || "", materialId: node.material_id || undefined, workspaceId: node.workspace_id && !node.workspace_id.startsWith("rw_") ? node.workspace_id : undefined, sessionId: node.session_id || undefined, entrySource: "drill_tree" }} />
             </div>
 
             <div

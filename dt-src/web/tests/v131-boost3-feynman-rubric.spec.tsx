@@ -985,4 +985,49 @@ describe("Boost #3: 100-Point Feynman Rubric Dialog, Voice Fallback & 4 Entry Mo
       fetchSpy.mockRestore();
     }
   });
+
+  it("strips reading-desk rw_* workspace ids from dt_workspace and payload scope so reading checkpoints never 404", async () => {
+    const actualClient = await vi.importActual<
+      typeof import("@/features/feynman/feynman-client")
+    >("@/features/feynman/feynman-client");
+    expect(actualClient.normalizeContentWorkspaceId("rw_8071cfdaf45d40b7a730db821c00db87")).toBeUndefined();
+    expect(actualClient.normalizeContentWorkspaceId("*")).toBeUndefined();
+    expect(actualClient.normalizeContentWorkspaceId("ws_real_123")).toBe("ws_real_123");
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify(makeResponse({ score: 88, tier: "promoted", promoted: true })), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    try {
+      await actualClient.evaluateFeynmanRubric(
+        { concept_title: "拉格朗日中值定理", explanation: "闭连续开可导必存在切线平行割线" },
+        "rw_8071cfdaf45d40b7a730db821c00db87",
+      );
+      const calledUrl = String(fetchSpy.mock.calls[0]?.[0] ?? "");
+      expect(calledUrl).not.toContain("rw_8071cfdaf45d40b7a730db821c00db87");
+      expect(calledUrl).toContain("dt_workspace=");
+    } finally {
+      fetchSpy.mockRestore();
+    }
+
+    mockEvaluate.mockResolvedValueOnce(makeResponse({ score: 90, tier: "promoted", promoted: true }));
+    render(<FeynmanHost />);
+    act(() => {
+      dispatchOpenFeynmanRubric({
+        conceptTitle: "阅读台费曼检查点",
+        workspaceId: "rw_8071cfdaf45d40b7a730db821c00db87",
+        entrySource: "reading_checkpoint",
+      });
+    });
+    const textarea = (await screen.findByTestId("feynman-explanation-textarea")) as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: "闭区间连续、开区间可导时必存在中值点" } });
+    fireEvent.click(screen.getByTestId("feynman-submit-btn"));
+    await waitFor(() => {
+      expect(mockEvaluate).toHaveBeenCalledTimes(1);
+    });
+    expect(mockEvaluate.mock.calls[0]?.[0]?.workspace_id).toBeNull();
+    expect(mockEvaluate.mock.calls[0]?.[1]).toBeUndefined();
+  });
 });
