@@ -13937,5 +13937,19 @@
   "ragFigures.openFigure": "Inspect figure: {{label}}",
   "ragFigures.openFigureWithPage": "Inspect figure: {{label}} (page {{page}})",
   "ragFigures.pageShort": "p.{{page}}",
-  "ragFigures.close": "Close figure preview"
+  "ragFigures.close": "Close figure preview",
+  "desktopOs.windowGroupTitle": "Desktop Windows",
+  "desktopOs.popoutOpenCurrent": "Open current study page in secondary pop-out window",
+  "desktopOs.popoutFocus": "Focus secondary pop-out window",
+  "desktopOs.popoutMergeAll": "Merge all pop-out windows",
+  "desktopOs.captureTitle": "Global Formula Snip Shortcut",
+  "desktopOs.captureDescription": "Trigger high-DPI region screenshot & instant LaTeX clipboard recognition from anywhere on Windows.",
+  "desktopOs.captureTriggerNow": "Snip Now",
+  "desktopOs.shortcutPressKeys": "Press shortcut keys… (Esc to cancel)",
+  "desktopOs.shortcutUnbound": "Not set",
+  "desktopOs.shortcutResetDefault": "Reset default",
+  "desktopOs.shortcutDisable": "Disable",
+  "desktopOs.shortcutConflictNotice": "Shortcut {{shortcut}} is already occupied by the system or another app. Please choose another key combination.",
+  "desktopOs.shortcutInvalid": "Please include at least one modifier key (Ctrl / Alt / Shift) and a primary key.",
+  "desktopOs.shortcutSuggestedAlternatives": "Suggested:"
 }

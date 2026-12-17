@@ -70,6 +70,12 @@ namespace Lucern.Setup
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool CloseHandle(IntPtr hObject);
+
+        public const uint SHCNE_ASSOCCHANGED = 0x08000000;
+        public const uint SHCNF_IDLIST = 0x0000;
+
+        [DllImport("shell32.dll", SetLastError = false)]
+        public static extern void SHChangeNotify(uint wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
     }
 
     internal sealed class SubStream : Stream
@@ -136,6 +142,7 @@ namespace Lucern.Setup
         public bool UpdateMode;
         public bool AutoStart;
         public bool CreateDesktopShortcut = true;
+        public bool RegisterPdfAssociation = true;
         public string InstallDir;
         public int PreviewState; // 0 = normal, 1..3 = UI preview
         public int PreviewCard = 1;
@@ -150,6 +157,11 @@ namespace Lucern.Setup
         public const string RegApp = @"Software\Lucern";
         public const string RegUninstall = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Lucern";
         public const string RegScheme = @"Software\Classes\lucern";
+        public const string RegPdfProgId = @"Software\Classes\Lucern.PDF";
+        public const string RegPdfExtOpenWith = @"Software\Classes\.pdf\OpenWithProgids";
+        public const string RegAppCapabilities = @"Software\Lucern\Capabilities";
+        public const string RegRegisteredApps = @"Software\RegisteredApplications";
+        public const string RegApplicationsExe = @"Software\Classes\Applications\Lucern.exe";
         public const string MutexName = @"Local\Lucern-Install";
         public const string PayloadMagic = "LUCSFX01";
 
@@ -436,7 +448,82 @@ namespace Lucern.Setup
             WriteFailLog(failStep, installDir, null);
         }
 
-        private static void WriteRegistryEntries(string installDir, string version)
+        private static void WritePdfAssociationEntries(string exePath)
+        {
+            using (RegistryKey prog = Registry.CurrentUser.CreateSubKey(RegPdfProgId))
+            {
+                prog.SetValue("", "Lucern PDF Document", RegistryValueKind.String);
+                prog.SetValue("FriendlyTypeName", "Lucern PDF Document", RegistryValueKind.String);
+            }
+            using (RegistryKey ico = Registry.CurrentUser.CreateSubKey(RegPdfProgId + @"\DefaultIcon"))
+            {
+                ico.SetValue("", exePath + ",0", RegistryValueKind.String);
+            }
+            using (RegistryKey openKey = Registry.CurrentUser.CreateSubKey(RegPdfProgId + @"\shell\open"))
+            {
+                openKey.SetValue("", "使用 Lucern 打开", RegistryValueKind.String);
+                openKey.SetValue("Icon", exePath + ",0", RegistryValueKind.String);
+            }
+            using (RegistryKey cmd = Registry.CurrentUser.CreateSubKey(RegPdfProgId + @"\shell\open\command"))
+            {
+                cmd.SetValue("", "\"" + exePath + "\" \"%1\"", RegistryValueKind.String);
+            }
+            // Register strictly in OpenWithProgids + Capabilities so the user's existing default PDF reader is never hijacked.
+            using (RegistryKey openWith = Registry.CurrentUser.CreateSubKey(RegPdfExtOpenWith))
+            {
+                openWith.SetValue("Lucern.PDF", "", RegistryValueKind.String);
+            }
+            using (RegistryKey cap = Registry.CurrentUser.CreateSubKey(RegAppCapabilities))
+            {
+                cap.SetValue("ApplicationName", "Lucern", RegistryValueKind.String);
+                cap.SetValue("ApplicationDescription", "Lucern · 澄灯 — 本地 AI 学习书桌与 PDF 伴读工作台", RegistryValueKind.String);
+            }
+            using (RegistryKey assoc = Registry.CurrentUser.CreateSubKey(RegAppCapabilities + @"\FileAssociations"))
+            {
+                assoc.SetValue(".pdf", "Lucern.PDF", RegistryValueKind.String);
+            }
+            using (RegistryKey regApps = Registry.CurrentUser.CreateSubKey(RegRegisteredApps))
+            {
+                regApps.SetValue("Lucern", RegAppCapabilities, RegistryValueKind.String);
+            }
+            using (RegistryKey appExe = Registry.CurrentUser.CreateSubKey(RegApplicationsExe))
+            {
+                appExe.SetValue("FriendlyAppName", "Lucern", RegistryValueKind.String);
+            }
+            using (RegistryKey appSup = Registry.CurrentUser.CreateSubKey(RegApplicationsExe + @"\SupportedTypes"))
+            {
+                appSup.SetValue(".pdf", "", RegistryValueKind.String);
+            }
+            using (RegistryKey appCmd = Registry.CurrentUser.CreateSubKey(RegApplicationsExe + @"\shell\open\command"))
+            {
+                appCmd.SetValue("", "\"" + exePath + "\" \"%1\"", RegistryValueKind.String);
+            }
+        }
+
+        private static void ClearPdfAssociationEntries()
+        {
+            try { Registry.CurrentUser.DeleteSubKeyTree(RegPdfProgId, false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(RegAppCapabilities, false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(RegApplicationsExe, false); } catch { }
+            try
+            {
+                using (RegistryKey openWith = Registry.CurrentUser.OpenSubKey(RegPdfExtOpenWith, true))
+                {
+                    if (openWith != null) openWith.DeleteValue("Lucern.PDF", false);
+                }
+            }
+            catch { }
+            try
+            {
+                using (RegistryKey regApps = Registry.CurrentUser.OpenSubKey(RegRegisteredApps, true))
+                {
+                    if (regApps != null) regApps.DeleteValue("Lucern", false);
+                }
+            }
+            catch { }
+        }
+
+        private static void WriteRegistryEntries(string installDir, string version, bool registerPdfAssociation)
         {
             string exePath = Path.Combine(installDir, ExeName);
             string uninstPath = Path.Combine(installDir, UninstallerName);
@@ -473,6 +560,14 @@ namespace Lucern.Setup
             {
                 cmd.SetValue("", "\"" + exePath + "\" \"%1\"", RegistryValueKind.String);
             }
+
+            if (registerPdfAssociation)
+                WritePdfAssociationEntries(exePath);
+            else
+                ClearPdfAssociationEntries();
+
+            try { NativeMethods.SHChangeNotify(NativeMethods.SHCNE_ASSOCCHANGED, NativeMethods.SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero); }
+            catch { }
         }
 
         private static List<string> ParseTopLevelEntries(string stageDir)
@@ -761,7 +856,7 @@ namespace Lucern.Setup
                         string dkPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
                         CreateShortcut(dkPath, exePath, installDir, "Lucern · 澄灯");
                     }
-                    WriteRegistryEntries(installDir, version);
+                    WriteRegistryEntries(installDir, version, opts.RegisterPdfAssociation);
                 }
                 catch (Exception ex)
                 {
@@ -865,6 +960,7 @@ namespace Lucern.Setup
 
         private TextBox _pathBox;
         private CheckBox _desktopCb;
+        private CheckBox _pdfAssocCb;
 
         private Image _carouselImg;
         private TextBlock _slideKicker;
@@ -1270,7 +1366,7 @@ namespace Lucern.Setup
                 Foreground = BrushOf("#61574C"),
                 TextWrapping = TextWrapping.Wrap,
                 LineHeight = 19,
-                Margin = new Thickness(0, 0, 0, 22)
+                Margin = new Thickness(0, 0, 0, 16)
             });
 
             Button installBtn = MakePrimaryButton("一键安装 Lucern · 约 15 秒", double.NaN, 44);
@@ -1289,7 +1385,7 @@ namespace Lucern.Setup
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(9),
                 Padding = new Thickness(10, 6, 8, 6),
-                Margin = new Thickness(0, 0, 0, 10)
+                Margin = new Thickness(0, 0, 0, 8)
             };
             DockPanel pathDock = new DockPanel();
             Button browseBtn = new Button
@@ -1342,6 +1438,17 @@ namespace Lucern.Setup
                 VerticalAlignment = VerticalAlignment.Center
             });
             bottomBox.Children.Add(metaRow);
+
+            _pdfAssocCb = new CheckBox
+            {
+                Content = "注册 .pdf「打开方式 → Lucern」（保留原有默认阅读器）",
+                IsChecked = _opts.RegisterPdfAssociation,
+                FontSize = 11.2,
+                Foreground = BrushOf("#5F554A"),
+                Margin = new Thickness(0, 5, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            bottomBox.Children.Add(_pdfAssocCb);
 
             Grid.SetRow(bottomBox, 1);
             leftGrid.Children.Add(bottomBox);
@@ -1841,6 +1948,7 @@ namespace Lucern.Setup
         {
             _opts.InstallDir = _installDir;
             _opts.CreateDesktopShortcut = (_desktopCb.IsChecked == true);
+            _opts.RegisterPdfAssociation = (_pdfAssocCb.IsChecked == true);
             ShowState(2);
             SetProgress(2, "正在校验安装环境与安装包完整性...");
 
@@ -1917,6 +2025,8 @@ namespace Lucern.Setup
                     opts.UpdateMode = true;
                 else if (string.Equals(raw, "/AUTOSTART", StringComparison.OrdinalIgnoreCase))
                     opts.AutoStart = true;
+                else if (string.Equals(raw, "/NOPDF", StringComparison.OrdinalIgnoreCase))
+                    opts.RegisterPdfAssociation = false;
                 else if (raw.StartsWith("/D=", StringComparison.OrdinalIgnoreCase) && !dMatch.Success)
                 {
                     string v = raw.Substring(3).Trim().Trim('"');

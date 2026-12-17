@@ -1,10 +1,29 @@
 import { app, BrowserWindow, dialog, Menu, Tray } from 'electron';
 import { performance } from 'node:perf_hooks';
+import { buildTrayMenuTemplate, formatTrayTooltip } from './tray-quick-review.mjs';
+
+export { buildTrayMenuTemplate };
 
 /** Window close asks once. Explicit Quit (including the tray) uses the host's shutdown path. */
 export function attachCloseChoices(
   window,
-  { icon, label, isQuitting, onError, appearance, showPanel, onHideToTray, onReopen, getVisibilityTargets },
+  {
+    icon,
+    label,
+    isQuitting,
+    onError,
+    appearance,
+    showPanel,
+    onHideToTray,
+    onReopen,
+    getVisibilityTargets,
+    getLanguage = () => 'zh',
+    getQuickReviewState = () => null,
+    getCaptureShortcutLabel = () => '',
+    onOpenQuickReview,
+    onTriggerCapture,
+    onOpenPopout,
+  },
 ) {
   let tray;
   let activePanel;
@@ -56,14 +75,38 @@ export function attachCloseChoices(
     onReopen?.(payload);
   }
 
+  function currentTrayTemplate() {
+    const quickState = typeof getQuickReviewState === 'function' ? getQuickReviewState() : null;
+    const lang = typeof getLanguage === 'function' ? getLanguage() : 'zh';
+    const shortcutLabel = typeof getCaptureShortcutLabel === 'function' ? getCaptureShortcutLabel() : '';
+    return buildTrayMenuTemplate({
+      label,
+      language: lang,
+      quickReviewState: quickState,
+      captureShortcutLabel: shortcutLabel,
+      onOpenQuickReview: typeof onOpenQuickReview === 'function'
+        ? (route) => {
+            reopen();
+            onOpenQuickReview(route);
+          }
+        : undefined,
+      onTriggerCapture: typeof onTriggerCapture === 'function' ? () => onTriggerCapture() : undefined,
+      onOpenPopout: typeof onOpenPopout === 'function'
+        ? () => {
+            onOpenPopout();
+          }
+        : undefined,
+      onReopen: reopen,
+      onQuit: () => app.quit(),
+    });
+  }
+
   function refresh() {
     if (!tray) return;
-    tray.setToolTip('Lucern · 澄灯');
-    tray.setContextMenu(Menu.buildFromTemplate([
-      { label: label('openDesktop'), click: reopen },
-      { type: 'separator' },
-      { label: label('quitFully'), click: () => app.quit() },
-    ]));
+    const quickState = typeof getQuickReviewState === 'function' ? getQuickReviewState() : null;
+    const lang = typeof getLanguage === 'function' ? getLanguage() : 'zh';
+    tray.setToolTip(formatTrayTooltip(quickState?.dueCount ?? 0, lang));
+    tray.setContextMenu(Menu.buildFromTemplate(currentTrayTemplate()));
   }
 
   function keepRunning() {
@@ -119,6 +162,7 @@ export function attachCloseChoices(
   return {
     reopen,
     refresh,
+    getTrayTemplate: currentTrayTemplate,
     getLastReopenDurationMs: () => lastReopenDurationMs,
     dispose() {
       // ADR-A2 §0 Trap #2: destroy any active modal close-panel so --quit-if-running never stalls!

@@ -8,6 +8,7 @@ const chromeInfo = chromeArgs.length === 1
   : null;
 const platform = chromeInfo?.[1] ?? process.platform;
 const hasTitleBarOverlay = chromeInfo?.[2] === 'true';
+const isPopout = (process.argv ?? []).includes('--lucern-popout=true');
 
 const visibilityListeners = new Set();
 let hiddenSince = 0;
@@ -98,6 +99,53 @@ contextBridge.exposeInMainWorld('desktop',Object.freeze({
   backup:(action,ticket,profile)=>ipcRenderer.invoke('desktop:backup',action,ticket,profile),
   pickDirectory:title=>ipcRenderer.invoke('desktop:pick-directory',title),
   pickFile:options=>ipcRenderer.invoke('desktop:pick-file',options),
+}));
+
+contextBridge.exposeInMainWorld('lucernDesktop', Object.freeze({
+  platform,
+  hasTitleBarOverlay,
+  isPopout,
+  // Secondary-screen Pop-out window control
+  openPopout: targetPath => ipcRenderer.invoke('desktop:popout-open', targetPath),
+  focusPopout: id => ipcRenderer.invoke('desktop:popout-focus', id),
+  mergePopouts: () => ipcRenderer.invoke('desktop:popout-merge-all'),
+  listPopouts: () => ipcRenderer.invoke('desktop:popout-list'),
+  // Global screenshot capture & shortcut management
+  triggerCapture: () => ipcRenderer.invoke('desktop:capture-trigger'),
+  getCaptureShortcut: () => ipcRenderer.invoke('desktop:capture-shortcut-get'),
+  setCaptureShortcut: accelerator => ipcRenderer.invoke('desktop:capture-shortcut-set', accelerator),
+  onShortcutConflict: callback => {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('desktop:shortcut-conflict', handler);
+    return () => ipcRenderer.removeListener('desktop:shortcut-conflict', handler);
+  },
+  onCaptureHandoff: callback => {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('desktop:capture-handoff', handler);
+    return () => ipcRenderer.removeListener('desktop:capture-handoff', handler);
+  },
+  consumePendingCapture: () => ipcRenderer.invoke('desktop:capture-consume-pending'),
+  // Native .pdf file association handoff
+  onPdfOpen: callback => {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('desktop:pdf-handoff', handler);
+    return () => ipcRenderer.removeListener('desktop:pdf-handoff', handler);
+  },
+  consumePendingPdf: () => ipcRenderer.invoke('desktop:pdf-consume-pending'),
+  // Upstream #3652 guarded workspace file operations
+  openWorkspacePath: targetPath => ipcRenderer.invoke('desktop:open-workspace-path', targetPath),
+  showItemInFolder: targetPath => ipcRenderer.invoke('desktop:show-in-folder', targetPath),
+  // Tray quick review & route navigation
+  getTrayReviewState: () => ipcRenderer.invoke('desktop:tray-review-state'),
+  onNavigateRoute: callback => {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, route) => { if (typeof route === 'string') callback(route); };
+    ipcRenderer.on('desktop:navigate-route', handler);
+    return () => ipcRenderer.removeListener('desktop:navigate-route', handler);
+  },
 }));
 
 

@@ -1,0 +1,372 @@
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import {
+  computeDisplayCaptureSize,
+  computeFloatingWidgetBounds,
+  computePhysicalCropRect,
+  computeVirtualDesktopBounds,
+  mapVirtualSelectionToDisplay,
+} from '../src/capture-geometry.mjs';
+import { createCaptureManager } from '../src/capture-manager.mjs';
+import {
+  LATEX_DELIMITER_MODES,
+  extractCoreLatex,
+  formatLatexWithDelimiter,
+  parseBtwSsePayload,
+  recognizeCapturedImage,
+} from '../src/capture-ocr.mjs';
+import {
+  DEFAULT_CAPTURE_SHORTCUT,
+  createCaptureShortcutManager,
+  formatShortcutLabel,
+  normalizeCaptureAccelerator,
+} from '../src/capture-shortcut.mjs';
+
+test('capture-shortcut normalizes valid accelerators, rejects bare keys, detects conflicts, and persists rebindings with rollback', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-shortcut-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const configFile = path.join(dir, 'desktop-os-config.json');
+
+  assert.equal(normalizeCaptureAccelerator('ctrl+alt+s'), 'CommandOrControl+Alt+S');
+  assert.equal(normalizeCaptureAccelerator('Shift+Ctrl+F9'), 'CommandOrControl+Shift+F9');
+  assert.equal(normalizeCaptureAccelerator(''), '');
+  assert.equal(normalizeCaptureAccelerator('S'), null);
+  assert.equal(normalizeCaptureAccelerator('Escape'), null);
+  assert.equal(normalizeCaptureAccelerator('Ctrl+A+B'), null);
+  assert.equal(formatShortcutLabel('CommandOrControl+Alt+S', 'win32'), 'Ctrl+Alt+S');
+  assert.equal(formatShortcutLabel('CommandOrControl+Alt+S', 'darwin'), '⌘⌥S');
+
+  // Mock Electron globalShortcut where CommandOrControl+Alt+S is occupied by another OS app
+  const registered = new Map();
+  const occupied = new Set([DEFAULT_CAPTURE_SHORTCUT]);
+  const conflicts = [];
+  let triggers = 0;
+
+  const mockGlobalShortcut = {
+    isRegistered: acc => registered.has(acc) || occupied.has(acc),
+    register: (acc, fn) => {
+      if (occupied.has(acc)) return false;
+      registered.set(acc, fn);
+      return true;
+    },
+    unregister: acc => {
+      registered.delete(acc);
+    },
+  };
+
+  const mgr = createCaptureShortcutManager({
+    globalShortcut: mockGlobalShortcut,
+    configFile,
+    platform: 'win32',
+    onTrigger: () => { triggers += 1; },
+    onConflict: detail => conflicts.push(detail),
+  });
+
+  // Initial default conflicts -> must NOT crash, must report conflict + suggestions
+  const initState = await mgr.init();
+  assert.equal(initState.registered, false);
+  assert.equal(initState.conflict, true);
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0].accelerator, DEFAULT_CAPTURE_SHORTCUT);
+  assert.ok(conflicts[0].suggestions.length >= 2);
+
+  // Rebind to available shortcut -> succeeds, triggers callback, persists to JSON
+  const rebindOk = await mgr.setShortcut('Ctrl+Shift+S');
+  assert.equal(rebindOk.ok, true);
+  assert.equal(rebindOk.registered, true);
+  assert.equal(rebindOk.conflict, false);
+  assert.equal(rebindOk.displayLabel, 'Ctrl+Shift+S');
+  registered.get('CommandOrControl+Shift+S')();
+  assert.equal(triggers, 1);
+
+  const persisted = JSON.parse(await readFile(configFile, 'utf8'));
+  assert.equal(persisted.captureShortcut, 'CommandOrControl+Shift+S');
+
+  // Rebinding to an occupied shortcut fails cleanly and rolls back to previous working shortcut
+  occupied.add('Alt+Shift+S');
+  const rebindConflict = await mgr.setShortcut('Alt+Shift+S');
+  assert.equal(rebindConflict.ok, false);
+  assert.equal(rebindConflict.error, 'shortcut_conflict');
+  assert.equal(registered.has('CommandOrControl+Shift+S'), true);
+  assert.equal(mgr.status().accelerator, 'CommandOrControl+Shift+S');
+
+  // Disable shortcut cleanly and verify persistence
+  const disabled = await mgr.setShortcut('');
+  assert.equal(disabled.ok, true);
+  assert.equal(disabled.enabled, false);
+  assert.equal(registered.size, 0);
+
+  mgr.dispose();
+});
+
+test('capture-geometry computes exact physical crop rects across 100%, 125%, 150%, 200% multi-monitor DPI scales', () => {
+  const displays = [
+    { id: 1, bounds: { x: -1536, y: 0, width: 1536, height: 864 }, workArea: { x: -1536, y: 0, width: 1536, height: 824 }, scaleFactor: 1.25 },
+    { id: 2, bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1040 }, scaleFactor: 1.0 },
+    { id: 3, bounds: { x: 1920, y: 0, width: 1280, height: 720 }, workArea: { x: 1920, y: 0, width: 1280, height: 680 }, scaleFactor: 1.5 },
+    { id: 4, bounds: { x: 3200, y: 0, width: 1920, height: 1080 }, workArea: { x: 3200, y: 0, width: 1920, height: 1040 }, scaleFactor: 2.0 },
+  ];
+
+  const vBounds = computeVirtualDesktopBounds(displays);
+  assert.deepEqual(vBounds, { x: -1536, y: 0, width: 6656, height: 1080 });
+
+  for (const display of displays) {
+    const capSize = computeDisplayCaptureSize(display);
+    assert.equal(capSize.width, Math.round(display.bounds.width * display.scaleFactor));
+    assert.equal(capSize.height, Math.round(display.bounds.height * display.scaleFactor));
+
+    const crop = computePhysicalCropRect(
+      { x: 100, y: 80, width: 200, height: 120 },
+      display,
+      { width: capSize.width, height: capSize.height },
+    );
+    assert.equal(crop.x, Math.round(100 * display.scaleFactor));
+    assert.equal(crop.y, Math.round(80 * display.scaleFactor));
+    assert.equal(crop.width, Math.round(200 * display.scaleFactor));
+    assert.equal(crop.height, Math.round(120 * display.scaleFactor));
+  }
+
+  // Reverse drag and tiny accidental click rejection
+  const reverseCrop = computePhysicalCropRect(
+    { startX: 300, startY: 200, endX: 100, endY: 80 },
+    displays[3],
+    { width: 3840, height: 2160 },
+  );
+  assert.deepEqual({ x: reverseCrop.x, y: reverseCrop.y, width: reverseCrop.width, height: reverseCrop.height }, {
+    x: 200, y: 160, width: 400, height: 240,
+  });
+  assert.equal(computePhysicalCropRect({ x: 10, y: 10, width: 3, height: 3 }, displays[1]), null);
+
+  // Negative coordinate secondary display virtual mapping
+  const mapped = mapVirtualSelectionToDisplay({ x: -1000, y: 100, width: 300, height: 200 }, displays);
+  assert.equal(mapped.display.id, 1);
+  assert.deepEqual(mapped.localRect, { x: 536, y: 100, width: 300, height: 200 });
+
+  // Floating result widget never clips past bottom-right workArea edge
+  const widget = computeFloatingWidgetBounds({ x: 1850, y: 980, width: 60, height: 50 }, displays[1], { width: 440, height: 348 });
+  assert.ok(widget.x + widget.width <= displays[1].workArea.width - 12);
+  assert.ok(widget.y >= 12 && widget.y + widget.height <= displays[1].workArea.height - 12);
+});
+
+test('capture-ocr formats 4 LaTeX delimiter modes, parses SSE OCR responses, and degrades gracefully offline', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-ocr-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+
+  assert.equal(extractCoreLatex('```latex\n$$\\int_0^1 x^2\\,dx = \\frac{1}{3}$$\n```'), '\\int_0^1 x^2\\,dx = \\frac{1}{3}');
+  assert.equal(LATEX_DELIMITER_MODES.length, 4);
+  assert.equal(formatLatexWithDelimiter('E = mc^2', 'inline-dollar'), '$E = mc^2$');
+  assert.equal(formatLatexWithDelimiter('E = mc^2', 'block-dollar'), '$$E = mc^2$$');
+  assert.equal(formatLatexWithDelimiter('E = mc^2', 'inline-paren'), '\\(E = mc^2\\)');
+  assert.equal(formatLatexWithDelimiter('E = mc^2', 'block-bracket'), '\\[E = mc^2\\]');
+
+  const sseSample = [
+    'event: delta',
+    'data: {"text":"$$\\\\nabla \\\\cdot E = "}',
+    '',
+    'event: delta',
+    'data: {"text":"\\\\frac{\\\\rho}{\\\\varepsilon_0}$$"}',
+    '',
+    'event: done',
+    'data: {"status":"ok","answer":"$$\\\\nabla \\\\cdot E = \\\\frac{\\\\rho}{\\\\varepsilon_0}$$"}',
+    '',
+  ].join('\n');
+  const parsed = parseBtwSsePayload(sseSample);
+  assert.equal(parsed.donePayload.status, 'ok');
+
+  const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x01]);
+
+  // 1. Successful OCR recognition via mocked local backend SSE
+  const ocrOk = await recognizeCapturedImage({
+    pngBuffer: pngBytes,
+    backendOrigin: 'http://127.0.0.1:8001',
+    runtimeHome: dir,
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => sseSample }),
+  });
+  assert.equal(ocrOk.ok, true);
+  assert.equal(ocrOk.fallback, false);
+  assert.equal(ocrOk.coreLatex, '\\nabla \\cdot E = \\frac{\\rho}{\\varepsilon_0}');
+  assert.equal(ocrOk.latex, '$\\nabla \\cdot E = \\frac{\\rho}{\\varepsilon_0}$');
+  assert.ok(ocrOk.savedPath);
+  assert.ok((await stat(ocrOk.savedPath)).size === pngBytes.length);
+
+  // 2. Unconfigured LLM graceful fallback
+  const noLlm = await recognizeCapturedImage({
+    pngBuffer: pngBytes,
+    backendOrigin: 'http://127.0.0.1:8001',
+    runtimeHome: dir,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      text: async () => 'event: done\ndata: {"status":"no_llm_configured","answer":""}\n\n',
+    }),
+  });
+  assert.equal(noLlm.ok, false);
+  assert.equal(noLlm.fallback, true);
+  assert.equal(noLlm.reason, 'no_llm_configured');
+  assert.ok(noLlm.savedPath);
+
+  // 3. Offline / network failure graceful fallback (never throws)
+  const offline = await recognizeCapturedImage({
+    pngBuffer: pngBytes,
+    backendOrigin: 'http://127.0.0.1:8001',
+    runtimeHome: dir,
+    fetchImpl: async () => { throw new Error('ECONNREFUSED'); },
+  });
+  assert.equal(offline.ok, false);
+  assert.equal(offline.fallback, true);
+  assert.equal(offline.reason, 'backend_offline');
+  assert.ok(offline.savedPath);
+});
+
+test('capture-manager creates on-demand windows, releases nativeImage buffers immediately, auto-copies LaTeX, and respects pin/blur/handoff', async () => {
+  const createdWindows = [];
+  const ipcListeners = new Map();
+  const ipcHandlers = new Map();
+  let clipboardText = '';
+  let mainFocusCount = 0;
+  const mainNavigated = [];
+  const mainSent = [];
+  const fakePng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+
+  class MockBrowserWindow extends EventEmitter {
+    constructor(opts) {
+      super();
+      this.opts = opts;
+      this.destroyed = false;
+      this.sent = [];
+      this.webContents = {
+        send: (ch, payload) => this.sent.push({ ch, payload }),
+        setWindowOpenHandler: () => {},
+        isDestroyed: () => this.destroyed,
+      };
+      createdWindows.push(this);
+    }
+    setMenu() {}
+    setAlwaysOnTop() {}
+    async loadFile() {}
+    show() {}
+    focus() {}
+    isDestroyed() { return this.destroyed; }
+    destroy() {
+      if (this.destroyed) return;
+      this.destroyed = true;
+      this.emit('closed');
+    }
+  }
+
+  const mockIpcMain = {
+    on: (ch, fn) => ipcListeners.set(ch, fn),
+    handle: (ch, fn) => ipcHandlers.set(ch, fn),
+  };
+
+  let lastCropRect = null;
+  const mockThumbnail = {
+    getSize: () => ({ width: 2400, height: 1350 }),
+    toDataURL: () => 'data:image/png;base64,AA==',
+    crop: rect => {
+      lastCropRect = rect;
+      return { toPNG: () => fakePng };
+    },
+  };
+
+  const mgr = createCaptureManager({
+    BrowserWindow: MockBrowserWindow,
+    screen: {
+      getAllDisplays: () => [{ id: 10, bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1040 }, scaleFactor: 1.25 }],
+      getCursorScreenPoint: () => ({ x: 100, y: 100 }),
+      getDisplayNearestPoint: () => ({ id: 10 }),
+    },
+    desktopCapturer: {
+      getSources: async () => [{ display_id: '10', thumbnail: mockThumbnail }],
+    },
+    clipboard: {
+      writeText: text => { clipboardText = text; },
+      writeImage: () => {},
+    },
+    nativeImage: { createFromBuffer: buf => ({ buf }) },
+    ipcMain: mockIpcMain,
+    getTargetWebContents: () => ({ isDestroyed: () => false, send: (ch, p) => mainSent.push({ ch, p }) }),
+    focusMainWindow: () => { mainFocusCount += 1; },
+    navigateMainWindow: route => mainNavigated.push(route),
+    recognizeFn: async () => ({
+      ok: true,
+      mode: 'ocr',
+      fallback: false,
+      coreLatex: 'a^2 + b^2 = c^2',
+      latex: '$a^2 + b^2 = c^2$',
+      savedPath: 'D:\\workspace\\captures\\snip.png',
+    }),
+  });
+
+  // Idle baseline: zero windows, zero retained buffers
+  assert.deepEqual(mgr.stats(), {
+    active: false,
+    overlayWindowCount: 0,
+    hasResultWindow: false,
+    retainedScreenCaptureCount: 0,
+    retainedPngBytes: 0,
+    pinned: false,
+  });
+
+  // Start capture -> 1 overlay created
+  const started = await mgr.startCapture();
+  assert.equal(started.ok, true);
+  assert.equal(mgr.stats().overlayWindowCount, 1);
+  const overlayWin = createdWindows[0];
+
+  // Simulate drag selection -> overlay destroyed & full-screen nativeImage released immediately!
+  await mgr.handleSelectionPayload({ displayId: 10, rect: { x: 100, y: 80, width: 200, height: 100 } });
+  assert.equal(overlayWin.isDestroyed(), true);
+  assert.equal(mgr.stats().overlayWindowCount, 0);
+  assert.equal(mgr.stats().retainedScreenCaptureCount, 0);
+  assert.equal(mgr.stats().hasResultWindow, true);
+  assert.deepEqual({ x: lastCropRect.x, y: lastCropRect.y, width: lastCropRect.width, height: lastCropRect.height }, {
+    x: 125, y: 100, width: 250, height: 125,
+  });
+  // Auto-copied on OCR success!
+  assert.equal(clipboardText, '$a^2 + b^2 = c^2$');
+
+  const resultWin = createdWindows[1];
+  const doneMsg = resultWin.sent.find(m => m.ch === 'capture-result:update' && m.payload.phase === 'done');
+  assert.equal(doneMsg.payload.autoCopied, true);
+  assert.equal(doneMsg.payload.formattedByMode['block-bracket'], '\\[a^2 + b^2 = c^2\\]');
+
+  // Pin prevents blur auto-dismiss
+  await ipcHandlers.get('capture-result:pin')({ sender: resultWin.webContents }, true);
+  assert.equal(mgr.stats().pinned, true);
+  resultWin.emit('blur');
+  await new Promise(r => setTimeout(r, 160));
+  assert.equal(resultWin.isDestroyed(), false);
+
+  // Send to Lucern focuses main window, navigates /chat, destroys result widget, and frees PNG buffer!
+  const sendRes = await ipcHandlers.get('capture-result:send-to-lucern')(
+    { sender: resultWin.webContents },
+    { latex: '$$a^2 + b^2 = c^2$$', coreLatex: 'a^2 + b^2 = c^2', delimiterMode: 'block-dollar', fallback: false },
+  );
+  assert.equal(sendRes.ok, true);
+  assert.equal(mainFocusCount, 1);
+  assert.deepEqual(mainNavigated, ['/chat']);
+  assert.equal(mainSent[0].ch, 'desktop:capture-handoff');
+  assert.equal(resultWin.isDestroyed(), true);
+  assert.equal(mgr.stats().retainedPngBytes, 0);
+  assert.equal(mgr.consumePendingHandoff().latex, '$$a^2 + b^2 = c^2$$');
+  assert.equal(mgr.consumePendingHandoff(), null);
+
+  mgr.dispose();
+});
+
+test('idle desktop-os controllers stay far below the 25 MB memory redline', () => {
+  const heapBefore = process.memoryUsage().heapUsed;
+  const shortcutMgr = createCaptureShortcutManager({ globalShortcut: { register: () => true, unregister: () => {}, isRegistered: () => false } });
+  const captureMgr = createCaptureManager({});
+  const heapDeltaMb = (process.memoryUsage().heapUsed - heapBefore) / (1024 * 1024);
+  assert.ok(heapDeltaMb < 25, `Expected idle heap increment < 25 MB, measured ${heapDeltaMb.toFixed(2)} MB`);
+  assert.equal(captureMgr.stats().overlayWindowCount, 0);
+  assert.equal(captureMgr.stats().retainedPngBytes, 0);
+  shortcutMgr.dispose();
+  captureMgr.dispose();
+});

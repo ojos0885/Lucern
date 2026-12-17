@@ -182,10 +182,6 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
 
-      - name: Install the Windows installer toolchain
-        if: runner.os == 'Windows'
-        run: choco install nsis --yes --no-progress
-
       - name: Check and test the shell
         run: npm ci && npm run check && npm test
 
@@ -237,6 +233,7 @@ jobs:
       - name: Package
         env:
           APPLE_SIGNING_IDENTITY: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          LUCERN_SIGNPATH_PREPARE_INNER: ${{ runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true' && '1' || '' }}
         run: npm run package -- --target ${{ matrix.target }}
 
       - name: Assemble CycloneDX 1.5 SBOM
@@ -279,17 +276,47 @@ jobs:
           retention-days: 7
           path: dt-src/apps/desktop/out/notarization-*.json
 
-      - name: Upload unsigned Windows binaries for SignPath
+      # N6: Two-stage SignPath Authenticode coverage (skipped cleanly when SIGNPATH_API_TOKEN is unset):
+      # Stage 1 signs inner Lucern.exe + Uninstall Lucern.exe, repacks Portable.zip & Setup.exe,
+      # and Stage 2 signs the outer Setup.exe before refreshing SHA256SUMS.txt.
+      - name: Upload unsigned inner Windows binaries for SignPath
+        id: signpath_inner_input
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-inner-${{ github.run_id }}
+          retention-days: 1
+          path: |
+            dt-src/apps/desktop/out/signpath-inner/Lucern.exe
+            dt-src/apps/desktop/out/signpath-inner/Uninstall Lucern.exe
+
+      - name: Sign inner Windows binaries via SignPath Foundation
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: lucern
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.signpath_inner_input.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dt-src/apps/desktop/out/signed-inner
+
+      - name: Repack Portable.zip and Setup.exe with signed inner binaries
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        run: node scripts/repack-signed-windows.mjs --signed-dir out/signed-inner --meta out/signpath-inner/repack-meta.json
+
+      - name: Upload outer Windows installer for SignPath
         id: signpath_input
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: windows-unsigned-${{ github.run_id }}
+          name: windows-unsigned-setup-${{ github.run_id }}
           retention-days: 1
           path: |
             dt-src/apps/desktop/out/*-Setup.exe
 
-      - name: Sign Windows installer via SignPath Foundation
+      - name: Sign outer Windows installer via SignPath Foundation
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
         uses: signpath/github-action-submit-signing-request@v1
         with:

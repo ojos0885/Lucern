@@ -67,6 +67,10 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
   };
   const prevInstallDir = regRead('HKCU\\Software\\Lucern', 'InstallDir');
   const prevSchemeCmd = regRead('HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '');
+  const prevPdfDefault = regRead('HKCU\\Software\\Classes\\.pdf', '');
+  const prevPdfOpenWith = regRead('HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', 'Lucern.PDF');
+  const prevPdfCmd = regRead('HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', '');
+  const prevRegApp = regRead('HKCU\\Software\\RegisteredApplications', 'Lucern');
   const desktopLnk = path.join(os.homedir(), 'Desktop', 'Lucern.lnk');
   const startMenuLnk = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Lucern.lnk');
   const prevDesktopLnk = (await pathExists(desktopLnk)) ? await readFile(desktopLnk) : null;
@@ -150,6 +154,12 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
     assert.equal(regRead('HKCU\\Software\\Lucern', 'InstallDir'), installDir);
     assert.equal(regRead('HKCU\\Software\\Classes\\lucern\\shell\\open\\command', ''), `"${path.join(installDir, 'Lucern.exe')}" "%1"`);
+    // Verify non-hijacking user-level .pdf association (ProgID + OpenWithProgids + Capabilities)
+    assert.equal(regRead('HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', ''), `"${path.join(installDir, 'Lucern.exe')}" "%1"`);
+    assert.notEqual(regRead('HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', 'Lucern.PDF'), null);
+    assert.equal(regRead('HKCU\\Software\\Lucern\\Capabilities\\FileAssociations', '.pdf'), 'Lucern.PDF');
+    assert.equal(regRead('HKCU\\Software\\RegisteredApplications', 'Lucern'), 'Software\\Lucern\\Capabilities');
+    assert.equal(regRead('HKCU\\Software\\Classes\\.pdf', ''), prevPdfDefault, 'must never hijack existing default .pdf handler');
 
     // 2. Fresh install into non-registered colliding directory must refuse with exit code 2
     await mkdir(collisionDir, { recursive: true });
@@ -175,6 +185,11 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     assert.equal(await pathExists(path.join(installDir, 'resources')), false);
     assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
     assert.equal(regRead('HKCU\\Software\\Lucern', 'InstallDir'), null);
+    assert.equal(regRead('HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', ''), null);
+    assert.equal(regRead('HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', 'Lucern.PDF'), null);
+    assert.equal(regRead('HKCU\\Software\\RegisteredApplications', 'Lucern'), null);
+    assert.equal(regRead('HKCU\\Software\\Classes\\Applications\\Lucern.exe\\shell\\open\\command', ''), null);
+    assert.equal(regRead('HKCU\\Software\\Classes\\.pdf', ''), prevPdfDefault);
     assert.equal(await pathExists(path.join(fakeLucernRoot, 'runtimes')), false);
     assert.equal(await pathExists(path.join(fakeLucernRoot, 'cache')), false);
     assert.equal(await pathExists(wsSettings), true);
@@ -194,6 +209,21 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     if (prevSchemeCmd) {
       try {
         execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '/ve', '/t', 'REG_SZ', '/d', prevSchemeCmd, '/f'], { stdio: 'ignore' });
+      } catch { /* ignore */ }
+    }
+    if (prevPdfCmd) {
+      try {
+        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', '/ve', '/t', 'REG_SZ', '/d', prevPdfCmd, '/f'], { stdio: 'ignore' });
+      } catch { /* ignore */ }
+    }
+    if (prevPdfOpenWith !== null) {
+      try {
+        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', '/v', 'Lucern.PDF', '/t', 'REG_SZ', '/d', prevPdfOpenWith, '/f'], { stdio: 'ignore' });
+      } catch { /* ignore */ }
+    }
+    if (prevRegApp) {
+      try {
+        execFileSync('reg.exe', ['add', 'HKCU\\Software\\RegisteredApplications', '/v', 'Lucern', '/t', 'REG_SZ', '/d', prevRegApp, '/f'], { stdio: 'ignore' });
       } catch { /* ignore */ }
     }
   }

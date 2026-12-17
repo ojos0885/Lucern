@@ -52,6 +52,10 @@ try {
     if (!(Test-Path -LiteralPath $schemeRegPath)) { throw 'Missing HKCU\Software\Classes\lucern URI registration' }
     $schemeCmd = (Get-ItemProperty -LiteralPath "$schemeRegPath\shell\open\command" -ErrorAction Stop).'(default)'
     if ($schemeCmd -notmatch [regex]::Escape($exe)) { throw "HKCU\Software\Classes\lucern command does not point to ${exe}: $schemeCmd" }
+    $pdfProgIdPath = 'Registry::HKEY_CURRENT_USER\Software\Classes\Lucern.PDF'
+    if (!(Test-Path -LiteralPath $pdfProgIdPath)) { throw 'Missing HKCU\Software\Classes\Lucern.PDF file association' }
+    $pdfCmd = (Get-ItemProperty -LiteralPath "$pdfProgIdPath\shell\open\command" -ErrorAction Stop).'(default)'
+    if ($pdfCmd -notmatch [regex]::Escape($exe)) { throw "HKCU\Software\Classes\Lucern.PDF command does not point to ${exe}: $pdfCmd" }
     $legalSource = (Resolve-Path "$desktop/../..").Path
     foreach ($name in @('LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md')) {
         $expected = (Get-FileHash -LiteralPath (Join-Path $legalSource $name)).Hash
@@ -204,6 +208,7 @@ print("PURE_MATH_OK")
     while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
     if (Test-Path $exe) { throw 'Uninstall left the app executable behind' }
     if (Test-Path -LiteralPath $schemeRegPath) { throw 'Uninstall left HKCU\Software\Classes\lucern behind' }
+    if (Test-Path -LiteralPath $pdfProgIdPath) { throw 'Uninstall left HKCU\Software\Classes\Lucern.PDF behind' }
     foreach ($name in @('NOTICE', 'THIRD_PARTY_NOTICES.md')) {
         if (Test-Path -LiteralPath (Join-Path $install $name)) { throw "Uninstall left $name behind" }
     }

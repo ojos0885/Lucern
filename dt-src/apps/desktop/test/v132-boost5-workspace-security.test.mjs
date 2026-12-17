@@ -1,0 +1,204 @@
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { attachContextMenu, buildContextMenuTemplate } from '../src/context-menu.mjs';
+import { createPathPickerHandlers } from '../src/path-picker.mjs';
+import {
+  createWorkspaceFileGuard,
+  hasUnsafePathSyntax,
+  readRegisteredWorkspaceRoots,
+} from '../src/workspace-file-guard.mjs';
+
+test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots & approved PDFs, blocks traversal, symlinks, and executables', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-sec-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const runtimeHome = path.join(root, 'workspace');
+  const logsDir = path.join(root, 'logs');
+  const registeredWs = path.join(root, 'physics-workspace');
+  const outsideDir = path.join(root, 'outside-secret');
+
+  await mkdir(path.join(runtimeHome, 'data', 'user', 'workspaces'), { recursive: true });
+  await mkdir(logsDir, { recursive: true });
+  await mkdir(registeredWs, { recursive: true });
+  await mkdir(outsideDir, { recursive: true });
+
+  const safeNote = path.join(runtimeHome, 'note.md');
+  const safeLog = path.join(logsDir, 'runtime.log');
+  const registeredDoc = path.join(registeredWs, 'ch1.pdf');
+  const workspaceExe = path.join(runtimeHome, 'evil.exe');
+  const workspaceBat = path.join(runtimeHome, 'run.bat');
+  const outsideSecret = path.join(outsideDir, 'secret.txt');
+  const approvedPdf = path.join(outsideDir, 'textbook.pdf');
+
+  await writeFile(safeNote, '# Hello', 'utf8');
+  await writeFile(safeLog, 'log line', 'utf8');
+  await writeFile(registeredDoc, '%PDF-1.4\n', 'utf8');
+  await writeFile(workspaceExe, 'MZ', 'utf8');
+  await writeFile(workspaceBat, '@echo off', 'utf8');
+  await writeFile(outsideSecret, 'TOP SECRET', 'utf8');
+  await writeFile(approvedPdf, '%PDF-1.7\ncontent', 'utf8');
+  await writeFile(
+    path.join(runtimeHome, 'data', 'user', 'workspaces', 'registry.json'),
+    JSON.stringify({ workspaces: [{ workspace_id: 'phys', root_path: registeredWs }] }),
+    'utf8',
+  );
+
+  const dynamicRoots = readRegisteredWorkspaceRoots(runtimeHome);
+  assert.equal(dynamicRoots.length, 1);
+
+  const guard = createWorkspaceFileGuard({
+    allowedRoots: [runtimeHome, logsDir],
+    getDynamicRoots: () => readRegisteredWorkspaceRoots(runtimeHome),
+  });
+
+  const opened = [];
+  const shown = [];
+  const mockShell = {
+    openPath: async p => { opened.push(p); return ''; },
+    showItemInFolder: p => { shown.push(p); },
+  };
+
+  // Allowed targets inside runtimeHome, logsDir, and registered workspace
+  assert.equal((await guard.safeOpenPath(mockShell, runtimeHome)).ok, true);
+  assert.equal((await guard.safeOpenPath(mockShell, safeNote)).ok, true);
+  assert.equal((await guard.safeOpenPath(mockShell, safeLog)).ok, true);
+  assert.equal((await guard.safeOpenPath(mockShell, registeredDoc)).ok, true);
+  assert.equal(guard.safeShowItemInFolder(mockShell, safeNote).ok, true);
+  assert.equal(opened.length, 4);
+  assert.equal(shown.length, 1);
+
+  // Rejects outside path, traversal, null bytes, device paths, relative paths
+  assert.equal(hasUnsafePathSyntax('C:\\foo\\..\\bar'), true);
+  assert.equal(hasUnsafePathSyntax('\\\\.\\PhysicalDrive0'), true);
+  assert.equal(hasUnsafePathSyntax('C:\\foo\0.pdf'), true);
+  assert.equal((await guard.safeOpenPath(mockShell, outsideSecret)).reason, 'outside_allowed_workspace');
+  assert.equal((await guard.safeOpenPath(mockShell, `${runtimeHome}${path.sep}..${path.sep}outside-secret${path.sep}secret.txt`)).reason, 'unsafe_path_syntax');
+  assert.equal(guard.safeShowItemInFolder(mockShell, outsideSecret).reason, 'outside_allowed_workspace');
+
+  // Rejects executable files inside workspace for openPath
+  assert.equal((await guard.safeOpenPath(mockShell, workspaceExe)).reason, 'blocked_executable_extension');
+  assert.equal((await guard.safeOpenPath(mockShell, workspaceBat)).reason, 'blocked_executable_extension');
+
+  // Explicitly approved user-selected PDF becomes allowed; non-PDF stays blocked
+  assert.equal((await guard.safeOpenPath(mockShell, approvedPdf)).reason, 'outside_allowed_workspace');
+  assert.equal(guard.approveFile(approvedPdf), true);
+  assert.equal(guard.approveFile(outsideSecret), false);
+  assert.equal((await guard.safeOpenPath(mockShell, approvedPdf)).ok, true);
+  assert.equal(guard.safeShowItemInFolder(mockShell, approvedPdf).ok, true);
+
+  // Symlink / junction escape defense: a link inside runtimeHome pointing outside MUST be rejected!
+  const escapeLink = path.join(runtimeHome, 'escape-dir');
+  let symlinkCreated = false;
+  try {
+    await symlink(outsideDir, escapeLink, process.platform === 'win32' ? 'junction' : 'dir');
+    symlinkCreated = true;
+  } catch {
+    // Non-privileged environment where symlink creation is disallowed
+  }
+  if (symlinkCreated) {
+    const escapedTarget = path.join(escapeLink, 'secret.txt');
+    const res = await guard.safeOpenPath(mockShell, escapedTarget);
+    assert.equal(res.ok, false);
+    assert.equal(res.reason, 'outside_allowed_workspace');
+  }
+});
+
+test('Upstream #3652: path-picker hardens defaultPath, guards destroyed windows, and trusts pop-out main frames only', async () => {
+  const mainFrame = { url: 'http://127.0.0.1:3782/chat' };
+  const mainContent = { mainFrame };
+  const popoutFrame = { url: 'http://127.0.0.1:3782/learning/reading/doc-1' };
+  const popoutContent = { mainFrame: popoutFrame };
+  const seenDialogs = [];
+
+  const handlers = createPathPickerHandlers({
+    getWindow: () => ({ isDestroyed: () => true }), // destroyed window must degrade to undefined parent
+    getContent: () => mainContent,
+    getContentOrigin: () => 'http://127.0.0.1:3782',
+    isExtraTrustedWebContents: sender => sender === popoutContent,
+    validateDefaultPath: p => (p.startsWith('D:\\SafeWorkspace') ? { ok: true, path: p } : { ok: false }),
+    showOpenDialog: async (win, opts) => {
+      seenDialogs.push({ win, opts });
+      return { canceled: false, filePaths: ['D:\\SafeWorkspace\\book.pdf'] };
+    },
+  });
+
+  // Pop-out main frame is trusted; traversal defaultPath is stripped; destroyed win becomes undefined
+  const picked = await handlers.pickFile(
+    { sender: popoutContent, senderFrame: popoutFrame },
+    { title: 'Pick PDF', defaultPath: 'D:\\SafeWorkspace\\..\\Windows' },
+  );
+  assert.equal(picked, 'D:\\SafeWorkspace\\book.pdf');
+  assert.equal(seenDialogs[0].win, undefined);
+  assert.equal(seenDialogs[0].opts.defaultPath, undefined);
+
+  // Valid workspace defaultPath is forwarded
+  await handlers.pickDirectory(
+    { sender: mainContent, senderFrame: mainFrame },
+    { title: 'Pick Dir', defaultPath: 'D:\\SafeWorkspace' },
+  );
+  assert.equal(seenDialogs[1].opts.defaultPath, 'D:\\SafeWorkspace');
+
+  // Subframe inside pop-out is still rejected
+  await assert.rejects(
+    () => handlers.pickFile({ sender: popoutContent, senderFrame: { url: 'http://127.0.0.1:3782/sub' } }, {}),
+    /Untrusted desktop path picker caller/,
+  );
+});
+
+test('Upstream #3652: context-menu remains resilient on null/empty state, zero-width selections, partial editFlags, and local pop-out links', () => {
+  assert.deepEqual(buildContextMenuTemplate(null), []);
+  assert.deepEqual(buildContextMenuTemplate({ isEditable: false, selectionText: '\u200B\uFEFF  ' }), []);
+
+  // Partial editFlags with selection still enables Copy & Select All
+  const editable = buildContextMenuTemplate(
+    { isEditable: true, selectionText: 'formula', editFlags: {} },
+    { language: 'zh', hasClipboardText: () => false },
+  );
+  const byLabel = new Map(editable.filter(i => i.label).map(i => [i.label, i]));
+  assert.equal(byLabel.get('复制')?.enabled, true);
+  assert.equal(byLabel.get('全选')?.enabled, true);
+
+  // Local link offers "Open in Secondary Window"; external link does not
+  const popped = [];
+  const localLinkMenu = buildContextMenuTemplate(
+    { isEditable: false, linkURL: 'http://127.0.0.1:3782/learning/reading/123' },
+    {
+      language: 'zh',
+      isLocalLink: u => u.startsWith('http://127.0.0.1:3782/'),
+      actions: { openInPopout: u => popped.push(u) },
+    },
+  );
+  assert.equal(localLinkMenu.length, 1);
+  assert.equal(localLinkMenu[0].label, '在副屏窗口中打开');
+  localLinkMenu[0].click();
+  assert.deepEqual(popped, ['http://127.0.0.1:3782/learning/reading/123']);
+
+  const extLinkMenu = buildContextMenuTemplate(
+    { isEditable: false, linkURL: 'https://example.com/' },
+    {
+      language: 'zh',
+      isLocalLink: u => u.startsWith('http://127.0.0.1:3782/'),
+      actions: { openInPopout: u => popped.push(u) },
+    },
+  );
+  assert.deepEqual(extLinkMenu, []);
+
+  // attachContextMenu never throws when getWindow returns destroyed window or throws
+  const contents = Object.assign(new EventEmitter(), { isDestroyed: () => false });
+  let popupArgs = null;
+  const detach = attachContextMenu(contents, {
+    Menu: {
+      buildFromTemplate: () => ({
+        popup: opts => { popupArgs = opts ?? 'no-window'; },
+      }),
+    },
+    getWindow: () => { throw new Error('window gone'); },
+  });
+  contents.emit('context-menu', {}, { isEditable: false, selectionText: 'hello' });
+  assert.equal(popupArgs, 'no-window');
+  detach();
+});

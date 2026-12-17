@@ -214,57 +214,70 @@ test('an asynchronous child error leaves the app alive, only spawn commits quit'
   assert.equal(quits, 1);
 });
 
-test('NSIS waits for the exact exe, aborts on timeout and never kills the process tree', async () => {
-  const src = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /taskkill|Stop-Process|TerminateProcess/i);
-  const stop = src.split('!macro GracefulStopLucern')[1].split('!macroend')[0];
-  assert.match(stop, /ConvertFrom-Json.*supports_quit_flag.*-is \[bool\].*-eq \$\$true/);
-  assert.match(stop, /StrCpy \$R1 10[\s\S]*StrCpy \$R1 96/);
-  assert.match(stop, /"\$INSTDIR\\\$\{EXE\}" --quit-if-running[\s\S]*CreateFileW\(w "\$INSTDIR\\\$\{EXE\}", i 0x40000000, i 0, p 0, i 3/);
-  assert.match(stop, /_poll_timeout_.*:[\s\S]*CLOSE_RETRY[\s\S]*SetErrorLevel 2\s+Abort/);
-  assert.equal(src.match(/!insertmacro GracefulStopLucern/g).length, 2);
+test('Plan B WPF installer and uninstaller wait for exact exe, abort on timeout, and never kill the process tree', async () => {
+  const setupSrc = await readFile(new URL('../platforms/windows-x64/setup-ui/LucernSetup.cs', import.meta.url), 'utf8');
+  const uninstSrc = await readFile(new URL('../platforms/windows-x64/setup-ui/LucernUninstaller.cs', import.meta.url), 'utf8');
+  for (const src of [setupSrc, uninstSrc]) {
+    assert.doesNotMatch(src, /taskkill|Stop-Process|TerminateProcess|Process\.Kill/i);
+    assert.match(src, /supports_quit_flag/);
+    assert.match(src, /SupportsQuitFlag\(\)\s*\?\s*96\s*:\s*10/);
+    assert.match(src, /psi\.Arguments\s*=\s*"--quit-if-running"/);
+    assert.match(src, /NativeMethods\.CreateFileW\(\s*LongPath\(exePath\),\s*NativeMethods\.GENERIC_WRITE,\s*0,/);
+  }
+  assert.match(setupSrc, /failStep\s*=\s*"graceful_stop"[\s\S]*if \(!GracefulStopLucern\(installDir\)\)[\s\S]*return false;/);
+  assert.match(uninstSrc, /if \(!GracefulStopLucern\(installDir,[\s\S]*return false;/);
 });
 
-test('NSIS journals only packaged entries on the destination volume and rolls back in reverse order', async () => {
-  const src = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url), 'utf8');
-  const section = src.split(/^Section\s*$/m)[1].split(/^SectionEnd/m)[0];
-  assert.doesNotMatch(section, /RemoveAppFiles|RMDir|FindFirst|Delete "\$INSTDIR/);
+test('Plan B WPF installer journals only packaged entries on the destination volume and rolls back in LIFO reverse order', async () => {
+  const src = await readFile(new URL('../platforms/windows-x64/setup-ui/LucernSetup.cs', import.meta.url), 'utf8');
+  assert.match(src, /AppContext\.SetSwitch\("Switch\.System\.IO\.UseLegacyPathHandling",\s*false\)/);
+  assert.match(src, /AppContext\.SetSwitch\("Switch\.System\.IO\.BlockLongPaths",\s*false\)/);
+  assert.match(src, /public static string LongPath\(string p\)/);
+  assert.match(src, /public static bool IsProtectedWorkspacePath\(string candidatePath\)/);
+
+  const runInstall = src.split('public static bool RunInstall(')[1];
   let pos = -1;
   for (const token of [
-    'GetTempFileName $0 "$INSTDIR"', 'SetOutPath "$StageDir"', 'File /r', 'IfErrors install_failed',
-    'CheckPayload "$StageDir"', 'Payload CheckEntry', 'GracefulStopLucern', 'Payload BackupEntry',
-    'Payload PublishEntry', 'CheckPayload "$INSTDIR" rollback_new', 'WriteUninstaller', 'CreateShortcut',
-    'WriteRegStr', 'Call LaunchAutostartIfRequested', 'Call CleanupTransaction', 'rollback_new:', 'Rename "$INSTDIR\\$0" "$StageDir\\$0"',
-    'rollback_old:', 'Rename "$BackupDir\\$0" "$INSTDIR\\$0"', 'install_failed:', 'Call CleanupTransaction', 'Abort',
+    'failStep = "protect_workspace";',
+    'failStep = "stage_dir";',
+    'failStep = "verify_payload";',
+    'failStep = "extract_files";',
+    'failStep = "check_payload_stage";',
+    'failStep = "check_entry";',
+    'failStep = "graceful_stop";',
+    'failStep = "backup_entry";',
+    'failStep = "publish_entry";',
+    'failStep = "check_payload_inst";',
+    'failStep = "shortcuts_and_reg";',
+    'while (published.Count > 0)',
+    'while (backedUp.Count > 0)',
+    'if (opts.AutoStart && !autostartLaunched)',
+    'SafeDeleteTree(stageDir);',
   ]) {
-    const next = section.indexOf(token, pos + 1);
-    assert.ok(next > pos, token);
+    const next = runInstall.indexOf(token, pos + 1);
+    assert.ok(next > pos, `missing or out-of-order token: ${token}`);
     pos = next;
   }
-  assert.match(src, /Function \.onInit[\s\S]*\/UPDATE[\s\S]*SetAutoClose true/);
-  assert.match(src, /MUI_PAGE_CUSTOMFUNCTION_PRE SkipOnUpdate[\s\S]*MUI_PAGE_DIRECTORY[\s\S]*MUI_PAGE_INSTFILES[\s\S]*MUI_PAGE_CUSTOMFUNCTION_PRE SkipOnUpdate[\s\S]*MUI_PAGE_FINISH/);
-  assert.match(src, /!macro BackupEntry[\s\S]*Rename .*\s+IfErrors rollback_old\s+Push /);
-  assert.match(src, /!macro PublishEntry[\s\S]*Rename .*\s+IfErrors rollback_new\s+Push /);
-  assert.match(src, /!macro CheckPayload[\s\S]*\\\$\{EXE\}" 0 [\s\S]*\\resources\\\*\.\*" 0 /);
-  assert.match(src, /AllowSkipFiles off/);
-  assert.match(src, /Function \.onInstFailed\s+Call CleanupTransaction/);
-  assert.match(src, /RestoreFailed != "1"\s+RMDir \/r "\$BackupDir"/);
-  assert.match(section, /StrCmp \$0 "\$LOCALAPPDATA\\Lucern\\workspace" install_failed/);
+  assert.match(runInstall, /Stack<string> backedUp = new Stack<string>\(\);/);
+  assert.match(runInstall, /Stack<string> published = new Stack<string>\(\);/);
+  assert.match(runInstall, /if \(!restoreFailed\)\s*\{\s*SafeDeleteTree\(backupDir\);/);
+  assert.match(src, /if \(_opts\.UpdateMode\)\s*\{\s*Close\(\);/);
 });
 
-test('Windows packaging checks signed release artifacts and supplies unambiguous UTF-8 Simplified Chinese', async () => {
-  const bytes = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url));
-  assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
-  const script = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  assert.match(script, /Unicode true/);
-  assert.doesNotMatch(script, /\uFFFD|锟斤拷|Ã|Â|æœ/);
-  const english = [...script.matchAll(/^LangString (\w+) \$\{LANG_ENGLISH\}/gm)].map(match => match[1]);
-  const chinese = [...script.matchAll(/^LangString (\w+) \$\{LANG_SIMPCHINESE\} ".*[\u4e00-\u9fff].*"$/gm)].map(match => match[1]);
-  assert.ok(english.length >= 7);
-  assert.deepEqual(chinese, english);
+test('Windows Plan B packaging verifies signed release artifacts, retires legacy NSIS, and supplies clean UTF-8 copy', async () => {
+  const setupBytes = await readFile(new URL('../platforms/windows-x64/setup-ui/LucernSetup.cs', import.meta.url));
+  const uninstBytes = await readFile(new URL('../platforms/windows-x64/setup-ui/LucernUninstaller.cs', import.meta.url));
+  for (const bytes of [setupBytes, uninstBytes]) {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    assert.doesNotMatch(text, /\uFFFD|锟斤拷|Ã|Â|æœ/);
+    assert.match(text, /[\u4e00-\u9fff]/);
+  }
+  const buildInstaller = await readFile(new URL('../platforms/windows-x64/setup-ui/build-installer.mjs', import.meta.url), 'utf8');
+  assert.match(buildInstaller, /\/codepage:65001/);
+  assert.match(buildInstaller, /Unexpected installer entry:/);
   const pkg = await readFile(new URL('../platforms/windows-x64/package.mjs', import.meta.url), 'utf8');
-  assert.match(pkg, /findMakensis\(\), \[\s*'\/INPUTCHARSET', 'UTF8',/);
-  assert.match(pkg, /readdir\(built,[\s\S]*!macro Payload Action[\s\S]*\/DPAYLOAD=/);
+  assert.match(pkg, /await buildPlanBInstaller\(/);
+  assert.doesNotMatch(pkg, /makensis|LUCERN_WIN_INSTALLER_ENGINE/i);
   assert.match(pkg, /verifyReleaseManifest[\s\S]*verifyReleaseManifest\(JSON\.parse\(await readFile\(runtimeManifest\)\)/);
   assert.match(pkg, /await sha256\(runtimeArchive\) !== seedManifest\.sha256/);
   const sealScript = await readFile(new URL('../scripts/seal-runtime.mjs', import.meta.url), 'utf8');
