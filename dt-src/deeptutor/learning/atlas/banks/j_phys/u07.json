@@ -3964,7 +3964,7 @@
           "w_dh_sum": "h1_cm + h2_cm"
         }
       },
-      "stem_zh_template": "两管同一基准向上读数，U 形管一端连探头，另一端通大气，忽略橡皮膜张力和气柱压强。在探究液体内部压强实验中，使用装有密度为 $\\rho = {rho}\\text{ kg/m}^3$ 液体的 U 形管微小压强计。将橡皮膜探头浸入待测液体某深度后，U 形管两侧液面稳定在 $h_1 = {h1_cm}\\text{ cm}$ 和 $h_2 = {h2_cm}\\text{ cm}$ 处（$h_1 > h_2$，取 $g = 10\\text{ N/kg}$）。请分步求出两侧液面高度差及探头处相对大气的压强（单位：$\\text{Pa}$）。",
+      "stem_zh_template": "两管同一基准向上读数，U 形管一端连探头，另一端通大气，忽略橡皮膜张力和气柱压强。在探究液体内部压强实验中，使用装有密度为 $\\rho = {rho}\\text{ kg/m}^3$ 液体的 U 形管微小压强计。将橡皮膜探头浸入待测液体某深度后，U 形管两侧液面稳定在 $h_1 = {h1_cm}\\text{ cm}$ 和 $h_2 = {h2_cm}\\text{ cm}$ 处（$h_1 > h_2$，取 $g = 10\\text{ N/kg}$）。根据两侧液面高度差求探头处相对大气的压强（单位：$\\text{Pa}$）。",
       "final_answer_template": "{p_Pa} Pa",
       "steps": [
         {
@@ -4927,7 +4927,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两次比较时，U 形管里用的指示液相同吗？"
+                "prompt_zh": "比较两次记录时，把指示液的种类也列在高度差旁边。"
               },
               {
                 "level": 2,
@@ -9174,7 +9174,8 @@
           "bad_same": "2 N",
           "g_num": 6.0,
           "f1_num": 4.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "8 N"
         },
         {
           "g_n": "6",
@@ -9188,7 +9189,8 @@
           "bad_same": "4 N",
           "g_num": 6.0,
           "f1_num": 2.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "10 N"
         },
         {
           "g_n": "8",
@@ -9202,7 +9204,8 @@
           "bad_same": "2 N",
           "g_num": 8.0,
           "f1_num": 6.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "10 N"
         },
         {
           "g_n": "8",
@@ -9216,7 +9219,8 @@
           "bad_same": "3 N",
           "g_num": 8.0,
           "f1_num": 5.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "11 N"
         },
         {
           "g_n": "8",
@@ -9230,7 +9234,8 @@
           "bad_same": "3 N",
           "g_num": 8.0,
           "f1_num": 5.0,
-          "ratio_num": 0.3333333333333333
+          "ratio_num": 0.3333333333333333,
+          "badd": "11 N"
         },
         {
           "g_n": "8",
@@ -9244,7 +9249,8 @@
           "bad_same": "3 N",
           "g_num": 8.0,
           "f1_num": 5.0,
-          "ratio_num": 0.6666666666666666
+          "ratio_num": 0.6666666666666666,
+          "badd": "11 N"
         },
         {
           "g_n": "10",
@@ -9258,7 +9264,8 @@
           "bad_same": "2 N",
           "g_num": 10.0,
           "f1_num": 8.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "12 N"
         },
         {
           "g_n": "10",
@@ -9272,7 +9279,8 @@
           "bad_same": "3 N",
           "g_num": 10.0,
           "f1_num": 7.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "13 N"
         },
         {
           "g_n": "10",
@@ -9286,7 +9294,8 @@
           "bad_same": "3 N",
           "g_num": 10.0,
           "f1_num": 7.0,
-          "ratio_num": 0.3333333333333333
+          "ratio_num": 0.3333333333333333,
+          "badd": "13 N"
         },
         {
           "g_n": "10",
@@ -9300,7 +9309,8 @@
           "bad_same": "3 N",
           "g_num": 10.0,
           "f1_num": 7.0,
-          "ratio_num": 0.6666666666666666
+          "ratio_num": 0.6666666666666666,
+          "badd": "13 N"
         },
         {
           "g_n": "10",
@@ -9314,7 +9324,8 @@
           "bad_same": "4 N",
           "g_num": 10.0,
           "f1_num": 6.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "14 N"
         },
         {
           "g_n": "12",
@@ -9328,7 +9339,8 @@
           "bad_same": "2 N",
           "g_num": 12.0,
           "f1_num": 10.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "14 N"
         },
         {
           "g_n": "12",
@@ -9342,7 +9354,8 @@
           "bad_same": "3 N",
           "g_num": 12.0,
           "f1_num": 9.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "15 N"
         },
         {
           "g_n": "12",
@@ -9356,7 +9369,8 @@
           "bad_same": "3 N",
           "g_num": 12.0,
           "f1_num": 9.0,
-          "ratio_num": 0.3333333333333333
+          "ratio_num": 0.3333333333333333,
+          "badd": "15 N"
         },
         {
           "g_n": "12",
@@ -9370,7 +9384,8 @@
           "bad_same": "3 N",
           "g_num": 12.0,
           "f1_num": 9.0,
-          "ratio_num": 0.6666666666666666
+          "ratio_num": 0.6666666666666666,
+          "badd": "15 N"
         },
         {
           "g_n": "12",
@@ -9384,7 +9399,8 @@
           "bad_same": "4 N",
           "g_num": 12.0,
           "f1_num": 8.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "16 N"
         },
         {
           "g_n": "15",
@@ -9398,7 +9414,8 @@
           "bad_same": "2 N",
           "g_num": 15.0,
           "f1_num": 13.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "17 N"
         },
         {
           "g_n": "15",
@@ -9412,7 +9429,8 @@
           "bad_same": "3 N",
           "g_num": 15.0,
           "f1_num": 12.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "18 N"
         },
         {
           "g_n": "15",
@@ -9426,7 +9444,8 @@
           "bad_same": "3 N",
           "g_num": 15.0,
           "f1_num": 12.0,
-          "ratio_num": 0.3333333333333333
+          "ratio_num": 0.3333333333333333,
+          "badd": "18 N"
         },
         {
           "g_n": "15",
@@ -9440,7 +9459,8 @@
           "bad_same": "3 N",
           "g_num": 15.0,
           "f1_num": 12.0,
-          "ratio_num": 0.6666666666666666
+          "ratio_num": 0.6666666666666666,
+          "badd": "18 N"
         },
         {
           "g_n": "15",
@@ -9454,10 +9474,11 @@
           "bad_same": "4 N",
           "g_num": 15.0,
           "f1_num": 11.0,
-          "ratio_num": 0.5
+          "ratio_num": 0.5,
+          "badd": "19 N"
         }
       ],
-      "stem_zh_template": "忽略空气浮力，细线质量与体积不计，读数时金属块不接触容器，也不加速。将重为 $G = {g_n}\\text{ N}$ 的金属块挂在弹簧测力计下，完全浸没在水中静止时测力计示数为 $F_1 = {f1}\\text{ N}$。（1）求完全浸没时金属块受到的浮力 $F_\\text{浮全}$；（2）若将它沿同一液体缓慢提起至只有原体积的 {ratio_str} 浸入水中，求此时测力计示数 $F'$（均用 N 作答，单位栏已标出）。",
+      "stem_zh_template": "忽略空气浮力，细线质量与体积不计，读数时金属块不接触容器，也不加速。将重为 $G = {g_n}\\text{ N}$ 的金属块挂在弹簧测力计下，完全浸没在水中静止时测力计示数为 $F_1 = {f1}\\text{ N}$。先由称重法确定完全浸没时的浮力，再将它在水中缓慢提起，静止时只有原体积的 {ratio_str} 浸入水中，求此时测力计示数 $F'$（用 N 作答，单位栏已标出）。",
       "final_answer_template": "{fpartial}",
       "steps": [
         {
@@ -9511,7 +9532,7 @@
           "expected_answer": "{bpartial}",
           "checker": "physics.check_buoyancy_float_sink",
           "distractor_misconceptions": {
-            "{bad_same}": "jp_ctrl_var_uncontrolled"
+            "{bad_same}": "jp_buoyancy_v_disp_mix"
           },
           "hints": [
             {
@@ -9552,7 +9573,9 @@
           "expected_answer": "{fpartial}",
           "checker": "physics.check_buoyancy_float_sink",
           "distractor_misconceptions": {
-            "{bpartial}": "jp_buoyancy_weighing_swap"
+            "{bpartial}": "jp_buoyancy_weighing_swap",
+            "{g_n} N": "jp_buoyancy_v_disp_mix",
+            "{badd}": "sign_inversion"
           },
           "hints": [
             {
@@ -9721,10 +9744,57 @@
         "why_zh": "弹簧测力计示数随浮力增大而减小。",
         "action_zh": "$F' = 12\\text{ N} - 5\\text{ N} = 7\\text{ N}$。"
       },
-      "eedi_choices": [],
+      "eedi_choices": [
+        {
+          "is_correct": false,
+          "text_zh": "{bpartial}",
+          "answer_value": "{bpartial}",
+          "misconception_code": "jp_buoyancy_weighing_swap"
+        },
+        {
+          "is_correct": false,
+          "text_zh": "{g_n} N",
+          "answer_value": "{g_n} N",
+          "misconception_code": "jp_buoyancy_v_disp_mix"
+        },
+        {
+          "is_correct": true,
+          "text_zh": "{fpartial}",
+          "answer_value": "{fpartial}",
+          "misconception_code": null
+        },
+        {
+          "is_correct": false,
+          "text_zh": "{badd}",
+          "answer_value": "{badd}",
+          "misconception_code": "sign_inversion"
+        }
+      ],
       "reference_solver": "ast:str(round(g_num - (g_num - f1_num) * ratio_num, 4)) + ' N'",
       "audit_status": "verified",
-      "name_zh": "称重法测浮力 $F_\\text{浮}=G-F_\\text{示}$ 及探究浮力与 $V_\\text{排}$、$\\rho_\\text{液}$ 关系"
+      "name_zh": "称重法测浮力 $F_\\text{浮}=G-F_\\text{示}$ 及探究浮力与 $V_\\text{排}$、$\\rho_\\text{液}$ 关系",
+      "final_options": [
+        {
+          "key": "A",
+          "text": "{bpartial}",
+          "misconception_code": "jp_buoyancy_weighing_swap"
+        },
+        {
+          "key": "B",
+          "text": "{g_n} N",
+          "misconception_code": "jp_buoyancy_v_disp_mix"
+        },
+        {
+          "key": "C",
+          "text": "{fpartial}",
+          "is_correct": "true"
+        },
+        {
+          "key": "D",
+          "text": "{badd}",
+          "misconception_code": "sign_inversion"
+        }
+      ]
     },
     {
       "sub_kc_id": "j_phys.u07.t08.s3",
@@ -11939,7 +12009,7 @@
           "liq2": "饱和食盐水 $(1.20 g/cm^3)$"
         }
       ],
-      "stem_zh_template": "将同一{obj_name}（$\\rho_\\text{物} = {rho_obj}\\text{ g/cm}^3$）先后放入盛有甲：{liq1} 和 乙：{liq2} 的两个烧杯中，待其静止。比较两次它受到的浮力 $F_\\text{甲}$ 与 $F_\\text{乙}$ 大小以及排开液体体积 $V_\\text{排甲}$ 与 $V_\\text{排乙}$ 大小。",
+      "stem_zh_template": "将同一{obj_name}（$\\rho_\\text{物} = {rho_obj}\\text{ g/cm}^3$）先后放入盛有甲：{liq1} 和 乙：{liq2} 的两个烧杯中，物块不吸液，液体足够深，物块不接触杯壁或杯底。静止后，依据两次所受浮力 $F_\\text{甲}$ 与 $F_\\text{乙}$ 的关系，比较排开液体体积 $V_\\text{排甲}$ 与 $V_\\text{排乙}$ 大小。",
       "final_answer_template": "$V_\\text{排乙} < V_\\text{排甲}$",
       "steps": [
         {
@@ -12000,7 +12070,8 @@
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
             "B": "jp_buoyancy_v_disp_mix",
-            "C": "jp_float_sink_density_err"
+            "C": "jp_float_sink_density_err",
+            "D": "jp_formula_causal_reverse"
           },
           "hints": [
             {
@@ -12011,13 +12082,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若在乙液体中排开体积更小，物体浸入液面以下的深度将？",
+              "prompt_zh": "用同一只杯子量取等体积的两种液体，怎样区分它们的密度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "更浅",
-                "更深"
+                "比较容器的高度",
+                "比较液体的质量"
               ],
-              "sub_expected": "更浅",
+              "sub_expected": "比较液体的质量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12031,7 +12102,8 @@
           "options": {
             "A": "$V_\\text{排乙} < V_\\text{排甲}$",
             "B": "$V_\\text{排乙} = V_\\text{排甲}$",
-            "C": "$V_\\text{排乙} > V_\\text{排甲}$"
+            "C": "$V_\\text{排乙} > V_\\text{排甲}$",
+            "D": "必须知道物块质量的具体数值才能比较"
           }
         }
       ],
@@ -12225,6 +12297,12 @@
           "text_zh": "$V_\\text{排乙} > V_\\text{排甲}$",
           "answer_value": "C",
           "misconception_code": "jp_float_sink_density_err"
+        },
+        {
+          "is_correct": false,
+          "text_zh": "必须知道物块质量的具体数值才能比较",
+          "answer_value": "D",
+          "misconception_code": "jp_formula_causal_reverse"
         }
       ],
       "audit_status": "verified",
@@ -12243,6 +12321,11 @@
           "key": "C",
           "text": "$V_\\text{排乙} > V_\\text{排甲}$",
           "misconception_code": "jp_float_sink_density_err"
+        },
+        {
+          "key": "D",
+          "text": "必须知道物块质量的具体数值才能比较",
+          "misconception_code": "jp_formula_causal_reverse"
         }
       ],
       "name_zh": "浸没物体从静止释放时的受力、平均密度和浮沉"
@@ -15980,7 +16063,7 @@
           "bad_h_small": "0.8 cm"
         }
       ],
-      "stem_zh_template": "水的密度取 1.0 g/cm³，吸管长度足够，各次均自由漂浮，忽略封口厚度。跨学科实践“制作微型密度计”中，取横截面积 $S = {s_cm2}\\text{ cm}^2$ 的塑料吸管，下端封口并塞入细铜丝使总质量 $m = {m_g}\\text{ g}$。（1）说明铜丝放最下端的作用；（2）计算放入清水中时浸入深度 $h_\\text{水}$；（3）提出拉大刻度间距提高灵敏度的改进方案。",
+      "stem_zh_template": "水的密度取 1.0 g/cm³，吸管长度足够，各次均自由漂浮，忽略封口厚度。跨学科实践“制作微型密度计”中，取横截面积 $S = {s_cm2}\\text{ cm}^2$ 的塑料吸管，下端封口并塞入细铜丝使总质量 $m = {m_g}\\text{ g}$。先分析配重位置，计算竖直漂浮在清水中的浸入深度 $h_\\text{水}$。在仍能竖直漂浮的前提下，哪种改动能拉大相邻密度刻度的间距？",
       "final_answer_template": "总质量一定时改用更细的吸管，或保持管径不变适当增加配重，仍须能自由漂浮",
       "steps": [
         {
@@ -16082,7 +16165,8 @@
           "checker": "choice.exact_with_misconception",
           "distractor_misconceptions": {
             "B": "jp_hydrometer_scale_dir_err",
-            "C": "jp_float_sink_density_err"
+            "C": "jp_float_sink_density_err",
+            "D": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
@@ -16112,8 +16196,9 @@
           "enforce_target_unit": false,
           "options": {
             "A": "总质量一定时改用更细的吸管，或保持管径不变适当增加配重，仍须能自由漂浮",
-            "B": "换用更粗的吸管以扩大横截面积",
-            "C": "换用更宽大的烧杯来放大浮力"
+            "B": "保持总质量不变，换用外径更大的圆柱形吸管",
+            "C": "吸管和配重均不变，改用更宽的容器来增大浮力",
+            "D": "保持管径和总质量不变，把面积单位由平方厘米换成平方毫米"
           }
         }
       ],
@@ -16330,15 +16415,21 @@
         },
         {
           "is_correct": false,
-          "text_zh": "换用更粗的吸管以扩大横截面积",
+          "text_zh": "保持总质量不变，换用外径更大的圆柱形吸管",
           "answer_value": "B",
           "misconception_code": "jp_hydrometer_scale_dir_err"
         },
         {
           "is_correct": false,
-          "text_zh": "换用更宽大的烧杯来放大浮力",
+          "text_zh": "吸管和配重均不变，改用更宽的容器来增大浮力",
           "answer_value": "C",
           "misconception_code": "jp_float_sink_density_err"
+        },
+        {
+          "is_correct": false,
+          "text_zh": "保持管径和总质量不变，把面积单位由平方厘米换成平方毫米",
+          "answer_value": "D",
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
       "audit_status": "verified",
@@ -16350,13 +16441,18 @@
         },
         {
           "key": "B",
-          "text": "换用更粗的吸管以扩大横截面积",
+          "text": "保持总质量不变，换用外径更大的圆柱形吸管",
           "misconception_code": "jp_hydrometer_scale_dir_err"
         },
         {
           "key": "C",
-          "text": "换用更宽大的烧杯来放大浮力",
+          "text": "吸管和配重均不变，改用更宽的容器来增大浮力",
           "misconception_code": "jp_float_sink_density_err"
+        },
+        {
+          "key": "D",
+          "text": "保持管径和总质量不变，把面积单位由平方厘米换成平方毫米",
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
       "name_zh": "跨学科实践：用吸管+配重制作微型密度计（漂浮直立稳度配重与灵敏度增大选细吸管）"

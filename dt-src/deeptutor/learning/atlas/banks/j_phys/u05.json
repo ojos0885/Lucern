@@ -2617,7 +2617,7 @@
           "w3": "质量增为原来的 3 倍"
         }
       ],
-      "stem_zh_template": "某均匀样品的初始质量 {m} g，体积 {V} cm³。{sc}。比较变化前后的密度。",
+      "stem_zh_template": "某均匀样品的初始质量 {m} g，体积 {V} cm³。{sc}。变化前后，质量和密度各有什么变化？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -4385,7 +4385,7 @@
           "w3": "k * k"
         }
       },
-      "stem_zh_template": "已知甲、乙两种实心金属的密度分别为 $\\rho_1 = {rho1}\\text{ g/cm}^3$、$\\rho_2 = {rho2}\\text{ g/cm}^3$。请分步求出：（1）若取质量相等的甲、乙两金属块，它们的体积之比 $V_1 / V_2$；（2）若取体积相等的甲、乙两金属块，它们的质量之比 $m_2 / m_1$。",
+      "stem_zh_template": "已知甲、乙两种实心金属的密度分别为 $\\rho_1 = {rho1}\\text{ g/cm}^3$、$\\rho_2 = {rho2}\\text{ g/cm}^3$。可以先用等质量时的体积之比 $V_1 / V_2$ 作比较。现取体积相等的甲、乙两块，乙与甲的质量比值 $m_2 / m_1$ 是多少？",
       "final_answer_template": "{m_ratio}",
       "steps": [
         {
