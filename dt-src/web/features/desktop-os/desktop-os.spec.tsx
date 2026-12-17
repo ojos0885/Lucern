@@ -1,8 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { CommandPalette } from '@/components/sidebar/CommandPalette'
-import { DesktopShortcutCard, keyboardEventToAccelerator } from '@/features/desktop-os'
+import {
+  DesktopShortcutCard,
+  keyboardEventToAccelerator,
+  useDesktopOsPopoutAvailable,
+} from '@/features/desktop-os'
 import { initI18n } from '@/i18n/init'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
@@ -91,6 +96,49 @@ describe('desktop-os CommandPalette & shortcut bridge', () => {
 
     fireEvent.click(screen.getByText('Merge all pop-out windows'))
     expect(mergePopouts).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses SSR-safe useSyncExternalStore server snapshot (false) with zero shortcut IPC side effects in CommandPalette', () => {
+    const getCaptureShortcut = vi.fn().mockResolvedValue({})
+    const onShortcutConflict = vi.fn(() => () => {})
+
+    ;(window as HostWindow).lucernDesktop = {
+      platform: 'win32',
+      openPopout: vi.fn().mockResolvedValue({ ok: true }),
+      focusPopout: vi.fn().mockResolvedValue({ ok: true, focused: true, count: 1 }),
+      mergePopouts: vi.fn().mockResolvedValue({ ok: true, mergedCount: 0, lastPath: null }),
+      getCaptureShortcut,
+      onShortcutConflict,
+    }
+
+    function Probe() {
+      const available = useDesktopOsPopoutAvailable()
+      return <span data-popout={String(available)}>{available ? 'yes' : 'no'}</span>
+    }
+
+    // Server render must use getServerSnapshot -> false (zero hydration mismatch with SSR HTML)
+    expect(renderToStaticMarkup(<Probe />)).toContain('data-popout="false"')
+
+    // Client render reads live window.lucernDesktop -> true
+    const { unmount } = render(<Probe />)
+    expect(screen.getByText('yes')).toBeTruthy()
+    unmount()
+
+    // Mounting CommandPalette must expose pop-out commands WITHOUT triggering shortcut IPC side effects
+    render(
+      <CommandPalette
+        open
+        onClose={vi.fn()}
+        categories={[]}
+        allowedSurfaces={null}
+        sessions={[]}
+        onSelectSession={vi.fn()}
+        onNewChat={vi.fn()}
+      />,
+    )
+    expect(screen.getByText('Desktop Windows')).toBeTruthy()
+    expect(getCaptureShortcut).not.toHaveBeenCalled()
+    expect(onShortcutConflict).not.toHaveBeenCalled()
   })
 
   it('converts keyboard events to accelerators and renders DesktopShortcutCard conflict banner', async () => {

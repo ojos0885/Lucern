@@ -175,6 +175,20 @@ export function keyboardEventToAccelerator(event: KeyboardEvent): string | null 
 }
 
 const subscribeNoop = () => () => {}
+const getServerPopoutAvailable = () => false
+
+/**
+ * SSR-safe, zero-side-effect hook reporting whether desktop Pop-out window IPC
+ * is exposed on `window.lucernDesktop`. Uses `useSyncExternalStore` so server
+ * rendering and initial client hydration stay consistent without invoking IPC.
+ */
+export function useDesktopOsPopoutAvailable(): boolean {
+  return useSyncExternalStore(
+    subscribeNoop,
+    isDesktopOsPopoutAvailable,
+    getServerPopoutAvailable,
+  )
+}
 
 export function useDesktopOsBridge() {
   const bridge = useSyncExternalStore(subscribeNoop, getLucernDesktopBridge, () => null)

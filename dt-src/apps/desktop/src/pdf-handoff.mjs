@@ -75,6 +75,7 @@ export function createPdfHandoffBridge({
   focusWindow = () => {},
   navigateMainWindow = () => {},
   readFileImpl = readFile,
+  handoffDeliveryTimeoutMs = 1200,
   onError = () => {},
 } = {}) {
   /** Unflushed PDF awaiting upload & navigation (cleared once flushed so did-finish-load never loops). */
@@ -209,14 +210,59 @@ export function createPdfHandoffBridge({
         pendingConsumer = { ...current, ...payload };
       }
 
-      if (importRes.imported && importRes.route) {
-        try { navigateMainWindow(importRes.route); } catch {}
+      const deliverHandoff = () => {
+        const target = getTargetWebContents() ?? contents;
+        if (target && !target.isDestroyed?.()) {
+          try {
+            target.send('desktop:pdf-handoff', payload);
+          } catch {}
+        }
+      };
+
+      const shouldNavigate = Boolean(importRes.imported && importRes.route);
+      let alreadyOnRoute = false;
+      if (shouldNavigate) {
+        try {
+          const curUrl = contents.getURL?.() || '';
+          if (curUrl) {
+            const parsed = new URL(curUrl);
+            alreadyOnRoute = `${parsed.pathname}${parsed.search}${parsed.hash}` === importRes.route;
+          }
+        } catch {}
       }
 
-      if (!contents.isDestroyed?.()) {
+      const waitForNavigation = shouldNavigate && !alreadyOnRoute && typeof contents.once === 'function';
+      if (waitForNavigation) {
+        let delivered = false;
+        let fallbackTimer = null;
+        const sendOnce = () => {
+          if (delivered) return;
+          delivered = true;
+          if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+          contents.removeListener?.('did-finish-load', sendOnce);
+          deliverHandoff();
+        };
+        contents.once('did-finish-load', sendOnce);
+        let navigatedOk = false;
         try {
-          contents.send('desktop:pdf-handoff', payload);
-        } catch {}
+          navigatedOk = navigateMainWindow(importRes.route) !== false;
+        } catch {
+          navigatedOk = false;
+        }
+        if (!navigatedOk) {
+          sendOnce();
+        } else if (!delivered) {
+          fallbackTimer = setTimeout(sendOnce, handoffDeliveryTimeoutMs);
+          fallbackTimer.unref?.();
+        }
+      } else {
+        if (shouldNavigate) {
+          try { navigateMainWindow(importRes.route); } catch {}
+        }
+        deliverHandoff();
       }
       return true;
     } finally {

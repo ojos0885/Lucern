@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   computeDisplayCaptureSize,
   computeFloatingWidgetBounds,
@@ -366,6 +367,13 @@ test('capture-manager creates on-demand windows, releases nativeImage buffers im
   assert.equal(clipboardText, '$a^2 + b^2 = c^2$');
 
   const resultWin = createdWindows[2];
+  assert.ok(resultWin.appliedBounds, 'openResultWidget must call setBounds post-construct for mixed-DPI displays');
+  assert.deepEqual(resultWin.appliedBounds, {
+    x: resultWin.opts.x,
+    y: resultWin.opts.y,
+    width: resultWin.opts.width,
+    height: resultWin.opts.height,
+  });
   const doneMsg = resultWin.sent.find(m => m.ch === 'capture-result:update' && m.payload.phase === 'done');
   assert.equal(doneMsg.payload.autoCopied, true);
   assert.equal(doneMsg.payload.formattedByMode['block-bracket'], '\\[a^2 + b^2 = c^2\\]');
@@ -394,6 +402,91 @@ test('capture-manager creates on-demand windows, releases nativeImage buffers im
   mgr.dispose();
   assert.equal(ipcListeners.size, 0, 'dispose must clean up ipcMain listeners');
   assert.ok(removedHandlers.includes('capture-result:send-to-lucern'));
+});
+
+test('capture-manager re-applies result widget bounds on negative-coordinate secondary mixed-DPI display and overlay CSS avoids double-dimming', async () => {
+  const cssPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/capture-overlay.css');
+  const overlayCss = await readFile(cssPath, 'utf8');
+  const selectionBlock = overlayCss.match(/\.selection\s*\{[\s\S]*?\}/)?.[0] || '';
+  assert.ok(selectionBlock, 'capture-overlay.css must define .selection');
+  assert.doesNotMatch(
+    selectionBlock,
+    /box-shadow\s*:\s*0\s+0\s+0\s+9999px/i,
+    '.selection must not add a second fullscreen dim box-shadow on top of canvas dimming',
+  );
+
+  const createdWindows = [];
+  class MockBrowserWindow extends EventEmitter {
+    constructor(opts) {
+      super();
+      this.opts = opts;
+      this.destroyed = false;
+      this.appliedBounds = null;
+      this.webContents = {
+        send: () => {},
+        setWindowOpenHandler: () => {},
+        isDestroyed: () => this.destroyed,
+      };
+      createdWindows.push(this);
+    }
+    setMenu() {}
+    setBounds(b) { this.appliedBounds = b; }
+    setAlwaysOnTop() {}
+    async loadFile() {}
+    show() {}
+    focus() {}
+    isDestroyed() { return this.destroyed; }
+    destroy() {
+      if (this.destroyed) return;
+      this.destroyed = true;
+      this.emit('closed');
+    }
+  }
+
+  const secondaryDisplay = {
+    id: 22,
+    bounds: { x: -1536, y: 0, width: 1536, height: 864 },
+    workArea: { x: -1536, y: 0, width: 1536, height: 824 },
+    scaleFactor: 1.5,
+  };
+  const fakePng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9, 8, 7]);
+  const mgr = createCaptureManager({
+    BrowserWindow: MockBrowserWindow,
+    screen: {
+      getAllDisplays: () => [secondaryDisplay],
+      getCursorScreenPoint: () => ({ x: -800, y: 200 }),
+      getDisplayNearestPoint: () => secondaryDisplay,
+    },
+    desktopCapturer: {
+      getSources: async () => [{
+        display_id: '22',
+        thumbnail: {
+          getSize: () => ({ width: 2304, height: 1296 }),
+          crop: () => ({ toPNG: () => fakePng }),
+        },
+      }],
+    },
+    ipcMain: { on: () => {}, removeListener: () => {}, handle: () => {}, removeHandler: () => {} },
+    recognizeFn: async () => ({ ok: false, fallback: true, reason: 'backend_offline', savedPath: '' }),
+  });
+
+  await mgr.startCapture();
+  await mgr.handleSelectionPayload({ displayId: 22, rect: { x: 200, y: 120, width: 300, height: 160 } });
+
+  const resultWin = createdWindows[1];
+  assert.ok(resultWin?.appliedBounds, 'secondary-display result widget must call setBounds post-construct');
+  assert.ok(
+    resultWin.appliedBounds.x >= secondaryDisplay.workArea.x
+      && resultWin.appliedBounds.x + resultWin.appliedBounds.width <= secondaryDisplay.workArea.x + secondaryDisplay.workArea.width,
+    'result widget appliedBounds must stay within negative-coordinate secondary workArea',
+  );
+  assert.deepEqual(resultWin.appliedBounds, {
+    x: resultWin.opts.x,
+    y: resultWin.opts.y,
+    width: resultWin.opts.width,
+    height: resultWin.opts.height,
+  });
+  mgr.dispose();
 });
 
 test('idle desktop-os controllers stay far below the 25 MB memory redline', () => {

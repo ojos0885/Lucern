@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createPdfHandoffBridge, extractPdfArgPath } from '../src/pdf-handoff.mjs';
-import { repackSignedWindowsArtifacts } from '../scripts/repack-signed-windows.mjs';
+import { systemTar } from '../src/platform.mjs';
+import { promoteSignedWindowsInstaller, repackSignedWindowsArtifacts } from '../scripts/repack-signed-windows.mjs';
 import { computeSha256 } from '../scripts/sign-windows.mjs';
 
 const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -177,6 +180,7 @@ test('NSIS is formally retired, desktop hosts wire Boost #5 IPC, and desktop-rel
   assert.match(workflow, /signpath-inner\/Lucern\.exe/);
   assert.match(workflow, /signpath-inner\/Uninstall Lucern\.exe/);
   assert.match(workflow, /repack-signed-windows\.mjs/);
+  assert.match(workflow, /repack-signed-windows\.mjs\s+--promote-setup\s+--signed-dir\s+out\/signed\s+--out-dir\s+out/);
   assert.match(workflow, /windows-unsigned-setup-/);
 
   const preload = await readFile(path.join(desktopRoot, 'src/learning-browser-preload.cjs'), 'utf8');
@@ -262,4 +266,149 @@ test('repackSignedWindowsArtifacts handles flat, nested, and ZIP SignPath output
   const portableHash = await computeSha256(portable);
   assert.ok(sums.includes(`${installerHash}  Lucern-Windows-v1.3.2-Setup.exe`));
   assert.ok(sums.includes(`${portableHash}  Lucern-Windows-v1.3.2-Portable.zip`));
+});
+
+test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) before sending desktop:pdf-handoff after navigation', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-pdf-nav-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+
+  const pdfA = path.join(dir, 'nav-wait.pdf');
+  const pdfB = path.join(dir, 'nav-timer-fallback.pdf');
+  const pdfC = path.join(dir, 'same-route.pdf');
+  const pdfD = path.join(dir, 'nav-failed.pdf');
+  await writeFile(pdfA, '%PDF-1.7\nA\n%%EOF', 'utf8');
+  await writeFile(pdfB, '%PDF-1.7\nB\n%%EOF', 'utf8');
+  await writeFile(pdfC, '%PDF-1.7\nC\n%%EOF', 'utf8');
+  await writeFile(pdfD, '%PDF-1.7\nD\n%%EOF', 'utf8');
+
+  let currentUrl = 'http://127.0.0.1:3782/chat';
+  let uploadCount = 0;
+  let shouldFailNavigation = false;
+  const sent = [];
+  const navigated = [];
+
+  const mockContents = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
+    isLoading: () => false,
+    getURL: () => currentUrl,
+    send: (ch, payload) => sent.push({ ch, payload }),
+  });
+
+  const bridge = createPdfHandoffBridge({
+    getTargetWebContents: () => mockContents,
+    getBackendOrigin: () => 'http://127.0.0.1:8001',
+    handoffDeliveryTimeoutMs: 40,
+    getFetchImpl: () => async (url) => {
+      if (url.endsWith('/api/reading/materials?reuse=true')) {
+        uploadCount += 1;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ material_id: `mat_${uploadCount}`, title: `Doc ${uploadCount}` }),
+        };
+      }
+      if (url.endsWith('/api/reading/workspaces?navigation=true')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            workspaces: [
+              { workspace_id: 'rw_nav', tabs: [{ material: { material_id: `mat_${uploadCount}` } }] },
+            ],
+          }),
+        };
+      }
+      throw new Error(`Unexpected URL: ${url}`);
+    },
+    navigateMainWindow: route => {
+      navigated.push(route);
+      if (shouldFailNavigation) return false;
+      return true;
+    },
+  });
+
+  bridge.attachWebContents(mockContents);
+  assert.equal(mockContents.listenerCount('did-finish-load'), 1);
+
+  // 1. Navigating from /chat -> /learning/reading/rw_nav?material=mat_1 must NOT send to unloading page
+  bridge.capturePdf(['Lucern.exe', pdfA]);
+  await new Promise(r => setTimeout(r, 15));
+  assert.equal(uploadCount, 1);
+  assert.deepEqual(navigated, ['/learning/reading/rw_nav?material=mat_1']);
+  assert.equal(sent.length, 0, 'must wait for did-finish-load instead of sending to unloading page');
+
+  // When did-finish-load fires on the newly loaded page, deliver once without re-triggering flushToTarget!
+  currentUrl = 'http://127.0.0.1:3782/learning/reading/rw_nav?material=mat_1';
+  mockContents.emit('did-finish-load');
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].payload.materialId, 'mat_1');
+  assert.equal(uploadCount, 1, 'did-finish-load must not re-trigger flushToTarget / re-upload');
+  assert.equal(mockContents.listenerCount('did-finish-load'), 1, 'one-shot did-finish-load listener must be removed');
+
+  // 2. If did-finish-load never fires (e.g. client-side SPA router), fallback timer delivers once and cleans listener
+  bridge.capturePdf(['Lucern.exe', pdfB]);
+  await new Promise(r => setTimeout(r, 15));
+  assert.equal(sent.length, 1);
+  await new Promise(r => setTimeout(r, 60));
+  assert.equal(sent.length, 2, 'fallback timer must deliver desktop:pdf-handoff when did-finish-load does not fire');
+  assert.equal(sent[1].payload.materialId, 'mat_2');
+  assert.equal(mockContents.listenerCount('did-finish-load'), 1, 'fallback timer must clean up did-finish-load listener');
+  mockContents.emit('did-finish-load');
+  assert.equal(sent.length, 2, 'late did-finish-load after fallback timer must not duplicate delivery');
+
+  // 3. Already on exact target route -> delivers immediately without waiting
+  currentUrl = 'http://127.0.0.1:3782/learning/reading/rw_nav?material=mat_3';
+  bridge.capturePdf(['Lucern.exe', pdfC]);
+  await new Promise(r => setTimeout(r, 15));
+  assert.equal(sent.length, 3);
+  assert.equal(sent[2].payload.materialId, 'mat_3');
+
+  // 4. If navigateMainWindow returns false -> delivers immediately and removes listener
+  currentUrl = 'http://127.0.0.1:3782/chat';
+  shouldFailNavigation = true;
+  bridge.capturePdf(['Lucern.exe', pdfD]);
+  await new Promise(r => setTimeout(r, 15));
+  assert.equal(sent.length, 4);
+  assert.equal(sent[3].payload.materialId, 'mat_4');
+  assert.equal(mockContents.listenerCount('did-finish-load'), 1);
+});
+
+test('promoteSignedWindowsInstaller promotes direct *-Setup.exe and falls back to extracting SignPath .zip archives', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-promote-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+
+  const outDir = path.join(dir, 'out');
+  const signedDirectDir = path.join(dir, 'signed-direct');
+  const signedZipDir = path.join(dir, 'signed-zip');
+  const zipStageDir = path.join(dir, 'zip-stage', 'nested');
+  await mkdir(outDir, { recursive: true });
+  await mkdir(signedDirectDir, { recursive: true });
+  await mkdir(signedZipDir, { recursive: true });
+  await mkdir(zipStageDir, { recursive: true });
+
+  const setupName = 'Lucern-Windows-v1.3.2-Setup.exe';
+  const portableName = 'Lucern-Windows-v1.3.2-Portable.zip';
+  await writeFile(path.join(outDir, setupName), 'UNSIGNED-SETUP', 'utf8');
+  await writeFile(path.join(outDir, portableName), 'PORTABLE-ZIP', 'utf8');
+
+  // 1. Direct file in out/signed
+  await writeFile(path.join(signedDirectDir, setupName), 'SIGNED-SETUP-DIRECT', 'utf8');
+  const directRes = await promoteSignedWindowsInstaller({ signedDir: signedDirectDir, outDir });
+  assert.equal(await readFile(path.join(outDir, setupName), 'utf8'), 'SIGNED-SETUP-DIRECT');
+  const directSums = await readFile(directRes.sha256Sums, 'utf8');
+  assert.ok(directSums.includes(`${await computeSha256(path.join(outDir, setupName))}  ${setupName}`));
+
+  // 2. ZIP archive fallback in out/signed (when SignPath delivers a .zip output artifact)
+  await writeFile(path.join(zipStageDir, setupName), 'SIGNED-SETUP-FROM-ZIP', 'utf8');
+  const zipArtifact = path.join(signedZipDir, 'signpath-output.zip');
+  execFileSync(systemTar(), ['--format', 'zip', '-cf', zipArtifact, '-C', path.join(dir, 'zip-stage'), 'nested'], { stdio: 'inherit' });
+
+  const zipRes = await promoteSignedWindowsInstaller({ signedDir: signedZipDir, outDir });
+  assert.equal(await readFile(path.join(outDir, setupName), 'utf8'), 'SIGNED-SETUP-FROM-ZIP');
+  const zipSums = await readFile(zipRes.sha256Sums, 'utf8');
+  const expectedSetupHash = await computeSha256(path.join(outDir, setupName));
+  const expectedPortableHash = await computeSha256(path.join(outDir, portableName));
+  assert.ok(zipSums.includes(`${expectedSetupHash}  ${setupName}`));
+  assert.ok(zipSums.includes(`${expectedPortableHash}  ${portableName}`));
 });

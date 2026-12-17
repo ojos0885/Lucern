@@ -700,6 +700,8 @@ if (!app.requestSingleInstanceLock()) {
       trusted.assertTrustedContent(event);
       return desktopBackup.perform(...args);
     });
+    ipcMain.handle('desktop:pick-directory', (event, title) => trusted.pickDirectory(event, title));
+    ipcMain.handle('desktop:pick-file', (event, options) => trusted.pickFile(event, options));
     ipcMain.handle('desktop:consume-setup-handoff', event => {
       trusted.assertTrustedContent(event);
       return setupHandoff.consumePendingUri();

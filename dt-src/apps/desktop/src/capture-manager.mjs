@@ -137,6 +137,13 @@ export function createCaptureManager({
       },
     });
     resultWindow.setMenu?.(null);
+    // Re-apply explicit DIP bounds after construction to defeat Windows per-monitor mixed-DPI scaling bug.
+    resultWindow.setBounds?.({
+      x: bounds.x,
+      y: bounds.y,
+      width: bounds.width,
+      height: bounds.height,
+    });
     resultWindow.webContents.setWindowOpenHandler?.(() => ({ action: 'deny' }));
 
     const currentWin = resultWindow;

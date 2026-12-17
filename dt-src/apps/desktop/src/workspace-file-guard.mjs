@@ -27,6 +27,7 @@ function getNodeSqlite() {
 }
 
 const DEFAULT_MAX_PDF_BYTES = 200 * 1024 * 1024; // 200 MiB (matches backend MAX_BOOK_BYTES)
+const APPROVED_FILE_EXTENSIONS = new Set(['.pdf', '.png']);
 
 export const BLOCKED_OPEN_EXTENSIONS = new Set([
   '.exe', '.bat', '.cmd', '.com', '.msi', '.msp', '.msu',
@@ -307,9 +308,35 @@ export function createWorkspaceFileGuard({
   }
 
   function approveFile(rawFilePath) {
-    const check = validatePdfHandoffPath(rawFilePath, { fsOps, requirePdfMagic: false });
-    if (!check.ok) return false;
-    const key = normalizeComparePath(check.path, platform);
+    if (typeof rawFilePath !== 'string') return false;
+    const cleaned = rawFilePath.trim().replace(/^"(.*)"$/, '$1').trim();
+    if (!cleaned || hasUnsafePathSyntax(cleaned) || !path.isAbsolute(cleaned)) {
+      return false;
+    }
+    const rawExt = path.extname(cleaned).toLowerCase();
+    if (!APPROVED_FILE_EXTENSIONS.has(rawExt) || BLOCKED_OPEN_EXTENSIONS.has(rawExt)) {
+      return false;
+    }
+
+    let realPath;
+    let stat;
+    try {
+      fsOps.lstatSync(cleaned);
+      realPath = fsOps.realpathSync(cleaned);
+      stat = fsOps.statSync(realPath);
+    } catch {
+      return false;
+    }
+
+    if (!stat.isFile() || stat.size <= 0 || stat.size > DEFAULT_MAX_PDF_BYTES) {
+      return false;
+    }
+    const realExt = path.extname(realPath).toLowerCase();
+    if (realExt !== rawExt || !APPROVED_FILE_EXTENSIONS.has(realExt) || BLOCKED_OPEN_EXTENSIONS.has(realExt)) {
+      return false;
+    }
+
+    const key = normalizeComparePath(realPath, platform);
     if (approvedFiles.size >= maxApprovedFiles) {
       const oldest = approvedFiles.values().next().value;
       if (oldest) approvedFiles.delete(oldest);
@@ -344,9 +371,9 @@ export function createWorkspaceFileGuard({
 
     const roots = resolveEffectiveRoots();
     const insideRoot = roots.some(root => isPathInsideRoot(realTarget, root, platform));
-    const approvedPdf = !insideRoot && stat.isFile() && isApprovedFile(realTarget);
+    const approvedFile = !insideRoot && stat.isFile() && isApprovedFile(realTarget);
 
-    if (!insideRoot && !approvedPdf) {
+    if (!insideRoot && !approvedFile) {
       return { ok: false, reason: 'outside_allowed_workspace' };
     }
 

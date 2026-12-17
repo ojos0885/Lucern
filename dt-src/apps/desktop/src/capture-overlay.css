@@ -19,7 +19,6 @@ html, body {
   position: fixed;
   border: 2px solid #c04a26;
   background: rgba(192, 74, 38, 0.08);
-  box-shadow: 0 0 0 9999px rgba(18, 15, 12, 0.36);
   pointer-events: none;
 }
 .size-tag {

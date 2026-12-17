@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { attachContextMenu, buildContextMenuTemplate } from '../src/context-menu.mjs';
 import { createPathPickerHandlers } from '../src/path-picker.mjs';
 import {
   createWorkspaceFileGuard,
   hasUnsafePathSyntax,
   readRegisteredWorkspaceRoots,
+  validatePdfHandoffPath,
 } from '../src/workspace-file-guard.mjs';
 
 test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots & approved PDFs, blocks traversal, symlinks, and executables', async t => {
@@ -33,6 +35,9 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   const workspaceBat = path.join(runtimeHome, 'run.bat');
   const outsideSecret = path.join(outsideDir, 'secret.txt');
   const approvedPdf = path.join(outsideDir, 'textbook.pdf');
+  const approvedPng = path.join(outsideDir, 'snip-capture.png');
+  const emptyPng = path.join(outsideDir, 'empty-capture.png');
+  const outsideExe = path.join(outsideDir, 'payload.exe');
 
   await writeFile(safeNote, '# Hello', 'utf8');
   await writeFile(safeLog, 'log line', 'utf8');
@@ -41,6 +46,9 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   await writeFile(workspaceBat, '@echo off', 'utf8');
   await writeFile(outsideSecret, 'TOP SECRET', 'utf8');
   await writeFile(approvedPdf, '%PDF-1.7\ncontent', 'utf8');
+  await writeFile(approvedPng, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]));
+  await writeFile(emptyPng, '');
+  await writeFile(outsideExe, 'MZ-outside', 'utf8');
   await writeFile(
     path.join(runtimeHome, 'data', 'user', 'workspaces', 'registry.json'),
     JSON.stringify({ workspaces: [{ workspace_id: 'phys', root_path: registeredWs }] }),
@@ -90,14 +98,24 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   assert.equal((await guard.safeOpenPath(mockShell, workspaceExe)).reason, 'blocked_executable_extension');
   assert.equal((await guard.safeOpenPath(mockShell, workspaceBat)).reason, 'blocked_executable_extension');
 
-  // Explicitly approved user-selected PDF becomes allowed; non-PDF stays blocked
+  // Explicitly approved user-selected PDF and capture PNG become allowed; non-approved/blocked files stay rejected
   assert.equal((await guard.safeOpenPath(mockShell, approvedPdf)).reason, 'outside_allowed_workspace');
+  assert.equal((await guard.safeOpenPath(mockShell, approvedPng)).reason, 'outside_allowed_workspace');
+  assert.equal(validatePdfHandoffPath(approvedPng).ok, false, 'validatePdfHandoffPath must stay strictly .pdf-only');
+  assert.equal(validatePdfHandoffPath(approvedPng).reason, 'not_pdf_extension');
   assert.equal(guard.approveFile(approvedPdf), true);
+  assert.equal(guard.approveFile(approvedPng), true);
+  assert.equal(guard.approveFile(emptyPng), false);
   assert.equal(guard.approveFile(outsideSecret), false);
+  assert.equal(guard.approveFile(outsideExe), false);
+  assert.equal(guard.approveFile(`${outsideDir}${path.sep}..${path.sep}outside-secret${path.sep}snip-capture.png`), false);
   assert.equal((await guard.safeOpenPath(mockShell, approvedPdf)).ok, true);
   assert.equal(guard.safeShowItemInFolder(mockShell, approvedPdf).ok, true);
+  assert.equal((await guard.safeOpenPath(mockShell, approvedPng)).ok, true);
+  assert.equal(guard.safeShowItemInFolder(mockShell, approvedPng).ok, true);
 
-  // Symlink / junction escape defense: a link inside runtimeHome pointing outside MUST be rejected!
+  // Symlink / junction escape defense: a link inside runtimeHome pointing outside MUST be rejected,
+  // and a .png symlink targeting a blocked executable extension MUST be rejected by approveFile!
   const escapeLink = path.join(runtimeHome, 'escape-dir');
   let symlinkCreated = false;
   try {
@@ -111,6 +129,36 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
     const res = await guard.safeOpenPath(mockShell, escapedTarget);
     assert.equal(res.ok, false);
     assert.equal(res.reason, 'outside_allowed_workspace');
+  }
+  const pngToExeLink = path.join(outsideDir, 'disguised.png');
+  try {
+    await symlink(outsideExe, pngToExeLink, 'file');
+    assert.equal(guard.approveFile(pngToExeLink), false, 'approveFile must reject .png symlink pointing to blocked .exe');
+  } catch {
+    // Non-privileged Windows environments without Developer Mode may disallow file symlinks
+  }
+});
+
+test('Upstream #3652: approveFile rejects mocked file symlink pointing to blocked executable extension on all platforms', () => {
+  const fakePng = path.resolve(os.tmpdir(), 'lucern-fake-link.png');
+  const fakeExe = path.resolve(os.tmpdir(), 'lucern-real-target.exe');
+  const guard = createWorkspaceFileGuard({
+    allowedRoots: [],
+    fsOps: {
+      lstatSync: () => ({ isSymbolicLink: () => true }),
+      realpathSync: () => fakeExe,
+      statSync: () => ({ isFile: () => true, isDirectory: () => false, size: 128 }),
+    },
+  });
+  assert.equal(guard.approveFile(fakePng), false);
+});
+
+test('Upstream #3652: both main.mjs and attached.mjs register desktop:pick-directory and desktop:pick-file IPC handlers', async () => {
+  const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  for (const hostFile of ['src/main.mjs', 'src/attached.mjs']) {
+    const src = await readFile(path.join(desktopRoot, hostFile), 'utf8');
+    assert.match(src, /ipcMain\.handle\(\s*['"]desktop:pick-directory['"]/, `${hostFile} missing desktop:pick-directory handler`);
+    assert.match(src, /ipcMain\.handle\(\s*['"]desktop:pick-file['"]/, `${hostFile} missing desktop:pick-file handler`);
   }
 });
 

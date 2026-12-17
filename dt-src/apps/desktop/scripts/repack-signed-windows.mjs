@@ -14,21 +14,27 @@ import { appRoot } from './lib/target.mjs';
 import { generateSha256Sums } from './sign-windows.mjs';
 import { buildPlanBInstaller } from '../platforms/windows-x64/setup-ui/build-installer.mjs';
 
-async function findFileRecursive(rootDir, fileName) {
+async function findFilesRecursive(rootDir, predicate) {
+  const matches = [];
   const entries = await readdir(rootDir, { withFileTypes: true });
   for (const entry of entries) {
     const full = path.join(rootDir, entry.name);
-    if (entry.isFile() && entry.name.toLowerCase() === fileName.toLowerCase()) {
-      return full;
+    if (entry.isFile() && predicate(entry.name)) {
+      matches.push(full);
     }
   }
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      const nested = await findFileRecursive(path.join(rootDir, entry.name), fileName);
-      if (nested) return nested;
+      matches.push(...await findFilesRecursive(path.join(rootDir, entry.name), predicate));
     }
   }
-  return null;
+  return matches;
+}
+
+async function findFileRecursive(rootDir, fileName) {
+  const lower = fileName.toLowerCase();
+  const matches = await findFilesRecursive(rootDir, name => name.toLowerCase() === lower);
+  return matches[0] ?? null;
 }
 
 async function resolveSignedInnerBinaries(signedInnerDir, tarCommand) {
@@ -36,35 +42,104 @@ async function resolveSignedInnerBinaries(signedInnerDir, tarCommand) {
   let signedUninstallerExe = await findFileRecursive(signedInnerDir, 'Uninstall Lucern.exe');
   let extractedDir = null;
 
-  if (!signedLucernExe || !signedUninstallerExe) {
-    // SignPath multi-file requests may deliver a ZIP archive inside output-artifact-directory.
-    const entries = await readdir(signedInnerDir, { withFileTypes: true });
-    const zipEntries = entries.filter(e => e.isFile() && e.name.toLowerCase().endsWith('.zip'));
-    if (zipEntries.length > 0) {
-      extractedDir = await mkdtemp(path.join(os.tmpdir(), 'lucern-signpath-extract-'));
-      for (const z of zipEntries) {
-        execFileSync(tarCommand, ['-xf', path.join(signedInnerDir, z.name), '-C', extractedDir], { stdio: 'inherit' });
+  try {
+    if (!signedLucernExe || !signedUninstallerExe) {
+      // SignPath multi-file requests may deliver a ZIP archive inside output-artifact-directory.
+      const zipFiles = await findFilesRecursive(signedInnerDir, name => name.toLowerCase().endsWith('.zip'));
+      if (zipFiles.length > 0) {
+        extractedDir = await mkdtemp(path.join(os.tmpdir(), 'lucern-signpath-extract-'));
+        for (const zipPath of zipFiles) {
+          execFileSync(tarCommand, ['-xf', zipPath, '-C', extractedDir], { stdio: 'inherit' });
+        }
+        signedLucernExe = signedLucernExe || (await findFileRecursive(extractedDir, 'Lucern.exe'));
+        signedUninstallerExe = signedUninstallerExe || (await findFileRecursive(extractedDir, 'Uninstall Lucern.exe'));
       }
-      signedLucernExe = signedLucernExe || (await findFileRecursive(extractedDir, 'Lucern.exe'));
-      signedUninstallerExe = signedUninstallerExe || (await findFileRecursive(extractedDir, 'Uninstall Lucern.exe'));
     }
-  }
 
-  if (!signedLucernExe) {
-    throw new Error(`Signed Lucern.exe not found in ${signedInnerDir}`);
+    if (!signedLucernExe) {
+      throw new Error(`Signed Lucern.exe not found in ${signedInnerDir}`);
+    }
+    if (!signedUninstallerExe) {
+      throw new Error(`Signed Uninstall Lucern.exe not found in ${signedInnerDir}`);
+    }
+    await access(signedLucernExe);
+    await access(signedUninstallerExe);
+    return {
+      signedLucernExe,
+      signedUninstallerExe,
+      cleanup: async () => {
+        if (extractedDir) await rm(extractedDir, { recursive: true, force: true });
+      },
+    };
+  } catch (error) {
+    if (extractedDir) await rm(extractedDir, { recursive: true, force: true });
+    throw error;
   }
-  if (!signedUninstallerExe) {
-    throw new Error(`Signed Uninstall Lucern.exe not found in ${signedInnerDir}`);
+}
+
+export async function resolveSignedSetupInstaller(signedDir, tarCommand = systemTar()) {
+  const isSetupExe = name => name.toLowerCase().endsWith('-setup.exe');
+  let signedSetup = (await findFilesRecursive(signedDir, isSetupExe))[0] ?? null;
+  let extractedDir = null;
+
+  try {
+    if (!signedSetup) {
+      // SignPath may deliver a ZIP archive inside output-artifact-directory.
+      const zipFiles = await findFilesRecursive(signedDir, name => name.toLowerCase().endsWith('.zip'));
+      if (zipFiles.length > 0) {
+        extractedDir = await mkdtemp(path.join(os.tmpdir(), 'lucern-signpath-setup-extract-'));
+        for (const zipPath of zipFiles) {
+          execFileSync(tarCommand, ['-xf', zipPath, '-C', extractedDir], { stdio: 'inherit' });
+        }
+        signedSetup = (await findFilesRecursive(extractedDir, isSetupExe))[0] ?? null;
+      }
+    }
+
+    if (!signedSetup) {
+      throw new Error(`Signed *-Setup.exe not found in ${signedDir}`);
+    }
+    await access(signedSetup);
+    return {
+      signedSetup,
+      cleanup: async () => {
+        if (extractedDir) await rm(extractedDir, { recursive: true, force: true });
+      },
+    };
+  } catch (error) {
+    if (extractedDir) await rm(extractedDir, { recursive: true, force: true });
+    throw error;
   }
-  await access(signedLucernExe);
-  await access(signedUninstallerExe);
-  return {
-    signedLucernExe,
-    signedUninstallerExe,
-    cleanup: async () => {
-      if (extractedDir) await rm(extractedDir, { recursive: true, force: true });
-    },
-  };
+}
+
+export async function promoteSignedWindowsInstaller({
+  signedDir,
+  outDir,
+  tarCommand = systemTar(),
+} = {}) {
+  const resolved = await resolveSignedSetupInstaller(signedDir, tarCommand);
+  try {
+    const destSetup = path.join(outDir, path.basename(resolved.signedSetup));
+    await copyFile(resolved.signedSetup, destSetup);
+    const outEntries = await readdir(outDir, { withFileTypes: true });
+    const files = outEntries
+      .filter(e => e.isFile() && (
+        e.name.endsWith('-Setup.exe')
+        || e.name.endsWith('-Portable.zip')
+        || e.name.endsWith('.tar.gz')
+        || e.name.endsWith('.manifest.json')
+      ))
+      .map(e => e.name)
+      .sort()
+      .map(name => path.join(outDir, name));
+    const sha256Sums = await generateSha256Sums(files, path.join(outDir, 'SHA256SUMS.txt'));
+    return {
+      installer: destSetup,
+      sha256Sums,
+      files,
+    };
+  } finally {
+    await resolved.cleanup();
+  }
 }
 
 export async function repackSignedWindowsArtifacts({
@@ -128,12 +203,27 @@ export async function repackSignedWindowsArtifacts({
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2);
-  let signedInnerDir = path.resolve('out/signed-inner');
+  let promoteSetup = false;
+  let signedDir = '';
+  let outDir = path.resolve('out');
   let metaPath = path.resolve('out/signpath-inner/repack-meta.json');
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === '--signed-dir' && argv[i + 1]) signedInnerDir = path.resolve(argv[++i]);
+    if (argv[i] === '--promote-setup') promoteSetup = true;
+    else if (argv[i] === '--signed-dir' && argv[i + 1]) signedDir = path.resolve(argv[++i]);
+    else if (argv[i] === '--out-dir' && argv[i + 1]) outDir = path.resolve(argv[++i]);
     else if (argv[i] === '--meta' && argv[i + 1]) metaPath = path.resolve(argv[++i]);
   }
-  const result = await repackSignedWindowsArtifacts({ metaPath, signedInnerDir });
-  console.log(`[repack-signed-windows] Rebuilt ${path.basename(result.portable)} and ${path.basename(result.installer)}`);
+  if (promoteSetup) {
+    const result = await promoteSignedWindowsInstaller({
+      signedDir: signedDir || path.resolve('out/signed'),
+      outDir,
+    });
+    console.log(`[repack-signed-windows] Promoted ${path.basename(result.installer)} and refreshed SHA256SUMS.txt`);
+  } else {
+    const result = await repackSignedWindowsArtifacts({
+      metaPath,
+      signedInnerDir: signedDir || path.resolve('out/signed-inner'),
+    });
+    console.log(`[repack-signed-windows] Rebuilt ${path.basename(result.portable)} and ${path.basename(result.installer)}`);
+  }
 }

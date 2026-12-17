@@ -4,6 +4,7 @@ export {
   isDesktopOsPopoutAvailable,
   keyboardEventToAccelerator,
   useDesktopOsBridge,
+  useDesktopOsPopoutAvailable,
   type CaptureHandoffPayload,
   type CaptureShortcutSetResult,
   type CaptureShortcutStatus,

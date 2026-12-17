@@ -57,7 +57,7 @@ import { isSurfaceVisible } from '@/features/pedagogy/model/surface-visibility'
 import { useCognitiveProfile } from '@/features/pedagogy/store/cognitive-profile-store'
 import { STEM_ATLAS_SUBJECTS, STEM_GRADE_BANDS } from '@/features/pedagogy/data/stem-atlas-catalog'
 import { LEARNING_HUB, MASTERY_HOME } from '@/lib/learning-routes'
-import { getLucernDesktopBridge, isDesktopOsPopoutAvailable } from '@/features/desktop-os/bridge'
+import { getLucernDesktopBridge, useDesktopOsPopoutAvailable } from '@/features/desktop-os/bridge'
 
 const PRUNED_CHAT_CONTEXT_ACTION_IDS = new Set([
   'action-viewer',
@@ -157,6 +157,7 @@ export function CommandPalette({
     getPaletteContextActions,
     getServerPaletteContextActions,
   )
+  const desktopPopoutAvailable = useDesktopOsPopoutAvailable()
   const [query, setQuery] = useState('')
   const [quickFilter, setQuickFilter] = useState<PaletteQuickFilterId>('all')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -509,7 +510,7 @@ export function CommandPalette({
       icon: glyph(FolderKanban),
       run: () => void selectWorkspace(ws.workspace_id, '/chat'),
     }))
-    const desktopWindowItems: PaletteItem[] = isDesktopOsPopoutAvailable()
+    const desktopWindowItems: PaletteItem[] = desktopPopoutAvailable
       ? [
           {
             id: 'desktop-os:popout-open-current',
@@ -696,7 +697,7 @@ export function CommandPalette({
       { title: t('navigation.learning'), items: pick(learning, q || quickFilter !== 'all' ? 6 : 0) },
     ]
     return baseGroups.filter(group => group.items.length > 0)
-  }, [query, quickFilter, allowedSurfaces, available, effectiveUiPreset, hideGeekExtensions, labsExtensions, modules, studyStyle, zh, sessions, sources, workspaces, deepHits, contextActions, onSelectSession, onNewChat, router.push, t])
+  }, [query, quickFilter, allowedSurfaces, available, effectiveUiPreset, hideGeekExtensions, labsExtensions, modules, studyStyle, zh, sessions, sources, workspaces, deepHits, contextActions, desktopPopoutAvailable, onSelectSession, onNewChat, router.push, t])
 
   const flat = groups.flatMap(group => group.items)
   const current = Math.min(activeIndex, Math.max(0, flat.length - 1))
