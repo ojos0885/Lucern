@@ -13965,7 +13965,6 @@
   "wave2Docs.courseZipReimportSuccess": "已安全重导课程压缩包中的 {{count}} 个文件，正在后台排队索引。",
   "wave2Docs.listShowingRange": "当前显示 {{shown}} / {{total}} 项",
   "wave2Docs.listLoadMore": "再展开 {{count}} 项",
-  "wave2Docs.listCollapseExtra": "收起至前 {{count}} 项",
   "wave2Docs.listPageSummary": "第 {{page}} / {{pages}} 页",
   "wave2Docs.listPrevPage": "上一页",
   "wave2Docs.listNextPage": "下一页",

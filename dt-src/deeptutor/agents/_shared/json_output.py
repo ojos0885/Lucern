@@ -9,8 +9,10 @@ from typing import Any
 from deeptutor.utils.json_parser import parse_json_response
 from deeptutor.utils.latex.json_escape import sanitize_latex_json_escapes
 
-_LEADING_THINK_BLOCK_RE = re.compile(r"^\s*<think>.*?</think>\s*", re.IGNORECASE | re.DOTALL)
-_UNCLOSED_LEADING_THINK_RE = re.compile(r"^\s*<think\b", re.IGNORECASE)
+_LEADING_THINK_BLOCK_RE = re.compile(
+    r"^\s*<think(?:\s[^>]*)?>.*?</think>\s*", re.IGNORECASE | re.DOTALL
+)
+_UNCLOSED_LEADING_THINK_RE = re.compile(r"^\s*<think(?:\s|>|$)", re.IGNORECASE)
 _CODE_FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)\s*```", re.IGNORECASE)
 
 

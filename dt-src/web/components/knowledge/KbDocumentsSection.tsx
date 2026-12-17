@@ -60,6 +60,11 @@ export default function KbDocumentsSection({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const mountedRef = useRef(true);
+  const activeKbNameRef = useRef(kb.name);
+
+  useEffect(() => {
+    activeKbNameRef.current = kb.name;
+  }, [kb.name]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -165,21 +170,24 @@ export default function KbDocumentsSection({
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
+    const targetKbName = kb.name;
+    const isActiveKb = () =>
+      mountedRef.current && activeKbNameRef.current === targetKbName;
     setSubmitting(true);
     setUploadError(null);
     setUploadSuccess(null);
     try {
       if (hasZipSelected && replaceExisting) {
         const result = await uploadCourseZipWithReplace(
-          kb.name,
+          targetKbName,
           selection.validFiles,
           { destSubdir: destSubdir || undefined },
         );
         const importedCount =
           result.files.length > 0 ? result.files.length : selection.validFiles.length;
         try {
-          const refreshed = await listKnowledgeBaseFiles(kb.name, { force: true });
-          if (mountedRef.current) {
+          const refreshed = await listKnowledgeBaseFiles(targetKbName, { force: true });
+          if (isActiveKb()) {
             setFolders(
               refreshed
                 .filter((entry) => entry.type === "folder")
@@ -190,7 +198,7 @@ export default function KbDocumentsSection({
         } catch {
           // Upload already succeeded; keep existing folder list if refresh fails transiently.
         }
-        if (mountedRef.current) {
+        if (isActiveKb()) {
           setUploadSuccess(
             t("wave2Docs.courseZipReimportSuccess", { count: importedCount }),
           );
@@ -198,13 +206,13 @@ export default function KbDocumentsSection({
       } else {
         await onUpload(selection.validFiles, destSubdir || undefined);
       }
-      if (mountedRef.current) {
+      if (isActiveKb()) {
         setFiles([]);
         setReplaceExisting(false);
       }
     } catch (err) {
       if (hasZipSelected && replaceExisting) {
-        if (mountedRef.current) {
+        if (isActiveKb()) {
           setUploadError(err instanceof Error ? err.message : String(err));
         }
       } else {

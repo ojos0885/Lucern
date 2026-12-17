@@ -332,7 +332,12 @@ async def _resolve_pending_choice(
     when it resolves, else left as registered.
     """
     from deeptutor.capabilities.mastery.choices import resolve_option_by_statement
+    from deeptutor.learning.pending import derive_subject_id
 
+    subject_id = derive_subject_id(
+        subject_id=str(getattr(pending, "subject_id", "") or ""),
+        knowledge_point_id=str(getattr(pending, "knowledge_point_id", "") or ""),
+    )
     options = pending.choice_map
     if not has_option_bodies(options):
         try:
@@ -345,8 +350,8 @@ async def _resolve_pending_choice(
             logger.warning("Failed to recover legacy mastery choice options", exc_info=True)
             options = {}
     resolved_expected = (
-        resolve_answer(pending.expected_answer, options)
-        or resolve_option_by_statement(pending.expected_answer, options)
+        resolve_answer(pending.expected_answer, options, subject_id=subject_id)
+        or resolve_option_by_statement(pending.expected_answer, options, subject_id=subject_id)
         or pending.expected_answer
     )
     return options, resolved_expected
@@ -558,11 +563,34 @@ async def _grade_group_with_statement_evaluation(
         InteractionStatus.GRADED,
         InteractionStatus.ABANDONED,
     }:
+        replay_answers = submitted_answers
+        if (
+            interaction is not None
+            and interaction.status == InteractionStatus.GRADED
+            and submitted_answers is not None
+        ):
+            leaf_ids = {q.question_id for q in interaction.question.questions}
+            is_exact_replay = (
+                isinstance(submitted_answers, dict)
+                and bool(submitted_answers)
+                and set(submitted_answers).issubset(leaf_ids)
+                and all(
+                    isinstance(val, str) and val.strip() == interaction.answers.get(key)
+                    for key, val in submitted_answers.items()
+                )
+            )
+            if is_exact_replay:
+                replay_answers = None
+            else:
+                service._merge_group_answers(
+                    interaction, submitted_answers, allow_semantic_choice=True
+                )
+                replay_answers = None
         progress, result_interaction, replayed = await service.grade_interaction_semantic(
             path_id,
             answer="",
             question_id=question_id,
-            answers=submitted_answers,
+            answers=replay_answers,
             scheduler=scheduler,
             session_id=session_id,
             turn_id=turn_id,
@@ -583,9 +611,18 @@ async def _grade_group_with_statement_evaluation(
         if stored and stored.status == InteractionStatus.GRADED and stored.result.get("final", True):
             continue
         if leaf.question_type == "choice" and not leaf.visual_context:
+            from deeptutor.learning.pending import derive_subject_id
+
+            leaf_subject_id = derive_subject_id(
+                subject_id=str(getattr(leaf, "subject_id", "") or ""),
+                knowledge_point_id=str(getattr(leaf, "knowledge_point_id", "") or ""),
+            )
             choice_options, leaf_expected = await _resolve_pending_choice(leaf, turn_id)
             evaluation = evaluate_choice_selection(
-                merged_answers[leaf.question_id], leaf_expected, choice_options
+                merged_answers[leaf.question_id],
+                leaf_expected,
+                choice_options,
+                subject_id=leaf_subject_id,
             )
             if evaluation.expected_label:
                 leaf_expected = evaluation.expected_label
@@ -2297,12 +2334,34 @@ class MasteryGradeTool(BaseTool):
             # reply — unless that commit was unreadable clarifying prose on a
             # choice card (#1004), in which case a later readable answer may
             # still recover the gate.
-            from deeptutor.learning.pending import is_readable_choice_answer
+            from deeptutor.capabilities.mastery.choices import resolve_option_by_statement
+            from deeptutor.learning.pending import (
+                can_semantically_judge_choice,
+                derive_subject_id,
+                is_readable_choice_answer,
+            )
 
             stored = str(interaction.user_answer or "")
             question = interaction.question
-            if question.question_type != "choice" or is_readable_choice_answer(
-                stored, question.choice_map
+            committed_subject_id = derive_subject_id(
+                subject_id=str(getattr(question, "subject_id", "") or ""),
+                knowledge_point_id=str(getattr(question, "knowledge_point_id", "") or ""),
+            )
+            if (
+                question.question_type != "choice"
+                or is_readable_choice_answer(stored, question.choice_map)
+                or bool(
+                    resolve_option_by_statement(
+                        stored, question.choice_map, subject_id=committed_subject_id
+                    )
+                )
+                or (
+                    not answer.strip()
+                    and bool(stored.strip())
+                    and can_semantically_judge_choice(
+                        stored, question.choice_map, subject_id=committed_subject_id
+                    )
+                )
             ):
                 answer = stored
         progress_before = _load_path(service, path_id)
@@ -2323,11 +2382,18 @@ class MasteryGradeTool(BaseTool):
             and (interaction is None or interaction.status != InteractionStatus.GRADED)
         ):
             from deeptutor.capabilities.mastery.choices import evaluate_choice_selection
+            from deeptutor.learning.pending import derive_subject_id
 
+            choice_subject_id = derive_subject_id(
+                subject_id=str(getattr(pending, "subject_id", "") or ""),
+                knowledge_point_id=str(getattr(pending, "knowledge_point_id", "") or ""),
+            )
             choice_options, expected_answer = await _resolve_pending_choice(
                 pending, _resolve_turn_id(kwargs)
             )
-            evaluation = evaluate_choice_selection(answer, expected_answer, choice_options)
+            evaluation = evaluate_choice_selection(
+                answer, expected_answer, choice_options, subject_id=choice_subject_id
+            )
             choice_evaluation = evaluation
             if evaluation.expected_label:
                 expected_answer = evaluation.expected_label

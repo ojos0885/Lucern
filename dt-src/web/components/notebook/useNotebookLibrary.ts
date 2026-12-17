@@ -35,6 +35,7 @@ export interface NotebookLibrary {
   detailError: string | null;
   select: (notebookId: string | null) => void;
   reload: () => Promise<void>;
+  refreshDetail: (notebookId?: string | null) => Promise<void>;
   create: (name: string, description: string) => Promise<string | null>;
   rename: (
     notebookId: string,
@@ -117,7 +118,7 @@ export function useNotebookLibrary(
   // response can overwrite the notebook the user is actually looking at.
   const detailRequestRef = useRef(0);
 
-  const loadDetail = useCallback(async (notebookId: string) => {
+  const loadDetail = useCallback(async (notebookId: string, force = false) => {
     const requestId = ++detailRequestRef.current;
     const cachedDetail = readCachedNotebook(notebookId);
     if (cachedDetail) {
@@ -128,7 +129,7 @@ export function useNotebookLibrary(
     }
     setDetailError(null);
     try {
-      const data = await getNotebook(notebookId, { force: Boolean(cachedDetail) });
+      const data = await getNotebook(notebookId, { force: force || Boolean(cachedDetail) });
       if (detailRequestRef.current !== requestId) return;
       setSelected({ ...data, records: data.records ?? [] });
     } catch (err) {
@@ -197,6 +198,19 @@ export function useNotebookLibrary(
   const select = useCallback((notebookId: string | null) => {
     setSelectedId(notebookId);
   }, []);
+
+  const refreshDetail = useCallback(
+    async (notebookId?: string | null) => {
+      const targetId = notebookId ?? selectedId;
+      if (!targetId) return;
+      if (targetId !== selectedId) {
+        setSelectedId(targetId);
+        return;
+      }
+      await loadDetail(targetId, true);
+    },
+    [loadDetail, selectedId],
+  );
 
   const create = useCallback(
     async (name: string, description: string, color?: string) => {
@@ -330,6 +344,7 @@ export function useNotebookLibrary(
       detailError,
       select,
       reload,
+      refreshDetail,
       create,
       rename,
       remove,
@@ -347,6 +362,7 @@ export function useNotebookLibrary(
       detailError,
       select,
       reload,
+      refreshDetail,
       create,
       rename,
       remove,

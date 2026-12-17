@@ -262,8 +262,26 @@ class _EpubHtmlTextExtractor(HTMLParser):
 
 
 def _decode_xhtml_bytes(raw: bytes) -> str:
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw[3:].decode("utf-8", errors="replace")
     if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
         return raw.decode("utf-16", errors="replace")
+    if (
+        len(raw) >= 4
+        and raw[0] == 0x00
+        and raw[1] == 0x3C
+        and raw[2] == 0x00
+        and (raw[3] in (0x3F, 0x21) or 0x41 <= raw[3] <= 0x7A)
+    ):
+        return raw.decode("utf-16-be", errors="replace")
+    if (
+        len(raw) >= 4
+        and raw[0] == 0x3C
+        and raw[1] == 0x00
+        and (raw[2] in (0x3F, 0x21) or 0x41 <= raw[2] <= 0x7A)
+        and raw[3] == 0x00
+    ):
+        return raw.decode("utf-16-le", errors="replace")
     return raw.decode("utf-8", errors="replace")
 
 

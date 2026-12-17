@@ -34,6 +34,7 @@ from deeptutor.learning.pending import (
     OPTION_PREFIX_RE,
     canonical_labels,
     has_option_bodies,
+    is_chem_subject,
     is_readable_choice_answer,
     option_label_intent,
     parse_options,
@@ -262,7 +263,10 @@ _MARKDOWN_WRAP_RE = re.compile(r"(?:\*\*|__|~~|`)")
 _TRAILING_PUNCT_RE = re.compile(r"[\s.。!！?？;；,，:：]+$")
 _LEADING_BULLET_RE = re.compile(r"^\s*[-*+•]\s+")
 _CHOICE_STATEMENT_PREFIX_RE = re.compile(
-    r"^\s*(?:[(\（\[【]\s*([A-Za-z])\s*[)\）\]】]\s*([.:：、\-–—]?\s*)|([A-Za-z])\s*(?:[.:：、)）]\s*|\s+[-–—]\s+))(.+)$",
+    r"^\s*(?:\*\*|__|`)?"
+    r"(?:[(\（\[【]\s*([A-Za-z])\s*[)\）\]】](?:\*\*|__|`)?\s*([.:：、\-–—]?\s*)"
+    r"|([A-Za-z])(?:\*\*|__|`)?\s*(?:[.:：、)）](?:\*\*|__|`)?\s*|\s+[-–—]\s+))"
+    r"(.+)$",
     re.DOTALL,
 )
 
@@ -295,11 +299,16 @@ def normalize_choice_statement(text: str, *, case_sensitive: bool = False) -> st
     return cleaned if case_sensitive else cleaned.casefold()
 
 
-def resolve_option_by_statement(text: str, options: Mapping[str, str]) -> str:
+def resolve_option_by_statement(
+    text: str,
+    options: Mapping[str, str],
+    *,
+    subject_id: str = "",
+) -> str:
     """Resolve an option label by matching its statement text uniquely."""
     if not text or not options or not has_option_bodies(dict(options)):
         return ""
-    case_sensitive = _options_case_sensitive(options)
+    case_sensitive = is_chem_subject(subject_id) or _options_case_sensitive(options)
     needle = normalize_choice_statement(text, case_sensitive=case_sensitive)
     if not needle:
         return ""
@@ -329,6 +338,8 @@ def evaluate_choice_selection(
     user_answer: str,
     expected_answer: str,
     options: Mapping[str, str],
+    *,
+    subject_id: str = "",
 ) -> ChoiceEvaluation:
     """Evaluate a learner's choice answer by both option label and selected statement.
 
@@ -342,19 +353,25 @@ def evaluate_choice_selection(
     """
     choice_map = dict(options or {})
     bodies_present = has_option_bodies(choice_map)
-    case_sensitive = _options_case_sensitive(choice_map) if bodies_present else False
+    case_sensitive = is_chem_subject(subject_id) or (
+        _options_case_sensitive(choice_map) if bodies_present else False
+    )
 
     raw_user = str(user_answer or "").strip()
     raw_expected = str(expected_answer or "").strip()
 
     # 1. Resolve expected answer (label + statement).
-    expected_label = resolve_answer(raw_expected, choice_map) if choice_map else ""
+    expected_label = resolve_answer(raw_expected, choice_map, subject_id=subject_id) if choice_map else ""
     if not expected_label and bodies_present:
-        expected_label = resolve_option_by_statement(raw_expected, choice_map)
+        expected_label = resolve_option_by_statement(
+            raw_expected, choice_map, subject_id=subject_id
+        )
     if expected_label and bodies_present:
         exp_prefix, exp_body = _split_choice_label_and_statement(raw_expected)
         if exp_prefix and exp_body:
-            body_label = resolve_option_by_statement(exp_body, choice_map)
+            body_label = resolve_option_by_statement(
+                exp_body, choice_map, subject_id=subject_id
+            )
             if body_label and body_label != exp_prefix:
                 expected_label = body_label
     expected_statement = (
@@ -368,7 +385,7 @@ def evaluate_choice_selection(
     user_prefix, user_body = _split_choice_label_and_statement(raw_user)
 
     if bodies_present and user_prefix and user_body and user_prefix in choice_map:
-        body_match = resolve_option_by_statement(user_body, choice_map)
+        body_match = resolve_option_by_statement(user_body, choice_map, subject_id=subject_id)
         if body_match and body_match != user_prefix:
             # Learner explicitly wrote another option's statement next to a mismatched letter.
             statement_conflict = True
@@ -387,9 +404,15 @@ def evaluate_choice_selection(
             selected_statement = user_body
             statement_conflict = True
     else:
-        selected_label = resolve_choice_submission(raw_user, choice_map) if choice_map else ""
+        selected_label = (
+            resolve_choice_submission(raw_user, choice_map, subject_id=subject_id)
+            if choice_map
+            else ""
+        )
         if not selected_label and bodies_present:
-            selected_label = resolve_option_by_statement(raw_user, choice_map)
+            selected_label = resolve_option_by_statement(
+                raw_user, choice_map, subject_id=subject_id
+            )
         if selected_label and bodies_present:
             selected_statement = choice_map.get(selected_label, "")
         else:
@@ -429,7 +452,11 @@ def evaluate_choice_selection(
         if selected_label and statement_conflict:
             # If the user's statement unambiguously resolved to a real option body, grade by it.
             resolved_body_label = (
-                resolve_option_by_statement(selected_statement, choice_map) if bodies_present else ""
+                resolve_option_by_statement(
+                    selected_statement, choice_map, subject_id=subject_id
+                )
+                if bodies_present
+                else ""
             )
             if resolved_body_label:
                 return ChoiceEvaluation(

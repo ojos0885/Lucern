@@ -118,11 +118,15 @@ export async function extractZipEntryBytes(
   const view = new DataView(buffer);
   const decoder = new TextDecoder("utf-8");
 
-  // Locate End of Central Directory (0x06054b50) from the tail.
+  // Locate End of Central Directory (0x06054b50) from the tail, verifying
+  // the declared comment length reaches EOF so comment bytes cannot spoof EOCD.
   const minOffset = Math.max(0, bytes.length - 65557);
   let eocdOffset = -1;
   for (let pos = bytes.length - 22; pos >= minOffset; pos -= 1) {
-    if (readUint32LE(view, pos) === 0x06054b50) {
+    if (
+      readUint32LE(view, pos) === 0x06054b50 &&
+      pos + 22 + readUint16LE(view, pos + 20) === bytes.length
+    ) {
       eocdOffset = pos;
       break;
     }
@@ -283,11 +287,20 @@ function extractRunMarkdown(run: Element): string {
       italic = true;
     }
   }
-  const core = text.trim();
-  const styled = bold && italic ? `***${core}***` : bold ? `**${core}**` : italic ? `*${core}*` : core;
-  const lead = text.slice(0, text.indexOf(core));
-  const tail = text.slice(text.indexOf(core) + core.length);
-  return `${lead}${styled}${tail}`;
+  if (!bold && !italic) return text;
+  return text
+    .split("\n")
+    .map((segment) => {
+      if (!segment.trim()) return segment;
+      const match = /^([ \t]*)(.*?)([ \t]*)$/.exec(segment);
+      const lead = match?.[1] ?? "";
+      const core = match?.[2] ?? segment.trim();
+      const tail = match?.[3] ?? "";
+      const styled =
+        bold && italic ? `***${core}***` : bold ? `**${core}**` : `*${core}*`;
+      return `${lead}${styled}${tail}`;
+    })
+    .join("\n");
 }
 
 function extractParagraphMarkdown(para: Element): string {
@@ -572,10 +585,33 @@ export interface SaveImportedNotePayload {
   sourceFilename: string;
 }
 
+export interface SaveImportedNoteResult {
+  recordId?: string;
+}
+
+/** Build a deterministic plain-text summary so local note import never blocks on an LLM call. */
+export function buildImportedNoteSummary(
+  markdown: string,
+  fallbackTitle: string,
+): string {
+  const plain = markdown
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^[ \t]*[-*+]\s+/gm, "")
+    .replace(/^>\s?/gm, "")
+    .replace(/\|/g, " ")
+    .replace(/[*_`~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const base = plain || fallbackTitle.trim() || "Imported note";
+  return base.length > 180 ? `${base.slice(0, 179).trimEnd()}…` : base;
+}
+
 /** Persist an imported editable document page into the selected notebook. */
 export async function saveImportedNoteRecord(
   payload: SaveImportedNotePayload,
-): Promise<void> {
+): Promise<SaveImportedNoteResult> {
+  const summary = buildImportedNoteSummary(payload.markdown, payload.title);
   const res = await apiFetch(apiUrl("/api/notebooks/actions/add-record"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -583,6 +619,7 @@ export async function saveImportedNoteRecord(
       notebook_ids: [payload.notebookId],
       record_type: "co_writer",
       title: payload.title,
+      summary,
       user_query: payload.sourceFilename,
       output: payload.markdown,
       metadata: {
@@ -594,5 +631,15 @@ export async function saveImportedNoteRecord(
   });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
+  }
+  try {
+    const body = (await res.json()) as { record?: { id?: string } };
+    const recordId =
+      typeof body?.record?.id === "string" && body.record.id.trim()
+        ? body.record.id.trim()
+        : undefined;
+    return { recordId };
+  } catch {
+    return {};
   }
 }

@@ -13965,7 +13965,6 @@
   "wave2Docs.courseZipReimportSuccess": "Re-imported {{count}} file(s) from the course archive. Background indexing is queued.",
   "wave2Docs.listShowingRange": "Showing {{shown}} of {{total}} items",
   "wave2Docs.listLoadMore": "Show {{count}} more",
-  "wave2Docs.listCollapseExtra": "Collapse to first {{count}}",
   "wave2Docs.listPageSummary": "Page {{page}} / {{pages}}",
   "wave2Docs.listPrevPage": "Previous page",
   "wave2Docs.listNextPage": "Next page",

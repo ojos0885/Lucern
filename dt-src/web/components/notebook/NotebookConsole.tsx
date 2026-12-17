@@ -1521,14 +1521,25 @@ export default function NotebookConsole({
             );
             let notebookId = payload.notebookId;
             if (!notebookId) {
-              const created = await createNotebook({
-                name: payload.title.slice(0, 48),
-              });
+              const createdName = payload.title.slice(0, 48);
+              const created = await createNotebook({ name: createdName });
               notebookId = created.id;
+              if (courseScope) {
+                await attachCourseResource(courseScope.id, {
+                  kind: "notebook",
+                  ref_id: notebookId,
+                  label: createdName,
+                });
+                onScopeChanged?.();
+              }
             }
-            await saveImportedNoteRecord({ ...payload, notebookId });
+            const saved = await saveImportedNoteRecord({ ...payload, notebookId });
             notify(t("wave2Docs.importSuccess"), { tone: "success" });
             await library.reload();
+            await library.refreshDetail(notebookId);
+            if (saved.recordId) {
+              setExpandedRecordId(saved.recordId);
+            }
           }}
         />
       ) : null}

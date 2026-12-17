@@ -1507,6 +1507,185 @@ async def test_mastery_grade_group_choice_leaves_statement_verification_and_sema
     assert captured_items[0]["question_id"] == "gq2-custom"
     assert captured_items[0]["answer"] == "C: Force equals mass times velocity"
 
+    # Step 5: Idempotent replay of grp-2 (including statement-text leaf) succeeds without re-judging,
+    # while an altered answer on the graded group is still rejected.
+    captured_items.clear()
+    replayed_grp2 = await tool.execute(
+        question_id="grp-2",
+        answers={
+            "gq2-punct": "**Net force causes acceleration**.",
+            "gq2-custom": "C: Force equals mass times velocity",
+        },
+        _mastery_path_id="path-g",
+        _session_id="s1",
+        _turn_id="t5",
+    )
+    assert replayed_grp2.success is True
+    assert json.loads(replayed_grp2.content)["replayed"] is True
+    assert captured_items == []
+
+    altered_grp2 = await tool.execute(
+        question_id="grp-2",
+        answers={"gq2-punct": "A"},
+        _mastery_path_id="path-g",
+        _session_id="s1",
+        _turn_id="t6",
+    )
+    assert altered_grp2.success is False
+    assert "different committed answer" in altered_grp2.content.lower()
+
+
+@pytest.mark.asyncio
+async def test_mastery_card_committed_statement_and_chem_bold_choice_hardening(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import asyncio
+
+    from deeptutor.capabilities.mastery.tools import MasteryGradeTool
+    from deeptutor.learning.models import (
+        KnowledgePoint,
+        LearningModule,
+        PendingOption,
+        PendingQuestion,
+    )
+    from deeptutor.learning.service import LearningService
+    from deeptutor.learning.storage import LearningStore
+
+    # 1. Chemistry subject_id enforces case sensitivity even when options don't collide on case,
+    #    and Markdown-bold mismatched letters (**A**: ...) still detect statement conflict.
+    chem_ev = evaluate_choice_selection(
+        "A: co",
+        "A",
+        {"A": "CO", "B": "H2O"},
+        subject_id="h_chem",
+    )
+    assert chem_ev.statement_conflict is True
+    assert chem_ev.is_correct is None
+    assert chem_ev.requires_semantic_judge is True
+
+    bold_conflict = evaluate_choice_selection(
+        "**A**: Net force causes acceleration",
+        "C",
+        {"A": "Velocity is constant", "B": "Friction is zero", "C": "Net force causes acceleration"},
+    )
+    assert bold_conflict.statement_conflict is True
+    assert bold_conflict.selected_label == "C"
+    assert bold_conflict.is_correct is True
+
+    # 2. Card-committed statement answer (Markdown + punctuation) grades without requiring re-supply.
+    store = LearningStore(tmp_path / "learning_card_stmt")
+    service = LearningService(store)
+    service.replace_modules_for_path(
+        "path-card",
+        [
+            LearningModule(
+                id="m1",
+                name="Mechanics",
+                order=1,
+                knowledge_points=[
+                    KnowledgePoint(id="kp1", name="N2", type="memory", module_id="m1")
+                ],
+            )
+        ],
+        name="Physics",
+    )
+    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr(
+        "deeptutor.capabilities.mastery.tools._sync_mastery_attempt_to_question_bank",
+        lambda **_kw: asyncio.sleep(0),
+    )
+
+    opts = [
+        PendingOption(label="A", body="Velocity is constant"),
+        PendingOption(label="B", body="Friction is zero"),
+        PendingOption(label="C", body="Net force causes acceleration"),
+    ]
+    q1 = PendingQuestion(
+        question_id="q-card-stmt",
+        knowledge_point_id="kp1",
+        module_id="m1",
+        prompt="Which statement describes F = ma?",
+        question_type="choice",
+        options=opts,
+        expected_answer="C",
+        explanation="Net force causes acceleration.",
+    )
+    service.register_question("path-card", q1, session_id="s1", turn_id="t1")
+    service.record_question_answer(
+        "path-card",
+        "**Net force causes acceleration**.",
+        interaction_id="q-card-stmt",
+        session_id="s1",
+        turn_id="t1",
+    )
+    tool = MasteryGradeTool()
+    res = await tool.execute(
+        question_id="q-card-stmt",
+        _mastery_path_id="path-card",
+        _session_id="s1",
+        _turn_id="t2",
+    )
+    assert res.success is True
+    res_data = json.loads(res.content)
+    assert res_data["is_correct"] is True
+    assert res_data["result"]["learner_answer"] == "**Net force causes acceleration**."
+
+    # 3. #1004 recovery still works when card commit was an unreadable clarifying question.
+    q2 = PendingQuestion(
+        question_id="q-card-clarify",
+        knowledge_point_id="kp1",
+        module_id="m1",
+        prompt="Which statement describes F = ma?",
+        question_type="choice",
+        options=opts,
+        expected_answer="C",
+        explanation="Net force causes acceleration.",
+    )
+    service.register_question("path-card", q2, session_id="s1", turn_id="t3")
+    service.record_question_answer(
+        "path-card",
+        "Wait, what does net force mean?",
+        interaction_id="q-card-clarify",
+        session_id="s1",
+        turn_id="t3",
+    )
+    recovered = await tool.execute(
+        question_id="q-card-clarify",
+        answer="C",
+        _mastery_path_id="path-card",
+        _session_id="s1",
+        _turn_id="t4",
+    )
+    assert recovered.success is True
+    assert json.loads(recovered.content)["is_correct"] is True
+
+
+def test_json_output_attributed_think_and_epub_utf16_bomless_hardening() -> None:
+    # Attributed leading <think mode="deep">...</think> must not be misread as unclosed.
+    assert extract_json_object('<think mode="deep">draft {"a": 1}</think>{"score": 90}') == {
+        "score": 90
+    }
+
+    # BOM-less UTF-16LE EPUB chapter: valid text decodes cleanly; <!ENTITY is blocked.
+    valid_utf16le = "<html><body><p>Gauss divergence theorem.</p></body></html>".encode("utf-16-le")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("mimetype", b"application/epub+zip")
+        zf.writestr("OEBPS/ch1.xhtml", valid_utf16le)
+    assert "Gauss divergence theorem." in extract_epub_text_from_bytes(buf.getvalue())
+
+    xxe_utf16le = (
+        '<!DOCTYPE html [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+        "<html><body><p>&xxe;</p></body></html>"
+    ).encode("utf-16-le")
+    buf_xxe = io.BytesIO()
+    with zipfile.ZipFile(buf_xxe, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("mimetype", b"application/epub+zip")
+        zf.writestr("OEBPS/ch1.xhtml", xxe_utf16le)
+    with pytest.raises(EpubExtractionError, match="ENTITY"):
+        extract_epub_text_from_bytes(buf_xxe.getvalue())
+
+
 
 
 

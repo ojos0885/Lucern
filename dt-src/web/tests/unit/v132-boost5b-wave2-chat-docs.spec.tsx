@@ -1,5 +1,5 @@
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MessageSquare } from "lucide-react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { initI18n } from "@/i18n/init";
@@ -22,13 +22,16 @@ import {
 import { QuotedPassage } from "@/components/chat/home/QuotedPassage";
 import { ChatMessageList } from "@/features/chat/messages/ChatMessageList";
 import {
+  buildImportedNoteSummary,
   decodeDocxXmlBytes,
   extractDocxXmlToMarkdown,
   extractZipEntryBytes,
   NoteImportClientError,
   parseNoteImportFile,
+  saveImportedNoteRecord,
 } from "@/components/notebook/note-document-importer";
 import { NoteDocumentImportModal } from "@/components/notebook/NoteDocumentImportModal";
+import { useNotebookLibrary } from "@/components/notebook/useNotebookLibrary";
 import KbDocumentList, {
   KB_LIST_PAGE_SIZE,
 } from "@/components/knowledge/KbDocumentList";
@@ -999,6 +1002,201 @@ describe("Boost #5B — Hardening regressions", () => {
     await expect(extractZipEntryBytes(symlinkZip, "word/document.xml")).rejects.toMatchObject({
       code: "invalid_archive",
     });
+
+    // Multi-line bold runs (<w:br/>) style each line separately, matching backend doc_import.py
+    const multiLineBoldXml =
+      '<?xml version="1.0" encoding="UTF-8"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      "<w:body><w:p><w:r><w:rPr><w:b/></w:rPr>" +
+      "<w:t>Line One</w:t><w:br/><w:t>Line Two</w:t>" +
+      "</w:r></w:p></w:body></w:document>";
+    expect(extractDocxXmlToMarkdown(multiLineBoldXml)).toBe("**Line One**\n**Line Two**");
+  });
+
+  it("saveImportedNoteRecord sends deterministic local summary (no LLM stall) and returns recordId", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: true,
+          summary: "Gauss law relates electric flux to enclosed charge.",
+          record: { id: "rec-42" },
+          added_to_notebooks: ["nb-1"],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    try {
+      expect(
+        buildImportedNoteSummary("# Electromagnetism\n\n- **Gauss law** relates flux.", "em"),
+      ).toBe("Electromagnetism Gauss law relates flux.");
+
+      const saved = await saveImportedNoteRecord({
+        notebookId: "nb-1",
+        title: "Electromagnetism",
+        markdown: "# Electromagnetism\n\nGauss law relates electric flux to enclosed charge.",
+        sourceFormat: "markdown",
+        sourceFilename: "em.md",
+      });
+      expect(saved.recordId).toBe("rec-42");
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const [, init] = fetchSpy.mock.calls[0];
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      expect(typeof body.summary).toBe("string");
+      expect(String(body.summary).length).toBeGreaterThan(0);
+      expect(body.summary).toContain("Gauss law");
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it("escapes multi-price prose currency amounts while keeping digit-leading formulas intact", () => {
+    // Prose prices separated by words, commas, or parentheses must ALL be escaped
+    expect(escapeCurrencyDollarsForMath("I paid $5 for coffee and $10 for lunch")).toBe(
+      "I paid \\$5 for coffee and \\$10 for lunch",
+    );
+    expect(
+      escapeCurrencyDollarsForMath("Costs $5, $10, and $20 — solve $x^2 + 1 = 0$"),
+    ).toBe("Costs \\$5, \\$10, and \\$20 — solve $x^2 + 1 = 0$");
+    expect(
+      escapeCurrencyDollarsForMath("It was $5.00 (down from $10.00) so solve $x^2$"),
+    ).toBe("It was \\$5.00 (down from \\$10.00) so solve $x^2$");
+
+    // Genuine inline & display formulas (including digit-leading expressions) remain untouched
+    expect(
+      escapeCurrencyDollarsForMath(
+        "Compute $2x + 3 = 7$, $5 + 4 = 9$, $10^3$, $5 kg$, $5$, and $$1 + 2 = 3$$",
+      ),
+    ).toBe("Compute $2x + 3 = 7$, $5 + 4 = 9$, $10^3$, $5 kg$, $5$, and $$1 + 2 = 3$$");
+
+    // Default currency detection stays false on multi-price prose
+    expect(hasExplicitUserLatex("I paid $5 for coffee and $10 for lunch")).toBe(false);
+    expect(hasExplicitUserLatex("Costs $5, $10, and $20 — solve $x^2 + 1 = 0$")).toBe(true);
+  });
+
+  it("does not leak replace_existing zip refresh or banner across KB switches mid-upload", async () => {
+    let resolveUpload!: (res: Response) => void;
+    const uploadPending = new Promise<Response>((resolve) => {
+      resolveUpload = resolve;
+    });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockReturnValueOnce(uploadPending);
+    knowledgeApiMocks.listKnowledgeBaseFiles.mockImplementation(async (name: string) =>
+      name === "kb-a"
+        ? [{ name: "ChA", type: "folder" }]
+        : [{ name: "ChB", type: "folder" }],
+    );
+
+    const uploadPolicy = {
+      extensions: [".md", ".pdf", ".zip"],
+      accept: ".md,.pdf,.zip",
+      max_file_size_bytes: 50 * 1024 * 1024,
+    };
+    const makeKb = (name: string) => ({
+      name,
+      is_default: false,
+      status: "ready",
+      statistics: { rag_provider: "native", rag_initialized: true },
+    });
+
+    try {
+      const { container, rerender } = render(
+        <KbDocumentsSection
+          kb={makeKb("kb-a")}
+          uploadPolicy={uploadPolicy}
+          history={[]}
+          onClearHistory={vi.fn()}
+          onUpload={vi.fn().mockResolvedValue(undefined)}
+        />,
+      );
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const zipFile = new File([new Uint8Array([80, 75, 5, 6])], "course.zip", {
+        type: "application/zip",
+      });
+      fireEvent.change(fileInput, { target: { files: [zipFile] } });
+      await waitFor(() => {
+        expect(screen.getByText("ChA")).toBeTruthy();
+      });
+
+      fireEvent.click(screen.getByTestId("kb-zip-replace-toggle"));
+      fireEvent.click(screen.getByRole("button", { name: /^Upload$/i }));
+
+      // Switch to kb-b while kb-a's upload is still in flight
+      rerender(
+        <KbDocumentsSection
+          kb={makeKb("kb-b")}
+          uploadPolicy={uploadPolicy}
+          history={[]}
+          onClearHistory={vi.fn()}
+          onUpload={vi.fn().mockResolvedValue(undefined)}
+        />,
+      );
+      await waitFor(() => {
+        expect(screen.getByText("ChB")).toBeTruthy();
+      });
+
+      // Now complete kb-a's upload
+      resolveUpload(
+        new Response(
+          JSON.stringify({ files: ["ChA/a.md"], task_id: "t-a" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+      await waitFor(() => {
+        expect(knowledgeApiMocks.listKnowledgeBaseFiles).toHaveBeenCalledWith("kb-a", {
+          force: true,
+        });
+      });
+
+      // kb-b must NOT display kb-a's success banner or folders!
+      expect(screen.queryByTestId("kb-zip-upload-success")).toBeNull();
+      expect(screen.getByText("ChB")).toBeTruthy();
+      expect(screen.queryByText("ChA")).toBeNull();
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it("useNotebookLibrary.refreshDetail forces fresh detail fetch for the currently open notebook", async () => {
+    let fetchCount = 0;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.endsWith("/api/notebooks") || url.includes("/api/notebooks?")) {
+        return new Response(
+          JSON.stringify({ notebooks: [{ id: "nb-open", name: "Physics", record_count: fetchCount }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/api/notebooks/nb-open")) {
+        fetchCount += 1;
+        const records =
+          fetchCount >= 2
+            ? [{ id: "rec-new", title: "Imported Thermodynamics", output: "# First Law", record_type: "co_writer" }]
+            : [];
+        return new Response(
+          JSON.stringify({ id: "nb-open", name: "Physics", records }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    try {
+      const { result } = renderHook(() => useNotebookLibrary("nb-open"));
+      await waitFor(() => {
+        expect(result.current.selected?.id).toBe("nb-open");
+      });
+      expect(result.current.selected?.records).toHaveLength(0);
+
+      // Calling refreshDetail on the ALREADY-OPEN notebook forces a fresh server fetch
+      await act(async () => {
+        await result.current.refreshDetail("nb-open");
+      });
+      await waitFor(() => {
+        expect(result.current.selected?.records).toHaveLength(1);
+      });
+      expect(result.current.selected?.records[0]?.title).toBe("Imported Thermodynamics");
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });
 
