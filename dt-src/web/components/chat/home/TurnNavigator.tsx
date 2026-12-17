@@ -469,7 +469,7 @@ export function TurnNavigator({
               </div>
 
               {bigPicture.goalTitle ? (
-                <div className="mt-2 rounded-xl border border-[var(--border)]/80 bg-[var(--secondary)]/60 px-2.5 py-2">
+                <div className="mt-2 rounded-xl border border-border/80 bg-secondary/60 px-2.5 py-2">
                   <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--muted-foreground)]">
                     {bigCopy.goalLabel}
                   </div>
@@ -481,7 +481,7 @@ export function TurnNavigator({
                   </div>
                   <div
                     aria-hidden="true"
-                    className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--border)]/70"
+                    className="mt-2 h-1 w-full overflow-hidden rounded-full bg-border/70"
                   >
                     <div
                       className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-200 motion-reduce:transition-none"
@@ -552,7 +552,7 @@ export function TurnNavigator({
                 })}
               </ol>
 
-              <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border)]/80 pt-2 text-[10.5px] text-[var(--muted-foreground)]">
+              <div className="mt-2.5 flex items-center justify-between border-t border-border/80 pt-2 text-[10.5px] text-[var(--muted-foreground)]">
                 <span>{bigCopy.shortcutHint}</span>
                 <button
                   type="button"

@@ -111,7 +111,7 @@ export function StepwiseDisclosureCard({
             <details
               open
               data-testid={`stepwise-step-${step.index}`}
-              className="group rounded-lg border border-[var(--border)] bg-[var(--background)]/60 px-3 py-2"
+              className="group rounded-lg border border-[var(--border)] bg-background/60 px-3 py-2"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 select-none text-xs font-medium text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] [&::-webkit-details-marker]:hidden">
                 <span className="flex min-w-0 items-center gap-1.5">
@@ -142,7 +142,7 @@ export function StepwiseDisclosureCard({
                   </button>
                 ) : null}
               </summary>
-              <div className="mt-2 border-t border-[var(--border)]/70 pt-2 text-[13px] leading-relaxed">
+              <div className="mt-2 border-t border-border/70 pt-2 text-[13px] leading-relaxed">
                 <Markdown content={step.body} />
               </div>
             </details>

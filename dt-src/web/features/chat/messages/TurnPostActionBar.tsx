@@ -272,7 +272,7 @@ export function TurnPostActionBar({
       : branchCopy.historicalTriggerLabel;
     const pillToneClass = isLastAssistant
       ? "border-[var(--border)] bg-[var(--card)] text-[var(--foreground-secondary)]"
-      : "border-[var(--border)]/80 bg-[var(--card)]/80 text-[var(--muted-foreground)]";
+      : "border-border/80 bg-card/80 text-[var(--muted-foreground)]";
     return (
       <>
         <div
