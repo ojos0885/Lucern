@@ -236,6 +236,9 @@ jobs:
           LUCERN_SIGNPATH_PREPARE_INNER: ${{ runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true' && '1' || '' }}
         run: npm run package -- --target ${{ matrix.target }}
 
+      - name: Enforce desktop bundle size budgets
+        run: node scripts/check-bundle-budgets.mjs out
+
       - name: Assemble CycloneDX 1.5 SBOM
         id: inventory
         env:

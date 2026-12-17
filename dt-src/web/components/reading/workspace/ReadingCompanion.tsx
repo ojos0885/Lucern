@@ -101,8 +101,18 @@ import {
 import { AnswerSelectionFollowUpPopover } from "./AnswerSelectionFollowUpPopover";
 import { CompanionFooterSlot } from "./CompanionFooterSlot";
 import { ExperienceQuickHooksCard } from "./ExperienceQuickHooksCard";
-import { FastAskThread, type FastAskUpgradeAction } from "./FastAskThread";
-import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import type { FastAskUpgradeAction } from "./FastAskThread";
+const FastAskThread = dynamic(
+  () => import("./FastAskThread").then((module) => module.FastAskThread),
+  { ssr: false },
+);
+const FormulaAnatomyHost = dynamic(
+  () =>
+    import("@/features/formula-anatomy/components/FormulaAnatomyHost").then(
+      (module) => module.FormulaAnatomyHost,
+    ),
+  { ssr: false },
+);
 import { FeynmanTriggerButton } from "@/features/feynman/FeynmanTriggerButton";
 import { dispatchOpenFeynmanRubric } from "@/features/feynman/events";
 import { useReadingFastAsk } from "./useReadingFastAsk";
