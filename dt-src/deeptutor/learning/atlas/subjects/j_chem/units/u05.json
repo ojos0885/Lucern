@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t01",
-      "name_zh": "质量守恒定律适用范围（仅限化学变化、“参加反应”质量之和，非体积守恒）",
+      "name_zh": "质量守恒定律中的反应物与生成物质量及反应体系的边界",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -36,7 +36,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":2,"c3":3}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "逐行数出反应前后的原子。若称量时没有把参加反应的氧气算进去，比较前后质量会出现什么问题？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -74,7 +80,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"ch4_o2","c1":2,"c2":3,"c3":4}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "甲烷充分燃烧有气体参加也有气体生成。若只称一部分物质，能否用读数的增减否定质量守恒？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -113,8 +125,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_mass_conserv_open_gas",
-        "jc_airtight_check_no_seal",
-        "jc_exp_control_var_missing"
+        "jc_mass_conserv_phys_apply",
+        "jc_airtight_check_no_seal"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -123,7 +135,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"kmno4","c1":3,"c2":4,"c3":1}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "把生成的氧气也算进称量范围。若用气球收集气体，气球膨胀还可能怎样影响天平读数？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -161,7 +179,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":4,"c2":1,"c3":2}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "加热后固体质量减少，减少的质量去了哪里？将这个现象与铁生锈后固体增重比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -170,7 +194,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t02",
-      "name_zh": "化学反应前后宏观与微观“六不变、两必变、两可能变（分子总数、元素化合价）”精确辨析",
+      "name_zh": "化学反应中原子的种类和数目保持不变与分子数、化合价可能改变",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -189,8 +213,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_mass_conserv_phys_apply",
         "jc_atom_vs_molecule_div",
+        "jc_mass_conserv_phys_apply",
         "jc_element_vs_atom_macro_micro"
       ],
       "verifier_binding": {
@@ -200,7 +224,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":5,"c2":1,"c3":2}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "比较前后氢原子数和氧原子数，再比较所有分子的总数。哪些量一定保持不变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -209,7 +239,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t02",
-      "name_zh": "由反应前后各元素原子个数守恒反推单一未知反应物或生成物的化学式（如 $2\\text{X}+3\\text{O}_2\\to 2\\text{CO}_2+4\\text{H}_2\\text{O}$）",
+      "name_zh": "依据各元素的原子数和化学计量数推断未知物质的化学式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -239,7 +269,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":6,"c2":1,"c3":2}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "假设遮住产物中的水，扣除二氧化碳中的原子，剩余的氢、氧原子按什么比例组成未知分子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -269,7 +305,7 @@
       "misconception_codes": [
         "jc_eq_elem_infer_oxygen_miss",
         "jc_formula_elem_mass_vs_count",
-        "jc_mass_conserv_open_gas"
+        "jc_eq_atom_unbalanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -278,7 +314,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"ch4_o2","c1":1,"c2":2,"c3":1}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "从二氧化碳和水分别求出碳、氢元素质量。将二者之和与原来甲烷的质量比较，能作出什么判断？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -287,7 +329,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t03",
-      "name_zh": "化学方程式的三重读法（质的含义、各物质质量比、微粒个数比，严禁把“$+$”读作“加”）",
+      "name_zh": "从物质、质量比和微粒个数比三个角度读化学方程式",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -317,7 +359,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"ch4_o2","c1":4,"c2":1,"c3":2}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "分别从物质变化、分子个数和质量三方面读方程式。质量比为何不能直接照抄化学计量数之比？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -326,7 +374,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t03",
-      "name_zh": "书写化学方程式两大原则（客观事实与质量守恒）及反应条件（点燃/加热/高温/通电/催化剂）精准区分",
+      "name_zh": "依据反应事实和质量守恒书写化学方程式并标明反应条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -346,7 +394,7 @@
       "misconception_codes": [
         "jc_eq_missing_cond_arrow",
         "jc_eq_atom_unbalanced",
-        "jc_formula_subscript_mix"
+        "jc_eq_stoich_ratio_coef_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -355,7 +403,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"kmno4","c1":1,"c2":2,"c3":3}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "先依据事实确认生成物，再检查原子数和反应条件。加热高锰酸钾时，能否把加热写成点燃？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -364,7 +418,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t03",
-      "name_zh": "气体符号 `↑` 与沉淀符号 `↓` 标注铁律（反应物已有气/固时右端禁标，反应物无气/固且溶液生成才标）",
+      "name_zh": "生成气体时上箭头的使用条件与溶液中生成沉淀时下箭头的标注",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -383,7 +437,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_missing_cond_arrow",
-        "jc_formula_subscript_mix",
+        "jc_decomp_vs_comb_type",
         "jc_eq_atom_unbalanced"
       ],
       "verifier_binding": {
@@ -393,7 +447,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":3,"c3":4}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "甲烷燃烧和高锰酸钾受热分解都能生成气体。比较反应物的状态，为什么气体生成符号的写法不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -423,7 +483,7 @@
       "misconception_codes": [
         "jc_eq_atom_unbalanced",
         "jc_formula_subscript_mix",
-        "jc_eq_missing_cond_arrow"
+        "jc_eq_stoich_ratio_coef_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -432,7 +492,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"kmno4","c1":2,"c2":1,"c3":1}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 4,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "左右原子数已经相等，系数还能约简吗？把各数同时除以最大公因数，再检查状态符号。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -460,7 +526,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_atom_unbalanced",
-        "jc_eq_missing_cond_arrow",
+        "jc_eq_stoich_ratio_coef_miss",
         "jc_formula_subscript_mix"
       ],
       "verifier_binding": {
@@ -470,7 +536,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"ch4_o2","c1":2,"c2":2,"c3":1}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "先让甲烷系数为一。按氢原子数确定水，再把两种产物中的氧原子相加，算出氧气的系数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -479,7 +551,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t04",
-      "name_zh": "化学方程式正误综合诊断（化学式错误、违背事实、未配平/改角标、缺条件、滥标 `↑/↓` 五查法）",
+      "name_zh": "按反应事实、化学式、配平、反应条件和气体或沉淀符号检查方程式",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -500,7 +572,7 @@
       "misconception_codes": [
         "jc_eq_missing_cond_arrow",
         "jc_eq_atom_unbalanced",
-        "jc_formula_subscript_mix"
+        "jc_eq_stoich_ratio_coef_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -509,7 +581,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":2,"c3":2}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "看哪一行的原子数没有对齐。只改变一个系数修正它，再核对点燃条件和产物的状态符号。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -518,7 +596,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t04",
-      "name_zh": "陌生情境信息型化学方程式（根据题给反应物、生成物与条件）的迁移书写与配平",
+      "name_zh": "依据题给反应物、产物和条件书写并配平方程式",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -538,7 +616,7 @@
       "misconception_codes": [
         "jc_eq_atom_unbalanced",
         "jc_eq_missing_cond_arrow",
-        "jc_valence_sum_nonzero"
+        "jc_eq_stoich_ratio_coef_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -547,7 +625,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":2,"c3":2}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 1,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "把图中三种产物的化学式视为题目提供的信息。先从钾原子数入手，再用锰和氧逐行检查。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -556,7 +640,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t05",
-      "name_zh": "微观粒子反应示意图识别单质/化合物分子及“先删去反应前后未变多余粒子”的核心操作",
+      "name_zh": "从微观示意图中识别物质并排除未参加反应的微粒",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -576,8 +660,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_micro_unused_particle",
-        "jc_eq_atom_unbalanced",
-        "jc_formula_subscript_mix"
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_valence_sum_nonzero"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -586,7 +670,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":3,"c3":2}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "若反应后还有氧分子剩余，先扣除前后未变的氧分子。图中系数代表实际参加反应的数量还是初始投料量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -614,8 +704,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_eq_stoich_ratio_coef_miss",
         "jc_eq_micro_unused_particle",
-        "jc_eq_atom_unbalanced",
         "jc_decomp_vs_comb_type"
       ],
       "verifier_binding": {
@@ -625,7 +715,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":3,"c3":2}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 4,
+          "c2": 2,
+          "c3": 4,
+          "subtitle_zh": "先将分子个数比约到最简，再乘上各自的相对分子质量。为什么反应后分子总数减少，质量却不变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -653,9 +749,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_valence_sum_nonzero",
         "jc_eq_micro_unused_particle",
-        "jc_eq_atom_unbalanced",
-        "jc_valence_sum_nonzero"
+        "jc_eq_atom_unbalanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -664,7 +760,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":2,"c3":2}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "从模型里找出碳原子转入的分子，再用氧原子数检查配平。若换成陌生模型，第一步要确认哪些化学式？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -673,7 +775,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t06",
-      "name_zh": "密闭容器反应前后质量数据表：先算变化量 $\\Delta m$ 判反应物（减）、生成物（增）与未变物（催化剂或杂质）",
+      "name_zh": "密闭容器中依据质量变化判断反应物和生成物及质量不变时的多种可能",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -692,6 +794,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_table_mass_excess",
+        "jc_mass_conserv_phys_apply",
         "jc_o2_catalyst_mass_change"
       ],
       "verifier_binding": {
@@ -701,7 +804,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"kmno4","c1":2,"c2":3,"c3":4}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "把反应放在密闭容器中考虑，跟踪每种物质的质量增减。若另有某种物质质量不变，能直接叫它催化剂吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -729,7 +838,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_table_mass_excess",
-        "jc_o2_catalyst_mass_change",
+        "jc_mass_conserv_phys_apply",
         "jc_decomp_vs_comb_type"
       ],
       "verifier_binding": {
@@ -739,7 +848,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":4,"c3":1}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "用氢气和氧气的质量减少量求水的质量增加量。反过来，已知两项数据能否补出第三项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -767,9 +882,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_eq_table_mass_excess",
         "jc_eq_stoich_ratio_coef_miss",
-        "jc_formula_mr_add_mul_err"
+        "jc_eq_table_mass_excess",
+        "jc_mass_conserv_phys_apply"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -778,7 +893,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"ch4_o2","c1":1,"c2":1,"c3":2}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "将参加反应或生成的质量分别除以相对分子质量，比较所得比值与方程式中的系数比。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -787,7 +908,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t07",
-      "name_zh": "利用化学方程式计算的“设→写→找（相对质量乘系数）→列→解→答”六步书写规范",
+      "name_zh": "根据化学方程式列质量比例式并规范书写计算过程",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -807,8 +928,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_stoich_ratio_coef_miss",
-        "jc_eq_atom_unbalanced",
-        "jc_formula_mr_add_mul_err"
+        "jc_formula_mr_add_mul_err",
+        "jc_eq_table_mass_excess"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -817,7 +938,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"kmno4","c1":2,"c2":2,"c3":3}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "已知完全分解的高锰酸钾质量。先给氧气质量设未知数，再从配平后的方程式中找对应的质量比。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -856,7 +983,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_stoich_ratio_coef_miss",
-        "jc_eq_atom_unbalanced",
+        "jc_eq_table_mass_excess",
         "jc_formula_mr_add_mul_err"
       ],
       "verifier_binding": {
@@ -866,7 +993,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":3,"c3":4}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "在配平结果中，氢气的系数和水的系数相同。若已知参加反应的氢气质量，需要怎样换算水的质量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -875,7 +1008,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t07",
-      "name_zh": "由反应物质量比与生成物质量计算产物生成量（识别简单过量反应物，只代限量物质）",
+      "name_zh": "按反应物用量判断哪一种先耗尽并计算生成物质量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -895,7 +1028,7 @@
       "misconception_codes": [
         "jc_eq_table_mass_excess",
         "jc_eq_stoich_ratio_coef_miss",
-        "jc_eq_atom_unbalanced"
+        "jc_formula_mr_add_mul_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -904,7 +1037,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"ch4_o2","c1":3,"c2":4,"c3":1}
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "若有 16 g 甲烷和 32 g 氧气，按图中完全燃烧反应计算，哪种物质先耗尽？另一种剩多少？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -944,8 +1083,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_stoich_impurity_raw",
-        "jc_eq_stoich_ratio_coef_miss",
-        "jc_formula_mass_frac_100"
+        "jc_formula_mass_frac_100",
+        "jc_mass_conserv_open_gas"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -954,7 +1093,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"kmno4","c1":4,"c2":1,"c3":2}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "若样品只有八成是高锰酸钾，其余杂质不反应，列质量比例式前先把样品质量换成什么量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -963,7 +1108,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u05",
       "topic_id": "j_chem.u05.t08",
-      "name_zh": "利用敞口反应前后总质量减少量（逸出气体质量）作为已知纯净物量反推样品纯度",
+      "name_zh": "无其他物质进出且气体完全逸出时由质量减少量反推样品纯度",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -982,8 +1127,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_eq_stoich_impurity_raw",
         "jc_mass_conserv_open_gas",
+        "jc_eq_stoich_impurity_raw",
         "jc_eq_table_mass_excess"
       ],
       "verifier_binding": {
@@ -993,7 +1138,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":2,"c3":3}
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "设样品中的杂质不分解，且高锰酸钾完全反应。除氧气逸出外没有其他质量变化，如何由失重反推样品纯度？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1022,7 +1173,7 @@
       "misconception_codes": [
         "jc_eq_table_mass_excess",
         "jc_eq_stoich_impurity_raw",
-        "jc_formula_mr_add_mul_err"
+        "jc_mass_conserv_open_gas"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1030,8 +1181,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"ch4_o2","c1":1,"c2":3,"c3":4}
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 4,
+          "subtitle_zh": "把第二种金属离子刚好耗尽的位置作为拐点。换成多次加酸的数据表时，什么证据表明固体中的反应物已经耗尽？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

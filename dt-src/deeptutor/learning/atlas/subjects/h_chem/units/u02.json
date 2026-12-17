@@ -24,8 +24,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ox_state_assign_err",
         "hc_oxide_class_cross_err",
-        "hc_oxidant_reductant_swap"
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -33,8 +34,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":1.0,"temp_cond":"stp","title_zh":"金属钠物理性质、煤油保存与取用安全规范"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "4Na + O2 → 2Na2O",
+          "subtitle_zh": "常温下，钠表面接触干燥空气会失去光泽。对照图中的初步氧化，想一想为何还要隔绝水分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -43,7 +47,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t01",
-      "name_zh": "钠与水“浮熔游响红”现象本质及离子方程式",
+      "name_zh": "钠与滴有酚酞的水反应时的现象、原因和离子方程式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -62,8 +66,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_charge_not_balanced",
-        "hc_redox_e_not_balanced"
+        "hc_redox_e_not_balanced",
+        "hc_ion_coexist_hidden_err",
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -72,7 +77,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Na + 2H2O = 2NaOH + H2","bridge":"single","medium":"base","title_zh":"钠与水“浮熔游响红”现象本质及离子方程式"}
+        "default_params": {
+          "equation": "2Na + 2H2O → 2NaOH + H2↑",
+          "bridge": "single",
+          "medium": "base",
+          "subtitle_zh": "比较钠与水中氢元素的价态变化。钠离子和氢氧根留在溶液中，解释酚酞变红的原因。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -99,8 +109,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ion_coexist_hidden_err",
         "hc_weak_electrolyte_split",
-        "hc_charge_not_balanced"
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -109,7 +120,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Na + CuSO4 + 2H2O = Cu(OH)2 + Na2SO4 + H2","bridge":"double","medium":"base","title_zh":"钠与盐溶液（如 CuSO₄/FeCl₃）先水后盐反应规律"}
+        "default_params": {
+          "equation": "2Na + 2H2O + CuSO4 → Na2SO4 + Cu(OH)2 + H2↑",
+          "bridge": "double",
+          "medium": "base",
+          "subtitle_zh": "钠先与水反应，产生的碱再与硫酸铜生成氢氧化铜沉淀。图中合并两步核算电子。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -140,7 +156,8 @@
       ],
       "misconception_codes": [
         "hc_ox_state_assign_err",
-        "hc_oxide_class_cross_err"
+        "hc_disprop_e_count_err",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -149,7 +166,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Na + O2 = Na2O2","bridge":"double","medium":"neutral","title_zh":"Na₂O 与 Na₂O₂ 组成、颜色及氧元素价态对比"}
+        "default_params": {
+          "equation": "2Na + O2 —点燃→ Na2O2",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "观察燃烧产物中过氧根的组成，再和氧化钠比较。两种固体中钠的化合价相同吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -179,9 +201,9 @@
         "h_chem.m7.k1"
       ],
       "misconception_codes": [
-        "hc_na2o2_fe_al_stoich",
         "hc_disprop_e_count_err",
-        "hc_redox_e_not_balanced"
+        "hc_na2o2_fe_al_stoich",
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -190,7 +212,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Na2O2 + 2H2O = 4NaOH + O2","bridge":"disprop","medium":"base","title_zh":"Na₂O₂ 与 H₂O/CO₂ 自身歧化方程式与电子转移计量"}
+        "default_params": {
+          "equation": "2Na2O2 + 2H2O → 4NaOH + O2↑",
+          "bridge": "disprop",
+          "medium": "base",
+          "subtitle_zh": "只追踪过氧化物中的氧。部分氧降至负二价，部分氧升至零价。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -199,7 +226,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t02",
-      "name_zh": "$\\text{Na}_2\\text{O}_2$ 与 $\\text{CO}_2/\\text{H}_2\\text{O}$ 反应先后顺序及气体体积减半规律",
+      "name_zh": "过氧化钠吸收二氧化碳和水蒸气的计量关系与气体体积变化",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -220,7 +247,8 @@
       ],
       "misconception_codes": [
         "hc_na2o2_fe_al_stoich",
-        "hc_redox_e_not_balanced"
+        "hc_ox_state_assign_err",
+        "hc_disprop_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -229,7 +257,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Na2O2 + 2CO2 = 2Na2CO3 + O2","bridge":"disprop","medium":"neutral","title_zh":"Na₂O₂ 与 CO₂/H₂O 反应先后顺序及气体体积减半规律"}
+        "default_params": {
+          "equation": "2Na2O2 + 2CO2 → 2Na2CO3 + O2",
+          "bridge": "disprop",
+          "medium": "neutral",
+          "subtitle_zh": "二氧化碳中碳的化合价不变，过氧化钠中的氧发生歧化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -259,7 +292,8 @@
       ],
       "misconception_codes": [
         "hc_na2o2_fe_al_stoich",
-        "hc_atom_not_balanced"
+        "hc_ox_state_assign_err",
+        "hc_disprop_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -268,7 +302,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"Na2O2 + CO = Na2CO3","bridge":"double","medium":"neutral","title_zh":"H₂/CO 燃烧后通入足量 Na₂O₂ 固体增重守恒模型"}
+        "default_params": {
+          "equation": "2CO + O2 —点燃→ 2CO2",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "先将一氧化碳完全氧化为二氧化碳，再分析二氧化碳被过氧化钠吸收时的固体增重。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -296,7 +335,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_na2co3_nahco3_drop_err",
-        "hc_oxide_class_cross_err"
+        "hc_acid_salt_ratio_err",
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -304,8 +344,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":0.56,"temp_cond":"non_stp"}
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 10.33,
+          "subtitle_zh": "从分布图辨认碳酸根和碳酸氢根。两种钠盐的阴离子不同，焰色试验能把它们区分开吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -333,7 +377,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_na2co3_nahco3_drop_err",
-        "hc_weak_electrolyte_split"
+        "hc_weak_electrolyte_split",
+        "hc_acid_salt_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -342,7 +387,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":0.5,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "neutral",
+          "subtitle_zh": "看钙离子遇碳酸根时的现象。用氯化钙鉴别两种钠盐时，为什么还要控制浓度？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -371,7 +420,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_na2co3_nahco3_drop_err",
-        "hc_acid_salt_ratio_err"
+        "hc_acid_salt_ratio_err",
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -379,8 +429,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":0.56,"temp_cond":"stp"}
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 8.34,
+          "subtitle_zh": "从高 pH 向低 pH 移动，跟踪碳酸根逐步结合氢离子的过程。滴加顺序会改变局部酸的用量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -389,7 +443,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t03",
-      "name_zh": "碳酸钠/碳酸氢钠/氢氧化钠混合液滴酸图像分段定量解析",
+      "name_zh": "碳酸钠分别与碳酸氢钠、氢氧化钠组成的混合液滴酸曲线",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -408,7 +462,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_na2co3_nahco3_drop_err",
-        "hc_acid_salt_ratio_err"
+        "hc_acid_salt_ratio_err",
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -416,8 +471,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":0.5,"temp_cond":"non_stp"}
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 12.0,
+          "subtitle_zh": "比较从强碱区和碳酸氢根占优势的区域开始加酸，第一阶段消耗的酸各与哪些微粒反应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -446,8 +505,9 @@
         "h_chem.m7.k4"
       ],
       "misconception_codes": [
+        "hc_ox_state_assign_err",
         "hc_cl2_water_bleach_err",
-        "hc_atom_not_balanced"
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -456,7 +516,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Fe + 3Cl2 = 2FeCl3","bridge":"double","medium":"neutral","title_zh":"氯气物理性质及与变价金属（Fe/Cu）、H₂ 燃烧产物特征"}
+        "default_params": {
+          "equation": "2Fe + 3Cl2 —点燃→ 2FeCl3",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "查看氯气与铁反应后铁的价态，再与铁和硫反应的产物比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -487,7 +552,8 @@
       ],
       "misconception_codes": [
         "hc_cl2_water_bleach_err",
-        "hc_weak_electrolyte_split"
+        "hc_ion_coexist_hidden_err",
+        "hc_disprop_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -496,7 +562,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"Cl2 + H2O = HCl + HClO","bridge":"disprop","medium":"acid","title_zh":"氯气与水反应、新制与久置氯水微粒差异及 HClO 漂白机理"}
+        "default_params": {
+          "equation": "Cl2 + H2O ⇌ HCl + HClO",
+          "bridge": "disprop",
+          "medium": "acid",
+          "subtitle_zh": "氯气与水可逆反应。沿正反应方向，看两种氯元素价态怎样由零价分开。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -527,6 +598,7 @@
       ],
       "misconception_codes": [
         "hc_cl2_water_bleach_err",
+        "hc_ion_coexist_hidden_err",
         "hc_disprop_e_count_err"
       ],
       "verifier_binding": {
@@ -536,7 +608,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"Cl2 + 2NaOH = NaCl + NaClO + H2O","bridge":"disprop","medium":"base","title_zh":"84 消毒液（NaClO）与漂白粉制备、漂白及失效方程式"}
+        "default_params": {
+          "equation": "Cl2 + 2NaOH(冷稀) → NaCl + NaClO + H2O",
+          "bridge": "disprop",
+          "medium": "base",
+          "subtitle_zh": "以冷、稀氢氧化钠溶液为例，找出氯气歧化的两种产物，再判断哪种离子与漂白作用有关。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -545,7 +622,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t04",
-      "name_zh": "新型含氯消毒剂（$\\text{ClO}_2$）氧化效率换算与混用洁厕灵安全分析",
+      "name_zh": "二氧化氯的氧化能力换算及含氯消毒剂与酸性清洁剂混用的危险",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -566,6 +643,7 @@
       ],
       "misconception_codes": [
         "hc_cl2_water_bleach_err",
+        "hc_oxidant_reductant_swap",
         "hc_redox_e_not_balanced"
       ],
       "verifier_binding": {
@@ -575,7 +653,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"NaClO + 2HCl = NaCl + Cl2 + H2O","bridge":"disprop","medium":"acid","title_zh":"新型含氯消毒剂（ClO₂）氧化效率换算与混用洁厕灵安全分析"}
+        "default_params": {
+          "equation": "NaClO + 2HCl → NaCl + Cl2↑ + H2O",
+          "bridge": "disprop",
+          "medium": "acid",
+          "subtitle_zh": "危险情境辨析。含氯漂白剂与酸性清洁剂混用可能释放有毒氯气，切勿混用。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -604,7 +687,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_cl2_water_bleach_err",
-        "hc_redox_e_not_balanced"
+        "hc_oxidant_reductant_swap",
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -613,7 +697,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"MnO2 + 4HCl = MnCl2 + Cl2 + 2H2O","bridge":"double","medium":"acid","title_zh":"MnO₂/KMnO₄ 与浓盐酸制 Cl₂ 原理及浓稀盐酸反应限度"}
+        "default_params": {
+          "equation": "MnO2 + 4HCl(浓) —加热→ MnCl2 + Cl2↑ + 2H2O",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "结合二氧化锰中的锰降价数，判断多少氯离子被氧化。注意方程式要求浓盐酸和加热。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -622,7 +711,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t05",
-      "name_zh": "氯气净化装置链（饱和食盐水除 $\\text{HCl}$ → 浓硫酸干燥 → $\\text{NaOH}$ 吸收）",
+      "name_zh": "氯气制备中除去氯化氢、干燥氯气与吸收尾气的顺序",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -641,7 +730,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_exp_gas_purify_order",
-        "hc_cl2_water_bleach_err"
+        "hc_cl2_water_bleach_err",
+        "hc_disprop_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -650,7 +740,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"long_in","dryer":"soda_lime"}
+        "default_params": {
+          "gas": "Cl2",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "H2SO4",
+          "tail": "funnel",
+          "subtitle_zh": "在湿法除杂之后安排干燥。把干燥剂换成碱石灰，会损失哪一种气体？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -678,7 +775,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ion_test_order_interfere",
-        "hc_weak_electrolyte_split"
+        "hc_exp_gas_purify_order",
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -686,8 +784,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"NO","order":"purify_first","tail":"direct","tube":"long_in","dryer":"CaCl2"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "sulfate_test",
+          "step": 2,
+          "subtitle_zh": "在图示样品中，氯离子可以来自盐酸。反过来检验原样中的氯离子时，为什么改用稀硝酸酸化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -727,7 +829,8 @@
       ],
       "misconception_codes": [
         "hc_molar_mass_na_unit",
-        "hc_mole_micro_scope_err"
+        "hc_mole_micro_scope_err",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -736,7 +839,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"alkali","n_mol":2.5,"temp_cond":"stp"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 1.0,
+          "temp_cond": "stp",
+          "subtitle_zh": "取 1 mol 氮气，分别用摩尔质量和阿伏伽德罗常数算出质量与分子数。两个结果的单位有何不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -765,8 +874,9 @@
         "h_chem.m1.k1"
       ],
       "misconception_codes": [
+        "hc_mole_micro_scope_err",
         "hc_molar_mass_na_unit",
-        "hc_mole_micro_scope_err"
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -775,7 +885,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"fe3_oxid","n_mol":3.0,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 2.0,
+          "temp_cond": "non_stp",
+          "subtitle_zh": "读出氮分子的数目，换算氮原子数。一个中性氮分子共有多少个质子和电子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -784,7 +900,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t06",
-      "name_zh": "阿伏伽德罗常数 $N_A$ 综合高频陷阱（可逆/水解/歧化/氧化转移电子）",
+      "name_zh": "用阿伏伽德罗常数 $N_A$ 计算可逆反应、水解和歧化中的微粒数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -805,9 +921,9 @@
         "h_chem.m1.k1"
       ],
       "misconception_codes": [
-        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err",
         "hc_disprop_e_count_err",
-        "hc_redox_e_not_balanced"
+        "hc_molar_mass_na_unit"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -816,7 +932,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"acid","n_mol":3.5,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 1.0,
+          "temp_cond": "liquid",
+          "subtitle_zh": "四氯化碳在标准状况下是液体。哪一项仍能由物质的量直接算出？若有反应，还要先确定转化程度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -825,7 +947,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t07",
-      "name_zh": "标况 $22.4\\text{ L/mol}$ 双前提（$0^\\circ\\text{C},101\\text{ kPa}$ + 气态黑名单）核验",
+      "name_zh": "标准状况（$0^\\circ\\text{C}$、约 $101\\text{ kPa}$）下气体摩尔体积约为 $22.4\\text{ L/mol}$ 的适用条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -846,7 +968,8 @@
       ],
       "misconception_codes": [
         "hc_stp_224_non_gas",
-        "hc_molar_mass_na_unit"
+        "hc_molar_mass_na_unit",
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -855,7 +978,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":0.5,"temp_cond":"stp"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 0.5,
+          "temp_cond": "stp",
+          "subtitle_zh": "固定物质的量，在三个条件间切换。找出可用每摩尔约 22.4 L 换算体积的那一栏。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -884,8 +1013,9 @@
         "h_chem.m1.k3"
       ],
       "misconception_codes": [
+        "hc_molar_mass_na_unit",
         "hc_stp_224_non_gas",
-        "hc_molar_mass_na_unit"
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -894,7 +1024,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"alkali","n_mol":1.0,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 1.0,
+          "temp_cond": "non_stp",
+          "subtitle_zh": "比较同量氮气在两种温度下的体积。由密度求混合气的平均摩尔质量时，气体摩尔体积应取哪个条件的值？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -903,7 +1039,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t07",
-      "name_zh": "阿伏伽德罗定律及其同温同压/同温同容推论（$V\\propto n, \\rho\\propto M, p\\propto n$）",
+      "name_zh": "阿伏伽德罗定律与气体的物质的量、体积和压强的关系",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -924,7 +1060,8 @@
       ],
       "misconception_codes": [
         "hc_avogadro_tp_cond_miss",
-        "hc_stp_224_non_gas"
+        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -933,7 +1070,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"fe3_oxid","n_mol":1.5,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 1.5,
+          "temp_cond": "stp",
+          "subtitle_zh": "保持温度和压强不变，把氮气的物质的量加倍。对照体积和分子数，判断分子数密度的变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -942,7 +1085,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t08",
-      "name_zh": "物质的量浓度 $c=n/V$、稀释守恒 $c_1V_1=c_2V_2$ 与 $c=\\frac{1000\\rho w}{M}$ 换算",
+      "name_zh": "物质的量浓度 $c=n/V$、溶液稀释与质量分数换算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -984,7 +1127,8 @@
       ],
       "misconception_codes": [
         "hc_conc_dilute_vol_mix",
-        "hc_molar_mass_na_unit"
+        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -992,8 +1136,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"acid","n_mol":2.0,"temp_cond":"stp"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 10.0,
+          "subtitle_zh": "用已溶氯化钠的质量求物质的量。若要求物质的量浓度，还缺溶液体积还是水的体积？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1002,7 +1151,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t08",
-      "name_zh": "必修必做实验 #1：配制一定物质的量浓度溶液规范步骤与容量瓶选型",
+      "name_zh": "必修第一册实验活动 1　配制一定物质的量浓度的溶液与容量瓶的选用",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1023,7 +1172,8 @@
       ],
       "misconception_codes": [
         "hc_volumetric_flask_err",
-        "hc_conc_dilute_vol_mix"
+        "hc_conc_dilute_vol_mix",
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1031,8 +1181,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"long_in","dryer":"H2SO4"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 25,
+          "solute_g": 5.0,
+          "subtitle_zh": "把杯中固体看作已称好的氯化钠。完全溶解并冷却后，还应将洗液一同转入所选规格的容量瓶。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1041,7 +1196,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t08",
-      "name_zh": "必修必做实验 #1：溶液配制误差分析（未洗涤/未冷却/俯仰视/摇匀补水）及等质量/等体积混合密度效应",
+      "name_zh": "必修第一册实验活动 1　配制溶液时洗涤、冷却、转移和定容造成的误差",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -1062,7 +1217,8 @@
       ],
       "misconception_codes": [
         "hc_volumetric_flask_err",
-        "hc_conc_dilute_vol_mix"
+        "hc_conc_dilute_vol_mix",
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1070,8 +1226,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"short_in","dryer":"soda_lime"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 40.0,
+          "subtitle_zh": "观察未溶固体。若称量的溶质没有全部转入容量瓶，最终定容时有哪一个量会偏小？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1080,7 +1241,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u02",
       "topic_id": "h_chem.u02.t09",
-      "name_zh": "化学方程式最简互质整数配平与系数比 $=$ 物质的量比",
+      "name_zh": "方程式最简整数配平与实际反应的物质的量之比",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1122,7 +1283,8 @@
       ],
       "misconception_codes": [
         "hc_atom_not_balanced",
-        "hc_molar_mass_na_unit"
+        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1130,8 +1292,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"fe3_oxid","n_mol":3.5,"temp_cond":"stp"}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "将分子数比换成物质的量之比。给反应物同时加倍，配平后的系数比是否需要改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1172,6 +1340,7 @@
       ],
       "misconception_codes": [
         "hc_limiting_reagent_miss",
+        "hc_mole_micro_scope_err",
         "hc_atom_not_balanced"
       ],
       "verifier_binding": {
@@ -1180,8 +1349,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"acid","n_mol":0.5,"temp_cond":"non_stp"}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 1,
+          "subtitle_zh": "先由方程式读出甲烷和氧气的计量比。若各有 1 mol，哪种气体先耗尽？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1212,9 +1387,9 @@
         "h_chem.m1.k6"
       ],
       "misconception_codes": [
-        "hc_limiting_reagent_miss",
-        "hc_stp_224_non_gas",
-        "hc_conc_dilute_vol_mix"
+        "hc_molar_mass_na_unit",
+        "hc_conc_dilute_vol_mix",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1223,7 +1398,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":1.0,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 2.0,
+          "temp_cond": "stp",
+          "subtitle_zh": "从氮气的体积换算物质的量，再用合成氨的计量比推算完全反应的理论产量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1254,7 +1435,8 @@
       ],
       "misconception_codes": [
         "hc_charge_not_balanced",
-        "hc_limiting_reagent_miss"
+        "hc_limiting_reagent_miss",
+        "hc_molar_mass_na_unit"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1262,8 +1444,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":1.5,"temp_cond":"stp"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 3,
+          "subtitle_zh": "用沉淀量追踪溶液中钙、钡两种离子的减少量，再核对滤液里的正负电荷总数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1293,7 +1479,8 @@
       ],
       "misconception_codes": [
         "hc_limiting_reagent_miss",
-        "hc_atom_not_balanced"
+        "hc_avogadro_tp_cond_miss",
+        "hc_molar_mass_na_unit"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1302,7 +1489,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":2.0,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 3.0,
+          "temp_cond": "stp",
+          "subtitle_zh": "给定温压下，把气体的体积差换算成物质的量之差。比较反应前后时还要扣除凝结的水。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1331,8 +1524,9 @@
         "h_chem.m1.k7"
       ],
       "misconception_codes": [
+        "hc_molar_mass_na_unit",
         "hc_limiting_reagent_miss",
-        "hc_molar_mass_na_unit"
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1341,7 +1535,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":2.5,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "na_stp",
+          "ph_env": "neutral",
+          "n_mol": 2.5,
+          "temp_cond": "stp",
+          "subtitle_zh": "固定温压，先用纯氮气确定一种气体的体积与质量。再考虑相同体积的氢气，比较两者混合时的质量范围。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

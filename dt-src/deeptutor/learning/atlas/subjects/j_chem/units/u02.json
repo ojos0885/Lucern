@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t01",
-      "name_zh": "空气各主要成分的体积分数（$\\text{N}_2\\ 78\\%$、$\\text{O}_2\\ 21\\%$）与体积分数/质量分数辨析",
+      "name_zh": "干燥空气中氮气约占 $78\\%$、氧气约占 $21\\%$（按体积计）",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -25,7 +25,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_air_o2_mass_vs_vol",
-        "jc_quant_ratio_unit_err"
+        "jc_quant_ratio_unit_err",
+        "jc_prop_vs_change_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -36,8 +37,10 @@
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
           "mode": "o2",
-          "temp": 78,
-          "o2": 3
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "用 100 mL 干燥空气作样品，按体积读出氧气的份额。剩余部分能不能全算成氮气？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -47,7 +50,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t01",
-      "name_zh": "氧气、氮气、稀有气体的典型性质与现实用途精准配对",
+      "name_zh": "由氧气、氮气和稀有气体的性质解释它们的用途",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -66,6 +69,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_prop_vs_change_mix",
+        "jc_air_o2_mass_vs_vol",
         "jc_phys_vs_chem_change"
       ],
       "verifier_binding": {
@@ -76,10 +80,11 @@
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
-          "mode": "o2",
+          "mode": "fire",
           "temp": 80,
+          "o2": 21,
           "fuel": 1,
-          "o2": 21
+          "subtitle_zh": "观察空气中达到着火点的可燃物。氧气能支持燃烧，氮气和稀有气体可以凭什么性质用于保护气氛？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -89,7 +94,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t01",
-      "name_zh": "拉瓦锡测定空气组成实验原理与现代空气成分表述陷阱辨析",
+      "name_zh": "拉瓦锡研究空气组成的实验原理与结论",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -108,8 +113,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_air_o2_mass_vs_vol",
-        "jc_obs_conclusion_as_phenom",
-        "jc_exp_control_var_missing"
+        "jc_prop_vs_change_mix",
+        "jc_obs_conclusion_as_phenom"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -121,8 +126,9 @@
         "default_params": {
           "mode": "o2",
           "temp": 80,
-          "o2": 23,
-          "fuel": 1
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "比较测定前后容器内的气体体积。为什么实验能说明空气有不同成分，却不能把剩余气体认定为纯氮气？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -162,9 +168,9 @@
       ],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_o2_burn_smoke_vs_fog",
         "jc_red_p_water_level_err",
-        "jc_air_o2_mass_vs_vol"
+        "jc_air_o2_mass_vs_vol",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -175,9 +181,10 @@
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
           "mode": "o2",
-          "temp": 240,
+          "temp": 80,
+          "o2": 21,
           "fuel": 1,
-          "o2": 21
+          "subtitle_zh": "把耗氧剂看作足量红磷。观察进水量，解释为什么要等装置冷却到原来的温度，再让水进入。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -187,7 +194,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t02",
-      "name_zh": "测氧结果小于 $1/5$（红磷不足/漏气/未冷却）与大于 $1/5$（止水夹未夹紧/伸入过慢）误差归因",
+      "name_zh": "根据装置和漏气时机判断测氧结果偏差，分析红磷用量、温度和气体损失",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -206,8 +213,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_red_p_water_level_err",
-        "jc_airtight_check_no_seal",
-        "jc_air_o2_mass_vs_vol"
+        "jc_air_o2_mass_vs_vol",
+        "jc_airtight_check_no_seal"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -219,8 +226,9 @@
         "default_params": {
           "mode": "o2",
           "temp": 80,
+          "o2": 21,
           "fuel": 0,
-          "o2": 15
+          "subtitle_zh": "让耗氧剂从不足变为足量，再切换冷却状态。哪一种情况有氧气剩余？为什么未恢复初温时不宜读数？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -230,7 +238,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t02",
-      "name_zh": "替代红磷试剂（木炭/硫粉/铁丝/铜粉）可行性评判与吸收液改良思路",
+      "name_zh": "比较红磷、木炭、硫和金属测定空气中氧气含量的可行性",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
@@ -248,9 +256,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_red_p_water_level_err",
         "jc_exp_control_var_missing",
-        "jc_obs_conclusion_as_phenom"
+        "jc_red_p_water_level_err",
+        "jc_air_o2_mass_vs_vol"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -260,10 +268,8 @@
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
-          "mode": "o2",
-          "temp": 80,
-          "o2": 23,
-          "fuel": 0
+          "mode": "carbon",
+          "subtitle_zh": "看碳充分燃烧的产物。若用木炭代替红磷，消耗氧气的同时还会生成哪种气体？它如何影响体积测量？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -292,7 +298,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_red_p_water_level_err",
-        "jc_quant_ratio_unit_err",
+        "jc_air_o2_mass_vs_vol",
         "jc_airtight_check_no_seal"
       ],
       "verifier_binding": {
@@ -303,10 +309,11 @@
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
-          "mode": "fire",
+          "mode": "o2",
           "temp": 80,
-          "o2": 23,
-          "fuel": 0
+          "o2": 20,
+          "fuel": 1,
+          "subtitle_zh": "图中测量恢复初温和初压后的体积变化。若改在体积不变的容器中测压强，比较前后读数时还要控制什么？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -335,7 +342,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_pure_mix_elem_comp_mix",
-        "jc_phys_vs_chem_change"
+        "jc_air_o2_mass_vs_vol",
+        "jc_change_phenom_as_proof"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -343,11 +351,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "template_id": "jchem_micro_balance_v1",
         "default_params": {
-          "mode": "fire",
-          "temp": 80,
-          "o2": 18
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 1,
+          "subtitle_zh": "将燃烧前的甲烷和氧气看成同一份样品。两种气体各自都是纯净物，混在一起后属于哪一类？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -357,7 +367,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t03",
-      "name_zh": "常见易错物质（冰水混合物、液氧、澄清石灰水、矿泉水、洁净空气）纯净/混合判别",
+      "name_zh": "根据物质种类区分纯净物与混合物",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -376,7 +386,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_pure_mix_elem_comp_mix",
-        "jc_phys_vs_chem_change"
+        "jc_air_o2_mass_vs_vol",
+        "jc_change_phenom_as_proof"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -384,11 +395,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "template_id": "jchem_solubility_curve_v1",
         "default_params": {
-          "mode": "o2",
-          "temp": 80,
-          "o2": 19
+          "solute": "Ca(OH)2",
+          "temp_c": 20,
+          "solute_g": 5.0,
+          "subtitle_zh": "只取上层澄清石灰水。虽然看不见固体，它是否只含一种物质？与冰和水共存的情形比较。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -398,7 +410,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t03",
-      "name_zh": "空气污染物（$\\text{SO}_2/\\text{NO}_2/\\text{CO}/\\text{PM}_{2.5}/\\text{O}_3$，不含 $\\text{CO}_2$）与空气质量分级解读",
+      "name_zh": "空气质量指数的常见评价指标与二氧化碳的温室效应",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -417,7 +429,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_pure_mix_elem_comp_mix",
-        "jc_prop_vs_change_mix"
+        "jc_air_o2_mass_vs_vol",
+        "jc_change_phenom_as_proof"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -427,10 +440,8 @@
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
-          "mode": "o2",
-          "temp": 20,
-          "o2": 23,
-          "fuel": 1
+          "mode": "carbon",
+          "subtitle_zh": "顺着图找出二氧化碳的来源和去向。区分温室效应与空气质量评价时，要不要把二氧化碳和一氧化碳分开？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -440,7 +451,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t04",
-      "name_zh": "氧气的物理性质（无色无味、不易溶于水、密度略大于空气、三态变色）与带火星木条检验",
+      "name_zh": "氧气在常温常压下的物理性质、液氧的颜色及氧气的检验",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -459,8 +470,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_o2_combust_vs_support",
-        "jc_prop_vs_change_mix",
-        "jc_obs_conclusion_as_phenom"
+        "jc_obs_conclusion_as_phenom",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -468,12 +479,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "template_id": "jchem_gas_apparatus_v1",
         "default_params": {
-          "mode": "o2",
-          "temp": 80,
-          "fuel": 0,
-          "o2": 21
+          "target_gas": "O2",
+          "ub_in": "long_in",
+          "subtitle_zh": "收集氧气利用了哪些物理性质？用带火星的木条检验氧气时，观察到的现象说明了什么性质？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -483,7 +493,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t04",
-      "name_zh": "碳、硫、磷、镁、铁丝在空气与纯氧中燃烧的现象规范表述（严分烟/雾/光/火焰，禁说产物名）",
+      "name_zh": "比较碳、硫、磷、镁和铁在空气或氧气中燃烧的现象",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -514,8 +524,7 @@
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
           "mode": "carbon",
-          "temp": 240,
-          "o2": 20
+          "subtitle_zh": "观察碳充分燃烧的路径。记录实验现象时，怎样把看到的光、火焰或烟，与检验后才确定的产物分开？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -525,7 +534,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t04",
-      "name_zh": "硫与铁丝燃烧集气瓶底留水/细沙的不同作用及氧浓度对燃烧剧烈程度的影响",
+      "name_zh": "氧气浓度对燃烧的影响及集气瓶底部水或细沙的作用",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -544,8 +553,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_o2_iron_wire_no_water",
-        "jc_o2_burn_smoke_vs_fog",
-        "jc_obs_conclusion_as_phenom"
+        "jc_o2_combust_vs_support",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -557,8 +566,9 @@
         "default_params": {
           "mode": "fire",
           "temp": 240,
-          "o2": 23,
-          "fuel": 0
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "这里只在空气组成下给出着火点。换成纯氧会改变燃烧剧烈程度，硫和铁丝实验中瓶底的水分别有什么作用？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -568,7 +578,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t04",
-      "name_zh": "铁丝绕螺旋状、系火柴梗引燃及伸入时机不当导致铁丝未燃烧的故障排查",
+      "name_zh": "分析铁丝在氧气中未能燃烧的原因",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
@@ -587,8 +597,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_o2_iron_wire_no_water",
-        "jc_obs_conclusion_as_phenom",
-        "jc_exp_control_var_missing"
+        "jc_o2_combust_vs_support",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -599,9 +609,10 @@
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
           "mode": "fire",
-          "temp": 240,
-          "o2": 23,
-          "fuel": 1
+          "temp": 20,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "空气中有氧气，可燃物却可能没有达到着火点。用这个条件解释铁丝实验中引燃物熄灭过早的影响。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -611,7 +622,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t05",
-      "name_zh": "化合反应（“多变一”）与氧化反应（物质与氧反应）的概念及交叉包含关系辨析",
+      "name_zh": "化合反应和氧化反应的判断依据与交叉关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -639,12 +650,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "template_id": "jchem_micro_balance_v1",
         "default_params": {
-          "mode": "fire",
-          "temp": 80,
-          "fuel": 1,
-          "o2": 21
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "氢气与氧气反应后只生成一种物质。分别根据生成物种类和氧气是否参加反应给它分类。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -673,6 +685,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_decomp_vs_comb_type",
+        "jc_o2_combust_vs_support",
         "jc_phys_vs_chem_change"
       ],
       "verifier_binding": {
@@ -681,12 +694,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "template_id": "jchem_micro_balance_v1",
         "default_params": {
-          "mode": "fire",
-          "temp": 20,
-          "o2": 23,
-          "fuel": 0
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 1,
+          "subtitle_zh": "比较甲烷和氢气的燃烧。两个反应都消耗氧气，哪一个同时满足多种物质生成一种物质的条件？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -714,9 +728,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_o2_combust_vs_support",
         "jc_decomp_vs_comb_type",
-        "jc_change_phenom_as_proof",
-        "jc_phys_vs_chem_change"
+        "jc_change_phenom_as_proof"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -727,9 +741,10 @@
         "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
           "mode": "fire",
-          "temp": 21,
-          "o2": 23,
-          "fuel": 0
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "燃烧通常伴有发光放热。食物缓慢氧化时看不到火焰，怎样判断它是不是化学变化？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -739,7 +754,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t06",
-      "name_zh": "实验室制氧反应原理（$\\text{KMnO}_4$、$\\text{H}_2\\text{O}_2/\\text{MnO}_2$ 与 $\\text{KClO}_3/\\text{MnO}_2$）与分解反应（“一变多”）",
+      "name_zh": "比较实验室制取氧气的三种反应并判断分解反应",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -758,7 +773,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_decomp_vs_comb_type",
-        "jc_o2_catalyst_mass_change"
+        "jc_o2_catalyst_mass_change",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -766,11 +782,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
+        "template_id": "jchem_micro_balance_v1",
         "default_params": {
-          "target_gas": "O2",
-          "ub_in": "long_in",
-          "title_zh": "实验室制氧反应原理（高锰酸钾、过氧化氢、氯酸钾）"
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "在图中数出反应物与生成物各有几种，说明加热高锰酸钾为什么属于分解反应。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -780,7 +798,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t06",
-      "name_zh": "催化剂“一变两不变”（改速率，不改产量，反应前后质量与化学性质不变）核心辨析",
+      "name_zh": "催化剂改变反应速率，在反应前后质量和化学性质保持不变",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -800,7 +818,7 @@
       "misconception_codes": [
         "jc_o2_catalyst_mass_change",
         "jc_decomp_vs_comb_type",
-        "jc_exp_control_var_missing"
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -812,7 +830,7 @@
         "default_params": {
           "target_gas": "O2",
           "ub_in": "water_short_in",
-          "title_zh": "催化剂一变两不变（改速率不改产量，质量与性质不变）"
+          "subtitle_zh": "若改用过氧化氢溶液制氧，怎样通过相同时间收集的气体体积判断加入二氧化锰后速率的变化？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -822,7 +840,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t06",
-      "name_zh": "验证某固体是否为 $\\text{H}_2\\text{O}_2$ 分解催化剂的三步完整对照实验设计",
+      "name_zh": "设计对照实验验证过氧化氢分解的催化剂",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -840,9 +858,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_o2_catalyst_mass_change",
         "jc_exp_control_var_missing",
-        "jc_obs_conclusion_as_phenom"
+        "jc_o2_catalyst_mass_change",
+        "jc_decomp_vs_comb_type"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -853,8 +871,8 @@
         "template_id": "jchem_gas_apparatus_v1",
         "default_params": {
           "target_gas": "O2",
-          "ub_in": "short_in",
-          "title_zh": "验证过氧化氢分解催化剂的三步完整对照实验"
+          "ub_in": "water_short_in",
+          "subtitle_zh": "先比较两组产生氧气的快慢。要证明某固体是催化剂，还应比较它在反应前后的质量和哪些性质？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -864,7 +882,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t07",
-      "name_zh": "固固加热型与固液常温型制氧发生装置选择依据及试管口放棉花/略向下倾斜原因",
+      "name_zh": "根据反应物状态和条件选择制氧装置并说明试管口的处理方法",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -897,7 +915,7 @@
         "default_params": {
           "target_gas": "O2",
           "ub_in": "long_in",
-          "title_zh": "固固加热型与固液常温型制氧发生装置选择依据及试管口放棉花/略向下倾斜原因"
+          "subtitle_zh": "从反应物的状态与是否需要加热选发生装置。若用高锰酸钾，试管口的棉花起什么作用？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -907,7 +925,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t07",
-      "name_zh": "排水法与向上排空气法收集氧气的选择、纯度/干燥度对比及检验/验满操作区分",
+      "name_zh": "用排水法或向上排空气法收集氧气，区分检验与验满",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -926,7 +944,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_o2_collect_stop_order",
-        "jc_lab_apparatus_safety_err",
+        "jc_heating_tube_angle_err",
         "jc_airtight_check_no_seal"
       ],
       "verifier_binding": {
@@ -939,7 +957,7 @@
         "default_params": {
           "target_gas": "O2",
           "ub_in": "water_short_in",
-          "title_zh": "排水法与向上排空气法收集氧气的选择、纯度/干燥度对比及检验/验满操作区分"
+          "subtitle_zh": "在排水和排空气之间切换。比较纯度和水蒸气含量，再区分检验瓶内气体与判断瓶口是否已充满。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -949,7 +967,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t07",
-      "name_zh": "加热制氧“查装定点收离熄”操作顺序与先熄灯后移导管引发倒吸的故障诊断",
+      "name_zh": "加热制氧的操作顺序和防止水倒吸的原理",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -981,7 +999,7 @@
         "default_params": {
           "target_gas": "O2",
           "ub_in": "water_short_in",
-          "title_zh": "加热制氧查装定点收离熄顺序与防倒吸故障诊断"
+          "subtitle_zh": "顺着气路追踪冷却时水可能倒流的路线。结束加热制氧实验时，应先移出导管还是先熄灯？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1011,7 +1029,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_phys_vs_chem_change",
-        "jc_pure_mix_elem_comp_mix"
+        "jc_air_o2_mass_vs_vol",
+        "jc_o2_catalyst_mass_change"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1019,11 +1038,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
         "default_params": {
-          "target_gas": "O2",
-          "ub_in": "long_in",
-          "title_zh": "工业分离液态空气制氧原理（沸点不同，物理变化）"
+          "mode": "o2",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "图中用反应消耗氧气测量含量。工业上若要把氧气保留下来，可利用液态空气各成分的什么差异？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1033,7 +1054,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t08",
-      "name_zh": "简易供氧器（过碳酸钠+$\\text{MnO}_2$ 反应仓+加湿观察仓）工作原理与气泡速率监测",
+      "name_zh": "简易供氧器中反应仓、加湿观察仓的作用与气泡观察",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1053,8 +1074,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_o2_catalyst_mass_change",
-        "jc_airtight_check_no_seal",
-        "jc_exp_control_var_missing"
+        "jc_prop_vs_change_mix",
+        "jc_air_o2_mass_vs_vol"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1066,7 +1087,7 @@
         "default_params": {
           "target_gas": "O2",
           "ub_in": "water_short_in",
-          "title_zh": "简易供氧器（过碳酸钠与二氧化锰）工作原理"
+          "subtitle_zh": "对照左侧发生装置与右侧收集装置。简易供氧器中的反应仓和观察仓分别承担什么作用？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1076,7 +1097,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u02",
       "topic_id": "j_chem.u02.t08",
-      "name_zh": "跨学科评价不同制氧剂（便携性、安全性、成本、速率调控）的工程权衡",
+      "name_zh": "从供氧速度、安全、携带和成本比较不同制氧方案",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1094,9 +1115,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_prop_vs_change_mix",
         "jc_o2_catalyst_mass_change",
-        "jc_exp_control_var_missing",
-        "jc_lab_apparatus_safety_err"
+        "jc_air_o2_mass_vs_vol"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1107,8 +1128,8 @@
         "template_id": "jchem_gas_apparatus_v1",
         "default_params": {
           "target_gas": "O2",
-          "ub_in": "short_in",
-          "title_zh": "不同制氧剂便携性安全性成本与速率工程权衡"
+          "ub_in": "long_in",
+          "subtitle_zh": "图中是一种需要加热的方案。若改成便携设备，除了产氧量，还要比较能否控速、是否方便和使用安全。"
         }
       },
       "template_quality": "dedicated_verified"

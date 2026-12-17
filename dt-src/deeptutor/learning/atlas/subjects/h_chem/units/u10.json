@@ -25,6 +25,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_crystal_type_mp_err",
+        "hc_pure_mixture_allotrope_err",
         "hc_hbond_stability_mix"
       ],
       "verifier_binding": {
@@ -34,7 +35,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"NaCl","mol":"CH4"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "NaCl",
+          "subtitle_zh": "从图中找出重复排列的离子位置。为什么晶体与非晶体的区分通常要借助衍射实验？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
@@ -64,7 +70,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
-        "hc_crystal_type_mp_err"
+        "hc_crystal_type_mp_err",
+        "hc_sigma_pi_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -73,7 +80,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CsCl"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "NaCl",
+          "subtitle_zh": "沿一条棱平移一个晶胞，哪些离子会与相邻晶胞共用？想一想无隙并置对重复单元有什么要求。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
@@ -103,7 +115,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
-        "hc_atom_not_balanced"
+        "hc_atom_not_balanced",
+        "hc_molar_mass_na_unit"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -112,7 +125,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CaF2"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "NaCl",
+          "subtitle_zh": "只看一个截面容易漏掉纸面前后的邻居。对照空间模型，重新数出每个钠离子周围最近的氯离子。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
@@ -142,6 +160,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
+        "hc_molar_mass_na_unit",
         "hc_crystal_type_mp_err"
       ],
       "verifier_binding": {
@@ -151,9 +170,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CsCl","mol":"CH4"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CsCl",
+          "subtitle_zh": "先从顶点和体心计数，再切到氯化钠。棱心和面心处的离子分别被几个晶胞共用？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u10.cscl_crystal_cell"
+        "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -181,8 +205,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
-        "hc_crystal_type_mp_err",
-        "hc_atom_not_balanced"
+        "hc_atom_not_balanced",
+        "hc_molar_mass_na_unit"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -191,9 +215,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"hex"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CaF2",
+          "subtitle_zh": "钙离子和氟离子分别处于哪些位置？先约简个数比求化学式，再判断一个晶胞包含多少个化学式单位。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u10.cscl_crystal_cell"
+        "scene_id": "h_chem.u10.fcc_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -202,7 +231,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t02",
-      "name_zh": "正六棱柱（六方）晶胞特殊均摊规则（顶点 $1/6$、侧棱 $1/3$、底棱 $1/4$、底面心 $1/2$）",
+      "name_zh": "正六棱柱堆积模型中顶点、棱和面上粒子的均摊",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -221,6 +250,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
+        "hc_molar_mass_na_unit",
         "hc_crystal_type_mp_err"
       ],
       "verifier_binding": {
@@ -230,9 +260,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CaF2","mol":"CH4"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "hex",
+          "subtitle_zh": "从一个顶点向四周数，与它位于同一层的正六棱柱有几个？计入上下两层后，顶点应按几分之一计算？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u10.cscl_crystal_cell"
+        "scene_id": "h_chem.u10.fcc_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -260,8 +295,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ox_state_assign_err",
         "hc_unit_cell_share_err",
-        "hc_ox_state_assign_err"
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -270,9 +306,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"diamond"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "NaCl",
+          "subtitle_zh": "从完整的氯化钠型结构出发。若部分金属离子位置空缺，如何结合平均占位数和电荷守恒求金属的平均价态？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u10.cscl_crystal_cell"
+        "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -281,7 +322,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t03",
-      "name_zh": "分子晶体（干冰面心立方 12 配位 vs 冰氢键方向性 4 配位密度小）结构对比",
+      "name_zh": "干冰和冰的最近邻数、氢键方向性与晶体结构",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -301,7 +342,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_crystal_type_mp_err",
-        "hc_intramol_hbond_bp_err"
+        "hc_intramol_hbond_bp_err",
+        "hc_sigma_pi_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -310,7 +352,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"dry_ice"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "dry_ice",
+          "subtitle_zh": "只看干冰中分子中心的排列，找出面心立方的特征。冰中水分子间氢键的方向性又怎样影响堆积？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.fcc_crystal_cell"
       },
@@ -321,7 +368,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t03",
-      "name_zh": "共价晶体（金刚石/晶体硅/$\\text{SiC}$/$\\text{SiO}_2$/$\\text{BN}$）三维网状共价键与 $1\\text{ mol}$ 含键数",
+      "name_zh": "金刚石、晶体硅、碳化硅、石英与立方氮化硼的空间网状结构和成键计数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -340,6 +387,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_sigma_pi_count_err",
         "hc_bond_energy_sign_swap",
         "hc_crystal_type_mp_err"
       ],
@@ -350,7 +398,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"diamond","mol":"CH4"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "diamond",
+          "subtitle_zh": "每个碳原子通过四个共价键连接其他碳原子。按一个晶胞计键时，为何需要除以二？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.diamond_crystal_cell"
       },
@@ -383,6 +436,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_crystal_type_mp_err",
+        "hc_sigma_pi_count_err",
         "hc_unit_cell_share_err"
       ],
       "verifier_binding": {
@@ -392,7 +446,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"dry_ice","mol":"CH4"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "diamond",
+          "subtitle_zh": "对照金刚石的四配位结构，画出石墨一层的六元环。层内每个碳原子与几个碳原子直接相连？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.diamond_crystal_cell"
       },
@@ -422,7 +481,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_crystal_type_mp_err",
-        "hc_periodic_radius_trend"
+        "hc_periodic_radius_trend",
+        "hc_unit_cell_share_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -431,9 +491,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"hex","mol":"CH4"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "hex",
+          "subtitle_zh": "图中圆点只表示金属原子的位置。联系可移动的价电子，解释金属为什么能导电并有延展性。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u10.bcc_crystal_cell"
+        "scene_id": "h_chem.u10.fcc_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -462,7 +527,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
-        "hc_periodic_radius_trend"
+        "hc_periodic_radius_trend",
+        "hc_crystal_type_mp_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -471,7 +537,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CsCl","mol":"NH3"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CsCl",
+          "subtitle_zh": "氯化铯的角上和体心是不同离子。对照空间图中的体心立方金属，区分几何位置和粒子种类。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.bcc_crystal_cell"
       },
@@ -501,7 +572,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
-        "hc_crystal_type_mp_err"
+        "hc_crystal_type_mp_err",
+        "hc_molar_mass_na_unit"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -510,7 +582,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"NH3","cell":"hex"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CaF2",
+          "subtitle_zh": "只看钙离子，辨认面心立方排列。氟离子占据了哪类空隙？每四个钙离子对应几个这类位置？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.fcc_crystal_cell"
       },
@@ -521,7 +598,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t05",
-      "name_zh": "典型离子晶体（$\\text{NaCl}$ 6 配位、$\\text{CsCl}$ 8 配位、$\\text{CaF}_2$ 8:4、$\\text{ZnS}$ 4 配位）配位数与 $Z$",
+      "name_zh": "氯化钠、氯化铯、氟化钙和硫化锌晶体的配位数与化学式单位数",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 5,
@@ -541,7 +618,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unit_cell_share_err",
-        "hc_crystal_type_mp_err"
+        "hc_crystal_type_mp_err",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -550,7 +628,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"NaCl","mol":"NH3"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "NaCl",
+          "subtitle_zh": "依次选氯化钠、氯化铯、氟化钙。把每种离子的配位数和一个晶胞中实际分得的离子数分别记下。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
@@ -561,7 +644,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t05",
-      "name_zh": "离子晶体晶格能（离子电荷数与核间距）对熔沸点/硬度影响及过渡晶体（$\\text{Na}_2\\text{O}/\\text{Al}_2\\text{O}_3$）",
+      "name_zh": "离子电荷、核间距与晶格能的关系及氧化铝中化学键的离子性和共价性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -581,6 +664,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_crystal_type_mp_err",
+        "hc_lewis_bond_type_err",
         "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
@@ -590,7 +674,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CaF2","mol":"NH3"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "NaCl",
+          "subtitle_zh": "比较氯化钠和氯化铯中异号离子的电荷与距离。比较晶格能时，为什么还要考虑离子的排列方式？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
@@ -621,6 +710,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_crystal_type_mp_err",
+        "hc_lewis_bond_type_err",
         "hc_intramol_hbond_bp_err"
       ],
       "verifier_binding": {
@@ -630,7 +720,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"diamond","mol":"NH3"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CsCl",
+          "subtitle_zh": "比较氯化铯、金刚石和干冰。先看组成微粒，再分析熔化时要克服的作用力和熔融后的导电性。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.cscl_crystal_cell"
       },
@@ -641,7 +736,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t05",
-      "name_zh": "离子液体低熔点原因分析与反常低熔点盐（如 $\\text{AlCl}_3$ 分子晶体）辨别",
+      "name_zh": "离子液体的低熔点与无水氯化铝在不同物态下的结构",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 6,
@@ -659,8 +754,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_lewis_bond_type_err",
         "hc_crystal_type_mp_err",
-        "hc_electrolyte_self_ion"
+        "hc_unit_cell_share_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -669,7 +765,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"dry_ice","mol":"NH3"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CsCl",
+          "subtitle_zh": "氯化铯是典型离子晶体。面对熔点较低的盐，能否单凭熔点低就断定组成微粒是分子？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.cscl_crystal_cell"
       },
@@ -680,7 +781,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t06",
-      "name_zh": "晶胞密度公式 $\\rho=\\frac{ZM}{N_A V}$ 推导与长度单位换算（$1\\text{ pm}=10^{-10}\\text{ cm}, 1\\text{ nm}=10^{-7}\\text{ cm}$）",
+      "name_zh": "从晶胞质量和体积推导 $\\rho=ZM/(N_A V)$ 及长度单位换算",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -700,7 +801,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_cell_density_unit_pm",
-        "hc_molar_mass_na_unit"
+        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -709,7 +811,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"hex","mol":"NH3"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "dry_ice",
+          "subtitle_zh": "每个点只代表一个分子中心。先求晶胞分得的分子数，再用摩尔质量求质量，最后统一体积单位。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.fcc_crystal_cell"
       },
@@ -749,7 +856,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"hex","mol":"H2O"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "hex",
+          "subtitle_zh": "选六方密堆积时先算正六边形底面积，再乘柱高。改成立方晶胞后，体积公式中的哪些长度发生了变化？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.fcc_crystal_cell"
       },
@@ -791,7 +903,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_cell_density_unit_pm",
-        "hc_unit_cell_share_err"
+        "hc_unit_cell_share_err",
+        "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -800,9 +913,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"H2O","cell":"NaCl"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CsCl",
+          "subtitle_zh": "连结体心和顶点求最近异号离子的核间距，再对照面心立方金属，判断相切方向在哪一条对角线上。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u10.fcc_crystal_cell"
+        "scene_id": "h_chem.u10.cscl_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -811,7 +929,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t06",
-      "name_zh": "金刚石/$\\text{ZnS}$/$\\text{CaF}_2$ 晶胞体对角线 $1/4$ 处原子间距（$\\frac{\\sqrt{3}}{4}a$）与空隙填充密度综合计算",
+      "name_zh": "金刚石、硫化锌与氟化钙晶胞中四面体空隙的位置和占据情况",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -830,8 +948,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_unit_cell_share_err",
         "hc_cell_density_unit_pm",
-        "hc_unit_cell_share_err"
+        "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -840,7 +959,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"diamond","mol":"H2O"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "diamond",
+          "subtitle_zh": "从顶点沿体对角线走全长的四分之一，可找到最近的内部原子。比较氟化钙中相应的位置。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.diamond_crystal_cell"
       },
@@ -870,7 +994,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_frac_coord_proj_err",
-        "hc_unit_cell_share_err"
+        "hc_unit_cell_share_err",
+        "hc_cell_density_unit_pm"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -879,7 +1004,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CsCl","mol":"H2O"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CsCl",
+          "subtitle_zh": "选一个顶点作为原点，用三条棱作坐标轴。体心的三个分数坐标相同，面心的三个坐标又有什么特点？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.frac_coords_cell"
       },
@@ -909,7 +1039,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_frac_coord_proj_err",
-        "hc_cell_density_unit_pm"
+        "hc_cell_density_unit_pm",
+        "hc_unit_cell_share_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -918,7 +1049,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CaF2","mol":"H2O"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "CaF2",
+          "subtitle_zh": "从上往下投影时，哪些氟离子会重合？先写出每一点可能的高度，再用侧面投影检查。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.frac_coords_cell"
       },
@@ -929,7 +1065,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t07",
-      "name_zh": "利用分数坐标差值 $\\Delta x,\\Delta y,\\Delta z$ 直接计算正交晶胞任意两原子间距",
+      "name_zh": "利用分数坐标与周期性边界计算正交晶胞的原子间距",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -949,7 +1085,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_frac_coord_proj_err",
-        "hc_cell_density_unit_pm"
+        "hc_cell_density_unit_pm",
+        "hc_unit_cell_share_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -958,7 +1095,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"NaCl","mol":"H2O"},
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "NaCl",
+          "subtitle_zh": "同一离子可通过平移出现在邻近晶胞中。求两离子的最短距离时，为何要同时考虑跨边界的路径？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.frac_coords_cell"
       },
@@ -989,6 +1131,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_complex_coord_num_err",
+        "hc_vsepr_lp_omit_err",
         "hc_sigma_pi_count_err"
       ],
       "verifier_binding": {
@@ -998,7 +1141,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"dry_ice","mol":"H2O"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "subtitle_zh": "显示氮原子上的孤电子对。对照铜配合物的空间图，指出供电子原子、中心离子和轴向配体。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.coordination_complex"
       },
@@ -1009,7 +1156,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t08",
-      "name_zh": "选必必做实验 #15：$[\\text{Cu(NH}_3)_4]\\text{SO}_4\\cdot\\text{H}_2\\text{O}$ 制备现象、加乙醇降极性析晶及内外界 $\\text{Cl}^-$ 检验",
+      "name_zh": "物质结构与性质实验活动　四氨合铜离子的形成、晶体的析出与内外界氯的鉴别",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1029,7 +1176,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_complex_coord_num_err",
-        "hc_ion_test_order_interfere"
+        "hc_ion_test_order_interfere",
+        "hc_vsepr_lp_omit_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1038,7 +1186,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"H2O","cell":"CsCl"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "subtitle_zh": "在氨分子上找出配位原子。对照空间图，区分配体分子数、配位数和晶体化学式中的结晶水数。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.coordination_complex"
       },
@@ -1049,7 +1201,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u10",
       "topic_id": "h_chem.u10.t08",
-      "name_zh": "选必必做实验 #15 拓展：多齿配体（乙二胺/EDTA）螯合配位数与超分子（冠醚识别/杯芳烃）分子识别",
+      "name_zh": "物质结构与性质实验活动　拓展　多齿配体的配位数、螯合与超分子的分子识别",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1068,6 +1220,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_complex_coord_num_err",
+        "hc_vsepr_lp_omit_err",
         "hc_intramol_hbond_bp_err"
       ],
       "verifier_binding": {
@@ -1077,7 +1230,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"CsCl","mol":"BF3"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "H2O",
+          "subtitle_zh": "标出水分子中的供电子原子。若换成每个分子提供两个配位原子的配体，配体数与配位数还相同吗？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.coordination_complex"
       },

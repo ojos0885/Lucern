@@ -25,8 +25,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_oxide_class_cross_err",
         "hc_so2_bleach_vs_redox",
-        "hc_oxide_class_cross_err"
+        "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -35,7 +36,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Cu + S = Cu2S","bridge":"double","medium":"neutral","title_zh":"硫单质弱氧化性（FeS/Cu₂S）与 SO₂ 酸性氧化物性质"}
+        "default_params": {
+          "equation": "2Cu + S —加热→ Cu2S",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "标出硫化亚铜中铜的化合价。与铜和氯气反应的产物相比，硫将铜氧化到了几价？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -44,7 +50,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t01",
-      "name_zh": "$\\text{SO}_2$ 可逆漂白性（品红）vs 还原性（溴水/$\\text{KMnO}_4$/$\\text{Fe}^{3+}$）辨析",
+      "name_zh": "区分二氧化硫使品红、溴水和酸性高锰酸钾溶液褪色的原理",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -63,7 +69,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_so2_bleach_vs_redox",
-        "hc_oxidant_reductant_swap"
+        "hc_oxide_class_cross_err",
+        "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -72,7 +79,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"SO2 + Br2 + 2H2O = H2SO4 + 2HBr","bridge":"double","medium":"acid","title_zh":"SO₂ 可逆漂白性（品红）vs 还原性（溴水/KMnO₄/Fe³⁺）辨析"}
+        "default_params": {
+          "equation": "SO2 + Br2 + 2H2O → H2SO4 + 2HBr",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "观察溴元素的价态变化。二氧化硫使溴水褪色和使品红溶液褪色的原理是否相同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -81,7 +93,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t01",
-      "name_zh": "$\\text{SO}_2$ 与 $\\text{CO}_2$ 混合气体检验及除杂先后顺序（品红→$\\text{KMnO}_4$→品红→石灰水）",
+      "name_zh": "二氧化硫与二氧化碳混合气体的检验顺序与干扰排除",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -99,8 +111,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_exp_gas_purify_order",
         "hc_so2_bleach_vs_redox",
-        "hc_exp_gas_purify_order"
+        "hc_oxide_class_cross_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -109,7 +122,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"SO2","order":"purify_first","tail":"direct","tube":"long_in","dryer":"H2SO4"}
+        "default_params": {
+          "gas": "SO2",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "H2SO4",
+          "tail": "funnel",
+          "subtitle_zh": "图中保留二氧化硫。若要检验其中的二氧化碳，须先除尽二氧化硫，并另取品红溶液核查。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -139,6 +159,7 @@
       ],
       "misconception_codes": [
         "hc_n_s_cl_redox_prod",
+        "hc_ion_test_order_interfere",
         "hc_so2_bleach_vs_redox"
       ],
       "verifier_binding": {
@@ -148,7 +169,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_conc_acid_lab_v1",
-        "default_params": {"acid":"conc_H2SO4","metal":"Cu","heated":true}
+        "default_params": {
+          "acid": "conc_H2SO4",
+          "metal": "C",
+          "heated": true,
+          "subtitle_zh": "蔗糖脱水后变黑。图中碳继续被热浓硫酸氧化，哪种气体能说明硫的化合价降低了？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -157,7 +183,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t02",
-      "name_zh": "必修必做实验 #3：$-2/0/+4/+6$ 价含硫物质氧化还原转化及 $\\text{Cu/C}+$ 浓 $\\text{H}_2\\text{SO}_4$",
+      "name_zh": "必修第二册实验活动 5　不同价态含硫物质的转化及热浓硫酸的氧化性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -179,8 +205,8 @@
       ],
       "misconception_codes": [
         "hc_n_s_cl_redox_prod",
-        "hc_redox_e_not_balanced",
-        "hc_limiting_reagent_miss"
+        "hc_oxidant_reductant_swap",
+        "hc_redox_e_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -188,8 +214,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"Cu + 2H2SO4 = CuSO4 + SO2 + 2H2O","bridge":"double","medium":"acid","title_zh":"必修必做实验 #3：-2/0/+4/+6 价含硫物质氧化还原转化及 Cu/C+ 浓 H₂SO₄"}
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {
+          "acid": "conc_H2SO4",
+          "metal": "Cu",
+          "heated": true,
+          "subtitle_zh": "追踪进入二氧化硫和硫酸铜的两份硫。每溶解一摩尔铜，消耗的硫酸中有多少摩尔被还原？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -218,6 +249,7 @@
         "h_chem.m7.k5"
       ],
       "misconception_codes": [
+        "hc_oxidant_reductant_swap",
         "hc_n_s_cl_redox_prod",
         "hc_limiting_reagent_miss"
       ],
@@ -228,7 +260,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_conc_acid_lab_v1",
-        "default_params": {"acid":"dilute_H2SO4","metal":"Fe","heated":false}
+        "default_params": {
+          "acid": "conc_H2SO4",
+          "metal": "Fe",
+          "heated": false,
+          "subtitle_zh": "比较常温与加热两种情况。再将铁换成铜、浓硫酸换成稀硫酸，判断停止反应的原因。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -237,7 +274,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t02",
-      "name_zh": "必修必做实验 #3：含硫转化实验方案设计、$\\text{SO}_4^{2-}$ 检验与石灰石脱硫",
+      "name_zh": "必修第二册实验活动 5　硫酸根检验、含硫物质转化及石灰石脱硫",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -258,6 +295,7 @@
       ],
       "misconception_codes": [
         "hc_ion_test_order_interfere",
+        "hc_n_s_cl_redox_prod",
         "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
@@ -267,7 +305,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_salt_purify_lab_v1",
-        "default_params": {"mode":"sulfate_test","step":2,"reagent":"BaCl2","title_zh":"必修必做实验 #3：含硫转化实验方案设计、SO₄²⁻ 检验与石灰石脱硫"}
+        "default_params": {
+          "mode": "sulfate_test",
+          "step": 3,
+          "subtitle_zh": "先回看酸化步骤，分清白色沉淀是在加盐酸时还是在加氯化钡后产生。为何不能用硫酸酸化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -294,8 +336,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
         "hc_oxide_class_cross_err",
-        "hc_exp_gas_purify_order"
+        "hc_avogadro_tp_cond_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -304,7 +347,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"N2 + 3H2 = 2NH3","bridge":"double","medium":"neutral","title_zh":"氮的固定（自然/人工/生物）与 N₂/NO/NO₂ 性质及收集方式"}
+        "default_params": {
+          "equation": "N2 + 3H2 —高温、高压、催化剂⇌ 2NH3",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "合成氨是可逆反应。沿合成方向分析氮、氢元素的化合价变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -313,7 +361,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t03",
-      "name_zh": "$\\text{NO}_2$ 溶于水及 $\\text{NO}/\\text{NO}_2/\\text{O}_2$ 混合吸收方程式与 $4:3/4:1$ 计量比",
+      "name_zh": "氮氧化物与氧气混合后被水完全吸收的体积比",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 10,
@@ -333,6 +381,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_fountain_no2_vol_err",
+        "hc_n_s_cl_redox_prod",
         "hc_limiting_reagent_miss"
       ],
       "verifier_binding": {
@@ -342,7 +391,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"4NO2 + O2 + 2H2O = 4HNO3","bridge":"double","medium":"acid","title_zh":"NO₂ 溶于水及 NO/NO₂/O₂ 混合吸收方程式与 4:3/4:1 计量比"}
+        "default_params": {
+          "equation": "4NO2 + O2 + 2H2O → 4HNO3",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "按图中总反应核对二氧化氮与氧气的体积比。若换成一氧化氮，每个氮原子要多失几个电子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -370,7 +424,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_fountain_no2_vol_err",
-        "hc_redox_e_not_balanced"
+        "hc_n_s_cl_redox_prod",
+        "hc_avogadro_tp_cond_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -379,7 +434,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"NO + NO2 + 2NaOH = 2NaNO2 + H2O","bridge":"disprop","medium":"base","title_zh":"氮氧化物溶于水剩余气体推算与碱液吸收（NO+NO₂+2NaOH）尾气处理"}
+        "default_params": {
+          "equation": "NO + NO2 + 2NaOH → 2NaNO2 + H2O",
+          "bridge": "disprop",
+          "medium": "base",
+          "subtitle_zh": "二氧化氮和一氧化氮的氮元素价态向正三价归中，各计一次电子变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -410,7 +470,8 @@
       ],
       "misconception_codes": [
         "hc_exp_gas_purify_order",
-        "hc_atom_not_balanced"
+        "hc_fountain_no2_vol_err",
+        "hc_n_s_cl_redox_prod"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -419,7 +480,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"NH3","dryer":"soda_lime","order":"purify_first","tail":"direct","tube":"long_in"}
+        "default_params": {
+          "gas": "NH3",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "soda_lime",
+          "tail": "funnel",
+          "subtitle_zh": "利用氨气的溶解性和碱性判断为什么不水洗，再比较碱石灰、浓硫酸和无水氯化钙。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -428,7 +496,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t04",
-      "name_zh": "喷泉实验压强差原理（$\\text{NH}_3/\\text{HCl}/\\text{CO}_2+\\text{NaOH}$）及 $\\text{NO}_2$ 喷泉浓度计算",
+      "name_zh": "气体吸收与喷泉实验的压强差及所得溶液浓度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -450,6 +518,7 @@
       ],
       "misconception_codes": [
         "hc_fountain_no2_vol_err",
+        "hc_exp_gas_purify_order",
         "hc_conc_dilute_vol_mix"
       ],
       "verifier_binding": {
@@ -459,7 +528,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"NH3","order":"dry_first","tube":"short_in","dryer":"soda_lime","tail":"funnel","title_zh":"喷泉实验压强差原理（NH₃/HCl/CO₂+NaOH）及 NO₂ 喷泉浓度计算"}
+        "default_params": {
+          "gas": "NH3",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "CaCl2",
+          "tail": "funnel",
+          "subtitle_zh": "氨气大量溶于水会使容器内压强降低。联系尾气吸收中的倒吸，解释喷泉的动力来自哪里。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -488,8 +564,9 @@
         "h_chem.m7.k6"
       ],
       "misconception_codes": [
+        "hc_ion_test_order_interfere",
         "hc_exp_gas_purify_order",
-        "hc_ion_test_order_interfere"
+        "hc_fountain_no2_vol_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -498,7 +575,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_salt_purify_lab_v1",
-        "default_params": {"mode":"cation_sep","step":3,"reagent":"NaOH","title_zh":"铵盐受热分解及 NH₄⁺ 特征检验（浓 NaOH 加热 + 湿润红色石蕊试纸）"}
+        "default_params": {
+          "mode": "cation_sep",
+          "step": 3,
+          "subtitle_zh": "加热后观察湿润红色石蕊试纸。为何应避免碱液飞沫接触试纸？检验镁离子用哪一份样品？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -507,7 +588,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t05",
-      "name_zh": "硝酸不稳定性（棕色瓶避光）与浓稀 $\\text{HNO}_3$ 氧化金属产物差异（$\\text{NO}_2$ vs $\\text{NO}$）",
+      "name_zh": "硝酸的避光保存与铜分别和浓硝酸、稀硝酸反应时的主要还原产物",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -529,7 +610,8 @@
       ],
       "misconception_codes": [
         "hc_n_s_cl_redox_prod",
-        "hc_oxidant_reductant_swap"
+        "hc_oxidant_reductant_swap",
+        "hc_limiting_reagent_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -538,7 +620,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_conc_acid_lab_v1",
-        "default_params": {"acid":"conc_HNO3","metal":"Cu","heated":false}
+        "default_params": {
+          "acid": "conc_HNO3",
+          "metal": "Cu",
+          "heated": false,
+          "subtitle_zh": "只改变硝酸的浓度，比较铜的氧化产物和硝酸的主要还原产物。无色气体遇空气后会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -570,8 +657,8 @@
         "h_chem.m7.k6"
       ],
       "misconception_codes": [
-        "hc_n_s_cl_redox_prod",
         "hc_redox_e_not_balanced",
+        "hc_n_s_cl_redox_prod",
         "hc_limiting_reagent_miss"
       ],
       "verifier_binding": {
@@ -581,7 +668,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_conc_acid_lab_v1",
-        "default_params": {"acid":"conc_HNO3","metal":"Cu","heated":true}
+        "default_params": {
+          "acid": "dilute_HNO3",
+          "metal": "Cu",
+          "heated": false,
+          "subtitle_zh": "按图中整数系数数出得电子的氮原子，再把它与生成硝酸铜所需的硝酸根分开计数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -590,7 +682,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t05",
-      "name_zh": "硝酸酸雾/过量铁生成 $\\text{Fe}^{2+}$ 及加稀硫酸后 $\\text{NO}_3^-$ 重新溶解残余 $\\text{Cu}$",
+      "name_zh": "金属过量及酸度变化对硝酸与金属反应的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -612,7 +704,8 @@
       ],
       "misconception_codes": [
         "hc_n_s_cl_redox_prod",
-        "hc_ion_coexist_hidden_err"
+        "hc_ion_coexist_hidden_err",
+        "hc_limiting_reagent_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -621,7 +714,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_conc_acid_lab_v1",
-        "default_params": {"acid":"dilute_HNO3","metal":"Fe","heated":false}
+        "default_params": {
+          "acid": "dilute_HNO3",
+          "metal": "Fe",
+          "heated": false,
+          "subtitle_zh": "图中酸足量。若改为铁过量，三价铁还能继续反应吗？分析剩余溶液时别漏掉硝酸根。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -651,9 +749,9 @@
         "h_chem.m7.k6"
       ],
       "misconception_codes": [
-        "hc_n_s_cl_redox_prod",
         "hc_limiting_reagent_miss",
-        "hc_charge_not_balanced"
+        "hc_redox_e_not_balanced",
+        "hc_n_s_cl_redox_prod"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -662,7 +760,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_conc_acid_lab_v1",
-        "default_params": {"acid":"conc_HNO3","metal":"Fe","heated":true}
+        "default_params": {
+          "acid": "conc_HNO3",
+          "metal": "Fe",
+          "heated": true,
+          "subtitle_zh": "只追踪被还原的硝酸根。改用稀硝酸和稀硫酸的混合液时，氢离子由哪些酸提供？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -671,7 +774,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t06",
-      "name_zh": "硅单质半导体特性、粗硅制备（$\\text{SiO}_2+2\\text{C}\\to\\text{Si}+2\\text{CO}\\uparrow$）与提纯",
+      "name_zh": "硅的半导体特性、粗硅的高温制备（$\\ce{SiO2 + 2C} \\xrightarrow{\\text{高温}} \\ce{Si + 2CO}\\uparrow$）与提纯",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -692,7 +795,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sio2_acid_reaction_err",
-        "hc_atom_not_balanced"
+        "hc_oxide_class_cross_err",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -701,7 +805,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"SiO2 + 2C = Si + 2CO","bridge":"single","medium":"neutral","title_zh":"硅单质半导体特性、粗硅制备（SiO₂+2C→Si+2CO）与提纯"}
+        "default_params": {
+          "equation": "SiO2 + 2C —高温→ Si + 2CO↑",
+          "bridge": "single",
+          "medium": "neutral",
+          "subtitle_zh": "观察碳从零价变到正二价的过程。还原一摩尔二氧化硅需要转移多少摩尔电子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -730,7 +839,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sio2_acid_reaction_err",
-        "hc_oxide_class_cross_err"
+        "hc_oxide_class_cross_err",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -739,7 +849,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"hex","mol":"CO2","title_zh":"SiO₂ 酸性氧化物性质、氢氟酸蚀刻玻璃及盛碱液用橡胶塞原因"}
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "diamond",
+          "subtitle_zh": "以金刚石的空间网状结构作类比。晶态二氧化硅中硅原子之间有氧桥，不能照搬图中的原子数。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u10.diamond_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -767,7 +884,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sio2_acid_reaction_err",
-        "hc_oxide_class_cross_err"
+        "hc_oxide_class_cross_err",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -776,7 +894,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"diamond","mol":"CO2","title_zh":"传统硅酸盐（水泥/玻璃/陶瓷）与新型无机非金属材料（SiC/Si₃N₄/光导纤维）"}
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CH4",
+          "cell": "diamond",
+          "subtitle_zh": "金刚石中每个碳与四个碳相连。将两类相邻位置分别换成硅和碳，可类比立方碳化硅的结构。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u10.diamond_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -785,7 +910,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t07",
-      "name_zh": "必修必做实验 #4：粗盐除 $\\text{SO}_4^{2-}/\\text{Ca}^{2+}/\\text{Mg}^{2+}$ 试剂选择与顺序刚性逻辑（$\\text{BaCl}_2$ 必在 $\\text{Na}_2\\text{CO}_3$ 前）",
+      "name_zh": "必修第二册实验活动 4　去除粗盐中硫酸根、钙离子和镁离子的试剂与顺序",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -807,7 +932,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_brine_purify_order_err",
-        "hc_weak_electrolyte_split"
+        "hc_ion_test_order_interfere",
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -816,7 +942,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_salt_purify_lab_v1",
-        "default_params": {"mode":"brine_purify","step":1,"reagent":"BaCl2"}
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 1,
+          "subtitle_zh": "标出硫酸根的去向，再向后查看哪一步除去过量钡离子。若调换这两步，滤液会残留什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -825,7 +955,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u04",
       "topic_id": "h_chem.u04.t07",
-      "name_zh": "必修必做实验 #4：沉淀完全检验与“先过滤、后加盐酸”防沉淀复溶",
+      "name_zh": "必修第二册实验活动 4　判断沉淀是否完全及先过滤后加盐酸的原因",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -844,7 +974,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_brine_purify_order_err",
-        "hc_ion_test_order_interfere"
+        "hc_ion_test_order_interfere",
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -853,7 +984,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_salt_purify_lab_v1",
-        "default_params": {"mode":"cation_sep","step":2,"reagent":"NaOH"}
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 4,
+          "subtitle_zh": "追踪碳酸钙和氢氧化镁。若过滤前就加盐酸，哪些已经除去的离子可能重新进入溶液？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -881,7 +1016,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_brine_purify_order_err",
-        "hc_limiting_reagent_miss"
+        "hc_ion_test_order_interfere",
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -890,7 +1026,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_salt_purify_lab_v1",
-        "default_params": {"mode":"brine_purify","step":3,"reagent":"Na2CO3"}
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 3,
+          "subtitle_zh": "先列出原有的钙离子和前一步引入的钡离子。碳酸钠过量后怎样除掉剩余碳酸根？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

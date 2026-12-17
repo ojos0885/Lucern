@@ -6,7 +6,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t01",
-      "name_zh": "常见玻璃/计量仪器（容量瓶/滴定管/分液漏斗/球形冷凝管/恒压滴液漏斗）功用与查漏",
+      "name_zh": "容量瓶、滴定管、分液漏斗、冷凝管和恒压滴液漏斗的选用与检漏",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -27,8 +27,9 @@
         "h_chem.m9.k1"
       ],
       "misconception_codes": [
+        "hc_volumetric_flask_err",
         "hc_airtight_check_err",
-        "hc_volumetric_flask_err"
+        "hc_anhydrous_hydrolysis_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -36,8 +37,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","dryer":"soda_lime"}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 10,
+          "subtitle_zh": "右图需要逐滴加酸并记录准确定量的体积。比较滴定管、量筒和分液漏斗，哪件仪器合适？使用前需要查什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -68,7 +73,8 @@
       ],
       "misconception_codes": [
         "hc_airtight_check_err",
-        "hc_exp_gas_purify_order"
+        "hc_volumetric_flask_err",
+        "hc_anhydrous_hydrolysis_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -76,8 +82,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"long_in","dryer":"CaCl2"}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "沿图中的气路逐段检查连接。用微热法检查气密性时，怎样形成封闭体系并利用压强变化判断是否漏气？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -107,6 +117,7 @@
         "h_chem.m9.k1"
       ],
       "misconception_codes": [
+        "hc_anhydrous_hydrolysis_err",
         "hc_airtight_check_err",
         "hc_sio2_acid_reaction_err"
       ],
@@ -117,7 +128,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"short_in"}
+        "default_params": {
+          "gas": "CO2",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "H2SO4",
+          "tail": "direct",
+          "subtitle_zh": "找出洗气瓶中液面下的管口。若气路堵塞或出现倒吸，装置中哪两处的压强关系发生了变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -147,8 +165,9 @@
         "h_chem.m9.k2"
       ],
       "misconception_codes": [
+        "hc_airtight_check_err",
         "hc_exp_gas_purify_order",
-        "hc_airtight_check_err"
+        "hc_anhydrous_hydrolysis_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -156,8 +175,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","dryer":"H2SO4"}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "比较加热固体制氧气和常温下用块状固体与溶液制二氧化碳，发生装置的选择依据是什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -188,8 +211,8 @@
       ],
       "misconception_codes": [
         "hc_exp_gas_purify_order",
-        "hc_cl2_water_bleach_err",
-        "hc_airtight_check_err"
+        "hc_airtight_check_err",
+        "hc_anhydrous_hydrolysis_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -198,7 +221,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"funnel","tube":"long_in","dryer":"soda_lime"}
+        "default_params": {
+          "gas": "Cl2",
+          "order": "dry_first",
+          "tube": "long_in",
+          "dryer": "soda_lime",
+          "tail": "funnel",
+          "subtitle_zh": "这里有两处需要修正。哪一步会把水蒸气重新带入气流？哪一种干燥剂还会消耗目标气体？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -207,7 +237,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t02",
-      "name_zh": "倒扣漏斗/安全瓶/球形干燥管/$\\text{CCl}_4$ 隔离防倒吸机制与有毒气体尾气吸收选型",
+      "name_zh": "用安全瓶或倒扣漏斗防倒吸的条件及尾气吸收装置的选择",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -227,8 +257,9 @@
         "h_chem.m9.k2"
       ],
       "misconception_codes": [
+        "hc_airtight_check_err",
         "hc_exp_gas_purify_order",
-        "hc_fountain_no2_vol_err"
+        "hc_anhydrous_hydrolysis_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -237,7 +268,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"NO","order":"purify_first","tail":"funnel","tube":"long_in","dryer":"soda_lime"}
+        "default_params": {
+          "gas": "NH3",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "soda_lime",
+          "tail": "direct",
+          "subtitle_zh": "氨气迅速溶解会使装置内压强降低。吸收尾气时为什么要同时考虑吸收效果和防倒吸？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -246,7 +284,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t02",
-      "name_zh": "陌生多气体制备串联全装置链排序、接口字母连接与评价纠错",
+      "name_zh": "多种气体制备装置的串联、接口判断与方案评价",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -267,7 +305,8 @@
       ],
       "misconception_codes": [
         "hc_exp_gas_purify_order",
-        "hc_airtight_check_err"
+        "hc_airtight_check_err",
+        "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -276,7 +315,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","dryer":"CaCl2","tube":"short_in"}
+        "default_params": {
+          "gas": "SO2",
+          "order": "dry_first",
+          "tube": "short_in",
+          "dryer": "H2SO4",
+          "tail": "funnel",
+          "subtitle_zh": "顺着气路核查进气口和洗涤顺序。若先干燥，再经水溶液洗气，收集的气体还干燥吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -328,7 +374,8 @@
       ],
       "misconception_codes": [
         "hc_extract_distill_op_err",
-        "hc_brine_purify_order_err"
+        "hc_brine_purify_order_err",
+        "hc_colloid_essence_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -336,8 +383,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","dryer":"CaCl2"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 70,
+          "solute_g": 90.0,
+          "subtitle_zh": "让热溶液逐渐降温，观察晶体何时析出。重结晶前要除去难溶物，为何应避免溶液在漏斗中降温？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -367,7 +419,8 @@
       ],
       "misconception_codes": [
         "hc_extract_distill_op_err",
-        "hc_airtight_check_err"
+        "hc_airtight_check_err",
+        "hc_colloid_essence_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -375,8 +428,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"dry_first","tail":"direct","tube":"long_in","dryer":"soda_lime"}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 4,
+          "subtitle_zh": "对照蒸馏中汽化与冷凝的过程。若两层液体本来互不相溶，分液时应如何根据密度判断上下层？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -406,7 +464,8 @@
       ],
       "misconception_codes": [
         "hc_extract_distill_op_err",
-        "hc_colloid_essence_err"
+        "hc_colloid_essence_err",
+        "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -415,7 +474,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"short_in","dryer":"H2SO4"}
+        "default_params": {
+          "gas": "CO2",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "CaCl2",
+          "tail": "funnel",
+          "subtitle_zh": "根据氯化氢和二氧化碳在洗液中的行为选择试剂。若目标是分离胶体和小离子，为什么应改用渗析？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -448,7 +514,8 @@
       ],
       "misconception_codes": [
         "hc_ion_test_order_interfere",
-        "hc_weak_electrolyte_split"
+        "hc_weak_electrolyte_split",
+        "hc_fe2_fe3_test_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -456,8 +523,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"NO","order":"purify_first","tail":"direct","tube":"long_in","dryer":"soda_lime"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "sulfate_test",
+          "step": 1,
+          "subtitle_zh": "先检查盐酸引入了什么离子。若还要检验原液中的氯离子，应另取一份还是继续使用同一份液体？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -488,7 +559,8 @@
       ],
       "misconception_codes": [
         "hc_ion_test_order_interfere",
-        "hc_fe2_fe3_test_mix"
+        "hc_fe2_fe3_test_mix",
+        "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -496,8 +568,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"funnel","dryer":"soda_lime"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "cation_sep",
+          "step": 3,
+          "subtitle_zh": "分取样品分别做检验。根据气体对湿润红色石蕊试纸的作用，能否同时断定溶液中没有其他阳离子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -528,7 +604,8 @@
       ],
       "misconception_codes": [
         "hc_ion_test_order_interfere",
-        "hc_ion_coexist_hidden_err"
+        "hc_ion_coexist_hidden_err",
+        "hc_fe2_fe3_test_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -536,8 +613,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"funnel","dryer":"CaCl2","tube":"short_in"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "cation_sep",
+          "step": 4,
+          "subtitle_zh": "给出只有镁盐、只有铵盐和两种盐混合三种假设。哪些现象能分别排除其中两种？注意题设范围。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -546,7 +627,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t05",
-      "name_zh": "$\\text{KMnO}_4$（自指示浅紫红）、$\\text{K}_2\\text{Cr}_2\\text{O}_7$ 与间接碘量法（$\\text{Na}_2\\text{S}_2\\text{O}_3$ 滴定至淀粉蓝褪）终点判据",
+      "name_zh": "高锰酸钾滴定、重铬酸钾滴定和间接碘量法的终点判断",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -570,7 +651,8 @@
       ],
       "misconception_codes": [
         "hc_titration_indicator_err",
-        "hc_redox_e_not_balanced"
+        "hc_redox_e_not_balanced",
+        "hc_titration_vol_dir_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -578,8 +660,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.26}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "MnO4⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H2O",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "观察酸性高锰酸根还原后的产物。若用高锰酸钾作滴定剂，达到终点时哪种有色离子开始微量过量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -588,7 +675,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t05",
-      "name_zh": "氧化还原滴定、沉淀滴定（莫尔法）与返滴定样品纯度/有效氯百分比关系式计算",
+      "name_zh": "氧化还原滴定、沉淀滴定与返滴定中的样品纯度计算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -612,8 +699,9 @@
         "h_chem.m9.k4"
       ],
       "misconception_codes": [
-        "hc_titration_vol_dir_err",
-        "hc_limiting_reagent_miss"
+        "hc_redox_e_not_balanced",
+        "hc_titration_indicator_err",
+        "hc_titration_vol_dir_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -621,8 +709,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":1.0}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "2MnO4⁻ + 5H2O2 + 6H⁺ → 2Mn²⁺ + 5O2↑ + 8H2O",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "先由电子守恒确定高锰酸根与过氧化氢的计量比，再用标准液的浓度和用量反推样品中有效成分的量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -653,7 +746,8 @@
       ],
       "misconception_codes": [
         "hc_titration_vol_dir_err",
-        "hc_titration_indicator_err"
+        "hc_titration_indicator_err",
+        "hc_ion_test_order_interfere"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -661,8 +755,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":1.13}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "MnO4⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H2O",
+          "bridge": "single",
+          "medium": "acid",
+          "subtitle_zh": "图中亚铁离子是待测物。若样品放置时一部分亚铁离子已被空气氧化，需要的高锰酸钾标准液会怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -693,7 +792,8 @@
       ],
       "misconception_codes": [
         "hc_tga_mass_loss_err",
-        "hc_molar_mass_na_unit"
+        "hc_molar_mass_na_unit",
+        "hc_titration_indicator_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -701,8 +801,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":6.5}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "观察加热后逸出的物质。由失重求气体质量时，为什么必须先确认该温区只有一种挥发性产物？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -731,7 +837,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_flow_leach_rate_err",
-        "hc_atom_not_balanced"
+        "hc_atom_not_balanced",
+        "hc_atom_economy_yield_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -740,7 +847,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":4.0}
+        "default_params": {
+          "ph": 2.0,
+          "oxidize_fe2": false,
+          "subtitle_zh": "从酸浸前的原料开始。粉碎、焙烧和水洗分别改变颗粒大小、物质组成还是可溶性杂质含量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -749,7 +860,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t06",
-      "name_zh": "酸浸/碱浸/氧化焙烧离子方程式书写及影响浸出率因素（温度控限防 $\\text{H}_2\\text{O}_2/\\text{HCl}$ 分解挥发）",
+      "name_zh": "浸出与焙烧的反应、浸出率及防止过氧化氢分解或氯化氢挥发的温度控制",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -773,7 +884,7 @@
       "misconception_codes": [
         "hc_flow_leach_rate_err",
         "hc_redox_medium_pad_err",
-        "hc_charge_not_balanced"
+        "hc_atom_economy_yield_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -782,7 +893,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":4.4}
+        "default_params": {
+          "ph": 2.5,
+          "oxidize_fe2": true,
+          "subtitle_zh": "先分清酸浸和预氧化两个步骤。升温可能加快浸出，若氧化剂是过氧化氢，还应考虑什么损失？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -791,7 +906,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t06",
-      "name_zh": "滤渣与滤液成分追踪（如酸浸不溶 $\\text{SiO}_2/\\text{CaSO}_4$、碱浸溶 $\\text{Al}_2\\text{O}_3/\\text{SiO}_2$）",
+      "name_zh": "依据反应条件和溶解性判断酸浸、碱浸后滤渣与滤液的组成",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -812,7 +927,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_flow_leach_rate_err",
-        "hc_sio2_acid_reaction_err"
+        "hc_sio2_acid_reaction_err",
+        "hc_atom_economy_yield_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -820,8 +936,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.39}
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 4.5,
+          "subtitle_zh": "把图中的过量碱看作碱浸条件。若原料中还有难溶于强碱的氧化铁，哪些元素进入滤液，哪些留在滤渣？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -830,7 +951,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t07",
-      "name_zh": "流程中氧化还原调价试剂选择（优先 $\\text{H}_2\\text{O}_2/\\text{O}_2/\\text{NaClO}$ 将 $\\text{Fe}^{2+}\\to\\text{Fe}^{3+}$ 且不引新杂）",
+      "name_zh": "将亚铁离子氧化后除铁时氧化剂的选择与杂质的处理",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -850,7 +971,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_flow_ph_window_err",
-        "hc_redox_e_not_balanced"
+        "hc_ksp_step_precip_err",
+        "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -859,7 +981,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":1.26}
+        "default_params": {
+          "ph": 3.5,
+          "oxidize_fe2": false,
+          "subtitle_zh": "对比预氧化前后铁的剩余浓度。除氧化能力外，还应检查所用试剂是否会给产品带来新的杂质离子。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -888,6 +1014,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_flow_ph_window_err",
+        "hc_ksp_step_precip_err",
         "hc_hydrolysis_eq_arrow_err"
       ],
       "verifier_binding": {
@@ -897,7 +1024,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":1.39}
+        "default_params": {
+          "ph": 3.9,
+          "oxidize_fe2": true,
+          "subtitle_zh": "目标是得到铜盐。用氧化铜调节酸度，和用氢氧化钠相比，后续分离少了哪一种新引入的阳离子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -906,7 +1037,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t07",
-      "name_zh": "结合 $K_{sp}$ 与 $c\\le 10^{-5}\\text{ mol/L}$ 精准计算除杂安全 pH 窗口 $[\\text{pH}_{\\min}, \\text{pH}_{\\max})$",
+      "name_zh": "利用溶度积和给定的沉淀完全标准计算调节 pH 除杂的范围",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -928,8 +1059,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ksp_step_precip_err",
         "hc_flow_ph_window_err",
-        "hc_ksp_step_precip_err"
+        "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -938,7 +1070,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.52}
+        "default_params": {
+          "ph": 4.69,
+          "oxidize_fe2": true,
+          "subtitle_zh": "先读出残铁达标的阈值，再将 pH 提高 0.01。铜刚好饱和与已经大量损失有何区别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -966,8 +1102,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_extract_distill_op_err",
         "hc_flow_ph_window_err",
-        "hc_extract_distill_op_err"
+        "hc_ksp_step_precip_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -976,7 +1113,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.65}
+        "default_params": {
+          "ph": 4.0,
+          "oxidize_fe2": true,
+          "subtitle_zh": "以图中的除铁保铜为例，比较两种离子开始沉淀的条件。若可用范围不存在，还能否只靠调节 pH 分离？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -985,7 +1126,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t08",
-      "name_zh": "蒸发浓缩冷却结晶（溶解度受温影响大/含结晶水）vs 蒸发结晶趁热过滤（溶解度变化小）选型",
+      "name_zh": "从溶解度随温度的变化和晶体组成选择降温结晶或蒸发结晶",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1005,6 +1146,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_flow_crystal_wash_err",
+        "hc_atom_economy_yield_mix",
         "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
@@ -1013,8 +1155,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.78}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 60,
+          "solute_g": 80.0,
+          "subtitle_zh": "比较硝酸钾和氯化钠的曲线。若想从热的浓溶液中析出晶体，哪一种更适合降温结晶？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1043,7 +1190,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_flow_crystal_wash_err",
-        "hc_ion_test_order_interfere"
+        "hc_ion_test_order_interfere",
+        "hc_atom_economy_yield_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1052,7 +1200,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.91}
+        "default_params": {
+          "ph": 4.1,
+          "oxidize_fe2": true,
+          "subtitle_zh": "在流程末端找到过滤和洗涤。检验晶体是否洗净时，为什么要取最后一次洗涤液？怎样减少产品的溶解损失？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1081,7 +1233,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_atom_economy_yield_mix",
-        "hc_flow_crystal_wash_err"
+        "hc_flow_crystal_wash_err",
+        "hc_flow_leach_rate_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1090,7 +1243,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":2.04}
+        "default_params": {
+          "ph": 4.2,
+          "oxidize_fe2": true,
+          "subtitle_zh": "结晶后的母液中还含目标离子。若将它送回前段生产，应怎样核算回收量并防止杂质累积？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1099,7 +1256,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t09",
-      "name_zh": "易水解无水物（$\\text{FeCl}_3/\\text{AlCl}_3/\\text{TiCl}_4/\\text{SOCl}_2$）在 $\\text{HCl}$ 气流中加热及两端防潮防尾气设计",
+      "name_zh": "易水解氯化物的制备、干燥气氛的选择与防潮及尾气处理",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1121,7 +1278,8 @@
       ],
       "misconception_codes": [
         "hc_anhydrous_hydrolysis_err",
-        "hc_exp_gas_purify_order"
+        "hc_exp_gas_purify_order",
+        "hc_atom_economy_yield_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1130,7 +1288,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"purify_first","tail":"funnel","dryer":"CaCl2","tube":"long_in"}
+        "default_params": {
+          "gas": "Cl2",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "H2SO4",
+          "tail": "funnel",
+          "subtitle_zh": "找出气流最后一次接触水溶液的位置。目标氯化物若容易水解，为什么还要防止外界水蒸气进入？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1139,7 +1304,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u13",
       "topic_id": "h_chem.u13.t09",
-      "name_zh": "气体吸收/重量法测定混合物组成实验装置（先通 $\\text{N}_2$ 排空气、后通 $\\text{N}_2$ 赶尽、尾端碱石灰防空气倒灌）",
+      "name_zh": "气体吸收称量法中排出空气、赶尽产物和防止外界干扰的作用",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1160,8 +1325,9 @@
         "h_chem.m9.k6"
       ],
       "misconception_codes": [
-        "hc_airtight_check_err",
-        "hc_tga_mass_loss_err"
+        "hc_exp_gas_purify_order",
+        "hc_anhydrous_hydrolysis_err",
+        "hc_atom_economy_yield_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1170,7 +1336,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_gas_apparatus_chain_v1",
-        "default_params": {"gas":"Cl2","order":"dry_first","tail":"direct","dryer":"CaCl2","tube":"short_in"}
+        "default_params": {
+          "gas": "CO2",
+          "order": "dry_first",
+          "tube": "long_in",
+          "dryer": "H2SO4",
+          "tail": "funnel",
+          "subtitle_zh": "假设下游用吸收管增重测定二氧化碳。湿法洗气若放在干燥之后，随气流带来的水会使结果怎样偏移？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1200,9 +1373,9 @@
         "h_chem.m9.k6"
       ],
       "misconception_codes": [
+        "hc_atom_economy_yield_mix",
         "hc_limiting_reagent_miss",
-        "hc_tga_mass_loss_err",
-        "hc_anhydrous_hydrolysis_err"
+        "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1211,7 +1384,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":2.17}
+        "default_params": {
+          "ph": 5.0,
+          "oxidize_fe2": true,
+          "subtitle_zh": "目标为铜盐时，检查滤渣是否带走了铜。计算总产率还应把结晶后留在母液中的铜计入哪一部分？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

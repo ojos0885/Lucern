@@ -12,7 +12,6 @@ from ..shell import (
     _JS_SEG_HELPER,
     _defs_4layer_extra,
     _doc,
-    _js_str,
     _safe_float,
     _safe_int,
     _safe_str,
@@ -37,151 +36,164 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
         "orm-mode",
         "选择有机反应机理或逆合成路径",
         [
-            ("sn2_sn1", "SN2 vs SN1取代"),
-            ("elim_add", "消去/加成控温"),
+            ("sn2_sn1", "亲核取代拓展"),
+            ("elim_add", "乙醇脱水"),
             ("ester_retro", "酯化与逆合成"),
         ],
         mode,
     )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
-  {_slider("orm-step", "机理步进", "orm-sv", f"第 {step} 步", 1, 4, step, "切换反应机理步骤")}
-  {_slider("orm-temp", "反应温度", "orm-tv", f"{temp} ℃", 20, 180, temp, "调节反应温度控制路径")}
+  {_slider("orm-step", "读图位置", "orm-sv", f"第 {step} 项", 1, 4, step, "切换四个读图位置")}
+  <div id="orm-thermal">
+    {_slider("orm-temp", "比较温度", "orm-tv", f"{temp} ℃", 20, 180, temp, "选择乙醇脱水的比较温度")}
+    <button type="button" id="orm-low">140 ℃</button>
+    <button type="button" id="orm-high">170 ℃</button>
+  </div>
+  <button type="button" id="orm-substrate" aria-pressed="false">改看叔丁基溴</button>
   <button type="button" id="orm-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <span class="lk-kpi" id="orm-k1">机理: SN2 背面协同进攻</span>
-  <span class="lk-kpi" id="orm-k2">断键/成键: C-Br 异裂与 C-O 成键</span>
-  <span class="lk-kpi" id="orm-k3">主产物: CH₃CH₂OH (构型翻转)</span>
+  <span class="lk-kpi" id="orm-k1">观察底物</span>
+  <span class="lk-kpi" id="orm-k2">分析键的变化</span>
+  <span class="lk-kpi" id="orm-k3">判断产物</span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="有机反应机理步进、温控消去与逆合成断键图谱">
-      <title>有机逆合成与反应机理步进仪</title>
-      <desc>演示 SN2/SN1 过渡态与碳正离子中间体、乙醇 140℃/170℃ 消去分岔及酯化酰氧断裂</desc>
-      {_defs_4layer_extra("orm", 640, 400, '<clipPath id="orm-clip"><rect x="36" y="42" width="568" height="314" rx="6"/></clipPath>')}
-      <g clip-path="url(#orm-clip)">
-        <rect x="40" y="54" width="330" height="236" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-        <rect x="386" y="54" width="214" height="236" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-        <g id="orm-steps-g" data-s="1">
-          <rect id="orm-box1" x="56" y="88" width="90" height="58" rx="7" fill="url(#orm-wash-i)" stroke="var(--info)" stroke-width="1.8"/>
-          <line x1="146" y1="117" x2="164" y2="117" stroke="var(--accent)" stroke-width="2" marker-end="url(#orm-ah-a)"/>
-          <rect id="orm-box2" x="166" y="88" width="90" height="58" rx="7" fill="url(#orm-wash-a)" stroke="var(--accent)" stroke-width="1.8"/>
-          <line x1="256" y1="117" x2="274" y2="117" stroke="var(--accent)" stroke-width="2" marker-end="url(#orm-ah-a)"/>
-          <rect id="orm-box3" x="276" y="88" width="80" height="58" rx="7" fill="url(#orm-wash-o)" stroke="var(--ok)" stroke-width="1.8"/>
-          <rect id="orm-hl" x="53" y="85" width="96" height="64" rx="9" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="5 3"/>
-          <rect x="64" y="178" width="282" height="92" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.2"/>
-          <line id="orm-bond-brk" x1="158" y1="224" x2="206" y2="224" stroke="var(--risk)" stroke-width="3" stroke-dasharray="6 4"/>
-          <line id="orm-bond-mk" x1="216" y1="224" x2="264" y2="224" stroke="var(--ok)" stroke-width="3"/>
-          <circle id="orm-nuc" cx="122" cy="224" r="22" fill="url(#orm-wash-i)" stroke="var(--info)" stroke-width="1.8"/>
-          <circle cx="211" cy="224" r="16" fill="url(#orm-wash-a)" stroke="var(--accent)" stroke-width="2"/>
-          <circle id="orm-lvg" cx="298" cy="224" r="22" fill="url(#orm-wash-r)" stroke="var(--risk)" stroke-width="1.8"/>
-        </g>
-        <g id="orm-energy-g" data-s="2">
-          <line x1="406" y1="252" x2="584" y2="252" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#orm-ah-t)"/>
-          <line x1="406" y1="252" x2="406" y2="92" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#orm-ah-t)"/>
-          <path id="orm-epath" d="M412 220 Q495 110 578 232" fill="none" stroke="var(--accent)" stroke-width="2.6"/>
-          <path id="orm-epath2" d="" fill="none" stroke="var(--info)" stroke-width="2" stroke-dasharray="5 3"/>
-          <circle id="orm-edot" cx="412" cy="220" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/>
-        </g>
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="亲核取代、乙醇脱水与乙酸乙酯合成">
+      <title>有机反应中的断键与成键</title>
+      <desc>上方四个位置是读图线索。下方显示取代反应势能示意、乙醇两种脱水方式或标记氧原子的去向。</desc>
+      {_defs_4layer_extra("orm",640,400)}
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <g data-s="1">
+        <path d="M86 52 H554" stroke="var(--border-bright)" stroke-width="2"/>
+        {''.join(f'<rect x="{24+156*i}" y="30" width="124" height="44" rx="6" fill="var(--bg)" stroke="var(--border-bright)"/><text class="th" id="orm-box{i}" x="{86+156*i}" y="57" text-anchor="middle"></text>' for i in range(4))}
+        <rect id="orm-hl" x="24" y="30" width="124" height="44" rx="6" fill="url(#orm-wash-a)" fill-opacity="0.36" stroke="var(--accent)" stroke-width="2.4"/>
+        <text class="th" id="orm-tit" x="320" y="110" text-anchor="middle"></text>
       </g>
-      <text class="th lk-halo" id="orm-tit" x="205" y="74" text-anchor="middle">SN2 一步协同背面进攻</text>
-      <text class="th lk-halo" x="493" y="74" text-anchor="middle">反应势能剖面 E</text>
-      <text class="ts lk-halo" id="orm-b1t" x="101" y="121" text-anchor="middle">底物+亲核</text>
-      <text class="ts lk-halo" id="orm-b2t" x="211" y="121" text-anchor="middle">五配位过渡态</text>
-      <text class="ts lk-halo" id="orm-b3t" x="316" y="121" text-anchor="middle">构型翻转</text>
-      <text class="ts lk-halo" id="orm-bt1" x="122" y="228" text-anchor="middle">OH<tspan dy="-0.35em" font-size="0.72em">-</tspan></text>
-      <text class="ts lk-halo" x="211" y="228" text-anchor="middle">C</text>
-      <text class="ts lk-halo" id="orm-bt2" x="298" y="228" text-anchor="middle">Br<tspan dy="-0.35em" font-size="0.72em">-</tspan></text>
-      <text class="ve-el lk-halo" id="orm-bond-lbl" x="205" y="260" text-anchor="middle">断 C-Br | 成 HO-C</text>
-      <text class="ts lk-halo" id="orm-elbl" x="495" y="276" text-anchor="middle">反应坐标 (ΔE 势垒)</text>
-      <text class="ts lk-halo" id="orm-foot" x="320" y="376" text-anchor="middle">第1步: 亲核试剂背面靠近</text>
+      <g id="orm-energy-g" data-s="2">
+        <path d="M62 303 V145 M62 303 H366" stroke="var(--text)" fill="none" stroke-width="1.6"/>
+        <text class="ts" x="36" y="148">E</text>
+        <text class="ts" x="215" y="329" text-anchor="middle">反应历程</text>
+        <path id="orm-epath" d="" fill="none" stroke="var(--accent)" stroke-width="2.6"/>
+        <circle id="orm-edot" cx="80" cy="245" r="6" fill="var(--info)" stroke="var(--surface)" stroke-width="1.6"/>
+        <text id="orm-path" class="th" x="490" y="182" text-anchor="middle"></text>
+        <text id="orm-rate" class="th" x="490" y="232" text-anchor="middle"></text>
+        <text id="orm-note" class="ts" x="490" y="282" text-anchor="middle"></text>
+      </g>
+      <g id="orm-ethanol" data-s="2">
+        <text class="th" x="115" y="235" text-anchor="middle">CH₃CH₂OH</text>
+        <path id="orm-upper" d="M170 230 H210 V171 H370" stroke="var(--info)" fill="none" stroke-width="2" marker-end="url(#orm-ah-i)"/>
+        <path id="orm-lower" d="M210 230 V289 H370" stroke="var(--accent)" fill="none" stroke-width="2" marker-end="url(#orm-ah-a)"/>
+        <text class="ts" x="290" y="158" text-anchor="middle">约 140 ℃</text>
+        <text class="ts" x="290" y="313" text-anchor="middle">约 170 ℃</text>
+        <text class="th" x="489" y="175" text-anchor="middle">CH₃CH₂OCH₂CH₃</text>
+        <text class="ts" x="489" y="204" text-anchor="middle">分子间脱水成醚</text>
+        <text class="th" x="489" y="294" text-anchor="middle">CH₂=CH₂</text>
+        <text class="ts" x="489" y="323" text-anchor="middle">分子内消去成烯</text>
+      </g>
+      <g id="orm-label" data-s="2">
+        <text class="th" x="305" y="169" text-anchor="end">CH₃C(=O)</text>
+        <path d="M306 164 H321" stroke="var(--text)" stroke-width="1.8"/>
+        <text class="th" x="324" y="169">¹⁸OCH₂CH₃</text>
+        <path d="M313 135 V191" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+        <path d="M320 202 V227 M320 227 H168 V260 M320 227 H472 V260" stroke="var(--info)" fill="none" stroke-width="2"/>
+        <text class="th" x="168" y="284" text-anchor="middle">CH₃COOH</text>
+        <text class="ts" x="168" y="314" text-anchor="middle">提供乙酰基</text>
+        <text class="th" x="472" y="284" text-anchor="middle">CH₃CH₂¹⁸OH</text>
+        <text class="ts" x="472" y="314" text-anchor="middle">醇氧进入酯基</text>
+      </g>
+      <text id="orm-caption" class="th" data-s="3" x="320" y="371" text-anchor="middle"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>有机转化核心在于<strong>电子云偏移与断键定位</strong>；浓硫酸与乙醇在 140℃ 成醚、170℃ 消去成烯，酯化恒守<strong>酸脱羟基醇脱氢</strong>。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="orm-detail"></span></figcaption>
   <ol class="ve-cap">
-    <li>S<sub>N</sub>2 为一步协同反应，速率正比于 [RX][Nu<sup>-</sup>]，产物构型发生瓦尔登翻转；S<sub>N</sub>1 经平面碳正离子，易外消旋化。</li>
-    <li>乙醇与浓硫酸共热：140℃ 分子间脱水生成乙醚，170℃ 分子内消去生成乙烯；不对称烯烃加成遵循马氏规则。</li>
-    <li>逆合成切断酯键时遵循 <sup>18</sup>O 同位素示踪结论：羧酸提供羟基（酰氧断裂），醇保留氧原子。</li>
+    <li>取代机理为拓展内容。底物结构、亲核试剂、溶剂与温度共同影响反应。势能曲线只示意取代过程，四个读图位置不等于四步基元反应。</li>
+    <li>乙醇在浓硫酸作用下脱水，约 140 ℃ 和约 170 ℃ 是比较两条反应途径的典型条件。实际产物分布还与浓度等因素有关。</li>
+    <li>用乙酸与乙醇的酯化说明氧的来源。标记乙醇中的氧，忽略同位素交换时标记氧进入乙酸乙酯。酸催化能加快正、逆反应，不能改变同温平衡常数。</li>
   </ol>
 </figure>"""
-
     js = (
         "(function(){"
         + _JS_SEG_HELPER
-        + "var sst=document.getElementById('orm-step'),stmp=document.getElementById('orm-temp'),"
-        + "sv=document.getElementById('orm-sv'),tv=document.getElementById('orm-tv'),"
-        + "k1=document.getElementById('orm-k1'),k2=document.getElementById('orm-k2'),k3=document.getElementById('orm-k3'),"
-        + "hl=document.getElementById('orm-hl'),b1t=document.getElementById('orm-b1t'),b2t=document.getElementById('orm-b2t'),b3t=document.getElementById('orm-b3t'),"
-        + "bt1=document.getElementById('orm-bt1'),bt2=document.getElementById('orm-bt2'),blbl=document.getElementById('orm-bond-lbl'),"
-        + "nuc=document.getElementById('orm-nuc'),lvg=document.getElementById('orm-lvg'),brk=document.getElementById('orm-bond-brk'),mkb=document.getElementById('orm-bond-mk'),"
-        + "ep=document.getElementById('orm-epath'),ep2=document.getElementById('orm-epath2'),ed=document.getElementById('orm-edot'),"
-        + "tit=document.getElementById('orm-tit'),elbl=document.getElementById('orm-elbl'),ft=document.getElementById('orm-foot'),"
-        + "rst=document.getElementById('orm-reset');"
-        + "function upd(){var md=_gs('orm-mode','sn2_sn1'),sp=sst?+sst.value:1,tp=stmp?+stmp.value:60;"
-        + "if(sv)sv.textContent='第 '+sp+' 步';if(tv)tv.textContent=tp+' ℃';"
-        + "var hx=sp===1?53:(sp===2?163:(sp===3?273:163));"
-        + "if(hl){hl.setAttribute('x',String(hx));hl.setAttribute('width',sp===3?'86':'96');}"
-        + "var shift=(sp-1)*18,nx=112+shift*0.65,lx=278+shift*0.75;"
-        + "if(nuc)nuc.setAttribute('cx',nx.toFixed(1));if(bt1)bt1.setAttribute('x',nx.toFixed(1));"
-        + "if(lvg)lvg.setAttribute('cx',lx.toFixed(1));if(bt2)bt2.setAttribute('x',lx.toFixed(1));"
-        + "if(mkb){mkb.setAttribute('x1',(nx+22).toFixed(1));mkb.setAttribute('x2','195');}"
-        + "if(brk){brk.setAttribute('x1','227');brk.setAttribute('x2',(lx-22).toFixed(1));}"
-        + "var pts=[];"
-        + "if(md==='sn2_sn1'){var isSn1=tp>=100;"
-        + "if(tit)tit.textContent=isSn1?'SN1 两步碳正离子路径':'SN2 一步协同背面进攻';"
-        + "if(b1t)b1t.textContent=isSn1?'叔丁基溴':'溴乙烷+OH⁻';if(b2t)b2t.textContent=isSn1?'C⁺ 中间体':'五配位TS';if(b3t)b3t.textContent=isSn1?'外消旋产物':'构型翻转';"
-        + "if(bt1)bt1.textContent='OH⁻';if(bt2)bt2.textContent='Br⁻';"
-        + "if(blbl)blbl.textContent=isSn1?'先断C-Br得C⁺再进攻':'断 C-Br | 成 HO-C';"
-        + "if(k1)k1.textContent='机理: '+(isSn1?'SN1 两步单分子 (高温/叔碳)':'SN2 一步协同背面进攻');"
-        + "if(k2)k2.textContent='速率方程: '+(isSn1?'v = k[RX]':'v = k[RX][OH⁻]');"
-        + "if(k3)k3.textContent='立体化学: '+(isSn1?'外消旋化':'100% 构型翻转');"
-        + "var dStr=isSn1?'M412 224 Q455 112 495 168 Q535 128 578 230':'M412 224 Q495 102 578 232';"
-        + "if(ep)ep.setAttribute('d',dStr);if(ep2)ep2.setAttribute('d','M412 224 Q495 142 578 232');"
-        + "var ex=[412,468,495,578][sp-1],ey=isSn1?[224,132,168,230][sp-1]:[224,136,118,232][sp-1];"
-        + "if(ed){ed.setAttribute('cx',String(ex));ed.setAttribute('cy',String(ey));}"
-        + "if(elbl)elbl.textContent=isSn1?'双峰势能 (碳正离子谷)':'单峰势能 (协同过渡态)';"
-        + "if(ft)ft.textContent='步骤 '+sp+'/4 | T='+tp+'℃ '+(isSn1?'利SN1':'控SN2');"
-        + "}else if(md==='elim_add'){var isElim=tp>=155;"
-        + "if(tit)tit.textContent=isElim?'170℃ 分子内消去 → 乙烯':'140℃ 分子间成醚 / 马氏加成';"
-        + "if(b1t)b1t.textContent='CH₃CH₂OH';if(b2t)b2t.textContent=isElim?'C-H/C-OH断':'两分子缩合';if(b3t)b3t.textContent=isElim?'CH₂=CH₂↑':'C₂H₅OC₂H₅';"
-        + "if(bt1)bt1.textContent=isElim?'H⁺':'EtOH';if(bt2)bt2.textContent='OH⁻';"
-        + "if(blbl)blbl.textContent=isElim?'β-H消除生成 C=C 双键':'醇羟基脱水成醚键 C-O-C';"
-        + "if(k1)k1.textContent='温控分岔: '+(tp>=155?'≥170℃ 消去主路':'140℃ 取代成醚主路');"
-        + "if(k2)k2.textContent='副产物/规则: '+(isElim?'水蒸气 + 少量SO₂':'遵循马氏规则(H加多H碳)');"
-        + "if(k3)k3.textContent='主产物: '+(isElim?'CH₂=CH₂↑ + H₂O':'C₂H₅OC₂H₅ + H₂O');"
-        + "var barrier=Math.max(92,168-(tp-20)*0.35);"
-        + "if(ep)ep.setAttribute('d','M412 228 Q495 '+barrier.toFixed(1)+' 578 214');"
-        + "if(ep2)ep2.setAttribute('d','M412 228 Q495 162 578 228');"
-        + "var ex=[412,465,518,578][sp-1],ey=[228,(228+barrier)/2,barrier+28,214][sp-1];"
-        + "if(ed){ed.setAttribute('cx',ex.toFixed(1));ed.setAttribute('cy',ey.toFixed(1));}"
-        + "if(elbl)elbl.textContent='消去吸热需高温 (≥170℃)';"
-        + "if(ft)ft.textContent='步骤 '+sp+'/4 | 当前温度 '+tp+'℃';"
-        + "}else{"
-        + "if(tit)tit.textContent='乙酸乙酯逆合成与 ¹⁸O 示踪';"
-        + "if(b1t)b1t.textContent='目标酯';if(b2t)b2t.textContent='切断酰氧键';if(b3t)b3t.textContent='酸+醇原料';"
-        + "if(bt1)bt1.textContent='Ac-OH';if(bt2)bt2.textContent='¹⁸O-Et';"
-        + "if(blbl)blbl.textContent='酸脱羟基(-OH) 醇脱氢(-H)';"
-        + "if(k1)k1.textContent='逆合成切断: RCO-OR 酰氧键断裂';"
-        + "if(k2)k2.textContent='条件试剂: 浓H₂SO₄ 催化脱水 | 加热';"
-        + "if(k3)k3.textContent='接收液: 饱和 Na₂CO₃ (中和酸/降溶解)';"
-        + "var bar=Math.max(104,154-(tp-20)*0.22);"
-        + "if(ep)ep.setAttribute('d','M412 226 Q495 '+bar.toFixed(1)+' 578 222');"
-        + "if(ep2)ep2.setAttribute('d','');"
-        + "var ex=[412,468,512,578][sp-1],ey=[226,(226+bar)/2,bar+20,222][sp-1];"
-        + "if(ed){ed.setAttribute('cx',ex.toFixed(1));ed.setAttribute('cy',ey.toFixed(1));}"
-        + "if(elbl)elbl.textContent='可逆平衡 ΔH≈0 (加浓硫酸促正向)';"
-        + "if(ft)ft.textContent='步骤 '+sp+'/4 | ¹⁸O留在酯中证明酰氧断裂';}}"
-        + "_bs('orm-mode',upd);"
-        + "[sst,stmp].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        + f"if(rst)rst.addEventListener('click',function(){{_ss('orm-mode',{_js_str(mode)});"
-        + f"if(sst)sst.value='{step}';if(stmp)stmp.value='{temp}';upd();}});"
-        + "upd();})();"
+        + f"const mode0='{mode}',step0={step},temp0={temp};"
+        + """
+        const el=id=>document.getElementById('orm-'+id);
+        const step=document.getElementById('orm-step'),temp=document.getElementById('orm-temp'),flip=document.getElementById('orm-substrate');
+        let tertiary=false;
+        function update(){
+            const mode=_gs('orm-mode',mode0),i=+step.value-1,t=+temp.value;
+            const sub=mode==='sn2_sn1',alcohol=mode==='elim_add';
+            document.getElementById('orm-thermal').style.display=alcohol?'block':'none';
+            flip.style.display=sub?'inline-flex':'none';
+            flip.textContent=tertiary?'改看溴甲烷':'改看叔丁基溴';
+            flip.setAttribute('aria-pressed',String(tertiary));
+            el('energy-g').style.display=sub?'inline':'none';
+            el('ethanol').style.display=alcohol?'inline':'none';
+            el('label').style.display=mode==='ester_retro'?'inline':'none';
+            el('hl').setAttribute('x',24+156*i);
+            el('sv').textContent='第 '+(i+1)+' 项';
+            el('tv').textContent=t+' ℃';
+            let steps,notes,kpis,detail,title;
+            if(!sub)el('path').textContent=el('rate').textContent=el('note').textContent='';
+            if(sub){
+                // Rate profiles are schematic. Temperature does not select the substrate.
+                const sn1=tertiary;
+                title=sn1?'叔丁基溴在水中溶剂解':'氢氧根取代溴甲烷中的溴';
+                steps=sn1?['叔丁基溴','碳溴键异裂','水进攻','脱质子']:['溴甲烷','背面靠近','过渡态','甲醇'];
+                notes=sn1?['叔碳连接三个甲基','异裂产生碳正离子和溴离子','水分子的氧提供孤电子对','脱去质子得到叔丁醇']:
+                    ['羟基取代溴原子','氢氧根从离去基团背面进攻','碳氧键形成与碳溴键断裂协同','产物甲醇没有手性碳'];
+                kpis=sn1?['SN1 取代','平面碳正离子中间体','叔丁醇']:['SN2 取代','一步协同反应','甲醇'];
+                document.getElementById('orm-epath').setAttribute('d',sn1?'M80 245 C120 245 126 149 164 149 S195 218 224 218 S251 186 274 186 S313 273 352 273':
+                    'M80 245 C110 245 121 218 140 202 S184 149 215 149 S304 273 352 273');
+                const [x,y]=(sn1?[[80,245],[164,149],[274,186],[352,273]]:[[80,245],[140,202],[215,149],[352,273]])[i];
+                el('edot').setAttribute('cx',x);el('edot').setAttribute('cy',y);
+                el('path').textContent=sn1?'先解离，再被水捕获':'一个过渡态';
+                el('rate').textContent=sn1?'v = k c(RBr)':'v = k c(CH₃Br)c(OH⁻)';
+                el('note').textContent=sn1?'末端质子转移未单独画出':'无碳正离子中间体';
+                detail=sn1?'叔丁基溴的中心碳连着三个相同的甲基，不能据此声称得到外消旋体。图中只分析其取代路径。':
+                    'CH₃Br + OH⁻ —水溶液、加热→ CH₃OH + Br⁻。若反应中心是手性碳，背面进攻会使其空间构型翻转。溴甲烷的三个氢相同。';
+            }else if(alcohol){
+                const ether=t===140,ene=t===170;
+                title='乙醇在浓硫酸作用下的两种脱水方式';
+                steps=['识别羟基','比较条件','定位断键','核对原子'];
+                notes=['乙醇有羟基和相邻碳上的氢','两个典型温度对应不同主产物',
+                    ether?'两个乙基之间通过氧原子连接':ene?'相邻碳之间形成双键':'先比较分子内与分子间脱水',
+                    ether?'两分子乙醇失去一分子水':ene?'一分子乙醇失去一分子水':'两种途径均生成水'];
+                el('upper').setAttribute('stroke-width',ether?4:1.8);
+                el('lower').setAttribute('stroke-width',ene?4:1.8);
+                kpis=[t+' ℃',ene?'分子内脱水':ether?'分子间脱水':'仅凭温度不能断定主产物',
+                    ene?'CH₂=CH₂（乙烯）':ether?'CH₃CH₂OCH₂CH₃（乙醚）':'选 140 ℃ 或 170 ℃ 对照'];
+                detail=ene?'CH₃CH₂OH —浓硫酸、170 ℃→ CH₂=CH₂↑ + H₂O。断开碳氧键和相邻碳上的碳氢键，形成碳碳双键。':
+                    ether?'2CH₃CH₂OH —浓硫酸、140 ℃→ CH₃CH₂OCH₂CH₃ + H₂O。注意乙醇的系数。':
+                    '图中只对照两个典型温度。两条路径会竞争，不能按任意一条温度分界线推断产物。';
+            }else{
+                title='从标记的乙酸乙酯逆推原料';
+                steps=['识别酯基','选断键处','还原为原料','追踪氧'];
+                notes=['找出羰基碳与相邻的氧','在羰基碳与醇氧之间断开','乙酸和乙醇分别提供两个碳','标记氧仍与乙基相连'];
+                kpis=['乙酸乙酯','酸催化，加热','乙醇中的氧进入酯基'];
+                detail='CH₃COOH + CH₃CH₂OH —浓硫酸、加热⇌ CH₃COOCH₂CH₃ + H₂O。图中逆推的是原料，反应式按合成方向书写。';
+            }
+            steps.forEach((name,j)=>el('box'+j).textContent=name);
+            kpis.forEach((name,j)=>el('k'+(j+1)).textContent=name);
+            el('tit').textContent=title;el('caption').textContent=notes[i];el('detail').textContent=detail;
+        }
+        _bs('orm-mode',update);
+        [step,temp].forEach(s=>s.addEventListener('input',update));
+        flip.addEventListener('click',()=>{tertiary=!tertiary;update();});
+        document.getElementById('orm-low').addEventListener('click',()=>{temp.value='140';update();});
+        document.getElementById('orm-high').addEventListener('click',()=>{temp.value='170';update();});
+        document.getElementById('orm-reset').addEventListener('click',()=>{
+            _ss('orm-mode',mode0);tertiary=false;step.value=String(step0);temp.value=String(temp0);update();
+        });
+        update();
+        })();
+        """
     )
     return _doc(
         register="blueprint",
-        title="有机逆合成切断与反应机理步进仪",
-        subtitle="联动 SN2/SN1 势能双峰、乙醇 140℃/170℃ 温控分岔及酯化 ¹⁸O 酰氧断裂",
+        title="有机反应中的断键与成键",
+        subtitle="比较取代反应、乙醇脱水与酯化反应，追踪产物中的原子来自哪里。",
         body_html=body,
         script_js=js,
     )
@@ -201,131 +213,190 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
 
     seg_mode = _seg_group(
         "icm-mode",
-        "切换离子共存矩阵或阿伏加德罗气体摩尔体积",
-        [("coexist", "离子共存冲突矩阵"), ("na_stp", "Nₐ 与 22.4 L/mol 陷阱")],
+        "切换离子共存或气体摩尔体积",
+        [("coexist", "离子能否大量共存"), ("na_stp", "分子数与气体体积")],
         mode,
     )
     seg_ph = _seg_group(
         "icm-ph",
         "选择溶液酸碱或氧化还原环境",
-        [("acid", "强酸性 H⁺"), ("neutral", "中性含Fe³⁺/Ag⁺"), ("alkali", "强碱性 OH⁻"), ("fe3_oxid", "强氧化性环境")],
+        [
+            ("acid", "稀硫酸"),
+            ("neutral", "中性水起始"),
+            ("alkali", "强碱性"),
+            ("fe3_oxid", "含 Fe³⁺"),
+        ],
         ph_env,
     )
     seg_cond = _seg_group(
         "icm-cond",
         "选择标准状况与物质聚集态",
-        [("stp", "标况气体(0℃,101kPa)"), ("non_stp", "常温常压(25℃)"), ("liquid", "标况液态/弱电解质")],
+        [("stp", "标况 N₂"), ("non_stp", "25 ℃ 的 N₂"), ("liquid", "标况 CCl₄")],
         temp_cond,
     )
+    rows = []
+    for i in range(6):
+        y = 103 + 43 * i
+        rows.append(f"""
+        <g id="icm-row{i}">
+          <line x1="40" x2="600" y1="{y+16}" y2="{y+16}" stroke="var(--border)"/>
+          <circle id="icm-status{i}" cx="193" cy="{y-5}" r="5" fill="var(--ok)"/>
+          <text id="icm-set{i}" x="105" y="{y}" text-anchor="middle" class="th"></text>
+          <text id="icm-result{i}" x="250" y="{y}" text-anchor="middle" class="th"></text>
+          <text id="icm-why{i}" x="455" y="{y}" text-anchor="middle" class="ts"></text>
+        </g>""")
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   {seg_ph}
-  {_slider("icm-n", "物质的量 n", "icm-nv", f"{n_mol:.1f} mol", 0.5, 4.0, n_mol, "调节物质的量 n", step=0.5)}
-  {seg_cond}
+  <div id="icm-gas">
+    {_slider("icm-n", "物质的量 n", "icm-nv", f"{n_mol:g} mol", 0.5, 4.0, n_mol, "调节物质的量 n", step=0.01)}
+    {seg_cond}
+  </div>
   <button type="button" id="icm-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <span class="lk-kpi" id="icm-k1">环境判据: 强酸性含大量 H⁺</span>
-  <span class="lk-kpi" id="icm-k2">冲突数: 5 组不可共存</span>
-  <span class="lk-kpi" id="icm-k3">气体/微粒: 22.4 L | 1.0 N<sub>A</sub></span>
+  <span class="lk-kpi" id="icm-k1">判断题设条件</span>
+  <span class="lk-kpi" id="icm-k2"></span>
+  <span class="lk-kpi" id="icm-k3"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="离子共存冲突矩阵与标准状况22.4L/mol微粒数陷阱仪">
-      <title>离子共存冲突矩阵与 Nₐ / 22.4 L/mol 陷阱探针</title>
-      <desc>动态标红酸碱沉淀络合及氧化还原不共存离子，并同步对比标况与非标况液态下的 Vₘ 与微粒数</desc>
-      {_defs_4layer_extra("icm", 640, 400, '<clipPath id="icm-clip"><rect x="28" y="34" width="584" height="328" rx="6"/></clipPath>')}
-      <g clip-path="url(#icm-clip)">
-        <g id="icm-g-coex" data-s="1">
-          <rect x="34" y="54" width="572" height="270" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <g id="icm-cells"></g>
-        </g>
-        <g id="icm-g-na" style="display:none" data-s="2">
-          <rect x="44" y="64" width="256" height="248" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect x="320" y="64" width="276" height="248" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect id="icm-vol-bar" x="116" y="130" width="96" height="148" rx="6" fill="url(#icm-wash-i)" stroke="var(--info)" stroke-width="2"/>
-          <line x1="86" y1="278" x2="256" y2="278" stroke="var(--border-bright)" stroke-width="1.6"/>
-          <rect id="icm-na-bar" x="394" y="130" width="110" height="148" rx="6" fill="url(#icm-wash-a)" stroke="var(--accent)" stroke-width="2"/>
-          <line x1="354" y1="278" x2="562" y2="278" stroke="var(--border-bright)" stroke-width="1.6"/>
-        </g>
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="离子大量共存与气体摩尔体积的适用条件">
+      <title>离子大量共存与气体摩尔体积</title>
+      <desc>每一行都是一次独立的离子共存判断。分子数视图对照同样物质的量在不同温度或物态下的体积计算。</desc>
+      {_defs_4layer_extra("icm",640,400)}
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <text class="th" id="icm-title" x="320" y="34" text-anchor="middle"></text>
+      <g id="icm-g-coex" data-s="1">
+        <rect x="30" y="50" width="580" height="30" rx="5" fill="url(#icm-wash-i)"/>
+        <text x="105" y="70" class="ts" text-anchor="middle">待判离子</text>
+        <text x="250" y="70" class="ts" text-anchor="middle">能否大量共存</text>
+        <text x="455" y="70" class="ts" text-anchor="middle">理由</text>
+        {"".join(rows)}
       </g>
-      <text class="th lk-halo" id="icm-tit" x="320" y="42" text-anchor="middle">强酸性 (H<tspan dy="-0.35em" font-size="0.72em">+</tspan><tspan dy="0.35em">) 离子共存矩阵</tspan></text>
-      <text class="ts lk-halo" id="icm-na-t1" x="172" y="92" text-anchor="middle" style="display:none">体积换算 V = n·V<tspan dy="0.25em" font-size="0.72em">m</tspan></text>
-      <text class="ts lk-halo" id="icm-na-t2" x="458" y="92" text-anchor="middle" style="display:none">微粒数 N = n·N<tspan dy="0.25em" font-size="0.72em">A</tspan></text>
-      <text class="ve-el lk-halo" id="icm-na-v1" x="164" y="302" text-anchor="middle" style="display:none">V = 22.4 L (适用)</text>
-      <text class="ve-el lk-halo" id="icm-na-v2" x="449" y="302" text-anchor="middle" style="display:none">N = 1.0 N<tspan dy="0.25em" font-size="0.72em">A</tspan></text>
-      <text class="ts lk-halo" id="icm-foot" x="320" y="366" text-anchor="middle">绿框共存 | 红框反应不共存</text>
+      <g id="icm-g-na" style="display:none" data-s="2">
+        <path d="M70 271 H279 M361 271 H570 M320 71 V309" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
+        <text class="th" x="174" y="78" text-anchor="middle">体积 / L</text>
+        <text class="th" x="465" y="78" text-anchor="middle">分子数 / 10²³</text>
+        <rect id="icm-vol-bar" x="127" y="130" width="94" height="141" rx="5" fill="url(#icm-wash-i)" stroke="var(--info)" stroke-width="2"/>
+        <rect id="icm-na-bar" x="418" y="130" width="94" height="141" rx="5" fill="url(#icm-wash-a)" stroke="var(--accent)" stroke-width="2"/>
+        <text id="icm-missing" x="174" y="189" class="th" text-anchor="middle">需要液体密度</text>
+        <text class="th" id="icm-vol" x="174" y="300" text-anchor="middle"></text>
+        <text class="th" id="icm-count" x="465" y="300" text-anchor="middle"></text>
+        <text class="ts" id="icm-factor" x="174" y="332" text-anchor="middle"></text>
+        <text class="ts" x="465" y="332" text-anchor="middle">每摩尔约有 6.022 × 10²³ 个分子</text>
+      </g>
+      <text class="th" id="icm-foot" x="320" y="377" text-anchor="middle"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>离子共存须同时过<strong>“酸碱、沉淀、络合、氧化还原”</strong>四关；用 22.4 L/mol 必查<strong>标况 + 气态</strong>双条件。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="icm-context"></span></figcaption>
   <ol class="ve-cap">
-    <li>隐藏条件：pH=1 或加铝放氢的强酸环境与 OH<sup>-</sup>、CO<sub>3</sub><sup>2-</sup>、HCO<sub>3</sub><sup>-</sup>、AlO<sub>2</sub><sup>-</sup> 冲突；NO<sub>3</sub><sup>-</sup> 在酸性下氧化 Fe<sup>2+</sup>。</li>
-    <li>Fe<sup>3+</sup> 与 I<sup>-</sup>/S<sup>2-</sup> 氧化还原不共存，与 SCN<sup>-</sup> 络合显血红色，在碱性中立即生成红褐色沉淀。</li>
-    <li>22.4 L/mol 仅适用于标况（0℃, 101 kPa）下的气体；H<sub>2</sub>O、CCl<sub>4</sub>、SO<sub>3</sub> 在标况下均为非气态。</li>
+    <li>先读题设给出的介质，再逐组判断是否发生沉淀、酸碱、络合或氧化还原反应。只知道显酸性，不能自行假定含硝酸根。铝遇强碱溶液也能放出氢气。</li>
+    <li>按中学近似，标准状况为 0 ℃、约 101 kPa，气体摩尔体积约为 22.4 L/mol。H₂O、CCl₄、SO₃ 在该条件下均为非气态，不能这样换算。</li>
+    <li>先指定微粒种类，再用 N = nN<sub>A</sub> 求数目。这里计数的是氮分子或四氯化碳分子。每摩尔氮分子含 2 mol 氮原子。</li>
   </ol>
 </figure>"""
-
     js = (
         "(function(){"
         + _JS_SEG_HELPER
-        + "var sn=document.getElementById('icm-n'),nv=document.getElementById('icm-nv'),"
-        + "k1=document.getElementById('icm-k1'),k2=document.getElementById('icm-k2'),k3=document.getElementById('icm-k3'),"
-        + "gCo=document.getElementById('icm-g-coex'),gNa=document.getElementById('icm-g-na'),cells=document.getElementById('icm-cells'),"
-        + "vBar=document.getElementById('icm-vol-bar'),nBar=document.getElementById('icm-na-bar'),"
-        + "nt1=document.getElementById('icm-na-t1'),nt2=document.getElementById('icm-na-t2'),"
-        + "nv1=document.getElementById('icm-na-v1'),nv2=document.getElementById('icm-na-v2'),"
-        + "tit=document.getElementById('icm-tit'),ft=document.getElementById('icm-foot'),rst=document.getElementById('icm-reset');"
-        + "var NS=(document.querySelector('svg')||{}).namespaceURI||'';"
-        + "function mk(t,at){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,String(at[k]));return e;}"
-        + "function clr(g){while(g&&g.firstChild)g.removeChild(g.firstChild);}"
-        + "var ions=['OH⁻','CO₃²⁻','HCO₃⁻','AlO₂⁻','NH₄⁺','Fe³⁺','Fe²⁺','I⁻','MnO₄⁻','Ag⁺','Cl⁻','Ba²⁺'];"
-        + "var rules={"
-        + "acid:{bad:{'OH⁻':'生成H₂O','CO₃²⁻':'放CO₂↑','HCO₃⁻':'放CO₂↑','AlO₂⁻':'沉淀/Al³⁺','Fe²⁺':'NO₃⁻/H⁺氧化'},lbl:'强酸性 (H⁺大量)'},"
-        + "neutral:{bad:{'Fe³⁺':'遇I⁻/SCN⁻反应','I⁻':'被Fe³⁺氧化','Ag⁺':'遇Cl⁻白沉','Cl⁻':'遇Ag⁺白沉'},lbl:'中性含 Fe³⁺/Ag⁺'},"
-        + "alkali:{bad:{'HCO₃⁻':'生成CO₃²⁻','NH₄⁺':'放NH₃·H₂O','Fe³⁺':'Fe(OH)₃红褐沉','Fe²⁺':'Fe(OH)₂白沉','Ag⁺':'Ag₂O沉淀'},lbl:'强碱性 (OH⁻大量)'},"
-        + "fe3_oxid:{bad:{'Fe²⁺':'被MnO₄⁻氧化','I⁻':'氧化成I₂','Cl⁻':'浓酸MnO₄⁻氧化','HCO₃⁻':'双水解/酸化'},lbl:'强氧化性 (MnO₄⁻/Fe³⁺)'}"
-        + "};"
-        + "function upd(){var md=_gs('icm-mode','coexist'),ph=_gs('icm-ph','acid'),tc=_gs('icm-cond','stp');"
-        + "var nm=sn?+sn.value:1.0;if(nv)nv.textContent=nm.toFixed(1)+' mol';"
-        + "if(gCo)gCo.style.display=md==='coexist'?'inline':'none';"
-        + "if(gNa)gNa.style.display=md==='na_stp'?'inline':'none';"
-        + "var naShow=md==='na_stp'?'inline':'none';"
-        + "[nt1,nt2,nv1,nv2].forEach(function(el){if(el)el.style.display=naShow;});"
-        + "var rObj=rules[ph]||rules.acid,badMap=rObj.bad,badCnt=Object.keys(badMap).length;"
-        + "if(md==='coexist'){"
-        + "clr(cells);"
-        + "for(var i=0;i<ions.length;i++){var col=i%4,row=Math.floor(i/4),x=52+col*136,y=72+row*80;"
-        + "var ion=ions[i],reason=badMap[ion];"
-        + "cells.appendChild(mk('rect',{x:x,y:y,width:124,height:66,rx:6,fill:reason?'url(#icm-wash-r)':'url(#icm-wash-o)',stroke:reason?'var(--risk)':'var(--ok)','stroke-width':'1.6'}));"
-        + "var t1=mk('text',{x:x+62,y:y+28,'text-anchor':'middle',class:'th'});t1.style.fill='var(--text)';t1.textContent=ion;cells.appendChild(t1);"
-        + "var t2=mk('text',{x:x+62,y:y+50,'text-anchor':'middle',class:'ts'});t2.textContent=reason?('✗ '+reason):'✓ 可共存';cells.appendChild(t2);}"
-        + "if(tit)tit.textContent=rObj.lbl+' 离子共存冲突矩阵';"
-        + "if(ft)ft.textContent='绿框 '+((12-badCnt))+' 种共存 | 红框 '+badCnt+' 种反应不可共存';"
-        + "}else{"
-        + "var vOk=(tc==='stp'),vm=tc==='stp'?22.4:(tc==='non_stp'?24.5:0.018);"
-        + "var vol=nm*vm,vh=vOk?Math.min(176,Math.max(24,vol*1.8)):28;"
-        + "var nh=Math.min(176,Math.max(24,nm*42));"
-        + "if(vBar){vBar.setAttribute('y',(278-vh).toFixed(1));vBar.setAttribute('height',vh.toFixed(1));vBar.setAttribute('fill',vOk?'url(#icm-wash-i)':'url(#icm-wash-r)');vBar.setAttribute('stroke',vOk?'var(--info)':'var(--risk)');}"
-        + "if(nBar){nBar.setAttribute('y',(278-nh).toFixed(1));nBar.setAttribute('height',nh.toFixed(1));}"
-        + "var vTxt=tc==='stp'?('V = '+vol.toFixed(1)+' L (可用22.4)'):(tc==='non_stp'?'非标况 V≠22.4n':'液态/弱酸 禁22.4');"
-        + "var nTxt=tc==='liquid'?('电离 H⁺ < '+nm.toFixed(1)+' Nₐ'):('分子数 = '+nm.toFixed(1)+' Nₐ');"
-        + "if(nv1)nv1.textContent=vTxt;if(nv2)nv2.textContent=nTxt;"
-        + "if(tit)tit.textContent='Nₐ 与 22.4 L/mol 双条件校验 (n='+nm.toFixed(1)+' mol)';"
-        + "if(ft)ft.textContent=vOk?'标况气态成立: V=n·22.4L 且 N=n·Nₐ':'陷阱警示: 缺标况或非气态时禁用 22.4 L/mol';}"
-        + "if(k1)k1.textContent='环境判据: '+rObj.lbl;"
-        + "if(k2)k2.textContent='冲突数: '+badCnt+' 组不可共存';"
-        + "var vStr=tc==='stp'?(nm*22.4).toFixed(1)+' L':(tc==='non_stp'?'非标况禁用22.4':'非气体禁用22.4');"
-        + "if(k3)k3.textContent='V=' + vStr + ' | N=' + nm.toFixed(1) + ' Nₐ';}"
-        + "_bs('icm-mode',upd);_bs('icm-ph',upd);_bs('icm-cond',upd);"
-        + "if(sn){sn.addEventListener('input',upd);sn.addEventListener('change',upd);}"
-        + f"if(rst)rst.addEventListener('click',function(){{_ss('icm-mode',{_js_str(mode)});_ss('icm-ph',{_js_str(ph_env)});_ss('icm-cond',{_js_str(temp_cond)});"
-        + f"if(sn)sn.value='{n_mol}';upd();}});"
-        + "upd();})();"
+        + f"const mode0='{mode}',env0='{ph_env}',n0={n_mol},cond0='{temp_cond}';"
+        + """
+        const el=id=>document.getElementById('icm-'+id);
+        const slider=document.getElementById('icm-n');
+        // Rows are independent. No spectator ion from one row is carried to another.
+        const sets={
+            acid:['足量稀硫酸',[
+                ['Na⁺、Cl⁻',true,'没有明显反应'],
+                ['OH⁻',false,'与氢离子生成水'],
+                ['HCO₃⁻',false,'酸化后放出二氧化碳'],
+                ['Ba²⁺',false,'硫酸钡沉淀'],
+                ['Fe²⁺、Na⁺',true,'隔绝空气，未加氧化剂'],
+                ['Fe²⁺、NO₃⁻',false,'酸性条件下硝酸根氧化亚铁离子']
+            ]],
+            neutral:['以 25 ℃ 的中性水为溶剂',[
+                ['Ag⁺、Cl⁻',false,'氯化银沉淀'],
+                ['Na⁺、NO₃⁻',true,'硝酸钠易溶'],
+                ['Ba²⁺、SO₄²⁻',false,'硫酸钡沉淀'],
+                ['K⁺、Cl⁻',true,'氯化钾易溶'],
+                ['Ca²⁺、CO₃²⁻',false,'碳酸钙沉淀'],
+                ['K⁺、SO₄²⁻',true,'没有明显反应']
+            ]],
+            alkali:['足量氢氧化钠溶液',[
+                ['K⁺、CO₃²⁻',true,'可溶性碳酸盐'],
+                ['NH₄⁺',false,'与氢氧根反应，生成弱碱'],
+                ['HCO₃⁻',false,'与氢氧根反应生成碳酸根'],
+                ['Fe³⁺',false,'氢氧化铁沉淀'],
+                ['Al³⁺',false,'碱过量，生成四羟基合铝酸根'],
+                ['Cl⁻、NO₃⁻',true,'不消耗氢氧根']
+            ]],
+            fe3_oxid:['酸性溶液含足量 Fe³⁺',[
+                ['I⁻',false,'碘离子被铁离子氧化'],
+                ['SCN⁻',false,'与铁离子络合，溶液显红色'],
+                ['Fe²⁺',true,'无其他氧化剂时可同时存在'],
+                ['K⁺、Na⁺',true,'不与铁离子发生氧化还原反应'],
+                ['OH⁻',false,'消耗氢离子，也能沉淀铁离子'],
+                ['CO₃²⁻',false,'酸性条件下生成二氧化碳']
+            ]]
+        };
+        function coexist(){
+            el('vol').textContent=el('count').textContent=el('factor').textContent='';
+            const [name,rows]=sets[_gs('icm-ph',env0)];
+            let good=0;
+            rows.forEach(([candidate,ok,why],i)=>{
+                if(ok)good++;
+                el('status'+i).setAttribute('fill',ok?'var(--ok)':'var(--risk)');
+                el('set'+i).textContent=candidate;
+                el('result'+i).textContent=ok?'能':'不能';
+                el('why'+i).textContent=why;
+            });
+            el('k1').textContent=el('title').textContent=name;
+            el('k2').textContent=good+' 组能大量共存';
+            el('k3').textContent=(rows.length-good)+' 组不能大量共存';
+            el('foot').textContent='逐行独立判断，不能跨行合并';
+            el('context').textContent='每行另取一份相同的介质，忽略不参与反应的配对离子。按中学常见溶液条件考虑，不额外引入氧化剂或还原剂。';
+        }
+        function amount(){
+            for(let i=0;i<6;i++)el('set'+i).textContent=el('why'+i).textContent=el('result'+i).textContent='';
+            const cond=_gs('icm-cond',cond0),n=+slider.value;
+            const stp=cond==='stp',liquid=cond==='liquid';
+            const vm=stp?22.4:24.5;
+            const name=liquid?'液态 CCl₄':'气态 N₂';
+            el('nv').textContent=n+' mol';
+            el('k1').textContent=(stp||liquid?'0 ℃':'25 ℃')+'，约 101 kPa';
+            el('k2').textContent=n+' mol '+name;
+            el('k3').textContent=el('vol').textContent=liquid?'体积不能由 22.4 换算':'约 '+(n*vm).toFixed(1)+' L';
+            el('count').textContent='约 '+(6.022*n).toFixed(3)+' × 10²³ 个';
+            el('title').textContent=el('k1').textContent+'   '+name;
+            el('factor').textContent=liquid?'V = m / ρ':'气体摩尔体积约 '+vm+' L/mol';
+            el('vol-bar').style.display=liquid?'none':'inline';
+            el('missing').style.display=liquid?'inline':'none';
+            for(const [id,h] of [['vol-bar',n*vm*1.65],['na-bar',n*40]]){
+                el(id).setAttribute('height',h);el(id).setAttribute('y',271-h);
+            }
+            el('foot').textContent=liquid?'标况下四氯化碳为液体':stp?'标准状况下的气体':'同压升温，同量气体体积增大';
+            el('context').textContent='左图和右图分别按体积和分子数计量，纵轴单位不同。理想气体在 25 ℃、约 101 kPa 时摩尔体积约 24.5 L/mol。液体体积可由质量和密度求得。';
+        }
+        function update(){
+            const test=_gs('icm-mode',mode0)==='coexist';
+            el('ph').style.display=test?'inline-flex':'none';
+            document.getElementById('icm-gas').style.display=test?'none':'block';
+            el('g-coex').style.display=test?'inline':'none';
+            el('g-na').style.display=test?'none':'inline';
+            if(test)coexist();else amount();
+        }
+        _bs('icm-mode',update);_bs('icm-ph',update);_bs('icm-cond',update);
+        slider.addEventListener('input',update);
+        document.getElementById('icm-reset').addEventListener('click',()=>{
+            _ss('icm-mode',mode0);_ss('icm-ph',env0);_ss('icm-cond',cond0);slider.value=String(n0);update();
+        });
+        update();
+        })();
+        """
     )
     return _doc(
         register="instrument",
-        title="离子共存冲突矩阵与 Nₐ / 22.4 L/mol 陷阱仪",
-        subtitle="实时标定强酸、强碱、氧化还原与沉淀冲突，并核验标况气态双条件",
+        title="离子大量共存与气体摩尔体积",
+        subtitle="先找题目中的介质、温度、压强和物态，再选择判断依据。",
         body_html=body,
         script_js=js,
     )
@@ -342,13 +413,17 @@ def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
     seg_mode = _seg_group(
         "csp-mode",
         "切换粗盐提纯与离子除杂检验实验",
-        [("brine_purify", "粗盐提纯除杂"), ("sulfate_test", "SO₄²⁻ 检验顺序"), ("cation_sep", "沉淀溶解分离")],
+        [
+            ("brine_purify", "粗盐提纯除杂"),
+            ("sulfate_test", "SO₄²⁻ 检验顺序"),
+            ("cation_sep", "镁离子与铵根"),
+        ],
         mode,
     )
     seg_reag = _seg_group(
         "csp-reag",
-        "选择当前加入过量试剂",
-        [("NaOH", "过量 NaOH"), ("BaCl2", "过量 BaCl₂"), ("Na2CO3", "过量 Na₂CO₃"), ("HCl", "最后加稀 HCl")],
+        "判断当前步骤应选的试剂",
+        [("NaOH", "NaOH"), ("BaCl2", "BaCl₂"), ("Na2CO3", "Na₂CO₃"), ("HCl", "稀 HCl")],
         reagent,
     )
     body = f"""<section class="ctrl-bar">
@@ -358,81 +433,93 @@ def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
   <button type="button" id="csp-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>目标离子/杂质</span><strong id="csp-k1">Ca²⁺, Mg²⁺, SO₄²⁻</strong></div>
-  <div class="lk-kpi"><span>核心试剂顺序</span><strong id="csp-k2">Na₂CO₃ 必须在 BaCl₂ 之后</strong></div>
-  <div class="lk-kpi"><span>滤液终态</span><strong id="csp-k3">纯净 NaCl 溶液</strong></div>
+  <span class="lk-kpi" id="csp-k1">确定检验或除杂目标</span>
+  <span class="lk-kpi" id="csp-k2">观察流程</span>
+  <span class="lk-kpi" id="csp-k3"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="粗盐提纯除杂试剂顺序与硫酸根检验流程图">
-      <title>盐类提纯、除杂试剂顺序与硫酸根离子检验台</title>
-      <desc>演示粗盐中 Mg2+ Ca2+ SO₄²⁻ 除杂顺序与过滤后加盐酸，以及先酸化再加 BaCl2 排干扰</desc>
-      {_defs_4layer_extra("csp", 640, 400)}
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="粗盐除杂、硫酸根检验与阳离子鉴别">
+      <title>从目的和前一步产物选择试剂</title>
+      <desc>左侧为四步流程，右侧标出当前步骤的目的、现象与反应依据。</desc>
+      {_defs_4layer_extra("csp",640,400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="640" height="400" rx="10" fill="url(#csp-dots)"/>
       <g data-s="1">
-        <rect x="44" y="64" width="124" height="72" rx="8" fill="url(#csp-wash-i)" stroke="var(--info)" stroke-width="2"/>
-        <text class="th" x="106" y="96" text-anchor="middle">Step 1 溶解/除杂</text>
-        <text class="ts" id="csp-b1" x="106" y="120" text-anchor="middle">Mg<tspan dy="-0.35em" font-size="0.72em">2+</tspan><tspan dy="0.35em"> → Mg(OH)</tspan><tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">↓</tspan></text>
-        <line x1="168" y1="100" x2="202" y2="100" stroke="var(--accent)" stroke-width="2" marker-end="url(#csp-ah-a)"/>
-        <rect x="204" y="64" width="124" height="72" rx="8" fill="url(#csp-wash-a)" stroke="var(--accent)" stroke-width="2"/>
-        <text class="th" x="266" y="96" text-anchor="middle">Step 2 除 SO<tspan dy="0.25em" font-size="0.72em">4</tspan><tspan dy="-0.25em">&#8203;</tspan><tspan dy="-0.35em" font-size="0.72em">2-</tspan></text>
-        <text class="ts" id="csp-b2" x="266" y="120" text-anchor="middle">BaCl<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em"> → BaSO</tspan><tspan dy="0.25em" font-size="0.72em">4</tspan><tspan dy="-0.25em">↓</tspan></text>
-        <line x1="328" y1="100" x2="362" y2="100" stroke="var(--accent)" stroke-width="2" marker-end="url(#csp-ah-a)"/>
-        <rect x="364" y="64" width="124" height="72" rx="8" fill="url(#csp-wash-o)" stroke="var(--ok)" stroke-width="2"/>
-        <text class="th" x="426" y="96" text-anchor="middle">Step 3 除Ca/Ba<tspan dy="-0.35em" font-size="0.72em">2+</tspan></text>
-        <text class="ts" id="csp-b3" x="426" y="120" text-anchor="middle">Na<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">CO</tspan><tspan dy="0.25em" font-size="0.72em">3</tspan><tspan dy="-0.25em">(必须在Ba后)</tspan></text>
-        <line x1="488" y1="100" x2="516" y2="100" stroke="var(--accent)" stroke-width="2" marker-end="url(#csp-ah-a)"/>
-        <rect x="518" y="64" width="84" height="72" rx="8" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
-        <text class="th" x="560" y="96" text-anchor="middle">Step 4</text>
-        <text class="ts" id="csp-b4" x="560" y="120" text-anchor="middle">过滤+HCl</text>
+        <path d="M68 77 V320" stroke="var(--border-bright)" stroke-width="2"/>
+        {''.join(f'<circle cx="68" cy="{78+80*i}" r="16" fill="var(--bg)" stroke="var(--info)"/><text class="th" x="68" y="{83+80*i}" text-anchor="middle">{i+1}</text><text class="th" id="csp-box{i}" x="102" y="{83+80*i}"></text>' for i in range(4))}
+        <rect id="csp-current" x="30" y="46" width="222" height="64" rx="8" fill="var(--accent-dim)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="2"/>
       </g>
       <g data-s="2">
-        <rect x="76" y="176" width="488" height="128" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
-        <circle id="csp-hi" cx="266" cy="152" r="9" fill="url(#csp-halo)" stroke="var(--accent)" stroke-width="1.5"/>
-        <text class="th lk-halo" id="csp-mid-t" x="320" y="210" text-anchor="middle">先过滤除沉淀, 再加稀 HCl 除杂</text>
-        <text class="ts lk-halo" id="csp-mid-s" x="320" y="244" text-anchor="middle">未过滤先加酸会溶解 CaCO<tspan dy="0.25em" font-size="0.72em">3</tspan><tspan dy="-0.25em"> 等沉淀!</tspan></text>
-        <text class="ve-el lk-halo" id="csp-mid-r" x="320" y="280" text-anchor="middle">蒸发结晶: 出现较多固体靠余热蒸干</text>
+        <rect x="272" y="46" width="338" height="304" rx="8" fill="url(#csp-wash-i)" stroke="var(--border-bright)"/>
+        <text class="th" id="csp-reason" x="441" y="95" text-anchor="middle"></text>
+        <path d="M301 119 H581 M301 264 H581" stroke="var(--border-bright)"/>
+        <text class="th" id="csp-evidence" x="441" y="167" text-anchor="middle"></text>
+        <text class="ts" id="csp-species" x="441" y="224" text-anchor="middle"></text>
+        <text class="th" id="csp-conclude" x="441" y="312" text-anchor="middle"></text>
       </g>
-      <text class="ts lk-halo" id="csp-foot" x="320" y="366" text-anchor="middle">过量试剂不增杂, 后试剂能除前杂</text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>粗盐提纯的核心是<strong>不增杂、能除尽</strong>：BaCl<sub>2</sub> 必须在 Na<sub>2</sub>CO<sub>3</sub> 之前加入，且必须先过滤全部沉淀再向滤液滴加稀盐酸调中性。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="csp-comment"></span></figcaption>
   <ol class="ve-cap">
-    <li>NaOH 位置灵活（BaCl<sub>2</sub> 前后均可），但 Na<sub>2</sub>CO<sub>3</sub> 必须位于 BaCl<sub>2</sub> 之后以除去过量 Ba<sup>2+</sup>。</li>
-    <li>检验 SO<sub>4</sub><sup>2&minus;</sup> 须先加稀盐酸酸化（排除 Ag<sup>+</sup>、CO<sub>3</sub><sup>2&minus;</sup>、SO<sub>3</sub><sup>2&minus;</sup> 干扰）且无现象后，再滴加 BaCl<sub>2</sub>。</li>
-    <li>离子分离提纯遵循“先溶解过滤除不溶物，再控 pH 或沉淀转化分离目标离子”。</li>
+    <li>图中只列一种粗盐除杂顺序。氢氧化钠与氯化钡的次序可以交换。碳酸钠须在氯化钡之后加，才能除去过量钡离子。先过滤再加酸，以免沉淀溶解。</li>
+    <li>检验硫酸根时，先处理干扰，再向酸化后的澄清液中加氯化钡。存在亚硫酸根时，硝酸可能将它氧化为硫酸根，导致误判。</li>
+    <li>镁盐和铵盐与氢氧化钠作用的现象不同。浓碱加热时，铵根转化为氨气。用湿润的红色石蕊试纸检验，避免碱液飞溅接触试纸。可溶性钡盐有毒，含钡废液须单独收集。</li>
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var sst=document.getElementById('csp-step'),sv=document.getElementById('csp-step-v'),"
-        "k1=document.getElementById('csp-k1'),k2=document.getElementById('csp-k2'),k3=document.getElementById('csp-k3'),"
-        "b1=document.getElementById('csp-b1'),b2=document.getElementById('csp-b2'),b3=document.getElementById('csp-b3'),b4=document.getElementById('csp-b4'),"
-        "hi=document.getElementById('csp-hi'),mt=document.getElementById('csp-mid-t'),ms=document.getElementById('csp-mid-s'),mr=document.getElementById('csp-mid-r'),"
-        "ft=document.getElementById('csp-foot'),rst=document.getElementById('csp-reset');"
-        "function upd(){var md=_gs('csp-mode','brine_purify'),rg=_gs('csp-reag','Na2CO3'),sp=sst?+sst.value:2;"
-        "if(sv)sv.textContent='第 '+sp+' 步';var hx=[106,266,426,560][sp-1];if(hi)hi.setAttribute('cx',String(hx));"
-        "if(md==='brine_purify'){"
-        "if(b1)b1.textContent='Mg²⁺ → Mg(OH)₂↓';if(b2)b2.textContent='BaCl₂ → BaSO₄↓';if(b3)b3.textContent='Na₂CO₃除Ca²⁺/Ba²⁺';if(b4)b4.textContent='过滤+HCl';"
-        "if(k1)k1.textContent='杂质: Ca²⁺, Mg²⁺, SO₄²⁻';if(k2)k2.textContent='Na₂CO₃ 必须在 BaCl₂ 之后';if(k3)k3.textContent=rg==='HCl'?'过量 OH⁻/CO₃²⁻ → H₂O/CO₂↑':'当前试剂: '+rg;"
-        "if(mt)mt.textContent='先过滤除沉淀, 再加稀 HCl 除杂';if(ms)ms.textContent='未过滤先加酸会溶解 Mg(OH)₂/BaCO₃!';}"
-        "else if(md==='sulfate_test'){"
-        "if(b1)b1.textContent='① 先加足量稀HCl';if(b2)b2.textContent='无气体无沉淀';if(b3)b3.textContent='② 再滴加 BaCl₂';if(b4)b4.textContent='白沉 BaSO₄';"
-        "if(k1)k1.textContent='待检: SO₄²⁻ (排CO₃²⁻/Ag⁺)';if(k2)k2.textContent='严禁混加或用 HNO₃酸化';if(k3)k3.textContent='生成不溶于酸的白色 BaSO₄↓';"
-        "if(mt)mt.textContent='检验: 先稀 HCl 酸化 → 再 BaCl₂';if(ms)ms.textContent='若改用稀 HNO₃ 会氧化 SO₃²⁻!';}"
-        "else{if(b1)b1.textContent='加氧化剂/调pH';if(b2)b2.textContent='生成目标氢氧化物';if(b3)b3.textContent='洗涤+灼烧/结晶';if(b4)b4.textContent='收率校验';"
-        "if(k1)k1.textContent='阳离子沉淀转化';if(k2)k2.textContent='小 Ksp 沉淀更易先析出';if(k3)k3.textContent='不溶物溶解→过滤→提纯';"
-        "if(mt)mt.textContent='控制 pH 使杂质沉淀主离子保留';if(ms)ms.textContent='洗涤终点: 检最后洗涤液无干扰离子';}"
-        "if(mr)mr.textContent='第 '+sp+'/4 步 · 试剂: '+rg;"
-        "if(ft)ft.textContent='除杂原则: 不增 · 不减 · 易分离';}"
-        "_bs('csp-mode',upd);_bs('csp-reag',upd);if(sst){sst.addEventListener('input',upd);sst.addEventListener('change',upd);}"
-        "if(rst)rst.addEventListener('click',function(){_ss('csp-mode','" + mode + "');_ss('csp-reag','" + reagent + "');if(sst)sst.value='" + str(step) + "';upd();});upd();})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const m0='{mode}',r0='{reagent}',s0={step};"
+        + """
+        const el=id=>document.getElementById('csp-'+id);
+        const slider=document.getElementById('csp-step');
+        const flows={
+            brine_purify:['除去可溶性杂质',[
+                ['先除硫酸根','BaCl2','过量氯化钡','产生白色沉淀','Ba²⁺ + SO₄²⁻ → BaSO₄↓','还要除去多余的钡离子','粗盐先溶解并过滤。取少量澄清上层液，继续加氯化钡溶液，不再产生沉淀说明硫酸根已基本除尽。'],
+                ['除去镁离子','NaOH','过量氢氧化钠','产生白色沉淀','Mg²⁺ + 2OH⁻ → Mg(OH)₂↓','滤液中仍可能有碱','这里先加了氯化钡。也可以把前两步交换，但要保证后续还能除去过量试剂。'],
+                ['除去钙和钡','Na2CO3','过量碳酸钠','两种碳酸盐均为白色','Ca²⁺ + CO₃²⁻ → CaCO₃↓','滤去全部沉淀','过量的钡离子也被除去。Ba²⁺ + CO₃²⁻ → BaCO₃↓。检查沉淀是否完全时，取少量上层清液另行检验。'],
+                ['处理滤液','HCl','向滤液加适量稀盐酸','中和碱并除去碳酸根','CO₃²⁻ + 2H⁺ → CO₂↑ + H₂O','再蒸发结晶','酸也会消耗过量氢氧根。H⁺ + OH⁻ → H₂O。先过滤可防止碳酸盐和氢氧化镁再次溶解。']
+            ]],
+            sulfate_test:['检验硫酸根',[
+                ['另取样品','HCl','先加足量稀盐酸','观察有无气体和沉淀','盐酸不引入硫酸根','先排查干扰','碳酸根、亚硫酸根可能遇酸放出气体。若样品含银离子，盐酸还会引入氯离子使其沉淀。'],
+                ['排除干扰','','取酸化后的澄清液','若有沉淀应先滤去','Ag⁺ + Cl⁻ → AgCl↓','不能把氯化银当硫酸钡','若酸化后有气体产生，应使干扰反应充分完成。此时出现白色沉淀，不能据此判断有硫酸根。'],
+                ['检验硫酸根','BaCl2','向澄清液滴加氯化钡','观察是否产生白色沉淀','Ba²⁺ + SO₄²⁻ → BaSO₄↓','钡离子是检验试剂','在常见干扰已排除的前提下，若生成不溶于稀盐酸的白色沉淀，说明样品中有硫酸根。'],
+                ['判断结果','','核对阳性证据','白色沉淀在酸化后新生成','硫酸钡难溶于稀盐酸','检查对照和加药顺序','不能用硫酸酸化待测液，否则试剂本身引入了待检离子。未见沉淀也可能是浓度过低。']
+            ]],
+            cation_sep:['辨认镁离子与铵根',[
+                ['分取样品','','限定待测离子','样品分成两份','只考虑镁盐、铵盐及二者混合物','两份样品分别检验','所给样品为氯化物溶液，排除其他能与碱生成白色沉淀或释放碱性气体的物质。'],
+                ['第一份检镁','NaOH','滴加氢氧化钠溶液','有镁离子则出现白色沉淀','Mg²⁺ + 2OH⁻ → Mg(OH)₂↓','过量碱中沉淀不溶','在限定的样品范围内，若生成不溶于过量氢氧化钠的白色沉淀，说明有镁离子。'],
+                ['第二份检铵','NaOH','加浓氢氧化钠溶液并加热','有铵根则放出氨气','NH₄⁺ + OH⁻ —加热→ NH₃↑ + H₂O','用湿润红色石蕊试纸检验','氨气使湿润的红色石蕊试纸变蓝。试纸应接触逸出的气体，不能接触碱性液滴。'],
+                ['汇总证据','','对照两份样品','白色沉淀对应镁离子','氨气对应铵根','两项均阳性说明二者都有','判断离子的证据来自两个独立观察。不要通过直接嗅闻来确认气体。']
+            ]]
+        };
+        const names={NaOH:'NaOH',BaCl2:'BaCl₂',Na2CO3:'Na₂CO₃',HCl:'稀盐酸'};
+        function update(){
+            const [target,rows]=flows[_gs('csp-mode',m0)], i=+slider.value-1;
+            const [stage,expected,reason,evidence,species,conclusion,explanation]=rows[i];
+            const choice=_gs('csp-reag',r0);
+            el('step-v').textContent='第 '+(i+1)+' 步';
+            el('current').setAttribute('y',46+80*i);
+            el('reag').style.display=expected?'inline-flex':'none';
+            el('k1').textContent=target;
+            el('k2').textContent=stage;
+            el('k3').textContent=!expected?'本步无需加试剂':names[choice]+(choice===expected?' 符合本步目的':' 与图示步骤不符');
+            rows.forEach((r,j)=>el('box'+j).textContent=r[0]);
+            el('reason').textContent=reason;el('evidence').textContent=evidence;
+            el('species').textContent=species;el('conclude').textContent=conclusion;
+            el('comment').textContent=explanation;
+        }
+        _bs('csp-mode',update);_bs('csp-reag',update);
+        slider.addEventListener('input',update);
+        document.getElementById('csp-reset').addEventListener('click',()=>{_ss('csp-mode',m0);_ss('csp-reag',r0);slider.value=String(s0);update();});
+        update();
+        })();
+        """
     )
     return _doc(
         register="paper",
-        title="粗盐提纯试剂顺序与硫酸根检验台",
-        subtitle="专项演练粗盐除杂试剂前后顺序、过滤与加酸时机及 SO₄²⁻ 排干扰检验",
+        title="粗盐除杂与离子检验",
+        subtitle="按图示目的选择试剂，解释上一种试剂过量时应如何处理。",
         body_html=body,
         script_js=js,
     )
@@ -449,7 +536,12 @@ def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
     seg_acid = _seg_group(
         "cca-acid",
         "选择浓稀硫酸或硝酸",
-        [("conc_H2SO4", "浓 H₂SO₄"), ("conc_HNO3", "浓 HNO₃"), ("dilute_HNO3", "稀 HNO₃"), ("dilute_H2SO4", "稀 H₂SO₄")],
+        [
+            ("conc_H2SO4", "浓 H₂SO₄"),
+            ("conc_HNO3", "浓 HNO₃"),
+            ("dilute_HNO3", "稀 HNO₃"),
+            ("dilute_H2SO4", "稀 H₂SO₄"),
+        ],
         acid,
     )
     seg_metal = _seg_group(
@@ -461,88 +553,131 @@ def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
     body = f"""<section class="ctrl-bar">
   {seg_acid}
   {seg_metal}
-  <label for="cca-heat"><input id="cca-heat" type="checkbox" aria-label="是否加热"{' checked' if heated else ''}> 加热 (Δ)</label>
+  <button type="button" id="cca-heat" aria-label="切换加热或常温" aria-pressed="{'true' if heated else 'false'}">{'加热' if heated else '常温'}</button>
   <button type="button" id="cca-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>反应状态</span><strong id="cca-k1">氧化生成 SO₂↑</strong></div>
-  <div class="lk-kpi"><span>气体产物</span><strong id="cca-k2">SO₂ (刺激性气味)</strong></div>
-  <div class="lk-kpi"><span>酸的核心作用</span><strong id="cca-k3">既作氧化剂又作酸</strong></div>
+  <span class="lk-kpi" id="cca-k1">观察反应条件</span>
+  <span class="lk-kpi" id="cca-k2"></span>
+  <span class="lk-kpi" id="cca-k3"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="浓硫酸与浓稀硝酸特性对比实验台">
-      <title>浓硫酸、浓稀硝酸与单质反应特性实验室</title>
-      <desc>对比常温钝化、浓硫酸氧化性与酸性双体现、硝酸还原产物浓度规律及浓硫酸稀释操作</desc>
-      {_defs_4layer_extra("cca", 640, 400)}
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="定量比较铜、铁和碳在不同酸中的反应">
+      <title>硫酸和硝酸的浓度与还原产物</title>
+      <desc>上方比较哪些元素的价态升降，下方按方程式系数区分酸中硫或氮的去向。无明显反应时不作计量。</desc>
+      {_defs_4layer_extra("cca",640,400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <rect width="640" height="400" rx="10" fill="url(#cca-dots)"/>
       <g data-s="1">
-        <rect x="52" y="76" width="196" height="196" rx="12" fill="var(--surface)" stroke="var(--text)" stroke-width="2.2"/>
-        <rect id="cca-liq" x="62" y="170" width="176" height="94" rx="6" fill="url(#cca-wash-i)" opacity="0.72"/>
-        <rect id="cca-sol" x="122" y="226" width="56" height="28" rx="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.4"/>
-        <circle id="cca-bub1" cx="136" cy="202" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
-        <circle id="cca-bub2" cx="164" cy="184" r="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
-        <text class="th" id="cca-tube-t" x="150" y="114" text-anchor="middle">加热浓酸反应管</text>
-        <text class="ve-el lk-halo" id="cca-gas-t" x="150" y="148" text-anchor="middle">放出 SO<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">↑</tspan></text>
+        <text class="th" id="cca-tube-t" x="320" y="44" text-anchor="middle"></text>
+        <rect x="38" y="71" width="258" height="105" fill="url(#cca-wash-a)" stroke="var(--accent)" rx="8"/>
+        <rect x="344" y="71" width="258" height="105" fill="url(#cca-wash-i)" stroke="var(--info)" rx="8"/>
+        <text class="ts" id="cca-oxidation" x="167" y="104" text-anchor="middle"></text>
+        <text class="th" id="cca-before" x="167" y="147" text-anchor="middle"></text>
+        <text class="ts" id="cca-reduction" x="473" y="104" text-anchor="middle"></text>
+        <text class="th" id="cca-after" x="473" y="147" text-anchor="middle"></text>
       </g>
-      <g data-s="2">
-        <rect x="278" y="64" width="318" height="224" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
-        <text class="th lk-halo" id="cca-eq" x="437" y="102" text-anchor="middle">Cu+2H<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">SO</tspan><tspan dy="0.25em" font-size="0.72em">4</tspan><tspan dy="-0.25em">(浓)=CuSO</tspan><tspan dy="0.25em" font-size="0.72em">4</tspan><tspan dy="-0.25em">+SO</tspan><tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">↑+2H</tspan><tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">O</tspan></text>
-        <text class="ts lk-halo" id="cca-mech" x="437" y="142" text-anchor="middle">实质: 强氧化性(S +6→+4)+酸性</text>
-        <text class="ts lk-halo" id="cca-pass" x="437" y="178" text-anchor="middle">冷浓 H<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">SO</tspan><tspan dy="0.25em" font-size="0.72em">4</tspan><tspan dy="-0.25em">/HNO</tspan><tspan dy="0.25em" font-size="0.72em">3</tspan><tspan dy="-0.25em"> 使 Fe/Al 钝化</tspan></text>
-        <text class="ts lk-halo" id="cca-stop" x="437" y="214" text-anchor="middle">浓 H<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em">SO</tspan><tspan dy="0.25em" font-size="0.72em">4</tspan><tspan dy="-0.25em"> 变稀后与 Cu 停止反应!</tspan></text>
-        <text class="ve-el lk-halo" id="cca-dil" x="437" y="258" text-anchor="middle">稀释: 浓硫酸沿壁入水不断搅拌</text>
+      <g id="cca-roles" data-s="2">
+        <text class="th" id="cca-source" x="320" y="221" text-anchor="middle"></text>
+        <rect x="58" y="248" width="524" height="24" fill="var(--info)"/>
+        <rect id="cca-reduced" x="58" y="248" width="262" height="24" fill="var(--accent)"/>
+        <circle cx="80" cy="305" r="5" fill="var(--accent)"/>
+        <text class="ts" id="cca-gas-t" x="96" y="310"></text>
+        <circle cx="353" cy="305" r="5" fill="var(--info)"/>
+        <text class="ts" id="cca-salt" x="369" y="310"></text>
       </g>
-      <text class="th lk-halo" id="cca-foot" x="320" y="366" text-anchor="middle">硝酸不产 H<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em"> · 浓酸稀释严禁水入酸</tspan></text>
+      <text class="th" id="cca-pass" x="320" y="254" text-anchor="middle"></text>
+      <text class="th" id="cca-foot" x="320" y="368" text-anchor="middle"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>浓硫酸与铜反应需<strong>加热</strong>，既体现氧化性又体现酸性；随反应进行酸变稀反应即停止。冷浓 H<sub>2</sub>SO<sub>4</sub> 与浓 HNO<sub>3</sub> 可使 Fe、Al 发生<strong>钝化</strong>（化学变化生成致密氧化膜）。</figcaption>
+  <figcaption><span class="fig-n"></span><span class="pill" id="cca-eq"></span> <span id="cca-stop"></span></figcaption>
   <ol class="ve-cap">
-    <li>吸水性（物理干燥剂，不能干燥 NH<sub>3</sub>、H<sub>2</sub>S）vs 脱水性（化学变化，按 H:O=2:1 脱去有机物氢氧使蔗糖炭化）。</li>
-    <li>浓硝酸还原主要产物为红棕色 NO<sub>2</sub>，稀硝酸还原主要产物为无色 NO（遇空气变红棕色），均不放出 H<sub>2</sub>。</li>
-    <li>稀释浓硫酸切忌“水入酸”，必须“酸入水、沿内壁、慢倾倒、勤搅拌”。</li>
+    <li>本图按中学典型反应，假设酸足量且反应时维持给定浓度，只列主要产物。浓硝酸和浓硫酸在常温下可使铁、铝钝化，表面生成致密保护膜。</li>
+    <li>铁过量时，剩余铁可继续把三价铁还原成二价铁。铜与热浓硫酸反应使酸变稀，反应可能在酸耗尽前停止。硫、氮的去向按方程式中已消耗的酸计算。</li>
+    <li>本图仅作读题分析。二氧化硫和氮氧化物有毒，严禁直接闻气体。浓硫酸稀释放出大量热，应将酸缓慢加入水中并不断搅拌，严禁向浓硫酸中加水。</li>
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var sh=document.getElementById('cca-heat'),k1=document.getElementById('cca-k1'),k2=document.getElementById('cca-k2'),k3=document.getElementById('cca-k3'),"
-        "b1=document.getElementById('cca-bub1'),b2=document.getElementById('cca-bub2'),gt=document.getElementById('cca-gas-t'),tt=document.getElementById('cca-tube-t'),"
-        "eq=document.getElementById('cca-eq'),mc=document.getElementById('cca-mech'),ps=document.getElementById('cca-pass'),sp=document.getElementById('cca-stop'),"
-        "ft=document.getElementById('cca-foot'),rst=document.getElementById('cca-reset');"
-        "function upd(){var ac=_gs('cca-acid','conc_H2SO4'),mt=_gs('cca-metal','Cu'),ht=sh?sh.checked:true;"
-        "var eqs='待组合',gas='无明显气体',st='常温无反应',act='强酸性',pas='注意浓度与加热条件',stp='浓酸变稀时氧化性降低';"
-        "if(ac==='conc_H2SO4'){"
-        "if(mt==='Fe'&&!ht){st='钝化(致密氧化膜)';gas='无明显气泡';eqs='冷浓H₂SO₄ + Fe → 表面钝化(化学变化)';act='强氧化性使表面致密氧化';pas='Fe、Al 常温遇冷浓 H₂SO₄ 钝化!';}"
-        "else if(mt==='Fe'&&ht){st='剧烈氧化反应';gas='SO₂↑ (无H₂)';eqs='2Fe + 6H₂SO₄(浓) = Fe₂(SO₄)₃ + 3SO₂↑ + 6H₂O';act='强氧化性+酸性';}"
-        "else if(mt==='Cu'){if(ht){st='加热反应';gas='SO₂↑ (刺激性)';eqs='Cu + 2H₂SO₄(浓) = CuSO₄ + SO₂↑ + 2H₂O';act='既作氧化剂(1:1)又作酸';stp='变稀后 Cu 与稀 H₂SO₄ 不反应, 酸有剩余';}else{st='常温不反应(需Δ)';gas='无气泡';eqs='Cu + 浓H₂SO₄ (常温不反应)';act='需加热触发反应';}}"
-        "else{if(ht){st='碳被氧化';gas='CO₂↑ + SO₂↑';eqs='C + 2H₂SO₄(浓) = CO₂↑ + 2SO₂↑ + 2H₂O';act='仅体现强氧化性 (无盐生成)';stp='仅表现强氧化性, 检验需先验水后品红再澄清石灰水';}else{st='常温不反应(需Δ)';gas='无气泡';eqs='C + 浓H₂SO₄ (需加热)';act='强氧化性需加热';}}}"
-        "else if(ac==='conc_HNO3'){"
-        "if(mt==='Fe'&&!ht){st='钝化(致密氧化膜)';gas='无明显气泡';eqs='冷浓HNO₃ + Fe → 表面钝化';act='强氧化性致密氧化膜';pas='Fe/Al 冷浓硝酸钝化, 可用铝铁槽车储运';}"
-        "else if(mt==='Cu'){st='剧烈反应';gas='红棕色 NO₂↑';eqs='Cu + 4HNO₃(浓) = Cu(NO₃)₂ + 2NO₂↑ + 2H₂O';act='氧化性(1/2) + 酸性(1/2)';stp='变稀后产物逐渐变为 NO↑';}"
-        "else if(mt==='C'){st=ht?'剧烈氧化':'需加热';gas=ht?'CO₂↑ + NO₂↑':'无明显气体';eqs='C + 4HNO₃(浓) = CO₂↑ + 4NO₂↑ + 2H₂O';act='仅体现强氧化性';}"
-        "else{st='剧烈生成 Fe³⁺';gas='红棕色 NO₂↑';eqs='Fe + 6HNO₃(浓) = Fe(NO₃)₃ + 3NO₂↑ + 3H₂O';act='强氧化性+酸性';}}"
-        "else if(ac==='dilute_HNO3'){"
-        "if(mt==='Cu'){st='反应放出NO';gas='无色 NO↑ (遇空气变红棕)';eqs='3Cu + 8HNO₃(稀) = 3Cu(NO₃)₂ + 2NO↑ + 4H₂O';act='氧化性(1/4) + 酸性(3/4)';}"
-        "else if(mt==='Fe'){st='注意 Fe 过量→Fe²⁺';gas='无色 NO↑';eqs='Fe + 4HNO₃(稀) = Fe(NO₃)₃ + NO↑ + 2H₂O';act='过量Fe会将Fe³⁺还原为Fe²⁺';}"
-        "else{st='几乎不反应';gas='无气体';eqs='C 与稀 HNO₃ 不反应';act='需浓硝酸加热';}}"
-        "else{"
-        "if(mt==='Fe'){st='置换反应';gas='无色 H₂↑';eqs='Fe + H₂SO₄(稀) = FeSO₄ + H₂↑';act='非氧化性酸 (H⁺得电子生成H₂)';}"
-        "else{st='不反应(Cu在H后)';gas='无气体';eqs=mt+' + H₂SO₄(稀) 不反应';act='稀硫酸不与Cu/C反应';}}"
-        "var hasGas=(gas.indexOf('↑')>=0);"
-        "if(b1)b1.style.display=hasGas?'inline':'none';if(b2)b2.style.display=hasGas?'inline':'none';"
-        "if(tt)tt.textContent=(ht?'加热(Δ) ':'常温 ')+ac+' + '+mt;"
-        "if(gt)gt.textContent=gas;if(k1)k1.textContent=st;if(k2)k2.textContent=gas;if(k3)k3.textContent=act;"
-        "eqs=eqs.replace(/ \\+ /g,'+').replace(/ = /g,'=');"
-        "if(eq)eq.textContent=eqs.length>31?eqs.slice(0,31):eqs;if(mc)mc.textContent='酸的作用: '+act;if(ps)ps.textContent=pas.length>30?pas.slice(0,30):pas;if(sp)sp.textContent=stp.length>30?stp.slice(0,30):stp;"
-        "if(ft)ft.textContent='硝酸不产 H₂ · 浓酸稀释严禁水入酸';}"
-        "_bs('cca-acid',upd);_bs('cca-metal',upd);if(sh)sh.addEventListener('change',upd);"
-        "if(rst)rst.addEventListener('click',function(){_ss('cca-acid','" + acid + "');_ss('cca-metal','" + metal + "');if(sh)sh.checked=" + ("true" if heated else "false") + ";upd();});upd();})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const a0='{acid}',m0='{metal}',h0={str(heated).lower()};"
+        + """
+        const el=id=>document.getElementById('cca-'+id);
+        const heatButton=document.getElementById('cca-heat');
+        const acids={conc_H2SO4:'浓硫酸',dilute_H2SO4:'稀硫酸',conc_HNO3:'浓硝酸',dilute_HNO3:'稀硝酸'};
+        // Equation, oxidation state reached, gas, reduced element, number
+        // of acid anions reduced and total acid consumed, transferred electrons.
+        const cases={
+            conc_H2SO4:{
+                Cu:['Cu + 2H₂SO₄(浓) —加热→ CuSO₄ + SO₂↑ + 2H₂O',2,'SO₂','S (+6) 降至 +4',1,2,2],
+                Fe:['2Fe + 6H₂SO₄(浓) —加热→ Fe₂(SO₄)₃ + 3SO₂↑ + 6H₂O',3,'SO₂','S (+6) 降至 +4',3,6,6],
+                C:['C + 2H₂SO₄(浓) —加热→ CO₂↑ + 2SO₂↑ + 2H₂O',4,'CO₂、SO₂','S (+6) 降至 +4',2,2,4]
+            },
+            conc_HNO3:{
+                Cu:['Cu + 4HNO₃(浓) → Cu(NO₃)₂ + 2NO₂↑ + 2H₂O',2,'NO₂','N (+5) 降至 +4',2,4,2],
+                Fe:['Fe + 6HNO₃(浓) —加热→ Fe(NO₃)₃ + 3NO₂↑ + 3H₂O',3,'NO₂','N (+5) 降至 +4',3,6,3],
+                C:['C + 4HNO₃(浓) —加热→ CO₂↑ + 4NO₂↑ + 2H₂O',4,'CO₂、NO₂','N (+5) 降至 +4',4,4,4]
+            },
+            dilute_HNO3:{
+                Cu:['3Cu + 8HNO₃(稀) → 3Cu(NO₃)₂ + 2NO↑ + 4H₂O',2,'NO','N (+5) 降至 +2',2,8,6],
+                Fe:['Fe + 4HNO₃(稀) → Fe(NO₃)₃ + NO↑ + 2H₂O',3,'NO','N (+5) 降至 +2',1,4,3]
+            },
+            dilute_H2SO4:{
+                Fe:['Fe + H₂SO₄(稀) → FeSO₄ + H₂↑',2,'H₂','H (+1) 降至 0',0,1,2]
+            }
+        };
+        let heated=h0;
+        function update(){
+            const acid=_gs('cca-acid',a0),m=_gs('cca-metal',m0);
+            const conc=acid.startsWith('conc'),sulfur=acid.endsWith('H2SO4');
+            const passive=m==='Fe'&&conc&&!heated;
+            const needsHeat=conc&&(sulfur||m!=='Cu');
+            const row=needsHeat&&!heated?null:cases[acid][m];
+            heatButton.setAttribute('aria-pressed',String(heated));
+            heatButton.textContent=heated?'加热':'常温';
+            el('tube-t').textContent=m+' 与足量'+acids[acid]+'  '+(heated?'加热':'常温');
+            el('roles').style.display=row?'inline':'none';
+            if(!row){
+                el('source').textContent=el('gas-t').textContent=el('salt').textContent='';
+                el('reduced').setAttribute('width',0);
+                const label=passive?'铁表面钝化':needsHeat?'典型反应需加热':'通常无明显反应';
+                el('oxidation').textContent='反应现象';el('before').textContent=label;
+                el('reduction').textContent='气体';el('after').textContent='无明显气泡';
+                el('pass').textContent=passive?'钝化是化学变化':'不套用其他浓度下的反应式';
+                el('k1').textContent=label;el('k2').textContent='无明显气体逸出';
+                el('k3').textContent=passive?'浓酸有强氧化性':'核对酸的浓度';
+                el('eq').textContent=label;el('foot').textContent='此时不按持续产气反应计算';
+                el('stop').textContent=passive?'致密保护膜阻碍反应进一步进行。':
+                    needsHeat?'常温下观察不到典型产气反应。':'所列条件下不按放出气体的反应计算。';
+                return;
+            }
+            const [eq,state,gas,reduction,reduced,total,e]=row;
+            el('eq').textContent=eq;
+            el('k1').textContent=m+' 被氧化';el('k2').textContent='气体产物  '+gas;
+            el('k3').textContent=m==='C'?'浓酸表现强氧化性':gas==='H₂'?'氢离子被还原':'体现酸性和强氧化性';
+            el('oxidation').textContent='失电子，被氧化';el('before').textContent=m+' 从 0 升至 +'+state;
+            el('reduction').textContent='得电子，被还原';el('after').textContent=reduction;
+            el('source').textContent='已反应的酸中'+(sulfur?'硫':'氮')+'元素的去向';
+            el('reduced').setAttribute('width',524*reduced/total);
+            el('gas-t').textContent='被还原  '+reduced+' / '+total;
+            el('salt').textContent='保留在盐中  '+(total-reduced)+' / '+total;
+            el('pass').textContent='';
+            el('foot').textContent='按式中系数转移 '+e+' 个电子';
+            el('stop').textContent=gas==='NO'?'无色的一氧化氮遇空气会生成红棕色的二氧化氮。':
+                gas==='H₂'?'硫元素的价态不变。':m==='C'?'没有相应的盐生成。':'一部分酸中的中心元素被还原，另一部分保持原价态。';
+        }
+        _bs('cca-acid',update);_bs('cca-metal',update);
+        heatButton.addEventListener('click',()=>{heated=!heated;update();});
+        document.getElementById('cca-reset').addEventListener('click',()=>{_ss('cca-acid',a0);_ss('cca-metal',m0);heated=h0;update();});
+        update();
+        })();
+        """
     )
     return _doc(
         register="instrument",
-        title="浓硫酸与浓稀硝酸特性反应实验室",
-        subtitle="对比常温钝化、Cu/C/Fe 与浓稀酸产物差异及酸入水稀释安全规范",
+        title="单质与不同浓度的硫酸、硝酸",
+        subtitle="选择酸、单质与温度条件，对照还原产物，计算转移的电子数。",
         body_html=body,
         script_js=js,
     )

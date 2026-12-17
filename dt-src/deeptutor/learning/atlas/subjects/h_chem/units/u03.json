@@ -25,7 +25,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_atom_not_balanced",
+        "hc_na2o2_fe_al_stoich",
+        "hc_ox_state_assign_err",
         "hc_oxide_class_cross_err"
       ],
       "verifier_binding": {
@@ -34,8 +35,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":2.0,"species":"Al3+"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "3Fe + 4H2O(g) —高温→ Fe3O4 + 4H2",
+          "subtitle_zh": "数出生成一份四氧化三铁时失去的电子。水蒸气是反应物，为什么氢气后不再标气体符号？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -63,7 +67,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_feoh2_prep_ox_err",
-        "hc_atom_not_balanced"
+        "hc_na2o2_fe_al_stoich",
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -71,8 +76,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":2.0,"species":"Mg2+"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "4Fe(OH)2 + O2 + 2H2O → 4Fe(OH)3",
+          "bridge": "double",
+          "medium": "base",
+          "subtitle_zh": "氢氧化亚铁先呈白色，接触空气后逐渐变成红褐色。用两种铁的价态解释颜色变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -81,7 +91,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t01",
-      "name_zh": "必修必做实验 #2：无氧制备白色 $\\text{Fe(OH)}_2$ 沉淀的装置与防氧化设计",
+      "name_zh": "必修第一册实验活动 2　制备白色氢氧化亚铁沉淀及防止氧化的方法",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -100,7 +110,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_feoh2_prep_ox_err",
-        "hc_oxidant_reductant_swap"
+        "hc_na2o2_fe_al_stoich",
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -108,8 +119,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"O2-"}
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {
+          "ph": 8.3,
+          "oxidize_fe2": false,
+          "subtitle_zh": "图中保留亚铁离子只讨论沉淀。制取白色氢氧化亚铁时，还须排除会使它氧化的氧气。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -118,7 +133,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t02",
-      "name_zh": "必修必做实验 #2：$\\text{Fe}^{3+}$（$\\text{KSCN}$）与 $\\text{Fe}^{2+}$（铁氰化钾/酸性 $\\text{KMnO}_4$）检验",
+      "name_zh": "必修第一册实验活动 2　检验铁离子和亚铁离子并排除干扰",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 4,
@@ -140,7 +155,8 @@
       ],
       "misconception_codes": [
         "hc_fe2_fe3_test_mix",
-        "hc_ion_test_order_interfere"
+        "hc_ion_test_order_interfere",
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -148,8 +164,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Na+"}
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "fe3_oxid",
+          "subtitle_zh": "观察铁离子与硫氰酸根的显色。原液已含铁离子时，还能用加氧化剂后显红色来证明有亚铁离子吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -158,7 +178,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t02",
-      "name_zh": "必修必做实验 #2：“铁三角” $\\text{Fe}/\\text{Fe}^{2+}/\\text{Fe}^{3+}$ 相互转化及覆铜板刻蚀离子式",
+      "name_zh": "必修第一册实验活动 2　铁、亚铁离子与铁离子的相互转化及覆铜板的刻蚀",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -179,9 +199,9 @@
         "h_chem.m7.k2"
       ],
       "misconception_codes": [
+        "hc_oxidant_reductant_swap",
         "hc_fe2_fe3_test_mix",
-        "hc_charge_not_balanced",
-        "hc_redox_e_not_balanced"
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -189,8 +209,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":2.0,"species":"F-"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "2Fe³⁺ + Cu → 2Fe²⁺ + Cu²⁺",
+          "bridge": "single",
+          "subtitle_zh": "对照电子的移动方向，指出覆铜板刻蚀时哪种离子消耗、哪两种离子生成。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -220,6 +244,7 @@
       ],
       "misconception_codes": [
         "hc_fe2_fe3_test_mix",
+        "hc_oxidant_reductant_swap",
         "hc_ion_coexist_hidden_err"
       ],
       "verifier_binding": {
@@ -228,8 +253,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.0}
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "acid",
+          "subtitle_zh": "比较有无硝酸根时亚铁离子的稳定性。在待检液中加硝酸酸化，会不会改变原有的价态？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -260,7 +289,8 @@
       ],
       "misconception_codes": [
         "hc_na2o2_fe_al_stoich",
-        "hc_limiting_reagent_miss"
+        "hc_redox_e_not_balanced",
+        "hc_fe2_fe3_test_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -268,8 +298,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":5.0,"species":"Al3+"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "Fe + 2Fe³⁺ → 3Fe²⁺",
+          "bridge": "disprop",
+          "subtitle_zh": "铁能将酸溶氧化铁得到的铁离子还原。若有剩余铁粉，为什么不能直接按三价铁计算铁的总量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -278,7 +312,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t03",
-      "name_zh": "铝、氧化铝与氢氧化铝的两性本质及与强酸/强碱反应离子式",
+      "name_zh": "铝与强酸、强碱溶液的反应及氧化铝和氢氧化铝的两性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -300,7 +334,8 @@
       ],
       "misconception_codes": [
         "hc_al_amphoteric_curve_err",
-        "hc_charge_not_balanced"
+        "hc_na2o2_fe_al_stoich",
+        "hc_weak_electrolyte_split"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -309,7 +344,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":0.0,"species":"Mg2+"}
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 3.5,
+          "subtitle_zh": "从沉淀最多处继续加碱，观察曲线下降。氢氧化铝也能溶于酸，这两点怎样体现两性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -318,7 +358,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t03",
-      "name_zh": "实验室用 $\\text{Al}^{3+}+$ 氨水与 $[\\text{Al(OH)}_4]^-+\\text{CO}_2$ 制备 $\\text{Al(OH)}_3$",
+      "name_zh": "用氨水和铝盐溶液或用二氧化碳和四羟基合铝酸盐溶液制备 $\\ce{Al(OH)3}$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -339,7 +379,8 @@
       ],
       "misconception_codes": [
         "hc_al_amphoteric_curve_err",
-        "hc_weak_electrolyte_split"
+        "hc_weak_electrolyte_split",
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -348,7 +389,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":3.0,"species":"F-"}
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 3.0,
+          "subtitle_zh": "图中用强碱，过量时可使沉淀溶解。若改用氨水制备氢氧化铝，为什么更容易控制用量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -357,7 +403,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t03",
-      "name_zh": "$\\text{Al}^{3+}+\\text{NaOH}$ 互滴与 $\\text{Mg}^{2+}/\\text{Al}^{3+}$ 混合沉淀图像拐点计算",
+      "name_zh": "铝盐与氢氧化钠互滴及镁、铝离子混合液的沉淀曲线",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -379,8 +425,8 @@
       ],
       "misconception_codes": [
         "hc_al_amphoteric_curve_err",
-        "hc_na2o2_fe_al_stoich",
-        "hc_limiting_reagent_miss"
+        "hc_weak_electrolyte_split",
+        "hc_na2o2_fe_al_stoich"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -389,7 +435,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":3.0,"species":"Mg2+"}
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 4.0,
+          "subtitle_zh": "先找沉淀最多和恰好消失两处，再交换滴加顺序。若起始还含镁离子，过量碱中会剩下哪种沉淀？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -417,6 +468,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ox_state_assign_err",
         "hc_oxide_class_cross_err",
         "hc_al_amphoteric_curve_err"
       ],
@@ -426,8 +478,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":3.0,"species":"Al3+"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "hex",
+          "subtitle_zh": "六方密堆积可用来认识常温下钛原子的排列。比较纯金属和合金时还要考虑其他原子对滑移的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -455,8 +512,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_atom_not_balanced",
-        "hc_redox_e_not_balanced"
+        "hc_oxidant_reductant_swap",
+        "hc_oxide_class_cross_err",
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -464,8 +522,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":4.0,"species":"F-"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "2Al + Fe2O3 —高温→ Al2O3 + 2Fe",
+          "bridge": "single",
+          "subtitle_zh": "找出铝和铁的电子转移方向。铝热反应放出大量热，为什么开始时仍需要提供能量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -492,8 +554,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_atom_not_balanced",
-        "hc_oxide_class_cross_err"
+        "hc_oxide_class_cross_err",
+        "hc_ox_state_assign_err",
+        "hc_oxidant_reductant_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -501,8 +564,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":1.0,"species":"O2-"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "2Cu + O2 —加热→ 2CuO",
+          "subtitle_zh": "比较铜转化为黑色氧化铜前后的价态，再判断它与红色氧化亚铜的组成有何不同。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -541,8 +607,9 @@
         "h_chem.m4.k1"
       ],
       "misconception_codes": [
+        "hc_isotope_nuclide_mix",
         "hc_nuclide_mass_num_err",
-        "hc_isotope_nuclide_mix"
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -551,7 +618,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.0}
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Na+",
+          "subtitle_zh": "从核电荷数和电子数判断钠离子的电荷。要确定中子数，还必须知道哪个核素信息？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -581,7 +652,8 @@
       ],
       "misconception_codes": [
         "hc_nuclide_mass_num_err",
-        "hc_isotope_nuclide_mix"
+        "hc_isotope_nuclide_mix",
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -590,7 +662,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+"}
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Mg2+",
+          "subtitle_zh": "轮流选择图中五种离子，比较电子数和质子数。等电子微粒是否一定属于同一种元素？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
       "template_quality": "dedicated_verified"
     },
@@ -620,6 +698,7 @@
       ],
       "misconception_codes": [
         "hc_nuclide_mass_num_err",
+        "hc_isotope_nuclide_mix",
         "hc_oxide_class_cross_err"
       ],
       "verifier_binding": {
@@ -628,8 +707,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.08}
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {
+          "mode": "atom",
+          "z": 18,
+          "subtitle_zh": "观察氩原子的电子层数与最外层电子数，再把原子序数增加一。钾为什么进入下一周期？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -638,7 +721,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t06",
-      "name_zh": "必修必做实验 #5：同周期/同主族金属性与非金属性递变实验判据",
+      "name_zh": "必修第一册实验活动 3　比较同周期、同主族元素的金属性和非金属性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -659,7 +742,8 @@
       ],
       "misconception_codes": [
         "hc_nonmetal_acidity_err",
-        "hc_oxidant_reductant_swap"
+        "hc_nuclide_mass_num_err",
+        "hc_isotope_nuclide_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -668,7 +752,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":2.0,"species":"Na+"}
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 3.8,
+          "subtitle_zh": "从氢氧化铝能溶于过量强碱出发，比较钠、镁、铝的最高价氧化物对应水化物的碱性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -677,7 +766,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t06",
-      "name_zh": "原子半径与等电子层离子半径“三看”规则（序大径小）",
+      "name_zh": "同周期主族原子的半径变化与等电子离子的半径比较",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -698,7 +787,8 @@
       ],
       "misconception_codes": [
         "hc_periodic_radius_trend",
-        "hc_nuclide_mass_num_err"
+        "hc_nuclide_mass_num_err",
+        "hc_nonmetal_acidity_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -707,7 +797,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.0}
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Al3+",
+          "subtitle_zh": "五种离子的核外电子排布相同。由钠离子切到铝离子，核电荷增加时半径怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -716,7 +810,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t06",
-      "name_zh": "最高价氧化物水化物酸碱性与气态氢化物稳定性递变对比陷阱",
+      "name_zh": "由最高价氧化物对应水化物的酸碱性和简单氢化物的稳定性比较元素性质",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -737,6 +831,7 @@
       ],
       "misconception_codes": [
         "hc_nonmetal_acidity_err",
+        "hc_oxide_class_cross_err",
         "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
@@ -746,7 +841,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":3.0,"species":"O2-"}
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 4.5,
+          "subtitle_zh": "氢氧化铝可与强碱反应。用最高价氧化物对应水化物的性质比较元素时，为何要限定最高价？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -775,8 +875,9 @@
         "h_chem.m4.k2"
       ],
       "misconception_codes": [
+        "hc_periodic_radius_trend",
         "hc_nonmetal_acidity_err",
-        "hc_periodic_radius_trend"
+        "hc_isotope_nuclide_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -784,8 +885,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":0.0,"species":"F-"}
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {
+          "mode": "atom",
+          "z": 14,
+          "subtitle_zh": "读出硅的最外层电子数，联系它在周期表中的位置，再判断筛选半导体材料时还需测试哪些性能。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -794,7 +899,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t07",
-      "name_zh": "碱金属（Li→Cs）原子结构与与水/氧气反应剧烈程度及密度熔点递变",
+      "name_zh": "碱金属的原子结构、与水和氧气的反应及密度和熔点变化的例外",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -814,7 +919,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_periodic_radius_trend",
-        "hc_na2o2_fe_al_stoich"
+        "hc_na2o2_fe_al_stoich",
+        "hc_oxidant_reductant_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -822,8 +928,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":0.08,"species":"Mg2+"}
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {
+          "mode": "atom",
+          "z": 19,
+          "subtitle_zh": "依次查看锂、钠和钾。它们的最外层电子数相同，电子层数如何变化？能据此断定密度严格递增吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -832,7 +942,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t07",
-      "name_zh": "必修必做实验 #5：卤素（$\\text{Cl}_2/\\text{Br}_2/\\text{I}_2$）置换及 $\\text{CCl}_4$ 萃取验证氧化性递变",
+      "name_zh": "必修第一册实验活动 3　通过置换反应和萃取比较氯、溴、碘的氧化性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -851,6 +961,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_oxidant_reductant_swap",
         "hc_nonmetal_acidity_err",
         "hc_cl2_water_bleach_err"
       ],
@@ -860,8 +971,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":5.0,"species":"Mg2+"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "Br2 + 2I⁻ → 2Br⁻ + I2(aq)",
+          "subtitle_zh": "追踪溴与碘的化合价变化。若用有机溶剂萃取生成的碘，怎样把萃取现象与氧化反应区分开？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -888,8 +1002,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_nonmetal_acidity_err",
-        "hc_oxidant_reductant_swap"
+        "hc_ion_test_order_interfere",
+        "hc_oxidant_reductant_swap",
+        "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -897,8 +1012,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":4.5,"species":"O2-"}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "Cl2 + 2I⁻ → 2Cl⁻ + I2(aq)",
+          "bridge": "single",
+          "subtitle_zh": "若上一步剩余氯气，它也能使碘离子生成碘。观察到碘时，为什么不能直接断言氧化剂是溴？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -928,7 +1047,8 @@
       ],
       "misconception_codes": [
         "hc_lewis_bond_type_err",
-        "hc_electrolyte_self_ion"
+        "hc_ox_state_assign_err",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -936,8 +1056,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.08}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CH4",
+          "cell": "NaCl",
+          "subtitle_zh": "比较氯化钠晶体和甲烷分子的组成微粒。不同元素之间形成的键是否一定是离子键？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u10.nacl_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -967,7 +1094,8 @@
       ],
       "misconception_codes": [
         "hc_lewis_bond_type_err",
-        "hc_ox_state_assign_err"
+        "hc_periodic_radius_trend",
+        "hc_nuclide_mass_num_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -975,8 +1103,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.08}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CO2",
+          "subtitle_zh": "画出二氧化碳的电子式，再看两个成键方向。每个碳氧双键含有几对共用电子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1006,6 +1138,7 @@
       ],
       "misconception_codes": [
         "hc_lewis_bond_type_err",
+        "hc_ox_state_assign_err",
         "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
@@ -1014,8 +1147,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.16}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "subtitle_zh": "结合孤电子对数检查氮周围的电子数。若氨结合氢离子形成铵根，氮周围还有几对孤电子？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.vsepr_nh3_pyramidal"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1045,7 +1184,8 @@
       ],
       "misconception_codes": [
         "hc_hbond_stability_mix",
-        "hc_lewis_bond_type_err"
+        "hc_lewis_bond_type_err",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1053,8 +1193,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.16}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "dry_ice",
+          "subtitle_zh": "比较干冰中的分子间作用与分子内的碳氧键。干冰升华时需要克服的是哪一种？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1084,7 +1229,8 @@
       ],
       "misconception_codes": [
         "hc_hbond_stability_mix",
-        "hc_lewis_bond_type_err"
+        "hc_lewis_bond_type_err",
+        "hc_nonmetal_acidity_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1092,8 +1238,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.24}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "H2O",
+          "subtitle_zh": "氧原子上有两对孤电子。结合氢氧键的极性，解释水分子之间形成氢键的条件。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.vsepr_h2o_bent"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1124,6 +1276,7 @@
       ],
       "misconception_codes": [
         "hc_hbond_stability_mix",
+        "hc_lewis_bond_type_err",
         "hc_nonmetal_acidity_err"
       ],
       "verifier_binding": {
@@ -1132,8 +1285,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":0.0,"species":"O2-"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "cell": "diamond",
+          "subtitle_zh": "比较氨从液态变为气态和氨受热分解，两种变化分别涉及哪些作用力？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1164,7 +1322,8 @@
       ],
       "misconception_codes": [
         "hc_periodic_radius_trend",
-        "hc_lewis_bond_type_err"
+        "hc_lewis_bond_type_err",
+        "hc_nuclide_mass_num_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1173,7 +1332,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.16}
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "F-",
+          "subtitle_zh": "先用总电子数和电荷推算核电荷数，再用最外层电子数判断中性原子的常见成键数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1182,7 +1345,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u03",
       "topic_id": "h_chem.u03.t10",
-      "name_zh": "陌生多元素团簇/离子液体结构式反推短周期元素并综合判断性质",
+      "name_zh": "根据团簇和离子液体的结构推断短周期元素与物质性质",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1202,9 +1365,9 @@
         "h_chem.m4.k6"
       ],
       "misconception_codes": [
+        "hc_lewis_bond_type_err",
         "hc_periodic_radius_trend",
-        "hc_nonmetal_acidity_err",
-        "hc_lewis_bond_type_err"
+        "hc_nuclide_mass_num_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1212,8 +1375,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":4.5,"species":"F-"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "BF3",
+          "subtitle_zh": "对照三氟化硼的成键方向，清点中心原子周围的电子。八电子规则能否直接用于所有粒子？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sp_hybrid_180_120"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1244,7 +1413,8 @@
       ],
       "misconception_codes": [
         "hc_nuclide_mass_num_err",
-        "hc_hbond_stability_mix"
+        "hc_periodic_radius_trend",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1253,7 +1423,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Al3+"}
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "O2-",
+          "subtitle_zh": "从氧离子的电子总数反推元素，再选择另一种十电子离子，说明只给电子数为何不能唯一确定元素。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

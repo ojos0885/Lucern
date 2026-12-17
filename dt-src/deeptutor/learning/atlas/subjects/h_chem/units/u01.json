@@ -44,8 +44,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":1,"reagent":2,"title_zh":"树状分类法与交叉分类法及同素异形体辨析"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "crystal",
+          "mol": "CO2",
+          "cell": "diamond",
+          "subtitle_zh": "区分两种分类依据。金刚石按组成是单质，按结构是共价晶体。石墨与它互为同素异形体。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u10.diamond_crystal_cell"
       },
       "template_quality": "dedicated_verified"
     },
@@ -54,7 +61,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t01",
-      "name_zh": "分散系分类本质（$1\\text{–}100\\text{ nm}$）与丁达尔效应",
+      "name_zh": "按分散质粒子直径分类、胶体的粒径范围（约 1–100 nm）与丁达尔效应",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -73,6 +80,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_colloid_essence_err",
+        "hc_pure_mixture_allotrope_err",
         "hc_oxide_class_cross_err"
       ],
       "verifier_binding": {
@@ -82,7 +90,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":2,"reagent":1,"title_zh":"分散系分类本质（1–100 nm）与丁达尔效应"}
+        "default_params": {
+          "mode": "filter",
+          "step": 2,
+          "subtitle_zh": "看滤纸拦下了什么。粗盐中的泥沙能被截留，胶体粒子通常能通过普通滤纸。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -110,7 +122,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_colloid_essence_err",
-        "hc_oxide_class_cross_err"
+        "hc_oxide_class_cross_err",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -118,8 +131,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"purify","step":3,"reagent":3,"title_zh":"Fe(OH)₃ 胶体制备条件、聚沉与渗析提纯"}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "FeCl3+NaOH",
+          "drop_vol_ml": 0,
+          "subtitle_zh": "观察左图。铁盐遇强碱得到红褐色沉淀。制备氢氧化铁胶体时为何改用沸水？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -147,7 +164,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_oxide_class_cross_err",
-        "hc_colloid_essence_err"
+        "hc_colloid_essence_err",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -155,8 +173,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":2.0,"temp_cond":"stp"}
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 4.0,
+          "subtitle_zh": "铝的氧化物和氢氧化物都具有两性。比较氢氧化铝在适量和过量强碱中的存在形式。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -184,7 +207,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_oxide_class_cross_err",
-        "hc_atom_not_balanced"
+        "hc_atom_not_balanced",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -192,8 +216,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":2.5,"temp_cond":"non_stp"}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "infer",
+          "step": 4,
+          "subtitle_zh": "沿蓝色铜盐、蓝色氢氧化物、黑色氧化物这条路线，写出各步所需的试剂或条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -202,7 +230,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t02",
-      "name_zh": "同种元素不同类别物质“价—类”二维图初建",
+      "name_zh": "用价类二维图表示同种元素的不同物质及其转化",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -221,7 +249,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_oxide_class_cross_err",
-        "hc_atom_not_balanced"
+        "hc_atom_not_balanced",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -229,8 +258,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":3.0,"temp_cond":"liquid"}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "infer",
+          "step": 3,
+          "subtitle_zh": "给图中三种含铜物质分别标上铜的化合价。物质类别改变时，铜的价态发生变化了吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -270,7 +303,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":3.5,"temp_cond":"stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "alkali",
+          "subtitle_zh": "氢氧化钠溶于水提供自由移动的离子。氨水能导电，能据此把氨气也归为电解质吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -279,7 +316,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t03",
-      "name_zh": "强酸强碱盐在水溶液与熔融态的电离方程式书写",
+      "name_zh": "常见强酸、强碱和可溶性盐在水中的电离与熔融离子化合物的电离",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -299,8 +336,9 @@
         "h_chem.m2.k1"
       ],
       "misconception_codes": [
+        "hc_charge_not_balanced",
         "hc_electrolyte_self_ion",
-        "hc_charge_not_balanced"
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -309,7 +347,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":0.5,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "neutral",
+          "subtitle_zh": "从硝酸钠改看硫酸钾。写出它们在水中的电离方程式，核对正负电荷总数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -318,7 +360,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t03",
-      "name_zh": "酸式盐（$\\text{NaHSO}_4$ vs $\\text{NaHCO}_3$）水溶液与熔融态电离差异",
+      "name_zh": "硫酸氢钠在水中与熔融时的电离差异及碳酸氢钠的受热分解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -339,7 +381,8 @@
       ],
       "misconception_codes": [
         "hc_electrolyte_self_ion",
-        "hc_charge_not_balanced"
+        "hc_charge_not_balanced",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -348,7 +391,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":1.0,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "acid",
+          "subtitle_zh": "观察酸中的碳酸氢根。硫酸氢钠的水溶液能提供氢离子，熔融时阴离子主要是哪一种？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -378,7 +425,8 @@
       ],
       "misconception_codes": [
         "hc_electrolyte_self_ion",
-        "hc_weak_electrolyte_split"
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -386,8 +434,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":1.5,"temp_cond":"stp"}
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 4.75,
+          "subtitle_zh": "找到乙酸分子和乙酸根的等浓度点。弱酸的电离程度能单凭溶液的导电能力判断吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -396,7 +448,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t04",
-      "name_zh": "常见强弱酸碱盐及难溶物溶解性词典速记",
+      "name_zh": "常见电解质的强弱、溶解性及其对离子式拆写的影响",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -428,7 +480,8 @@
       ],
       "misconception_codes": [
         "hc_weak_electrolyte_split",
-        "hc_electrolyte_self_ion"
+        "hc_electrolyte_self_ion",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -437,7 +490,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":2.0,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "neutral",
+          "subtitle_zh": "在氯化银和硝酸钠之间作比较。微粒写成化学式还是离子，取决于它在题设中的存在形式。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -467,7 +524,8 @@
       ],
       "misconception_codes": [
         "hc_weak_electrolyte_split",
-        "hc_charge_not_balanced"
+        "hc_electrolyte_self_ion",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -475,8 +533,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":2.5,"temp_cond":"liquid"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "Ca(OH)2",
+          "temp_c": 20,
+          "solute_g": 5.0,
+          "subtitle_zh": "分清上层澄清石灰水和杯底未溶的固体。写离子式时，二者能一概拆成离子吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -506,6 +569,7 @@
       ],
       "misconception_codes": [
         "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced",
         "hc_atom_not_balanced"
       ],
       "verifier_binding": {
@@ -515,7 +579,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":3.0,"temp_cond":"stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "acid",
+          "subtitle_zh": "从生成水、气体或沉淀的例子中各选一组。写出离子方程式，再检查两侧净电荷。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -554,8 +622,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":3.5,"temp_cond":"non_stp"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 2,
+          "subtitle_zh": "镁离子带两个单位正电荷。氢氧根的系数既要使原子守恒，也要使净电荷守恒。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -564,7 +636,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t05",
-      "name_zh": "离子方程式正误高频陷阱（漏离子/比例错/强弱拆错）",
+      "name_zh": "从漏项、计量比和电解质拆写判断离子方程式的正误",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -595,7 +667,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":0.5,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "alkali",
+          "subtitle_zh": "比较铵根和铝离子遇足量强碱的情况，检查产物的写法是否符合碱的实际用量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -625,7 +701,8 @@
       ],
       "misconception_codes": [
         "hc_weak_electrolyte_split",
-        "hc_charge_not_balanced"
+        "hc_charge_not_balanced",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -633,8 +710,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":1.0,"temp_cond":"stp"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "sulfate_test",
+          "step": 3,
+          "subtitle_zh": "哪些易溶的钡盐和硫酸盐可以得到同一沉淀反应？再检查是否引入了其他参加反应的离子。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -664,6 +745,7 @@
       ],
       "misconception_codes": [
         "hc_acid_salt_ratio_err",
+        "hc_weak_electrolyte_split",
         "hc_charge_not_balanced"
       ],
       "verifier_binding": {
@@ -673,7 +755,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":1.5,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "alkali",
+          "subtitle_zh": "先写碳酸氢根消耗氢氧根的比例。再换成碳酸氢钙，注意同时生成的碳酸钙。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -703,8 +789,8 @@
       ],
       "misconception_codes": [
         "hc_acid_salt_ratio_err",
-        "hc_charge_not_balanced",
-        "hc_weak_electrolyte_split"
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -713,7 +799,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":2.0,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "neutral",
+          "subtitle_zh": "先看钙离子和碳酸根，再切到强碱环境看碳酸氢根。合并两步时由少量试剂限定计量比。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -722,7 +812,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t06",
-      "name_zh": "$\\text{Ba(OH)}_2$ 与 $\\text{NaHSO}_4/\\text{KAl(SO}_4)_2$ 呈中性或沉淀最大离子式",
+      "name_zh": "氢氧化钡与硫酸氢钠或明矾溶液反应时的用量和沉淀量",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -743,6 +833,7 @@
       ],
       "misconception_codes": [
         "hc_acid_salt_ratio_err",
+        "hc_weak_electrolyte_split",
         "hc_charge_not_balanced"
       ],
       "verifier_binding": {
@@ -751,8 +842,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":2.5,"temp_cond":"stp"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 1,
+          "subtitle_zh": "换用氢氧化钡时，每加入一份钡离子还会引入两份氢氧根。硫酸根沉淀完时是否恰好中和？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -782,7 +877,8 @@
       ],
       "misconception_codes": [
         "hc_ion_coexist_hidden_err",
-        "hc_weak_electrolyte_split"
+        "hc_weak_electrolyte_split",
+        "hc_acid_salt_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -791,7 +887,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":3.0,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "neutral",
+          "subtitle_zh": "逐行找出不能大量共存的离子，再换到酸性介质，比较沉淀、气体和弱电解质的生成。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -821,7 +921,8 @@
       ],
       "misconception_codes": [
         "hc_ion_coexist_hidden_err",
-        "hc_charge_not_balanced"
+        "hc_acid_salt_ratio_err",
+        "hc_weak_electrolyte_split"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -830,7 +931,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":3.5,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "acid",
+          "subtitle_zh": "比较酸和强碱两栏。铝能放出氢气这一条件能否唯一确定溶液的酸碱性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -860,8 +965,9 @@
         "h_chem.m2.k6"
       ],
       "misconception_codes": [
+        "hc_acid_salt_ratio_err",
         "hc_ion_coexist_hidden_err",
-        "hc_acid_salt_ratio_err"
+        "hc_weak_electrolyte_split"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -870,7 +976,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":0.5,"temp_cond":"stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "alkali",
+          "subtitle_zh": "将介质从强碱改为酸。碳酸氢根分别失去和结合氢离子，两种情况下都被消耗。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -911,7 +1021,8 @@
       ],
       "misconception_codes": [
         "hc_ox_state_assign_err",
-        "hc_oxide_class_cross_err"
+        "hc_oxide_class_cross_err",
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -920,7 +1031,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"4FeS2 + 11O2 = 2Fe2O3 + 8SO2","bridge":"double","medium":"neutral"}
+        "default_params": {
+          "equation": "4FeS2 + 11O2 —高温→ 2Fe2O3 + 8SO2",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "黄铁矿中铁为正二价，两个硫的平均价为负一价。铁与硫失去的电子要合计。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -950,7 +1066,8 @@
       ],
       "misconception_codes": [
         "hc_oxidant_reductant_swap",
-        "hc_ox_state_assign_err"
+        "hc_ox_state_assign_err",
+        "hc_oxide_class_cross_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -959,7 +1076,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"Zn + 2HCl = ZnCl2 + H2","bridge":"double","medium":"acid"}
+        "default_params": {
+          "equation": "Zn + 2HCl → ZnCl2 + H2↑",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "先圈出失电子的锌和得电子的氢元素，再分别找出氧化产物和还原产物。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -999,7 +1121,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2Al + Fe2O3 = Al2O3 + 2Fe","bridge":"single","medium":"neutral"}
+        "default_params": {
+          "equation": "2Al + Fe2O3 —高温→ Al2O3 + 2Fe",
+          "bridge": "single",
+          "medium": "neutral",
+          "subtitle_zh": "铝热反应中铝失电子。将单线桥切换成双线桥，比较箭头两端的元素。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1029,7 +1156,8 @@
       ],
       "misconception_codes": [
         "hc_oxidant_reductant_swap",
-        "hc_redox_e_not_balanced"
+        "hc_redox_e_not_balanced",
+        "hc_ox_state_assign_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1038,7 +1166,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"Cu + 4HNO3 = Cu(NO3)2 + 2NO2 + 2H2O","bridge":"double","medium":"acid"}
+        "default_params": {
+          "equation": "Cu + 4HNO3(浓) → Cu(NO3)2 + 2NO2↑ + 2H2O",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "区分结合铜离子的硝酸根和被还原的硝酸根。铜与浓硝酸反应主要生成二氧化氮。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1089,7 +1222,8 @@
       ],
       "misconception_codes": [
         "hc_oxidant_reductant_swap",
-        "hc_ox_state_assign_err"
+        "hc_redox_e_not_balanced",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1098,7 +1232,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"Cl2 + 2KBr = 2KCl + Br2","bridge":"double","medium":"neutral"}
+        "default_params": {
+          "equation": "Cl2 + 2KBr → 2KCl + Br2",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "图中氯气能氧化溴离子。在相同条件下，怎样比较氯气与溴的氧化性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1107,7 +1246,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t09",
-      "name_zh": "“强者优先”规律判定混合体系（如 $\\text{Fe}^{2+}/\\text{I}^-/\\text{Br}^-$）氧化还原先后",
+      "name_zh": "给定条件下亚铁离子、碘离子和溴离子被氧化的先后顺序",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1128,7 +1267,8 @@
       ],
       "misconception_codes": [
         "hc_oxidant_reductant_swap",
-        "hc_ion_coexist_hidden_err"
+        "hc_ion_coexist_hidden_err",
+        "hc_redox_e_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1137,7 +1277,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2FeI2 + 3Cl2 = 2FeCl3 + 2I2","bridge":"double","medium":"neutral"}
+        "default_params": {
+          "equation": "2FeI2 + 3Cl2 → 2FeCl3 + 2I2(aq)",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "在稀溶液中，碘离子先于亚铁离子被氧化。图中给出两者恰好都被氧化的总反应。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1167,9 +1312,9 @@
         "h_chem.m3.k5"
       ],
       "misconception_codes": [
+        "hc_redox_e_not_balanced",
         "hc_oxidant_reductant_swap",
-        "hc_charge_not_balanced",
-        "hc_redox_e_not_balanced"
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1178,7 +1323,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2FeBr2 + 3Cl2 = 2FeCl3 + 2Br2","bridge":"double","medium":"neutral","title_zh":"含定量通入（如 FeBr₂/FeI₂+Cl₂ 不同比例）分步离子方程式"}
+        "default_params": {
+          "equation": "2FeBr2 + 3Cl2 → 2FeCl3 + 2Br2",
+          "bridge": "double",
+          "medium": "neutral",
+          "subtitle_zh": "亚铁离子先于溴离子被氧化。总反应中，每两个亚铁离子和四个溴离子共失去六个电子。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1208,6 +1358,7 @@
       ],
       "misconception_codes": [
         "hc_redox_e_not_balanced",
+        "hc_charge_not_balanced",
         "hc_atom_not_balanced"
       ],
       "verifier_binding": {
@@ -1217,7 +1368,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"3Cu + 8HNO3 = 3Cu(NO3)2 + 2NO + 4H2O","bridge":"double","medium":"acid","title_zh":"化合价升降法（最小公倍数）配平常规氧化还原方程式"}
+        "default_params": {
+          "equation": "3Cu + 8HNO3(稀) → 3Cu(NO3)2 + 2NO↑ + 4H2O",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "先按铜升二价、氮降三价确定比例，再补齐形成硝酸铜所需的硝酸。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1257,7 +1413,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"KClO3 + 6HCl = KCl + 3Cl2 + 3H2O","bridge":"disprop","medium":"acid","title_zh":"歧化反应与归中反应电子转移单向计数与配平"}
+        "default_params": {
+          "equation": "Fe + 2FeCl3 → 3FeCl2",
+          "bridge": "disprop",
+          "medium": "neutral",
+          "subtitle_zh": "单质铁与三价铁反应生成二价铁。归中时失去和得到的电子只计一次。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1287,7 +1448,8 @@
       ],
       "misconception_codes": [
         "hc_redox_e_not_balanced",
-        "hc_atom_not_balanced"
+        "hc_oxidant_reductant_swap",
+        "hc_disprop_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1296,7 +1458,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"3Fe + 2O2 = Fe3O4","bridge":"single","medium":"neutral","title_zh":"电子守恒法快速求解多步连续氧化还原定量计算"}
+        "default_params": {
+          "equation": "3Fe + 2O2 —点燃→ Fe3O4",
+          "bridge": "single",
+          "medium": "neutral",
+          "subtitle_zh": "四氧化三铁中每个化学式单位含一个二价铁、两个三价铁，需合计三者的电子变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1305,7 +1472,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t10",
-      "name_zh": "陌生情境离子型氧化还原缺项（$\\text{H}^+/\\text{OH}^-/\\text{H}_2\\text{O}$）配平",
+      "name_zh": "根据酸碱介质补齐离子方程式中的氢离子、氢氧根离子和水",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1328,7 +1495,7 @@
       "misconception_codes": [
         "hc_redox_medium_pad_err",
         "hc_redox_e_not_balanced",
-        "hc_charge_not_balanced"
+        "hc_disprop_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1337,7 +1504,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_redox_stepper_v1",
-        "default_params": {"equation":"2MnO4- + 5H2O2 + 6H+ = 2Mn2+ + 5O2 + 8H2O","bridge":"double","medium":"acid","title_zh":"陌生情境离子型氧化还原缺项（H⁺/OH⁻/H₂O）配平"}
+        "default_params": {
+          "equation": "2MnO4⁻ + 5H2O2 + 6H⁺ → 2Mn²⁺ + 5O2↑ + 8H2O",
+          "bridge": "double",
+          "medium": "acid",
+          "subtitle_zh": "酸性高锰酸根与过氧化氢反应。比较锰的价态变化与过氧化氢失去的电子数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1346,7 +1518,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t11",
-      "name_zh": "兼顾氧化还原（$\\text{Fe}^{2+}/\\text{NO}_3^-/\\text{H}^+$、$\\text{MnO}_4^-/\\text{Cl}^-$、$\\text{ClO}^-/\\text{I}^-$）与络合的综合离子共存推断",
+      "name_zh": "综合氧化还原、配位反应和酸碱条件判断离子共存",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1368,7 +1540,8 @@
       ],
       "misconception_codes": [
         "hc_ion_coexist_hidden_err",
-        "hc_oxidant_reductant_swap"
+        "hc_redox_medium_pad_err",
+        "hc_acid_salt_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1377,7 +1550,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":3.0,"temp_cond":"stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "acid",
+          "subtitle_zh": "观察硝酸根对亚铁离子的影响，再选含铁离子的介质，区分氧化还原与配位作用。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1386,7 +1563,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u01",
       "topic_id": "h_chem.u01.t11",
-      "name_zh": "陌生酸碱介质中结合强弱先后顺序的多步氧化还原总离子方程式书写",
+      "name_zh": "根据酸碱介质和反应先后次序合并氧化还原反应的离子方程式",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1407,8 +1584,9 @@
         "h_chem.m2.k6"
       ],
       "misconception_codes": [
-        "hc_oxidant_reductant_swap",
-        "hc_redox_medium_pad_err"
+        "hc_redox_medium_pad_err",
+        "hc_ion_coexist_hidden_err",
+        "hc_oxidant_reductant_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1417,7 +1595,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":3.5,"temp_cond":"non_stp"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "fe3_oxid",
+          "subtitle_zh": "找到铁离子氧化碘离子的例子。合并半反应前先让得失电子数相等，再检查电荷。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1446,8 +1628,9 @@
         "h_chem.m2.k6"
       ],
       "misconception_codes": [
-        "hc_oxidant_reductant_swap",
-        "hc_charge_not_balanced"
+        "hc_ion_coexist_hidden_err",
+        "hc_redox_medium_pad_err",
+        "hc_acid_salt_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1456,7 +1639,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_ionic_coexist_mole_v1",
-        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":0.5,"temp_cond":"liquid"}
+        "default_params": {
+          "mode": "coexist",
+          "ph_env": "fe3_oxid",
+          "subtitle_zh": "将红色配合物与氧化碘离子产生的颜色变化分开。若再逐渐加碱，酸性减弱后还可能出现什么沉淀？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t01",
-      "name_zh": "紫色石蕊（酸红碱蓝中紫）与无色酚酞（酸中无色碱红）变色规律及“溶液使指示剂变色”规范主语",
+      "name_zh": "紫色石蕊与无色酚酞的变色范围及酚酞无色时的多种可能",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -26,7 +26,7 @@
       "misconception_codes": [
         "jc_indicator_acid_alkali_swap",
         "jc_co2_water_acid_direct",
-        "jc_obs_conclusion_as_phenom"
+        "jc_dissolve_heat_sign_swap"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -35,7 +35,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":5}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 17,
+          "subtitle_zh": "从右图碱液起点走过中和点。酚酞由红色变为无色后，溶液能否已经显酸性？换用石蕊能得到什么信息？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -44,7 +48,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t01",
-      "name_zh": "浓盐酸挥发性（瓶口白雾，敞口质量减/$w\\%$ 减）与浓硫酸吸水性/脱水性/强腐蚀性（敞口质量增/$w\\%$ 减）对比",
+      "name_zh": "浓盐酸挥发、浓硫酸吸水对质量和浓度的影响及浓硫酸的脱水性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -64,8 +68,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_conc_h2so4_dilute_order",
-        "jc_o2_burn_smoke_vs_fog",
-        "jc_dilute_solvent_not_solution"
+        "jc_dilute_solvent_not_solution",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -74,7 +78,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"FeCl3+NaOH","drop_vol_ml":10}
+        "default_params": {
+          "pair": "BaCl2+H2SO4",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "左边用硫酸，右边用盐酸。若将两种酸的浓溶液分别敞口放置，比较挥发或吸水对质量分数的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -83,7 +91,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t01",
-      "name_zh": "浓硫酸稀释“酸入水、沿器壁、慢倾倒、不断搅拌”安全规范及皮肤沾酸碱应急冲洗处置",
+      "name_zh": "稀释浓硫酸时的操作与防护及酸碱意外接触时的应急响应",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -103,7 +111,7 @@
       "misconception_codes": [
         "jc_conc_h2so4_dilute_order",
         "jc_dissolve_heat_sign_swap",
-        "jc_lab_apparatus_safety_err"
+        "jc_indicator_acid_alkali_swap"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -112,7 +120,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":15}
+        "default_params": {
+          "pair": "BaCl2+H2SO4",
+          "drop_vol_ml": 5,
+          "subtitle_zh": "图中用的是稀酸。回顾从浓硫酸配制稀硫酸时，液体的加入顺序和持续搅拌分别要避免什么风险？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -121,7 +133,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t02",
-      "name_zh": "pH 标度（0–14，pH<7 酸、=7 中、>7 碱；越靠两端酸碱性越强）及广泛 pH 试纸只读整数规则",
+      "name_zh": "$25^\\circ\\text{C}$ 下常见水溶液的酸碱性与 pH 的关系及广泛 pH 试纸的读数精度",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -139,8 +151,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_indicator_acid_alkali_swap",
         "jc_ph_paper_prewet",
-        "jc_indicator_acid_alkali_swap"
+        "jc_dilute_solvent_not_solution"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -149,7 +162,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":7}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 20,
+          "subtitle_zh": "右图对应 25 ℃。先从曲线上判断酸碱性，再想一想用广泛 pH 试纸能否读出图中的两位小数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -158,7 +175,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t02",
-      "name_zh": "pH 试纸标准操作（干燥玻璃棒蘸液滴试纸）及预先润湿对酸性（偏大）、碱性（偏小）、中性（不变）溶液的影响",
+      "name_zh": "pH 试纸的规范使用与预先润湿可能造成的稀释误差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -178,7 +195,7 @@
       "misconception_codes": [
         "jc_ph_paper_prewet",
         "jc_indicator_acid_alkali_swap",
-        "jc_lab_apparatus_safety_err"
+        "jc_dilute_solvent_not_solution"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -187,7 +204,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":10}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 30,
+          "subtitle_zh": "将右图终点附近的酸性样品滴到干燥的 pH 试纸上。若先用水润湿试纸，局部稀释可能让读数怎样偏移？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -196,7 +217,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t02",
-      "name_zh": "酸液/碱液加水无限稀释时 pH 趋近 7 但永不越过 7 的变化曲线及土壤改良、胃酸/蚊虫叮咬 pH 应用",
+      "name_zh": "$25^\\circ\\text{C}$ 下稀盐酸、氢氧化钠溶液加水时 pH 的变化与土壤酸碱性的调节",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -214,6 +235,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_indicator_acid_alkali_swap",
         "jc_ph_paper_prewet",
         "jc_dilute_solvent_not_solution"
       ],
@@ -224,7 +246,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":20}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 25,
+          "subtitle_zh": "比较右图的酸过量和碱过量两个位置。分别取样加水，pH 将从哪一侧接近 7？这和中和有何区别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -233,7 +259,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t03",
-      "name_zh": "稀盐酸与稀硫酸具有相似化学性质的微观本质（溶液中均解离出 $\\text{H}^+$）与个性差异（$\\text{Cl}^-$ vs $\\text{SO}_4^{2-}$）",
+      "name_zh": "从氢离子、氯离子和硫酸根看稀盐酸与稀硫酸的异同",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -253,6 +279,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_indicator_acid_alkali_swap",
+        "jc_metal_fe_fe3_in_acid",
         "jc_element_vs_atom_macro_micro"
       ],
       "verifier_binding": {
@@ -262,7 +289,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":10}
+        "default_params": {
+          "pair": "BaCl2+H2SO4",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "盐酸和硫酸都可提供氢离子。把左图的硫酸换成稀盐酸，还会出现同样的沉淀吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -271,7 +302,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t03",
-      "name_zh": "稀酸五条通性（指示剂/氢前金属/金属氧化物/碱/碳酸盐等）典型方程式与现象（氧化铁除锈得黄色 $\\text{Fe}^{3+}$ 液）",
+      "name_zh": "稀酸的共同性质、典型反应与实验现象",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -291,8 +322,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_fe_fe3_in_acid",
-        "jc_sol_uniform_colorless_err",
-        "jc_eq_atom_unbalanced"
+        "jc_indicator_acid_alkali_swap",
+        "jc_sol_uniform_colorless_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -301,7 +332,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":15}
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "比较两幅图，氢氧化钠与盐酸和硫酸铜反应时现象有何不同？没有沉淀能否说明没有发生反应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -310,7 +345,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t03",
-      "name_zh": "稀盐酸浸泡生锈铁钉的阶段现象（先铁锈溶解液变黄 $\\text{FeCl}_3$，酸过量后铁与酸反应冒气泡）解释",
+      "name_zh": "稀盐酸与铁锈及裸露铁的反应和黄色溶液、气泡等现象的解释",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -329,7 +364,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_fe_fe3_in_acid",
-        "jc_eq_missing_cond_arrow",
+        "jc_indicator_acid_alkali_swap",
         "jc_iron_rust_single_factor"
       ],
       "verifier_binding": {
@@ -338,8 +373,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":0}
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 2,
+          "subtitle_zh": "切换到足量稀盐酸。铁锈除去后若仍浸泡，为什么会出现气泡？比较铁锈和裸露铁生成的铁盐。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -348,7 +387,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t03",
-      "name_zh": "利用 $\\text{BaCl}_2$/$\\text{AgNO}_3$ 鉴别稀盐酸与稀硫酸（注意加稀硝酸排除干扰及避免用 $\\text{AgNO}_3$ 遇微溶 $\\text{Ag}_2\\text{SO}_4$ 误判）",
+      "name_zh": "用氯化钡溶液鉴别稀盐酸与稀硫酸并排除干扰",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
@@ -367,7 +406,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_obs_conclusion_as_phenom",
-        "jc_eq_missing_cond_arrow"
+        "jc_metal_fe_fe3_in_acid",
+        "jc_indicator_acid_alkali_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -376,7 +416,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"FeCl3+NaOH","drop_vol_ml":25}
+        "default_params": {
+          "pair": "BaCl2+H2SO4",
+          "drop_vol_ml": 10,
+          "subtitle_zh": "只在盐酸与硫酸之间选择。若加入氯化钡出现不溶于稀硝酸的白色沉淀，可以确定哪种酸？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -385,7 +429,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t04",
-      "name_zh": "$\\text{NaOH}$（烧碱/火碱/苛性钠，易潮解）与 $\\text{Ca(OH)}_2$（熟石灰/消石灰，微溶）俗名、制法（$\\text{CaO}+\\text{H}_2\\text{O}$）与用途",
+      "name_zh": "氢氧化钠、氢氧化钙的俗名、性质、制法与用途",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -404,8 +448,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_caoh2_cooling_precipitate",
         "jc_dissolve_heat_sign_swap",
+        "jc_caoh2_cooling_precipitate",
         "jc_sat_vs_concentrated_mix"
       ],
       "verifier_binding": {
@@ -414,8 +458,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":5}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "Ca(OH)2",
+          "temp_c": 20,
+          "solute_g": 5.0,
+          "subtitle_zh": "观察 100 g 水中实际溶解的氢氧化钙。熟石灰微溶，为什么澄清石灰水仍然显碱性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -424,7 +473,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t04",
-      "name_zh": "可溶性碱四条通性（微观本质均含 $\\text{OH}^-$：指示剂/非金属氧化物/酸/部分可溶盐）与典型方程式书写",
+      "name_zh": "从氢氧根离子认识可溶性碱的共同性质与典型反应",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -444,8 +493,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_missing_cond_arrow",
-        "jc_eq_atom_unbalanced",
-        "jc_formula_subscript_mix"
+        "jc_dissolve_heat_sign_swap",
+        "jc_eq_atom_unbalanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -454,7 +503,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":10}
+        "default_params": {
+          "pair": "FeCl3+NaOH",
+          "drop_vol_ml": 12,
+          "subtitle_zh": "两幅图都用了氢氧化钠。哪一个反应生成难溶的碱，哪一个反应生成水？写出反应式并核对系数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -463,7 +516,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t04",
-      "name_zh": "验证 $\\text{CO}_2$ 与 $\\text{NaOH}$ 无明显现象反应的“等体积水空白对照”压强实验（软塑料瓶/气球/喷泉/传感器）",
+      "name_zh": "以水作对照，用压强变化探究二氧化碳与氢氧化钠的反应",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 6,
@@ -482,6 +535,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_co2_alkali_pressure_proof",
+        "jc_dissolve_heat_sign_swap",
         "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
@@ -490,8 +544,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":15}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "观察为什么二氧化碳不适合用排水法收集。若用压强降低证明它与氢氧化钠反应，为什么还需要等体积水作对照？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -500,7 +558,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t04",
-      "name_zh": "验证 $\\text{CO}_2$ 与 $\\text{NaOH}$ 发生反应的另一条路径：检验新物质 $\\text{Na}_2\\text{CO}_3$ 生成（加足量稀酸冒泡或加 $\\text{CaCl}_2$ 产白沉）",
+      "name_zh": "用空白对照与碳酸盐检验证明二氧化碳和足量氢氧化钠发生反应",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
@@ -520,7 +578,7 @@
       "misconception_codes": [
         "jc_co2_alkali_pressure_proof",
         "jc_eq_missing_cond_arrow",
-        "jc_exp_control_var_missing"
+        "jc_dissolve_heat_sign_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -528,8 +586,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"FeCl3+NaOH","drop_vol_ml":20}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "澄清石灰水吸收二氧化碳会生成沉淀。换作足量氢氧化钠溶液，怎样用生成的碳酸盐作证据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -538,7 +599,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t05",
-      "name_zh": "中和反应严格定义（酸+碱→盐+水，必放热，排除 $\\text{CO}_2+\\text{NaOH}$、$\\text{CuO}+\\text{HCl}$）与微观实质（$\\text{H}^++\\text{OH}^-=\\text{H}_2\\text{O}$）",
+      "name_zh": "酸与碱的中和反应、放热现象及盐酸与氢氧化钠溶液反应的微观实质",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -559,7 +620,7 @@
       "misconception_codes": [
         "jc_neutralization_heat_vs_ph",
         "jc_dissolve_heat_sign_swap",
-        "jc_eq_atom_unbalanced"
+        "jc_ph_paper_prewet"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -568,7 +629,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":1}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "把右图调到酸和碱恰好完全反应的位置。此时溶液中的氢离子和氢氧根发生了什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -577,7 +642,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t05",
-      "name_zh": "借助酚酞指示剂（红变无色）证明稀盐酸与 $\\text{NaOH}$ 恰好/完全中和及反应后酸是否过量的验证",
+      "name_zh": "用酚酞判断滴定终点及进一步检验盐酸是否过量",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 6,
@@ -595,9 +660,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_neutralization_heat_vs_ph",
         "jc_indicator_acid_alkali_swap",
-        "jc_exp_control_var_missing"
+        "jc_neutralization_heat_vs_ph",
+        "jc_ph_paper_prewet"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -606,7 +671,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":2}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 16,
+          "subtitle_zh": "从中和点继续滴加盐酸。酚酞仍无色，怎样用另一项证据判断稀盐酸已经过量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -615,7 +684,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t05",
-      "name_zh": "酸碱中和 pH 变化曲线读图：由起点 pH 判滴加方向（酸入碱 vs 碱入酸）、等当点（$\\text{pH}=7$）及各点溶质成分",
+      "name_zh": "$25^\\circ\\text{C}$ 下稀盐酸与氢氧化钠溶液的 pH 曲线、恰好中和点及溶质变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -645,7 +714,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":3}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "比较滴入 14、15 和 16 mL 稀盐酸时的 pH。分别列出溶液中存在的溶质。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -654,7 +727,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t05",
-      "name_zh": "中和反应温度曲线（最高点即恰好完全反应）与电导率变化曲线（$\\text{Ba(OH)}_2+\\text{H}_2\\text{SO}_4$ 降至近零后回升）联读",
+      "name_zh": "估计中和点时温度峰值的局限与氢氧化钡和硫酸反应中的电导率变化",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -684,8 +757,9 @@
       ],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_neutralization_heat_vs_ph",
         "jc_ph_curve_add_order_swap",
-        "jc_neutralization_heat_vs_ph"
+        "jc_dissolve_heat_sign_swap"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -694,7 +768,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":25}
+        "default_params": {
+          "pair": "BaCl2+H2SO4",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "左图会生成沉淀，右图会发生中和。若改用氢氧化钡与稀硫酸，为什么可以用导电性变化辅助判断反应进程？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -703,7 +781,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t06",
-      "name_zh": "常见盐（$\\text{NaCl}$ 食盐、$\\text{Na}_2\\text{CO}_3$ 纯碱/苏打、$\\text{NaHCO}_3$ 小苏打、$\\text{CaCO}_3$ 石灰石）俗名、用途与“纯碱是盐非碱”辨析",
+      "name_zh": "食盐和石灰石的主要成分、纯碱与小苏打的化学式及常见盐的用途",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -722,7 +800,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_carbonate_bicarbonate_mix",
-        "jc_indicator_acid_alkali_swap",
+        "jc_eq_elem_infer_oxygen_miss",
         "jc_formula_subscript_mix"
       ],
       "verifier_binding": {
@@ -731,8 +809,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":20}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "将石灰石的主要成分与食盐、纯碱、小苏打的化学式逐一比较。哪些盐含有相同的金属元素？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -741,7 +822,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t06",
-      "name_zh": "碳酸盐与碳酸氢盐的共性检验（加稀盐酸产生能使澄清石灰水变浑浊的气体）与 $\\text{Na}_2\\text{CO}_3$ 的四类典型反应",
+      "name_zh": "检验碳酸盐、碳酸氢盐的共同方法与碳酸钠的典型反应",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -761,7 +842,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_carbonate_bicarbonate_mix",
-        "jc_eq_missing_cond_arrow"
+        "jc_eq_missing_cond_arrow",
+        "jc_co_vs_co2_limewater"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -769,8 +851,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":25}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 1,
+          "subtitle_zh": "找出反应时逸出的气体。若将碳酸钠改为碳酸氢钠，能否仅凭气体使石灰水变浑浊来区分二者？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -779,7 +866,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t06",
-      "name_zh": "$\\text{Na}_2\\text{CO}_3$ 与 $\\text{NaHCO}_3$ 鉴别（热稳定性加热产 $\\text{CO}_2$、与 $\\text{CaCl}_2$ 沉淀对比、等质与酸产气速率）",
+      "name_zh": "用固体受热时的现象鉴别碳酸钠与碳酸氢钠并比较等质量样品完全反应的产气量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -798,8 +885,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_carbonate_bicarbonate_mix",
-        "jc_eq_atom_unbalanced",
-        "jc_eq_missing_cond_arrow"
+        "jc_co_vs_co2_limewater",
+        "jc_eq_elem_infer_oxygen_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -807,8 +894,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":4}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 1,
+          "subtitle_zh": "比较等质量纯碱和小苏打分别与足量盐酸反应时生成的二氧化碳质量。若改用加热法鉴别，哪种固体易分解？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -817,7 +909,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t07",
-      "name_zh": "初中酸碱盐溶解性口诀（钾钠铵硝全溶、盐酸不溶银、硫酸不溶钡、碱溶钾钠钡钙微、碳酸只溶钾钠铵）与八大沉淀色/溶酸性",
+      "name_zh": "结合溶解性表判断常见酸、碱、盐的溶解性及沉淀的颜色与溶酸性",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 9,
@@ -847,7 +939,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":30}
+        "default_params": {
+          "pair": "BaCl2+H2SO4",
+          "drop_vol_ml": 30,
+          "subtitle_zh": "轮流选择四组试剂，记录有无沉淀、沉淀颜色和能否溶于常见稀酸。只看颜色能否认出所有白色沉淀？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -856,7 +952,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t07",
-      "name_zh": "复分解反应定义（双交换价不变）、三驱动条件（生成沉淀/气体/水）及“碱+盐、盐+盐须反应物均可溶”硬前提",
+      "name_zh": "复分解反应的判断依据与反应物的溶解性及生成物的关系",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -885,7 +981,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":0}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 8,
+          "subtitle_zh": "观察左图的两种可溶性盐。交换成分后，能否生成沉淀、气体或水？再换一组有明显现象的试剂比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -894,7 +994,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t07",
-      "name_zh": "判断任意两种酸碱盐能否发生复分解并完整写出带 `↑/↓` 的配平方程式（含 $\\text{Cu(OH)}_2+\\text{H}_2\\text{SO}_4$ 难溶碱溶酸特例）",
+      "name_zh": "常见酸、碱、盐发生复分解反应的方程式与难溶碱和酸反应的实例",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -915,7 +1015,7 @@
       "misconception_codes": [
         "jc_double_disp_no_driving",
         "jc_eq_missing_cond_arrow",
-        "jc_eq_atom_unbalanced"
+        "jc_salt_precipitate_color_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -924,7 +1024,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":1}
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 10,
+          "subtitle_zh": "先写出左图生成蓝色沉淀的方程式，再分析分离出的沉淀能否与稀盐酸反应。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -933,7 +1037,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t08",
-      "name_zh": "初中水溶液中离子大量共存判定（识别能生成沉淀、气体、水的 12 对互斥离子对）",
+      "name_zh": "根据能否生成沉淀、气体或水判断常见离子能否大量共存",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -952,8 +1056,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_ion_coexist_hidden_jchem",
-        "jc_salt_precipitate_color_err",
-        "jc_sol_uniform_colorless_err"
+        "jc_double_disp_no_driving",
+        "jc_salt_precipitate_color_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -962,7 +1066,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":20}
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 20,
+          "subtitle_zh": "对比左图中的四种离子与右图酸碱反应中相互消耗的离子。为什么有些离子能大量共存，有些不能？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -991,8 +1099,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_ion_coexist_hidden_jchem",
-        "jc_sol_uniform_colorless_err",
-        "jc_indicator_acid_alkali_swap"
+        "jc_salt_precipitate_color_err",
+        "jc_double_disp_no_driving"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1001,7 +1109,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":13}
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 5,
+          "subtitle_zh": "右图在当前点呈碱性。若题目还要求溶液无色，左图中的铜离子会受到哪两条限制？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1010,7 +1122,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t08",
-      "name_zh": "混合溶液中复分解反应先后顺序（酸碱中和优先于酸与盐/碱与盐沉淀，如向 $\\text{HCl}+\\text{CaCl}_2$ 滴 $\\text{Na}_2\\text{CO}_3$ 先气后沉）",
+      "name_zh": "向盐酸和氯化钙的混合溶液中逐滴加入碳酸钠溶液时气体和沉淀出现的顺序",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1029,9 +1141,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_ion_coexist_hidden_jchem",
-        "jc_neutralization_heat_vs_ph",
-        "jc_ph_curve_add_order_swap"
+        "jc_double_disp_no_driving",
+        "jc_salt_precipitate_color_err",
+        "jc_ion_coexist_hidden_jchem"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1039,8 +1151,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":7}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "碳酸钙是难溶物。若同时有盐酸和氯化钙，逐滴加入碳酸钠时，为什么先看到气体而非持续存在的沉淀？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1049,7 +1164,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t09",
-      "name_zh": "$\\text{NaOH}$ 敞口吸收 $\\text{CO}_2$ 变质原理及检验是否变质三类试剂（足量稀酸、$\\text{Ca(OH)}_2$、$\\text{CaCl}_2$）",
+      "name_zh": "氢氧化钠吸收二氧化碳的原理与变质的检验",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1069,6 +1184,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_alkali_deterioration_test",
+        "jc_indicator_acid_alkali_swap",
         "jc_carbonate_bicarbonate_mix"
       ],
       "verifier_binding": {
@@ -1078,7 +1194,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":1,"reagent":3}
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 1,
+          "subtitle_zh": "氢氧化钠吸收空气中的二氧化碳后可能含有碳酸钠。若检验时加酸太少，为什么可能看不到气泡？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1087,7 +1208,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t09",
-      "name_zh": "检验 $\\text{NaOH}$ 部分变质还是完全变质规范两步法（先加过量中性 $\\text{CaCl}_2/\\text{BaCl}_2$ 除尽 $\\text{CO}_3^{2-}$，静置取上清液滴酚酞；严禁加 $\\text{Ca(OH)}_2$）",
+      "name_zh": "先除尽碳酸根，再判断氢氧化钠是部分还是完全变质",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1106,8 +1227,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_alkali_deterioration_test",
-        "jc_neutralization_heat_vs_ph",
-        "jc_indicator_acid_alkali_swap"
+        "jc_indicator_acid_alkali_swap",
+        "jc_carbonate_bicarbonate_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1116,7 +1237,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":4,"reagent":2}
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 2,
+          "subtitle_zh": "看碳酸钠与可溶性钡盐反应的结果。检验剩余氢氧化钠时，应先除去碳酸根，为什么不能用石灰水？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1125,7 +1251,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t09",
-      "name_zh": "生石灰（$\\text{CaO}$）干燥剂变质（$\\text{CaO}\\to\\text{Ca(OH)}_2\\to\\text{CaCO}_3$）遇水放热+酚酞+稀盐酸组合探究",
+      "name_zh": "生石灰吸水、碳酸化的过程及用放热、指示剂和稀盐酸检验的局限",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1146,7 +1272,7 @@
       "misconception_codes": [
         "jc_alkali_deterioration_test",
         "jc_dissolve_heat_sign_swap",
-        "jc_carbonate_bicarbonate_mix"
+        "jc_indicator_acid_alkali_swap"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1154,8 +1280,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"生石灰（CaO）干燥剂变质（CaO→Ca(OH)₂→CaCO₃）遇水放热+酚酞+稀盐酸组合探究"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "从图中找到碳酸钙。分析久置生石灰时，观察到加酸有气泡能够证明什么，又不能证明什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1164,7 +1293,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t10",
-      "name_zh": "氮肥、磷肥、钾肥、复合肥的化学式快速识别（看 N/P/K 元素）与典型缺素农作物症状",
+      "name_zh": "从化学式识别氮肥、磷肥、钾肥和复合肥及常见缺素症状",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -1183,8 +1312,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_fertilizer_nh4_alkali_mix",
-        "jc_formula_subscript_mix",
-        "jc_element_vs_atom_macro_micro"
+        "jc_formula_mass_frac_100",
+        "jc_formula_subscript_mix"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1192,8 +1321,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":3,"reagent":2,"title_zh":"氮肥、磷肥、钾肥、复合肥的化学式快速识别（看 N/P/K 元素）与典型缺素农作物症状"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 20,
+          "solute_g": 15.0,
+          "subtitle_zh": "仔细读硝酸钾的化学式。它能提供氮、磷、钾中的哪两种营养元素？据此判断肥料类别。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1202,7 +1336,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t10",
-      "name_zh": "铵态氮肥（$\\text{NH}_4^+$）与熟石灰研磨闻刺激性氨味检验法及严禁与碱性肥料混用的原因",
+      "name_zh": "铵态氮肥与碱作用后用湿润的红色石蕊试纸检验氨及避免与碱性肥料混用的原因",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1222,6 +1356,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_fertilizer_nh4_alkali_mix",
+        "jc_formula_mass_frac_100",
         "jc_eq_missing_cond_arrow"
       ],
       "verifier_binding": {
@@ -1230,8 +1365,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":2,"reagent":3}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "cation_sep",
+          "step": 3,
+          "subtitle_zh": "铵态氮肥遇碱可能放出氨气。从湿润红色石蕊试纸的变化解释为什么铵态氮肥不宜与碱性肥料混用。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1240,7 +1379,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u09",
       "topic_id": "j_chem.u09.t10",
-      "name_zh": "常见化肥（尿素、碳铵、磷矿粉、氯化钾、硝酸铵）一步物理外观+加熟石灰鉴别与含氮纯度对比",
+      "name_zh": "综合外观、溶解性与铵根检验鉴别常见化肥及比较含氮量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1259,8 +1398,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_formula_mass_frac_100",
         "jc_fertilizer_nh4_alkali_mix",
-        "jc_formula_mass_frac_100"
+        "jc_obs_conclusion_as_phenom"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1268,8 +1408,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":1,"reagent":2}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "cation_sep",
+          "step": 1,
+          "subtitle_zh": "先看取样方法，再切换到铵根检验。若候选肥料中有两种都含铵根，只靠这一个现象能否唯一确定名称？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

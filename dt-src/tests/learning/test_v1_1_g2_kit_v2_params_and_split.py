@@ -588,7 +588,7 @@ def test_sibling_sub_kcs_node_v8_dom_uniqueness() -> None:
     sibling_pairs = (
         ("j_math.u04.t06.s1", "j_math.u04.t06.s2"),
         ("u_linalg.u06.t01.s2", "u_linalg.u06.t01.s3"),
-        ("h_chem.u05.t02.s1", "h_chem.u05.t02.s2"),
+        ("h_chem.u05.t01.s1", "h_chem.u05.t01.s2"),
         ("u_calc.u02.t01.s2", "u_calc.u02.t01.s3"),
         ("u_prob.u02.t05.s1", "u_prob.u02.t05.s2"),
         ("h_math.u13.t04.s2", "h_math.u13.t04.s3"),

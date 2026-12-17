@@ -44,8 +44,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":2,"reagent":1}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 4,
+          "subtitle_zh": "蒸馏时水先汽化再液化，变化前后还是水。把它和电解水对照，哪一个过程产生了新物质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -54,7 +59,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t01",
-      "name_zh": "日常与古诗词情境中物理/化学变化的快速判别",
+      "name_zh": "辨认日常生活和古诗词中的物理变化与化学变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -82,8 +87,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":2,"reagent":2}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "看碳酸钙受热分解。诗句中把石灰石从山里开采出来和用烈火煅烧石灰石，判断依据有什么不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -92,7 +100,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t01",
-      "name_zh": "发光发热、变色、气体与爆炸现象的化学/物理反例辨析",
+      "name_zh": "识别发光、发热、变色或产生气体的现象并寻找新物质生成的证据",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -120,8 +128,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 60,
+          "solute_g": 80.0,
+          "subtitle_zh": "从热溶液降温析出晶体，和两种溶液混合后发生反应生成沉淀，都会出现固体。如何区分这两种变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -149,7 +162,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_prop_vs_change_mix",
-        "jc_phys_vs_chem_change"
+        "jc_phys_vs_chem_change",
+        "jc_change_phenom_as_proof"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -157,8 +171,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":2,"reagent":3}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 1,
+          "subtitle_zh": "比较“甲烷能燃烧”和“甲烷正在燃烧”。哪句话表述的是性质，哪句话描述的是变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -195,8 +215,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":1,"reagent":3}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 3,
+          "subtitle_zh": "活性炭能吸附一些有色、有异味的物质。根据这个性质解释净水器为什么常用活性炭。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -233,8 +258,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":2}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "排水收集氧气利用了什么物理性质？氧气可以支持燃烧，这又属于哪类性质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -262,8 +291,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_obs_conclusion_as_phenom",
-        "jc_exp_control_var_missing",
-        "jc_phys_vs_chem_change"
+        "jc_change_phenom_as_proof",
+        "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -271,8 +300,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":3,"reagent":2}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 10.0,
+          "subtitle_zh": "图中食盐在水里逐渐看不见。若把石蜡放入水中，它浮在水面和它不溶于水分别说明什么性质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -300,6 +334,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_obs_conclusion_as_phenom",
+        "jc_change_phenom_as_proof",
         "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
@@ -308,8 +343,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":4,"reagent":3}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "看二氧化碳通入澄清石灰水后的变化。把看到的现象与推测的气体名称分开，蜡烛燃烧生成水要另用什么证据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -318,7 +356,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t03",
-      "name_zh": "熄灭蜡烛瞬间“白烟”成分（石蜡固体小颗粒）的验证方案设计",
+      "name_zh": "蜡烛熄灭后白烟中石蜡微粒的来源与证据",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -336,8 +374,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_change_phenom_as_proof",
         "jc_obs_conclusion_as_phenom",
-        "jc_exp_control_var_missing",
         "jc_phys_vs_chem_change"
       ],
       "verifier_binding": {
@@ -346,8 +384,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":3,"reagent":3}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 4,
+          "subtitle_zh": "把水蒸气遇冷凝结的过程迁移到石蜡蒸气。蜡烛熄灭后的白烟和看不见的气态石蜡有什么区别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -356,7 +399,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t04",
-      "name_zh": "初中常见反应、加热、计量与夹持仪器的名称与书写规范",
+      "name_zh": "识别反应、加热、计量与夹持仪器及其用途",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -373,7 +416,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_lab_apparatus_safety_err",
-        "jc_reagent_take_contaminate"
+        "jc_reagent_take_contaminate",
+        "jc_obs_conclusion_as_phenom"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -382,7 +426,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":1,"reagent":1}
+        "default_params": {
+          "mode": "filter",
+          "step": 2,
+          "subtitle_zh": "指出漏斗、烧杯和玻璃棒。换到蒸发这一步，玻璃棒的作用发生了什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -391,7 +439,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t04",
-      "name_zh": "可直接加热、垫陶土网（旧称石棉网）加热与不可加热仪器的分类及安全规则",
+      "name_zh": "可直接加热、需垫陶土网加热和不能加热的仪器及使用安全",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -410,7 +458,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_heating_tube_angle_err",
-        "jc_lab_apparatus_safety_err"
+        "jc_lab_apparatus_safety_err",
+        "jc_reagent_take_contaminate"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -419,7 +468,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":3,"reagent":1}
+        "default_params": {
+          "mode": "filter",
+          "step": 3,
+          "subtitle_zh": "蒸发皿能直接加热。把它和烧杯、量筒比较，哪些仪器需要垫陶土网，哪些不能用来加热？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -428,7 +481,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t04",
-      "name_zh": "实验室试剂取用“三不”原则、废液处理与酒精灯失火应急处置",
+      "name_zh": "药品取用、废液处理与酒精灯失火时的处置",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -447,8 +500,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_lab_apparatus_safety_err",
-        "jc_heating_tube_angle_err",
-        "jc_reagent_take_contaminate"
+        "jc_reagent_take_contaminate",
+        "jc_heating_tube_angle_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -456,8 +509,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":1}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "long_in",
+          "subtitle_zh": "找出装置中的酒精灯。回顾取用试剂和灯火意外的处置原则，为什么实验剩余物不能随意倒回原瓶？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -466,7 +523,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t05",
-      "name_zh": "块状与粉末状固体药品取用操作（一横二放三慢竖 / 一斜二送三直立）",
+      "name_zh": "向试管中加入块状与粉末状固体的操作及原因",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -484,8 +541,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_reagent_take_contaminate",
         "jc_lab_apparatus_safety_err",
-        "jc_reagent_take_contaminate"
+        "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -494,7 +552,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"long_in"}
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "假设左侧装入块状石灰石。怎样让固体沿器壁缓慢滑下？若换成粉末，应选择什么取用工具？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -503,7 +565,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t05",
-      "name_zh": "倾倒液体（瓶塞倒放/标签向手心）与胶头滴管悬空竖直滴加规范",
+      "name_zh": "倾倒液体、使用胶头滴管与防止试剂污染",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -522,7 +584,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_reagent_take_contaminate",
-        "jc_lab_apparatus_safety_err"
+        "jc_lab_apparatus_safety_err",
+        "jc_obs_conclusion_as_phenom"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -531,7 +594,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"CO2","ub_in":"short_in"}
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "对照左侧的液体加入口。倾倒液体和用胶头滴管滴加液体时，瓶塞、标签和滴管各应怎样放置？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -540,7 +607,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t05",
-      "name_zh": "量筒选型与俯视/仰视读数偏差及实际量取液体体积偏差反向辨析",
+      "name_zh": "量筒选用及俯视、仰视对读数和实际取液量的影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 5,
@@ -560,7 +627,7 @@
       "misconception_codes": [
         "jc_cylinder_read_inverted",
         "jc_quant_ratio_unit_err",
-        "jc_lab_apparatus_safety_err"
+        "jc_reagent_take_contaminate"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -568,8 +635,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"H2","ub_in":"water_short_in"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "将图中进水量看成量筒里的水量。读取已有液体和按指定刻度量取液体时，俯视造成的偏差方向相同吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -578,7 +651,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t05",
-      "name_zh": "先仰视后俯视双次读数量筒倒出液体实际体积的定量核算",
+      "name_zh": "根据倒液前后两次量筒读数分析倒出体积的误差",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 5,
@@ -598,7 +671,7 @@
       "misconception_codes": [
         "jc_cylinder_read_inverted",
         "jc_quant_ratio_unit_err",
-        "jc_lab_apparatus_safety_err"
+        "jc_reagent_take_contaminate"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -606,8 +679,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"NH3","ub_in":"long_in"}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 5,
+          "subtitle_zh": "假设用量筒量出与图中氢气等体积的水。倒水前仰视，倒水后俯视，两个读数的差会比实际倒出量大还是小？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -616,7 +693,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t06",
-      "name_zh": "托盘天平“左物右码”、游码读数与腐蚀/潮解药品称量容器选择",
+      "name_zh": "托盘天平的使用、游码读数与称量容器的选择",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -646,8 +723,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_balance_left_right_swap",
-        "jc_lab_apparatus_safety_err",
-        "jc_quant_ratio_unit_err"
+        "jc_quant_ratio_unit_err",
+        "jc_lab_apparatus_safety_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -655,8 +732,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"short_in"}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "filter",
+          "step": 1,
+          "subtitle_zh": "在称粗盐前检查天平是否平衡。药品和砝码应各放在哪一盘？容易潮解的固体应该放在什么容器中称量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -684,7 +765,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_balance_left_right_swap",
-        "jc_quant_ratio_unit_err"
+        "jc_quant_ratio_unit_err",
+        "jc_lab_apparatus_safety_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -692,8 +774,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"CO2","ub_in":"water_short_in"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 12.5,
+          "subtitle_zh": "把图中的 12.5 g 当作天平读数。砝码为 10 g、游码为 2.5 g，若把物体与砝码放反，实际称了多少克？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -730,8 +817,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"H2","ub_in":"long_in"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 15.0,
+          "subtitle_zh": "要称取图中质量的食盐，先调好砝码和游码。若指针偏向放食盐的左盘，应该增加还是减少食盐？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -759,7 +851,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_heating_tube_angle_err",
-        "jc_lab_apparatus_safety_err"
+        "jc_lab_apparatus_safety_err",
+        "jc_reagent_take_contaminate"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -768,7 +861,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"NH3","ub_in":"short_in"}
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "long_in",
+          "subtitle_zh": "观察固体加热时的试管口。若给液体加热，试管口方向、液体用量和酒精灯火焰部位各有何要求？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -777,7 +874,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t07",
-      "name_zh": "装置气密性检验（手握微热气泡水柱法与长颈漏斗液封注水法）",
+      "name_zh": "通过气泡、水柱和液面差检查装置气密性",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 7,
@@ -796,8 +893,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_airtight_check_no_seal",
-        "jc_lab_apparatus_safety_err",
-        "jc_obs_conclusion_as_phenom"
+        "jc_heating_tube_angle_err",
+        "jc_reagent_take_contaminate"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -806,7 +903,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"water_short_in"}
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "先不装药品。把导管末端浸入水中并用手握住试管，依次说明气泡和水柱各在什么时候出现。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -815,7 +916,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u01",
       "topic_id": "j_chem.u01.t07",
-      "name_zh": "复杂连体装置（双孔塞/注射器推拉法）气密性检验方案设计与玻璃仪器洗净判据",
+      "name_zh": "设计组合装置的气密性检查方案与判断玻璃仪器是否洗净",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -834,8 +935,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_airtight_check_no_seal",
-        "jc_lab_apparatus_safety_err",
-        "jc_obs_conclusion_as_phenom"
+        "jc_heating_tube_angle_err",
+        "jc_reagent_take_contaminate"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -844,7 +945,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"CO2","ub_in":"long_in"}
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "沿导管找到与外界相通的各处。若用注射器检查气密性，改变压强前必须让哪些开口暂时封闭？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

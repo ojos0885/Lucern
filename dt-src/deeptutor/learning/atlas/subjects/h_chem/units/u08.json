@@ -49,7 +49,8 @@
       ],
       "misconception_codes": [
         "hc_salt_bridge_dir_err",
-        "hc_electron_in_solution_err"
+        "hc_electron_in_solution_err",
+        "hc_electrochem_pole_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -58,7 +59,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"salt_bridge","medium":"acid"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "看锌片周围哪种阳离子不断增加，再判断盐桥的阴离子移向哪一侧。两种电解质溶液分开有什么好处？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -67,7 +71,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t01",
-      "name_zh": "陌生氧化还原总反应拆写为双液原电池正负极半反应（含介质补项）",
+      "name_zh": "按介质拆写双液原电池的正负极反应并核对总反应",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -92,8 +96,8 @@
       ],
       "misconception_codes": [
         "hc_electrochem_pole_swap",
-        "hc_redox_medium_pad_err",
-        "hc_charge_not_balanced"
+        "hc_salt_bridge_dir_err",
+        "hc_redox_medium_pad_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -102,7 +106,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","medium":"acid"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "acid",
+          "subtitle_zh": "先遮住两极反应式。由总反应和酸性介质分别写出两式，再比较两边需要乘的系数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -111,7 +119,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t01",
-      "name_zh": "非活泼电极体系（如 $\\text{Al-Mg-NaOH}$、$\\text{Fe-Cu-浓HNO}_3$）反常正负极判别",
+      "name_zh": "钝化与介质对铝镁、铁铜等金属组合的原电池极性判断的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -134,7 +142,8 @@
       ],
       "misconception_codes": [
         "hc_electrochem_pole_swap",
-        "hc_n_s_cl_redox_prod"
+        "hc_n_s_cl_redox_prod",
+        "hc_salt_bridge_dir_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -142,8 +151,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","medium":"acid"}
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {
+          "acid": "conc_H2SO4",
+          "metal": "Fe",
+          "heated": false,
+          "subtitle_zh": "在常温下对比铁与铜遇浓硫酸的情况。若电极表面钝化，只看金属活动性顺序还能确定电池极性吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -172,8 +186,9 @@
         "h_chem.m6.k5"
       ],
       "misconception_codes": [
+        "hc_redox_e_not_balanced",
         "hc_salt_bridge_dir_err",
-        "hc_redox_e_not_balanced"
+        "hc_electron_in_solution_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -182,7 +197,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"bipolar"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "从外电路通过 2 mol 电子出发，计算两片金属的质量变化。若还要求溶液质量变化，盐桥中的哪些离子会进入两杯？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -212,6 +230,7 @@
       ],
       "misconception_codes": [
         "hc_electrochem_pole_swap",
+        "hc_redox_e_not_balanced",
         "hc_redox_medium_pad_err"
       ],
       "verifier_binding": {
@@ -221,7 +240,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"salt_bridge","medium":"base"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "medium": "base",
+          "subtitle_zh": "在图中找出失电子的锌。锌锰电池和锌银电池也用锌作负极，换成碱性电解质后，含锌产物会怎样改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -251,7 +274,8 @@
       ],
       "misconception_codes": [
         "hc_recharge_pole_connect_err",
-        "hc_electrochem_pole_swap"
+        "hc_electrochem_pole_swap",
+        "hc_redox_e_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -260,7 +284,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","medium":"base"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "对照放电方向思考二次电池充电时的接线。要让原负极发生还原反应，应将它接到外电源的哪一极？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -269,7 +296,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t02",
-      "name_zh": "新型钠离子/全钒液流/锂硫二次电池充放电嵌入脱嵌离子迁移与极板质量核算",
+      "name_zh": "钠离子电池的嵌入与脱嵌、全钒液流电池的价态变化和锂硫电池的转化",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -290,6 +317,7 @@
       ],
       "misconception_codes": [
         "hc_recharge_pole_connect_err",
+        "hc_electrochem_pole_swap",
         "hc_salt_bridge_dir_err"
       ],
       "verifier_binding": {
@@ -299,7 +327,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","medium":"base"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "跟踪钠离子穿膜前后是否变价。换成钠离子电池，区分迁移的钠离子和发生氧化还原的电极材料。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -328,8 +359,9 @@
         "h_chem.m6.k5"
       ],
       "misconception_codes": [
+        "hc_electrochem_pole_swap",
         "hc_fuel_cell_medium_err",
-        "hc_electrochem_pole_swap"
+        "hc_redox_medium_pad_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -338,7 +370,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","medium":"base","title_zh":"燃料电池氧化剂（O₂）在正极、燃料在负极的工作模型"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "base",
+          "subtitle_zh": "观察两极分别通入什么气体。负极失去的电子沿什么路径到达正极，溶液中又由谁来导电？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -347,7 +383,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t03",
-      "name_zh": "选必必做实验 #14：制作氢氧燃料电池及酸性/碱性介质半反应配平",
+      "name_zh": "化学反应原理实验活动 5　氢氧燃料电池在酸性、碱性介质中的电极反应",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -368,7 +404,8 @@
       ],
       "misconception_codes": [
         "hc_fuel_cell_medium_err",
-        "hc_charge_not_balanced"
+        "hc_electrochem_pole_swap",
+        "hc_redox_medium_pad_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -377,7 +414,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","medium":"acid","title_zh":"选必必做实验 #14：制作氢氧燃料电池及酸性/碱性介质半反应配平"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "acid",
+          "subtitle_zh": "先配平酸性介质中的两极反应，再切到碱性介质。核对两次相加得到的总反应是否一致。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -386,7 +427,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t03",
-      "name_zh": "选必必做实验 #14：甲烷/甲醇/$\\text{CO}$ 燃料电池在熔融碳酸盐（$\\text{CO}_3^{2-}$）与固体氧化物（$\\text{O}^{2-}$）介质配平，及碱性肼燃料电池配平",
+      "name_zh": "化学反应原理实验活动 5　拓展　不同燃料和电解质条件下的半反应配平",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -407,6 +448,7 @@
       ],
       "misconception_codes": [
         "hc_fuel_cell_medium_err",
+        "hc_electrochem_pole_swap",
         "hc_redox_medium_pad_err"
       ],
       "verifier_binding": {
@@ -416,7 +458,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","title_zh":"选必必做实验 #14：甲烷/甲醇/CO 燃料电池在熔融碳酸盐（CO₃²⁻）与固体氧化物（O²⁻）介质配平，及碱性肼燃料电池配平"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "base",
+          "subtitle_zh": "观察正极生成的氢氧根怎样参与负极反应。若介质改为传导氧离子的固体电解质，应怎样配平氧气的还原？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -457,8 +503,9 @@
         "h_chem.m6.k5"
       ],
       "misconception_codes": [
+        "hc_electron_in_solution_err",
         "hc_electrochem_pole_swap",
-        "hc_electron_in_solution_err"
+        "hc_ph_mix_no_neutralize"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -467,7 +514,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","title_zh":"电解池阴阳极与电源正负极连接关系（阳氧阴还、外电路电子流向）"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "从阳极释放的电子出发，沿两段导线分别追踪电子。为什么不能画一条穿过电解液的电子箭头？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -476,7 +526,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t04",
-      "name_zh": "活性阳极（$\\text{Cu/Fe/Ag}$ 优先失电子）vs 惰性阳极阴离子与阳离子放电顺序",
+      "name_zh": "结合电极材料、离子种类和浓度判断阳极、阴极的反应",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -498,7 +548,7 @@
       "misconception_codes": [
         "hc_active_anode_discharge_err",
         "hc_electrochem_pole_swap",
-        "hc_charge_not_balanced"
+        "hc_electron_in_solution_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -507,7 +557,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"salt_bridge","title_zh":"活性阳极（Cu/Fe/Ag 优先失电子）vs 惰性阳极阴离子与阳离子放电顺序"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "图中阴极同时面对水和钠离子。判断电极产物时，除了离子种类，还要检查电极材料和浓度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -537,7 +590,8 @@
       ],
       "misconception_codes": [
         "hc_active_anode_discharge_err",
-        "hc_limiting_reagent_miss"
+        "hc_electron_in_solution_err",
+        "hc_ph_mix_no_neutralize"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -546,7 +600,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","title_zh":"分阶段电解（如电解 NaCl/CuCl₂ 后期转电解水）阴/阳极产物切换"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "先确认图中阳极反应所需的氯离子。随着它的浓度降低，为什么不能一直沿用起始的总反应式？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -577,7 +634,8 @@
       ],
       "misconception_codes": [
         "hc_ph_mix_no_neutralize",
-        "hc_electrochem_pole_swap"
+        "hc_active_anode_discharge_err",
+        "hc_electron_in_solution_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -586,7 +644,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"bipolar","medium":"acid"}
+        "default_params": {
+          "mode": "bipolar",
+          "subtitle_zh": "区分膜两侧的酸碱室与最外面的电极室。分别追踪氢离子和氢氧根，判断两边的 pH 变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -614,7 +675,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_active_anode_discharge_err",
-        "hc_atom_not_balanced"
+        "hc_redox_medium_pad_err",
+        "hc_ph_mix_no_neutralize"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -623,7 +685,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","title_zh":"惰性电极电解四大类溶液（电解水/电解自身/放氢生碱/放氧生酸）归类"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "从两极产物和溶液中留下的物质判断，电解饱和食盐水属于哪种类型？若改换电解质，需重新判断哪一极？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -632,7 +697,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t05",
-      "name_zh": "“析出什么补什么”确定电解后溶液复原试剂（如 $\\text{CuSO}_4$ 补 $\\text{CuO}/\\text{CuCO}_3$ 而非 $\\text{Cu(OH)}_2$）",
+      "name_zh": "惰性电极电解硫酸铜溶液后用氧化铜复原的条件及水量核算",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -650,7 +715,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_atom_not_balanced",
+        "hc_redox_e_not_balanced",
+        "hc_active_anode_discharge_err",
         "hc_limiting_reagent_miss"
       ],
       "verifier_binding": {
@@ -660,7 +726,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","title_zh":"“析出什么补什么”确定电解后溶液复原试剂（如 CuSO₄ 补 CuO/CuCO₃ 而非 Cu(OH)₂）"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "看右侧铜离子得到电子的过程。换成惰性电极电解硫酸铜，阳极会消耗水。氧化铜复原溶液适用于哪一阶段？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -689,7 +758,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_limiting_reagent_miss",
-        "hc_redox_e_not_balanced"
+        "hc_active_anode_discharge_err",
+        "hc_redox_medium_pad_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -697,8 +767,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"bipolar","medium":"base"}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 2,
+          "subtitle_zh": "先把溶质耗尽后继续电解水这一步单独计算。由氢、氧气体积推算损失的水，再处理前一阶段的物料变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -729,7 +803,8 @@
       ],
       "misconception_codes": [
         "hc_ion_membrane_migrate_err",
-        "hc_cl2_water_bleach_err"
+        "hc_active_anode_discharge_err",
+        "hc_electrochem_pole_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -738,7 +813,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","title_zh":"氯碱工业（阳离子交换膜防 Cl₂ 与 NaOH 反应及 H₂/Cl₂ 爆炸）原理"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "追踪钠离子从哪一室迁到哪一室。若氢氧根大量反向迁移，会消耗哪一种阳极产物？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -747,7 +825,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t06",
-      "name_zh": "选必必做实验 #13：简单电镀实验三要素（镀层阳极、镀件阴极、浓度恒定）",
+      "name_zh": "化学反应原理实验活动 4　电镀装置的接线、镀液组成及金属离子浓度变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 10,
@@ -768,7 +846,8 @@
       ],
       "misconception_codes": [
         "hc_active_anode_discharge_err",
-        "hc_electrochem_pole_swap"
+        "hc_electrochem_pole_swap",
+        "hc_ion_membrane_migrate_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -777,7 +856,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","title_zh":"选必必做实验 #13：简单电镀实验三要素（镀层阳极、镀件阴极、浓度恒定）"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "看清阴极与电源的连接。若改为镀铜，工件接哪一极？用铜作另一电极对维持铜离子浓度有什么作用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -786,7 +868,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t06",
-      "name_zh": "选必必做实验 #13 拓展：电解精炼铜（阳极泥与 $c(\\text{Cu}^{2+})$ 微降）及电解熔融 $\\text{Al}_2\\text{O}_3$（冰晶石助熔）",
+      "name_zh": "化学反应原理实验活动 4　拓展　电解精炼铜的物料衡算及炼铝时冰晶石的作用",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -807,7 +889,8 @@
       ],
       "misconception_codes": [
         "hc_active_anode_discharge_err",
-        "hc_redox_e_not_balanced"
+        "hc_electrochem_pole_swap",
+        "hc_ion_membrane_migrate_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -816,7 +899,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"bipolar","title_zh":"选必必做实验 #13 拓展：电解精炼铜（阳极泥与 c(Cu²⁺) 微降）及电解熔融 Al₂O₃（冰晶石助熔）"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "看铜离子在右侧沉积。对照精炼铜装置，若粗铜阳极同时溶出其他金属，两极的质量变化还必然相等吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -825,7 +911,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t07",
-      "name_zh": "串联电化学装置识别唯一电源（原电池）与各级电解池极性推导",
+      "name_zh": "根据电极反应与外电路连接判断串联电化学装置的电源和电极极性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -847,7 +933,8 @@
       ],
       "misconception_codes": [
         "hc_electrochem_pole_swap",
-        "hc_recharge_pole_connect_err"
+        "hc_recharge_pole_connect_err",
+        "hc_electron_in_solution_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -856,7 +943,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","title_zh":"串联电化学装置识别唯一电源（原电池）与各级电解池极性推导"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "切换到原电池再切回电解池，比较氧化反应的位置。若由原电池供电，电解池的阳极要接原电池哪一极？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -887,6 +977,7 @@
       ],
       "misconception_codes": [
         "hc_ion_membrane_migrate_err",
+        "hc_electron_in_solution_err",
         "hc_charge_not_balanced"
       ],
       "verifier_binding": {
@@ -896,7 +987,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"salt_bridge","title_zh":"阳离子交换膜、阴离子交换膜与质子交换膜选型及穿膜离子物质的量守恒"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "acid",
+          "subtitle_zh": "先判断酸性燃料电池中传导的离子，再切换到碱性燃料电池和食盐水电解。三种情形分别要选择哪种膜？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -926,7 +1021,8 @@
       ],
       "misconception_codes": [
         "hc_ion_membrane_migrate_err",
-        "hc_water_ion_suppress_err"
+        "hc_water_ion_suppress_err",
+        "hc_electron_in_solution_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -935,7 +1031,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"bipolar","title_zh":"双极膜（解离水产 H⁺/OH⁻）与多室电渗析制备酸碱工艺定量核算"}
+        "default_params": {
+          "mode": "bipolar",
+          "subtitle_zh": "观察双极膜界面产生的两种离子。按图示理想条件，单个制酸碱单元通过 1 mol 电子对应的电荷能生成多少酸和碱？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -944,7 +1043,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t07",
-      "name_zh": "串联多池等电子守恒关系式（$4e^-\\sim\\text{O}_2\\sim 2\\text{H}_2\\sim 2\\text{Cu}\\sim 4\\text{Ag}$）与库仑效率计算",
+      "name_zh": "串联电解池中的电子守恒、产物物质的量与电流效率",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -965,6 +1064,7 @@
       ],
       "misconception_codes": [
         "hc_redox_e_not_balanced",
+        "hc_electron_in_solution_err",
         "hc_ion_membrane_migrate_err"
       ],
       "verifier_binding": {
@@ -974,7 +1074,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","title_zh":"串联多池等电子守恒关系式（4e⁻ ~ 2H₂ ~ 2Cu ~ 4Ag）与库仑效率计算"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "base",
+          "subtitle_zh": "从氧气得到 4 mol 电子出发，切到锌铜原电池。若通过的电荷量相同且电流效率均为 100%，对应析出多少摩尔铜？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -983,7 +1087,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t08",
-      "name_zh": "化学腐蚀 vs 电化学腐蚀区分，及钢铁析氢（强酸）与吸氧（中性/弱酸/碱性）腐蚀条件",
+      "name_zh": "钢铁的化学腐蚀与电化学腐蚀及酸性、溶解氧对析氢和吸氧腐蚀的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1004,7 +1108,8 @@
       ],
       "misconception_codes": [
         "hc_metal_corrode_cathode",
-        "hc_electrochem_pole_swap"
+        "hc_electrochem_pole_swap",
+        "hc_electron_in_solution_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1013,7 +1118,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"salt_bridge","title_zh":"化学腐蚀 vs 电化学腐蚀区分，及钢铁析氢（强酸）与吸氧（中性/弱酸/碱性）腐蚀条件"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "base",
+          "subtitle_zh": "在含氧的中性或弱酸性水膜中，氧气也可在正极得到电子。把图中的负极换成铁，写出铁失电子的过程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1044,7 +1153,8 @@
       ],
       "misconception_codes": [
         "hc_metal_corrode_cathode",
-        "hc_feoh2_prep_ox_err"
+        "hc_feoh2_prep_ox_err",
+        "hc_redox_medium_pad_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1053,7 +1163,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","title_zh":"钢铁析氢腐蚀与吸氧腐蚀正负极半反应及铁锈（Fe₂O₃· xH₂O）形成过程"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "base",
+          "subtitle_zh": "将右侧的氧还原半反应用于钢铁吸氧腐蚀。若处于较强酸性且缺氧的环境，正极可能放出哪种气体？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1084,6 +1198,7 @@
       ],
       "misconception_codes": [
         "hc_metal_corrode_cathode",
+        "hc_redox_medium_pad_err",
         "hc_fe2_fe3_test_mix"
       ],
       "verifier_binding": {
@@ -1093,7 +1208,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","title_zh":"铁碳液滴腐蚀现象（边缘生锈、加 K₃[Fe(CN)₆] 显蓝与酚酞变红分区）及速率排序"}
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "base",
+          "subtitle_zh": "追踪氧还原产生的氢氧根。在钢铁表面水滴的富氧边缘，酚酞为什么可能变红？铁失电子主要发生在哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1123,7 +1242,8 @@
       ],
       "misconception_codes": [
         "hc_metal_corrode_cathode",
-        "hc_electrochem_pole_swap"
+        "hc_electrochem_pole_swap",
+        "hc_active_anode_discharge_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1132,7 +1252,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"salt_bridge","title_zh":"牺牲阳极的阴极保护法（原电池原理：较活泼金属 Zn/Mg 作负极被腐蚀）"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "观察左侧锌片质量的变化。把右侧换成需要保护的钢铁，锌的作用为何称作牺牲阳极？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1162,6 +1285,7 @@
         "h_chem.m6.k7"
       ],
       "misconception_codes": [
+        "hc_electrochem_pole_swap",
         "hc_metal_corrode_cathode",
         "hc_recharge_pole_connect_err"
       ],
@@ -1172,7 +1296,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali","title_zh":"外加电流阴极保护法（电解池原理：被保护钢铁接外电源负极作阴极）"}
+        "default_params": {
+          "mode": "chlor_alkali",
+          "subtitle_zh": "找到电源负极向阴极供给电子的导线。若用外加电流保护钢铁，被保护的构件应接在哪一端？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1181,7 +1308,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u08",
       "topic_id": "h_chem.u08.t09",
-      "name_zh": "镀锌铁皮（白铁破损护铁）vs 镀锡铁皮（马口铁破损加速蚀铁）腐蚀对比与工程选型",
+      "name_zh": "镀锌和镀锡铁片破损后的腐蚀差异与材料选择",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1202,7 +1329,8 @@
       ],
       "misconception_codes": [
         "hc_metal_corrode_cathode",
-        "hc_electrochem_pole_swap"
+        "hc_electrochem_pole_swap",
+        "hc_active_anode_discharge_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1211,7 +1339,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell","title_zh":"镀锌铁皮（白铁破损护铁）vs 镀锡铁皮（马口铁破损加速蚀铁）腐蚀对比与工程选型"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "锌与铁相连时，较活泼的锌先失电子。若破损处接触电解质且镀层换成锡，铁在原电池中改作哪一极？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

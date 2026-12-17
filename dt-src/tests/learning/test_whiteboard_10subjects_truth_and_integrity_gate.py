@@ -125,7 +125,7 @@ def test_all_10_subjects_pack_structural_latex_and_subtitle_integrity() -> None:
                             broken_tex.append(f"{tid}:F{fi}:{math_span!r}")
 
     assert total_topics == 1212
-    assert total_frames == 4894
+    assert total_frames == 4895
     assert bad_frame_indices == [], f"Non-sequential frame_index: {bad_frame_indices[:10]}"
     assert na_heroes == [], f"Placeholder N/A hero formula: {na_heroes[:10]}"
     assert unclosed_errors == [], f"Unclosed $ delimiters: {unclosed_errors[:10]}"

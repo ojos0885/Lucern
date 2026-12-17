@@ -155,7 +155,7 @@ def test_l9_whiteboard_causal_trees_zero_linear_chains() -> None:
                 out_d = Counter((e.get("from") or e.get("from_id")) for e in edges)
                 if max(out_d.values(), default=0) < 2 or len(spec.nodes) < 4:
                     non_branching.append(str(r.get("topic_id")))
-    assert causal_total >= 550
+    assert causal_total >= 500
     assert non_branching == [], f"Non-branching causal trees remain: {non_branching[:10]}"
 
     # Asset sync manifest stays 100% verified

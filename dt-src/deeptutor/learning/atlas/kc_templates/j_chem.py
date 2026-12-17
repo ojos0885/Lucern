@@ -5,2148 +5,2340 @@ Strictly junior curriculum scope (0 high-school leaks: no mol, 22.4 L, K_a, K_sp
 
 from __future__ import annotations
 
-from fractions import Fraction
+from collections.abc import Sequence
 import random
 
 from . import KcSpecFn, KcTemplateSpec, kc_spec
 
+_Pair = tuple[str, str]
+
+
+def _question(
+    stem: _Pair,
+    choices: Sequence[str | _Pair],
+    why: _Pair,
+    codes: tuple[str, str, str],
+    steps: tuple[str, ...] = (),
+    *,
+    answer: int = 0,
+) -> KcTemplateSpec:
+    """Keep translations, chemical notation and the scoring key together.
+
+    Strings are shared notation. Pairs give the Chinese and English wording.
+    Codes follow the three remaining choices in order before shuffling.
+    """
+    pairs = [(x, x) if isinstance(x, str) else x for x in choices]
+    zh, en = pairs.pop(answer)
+    return kc_spec(
+        stem_zh=stem[0],
+        stem_en=stem[1],
+        correct_zh=zh,
+        correct_en=en,
+        distractors_zh=[z for z, _ in pairs],
+        distractors_en=[e for _, e in pairs],
+        explanation_zh=why[0],
+        explanation_en=why[1],
+        misc_codes=codes,
+        steps_zh=steps,
+    )
+
 
 def _jc_u01_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        pair = rng.choice([
-            ("冰雪融化与酒精挥发", "只是物质状态改变，没有生成新物质，属于物理变化"),
-            ("食物腐烂与铜器生锈", "变化后生成了性质不同的新物质，属于化学变化"),
-        ])
-        return kc_spec(
-            stem_zh=f"下列关于“{pair[0]}”这一日常变化过程的本质归类与判据，最严谨的是：",
-            stem_en=f"Classify '{pair[0]}' and identify the scientific criterion:",
-            correct_zh=f"{pair[1]}",
-            correct_en=f"Judged by new-substance formation: {pair[1]}",
-            distractors_zh=[
-                "主要看过程是否伴随吸热或放热现象",
-                "只要变化后不易恢复原状就属于化学变化",
-                "只要发生状态改变就必然伴随着新物质生成",
-            ],
-            distractors_en=[
-                "Judged mainly by heat absorption or release",
-                "Irreversible processes are chemical changes",
-                "Any phase change forms new substances",
-            ],
-            misc_codes=("jc_phys_vs_chem_change", "jc_change_phenom_as_proof", "jc_reversible_means_phys"),
-            explanation_zh="判断物理变化与化学变化的唯一标准是有无新物质生成，与是否放热、吸热或是否可逆无关。",
-            explanation_en="Only new-substance formation distinguishes chemical from physical change.",
-            steps_zh=("聚焦变化前后分子或物质种类是否改变", "排除以热效应或可逆性为判据的误区", f"得出结论：{pair[1]}"),
-        )
-    pair = rng.choice([
-        ("钢铁生锈与蜡烛燃烧", "生成了铁锈或二氧化碳等新物质，属于化学变化"),
-        ("干冰升华与浓盐酸挥发", "只是状态或聚集形态改变，没有生成新物质，属于物理变化"),
-    ])
-    return kc_spec(
-        stem_zh=f"判断“{pair[0]}”属于物理变化还是化学变化时，最本质的科学判据及结论是：",
-        stem_en=f"What is the fundamental criterion for classifying '{pair[0]}' as physical or chemical change?",
-        correct_zh=f"是否有新物质生成；{pair[1]}",
-        correct_en="Whether new substances are formed",
-        distractors_zh=[
-            "是否伴随发光、放热或产生气泡等现象",
-            "变化后能否轻易恢复原状",
-            "分子之间的间隔是否发生了变化",
-        ],
-        distractors_en=[
-            "Whether light, heat, or bubbles appear",
-            "Whether the change is reversible",
-            "Whether intermolecular spacing changes",
-        ],
-        misc_codes=("jc_phys_vs_chem_change", "jc_change_phenom_as_proof", "jc_reversible_means_phys"),
-        explanation_zh="物理变化与化学变化的唯一本质区别是“有没有新物质生成”。灯泡发光发热、水沸腾冒泡等有明显现象但无新物质，仍为物理变化。",
-        explanation_en="The sole essential criterion is whether new substances form; visible phenomena like boiling bubbles do not prove chemical change.",
-        steps_zh=("追问变化前后是否生成了化学组成不同的新物质", "排除“发光放热冒泡必为化学变化”的误区", f"确认结论：{pair[1]}"),
+    events = [
+        ("冰块融化", "ice melting", False),
+        ("纸张燃烧", "paper burning", True),
+        ("玻璃破碎", "glass shattering", False),
+        ("铁钉生锈", "iron rusting", True),
+        ("干冰升华", "dry ice subliming", False),
+        ("苹果腐烂", "an apple rotting", True),
+        ("铜器表面生成铜绿", "a copper object developing a green patina", True),
+        ("灯丝通电发光", "a filament glowing in a sealed light bulb", False),
+    ]
+    left = rng.choice(events[4:6] if unseen else events[:2])
+    right = rng.choice(events[6:] if unseen else events[2:4])
+    choices = [
+        ("两者都没有生成新物质", "Neither forms a new substance"),
+        ("只有后者生成新物质", "Only the second forms a new substance"),
+        ("只有前者生成新物质", "Only the first forms a new substance"),
+        ("两者都生成了新物质", "Both form new substances"),
+    ]
+    i = 2 * int(left[2]) + int(right[2])
+    kinds = ("物理变化", "化学变化")
+    labels = ("physical", "chemical")
+    return _question(
+        (
+            f"比较{left[0]}和{right[0]}，按物理变化和化学变化的本质区别，哪项判断正确？",
+            f"Compare {left[1]} with {right[1]}. Which statement distinguishes physical and chemical changes correctly?",
+        ),
+        choices,
+        (
+            f"{left[0]}属于{kinds[left[2]]}，{right[0]}属于{kinds[right[2]]}。判断的关键是变化后有没有生成新物质。",
+            f"The first change is {labels[left[2]]} and the second is {labels[right[2]]}. A chemical change forms a new substance.",
+        ),
+        ("jc_phys_vs_chem_change", "jc_change_phenom_as_proof", "jc_reversible_means_phys"),
+        (
+            "分别确定两个过程开始时的物质。",
+            "逐个判断产物的种类是否改变。",
+            "发光、放热或难以恢复原状都不能单独作为发生化学变化的证据。",
+        ),
+        answer=i,
     )
 
 
 def _jc_u01_t05_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    v_target = rng.choice([18, 36, 42])
+    volume = rng.choice([18, 36, 42])
+    above = rng.choice([True, False])
+    view = ("俯视", "from above") if above else ("仰视", "from below")
+    steps = (
+        "量筒放平，观察水的凹液面最低点。",
+        "量筒的刻度向上增大，先判断视线通过哪条刻度线。",
+        "读数固定时，实际量取量的偏差与读数偏差相反。",
+    )
     if unseen:
-        v_obs = rng.choice([15, 25, 35])
-        return kc_spec(
-            stem_zh=f"某同学用 50 mL 量筒分别盛装甲、乙两份液体，甲液采用仰视读数恰好为 ${v_obs}\\text{{ mL}}$，乙液采用俯视读数也恰好为 ${v_obs}\\text{{ mL}}$，则甲、乙的实际液体体积：",
-            stem_en=f"Using a 50 mL cylinder, liquid A reads {v_obs} mL looking up and liquid B reads {v_obs} mL looking down. Compare actual volumes:",
-            correct_zh=f"甲的实际体积大于 ${v_obs}\\text{{ mL}}$，乙的实际体积小于 ${v_obs}\\text{{ mL}}$",
-            correct_en=f"Actual A > {v_obs} mL, actual B < {v_obs} mL",
-            distractors_zh=[
-                f"甲的实际体积小于 ${v_obs}\\text{{ mL}}$，乙的实际体积大于 ${v_obs}\\text{{ mL}}$",
-                f"甲和乙的实际体积都恰好等于 ${v_obs}\\text{{ mL}}$",
-                f"甲和乙的实际体积都大于 ${v_obs}\\text{{ mL}}$，只是乙偏大更多",
+        return _question(
+            (
+                f"两支相同的 50 mL 量筒分别量水。甲仰视、乙俯视，读数都是 {volume} mL。改为平视，谁的实际体积较大？",
+                f"Two identical 50 mL measuring cylinders contain water. A reads {volume} mL from below and B reads {volume} mL from above. Compare the actual volumes.",
+            ),
+            [
+                (
+                    f"甲大于 {volume} mL，乙小于 {volume} mL",
+                    f"A exceeds {volume} mL and B is below it",
+                ),
+                (
+                    f"乙大于 {volume} mL，甲小于 {volume} mL",
+                    f"B exceeds {volume} mL and A is below it",
+                ),
+                (f"两者都是 {volume} mL", f"Both equal {volume} mL"),
+                (f"两者都小于 {volume} mL", f"Both are below {volume} mL"),
             ],
-            distractors_en=[
-                f"Actual A < {v_obs} mL, actual B > {v_obs} mL",
-                f"Both equal {v_obs} mL",
-                f"Both exceed {v_obs} mL",
-            ],
-            misc_codes=("jc_cylinder_read_inverted", "jc_quant_ratio_unit_err", "jc_lab_apparatus_safety_err"),
-            explanation_zh=f"“仰小俯大”指读数偏小/偏大：仰视读出 ${v_obs}\\text{{ mL}}$ 说明真实体积高于 ${v_obs}\\text{{ mL}}$；俯视读出 ${v_obs}\\text{{ mL}}$ 说明真实体积低于 ${v_obs}\\text{{ mL}}$。",
-            explanation_en="Looking up under-reads (actual > reading); looking down over-reads (actual < reading).",
-            steps_zh=("画视线—凹液面—刻度线连线判断读数与真实值关系", f"仰视读出 {v_obs} mL 即真实大于 {v_obs} mL", f"俯视读出 {v_obs} mL 即真实小于 {v_obs} mL"),
+            (
+                "仰视读数偏小，甲的实际水量较多。俯视读数偏大，乙的实际水量较少。",
+                "A reading from below is too low, so A contains more. A reading from above is too high, so B contains less.",
+            ),
+            ("jc_cylinder_read_inverted", "jc_quant_ratio_unit_err", "jc_lab_apparatus_safety_err"),
+            steps,
         )
-    mode = rng.choice(["仰视读数（视线从下往上看凹液面最低处）", "俯视读数（视线从上往下看凹液面最低处）"])
-    is_up = "仰视" in mode
-    ans = (
-        f"读数比真实体积偏小；若用该错误姿势去量取目标 {v_target} mL 液体，实际倒出体积会偏大"
-        if is_up
-        else f"读数比真实体积偏大；若用该错误姿势去量取目标 {v_target} mL 液体，实际倒出体积会偏小"
-    )
-    wrong = (
-        f"读数比真实体积偏大；量取 {v_target} mL 时实际体积偏大"
-        if is_up
-        else f"读数比真实体积偏小；量取 {v_target} mL 时实际体积偏小"
-    )
-    return kc_spec(
-        stem_zh=f"用量筒量取液体体积时，某同学采用了“{mode}”读数方式（目标刻度 {v_target} mL，应选 50 mL 量筒）。关于“直接读已知液体”与“按目标量取液体”的偏差判定正确的是：",
-        stem_en=f"When using a graduated cylinder at {v_target} mL with '{mode}', how do read-off and dispensed-volume errors behave?",
-        correct_zh=ans,
-        correct_en="Up under-reads; down over-reads",
-        distractors_zh=[
-            wrong,
-            "仰视与俯视都不会影响量取体积，只是视线习惯问题",
-            "应选用 100 mL 大量筒来一次性量取 18 mL 液体误差更小",
+    return _question(
+        (
+            f"某同学用 50 mL 量筒量水，{view[0]}凹液面最低点。读数有何偏差？若照此读到 {volume} mL，筒内实际体积相对于目标值又有何偏差？",
+            f"A student reads the bottom of the meniscus {view[1]} in a 50 mL cylinder. How are the reading and the actual volume when filled to an apparent {volume} mL biased, respectively?",
+        ),
+        [
+            ("读数偏大，实际体积偏小", "Reading high, volume low"),
+            ("读数偏小，实际体积偏大", "Reading low, volume high"),
+            ("两者都偏大", "Both high"),
+            ("两者都偏小", "Both low"),
         ],
-        distractors_en=[
-            "Both read and dispense skew in the exact same direction",
-            "Viewing angle has no effect on graduated cylinder volume",
-            "Use a 100 mL cylinder when measuring 18 mL liquid",
-        ],
-        misc_codes=("jc_cylinder_read_inverted", "jc_quant_ratio_unit_err", "jc_lab_apparatus_safety_err"),
-        explanation_zh="口诀“羊小虎大（仰小俯大）”仅针对读数本身：仰视时视线连线交量筒壁更低导致读数偏小，因此倒液达到目标读数时实际体积已超过刻度（偏大）；俯视反之。",
-        explanation_en="Reading error and dispensing error are opposite: looking down over-reads so stopping at the target mark under-dispenses.",
-        steps_zh=("画三点连线（眼—凹液面最低处—量筒前刻度）判读数偏差", "区分“读现有液体”和“量指定体积”的反向关系", "选最接近且略大于目标体积的量筒规格"),
+        (
+            "俯视时视线经过较高刻度，读数偏大，达到目标读数时水量不足。仰视时两项偏差正好相反。",
+            "Viewing from above projects the meniscus onto a higher mark, so the cylinder is underfilled. Viewing from below has the opposite effect.",
+        ),
+        ("jc_cylinder_read_inverted", "jc_quant_ratio_unit_err", "jc_lab_apparatus_safety_err"),
+        steps,
+        answer=0 if above else 1,
     )
 
 
 def _jc_u02_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    scale = rng.choice([1, 2, 3, 5])
+    total, oxygen, nitrogen = 100 * scale, 21 * scale, 78 * scale
     if unseen:
-        v_air = rng.choice([200, 300, 500])
-        v_o2 = int(round(v_air * 0.21))
-        v_n2 = int(round(v_air * 0.78))
-        return kc_spec(
-            stem_zh=f"实验室用红磷燃烧测定空气中氧气含量后，测得被消耗掉的氧气体积约为 ${v_o2}\\text{{ mL}}$（按氧气占空气体积分数 $21\\%$、氮气占 $78\\%$ 计），则原密闭容器内空气总体积与剩余氮气体积分别约为：",
-            stem_en=f"If ${v_o2}\\text{{ mL}}$ of O2 (21% by volume) is consumed from dry air, find the original air volume and N2 (78%) volume:",
-            correct_zh=f"空气总体积约 ${v_air}\\text{{ mL}}$，氮气约 ${v_n2}\\text{{ mL}}$",
-            correct_en=f"Air approx ${v_air}\\text{{ mL}}$, N2 approx ${v_n2}\\text{{ mL}}$",
-            distractors_zh=[
-                f"空气总体积约 ${v_air}\\text{{ g}}$，氮气约 ${v_n2}\\text{{ g}}$",
-                f"空气总体积约 ${v_o2 * 2}\\text{{ mL}}$，氮气约 ${v_o2}\\text{{ mL}}$",
-                f"空气总体积约 ${int(round(v_o2 / 0.78))}\\text{{ mL}}$，氮气约 ${v_o2}\\text{{ mL}}$",
-            ],
-            distractors_en=[
-                f"Air {v_air} g, N2 {v_n2} g",
-                f"Air {v_o2 * 2} mL, N2 {v_o2} mL",
-                "Inverted 21% and 78%",
-            ],
-            misc_codes=("jc_air_o2_mass_vs_vol", "jc_quant_ratio_unit_err", "jc_formula_mass_frac_100"),
-            explanation_zh=f"由氧气体积分数 $21\\%$ 反推原空气总体积 $V = {v_o2} \\div 21\\% = {v_air}\\text{{ mL}}$，再求氮气体积 ${v_air}\\times 78\\% = {v_n2}\\text{{ mL}}$（均用体积单位）。",
-            explanation_en=f"Air volume $= {v_o2} / 0.21 = {v_air}$ mL; N2 $= {v_air} \\times 0.78 = {v_n2}$ mL.",
-            steps_zh=(f"由 $V(\\text{{O}}_2) = {v_o2}\\text{{ mL}}$ 除以 $21\\%$ 反推空气总体积", "乘 $78\\%$ 计算氮气体积", "确认空气成分百分比是体积分数"),
+        stem = (
+            f"同温同压下，某份干燥空气含氧气约 {oxygen} mL。按氧气占 21%、氮气占 78% 估算，原空气和其中氮气的体积依次为多少？",
+            f"Dry air contains about {oxygen} mL of oxygen at the same temperature and pressure. Using 21% oxygen and 78% nitrogen by volume, estimate the air and nitrogen volumes, in order.",
         )
-    v_air = rng.choice([100, 200, 500])
-    v_n2 = int(round(v_air * 0.78))
-    v_o2 = int(round(v_air * 0.21))
-    return kc_spec(
-        stem_zh=f"空气中各成分的含量通常以**体积分数**表示（$\\text{{N}}_2$ 占 $78\\%$、$\\text{{O}}_2$ 占 $21\\%$）。则 ${v_air}\\text{{ L}}$ 干燥空气中约含氧气与氮气的体积分别为：",
-        stem_en=f"Air is 78% N2 and 21% O2 by volume. Find the volumes of O2 and N2 in ${v_air}\\text{{ L}}$ of dry air:",
-        correct_zh=f"氧气约 ${v_o2}\\text{{ L}}$，氮气约 ${v_n2}\\text{{ L}}$",
-        correct_en=f"O2 ${v_o2}\\text{{ L}}$, N2 ${v_n2}\\text{{ L}}$",
-        distractors_zh=[
-            f"氧气约 ${v_o2}\\text{{ g}}$，氮气约 ${v_n2}\\text{{ g}}$",
-            f"氧气约 ${v_n2}\\text{{ L}}$，氮气约 ${v_o2}\\text{{ L}}$",
-            "氧气占空气质量的 $21\\%$，氮气与氧气质量比为 $78:21$",
-        ],
-        distractors_en=[
-            f"O2 ${v_o2}\\text{{ g}}$, N2 ${v_n2}\\text{{ g}}$",
-            f"O2 ${v_n2}\\text{{ L}}$, N2 ${v_o2}\\text{{ L}}$ (swapped)",
-            "Mass ratio N2:O2 is 78:21",
-        ],
-        misc_codes=("jc_air_o2_mass_vs_vol", "jc_quant_ratio_unit_err", "jc_formula_mass_frac_100"),
-        explanation_zh=f"空气中 $78\\%$（氮气）、$21\\%$（氧气）指体积分数，不是质量分数；${v_air}\\text{{ L}}$ 空气中 $\\text{{O}}_2$ 约为 ${v_air}\\times 21\\%={v_o2}\\text{{ L}}$，$\\text{{N}}_2$ 约为 ${v_n2}\\text{{ L}}$。",
-        explanation_en=f"78% and 21% are volume fractions, giving ${v_o2}$ L O2 and ${v_n2}$ L N2.",
-        steps_zh=("锁定“体积分数”关键词，排除质量分数错误选项", f"计算 ${v_air}\\times 21\\%={v_o2}\\text{{ L}}$", f"计算 ${v_air}\\times 78\\%={v_n2}\\text{{ L}}$"),
+        pairs = [(total, nitrogen), (total, total - oxygen), (nitrogen, total), (total, oxygen)]
+    else:
+        stem = (
+            f"在同温同压下，{total} mL 干燥空气中的氧气和氮气体积依次最接近哪一组？",
+            f"At the same temperature and pressure, estimate the oxygen and nitrogen volumes in {total} mL of dry air, in order.",
+        )
+        pairs = [
+            (oxygen, nitrogen),
+            (nitrogen, oxygen),
+            (oxygen, total - oxygen),
+            (scale, nitrogen),
+        ]
+    return _question(
+        stem,
+        [f"$({a}, {b})$ mL" for a, b in pairs],
+        (
+            f"干燥空气按体积计，氧气约占 21%，氮气约占 78%。所以 {total} mL 空气中约有 {oxygen} mL 氧气、{nitrogen} mL 氮气，还有其他气体。",
+            f"Dry air is about 21% oxygen and 78% nitrogen by volume. Thus {total} mL contains about {oxygen} mL oxygen and {nitrogen} mL nitrogen, with other gases making up the rest.",
+        ),
+        ("jc_air_o2_mass_vs_vol", "jc_quant_ratio_unit_err", "jc_formula_mass_frac_100"),
+        (
+            "先确认题目给的是空气还是某种组分的体积。",
+            "用组分的体积分数把它与空气总体积联系起来。",
+            "氮气和氧气以外还含有稀有气体等，不能把剩下的全算成氮气。",
+        ),
     )
 
 
 def _jc_u02_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        sub = rng.choice([
-            ("木炭在纯氧中燃烧", "剧烈燃烧，发出白光，放出热量，生成能使澄清石灰水变浑浊的气体", "发出白光并直接生成二氧化碳气体", "产生大量白色烟雾并生成黑色固体"),
-            ("硫粉在纯氧中燃烧", "发出明亮的蓝紫色火焰，放出热量，生成有刺激性气味的气体", "产生淡蓝色火焰并直接生成二氧化硫气体", "发出耀眼白光并产生大量白色固体颗粒"),
-        ])
-        return kc_spec(
-            stem_zh=f"在“{sub[0]}”实验中，下列关于现象描述完全符合实验观察规范（无生成物名称夹带）的是：",
-            stem_en=f"Select the valid experimental observation (without naming products) for '{sub[0]}':",
-            correct_zh=sub[1],
-            correct_en=sub[1],
-            distractors_zh=[
-                sub[2],
-                sub[3],
-                "物质在氧气中燃烧剧烈程度与在空气中完全相同",
-            ],
-            distractors_en=[
-                "Names the chemical product",
-                "Wrong flame/smoke description",
-                "Same intensity in air and pure O2",
-            ],
-            misc_codes=("jc_o2_burn_smoke_vs_fog", "jc_obs_conclusion_as_phenom", "jc_o2_combust_vs_support"),
-            explanation_zh="描述燃烧现象只可写光/火焰颜色、热量变化与气体气味或石灰水变浑浊等可见特征，不能出现“生成二氧化碳/二氧化硫”等产物名称。",
-            explanation_en="State visible light/flame, heat, and odor/limewater effects without naming chemical formulas.",
-            steps_zh=("对比空气与纯氧中燃烧剧烈程度差异", "剔除夹带生成物名称的选项", f"确认规范现象：{sub[1]}"),
-        )
-    sub = rng.choice([
-        ("红磷在空气中燃烧", "产生大量白烟，放出热量", "产生大量白雾"),
-        ("细铁丝在纯氧中燃烧", "剧烈燃烧，火星四射，放出热量，生成黑色固体", "生成黑色四氧化三铁气体"),
-    ])
-    return kc_spec(
-        stem_zh=f"在规范描述“{sub[0]}”的实验现象时（严分烟/雾、光/火焰，且现象中禁止直接说出生成物化学名称），下列叙述完全规范的是：",
-        stem_en=f"Which experimental observation for '{sub[0]}' obeys standard terminology (smoke vs fog, no product name)?",
-        correct_zh=sub[1],
-        correct_en="Visible light/sparks and solid/gas state without naming product",
-        distractors_zh=[
-            sub[2],
-            "产生大量白烟并直接生成白色的五氧化二磷物质",
-            "发出耀眼白光，生成蓝色火焰与刺激性烟雾",
-        ],
-        distractors_en=[
-            "Confuses solid smoke particles with liquid fog droplets",
-            "Names the specific chemical product inside the observation",
-            "Wrong flame color or spark description during combustion",
-        ],
-        misc_codes=("jc_o2_burn_smoke_vs_fog", "jc_obs_conclusion_as_phenom", "jc_o2_combust_vs_support"),
-        explanation_zh="烟是固体小颗粒分散，雾是液滴悬浮（如磷燃烧生成固体颗粒叫白烟非白雾）；描述实验现象只能写颜色/状态变化，不能出现具体产物名如“生成五氧化二磷/四氧化三铁”。",
-        explanation_en="Smoke is solid particles (P2O5), fog is liquid droplets; observations must describe visible properties, not product names.",
-        steps_zh=("严分烟（固粒）与雾（液滴）", "剔除直接说出产物化学名称的“结论充当现象”选项", f"确认：{sub[1]}"),
+    events = [
+        (
+            "红磷在空气中燃烧",
+            "red phosphorus burning in air",
+            "产生大量白烟",
+            "produces abundant white smoke",
+        ),
+        (
+            "细铁丝在氧气中燃烧",
+            "iron wire burning in oxygen",
+            "火星四射，生成黑色固体",
+            "scatters sparks and forms a black solid",
+        ),
+        (
+            "镁条在空气中燃烧",
+            "magnesium burning in air",
+            "发出耀眼白光，留下白色固体",
+            "emits brilliant white light and leaves a white solid",
+        ),
+        (
+            "木炭在氧气中燃烧",
+            "charcoal burning in oxygen",
+            "发出白光，产生使澄清石灰水变浑浊的气体",
+            "glows brightly and produces a gas that clouds limewater",
+        ),
+        (
+            "硫在氧气中燃烧",
+            "sulfur burning in oxygen",
+            "发出明亮的蓝紫色火焰",
+            "burns with a bright blue-violet flame",
+        ),
+        (
+            "硫在空气中燃烧",
+            "sulfur burning in air",
+            "发出微弱的淡蓝色火焰",
+            "burns with a faint pale blue flame",
+        ),
+    ]
+    idx = rng.choice([3, 4, 5] if unseen else [0, 1, 2])
+    z, en, obs, desc = events[idx]
+    incorrect = [(v[2], v[3]) for j, v in enumerate(events) if j != idx]
+    if not idx:
+        incorrect = [("出现大量白雾", "produces abundant white mist"), *rng.sample(incorrect, 2)]
+    else:
+        incorrect = rng.sample(incorrect, 3)
+    return _question(
+        (f"查看{z}的实验记录，哪条现象描述符合观察结果？", f"Which observation matches {en}?"),
+        [(obs, desc), *incorrect],
+        (
+            f"{z}时，{obs}。记录现象要区分光和火焰，也要区分固体小颗粒形成的烟与液滴形成的雾。",
+            f"The sample {desc}. Distinguish light from a flame, and smoke made of solid particles from mist made of droplets.",
+        ),
+        ("jc_o2_burn_smoke_vs_fog", "jc_obs_conclusion_as_phenom", "jc_o2_combust_vs_support"),
+        (
+            "确认燃烧物和气体环境。",
+            "对照发光、火焰颜色及生成物的外观。",
+            "现象写直接观察到的变化，物质名称留给结论。",
+        ),
     )
 
 
 def _jc_u02_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "确定两组反应物的种类和起始量。",
+        "比较相同时间的产气量，再比较完全反应后的产气量。",
+        "检验催化剂还应比较它在反应前后的质量和化学性质。",
+    )
     if unseen:
-        m_sol = rng.choice([34, 68, 102])
-        return kc_spec(
-            stem_zh=f"取两份完全相同、各含 ${m_sol}\\text{{ g}}$ 过氧化氢溶液的试样甲和乙：向甲中加入 $1\\text{{ g}}$ 二氧化锰粉末，乙中不加任何催化剂。待两份溶液完全分解后，关于生成氧气的速率与总质量关系正确的是：",
-            stem_en=f"Two identical ${m_sol}\\text{{ g}}$ H2O2 samples A (with 1 g MnO2) and B (no catalyst) decompose completely. Compare O2 rate and total mass:",
-            correct_zh="甲产生氧气的速率明显快于乙，但甲、乙最终生成氧气的总质量相等",
-            correct_en="A decomposes faster than B, while total O2 mass is equal",
-            distractors_zh=[
-                "甲不仅速率更快，而且最终生成氧气的总质量也比乙多",
-                "甲中加入了二氧化锰，反应结束后过滤回收的二氧化锰质量小于 $1\\text{ g}$",
-                "没有催化剂的乙溶液在常温下绝对不会放出任何氧气，总产量为零",
+        mass = rng.choice([20, 30, 40])
+        return _question(
+            (
+                f"两份各 {mass} g、质量分数相同的过氧化氢溶液，只有甲加了少量二氧化锰。其他条件相同，如何比较开始时的产氧速率和完全分解后的产氧总量？",
+                f"Two {mass} g portions of the same hydrogen peroxide solution differ only in that A contains a little manganese dioxide. Compare initial oxygen production rates and final oxygen amounts after complete decomposition.",
+            ),
+            [
+                ("甲较快，总量相等", "A faster, equal totals"),
+                ("甲较快，甲总量大", "A faster, larger total in A"),
+                ("乙较快，总量相等", "B faster, equal totals"),
+                ("速率相同，甲总量小", "Equal rates, smaller total in A"),
             ],
-            distractors_en=[
-                "A yields more total O2",
-                "Recovered MnO2 is less than 1 g",
-                "B produces zero O2",
-            ],
-            misc_codes=("jc_o2_catalyst_mass_change", "jc_decomp_vs_comb_type", "jc_exp_control_var_missing"),
-            explanation_zh="催化剂只改变反应速率（加快分解），不能改变反应物的量，因此甲、乙最终生成的氧气总质量完全相等；二氧化锰反应前后质量仍为 $1\\text{ g}$。",
-            explanation_en="Catalyst speeds up decomposition without altering reactant quantity, so final O2 yield is identical.",
-            steps_zh=("比较速率：有催化剂的甲更快", "比较总产量：两份等量 H2O2 完全分解产氧相等", "核对催化剂质量反应前后仍为 1 g"),
+            (
+                "二氧化锰能加快过氧化氢分解。两份过氧化氢质量相等，完全分解后产生的氧气总量相等。",
+                "Manganese dioxide speeds decomposition. Equal initial amounts of peroxide give equal amounts of oxygen on completion.",
+            ),
+            ("jc_o2_catalyst_mass_change", "jc_decomp_vs_comb_type", "jc_exp_control_var_missing"),
+            steps,
         )
-    cat = rng.choice(["二氧化锰催化过氧化氢分解", "二氧化锰催化氯酸钾受热分解"])
-    return kc_spec(
-        stem_zh=f"以“{cat}”为例理解催化剂的“一变两不变”核心特征，下列说法中完全正确的是：",
-        stem_en=f"Regarding catalysts in '{cat}' ('one changes, two stay unchanged'), which statement is accurate?",
-        correct_zh="只能改变化学反应速率，不能增加最终生成氧气的总质量；反应前后催化剂自身质量与化学性质不变",
-        correct_en="Alters rate only; catalyst mass and chemical properties stay unchanged",
-        distractors_zh=[
-            "加入催化剂越多，最终制得的氧气总质量也越多",
-            "催化剂在反应前后质量和所有物理性质、化学性质都绝对不变",
-            "催化剂只能加快反应速率，而二氧化锰在所有反应中都是催化剂",
+    substance, en = rng.choice(
+        [
+            ("过氧化氢分解", "hydrogen peroxide decomposition"),
+            ("氯酸钾受热分解", "thermal decomposition of potassium chlorate"),
+        ]
+    )
+    return _question(
+        (
+            f"研究二氧化锰对{substance}的催化作用，已经证实反应加快。还要核验哪两项性质？",
+            f"Manganese dioxide speeds up {en}. What else must be checked to establish its catalytic role?",
+        ),
+        [
+            ("反应前后质量和化学性质", "Mass and chemical properties before and after"),
+            ("反应前后形状和体积", "Shape and volume before and after"),
+            ("反应后颜色和颗粒大小", "Final colour and particle size"),
+            ("反应中温度和容器形状", "Temperature and container shape during reaction"),
         ],
-        distractors_en=[
-            "Adding more catalyst increases the final O2 product yield",
-            "Catalyst physical and chemical properties both stay unchanged",
-            "MnO2 acts as a catalyst in every chemical reaction",
-        ],
-        misc_codes=("jc_o2_catalyst_mass_change", "jc_decomp_vs_comb_type", "jc_exp_control_var_missing"),
-        explanation_zh="催化剂“一变”指改变化学反应速率（可加快也可减慢）；“两不变”指自身质量与化学性质不变（物理性质如颗粒大小可能变），且绝不改变产物总产量。",
-        explanation_en="A catalyst alters rate without changing total yield; its own mass and chemical identity are conserved.",
-        steps_zh=("确认催化剂不增加氧气总产量", "限定“两不变”为质量与化学性质（非物理性质）", "排除“只能加快”等绝对化错误"),
+        (
+            "除了改变反应速率，催化剂在反应前后还应保持质量和化学性质不变，仅比较外观不够。",
+            "A catalyst changes the reaction rate and retains its mass and chemical properties after the reaction. Appearance alone cannot establish this.",
+        ),
+        ("jc_o2_catalyst_mass_change", "jc_decomp_vs_comb_type", "jc_exp_control_var_missing"),
+        steps,
     )
 
 
 def _jc_u03_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        case = rng.choice([
-            ("$100\\text{ mL}$ 水与 $100\\text{ mL}$ 酒精充分混合后，总体积小于 $200\\text{ mL}$", "分子之间存在间隔，水分子与酒精分子相互进入彼此空隙"),
-            ("一滴红墨水滴入整杯清水中，静置一段时间后整杯水都变红", "分子在不断做无规则运动，使红墨水微粒扩散至整杯水"),
-        ])
-        return kc_spec(
-            stem_zh=f"从微观粒子视角分析日常现象“{case[0]}”，最合理解释其成因的是：",
-            stem_en=f"From a microscopic view, explain '{case[0]}':",
-            correct_zh=case[1],
-            correct_en="Molecular spacing / constant random motion",
-            distractors_zh=[
-                "混合或扩散过程中，分子的体积自身缩小并发生了破裂",
-                "液体分子间紧密挨着没有空隙，是因为部分液体蒸发了",
-                "该过程生成了新的分子，因此总体积减小且颜色改变",
-            ],
-            distractors_en=[
-                "Molecules shrink or split",
-                "No spaces exist between liquid molecules",
-                "New molecules formed",
-            ],
-            misc_codes=("jc_molecule_expand_heat", "jc_phys_vs_chem_change", "jc_atom_vs_molecule_div"),
-            explanation_zh="水与酒精混合总体积变小证明分子间有间隔；红墨水扩散证明分子在不断运动。物理混合过程中分子自身大小与种类均不变。",
-            explanation_en="Volume contraction shows intermolecular spacing; dye diffusion shows constant molecular motion.",
-            steps_zh=("判断属于分子间隔还是分子运动现象", "排除分子破裂或体积自身变化错项", f"确认：{case[1]}"),
-        )
-    case = rng.choice([
-        ("湿衣服晾干、花香四溢与品红在热水中扩散更快", "分子在不断运动，且温度越高分子运动速率越快"),
-        ("6000 L 氧气压缩装入 40 L 钢瓶、物质热胀冷缩", "分子之间存在间隔，受压或降温时分子间间隔变小"),
-    ])
-    return kc_spec(
-        stem_zh=f"用微观粒子的基本性质解释常见宏观现象：“{case[0]}”，其最核心的微观解释是：",
-        stem_en=f"Explain '{case[0]}' using basic molecular properties:",
-        correct_zh=case[1],
-        correct_en="Molecules move constantly / have spaces between them",
-        distractors_zh=[
-            "热胀冷缩是因为分子本身的体积受热变大、遇冷变小",
-            "压缩气体是因为气体分子自身被压扁变小了",
-            "固态和液态物质里的分子静止不动，只有气体分子在运动",
-        ],
-        distractors_en=[
-            "Molecule size expands when heated",
-            "Gas molecules shrink under pressure",
-            "Solid/liquid molecules do not move",
-        ],
-        misc_codes=("jc_molecule_expand_heat", "jc_phys_vs_chem_change", "jc_atom_vs_molecule_div"),
-        explanation_zh="在物理变化如压气、热胀冷缩、挥发扩散中，分子本身的大小和质量都不会改变，改变的只是分子之间的间隔或位置（不断运动且升温加快）。",
-        explanation_en="Molecular volume does not expand with heat or shrink under pressure; only intermolecular spacing or motion rate changes.",
-        steps_zh=("排查“分子本身变大变小”经典错项", "匹配扩散→运动、压缩/热胀冷缩→间隔", f"确认：{case[1]}"),
+    observations = [
+        ("花香能从花园飘到远处", "a floral scent spreading from a garden", 0),
+        (
+            "一定量氧气被压缩后体积明显减小",
+            "a fixed amount of oxygen occupying less volume under pressure",
+            1,
+        ),
+        (
+            "在其他条件相同时，品红在较热的水中扩散得较快",
+            "a dye diffusing faster in warmer water under otherwise identical conditions",
+            2,
+        ),
+        (
+            "水和酒精混合后冷却至原温度，体积小于二者原体积之和",
+            "water and ethanol contracting on mixing after returning to the original temperature",
+            1,
+        ),
+        (
+            "密闭容器中两种互不反应的气体逐渐混合均匀",
+            "two unreactive gases mixing in a sealed vessel",
+            0,
+        ),
+        (
+            "相同条件下，温度较高时氧气分子的平均运动速率较大",
+            "the average speed of oxygen molecules increasing with temperature",
+            2,
+        ),
+    ]
+    z, e, index = rng.choice(observations[3:] if unseen else observations[:3])
+    explanations = [
+        ("分子在不断做无规则运动", "Molecules move randomly and continuously"),
+        (
+            "分子之间存在间隔，间隔可以改变",
+            "There is space between molecules, and the spacing can change",
+        ),
+        ("升高温度使分子的热运动加快", "Heating increases molecular thermal motion"),
+        ("每个分子的质量随外界条件改变", "The mass of each molecule changes with the surroundings"),
+    ]
+    return _question(
+        (
+            f"从分子角度看，{z}。哪一条最能解释这个现象？",
+            f"What molecular property best explains {e}?",
+        ),
+        explanations,
+        (
+            f"这一现象主要说明{explanations[index][0]}。同一种分子的大小和质量不会因为扩散或压缩而明显改变。",
+            f"{explanations[index][1]}. Diffusion or compression need not change the mass or size of each molecule.",
+        ),
+        ("jc_molecule_expand_heat", "jc_phys_vs_chem_change", "jc_atom_vs_molecule_div"),
+        (
+            "找出改变的宏观量。",
+            "区分分子本身和分子之间的距离。",
+            "扩散要考虑运动，体积变化要看间隔，比较快慢还要考虑温度。",
+        ),
+        answer=index,
     )
 
 
 def _jc_u03_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "把各层电子数相加。",
+        "质子数决定元素种类，质子数与电子总数之差决定电荷。",
+        "区分中性原子的最外层电子数和形成离子后的电子排布。",
+    )
     if unseen:
-        ion = rng.choice([
-            ("11 号钠元素微粒", "2, 8", 11, 10, "阳离子（$\\text{Na}^+$），因质子数 $11$ 大于核外电子数 $10$"),
-            ("16 号硫元素微粒", "2, 8, 8", 16, 18, "阴离子（$\\text{S}^{2-}$），因核外电子数 $18$ 大于质子数 $16$"),
-            ("8 号氧元素微粒", "2, 8", 8, 10, "阴离子（$\\text{O}^{2-}$），因核外电子数 $10$ 大于质子数 $8$"),
-        ])
-        return kc_spec(
-            stem_zh=f"已知某微粒结构示意图显示：核内质子数为 ${ion[2]}$，核外各层电子排布为 ${ion[1]}$（对应 {ion[0]}）。该微粒的类别及电性判断正确的是：",
-            stem_en=f"A particle ({ion[0]}) has {ion[2]} protons and electron shells {ion[1]}. Identify its type and charge:",
-            correct_zh=ion[4],
-            correct_en=f"Ion with {ion[2]} protons and {ion[3]} electrons",
-            distractors_zh=[
-                "属于中性原子，因为最外层已经达到 $8$ 电子稳定结构",
-                "核内质子数等于核外电子数，属于稀有气体原子",
-                "化学变化中该微粒的原子核内质子数发生改变才带电",
-            ],
-            distractors_en=[
-                "Neutral atom because outer shell has 8 electrons",
-                "Noble gas atom",
-                "Proton count changed to form charge",
-            ],
-            misc_codes=("jc_ion_diagram_neutral_mix", "jc_electron_shell_rule_err", "jc_atom_struct_proton_id"),
-            explanation_zh=f"原子得失电子形成离子后质子数不变：质子数 ${ion[2]}$ 与电子总数 ${ion[3]}$ 不相等，故属于{ion[4]}。",
-            explanation_en=f"Protons ({ion[2]}) != electrons ({ion[3]}), forming an ion while proton count remains constant.",
-            steps_zh=(f"计算核外电子总数 $= {ion[3]}$", f"比较质子数 {ion[2]} 与电子数 {ion[3]} 确定阴/阳离子", "记住离子带电由得失电子引起，质子数不变"),
+        z, layers, charge = rng.choice(
+            [(11, (2, 8), 1), (16, (2, 8, 8), -2), (8, (2, 8), -2), (12, (2, 8), 2)]
         )
-    elem = rng.choice([
-        ("12 号镁元素（Mg）的原子", "2, 8, 2", "金属元素，在反应中易失去 2 个电子", 12, 10),
-        ("17 号氯元素（Cl）的原子", "2, 8, 7", "非金属元素，在反应中易得到 1 个电子", 17, 18),
-        ("10 号氖元素（Ne）的原子", "2, 8", "稀有气体元素，化学性质稳定", 10, 10),
-    ])
-    return kc_spec(
-        stem_zh=f"某微观粒子核内质子数为 ${elem[3]}$，核外各电子层由内到外排布依次为 ${elem[1]}$。该微粒所属类别与特征分别是（针对 {elem[0]}）：",
-        stem_en=f"A particle has {elem[3]} protons and electron shells {elem[1]} ({elem[0]}). Identify its category and behavior:",
-        correct_zh=f"属于中性原子；{elem[2]}",
-        correct_en=f"Neutral atom; {elem[2]}",
-        distractors_zh=[
-            "属于阳离子，因为最外层电子未达到 8 个",
-            "核电荷数等于核外电子数，但在化学变化中原子核也经常破裂",
-            "所有最外层为 2 个电子的原子化学性质都完全一样易失电子",
+        return _question(
+            (
+                f"某微粒的结构示意图中，核内有 {z} 个质子，各层电子数由内向外为 {layers}。以一个元电荷为单位，它所带的电荷量是多少？",
+                f"A particle has {z} protons and shell populations {layers}, from the inside out. Find its signed charge in elementary units.",
+            ),
+            ["$+1$", "$+2$", "$-1$", "$-2$"],
+            (
+                f"核外共有 {sum(layers)} 个电子。质子数减电子数为 {charge:+d}，正值表示阳离子，负值表示阴离子。",
+                f"Subtract {sum(layers)} electrons from {z} protons to obtain charge {charge:+d}.",
+            ),
+            (
+                "jc_electron_shell_rule_err",
+                "jc_ion_diagram_neutral_mix",
+                "jc_atom_struct_proton_id",
+            ),
+            steps,
+            answer=[1, 2, -1, -2].index(charge),
+        )
+    z, layers, idx = rng.choice(
+        [(12, (2, 8, 2), 0), (17, (2, 8, 7), 1), (10, (2, 8), 2), (20, (2, 8, 8, 2), 0)]
+    )
+    return _question(
+        (
+            f"结构示意图中核内质子数为 {z}，各层电子数从内到外为 {layers}。该原子所属元素及常见得失电子特点是什么？",
+            f"A diagram shows {z} protons and electron shell populations {layers} from inside out. Classify the element and its usual electron transfer behaviour.",
+        ),
+        [
+            ("金属，易失去两个电子", "Metal, tends to lose two electrons"),
+            ("非金属，易得到一个电子", "Nonmetal, tends to gain one electron"),
+            ("稀有气体，化学性质稳定", "Noble gas, chemically stable"),
+            ("金属，易得到两个电子", "Metal, tends to gain two electrons"),
         ],
-        distractors_en=[
-            "Cation",
-            "Nucleus splits in ordinary chemical reactions",
-            "All 2-valence atoms lose electrons easily",
-        ],
-        misc_codes=("jc_electron_shell_rule_err", "jc_ion_diagram_neutral_mix", "jc_atom_struct_proton_id"),
-        explanation_zh=f"质子数 ${elem[3]}$ 等于核外电子总数，故为中性原子（若不等才为阴/阳离子）；{elem[2]}（仅第 1 层为 2 电子的 He 已稳定）。",
-        explanation_en=f"Protons ({elem[3]}) equal total electrons, so it is a neutral atom; {elem[2]}.",
-        steps_zh=("比较核内质子数与核外电子总数定原子还是离子", "观察最外层电子数判定元素类别与得失电子倾向", "注意氦 He 仅一层 2 电子已达稳定结构"),
+        (
+            f"电子总数等于质子数。该原子最外层有 {layers[-1]} 个电子。镁、钙常失两个电子，氯常得一个电子，氖的最外层已排满。",
+            f"The atom has {layers[-1]} outer electrons. Magnesium and calcium tend to lose two, chlorine gains one, and neon has a full shell.",
+        ),
+        ("jc_electron_shell_rule_err", "jc_ion_diagram_neutral_mix", "jc_atom_struct_proton_id"),
+        steps,
+        answer=idx,
     )
 
 
 def _jc_u03_t07_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        subs = rng.choice(["过氧化氢（$\\text{H}_2\\text{O}_2$）", "甲烷（$\\text{CH}_4$）"])
-        is_h2o2 = "过氧化氢" in subs
-        ans = (
-            "过氧化氢由氢元素和氧元素组成；1 个过氧化氢分子由 2 个氢原子和 2 个氧原子构成"
-            if is_h2o2
-            else "甲烷由碳元素和氢元素组成；1 个甲烷分子由 1 个碳原子和 4 个氢原子构成"
-        )
-        wrong = (
-            "过氧化氢由 1 个水分子和 1 个氧原子构成"
-            if is_h2o2
-            else "甲烷由 1 个碳元素和 4 个氢元素组成"
-        )
-        return kc_spec(
-            stem_zh=f"严格区分宏观“元素—组成”与微观“分子—原子—构成”两套表述体系，描述物质“{subs}”时唯一正确的是：",
-            stem_en=f"Apply strict macro/micro naming rules to describe '{subs}':",
-            correct_zh=ans,
-            correct_en=ans,
-            distractors_zh=[
-                wrong,
-                f"{subs} 中直接含有自由移动的氢气分子（$\\text{{H}}_2$）",
-                "元素的种类由原子的相对原子质量决定，与质子数无关",
-            ],
-            distractors_en=[
-                "Mixes macro elements with counts or molecules inside molecules",
-                "Contains free H2 molecules",
-                "Atomic mass determines element identity",
-            ],
-            misc_codes=("jc_element_vs_atom_macro_micro", "jc_atom_struct_proton_id", "jc_atom_vs_molecule_div"),
-            explanation_zh="元素只讲种类不讲个数（用于宏观“组成”）；分子由原子“构成”（必写清原子个数，且一种分子里绝不含另一种分子）。",
-            explanation_en="Elements describe macro composition without counts; molecules consist of counted atoms.",
-            steps_zh=("宏观只配元素种类，不加个数", "微观分子配具体原子个数", "排除分子内含其他分子及质子数误区"),
-        )
-    subs = rng.choice(["水（$\\text{H}_2\\text{O}$）", "二氧化碳（$\\text{CO}_2$）"])
-    is_h2o = "水" in subs
-    ans = "水由氢元素和氧元素组成；1 个水分子由 2 个氢原子和 1 个氧原子构成" if is_h2o else "二氧化碳由碳元素和氧元素组成；1 个二氧化碳分子由 1 个碳原子和 2 个氧原子构成"
-    wrong = "水由氢原子和氧原子组成" if is_h2o else "二氧化碳由 1 个碳元素和 2 个氧元素构成"
-    return kc_spec(
-        stem_zh=f"元素是质子数相同的一类原子的总称（宏观概念，只讲种类不讲个数）。下列关于“{subs}”组成的宏—微严格规范表述是：",
-        stem_en=f"Follow strict macro/micro naming rules (elements vs atoms/molecules) to describe '{subs}':",
-        correct_zh=ans,
-        correct_en="Correct macro element composition and micro atomic constitution",
-        distractors_zh=[
-            wrong,
-            f"{subs} 中含有一个氧气分子（$\\text{{O}}_2$）",
-            "决定元素种类的是原子最外层电子数，而非质子数",
+    samples = [
+        ("水", "water", "H2O", 3),
+        ("二氧化碳", "carbon dioxide", "CO2", 3),
+        ("氨", "ammonia", "NH3", 4),
+        ("甲烷", "methane", "CH4", 5),
+        ("过氧化氢", "hydrogen peroxide", "H2O2", 4),
+        ("乙醇", "ethanol", "C2H5OH", 9),
+    ]
+    z, en, sub, atoms = rng.choice(samples[3:] if unseen else samples[:3])
+    elements = 3 if sub == "C2H5OH" else 2
+    return _question(
+        (
+            rf"由{z}的化学式 $\ce{{ {sub} }}$ 判断，哪项既说明物质的元素组成，又说明一个分子的原子构成？",
+            rf"Using the formula of {en}, $\ce{{ {sub} }}$, which statement describes both elemental composition and the atoms in one molecule?",
+        ),
+        [
+            (
+                f"由 {elements} 种元素组成，每个分子含 {atoms} 个原子",
+                f"{elements} elements and {atoms} atoms per molecule",
+            ),
+            (
+                f"由 {atoms} 种元素组成，每个分子含 {elements} 个原子",
+                f"{atoms} elements and {elements} atoms per molecule",
+            ),
+            (
+                f"由 {elements} 个元素组成，每个分子含 {atoms} 个分子",
+                f"{elements} individual elements and {atoms} molecules in one molecule",
+            ),
+            (
+                f"由 {elements} 种元素组成，每个分子含 {elements} 个原子",
+                f"{elements} elements and {elements} atoms per molecule",
+            ),
         ],
-        distractors_en=[
-            "Mixes macro elements with micro counts",
-            "Contains O2 molecules",
-            "Valence electrons determine element identity",
-        ],
-        misc_codes=("jc_element_vs_atom_macro_micro", "jc_atom_struct_proton_id", "jc_atom_vs_molecule_div"),
-        explanation_zh="铁律：宏观物质配“由……元素组成”（不能配个数、不能说由原子直接组成分子物质）；微观分子配“由……原子构成”（必配个数且不含其他物质的分子）。质子数决定元素种类。",
-        explanation_en="Macroscopic substances are composed of elements (no counts); molecules are made of specific numbers of atoms.",
-        steps_zh=("宏观“物质—元素—组成”不加数字", "微观“分子—原子—构成”对应个数", "排查水中含氧分子、质子数错误项"),
+        (
+            f"质子数相同的一类原子属于同一种元素。式中不同元素符号有 {elements} 种，各处下标相加得每个分子有 {atoms} 个原子，未标下标的按 1 计。",
+            f"There are {elements} distinct element symbols. Add the subscripts, counting an omitted subscript as one, to get {atoms} atoms per molecule.",
+        ),
+        ("jc_element_vs_atom_macro_micro", "jc_atom_vs_molecule_div", "jc_formula_subscript_mix"),
+        (
+            "宏观组成用元素的种类表示。",
+            "微观构成要说明每个分子中原子的个数。",
+            "同一元素在不同位置出现时合并计数。",
+        ),
     )
 
 
 def _jc_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "先按与电源正负极的连接关系识别两个电极。",
+        "相同温度和压强下，生成氢气和氧气的体积比约为 2∶1。",
+        "体积比与质量比要分别计算，水中氢、氧元素质量比约为 1∶8。",
+    )
     if unseen:
-        v_neg = rng.choice([12, 20, 28])
-        v_pos = v_neg // 2
-        return kc_spec(
-            stem_zh=f"直流电电解水实验中，若与电源负极相连的玻璃管收集到 ${v_neg}\\text{{ mL}}$ 气体，忽略气体溶解差异，则正极收集到的气体体积以及正、负极生成气体的**质量比**分别为：",
-            stem_en=f"In water electrolysis, the negative electrode collects ${v_neg}\\text{{ mL}}$ gas. Find the positive gas volume and the positive-to-negative mass ratio:",
-            correct_zh=f"正极收集到 ${v_pos}\\text{{ mL}}$ 氧气，正负极气体质量比 $m(\\text{{O}}_2):m(\\text{{H}}_2) = 8:1$",
-            correct_en=f"Positive: ${v_pos}\\text{{ mL}}$ O2; mass ratio O2:H2 = 8:1",
-            distractors_zh=[
-                f"正极收集到 ${v_neg * 2}\\text{{ mL}}$ 氧气，质量比为 $2:1$",
-                f"正极收集到 ${v_pos}\\text{{ mL}}$ 氢气，质量比为 $1:8$",
-                f"正极收集到 ${v_pos}\\text{{ mL}}$ 氧气，质量比也等于体积比 $1:2$",
-            ],
-            distractors_en=[
-                f"${v_neg * 2}\\text{{ mL}}$ O2, mass ratio 2:1",
-                f"${v_pos}\\text{{ mL}}$ H2, mass ratio 1:8",
-                f"${v_pos}\\text{{ mL}}$ O2, mass ratio 1:2",
-            ],
-            misc_codes=("jc_electrolysis_h2_o2_pole", "jc_eq_stoich_ratio_coef_miss", "jc_element_vs_atom_macro_micro"),
-            explanation_zh=f"正氧负氢体积比 $1:2$，故负极 ${v_neg}\\text{{ mL}}$ 氢气对应正极 ${v_pos}\\text{{ mL}}$ 氧气；由 $2\\text{{H}}_2\\text{{O}} \\xrightarrow{{\\text{{通电}}}} 2\\text{{H}}_2\\uparrow + \\text{{O}}_2\\uparrow$ 得质量比 $m(\\text{{O}}_2):m(\\text{{H}}_2) = 32:4 = 8:1$。",
-            explanation_en=f"Volume O2:H2 = 1:2 gives ${v_pos}$ mL O2; mass ratio O2:H2 = 32:4 = 8:1.",
-            steps_zh=(f"正氧负氢，体积比 $1:2$ 得正极 ${v_pos}\\text{{ mL}}$", "区分体积比（1:2）与质量比（8:1）", "核对 $m(\\text{O}_2):m(\\text{H}_2) = 32:4 = 8:1$"),
+        o = rng.choice([6, 10, 14, 16])
+        return _question(
+            (
+                f"电解水时，负极一侧收集到 {2*o} mL 气体。同温同压下忽略气体溶解和损失，正极气体的体积及正、负两极气体的质量比依次是多少？取 H 为 1、O 为 16。",
+                f"Water electrolysis gives {2*o} mL of gas at the negative electrode. At equal temperature and pressure with no losses, find the positive electrode gas volume and the positive-to-negative gas mass ratio. Use H = 1 and O = 16.",
+            ),
+            [f"{a} mL, ${b}$" for a, b in [(o, "8:1"), (o, "1:2"), (4 * o, "8:1"), (2 * o, "1:8")]],
+            (
+                f"同温同压下，正极的氧气约为负极氢气体积的一半，即 {o} mL。氧气与氢气的质量比为 16∶2，即 8∶1。",
+                f"The oxygen volume is half the hydrogen volume, or {o} mL. Oxygen and hydrogen masses are in the ratio 16:2, or 8:1.",
+            ),
+            (
+                "jc_electrolysis_h2_o2_pole",
+                "jc_formula_elem_mass_vs_count",
+                "jc_quant_ratio_unit_err",
+            ),
+            steps,
         )
-    pole = rng.choice(["正极（与电源正极相连）", "负极（与电源负极相连）"])
-    is_pos = "正极" in pole
-    ans = "产生氧气（$\\text{O}_2$），体积较少，能使带火星的木条复燃" if is_pos else "产生氢气（$\\text{H}_2$），体积是另一极的 2 倍，点燃有淡蓝色火焰"
-    return kc_spec(
-        stem_zh=f"在直流电源电解水实验中，关于“{pole}”产生的气体、体积关系及检验方法，以及由此推得水的组成，说法完全正确的是：",
-        stem_en=f"In water electrolysis, identify the gas at the '{pole}', its volume ratio, test, and composition conclusion:",
-        correct_zh=f"{ans}；实验证明水由氢元素和氧元素组成",
-        correct_en="Positive: O2; Negative: H2; volume O2:H2 = 1:2; water contains H and O",
-        distractors_zh=[
-            "正极产生氢气、负极产生氧气，正负极气体体积比为 2:1",
-            "正极气体体积约为负极的 2 倍，说明水中含氢气和氧气",
-            "水是由氢分子和氧原子直接构成，电解水过程中元素种类发生了改变",
+    pole, en, idx = rng.choice([("正", "positive", 0), ("负", "negative", 1)])
+    return _question(
+        (
+            f"电解水的装置中，与电源{pole}极相连的电极产生什么气体？同温同压下，它的体积约是另一侧的多少？",
+            f"What gas forms at the {en} electrode during water electrolysis? Compare its volume with the other gas at the same temperature and pressure.",
+        ),
+        [
+            ("氧气，约一半", "Oxygen, about half"),
+            ("氢气，约两倍", "Hydrogen, about twice"),
+            ("氢气，约一半", "Hydrogen, about half"),
+            ("氧气，约两倍", "Oxygen, about twice"),
         ],
-        distractors_en=[
-            "Positive H2, negative O2",
-            "Water contains H2 and O2",
-            "Element types change during electrolysis",
-        ],
-        misc_codes=("jc_electrolysis_h2_o2_pole", "jc_element_vs_atom_macro_micro", "jc_atom_vs_molecule_div"),
-        explanation_zh="口诀“正氧负氢，氢二氧一（体积比 2:1）”。用带火星木条检验正极氧气；由化学变化前后元素种类不变，推知水由氢元素与氧元素组成（水中不含氢气和氧气）。",
-        explanation_en="Anode (+) gives O2 (volume 1), cathode (-) gives H2 (volume 2); conservation of elements proves water is H and O.",
-        steps_zh=("记牢“正氧负氢、体比一比二”", "区分质量比（1:8）与体积比（1:2）", "由元素守恒推知水含氢氧两元素"),
+        (
+            r"电解水的反应为 $\ce{2H2O} \xrightarrow{\text{通电}} \ce{2H2↑ + O2}\uparrow$。正极产生的氧气能使带火星的木条复燃，负极产生氢气。水由氢、氧两种元素组成。",
+            "Oxygen at the positive electrode relights a glowing splint. Hydrogen at the negative electrode has about twice the volume. Water contains hydrogen and oxygen.",
+        ),
+        ("jc_electrolysis_h2_o2_pole", "jc_element_vs_atom_macro_micro", "jc_atom_vs_molecule_div"),
+        steps,
+        answer=idx,
     )
 
 
 def _jc_u04_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        comp = rng.choice([
-            ("$\\text{K}_2\\text{MnO}_4$（锰酸钾）中 $\\text{Mn}$", "$+6$ 价", "$+7$ 价", "$+4$ 价", "$6+$ 价", "$\\text{K}$ 为 $+1$、$\\text{O}$ 为 $-2$，由 $2(+1)+x+4(-2)=0$ 得 $x=+6$。"),
-            ("$\\text{NaClO}$（次氯酸钠）中 $\\text{Cl}$", "$+1$ 价", "$-1$ 价", "$+5$ 价", "$1+$ 价", "$\\text{Na}$ 为 $+1$、$\\text{O}$ 为 $-2$，由 $(+1)+x+(-2)=0$ 得 $x=+1$。"),
-        ])
-        return kc_spec(
-            stem_zh=f"某消毒或氧化剂化合物 {comp[0]} 元素的化合价为（遵循正负号在数字前的标法）：",
-            stem_en=f"Determine the valence (sign before digit) in {comp[0]}:",
-            correct_zh=comp[1],
-            correct_en=comp[1],
-            distractors_zh=[comp[2], comp[3], comp[4]],
-            distractors_en=[comp[2], comp[3], comp[4]],
-            misc_codes=("jc_valence_sum_nonzero", "jc_valence_vs_ion_notation", "jc_formula_subscript_mix"),
-            explanation_zh=comp[5],
-            explanation_en="Sum of valences in a neutral compound equals zero, with sign placed before the number.",
-            steps_zh=("代入已知 K/Na(+1) 与 O(-2) 化合价", "列代数和为零方程求解", "检查正负号在数字前"),
-        )
-    comp = rng.choice([
-        ("$\\text{KMnO}_4$（高锰酸钾）中 $\\text{Mn}$", 7, 6, 5),
-        ("$\\text{NH}_4\\text{NO}_3$ 中前面氮（$\\text{NH}_4^+$）和后面氮（$\\text{NO}_3^-$）", -3, 5, 3),
-    ])
-    if "高锰酸钾" in comp[0]:
-        ans = "$+7$ 价"
-        d1, d2, d3 = "$+6$ 价", "$+5$ 价", "$7+$ 价"
-        exp = "在 $\\text{KMnO}_4$ 中 $\\text{K}$ 为 $+1$、$\\text{O}$ 为 $-2$，由正负化合价代数和为零：$(+1) + x + 4\\times(-2) = 0 \\Rightarrow x = +7$。化合价正负号在数字前。"
-    else:
-        ans = "前 $-3$ 价，后 $+5$ 价"
-        d1, d2, d3 = "均为 $+1$ 价", "前 $+5$ 价，后 $-3$ 价", "前 $3-$ 价，后 $5+$ 价"
-        exp = "拆分两个原子团：$\\text{NH}_4^+$ 整体显 $+1$ 价，$x + 4(+1) = +1 \\Rightarrow -3$；$\\text{NO}_3^-$ 整体显 $-1$ 价，$y + 3(-2) = -1 \\Rightarrow +5$。"
-    return kc_spec(
-        stem_zh=f"根据化合物中正负化合价代数和为零原则，计算{comp[0]}元素的化合价为：",
-        stem_en=f"Using zero sum of oxidation numbers, find the valence of the specified element in {comp[0]}:",
-        correct_zh=ans,
-        correct_en=ans,
-        distractors_zh=[d1, d2, d3],
-        distractors_en=[d1, d2, d3],
-        misc_codes=("jc_valence_sum_nonzero", "jc_valence_vs_ion_notation", "jc_formula_subscript_mix"),
-        explanation_zh=exp,
-        explanation_en="Apply zero algebraic sum of valences and place sign before the number.",
-        steps_zh=("列出已知元素或原子团标准价态（K:+1, O:-2, H:+1）", "列代数和为零（或等于离子电荷数）方程求解", "确保标为“符号在前数字在后”的正规化合价"),
+    examples = [
+        ("KMnO4", "Mn", 1, 4, 1),
+        ("Fe2O3", "Fe", 0, 3, 2),
+        ("SO2", "S", 0, 2, 1),
+        ("NaClO", "Cl", 1, 1, 1),
+        ("K2MnO4", "Mn", 2, 4, 1),
+        ("N2O5", "N", 0, 5, 2),
+    ]
+    sub, atom, metal, ox, count = rng.choice(examples[3:] if unseen else examples[:3])
+    state = int((2 * ox - metal) / count)
+    return _question(
+        (
+            rf"在 $\ce{{ {sub} }}$ 中，氧为 −2 价，若含钠或钾则均为 +1 价。{atom} 元素的化合价是多少？",
+            rf"In $\ce{{ {sub} }}$ oxygen is −2, and any sodium or potassium is +1. Find the oxidation state of {atom}.",
+        ),
+        [f"${x:+d}$" for x in (state, -state, state + 1, -2 if state != 2 else -1)],
+        (
+            f"设化合价为 x。化合物中各元素化合价的代数和为零，得 ${metal}+{count}x-2\\times {ox}=0$，解得 x 为 +{state}。",
+            f"The sum of oxidation states is zero. Solve ${metal}+{count}x-2\\times {ox}=0$ to obtain +{state}.",
+        ),
+        ("jc_valence_sum_nonzero", "jc_valence_vs_ion_notation", "jc_formula_subscript_mix"),
+        (
+            "数清各元素在化学式中的原子个数。",
+            "将每种化合价乘以相应原子个数。",
+            "用代数和为零求出未知价态并检查正负号。",
+        ),
     )
 
 
 def _jc_u04_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        salt = rng.choice([
-            ("硝酸铜", "$\\text{Cu(NO}_3)_2$", "$\\text{CuNO}_3$", "$\\text{CuNO}_{32}$", "$\\text{Cu}_2\\text{NO}_3$", "铜显 $+2$ 价、硝酸根 $\\text{NO}_3^-$ 显 $-1$ 价，需 2 个硝酸根并加括号写作 $\\text{Cu(NO}_3)_2$。"),
-            ("硫酸铝", "$\\text{Al}_2(\\text{SO}_4)_3$", "$\\text{AlSO}_4$", "$\\text{Al}_2\\text{SO}_{43}$", "$\\text{Al}_3(\\text{SO}_4)_2$", "铝显 $+3$ 价、硫酸根 $\\text{SO}_4^{2-}$ 显 $-2$ 价，最小公倍数 6，写为 $\\text{Al}_2(\\text{SO}_4)_3$。"),
-            ("氢氧化镁", "$\\text{Mg(OH)}_2$", "$\\text{MgOH}_2$", "$\\text{Mg}_2\\text{OH}$", "$\\text{MgOH}$", "镁显 $+2$ 价、氢氧根 $\\text{OH}^-$ 显 $-1$ 价，需 2 个氢氧根加括号写 $\\text{Mg(OH)}_2$。"),
-        ])
-        return kc_spec(
-            stem_zh=f"已知原子团在化学式中个数大于 1 时须加括号再标脚标，据此写出“{salt[0]}”的正确化学式：",
-            stem_en=f"Write the chemical formula of '{salt[0]}' with proper polyatomic parentheses:",
-            correct_zh=salt[1],
-            correct_en=salt[1],
-            distractors_zh=[salt[2], salt[3], salt[4]],
-            distractors_en=[salt[2], salt[3], salt[4]],
-            misc_codes=("jc_formula_subscript_mix", "jc_valence_sum_nonzero", "jc_valence_vs_ion_notation"),
-            explanation_zh=salt[5],
-            explanation_en=f"Balance valences and parenthesize polyatomic groups: {salt[1]}.",
-            steps_zh=("标注金属离子与原子团的化合价", "求代数和为零的最简整数比", "原子团个数 $>1$ 时加括号标脚标"),
-        )
-    salt = rng.choice([
-        ("硫酸铁", "$\\text{Fe}_2(\\text{SO}_4)_3$", "$\\text{FeSO}_4$", "$\\text{Fe}_2\\text{SO}_{43}$", "$\\text{Fe}_3(\\text{SO}_4)_2$", "铁为 $+3$ 价（“铁”指 $+3$，“亚铁”指 $+2$），硫酸根 $\\text{SO}_4^{2-}$ 为 $-2$ 价，最小公倍数 6，原子团个数为 3 必须加括号写作 $\\text{Fe}_2(\\text{SO}_4)_3$。"),
-        ("氢氧化钙", "$\\text{Ca(OH)}_2$", "$\\text{CaOH}_2$", "$\\text{Ca}_2\\text{OH}$", "$\\text{Ca(OH)}$", "钙为 $+2$ 价、氢氧根 $\\text{OH}^-$ 为 $-1$ 价，需要 2 个氢氧根离子，整体加括号写脚标 $2$ 即 $\\text{Ca(OH)}_2$。"),
-        ("碳酸铵", "$\\text{(NH}_4)_2\\text{CO}_3$", "$\\text{NH}_4\\text{CO}_3$", "$\\text{NH}_{42}\\text{CO}_3$", "$\\text{NH}_4(\\text{CO}_3)_2$", "铵根 $\\text{NH}_4^+$ 为 $+1$ 价，碳酸根 $\\text{CO}_3^{2-}$ 为 $-2$ 价，需 2 个铵根故加括号写 $\\text{(NH}_4)_2\\text{CO}_3$。"),
-    ])
-    return kc_spec(
-        stem_zh=f"遵循正负化合价规则及含原子团（个数大于 1 必须加括号）的规范化学式书写规则，“{salt[0]}”的正确化学式是：",
-        stem_en=f"Write the correct chemical formula for '{salt[0]}' (using parentheses when polyatomic count > 1):",
-        correct_zh=salt[1],
-        correct_en=salt[1],
-        distractors_zh=[salt[2], salt[3], salt[4]],
-        distractors_en=[salt[2], salt[3], salt[4]],
-        misc_codes=("jc_formula_subscript_mix", "jc_valence_sum_nonzero", "jc_valence_vs_ion_notation"),
-        explanation_zh=salt[5],
-        explanation_en=f"Balance ion charges and parenthesize repeated polyatomic groups: {salt[1]}.",
-        steps_zh=("写出正价和负价组分及所带化合价", "求正负价绝对值最小公倍数定各组分数", "原子团个数 $\\ge 2$ 时整体加括号"),
+    samples = [
+        ("硫酸铁", "iron(III) sulfate", "Fe", "SO4", 3, 2),
+        ("氢氧化钙", "calcium hydroxide", "Ca", "OH", 2, 1),
+        ("碳酸铵", "ammonium carbonate", "NH4", "CO3", 1, 2),
+        ("硝酸铜", "copper(II) nitrate", "Cu", "NO3", 2, 1),
+        ("硫酸铝", "aluminium sulfate", "Al", "SO4", 3, 2),
+        ("氢氧化镁", "magnesium hydroxide", "Mg", "OH", 2, 1),
+    ]
+    z, en, a, b, x, y = rng.choice(samples[3:] if unseen else samples[:3])
+
+    def group(t: str, count: int) -> str:
+        if count == 1:
+            return t
+        polyatomic = t in {"SO4", "OH", "NH4", "CO3", "NO3"}
+        return (f"({t})" if polyatomic else t) + str(count)
+
+    target = group(a, y) + group(b, x)
+    raw = [target, a + b, group(a, x) + group(b, y), group(a, 3) + group(b, 4)]
+    return _question(
+        (
+            rf"写出{z}的化学式，其中 $\ce{{ {a} }}$ 为 +{x} 价，$\ce{{ {b} }}$ 为 −{y} 价。哪项书写规范？",
+            rf"Choose the formula of {en}. Use +{x} for $\ce{{ {a} }}$ and −{y} for $\ce{{ {b} }}$.",
+        ),
+        [rf"$\ce{{ {v} }}$" for v in raw],
+        (
+            rf"正负化合价代数和为零，最简个数比为 {y}∶{x}。原子团超过一个时要加括号，得到 $\ce{{ {target} }}$。",
+            rf"The smallest ratio that balances the charges is {y}:{x}. Put parentheses around repeated polyatomic groups to get $\ce{{ {target} }}$.",
+        ),
+        ("jc_formula_subscript_mix", "jc_valence_sum_nonzero", "jc_valence_vs_ion_notation"),
+        (
+            "按名称确定正价部分和负价部分。",
+            "求使化合价代数和为零的最简正整数比。",
+            "下标只表示相应微粒的个数，写在整个原子团的括号之后。",
+        ),
     )
 
 
 def _jc_u05_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "先区分投入量和实际参加反应的质量。",
+        "把反应后剩余的原料从投入量中扣除。",
+        "比较消耗的反应物总质量与新生成的物质总质量。",
+    )
     if unseen:
-        m_mg, m_o2 = rng.choice([(4, 2), (6, 3)])
-        # 2Mg + O2 -> 2MgO: mass ratio 48 : 32 : 80 = 3 : 2 : 5
-        m_used_mg = m_o2 * 3 // 2
-        m_mgo = m_used_mg + m_o2
-        return kc_spec(
-            stem_zh=f"将 ${m_mg}\\text{{ g}}$ 镁粉与 ${m_o2}\\text{{ g}}$ 氧气置于密闭容器中充分点燃反应（$2\\text{{Mg}} + \\text{{O}}_2 \\xrightarrow{{\\text{{点燃}}}} 2\\text{{MgO}}$，镁与氧气质量比为 $3:2$），则反应后生成氧化镁的质量及依据是：",
-            stem_en=f"${m_mg}\\text{{ g}}$ Mg reacts with ${m_o2}\\text{{ g}}$ O2 in a closed vessel (Mg:O2 mass ratio 3:2). Find MgO mass and reason:",
-            correct_zh=f"${m_mgo}\\text{{ g}}$",
-            correct_en=f"${m_mgo}\\text{{ g}}$",
-            distractors_zh=[
-                f"${m_mg + m_o2}\\text{{ g}}$",
-                f"${m_mg * 2}\\text{{ g}}$",
-                f"${m_o2 * 2}\\text{{ g}}$",
-            ],
-            distractors_en=[
-                f"${m_mg + m_o2}\\text{{ g}}$",
-                "Assumed all Mg reacted without enough O2",
-                f"${m_o2 * 2}\\text{{ g}}$",
-            ],
-            misc_codes=("jc_eq_table_mass_excess", "jc_mass_conserv_phys_apply", "jc_eq_stoich_ratio_coef_miss"),
-            explanation_zh=f"质量守恒定律只加“参加化学反应的”物质质量！${m_o2}\\text{{ g}}$ 氧气最多消耗 ${m_used_mg}\\text{{ g}}$ 镁（剩余 ${m_mg - m_used_mg}\\text{{ g}}$ 镁未反应），故生成 $\\text{{MgO}}$ 为 ${m_used_mg} + {m_o2} = {m_mgo}\\text{{ g}}$。",
-            explanation_en=f"Only reacted masses sum up: {m_o2} g O2 consumes {m_used_mg} g Mg, yielding {m_mgo} g MgO.",
-            steps_zh=(f"按质量比 $3:2$ 判断谁过量（${m_o2}\\text{{ g}}$ 氧气仅耗 ${m_used_mg}\\text{{ g}}$ 镁）", "剔除未参加反应的剩余镁质量", f"相加得氧化镁 ${m_mgo}\\text{{ g}}$"),
+        m, spare = rng.choice([(3, 1), (6, 2), (9, 1), (12, 3)])
+        return _question(
+            (
+                f"在密闭容器中，{m+spare} g 镁与 {2*m//3} g 氧气反应，只生成氧化镁。氧气恰好用完，剩余镁 {spare} g。生成氧化镁多少克？",
+                f"In a sealed vessel, {m+spare} g of Mg reacts with {2*m//3} g of oxygen to give only MgO. All oxygen is consumed and {spare} g of Mg remains. Find the mass of MgO.",
+            ),
+            [f"{x} g" for x in (5 * m // 3, 5 * m // 3 + spare, m, 5 * m // 3 - spare)],
+            (
+                f"实际消耗镁 {m} g 和氧气 {2*m//3} g。生成的氧化镁为 {5*m//3} g，剩余镁仍在容器中。",
+                f"The {m} g of Mg consumed combines with {2*m//3} g of oxygen. The {5*m//3} g of MgO excludes the leftover Mg.",
+            ),
+            ("jc_eq_table_mass_excess", "jc_mass_conserv_open_gas", "jc_mass_conserv_phys_apply"),
+            steps,
         )
-    ex = rng.choice(["$10\\text{ g}$ 水结成 $10\\text{ g}$ 冰", "$2\\text{ L}$ 氢气和 $1\\text{ L}$ 氧气充分燃烧生成 $3\\text{ L}$ 水蒸气（或液态水）"])
-    return kc_spec(
-        stem_zh=f"关于质量守恒定律的适用范围与精准表述（排查常见错例：{ex}），下列判断完全正确的是：",
-        stem_en=f"Which statement accurately defines the scope of mass conservation (evaluating '{ex}')?",
-        correct_zh="质量守恒定律只适用于化学变化，守恒的是“参加化学反应的各物质质量总和”，而非体积守恒或物理变化",
-        correct_en="Applies only to chemical changes and masses actually reacted, never volumes or physical changes",
-        distractors_zh=[
-            "水结冰前后质量都是 $10\\text{ g}$，这就是质量守恒定律的典型体现",
-            "化学反应前后，各反应物与生成物的总体积保持不变",
-            "把未参加反应的剩余固体质量也计入“反应物质量总和”才等于生成物质量",
+    example, en = rng.choice(
+        [
+            ("冰融化成水", "ice melting"),
+            ("水蒸气凝结成水", "steam condensing"),
+            ("碘升华", "iodine subliming"),
+        ]
+    )
+    return _question(
+        (
+            f"在密闭装置中观察到{example}，前后总质量相等。用这个实验验证化学反应中的质量守恒定律，缺少什么关键条件？",
+            f"During {en} in a sealed vessel the total mass stays the same. What is missing for this experiment to test mass conservation in a chemical reaction?",
+        ),
+        [
+            ("有新物质生成", "Formation of a new substance"),
+            ("有气体进入装置", "Gas entering the vessel"),
+            ("物质体积保持不变", "Constant volume of the substance"),
+            ("反应前后温度发生变化", "A change of temperature during the reaction"),
         ],
-        distractors_en=[
-            "Ice freezing obeys mass conservation law",
-            "Total volume is conserved",
-            "Include unreacted excess mass in reacted total",
-        ],
-        misc_codes=("jc_mass_conserv_phys_apply", "jc_mass_conserv_open_gas", "jc_phys_vs_chem_change"),
-        explanation_zh="三大关键字：①只管“化学变化”（排除水结冰、盐溶解）；②只管“质量”不管体积（体积不守恒）；③只计入真正“参加反应”的物质质量。",
-        explanation_en="Mass conservation applies strictly to chemical changes, total mass (not volume), and only reacted substances.",
-        steps_zh=("排除物理变化实例", "排除“体积守恒”错误说法", "强调“参加化学反应的”限定词"),
+        (
+            "物态改变时物质的种类未变，密闭体系总质量也不变。要验证化学反应中的质量关系，还需发生化学变化。",
+            "A change of state preserves both substance identity and total mass in a closed system. Testing the chemical law requires a reaction.",
+        ),
+        ("jc_mass_conserv_open_gas", "jc_mass_conserv_phys_apply", "jc_phys_vs_chem_change"),
+        steps,
     )
 
 
 def _jc_u05_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "标出天平上称量的部分。",
+        "判断是否有物质进入或离开称量范围。",
+        "用进入的质量减去逸出的质量求示数变化。",
+    )
     if unseen:
-        metal = rng.choice(["铜粉在空气中充分灼烧生成黑色氧化铜", "细铁丝在纯氧中燃烧生成黑色四氧化三铁"])
-        return kc_spec(
-            stem_zh=f"将反应前称量好质量的“{metal}”后冷却再称，发现固体总质量比反应前明显增加了。这一现象是否遵守质量守恒定律及原因解释是：",
-            stem_en=f"Solid mass increases after '{metal}'. Does it obey mass conservation, and why?",
-            correct_zh="遵守质量守恒定律；固体增重等于参加反应的空气/氧气质量",
-            correct_en="Yes, mass increase equals the mass of reacted O2",
-            distractors_zh=[
-                "不遵守质量守恒定律，因为反应后固体质量莫名增加了",
-                "遵守质量守恒定律，是加热时热能直接转化为了氧化物的质量",
-                "只有反应前后固体质量保持相等才算是遵守质量守恒定律",
-            ],
-            distractors_en=[
-                "Violates mass conservation",
-                "Heat energy converted into mass",
-                "Conservation requires solid mass alone to stay constant",
-            ],
-            misc_codes=("jc_mass_conserv_open_gas", "jc_mass_conserv_phys_apply", "jc_phys_vs_chem_change"),
-            explanation_zh="空气中的氧气作为反应物参加了化合反应并进入了生成物固体中，固体增重恰好等于参与反应的氧气质量，完全符合质量守恒定律。",
-            explanation_en="Gaseous O2 entered the solid oxide product; total reactant mass (metal + O2) equals product mass.",
-            steps_zh=("确认所有化学反应均遵守质量守恒", "找出未称量的气体反应物 $\\text{O}_2$", "理解增重来自参与反应的氧气"),
+        z, en, product, pen = rng.choice(
+            [
+                ("铜粉在空气中加热", "heating copper in air", "氧化铜", "copper(II) oxide"),
+                ("铁丝在氧气中燃烧", "burning iron in oxygen", "四氧化三铁", "magnetite"),
+            ]
         )
-    exp_case = rng.choice([
-        ("在敞口烧杯中进行“碳酸钠粉末与稀盐酸反应”", "天平指针向右偏转，因为生成的 $\\text{CO}_2$ 气体逸散到空气中，但依然遵循质量守恒定律"),
-        ("在敞口空气中灼烧镁条并称量剩余固体", "称量结果可能变重或因白烟逸散变轻，但依然遵循质量守恒定律"),
-    ])
-    return kc_spec(
-        stem_zh=f"将反应容器放在托盘天平上验证质量守恒：“{exp_case[0]}”，观察到的天平现象与定律成立与否判定正确的是：",
-        stem_en=f"When performing '{exp_case[0]}' in an open beaker on a balance, what is observed and concluded?",
-        correct_zh=exp_case[1],
-        correct_en="Apparent mass shifts due to gas escape/intake, yet mass conservation strictly holds",
-        distractors_zh=[
-            "天平不平衡，说明这个化学反应在敞口条件下不遵守质量守恒定律",
-            "只要反应容器敞口，有气体参与或生成的反应都不遵守质量守恒",
-            "反应后天平指针仍指向正中央，因为任何化学反应称量质量都不变",
+        dm = rng.choice([0.2, 0.4, 0.8])
+        return _question(
+            (
+                f"{z}生成{product}。冷却后全部固体比原金属重 {dm:g} g，固体无损失。怎样解释这一变化？",
+                f"After {en} to form {pen}, the cooled solid weighs {dm:g} g more than the metal. No solid was lost. What explains the gain?",
+            ),
+            [
+                (f"有 {dm:g} g 氧气参与反应", f"{dm:g} g of oxygen reacted"),
+                (f"一共生成 {dm:g} g 氧化物", f"Exactly {dm:g} g of oxide formed"),
+                (f"有 {dm:g} g 气体从固体逸出", f"{dm:g} g of gas escaped from the solid"),
+                ("金属原子在加热时变重", "The metal atoms became heavier on heating"),
+            ],
+            (
+                "单独称固体时，起初未称入的氧气转化为氧化物中的氧。固体增加的质量就是消耗的氧气质量。",
+                "The initial weighing excluded oxygen. The added mass of the solid equals the oxygen incorporated into the oxide.",
+            ),
+            ("jc_mass_conserv_phys_apply", "jc_mass_conserv_open_gas", "jc_atom_vs_molecule_div"),
+            steps,
+        )
+    solid, en = rng.choice(
+        [("大理石", "marble"), ("碳酸钠", "sodium carbonate"), ("碳酸氢钠", "sodium bicarbonate")]
+    )
+    return _question(
+        (
+            f"在敞口烧杯中让{solid}与稀盐酸反应。最初称量包括两种试剂和烧杯，忽略蒸发及飞溅。气泡逸出后天平示数怎样变化？",
+            f"In an open beaker, {en} reacts with dilute HCl. Initially the beaker and both reagents are weighed together. Ignore evaporation and splashing. What happens as bubbles escape?",
+        ),
+        [
+            ("减小，减少量为逸出气体的质量", "Drops by the mass of gas lost"),
+            ("不变，逸出的气体仍由天平称量", "Stays the same since escaped gas is still weighed"),
+            ("增大，烧杯中生成了盐", "Rises because salt forms in the beaker"),
+            ("减小，减少量等于消耗的固体质量", "Drops by the mass of solid consumed"),
         ],
-        distractors_en=[
-            "Unbalanced scale proves mass conservation fails",
-            "Open reactions violate mass conservation",
-            "Scale remains balanced even when gas escapes",
-        ],
-        misc_codes=("jc_mass_conserv_open_gas", "jc_mass_conserv_phys_apply", "jc_phys_vs_chem_change"),
-        explanation_zh="所有化学反应无一例外都遵守质量守恒定律！敞口容器之所以天平不平衡，是因为未把参与反应或生成的气体（如 $\\text{CO}_2$ 或 $\\text{O}_2$）称入系统中。",
-        explanation_en="Every chemical reaction obeys mass conservation; an open balance misses escaping or absorbed gases.",
-        steps_zh=("先确认一切化学反应均守恒", "追踪反应物/生成物是否有气体进入或逸出敞口容器", "判断天平偏转方向与合理解释"),
+        (
+            "二氧化碳逸出后离开称量范围。把逸出的气体质量计入反应后的总质量，仍满足质量守恒。",
+            "Carbon dioxide leaves the weighed system. Including the escaped gas restores the mass balance.",
+        ),
+        ("jc_mass_conserv_open_gas", "jc_mass_conserv_phys_apply", "jc_phys_vs_chem_change"),
+        steps,
     )
 
 
 def _jc_u05_t01_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "对密闭装置先做气密性检查，避免气体泄漏。",
+        "将盛有反应物的容器和集气部件一起称量。",
+        "比较同温下装置排开空气的体积，分析浮力差异。",
+    )
     if unseen:
-        return kc_spec(
-            stem_zh="某学生用系有小气球的密闭锥形瓶做红磷燃烧验证质量守恒实验，燃烧刚结束（瓶内仍炽热、气球依然明显鼓胀）就立即放到精密托盘天平上称量，最可能观察到天平示数：",
-            stem_en="Weighing a sealed flask with a still-inflated hot balloon right after red phosphorus combustion gives a reading that is:",
-            correct_zh="略微偏小，因为鼓胀的气球排开更多空气，受到更大的向上空气浮力",
-            correct_en="Slightly lower, due to larger upward air buoyancy on the inflated balloon",
-            distractors_zh=[
-                "略微偏大，因为气球鼓起来说明内部气体总质量增大了",
-                "完全精准不变，因为密闭容器不受外界空气任何力的作用",
-                "大幅偏小，因为燃烧消耗掉了瓶内全部氧气使总质量下降",
+        dz = rng.choice([("明显鼓起", "inflates noticeably", 0), ("由鼓起变为瘪下", "deflates", 1)])
+        return _question(
+            (
+                f"密闭锥形瓶口的气球因反应{dz[0]}，装置总质量不变。恢复至室温后，只考虑空气浮力的变化，天平示数与起初相比怎样？",
+                f"The balloon on a sealed flask {dz[1]} due to a reaction. The mass is unchanged. Back at room temperature, how does the balance reading change due to air buoyancy alone?",
+            ),
+            [
+                ("略小，浮力增大", "Slightly lower as buoyancy increases"),
+                ("略大，浮力减小", "Slightly higher as buoyancy decreases"),
+                ("不变，浮力只取决于装置质量", "Unchanged because only mass determines buoyancy"),
+                (
+                    "明显减小，气球内的气体未被称入",
+                    "Much lower because gas in the balloon is excluded",
+                ),
             ],
-            distractors_en=[
-                "Slightly higher because gas mass increased",
-                "Exact because air exerts no force on a sealed flask",
-                "Much lower because consumed O2 disappeared",
-            ],
-            misc_codes=("jc_mass_conserv_open_gas", "jc_airtight_check_no_seal", "jc_exp_control_var_missing"),
-            explanation_zh="密闭体系总质量不变，但未冷却时气体受热膨胀使气球体积变大，排开更多空气产生更大向上的浮力，托盘天平受力略减小，必须冷却至室温再称量。",
-            explanation_en="Total mass is conserved, but the expanded hot balloon displaces more air, increasing upward buoyancy.",
-            steps_zh=("确认密闭装置内总质量未变", "分析未冷却时气球膨胀体积增大", "应用阿基米德空气浮力判断示数略偏小"),
+            (
+                "气球体积增大时排开更多空气，向上的浮力增大，天平承受的压力减小。气球变小时变化方向相反。",
+                "A larger balloon displaces more air, increasing the upward buoyant force and lowering the reading. Deflation reverses this effect.",
+            ),
+            (
+                "jc_exp_control_var_missing",
+                "jc_mass_conserv_phys_apply",
+                "jc_mass_conserv_open_gas",
+            ),
+            steps,
+            answer=dz[2],
         )
-    part = rng.choice(["用锥形瓶+橡胶塞+小气球验证“盐酸+碳酸钠”或“红磷燃烧”", "气球膨胀体积过大对天平称量的干扰"])
-    return kc_spec(
-        stem_zh=f"为改进有气体参加或生成的质量守恒验证实验（情境：{part}），下列装置设计要点与误差分析最严谨的是：",
-        stem_en=f"For improving a gas-involving mass conservation setup ({part}), which design analysis is most rigorous?",
-        correct_zh="必须在密闭容器内进行并用气球缓冲压强，同时注意气球胀大受到空气向上的浮力会使天平读数略偏小",
-        correct_en="Use a sealed vessel with a pressure-buffer balloon, noting upward air buoyancy on an inflated balloon reduces scale reading slightly",
-        distractors_zh=[
-            "加装气球纯粹是为了让实验更好看，气球浮力对精密天平示数没有任何影响",
-            "可以直接在敞口锥形瓶口盖一张硬纸片即可防止气体逸出",
-            "红磷燃烧时气球会先变瘪后胀大",
+    z, en = rng.choice([("放出二氧化碳", "releases carbon dioxide"), ("消耗氧气", "uses oxygen")])
+    return _question(
+        (
+            f"用天平研究一个{z}的反应。怎样安排称量，才能把参与反应的气体也计入，并减小温差造成的误差？",
+            f"A reaction {en}. How can the gas be included in the weighing while limiting temperature effects?",
+        ),
+        [
+            (
+                "用气密性良好、能安全缓冲压强的装置，恢复到室温后整体复称",
+                "Reweigh the whole gas-tight assembly with pressure accommodation at room temperature",
+            ),
+            (
+                "敞口反应，只称反应后的固体",
+                "React in an open vessel and weigh only the final solid",
+            ),
+            (
+                "反应后再把集气部件装上并称量",
+                "Attach the gas collector only after reaction and weigh",
+            ),
+            ("反应前称整套装置，反应后趁热称量", "Weigh the assembly first and reweigh while hot"),
         ],
-        distractors_en=[
-            "Buoyancy never affects scale readings",
-            "A paper cover suffices to seal gases",
-            "Balloon shrinks then inflates during red phosphorus burning",
-        ],
-        misc_codes=("jc_mass_conserv_open_gas", "jc_airtight_check_no_seal", "jc_exp_control_var_missing"),
-        explanation_zh="有气体参与或生成的实验必须密闭称量；套气球可防热胀冷缩或产气导致瓶塞冲出，但气球体积膨大排开更多空气受更大向上浮力会使称量结果略微偏小。",
-        explanation_en="A sealed vessel with a balloon prevents stopper blow-out, though larger balloon volume increases upward air buoyancy.",
-        steps_zh=("验证气体反应必须严格密闭", "气球功能为调节压强平衡防爆塞", "分析阿基米德空气浮力导致的称量微小偏差"),
+        (
+            "称量边界要包含气体，反应前后用同一套装置并恢复到相同温度。若用气球缓冲压强，还要注意浮力变化。",
+            "Keep the gas inside the weighed assembly and compare at the same temperature. A flexible balloon may also change buoyancy.",
+        ),
+        ("jc_mass_conserv_open_gas", "jc_airtight_check_no_seal", "jc_exp_control_var_missing"),
+        steps,
     )
 
 
 def _jc_u05_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        rxn = rng.choice([
-            ("$\\text{C} + \\text{O}_2 \\xrightarrow{\\text{点燃}} \\text{CO}_2$", "原子种类、原子总数、元素种类与物质总质量都保持不变"),
-            ("$2\\text{H}_2 + \\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{H}_2\\text{O}$", "物质种类和分子种类改变了，同时反应前后分子总数目也由 3 变为 2"),
-        ])
-        return kc_spec(
-            stem_zh=f"从微观粒子重组视角剖析具体反应 {rxn[0]}，下列关于反应前后各物理量变化判断完全正确的是：",
-            stem_en=f"Analyze invariant and changing quantities during {rxn[0]}:",
-            correct_zh=rxn[1],
-            correct_en=rxn[1],
-            distractors_zh=[
-                "化学反应前后分子的种类与原子的种类均未改变",
-                "反应前后所有元素的化合价都保持 $0$ 价不变",
-                "反应前后碳原子或氢原子的总数目随着分子数目一起减少",
-            ],
-            distractors_en=[
-                "Both molecule and atom types remain unchanged",
-                "All valences remain zero",
-                "Atom counts decrease along with molecule count",
-            ],
-            misc_codes=("jc_mass_conserv_phys_apply", "jc_atom_vs_molecule_div", "jc_element_vs_atom_macro_micro"),
-            explanation_zh="化学反应只是原子重新组合：原子种类、数目、质量与元素种类、总质量不变；分子种类必变；分子总数目与元素化合价视具体方程式可能变化。",
-            explanation_en="Atoms only rearrange (atom types/counts and total mass invariant); molecule types always change.",
-            steps_zh=("原子三不变（种类、数目、质量）", "分子种类必然改变", "逐一数具体方程式中分子总数与价态变化"),
-        )
-    cat = rng.choice(["一定不变的量", "一定改变的量", "可能改变的量"])
-    if cat == "一定不变的量":
-        ans = "反应物和生成物总质量、元素种类、原子种类、原子数目、原子质量"
-    elif cat == "一定改变的量":
-        ans = "物质的种类和分子的种类"
-    else:
-        ans = "分子的总数目与元素的化合价"
-    return kc_spec(
-        stem_zh=f"在化学反应前后的宏观与微观“六不变、两必变、两可能变”规律中，全部属于“{cat}”的一组是：",
-        stem_en=f"In chemical reactions ('six invariant, two must change, two may change'), which group is '{cat}'?",
-        correct_zh=ans,
-        correct_en="Matches the standard six-invariant / two-must-change / two-may-change classification",
-        distractors_zh=[
-            "分子的种类和分子的总数目都保持不变",
-            "原子的种类和元素的化合价均发生改变",
-            "物质的种类保持不变，而元素的种类可能改变",
+    samples = [
+        ("水通电分解", "water electrolysis", 2, 3),
+        ("氢气在氧气中点燃生成水", "hydrogen burning in oxygen to form water", 3, 2),
+        (
+            "氢气和氯气在光照下生成氯化氢",
+            "hydrogen reacting with chlorine in light to give hydrogen chloride",
+            2,
+            2,
+        ),
+        (
+            "甲烷完全燃烧生成二氧化碳和水蒸气",
+            "complete combustion of methane to carbon dioxide and steam",
+            3,
+            3,
+        ),
+        (
+            "过氧化氢在二氧化锰催化下分解",
+            "manganese dioxide catalysing hydrogen peroxide decomposition",
+            2,
+            3,
+        ),
+        (
+            "一氧化碳在氧气中点燃生成二氧化碳",
+            "carbon monoxide burning in oxygen to form carbon dioxide",
+            3,
+            2,
+        ),
+    ]
+    z, en, before, after = rng.choice(samples[3:] if unseen else samples[:3])
+    return _question(
+        (
+            f"以{z}为例，按最简整数比比较参加反应和新生成的分子。分子总数和各元素原子总数怎样变化？",
+            f"For {en}, compare the molecules consumed and formed in the smallest whole-number ratio. How do molecule counts and atom counts for each element change?",
+        ),
+        [
+            ("分子总数增多，各元素原子数不变", "More molecules, unchanged atom counts"),
+            ("分子总数减少，各元素原子数不变", "Fewer molecules, unchanged atom counts"),
+            ("分子总数不变，各元素原子数不变", "Equal molecule counts, unchanged atom counts"),
+            ("分子种类改变，各元素的原子数也改变", "New molecular species and changed atom counts"),
         ],
-        distractors_en=[
-            "Molecule types and count never change",
-            "Atom types always change",
-            "Element types may change",
-        ],
-        misc_codes=("jc_mass_conserv_phys_apply", "jc_atom_vs_molecule_div", "jc_element_vs_atom_macro_micro"),
-        explanation_zh="质量守恒微观本质是原子的重新组合：原子三不变（种类、数目、质量）$\\Rightarrow$ 宏观元素种类、质量、总质量不变；分子种类必变；分子总数和化合价可能变。",
-        explanation_en="Atoms only rearrange (count/type/mass invariant); molecules change identity; total molecule count and valence may change.",
-        steps_zh=("从“化学变化中原子不可再分仅重组”推演", "确认六不变、两必变（物质/分子种类）", "锁定两可能变：分子总数与元素化合价"),
+        (
+            f"反应中原子重新组合，各元素的原子数守恒。依最简整数比，{before} 个反应物分子转化为 {after} 个生成物分子。",
+            f"Atoms rearrange with each element conserved. In the simplest ratio, {before} reactant molecules yield {after} product molecules.",
+        ),
+        ("jc_mass_conserv_phys_apply", "jc_atom_vs_molecule_div", "jc_element_vs_atom_macro_micro"),
+        (
+            "按物质名称写化学式。",
+            "按各元素原子守恒求最简整数系数。",
+            "只对由分子构成的物质用系数之和比较分子数。",
+        ),
+        answer=0 if after > before else 1 if before > after else 2,
     )
 
 
 def _jc_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "将每个化学式中的原子数乘以相应系数。",
+        "从总数中扣去已知物质提供的原子。",
+        "用剩余的原子数除以未知物质的系数。",
+    )
     if unseen:
-        rxn = rng.choice([
-            ("$4\\text{FeS}_2 + 11\\text{O}_2 \\xrightarrow{\\text{高温}} 2\\text{Fe}_2\\text{O}_3 + 8\\text{X}$", "$\\text{SO}_2$", "$\\text{SO}_3$", "$\\text{S}$", "$\\text{FeS}$", "左边含 $4\\text{Fe}, 8\\text{S}, 22\\text{O}$；右边 $2\\text{Fe}_2\\text{O}_3$ 含 $4\\text{Fe}, 6\\text{O}$，故 $8\\text{X}$ 含 $8\\text{S}, 16\\text{O}$，即 $\\text{X}$ 为 $\\text{SO}_2$。"),
-            ("$2\\text{Na}_2\\text{O}_2 + 2\\text{CO}_2 = 2\\text{Na}_2\\text{CO}_3 + \\text{X}$", "$\\text{O}_2$", "$\\text{CO}$", "$\\text{O}_3$", "$\\text{H}_2\\text{O}$", "左边含 $4\\text{Na}, 2\\text{C}, 8\\text{O}$；右边 $2\\text{Na}_2\\text{CO}_3$ 含 $4\\text{Na}, 2\\text{C}, 6\\text{O}$，差 $2\\text{O}$，故 $\\text{X}$ 为 $\\text{O}_2$。"),
-        ])
-        return kc_spec(
-            stem_zh=f"在工业或航天供氧反应 {rxn[0]} 中，依据化学反应前后原子种类和数目不变，推断未知物 $\\text{{X}}$ 的化学式：",
-            stem_en=f"By atom conservation, deduce $\\text{{X}}$ in {rxn[0]}:",
-            correct_zh=rxn[1],
-            correct_en=rxn[1],
-            distractors_zh=[rxn[2], rxn[3], rxn[4]],
-            distractors_en=[rxn[2], rxn[3], rxn[4]],
-            misc_codes=("jc_eq_atom_unbalanced", "jc_formula_subscript_mix", "jc_eq_elem_infer_oxygen_miss"),
-            explanation_zh=rxn[5],
-            explanation_en=f"Balance each element across the equation and divide by X's coefficient to obtain {rxn[1]}.",
-            steps_zh=("逐元素清点方程式左右原子总数", "求差得系数与 $\\text{X}$ 的原子总和", f"除以计量数得 {rxn[1]}"),
+        metal, product, count, n, many = rng.choice(
+            [("FeS2", "Fe2O3", 4, 11, 8), ("ZnS", "ZnO", 2, 3, 2)]
         )
-    rxn = rng.choice([
-        ("$2\\text{X} + 3\\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{CO}_2 + 4\\text{H}_2\\text{O}$", "$\\text{CH}_4\\text{O}$", "$\\text{CH}_4$", "$\\text{C}_2\\text{H}_6\\text{O}$", "$\\text{CO}$", "右边含 $2\\text{C}, 8\\text{H}, 8\\text{O}$；左边已有 $6\\text{O}$，故 $2\\text{X}$ 含 $2\\text{C}, 8\\text{H}, 2\\text{O}$，即 $\\text{X}$ 为 $\\text{CH}_4\\text{O}$（甲醇）。"),
-        ("$\\text{X} + 5\\text{O}_2 \\xrightarrow{\\text{点燃}} 3\\text{CO}_2 + 4\\text{H}_2\\text{O}$", "$\\text{C}_3\\text{H}_8$", "$\\text{CH}_4$", "$\\text{C}_3\\text{H}_8\\text{O}$", "$\\text{C}_2\\text{H}_6$", "右边含 $3\\text{C}, 8\\text{H}, 10\\text{O}$；左边 $5\\text{O}_2$ 刚好提供 $10\\text{O}$，故 $\\text{X}$ 为 $\\text{C}_3\\text{H}_8$。"),
-    ])
-    return kc_spec(
-        stem_zh=f"已知某反应化学方程式为 {rxn[0]}，依据化学反应前后各元素原子个数守恒，推断未知物 $\\text{{X}}$ 的化学式是：",
-        stem_en=f"By atom conservation, deduce the formula of $\\text{{X}}$ in {rxn[0]}:",
-        correct_zh=rxn[1],
-        correct_en=rxn[1],
-        distractors_zh=[rxn[2], rxn[3], rxn[4]],
-        distractors_en=[rxn[2], rxn[3], rxn[4]],
-        misc_codes=("jc_eq_atom_unbalanced", "jc_formula_subscript_mix", "jc_eq_elem_infer_oxygen_miss"),
-        explanation_zh=rxn[5],
-        explanation_en=f"Count C, H, O atoms on both sides and divide by X's coefficient to obtain {rxn[1]}.",
-        steps_zh=("逐一统计反应前后已知物种中各元素原子总数", "作差求出 $\\text{X}$ 及其计量数合计所缺原子", "除以 $\\text{X}$ 前计量数得出单个 $\\text{X}$ 化学式"),
+        return _question(
+            (
+                rf"高温下，{count} 个 $\ce{{ {metal} }}$ 化学式单位与 {n} 个氧分子恰好反应，只生成 2 个 $\ce{{ {product} }}$ 化学式单位和 {many} 个气体 X 分子。X 的化学式是什么？",
+                rf"At high temperature, {count} formula units of $\ce{{ {metal} }}$ consume {n} oxygen molecules, forming only 2 formula units of $\ce{{ {product} }}$ and {many} molecules of gas X. Identify X.",
+            ),
+            [r"$\ce{ SO2 }$", r"$\ce{ SO3 }$", r"$\ce{ S2 }$", r"$\ce{ O2 }$"],
+            (
+                f"扣除金属氧化物中的氧，分给 X 的只有 {many} 个硫原子和 {2*many} 个氧原子。每个 X 分子含一个硫原子和两个氧原子。",
+                f"After accounting for the metal oxide, {many} S atoms and {2*many} O atoms remain in {many} molecules, giving one S and two O per molecule.",
+            ),
+            ("jc_eq_atom_unbalanced", "jc_eq_elem_infer_oxygen_miss", "jc_formula_subscript_mix"),
+            steps,
+        )
+    count, o, c, h, target, wrong = rng.choice(
+        [
+            (1, 5, 3, 4, "C3H8", ["C3H4", "C3H8O", "C3H8O2"]),
+            (2, 3, 2, 4, "CH4O", ["C2H8O2", "CH4", "CH2O"]),
+            (2, 7, 4, 6, "C2H6", ["C4H12", "C2H6O", "C2H3"]),
+        ]
+    )
+    return _question(
+        (
+            f"点燃后，{count} 个 X 分子与 {o} 个氧分子恰好反应，只得到 {c} 个二氧化碳分子和 {h} 个水分子。X 的分子式是什么？",
+            f"On ignition, {count} molecule(s) of X react with {o} oxygen molecules to form only {c} carbon dioxide molecules and {h} water molecules. Find the formula of X.",
+        ),
+        [rf"$\ce{{ {x} }}$" for x in (target, *wrong)],
+        (
+            f"生成物中有 {c} 个碳、{2*h} 个氢和 {2*c+h} 个氧原子。扣除氧气提供的 {2*o} 个氧原子，再按 {count} 个 X 分子均分各元素的原子。",
+            f"Products contain {c} C, {2*h} H and {2*c+h} O atoms. Subtract {2*o} oxygen atoms supplied by oxygen gas and divide each remaining count by {count}.",
+        ),
+        ("jc_eq_atom_unbalanced", "jc_formula_subscript_mix", "jc_eq_elem_infer_oxygen_miss"),
+        steps,
     )
 
 
 def _jc_u05_t02_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        # 4.4 g -> 13.2 g CO2 (3.6 g C) + 7.2 g H2O (0.8 g H) => C+H = 4.4 g -> no O! C:H = 3:8
-        # or 3.0 g -> 8.8 g CO2 (2.4 g C) + 5.4 g H2O (0.6 g H) => C+H = 3.0 g -> no O! C:H = 2:6 = 1:3
-        case = rng.choice([
-            (4.4, 13.2, 7.2, 3.6, 0.8, "只含有碳、氢两种元素，原子个数比 $\\text{C}:\\text{H} = 3:8$"),
-            (3.0, 8.8, 5.4, 2.4, 0.6, "只含有碳、氢两种元素，原子个数比 $\\text{C}:\\text{H} = 1:3$"),
-        ])
-        m_samp, m_co2, m_h2o, m_c, m_h, ans = case
-        return kc_spec(
-            stem_zh=f"将 ${m_samp}\\text{{ g}}$ 某燃料在足量氧气中完全燃烧，生成 ${m_co2}\\text{{ g}}$ $\\text{{CO}}_2$ 和 ${m_h2o}\\text{{ g}}$ $\\text{{H}}_2\\text{{O}}$（$A_r$: $\\text{{C}}-12, \\text{{H}}-1, \\text{{O}}-16$）。试通过元素质量守恒判断该燃料的元素组成及原子最简比：",
-            stem_en=f"${m_samp}\\text{{ g}}$ fuel burns completely to ${m_co2}\\text{{ g}}$ CO2 and ${m_h2o}\\text{{ g}}$ H2O. Determine elements and simplest atom ratio:",
-            correct_zh=ans,
-            correct_en=ans,
-            distractors_zh=[
-                "含有碳、氢、氧三种元素",
-                "无法判断是否含有氧元素",
-                f"只含有碳、氢元素，且原子个数比等于质量比 ${m_c}:{m_h}$",
-            ],
-            distractors_en=[
-                "Contains C, H, and O",
-                "Cannot determine oxygen presence",
-                f"Atom ratio equals mass ratio {m_c}:{m_h}",
-            ],
-            misc_codes=("jc_eq_elem_infer_oxygen_miss", "jc_formula_elem_mass_vs_count", "jc_mass_conserv_open_gas"),
-            explanation_zh=f"碳质量 $= {m_co2}\\times\\frac{{12}}{{44}} = {m_c}\\text{{ g}}$，氢质量 $= {m_h2o}\\times\\frac{{2}}{{18}} = {m_h}\\text{{ g}}$；两者之和 ${m_c}+{m_h}={m_samp}\\text{{ g}}$ 恰好等于原燃料质量，故**不含氧元素**！再分别除以 $12, 1$ 得原子比。",
-            explanation_en=f"C mass = {m_c} g, H mass = {m_h} g; their sum equals {m_samp} g, proving zero oxygen in the fuel.",
-            steps_zh=(f"算出碳质量 {m_c} g 与氢质量 {m_h} g", f"对比 $m_\\text{{C}}+m_\\text{{H}} = {m_samp}\\text{{ g}}$，判定不含氧", "质量分别除以相对原子质量求原子个数比"),
-        )
-    # sample m_samp = 4.6 g burns to 8.8 g CO2 (C = 2.4 g) and 5.4 g H2O (H = 0.6 g) -> C+H = 3.0 g < 4.6 g -> O = 1.6 g -> C:H:O = 2:6:1
-    # or m_samp = 3.2 g -> 4.4 g CO2 (C=1.2 g) + 3.6 g H2O (H=0.4 g) -> C+H=1.6 -> O=1.6 -> C:H:O = 1:4:1
-    case = rng.choice([
-        (4.6, 8.8, 5.4, 2.4, 0.6, 1.6, "一定含有碳、氢、氧三种元素，原子个数比 $\\text{C}:\\text{H}:\\text{O} = 2:6:1$"),
-        (3.2, 4.4, 3.6, 1.2, 0.4, 1.6, "一定含有碳、氢、氧三种元素，原子个数比 $\\text{C}:\\text{H}:\\text{O} = 1:4:1$"),
-    ])
-    m_samp, m_co2, m_h2o, m_c, m_h, m_o, ans = case
-    return kc_spec(
-        stem_zh=f"某有机物 ${m_samp}\\text{{ g}}$ 在足量氧气中完全燃烧，生成 ${m_co2}\\text{{ g}}$ $\\text{{CO}}_2$ 和 ${m_h2o}\\text{{ g}}$ $\\text{{H}}_2\\text{{O}}$（已知相对原子质量 $\\text{{C}}-12, \\text{{H}}-1, \\text{{O}}-16$）。关于该有机物元素组成与原子最简比判定正确的是：",
-        stem_en=f"${m_samp}\\text{{ g}}$ of a compound burns completely to ${m_co2}\\text{{ g}}$ CO2 and ${m_h2o}\\text{{ g}}$ H2O. Determine elements and atom ratio:",
-        correct_zh=ans,
-        correct_en=ans,
-        distractors_zh=[
-            "只含有碳、氢两种元素，不含氧元素",
-            "无法确定是否含有氧元素",
-            f"含有氧元素，碳、氢质量分别为 ${m_co2 * 3 // 11:.1f}\\text{{ g}}$、${m_h}$ g 但原子个数比等于质量比 ${m_c}:{m_h}:{m_o}$",
+    samples = [
+        (3.2, 4.4, 3.6, 1, 4, 1),
+        (4.6, 8.8, 5.4, 2, 6, 1),
+        (3, 8.8, 5.4, 2, 6, 0),
+        (4.4, 13.2, 7.2, 3, 8, 0),
+    ]
+    m, co, water, c, h, o = rng.choice(samples[2:] if unseen else samples[:2])
+    cm, hm = 1.2 * c, 0.1 * h
+    ratio = ("1:3" if h == 6 and o == 0 else f"{c}:{h}") + (":1" if o else "")
+    symbols = "C:H:O" if o else "C:H"
+    return _question(
+        (
+            rf"某纯燃料 {m:g} g 在足量氧气中完全燃烧，只得到 {co:g} g $\ce{{ CO2 }}$ 和 {water:g} g $\ce{{ H2O }}$。已知相对原子质量 C 为 12、H 为 1、O 为 16。燃料含哪些元素？其原子个数最简比是多少？",
+            rf"Complete combustion of {m:g} g of a pure fuel in excess oxygen gives only {co:g} g $\ce{{ CO2 }}$ and {water:g} g $\ce{{ H2O }}$. Use C = 12, H = 1 and O = 16. Find the elements and their simplest atomic ratio.",
+        ),
+        [
+            rf"$\mathrm{{{symbols}}}={ratio}$",
+            (rf"$\mathrm{{C:H}}={c}:{h}$" if o else rf"$\mathrm{{C:H:O}}={c}:{h}:1$"),
+            rf"$\mathrm{{C:H:O}}={c}:{h}:{int(2*c+h/2)}$",
+            rf"$\mathrm{{C:H}}={12*c}:{h}$",
         ],
-        distractors_en=[
-            "Contains only C and H",
-            "Cannot determine O",
-            "Atom ratio equals mass ratio",
-        ],
-        misc_codes=("jc_eq_elem_infer_oxygen_miss", "jc_formula_elem_mass_vs_count", "jc_mass_conserv_open_gas"),
-        explanation_zh=f"由 $\\text{{CO}}_2$ 中碳质量 $= {m_co2}\\times\\frac{{12}}{{44}} = {m_c}\\text{{ g}}$，$\\text{{H}}_2\\text{{O}}$ 中氢质量 $= {m_h2o}\\times\\frac{{2}}{{18}} = {m_h}\\text{{ g}}$；碳氢质量和 ${m_c+m_h:.1f}\\text{{ g}} < {m_samp}\\text{{ g}}$，差值 ${m_o:.1f}\\text{{ g}}$ 必为氧元素！再分别除以相对原子质量 $12, 1, 16$ 得原子个数比。",
-        explanation_en=f"Mass of C = {m_c} g, H = {m_h} g; since {m_c+m_h:.1f} < {m_samp}, O = {m_o} g; divide each mass by Ar (12, 1, 16) for atom ratio.",
-        steps_zh=(f"算出 $\\text{{C}}$ 质量 ${m_c}\\text{{ g}}$ 与 $\\text{{H}}$ 质量 ${m_h}\\text{{ g}}$", f"比较 $m_\\text{{C}}+m_\\text{{H}} = {m_c+m_h:.1f} < {m_samp}$，确定含 $\\text{{O}}$ 质量 ${m_o}\\text{{ g}}$", "各元素质量分别除以相对原子质量求最简整数原子比"),
+        (
+            rf"碳为 ${co:g}\times12/44={cm:g}$ g，氢为 ${water:g}\times2/18={hm:g}$ g。样品中氧的质量为 {1.6*o:g} g。各元素质量除以相对原子质量再化简，得 {ratio}。",
+            f"Carbon accounts for {cm:g} g and hydrogen for {hm:g} g. Oxygen in the fuel accounts for {1.6*o:g} g. Divide by relative atomic masses and simplify to obtain {ratio}.",
+        ),
+        (
+            "jc_eq_elem_infer_oxygen_miss",
+            "jc_mass_conserv_open_gas",
+            "jc_formula_elem_mass_vs_count",
+        ),
+        (
+            "碳和氢全部来自燃料。",
+            "生成物中的氧还可能来自助燃的氧气，用样品质量扣除碳和氢来判断。",
+            "质量比转为原子个数比时要除以各自的相对原子质量。",
+        ),
     )
 
 
 def _jc_u05_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        eq = rng.choice([
-            ("$4\\text{P} + 5\\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{P}_2\\text{O}_5$（$A_r: \\text{P}-31, \\text{O}-16$）", "$31:40:71$，微粒个数比 $4:5:2$", "$31:32:142$，微粒个数比 $4:5:2$", "$4:5:2$，质量比与微粒比完全相同"),
-            ("$2\\text{Mg} + \\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{MgO}$（$A_r: \\text{Mg}-24, \\text{O}-16$）", "$3:2:5$，微粒个数比 $2:1:2$", "$24:32:40$，微粒个数比 $2:1:2$", "$2:1:2$，质量比不需要乘化学计量数"),
-        ])
-        return kc_spec(
-            stem_zh=f"写出并解读反应 {eq[0]}，其各物质最简质量比与反应微粒个数比依次为：",
-            stem_en=f"Find the simplest mass ratio and particle ratio in {eq[0]}:",
-            correct_zh=eq[1],
-            correct_en=eq[1],
-            distractors_zh=[
-                eq[2],
-                eq[3],
-                "若 $10\\text{ g}$ 反应物与 $10\\text{ g}$ 氧气反应，生成物总质量必为 $20\\text{ g}$",
-            ],
-            distractors_en=[
-                "Forgot stoichiometric coefficients in mass ratio",
-                "Mass ratio equals particle ratio",
-                "10 g + 10 g always produces 20 g",
-            ],
-            misc_codes=("jc_eq_stoich_ratio_coef_miss", "jc_formula_elem_mass_vs_count", "jc_eq_atom_unbalanced"),
-            explanation_zh="化学方程式中各物质质量比等于（计量数 $\\times$ 相对分子质量）之比再化简；微粒个数比直接看计量数之比。",
-            explanation_en="Mass ratio equals coefficient * Mr (simplified); particle ratio equals coefficient ratio.",
-            steps_zh=("分别计算各物质的（系数 × 相对分子质量）", "约简为最简整数质量比", "读取化学计量数之比作为微粒个数比"),
-        )
-    # 2H2 + O2 = 2H2O mass ratio: 4 : 32 : 36 = 1 : 8 : 9
-    # or C + O2 = CO2 mass ratio: 12 : 32 : 44 = 3 : 8 : 11
-    eq = rng.choice([
-        ("$2\\text{H}_2 + \\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{H}_2\\text{O}$", "$4:32:36$", "$2:32:18$", "把“$+$”读作“和”、“$=$”读作“生成”"),
-        ("$\\text{C} + \\text{O}_2 \\xrightarrow{\\text{点燃}} \\text{CO}_2$", "$12:32:44$", "$1:1:1$", "把“$+$”读作“和”、“$=$”读作“生成”"),
-    ])
-    return kc_spec(
-        stem_zh=f"关于化学方程式 {eq[0]} 的三重正确读法（质的含义、各物质质量比、微粒个数比），下列表述完全规范的是：",
-        stem_en=f"Identify the standard qualitative, mass-ratio, and particle-ratio reading of {eq[0]}:",
-        correct_zh=f"质量比 {eq[1]}；{eq[3]}",
-        correct_en=f"Mass ratio {eq[1]}; read '+' as 'and', '=' as 'produces'",
-        distractors_zh=[
-            f"质量比就是化学计量数之比",
-            "可以把方程式中的“$+$”直接读作“加”、“$=$”读作“等于”",
-            "若取 $10\\text{ g}$ 反应物与 $10\\text{ g}$ 氧气反应，生成产物总质量恰为 $20\\text{ g}$",
-        ],
-        distractors_en=[
-            f"Mass ratio equals stoichiometric ratio / {eq[2]}",
-            "Read '+' as arithmetic plus",
-            "10 g + 10 g always produces 20 g",
-        ],
-        misc_codes=("jc_eq_stoich_ratio_coef_miss", "jc_formula_elem_mass_vs_count", "jc_eq_atom_unbalanced"),
-        explanation_zh=f"化学方程式读法严格禁止把“$+$”读作“加”、“$=$”读作“等于”。各物质质量比必须用“化学计量数 $\\times$ 相对分子质量”连续对比：{eq[1]}。",
-        explanation_en="Read '+' as 'and', '=' as 'yields'; multiply each relative formula mass by its stoichiometric coefficient.",
-        steps_zh=("禁用数学口语“加”和“等于”", "用“系数 $\\times$ 相对分子质量”计算质量比", f"约简核对 {eq[1]}"),
+    samples = [
+        (r"$\ce{C + O2} \xrightarrow{\text{点燃}} \ce{ CO2 }$", "carbon", "1:1:1", "12:32:44"),
+        (r"$\ce{2H2 + O2} \xrightarrow{\text{点燃}} \ce{2H2O}$", "hydrogen", "2:1:2", "4:32:36"),
+        (r"$\ce{2Mg + O2} \xrightarrow{\text{点燃}} \ce{2MgO}$", "magnesium", "2:1:2", "48:32:80"),
+        (
+            r"$\ce{4P + 5O2} \xrightarrow{\text{点燃}} \ce{2P2O5}$",
+            "phosphorus",
+            "4:5:2",
+            "124:160:284",
+        ),
+    ]
+    eq, name, coeff, mass = rng.choice(samples[2:] if unseen else samples[:2])
+    return _question(
+        (
+            f"读方程式 {eq} 时，按式中从左到右的顺序，化学计量数之比和质量比各是多少？取 H 为 1、C 为 12、O 为 16、Mg 为 24、P 为 31。",
+            f"For combustion of {name}, {eq.replace('点燃','ignition')}, give the coefficient ratio and mass ratio in order. Use H = 1, C = 12, O = 16, Mg = 24 and P = 31.",
+        ),
+        [f"${a}$, ${b}$" for a, b in [(coeff, mass), (mass, coeff), (coeff, coeff), (mass, mass)]],
+        (
+            f"把加号读作“和”，箭头读作“生成”。式前系数之比为 {coeff}，各系数乘相应相对原子质量或相对分子质量后得质量比 {mass}。",
+            f"Read the plus sign as 'and' and the arrow as 'yields'. The coefficients have ratio {coeff}. Multiplying by the respective relative masses gives {mass}.",
+        ),
+        ("jc_eq_stoich_ratio_coef_miss", "jc_formula_elem_mass_vs_count", "jc_eq_atom_unbalanced"),
+        (
+            "明确反应物、反应条件和生成物。",
+            "将没有写出的系数补作 1。",
+            "分别用系数乘相应的相对质量，再核对反应前后的总质量。",
+        ),
     )
 
 
 def _jc_u05_t03_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        rxn = rng.choice([
-            ("$2\\text{KMnO}_4 \\xrightarrow{\\triangle} \\text{K}_2\\text{MnO}_4 + \\text{MnO}_2 + \\text{O}_2\\uparrow$", "$\\text{O}_2$ 后必须标 $\\uparrow$，因为反应物全是固体没有气体"),
-            ("$\\text{C} + 2\\text{CuO} \\xrightarrow{\\text{高温}} 2\\text{Cu} + \\text{CO}_2\\uparrow$", "$\\text{CO}_2$ 标 $\\uparrow$，固体 $\\text{Cu}$ 不标 $\\downarrow$"),
-            ("$\\text{CuSO}_4 + 2\\text{NaOH} = \\text{Cu(OH)}_2\\downarrow + \\text{Na}_2\\text{SO}_4$", "$\\text{Cu(OH)}_2$ 后必须标 $\\downarrow$，因为反应在溶液中进行且反应物中无固体"),
-        ])
-        return kc_spec(
-            stem_zh=f"判断化学方程式 {rxn[0]} 中气体符号 $\\uparrow$ 与沉淀符号 $\\downarrow$ 的标注理由，正确的是：",
-            stem_en=f"Explain why arrows are or are not marked in {rxn[0]}:",
-            correct_zh=rxn[1],
-            correct_en=rxn[1],
-            distractors_zh=[
-                "只要生成物是难溶固体或气体，不论反应物状态如何都必须标箭头",
-                "热分解或高温固体反应中生成的所有固体都需要标 $\\downarrow$",
-                "反应物是溶液时不需要写任何沉淀符号 $\\downarrow$",
-            ],
-            distractors_en=[
-                "Always mark arrows regardless of reactants",
-                "Solid products in heating reactions need down-arrow",
-                "Solution reactions never use down-arrow",
-            ],
-            misc_codes=("jc_eq_missing_cond_arrow", "jc_formula_subscript_mix", "jc_eq_atom_unbalanced"),
-            explanation_zh="无中生有才标箭头：反应物无气体而生成物有气体标 $\\uparrow$；溶液中反应物无固体而生成物有沉淀标 $\\downarrow$（固固反应不标 $\\downarrow$）。",
-            explanation_en="Mark `↑` only when gaseous product arises from non-gas reactants; mark `↓` only for precipitates from solutions.",
-            steps_zh=("查反应物中是否已有同相（气/固）物质", "非溶液反应生成的固体不标 $\\downarrow$", f"确认：{rxn[1]}"),
-        )
-    rxn = rng.choice([
-        ("$\\text{S} + \\text{O}_2 \\xrightarrow{\\text{点燃}} \\text{SO}_2$", "不标 $\\uparrow$，因为反应物中已有气体 $\\text{O}_2$"),
-        ("$\\text{Fe} + \\text{CuSO}_4 = \\text{FeSO}_4 + \\text{Cu}$", "不标 $\\downarrow$，因为反应物中已有固体 $\\text{Fe}$"),
-        ("$\\text{Ca(OH)}_2 + \\text{CO}_2 = \\text{CaCO}_3\\downarrow + \\text{H}_2\\text{O}$", "$\\text{CaCO}_3$ 后必须标 $\\downarrow$，因为反应物中无固体且生成碳酸钙沉淀"),
-    ])
-    return kc_spec(
-        stem_zh=f"依照化学方程式中气体符号 `↑` 与沉淀符号 `↓` 的标注铁律，判断方程式 {rxn[0]} 的标注规范为：",
-        stem_en=f"Apply the arrow rules (`↑` and `↓`) to {rxn[0]}:",
-        correct_zh=rxn[1],
-        correct_en="Follows strict reactant-phase arrow rule",
-        distractors_zh=[
-            "只要生成物中有气体都必须标 $\\uparrow$",
-            "只要生成物中有不溶于水的固体都必须标 $\\downarrow$",
-            "气态反应物自身后面也需要标注 $\\uparrow$",
+    # Product, reaction, flag and justification are specific to the stated reactants.
+    samples = [
+        (
+            "铁和硫酸铜溶液反应",
+            "iron reacts with copper(II) sulfate solution",
+            "Cu",
+            2,
+            "铁已是固体，析出铜时不再标沉淀符号。",
+            "Iron is already solid, so copper gets no precipitation mark.",
+        ),
+        (
+            "碳在充足的氧气中点燃",
+            "carbon burns in excess oxygen",
+            "CO2",
+            2,
+            "反应物中有氧气，生成的二氧化碳不标气体符号。",
+            "Oxygen is a gaseous reactant, so carbon dioxide needs no gas arrow.",
+        ),
+        (
+            "碳酸钠溶液与氯化钙溶液混合",
+            "solutions of sodium carbonate and calcium chloride mix",
+            "CaCO3",
+            1,
+            "两种反应物都在溶液中，生成的碳酸钙是沉淀。",
+            "Both reactants are dissolved. Calcium carbonate precipitates.",
+        ),
+        (
+            "碳在高温下还原氧化铜",
+            "carbon reduces copper(II) oxide at high temperature",
+            "CO2",
+            0,
+            "两种反应物都是固体，生成二氧化碳气体。",
+            "Both reactants are solids and carbon dioxide gas forms.",
+        ),
+        (
+            "加热高锰酸钾制氧气",
+            "heating potassium permanganate produces oxygen",
+            "O2",
+            0,
+            "固体高锰酸钾分解放出氧气，反应物中没有气体。",
+            "Oxygen is released from solid potassium permanganate with no gaseous reactant.",
+        ),
+        (
+            "硫酸铜溶液与氢氧化钠溶液混合",
+            "solutions of copper(II) sulfate and sodium hydroxide mix",
+            "Cu(OH)2",
+            1,
+            "两种反应物均已溶于水，生成难溶的蓝色氢氧化铜。",
+            "Two dissolved reagents form a blue precipitate of copper(II) hydroxide.",
+        ),
+        (
+            "一氧化碳在氧气中点燃",
+            "carbon monoxide burns in oxygen",
+            "CO2",
+            2,
+            "反应物中已有气体，生成的二氧化碳不标气体符号。",
+            "There are gaseous reactants, so carbon dioxide needs no gas arrow.",
+        ),
+    ]
+    z, en, sub, idx, why, reason = rng.choice(samples[3:] if unseen else samples[:3])
+    return _question(
+        (
+            rf"{z}，按初中化学方程式的书写习惯，生成物 $\ce{{ {sub} }}$ 后应怎样标注气体或沉淀符号？",
+            rf"When {en}, which gas or precipitate mark follows $\ce{{ {sub} }}$ under the school equation convention?",
+        ),
+        [
+            r"$\uparrow$",
+            r"$\downarrow$",
+            ("不标符号", "Neither mark"),
+            ("同时标两种符号", "Both marks"),
         ],
-        distractors_en=[
-            "Always add up-arrow for any gaseous product",
-            "Always add down-arrow for any solid product",
-            "Add up-arrow on reactants",
-        ],
-        misc_codes=("jc_eq_missing_cond_arrow", "jc_formula_subscript_mix", "jc_eq_atom_unbalanced"),
-        explanation_zh="铁律口诀：左有气右不标 $\\uparrow$，左无气右气标 $\\uparrow$；溶液中反应左有固右不标 $\\downarrow$，左无固右沉淀标 $\\downarrow$（反应物端绝不标箭头）。",
-        explanation_en="Only mark `↑` when no reactant is gas; only mark `↓` in solution when no reactant is solid.",
-        steps_zh=("先检查反应物中是否已经存在气体或固体", "左有气则右气不标 $\\uparrow$；溶液中左无固则右沉淀标 $\\downarrow$", f"确认：{rxn[1]}"),
+        (why, reason),
+        ("jc_eq_missing_cond_arrow", "jc_formula_subscript_mix", "jc_eq_atom_unbalanced"),
+        (
+            "辨清每种反应物的状态。",
+            "若反应物中没有气体而生成气体，标气体符号。",
+            "在溶液中反应且反应物中无固体，生成难溶物时标沉淀符号。",
+        ),
+        answer=idx,
     )
 
 
 def _jc_u05_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        eq = rng.choice([
-            ("$a\\text{Al} + b\\text{O}_2 \\xrightarrow{\\text{点燃}} c\\text{Al}_2\\text{O}_3$", "$a=4,\\ b=3,\\ c=2$", "$a=2,\\ b=3,\\ c=1$", "$a=2,\\ b=1,\\ c=1$", "$a=4,\\ b=6,\\ c=2$", "最小公倍数法配平氧原子：$2$ 与 $3$ 的最小公倍数为 $6$，故 $b=3, c=2$，进而 $a=4$。"),
-            ("$a\\text{CH}_4 + b\\text{O}_2 \\xrightarrow{\\text{点燃}} c\\text{CO}_2 + d\\text{H}_2\\text{O}$", "$a=1,\\ b=2,\\ c=1,\\ d=2$", "$a=1,\\ b=1,\\ c=1,\\ d=2$", "$a=2,\\ b=3,\\ c=2,\\ d=4$", "$a=1,\\ b=2,\\ c=1,\\ d=1$", "设 $a=1$：碳 $c=1$、氢 $d=2$，右侧氧总数 $2+2=4$，故 $b=2$。"),
-        ])
-        return kc_spec(
-            stem_zh=f"利用最小公倍数法或设“1”法配平化学方程式 {eq[0]}，各化学计量数最简整数解为：",
-            stem_en=f"Balance {eq[0]} with smallest whole-number coefficients:",
-            correct_zh=eq[1],
-            correct_en=eq[1],
-            distractors_zh=[eq[2], eq[3], eq[4]],
-            distractors_en=[eq[2], eq[3], eq[4]],
-            misc_codes=("jc_eq_atom_unbalanced", "jc_eq_missing_cond_arrow", "jc_formula_subscript_mix"),
-            explanation_zh=eq[5],
-            explanation_en="Ensure every element has equal atom counts on both sides with coprime integer coefficients.",
-            steps_zh=("先配平氧或碳氢元素原子个数", "反推其余物质化学计量数", f"核对最简互质整数解：{eq[1]}"),
-        )
-    eq = rng.choice([
-        ("$a\\text{C}_2\\text{H}_5\\text{OH} + b\\text{O}_2 \\xrightarrow{\\text{点燃}} c\\text{CO}_2 + d\\text{H}_2\\text{O}$", "$a=1,\\ b=3,\\ c=2,\\ d=3$", "$a=1,\\ b=2,\\ c=2,\\ d=3$", "$a=2,\\ b=5,\\ c=4,\\ d=6$", "$a=1,\\ b=3,\\ c=2,\\ d=6$", "设 $\\text{C}_2\\text{H}_5\\text{OH}$ 为 $1$：碳 $c=2$，氢 $d=3$，右侧氧总数 $2\\times 2 + 3 = 7$，乙醇自带 $1$ 个氧，故 $\\text{O}_2$ 需 $(7-1)/2 = 3$。"),
-        ("$a\\text{Fe}_2\\text{O}_3 + b\\text{CO} \\xrightarrow{\\text{高温}} c\\text{Fe} + d\\text{CO}_2$", "$a=1,\\ b=3,\\ c=2,\\ d=3$", "$a=1,\\ b=2,\\ c=2,\\ d=2$", "$a=1,\\ b=1,\\ c=2,\\ d=1$", "$a=2,\\ b=3,\\ c=4,\\ d=3$", "1 个 $\\text{CO}$ 结合 1 个氧原子变成 $\\text{CO}_2$，而 $\\text{Fe}_2\\text{O}_3$ 含 $3$ 个氧，故需 $3\\text{ CO}$ 生成 $3\\text{ CO}_2$ 和 $2\\text{ Fe}$。"),
-    ])
-    return kc_spec(
-        stem_zh=f"运用设“1”法或氧化还原氧转移法配平下列化学方程式，{eq[0]} 中各化学计量数正确的一组是：",
-        stem_en=f"Balance {eq[0]}. Which coefficients are correct?",
-        correct_zh=eq[1],
-        correct_en=eq[1],
-        distractors_zh=[eq[2], eq[3], eq[4]],
-        distractors_en=[eq[2], eq[3], eq[4]],
-        misc_codes=("jc_eq_atom_unbalanced", "jc_eq_missing_cond_arrow", "jc_formula_subscript_mix"),
-        explanation_zh=eq[5],
-        explanation_en="Set main reactant coefficient to 1, balance C/H or metal/O step by step, and verify all atom counts.",
-        steps_zh=("对组成最复杂反应物设计量数 $1$", "先配 C、H 或 Fe，最后由氧守恒倒推 $\\text{O}_2$ 或 $\\text{CO}$", f"核对两侧每一种原子个数相等：{eq[1]}"),
+    samples = [
+        (
+            "高温下一氧化碳把氧化铁还原为铁，另一产物为二氧化碳",
+            "At high temperature carbon monoxide reduces iron(III) oxide to iron, forming carbon dioxide",
+            "Fe2O3, CO, Fe, CO2",
+            "1:3:2:3",
+            ["1:1:2:1", "1:3:1:3", "2:6:4:6"],
+            "一个氧化铁化学式单位含两个铁原子，三个氧原子分别转移给三个一氧化碳分子。",
+            "Each formula unit gives two Fe atoms and transfers three O atoms to three CO molecules.",
+        ),
+        (
+            "乙醇点燃后完全燃烧",
+            "Ethanol burns completely on ignition",
+            "C2H5OH, O2, CO2, H2O",
+            "1:3:2:3",
+            ["1:4:2:3", "1:3:2:2", "2:6:4:6"],
+            "一个乙醇分子给出两个碳、六个氢。生成物共需七个氧，扣除乙醇中的一个氧后需三个氧分子。",
+            "Two carbon dioxide molecules and three water molecules require seven O atoms. Ethanol supplies one, leaving three oxygen molecules.",
+        ),
+        (
+            "甲烷点燃后完全燃烧",
+            "Methane burns completely on ignition",
+            "CH4, O2, CO2, H2O",
+            "1:2:1:2",
+            ["1:1:1:2", "1:3:1:4", "2:4:2:4"],
+            "每个甲烷分子对应一个二氧化碳分子和两个水分子，右边四个氧原子需要两个氧分子。",
+            "One carbon dioxide and two water molecules contain four O atoms, supplied by two oxygen molecules.",
+        ),
+        (
+            "铝在氧气中点燃生成氧化铝",
+            "Aluminium burns in oxygen to form aluminium oxide",
+            "Al, O2, Al2O3",
+            "4:3:2",
+            ["2:3:1", "2:1:1", "8:6:4"],
+            "氧的下标为 2 和 3，最小公倍数为 6。取三个氧分子、两个氧化铝化学式单位，需四个铝原子。",
+            "Six is the smallest common multiple of two and three. Three oxygen molecules yield two oxide units with four Al atoms.",
+        ),
+    ]
+    z, en, subs, target, others, why, reason = rng.choice(samples[2:] if unseen else samples[:2])
+    order = ", ".join(rf"$\ce{{ {t} }}$" for t in subs.split(", "))
+    return _question(
+        (
+            f"{z}。按 {order} 的顺序，配平后的最简正整数系数比是多少？",
+            f"{en}. In the order {order}, give the smallest whole-number coefficient ratio.",
+        ),
+        [f"${x}$" for x in (target, *others)],
+        (why, reason),
+        ("jc_eq_atom_unbalanced", "jc_formula_subscript_mix", "jc_eq_stoich_ratio_coef_miss"),
+        (
+            "固定各物质的化学式，只调整前面的系数。",
+            "先找原子来源和去向明确的元素。",
+            "逐元素复查，再约去各系数的公因数。",
+        ),
     )
 
 
 def _jc_u05_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        extra_h2 = rng.choice([1, 2])
-        tot_h2 = 4 + extra_h2
-        return kc_spec(
-            stem_zh=f"某微观反应示意图记录：反应前容器内有 ${tot_h2}$ 个 $\\text{{H}}_2$ 分子和 $2$ 个 $\\text{{O}}_2$ 分子；反应后容器内有 $4$ 个 $\\text{{H}}_2\\text{{O}}$ 分子和剩余 ${extra_h2}$ 个 $\\text{{H}}_2$ 分子。据此写出参加反应的分子个数比 $\\text{{H}}_2:\\text{{O}}_2:\\text{{H}}_2\\text{{O}}$ 及配平原则：",
-            stem_en=f"Before reaction: {tot_h2} H2 and 2 O2; after: 4 H2O and {extra_h2} H2 left. Find reacting ratio H2:O2:H2O:",
-            correct_zh="先抵消未反应的剩余分子，实际反应比 $2:1:2$",
-            correct_en="Cancel unreacted molecules first; reacting ratio H2:O2:H2O = 2:1:2",
-            distractors_zh=[
-                f"直接把图上反应前全部微粒计数写入，得 ${tot_h2}:2:4$",
-                "反应后多余的 $\\text{H}_2$ 说明氢原子在反应中没有守恒",
-                "化学计量数比就是反应前分子总数与反应后分子总数之比",
-            ],
-            distractors_en=[
-                f"Use raw initial counts {tot_h2}:2:4",
-                "Leftover H2 means atoms were not conserved",
-                "Stoichiometric ratio equals total before/after molecule counts",
-            ],
-            misc_codes=("jc_eq_micro_unused_particle", "jc_eq_atom_unbalanced", "jc_formula_subscript_mix"),
-            explanation_zh=f"删去前后共有的 ${extra_h2}$ 个未反应 $\\text{{H}}_2$ 分子，实际消耗 $4$ 个 $\\text{{H}}_2$、$2$ 个 $\\text{{O}}_2$，生成 $4$ 个 $\\text{{H}}_2\\text{{O}}$，约简最简整数比 $2:1:2$。",
-            explanation_en="Cancel the unconsumed H2 molecules first: 4 H2 + 2 O2 -> 4 H2O simplifies to 2:1:2.",
-            steps_zh=(f"划去反应前后多余的 ${extra_h2}$ 个 $\\text{{H}}_2$ 分子", "统计真正反应的 $4\\text{ H}_2, 2\\text{ O}_2, 4\\text{ H}_2\\text{O}$", "约简为最简比 $2:1:2$"),
-        )
-    before_extra = rng.choice([2, 3])
-    return kc_spec(
-        stem_zh=f"某密闭容器内反应的微观粒子示意图显示：反应前共有 $4$ 个 $\\text{{CO}}$ 分子和 ${before_extra}$ 个 $\\text{{O}}_2$ 分子；反应后容器内有 $2$ 个 $\\text{{CO}}_2$ 分子、剩余 $2$ 个 $\\text{{CO}}$ 分子和 ${before_extra - 1}$ 个 $\\text{{O}}_2$ 分子。正确写出反应方程式前必须执行的核心步骤及实际消耗微粒数比是：",
-        stem_en=f"A particle diagram shows 4 CO and {before_extra} O2 initially, yielding 2 CO2, 2 CO left, and {before_extra - 1} O2 left. Find the key first step and reacting ratio:",
-        correct_zh="先删去前后未变的微粒，实际反应比 $2:1:2$",
-        correct_en="Cancel unchanged spectator particles first; reacting ratio CO : O2 : CO2 = 2 : 1 : 2",
-        distractors_zh=[
-            f"直接把图上全部粒子数照搬入方程式，得出 $4\\text{{CO}} + {before_extra}\\text{{O}}_2$",
-            "反应后剩余的 $\\text{CO}$ 说明存在没有变成产物的错误分子",
-            "该反应的粒子个数比等于反应前后分子总个数比",
-        ],
-        distractors_en=[
-            "Include all unconsumed particles directly",
-            "Remaining molecules mean the diagram is unbalanced",
-            "Ratio uses total initial vs final counts",
-        ],
-        misc_codes=("jc_eq_micro_unused_particle", "jc_eq_atom_unbalanced", "jc_formula_subscript_mix"),
-        explanation_zh=f"读微观反应图铁律：先把反应前后的相同且多余分子一删去！$\\text{{CO}}$ 消耗 $4-2=2$ 个，$\\text{{O}}_2$ 消耗 ${before_extra}-{before_extra-1}=1$ 个，生成 $\\text{{CO}}_2$ 为 $2$ 个，故最简整数比 $2:1:2$。",
-        explanation_en="Always cancel identical unconsumed molecules before writing the balanced equation: 2 CO + O2 -> 2 CO2.",
-        steps_zh=("将反应前后重复出现、未参与反应的多余分子成对划掉", "只数真正发生重组消耗和生成的分子数", "化简最简整数比得 $2:1:2$"),
+    fuel, product, name, en = (
+        ("H2", "H2O", "氢气", "hydrogen")
+        if unseen
+        else ("CO", "CO2", "一氧化碳", "carbon monoxide")
+    )
+    n = rng.choice([2, 3, 4])
+    spare = rng.choice([1, 2, 3])
+    initial, oxygen = (2 * n + spare, n) if unseen else (2 * n, n + spare)
+    rest = fuel if unseen else "O2"
+    return _question(
+        (
+            rf"微观图中，点燃前有 {initial} 个{name}分子和 {oxygen} 个氧分子，反应后有 {2*n} 个 $\ce{{ {product} }}$ 分子和 {spare} 个 $\ce{{ {rest} }}$ 分子。按 $\ce{{ {fuel} }}$、$\ce{{ O2 }}$、$\ce{{ {product} }}$ 的顺序，消耗量与生成量的分子个数比是多少？",
+            rf"Before ignition, a diagram shows {initial} {en} molecules and {oxygen} oxygen molecules. Afterwards it shows {2*n} molecules of $\ce{{ {product} }}$ and {spare} of $\ce{{ {rest} }}$. Give the consumed and formed molecule ratio in the order $\ce{{ {fuel} }}$, $\ce{{ O2 }}$, $\ce{{ {product} }}$.",
+        ),
+        ["$2:1:2$", f"${initial}:{oxygen}:{2*n}$", "$1:1:1$", "$2:1:1$"],
+        (
+            f"先扣去前后都有的 {spare} 个剩余分子。实际参加反应和新生成的分子个数比为 {2*n}∶{n}∶{2*n}，化简得 2∶1∶2。",
+            f"Cancel the {spare} unchanged molecules. The counts {2*n}:{n}:{2*n} reduce to 2:1:2.",
+        ),
+        ("jc_eq_micro_unused_particle", "jc_eq_atom_unbalanced", "jc_formula_subscript_mix"),
+        (
+            "按微粒形状和颜色辨认分子。",
+            "逐种相减，排除剩余分子。",
+            "用各物质分子数的变化量求最简整数比。",
+        ),
     )
 
 
 def _jc_u05_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "分别把反应前和反应后的四个质量相加，用总质量相等求未知数。",
+        "某物质质量增加表示生成，质量减少表示消耗，质量不变不能单独证明催化作用。",
+        "按实际反应物和生成物的种类数判型，用质量变化量求比。",
+    )
+    n = rng.choice([1, 2, 3, 4])
     if unseen:
-        # Decomposition: A(36 -> 2: -34), B(2 -> 18: +16), C(1 -> x: +18 => x=19), D(3 -> 3: 0)
-        # Or A(38 -> 4: -34), B(0 -> 16: +16), C(0 -> x: +18 => x=18), D(2 -> 2: 0)
-        shift = rng.choice([0, 2])
-        a0, a1 = 36 + shift, 2 + shift
-        b0, b1 = 2, 18
-        c0 = 1
-        x_val = c0 + 18
-        return kc_spec(
-            stem_zh=f"密闭容器中有甲、乙、丙、丁四种物质，反应前质量依次为 ${a0}\\text{{ g}}$、${b0}\\text{{ g}}$、${c0}\\text{{ g}}$、$3\\text{{ g}}$，反应后变为 ${a1}\\text{{ g}}$、${b1}\\text{{ g}}$、$x\\text{{ g}}$、$3\\text{{ g}}$。则待测值 $x$、反应类型及生成乙与丙的质量比是：",
-            stem_en=f"Initial masses {a0}, {b0}, {c0}, 3 g become {a1}, {b1}, x, 3 g in a closed vessel. Find x, reaction type, and B:C ratio:",
-            correct_zh=f"$x = {x_val}$，分解反应，生成乙与丙的质量比为 $8:9$",
-            correct_en=f"$x={x_val}$, decomposition, mass ratio B:C = 8:9",
-            distractors_zh=[
-                f"$x = {x_val}$，化合反应，质量比为 ${b1}:{x_val}$",
-                f"$x = {x_val - 3}$，分解反应，丁一定是该反应的催化剂",
-                f"$x = {x_val}$，复分解反应，质量比为 $9:8$",
+        x = 4 + 9 * n
+        return _question(
+            (
+                f"密闭容器中只发生一个反应。甲、乙、丙、丁的质量（g）从 {17*n+2}、3、4、5 依次变为 2、{3+8*n}、x、5。求 x、反应类型以及新生成的乙、丙的质量比。",
+                f"One reaction in a closed vessel changes the masses (g) of A, B, C, D from {17*n+2}, 3, 4, 5 to 2, {3+8*n}, x, 5. Find x, the reaction type and the B:C mass ratio formed.",
+            ),
+            [
+                (f"{x}，分解，8∶9", f"{x}, decomposition, 8:9"),
+                (f"{9*n}，分解，8∶9", f"{9*n}, decomposition, 8:9"),
+                (f"{x}，化合，8∶9", f"{x}, combination, 8:9"),
+                (f"{x}，分解，{3+8*n}∶{x}", f"{x}, decomposition, {3+8*n}:{x}"),
             ],
-            distractors_en=[
-                "Combination reaction using final masses",
-                "Wrong x and catalyst claim",
-                "Double displacement with inverted ratio",
-            ],
-            misc_codes=("jc_eq_table_mass_excess", "jc_o2_catalyst_mass_change", "jc_decomp_vs_comb_type"),
-            explanation_zh=f"总质量守恒求得 $x = {x_val}$；甲减少 $34\\text{{ g}}$（反应物），乙增加 $16\\text{{ g}}$、丙增加 $18\\text{{ g}}$（生成物），“一变多”为分解反应，生成乙丙质量比 $16:18 = 8:9$。",
-            explanation_en=f"Mass conservation gives $x={x_val}$; A decreases 34 g while B (+16) and C (+18) increase -> decomposition, B:C = 8:9.",
-            steps_zh=(f"利用反应前后总质量相等算出 $x = {x_val}$", "计算质量变化量 $\\Delta m$ 区分反应物与生成物", "一变多判为分解反应，求 $16:18 = 8:9$"),
+            (
+                f"甲减少 {17*n} g，乙增加 {8*n} g，所以丙增加 {9*n} g，最终有 {x} g。一种物质分解成两种，生成质量比为 8∶9。",
+                f"A loses {17*n} g and B gains {8*n} g, so C gains {9*n} g to reach {x} g. One reactant decomposes into two products in an 8:9 mass ratio.",
+            ),
+            ("jc_eq_table_mass_excess", "jc_decomp_vs_comb_type", "jc_eq_stoich_ratio_coef_miss"),
+            steps,
         )
-    # A(20->8: -12), B(5->5: 0, catalyst or unreacted), C(2->20: +18), D(10->x) -> conservation: 20+5+2+10 = 37 -> x = 37 - 8 - 5 - 20 = 4 (-6)
-    # Reactants A(-12) + D(-6) -> Product C(+18) => Combination reaction, mass ratio A:D:C = 12:6:18 = 2:1:3
-    x_val = rng.choice([4, 2])
-    if x_val == 4:
-        a0, a1 = 20, 8   # -12
-        d0, d1 = 10, 4   # -6
-        c0, c1 = 2, 20   # +18
-    else:
-        a0, a1 = 16, 4   # -12
-        d0, d1 = 8, 2    # -6
-        c0, c1 = 1, 19   # +18
-    return kc_spec(
-        stem_zh=f"密闭容器内有甲、乙、丙、丁四种物质，反应前质量分别为 ${a0}\\text{{ g}}$、$5\\text{{ g}}$、${c0}\\text{{ g}}$、${d0}\\text{{ g}}$，充分反应后质量变为 ${a1}\\text{{ g}}$、$5\\text{{ g}}$、${c1}\\text{{ g}}$、$x\\text{{ g}}$。则待测值 $x$、反应类型以及参加反应的甲与丁质量比分别为：",
-        stem_en=f"In a closed vessel, initial masses A={a0}, B=5, C={c0}, D={d0} g change to {a1}, 5, {c1}, x g. Find x, reaction type, and mass ratio A:D:",
-        correct_zh=f"$x = {x_val}$，化合反应，参加反应的甲与丁质量比为 $2:1$",
-        correct_en=f"$x={x_val}$, combination reaction, mass ratio A:D = 2:1",
-        distractors_zh=[
-            f"$x = {x_val}$，分解反应，质量比为 ${a0}:{d0}$",
-            f"$x = {x_val + 5}$，化合反应，乙一定是该反应的催化剂",
-            f"$x = {x_val}$，置换反应，质量比为 ${a1}:{x_val}$",
+    return _question(
+        (
+            f"密闭容器中只发生一个反应。甲、乙、丙、丁的质量（g）从 {2*n+1}、5、3、{n+2} 依次变为 1、5、x、2。求 x、反应类型及消耗的甲、丁的质量比。",
+            f"One reaction in a sealed vessel changes masses (g) of A, B, C, D from {2*n+1}, 5, 3, {n+2} to 1, 5, x, 2. Find x, the reaction type and the A:D mass ratio consumed.",
+        ),
+        [
+            (f"{3+3*n}，化合，2∶1", f"{3+3*n}, combination, 2:1"),
+            (f"{3*n}，化合，2∶1", f"{3*n}, combination, 2:1"),
+            (f"{3+3*n}，分解，2∶1", f"{3+3*n}, decomposition, 2:1"),
+            (f"{3+3*n}，化合，{2*n+1}∶{n+2}", f"{3+3*n}, combination, {2*n+1}:{n+2}"),
         ],
-        distractors_en=[
-            "Decomposition reaction; uses initial mass ratio",
-            "B must be a catalyst",
-            "Displacement reaction",
-        ],
-        misc_codes=("jc_eq_table_mass_excess", "jc_o2_catalyst_mass_change", "jc_decomp_vs_comb_type"),
-        explanation_zh=f"由反应前后总质量相等求得 $x = {x_val}$；质量减少的是反应物（甲减 ${a0-a1}\\text{{ g}}$、丁减 ${d0-d1}\\text{{ g}}$），质量增加的是生成物（丙增 ${c1-c0}\\text{{ g}}$），故“多变一”为化合反应；质量比看变化量 $\\Delta m$ 即 $12:6 = 2:1$；乙质量不变可能是催化剂也可能是未参加反应的杂质。",
-        explanation_en=f"Total mass invariant gives $x={x_val}$; A and D decrease (reactants) while C increases (product) -> combination, mass ratio uses $\\Delta m$.",
-        steps_zh=(f"先利用总质量守恒求出待测值 $x = {x_val}$", "按质量增减定反应物（减）和生成物（增），看 $\\Delta m$ 算比例", "两变一为化合反应，未变物质“可能”是催化剂"),
+        (
+            f"甲、丁分别消耗 {2*n} g 和 {n} g，丙由 3 g 增至 {3+3*n} g。两种物质生成一种，属于化合反应。乙质量未变，不能据此认定它是催化剂。",
+            f"A and D lose {2*n} g and {n} g. C increases to {3+3*n} g. Two reactants combine to form one product. An unchanged mass alone cannot identify B as a catalyst.",
+        ),
+        ("jc_eq_table_mass_excess", "jc_decomp_vs_comb_type", "jc_eq_stoich_ratio_coef_miss"),
+        steps,
     )
 
 
 def _jc_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    n = rng.choice([1, 2, 3, 4, 5])
+    steps = (
+        "把碳酸钙、氧化钙和二氧化碳的系数分别乘以相对分子质量。",
+        "质量比为 100∶56∶44，各物质的质量按同一倍数变化。",
+        "用固体剩余量和气体质量的和复核原料质量。",
+    )
     if unseen:
-        m_co2 = rng.choice([11, 22, 44])
-        m_caco3 = m_co2 * 100 // 44
-        m_cao = m_co2 * 56 // 44
-        return kc_spec(
-            stem_zh=f"工业上通过高温煅烧纯净碳酸钙制备二氧化碳，若某批次反应恰好收集到 ${m_co2}\\text{{ g}}$ $\\text{{CO}}_2$（反应 $\\text{{CaCO}}_3 \\xrightarrow{{\\text{{高温}}}} \\text{{CaO}} + \\text{{CO}}_2\\uparrow$，$M_r$: $\\text{{CaCO}}_3-100,\\ \\text{{CaO}}-56,\\ \\text{{CO}}_2-44$），则至少消耗碳酸钙质量与同时生成的氧化钙质量分别是：",
-            stem_en=f"Roasting pure CaCO3 yields ${m_co2}\\text{{ g}}$ CO2. Find the CaCO3 consumed and CaO produced:",
-            correct_zh=f"消耗碳酸钙 ${m_caco3}\\text{{ g}}$，生成氧化钙 ${m_cao}\\text{{ g}}$",
-            correct_en=f"CaCO3 ${m_caco3}\\text{{ g}}$, CaO ${m_cao}\\text{{ g}}$",
-            distractors_zh=[
-                f"消耗碳酸钙 ${m_cao}\\text{{ g}}$，生成氧化钙 ${m_caco3}\\text{{ g}}$",
-                f"消耗碳酸钙 ${m_co2 * 2}\\text{{ g}}$，生成氧化钙 ${m_co2}\\text{{ g}}$",
-                f"消耗碳酸钙 ${m_caco3}\\text{{ g}}$，生成氧化钙 ${m_co2}\\text{{ g}}$",
-            ],
-            distractors_en=[
-                f"CaCO3 ${m_cao}\\text{{ g}}$, CaO ${m_caco3}\\text{{ g}}$",
-                f"CaCO3 ${m_co2 * 2}\\text{{ g}}$, CaO ${m_co2}\\text{{ g}}$",
-                f"CaCO3 ${m_caco3}\\text{{ g}}$, CaO ${m_co2}\\text{{ g}}$",
-            ],
-            misc_codes=("jc_eq_stoich_ratio_coef_miss", "jc_eq_atom_unbalanced", "jc_formula_mr_add_mul_err"),
-            explanation_zh=f"由比例 $100:56:44 = x:y:{m_co2}$ 得消耗 $\\text{{CaCO}}_3$ 为 ${m_caco3}\\text{{ g}}$，生成 $\\text{{CaO}}$ 为 ${m_cao}\\text{{ g}}$（$x = y + {m_co2}$ 守恒）。",
-            explanation_en=f"Ratio 100:56:44 = x:y:{m_co2} gives {m_caco3} g CaCO3 and {m_cao} g CaO.",
-            steps_zh=(f"以已知 ${m_co2}\\text{{ g}}$ $\\text{{CO}}_2$ 为基准列式", "分别对齐 100 与 56 求解 $\\text{CaCO}_3$ 与 $\\text{CaO}$", f"用质量守恒验算 ${m_cao} + {m_co2} = {m_caco3}$"),
+        return _question(
+            (
+                f"纯碳酸钙高温完全分解，收集到全部二氧化碳 {11*n} g。消耗的碳酸钙与生成的氧化钙各多少克？取 Ca 为 40、C 为 12、O 为 16。",
+                f"Complete thermal decomposition of pure calcium carbonate yields {11*n} g of carbon dioxide with full recovery. Find the masses of carbonate consumed and calcium oxide formed. Use Ca = 40, C = 12, O = 16.",
+            ),
+            [f"{x*n} g, {y*n} g" for x, y in [(25, 14), (25, 11), (14, 25), (22, 11)]],
+            (
+                f"碳酸钙、氧化钙、二氧化碳的质量比为 25∶14∶11。二氧化碳为 {11*n} g，所以投料 {25*n} g，剩余氧化钙 {14*n} g。",
+                f"The mass ratio carbonate:oxide:carbon dioxide is 25:14:11. For {11*n} g of gas, {25*n} g of carbonate yields {14*n} g of oxide.",
+            ),
+            ("jc_eq_stoich_ratio_coef_miss", "jc_eq_atom_unbalanced", "jc_formula_mr_add_mul_err"),
+            steps,
         )
-    m_caco3 = rng.choice([25, 50, 100])
-    m_co2 = m_caco3 * 44 // 100
-    return kc_spec(
-        stem_zh=f"高温煅烧 ${m_caco3}\\text{{ g}}$ 纯净碳酸钙（$\\text{{CaCO}}_3 \\xrightarrow{{\\text{{高温}}}} \\text{{CaO}} + \\text{{CO}}_2\\uparrow$，相对分子质量：$\\text{{CaCO}}_3-100,\\ \\text{{CO}}_2-44$），理论上最多能生成二氧化碳的质量为：",
-        stem_en=f"Roasting ${m_caco3}\\text{{ g}}$ pure CaCO3 ($M_r=100$) yields how many grams of CO2 ($M_r=44$)?",
-        correct_zh=f"${m_co2}\\text{{ g}}$",
-        correct_en=f"${m_co2}\\text{{ g}}$",
-        distractors_zh=[
-            f"${m_caco3 * 56 // 100}\\text{{ g}}$",
-            f"${m_co2 * 2}\\text{{ g}}$",
-            f"${m_caco3}\\text{{ g}}$",
-        ],
-        distractors_en=[
-            f"${m_caco3 * 56 // 100}\\text{{ g}}$",
-            f"${m_co2 * 2}\\text{{ g}}$",
-            f"${m_caco3}\\text{{ g}}$",
-        ],
-        misc_codes=("jc_eq_stoich_ratio_coef_miss", "jc_eq_atom_unbalanced", "jc_formula_mr_add_mul_err"),
-        explanation_zh=f"列比例式 $\\frac{{100}}{{44}} = \\frac{{{m_caco3}\\text{{ g}}}}{{x}}$，解得生成 $\\text{{CO}}_2$ 质量 $x = {m_co2}\\text{{ g}}$（$56/100$ 对应氧化钙 $\\text{{CaO}}$）。",
-        explanation_en=f"Proportion $100:44 = {m_caco3}:x \\implies x = {m_co2}$ g CO2.",
-        steps_zh=("写对配平后的化学方程式", "对齐相对分子质量与实际纯净物质量", f"列比例解得 $x = {m_co2}\\text{{ g}}$"),
+    return _question(
+        (
+            f"高温煅烧 {25*n} g 纯碳酸钙至完全分解。理论上可得二氧化碳多少克？取 Ca 为 40、C 为 12、O 为 16。",
+            f"How much carbon dioxide is released when {25*n} g of pure calcium carbonate fully decomposes on strong heating? Use Ca = 40, C = 12 and O = 16.",
+        ),
+        [f"{a*n} g" for a in (11, 14, 25, 3)],
+        (
+            rf"$\ce{{ CaCO3 }} \xrightarrow{{\text{{高温}}}} \ce{{CaO + CO2}}\uparrow$。每 100 g 碳酸钙生成 44 g 二氧化碳，故得 {11*n} g。",
+            f"Strong heating releases 44 g of carbon dioxide per 100 g of calcium carbonate, giving {11*n} g here.",
+        ),
+        ("jc_eq_stoich_ratio_coef_miss", "jc_eq_atom_unbalanced", "jc_formula_mr_add_mul_err"),
+        steps,
     )
 
 
 def _jc_u05_t08_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "辨明样品中的有效成分和不反应的杂质。",
+        "用纯碳酸钙与二氧化碳的质量比 100∶44 换算。",
+        "由样品求纯物质乘纯度，由纯物质求样品除以纯度。",
+    )
+    purity = rng.choice([50, 75, 80, 90])
+    m = rng.choice([50, 100, 150])
+    pure = m * purity / 100
+    gas = 0.44 * pure
     if unseen:
-        m_co2, purity = rng.choice([(22, 80), (11, 80), (44, 80)])
-        pure_caco3 = m_co2 * 100 // 44
-        m_ore = pure_caco3 / (purity / 100)
-        m_ore_str = f"{m_ore:g}"
-        return kc_spec(
-            stem_zh=f"某化工车间需用纯度为 ${purity}\\%$ 的石灰石（杂质不与酸反应）与足量稀盐酸反应制取 ${m_co2}\\text{{ kg}}$ $\\text{{CO}}_2$（$M_r(\\text{{CaCO}}_3)=100, M_r(\\text{{CO}}_2)=44$）。至少需要投入该石灰石样品的质量为：",
-            stem_en=f"To produce ${m_co2}\\text{{ kg}}$ CO2 from {purity}% pure limestone with excess HCl, how much limestone sample is needed?",
-            correct_zh=f"${m_ore_str}\\text{{ kg}}$",
-            correct_en=f"${m_ore_str}\\text{{ kg}}$",
-            distractors_zh=[
-                f"${pure_caco3}\\text{{ kg}}$",
-                f"${pure_caco3 * purity / 100:g}\\text{{ kg}}$",
-                f"${m_co2 / (purity / 100):g}\\text{{ kg}}$",
-            ],
-            distractors_en=[
-                f"${pure_caco3}\\text{{ kg}}$",
-                f"${pure_caco3 * purity / 100:g}\\text{{ kg}}$",
-                f"${m_co2 / (purity / 100):g}\\text{{ kg}}$",
-            ],
-            misc_codes=("jc_eq_stoich_impurity_raw", "jc_eq_stoich_ratio_coef_miss", "jc_formula_mass_frac_100"),
-            explanation_zh=f"先由 $\\text{{CO}}_2$ 质量 ${m_co2}\\text{{ kg}}$ 算出所需纯净 $\\text{{CaCO}}_3$ 为 ${pure_caco3}\\text{{ kg}}$，再除以纯度 ${purity}\\%$ 得石灰石样品质量 $= {pure_caco3} \\div {purity}\\% = {m_ore_str}\\text{{ kg}}$。",
-            explanation_en=f"Pure CaCO3 needed = {pure_caco3} kg; divide by {purity}% purity to get {m_ore_str} kg limestone.",
-            steps_zh=(f"由 ${m_co2}\\text{{ kg}}$ $\\text{{CO}}_2$ 反推纯 $\\text{{CaCO}}_3 = {pure_caco3}\\text{{ kg}}$", f"用纯物质质量除以纯度 ${purity}\\%$ 求粗样品", f"解得 ${m_ore_str}\\text{{ kg}}$"),
+        return _question(
+            (
+                f"某批石灰石中碳酸钙的质量分数为 {purity}%，杂质不与稀盐酸反应。与足量稀盐酸反应制得 {gas:g} kg 二氧化碳，理论上需多少石灰石？取 Ca 为 40、C 为 12、O 为 16。",
+                f"Limestone contains {purity}% calcium carbonate by mass. Impurities are inert to dilute HCl. How much limestone gives {gas:g} kg of carbon dioxide in excess dilute HCl? Use Ca = 40, C = 12, O = 16.",
+            ),
+            [f"{x:g} kg" for x in (m, pure, pure * purity / 100, 0.44 * m)],
+            (
+                f"先用二氧化碳的质量乘 100/44 得纯碳酸钙 {pure:g} kg。再除以 {purity}%，需石灰石 {m} kg。",
+                f"Multiply the gas mass by 100/44 to obtain {pure:g} kg of calcium carbonate. Divide by {purity}% to obtain {m} kg of limestone.",
+            ),
+            (
+                "jc_eq_stoich_impurity_raw",
+                "jc_formula_mass_frac_100",
+                "jc_eq_stoich_ratio_coef_miss",
+            ),
+            steps,
         )
-    # 125 g limestone with 80% CaCO3 -> pure CaCO3 = 100 g -> CO2 = 44 g
-    # or 50 g limestone with 80% -> pure = 40 g -> CO2 = 17.6 g
-    m_sample, purity, pure, m_co2 = rng.choice([(125, 80, 100, "44"), (50, 80, 40, "17.6")])
-    return kc_spec(
-        stem_zh=f"某石灰石样品 ${m_sample}\\text{{ g}}$ 中含碳酸钙的质量分数（纯度）为 ${purity}\\%$（杂质不反应）。若与足量稀盐酸完全反应（$\\text{{CaCO}}_3 + 2\\text{{HCl}} = \\text{{CaCl}}_2 + \\text{{H}}_2\\text{{O}} + \\text{{CO}}_2\\uparrow$），制得二氧化碳的质量为：",
-        stem_en=f"A ${m_sample}\\text{{ g}}$ limestone sample is {purity}% pure CaCO3. Reacted with excess HCl, how many grams of CO2 form?",
-        correct_zh=f"${m_co2}\\text{{ g}}$",
-        correct_en=f"${m_co2}\\text{{ g}}$",
-        distractors_zh=[
-            f"${round(m_sample * 44 / 100, 1):g}\\text{{ g}}$",
-            f"${round(m_sample * (100 - purity) / 100 * 44 / 100, 2):g}\\text{{ g}}$",
-            f"${pure}\\text{{ g}}$",
+    return _question(
+        (
+            f"取 {m} g 石灰石与足量稀盐酸反应。样品含碳酸钙 {purity}%（质量分数），杂质不参与反应。理论上放出多少克二氧化碳？取 Ca 为 40、C 为 12、O 为 16。",
+            f"A {m} g sample of limestone containing {purity}% calcium carbonate by mass reacts with excess dilute HCl. Impurities do not react. How many grams of carbon dioxide form? Use Ca = 40, C = 12, O = 16.",
+        ),
+        [
+            f"{x:g} g"
+            for x in (gas, 0.44 * m, pure, 0.44 * (m - pure) if purity != 50 else 0.56 * pure)
         ],
-        distractors_en=[
-            f"${round(m_sample * 44 / 100, 1):g}\\text{{ g}}$",
-            f"${round(m_sample * (100 - purity) / 100 * 44 / 100, 2):g}\\text{{ g}}$",
-            f"${pure}\\text{{ g}}$",
-        ],
-        misc_codes=("jc_eq_stoich_impurity_raw", "jc_eq_stoich_ratio_coef_miss", "jc_formula_mass_frac_100"),
-        explanation_zh=f"化学方程式只能代入纯净物质量！先换算 $m_\\text{{纯}} = {m_sample}\\times {purity}\\% = {pure}\\text{{ g}}$，再由 $100:44 = {pure}:x$ 得 $x = {m_co2}\\text{{ g}}$。",
-        explanation_en=f"Convert sample mass to pure mass first: $m_\\text{{pure}} = {m_sample} \\times {purity}\\% = {pure}$ g, giving {m_co2} g CO2.",
-        steps_zh=(f"先乘纯度算纯净 $\\text{{CaCO}}_3$ 质量 $= {pure}\\text{{ g}}$", "禁止直接代粗矿石/石灰石样品质量进方程式", f"列比例解得 ${m_co2}\\text{{ g}}$"),
+        (
+            f"样品含碳酸钙 {pure:g} g。每 100 g 碳酸钙生成 44 g 二氧化碳，故气体质量为 {gas:g} g。",
+            f"The sample contains {pure:g} g of calcium carbonate. Each 100 g yields 44 g of carbon dioxide, giving {gas:g} g.",
+        ),
+        ("jc_eq_stoich_impurity_raw", "jc_eq_stoich_ratio_coef_miss", "jc_formula_mass_frac_100"),
+        steps,
     )
 
 
 def _jc_u06_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "先记录纸花和气体的干湿状态。",
+        "用对照排除水或干燥二氧化碳单独变色的解释。",
+        "结合酸能使紫色石蕊变红和碳酸的不稳定性解释颜色变化。",
+    )
     if unseen:
-        return kc_spec(
-            stem_zh="将四朵石蕊纸花实验中“喷水后放入二氧化碳集气瓶并已变为红色”的第④朵纸花取出，放在酒精灯火焰上方小心烘烤片刻，观察到的现象及原因解释是：",
-            stem_en="When the reddened 4th litmus flower (wet + CO2) is gently heated over a flame, what happens and why?",
-            correct_zh="纸花由红色变回紫色，因为生成的碳酸不稳定，受热分解为二氧化碳和水",
-            correct_en="Turns back to purple because H2CO3 is unstable and decomposes into CO2 and H2O",
-            distractors_zh=[
-                "纸花红色继续加深，因为二氧化碳受热后酸性进一步增强",
-                "纸花颜色保持红色不变，因为二氧化碳本身就是稳定强酸",
-                "纸花立刻变为蓝色，因为加热使碳酸转化为碱性物质",
-            ],
-            distractors_en=[
-                "Red deepens as CO2 becomes stronger acid",
-                "Stays red permanently",
-                "Turns blue upon heating",
-            ],
-            misc_codes=("jc_co2_water_acid_direct", "jc_exp_control_var_missing", "jc_obs_conclusion_as_phenom"),
-            explanation_zh="碳酸（$\\text{H}_2\\text{CO}_3$）很稳定吗？不！碳酸受热分解为 $\\text{H}_2\\text{O}$ 和 $\\text{CO}_2\\uparrow$ 逸出，酸性消失，石蕊恢复紫色。",
-            explanation_en="H2CO3 decomposes easily on heating into H2O and CO2, restoring purple litmus color.",
-            steps_zh=("明确使第④朵变红的是碳酸而非 $\\text{CO}_2$", "写出 $\\text{H}_2\\text{CO}_3 \\xrightarrow{\\triangle} \\text{H}_2\\text{O} + \\text{CO}_2\\uparrow$", "推知红色褪去恢复紫色"),
+        z, en = rng.choice(
+            [
+                ("湿润的紫色石蕊纸花", "a damp purple litmus flower"),
+                ("湿润的紫色石蕊试纸", "damp purple litmus paper"),
+            ]
         )
-    flower = rng.choice(["仅喷水后放入干燥 $\\text{CO}_2$ 集气瓶中的纸花（第④朵）", "喷了稀醋酸的纸花（第①朵）和直接放入干燥 $\\text{CO}_2$ 中的干纸花（第③朵）"])
-    return kc_spec(
-        stem_zh=f"探究二氧化碳与水反应时用紫色石蕊溶液染成紫色的四朵干燥纸花做对照实验（第①朵喷稀醋酸、第②朵只喷水、第③朵直接放干燥 $\\text{{CO}}_2$ 中、第④朵喷水后放入 $\\text{{CO}}_2$ 中）。关于“{flower}”的现象与对照组目的，说法正确的是：",
-        stem_en=f"In the 4-litmus-flower CO2 + H2O control experiment ('{flower}'), which observation and experimental logic holds?",
-        correct_zh="②③不变色排除纯水和干 $\\text{CO}_2$ 单独变红，④变红证明二者生成了碳酸",
-        correct_en="Flowers 2 and 3 stay purple; flower 4 turns red proving carbonic acid formed",
-        distractors_zh=[
-            "第③朵干燥纸花放入 $\\text{CO}_2$ 后会直接变红，证明 $\\text{CO}_2$ 本身具有酸性",
-            "只用第④朵纸花一个实验就能独立证明，不需要第②③朵做对照",
-            "将变红后的第④朵纸花小心加热烘干，红色永远不会褪去",
+        return _question(
+            (
+                f"纯二氧化碳使{z}变红。取出后微热并使二氧化碳充分逸出，冷却后颜色怎样变化？",
+                f"Pure carbon dioxide turns {en} red. After gentle warming to drive off carbon dioxide and cooling, which change is expected?",
+            ),
+            [
+                ("恢复紫色，碳酸分解", "Purple returns as carbonic acid decomposes"),
+                ("变为蓝色，生成了碱", "It turns blue as a base forms"),
+                ("保持红色，形成了稳定的强酸", "It stays red due to a stable strong acid"),
+                (
+                    "变为白色，二氧化碳具有漂白性",
+                    "It turns white because carbon dioxide bleaches it",
+                ),
+            ],
+            (
+                "二氧化碳和水反应生成的碳酸不稳定。微热时碳酸分解，二氧化碳逸出，石蕊恢复紫色。",
+                "Carbonic acid formed from carbon dioxide and water decomposes on warming. As carbon dioxide escapes, the purple colour returns.",
+            ),
+            (
+                "jc_indicator_acid_alkali_swap",
+                "jc_co2_water_acid_direct",
+                "jc_obs_conclusion_as_phenom",
+            ),
+            steps,
+        )
+    var, en, idx = rng.choice(
+        [
+            ("只有水就能使纸花变红", "water alone makes the flower red", 0),
+            ("干燥的二氧化碳能直接使干纸花变红", "dry carbon dioxide turns a dry flower red", 1),
+        ]
+    )
+    return _question(
+        (
+            f"湿润的紫色石蕊纸花在二氧化碳中变红。要直接排除“{var}”这一解释，应补做哪项对照并观察到什么？",
+            f"A moist purple litmus flower turns red in carbon dioxide. Which control directly rules out the idea that {en}?",
+        ),
+        [
+            ("只喷蒸馏水，纸花仍为紫色", "Spray distilled water alone and observe purple"),
+            (
+                "干纸花放入干燥二氧化碳中，仍为紫色",
+                "Place a dry flower in dry carbon dioxide and observe purple",
+            ),
+            ("纸花喷稀醋酸后变红", "Spray dilute acetic acid and observe red"),
+            (
+                "另取纸花先喷水再放入二氧化碳，变红",
+                "Repeat with water and carbon dioxide and observe red",
+            ),
         ],
-        distractors_en=[
-            "Dry flower 3 turns red in CO2",
-            "Controls 2 and 3 are unnecessary",
-            "Heating flower 4 leaves it permanently red",
-        ],
-        misc_codes=("jc_co2_water_acid_direct", "jc_exp_control_var_missing", "jc_obs_conclusion_as_phenom"),
-        explanation_zh="$\\text{CO}_2$ 本身不是酸不能使石蕊变色！第①朵证明酸能使石蕊变红；第②朵排除水单独变色；第③朵排除干燥 $\\text{CO}_2$ 变色；第④朵变红且加热恢复紫色才严密证实生成了不稳定的碳酸。",
-        explanation_en="Dry CO2 and water individually do not turn litmus red (controls 2 & 3); together (flower 4) they form H2CO3.",
-        steps_zh=("理解四朵纸花各自的变量控制功能", "排除“CO2直接使石蕊变红”错觉", "确认碳酸不稳定受热易分解变回紫色"),
+        (
+            "纯水和干燥二氧化碳各自单独作用都不能使干纸花变红。要排除某个因素单独起作用，须直接观察只有该因素时的颜色。",
+            "Neither water nor dry carbon dioxide alone turns dry purple litmus red. Test the proposed factor in isolation.",
+        ),
+        ("jc_co2_water_acid_direct", "jc_exp_control_var_missing", "jc_obs_conclusion_as_phenom"),
+        steps,
+        answer=idx,
     )
 
 
 def _jc_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "块状石灰石或大理石与稀盐酸反应，速度便于控制。",
+        "二氧化碳密度大于空气，能溶于水，常用向上排空气法收集。",
+        "检验气体的成分与判断集气瓶是否装满是两个任务。",
+    )
     if unseen:
-        return kc_spec(
-            stem_zh="在实验室同时制取 $\\text{O}_2$ 与 $\\text{CO}_2$ 并进行对比实验时，关于两种气体的“收集方法、检验方式与验满操作”对比，完全正确的是：",
-            stem_en="Compare lab collection, identity testing, and fullness checks between O2 and CO2:",
-            correct_zh="两者都可用向上排空气法收集；检验氧气用带火星木条伸入瓶内，验满二氧化碳用燃着木条放瓶口",
-            correct_en="Both use upward air displacement; O2 tested with glowing splint inside, CO2 fullness checked with burning splint at mouth",
-            distractors_zh=[
-                "氧气和二氧化碳都可以直接用排水法收集以得到最纯气体",
-                "检验二氧化碳时只需把燃着木条伸入瓶内看是否熄灭即可",
-                "验满氧气时要把带火星木条直接伸到集气瓶底部观察是否复燃",
+        gas, en, idx = rng.choice([("二氧化碳", "carbon dioxide", 0), ("氧气", "oxygen", 1)])
+        return _question(
+            (
+                f"已确认制得的是{gas}。用向上排空气法收集时，哪项操作和现象可用于验满？",
+                f"The gas is known to be {en}. When collecting it by upward displacement of air, how do you tell that the jar is full?",
+            ),
+            [
+                ("燃着的木条置于瓶口，火焰熄灭", "A burning splint goes out at the mouth"),
+                ("带火星的木条置于瓶口，木条复燃", "A glowing splint relights at the mouth"),
+                ("燃着的木条伸至瓶底，火焰熄灭", "A flame goes out at the bottom"),
+                ("带火星的木条伸至瓶底，木条复燃", "A glowing splint relights at the bottom"),
             ],
-            distractors_en=[
-                "Both O2 and CO2 are best collected over water",
-                "Identify CO2 by inserting a burning splint inside",
-                "Check O2 fullness at the bottom of the bottle",
-            ],
-            misc_codes=("jc_co2_collect_water_err", "jc_eq_missing_cond_arrow", "jc_co2_reagent_h2so4_trap"),
-            explanation_zh="$\\text{O}_2$ 与 $\\text{CO}_2$ 密度均大于空气，故都可用向上排空气法；$\\text{CO}_2$ 能溶于水一般不排水；检验伸入瓶内（$\\text{O}_2$ 用带火星木条，$\\text{CO}_2$ 用澄清石灰水），验满均放在集气瓶口。",
-            explanation_en="Both are denser than air (upward displacement); identity tests go inside (limewater for CO2), fullness checks stay at the bottle mouth.",
-            steps_zh=("对比密度确定均可向上排空气", "区分伸入瓶内的检验法与放在瓶口的验满法", "排除用燃着木条鉴别 $\\text{CO}_2$ 与 $\\text{N}_2$ 误区"),
+            (
+                "气体从瓶底逐渐充满，验满要在瓶口判断。二氧化碳不支持木条燃烧，氧气能使带火星的木条复燃。",
+                "The gas fills from the bottom, so check at the mouth. Carbon dioxide extinguishes a burning splint and oxygen relights a glowing one.",
+            ),
+            ("jc_o2_combust_vs_support", "jc_co2_collect_water_err", "jc_obs_conclusion_as_phenom"),
+            steps,
+            answer=idx,
         )
-    task = rng.choice(["实验室制取 $\\text{CO}_2$ 的药品选择与方程式", "收集、检验与验满 $\\text{CO}_2$ 的规范操作"])
-    return kc_spec(
-        stem_zh=f"围绕实验室制取二氧化碳的“{task}”，下列操作与原理**完全正确**的是：",
-        stem_en=f"Regarding lab CO2 preparation ('{task}'), which reagent/collection/test procedure is completely valid?",
-        correct_zh="用大理石（或石灰石）与稀盐酸反应，向上排空气法收集；检验用澄清石灰水，验满用燃着木条放瓶口",
-        correct_en="Marble + dilute HCl; upward air displacement; confirm with limewater, check fullness with burning splint at bottle mouth",
-        distractors_zh=[
-            "用稀硫酸代替稀盐酸与块状大理石持续制取大量 $\\text{CO}_2$",
-            "用排水法收集 $\\text{CO}_2$，或把燃着的木条伸入集气瓶内部验满",
-            "检验二氧化碳时用燃着的木条看是否熄灭即可",
+    rock, en = rng.choice([("大理石", "marble"), ("石灰石", "limestone")])
+    return _question(
+        (
+            f"用块状{rock}和稀盐酸制二氧化碳。常用什么方法收集？怎样检验制得的气体是二氧化碳？",
+            f"Carbon dioxide is prepared from pieces of {en} and dilute HCl. Which usual collection method and identification test should be paired?",
+        ),
+        [
+            (
+                "向上排空气，通入澄清石灰水使其变浑浊",
+                "Displace air upwards and observe limewater turning cloudy",
+            ),
+            (
+                "向下排空气，通入澄清石灰水使其变浑浊",
+                "Displace air downwards and observe limewater turning cloudy",
+            ),
+            ("排水，用带火星的木条检验复燃", "Collect over water and relight a glowing splint"),
+            (
+                "向上排空气，仅凭火焰熄灭确认成分",
+                "Displace air upwards and rely on flame extinction alone",
+            ),
         ],
-        distractors_en=[
-            "Use dilute H2SO4 with marble lumps",
-            "Collect over water or put splint deep inside to check fullness",
-            "Test CO2 identity using a burning splint",
-        ],
-        misc_codes=("jc_co2_collect_water_err", "jc_eq_missing_cond_arrow", "jc_co2_reagent_h2so4_trap"),
-        explanation_zh="不可用稀硫酸（生成微溶硫酸钙覆盖阻止反应）；不可用排水法（二氧化碳能溶于水且与水反应）；严分“检验（通澄清石灰水看变浑浊）”与“验满（燃着木条放集气瓶口）”。",
-        explanation_en="Avoid H2SO4 (insoluble CaSO4 coat); avoid water collection; distinguish limewater identity test from mouth-splint fullness check.",
-        steps_zh=("排除稀硫酸（微溶包裹）与浓盐酸（挥发 HCl）", "选用向上排空气法（密度比空气大且能溶于水）", "严格区分检验（石灰水）与验满（瓶口燃木条）"),
+        (
+            r"$\ce{CaCO3 + 2HCl -> CaCl2 + H2O + CO2}\uparrow$。二氧化碳比空气密度大，能溶于水。将气体通入澄清石灰水看是否变浑浊，其他气体也可能使火焰熄灭。",
+            "Carbon dioxide is denser than air and dissolves in water. It turns limewater cloudy. Flame extinction alone is not specific.",
+        ),
+        ("jc_co2_collect_water_err", "jc_o2_combust_vs_support", "jc_obs_conclusion_as_phenom"),
+        steps,
     )
 
 
 def _jc_u06_t05_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        gas = rng.choice([
-            ("氢气（$\\text{H}_2$，难溶于水，密度比空气小，常温下用锌粒与稀硫酸反应制取）", "固液不加热型发生装置；可用排水法或向下排空气法收集", "固固加热型；向上排空气法收集"),
-            ("一氧化氮（$\\text{NO}$，难溶于水，密度接近空气，极易与空气中氧气反应生成二氧化氮）", "固液不加热型发生装置；只能用排水法收集", "固固加热型；向上排空气法收集"),
-        ])
-        return kc_spec(
-            stem_zh=f"根据反应物状态、反应条件及气体性质，实验室制备{gas[0]}时，发生与收集装置应选择：",
-            stem_en=f"Select generator and collection apparatus for {gas[0]}:",
-            correct_zh=gas[1],
-            correct_en=gas[1],
-            distractors_zh=[
-                gas[2],
-                "若使用长颈漏斗添加稀酸，管口不必液封也可防漏气",
-                "使用排水法收集气体时，刚冒出第一串气泡就要立刻收集",
-            ],
-            distractors_en=[
-                gas[2],
-                "Long-stem funnel needs no liquid seal",
-                "Collect the very first bubbles in water displacement",
-            ],
-            misc_codes=("jc_gas_apparatus_funnel_seal", "jc_co2_collect_water_err", "jc_airtight_check_no_seal"),
-            explanation_zh="常温固液反应选固液不加热型（注意长颈漏斗下端须液封）；易与氧气反应的气体（如 $\\text{NO}$）只能排水法收集；排水法需待气泡连续均匀冒出再收。",
-            explanation_en="Room-temp solid+liquid uses unheated generator with liquid-sealed funnel; gases reacting with O2 use water displacement.",
-            steps_zh=("由固液常温选固液不加热装置", "结合溶解性、密度及是否与空气反应定收集法", "核对长颈漏斗液封及气泡连续均匀收集"),
-        )
-    gas = rng.choice([
-        ("氨气（$\\text{NH}_3$，极易溶于水，密度比空气小，用加热氯化铵与熟石灰固体混合物制取）", "固固加热型发生装置；只能用向下排空气法收集", "固液常温型；排水法收集"),
-        ("甲烷（$\\text{CH}_4$，难溶于水，密度比空气小，用加热无水醋酸钠与碱石灰固体混合物制取）", "固固加热型发生装置；可用排水法或向下排空气法收集", "固液常温型；向上排空气法收集"),
-    ])
-    return kc_spec(
-        stem_zh=f"迁移气体的制取思路选择装置：实验室制取{gas[0]}，最合理的发生装置与收集装置组合是：",
-        stem_en=f"Choose generator and collection setups for {gas[0]}:",
-        correct_zh=gas[1],
-        correct_en="Solid-heating generator + appropriate density/solubility collection",
-        distractors_zh=[
-            gas[2],
-            "用长颈漏斗做固液发生装置时，漏斗下端管口只需留在瓶口上方无需液封",
-            "排水法收集时导管刚一冒气泡就立刻开始收集以防浪费",
+    data = [
+        (
+            "两种固体加热",
+            "two heated solids",
+            "极易溶于水，比空气轻，与空气不反应",
+            "very soluble in water, lighter than air and unreactive with air",
+            0,
+        ),
+        (
+            "两种固体加热",
+            "two heated solids",
+            "难溶于水且不与水反应，遇空气易反应",
+            "sparingly soluble and inert in water but reactive with air",
+            1,
+        ),
+        (
+            "固体与液体在常温下反应",
+            "a solid reacting with a liquid at room temperature",
+            "易溶于水，比空气重，与空气不反应",
+            "soluble in water, denser than air and inert to air",
+            2,
+        ),
+        (
+            "固体与液体在常温下反应",
+            "a solid reacting with a liquid at room temperature",
+            "难溶于水且不与水反应，密度与空气接近",
+            "sparingly soluble and inert in water with a density close to air",
+            3,
+        ),
+    ]
+    state, en, props, pen, idx = rng.choice(data[2:] if unseen else data[:2])
+    return _question(
+        (
+            f"装置选择模拟题。制取气体 X 的条件是{state}。已知 X 的性质为{props}。哪一组发生装置和收集方法最合适？",
+            f"In an apparatus simulation, gas X is produced using {en}. X is {pen}. Select a generator and collection method.",
+        ),
+        [
+            ("固固加热，向下排空气", "Heat solids, displace air downwards"),
+            ("固固加热，排水", "Heat solids, collect over water"),
+            ("固液不加热，向上排空气", "Unheated solid and liquid, displace air upwards"),
+            ("固液不加热，排水", "Unheated solid and liquid, collect over water"),
         ],
-        distractors_en=[
-            "Wrong generator or density method",
-            "Long-stem funnel need not dip under liquid",
-            "Collect immediately from first bubbles",
-        ],
-        misc_codes=("jc_gas_apparatus_funnel_seal", "jc_co2_collect_water_err", "jc_airtight_check_no_seal"),
-        explanation_zh="发生装置只看“反应物状态与反应条件”（固体+加热选 A 类试管倾斜向上/略向下倾斜）；收集装置看“溶解性（能否排水）与相对空气密度大小（上下排空气）”。",
-        explanation_en="Generator depends on reactant states & heating; collection depends on water solubility and density vs air.",
-        steps_zh=("定发生装置：看反应物状态（固固/固液）及是否加热", "定收集装置：看水溶性及相对空气分子量 29 比较密度", "排查长颈漏斗未液封漏气与刚冒泡就收集混空气错误"),
+        (
+            f"根据“{state}”选发生装置。X {props}，要兼顾溶解性、与水或空气的反应以及与空气的密度差。",
+            f"The generator must suit {en}. Since X is {pen}, compare its solubility, reactivity and relative density before choosing collection.",
+        ),
+        ("jc_gas_apparatus_funnel_seal", "jc_co2_collect_water_err", "jc_airtight_check_no_seal"),
+        (
+            "由反应物状态、是否加热选择发生装置。",
+            "难溶于水且不与水反应的气体可用排水法。",
+            "用排空气法时要判断与空气是否反应以及相对密度。",
+        ),
+        answer=idx,
     )
 
 
 def _jc_u06_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        return kc_spec(
-            stem_zh="灭火与破坏燃烧条件一一对应。下列三种情境：①油锅起火立即盖上锅盖；②森林火灾时砍出隔离带；③高压水枪喷水扑灭木材大火。三者利用的主要灭火原理依次是：",
-            stem_en="Match fire-extinguishing actions (1 lid on oil pan, 2 forest firebreak, 3 water spray on wood) to principles:",
-            correct_zh="①隔绝氧气、②清除可燃物、③降低温度至可燃物着火点以下",
-            correct_en="1 isolate O2, 2 remove fuel, 3 cool below ignition point",
-            distractors_zh=[
-                "①降低着火点、②隔绝氧气、③降低可燃物自身着火点",
-                "①清除可燃物、②隔绝氧气、③升高水蒸气浓度降温",
-                "①降低温度至着火点以下、②隔绝空气、③水分解出不可燃气体",
-            ],
-            distractors_en=[
-                "Lowers ignition point of oil and wood",
-                "Removes fuel first, isolates O2 second",
-                "Cools first, isolates O2 second",
-            ],
-            misc_codes=("jc_combustion_lower_ignition", "jc_exp_control_var_missing", "jc_obs_conclusion_as_phenom"),
-            explanation_zh="灭火三法只需破坏燃烧三条件之一：盖锅盖隔绝空气，砍隔离带清除可燃物，浇水降温到可燃物固有着火点以下（绝不能说“降低可燃物的着火点”）。",
-            explanation_en="Extinguish by breaking one of the three fire conditions; water cools temperature below the fixed ignition point.",
-            steps_zh=("对应盖锅盖→隔绝氧气", "对应隔离带→清除可燃物", "对应喷水→降温至着火点以下（非降低着火点）"),
+        z, en, idx = rng.choice(
+            [
+                (
+                    "锅中少量食用油着火，盖严锅盖",
+                    "covering a small pan of burning cooking oil with its lid",
+                    0,
+                ),
+                ("在林火蔓延方向预先清出隔离带", "clearing a firebreak ahead of a forest fire", 1),
+                (
+                    "用足量水冷却正在燃烧的普通木材",
+                    "using plenty of water to cool burning untreated wood",
+                    2,
+                ),
+            ]
         )
-    ctrl = rng.choice(["铜片上的白磷燃烧，而水下的白磷不燃烧（温度相同均达着火点）", "铜片上的白磷燃烧，而铜片上的红磷不燃烧（均接触氧气）"])
-    is_o2 = "水下" in ctrl
-    ans = "控制温度相同，证明燃烧需要与氧气接触" if is_o2 else "控制都接触氧气，证明燃烧需要温度达到可燃物的着火点"
-    wrong = "证明可燃物着火点本身可以随意降低" if is_o2 else "证明燃烧只需要氧气"
-    return kc_spec(
-        stem_zh=f"燃烧条件探究（着火点：白磷 $40^\\circ\\text{{C}}$、红磷 $240^\\circ\\text{{C}}$；烧杯热水 $80^\\circ\\text{{C}}$）：比较“{ctrl}”，该对照组合直接得出的结论是：",
-        stem_en=f"In the combustion control setup (80°C hot water), what does comparing '{ctrl}' directly prove?",
-        correct_zh=ans,
-        correct_en="Proves O2 contact is required" if is_o2 else "Proves temperature must reach ignition point",
-        distractors_zh=[
-            wrong,
-            "铜片上白磷能烧而水下不能，说明水会降低白磷的着火点",
-            "在探究燃烧现象时，即使没有氧气只要加热到 100°C 白磷也能在水中自燃",
+        return _question(
+            (
+                f"在消防示意图中，{z}。这一措施主要破坏了哪一项燃烧条件？",
+                f"In a fire safety diagram, what is the main effect of {en}?",
+            ),
+            [
+                ("隔绝氧气", "Excluding oxygen"),
+                ("移走可燃物", "Removing fuel"),
+                ("使温度降到着火点以下", "Cooling below the ignition point"),
+                ("降低可燃物的着火点", "Lowering the ignition point"),
+            ],
+            (
+                "锅盖隔绝空气，隔离带移走可燃物，水能吸热使木材降温。降温改变的是实际温度，着火点是物质在一定条件下的性质。",
+                "A lid excludes air, a firebreak removes fuel and water cools wood. Cooling lowers the actual temperature while the ignition point is a material property under stated conditions.",
+            ),
+            (
+                "jc_exp_control_var_missing",
+                "jc_obs_conclusion_as_phenom",
+                "jc_combustion_lower_ignition",
+            ),
+            ("明确可燃物是什么。", "分析供氧或可燃物是否被切断。", "区分实际温度与着火点。"),
+            answer=idx,
+        )
+    comparison, en, idx = rng.choice(
+        [
+            (
+                "同一铜片上，接触空气的白磷燃烧而红磷不燃烧",
+                "white phosphorus burns in air but red phosphorus on the same copper plate does not",
+                0,
+            ),
+            (
+                "相同温度的白磷，接触空气时燃烧，隔绝空气时不燃烧",
+                "at the same temperature white phosphorus burns in air but not when air is excluded",
+                1,
+            ),
+        ]
+    )
+    return _question(
+        (
+            f"观看燃烧条件的模拟实验。温度高于白磷的着火点，低于红磷的着火点。观察到{comparison}。这组对照直接支持什么结论？",
+            f"A simulation runs above the ignition point of white phosphorus and below that of red phosphorus. It shows that {en}. Which conclusion does this comparison directly support?",
+        ),
+        [
+            ("温度要达到相应可燃物的着火点", "The fuel must reach its ignition point"),
+            ("磷在空气中燃烧需要接触氧气", "Burning phosphorus in air needs access to oxygen"),
+            ("红磷不属于可燃物", "Red phosphorus is noncombustible"),
+            ("铜片能降低两种磷的着火点", "The copper plate lowers both ignition points"),
         ],
-        distractors_en=[
-            "Ignition point can be lowered",
-            "Water lowers ignition point",
-            "Burns underwater at 100°C without O2",
-        ],
-        misc_codes=("jc_exp_control_var_missing", "jc_obs_conclusion_as_phenom", "jc_combustion_lower_ignition"),
-        explanation_zh="对照实验一次只改变一个条件：铜片白磷 vs 水下白磷（均有 80°C，唯独是否接触氧气不同）；铜片白磷 vs 红磷（均触氧，唯独是否达到各自着火点不同）。注意着火点是物质固有属性，不能说“降低着火点”。",
-        explanation_en="Control-variable pairs isolate either O2 availability (copper vs underwater white P) or ignition temperature (white vs red P).",
-        steps_zh=("找对照双方的相同条件与唯一不同条件", "得出“可燃物、与氧气接触、温度达到着火点”对应要素", "避开“降低着火点”经典错句"),
+        (
+            "比较同温同供氧的两种磷，要看温度是否达到各自的着火点。比较同温的两份白磷，供氧差异才是所研究的因素。",
+            "At equal temperature and oxygen supply, compare the two ignition points. At equal temperature with the same fuel, vary oxygen access.",
+        ),
+        (
+            "jc_exp_control_var_missing",
+            "jc_obs_conclusion_as_phenom",
+            "jc_combustion_lower_ignition",
+        ),
+        (
+            "找出两组共同条件。",
+            "辨认差异是氧气接触情况还是着火点。",
+            "将结论限定在这组对照能说明的范围。",
+        ),
+        answer=idx,
     )
 
 
 def _jc_u07_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    acid, en, salt = rng.choice(
+        [
+            ("稀盐酸", "dilute hydrochloric acid", "FeCl2"),
+            ("稀硫酸", "dilute sulfuric acid", "FeSO4"),
+        ]
+    )
+    steps = (
+        "比较金属在活动性顺序中与氢的位置。",
+        "铁与稀盐酸或稀硫酸反应生成亚铁盐。",
+        "比较产氢量时要先确定酸是否足量和金属的质量关系。",
+    )
     if unseen:
-        return kc_spec(
-            stem_zh="取等质量的镁、锌、铁三种金属粉末，分别投入三份足量且溶质质量分数相同的稀硫酸中充分反应，关于反应速率快慢与最终产生氢气总质量大小的排序，完全正确的是：",
-            stem_en="Equal masses of Mg, Zn, and Fe react completely with excess dilute H2SO4. Compare reaction rate and total H2 mass:",
-            correct_zh="反应速率 $\\text{Mg} > \\text{Zn} > \\text{Fe}$；最终生成氢气质量 $\\text{Mg} > \\text{Fe} > \\text{Zn}$",
-            correct_en="Rate Mg > Zn > Fe; H2 yield Mg > Fe > Zn",
-            distractors_zh=[
-                "反应速率 $\\text{Mg} > \\text{Zn} > \\text{Fe}$；最终生成氢气质量也满足 $\\text{Mg} > \\text{Zn} > \\text{Fe}$",
-                "反应速率 $\\text{Fe} > \\text{Zn} > \\text{Mg}$；铁生成 $+3$ 价铁盐所以产氢最多",
-                "因为金属质量相等，所以三种金属最终产生的氢气总质量完全相等",
+        return _question(
+            (
+                f"等质量的镁、锌、铁、铜分别与足量{acid}充分反应。最终产生氢气的质量从大到小怎样排列？取 Mg 为 24、Fe 为 56、Zn 为 65、Cu 为 64。",
+                f"Equal masses of magnesium, zinc, iron and copper each react with excess {en}. Rank final hydrogen masses from largest to smallest. Use Mg = 24, Fe = 56, Zn = 65 and Cu = 64.",
+            ),
+            [
+                r"$\mathrm{Mg>Fe>Zn>Cu}$",
+                r"$\mathrm{Mg>Zn>Fe>Cu}$",
+                r"$\mathrm{Mg>Fe>Cu>Zn}$",
+                r"$\mathrm{Mg=Zn=Fe>Cu}$",
             ],
-            distractors_en=[
-                "Both rate and H2 yield Mg > Zn > Fe",
-                "Fe fastest and forms Fe(III)",
-                "Equal metal mass gives equal H2 mass",
-            ],
-            misc_codes=("jc_metal_fe_fe3_in_acid", "jc_metal_activity_cu_acid", "jc_eq_missing_cond_arrow"),
-            explanation_zh="速率看金属活动性顺序（$\\text{Mg} > \\text{Zn} > \\text{Fe}$）；等质量金属完全反应产氢量看“金属化合价/相对原子质量”：$\\frac{2}{24} > \\frac{2}{56} > \\frac{2}{65}$（铁为 $+2$ 价），故 $\\text{Mg} > \\text{Fe} > \\text{Zn}$。",
-            explanation_en="Rate follows activity (Mg > Zn > Fe); equal-mass H2 yield follows valence/Ar (2/24 > 2/56 > 2/65): Mg > Fe > Zn.",
-            steps_zh=("用活动性顺序排反应速率", "计算各金属 $+2$ 价时的 $2/A_r$ 比较产氢量", "确定 $\\text{Mg} > \\text{Fe} > \\text{Zn}$"),
+            (
+                "铜不能从这种稀酸中置换出氢。另三种金属每生成 2 g 氢气，分别消耗 24 g 镁、56 g 铁或 65 g 锌。等质量时每生成等量氢气所需的金属越少，最终产氢越多。",
+                "Copper releases no hydrogen here. Forming 2 g of hydrogen takes 24 g Mg, 56 g Fe or 65 g Zn. For equal masses, a smaller metal mass per 2 g gives more hydrogen.",
+            ),
+            (
+                "jc_metal_acid_curve_slope_h2",
+                "jc_metal_activity_cu_acid",
+                "jc_eq_stoich_ratio_coef_miss",
+            ),
+            steps,
         )
-    metal = rng.choice(["铁丝与稀盐酸", "铝/锌/铁/铜四种金属与等质量分数足量稀硫酸"])
-    if "铁丝" in metal:
-        ans = "铁表面产生气泡，溶液由无色变浅绿色"
-        wrong1 = "铁表面产生气泡，溶液由无色变棕黄色"
-        wrong2 = "铁不产生气泡，直接生成红棕色氧化铁并置换出少量氢氧气体"
-        wrong3 = "所有金属与稀酸反应后均保持无色透明且只生成 $+3$ 价金属盐"
-    else:
-        ans = "铜不与稀硫酸反应；产气速率 $\\text{Mg} > \\text{Zn} > \\text{Fe}$；铁生成浅绿色 $\\text{FeSO}_4$"
-        wrong1 = "铜表面持续冒出大量气泡，铁与稀硫酸反应后溶液变为棕黄色 $\\text{Fe}_2(\\text{SO}_4)_3$"
-        wrong2 = "三种活泼金属产气速率相同，且反应后都生成对应的 $+3$ 价硫酸盐溶液"
-        wrong3 = "反应速率 $\\text{Fe} > \\text{Zn} > \\text{Mg}$，且所有金属盐溶液均呈无色透明状"
-    return kc_spec(
-        stem_zh=f"关于“{metal}”反应的现象、速率与化学方程式规范书写，下列完全正确的是：",
-        stem_en=f"Identify the correct observation and chemical equation for '{metal}':",
-        correct_zh=ans,
-        correct_en="Fe gives pale-green Fe(II) + H2; Cu unreactive; rate Mg > Zn > Fe",
-        distractors_zh=[
-            wrong1,
-            wrong2,
-            wrong3,
+    return _question(
+        (
+            f"将洁净的铁片投入足量{acid}中，铁完全反应。短时间内可观察到什么，所得溶液中含哪种铁盐？",
+            f"A clean iron strip reacts completely with excess {en}. Give the initial observations and identify the iron salt.",
+        ),
+        [
+            (
+                rf"有气泡，溶液呈浅绿色，含 $\ce{{ {salt} }}$",
+                rf"Bubbles and a pale green solution containing $\ce{{ {salt} }}$",
+            ),
+            ("有气泡，溶液呈黄色，含三价铁盐", "Bubbles and a yellow iron(III) solution"),
+            ("无气泡，溶液仍无色，铁片不变", "No bubbles, no colour change and unchanged iron"),
+            ("有红色固体析出，溶液呈蓝色", "Red solid deposited and a blue solution"),
         ],
-        distractors_en=[
-            "Fe gives yellow Fe(III) salt and Cu reacts rapidly with acid",
-            "Active metals react with dilute acid to give oxide and H2",
-            "Metal salt solutions stay colorless with Mg, Zn, and Fe",
-        ],
-        misc_codes=("jc_metal_fe_fe3_in_acid", "jc_metal_activity_cu_acid", "jc_eq_missing_cond_arrow"),
-        explanation_zh="铁与稀盐酸、稀硫酸发生置换反应时永远只生成 $+2$ 价亚铁盐（$\\text{Fe}^{2+}$ 溶液呈浅绿色），绝不生成 $+3$ 价铁盐！铜（氢后）不与稀盐酸/稀硫酸反应。",
-        explanation_en="Iron + dilute acid always forms pale-green Fe(II) salts, never Fe(III); Cu (after H) shows no reaction.",
-        steps_zh=("记牢“铁置换出 $+2$ 价亚铁（浅绿色）”", "检查金属活动性顺序表中是否在 H 前", "核对方程式配平与 $\\uparrow$"),
+        (
+            rf"铁在金属活动性顺序中位于氢前，能置换出氢气。铁生成二价的亚铁盐 $\ce{{ {salt} }}$，含亚铁离子的溶液呈浅绿色。",
+            rf"Iron precedes hydrogen in the activity series. It releases hydrogen and forms $\ce{{ {salt} }}$, giving the pale green colour of iron(II) ions.",
+        ),
+        ("jc_metal_fe_fe3_in_acid", "jc_metal_activity_cu_acid", "jc_eq_missing_cond_arrow"),
+        steps,
     )
 
 
 def _jc_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "看盐是否可溶，再比较两种金属的活动性。",
+        "在初中常见水溶液中，钾、钙、钠优先与水反应，不能照搬金属置换规律。",
+        "用析出的金属质量减去溶解的金属质量，求固体的质量变化。",
+    )
     if unseen:
-        case = rng.choice([
-            ("洁净的铁钉浸入硫酸铜溶液中", "铁钉表面析出紫红色固体，铁钉质量增大，溶液质量减小", "铁钉质量减小，溶液质量增大", "$56$ 份质量 $\\text{Fe}$ 置换出 $64$ 份质量 $\\text{Cu}$，固体增重故溶液减重。"),
-            ("洁净的铜丝浸入硝酸银溶液中", "铜丝表面析出银白色固体，铜丝质量增大，溶液质量减小", "铜丝质量减小，溶液质量增大", "$64$ 份质量 $\\text{Cu}$ 置换出 $216$ 份质量 $2\\text{Ag}$，固体增重故溶液减重。"),
-        ])
-        return kc_spec(
-            stem_zh=f"将称量好质量的{case[0]}充分反应一段时间后取出洗净干燥再称量，金属固体与溶液质量的变化分别是：",
-            stem_en=f"When {case[0]} react, how do metal solid mass and solution mass change?",
-            correct_zh=case[1],
-            correct_en=case[1],
-            distractors_zh=[
-                case[2],
-                "金属固体与溶液的质量在置换反应前后都保持不变",
-                "金属钠投入硫酸铜溶液中也能发生同样的固体置换增重",
-            ],
-            distractors_en=[
-                case[2],
-                "Both metal and solution masses remain unchanged",
-                "Metallic Na gives the same solid displacement",
-            ],
-            misc_codes=("jc_metal_k_ca_na_salt_trap", "jc_metal_fe_fe3_in_acid", "jc_eq_stoich_ratio_coef_miss"),
-            explanation_zh=f"由质量守恒比较反应前后金属相对质量：{case[3]}",
-            explanation_en="Compare relative atomic masses of entering vs leaving metal in the balanced displacement equation.",
-            steps_zh=("写出配平后的金属—盐置换方程式", "比较进入溶液的金属质量与析出金属质量", "金属增重则溶液必等量减重"),
+        z, en, ion, mass, gain = rng.choice(
+            [
+                ("铁片浸入硫酸铜溶液", "iron in copper(II) sulfate solution", "Cu", 56, 64),
+                ("铜丝浸入硝酸银溶液", "copper in silver nitrate solution", "Ag", 64, 216),
+                ("锌片浸入硫酸铜溶液", "zinc in copper(II) sulfate solution", "Cu", 65, 64),
+            ]
         )
-    pair = rng.choice([
-        ("铁丝插入硫酸铜溶液中", "$\\text{Fe} + \\text{CuSO}_4 = \\text{FeSO}_4 + \\text{Cu}$；铁表面析出红色固体，溶液变浅绿色"),
-        ("铜丝插入硝酸银溶液中", "$\\text{Cu} + 2\\text{AgNO}_3 = \\text{Cu(NO}_3)_2 + 2\\text{Ag}$；铜表面析银白固体，溶液变蓝色"),
-    ])
-    return kc_spec(
-        stem_zh=f"金属与盐溶液置换需满足“前换后、盐可溶、除 $\\text{{K/Ca/Na}}$”。据此分析“{pair[0]}”的现象与方程式，完全正确的是：",
-        stem_en=f"Predict the reaction and observation for '{pair[0]}' using metal-salt displacement rules:",
-        correct_zh=pair[1],
-        correct_en="Balanced metal-salt displacement (Fe to Fe2+) with color shift",
-        distractors_zh=[
-            "$2\\text{Na} + \\text{CuSO}_4 = \\text{Na}_2\\text{SO}_4 + \\text{Cu}$；金属钠投入硫酸铜溶液可直接析出紫红色铜",
-            "$\\text{Cu} + \\text{FeCl}_2 = \\text{CuCl}_2 + \\text{Fe}$；铜丝插入氯化亚铁溶液中能迅速置换出金属铁",
-            "$2\\text{Fe} + 3\\text{CuSO}_4 = \\text{Fe}_2(\\text{SO}_4)_3 + 3\\text{Cu}$；铁置换铜盐生成 $+3$ 价黄色铁盐溶液",
+        return _question(
+            (
+                f"将{z}，溶解 {mass/100:g} g 金属，析出物全部附着，洗净干燥后称量。固体质量改变多少？取 Zn 为 65、Fe 为 56、Cu 为 64、Ag 为 108。",
+                f"With {en}, {mass/100:g} g of metal dissolves and all deposits adhere. After washing and drying, what is the change in solid mass? Use Zn = 65, Fe = 56, Cu = 64 and Ag = 108.",
+            ),
+            [f"{x/100:+g} g" for x in (gain - mass, mass - gain, gain, -mass)],
+            (
+                rf"依置换反应的系数和相对原子质量，每溶解 {mass} g 金属就析出 {gain} g $\ce{{ {ion} }}$。本次析出 {gain/100:g} g，固体质量变化为 {(gain-mass)/100:+g} g。",
+                rf"Every {mass} g dissolved deposits {gain} g $\ce{{ {ion} }}$. Here {gain/100:g} g deposits, giving a mass change of {(gain-mass)/100:+g} g.",
+            ),
+            ("jc_metal_mass_change_sol", "jc_eq_stoich_ratio_coef_miss", "jc_eq_table_mass_excess"),
+            steps,
+        )
+    metal, en = rng.choice([("钾", "potassium"), ("钙", "calcium"), ("钠", "sodium")])
+    return _question(
+        (
+            f"纸上推演金属与盐溶液的反应。按初中常见水溶液模型，为什么不能用{metal}从硫酸铜溶液中直接置换出铜？",
+            f"In the school model of aqueous metal reactions, why is {en} unsuitable for directly displacing copper from aqueous copper(II) sulfate?",
+        ),
+        [
+            (
+                f"{metal}先与水反应，生成的碱还会与铜盐反应",
+                f"{en.capitalize()} reacts with water first and the base can react with the copper salt",
+            ),
+            (f"{metal}的活动性弱于铜", f"{en.capitalize()} is less active than copper"),
+            ("硫酸铜不溶于水", "Copper(II) sulfate is insoluble in water"),
+            (
+                f"{metal}排在氢之后，不能与水反应",
+                f"{en.capitalize()} is below hydrogen and cannot react with water",
+            ),
         ],
-        distractors_en=[
-            "Metallic Na displaces copper directly from aqueous CuSO4",
-            "Metallic Cu displaces iron directly from aqueous FeCl2",
-            "Iron forms yellow Fe2(SO4)3 instead of pale-green FeSO4",
-        ],
-        misc_codes=("jc_metal_k_ca_na_salt_trap", "jc_metal_fe_fe3_in_acid", "jc_metal_activity_cu_acid"),
-        explanation_zh="K、Ca、Na 先与水剧烈反应生成碱和氢气，不置换盐中的金属；只有氢前或活动性更强的常见金属（前换后）能从可溶盐溶液置换出后面的金属，且铁仍是 $+2$ 价。",
-        explanation_en="K/Ca/Na react with water first; common active metals displace less active ones from soluble salts (Fe -> Fe2+).",
-        steps_zh=("验证三前提：活动性前换后、盐须可溶、除外 K/Ca/Na", "确认铁置换只生成 $+2$ 价浅绿色溶液", "核对固体析出颜色与溶液变色"),
+        (
+            f"{metal}在水溶液中先与水反应，生成氢气和相应的氢氧化物。铜离子可形成蓝色氢氧化铜沉淀，不能把蓝色沉淀认作金属铜。",
+            f"{en.capitalize()} reacts with water to produce hydrogen and a hydroxide. Copper(II) ions can form a blue hydroxide precipitate distinct from metallic copper.",
+        ),
+        ("jc_metal_k_ca_na_salt_trap", "jc_double_disp_no_driving", "jc_metal_activity_cu_acid"),
+        steps,
     )
 
 
 def _jc_u07_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "先标出较不活泼的金属，它的离子优先被还原。",
+        "用滤液中仍存在的金属离子排除能继续与其反应的固体。",
+        "把恰好反应与过量分开讨论，复查滤渣和滤液能否共存。",
+    )
     if unseen:
-        clue = rng.choice(["滤液呈浅绿色（不含蓝色）", "向滤渣中滴加稀硫酸，有气泡产生"])
-        if "浅绿色" in clue:
-            ans = "滤渣中含 $\\text{Cu}$，滤液含 $\\text{ZnSO}_4$ 和 $\\text{FeSO}_4$"
-            d1 = "滤渣中同时有 $\\text{Zn}、\\text{Fe}、\\text{Cu}$，滤液中含 $\\text{CuSO}_4$"
-            d2 = "滤液中只含 $\\text{ZnSO}_4$，溶液中残留部分蓝色 $\\text{Cu}^{2+}$"
-            d3 = "滤渣中只含 $\\text{Fe}$ 而不含 $\\text{Cu}$，因为铁更先被置换"
-        else:
-            ans = "滤渣中含 $\\text{Cu}、\\text{Fe}$ 且可能有剩余 $\\text{Zn}$，滤液只含 $\\text{ZnSO}_4$"
-            d1 = "滤液中依然含有未反应完的 $\\text{CuSO}_4$，溶液显明显蓝色"
-            d2 = "滤渣中只含未反应的 $\\text{Zn}$ 而无 $\\text{Cu}$，溶液含 $\\text{FeSO}_4$"
-            d3 = "滤渣中只有铜单质，铜与稀硫酸反应冒出了大量气泡"
-        return kc_spec(
-            stem_zh=f"向含有 $\\text{{FeSO}}_4$ 和 $\\text{{CuSO}}_4$ 的混合溶液中加入一定量锌粉，充分反应后过滤。若“{clue}”，则滤渣与滤液的溶质成分最合理的是：",
-            stem_en=f"Zn is added to mixed FeSO4 + CuSO4 solution. Given '{clue}', identify residue and filtrate:",
-            correct_zh=ans,
-            correct_en=ans,
-            distractors_zh=[d1, d2, d3],
-            distractors_en=[d1, d2, d3],
-            misc_codes=("jc_metal_filtrate_order_err", "jc_metal_fe_fe3_in_acid", "jc_metal_activity_cu_acid"),
-            explanation_zh="活动性 $\\text{Zn} > \\text{Fe} > \\text{Cu}$：$\\text{Zn}$ 先置换 $\\text{Cu}^{2+}$，再置换 $\\text{Fe}^{2+}$。滤液浅绿色说明 $\\text{Cu}^{2+}$ 已耗尽而 $\\text{Fe}^{2+}$ 仍有剩余；滤渣加酸冒泡说明含 $\\text{Fe}$（甚至过量 $\\text{Zn}$），$\\text{Cu}^{2+}$ 已被完全置换。",
-            explanation_en="Zn reduces Cu2+ before Fe2+; pale-green filtrate means Cu2+ is gone while Fe2+ remains; bubbling residue means Fe (or excess Zn) is present.",
-            steps_zh=("确定优先置换顺序：先 $\\text{Cu}^{2+}$ 后 $\\text{Fe}^{2+}$", "根据滤液颜色或滤渣加酸现象锁定反应阶段", "验证滤渣中较活泼金属不与滤液中较不活泼离子共存"),
+        observation, en, idx = rng.choice(
+            [
+                (
+                    "滤渣加稀盐酸有气泡，滤液中未检出亚铁离子",
+                    "The residue bubbles with dilute HCl and no iron(II) ions remain in the filtrate",
+                    0,
+                ),
+                (
+                    "滤液中检出亚铁离子和铜离子",
+                    "Both iron(II) and copper(II) ions remain in the filtrate",
+                    1,
+                ),
+                (
+                    "滤渣加稀盐酸有气泡，滤液中检出亚铁离子",
+                    "The residue bubbles with dilute HCl and iron(II) ions remain in the filtrate",
+                    2,
+                ),
+            ]
         )
-    clue = rng.choice([
-        "向滤渣中滴加稀盐酸，有气泡产生",
-        "滤液呈蓝色",
-    ])
-    if "气泡" in clue:
-        ans = "滤渣中一定有 $\\text{Ag}、\\text{Cu}、\\text{Zn}$，滤液溶质只有 $\\text{Zn(NO}_3)_2$"
-        d1 = "滤渣中只有剩余的 $\\text{Zn}$ 而无 $\\text{Ag}$ 和 $\\text{Cu}$，滤液中仍大量含有 $\\text{Cu(NO}_3)_2$"
-        d2 = "滤渣中一定有 $\\text{Ag}$ 和 $\\text{Cu}$ 但不可能含 $\\text{Zn}$，滤液显明显蓝色"
-        d3 = "滤液仍呈浅蓝色且含 $\\text{AgNO}_3$ 与 $\\text{Cu(NO}_3)_2$，固体全部转化为单质银"
-    else:
-        ans = "滤渣中必有 $\\text{Ag}$、可能含 $\\text{Cu}$，滤液含 $\\text{Zn(NO}_3)_2$ 和 $\\text{Cu(NO}_3)_2$"
-        d1 = "滤渣中同时含有剩余单质 $\\text{Zn}$、$\\text{Cu}$ 与 $\\text{Ag}$，且向滤渣加酸立刻大量冒泡"
-        d2 = "滤液中不含 $\\text{AgNO}_3$，且加入的锌粉已全部反应并产生无色硝酸锌溶液"
-        d3 = "滤渣中只有红色固体 $\\text{Cu}$ 而不含银单质，说明锌优先置换了溶液中的铜离子"
-    return kc_spec(
-        stem_zh=f"将一定量锌粉（$\\text{{Zn}}$）加入到 $\\text{{Cu(NO}}_3)_2$ 和 $\\text{{AgNO}}_3$ 的混合溶液中，充分反应后过滤。若观察到“{clue}”，按五区间规律推断滤渣与滤液成分正确的是：",
-        stem_en=f"Zn powder is added to mixed $\\text{{Cu(NO}}_3)_2 + \\text{{AgNO}}_3$ solution. Given '{clue}', deduce residue and filtrate:",
-        correct_zh=ans,
-        correct_en="Follows 5-zone sequential rule",
-        distractors_zh=[d1, d2, d3],
-        distractors_en=[
-            "Residue has only Zn while Ag+ and Cu2+ remain in solution",
-            "Residue has Ag and Cu without Zn in a blue filtrate",
-            "Pale-blue filtrate retains AgNO3 alongside excess Zn residue",
+        return _question(
+            (
+                f"向硫酸铜和硫酸亚铁的混合溶液中加入一定量锌粉，充分反应后过滤。{observation}。滤渣的组成如何？",
+                f"Zinc powder reacts fully with a mixture of copper(II) and iron(II) sulfates before filtration. {en}. Describe the residue.",
+            ),
+            [
+                ("有铜和铁，无法确定是否有锌", "Copper and iron, zinc status unknown"),
+                ("只有铜", "Copper only"),
+                ("只有铜和铁", "Copper and iron only"),
+                ("只有铁和锌", "Iron and zinc only"),
+            ],
+            (
+                "按题设顺序，锌先置换铜，再置换铁。仍有铜离子时滤渣中不能有铁或锌。仍有亚铁离子时不能剩锌，若滤渣遇稀盐酸放气则有铁。两种离子都耗尽时锌可能恰好用完或过量。",
+                "Zinc displaces copper first and then iron. Copper ions exclude both iron and zinc metal. Iron(II) ions exclude residual zinc, so bubbles then indicate iron. Once both ions are depleted, zinc may or may not remain.",
+            ),
+            (
+                "jc_metal_filtrate_order_err",
+                "jc_metal_activity_cu_acid",
+                "jc_metal_activity_exp_design",
+            ),
+            steps,
+            answer=idx,
+        )
+    kind, en, idx = rng.choice(
+        [
+            ("滴加稀盐酸无沉淀", "no precipitate", 0),
+            ("滴加稀盐酸有白色沉淀", "a white precipitate", 1),
+        ]
+    )
+    return _question(
+        (
+            f"将适量锌粉加入硝酸铜和硝酸银的混合溶液中，充分反应后过滤。滤液呈蓝色，取少量{kind}。哪项推断最完整？",
+            f"Zinc reacts with a solution containing both copper(II) and silver nitrates. The blue filtrate gives {en} on adding dilute HCl. Which inference is most complete?",
+        ),
+        [
+            (
+                "滤渣一定有银，不能确定是否有铜，锌已耗尽",
+                "Silver is present, copper is uncertain and zinc is consumed",
+            ),
+            (
+                "滤渣只有银，滤液仍有银离子和铜离子",
+                "Only silver in the residue, with silver and copper(II) ions in solution",
+            ),
+            ("滤渣有银和未反应的锌", "Silver and unreacted zinc in the residue"),
+            (
+                "滤渣一定有银和铜，滤液没有铜离子",
+                "Both silver and copper in the residue and no copper ions in solution",
+            ),
         ],
-        misc_codes=("jc_metal_filtrate_order_err", "jc_metal_fe_fe3_in_acid", "jc_metal_activity_cu_acid"),
-        explanation_zh="最远先反应：$\\text{Zn}$ 先置换活动性最弱的 $\\text{Ag}^+$，再置换 $\\text{Cu}^{2+}$。滤渣加盐酸有气泡说明 $\\text{Zn}$ 有剩余（$\\text{Ag}, \\text{Cu}$ 已被全部置换）；滤液蓝色说明 $\\text{Cu}^{2+}$ 未耗尽故 $\\text{Zn}$ 已全反应。",
-        explanation_en="Farthest pair reacts first (Zn + Ag+ before Zn + Cu2+); bubbling residue proves excess Zn (Ag+ and Cu2+ depleted); blue filtrate means Cu2+ remains (zero Zn in residue).",
-        steps_zh=("排活动性顺序确定优先置换 $\\text{Ag}^+$ 再置换 $\\text{Cu}^{2+}$", "根据附加实验现象锁定五区间位置", "核对滤渣绝不与未反应完的更弱金属离子共存"),
+        (
+            "蓝色说明还有铜离子，锌已耗尽。若产生氯化银沉淀，银离子尚有剩余，滤渣只有银。若无沉淀，可能恰好只置换完银，也可能又置换出部分铜。",
+            "Blue indicates remaining copper(II) ions, so no zinc remains. Silver chloride shows silver ions remain and only silver was deposited. With no precipitate, silver ions are depleted and copper deposition is uncertain.",
+        ),
+        ("jc_metal_filtrate_order_err", "jc_metal_fe_fe3_in_acid", "jc_metal_activity_cu_acid"),
+        steps,
+        answer=idx,
     )
 
 
 def _jc_u07_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        scale = rng.choice([1, 2])
-        m_pig = 175 * scale
-        m_fe = 168 * scale
-        m_ore = 300 * scale
-        return kc_spec(
-            stem_zh=f"某炼铁厂要冶炼出 ${m_pig}\\text{{ t}}$ 含铁 $96\\%$ 的生铁，若使用含 $\\text{{Fe}}_2\\text{{O}}_3$ 质量分数为 $80\\%$ 的赤铁矿石（$M_r(\\text{{Fe}}_2\\text{{O}}_3)=160,\\ M_r(\\text{{Fe}})=56$），理论上至少需要该赤铁矿石的质量为：",
-            stem_en=f"To produce ${m_pig}\\text{{ t}}$ pig iron (96% Fe) from 80% Fe2O3 hematite ore, how many tons of ore are required?",
-            correct_zh=f"${m_ore}\\text{{ t}}$",
-            correct_en=f"${m_ore}\\text{{ t}}$",
-            distractors_zh=[
-                f"${int(round(m_fe * 160 / 112))}\\text{{ t}}$",
-                f"${int(round(m_ore * 0.64))}\\text{{ t}}$",
-                f"${int(round(m_pig * 160 / 112))}\\text{{ t}}$",
-            ],
-            distractors_en=[
-                f"${int(round(m_fe * 160 / 112))}\\text{{ t}}$",
-                f"${int(round(m_ore * 0.64))}\\text{{ t}}$",
-                f"${int(round(m_pig * 160 / 112))}\\text{{ t}}$",
-            ],
-            misc_codes=("jc_eq_stoich_impurity_raw", "jc_eq_stoich_ratio_coef_miss", "jc_alloy_pure_metal_prop"),
-            explanation_zh=f"先算生铁中纯铁质量 $= {m_pig}\\times 96\\% = {m_fe}\\text{{ t}}$；由 $160:112 = m(\\text{{Fe}}_2\\text{{O}}_3):{m_fe}$ 得纯 $\\text{{Fe}}_2\\text{{O}}_3 = {int(m_ore*0.8)}\\text{{ t}}$；最后除以矿石纯度 $80\\%$ 得 ${m_ore}\\text{{ t}}$。",
-            explanation_en=f"Pure Fe = {m_pig}*0.96 = {m_fe} t -> pure Fe2O3 = {int(m_ore*0.8)} t -> ore = {int(m_ore*0.8)}/0.8 = {m_ore} t.",
-            steps_zh=(f"生铁质量 $\\times 96\\%$ 得纯铁 {m_fe} t", "由 $160:112$ 求纯净 $\\text{Fe}_2\\text{O}_3$ 质量", f"除以矿石纯度 $80\\%$ 得 {m_ore} t"),
-        )
-    scale = rng.choice([1, 2])
-    m_ore = 300 * scale
-    m_fe = 168 * scale
-    m_pig = 175 * scale
-    return kc_spec(
-        stem_zh=f"工业高炉炼铁原料含赤铁矿、焦炭与石灰石（主反应 $\\text{{Fe}}_2\\text{{O}}_3 + 3\\text{{CO}} \\xrightarrow{{\\text{{高温}}}} 2\\text{{Fe}} + 3\\text{{CO}}_2$，$M_r(\\text{{Fe}}_2\\text{{O}}_3)=160, M_r(\\text{{Fe}})=56$）。现有 ${m_ore}\\text{{ t}}$ 含 $\\text{{Fe}}_2\\text{{O}}_3$ 质量分数为 $80\\%$ 的赤铁矿石，理论上可炼出含铁 $96\\%$ 的生铁质量为：",
-        stem_en=f"Smelting ${m_ore}\\text{{ t}}$ hematite ore (80% Fe2O3) yields how many tons of pig iron containing 96% Fe?",
-        correct_zh=f"${m_pig}\\text{{ t}}$",
-        correct_en=f"${m_pig}\\text{{ t}}$",
-        distractors_zh=[
-            f"${m_fe}\\text{{ t}}$",
-            f"${int(round(m_fe * 0.96))}\\text{{ t}}$",
-            f"${int(round(m_ore * 112 / 160 / 0.96))}\\text{{ t}}$",
-        ],
-        distractors_en=[
-            f"${m_fe}\\text{{ t}}$",
-            f"${int(round(m_fe * 0.96))}\\text{{ t}}$",
-            "Forgot ore purity 80%",
-        ],
-        misc_codes=("jc_eq_stoich_impurity_raw", "jc_eq_stoich_ratio_coef_miss", "jc_alloy_pure_metal_prop"),
-        explanation_zh=f"双向纯度换算：原料先乘纯度得纯净 $\\text{{Fe}}_2\\text{{O}}_3 = {m_ore}\\times 80\\% = {int(m_ore*0.8)}\\text{{ t}}$，由 $160:112$ 得纯铁 ${m_fe}\\text{{ t}}$；再由生铁含铁 $96\\%$ 反推含杂生铁 $= {m_fe}\\div 96\\% = {m_pig}\\text{{ t}}$。",
-        explanation_en=f"Multiply ore by 80% for pure Fe2O3 ({int(m_ore*0.8)} t -> {m_fe} t Fe), then divide by 96% for pig iron ({m_pig} t).",
-        steps_zh=("矿石质量 $\\times 80\\%$ 得纯净 $\\text{Fe}_2\\text{O}_3$", f"比例 $160:112$ 求得纯铁 ${m_fe}\\text{{ t}}$", f"纯铁质量 $\\div 96\\%$ 得生铁 ${m_pig}\\text{{ t}}$"),
+    n = rng.choice([1, 2, 3, 4])
+    steps = (
+        "矿石质量乘氧化铁的质量分数，求纯氧化铁质量。",
+        "氧化铁中铁的质量分数为 112/160，利用铁元素质量守恒。",
+        "生铁还含有碳等元素，从纯铁质量反推生铁质量要除以含铁率。",
+    )
+    given, result = (175 * n, 300 * n) if unseen else (300 * n, 175 * n)
+    z = (
+        f"要炼得 {given} t 生铁，需要多少吨这种矿石"
+        if unseen
+        else f"用 {given} t 这种矿石能炼得多少吨生铁"
+    )
+    en = (
+        f"How many tonnes of ore give {given} t of pig iron"
+        if unseen
+        else f"How many tonnes of pig iron can {given} t of ore yield"
+    )
+    return _question(
+        (
+            rf"赤铁矿石含 $\ce{{ Fe2O3 }}$ 80%，其余成分不含铁。高炉冶炼的生铁含铁 96%，铁元素无损失。{z}？取 Fe 为 56、O 为 16。",
+            rf"Hematite ore contains 80% $\ce{{ Fe2O3 }}$ and no other iron source. Pig iron contains 96% iron. With no iron losses, {en.lower()}? Use Fe = 56 and O = 16.",
+        ),
+        [f"{x:g} t" for x in (result, 168 * n, 240 * n, given)],
+        (
+            f"焦炭供热并参与形成一氧化碳，石灰石参与造渣。按铁元素守恒，{300*n} t 矿石含氧化铁 {240*n} t，其中含铁 {168*n} t，恰对应 {175*n} t 生铁。",
+            f"Coke provides heat and helps produce carbon monoxide. Limestone assists slag formation. The {300*n} t of ore contains {240*n} t of iron oxide and {168*n} t of iron, corresponding to {175*n} t of pig iron.",
+        ),
+        ("jc_alloy_pure_metal_prop", "jc_eq_stoich_impurity_raw", "jc_eq_stoich_ratio_coef_miss"),
+        steps,
     )
 
 
 def _jc_u08_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "读清溶解度曲线对应的温度和纵坐标单位。",
+        "以 100 g 水为基准，按实际水量换算最多能溶解的质量。",
+        "区分投入量、实际溶解量和杯底剩余的固体。",
+    )
     if unseen:
-        target = rng.choice(["从混有少量 $\\text{NaCl}$ 的 $\\text{KNO}_3$ 溶液中提纯 $\\text{KNO}_3$", "从混有少量 $\\text{KNO}_3$ 的 $\\text{NaCl}$ 溶液中提纯 $\\text{NaCl}$"])
-        is_kno3 = "提纯 $\\text{KNO}_3$" in target
-        ans = (
-            "降温结晶，因为 $\\text{KNO}_3$ 溶解度受温度变化影响很大"
-            if is_kno3
-            else "蒸发结晶，因为 $\\text{NaCl}$ 的溶解度受温度变化影响很小"
+        sub, en, idx = rng.choice(
+            [("硝酸钾", "potassium nitrate", 0), ("氢氧化钙", "calcium hydroxide", 1)]
         )
-        wrong = (
-            "蒸发结晶，因为 $\\text{KNO}_3$ 溶解度随温度变化很小"
-            if is_kno3
-            else "降温结晶，因为 $\\text{NaCl}$ 溶解度随温度升高急剧增大"
-        )
-        return kc_spec(
-            stem_zh=f"已知 $\\text{{KNO}}_3$ 的溶解度随温度升高急剧增大，而 $\\text{{NaCl}}$ 溶解度随温度变化很小。若实验目标为“{target}”，最适宜的结晶方法是：",
-            stem_en=f"KNO3 solubility rises steeply with temperature while NaCl stays flat. Which crystallization method fits '{target}'?",
-            correct_zh=ans,
-            correct_en=ans,
-            distractors_zh=[
-                wrong,
-                "两种物质混合后只能通过直接过滤分离溶液中的溶质",
-                "加入大量蒸馏水稀释后立即析出目标纯净晶体",
+        direction, trend = ("增大", "increases") if idx == 0 else ("减小", "decreases")
+        return _question(
+            (
+                f"曲线显示，在所研究的温度范围内，{sub}的溶解度随温度升高而{direction}。将其澄清饱和溶液降温至另一温度，充分达到平衡，水无损失。结果怎样？",
+                f"The solubility of {en} {trend} with temperature over the interval studied. Cool its clear saturated solution within this interval to equilibrium, with no water loss. What happens?",
+            ),
+            [
+                ("有晶体析出，余液饱和", "Crystals form and the solution stays saturated"),
+                ("不析晶，变为不饱和溶液", "No crystals and the solution becomes unsaturated"),
+                ("有晶体析出，余液不饱和", "Crystals form and the solution becomes unsaturated"),
+                ("无晶体析出，余液仍饱和", "No crystals and the solution stays saturated"),
             ],
-            distractors_en=[
-                wrong,
-                "Direct filtration separates dissolved salts",
-                "Diluting with water precipitates pure crystals",
-            ],
-            misc_codes=("jc_sol_curve_no_mass_compare", "jc_solubility_per_100g_solution", "jc_caoh2_cooling_precipitate"),
-            explanation_zh="陡升型曲线（如 $\\text{KNO}_3$）降温时大量析出，用降温结晶；平缓型曲线（如 $\\text{NaCl}$）用蒸发结晶。",
-            explanation_en="Steep curve (KNO3) uses cooling crystallization; flat curve (NaCl) uses evaporative crystallization.",
-            steps_zh=("观察目标物质溶解度曲线随温度变化斜率", "陡升选降温结晶，平缓选蒸发结晶", f"确认：{ans}"),
+            (
+                f"{sub}的溶解度随温度升高而{direction}。降温时溶解度变化方向相反。若能溶解的质量减小，超出的溶质析出；若能溶解的质量增大，原溶液变为不饱和。",
+                f"The solubility of {en} {trend} as temperature rises. Cooling reverses the trend. Lower capacity causes crystallisation and higher capacity gives an unsaturated solution.",
+            ),
+            (
+                "jc_caoh2_cooling_precipitate",
+                "jc_sat_vs_concentrated_mix",
+                "jc_sol_curve_no_mass_compare",
+            ),
+            steps,
+            answer=idx,
         )
-    # Comparing mass fraction at t1 when S_A(t1) = S_B(t1) vs cooling unsaturated vs Ca(OH)2
-    mode = rng.choice(["溶解度随温度升高而增大（$S_\\text{甲} > S_\\text{乙}$）", "熟石灰 $\\text{Ca(OH)}_2$ 饱和溶液"])
-    if "甲" in mode:
-        ans = "同一温度交点处，甲、乙两物质饱和溶液的溶质质量分数相等；降温时需已知原饱和溶液质量才能比析出晶体多少"
-        d1 = "不用说明是否饱和，只要在同一温度交点，甲乙溶液的质量分数就相等"
-        d2 = "升高温度，所有常见固体与气体物质在水中的溶解度都会增大"
-        d3 = "降温析出晶体质量只看溶解度差值，与原本是否饱和及溶液质量无关"
-    else:
-        ans = "熟石灰（氢氧化钙）的溶解度随温度升高而减小，因此降温时其饱和溶液会变成不饱和溶液且无晶体析出"
-        d1 = "熟石灰饱和溶液降温后溶解度减小，会大量析出白色晶体"
-        d2 = "升温时熟石灰饱和溶液的溶质质量分数会增大"
-        d3 = "同一温度下，饱和溶液的质量分数与不饱和溶液质量分数无法区分"
-    return kc_spec(
-        stem_zh=f"在溶液溶解度曲线读图分析中，针对“{mode}”的饱和状态与质量分数判断完全正确的是：",
-        stem_en=f"In reading solubility curves for '{mode}', which statement about saturation and mass fraction holds?",
-        correct_zh=ans,
-        correct_en="Accurate solubility curve interpretation",
-        distractors_zh=[d1, d2, d3],
-        distractors_en=[
-            "Equal mass fraction without specifying saturation",
-            "Ca(OH)2 precipitates on cooling",
-            "Temperature has no opposite-trend exceptions",
+    s, w, extra = rng.choice([(40, 50, 5), (60, 50, 10), (30, 200, 10), (25, 200, 15)])
+    m = int(s * w / 100)
+    return _question(
+        (
+            f"两条溶解度曲线相交时，甲和乙的溶解度都是 {s} g。该温度下将 {m+extra} g 甲加入 {w} g 水中，充分搅拌达到平衡。溶液质量和剩余固体质量各是多少？",
+            f"At the intersection of two curves, the solubility of each solid is {s} g per 100 g of water. Stir {m+extra} g of the first solid into {w} g water at that temperature to equilibrium. Give the solution mass and undissolved mass.",
+        ),
+        [
+            f"{a} g, {b} g"
+            for a, b in [(w + m, extra), (w + m + extra, 0), (m, extra), (w + extra, m)]
         ],
-        misc_codes=("jc_sol_curve_no_mass_compare", "jc_solubility_per_100g_solution", "jc_caoh2_cooling_precipitate"),
-        explanation_zh="三大考点：①交点处只保证饱和溶液的 $w\\%$ 相等；②比较析出晶体多少必须知道原饱和溶液质量；③$\\text{Ca(OH)}_2$（及气体）溶解度随温度升高而减小，故熟石灰降温不析出、升温才变浑浊。",
-        explanation_en="Intersection equality holds only for saturated solutions; crystal mass needs solution mass; Ca(OH)2 is more soluble when cold.",
-        steps_zh=("查“是否限定饱和状态与等质量溶液”", "牢记熟石灰 $\\text{Ca(OH)}_2$ 升温变浑浊、降温不析出", "由曲线斜率判升降温后状态迁移"),
+        (
+            f"交点表示该温度下溶解度相同。题中的 {w} g 水只能溶解 {m} g 甲，所得溶液为 {w+m} g。杯底的 {extra} g 固体不计入溶液质量。",
+            f"The intersection gives equal solubilities. The water dissolves {m} g, giving {w+m} g of solution and leaving {extra} g of solid outside the solution.",
+        ),
+        (
+            "jc_sat_vs_concentrated_mix",
+            "jc_solubility_per_100g_solution",
+            "jc_sol_curve_no_mass_compare",
+        ),
+        steps,
     )
 
 
 def _jc_u08_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    s, p = rng.choice([(25, 20), (60, 37.5), (100, 50), (150, 60)])
+    steps = (
+        "同温下饱和溶液中溶质与水的质量比是 S∶100。",
+        "溶质质量分数的分母为溶液质量，要加上溶质质量。",
+        "从质量分数反推溶解度时，要把水的质量换算到 100 g。",
+    )
     if unseen:
-        w_pct, s_ans = rng.choice([(20, 25), (37.5, 60), (50, 100)])
-        return kc_spec(
-            stem_zh=f"某温度 $t^\\circ\\text{{C}}$ 时，固体物质 $\\text{{N}}$ 的饱和溶液溶质质量分数测得为 ${w_pct}\\%$。由此反推该温度下物质 $\\text{{N}}$ 在水中的溶解度 $S$ 为：",
-            stem_en=f"At $t^\\circ\\text{{C}}$, a saturated solution of N has mass fraction {w_pct}%. Find its solubility $S$ per 100 g water:",
-            correct_zh=f"${s_ans}\\text{{ g}}$",
-            correct_en=f"${s_ans}\\text{{ g}}$",
-            distractors_zh=[
-                f"${w_pct}\\text{{ g}}$",
-                f"${w_pct / 2:g}\\text{{ g}}$",
-                f"${round(w_pct * 100 / (100 + w_pct), 1):g}\\text{{ g}}$",
-            ],
-            distractors_en=[
-                f"${w_pct}\\text{{ g}}$",
-                f"${w_pct / 2:g}\\text{{ g}}$",
-                f"${round(w_pct * 100 / (100 + w_pct), 1):g}\\text{{ g}}$",
-            ],
-            misc_codes=("jc_solubility_per_100g_solution", "jc_sat_vs_concentrated_mix", "jc_dilute_solvent_not_solution"),
-            explanation_zh=f"由 $w_\\text{{饱}} = \\frac{{S}}{{100 + S}} = {w_pct}\\%$，在 $100\\text{{ g}}$ 饱和溶液中含溶质 ${w_pct}\\text{{ g}}$、水 ${100 - w_pct:g}\\text{{ g}}$，故 $100\\text{{ g}}$ 水中最多溶 $S = \\frac{{{w_pct}}}{{{100 - w_pct:g}}}\\times 100 = {s_ans}\\text{{ g}}$。",
-            explanation_en=f"In 100 g saturated solution, solute = {w_pct} g and water = {100 - w_pct:g} g, so $S = 100 \\times {w_pct}/{100 - w_pct:g} = {s_ans}$ g.",
-            steps_zh=(f"取 $100\\text{{ g}}$ 饱和溶液，算溶质 ${w_pct}\\text{{ g}}$、水 ${100 - w_pct:g}\\text{{ g}}$", "按比例换算为 $100\\text{ g}$ 溶剂（水）", f"解得 $S = {s_ans}\\text{{ g}}$"),
+        return _question(
+            (
+                f"某温度下固体 M 的饱和水溶液中只含一种溶质，溶质质量分数为 {p:g}%。M 在这一温度下的溶解度为多少克？",
+                f"A saturated aqueous solution contains only M as solute at {p:g}% by mass. What is the solubility of M in grams per 100 g water at this temperature?",
+            ),
+            [f"{x:g} g" for x in (s, p, 100 + s, 100 - p if p != 50 else 25)],
+            (
+                f"100 g 饱和溶液中有 {p:g} g 溶质和 {100-p:g} g 水。按 100 g 水换算，溶解度为 {s} g。",
+                f"The {p:g} g of solute in 100 g solution accompanies {100-p:g} g water. Scaling to 100 g water gives {s} g.",
+            ),
+            (
+                "jc_solubility_per_100g_solution",
+                "jc_sat_vs_concentrated_mix",
+                "jc_dilute_solvent_not_solution",
+            ),
+            steps,
         )
-    s = rng.choice([25, 60, 150])
-    # w = S / (100 + S)
-    frac = Fraction(s, 100 + s)
-    pct_val = f"{float(frac) * 100:g}"
-    pct = f"{pct_val}%"
-    return kc_spec(
-        stem_zh=f"在 $t^\\circ\\text{{C}}$ 时，某固体物质 $\\text{{M}}$ 在水中的溶解度为 $S = {s}\\text{{ g}}$（即 $100\\text{{ g}}$ 水中最多溶 ${s}\\text{{ g}}$）。该温度下 $\\text{{M}}$ 的饱和溶液最大溶质质量分数为：",
-        stem_en=f"At $t^\\circ\\text{{C}}$, substance M has solubility $S={s}\\text{{ g}}$ per 100 g water. Find its saturated mass fraction:",
-        correct_zh=f"${pct_val}\\%$",
-        correct_en=f"${pct_val}\\%$",
-        distractors_zh=[
-            f"${s}\\%$",
-            f"${s / 2:g}\\%$",
-            f"${round(100 / (100 + s) * 100, 1):g}\\%$",
+    return _question(
+        (
+            f"某温度下，物质 M 在水中的溶解度是 {s} g。该温度下它的饱和溶液中溶质质量分数是多少？",
+            f"At a given temperature M has solubility {s} g per 100 g water. What is the solute mass percentage in the saturated solution?",
+        ),
+        [
+            f"{x:g}%"
+            for x in (p, s if s < 100 else 90, 100 - p if p != 50 else 25, p / 2 if p != 50 else 75)
         ],
-        distractors_en=[
-            f"${s}\\%$",
-            f"${s / 2:g}\\%$",
-            f"${round(100 / (100 + s) * 100, 1):g}\\%$",
-        ],
-        misc_codes=("jc_solubility_per_100g_solution", "jc_sat_vs_concentrated_mix", "jc_dilute_solvent_not_solution"),
-        explanation_zh=f"溶解度 $S={s}\\text{{ g}}$ 的基准是 $100\\text{{ g}}$ 溶剂（水），故饱和溶液总质量为 $100 + {s} = {100+s}\\text{{ g}}$，最大质量分数 $w = \\frac{{{s}}}{{100+{s}}}\\times 100\\% = {pct}$。",
-        explanation_en=f"Solubility {s} g is per 100 g water, so solution mass is {100+s} g and $w = {s}/{100+s} = {pct}$.",
-        steps_zh=("牢记溶解度分母是 $100\\text{ g}$ 水，质量分数分母是“溶液质量 $100+S$”", f"代入公式 $w_\\text{{饱}} = \\frac{{{s}}}{{100+{s}}}\\times 100\\%$", f"算出 ${pct}$"),
+        (
+            rf"饱和时 {s} g 溶质与 100 g 水形成 {100+s} g 溶液，质量分数为 ${s}/{100+s}\times100\%={p:g}\%$。",
+            f"Dissolving {s} g in 100 g water gives {100+s} g solution. The mass percentage is {p:g}%.",
+        ),
+        (
+            "jc_solubility_per_100g_solution",
+            "jc_sat_vs_concentrated_mix",
+            "jc_dilute_solvent_not_solution",
+        ),
+        steps,
     )
 
 
 def _jc_u08_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "先按目标配方求纯溶质和水的质量。",
+        "逐项判断实际加入的溶质或水比计划多还是少。",
+        "均一溶液若只损失一部分，剩下部分的溶质质量分数不变。",
+    )
     if unseen:
-        m_dil, w_dil = rng.choice([(100, 19.6), (200, 9.8)])
-        m_conc = int(round(m_dil * w_dil / 98))
-        return kc_spec(
-            stem_zh=f"用质量分数为 $98\\%$ 的浓硫酸稀释配制 ${m_dil}\\text{{ g}}$ 质量分数为 ${w_dil}\\%$ 的稀硫酸时，正确所需浓硫酸质量、稀释操作顺序，以及若量取浓硫酸时**仰视读数**对最终浓度的影响依次是：",
-            stem_en=f"Diluting 98% H2SO4 to {m_dil} g of {w_dil}% solution: find conc. H2SO4 mass, mixing order, and effect of looking up when measuring conc. H2SO4:",
-            correct_zh=f"需浓硫酸 ${m_conc}\\text{{ g}}$；将浓硫酸沿杯壁缓慢倒入水中；仰视使实际浓硫酸偏多、浓度偏大",
-            correct_en=f"{m_conc} g conc. H2SO4; pour acid into water; looking up yields excess acid",
-            distractors_zh=[
-                f"需浓硫酸 ${m_conc}\\text{{ g}}$；将水倒入浓硫酸中；仰视使浓度偏小",
-                f"需浓硫酸 ${m_dil - m_conc}\\text{{ g}}$；将浓硫酸倒入水中；仰视使浓度偏小",
-                f"需浓硫酸 ${m_conc}\\text{{ g}}$；将浓硫酸倒入水中；仰视使浓度偏小",
+        m, p = rng.choice([(100, 19.6), (200, 9.8), (250, 19.6), (400, 9.8)])
+        x = round(m * p / 98)
+        return _question(
+            (
+                f"纸上分析稀释误差。用 98% 的浓硫酸配制 {m} g 质量分数为 {p:g}% 的稀硫酸。理论上需多少浓硫酸？若按目标刻度仰视量取浓硫酸而水量正确，实际质量分数怎样变化？",
+                f"On paper, calculate the mass of 98% sulfuric acid solution needed for {m} g of {p:g}% solution. If the stock is measured to the mark while looking up at the meniscus and the water amount is correct, how is the final mass percentage affected?",
+            ),
+            [
+                (f"{x} g，偏大", f"{x} g, high"),
+                (f"{x} g，偏小", f"{x} g, low"),
+                (f"{0.98*x:g} g，偏大", f"{0.98*x:g} g, high"),
+                (f"{m-x} g，不变", f"{m-x} g, unchanged"),
             ],
-            distractors_en=[
-                "Pour water into acid; looking up lowers concentration",
-                "Wrong acid mass; looking up lowers concentration",
-                "Looking up yields less acid",
-            ],
-            misc_codes=("jc_conc_h2so4_dilute_order", "jc_prep_solution_error_dir", "jc_cylinder_read_inverted"),
-            explanation_zh=f"由稀释前后溶质质量守恒 $m_\\text{{浓}}\\times 98\\% = {m_dil}\\times {w_dil}\\%$ 得 $m_\\text{{浓}} = {m_conc}\\text{{ g}}$；稀释浓硫酸必须“酸入水、沿杯壁、不断搅”；量取浓硫酸时仰视读数导致实际倒出浓硫酸偏多，最终溶液浓度偏大。",
-            explanation_en=f"Conservation gives {m_conc} g conc. H2SO4; always pour acid into water; looking up over-dispenses acid.",
-            steps_zh=(f"溶质守恒求浓硫酸质量 $= {m_conc}\\text{{ g}}$", "记住“酸入水”防液滴飞溅", "仰视量取浓硫酸导致实际溶质偏多、浓度偏大"),
+            (
+                f"用溶质质量守恒得浓硫酸用量 {x} g。仰视读数偏小，量到指定读数时实际浓硫酸偏多，配出溶液偏浓。规范稀释时应将浓硫酸沿器壁缓慢加入水中并不断搅拌。",
+                f"Conservation of solute gives {x} g of stock. Viewing from below underreads the volume, so too much stock is used. In proper dilution, add acid slowly to water with continuous stirring.",
+            ),
+            (
+                "jc_cylinder_read_inverted",
+                "jc_formula_mass_frac_100",
+                "jc_dilute_solvent_not_solution",
+            ),
+            steps,
         )
-    err = rng.choice([
-        ("称量氯化钠固体时“左码右物”（且使用了游码）", "导致实际称取溶质质量偏小，配出溶液溶质质量分数偏小"),
-        ("用量筒量取蒸馏水时“俯视读数”", "导致实际倒入水的体积偏小，配出溶液溶质质量分数偏大"),
-        ("将配好的溶液装入试剂瓶时不慎洒出一半", "溶液具有均一稳定性，溶质质量分数不变"),
-    ])
-    return kc_spec(
-        stem_zh=f"用氯化钠固体配制 $50\\text{{ g}}$ 质量分数为 $6\\%$ 的氯化钠溶液时，若出现操作失误“{err[0]}”（其余操作均规范），对所配溶液溶质质量分数 $w\\%$ 的影响是：",
-        stem_en=f"When preparing 50 g of 6% NaCl solution, what happens to concentration if '{err[0]}' occurs?",
-        correct_zh=err[1],
-        correct_en="Bias determined by tracking m_solute and m_solvent changes",
-        distractors_zh=[
-            "使溶质质量分数向相反方向偏离" if "不变" not in err[1] else "洒出一半溶质损失故质量分数偏小",
-            "称量游码时左码右物使溶质质量反而偏大" if "左码" in err[0] else "所有量筒俯视都会导致所配溶液变稀",
-            "只要用干燥玻璃棒搅拌就能彻底消除该误差",
+    error, en, idx, why, reason = rng.choice(
+        [
+            (
+                "俯视量筒，读到目标刻度便停止加水",
+                "stop adding water at the target reading while viewing from above",
+                0,
+                "读数偏大使实际量取的水偏少。",
+                "An overreading means too little water.",
+            ),
+            (
+                "溶解用的烧杯中还留有少量水",
+                "use a beaker containing some extra water",
+                1,
+                "烧杯中的水使溶剂偏多。",
+                "The residual water adds extra solvent.",
+            ),
+            (
+                "配好后向试剂瓶转移时洒出少量均匀溶液",
+                "spill some well-mixed solution during transfer to a bottle",
+                2,
+                "溶质和水按原比例损失。",
+                "Solute and water are lost in the same proportion.",
+            ),
+            (
+                "游码示数大于零时，把食盐放在右盘而砝码放在左盘",
+                "reverse the salt and weights on a two-pan balance with a nonzero rider reading",
+                1,
+                "左盘砝码质量等于右盘食盐质量与游码示数之和，实际食盐偏少。",
+                "The left weights balance salt plus the rider reading, so too little salt is used.",
+            ),
+        ]
+    )
+    return _question(
+        (
+            f"用食盐和水配制 100 g 溶质质量分数为 6% 的溶液。只有一处操作失误，即{error}。所得溶液的溶质质量分数怎样变化？",
+            f"To prepare 100 g of 6% salt solution, you {en}. With all other steps correct, what happens to the mass percentage?",
+        ),
+        [
+            ("高于 6%", "Above 6%"),
+            ("低于 6%", "Below 6%"),
+            ("等于 6%", "Equal to 6%"),
+            ("无法判断偏差方向", "Direction cannot be determined"),
         ],
-        distractors_en=[
-            "Opposite concentration bias",
-            "Inverted balance / cylinder rule",
-            "Stirring fixes concentration error",
-        ],
-        misc_codes=("jc_prep_solution_error_dir", "jc_cylinder_read_inverted", "jc_balance_left_right_swap"),
-        explanation_zh="分析配制误差通用法：$w = \\frac{m_\\text{质}}{m_\\text{质}+m_\\text{水}}$。左码右物（用游码）$m_\\text{实} = m_\\text{码} - m_\\text{游}$ 使溶质偏小；量水俯视使水偏小故 $w$ 偏大；装瓶洒液不改变均一溶液的浓度。",
-        explanation_en="Track $w = m_\\text{solute}/(m_\\text{solute}+m_\\text{water})$: swapped pans reduce solute; downward cylinder read reduces water; spilling final solution leaves concentration unchanged.",
-        steps_zh=("判断操作是改变了 $m_\\text{质}$ 还是 $m_\\text{水}$", "记住：左码右物读数变小；量水俯视实际倒水偏少；装瓶洒出浓度不变", f"判定：{err[1]}"),
+        (
+            f"目标是 6 g 食盐和 94 g 水。{why}按溶质质量占溶液质量的比例判断。",
+            f"The target is 6 g salt and 94 g water. {reason} Compare the mass of salt with the total solution mass.",
+        ),
+        ("jc_prep_solution_error_dir", "jc_cylinder_read_inverted", "jc_balance_left_right_swap"),
+        steps,
+        answer=idx,
     )
 
 
 def _jc_u08_t08_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "按初温下溶解度把原饱和溶液折算成溶质和水。",
+        "根据水量和终温下溶解度计算仍能溶解的质量。",
+        "确认析出的是无水晶体，用溶质的质量差求析晶量。",
+    )
     if unseen:
-        # 120 g of 10% (12 g solute, 108 g water), S = 25 g -> max solute = 108 * 0.25 = 27 g -> add 15 g
-        # or 200 g of 10% (20 g solute, 180 g water), S = 25 g -> max solute = 180 * 0.25 = 45 g -> add 25 g
-        m_sol, add_g = rng.choice([(120, 15), (200, 25)])
-        return kc_spec(
-            stem_zh=f"在某温度下，物质 $\\text{{Y}}$ 的溶解度为 $S = 25\\text{{ g}}$。现有 ${m_sol}\\text{{ g}}$ 质量分数为 $10\\%$ 的 $\\text{{Y}}$ 不饱和溶液，保持温度不变使其恰好达到饱和状态，至少需要再加入 $\\text{{Y}}$ 溶质的质量为：",
-            stem_en=f"At solubility $S=25\\text{{ g}}$, how much solute Y must be added to ${m_sol}\\text{{ g}}$ of 10% solution to saturate it isothermally?",
-            correct_zh=f"${add_g}\\text{{ g}}$",
-            correct_en=f"${add_g}\\text{{ g}}$",
-            distractors_zh=[
-                f"${add_g + 10}\\text{{ g}}$",
-                f"${add_g + 20}\\text{{ g}}$",
-                f"${add_g - 5}\\text{{ g}}$",
-            ],
-            distractors_en=[
-                f"${add_g + 10}\\text{{ g}}$",
-                f"${add_g + 20}\\text{{ g}}$",
-                f"${add_g - 5}\\text{{ g}}$",
-            ],
-            misc_codes=("jc_sol_curve_no_mass_compare", "jc_solubility_per_100g_solution", "jc_dilute_solvent_not_solution"),
-            explanation_zh=f"原溶液中溶质 $= {m_sol}\\times 10\\% = {m_sol//10}\\text{{ g}}$，溶剂水 $= {m_sol*9//10}\\text{{ g}}$。在 $S=25\\text{{ g}}$ 时，${m_sol*9//10}\\text{{ g}}$ 水最多溶 ${m_sol*9//40}\\text{{ g}}$，故需再加溶质 ${m_sol*9//40} - {m_sol//10} = {add_g}\\text{{ g}}$。",
-            explanation_en=f"Water mass is {m_sol*9//10} g, holding up to {m_sol*9//40} g solute at S=25 g; add {m_sol*9//40} - {m_sol//10} = {add_g} g.",
-            steps_zh=(f"求出原溶液中溶剂水 ${m_sol*9//10}\\text{{ g}}$ 与原有溶质 ${m_sol//10}\\text{{ g}}$", "由溶解度 $25:100$ 算出该水量饱和总溶质", f"作差得需加溶质 ${add_g}\\text{{ g}}$"),
+        evap = rng.choice([40, 60, 80, 100])
+        return _question(
+            (
+                f"某温度下 X 的溶解度为 25 g。从 250 g 饱和溶液中恒温蒸发 {evap} g 水，达到平衡后析出无水晶体多少克？",
+                f"At constant temperature the solubility of X is 25 g per 100 g water. Evaporate {evap} g water from 250 g of saturated solution and allow it to equilibrate. Find the anhydrous crystal mass.",
+            ),
+            [f"{v:g} g" for v in (evap / 4, evap / 5, evap, 50)],
+            (
+                f"原溶液含水 200 g，溶质 50 g。每蒸发 100 g 水就少溶解 25 g 溶质，故析出 {evap/4:g} g 无水晶体。",
+                f"Initially there are 200 g water and 50 g solute. Removing water reduces capacity by 25 g per 100 g lost. Thus {evap/4:g} g crystallises.",
+            ),
+            (
+                "jc_sol_curve_no_mass_compare",
+                "jc_solubility_per_100g_solution",
+                "jc_dilute_solvent_not_solution",
+            ),
+            steps,
         )
-    # S1 = 100 (t1), S2 = 40 (t2), m_sat_sol = 200 g -> m_crystal = 200 * (100 - 40)/(100 + 100) = 60 g
-    # or S1 = 60, S2 = 20, m_sat_sol = 320 g -> m_crystal = 320 * 40 / 160 = 80 g
-    s1, s2, m_sol, ans_g = rng.choice([(100, 40, 200, 60), (60, 20, 320, 80)])
-    wrong_no_100 = int(round(m_sol * (s1 - s2) / 100))
-    return kc_spec(
-        stem_zh=f"已知某物质 $\\text{{X}}$ 在 $t_1^\\circ\\text{{C}}$ 时溶解度 $S_1 = {s1}\\text{{ g}}$，在 $t_2^\\circ\\text{{C}}$ 时溶解度 $S_2 = {s2}\\text{{ g}}$。将 ${m_sol}\\text{{ g}}$ $t_1^\\circ\\text{{C}}$ 时的 $\\text{{X}}$ **饱和溶液**降温至 $t_2^\\circ\\text{{C}}$，析出晶体的质量为（不含结晶水）：",
-        stem_en=f"Solubility of X is $S_1={s1}\\text{{ g}}$ at $t_1$ and $S_2={s2}\\text{{ g}}$ at $t_2$. Cooling ${m_sol}\\text{{ g}}$ of saturated solution from $t_1$ to $t_2$ precipitates how many grams?",
-        correct_zh=f"${ans_g}\\text{{ g}}$",
-        correct_en=f"${ans_g}\\text{{ g}}$",
-        distractors_zh=[
-            f"${wrong_no_100}\\text{{ g}}$",
-            f"${ans_g + 40}\\text{{ g}}$",
-            f"${ans_g + 20}\\text{{ g}}$",
-        ],
-        distractors_en=[
-            f"${wrong_no_100}\\text{{ g}}$",
-            f"${ans_g + 40}\\text{{ g}}$",
-            f"${ans_g + 20}\\text{{ g}}$",
-        ],
-        misc_codes=("jc_sol_curve_no_mass_compare", "jc_solubility_per_100g_solution", "jc_dilute_solvent_not_solution"),
-        explanation_zh=f"每 $(100 + S_1)\\text{{ g}}$ 饱和溶液中含水 $100\\text{{ g}}$，降温析出 $(S_1 - S_2)\\text{{ g}}$。因此 $m_\\text{{析}} = m_\\text{{液}}\\cdot\\frac{{S_1-S_2}}{{100+S_1}} = {m_sol}\\times\\frac{{{s1}-{s2}}}{{100+{s1}}} = {ans_g}\\text{{ g}}$。",
-        explanation_en=f"$m_\\text{{precip}} = m_\\text{{sol}} \\cdot \\frac{{S_1 - S_2}}{{100 + S_1}} = {m_sol} \\cdot \\frac{{{s1}-{s2}}}{{100+{s1}}} = {ans_g}$ g.",
-        steps_zh=(f"分母是“饱和溶液总质量 $100 + S_1 = {100 + s1}\\text{{ g}}$”，非 $100\\text{{ g}}$", f"代入 $m_\\text{{析}} = {m_sol}\\times\\frac{{{s1-s2}}}{{{100+s1}}}$", f"解得 ${ans_g}\\text{{ g}}$"),
+    n = rng.choice([1, 1.5, 2, 2.5])
+    return _question(
+        (
+            f"X 在高温和低温下的溶解度分别为 60 g 和 20 g。将 {160*n:g} g 高温饱和溶液冷却到该低温，无水分损失。达到平衡后析出无水晶体多少克？",
+            f"X has solubilities of 60 and 20 g per 100 g water at two temperatures. Cool {160*n:g} g of the hotter saturated solution to the lower temperature without water loss. Find the anhydrous crystal mass at equilibrium.",
+        ),
+        [f"{v*n:g} g" for v in (40, 64, 60, 20)],
+        (
+            f"原溶液有水 {100*n:g} g，溶质 {60*n:g} g。冷却后水量不变，只能溶解 {20*n:g} g，故析出 {40*n:g} g。",
+            f"Initially {100*n:g} g of water holds {60*n:g} g of X. After cooling only {20*n:g} g remains dissolved, leaving {40*n:g} g of crystals.",
+        ),
+        (
+            "jc_sol_curve_no_mass_compare",
+            "jc_solubility_per_100g_solution",
+            "jc_dilute_solvent_not_solution",
+        ),
+        steps,
     )
 
 
 def _jc_u09_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        acid = rng.choice(["稀硫酸", "稀盐酸"])
-        eq = "$\\text{CuO} + \\text{H}_2\\text{SO}_4 = \\text{CuSO}_4 + \\text{H}_2\\text{O}$" if acid == "稀硫酸" else "$\\text{CuO} + 2\\text{HCl} = \\text{CuCl}_2 + \\text{H}_2\\text{O}$"
-        return kc_spec(
-            stem_zh=f"将黑色氧化铜（$\\text{{CuO}}$）粉末加入足量{acid}中微热搅拌，观察到的实验现象及反应方程式分别是：",
-            stem_en=f"Black CuO powder reacts with excess {acid}. Identify the observation and balanced equation:",
-            correct_zh=f"{eq}；黑色固体逐渐溶解，溶液变为蓝色",
-            correct_en=f"{eq}; black solid dissolves and solution turns blue",
-            distractors_zh=[
-                f"{eq}；黑色固体溶解并产生大量氢气气泡，溶液呈浅绿色",
-                "$\\text{CuO} + \\text{H}_2\\text{SO}_4 = \\text{CuSO}_4 + \\text{H}_2\\uparrow$；有蓝色沉淀生成",
-                "氧化铜不与任何稀酸发生反应，黑色粉末沉在管底不变",
-            ],
-            distractors_en=[
-                "Generates H2 bubbles and pale-green solution",
-                "Produces H2 gas and blue precipitate",
-                "CuO does not react with dilute acid",
-            ],
-            misc_codes=("jc_sol_uniform_colorless_err", "jc_eq_atom_unbalanced", "jc_metal_activity_cu_acid"),
-            explanation_zh="金属氧化物与酸发生复分解反应生成盐和水（不产氢气），$\\text{Cu}^{2+}$ 水溶液呈蓝色，故黑色粉末溶解、溶液变蓝。",
-            explanation_en="Metal oxide + acid -> salt + water (no H2 gas); Cu2+ aqueous solution is blue.",
-            steps_zh=("判断金属氧化物 + 酸生成盐和水（无气体）", "写出正确配平化学方程式", "记住 $\\text{Cu}^{2+}$ 溶液呈蓝色"),
+    hcl = rng.choice([True, False])
+    acid, en = ("稀盐酸", "dilute hydrochloric acid") if hcl else ("稀硫酸", "dilute sulfuric acid")
+    oxide, salt, colour, col, eq = (
+        (
+            ("CuO", "CuCl2", "蓝", "blue", "CuO + 2HCl -> CuCl2 + H2O")
+            if hcl
+            else ("CuO", "CuSO4", "蓝", "blue", "CuO + H2SO4 -> CuSO4 + H2O")
         )
-    rxn = rng.choice([
-        ("用稀盐酸除铁锈（$\\text{Fe}_2\\text{O}_3$）", "$\\text{Fe}_2\\text{O}_3 + 6\\text{HCl} = 2\\text{FeCl}_3 + 3\\text{H}_2\\text{O}$，溶液变黄"),
-        ("用稀硫酸除铁锈（$\\text{Fe}_2\\text{O}_3$）", "$\\text{Fe}_2\\text{O}_3 + 3\\text{H}_2\\text{SO}_4 = \\text{Fe}_2(\\text{SO}_4)_3 + 3\\text{H}_2\\text{O}$，溶液变黄"),
-    ])
-    return kc_spec(
-        stem_zh=f"稀酸与金属氧化物反应时，金属元素化合价保持不变。据此判断“{rxn[0]}”的方程式及正确实验现象是：",
-        stem_en=f"Metal oxides keep the metal's oxidation state when reacting with dilute acid. Choose the equation and observation for '{rxn[0]}':",
-        correct_zh=rxn[1],
-        correct_en="Forms yellow Fe(III) salt + water with Fe valence unchanged at +3",
-        distractors_zh=[
-            "$\\text{Fe}_2\\text{O}_3 + 6\\text{HCl} = 2\\text{FeCl}_2 + 3\\text{H}_2\\text{O}$，溶液变浅绿色",
-            "$\\text{Fe}_2\\text{O}_3 + 3\\text{H}_2\\text{SO}_4 = \\text{Fe}_2(\\text{SO}_4)_3 + 3\\text{H}_2\\uparrow$，有大量气泡",
-            "$\\text{Fe}_2\\text{O}_3 + 2\\text{HCl} = 2\\text{FeCl}_2 + \\text{H}_2\\text{O}$，溶液仍保持无色透明",
+        if unseen
+        else (
+            ("Fe2O3", "FeCl3", "黄", "yellow", "Fe2O3 + 6HCl -> 2FeCl3 + 3H2O")
+            if hcl
+            else ("Fe2O3", "Fe2(SO4)3", "黄", "yellow", "Fe2O3 + 3H2SO4 -> Fe2(SO4)3 + 3H2O")
+        )
+    )
+    return _question(
+        (
+            rf"把少量纯 $\ce{{ {oxide} }}$ 粉末加入足量{acid}中，反应后溶液较稀。所得金属盐、溶液颜色和是否放气应怎样描述？",
+            rf"A small amount of pure $\ce{{ {oxide} }}$ powder reacts with excess {en}. Identify the salt, the colour of the dilute solution and whether gas evolves.",
+        ),
+        [
+            (rf"$\ce{{ {salt} }}$，{colour}色，无气泡", rf"$\ce{{ {salt} }}$, {col}, no bubbles"),
+            (rf"$\ce{{ {salt} }}$，{colour}色，有气泡", rf"$\ce{{ {salt} }}$, {col}, bubbles"),
+            (rf"$\ce{{ {salt} }}$，浅绿色，无气泡", rf"$\ce{{ {salt} }}$, pale green, no bubbles"),
+            ("不生成盐，溶液无色，无气泡", "No salt, colourless, no bubbles"),
         ],
-        distractors_en=[
-            "Forms pale-green Fe(II) salt",
-            "Produces H2 gas bubbles",
-            "Solution remains colorless",
-        ],
-        misc_codes=("jc_metal_fe_fe3_in_acid", "jc_sol_uniform_colorless_err", "jc_eq_atom_unbalanced"),
-        explanation_zh="铁锈主要成分是 $+3$ 价 $\\text{Fe}_2\\text{O}_3$，与酸发生复分解反应化合价不变，生成 $+3$ 价铁盐（$\\text{Fe}^{3+}$ 溶液呈黄色）和水；若除锈时间过长内部单质铁继续反应才冒泡。",
-        explanation_en="Rust (Fe2O3, +3) forms yellow Fe(III) salt and water with no H2 gas.",
-        steps_zh=("确定铁锈 $\\text{Fe}_2\\text{O}_3$ 中铁为 $+3$ 价", "金属氧化物 + 酸 → 盐 + 水（价态不变）", "记住 $\\text{Fe}^{3+}$ 水溶液为黄色、$\\text{Fe}^{2+}$ 为浅绿色"),
+        (
+            rf"$\ce{{{eq}}}$。金属元素的化合价保持不变，反应生成盐和水。所得稀溶液呈{colour}色，不生成氢气。",
+            rf"$\ce{{{eq}}}$. The metal retains its oxidation state. The dilute salt solution is {col}. Water forms and no hydrogen is evolved.",
+        ),
+        ("jc_metal_activity_cu_acid", "jc_metal_fe_fe3_in_acid", "jc_double_disp_no_driving"),
+        (
+            "辨别金属单质和金属氧化物。",
+            "按原金属元素的化合价确定盐的化学式。",
+            "由生成物判断溶液颜色及有无气体生成。",
+        ),
     )
 
 
 def _jc_u09_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    if unseen:
-        rxn = rng.choice([
-            ("向澄清石灰水中通入少量二氧化碳", "$\\text{Ca(OH)}_2 + \\text{CO}_2 = \\text{CaCO}_3\\downarrow + \\text{H}_2\\text{O}$", "$\\text{Ca(OH)}_2 + \\text{CO}_2 = \\text{CaCO}_3\\downarrow + \\text{H}_2\\text{O}$"),
-            ("向澄清石灰水中加入碳酸钠溶液", "$\\text{Ca(OH)}_2 + \\text{Na}_2\\text{CO}_3 = \\text{CaCO}_3\\downarrow + 2\\text{NaOH}$", "$\\text{Ca(OH)}_2 + \\text{Na}_2\\text{CO}_3 = \\text{CaCO}_3\\downarrow + 2\\text{NaOH}$"),
-        ])
-        return kc_spec(
-            stem_zh=f"利用氢氧化钙溶液的碱通性完成实验“{rxn[0]}”，规范的化学方程式及对应现象是：",
-            stem_en=f"Write the balanced equation and observation for '{rxn[0]}':",
-            correct_zh=rxn[1],
-            correct_en=rxn[2],
-            distractors_zh=[
-                "$\\text{CaOH}_2 + \\text{CO}_2 = \\text{CaCO}_3 + \\text{H}_2\\text{O}$",
-                "$\\text{Ca(OH)}_2 + \\text{Na}_2\\text{CO}_3 = \\text{CaCO}_3\\downarrow + \\text{NaOH}$",
-                "氧化钙与澄清石灰水中的水反应会放出大量冷气使烧杯结冰",
-            ],
-            distractors_en=[
-                "Wrong formula CaOH2 and missing arrow",
-                "Unbalanced NaOH coefficient",
-                "CaO reaction is strongly endothermic",
-            ],
-            misc_codes=("jc_eq_missing_cond_arrow", "jc_eq_atom_unbalanced", "jc_formula_subscript_mix"),
-            explanation_zh="书写 $\\text{Ca(OH)}_2$ 须注意氢氧根加括号；反应生成不溶 $\\text{CaCO}_3$ 需标 $\\downarrow$ 并检查各原子守恒。",
-            explanation_en="Write Ca(OH)2 with parentheses, mark CaCO3↓, and balance NaOH coefficient as 2.",
-            steps_zh=("核对 $\\text{Ca(OH)}_2$ 与 $\\text{Na}_2\\text{CO}_3$ 脚标", "配平所有原子个数", "补充沉淀符号 $\\downarrow$"),
-        )
-    rxn = rng.choice([
-        ("氢氧化钠溶液吸收二氧化碳（或变质）", "$2\\text{NaOH} + \\text{CO}_2 = \\text{Na}_2\\text{CO}_3 + \\text{H}_2\\text{O}$"),
-        ("氢氧化钠溶液与硫酸铜溶液混合", "$2\\text{NaOH} + \\text{CuSO}_4 = \\text{Cu(OH)}_2\\downarrow + \\text{Na}_2\\text{SO}_4$"),
-    ])
-    return kc_spec(
-        stem_zh=f"可溶性碱具有相似化学性质是因为溶液中均含有 $\\text{{OH}}^-$。下列关于“{rxn[0]}”的方程式与特征描述完全正确的是：",
-        stem_en=f"Soluble bases share reactions due to OH-. Choose the valid equation and feature for '{rxn[0]}':",
-        correct_zh=rxn[1],
-        correct_en="Correct balanced alkali reaction equation and feature",
-        distractors_zh=[
-            "$\\text{NaOH} + \\text{CO}_2 = \\text{NaCO}_3 + \\text{H}_2\\text{O}$",
-            "氢氧化铜 $\\text{Cu(OH)}_2$ 不溶于水，同样能使无色酚酞溶液迅速变红",
-            "所有碱类物质都能与所有不溶性碳酸盐如 $\\text{CaCO}_3$ 发生复分解反应",
+    cases = [
+        (
+            "将氢氧化钠溶液滴入硫酸铜溶液",
+            "adding sodium hydroxide solution to copper(II) sulfate solution",
+            "CuSO4 + 2NaOH -> Na2SO4 + Cu(OH)2",
+            0,
+            "Cu(OH)2",
+        ),
+        (
+            "向足量氢氧化钠溶液通入少量二氧化碳",
+            "passing a little carbon dioxide into excess sodium hydroxide solution",
+            "CO2 + 2NaOH -> Na2CO3 + H2O",
+            1,
+            "Na2CO3",
+        ),
+        (
+            "向澄清石灰水中加入碳酸钠溶液",
+            "adding sodium carbonate solution to clear limewater",
+            "Ca(OH)2 + Na2CO3 -> 2NaOH + CaCO3",
+            2,
+            "CaCO3",
+        ),
+        (
+            "向澄清石灰水中通入少量二氧化碳",
+            "passing a little carbon dioxide into clear limewater",
+            "Ca(OH)2 + CO2 -> H2O + CaCO3",
+            2,
+            "CaCO3",
+        ),
+        (
+            "向澄清石灰水中滴入稀盐酸",
+            "adding dilute hydrochloric acid to clear limewater",
+            "Ca(OH)2 + 2HCl -> CaCl2 + 2H2O",
+            3,
+            "CaCl2",
+        ),
+    ]
+    z, en, eq, idx, sub = rng.choice(cases[2:] if unseen else cases[:2])
+    marker = r"\downarrow" if idx in (0, 2) else ""
+    return _question(
+        (
+            f"{z}。哪项给出了生成物之一及反应时的沉淀情况？",
+            f"Consider {en}. Which option correctly identifies one product and whether a precipitate forms?",
+        ),
+        [
+            (r"$\ce{Cu(OH)2}$，蓝色沉淀", r"$\ce{Cu(OH)2}$, blue precipitate"),
+            (r"$\ce{ Na2CO3 }$，无沉淀", r"$\ce{ Na2CO3 }$, no precipitate"),
+            (r"$\ce{ CaCO3 }$，白色沉淀", r"$\ce{ CaCO3 }$, white precipitate"),
+            (r"$\ce{ CaCl2 }$，无沉淀", r"$\ce{ CaCl2 }$, no precipitate"),
         ],
-        distractors_en=[
-            "Wrong NaCO3 subscript",
-            "Insoluble Cu(OH)2 turns phenolphthalein red",
-            "Alkalis react with insoluble CaCO3",
-        ],
-        misc_codes=("jc_eq_missing_cond_arrow", "jc_eq_atom_unbalanced", "jc_formula_subscript_mix"),
-        explanation_zh="可溶性碱通性依赖游离 $\\text{OH}^-$（不溶性碱如 $\\text{Cu(OH)}_2$ 不能使酚酞变红）；非金属氧化物与碱（如 $2\\text{NaOH}+\\text{CO}_2$）虽反应但无“双交换”不属于复分解。",
-        explanation_en="Soluble bases dissociate OH- (insoluble bases cannot turn phenolphthalein red); check subscripts like Na2CO3 and Cu(OH)2.",
-        steps_zh=("核对酸根与氢氧根化合价写对化学式", "检验配平及沉淀符号标注", "确认不溶性碱不使指示剂变色"),
+        (
+            rf"方程式为 $\ce{{{eq}}}{marker}$。由 $\ce{{ {sub} }}$ 的溶解性判断是否有沉淀。反应没有明显现象时还可另取样品检验生成物。",
+            rf"The equation is $\ce{{{eq}}}{marker}$. Use the solubility of $\ce{{ {sub} }}$ to predict precipitation. A product test can help when there is no visible change.",
+        ),
+        ("jc_salt_precipitate_color_err", "jc_eq_missing_cond_arrow", "jc_double_disp_no_driving"),
+        (
+            "先判断与碱反应的是酸、盐还是非金属氧化物。",
+            "根据反应物用量确定产物。",
+            "核对化学式和系数，再根据溶解性标注沉淀。",
+        ),
+        answer=idx,
     )
 
 
 def _jc_u09_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        env = rng.choice(["$\\text{pH} = 1$ 的强酸性无色溶液", "$\\text{pH} = 13$ 的强碱性无色溶液"])
-        is_acid = "1" in env
-        ans = (
-            "$\\text{Na}^+、\\text{K}^+、\\text{SO}_4^{2-}、\\text{Cl}^-$"
-            if is_acid
-            else "$\\text{Na}^+、\\text{K}^+、\\text{CO}_3^{2-}、\\text{NO}_3^-$"
+        p, group, alt, reason = rng.choice(
+            [
+                (
+                    2,
+                    r"$\ce{Na+}$, $\ce{K+}$, $\ce{NO3-}$, $\ce{CO3^2-}$",
+                    r"$\ce{H+}$",
+                    ("酸性溶液中的氢离子消耗碳酸根。", "Acid consumes carbonate."),
+                ),
+                (
+                    12,
+                    r"$\ce{Cu^2+}$, $\ce{K+}$, $\ce{NO3-}$, $\ce{Cl-}$",
+                    r"$\ce{OH-}$",
+                    ("碱性溶液中的氢氧根与铜离子生成沉淀。", "Hydroxide precipitates copper(II)."),
+                ),
+            ]
         )
-        d1 = (
-            "$\\text{Na}^+、\\text{Ba}^{2+}、\\text{CO}_3^{2-}、\\text{Cl}^-$"
-            if is_acid
-            else "$\\text{NH}_4^+、\\text{K}^+、\\text{SO}_4^{2-}、\\text{Cl}^-$（$\\text{NH}_4^+$ 与 $\\text{OH}^-$ 反应生成氨气）"
-        )
-        d2 = (
-            "$\\text{Cu}^{2+}、\\text{K}^+、\\text{NO}_3^-、\\text{Cl}^-$"
-            if is_acid
-            else "$\\text{Fe}^{3+}、\\text{Na}^+、\\text{Cl}^-、\\text{NO}_3^-$（$\\text{Fe}^{3+}$ 呈黄色且生成红褐色沉淀）"
-        )
-        d3 = "$\\text{Ag}^+、\\text{K}^+、\\text{Cl}^-、\\text{NO}_3^-$"
-        return kc_spec(
-            stem_zh=f"应用复分解反应发生条件判断离子共存：下列各组离子在“{env}”中能够大量共存的是：",
-            stem_en=f"Which group of ions can coexist in large amounts in a '{env}'?",
-            correct_zh=ans,
-            correct_en=ans,
-            distractors_zh=[d1, d2, d3],
-            distractors_en=[
-                "Reacts with H+ or OH-",
-                "Colored ion / forms hydroxide precipitate",
-                "Forms AgCl precipitate",
+        return _question(
+            (
+                f"25 ℃ 时，某溶液的 pH 为 {p}。哪组离子能在其中大量共存？",
+                f"At 25 °C a solution has pH {p}. Which group of ions can coexist in appreciable concentrations?",
+            ),
+            [
+                r"$\ce{Na+}$, $\ce{K+}$, $\ce{Cl-}$, $\ce{NO3-}$",
+                group,
+                r"$\ce{Ag+}$, $\ce{Na+}$, $\ce{Cl-}$, $\ce{NO3-}$",
+                r"$\ce{Ba^2+}$, $\ce{K+}$, $\ce{SO4^2-}$, $\ce{Cl-}$",
             ],
-            misc_codes=("jc_double_disp_no_driving", "jc_salt_precipitate_color_err", "jc_sol_uniform_colorless_err"),
-            explanation_zh="离子共存即相互之间不能结合成沉淀、气体或水，还要同时满足题干隐含条件（强酸含 $\\text{H}^+$、强碱含 $\\text{OH}^-$，以及“无色”排除 $\\text{Cu}^{2+}$ 蓝、$\\text{Fe}^{2+}$ 浅绿、$\\text{Fe}^{3+}$ 黄）。",
-            explanation_en="Coexisting ions must not form precipitates, gases, or water with each other or with H+/OH-, and must be colorless.",
-            steps_zh=("补全隐含离子（$\\text{pH}=1$ 有 $\\text{H}^+$；$\\text{pH}=13$ 有 $\\text{OH}^-$）", "剔除有色离子（$\\text{Cu}^{2+}, \\text{Fe}^{2+}, \\text{Fe}^{3+}$）", "检查任意两两结合是否生成沉淀、气体或水"),
+            (
+                f"先考虑 pH 暗示的 {alt}。{reason[0]}氯化银、硫酸钡均难溶。钠、钾、氯和硝酸根离子之间没有这些反应。",
+                f"Include the implied {alt}. {reason[1]} Silver chloride and barium sulfate precipitate. Sodium, potassium, chloride and nitrate are compatible.",
+            ),
+            (
+                "jc_ion_coexist_hidden_jchem",
+                "jc_salt_precipitate_color_err",
+                "jc_double_disp_no_driving",
+            ),
+            (
+                "用 pH 判断溶液的酸碱性。",
+                "补入隐含的氢离子或氢氧根离子。",
+                "检查有无生成沉淀、气体或水的反应。",
+            ),
         )
-    pair = rng.choice([
-        ("$\\text{CaCO}_3$ 与 $\\text{NaOH}$ 溶液", "不能反应，因为反应物中 $\\text{CaCO}_3$ 不溶于水"),
-        ("$\\text{Na}_2\\text{SO}_4$ 与 $\\text{KCl}$ 溶液", "不能反应，因为交换成分后没有生成沉淀、气体或水"),
-        ("$\\text{BaCl}_2$ 与 $\\text{Na}_2\\text{SO}_4$ 溶液", "能反应，两者均可溶且生成既不溶于水也不溶于酸的白色沉淀 $\\text{BaSO}_4\\downarrow$"),
-    ])
-    return kc_spec(
-        stem_zh=f"根据复分解反应发生的双条件（三驱动力：生成沉淀/气体/水；以及碱+盐、盐+盐反应物须**均可溶**），判断“{pair[0]}”能否发生复分解反应及理由：",
-        stem_en=f"Evaluate whether '{pair[0]}' undergoes double displacement based on driving force and solubility preconditions:",
-        correct_zh=pair[1],
-        correct_en="Applies both driving-force check and reactant solubility precondition",
-        distractors_zh=[
-            "只要两种盐或碱混合交换成分就一定能发生反应",
-            "$\\text{BaSO}_4$ 与 $\\text{AgCl}$ 都能溶于稀硝酸（$\\text{HNO}_3$）中溶解",
-            "复分解反应前后元素的化合价经常发生变化",
+    pair, idx, z, en = rng.choice(
+        [
+            (
+                r"$\ce{ Na2SO4 }$, $\ce{ KCl }$",
+                0,
+                "交换成分后所得物质均可溶，离子都仍在溶液中。",
+                "All possible salts stay dissolved and ions remain in solution.",
+            ),
+            (
+                r"$\ce{ BaCl2 }$, $\ce{ Na2SO4 }$",
+                1,
+                "钡离子和硫酸根离子生成难溶的硫酸钡。",
+                "Barium and sulfate ions form insoluble barium sulfate.",
+            ),
+            (
+                r"$\ce{ Na2CO3 }$, $\ce{ HCl }$",
+                2,
+                "足量稀盐酸使碳酸钠生成二氧化碳和水。",
+                "Excess dilute hydrochloric acid gives carbon dioxide and water from carbonate.",
+            ),
+            (
+                r"$\ce{ KOH }$, $\ce{ HCl }$",
+                3,
+                "氢氧根离子与氢离子结合生成水。",
+                "Hydroxide and hydrogen ions form water.",
+            ),
+        ]
+    )
+    return _question(
+        (
+            f"将 {pair} 这两种物质的稀水溶液混合，第二种过量。复分解反应能否发生？依据是什么？",
+            f"Mix dilute aqueous solutions of {pair}, using an excess of the second. Does a metathesis reaction occur, and why?",
+        ),
+        [
+            ("不能，没有沉淀、气体或水生成", "No, there is no precipitate, gas or water"),
+            ("能，生成白色沉淀", "Yes, a white precipitate forms"),
+            ("能，生成气体和水", "Yes, gas and water form"),
+            ("能，生成水且无气体或沉淀", "Yes, water forms without gas or precipitation"),
         ],
-        distractors_en=[
-            "Any two mixed salts undergo double displacement",
-            "BaSO4 and AgCl dissolve in dilute HNO3",
-            "Valences change in double displacement",
-        ],
-        misc_codes=("jc_double_disp_no_driving", "jc_salt_precipitate_color_err", "jc_eq_missing_cond_arrow"),
-        explanation_zh="复分解口诀：“双交换、价不变”；必须看驱动力（$\\downarrow / \\uparrow / \\text{H}_2\\text{O}$），且碱+盐、盐+盐反应时反应物都必须可溶于水；记住两大“双不溶”白淀：$\\text{BaSO}_4$ 和 $\\text{AgCl}$。",
-        explanation_en="Double displacement keeps valences fixed, requires precip/gas/H2O, and base+salt / salt+salt need soluble reactants.",
-        steps_zh=("先核对反应物是否均满足可溶前提（碱+盐、盐+盐）", "再做成分双交换检查是否出现沉淀、气体或水", "确认化合价保持不变"),
+        (z, en),
+        ("jc_double_disp_no_driving", "jc_salt_precipitate_color_err", "jc_eq_missing_cond_arrow"),
+        (
+            "判断两种物质在水中提供哪些离子。",
+            "考虑交换成分后生成的物质。",
+            "检查有无沉淀、气体或水生成。",
+        ),
+        answer=idx,
     )
 
 
 def _jc_u09_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    steps = (
+        "露置后的样品按氢氧化钠和碳酸钠两种可能成分分析。",
+        "用过量中性氯化钙溶液沉淀碳酸根，避免额外引入氢氧根。",
+        "过滤后用酚酞检验滤液中是否还含有氢氧化钠。",
+    )
     if unseen:
-        return kc_spec(
-            stem_zh="食品袋中的生石灰（$\\text{CaO}$）干燥剂露置空气中容易先吸水再吸收二氧化碳而变质。取少量久置后的干燥剂样品加入足量稀盐酸，观察到有气泡产生，由此可以确定该样品中必然含有的物质及干燥剂吸水化学方程式是：",
-            stem_en="Quicklime (CaO) desiccant exposed to air bubbles with excess HCl. Identify the confirmed product and water-absorption equation:",
-            correct_zh="必然含有 $\\text{CaCO}_3$；吸水方程为 $\\text{CaO} + \\text{H}_2\\text{O} = \\text{Ca(OH)}_2$",
-            correct_en="Contains CaCO3; absorption equation CaO + H2O = Ca(OH)2",
-            distractors_zh=[
-                "只含有未反应的生石灰 $\\text{CaO}$；$\\text{CaO} + \\text{H}_2\\text{O}$ 吸热使温度下降",
-                "只含有 $\\text{Ca(OH)}_2$",
-                "必然已经完全变成 $\\text{CaCO}_3$，因此加水后绝对不会再放热",
+        colour, en, idx = rng.choice([("变红", "turns pink", 0), ("仍无色", "stays colourless", 1)])
+        return _question(
+            (
+                f"露置的氢氧化钠溶液中，溶质只可能是氢氧化钠和碳酸钠。按初中定性检验模型，加入过量中性氯化钙溶液有白色沉淀，过滤后向滤液滴酚酞，溶液{colour}。怎样判定变质程度？",
+                f"An exposed sample may contain only NaOH and sodium carbonate. In the school qualitative model excess neutral calcium chloride produces a white precipitate. With phenolphthalein the filtrate {en}. What is the extent of conversion?",
+            ),
+            [
+                ("部分变质", "Partial conversion"),
+                ("完全变质", "Complete conversion"),
+                ("尚未变质", "No conversion"),
+                (
+                    "白色沉淀为氯化钠，无法判断",
+                    "Inconclusive because the white solid is sodium chloride",
+                ),
             ],
-            distractors_en=[
-                "Only CaO remains; absorption is endothermic",
-                "Only Ca(OH)2, which bubbles with HCl",
-                "Completely CaCO3 so adding water releases zero heat",
-            ],
-            misc_codes=("jc_alkali_deterioration_test", "jc_neutralization_heat_vs_ph", "jc_eq_atom_unbalanced"),
-            explanation_zh="$\\text{CaO}$ 先与水放热反应生成 $\\text{Ca(OH)}_2$，再与 $\\text{CO}_2$ 反应生成 $\\text{CaCO}_3$。加盐酸冒气泡说明含碳酸盐（$\\text{CaCO}_3$），但仍可能部分残留 $\\text{CaO}$ 或 $\\text{Ca(OH)}_2$。",
-            explanation_en="CaO absorbs H2O exothermically to Ca(OH)2, which absorbs CO2 to CaCO3; HCl bubbles confirm CaCO3.",
-            steps_zh=("梳理变质链：$\\text{CaO} \\to \\text{Ca(OH)}_2 \\to \\text{CaCO}_3$", "加盐酸有气泡锁定 $\\text{CaCO}_3$", "检查吸水放热反应方程式"),
+            (
+                "白色碳酸钙沉淀说明已经变质。按题设除尽碳酸根后，酚酞变红说明尚有氢氧化钠，仍无色说明氢氧化钠已耗尽。",
+                "Calcium carbonate confirms conversion. After carbonate removal, pink indicates remaining hydroxide. Colourless indicates full conversion in this model.",
+            ),
+            (
+                "jc_alkali_deterioration_test",
+                "jc_neutralization_heat_vs_ph",
+                "jc_indicator_acid_alkali_swap",
+            ),
+            steps,
+            answer=idx,
         )
-    goal = rng.choice(["检验久置的 $\\text{NaOH}$ 溶液是“部分变质”还是“全部变质”", "除去 $\\text{NaOH}$ 溶液中混有的少量 $\\text{Na}_2\\text{CO}_3$ 变质杂质"])
-    is_test = "检验" in goal
-    ans = (
-        "先加过量 $\\text{CaCl}_2$ 除尽 $\\text{CO}_3^{2-}$，静置取清液滴加酚酞试液"
-        if is_test
-        else "加入适量 $\\text{Ca(OH)}_2$ 溶液至不再沉淀后过滤"
+    base, en = rng.choice(
+        [
+            ("氢氧化钠溶液", "sodium hydroxide solution"),
+            ("溶于水的氢氧化钠固体样品", "a dissolved solid NaOH sample"),
+        ]
     )
-    wrong = (
-        "直接加入 $\\text{Ca(OH)}_2$ 溶液，过滤后再往滤液滴酚酞即可检验原样品是否含 $\\text{NaOH}$"
-        if is_test
-        else "加入过量 $\\text{CaCl}_2$ 溶液除尽碳酸根后过滤即可得到纯净 $\\text{NaOH}$ 溶液"
-    )
-    return kc_spec(
-        stem_zh=f"氢氧化钠露置在空气中容易与 $\\text{{CO}}_2$ 反应生成 $\\text{{Na}}_2\\text{{CO}}_3$ 而变质。针对实验任务“{goal}”，设计最规范严密的试剂与操作方案是：",
-        stem_en=f"For deteriorated NaOH solution ('{goal}'), select the scientifically rigorous reagent plan:",
-        correct_zh=ans,
-        correct_en="Excess neutral CaCl2/BaCl2 then phenolphthalein for testing; stoichiometric Ca(OH)2 then filter for purification",
-        distractors_zh=[
-            wrong,
-            "直接往原变质溶液里滴加无色酚酞溶液，若变红就证明没有全部变质",
-            "加入稀盐酸，若只看到溶液无明显变化就说明原样品没有变质",
+    return _question(
+        (
+            f"已知{base}因吸收二氧化碳而含有碳酸钠，其他溶质只可能是氢氧化钠。检验是否还含氢氧化钠时，哪一步处理后再向滤液滴酚酞最合理？",
+            f"Carbon dioxide exposure has left sodium carbonate in {en}. The only other possible solute is NaOH. What treatment should precede testing the filtrate with phenolphthalein for remaining NaOH?",
+        ),
+        [
+            ("加入过量中性氯化钙溶液后过滤", "Add excess neutral calcium chloride and filter"),
+            ("加入过量石灰水后过滤", "Add excess limewater and filter"),
+            ("加入过量稀盐酸后过滤", "Add excess dilute HCl and filter"),
+            ("只加水稀释后过滤", "Simply dilute with water and filter"),
         ],
-        distractors_en=[
-            "Swapped test vs purification reagent",
-            "Direct phenolphthalein proves NaOH remains",
-            "Dilute HCl works directly without seeing bubbles",
-        ],
-        misc_codes=("jc_alkali_deterioration_test", "jc_neutralization_heat_vs_ph", "jc_indicator_acid_alkali_swap"),
-        explanation_zh="核心陷阱：$\\text{Na}_2\\text{CO}_3$ 水溶液也显碱性会使酚酞变红，故检验是否还剩 $\\text{NaOH}$ 必须先用**过量中性钙/钡盐**除尽 $\\text{CO}_3^{2-}$（严禁加 $\\text{Ca(OH)}_2$ 否则自带 $\\text{OH}^-$ 干扰结果）；而除杂提纯反过来要用适量 $\\text{Ca(OH)}_2$（不引新杂）。",
-        explanation_en="Na2CO3 itself is alkaline; testing needs excess neutral CaCl2/BaCl2 (never Ca(OH)2), whereas purification needs stoichiometric Ca(OH)2.",
-        steps_zh=("严分“检验变质程度”与“除杂提纯”两种相反试剂策略", "检验时禁止引入外源 $\\text{OH}^-$，选过量中性 $\\text{CaCl}_2/\\text{BaCl}_2$", "除杂时禁止引入外源阴离子 $\\text{Cl}^-$，选适量 $\\text{Ca(OH)}_2$"),
+        (
+            r"碳酸钠溶液本身也能使酚酞变红。用 $\ce{Na2CO3 + CaCl2 -> 2NaCl + CaCO3}\downarrow$ 除去碳酸根。石灰水会引入氢氧根，过量酸会消耗待检的碱。",
+            "Carbonate itself is alkaline. Calcium chloride precipitates carbonate. Limewater introduces hydroxide, while excess acid consumes the hydroxide being tested.",
+        ),
+        (
+            "jc_alkali_deterioration_test",
+            "jc_neutralization_heat_vs_ph",
+            "jc_indicator_acid_alkali_swap",
+        ),
+        steps,
     )
 
 
 def _jc_u10_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        return kc_spec(
-            stem_zh="实验室需依次检验某混合气体中是否同时含有 $\\text{H}_2\\text{O}$(气)、$\\text{CO}_2$ 和 $\\text{CO}$，为避免前面试剂带出水汽干扰后续检水，装置连接的正确先后顺序必须是：",
-            stem_en="To sequentially detect H2O(g), CO2, and CO in a gas mixture without moisture interference, what order is required?",
-            correct_zh="先用无水硫酸铜检水 $\\to$ 再用澄清石灰水检并除 $\\text{CO}_2$ $\\to$ 干燥后通灼热 $\\text{CuO}$ 并再用石灰水检 $\\text{CO}$",
-            correct_en="Anhydrous CuSO4 (H2O) -> limewater (CO2) -> dry & hot CuO -> limewater (CO)",
-            distractors_zh=[
-                "先通过澄清石灰水检验 $\\text{CO}_2$，再通过无水硫酸铜检验原气体中的水蒸气",
-                "先通入灼热的氧化铜，再用澄清石灰水一次检验原本的 $\\text{CO}_2$ 和生成的 $\\text{CO}_2$",
-                "直接将混合气通过浓硫酸同时完成检水与除杂后再通澄清石灰水",
+        z, en = rng.choice([("氮气", "nitrogen"), ("氧气", "oxygen"), ("氩气", "argon")])
+        return _question(
+            (
+                f"某瓶{z}中只可能混有水蒸气和二氧化碳。要分别检验这两种杂质，怎样安排顺序才能避免试剂干扰？",
+                f"A sample of {en} can contain only water vapour and carbon dioxide as impurities. Which order tests for both without interference?",
+            ),
+            [
+                ("先用无水硫酸铜，再用澄清石灰水", "Anhydrous copper(II) sulfate, then limewater"),
+                ("先用澄清石灰水，再用无水硫酸铜", "Limewater, then anhydrous copper(II) sulfate"),
+                ("先通过干燥剂，再检验水蒸气", "Dry before testing for water"),
+                (
+                    "先通过氢氧化钠溶液，再检验二氧化碳",
+                    "Pass through sodium hydroxide solution before testing for carbon dioxide",
+                ),
             ],
-            distractors_en=[
-                "Limewater before anhydrous CuSO4",
-                "Hot CuO before removing original CO2",
-                "Use conc. H2SO4 directly to detect water",
-            ],
-            misc_codes=("jc_gas_dry_alkali_acid_mix", "jc_co_vs_co2_limewater", "jc_airtight_check_no_seal"),
-            explanation_zh="检验混合气体口诀“检水最先、除杂中间、干燥后验尾气”：任何水溶液（如石灰水）都会带出水蒸气，故无水硫酸铜检水必须排第一；且检 $\\text{CO}$ 前必须先除尽原 $\\text{CO}_2$。",
-            explanation_en="Test water first (aqueous reagents add moisture), verify CO2 & remove it completely before testing CO via hot CuO.",
-            steps_zh=("检水放最前防溶液带入水汽干扰", "先检验并除尽原有 $\\text{CO}_2$", "干燥后经灼热氧化铜生成新 $\\text{CO}_2$ 证明含 $\\text{CO}$"),
+            (
+                "白色无水硫酸铜遇水变蓝。先检验原有水蒸气，再通入澄清石灰水检验二氧化碳，可避免把洗气时带出的水误判为原有水分。",
+                "Water turns white anhydrous copper(II) sulfate blue. Test for original water before aqueous limewater can introduce moisture.",
+            ),
+            (
+                "jc_gas_dry_alkali_acid_mix",
+                "jc_exp_control_var_missing",
+                "jc_co2_alkali_pressure_proof",
+            ),
+            (
+                "列出两种待检气体。",
+                "判断有无试剂会引入水或消耗待检气体。",
+                "检验原有水分要排在水溶液之前。",
+            ),
         )
-    gas = rng.choice([
-        ("含有水蒸气和 $\\text{HCl}$ 气体的 $\\text{CO}_2$ 混合气体", "先通过饱和碳酸氢钠溶液，再通过浓硫酸"),
-        ("潮湿的氨气（$\\text{NH}_3$，碱性气体）", "只能用碱石灰或 $\\text{NaOH}$ 固体干燥，严禁使用浓硫酸"),
-    ])
-    return kc_spec(
-        stem_zh=f"气体净化遵循“先除杂、后干燥”且干燥剂不得与被干燥气体反应的原则。处理“{gas[0]}”时，最科学的顺序与干燥剂选型是：",
-        stem_en=f"Choose the purification order and drying agent for '{gas[0]}':",
-        correct_zh=gas[1],
-        correct_en="Purify before drying using a compatible desiccant",
-        distractors_zh=[
-            "先通过浓硫酸干燥，再通过水或碳酸氢钠溶液除杂",
-            "可用烧碱（$\\text{NaOH}$）固体来干燥 $\\text{CO}_2$ 或 $\\text{SO}_2$ 气体",
-            "可用浓硫酸来干燥碱性氨气 $\\text{NH}_3$",
+    z, en, idx = rng.choice([("二氧化碳", "carbon dioxide", 0), ("氨气", "ammonia", 1)])
+    return _question(
+        (
+            f"在气体净化示意图中，{z}已完成必要的除杂，仍含水蒸气。哪项说明与干燥剂选择相符？",
+            f"In a gas purification diagram, {en} is free of nonaqueous impurities. How should you choose the drying agent?",
+        ),
+        [
+            (
+                "可选浓硫酸，碱石灰会吸收目标气体",
+                "Concentrated sulfuric acid is suitable, soda lime absorbs the gas",
+            ),
+            (
+                "可选碱石灰，浓硫酸会消耗目标气体",
+                "Soda lime is suitable, concentrated sulfuric acid consumes the gas",
+            ),
+            ("两种干燥剂都不会消耗目标气体", "Neither agent consumes the target gas"),
+            (
+                "干燥后再通入蒸馏水除去最后的水蒸气",
+                "Bubble through distilled water after drying to remove residual vapour",
+            ),
         ],
-        distractors_en=[
-            "Dry first and then pass through an aqueous scrubber",
-            "Dry acidic CO2 gas using solid NaOH desiccant",
-            "Dry basic NH3 gas using concentrated H2SO4",
-        ],
-        misc_codes=("jc_gas_dry_alkali_acid_mix", "jc_gas_apparatus_funnel_seal", "jc_airtight_check_no_seal"),
-        explanation_zh="洗气溶液均会带出水蒸气，因此“检验水最先、除杂中间、干燥最后（仅除杂与干燥则先除杂后干燥）”；酸性干燥剂浓硫酸禁干 $\\text{NH}_3$，碱性干燥剂 $\\text{NaOH/CaO}$ 禁干 $\\text{CO}_2/\\text{HCl/SO}_2$。",
-        explanation_en="Purify before drying (wet scrubbers add moisture); never dry acidic gases with NaOH/CaO or basic NH3 with H2SO4.",
-        steps_zh=("牢记“除杂在前、干燥在后”顺序防再次润湿", "按气体酸碱性匹配浓硫酸 vs 碱石灰/生石灰", "排除被吸收反应的错误组合"),
+        (
+            "干燥剂要吸水且不消耗目标气体。二氧化碳能与碱反应，氨气能与硫酸反应。若除杂要通过水溶液，通常把干燥安排在最后。",
+            "The drying agent must remove water and leave the gas intact. Carbon dioxide reacts with bases and ammonia reacts with sulfuric acid. Dry after aqueous washing.",
+        ),
+        ("jc_gas_dry_alkali_acid_mix", "jc_gas_apparatus_funnel_seal", "jc_impurity_intro_new_ion"),
+        (
+            "先确认要保留的气体及其性质。",
+            "排除会与目标气体反应的干燥剂。",
+            "检查气体通过后续装置时会不会再次带入水。",
+        ),
+        answer=idx,
     )
 
 
 def _jc_u10_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        return kc_spec(
-            stem_zh="粗盐提纯除去可溶性杂质（含 $\\text{MgCl}_2$、$\\text{CaCl}_2$、$\\text{Na}_2\\text{SO}_4$）时，若依次加入过量 $\\text{NaOH}$、过量 $\\text{BaCl}_2$、过量 $\\text{Na}_2\\text{CO}_3$ 后过滤，再向滤液加适量稀盐酸，其中“过量 $\\text{Na}_2\\text{CO}_3$ 必须排在 $\\text{BaCl}_2$ 之后”的原因是：",
-            stem_en="In brine purification (NaOH, BaCl2, Na2CO3, filter, HCl), why must excess Na2CO3 be added AFTER BaCl2?",
-            correct_zh="$\\text{Na}_2\\text{CO}_3$ 需同时除去原杂质 $\\text{Ca}^{2+}$ 和前一步过量引入的 $\\text{Ba}^{2+}$",
-            correct_en="Na2CO3 removes both original Ca2+ and excess Ba2+ from BaCl2",
-            distractors_zh=[
-                "先加 $\\text{Na}_2\\text{CO}_3$ 再加 $\\text{BaCl}_2$ 可以用后续稀盐酸把过量 $\\text{Ba}^{2+}$ 沉淀除掉",
-                "过滤操作可以在加完稀盐酸之后统一进行以减少实验步骤",
-                "加入过量 $\\text{NaOH}$ 的目的是用来除去溶液中的硫酸根离子 $\\text{SO}_4^{2-}$",
+        salt, en = rng.choice([("氯化钡", "barium chloride"), ("硝酸钡", "barium nitrate")])
+        return _question(
+            (
+                f"氯化钠溶液混有少量氯化钙和硫酸钠。拟先加过量{salt}，再加过量碳酸钠，过滤后用适量稀盐酸除去剩余碳酸钠。哪项评价准确？",
+                f"NaCl solution contains calcium chloride and sodium sulfate. Add excess {en}, then excess sodium carbonate, filter and remove residual carbonate with the required amount of dilute HCl. Evaluate the plan.",
+            ),
+            [
+                (
+                    "顺序合理，碳酸钠还能除去过量的钡离子，未引入新的杂质离子",
+                    "Suitable, carbonate removes excess barium ions and leaves no new impurity ions",
+                ),
+                (
+                    "碳酸钠能除去过量的钡离子，但引入的硝酸根仍会留在溶液中",
+                    "Carbonate removes excess barium but the introduced nitrate remains",
+                ),
+                (
+                    "应先除去钙离子，再加过量钡盐后直接过滤即可",
+                    "Remove calcium first and simply filter after adding excess barium salt",
+                ),
+                (
+                    "应在过滤前加过量稀盐酸以除尽沉淀",
+                    "Add excess dilute HCl before filtration to dissolve all precipitates",
+                ),
             ],
-            distractors_en=[
-                "HCl removes excess Ba2+ later",
-                "Filter after adding HCl instead of before",
-                "NaOH removes SO4^2-",
-            ],
-            misc_codes=("jc_impurity_intro_new_ion", "jc_double_disp_no_driving", "jc_alkali_deterioration_test"),
-            explanation_zh="粗盐除杂铁律：$\\text{Na}_2\\text{CO}_3$ 必须加在 $\\text{BaCl}_2$ 之后才能一并沉淀除尽 $\\text{Ca}^{2+}$ 和多余 $\\text{Ba}^{2+}$；且必须在加稀盐酸前先过滤，否则沉淀会重新溶回盐酸中。",
-            explanation_en="Na2CO3 follows BaCl2 to precipitate both Ca2+ and excess Ba2+, and precipitates must be filtered before adding HCl.",
-            steps_zh=("追踪每一步过量试剂引入的新离子", "确保 $\\text{CO}_3^{2-}$ 处于 $\\text{Ba}^{2+}$ 之后以除尽后者", "过滤必须先于加盐酸中和"),
+            (
+                "钡离子沉淀硫酸根，接着碳酸根同时沉淀钙、钡离子。宜用氯化钡，硝酸钡带来的硝酸根在后续步骤中无法除去。过滤后再处理多余碳酸钠。",
+                "Barium precipitates sulfate. Carbonate then precipitates both calcium and residual barium. Barium chloride works, while barium nitrate leaves nitrate. Filter before treating excess carbonate.",
+            ),
+            ("jc_impurity_intro_new_ion", "jc_flowchart_anchor_miss", "jc_double_disp_no_driving"),
+            (
+                "列出每一步新引入的离子。",
+                "确认下一步能除去过量试剂。",
+                "在加酸前除去可溶于酸的沉淀。",
+            ),
+            answer=0 if salt == "氯化钡" else 1,
         )
-    task = rng.choice([
-        ("$\\text{CO}_2$ 中混有少量 $\\text{CO}$", "通过足量灼热的氧化铜（$\\text{CuO}$）粉末"),
-        ("$\\text{FeSO}_4$ 溶液中混有少量 $\\text{CuSO}_4$", "加入过量铁粉充分反应后过滤"),
-    ])
-    return kc_spec(
-        stem_zh=f"依据除杂铁律“不增（不引新杂质）、不减（不消耗主成分）、易分离”，为达到“除去{task[0]}”的目的，最规范正确的方案是：",
-        stem_en=f"Select the valid purification method for '{task[0]}' (no new impurities, preserve target):",
-        correct_zh=task[1],
-        correct_en="Remove impurity cleanly without consuming host or adding new ions",
-        distractors_zh=[
-            "将混有少量 $\\text{CO}$ 的 $\\text{CO}_2$ 混合气在空气中直接点燃即可除去 $\\text{CO}$",
-            "向含 $\\text{CuSO}_4$ 的 $\\text{FeSO}_4$ 溶液中加入过量 $\\text{NaOH}$ 溶液再过滤",
-            "用浓 $\\text{NaOH}$ 溶液洗气除去 $\\text{CO}_2$ 中的 $\\text{HCl}$ 气体",
+    z, en, idx = rng.choice(
+        [
+            (
+                "硫酸亚铁溶液中的少量硫酸铜",
+                "a little copper(II) sulfate from iron(II) sulfate solution",
+                0,
+            ),
+            (
+                "氢氧化钠溶液中的少量碳酸钠",
+                "a little sodium carbonate from sodium hydroxide solution",
+                1,
+            ),
+        ]
+    )
+    return _question(
+        (
+            f"要除去{z}，又不消耗主要溶质或留下新杂质，应选择哪种方案？",
+            f"How can you remove {en} without consuming the main solute or leaving new impurities?",
+        ),
+        [
+            ("加入过量铁粉，充分反应后过滤", "Add excess iron powder, allow reaction and filter"),
+            ("加入恰好足量的澄清石灰水后过滤", "Add just enough limewater and filter"),
+            ("加入过量氯化钡溶液后过滤", "Add excess barium chloride solution and filter"),
+            ("只用滤纸过滤两次", "Filter twice through paper alone"),
         ],
-        distractors_en=[
-            "Burn trace CO directly inside bulk CO2 gas in air",
-            "Add excess NaOH solution to mixed FeSO4 and CuSO4",
-            "Wash mixed CO2 and HCl gas with concentrated NaOH",
-        ],
-        misc_codes=("jc_impurity_intro_new_ion", "jc_alkali_deterioration_test", "jc_co_vs_co2_limewater"),
-        explanation_zh="除杂三大禁区：①消耗主物质（用 $\\text{NaOH}$ 洗去 $\\text{CO}_2$ 里的 $\\text{HCl}$ 时 $\\text{CO}_2$ 也被吸收）；②引入新杂质（如加锌粉除 $\\text{CuSO}_4$ 引 $\\text{Zn}^{2+}$）；③条件无法发生（大量 $\\text{CO}_2$ 中微量 $\\text{CO}$ 点不着）。",
-        explanation_en="Never consume the host substance or introduce foreign ions; pass CO2(CO) over hot CuO, or Fe powder into FeSO4(CuSO4).",
-        steps_zh=("用“是否把主体物质也反应掉了”排除错误项", "检查反应后是否有未分离的新离子/新气体残留", "确定既转化或沉淀杂质又方便过滤/分离的试剂"),
+        (
+            "铁置换铜后生成硫酸亚铁，过量铁与铜均可过滤。石灰水恰好除去碳酸钠时得到碳酸钙沉淀和氢氧化钠。普通过滤不能除去已溶解的盐。",
+            "Iron displaces copper to form iron(II) sulfate, leaving filterable metals. A measured amount of limewater converts sodium carbonate to calcium carbonate and sodium hydroxide. Paper alone cannot filter dissolved salts.",
+        ),
+        (
+            "jc_impurity_intro_new_ion",
+            "jc_alkali_deterioration_test",
+            "jc_crude_salt_glass_rod_role",
+        ),
+        (
+            "先明确要保留的溶质。",
+            "检查试剂会不会消耗主要成分或生成新杂质。",
+            "确定能否把生成物和多余试剂分离出去。",
+        ),
+        answer=idx,
     )
 
 

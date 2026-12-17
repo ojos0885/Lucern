@@ -35,7 +35,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"purify","charge_q":1,"stage":1}
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 1,
+          "subtitle_zh": "比较絮凝沉降、过滤和吸附的作用。自来水生产还要对水进行消毒，图中的蒸馏是不是水厂必经的步骤？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -73,7 +78,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":1,"stage":2}
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 3,
+          "subtitle_zh": "先看活性炭的作用，再切到絮凝沉降。水变得无色、澄清后，其中的可溶性钙、镁化合物是否一定已除去？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -82,7 +92,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t01",
-      "name_zh": "自制简易净水器（小卵石→石英砂→活性炭→蓬松棉）层级排布与水资源保护实践",
+      "name_zh": "简易净水器的层次、各层作用与水资源保护",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -101,6 +111,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_water_purify_hard_soft",
+        "jc_exp_control_var_missing",
         "jc_pure_mix_elem_comp_mix"
       ],
       "verifier_binding": {
@@ -110,7 +121,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"purify","charge_q":3,"stage":3}
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 2,
+          "subtitle_zh": "从水流经过净水器的先后次序分析。让较大的颗粒先被截留，对后面的细滤层有什么好处？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -119,7 +135,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t02",
-      "name_zh": "过滤操作“一贴二低三靠”规范及滤液仍浑浊的三类故障排查",
+      "name_zh": "过滤操作的要点及滤液仍浑浊的原因",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -139,7 +155,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_water_purify_hard_soft",
-        "jc_lab_apparatus_safety_err"
+        "jc_lab_apparatus_safety_err",
+        "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -147,8 +164,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"purify","charge_q":4,"stage":4}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "filter",
+          "step": 2,
+          "subtitle_zh": "沿液流方向检查玻璃棒、滤纸和漏斗的位置。若滤液仍浑浊，应从哪些地方查找原因？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -157,7 +178,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t02",
-      "name_zh": "硬水与软水的肥皂水鉴别（泡沫/浮渣）及生活中煮沸、实验室蒸馏的软化方法",
+      "name_zh": "用肥皂水区分硬水和软水、煮沸降低部分硬度与蒸馏净水",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -177,7 +198,7 @@
       "misconception_codes": [
         "jc_water_purify_hard_soft",
         "jc_pure_mix_elem_comp_mix",
-        "jc_phys_vs_chem_change"
+        "jc_lab_apparatus_safety_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -186,7 +207,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"hard_soft","charge_q":5,"stage":1}
+        "default_params": {
+          "mode": "hard_soft",
+          "subtitle_zh": "取等体积水样，加等量肥皂水后比较泡沫与浮渣。若要降低部分硬水的硬度，煮沸和过滤有何区别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -195,7 +219,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t02",
-      "name_zh": "净水程度排序（静置<过滤<吸附<蒸馏）与蒸馏加沸石防暴沸及冷凝水“下进上出”",
+      "name_zh": "静置、过滤、吸附和蒸馏的适用对象及沸石和冷凝水的作用",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -224,7 +248,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"purify","charge_q":6,"stage":2}
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 4,
+          "subtitle_zh": "追踪蒸馏时水分子的去向。沸石和冷凝管中的冷却水各起什么作用？难挥发的盐留在何处？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -251,9 +280,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_o2_burn_smoke_vs_fog",
         "jc_o2_combust_vs_support",
-        "jc_lab_apparatus_safety_err"
+        "jc_airtight_check_no_seal",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -261,8 +290,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":2,"stage":3}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "H2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "利用氢气的溶解性和密度选择收集方法。若混有空气，为什么不能直接点燃集气装置中的氢气？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -271,7 +304,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t03",
-      "name_zh": "电解水实验“正氧负氢、体积比 1:2”现象、气体检验与元素守恒推水组成",
+      "name_zh": "由电解水现象和气体检验推断水的元素组成",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -313,7 +346,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":1,"stage":4}
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 1,
+          "subtitle_zh": "先看电源两极标记，再读出两边气体体积。只凭气体多少能否确定名称？还需要怎样的检验证据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -322,7 +359,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t03",
-      "name_zh": "电解水体积比 $V(\\text{H}_2):V(\\text{O}_2)=2:1$ 与质量比 $m(\\text{H}):m(\\text{O})=1:8$ 换算及加 $\\text{Na}_2\\text{SO}_4$ 增强导电性",
+      "name_zh": "电解水时氢气和氧气的体积比、质量比及增强导电性的方法",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -341,6 +378,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_electrolysis_h2_o2_pole",
+        "jc_airtight_check_no_seal",
         "jc_quant_ratio_unit_err"
       ],
       "verifier_binding": {
@@ -350,7 +388,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":3,"stage":1}
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 4,
+          "subtitle_zh": "两种气体的体积比为二比一。对照分子个数和相对分子质量，解释为什么氢、氧两种元素的质量比不同。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -359,7 +401,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t03",
-      "name_zh": "电解水实测氢氧体积比略大于 $2:1$ 的原因（$\\text{O}_2$ 在水中溶解度略大于 $\\text{H}_2$ 且易与电极反应）深度归因",
+      "name_zh": "从气体溶解、电极副反应和装置气密性分析电解水时体积比的偏差",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -378,6 +420,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_electrolysis_h2_o2_pole",
+        "jc_airtight_check_no_seal",
         "jc_quant_ratio_unit_err"
       ],
       "verifier_binding": {
@@ -387,7 +430,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":4,"stage":2}
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 6,
+          "subtitle_zh": "图中取理论体积。若一侧气体更易溶于水或某一处漏气，实际收集到的氢、氧气体积比会怎样偏离？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -425,8 +472,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":8,"pair":3}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 2,
+          "subtitle_zh": "比较水、氢气和氧气。先按组成元素的种类判断单质和化合物，再看哪一种属于氧化物。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -463,8 +514,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":8,"pair":2}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "kmno4",
+          "c1": 2,
+          "c2": 1,
+          "c3": 1,
+          "subtitle_zh": "在高锰酸钾、锰酸钾和二氧化锰中分别数元素种类。为什么只有一种属于氧化物？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -473,7 +530,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t04",
-      "name_zh": "同种元素组成的混合物（如 $\\text{O}_2$ 与 $\\text{O}_3$、金刚石与石墨）与微观示意图物质分类判别",
+      "name_zh": "从氧气与臭氧、金刚石与石墨认识同种元素可组成不同单质",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -493,7 +550,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_pure_mix_elem_comp_mix",
-        "jc_element_vs_atom_macro_micro"
+        "jc_element_vs_atom_macro_micro",
+        "jc_oxide_def_three_elem"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -502,7 +560,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":9,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 8,
+          "subtitle_zh": "氧气和臭氧中的氧原子核电荷相同。若一份气体中同时含有这两种分子，能否将它叫作单质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -511,7 +573,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t05",
-      "name_zh": "化学式的四层含义（宏观物质/元素组成 + 微观一个分子/分子内原子构成）规范表述",
+      "name_zh": "由分子构成的物质的化学式的宏观、微观含义与氯化钠化学式的意义",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -532,7 +594,7 @@
       "misconception_codes": [
         "jc_element_vs_atom_macro_micro",
         "jc_formula_subscript_mix",
-        "jc_atom_vs_molecule_div"
+        "jc_ion_charge_sign_pos"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -541,7 +603,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":11,"pair":3}
+        "default_params": {
+          "mode": "ion",
+          "z": 11,
+          "pair": 1,
+          "subtitle_zh": "从正、负电荷数看氯化钠中两种离子的个数比。写出氯化钠的化学式时，能否把它说成一个分子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -550,7 +617,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t05",
-      "name_zh": "化学符号周围四个位置数字（前计量数、右下角标、右上电荷数、正上方化合价）含义精准解读",
+      "name_zh": "区分化学符号前、右下、右上和正上方数字的含义",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -580,7 +647,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":11,"pair":2}
+        "default_params": {
+          "mode": "cross",
+          "z": 13,
+          "pair": 3,
+          "subtitle_zh": "对照氧化铝中的下标和铝离子的电荷。化学式右下方和离子符号右上方的数字各表示什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -589,7 +661,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t05",
-      "name_zh": "按“只具微观意义”要求用化学用语准确写出指定个数分子/原子/离子（如 $2\\text{H}_2\\text{O}$、$3\\text{Fe}^{2+}$）",
+      "name_zh": "用化学符号表示指定个数的分子、原子和离子",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -607,9 +679,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_formula_subscript_mix",
         "jc_ion_charge_sign_pos",
-        "jc_element_vs_atom_macro_micro"
+        "jc_element_vs_atom_macro_micro",
+        "jc_formula_subscript_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -618,7 +690,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"ion","z":1,"pair":3}
+        "default_params": {
+          "mode": "ion",
+          "z": 20,
+          "pair": 4,
+          "subtitle_zh": "观察一个钙原子对应的两个氯原子。怎样写出两个氯离子的符号，才不会和一个氯分子混淆？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -627,7 +704,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t06",
-      "name_zh": "常见元素与五大原子团化合价口诀记忆及单质中元素化合价恒为 $0$ 规则",
+      "name_zh": "常见元素和原子团的化合价与单质中元素的化合价",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -647,7 +724,7 @@
       "misconception_codes": [
         "jc_valence_sum_nonzero",
         "jc_valence_vs_ion_notation",
-        "jc_ion_charge_sign_pos"
+        "jc_formula_subscript_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -656,7 +733,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":11,"pair":4}
+        "default_params": {
+          "mode": "cross",
+          "z": 20,
+          "pair": 4,
+          "subtitle_zh": "观察氯化钙中钙和氯的化合价。如果分别改为金属钙和氯气，两种单质里元素的化合价是多少？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -685,7 +767,7 @@
       "misconception_codes": [
         "jc_valence_sum_nonzero",
         "jc_valence_vs_ion_notation",
-        "jc_formula_subscript_mix"
+        "jc_ion_charge_sign_pos"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -694,7 +776,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":1,"pair":2}
+        "default_params": {
+          "mode": "cross",
+          "z": 13,
+          "pair": 3,
+          "subtitle_zh": "用氧化铝的化合价代数和检查下标。若将铝换成铁，如何由两种铁氧化物的化学式反推铁的化合价？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -703,7 +790,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t06",
-      "name_zh": "化合价正上方标注（$\\overset{+2}{\\text{Mg}}$、$\\overset{-1}{\\text{Cl}}$）与离子符号右上角标注（$\\text{Mg}^{2+}$、$\\text{Cl}^-$）对比纠错",
+      "name_zh": "区分镁、氯的化合价标注与离子电荷写法",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -722,7 +809,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_valence_vs_ion_notation",
-        "jc_formula_subscript_mix",
+        "jc_ion_charge_sign_pos",
         "jc_valence_sum_nonzero"
       ],
       "verifier_binding": {
@@ -732,7 +819,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":1,"pair":3}
+        "default_params": {
+          "mode": "ion",
+          "z": 12,
+          "pair": 2,
+          "subtitle_zh": "看镁离子右上方的数字和正号。若要标出氧化镁中镁元素的化合价，位置和正号的顺序应怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -741,7 +833,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t07",
-      "name_zh": "已知化合价用最小公倍数/十字交叉法书写二元化合物化学式并约简最简整数比",
+      "name_zh": "根据化合价确定简单离子化合物中正负离子的最简整数比",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -770,7 +862,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":6,"pair":1}
+        "default_params": {
+          "mode": "cross",
+          "z": 12,
+          "pair": 2,
+          "subtitle_zh": "镁和氧的化合价绝对值都为二。交叉确定下标前还需要做哪一步，才能写出最简整数比？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -779,7 +876,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t07",
-      "name_zh": "含原子团化合物（如 $\\text{Ca(OH)}_2$、$\\text{Fe}_2(\\text{SO}_4)_3$、$\\text{(NH}_4)_2\\text{CO}_3$）加括号书写与命名互译",
+      "name_zh": "含原子团化合物的书写与命名（如 $\\ce{Ca(OH)2}$、$\\ce{Fe2(SO4)3}$ 和 $\\ce{(NH4)2CO3}$）",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -808,7 +905,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":6,"pair":2}
+        "default_params": {
+          "mode": "cross",
+          "z": 20,
+          "pair": 4,
+          "subtitle_zh": "用氢氧根整体替换氯离子，电荷数的绝对值不变。若需要两个氢氧根，括号和数字应分别写在哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -817,7 +919,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t07",
-      "name_zh": "同一化合物中同种元素显不同化合价（如 $\\text{NH}_4\\text{NO}_3$ 中 $-3/+5$ 价氮）的分团标价法",
+      "name_zh": "分别计算硝酸铵中两种原子团里氮的化合价",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -846,7 +948,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":2,"pair":3}
+        "default_params": {
+          "mode": "cross",
+          "z": 11,
+          "pair": 1,
+          "subtitle_zh": "先把两种单原子离子看作两个带电整体。换成硝酸铵时，应怎样分别在铵根和硝酸根内求氮的化合价？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -855,7 +962,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t07",
-      "name_zh": "由陌生元素电子层排布推断主化合价并写出氧化物/氯化物/硫酸盐化学式",
+      "name_zh": "根据原子结构推断常见化合价并书写化合物的化学式",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -874,8 +981,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_electron_shell_rule_err",
         "jc_valence_sum_nonzero",
-        "jc_ion_diagram_neutral_mix",
         "jc_formula_subscript_mix"
       ],
       "verifier_binding": {
@@ -885,7 +992,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":17,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 13,
+          "subtitle_zh": "用铝原子的最外层电子数预测它形成的阳离子，再切换到化合价写式，核对铝与氧的个数比。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -894,7 +1005,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t08",
-      "name_zh": "化学式相对分子质量（含括号原子团与结晶水 $\\text{CuSO}_4\\cdot 5\\text{H}_2\\text{O}$）与各元素质量比计算",
+      "name_zh": "从含括号或结晶水的化学式计算相对质量与元素质量比",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -924,7 +1035,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"cross","z":5,"pair":2}
+        "default_params": {
+          "mode": "cross",
+          "z": 13,
+          "pair": 3,
+          "subtitle_zh": "读出一个氧化铝化学式单位中铝与氧的个数比。换算成元素质量比还要分别乘以什么数？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -962,8 +1078,8 @@
       ],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_formula_mass_frac_100",
         "jc_formula_elem_mass_vs_count",
+        "jc_formula_mass_frac_100",
         "jc_formula_mr_add_mul_err"
       ],
       "verifier_binding": {
@@ -972,8 +1088,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":7,"pair":2}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "取一分子水，按氢、氧原子个数和相对原子质量求氧元素的质量分数。换成两分子水，这一比例会改变吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -982,7 +1104,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u04",
       "topic_id": "j_chem.u04.t08",
-      "name_zh": "化肥/补钙剂标签“样品纯度 $=$ 实际含某元素质量分数 $\\div$ 纯净物理论质量分数”与多物质元素含量速比",
+      "name_zh": "杂质不含待测元素时由元素质量分数求样品纯度及标签数据的比较",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1010,8 +1132,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":10,"pair":3}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 25.0,
+          "subtitle_zh": "假设样品中只有氯化钠含氯。先从纯氯化钠算出氯的质量分数，再用样品中氯的质量分数反推纯度。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

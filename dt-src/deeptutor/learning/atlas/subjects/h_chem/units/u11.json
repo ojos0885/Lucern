@@ -28,7 +28,8 @@
       ],
       "misconception_codes": [
         "hc_organic_valence_over",
-        "hc_sigma_pi_count_err"
+        "hc_sigma_pi_count_err",
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -37,7 +38,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"键线式、结构简式与分子式互转及每个碳严格四价（双计2、三计3）校验"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "从苯环到醛基逐个补齐氢原子。碳碳双键和碳氧双键各占碳的几个成键位置？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -67,7 +72,8 @@
       ],
       "misconception_codes": [
         "hc_organic_valence_over",
-        "hc_organic_isomer_count"
+        "hc_organic_isomer_count",
+        "hc_add_vs_sub_mech_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -76,7 +82,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"含 C,H,O,N,X 有机物不饱和度公式 =C+1-(H⁺X-N)/(2) 计算与环/键推断"}
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "用肉桂醛的分子式求不饱和度，再按一个环和若干个双键复核。氧原子是否直接进入计算式？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -85,7 +95,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t01",
-      "name_zh": "IUPAC 有机物系统命名法（最长含官能团主链、位次最小原则与含苯环/官能团命名）",
+      "name_zh": "IUPAC 命名中的主特性基团、母体选择、编号和取代基位次",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -105,8 +115,9 @@
         "h_chem.m8.k2"
       ],
       "misconception_codes": [
+        "hc_organic_isomer_count",
         "hc_organic_valence_over",
-        "hc_organic_isomer_count"
+        "hc_add_vs_sub_mech_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -115,7 +126,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"IUPAC 有机物系统命名法（最长含官能团主链、位次最小原则与含苯环/官能团命名）"}
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "从醛基碳开始给不饱和醛的主链编号，标出双键和苯基的位次。命名时为什么必须保留醛基碳？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -146,7 +161,8 @@
       ],
       "misconception_codes": [
         "hc_organic_isomer_count",
-        "hc_organic_valence_over"
+        "hc_chiral_cis_trans_err",
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -155,7 +171,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"phenol_ester","title_zh":"碳链异构、位置异构与常见官能团类别异构（烯/环烷、醇/醚、醛/酮、羧酸/酯）"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "phenol_ester",
+          "subtitle_zh": "比较乙酸苯酯和苯甲酸甲酯。写出分子式和酯基两侧所连的基团，再解释碱性水解时为何耗碱量不同。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -164,7 +184,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t02",
-      "name_zh": "等效氢对称性法、“基元法（丙基2/丁基4/戊基8）”与“定一移二”系统计数同分异构体",
+      "name_zh": "利用等效氢、烃基种类与取代位置计数同分异构体",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -186,7 +206,7 @@
       "misconception_codes": [
         "hc_organic_isomer_count",
         "hc_chiral_cis_trans_err",
-        "hc_organic_valence_over"
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -195,7 +215,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"等效氢对称性法、“基元法（丙基2/丁基4/戊基8）”与“定一移二”系统计数同分异构体"}
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "phenol_ester",
+          "subtitle_zh": "固定苯环上的一个取代基，再移动另一个。用图中相同字母标明的位置检查是否重复计数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -226,7 +250,8 @@
       ],
       "misconception_codes": [
         "hc_chiral_cis_trans_err",
-        "hc_organic_isomer_count"
+        "hc_organic_isomer_count",
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -235,7 +260,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"顺反异构（双键同端不同基）与手性碳判定（连 4 互异基团的 sp3 碳）"}
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "分别检查双键左端和右端各连着哪两个基团，再判断能否形成顺反异构。对照乳酸的手性碳，比较两类异构的条件。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.chiral_carbon_tetra"
       },
       "template_quality": "dedicated_verified"
     },
@@ -244,7 +275,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t02",
-      "name_zh": "新高考芳香限定条件（遇 $\\text{FeCl}_3$ 显色/银镜/核磁峰比/水解）同分异构体无漏计数",
+      "name_zh": "结合显色、银镜、水解和核磁共振氢谱筛选芳香族异构体",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -267,7 +298,7 @@
       "misconception_codes": [
         "hc_organic_isomer_count",
         "hc_chiral_cis_trans_err",
-        "hc_organic_valence_over"
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -276,7 +307,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"aspirin","title_zh":"新高考芳香限定条件（遇 FeCl₃ 显色/银镜/核磁峰比/水解）同分异构体无漏计数"}
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "aspirin",
+          "subtitle_zh": "先按结构对称性数苯环氢的种类，再结合水解和显色条件筛选候选异构体。有酚酯是否就有游离的酚羟基？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -304,7 +339,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_extract_distill_op_err",
-        "hc_exp_gas_purify_order"
+        "hc_organic_valence_over",
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -312,8 +348,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"有机物重结晶（溶剂选择与趁热过滤）、蒸馏与分液提纯操作规范"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 80,
+          "solute_g": 100.0,
+          "subtitle_zh": "以溶解度受温度影响明显的物质为例。降温后计算析晶量，解释重结晶时为什么要先趁热滤去难溶杂质。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -322,7 +363,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t03",
-      "name_zh": "李比希燃烧法求实验式与质谱（最大质荷比分子离子峰 $M$）定分子式",
+      "name_zh": "由燃烧分析确定实验式，结合质谱中分子离子峰的质荷比和电荷数确定分子式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -341,8 +382,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_organic_valence_over",
         "hc_molar_mass_na_unit",
-        "hc_organic_valence_over"
+        "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -351,7 +393,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"李比希燃烧法求实验式与质谱（最大质荷比分子离子峰 M）定分子式"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "由图中分子式求碳、氢原子比，再推算完全燃烧所得二氧化碳和水的量。质谱如何帮助确认分子式？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -380,7 +426,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_nmr_equiv_h_err",
-        "hc_organic_isomer_count"
+        "hc_organic_isomer_count",
+        "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -389,7 +436,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"红外光谱（定官能团/化学键）、核磁共振氢谱（峰数与面积比定等效氢）联合推结构"}
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "先按对称性给环上的氢分组，再找侧链的氢。若红外光谱显示羰基吸收，还可用哪个信号进一步识别醛基？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -418,7 +469,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_nmr_equiv_h_err",
-        "hc_crystal_type_mp_err"
+        "hc_organic_valence_over",
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -426,8 +478,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"lipid","title_zh":"X 射线衍射测定有机分子键长、键角与三维空间结构（与 MS/IR/1H-NMR 分工联用）"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "subtitle_zh": "平面投影量得的角度等于真实键角吗？比较空间模型与键角读数，说明结构测定为什么需要三维信息。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
       },
       "template_quality": "dedicated_verified"
     },
@@ -436,7 +494,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t04",
-      "name_zh": "烯烃不对称加成马氏规则（氢多加氢）及烯烃被酸性 $\\text{KMnO}_4$ 氧化断双键产物推断",
+      "name_zh": "简单不对称烯烃的亲电加成取向与酸性高锰酸钾氧化断键产物",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -458,7 +516,8 @@
       ],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_organic_valence_over"
+        "hc_organic_valence_over",
+        "hc_sigma_pi_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -467,7 +526,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":4,"temp":110}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 3,
+          "temp": 170,
+          "subtitle_zh": "先看乙烯双键两端是否等价。将一端的一个氢换成甲基，再讨论加入卤化氢时可能的连接方式。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
       "template_quality": "dedicated_verified"
     },
@@ -476,7 +542,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t04",
-      "name_zh": "共轭二烯烃（1,3-丁二烯）1,2-加成与 1,4-加成及顺丁橡胶加聚方程式",
+      "name_zh": "共轭二烯的 1,2-加成、1,4-加成及顺丁橡胶的形成",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -497,7 +563,8 @@
       ],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_organic_valence_over"
+        "hc_organic_valence_over",
+        "hc_sigma_pi_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -506,7 +573,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":1,"temp":130}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 4,
+          "temp": 170,
+          "subtitle_zh": "乙烯只有一处碳碳双键。改看一条含四个碳的共轭二烯链，分别标出 1,2 和 1,4 加成留下的双键。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
       "template_quality": "dedicated_verified"
     },
@@ -537,7 +611,8 @@
       ],
       "misconception_codes": [
         "hc_exp_gas_purify_order",
-        "hc_ch4_planar_isomer_err"
+        "hc_add_vs_sub_mech_err",
+        "hc_sigma_pi_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -545,8 +620,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":2,"temp":150}
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {
+          "gas": "C2H4",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "CaCl2",
+          "tail": "funnel",
+          "subtitle_zh": "先分析图中乙烯的杂质来源，再与电石制乙炔比较。洗液应由杂质和目标气体各自的性质共同决定。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -555,7 +637,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t04",
-      "name_zh": "烃类完全燃烧耗氧量与体积变化（温度 $>100^\\circ\\text{C}$ vs 常温）定量规律",
+      "name_zh": "烃完全燃烧的耗氧量与生成水的物态对气体体积变化的影响",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -576,8 +658,9 @@
         "h_chem.m8.k3"
       ],
       "misconception_codes": [
-        "hc_stp_224_non_gas",
-        "hc_limiting_reagent_miss"
+        "hc_limiting_reagent_miss",
+        "hc_add_vs_sub_mech_err",
+        "hc_stp_224_non_gas"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -585,8 +668,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":3,"temp":30}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 1,
+          "subtitle_zh": "用甲烷燃烧的计量系数检查耗氧量。将水分别按液态和气态处理，气体体积变化怎样不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -595,7 +684,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t05",
-      "name_zh": "苯分子平面正六边形离域大 $\\pi$ 键特征（易取代难加成、不使溴水/$\\text{KMnO}_4$ 褪色）",
+      "name_zh": "苯的平面正六边形结构与离域作用、溴的萃取和化学反应的区别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -619,7 +708,8 @@
       ],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_ch4_planar_isomer_err"
+        "hc_ch4_planar_isomer_err",
+        "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -627,8 +717,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":4,"temp":50}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "phenol_ester",
+          "subtitle_zh": "看单取代苯环上等价的位置。苯环中的键与烯烃的局部双键有何不同？溴转移到有机层能否证明发生加成？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -637,7 +731,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t05",
-      "name_zh": "苯的溴代（液溴+$\\text{FeBr}_3$，非溴水）、硝化（浓硫酸浓硝酸 $50\\text{–}60^\\circ\\text{C}$ 水浴）与催化加氢",
+      "name_zh": "苯的溴代、硝化和催化加氢的反应条件与产物",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -658,6 +752,7 @@
       ],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
+        "hc_extract_distill_op_err",
         "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
@@ -666,8 +761,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":1,"temp":70}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "phenol_ester",
+          "subtitle_zh": "只看图中的苯环，加氢完全时消耗几摩尔氢气？将苯本身的催化加氢与溴代和硝化比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -676,7 +775,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t05",
-      "name_zh": "苯的同系物侧链氧化（直接连苯环碳有 $\\alpha\\text{-H}$ 才氧化为 $-\\text{COOH}$）与邻对位/间位定位初识",
+      "name_zh": "烷基苯侧链氧化为羧基的苄位氢条件及芳环取代定位效应",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -697,7 +796,8 @@
       ],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_oxidant_reductant_swap"
+        "hc_oxidant_reductant_swap",
+        "hc_extract_distill_op_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -705,8 +805,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":2,"temp":90}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "标出与苯环直接相连的侧链碳。只有先确认是烷基侧链，才能用苄位氢的规则分析烷基苯的氧化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -715,7 +819,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t06",
-      "name_zh": "卤代烃极性 $\\text{C-X}$ 键性质与 $\\text{NaOH}$ 水溶液加热水解（取代得醇） 方程式",
+      "name_zh": "卤代烷中的碳卤键与卤代烷在氢氧化钠水溶液中的取代反应",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -734,6 +838,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_haloalkane_sub_elim_swap",
+        "hc_ion_test_order_interfere",
         "hc_organic_valence_over"
       ],
       "verifier_binding": {
@@ -743,7 +848,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":3,"temp":110}
+        "default_params": {
+          "mode": "sn2_sn1",
+          "step": 3,
+          "subtitle_zh": "观察碳溴键断裂与碳氧键形成的顺序。把产物中的溴离子与底物中共价结合的溴区别开来。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -752,7 +861,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t06",
-      "name_zh": "卤代烃 $\\text{NaOH}$ 醇溶液加热消去（得烯烃） 条件（必须有邻碳 $\\beta\\text{-H}$）与双条件辨析",
+      "name_zh": "卤代烷在氢氧化钠醇溶液中的消去反应与邻碳上氢原子的作用",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -772,7 +881,7 @@
       "misconception_codes": [
         "hc_haloalkane_sub_elim_swap",
         "hc_add_vs_sub_mech_err",
-        "hc_organic_valence_over"
+        "hc_ion_test_order_interfere"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -781,7 +890,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":4,"temp":130}
+        "default_params": {
+          "mode": "sn2_sn1",
+          "step": 1,
+          "subtitle_zh": "切换两种卤代烃，找出哪一种在相邻碳上有氢。图中画的是取代路径，若要发生消去，还需要考虑哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -790,7 +903,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t06",
-      "name_zh": "卤代烃中卤素原子检验规范（先 $\\text{NaOH}$ 水解→再加过量稀 $\\text{HNO}_3$ 酸化→最后加 $\\text{AgNO}_3$）",
+      "name_zh": "水解、硝酸酸化后用硝酸银检验卤代烃中的卤素",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -808,6 +921,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ion_test_order_interfere",
         "hc_organic_func_interfere",
         "hc_haloalkane_sub_elim_swap"
       ],
@@ -818,7 +932,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":2,"temp":150}
+        "default_params": {
+          "mode": "sn2_sn1",
+          "step": 4,
+          "subtitle_zh": "水解让溴原子变成溴离子。加硝酸银之前，为什么要用稀硝酸中和过量氢氧化钠并使溶液呈酸性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -827,7 +945,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t06",
-      "name_zh": "卤代烃消去实验除乙醇干扰（先水洗除挥发乙醇再通酸性 $\\text{KMnO}_4$）及多卤代烃合成烯炔",
+      "name_zh": "卤代烃消去实验中乙醇的干扰及多卤代物消去产物的判断",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -846,8 +964,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_organic_func_interfere",
         "hc_haloalkane_sub_elim_swap",
-        "hc_organic_func_interfere"
+        "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -855,8 +974,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":2,"temp":30}
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {
+          "gas": "C2H4",
+          "order": "purify_first",
+          "tube": "long_in",
+          "dryer": "CaCl2",
+          "tail": "funnel",
+          "subtitle_zh": "图中给出乙醇脱水所得气体的除杂方法。若乙烯来自溴乙烷消去，要先用水洗去什么挥发性杂质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -887,7 +1013,8 @@
       ],
       "misconception_codes": [
         "hc_ethanol_ester_bond_err",
-        "hc_intramol_hbond_bp_err"
+        "hc_intramol_hbond_bp_err",
+        "hc_haloalkane_sub_elim_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -896,7 +1023,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":3,"temp":50}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 1,
+          "temp": 140,
+          "subtitle_zh": "标出乙醇分子的碳氧键和氢氧键。分别与钠和卤化氢反应时，醇分子断开的键相同吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -905,7 +1037,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t07",
-      "name_zh": "醇催化氧化规律（伯醇 $2\\alpha\\text{-H}\\to$ 醛、仲醇 $1\\alpha\\text{-H}\\to$ 酮、叔醇 $0\\alpha\\text{-H}$ 不氧化）",
+      "name_zh": "甲醇、其他伯醇、仲醇和叔醇在铜催化氧化条件下的反应差异",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -927,7 +1059,8 @@
       ],
       "misconception_codes": [
         "hc_alcohol_ox_alpha_h_err",
-        "hc_ethanol_ester_bond_err"
+        "hc_ethanol_ester_bond_err",
+        "hc_haloalkane_sub_elim_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -936,7 +1069,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":4,"temp":70}
+        "default_params": {
+          "mode": "sn2_sn1",
+          "step": 4,
+          "subtitle_zh": "对比图中两种取代产物甲醇和叔丁醇，数出连羟基的碳上各有几个氢。哪一种可在铜催化下氧化为醛？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -945,7 +1082,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t07",
-      "name_zh": "乙醇浓硫酸 $170^\\circ\\text{C}$ 消去制乙烯（防 $\\text{SO}_2$ 干扰用 $\\text{NaOH}$ 洗气）vs $140^\\circ\\text{C}$ 成醚",
+      "name_zh": "乙醇在浓硫酸作用下约 140 ℃ 生成乙醚和约 170 ℃ 生成乙烯的区别",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -966,8 +1103,9 @@
         "h_chem.m8.k4"
       ],
       "misconception_codes": [
+        "hc_haloalkane_sub_elim_swap",
         "hc_alcohol_ox_alpha_h_err",
-        "hc_exp_gas_purify_order"
+        "hc_intramol_hbond_bp_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -976,7 +1114,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":1,"temp":90}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 2,
+          "temp": 170,
+          "subtitle_zh": "将温度改为 140 ℃ 后比较两种主产物。哪一条路径形成新的碳碳双键，哪一条需要两个乙醇分子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -985,7 +1128,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t08",
-      "name_zh": "苯酚羟基直接连苯环结构、微溶常温浑浊/$>65^\\circ\\text{C}$ 互溶及酒精洗沾肤规范",
+      "name_zh": "苯酚的结构、溶解度随温度的变化与防护要求",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -1004,6 +1147,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_intramol_hbond_bp_err",
         "hc_phenol_co2_product_err",
         "hc_organic_func_interfere"
       ],
@@ -1014,7 +1158,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"phenol_ester","title_zh":"苯酚羟基直接连苯环结构、微溶常温浑浊/＞65°C 互溶及酒精洗沾肤规范"}
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "phenol_ester",
+          "subtitle_zh": "逆推图中的酚酯可得到苯酚。指出酚羟基的位置。分析苯酚的性质时，不能用接触皮肤或直接闻气味作检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1023,7 +1171,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t08",
-      "name_zh": "苯酚弱酸性排序（$\\text{H}_2\\text{CO}_3>\\text{PhOH}>\\text{HCO}_3^-$）：与 $\\text{NaOH}/\\text{Na}_2\\text{CO}_3$ 反应、不与 $\\text{NaHCO}_3$ 及通 $\\text{CO}_2$ 必得 $\\text{NaHCO}_3$",
+      "name_zh": "碳酸、苯酚与碳酸氢根的酸性比较及向苯酚钠溶液中通入二氧化碳的产物",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1043,6 +1191,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_phenol_co2_product_err",
+        "hc_intramol_hbond_bp_err",
         "hc_weak_elec_dilute_ka"
       ],
       "verifier_binding": {
@@ -1051,8 +1200,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"phenol_ester","title_zh":"苯酚弱酸性排序（H₂CO₃＞PhOH＞HCO₃⁻）：与 NaOH/Na₂CO₃ 反应、不与 NaHCO₃ 及通 CO₂ 必得 NaHCO₃"}
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 8.34,
+          "subtitle_zh": "将苯酚的酸性放到碳酸两级电离之间比较。二氧化碳与水使苯酚钠转化为苯酚时，含碳阴离子主要是哪一种？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1061,7 +1214,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t08",
-      "name_zh": "苯酚与浓溴水邻对位三取代生成白色 2,4,6-三溴苯酚沉淀、$\\text{FeCl}_3$ 显紫色与苯环/羟基相互影响",
+      "name_zh": "苯酚与浓溴水、氯化铁溶液的反应及羟基与苯环的相互影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 11,
@@ -1080,7 +1233,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_phenol_co2_product_err",
-        "hc_add_vs_sub_mech_err"
+        "hc_add_vs_sub_mech_err",
+        "hc_intramol_hbond_bp_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1089,7 +1243,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"phenol_ester","title_zh":"苯酚与浓溴水邻对位三取代生成白色 2,4,6-三溴苯酚沉淀、FeCl₃ 显紫色与苯环/羟基相互影响"}
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "phenol_ester",
+          "subtitle_zh": "在图中找到苯环上的邻位和对位。水解得到的苯酚与浓溴水反应时，这三处各能取代几个氢？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1098,7 +1256,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t09",
-      "name_zh": "多官能团分子最多/一定共面与共线原子数判定（乙烯6平面/苯12平面/乙炔4直线+单键旋转）",
+      "name_zh": "利用局部结构和单键旋转判断原子共面、共线的范围",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1119,6 +1277,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_organic_coplanar_err",
+        "hc_organic_func_interfere",
         "hc_chiral_cis_trans_err"
       ],
       "verifier_binding": {
@@ -1128,7 +1287,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"多官能团分子最多/一定共面与共线原子数判定（乙烯6平面/苯12平面/乙炔4直线+单键旋转）"}
+        "default_params": {
+          "mode": "isomer_nmr",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "分别圈出苯环和双键要求的共面原子。连接两部分的单键若能旋转，哪些原子只能说可能共面？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1137,7 +1302,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t09",
-      "name_zh": "复杂药物/天然产物分子与足量 $\\text{H}_2$（不含羧基酯基）、$\\text{Br}_2$（加成+酚邻对位取代）定量计量",
+      "name_zh": "区分加成与取代，计算多官能团有机物消耗的氢气和溴的量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1157,8 +1322,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_phenol_co2_product_err",
-        "hc_organic_valence_over"
+        "hc_organic_coplanar_err",
+        "hc_organic_func_interfere"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1167,7 +1332,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"phenol_ester","title_zh":"复杂药物/天然产物分子与足量 H₂（不含羧基酯基）、Br₂（加成+酚邻对位取代）定量计量"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "比较苯环、烯键和醛基的加氢计量。若改加溴水，只凭褪色能确定碳碳双键的数目吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1194,8 +1363,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_organic_func_interfere",
         "hc_phenol_co2_product_err",
-        "hc_organic_valence_over"
+        "hc_ethanol_ester_bond_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1204,7 +1374,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"复杂分子与 Na/NaOH/Na₂CO₃/NaHCO₃ 分级计量对比与性质综合辨析"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "aspirin",
+          "subtitle_zh": "在阿司匹林中找游离羧基和酚酯基。分别与碳酸氢钠和过量氢氧化钠充分反应，耗量为何不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1233,6 +1407,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_organic_isomer_count",
+        "hc_haloalkane_sub_elim_swap",
         "hc_phenol_co2_product_err"
       ],
       "verifier_binding": {
@@ -1242,7 +1417,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"phenol_ester","title_zh":"分子式相同之芳香醇、酚、芳香醚同分异构体分类识别与化学鉴别"}
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "phenol_ester",
+          "subtitle_zh": "由酚酯逆推酚的结构。将羟基直接连在苯环上、连在侧链上或改成醚键，哪些性质能帮助鉴别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1251,7 +1430,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u11",
       "topic_id": "h_chem.u11.t10",
-      "name_zh": "利用“烯烃$\\leftrightarrow$卤代烃$\\leftrightarrow$醇”三角互转完成官能团移位与二卤/二元醇引入",
+      "name_zh": "通过烯烃、卤代烃与醇的转化改变官能团的位置和数目",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -1271,6 +1450,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_haloalkane_sub_elim_swap",
+        "hc_organic_func_interfere",
         "hc_alcohol_ox_alpha_h_err"
       ],
       "verifier_binding": {
@@ -1279,8 +1459,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"利用“烯烃≤ftrightarrow卤代烃≤ftrightarrow醇”三角互转完成官能团移位与二卤/二元醇引入"}
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {
+          "mode": "elim_add",
+          "step": 3,
+          "temp": 170,
+          "subtitle_zh": "从乙醇消去得到乙烯。若中间再经过卤代烃，怎样利用加成和取代在碳链上引入羟基？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1308,8 +1493,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_phenol_co2_product_err",
-        "hc_organic_func_interfere"
+        "hc_organic_func_interfere",
+        "hc_haloalkane_sub_elim_swap",
+        "hc_phenol_co2_product_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1318,7 +1504,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"phenol_ester","title_zh":"含酚羟基与醇羟基共存分子的选择性反应调控与除杂分离方案"}
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "phenol_ester",
+          "subtitle_zh": "判断水解后是否形成酚羟基。若产物还混有普通醇，能否利用二者与氢氧化钠溶液反应的差异进行分离？"
+        }
       },
       "template_quality": "dedicated_verified"
     }
