@@ -15,11 +15,7 @@ import {
   Check,
   ChevronDown,
   Maximize2,
-  MessageSquarePlus,
   Minimize2,
-  Palette,
-  Search,
-  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -34,7 +30,6 @@ import { useWorkspaceChoices } from "@/components/workspaces/useWorkspaceChoices
 import { WorkspaceGlyph } from "@/components/sidebar/WorkspaceMenu";
 import { useMenuPopover } from "@/shared/ui/useMenuPopover";
 import Tooltip from "@/shared/ui/Tooltip";
-import { SHORTCUTS, shortcutKeys } from "@/lib/shortcuts";
 import { STUDIO_DOMAINS, studioDomainForPath } from "@/lib/studio-domains";
 import { useLabsExtensionsEnabled, useStudyStyleMode } from "@/lib/study-style";
 import { isDesktopSingleUserMode } from "@/lib/runtime-surface-policy";
@@ -58,16 +53,10 @@ import {
   subscribeStudioTaskStatus,
   subscribeZenMode,
   toggleZenMode,
-  triggerStudioPalette,
 } from "@/lib/studio-chrome";
 
 const LazyWorkspacePopover = dynamic(
   () => import("./StudioHeaderPopovers").then((module) => module.QuickWorkspacePopover),
-  { ssr: false },
-);
-
-const LazyAppearancePopover = dynamic(
-  () => import("./StudioHeaderPopovers").then((module) => module.QuickAppearancePopover),
   { ssr: false },
 );
 
@@ -83,14 +72,6 @@ const LazyFamilyProfileSwitcher = dynamic(
   () =>
     import("@/features/family-profiles/components/FamilyProfileSwitcher").then(
       (module) => module.FamilyProfileSwitcher,
-    ),
-  { ssr: false },
-);
-
-const LazyQuickFeedbackDialog = dynamic(
-  () =>
-    import("@/components/feedback/QuickFeedbackDialog").then(
-      (module) => module.QuickFeedbackDialog,
     ),
   { ssr: false },
 );
@@ -248,10 +229,6 @@ export function StudioWorkspaceHeader() {
     router.push(target);
   }
 
-  const [themeOpen, setThemeOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [activeCompactTool, setActiveCompactTool] = useState<"theme" | null>(null);
   const [scrolledPath, setScrolledPath] = useState(pathname);
   const [scrolled, setScrolled] = useState(false);
   const mainElRef = useRef<HTMLElement | null>(null);
@@ -321,11 +298,6 @@ export function StudioWorkspaceHeader() {
   }, []);
   const wsRef = useMenuPopover<HTMLDivElement>(wsOpen, setWsOpen);
   const subjectRef = useMenuPopover<HTMLDivElement>(subjectOpen, setSubjectOpen);
-  const themeRef = useMenuPopover<HTMLDivElement>(themeOpen, setThemeOpen);
-  const toolsRef = useMenuPopover<HTMLDivElement>(toolsOpen, (open) => {
-    setToolsOpen(open);
-    if (!open) setActiveCompactTool(null);
-  });
 
   const zenMode = useSyncExternalStore(
     subscribeZenMode,
@@ -358,7 +330,6 @@ export function StudioWorkspaceHeader() {
 
   const isChat = pathname === "/chat" || pathname.startsWith("/chat/");
   const exact = located ? located.page.href === pathname : false;
-  const searchHint = shortcutKeys(SHORTCUTS.search).join("");
 
   return (
     <nav
@@ -387,7 +358,6 @@ export function StudioWorkspaceHeader() {
                   aria-haspopup="menu"
                   aria-expanded={wsOpen}
                   onClick={() => {
-                    setThemeOpen(false);
                     setSubjectOpen(false);
                     setWsOpen((open) => !open);
                   }}
@@ -434,7 +404,6 @@ export function StudioWorkspaceHeader() {
                 aria-expanded={subjectOpen}
                 onClick={() => {
                   setWsOpen(false);
-                  setThemeOpen(false);
                   setSubjectOpen((open) => !open);
                 }}
                 className={`dt-studio-header-btn max-w-[160px] border text-[12.5px] ${
@@ -566,55 +535,7 @@ export function StudioWorkspaceHeader() {
         <LazyTopbarSyncStatusPill />
         <LazyFamilyProfileSwitcher />
 
-        <Tooltip
-          label={t("feedback.triggerTooltip", {
-            defaultValue: "快捷反馈（支持上传截图，自动归档至仓库 feedback 分支）",
-          })}
-          side="bottom"
-        >
-          <button
-            data-no-drag="true"
-            type="button"
-            data-testid="studio-feedback-trigger"
-            data-liquid-control="button"
-            aria-label={t("feedback.triggerLabel", { defaultValue: "反馈" })}
-            aria-haspopup="dialog"
-            onClick={() => {
-              setWsOpen(false);
-              setSubjectOpen(false);
-              setThemeOpen(false);
-              setToolsOpen(false);
-              setFeedbackOpen(true);
-            }}
-            className="dt-studio-header-btn shrink-0 whitespace-nowrap border border-border/70 bg-secondary/50 px-2.5 text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
-          >
-            <MessageSquarePlus size={13.5} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-            <span className="hidden whitespace-nowrap sm:inline text-[12px] font-medium">
-              {t("feedback.triggerLabel", { defaultValue: "反馈" })}
-            </span>
-          </button>
-        </Tooltip>
-
-        <Tooltip label={t("navigation.search")} side="bottom" shortcut={SHORTCUTS.search}>
-          <button
-            data-no-drag="true"
-            type="button"
-            data-liquid-control="button"
-            data-shortcut-target="palette"
-            aria-label={t("navigation.search")}
-            aria-haspopup="dialog"
-            onClick={() => triggerStudioPalette("open")}
-            className="dt-studio-header-btn shrink-0 whitespace-nowrap border border-border/70 bg-secondary/50 px-2.5"
-          >
-            <Search size={13.5} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />
-            <span className="dt-caption hidden whitespace-nowrap 2xl:inline">{t("studio.searchShort")}</span>
-            <kbd className="shrink-0 rounded bg-[var(--muted)] px-1 py-0.5 dt-caption font-medium text-[var(--foreground)]">
-              {searchHint}
-            </kbd>
-          </button>
-        </Tooltip>
-
-        {zenMode && (
+        {zenMode ? (
           <Tooltip label={`${t("studio.exitZen")} (${t("Esc")})`} side="bottom">
             <button
               data-no-drag="true"
@@ -635,111 +556,7 @@ export function StudioWorkspaceHeader() {
               </kbd>
             </button>
           </Tooltip>
-        )}
-
-        {/* R73 P3-2: Collapse the ambiance controls into 1 compact menu below xl (or <2xl in Electron frameless mode) to protect the 44px bar & right 144px window controls. */}
-        <div
-          ref={toolsRef}
-          className="relative flex xl:hidden [html[data-desktop-overlay]_&]:flex [html[data-desktop-overlay]_&]:2xl:hidden"
-        >
-          <Tooltip label={t("Studio tools")} side="bottom" suppressed={toolsOpen}>
-            <button
-              data-no-drag="true"
-              type="button"
-              data-testid="studio-tools-compact-trigger"
-              data-liquid-control="icon"
-              aria-label={t("Studio tools")}
-              aria-haspopup="menu"
-              aria-expanded={toolsOpen}
-              onClick={() => {
-                setWsOpen(false);
-                setSubjectOpen(false);
-                setToolsOpen((open) => {
-                  const next = !open;
-                  if (!next) setActiveCompactTool(null);
-                  return next;
-                });
-              }}
-              className="dt-studio-header-btn relative"
-            >
-              <SlidersHorizontal size={14.5} strokeWidth={1.7} aria-hidden="true" />
-            </button>
-          </Tooltip>
-          {toolsOpen && activeCompactTool === null && (
-            <div
-              role="menu"
-              data-no-drag="true"
-              data-testid="studio-tools-compact-menu"
-              className="absolute right-0 top-[calc(100%+6px)] z-50 w-48 rounded-2xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[12.5px] text-[var(--popover-foreground)] shadow-xl"
-            >
-              <button
-                data-no-drag="true"
-                type="button"
-                role="menuitem"
-                onClick={() => setActiveCompactTool("theme")}
-                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--muted)]"
-              >
-                <Palette size={14} aria-hidden="true" />
-                <span>{t("Theme")}</span>
-              </button>
-              <button
-                data-no-drag="true"
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  toggleZenMode();
-                  setToolsOpen(false);
-                }}
-                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--muted)]"
-              >
-                {zenMode ? (
-                  <Minimize2 size={14} aria-hidden="true" />
-                ) : (
-                  <Maximize2 size={14} aria-hidden="true" />
-                )}
-                <span>{zenMode ? t("studio.exitZen") : t("studio.enterZen")}</span>
-              </button>
-            </div>
-          )}
-          {toolsOpen && activeCompactTool === "theme" && (
-            <LazyAppearancePopover
-              onClose={() => {
-                setActiveCompactTool(null);
-                setToolsOpen(false);
-              }}
-            />
-          )}
-        </div>
-
-        <div className="hidden items-center gap-1 xl:flex [html[data-desktop-overlay]_&]:hidden [html[data-desktop-overlay]_&]:2xl:flex">
-        <div ref={themeRef} className="relative">
-          <Tooltip label={t("Theme")} side="bottom" suppressed={themeOpen}>
-            <button
-              data-no-drag="true"
-              type="button"
-              data-liquid-control="icon"
-              aria-label={t("Theme")}
-              aria-haspopup="menu"
-              aria-expanded={themeOpen}
-              onClick={() => {
-                setWsOpen(false);
-                setSubjectOpen(false);
-                setThemeOpen((open) => !open);
-              }}
-              className="dt-studio-header-btn"
-            >
-              <Palette size={15} strokeWidth={1.7} aria-hidden="true" />
-            </button>
-          </Tooltip>
-          {themeOpen && (
-            <LazyAppearancePopover onClose={() => {
-              setThemeOpen(false);
-              themeRef.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus();
-            }} />
-          )}
-        </div>
-
-        {!zenMode && (
+        ) : (
           <Tooltip label={t("studio.enterZen")} side="bottom">
             <button
               data-no-drag="true"
@@ -754,14 +571,7 @@ export function StudioWorkspaceHeader() {
             </button>
           </Tooltip>
         )}
-        </div>
       </div>
-      {feedbackOpen ? (
-        <LazyQuickFeedbackDialog
-          open={feedbackOpen}
-          onClose={() => setFeedbackOpen(false)}
-        />
-      ) : null}
     </nav>
   );
 }

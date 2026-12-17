@@ -49,6 +49,7 @@ import { isImeComposing } from "@/lib/ime";
 import type { SelectedRecord } from "@/lib/notebook-selection-types";
 import type { SelectedHistorySession } from "@/components/chat/HistorySessionPicker";
 import type { SelectedQuestionEntry } from "@/components/chat/QuestionBankPicker";
+import { createComposerDraftSignal } from "@/lib/composer-draft-signal";
 import ChatComposer from "@/components/chat/home/ChatComposer";
 import { useDataSaverMode, useStrictAnswerReview } from "@/components/chat/home/AnswerModeMenu";
 import { useComposerPetEnabled } from "@/components/chat/home/ComposerPet";
@@ -374,6 +375,8 @@ interface KnowledgeBase {
 /*  Helpers                                                           */
 /* ------------------------------------------------------------------ */
 
+
+const EMPTY_SELECTION_AGENTS: Array<{ name: string; kind?: string }> = [];
 
 /* ------------------------------------------------------------------ */
 /*  Chat page                                                         */
@@ -1025,7 +1028,9 @@ export default function ChatWorkspace() {
   useSetupSync(state.messages);
   const hasMessages = state.messages.length > 0;
   const composerPetEnabled = useComposerPetEnabled();
-  const [composerHasDraft, setComposerHasDraft] = useState(false);
+  // Isolate composer draft presence outside ChatWorkspace React state so
+  // typing never re-renders the 500-turn ChatMessageList tree (#3494).
+  const composerDraftSignal = useMemo(() => createComposerDraftSignal(false), []);
   // Opening an offline course is enough to leave first-run mode. Explicit
   // setup and attempts to ask the model still open the full wizard.
   const returningStudent = useHasStudyHistory(requestedWorkspaceId ?? "");
@@ -2352,7 +2357,7 @@ export default function ChatWorkspace() {
         handlePeekCitation(citeObj, async (p?: number) => {
           const destPage = p && p >= 1 ? Math.floor(p) : targetPage;
           if (!matchedId) {
-            window.location.assign(scopedUrl("/learning/reading", sessionStoreId));
+            window.location.assign(scopedUrl("/learning/reading/materials", sessionStoreId));
             return;
           }
           let workspaceId = "";
@@ -2373,7 +2378,7 @@ export default function ChatWorkspace() {
               workspaceId = created.workspace_id;
             }
           } catch {
-            window.location.assign(scopedUrl("/learning/reading", sessionStoreId));
+            window.location.assign(scopedUrl("/learning/reading/materials", sessionStoreId));
             return;
           }
           writeReaderTarget({
@@ -3246,6 +3251,70 @@ export default function ChatWorkspace() {
     setShowSaveModal(false);
   }, []);
 
+  // Stable callbacks for memoized <ChatMessageList> & <TurnStageBar> so parent
+  // updates never needlessly invalidate a 500-turn conversation tree (#3494).
+  const handleOpenConsultation = useCallback(
+    (events: StreamEvent[]) => {
+      const meta = events[0]?.metadata ?? {};
+      const key = String(meta.turn_id || meta.call_id || meta.trace_id || "");
+      if (key) {
+        viewerPanelRef.current?.openSubagentTab(
+          key,
+          String(meta.subagent_name || t("Subagent")),
+          events,
+          true,
+        );
+      }
+    },
+    [t],
+  );
+  const handleRetryUserMessage = useCallback(
+    (text: string) => {
+      if (!text.trim() || state.isStreaming) return;
+      void handleSend(text);
+      shouldAutoScrollRef.current = true;
+    },
+    [handleSend, shouldAutoScrollRef, state.isStreaming],
+  );
+  const handlePedagogyAction = useCallback(
+    (action: { prompt: string; pedagogyTurn?: PedagogyTurnClientConfig }) => {
+      if (!action.prompt.trim() || state.isStreaming) return;
+      void handleSend(action.prompt, {
+        pedagogyTurn: action.pedagogyTurn,
+      });
+      shouldAutoScrollRef.current = true;
+    },
+    [handleSend, shouldAutoScrollRef, state.isStreaming],
+  );
+  const handleChallengeMasteryQuestion = useCallback(
+    (questionId: string) =>
+      handleSend(
+        t(
+          "Please review assessment {{questionId}} against its original source evidence. If it is unsupported, invalidate it and recompute learning state. Do not grant mastery merely because I challenged it.",
+          { questionId },
+        ),
+      ),
+    [handleSend, t],
+  );
+  const handleLoadMessageTrace = useCallback(
+    (messageId: number) =>
+      state.sessionId
+        ? loadMessageTrace(state.sessionId, messageId)
+        : Promise.resolve(),
+    [loadMessageTrace, state.sessionId],
+  );
+  const handleReleaseMessageTrace = useCallback(
+    (messageId: number) => {
+      if (state.sessionId) {
+        releaseMessageTrace(state.sessionId, messageId);
+      }
+    },
+    [releaseMessageTrace, state.sessionId],
+  );
+  const handleRetryStageStep = useCallback(() => {
+    void handleResendMessage();
+  }, [handleResendMessage]);
+
   return (
     <ResourceReuseContext.Provider value={resourceReuse}>
     <QuizFollowupProvider>
@@ -3320,7 +3389,7 @@ export default function ChatWorkspace() {
                   onMouseUp={handleMessagesSelection}
                   onKeyUp={handleMessagesSelection}
                   selectedPassage={selectedPassage}
-                  agents={[]}
+                  agents={EMPTY_SELECTION_AGENTS}
                   onAddPassageToChat={addSelectedPassageToChat}
                   onAskPassage={askAboutSelectedPassage}
                   onDismissPassage={dismissSelectedPassage}
@@ -3340,57 +3409,21 @@ export default function ChatWorkspace() {
                     onRetryTurn={handleRetryTurn}
                     onPreviewAttachment={handlePreviewMessageAttachment}
                     onPeekCitation={handlePeekCitation}
-                    onOpenConsultation={(events) => {
-                      const meta = events[0]?.metadata ?? {};
-                      const key = String(meta.turn_id || meta.call_id || meta.trace_id || "");
-                      if (key) {
-                        viewerPanelRef.current?.openSubagentTab(
-                          key,
-                          String(meta.subagent_name || t("Subagent")),
-                          events,
-                          true,
-                        );
-                      }
-                    }}
+                    onOpenConsultation={handleOpenConsultation}
                     onDeleteTurn={handleDeleteTurn}
                     onDiscardFailedSubmission={discardFailedSubmission}
                     onRetryFailedSubmission={retryFailedSubmission}
-                    onRetryUserMessage={(text) => {
-                      if (!text.trim() || state.isStreaming) return;
-                      void handleSend(text);
-                      shouldAutoScrollRef.current = true;
-                    }}
-                    onPedagogyAction={(action) => {
-                      if (!action.prompt.trim() || state.isStreaming) return;
-                      void handleSend(action.prompt, {
-                        pedagogyTurn: action.pedagogyTurn,
-                      });
-                      shouldAutoScrollRef.current = true;
-                    }}
+                    onRetryUserMessage={handleRetryUserMessage}
+                    onPedagogyAction={handlePedagogyAction}
                     selectedBranches={state.selectedBranches}
                     onEditMessage={editMessage}
                     onSwitchBranch={switchBranch}
                     onSubmitUserReply={submitUserReply}
                     onAnswerMasteryQuestion={answerMasteryQuestion}
                     onSkipMasteryQuestion={skipMasteryQuestion}
-                    onChallengeMasteryQuestion={(questionId) =>
-                      handleSend(
-                        t(
-                          "Please review assessment {{questionId}} against its original source evidence. If it is unsupported, invalidate it and recompute learning state. Do not grant mastery merely because I challenged it.",
-                          { questionId },
-                        ),
-                      )
-                    }
-                    onLoadMessageTrace={(messageId) =>
-                      state.sessionId
-                        ? loadMessageTrace(state.sessionId, messageId)
-                        : Promise.resolve()
-                    }
-                    onReleaseMessageTrace={(messageId) => {
-                      if (state.sessionId) {
-                        releaseMessageTrace(state.sessionId, messageId);
-                      }
-                    }}
+                    onChallengeMasteryQuestion={handleChallengeMasteryQuestion}
+                    onLoadMessageTrace={handleLoadMessageTrace}
+                    onReleaseMessageTrace={handleReleaseMessageTrace}
                     availableKbNames={knowledgeBasesLoaded ? availableKbNames : undefined}
                     kbDisplayNames={knowledgeBasesLoaded ? kbDisplayNames : undefined}
                     threadsByMessageId={threadsByMessageId}
@@ -3412,9 +3445,9 @@ export default function ChatWorkspace() {
                   streaming={state.isStreaming}
                   failed={state.lastTurnFailed}
                   hasStreamingContent={hasStreamingContent}
-                  composerHasDraft={composerHasDraft}
+                  draftSignal={composerDraftSignal}
                   inReadingWorkspace={selectedReadingReferences.length > 0}
-                  onRetryStep={() => handleResendMessage()}
+                  onRetryStep={handleRetryStageStep}
                 />
               ) : null}
               {state.submissionFailed ? (
@@ -3644,7 +3677,7 @@ export default function ChatWorkspace() {
                 inputPlaceholderCompletion={askHint}
                 pet={composerPetEnabled}
                 petActivityPhase={petActivityPhase}
-                onHasContentChange={setComposerHasDraft}
+                draftSignal={composerDraftSignal}
               />
               )}
               {!hasMessages && !sessionLoading && !sessionLoadFailed ? (

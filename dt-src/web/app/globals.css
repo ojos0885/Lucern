@@ -1463,6 +1463,38 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
   background-color: var(--dt-color-citation-mark-wash);
 }
 
+@keyframes dt-semantic-pulse-kf {
+  0% {
+    box-shadow: 0 0 0 0 rgb(var(--dt-semantic-rgb, 122 192 250) / 0.72);
+    opacity: 0.98;
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(var(--dt-semantic-rgb, 122 192 250) / 0.18);
+    opacity: 0.76;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(var(--dt-semantic-rgb, 122 192 250) / 0.45);
+    opacity: 0.94;
+  }
+}
+
+.dt-semantic-pulse {
+  animation: dt-semantic-pulse-kf calc(var(--dt-duration-long) * 3) var(--dt-ease-standard) 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-semantic-pulse {
+    animation: none;
+  }
+}
+
+/* Viewport-aware Aa popover progressive enhancement (Modern Web Guidance) */
+@supports (position-area: block-end) {
+  .dt-aa-popover[data-anchored="true"] {
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
 /* Citation return: the card that started the trip to the reader is ringed when
    the return bar brings the learner back. A static ring on purpose — it has to
    survive `prefers-reduced-motion` unchanged, because it is the only thing

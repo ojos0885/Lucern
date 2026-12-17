@@ -699,6 +699,9 @@ class ResolvedLLMConfig:
     service_name: str | None = None
     linked_provider_id: str | None = None
     selection_origin: str | None = None
+    # Ordered backup model chain resolved from model_catalog (model.fallback_models
+    # followed by services.<service>.fallback_chain).
+    fallback_configs: tuple["ResolvedLLMConfig", ...] = ()
 
 
 @dataclass(slots=True)
@@ -928,12 +931,52 @@ def _choose_resolved_provider(
     return find_by_name("openai") or PROVIDERS[0]
 
 
+def _extract_ordered_fallback_refs(
+    loaded: dict[str, Any],
+    *,
+    service_name: str,
+    active_profile: dict[str, Any] | None,
+    active_model: dict[str, Any] | None,
+) -> list[dict[str, str]]:
+    """Collect ordered, deduplicated backup model refs for the active LLM selection."""
+    primary_pair = (
+        _as_str((active_profile or {}).get("id")),
+        _as_str((active_model or {}).get("id")),
+    )
+    service = loaded.get("services", {}).get(service_name, {})
+    raw_sources = (
+        (active_model or {}).get("fallback_models"),
+        service.get("fallback_chain") if isinstance(service, dict) else None,
+    )
+    ordered: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    if primary_pair[0] and primary_pair[1]:
+        seen.add(primary_pair)
+    for raw_list in raw_sources:
+        if not isinstance(raw_list, list):
+            continue
+        for entry in raw_list:
+            if not isinstance(entry, dict):
+                continue
+            pid = _as_str(entry.get("profile_id"))
+            mid = _as_str(entry.get("model_id"))
+            if not pid or not mid:
+                continue
+            pair = (pid, mid)
+            if pair in seen:
+                continue
+            seen.add(pair)
+            ordered.append({"profile_id": pid, "model_id": mid})
+    return ordered
+
+
 def resolve_llm_runtime_config(
     catalog: dict[str, Any] | None = None,
     *,
     service: ModelCatalogService | None = None,
     llm_selection: dict[str, Any] | LLMSelection | None = None,
     service_name: str = "llm",
+    _resolve_fallbacks: bool = True,
 ) -> ResolvedLLMConfig:
     """Resolve active LLM config with TutorBot-style provider matching.
 
@@ -1050,6 +1093,50 @@ def resolve_llm_runtime_config(
 
     from deeptutor.services.config.provider_links import linked_provider_id
 
+    fallback_configs: list[ResolvedLLMConfig] = []
+    if _resolve_fallbacks and service_name in LLM_SHAPED_SERVICES:
+        allowed_pairs: set[tuple[str, str]] | None = None
+        if service_name == "llm":
+            try:
+                from deeptutor.multi_user.context import get_current_user_or_none
+
+                current_user = get_current_user_or_none()
+            except Exception:
+                current_user = None
+            if current_user is not None and not current_user.is_admin:
+                try:
+                    from deeptutor.multi_user.model_access import allowed_llm_options
+
+                    allowed_pairs = {
+                        (str(opt.get("profile_id") or ""), str(opt.get("model_id") or ""))
+                        for opt in allowed_llm_options().get("options", []) or []
+                        if opt.get("profile_id") and opt.get("model_id")
+                    }
+                except Exception:
+                    allowed_pairs = set()
+
+        for ref in _extract_ordered_fallback_refs(
+            loaded,
+            service_name=service_name,
+            active_profile=profile,
+            active_model=model,
+        ):
+            if allowed_pairs is not None and (ref["profile_id"], ref["model_id"]) not in allowed_pairs:
+                continue
+            try:
+                candidate = resolve_llm_runtime_config(
+                    loaded,
+                    service=catalog_service,
+                    llm_selection=ref,
+                    service_name=service_name,
+                    _resolve_fallbacks=False,
+                )
+            except Exception:
+                continue
+            if not candidate.model or (not candidate.effective_url and candidate.provider_mode != "oauth"):
+                continue
+            fallback_configs.append(candidate)
+
     return ResolvedLLMConfig(
         linked_provider_id=linked_provider_id(profile or {}, model),
         model=resolved_model,
@@ -1072,6 +1159,7 @@ def resolve_llm_runtime_config(
         reasoning_effort=reasoning_effort,
         context_window=context_window,
         capabilities=_model_capabilities(model),
+        fallback_configs=tuple(fallback_configs),
     )
 
 

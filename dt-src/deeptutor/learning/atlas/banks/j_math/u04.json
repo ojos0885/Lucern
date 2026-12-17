@@ -8864,6 +8864,44 @@
               "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
+        },
+        {
+          "step_id": "s_matrix_blank",
+          "step_index": 3,
+          "kc_id": "j_math.u04.t06.s1",
+          "answer_type": "short",
+          "prompt_zh": "按「第 1 行：第二象限坐标符号；第 2 行：第三象限坐标符号」补全符号矩阵（填 $+1$ 或 $-1$）：$\\begin{bmatrix}{{q2x}} & {{q2y}} \\\\ {{q3x}} & {{q3y}}\\end{bmatrix}$",
+          "action_zh": "第二象限横负纵正 $(-1,+1)$，第三象限横纵皆负 $(-1,-1)$。",
+          "why_zh": "先定象限相对原点左右（决定 $x$ 符号）再定上下（决定 $y$ 符号）。",
+          "checker": "",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "\\begin{bmatrix}-1 & 1 \\\\ -1 & -1\\end{bmatrix}",
+          "options": {
+            "q2x": "-1 | 1",
+            "q2y": "1 | -1",
+            "q3x": "-1 | 1",
+            "q3y": "-1 | 1"
+          },
+          "distractor_misconceptions": {},
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "第二象限在 $y$ 轴左侧、$x$ 轴上方。"
+            },
+            {
+              "level": 2,
+              "kind": "text_hint",
+              "prompt_zh": "第三象限在 $y$ 轴左侧、$x$ 轴下方，横纵坐标均为负。"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "符号矩阵：$\\begin{bmatrix}-1 & 1 \\\\ -1 & -1\\end{bmatrix}$。"
+            }
+          ]
         }
       ],
       "final_options": [

@@ -1,19 +1,24 @@
 'use client'
 
-import { useState } from 'react'
 import Markdown from '@/components/common/MarkdownRenderer'
 import { IsomorphicTransferCard } from '../IsomorphicTransferCard'
 import { TargetedMicroRemediationCard } from '../TargetedMicroRemediationCard'
 import { WorkedExampleLadderCard } from '../WorkedExampleLadderCard'
 import Link from 'next/link'
 import { scopedUrl } from '@/lib/workspace-scope'
-import { AlertTriangle, ArrowRight, BookOpen, ChevronDown, GitBranch, Layers, PauseCircle, Sparkles } from 'lucide-react'
+import { AlertTriangle, ArrowRight, BookOpen, ChevronDown, GitBranch, Layers, PauseCircle, Play, Sparkles } from 'lucide-react'
 import { type AppealReason } from '@/lib/practice-api'
+import {
+  buildVideoTimestampJumpHref,
+  formatVideoClock,
+  parseVideoTimestampSectionId,
+} from '@/lib/video-segment-hints'
 import {
   inferClientAssessmentModality,
   type AssessmentModality,
 } from '@/lib/practice-source-clean'
 import { type PracticeTurnState } from './usePracticeTurn'
+import { FeynmanTriggerButton } from '@/features/feynman/FeynmanTriggerButton'
 import dynamic from 'next/dynamic'
 
 const SymPyIsomorphicVariantPanel = dynamic(
@@ -33,14 +38,6 @@ const LazyTasteFeedbackPills = dynamic(
   () =>
     import('@/features/mistake-triage/components/TasteFeedbackPills').then(
       module => module.TasteFeedbackPills,
-    ),
-  { ssr: false },
-)
-
-const LazyWebAiRelayModal = dynamic(
-  () =>
-    import('@/features/mistake-triage/components/WebAiRelayModal').then(
-      module => module.WebAiRelayModal,
     ),
   { ssr: false },
 )
@@ -114,12 +111,22 @@ export function ReviewFeedback({
     (question?.assessment_modality as AssessmentModality | undefined) ??
     inferClientAssessmentModality(entry)
   const isStemSymbolic = effectiveModality === 'stem_symbolic'
-  const [relayOpen, setRelayOpen] = useState(false)
   const resolvedEntryId = entry.id ?? id
-  const parsedLocator =
-    entry.section_id && /^\d+$/.test(entry.section_id.trim())
-      ? Number.parseInt(entry.section_id.trim(), 10)
-      : null
+  const parsedVideoTimestampSec = parseVideoTimestampSectionId(entry.section_id)
+  const rawVideoTimestampHref =
+    parsedVideoTimestampSec !== null
+      ? buildVideoTimestampJumpHref(
+          sourceMaterialHref,
+          entry.material_id,
+          parsedVideoTimestampSec,
+        )
+      : ''
+  const videoTimestampHref = rawVideoTimestampHref
+    ? rawVideoTimestampHref.includes('dt_workspace=')
+      ? rawVideoTimestampHref
+      : scopedUrl(rawVideoTimestampHref, workspaceId)
+    : ''
+  const effectiveSourceHref = videoTimestampHref || sourceMaterialHref
   return (
     <>
       {/* Compact 0-ms deterministic feedback banners (Pyodide counterexample, CBM & misconception hint) */}
@@ -364,13 +371,21 @@ export function ReviewFeedback({
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      {sourceMaterialHref && (
+                      {effectiveSourceHref && (
                         <Link
-                          href={sourceMaterialHref}
+                          href={effectiveSourceHref}
                           className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
                         >
-                          <BookOpen size={11.5} aria-hidden="true" />
-                          <span>{t('closedLoop.leechRereadSourceBtn')}</span>
+                          {parsedVideoTimestampSec !== null ? (
+                            <Play size={11.5} aria-hidden="true" />
+                          ) : (
+                            <BookOpen size={11.5} aria-hidden="true" />
+                          )}
+                          <span>
+                            {parsedVideoTimestampSec !== null
+                              ? `${t('video.jumpBackToMoment')} (${formatVideoClock(parsedVideoTimestampSec)})`
+                              : t('closedLoop.leechRereadSourceBtn')}
+                          </span>
                         </Link>
                       )}
                       <button
@@ -506,20 +521,22 @@ export function ReviewFeedback({
                 {t('Appeal saved — the original answer and verdict are kept.')}
               </p>
             )}
+            {parsedVideoTimestampSec !== null && videoTimestampHref && (
+              <Link
+                href={videoTimestampHref}
+                data-testid="review-video-timestamp-jump"
+                data-timestamp-seconds={parsedVideoTimestampSec}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-primary transition-colors hover:bg-primary/15"
+              >
+                <Play size={12} aria-hidden="true" />
+                <span>{formatVideoClock(parsedVideoTimestampSec)}</span>
+                <span className="font-medium">
+                  · {t('video.jumpBackToMoment')}
+                </span>
+              </Link>
+            )}
 
-            <button
-              type="button"
-              data-testid="review-open-web-ai-relay-btn"
-              onClick={() => setRelayOpen(true)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-            >
-              <Sparkles size={12.5} aria-hidden="true" />
-              <span>
-                {t('v1_1_triage.relay.openTriggerBtn', {
-                  defaultValue: '免 Key 网页 AI 接力',
-                })}
-              </span>
-            </button>
+            <FeynmanTriggerButton testId="review-feynman-rubric-btn" detail={{ conceptTitle: entry.section_title?.trim() || (entry.question ? entry.question.trim().slice(0, 80) : t('feynmanRubric.defaultMistakeConcept')), conceptSummary: reference?.explanation || reference?.correct_answer || '', sourceContext: entry.question ?? '', entryId: Number.isFinite(resolvedEntryId) && resolvedEntryId > 0 ? resolvedEntryId : undefined, kcId: entry.knowledge_point_id || undefined, materialId: entry.material_id || undefined, workspaceId, entrySource: 'mistake_review' }} />
           </div>
 
           <LazyTasteFeedbackPills
@@ -595,20 +612,6 @@ export function ReviewFeedback({
           </div>
         )}
       </div>
-
-      {relayOpen && (
-        <LazyWebAiRelayModal
-          isOpen={relayOpen}
-          onClose={() => setRelayOpen(false)}
-          entryId={Number.isFinite(resolvedEntryId) && resolvedEntryId > 0 ? resolvedEntryId : null}
-          kcId={entry.knowledge_point_id ?? ''}
-          materialId={entry.material_id ?? ''}
-          locator={parsedLocator}
-          question={entry.question ?? ''}
-          userAnswer={answer}
-          workspaceId={workspaceId}
-        />
-      )}
     </>
   )
 }

@@ -143,6 +143,44 @@
               "prompt_zh": "正确结论：{ok}"
             }
           ]
+        },
+        {
+          "step_id": "s_matrix_blank",
+          "step_index": 3,
+          "kc_id": "u_linalg.u02.t01.s1",
+          "answer_type": "short",
+          "prompt_zh": "补全二阶矩阵线性组合 $2\\begin{bmatrix}1 & -2 \\\\ 3 & 0\\end{bmatrix} - \\begin{bmatrix}-1 & 1 \\\\ 2 & 4\\end{bmatrix} = \\begin{bmatrix}{{c11}} & {{c12}} \\\\ {{c21}} & {{c22}}\\end{bmatrix}$：",
+          "action_zh": "按同型矩阵逐元运算：$c_{ij}=2a_{ij}-b_{ij}$，依次填入 $(1,1)=3,(1,2)=-5,(2,1)=4,(2,2)=-4$。",
+          "why_zh": "矩阵数乘须乘到每一个元素，减法须逐元做差并特别留意负号叠加。",
+          "checker": "",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "\\begin{bmatrix}3 & -5 \\\\ 4 & -4\\end{bmatrix}",
+          "options": {
+            "c11": "3 | 1 | 2",
+            "c12": "-5 | -3 | -1",
+            "c21": "4 | 5 | 1",
+            "c22": "-4 | 4 | 0"
+          },
+          "distractor_misconceptions": {},
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先算 $2A$ 的每个元素，再减去 $B$ 对应位置的元素。"
+            },
+            {
+              "level": 2,
+              "kind": "text_hint",
+              "prompt_zh": "检查 $(1,1)$ 处 $2\\times 1 - (-1)=3$，$(1,2)$ 处 $2\\times(-2)-1=-5$。"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "逐元结果：$\\begin{bmatrix}3 & -5 \\\\ 4 & -4\\end{bmatrix}$。"
+            }
+          ]
         }
       ],
       "eedi_choices": [

@@ -4,7 +4,21 @@ import type { SheetSourceJump } from "./types";
 
 import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import type { AnnotationColor, AnnotationItem } from "@/lib/reading-api";
+import {
+  dominantAnnotationColorForPage,
+  emitSemanticJumpColor,
+  resolveNodeSemanticColor,
+  semanticColorAccentStyle,
+} from "@/lib/reading-semantic-colors";
 import {
   AlertTriangle,
   BookOpen,
@@ -42,8 +56,25 @@ import type {
   UserOverridesLayer,
 } from "./types";
 
+export interface SheetSemanticColorContextValue {
+  annotations?: readonly AnnotationItem[];
+  colorByLocator: ReadonlyMap<number, AnnotationColor>;
+  colorByNodeId: ReadonlyMap<string, AnnotationColor>;
+}
+
+const EMPTY_COLOR_MAP: ReadonlyMap<number, AnnotationColor> = new Map();
+const EMPTY_NODE_COLOR_MAP: ReadonlyMap<string, AnnotationColor> = new Map();
+
+export const SheetSemanticColorContext =
+  createContext<SheetSemanticColorContextValue>({
+    annotations: undefined,
+    colorByLocator: EMPTY_COLOR_MAP,
+    colorByNodeId: EMPTY_NODE_COLOR_MAP,
+  });
+
 export interface SheetInteractionContext {
   materialId?: string;
+  annotations?: readonly AnnotationItem[];
   isPrintMode?: boolean;
   isStreaming?: boolean;
   clozeMode: ClozeMode;
@@ -200,12 +231,17 @@ export function SourceAnchorChips({
   anchors,
   onJumpToLocator,
   compact = false,
+  nodeId,
+  semanticColor,
 }: {
   anchors?: SourceAnchor[];
   onJumpToLocator?: SheetSourceJump;
   compact?: boolean;
+  nodeId?: string;
+  semanticColor?: AnnotationColor;
 }) {
   const { t } = useTranslation();
+  const semanticCtx = useContext(SheetSemanticColorContext);
   if (!anchors?.length) return null;
 
   const valid = anchors.filter(
@@ -241,6 +277,18 @@ export function SourceAnchorChips({
       {Array.from(unique, ([key, item]) => {
         const { locator, materialId, bboxNorm } = item;
         const matched = item.groundingType === "verbatim_source" && (item.matchScore ?? 0) >= 0.55;
+        const chipColor: AnnotationColor =
+          semanticColor ??
+          (nodeId ? semanticCtx.colorByNodeId.get(nodeId) : undefined) ??
+          semanticCtx.colorByLocator.get(locator) ??
+          resolveNodeSemanticColor({
+            dominantAnnotationColor: dominantAnnotationColorForPage(
+              semanticCtx.annotations,
+              locator,
+            ),
+            hasMistakes: item.groundingType === "mistake_record",
+          });
+        const accent = semanticColorAccentStyle(chipColor);
         const label = t("knowledgeSheet.jumpToPageTitle", {
           page: locator,
           defaultValue: `跳转到阅读器第 ${locator} 页`,
@@ -258,10 +306,29 @@ export function SourceAnchorChips({
               className={`ks-src-chip${matched ? " is-matched" : ""}${compact ? " is-compact" : ""}`}
               data-jump-page={locator}
               data-source-material={materialId}
+              data-semantic-color={chipColor}
               data-compact-chip={compact ? "true" : undefined}
+              style={{
+                borderColor: accent.chipBorder,
+                backgroundColor: accent.chipBackground,
+              }}
               aria-label={jumpLabel}
-              onClick={() => onJumpToLocator?.(locator, materialId, bboxNorm)}
+              onClick={() => {
+                emitSemanticJumpColor({
+                  materialId,
+                  locator,
+                  color: chipColor,
+                  quote: item.quote,
+                  bboxNorm: bboxNorm ?? null,
+                });
+                onJumpToLocator?.(locator, materialId, bboxNorm);
+              }}
             >
+              <span
+                aria-hidden="true"
+                className="inline-block size-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: accent.dotColor }}
+              />
               {compact && matched ? (
                 <Check size={10} className="ks-src-chip-check" aria-hidden="true" />
               ) : null}
@@ -281,12 +348,29 @@ export function SourceAnchorChips({
 export function SourceLocatorChip({
   locator,
   onJumpToLocator,
+  nodeId,
+  semanticColor,
 }: {
   locator?: number | null;
   onJumpToLocator?: SheetSourceJump;
+  nodeId?: string;
+  semanticColor?: AnnotationColor;
 }) {
   const { t } = useTranslation();
+  const semanticCtx = useContext(SheetSemanticColorContext);
   if (typeof locator !== "number" || locator < 1) return null;
+
+  const chipColor: AnnotationColor =
+    semanticColor ??
+    (nodeId ? semanticCtx.colorByNodeId.get(nodeId) : undefined) ??
+    semanticCtx.colorByLocator.get(locator) ??
+    resolveNodeSemanticColor({
+      dominantAnnotationColor: dominantAnnotationColorForPage(
+        semanticCtx.annotations,
+        locator,
+      ),
+    });
+  const accent = semanticColorAccentStyle(chipColor);
 
   const jumpLabel = t("knowledgeSheet.jumpToPageTitle", {
     page: locator,
@@ -299,9 +383,25 @@ export function SourceLocatorChip({
         type="button"
         className="ks-src-chip"
         data-jump-page={locator}
+        data-semantic-color={chipColor}
+        style={{
+          borderColor: accent.chipBorder,
+          backgroundColor: accent.chipBackground,
+        }}
         aria-label={jumpLabel}
-        onClick={() => onJumpToLocator?.(locator)}
+        onClick={() => {
+          emitSemanticJumpColor({
+            locator,
+            color: chipColor,
+          });
+          onJumpToLocator?.(locator);
+        }}
       >
+        <span
+          aria-hidden="true"
+          className="inline-block size-1.5 shrink-0 rounded-full"
+          style={{ backgroundColor: accent.dotColor }}
+        />
         {`p.${locator}`}
       </button>
     </Tooltip>
@@ -449,6 +549,7 @@ export function RedlinePill({
 export function SmallMultiplesRows({
   slots,
   ctx,
+  nodeId,
   trailingAnchors,
   compactAnchors = false,
   includeLaws = true,
@@ -457,6 +558,7 @@ export function SmallMultiplesRows({
 }: {
   slots?: SmallMultiplesSlots;
   ctx: SheetInteractionContext;
+  nodeId?: string;
   trailingAnchors?: SourceAnchor[];
   compactAnchors?: boolean;
   includeLaws?: boolean;
@@ -526,6 +628,7 @@ export function SmallMultiplesRows({
                 {idx === 0 && itemIdx === 0 && trailingAnchors?.length ? (
                   <SourceAnchorChips
                     compact={compactAnchors}
+                    nodeId={nodeId}
                     anchors={trailingAnchors}
                     onJumpToLocator={ctx.onJumpToLocator}
                   />

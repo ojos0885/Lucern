@@ -85,6 +85,7 @@ export interface PracticeSummary {
   vacation_note?: string
   vacation_suppressed_due_count?: number
   needs_post_vacation_ramp?: boolean
+  fire_saved_reviews_7d?: number
 }
 export interface PracticeRef {
   id: number

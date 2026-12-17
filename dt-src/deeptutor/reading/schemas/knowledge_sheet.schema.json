@@ -115,13 +115,13 @@
         },
         "role": {
           "type": "string",
-          "enum": ["textbook", "slides", "notes", "mistakes"]
+          "enum": ["textbook", "past_exam", "slides", "notes", "mistakes"]
         },
         "authorityWeight": {
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Default authority ordering: textbook(1.0) > slides(0.8) > mistakes(0.75) > notes(0.6)."
+          "description": "Default authority ordering: textbook(1.0) > past_exam(0.9) > slides(0.8) > mistakes(0.75) > notes(0.6)."
         },
         "sourceSha256": {
           "type": "string",

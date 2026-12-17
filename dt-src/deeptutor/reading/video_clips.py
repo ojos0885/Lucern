@@ -67,11 +67,12 @@ def _flashcard(storage, deck_id, block_id):
 
 
 def _save_review(storage, deck_key, block_id, title, source, excerpt):
-    from deeptutor.notes.doc_store import RevisionConflict
     from deeptutor.notes.blocks import walk_blocks
+    from deeptutor.notes.doc_store import RevisionConflict
     from deeptutor.notes.review import page_cards
     from deeptutor.reading.ingestion import _clock
 
+    time_capsule = _clock(source.start_seconds)
     block = {
         "id": block_id,
         "type": "learning",
@@ -83,8 +84,10 @@ def _save_review(storage, deck_key, block_id, title, source, excerpt):
                 {
                     "cards": [
                         {
-                            "front": f"回想《{title}》{_clock(source.start_seconds)} 的内容：讲者说明了什么？",
+                            "front": f"回想《{title}》这一片段的核心内容：讲者说明了什么？",
                             "back": excerpt,
+                            "time_capsule": time_capsule,
+                            "timestamp_seconds": source.start_seconds,
                         }
                     ]
                 },
@@ -116,8 +119,8 @@ def _save_review(storage, deck_key, block_id, title, source, excerpt):
 
 
 def clip_destinations(material_id, revision, first, last, workspace_id, target=None):
-    from deeptutor.notes.doc_store import document_id_for_key, get_co_writer_storage
     from deeptutor.multi_user.learning_access import assert_learning_material
+    from deeptutor.notes.doc_store import document_id_for_key, get_co_writer_storage
     from deeptutor.reading import ReadingCatalogStore, ReadingStore
     from deeptutor.reading.media_jobs import MediaJobService
     from deeptutor.reading.subtitle_timing import transcript_range

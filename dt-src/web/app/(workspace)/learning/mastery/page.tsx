@@ -103,7 +103,8 @@ const AtlasPackManagerDrawer = dynamic(
 );
 
 const StudyResume = dynamic(() => import("@/features/course-study/StudyResume"), { ssr: false });
-type CourseHubFilter = "all" | "active" | "standard" | "custom";
+const LazyCoursesShelf = dynamic(() => import("@/components/courses/CoursesShelf"), { ssr: false });
+type CourseHubFilter = "all" | "active" | "standard" | "custom" | "courses";
 
 function choosePrimaryAtlasTopic(a: MasteryTopic, b: MasteryTopic): MasteryTopic {
   const aProgress = (a.map?.counts?.mastered ?? 0) > 0 || a.session_count > 0 ? 1 : 0;
@@ -163,8 +164,43 @@ function MasteryPathRoute() {
   const [error, setError] = useState<string | null>(null);
 
   const requestedSubject = searchParams.get("subject");
+  const requestedView = searchParams.get("view");
   const [filter, setFilter] = useState<CourseHubFilter>(() =>
-    requestedSubject ? "standard" : "all",
+    requestedView === "courses" ? "courses" : requestedSubject ? "standard" : "all",
+  );
+  const prevRequestedViewRef = useRef<string | null>(requestedView);
+  useEffect(() => {
+    const prev = prevRequestedViewRef.current;
+    prevRequestedViewRef.current = requestedView;
+    if (requestedView === "courses") {
+      setFilter("courses");
+    } else if (prev === "courses" && !requestedView) {
+      setFilter(requestedSubject ? "standard" : "all");
+    }
+  }, [requestedView, requestedSubject]);
+  const selectFilter = useCallback(
+    (next: CourseHubFilter) => {
+      setFilter(next);
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      const currentView = url.searchParams.get("view");
+      if (next === "courses" && currentView !== "courses") {
+        url.searchParams.set("view", "courses");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`,
+        );
+      } else if (next !== "courses" && currentView === "courses") {
+        url.searchParams.delete("view");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`,
+        );
+      }
+    },
+    [],
   );
   const [bootstrapOpen, setBootstrapOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(requestedLearningCreation);
@@ -377,6 +413,10 @@ function MasteryPathRoute() {
     {
       id: "custom",
       label: t("b2b.courseHub.filterCustom", { defaultValue: "自传教材课" }),
+    },
+    {
+      id: "courses",
+      label: t("My courses"),
     },
   ];
 
@@ -659,7 +699,7 @@ function MasteryPathRoute() {
                   data-testid={`course-hub-filter-${item.id}`}
                   aria-checked={checked}
                   tabIndex={checked ? 0 : -1}
-                  onClick={() => setFilter(item.id)}
+                  onClick={() => selectFilter(item.id)}
                   onKeyDown={(event) => {
                     if (
                       !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
@@ -678,7 +718,7 @@ function MasteryPathRoute() {
                             ? (idx + 1) % filters.length
                             : (idx - 1 + filters.length) % filters.length;
                     const nextFilter = filters[nextIdx].id;
-                    setFilter(nextFilter);
+                    selectFilter(nextFilter);
                     filterGroupRef.current
                       ?.querySelector<HTMLButtonElement>(
                         `[data-testid="course-hub-filter-${nextFilter}"]`,
@@ -698,6 +738,12 @@ function MasteryPathRoute() {
           </div>
         </div>
 
+        {filter === "courses" ? (
+          <div className="mt-6" data-testid="course-hub-study-courses">
+            <LazyCoursesShelf />
+          </div>
+        ) : (
+        <>
         {intakeCandidate && intakeKcs.length > 0 ? (
           <QuickIntakeCard
             className="mt-5"
@@ -993,6 +1039,8 @@ function MasteryPathRoute() {
             />
           </div>
         ) : null}
+        </>
+        )}
       </LearningShell>
 
       {packDrawerOpen ? (

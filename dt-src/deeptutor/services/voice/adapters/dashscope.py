@@ -293,7 +293,7 @@ class DashScopeSTTAdapter(BaseSTTAdapter):
             raise VoiceProviderError(f"DashScope STT request error: {exc}") from exc
 
     async def _prepare_wav(self, audio: bytes, filename: str, content_type: str) -> bytes:
-        return await normalize_wav(audio)
+        return await normalize_wav(audio, filename=filename, content_type=content_type)
 
     @staticmethod
     def _websocket_url(base_url: str) -> str:

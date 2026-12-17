@@ -277,6 +277,7 @@ class MaterialManifest:
     toc_source: str = "none"
     printed_page_offset: int | None = None
     kb_id: str | None = None
+    page_labels: tuple[str, ...] = ()
 
     @property
     def needs_vision_ocr_pages(self) -> tuple[int, ...]:
@@ -320,6 +321,8 @@ class MaterialManifest:
             payload["printed_page_offset"] = self.printed_page_offset
         if self.kb_id is not None:
             payload["kb_id"] = self.kb_id
+        if self.page_labels:
+            payload["page_labels"] = list(self.page_labels)
         return payload
 
     @classmethod
@@ -409,6 +412,13 @@ class MaterialManifest:
                 if isinstance(data.get("kb_id"), str) and str(data["kb_id"]).strip()
                 else None
             ),
+            page_labels=tuple(
+                str(label or "").strip()
+                for label in (data.get("page_labels") or ())
+                if isinstance(label, str)
+            )
+            if isinstance(data.get("page_labels"), (list, tuple))
+            else (),
         )
 
 

@@ -12055,6 +12055,42 @@
               "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
+        },
+        {
+          "step_id": "s_matrix_blank",
+          "step_index": 3,
+          "kc_id": "h_math.u02.t08.s1",
+          "answer_type": "short",
+          "prompt_zh": "点 $(x,y)$ 关于原点对称映射为 $(-x,-y)$，补全该中心对称对应的坐标变换矩阵：$\\begin{bmatrix}{{m11}} & 0 \\\\ 0 & {{m22}}\\end{bmatrix}$",
+          "action_zh": "横纵坐标同时取相反数，故对角线两个系数均为 $-1$。",
+          "why_zh": "关于原点对称等价于 $x\\mapsto -x$ 且 $y\\mapsto -y$，不同于仅关于坐标轴对称。",
+          "checker": "",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "\\begin{bmatrix}-1 & 0 \\\\ 0 & -1\\end{bmatrix}",
+          "options": {
+            "m11": "-1 | 1 | 0",
+            "m22": "-1 | 1 | 0"
+          },
+          "distractor_misconceptions": {},
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "原点对称要求横纵坐标同时变号。"
+            },
+            {
+              "level": 2,
+              "kind": "text_hint",
+              "prompt_zh": "$-1\\cdot x = -x$，$-1\\cdot y = -y$。"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "变换矩阵为 $\\begin{bmatrix}-1 & 0 \\\\ 0 & -1\\end{bmatrix}$。"
+            }
+          ]
         }
       ],
       "final_options": [

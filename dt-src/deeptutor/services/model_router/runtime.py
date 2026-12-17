@@ -231,13 +231,41 @@ async def run_routed(
 
         if supports_vision(primary.binding, primary.model):
             return await attempt(primary)
-    from deeptutor.multi_user.context import current_account_id
+    from deeptutor.multi_user.context import current_account_id, get_current_user_or_none
     from deeptutor.multi_user.model_access import allowed_llm_options, apply_allowed_llm_selection
     from deeptutor.services.llm.metrics import current_operation, current_usage
     from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
     from deeptutor.services.model_selection.runtime import resolve_llm_config_for_selection
 
     from .budget import BudgetExceeded
+
+    def _filter_non_admin_fallbacks(cfg):
+        raw_fallbacks = getattr(cfg, "fallback_configs", ()) or ()
+        if not raw_fallbacks or getattr(cfg, "service_name", None) not in {None, "llm"}:
+            return cfg
+        user = get_current_user_or_none()
+        if user is None or user.is_admin:
+            return cfg
+        allowed_pairs = {
+            (str(opt.get("profile_id") or ""), str(opt.get("model_id") or ""))
+            for opt in allowed_llm_options().get("options", []) or []
+            if opt.get("profile_id") and opt.get("model_id")
+        }
+        kept = tuple(
+            fb
+            for fb in raw_fallbacks
+            if (
+                str(getattr(fb, "profile_id", None) or ""),
+                str(getattr(fb, "model_id", None) or ""),
+            )
+            in allowed_pairs
+        )
+        if len(kept) == len(raw_fallbacks):
+            return cfg
+        try:
+            return replace(cfg, fallback_configs=kept)
+        except TypeError:
+            return cfg
 
     owner = current_account_id()
     policy = get_policy()
@@ -248,6 +276,22 @@ async def run_routed(
     )
     if not explicit and getattr(primary, "service_name", None) in {None, "llm"}:
         apply_allowed_llm_selection(selection)
+        primary = _filter_non_admin_fallbacks(primary)
+    if (
+        strategy == Strategy.SINGLE
+        and level < 2
+        and not require_vision
+        and getattr(primary, "fallback_configs", ())
+    ):
+        task = current_call_attribution().get("task_kind") or "chat"
+        primary = apply_model_capability_policy(primary, task_kind=task)
+        tier = task_tier(task)
+        marker = _routing.set(True)
+        try:
+            with call_attribution_scope(tier=tier.value, modality="llm"):
+                return await attempt(primary)
+        finally:
+            _routing.reset(marker)
     if strategy == Strategy.SINGLE and level < 2 and not require_vision:
         task = current_call_attribution().get("task_kind") or "chat"
         primary = apply_model_capability_policy(primary, task_kind=task)
@@ -355,12 +399,27 @@ async def run_routed(
                     dict(profile_id=ref.provider_id, model_id=ref.model_id)
                 )
                 config = resolve_llm_config_for_selection(selection)
-            if level >= 2:
+            from deeptutor.services.llm.config import (
+                preserve_failover_reasoning_effort,
+                requires_medium_reasoning_floor,
+            )
+
+            if (
+                level >= 2
+                and index == 0
+                and not requires_medium_reasoning_floor(config.model)
+                and not getattr(config, "fallback_configs", ())
+            ):
                 supported = supported_reasoning_efforts(config.binding, config.model)
                 effort = next((e for e in ("none", "minimal", "low") if e in supported), None)
                 if effort:
                     config = replace(config, reasoning_effort=effort)
             config = apply_model_capability_policy(config, task_kind=task)
+            if index > 0:
+                config = preserve_failover_reasoning_effort(
+                    getattr(primary, "reasoning_effort", None),
+                    config,
+                )
             if strategy == Strategy.FREE_FAILOVER and index > 0 and prev_ref is not None:
                 _emit_channel_switched(
                     on_channel_switched,

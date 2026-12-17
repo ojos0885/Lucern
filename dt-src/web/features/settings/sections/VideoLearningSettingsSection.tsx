@@ -111,7 +111,7 @@ export default function VideoLearningSettingsPage() {
               description={videoText("settings_shield_desc")}
               control={
                 <Link
-                  href="/learning/video-browser"
+                  href="/learning/reading/materials?view=video&tab=browser"
                   className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
                 >
                   <Compass className="h-3.5 w-3.5 text-[var(--primary)]" />

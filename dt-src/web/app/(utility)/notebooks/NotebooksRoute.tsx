@@ -86,7 +86,7 @@ function NotebookVisit({ courseId, workspaceId }: { courseId: string; workspaceI
   if (scope.status === "loading") {
     return (
       <div role="status" aria-busy="true" className="flex h-full items-center justify-center gap-2 text-muted-foreground">
-        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+        <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
         {t("Loading…")}
       </div>
     );
@@ -108,10 +108,12 @@ function NotebookVisit({ courseId, workspaceId }: { courseId: string; workspaceI
   const kcParam = searchParams.get("kc")?.trim() || null;
 
   let requestedTab: NotebookConsoleInitialSection;
-  if (rawTab === "highlights" || rawTab === "cheatsheets") {
+  if (rawTab === "highlights" || rawTab === "cheatsheets" || rawTab === "annotations" || rawTab === "outcomes") {
     requestedTab = "cheatsheets";
   } else if (rawTab === "mistakes") {
     requestedTab = "mistakes";
+  } else if (rawTab === "journal") {
+    requestedTab = "journal";
   } else if (rawTab === "notebooks") {
     requestedTab = "notebooks";
   } else if (rawTab === "wiki") {

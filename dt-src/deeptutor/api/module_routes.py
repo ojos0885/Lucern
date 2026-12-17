@@ -200,3 +200,9 @@ def mount_module_routes(app: FastAPI, loader: RouterLoader) -> None:
         prefix="/api/formula-anatomy",
         tags=["formula-anatomy"],
     )
+    include(
+        "deeptutor.api.routers.feynman:router",
+        "learning",
+        prefix="/api/feynman",
+        tags=["feynman"],
+    )

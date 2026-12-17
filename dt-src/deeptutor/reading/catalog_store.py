@@ -785,18 +785,35 @@ class ReadingCatalogStore:
             ],
         )
 
-    def find_youtube_material(self, video_id: str, *, allowed_ids: set[str] | None = None) -> MaterialRecord | None:
+    def find_youtube_material(
+        self,
+        video_id: str,
+        *,
+        allowed_ids: set[str] | None = None,
+        material_id: str = "",
+    ) -> MaterialRecord | None:
         with self._connect() as conn:
-            row = self._video_match(conn, video_id, allowed_ids)
+            row = self._video_match(conn, video_id, allowed_ids, material_id=material_id)
         return self._material(row) if row is not None else None
 
     @staticmethod
-    def _video_match(conn: sqlite3.Connection, video_id: str, allowed_ids: set[str] | None) -> sqlite3.Row | None:
+    def _video_match(
+        conn: sqlite3.Connection,
+        video_id: str,
+        allowed_ids: set[str] | None,
+        *,
+        material_id: str = "",
+    ) -> sqlite3.Row | None:
         # Older versions could assign different material IDs to timestamped links.
         # Preserve all aliases and choose the collection actually studied most recently.
         if allowed_ids is not None and not allowed_ids:
             return None
-        params = [video_id]
+        if material_id:
+            match_clause = "(m.youtube_id = ? OR m.material_id = ?)"
+            params: list[object] = [video_id, material_id]
+        else:
+            match_clause = "m.youtube_id = ?"
+            params = [video_id]
         scope = ""
         if allowed_ids is not None:
             scope = "AND m.material_id IN (" + ",".join("?" for _ in allowed_ids) + ")"
@@ -806,7 +823,7 @@ class ReadingCatalogStore:
                FROM reading_materials m
                LEFT JOIN reading_workspace_materials tab USING(material_id)
                LEFT JOIN reading_workspaces w USING(workspace_id)
-               WHERE m.youtube_id = ? {scope}
+               WHERE {match_clause} {scope}
                ORDER BY (tab.last_studied_at > 0) DESC, tab.last_studied_at DESC,
                         (m.status = 'ready') DESC, (w.workspace_id IS NOT NULL) DESC,
                         m.last_opened_at DESC, w.updated_at DESC, m.updated_at DESC,
@@ -815,12 +832,24 @@ class ReadingCatalogStore:
 
     def open_video_collection(self, video_id: str, material_id: str, title: str, *,
                               new_collection: bool = False,
-                              allowed_ids: set[str] | None = None) -> tuple[MaterialRecord, WorkspaceRecord, bool]:
+                              allowed_ids: set[str] | None = None,
+                              source_kind: str = "youtube",
+                              source_url: str = "") -> tuple[MaterialRecord, WorkspaceRecord, bool]:
         """Choose the material and collection together, including concurrent first imports."""
         now = time.time()
+        resolved_kind = source_kind or "youtube"
+        is_bilibili = resolved_kind == "bilibili"
+        default_title = "Bilibili" if is_bilibili else "YouTube"
+        resolved_url = source_url or f"https://youtu.be/{video_id}"
+        initial_status = "ready" if is_bilibili else "queued"
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            match = self._video_match(conn, video_id, allowed_ids)
+            match = self._video_match(
+                conn,
+                video_id,
+                allowed_ids,
+                material_id=material_id if is_bilibili else "",
+            )
             chosen = match["material_id"] if match is not None else material_id
             if allowed_ids is not None and chosen not in allowed_ids:
                 raise PermissionError("This reading material is not assigned to this learning account.")
@@ -829,11 +858,19 @@ class ReadingCatalogStore:
                     """INSERT INTO reading_materials
                        (material_id, content_id, filename, title, source_kind, source_url, mime,
                         render_mode, status, created_at, updated_at, youtube_id)
-                       VALUES (?, ?, ?, ?, 'youtube', ?, 'text/vtt', 'video', 'queued', ?, ?, ?)""",
-                    (chosen, chosen, f"{chosen}.url", title or "YouTube", f"https://youtu.be/{video_id}",
-                     now, now, video_id),
+                       VALUES (?, ?, ?, ?, ?, ?, 'text/vtt', 'video', ?, ?, ?, ?)""",
+                    (chosen, chosen, f"{chosen}.url", title or default_title, resolved_kind, resolved_url,
+                     initial_status, now, now, video_id),
                 )
-            elif match["status"] == "failed" or (match["status"] == "processing" and now - match["updated_at"] > 600):
+            elif is_bilibili and not match["youtube_id"]:
+                conn.execute(
+                    "UPDATE reading_materials SET youtube_id = ?, updated_at = ? WHERE material_id = ?",
+                    (video_id, now, chosen),
+                )
+            elif not is_bilibili and (
+                match["status"] == "failed"
+                or (match["status"] == "processing" and now - match["updated_at"] > 600)
+            ):
                 conn.execute("""UPDATE reading_materials SET status = 'queued', progress = 0,
                                 error_code = '', error_detail = '', updated_at = ? WHERE material_id = ?""",
                              (now, chosen))
@@ -841,7 +878,7 @@ class ReadingCatalogStore:
             resumed = workspace_id is not None
             if not resumed:
                 workspace_id = _new_id("rw")
-                self._insert_workspace(conn, workspace_id, title or (match["title"] if match else "YouTube"),
+                self._insert_workspace(conn, workspace_id, title or (match["title"] if match else default_title),
                                        [chosen], "", "", now)
             conn.execute("""UPDATE reading_workspace_materials SET last_studied_at = ?, opened = 1
                             WHERE workspace_id = ? AND material_id = ?""", (now, workspace_id, chosen))

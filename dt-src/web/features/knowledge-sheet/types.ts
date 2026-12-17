@@ -96,10 +96,16 @@ export interface SourceAnchor {
   bboxNorm?: [number, number, number, number] | null;
 }
 
+export interface SheetSourceJumpOptions {
+  color?: "yellow" | "green" | "blue" | "pink" | "purple";
+  quote?: string;
+}
+
 export type SheetSourceJump = (
   locator: number,
   materialId?: string,
   bboxNorm?: SourceAnchor["bboxNorm"],
+  options?: SheetSourceJumpOptions,
 ) => void;
 export interface FigureCandidateAlternative {
   locator: number;

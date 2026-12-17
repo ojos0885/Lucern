@@ -949,6 +949,8 @@ class LearningProfileUpdate(BaseModel):
     learning_worldview: LearningWorldviewPrefs = Field(default_factory=LearningWorldviewPrefs)
     pedagogy_rhythm: PedagogyRhythmPrefs | None = None
     analogy_feedback: AnalogyFeedbackAction | None = None
+    analogy_subject_id: str = Field(default="", max_length=64)
+    analogy_domain_key: str = Field(default="", max_length=64)
 
 
 def _load_learning_profile_bundle(
@@ -992,6 +994,8 @@ def _save_learning_profile_update(payload: LearningProfileUpdate) -> dict[str, A
     patch.pop("scope", None)
     clear = bool(patch.pop("clear", False))
     analogy_feedback = patch.pop("analogy_feedback", None)
+    analogy_subject_id = str(patch.pop("analogy_subject_id", "") or "").strip()
+    analogy_domain_key = str(patch.pop("analogy_domain_key", "") or "").strip()
 
     if payload.scope == "account":
         if "pedagogy_rhythm" in patch and patch["pedagogy_rhythm"] is None:
@@ -999,7 +1003,11 @@ def _save_learning_profile_update(payload: LearningProfileUpdate) -> dict[str, A
         if patch or analogy_feedback is None:
             update_account_learning_profile(patch)
         if analogy_feedback is not None:
-            record_analogy_feedback(analogy_feedback)
+            record_analogy_feedback(
+                analogy_feedback,
+                subject_id=analogy_subject_id,
+                domain_key=analogy_domain_key,
+            )
     else:
         allowed_workspace_keys = {
             "cognitive_band",
@@ -1027,7 +1035,11 @@ def _save_learning_profile_update(payload: LearningProfileUpdate) -> dict[str, A
             save_workspace_learning_override(WorkspaceLearningOverride.model_validate(current))
         if analogy_feedback is not None:
             # Analogy worldview & telemetry are account-scoped and surfaced in `effective`.
-            record_analogy_feedback(analogy_feedback)
+            record_analogy_feedback(
+                analogy_feedback,
+                subject_id=analogy_subject_id,
+                domain_key=analogy_domain_key,
+            )
 
     return _load_learning_profile_bundle(payload.scope)
 

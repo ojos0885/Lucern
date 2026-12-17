@@ -201,6 +201,7 @@ class GetUnifiedTodayLearningQueueResponseBreakdown(ResponsePayload):
     mastery: int
     practice: int
     sprint: int
+    course_study: int = 0
 
 
 class GetUnifiedTodayLearningQueueResponseItemsItem(ResponsePayload):
@@ -209,7 +210,7 @@ class GetUnifiedTodayLearningQueueResponseItemsItem(ResponsePayload):
     id: str
     kc_id: str
     kc_label: str
-    kind: Literal["practice"] | Literal["mastery"] | Literal["sprint"]
+    kind: Literal["practice"] | Literal["mastery"] | Literal["sprint"] | Literal["course_study"]
     p_mastery: int | float | None
     retrievability: int | float | None
     subtitle: str
@@ -2427,6 +2428,7 @@ class BootstrapPracticeSummary(ResponsePayload):
     vacation_note: str = ""
     vacation_suppressed_due_count: int = 0
     needs_post_vacation_ramp: bool = False
+    fire_saved_reviews_7d: int = 0
     unavailable_workspaces: list[str] = Field(default_factory=list)
 
 

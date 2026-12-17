@@ -495,6 +495,44 @@ def _normalize_model_capabilities(model: dict[str, Any]) -> bool:
     return False
 
 
+def _normalize_fallback_ref_list(raw: Any) -> list[dict[str, str]]:
+    """Normalize an ordered list of ``{"profile_id", "model_id"}`` fallback refs."""
+    if not isinstance(raw, list):
+        return []
+    cleaned: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        profile_id = str(item.get("profile_id") or "").strip()
+        model_id = str(item.get("model_id") or "").strip()
+        if not profile_id or not model_id:
+            continue
+        key = (profile_id, model_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        cleaned.append({"profile_id": profile_id, "model_id": model_id})
+    return cleaned
+
+
+def _normalize_fallback_field(container: dict[str, Any], field_name: str) -> bool:
+    """Normalize an optional fallback list in-place without adding empty noise."""
+    if field_name not in container:
+        return False
+    raw = container.get(field_name)
+    cleaned = _normalize_fallback_ref_list(raw)
+    if cleaned:
+        if raw != cleaned:
+            container[field_name] = cleaned
+            return True
+        return False
+    if raw == []:
+        return False
+    container.pop(field_name, None)
+    return True
+
+
 def _normalize_profile_api_format(profile: dict[str, Any]) -> bool:
     """Settle ``api_format`` and keep ``wire_api`` in step with it.
 
@@ -977,6 +1015,10 @@ class ModelCatalogService:
                             model
                         ):
                             changed = True
+                        if service_name in LLM_SHAPED_SERVICES and _normalize_fallback_field(
+                            model, "fallback_models"
+                        ):
+                            changed = True
                         if service_name == "embedding":
                             # Empty default → test_runner auto-fills from the
                             # actual API response on first connection test.
@@ -1001,6 +1043,10 @@ class ModelCatalogService:
                             model.setdefault("aspect_ratio", "")
                             model.setdefault("duration", "")
                             model.setdefault("resolution", "")
+            if service_name in LLM_SHAPED_SERVICES and _normalize_fallback_field(
+                service, "fallback_chain"
+            ):
+                changed = True
             selectable = [
                 p
                 for p in profiles

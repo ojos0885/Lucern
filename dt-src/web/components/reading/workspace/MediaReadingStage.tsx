@@ -53,14 +53,24 @@ import Tooltip from "@/shared/ui/Tooltip";
 import { browserStorage } from "@/shared/storage";
 import { useReading } from "@/context/ReadingContext";
 import {
+  bilibiliEpisodeUrl,
+  bilibiliVideoIdAndPart,
   youtubeEntryTime,
   youtubeVideoId,
 } from "@/lib/reading-video-sources";
 import {
   getSubtitleCueDetail,
+  getVideoSeries,
+  openVideoStudy,
   type ReadingLibraryMaterial,
   type SubtitleCueDetail,
+  type VideoSeries,
 } from "@/lib/reading-workspace-api";
+import { videoStudyRoute } from "@/lib/learning-routes";
+import {
+  detectVideoHighDensityHints,
+  sanitizeSttText,
+} from "@/lib/video-segment-hints";
 import {
   createTranscriptSearchIndex,
   stepTranscriptMatch,
@@ -91,7 +101,10 @@ import {
 } from "@/lib/video-frame-capture";
 import {
   buildIllustratedArticlePrompt,
+  buildKeyframeFreezeFrameFromDataUrl,
+  fetchKeyframeFreezeFrame,
   fetchVideoKeyframes,
+  resolveKeyframeImageUrl,
   saveCapturedVideoKeyframe,
   type VideoKeyframeItem,
 } from "@/lib/video-keyframes-api";
@@ -160,6 +173,7 @@ export function MediaReadingStage({
   ensureTranscriptRange,
   subtitleEditable = true,
   onSubtitleCueSaved,
+  onNavigateEpisode,
 }: {
   material: ReadingLibraryMaterial;
   title: string;
@@ -177,6 +191,7 @@ export function MediaReadingStage({
   ensureTranscriptRange?: (firstLocator: number, count?: number) => unknown;
   subtitleEditable?: boolean;
   onSubtitleCueSaved?: (saved: SubtitleCueDetail) => void;
+  onNavigateEpisode?: (href: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const videoText = useVideoLearningText();
@@ -213,14 +228,20 @@ export function MediaReadingStage({
   const pendingSeek = useRef<number | null>(null);
   const [reviewOrigin, setReviewOrigin] = useState<number | null>(null);
   const [citationNotice, setCitationNotice] = useState("");
+  const keyframeFetchAbortRef = useRef<AbortController | null>(null);
   const writeQueue = useRef(Promise.resolve());
   const refsLive = useRef(refs);
   refsLive.current = refs;
   const youtubeId = youtubeVideoId(material.source_url);
+  const biliParts = useMemo(
+    () => bilibiliVideoIdAndPart(material.source_url),
+    [material.source_url],
+  );
   const remoteSidecarLecture =
     Boolean(material.source_url) &&
     !youtubeId &&
     (material.source_kind === "bilibili" ||
+      Boolean(biliParts) ||
       material.material_id.startsWith("bili_") ||
       material.material_id.startsWith("lec_"));
   const archived = false;
@@ -233,6 +254,9 @@ export function MediaReadingStage({
   const [followTranscript, setFollowTranscript] = useState(true);
   const [slideKeyframes, setSlideKeyframes] = useState<VideoKeyframeItem[]>([]);
   const [canExtractLocalSlides, setCanExtractLocalSlides] = useState(false);
+  const [highlightedSlideId, setHighlightedSlideId] = useState<string | null>(null);
+  const [topSeries, setTopSeries] = useState<VideoSeries | null>(null);
+  const [switchingEpisodeId, setSwitchingEpisodeId] = useState<string | null>(null);
 
   useEffect(() => {
     if (material.render_mode === "audio") return;
@@ -247,6 +271,28 @@ export function MediaReadingStage({
       .catch(() => {});
     return () => ctrl.abort();
   }, [material.material_id, material.render_mode]);
+
+  useEffect(() => {
+    if (!youtubeId && !biliParts) {
+      setTopSeries(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    const listParam =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("list") || ""
+        : "";
+    void getVideoSeries(material.material_id, listParam, false, ctrl.signal)
+      .then((res) => {
+        if (!ctrl.signal.aborted) {
+          setTopSeries(res);
+        }
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setTopSeries(null);
+      });
+    return () => ctrl.abort();
+  }, [biliParts, material.material_id, youtubeId]);
   const [transcriptQuery, setTranscriptQuery] = useState("");
   const [selectedTranscriptMatch, setSelectedTranscriptMatch] = useState(-1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -1274,7 +1320,10 @@ export function MediaReadingStage({
         scrollTop: scrollStageRef.current?.scrollTop ?? 0,
         scrollLeft: scrollStageRef.current?.scrollLeft ?? 0,
       };
-      if (resumePoint.current === null) {
+      if (
+        resumePoint.current === null &&
+        Math.abs(stateRef.current.time - seconds) >= 1.5
+      ) {
         persist();
         resumePoint.current = stateRef.current.time;
         setReviewOrigin(resumePoint.current);
@@ -1411,13 +1460,142 @@ export function MediaReadingStage({
 
   const officialUrl = youtubeId
     ? `https://youtu.be/${youtubeId}?t=${Math.floor(time)}`
-    : "";
+    : biliParts
+      ? bilibiliEpisodeUrl(biliParts.bvid, biliParts.part)
+      : "";
   const provider = archived
     ? t("Archived video")
     : youtubeId
       ? "YouTube"
-      : t("Native media");
+      : biliParts || material.source_kind === "bilibili"
+        ? "Bilibili"
+        : t("Native media");
   const aiReady = !transcriptUnavailable && !chaptersOnly && effectiveTranscript.length > 0;
+  const highDensityHints = useMemo(
+    () =>
+      transcriptUnavailable || chaptersOnly
+        ? []
+        : detectVideoHighDensityHints(effectiveTranscript, 4, 45),
+    [chaptersOnly, effectiveTranscript, transcriptUnavailable],
+  );
+  const currentEpisodeId = biliParts ? biliParts.episodeId : youtubeId || "";
+  const isBilibiliSeries = Boolean(
+    biliParts ||
+      (topSeries?.id && /^BV/i.test(topSeries.id)) ||
+      material.source_kind === "bilibili",
+  );
+  const switchTopSeriesEpisode = useCallback(
+    async (episodeId: string, position: number, episodeTitle: string) => {
+      if (switchingEpisodeId || episodeId === currentEpisodeId) return;
+      const episodeHref = isBilibiliSeries
+        ? bilibiliEpisodeUrl(
+            biliParts?.bvid || topSeries?.id || episodeId.split("?")[0],
+            position,
+          )
+        : `https://www.youtube.com/watch?v=${episodeId}`;
+      setSwitchingEpisodeId(episodeId);
+      try {
+        const target = await openVideoStudy(episodeHref, episodeTitle);
+        const route = videoStudyRoute(target, 0, undefined, topSeries?.id || "");
+        if (onNavigateEpisode) {
+          onNavigateEpisode(route);
+        } else if (typeof window !== "undefined") {
+          window.location.assign(route);
+        }
+      } catch {
+        // Keep current episode active if switching fails.
+      } finally {
+        setSwitchingEpisodeId(null);
+      }
+    },
+    [
+      biliParts?.bvid,
+      currentEpisodeId,
+      isBilibiliSeries,
+      onNavigateEpisode,
+      switchingEpisodeId,
+      topSeries?.id,
+    ],
+  );
+
+  const findSlideIdForTime = useCallback(
+    (seconds: number): string | null => {
+      if (!slideKeyframes.length) return null;
+      let best = slideKeyframes[0];
+      let bestDist = Math.abs(slideKeyframes[0].timestamp - seconds);
+      for (let i = 0; i < slideKeyframes.length; i += 1) {
+        const cur = slideKeyframes[i];
+        const nextTs = slideKeyframes[i + 1]?.timestamp ?? Infinity;
+        if (seconds >= cur.timestamp - 1 && seconds < nextTs - 0.5) {
+          return cur.id;
+        }
+        const d = Math.abs(cur.timestamp - seconds);
+        if (d < bestDist) {
+          best = cur;
+          bestDist = d;
+        }
+      }
+      return best.id;
+    },
+    [slideKeyframes],
+  );
+
+  useEffect(() => {
+    return () => {
+      keyframeFetchAbortRef.current?.abort();
+      keyframeFetchAbortRef.current = null;
+    };
+  }, []);
+
+  const handleAskSlideWithKeyframe = useCallback(
+    (item: VideoKeyframeItem) => {
+      seekHere(item.timestamp, item.locator);
+      setHighlightedSlideId(item.id);
+      const safeCaption = sanitizeSttText(item.caption);
+      const resolvedUrl = resolveKeyframeImageUrl(item.image_url);
+      const quote = safeCaption
+        ? `[${item.time_label}] ${safeCaption}`
+        : `[${item.time_label}]`;
+      window.dispatchEvent(
+        new CustomEvent(READER_ASK_EVENT, {
+          detail: {
+            quote,
+            locator: item.locator,
+            unit: "segment",
+            prefillOnly: true,
+            ...(resolvedUrl ? { keyframeUrl: resolvedUrl } : {}),
+          },
+        }),
+      );
+      keyframeFetchAbortRef.current?.abort();
+      keyframeFetchAbortRef.current = null;
+      if (!resolvedUrl) return;
+      if (resolvedUrl.startsWith("data:image/")) {
+        const frame = buildKeyframeFreezeFrameFromDataUrl(
+          resolvedUrl,
+          item.timestamp,
+          item.time_label,
+        );
+        if (frame) {
+          window.dispatchEvent(
+            new CustomEvent(VIDEO_FREEZE_FRAME_EVENT, { detail: frame }),
+          );
+        }
+        return;
+      }
+      const controller = new AbortController();
+      keyframeFetchAbortRef.current = controller;
+      void fetchKeyframeFreezeFrame(item, controller.signal)
+        .then((frame) => {
+          if (controller.signal.aborted || !frame) return;
+          window.dispatchEvent(
+            new CustomEvent(VIDEO_FREEZE_FRAME_EVENT, { detail: frame }),
+          );
+        })
+        .catch(() => {});
+    },
+    [seekHere],
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -1516,6 +1694,51 @@ export function MediaReadingStage({
         </div>
       </div>
 
+      {/* Top Multi-P / Course Episode Switcher (Bilibili ?p=N & YouTube playlists) */}
+      {Array.isArray(topSeries?.items) && topSeries.items.length > 1 && (
+        <div
+          data-testid="video-series-top-switcher"
+          className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border/50 bg-card/70 px-3 py-1.5 dt-caption"
+        >
+          <span className="shrink-0 font-semibold text-[var(--muted-foreground)]">
+            {isBilibiliSeries
+              ? t("video.multiPartBadge", { count: topSeries.items.length })
+              : t("video.seriesEpisodesBadge", { count: topSeries.items.length })}
+          </span>
+          <div className="flex items-center gap-1">
+            {topSeries.items.map((row) => {
+              const isActive =
+                row.id === currentEpisodeId ||
+                (isBilibiliSeries && biliParts?.part === row.position);
+              return (
+                <Tooltip key={`${row.position}-${row.id}`} label={row.title}>
+                  <button
+                    type="button"
+                    data-testid={`video-series-ep-${row.position}`}
+                    aria-label={`${isBilibiliSeries ? `P${row.position}` : `#${row.position}`} ${row.title}`}
+                    aria-current={isActive ? "true" : undefined}
+                    disabled={!row.available || Boolean(switchingEpisodeId) || isActive}
+                    onClick={() =>
+                      void switchTopSeriesEpisode(row.id, row.position, row.title)
+                    }
+                    className={`inline-flex max-w-[180px] shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs transition ${
+                      isActive
+                        ? "border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] font-semibold text-[var(--primary)]"
+                        : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-primary/50 hover:bg-[var(--muted)] disabled:opacity-50"
+                    }`}
+                  >
+                    <span className="shrink-0 font-mono text-xs tabular-nums">
+                      {isBilibiliSeries ? `P${row.position}` : `#${row.position}`}
+                    </span>
+                    <span className="truncate">{row.title}</span>
+                  </button>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Anchored Sticky Player + High-Frequency Study Bar */}
       <div className="shrink-0 border-b border-border/65 bg-background/95 px-3 pb-2.5 pt-2.5 lg:px-5">
         <div className="mx-auto max-w-[min(1280px,100%)] space-y-2">
@@ -1595,7 +1818,7 @@ export function MediaReadingStage({
                 {material.source_url && (
                   <div className="flex items-center gap-2">
                     <Link
-                      href={`/learning/watching?tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`}
+                      href={`/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`}
                       className="inline-flex min-h-8 items-center rounded-lg bg-[var(--primary)] px-3 py-1 text-xs font-medium text-[var(--primary-foreground)] hover:opacity-90"
                     >
                       {t("Continue in Learning Browser")}
@@ -1701,6 +1924,43 @@ export function MediaReadingStage({
                 className="group mx-auto flex h-3 w-full max-w-[240px] cursor-ns-resize touch-none items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
               >
                 <span className="h-1 w-12 rounded-full bg-border/85 transition-colors group-hover:bg-[var(--primary)] group-active:bg-[var(--primary)]" />
+              </div>
+            )}
+
+            {/* Non-interruptive High-Density Segment Light Hints (zero STT gibberish) */}
+            {highDensityHints.length > 0 && (
+              <div
+                data-testid="video-high-density-hints"
+                className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border/55 bg-muted/35 px-2.5 py-1 dt-caption"
+              >
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
+                  <Sparkles size={11} className="text-[var(--primary)]" aria-hidden="true" />
+                  <span>{t("video.highDensityHintsLabel")}</span>
+                </span>
+                {highDensityHints.map((hint) => (
+                  <Tooltip
+                    key={`${hint.locator}-${hint.timestampSeconds}`}
+                    label={`${hint.timeLabel} · ${hint.label}`}
+                  >
+                    <button
+                      type="button"
+                      data-testid="video-high-density-hint"
+                      data-timestamp-seconds={hint.timestampSeconds}
+                      aria-label={`${hint.timeLabel} ${hint.label}`}
+                      onClick={() => seekHere(hint.timestampSeconds, hint.locator)}
+                      className="inline-flex max-w-[210px] items-center gap-1 rounded-full border border-border/75 bg-[var(--card)] px-2 py-0.5 text-xs text-[var(--foreground)] transition hover:border-primary/50 hover:text-[var(--primary)]"
+                    >
+                      <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-[var(--primary)]">
+                        {hint.timeLabel}
+                      </span>
+                      <span className="truncate">
+                        {hint.reason === "formula"
+                          ? t("video.highDensityFormulaTag")
+                          : t("video.highDensityConceptTag")}
+                      </span>
+                    </button>
+                  </Tooltip>
+                ))}
               </div>
             )}
 
@@ -2364,35 +2624,27 @@ export function MediaReadingStage({
                 items={slideKeyframes}
                 activeTime={time}
                 canCaptureLive={!archived && !youtubeId}
+                notes={allVideoNotes}
+                highlightedSlideId={highlightedSlideId}
+                onHighlightSlideChange={setHighlightedSlideId}
                 onItemsUpdated={(items, canLocal) => {
                   setSlideKeyframes(items);
                   setCanExtractLocalSlides(canLocal);
                 }}
                 onSeek={(seconds, loc) => seekHere(seconds, loc)}
                 onCaptureCurrent={handleCaptureCurrentSlide}
-                onAskSlide={(item) => {
-                  seekHere(item.timestamp, item.locator);
-                  window.dispatchEvent(
-                    new CustomEvent(READER_ASK_EVENT, {
-                      detail: {
-                        quote: item.caption || `[${item.time_label}]`,
-                        locator: item.locator,
-                        unit: "segment",
-                      },
-                    }),
-                  );
-                }}
+                onAskSlide={handleAskSlideWithKeyframe}
               />
             </div>
           )}
 
           {/* Tab 2: Course Playlist & Subtitle / Whisper Tools */}
           {activeTab === "sources" && (<div role="tabpanel" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3.5">
-            {youtubeId ? (
+            {youtubeId || biliParts ? (
               <VideoCourseTools
                 key={material.material_id + ":" + effectiveRevision}
                 id={material.material_id}
-                video={youtubeId}
+                video={biliParts ? biliParts.episodeId : youtubeId!}
                 revision={effectiveRevision}
                 time={time}
                 locator={activeLocator}
@@ -2451,20 +2703,30 @@ export function MediaReadingStage({
                   {allVideoNotes.map((annotation) => {
                     const noteSec =
                       timeFromSourceHref(annotation.source_anchor) ?? 0;
+                    const matchedSlideId = findSlideIdForTime(noteSec);
+                    const isSyncedWithSlide = Boolean(
+                      highlightedSlideId && matchedSlideId === highlightedSlideId,
+                    );
                     return (
                       <li
                         key={annotation.annotation_id}
-                        className="flex items-start gap-3 px-3 py-2.5"
+                        data-note-linked-highlight={isSyncedWithSlide ? "true" : undefined}
+                        className={`flex items-start gap-3 px-3 py-2.5 transition-colors ${
+                          isSyncedWithSlide ? "bg-primary/10" : ""
+                        }`}
                       >
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            if (matchedSlideId) {
+                              setHighlightedSlideId(matchedSlideId);
+                            }
                             review(
                               noteSec,
                               annotation.material_revision,
                               annotation.locator,
-                            )
-                          }
+                            );
+                          }}
                           className="mt-0.5 shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 dt-caption font-semibold tabular-nums text-[var(--primary)] hover:bg-primary/15"
                         >
                           {formatMediaTime(noteSec)}

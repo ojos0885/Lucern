@@ -1,5 +1,5 @@
 short_description: "在回答中内嵌可交互图解卡片（与文字同框，支持固定右侧画布与调参追问）。"
-when_to_use: "读过 visualize_guide 后提交紧凑图解（HTML 约 80–160 行，必含重置按钮与双参 window.sendPrompt(问题,{参数:值})）；纯文字概念题勿滥画。"
+when_to_use: "读过 visualize_guide 后提交图解：立体几何/解析几何/力学斜面滑轮/电磁洛伦兹/光路/电路优先调 visualize_guide(kind=\"geometry\") 传 10 行主板 JSON（SymPy 确定性验算、零浪费推理预算）；其余交互实验再写紧凑 HTML（约 80–160 行，含重置与双参 window.sendPrompt）；纯文字概念题勿滥画。"
 input_format: "{\"title\":\"标题\",\"visualizer\":\"html\",\"loading_messages\":[\"构建中...\"],\"description\":\"导览\",\"alt_text\":\"说明\",\"payload\":\"...\"}"
 guideline: "先简短引入再嵌图，完成后 1–2 句自然引导调参，不在正文复述代码。"
 phase: "action"

@@ -52,6 +52,8 @@ const SECTION_LOADERS: Record<string, () => Promise<unknown>> = {
     import("@/features/settings/sections/CapabilitiesSettingsSection"),
   starters: () =>
     import("@/features/settings/sections/StartersSettingsSection"),
+  progress: () =>
+    import("@/features/settings/sections/LearningProgressSettingsSection"),
   attachments: () =>
     import("@/features/settings/sections/AttachmentsSettingsSection"),
   archive: () =>
@@ -152,6 +154,10 @@ const Starters = dynamic(
   () => import("@/features/settings/sections/StartersSettingsSection"),
   { loading },
 );
+const Progress = dynamic(
+  () => import("@/features/settings/sections/LearningProgressSettingsSection"),
+  { loading },
+);
 const Attachments = dynamic(
   () => import("@/features/settings/sections/AttachmentsSettingsSection"),
   { loading },
@@ -194,6 +200,7 @@ const PAGES: Record<string, React.ComponentType> = {
   tools: Tools,
   capabilities: Capabilities,
   starters: Starters,
+  progress: Progress,
   attachments: Attachments,
 };
 export default function SettingsPageContent({ section }: { section: string }) {
@@ -230,8 +237,16 @@ export default function SettingsPageContent({ section }: { section: string }) {
       });
       return;
     }
+    const currentHash = window.location.hash;
+    if (section === "appearance" || section === "theme") {
+      const targetHash = currentHash || "#appearance";
+      router.replace(`/settings/general${window.location.search}${targetHash}`, {
+        scroll: false,
+      });
+      return;
+    }
     if (key !== section)
-      router.replace(settingsAnchorHref(key) + window.location.search, {
+      router.replace(`${settingsAnchorHref(key)}${window.location.search}${currentHash}`, {
         scroll: false,
       });
   }, [key, section, router]);
@@ -239,7 +254,7 @@ export default function SettingsPageContent({ section }: { section: string }) {
   // Pre-warm core personal & model sections on idle to eliminate skeleton flashes
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      for (const warmKey of ["general", "appearance", "llm"]) {
+      for (const warmKey of ["general", "llm"]) {
         preloadSettingsSection(warmKey);
       }
     }, 140);

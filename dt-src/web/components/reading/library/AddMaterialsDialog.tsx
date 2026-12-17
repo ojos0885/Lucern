@@ -374,7 +374,7 @@ export function AddMaterialsDialog({
       if (videoOnly && effectiveItems.length === 1 && single.url) {
         if (single.videoMode === "browser" || !youtubeVideoId(single.url)) {
           onDone({
-            videoRoute: `/learning/video-browser?url=${encodeURIComponent(single.url)}&sidecar=1`,
+            videoRoute: `/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(single.url)}&sidecar=1`,
           });
           return;
         }
@@ -675,7 +675,7 @@ export function AddMaterialsDialog({
                       data-testid={`add-video-site-${site.id}`}
                       onClick={() =>
                         onDone({
-                          videoRoute: `/learning/video-browser?url=${encodeURIComponent(site.url)}&sidecar=1`,
+                          videoRoute: `/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(site.url)}&sidecar=1`,
                         })
                       }
                       className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
@@ -721,7 +721,7 @@ export function AddMaterialsDialog({
 
           {videoOnly ? (
             desktopBrowserCapable ? (
-              <Link href="/learning/video-browser" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
+              <Link href="/learning/reading/materials?view=video&tab=browser" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
                 <Link2 size={16} aria-hidden="true" />{videoText("browser_title")}
               </Link>
             ) : null

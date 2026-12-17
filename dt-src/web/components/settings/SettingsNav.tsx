@@ -7,7 +7,7 @@ import { ChevronDown, Search, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { preloadSettingsSection } from './SettingsPageContent'
 import { useSettingsAccess } from '@/features/settings/navigation/SettingsAccessProvider'
-import { settingsAnchorHref, type Lang } from '@/features/settings/navigation/settings-nav'
+import { resolveSettingsKey, settingsAnchorHref, type Lang } from '@/features/settings/navigation/settings-nav'
 import {
   SETTINGS_PAGE_GROUPS,
   settingsPageFamily,
@@ -20,8 +20,9 @@ const ESSENTIAL_SETTINGS_ORDER = [
   'general',
   'llm',
   'voice',
-  'knowledge',
-  'sync',
+  'starters',
+  'workspace',
+  'network',
   'data-migration',
   'about',
 ] as const
@@ -36,8 +37,15 @@ export default function SettingsNav({ onNavigate }: { onNavigate?: () => void })
   const pages = visibleSettingsPages(access)
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase()
-  const currentKey = pathname.split('/')[2] || 'general'
+  const currentKey = resolveSettingsKey(pathname.split('/')[2] || 'general')
   const currentFamily = settingsPageFamily(currentKey)
+  const activeInAdvanced = !currentFamily.some(k => ESSENTIAL_SETTINGS_KEYS.has(k))
+  const [advancedOpenOverride, setAdvancedOpenOverride] = useState<{
+    key: string
+    open: boolean
+  } | null>(null)
+  const isAdvancedOpen =
+    advancedOpenOverride?.key === currentKey ? advancedOpenOverride.open : activeInAdvanced
   const matches = pages.filter(page =>
     [
       page.label.en,
@@ -48,27 +56,39 @@ export default function SettingsNav({ onNavigate }: { onNavigate?: () => void })
       tr(page.blurb),
       tr(settingsPageLabel(page.key, page.label)),
       page.key,
-      page.key === 'llm' ? 'ollama lmstudio local api key model provider embedding routing usage 模型 服务商 密钥 本地算力 推理 嵌入 路由 用量' : '',
+      page.key === 'llm' ? 'ollama lmstudio local api key model provider embedding routing usage search 模型 服务商 密钥 本地算力 推理 嵌入 路由 用量 搜索' : '',
+      page.key === 'starters'
+        ? 'learning preferences starters progress learner guardian 学习偏好 起始建议 进度 档案 监护'
+        : '',
+      page.key === 'progress'
+        ? 'progress report mastery streak study hours 学习进度 掌握度 时长 复习统计'
+        : '',
+      page.key === 'workspace'
+        ? 'workspace folder storage root materials sync 工作区 资料 根目录 存储 迁移'
+        : '',
+      page.key === 'network'
+        ? 'network proxy gateway subscription node 网络 代理 节点 订阅 网关'
+        : '',
       page.key === 'voice'
-        ? 'voice tts stt audio speech kokoro cosyvoice qwen3 siliconflow dashscope 语音 朗读 语音朗读 真人 音色 真人音色 配音 合成 语音合成 播报 发音 声音 离线语音'
+        ? 'voice tts stt audio speech multimodal image video kokoro cosyvoice qwen3 siliconflow dashscope 语音 朗读 语音朗读 真人 音色 真人音色 配音 合成 语音合成 播报 发音 声音 离线语音 多模态 图片 视频'
         : '',
       page.key === 'sync'
         ? 'sync webdav 同步 网盘 坚果云 alist nextcloud 离线'
         : '',
+      page.key === 'knowledge'
+        ? 'knowledge pdf ocr mineru docling pymupdf parsing engine 文档解析 知识库 解析引擎 极客'
+        : '',
       page.key === 'labs'
-        ? 'labs developer experimental 实验室 开发者 扩展 调试'
+        ? 'labs developer experimental tools capabilities video attachments 实验室 开发者 扩展 调试 工具 能力 视频 附件'
         : '',
       page.key === 'data-migration'
-        ? 'privacy backup export migrate obsidian archive 隐私 备份 迁移 导出 归档'
+        ? 'privacy backup export migrate obsidian archive memory 隐私 备份 迁移 导出 归档 记忆'
         : '',
       page.key === 'general'
-        ? '启动页 默认首页 语言 教材 外观 深色 浅色 主题 字体 学习节奏 档位 认知 精简 折叠 防剧透 费曼 一口吃 提示音 音量 startup home default page language textbook theme dark light font pace band density sound volume'
+        ? '启动页 默认首页 语言 教材 外观 深色 浅色 暖纸 澄灯 琥珀 主题 字体 字号 行距 代码块 学习节奏 档位 认知 精简 折叠 防剧透 费曼 一口吃 提示音 音量 startup home default page language textbook appearance theme dark light paper lucern amber font code block pace band density sound volume'
         : '',
       page.key === 'about'
-        ? 'about version health status diagnostic 关于 版本 健康 状态 诊断'
-        : '',
-      page.key === 'appearance'
-        ? '深色 浅色 暖纸 澄灯 琥珀 主题 字号 行距 dark light paper lucern amber theme font'
+        ? 'about version update health status diagnostic 关于 版本 更新 健康 状态 诊断'
         : '',
       ...Object.values(settingsPageLabel(page.key, page.label)),
     ]
@@ -170,7 +190,6 @@ export default function SettingsNav({ onNavigate }: { onNavigate?: () => void })
               }))
               .filter(g => g.pages.length > 0)
             const advancedCount = advancedGroups.reduce((acc, g) => acc + g.pages.length, 0)
-            const activeInAdvanced = !currentFamily.some(k => ESSENTIAL_SETTINGS_KEYS.has(k))
             const renderPageLink = (page: (typeof pages)[number]) => {
               const Icon = settingsPageIcon(page.key, page.icon)
               const active = currentFamily.includes(page.key)
@@ -203,7 +222,13 @@ export default function SettingsNav({ onNavigate }: { onNavigate?: () => void })
                 {advancedCount > 0 && (
                   <details
                     data-testid="settings-advanced-drawer"
-                    open={activeInAdvanced ? true : undefined}
+                    open={isAdvancedOpen}
+                    onToggle={event => {
+                      setAdvancedOpenOverride({
+                        key: currentKey,
+                        open: event.currentTarget.open,
+                      })
+                    }}
                     className="group mt-3 border-t border-border/60 pt-2"
                   >
                     <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-[var(--foreground)]">

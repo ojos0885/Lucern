@@ -4,8 +4,8 @@ import hashlib
 import json
 import time
 
-from deeptutor.notes.doc_store import _atomic_write_json, _read_json
 from deeptutor.notes.blocks import safe_link, walk_blocks
+from deeptutor.notes.doc_store import _atomic_write_json, _read_json
 
 
 def page_cards(doc):
@@ -35,6 +35,10 @@ def page_cards(doc):
                 front=str(card.get("front", "")),
                 back=str(card.get("back", "")),
             )
+            if card.get("time_capsule"):
+                item["time_capsule"] = str(card["time_capsule"])
+            if isinstance(card.get("timestamp_seconds"), (int, float)):
+                item["timestamp_seconds"] = float(card["timestamp_seconds"])
             source = props.get("sourceUrl")
             if source and safe_link(source):
                 item["source_href"] = source

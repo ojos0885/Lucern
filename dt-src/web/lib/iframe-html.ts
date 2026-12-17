@@ -1378,10 +1378,20 @@ function buildBridgeScript(nonce?: string): string {
     try {
       var body = document.body;
       var root = document.documentElement;
-      var height = body && body.scrollHeight > 0
-        ? body.scrollHeight
-        : root.scrollHeight;
-      if (!height || !isFinite(height)) height = root.scrollHeight || 0;
+      var bodyScroll = body && body.scrollHeight > 0 ? body.scrollHeight : 0;
+      var rootScroll = root && root.scrollHeight > 0 ? root.scrollHeight : 0;
+      var cardBottom = 0;
+      if (body && body.querySelector) {
+        var card = body.querySelector(".kit-card");
+        if (card && card.getBoundingClientRect) {
+          var cr = card.getBoundingClientRect();
+          if (cr && isFinite(cr.bottom) && cr.bottom > 0) {
+            cardBottom = Math.ceil(cr.bottom) + 12;
+          }
+        }
+      }
+      var height = Math.max(bodyScroll, rootScroll, cardBottom);
+      if (!height || !isFinite(height)) height = rootScroll || 0;
       var heightPayload = {
         type: "dt:visualize-height",
         height: height

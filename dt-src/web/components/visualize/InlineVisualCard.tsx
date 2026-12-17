@@ -121,7 +121,7 @@ export function InlineVisualCard({
       <figure
         data-testid="inline-visual-card"
         data-frameless-svg="true"
-        className="group relative my-3 bg-transparent"
+        className="group relative mt-3 mb-6 scroll-mb-32 bg-transparent"
       >
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
           <button
@@ -160,7 +160,7 @@ export function InlineVisualCard({
   return (
     <div
       data-testid="inline-visual-card"
-      className="my-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3"
+      className="mt-3 mb-6 scroll-mb-32 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 pt-3 pb-4"
     >
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <div className="flex min-w-0 items-center gap-2">

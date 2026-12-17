@@ -368,20 +368,30 @@ async def local_background_slot(
     if guard.is_background_paused():
         if skip_on_pressure:
             raise MemoryCriticalError("Deferring non-critical background local LLM under memory pressure.")
-        await guard.wait_background_slot(timeout=wait_timeout_s)
+        if not await guard.wait_background_slot(timeout=wait_timeout_s):
+            raise TimeoutError("Timed out waiting for host memory pressure to clear.")
 
     gate = _gate_for_current_loop()
-    async with gate.background_semaphore:
+    if wait_timeout_s is not None:
+        await asyncio.wait_for(gate.background_semaphore.acquire(), timeout=wait_timeout_s)
+    else:
+        await gate.background_semaphore.acquire()
+    try:
         # ADR-A2 §0 Trap #5: never silently force-through after 30s while foreground Ollama is still running!
         while not gate.foreground_idle.is_set() or guard.is_background_paused():
             if guard.is_background_paused():
-                await guard.wait_background_slot(timeout=wait_timeout_s)
+                if skip_on_pressure:
+                    raise MemoryCriticalError("Deferring non-critical background local LLM under memory pressure.")
+                if not await guard.wait_background_slot(timeout=wait_timeout_s):
+                    raise TimeoutError("Timed out waiting for host memory pressure to clear.")
                 continue
             if wait_timeout_s is not None:
                 await asyncio.wait_for(gate.foreground_idle.wait(), timeout=wait_timeout_s)
             else:
                 await gate.foreground_idle.wait()
         yield
+    finally:
+        gate.background_semaphore.release()
 
 
 @asynccontextmanager

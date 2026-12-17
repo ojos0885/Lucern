@@ -503,8 +503,13 @@ def record_analogy_feedback(
     feedback: AnalogyFeedbackAction,
     *,
     settings_dir: Path | None = None,
+    subject_id: str = "",
+    domain_key: str = "",
+    kc_id: str = "",
+    db_path: Path | None = None,
 ) -> UnifiedLearningProfile:
-    """Atomically increment lightweight analogy-bridge preference telemetry."""
+    """Atomically increment lightweight analogy-bridge preference telemetry and
+    append the corresponding local SQLite transfer signal (negative-transfer sentinel)."""
     path = cognitive_profile_path(settings_dir)
     with _settings_lock(path):
         current_raw: dict[str, Any] = {}
@@ -558,7 +563,35 @@ def record_analogy_feedback(
             os.replace(temp_path, path)
         finally:
             temp_path.unlink(missing_ok=True)
-        return updated_profile
+
+    # Best-effort persistence into local SQLite 4-signal transfer store
+    try:
+        from deeptutor.services.cognition.analogy_transfer_store import (
+            record_analogy_transfer_signal,
+        )
+
+        target_db = db_path
+        if target_db is None and settings_dir is None:
+            from deeptutor.services.session import get_sqlite_session_store
+
+            target_db = Path(get_sqlite_session_store().db_path)
+        if target_db is not None:
+            eff_domain = domain_key or (
+                updated_profile.learning_worldview.active_presets()[0]
+                if updated_profile.learning_worldview.active_presets()
+                else ""
+            )
+            record_analogy_transfer_signal(
+                target_db,
+                signal_kind="pure_math_opt_out" if feedback == "pure_math" else "explicit_feedback",
+                outcome="pure_math" if feedback == "pure_math" else feedback,
+                subject_id=subject_id,
+                domain_key=eff_domain,
+                kc_id=kc_id,
+            )
+    except Exception:
+        pass
+    return updated_profile
 
 
 def _ensure_workspace_preferences_table(conn: sqlite3.Connection) -> None:

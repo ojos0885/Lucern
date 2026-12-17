@@ -40,7 +40,7 @@ export function WorkspaceResourcePicker({
   }, [workspaceId, attempt])
   const groups = [
     { key: 'skills' as const, label: 'Skills', href: '/space/skills' },
-    { key: 'knowledge_bases' as const, label: 'materialsLibrary.title', href: '/knowledge-bases' },
+    { key: 'knowledge_bases' as const, label: 'materialsLibrary.title', href: '/learning/reading/materials?view=packs' },
   ]
   return (
     <div className="space-y-3">

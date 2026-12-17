@@ -156,7 +156,7 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
     saved: 'Raw files, index versions, and chunk metadata persist locally until deleted; removing a Knowledge Base never deletes past chats.',
     costs: 'Browsing files is free. Building or syncing an index calls your Embedding model, and querying it in Chat uses LLM tokens.',
     recovery: 'If switching Embedding models triggers a dimension mismatch warning, open the Index Versions tab on that Knowledge Base and run Reindex.',
-    href: '/knowledge-bases',
+    href: '/learning/reading/materials?view=packs',
     action: 'Open knowledge center',
     keywords: ['rag', 'embedding', 'index', 'kb', 'search', 'folder sync'],
   },

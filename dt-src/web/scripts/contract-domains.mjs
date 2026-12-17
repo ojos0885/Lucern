@@ -4,7 +4,7 @@ const families = {
   practice: ["question-notebook", "practice"],
   reading: ["reading", "documents", "video-learning", "library"],
   identity: ["auth", "sync", "multi-user", "billing", "routing"],
-  learning: ["mastery-paths", "courses", "learning-journal", "dashboard", "lab"],
+  learning: ["mastery-paths", "courses", "learning-journal", "dashboard", "lab", "feynman"],
   configuration: ["settings", "system", "skills", "config", "models", "network"],
   knowledge: ["knowledge-bases", "knowledge", "academic", "papers", "citations"],
   memory: ["memory", "notebooks", "notes", "graph"],
@@ -57,7 +57,7 @@ export function createContractBudget() {
       }
     } else if (surface === "browser" || surface === "admin") {
       published++;
-      if (published > 671) throw Error("Browser contract contains " + published + " operations (limit 671)");
+      if (published > 678) throw Error("Browser contract contains " + published + " operations (limit 678)");
     }
   };
 }

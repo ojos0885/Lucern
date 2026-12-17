@@ -28,14 +28,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   HeaderButton,
   MenuToolButton,
+  ReaderDisplayPopover,
   ReaderHead,
+  type PdfSplitMode,
 } from "./ReaderPaneChrome";
+import {
+  formatLogicalPageDisplay,
+  resolvePageJumpInput,
+} from "@/lib/pdf-page-labels";
+import {
+  READING_SEMANTIC_JUMP_EVENT,
+  type ReadingSemanticJumpDetail,
+} from "@/lib/reading-semantic-colors";
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   BookmarkCheck,
-  BookOpen,
   Check,
   Columns2,
   Crosshair,
@@ -49,10 +58,9 @@ import {
   History,
   Maximize2,
   Minimize2,
-  Minus,
   PanelRightClose,
   PanelRightOpen,
-  Plus,
+  Rows2,
   Scissors,
   Search,
   Sparkles,
@@ -79,8 +87,6 @@ import {
   cropsPageMargins,
   loadPdfZoomMode,
   loadPdfZoomScale,
-  MAX_PDF_ZOOM,
-  MIN_PDF_ZOOM,
   savePdfZoomMode,
   savePdfZoomScale,
   stepPdfZoom,
@@ -309,8 +315,71 @@ export function ReaderPane({
   const [pdfZoomScale, setPdfZoomScale] = useState<number>(() =>
     loadPdfZoomScale(),
   );
+  // Zotero 7-style same-PDF dual-viewport split state.
+  const [splitMode, setSplitMode] = useState<PdfSplitMode>("single");
+  const [splitRatio, setSplitRatio] = useState<number>(0.5);
+  const [lastActivePane, setLastActivePane] = useState<"primary" | "secondary">("primary");
+  const [secondaryLocator, setSecondaryLocator] = useState<number>(1);
+  const [secondaryZoomScale, setSecondaryZoomScale] = useState<number>(() =>
+    loadPdfZoomScale(),
+  );
+  const [secondaryJump, setSecondaryJump] = useState<JumpRequest | null>(null);
+  const secondaryJumpMaterialIdRef = useRef<string | null>(null);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
+  const splitModeRef = useRef<PdfSplitMode>(splitMode);
+  splitModeRef.current = splitMode;
+  const lastActivePaneRef = useRef<"primary" | "secondary">(lastActivePane);
+  lastActivePaneRef.current = lastActivePane;
+  const secondaryLocatorRef = useRef<number>(secondaryLocator);
+  secondaryLocatorRef.current = secondaryLocator;
+  // Fallback PDF.js `/PageLabels` when backend manifest has not extracted them yet.
+  const [detectedPageLabels, setDetectedPageLabels] = useState<{
+    materialId: string;
+    labels: string[];
+  } | null>(null);
+  const [pageJumpEditing, setPageJumpEditing] = useState(false);
+  const [pageJumpDraft, setPageJumpDraft] = useState("");
+  const [pageJumpInvalid, setPageJumpInvalid] = useState(false);
+  const pageJumpInputRef = useRef<HTMLInputElement | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchFocusNonce, setSearchFocusNonce] = useState(0);
+  const searchFocusedPaneRef = useRef<"primary" | "secondary" | null>(null);
+  const searchBannerRef = useRef<HTMLDivElement | null>(null);
   const paneRef = useRef<HTMLDivElement>(null);
+
+  const syncSearchFocusedPane = useCallback(() => {
+    if (searchFocusedPaneRef.current === null) return;
+    searchFocusedPaneRef.current =
+      splitModeRef.current !== "single" ? lastActivePaneRef.current : "primary";
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    const shouldRestorePaneFocus =
+      typeof document !== "undefined" &&
+      document.activeElement instanceof Node &&
+      Boolean(searchBannerRef.current?.contains(document.activeElement));
+    const paneToRestore: "primary" | "secondary" =
+      splitModeRef.current !== "single" ? lastActivePaneRef.current : "primary";
+    searchFocusedPaneRef.current = null;
+    setSearchOpen(false);
+    if (shouldRestorePaneFocus) {
+      const targetDesk =
+        paneRef.current?.querySelector<HTMLElement>(
+          `[data-split-pane="${paneToRestore}"] .dt-reader-desk`,
+        ) ?? paneRef.current?.querySelector<HTMLElement>(".dt-reader-desk");
+      targetDesk?.focus();
+    }
+  }, []);
+
+  const toggleSearchOpen = useCallback(() => {
+    if (searchFocusedPaneRef.current !== null || searchOpen) {
+      closeSearch();
+    } else {
+      searchFocusedPaneRef.current =
+        splitModeRef.current !== "single" ? lastActivePaneRef.current : "primary";
+      setSearchOpen(true);
+    }
+  }, [closeSearch, searchOpen]);
   const [flashcardBanner, setFlashcardBanner] = useState<{
     status: "saving" | "saved" | "error";
     locator: number;
@@ -433,6 +502,14 @@ export function ReaderPane({
     return () => window.removeEventListener("keydown", onKey);
   }, [markAction, dismissMarkAction]);
 
+  const selectPdfTheme = useCallback((next: ReaderTheme) => {
+    setPdfTheme(next);
+    saveReaderDisplayPreferences({
+      ...loadReaderDisplayPreferences(),
+      readerTheme: next,
+    });
+  }, []);
+
   const cyclePdfTheme = useCallback(() => {
     setPdfTheme((current) => {
       const next: ReaderTheme =
@@ -459,6 +536,27 @@ export function ReaderPane({
     savePdfZoomScale(clamped);
   }, []);
 
+  const updateSecondaryZoomScale = useCallback((nextScale: number) => {
+    const clamped = clampPdfZoom(nextScale);
+    setSecondaryZoomScale(clamped);
+  }, []);
+
+  const activePaneZoomScale =
+    splitMode !== "single" && lastActivePane === "secondary"
+      ? secondaryZoomScale
+      : pdfZoomScale;
+
+  const updateActivePaneZoomScale = useCallback(
+    (nextScale: number) => {
+      if (splitModeRef.current !== "single" && lastActivePaneRef.current === "secondary") {
+        updateSecondaryZoomScale(nextScale);
+      } else {
+        updatePdfZoomScale(nextScale);
+      }
+    },
+    [updatePdfZoomScale, updateSecondaryZoomScale],
+  );
+
   // R83 B2: Keyboard shortcuts for full-document Ctrl+F search and PDF zoom.
   // Never hijacks focus when the user is typing in an input/textarea/editor.
   useEffect(() => {
@@ -479,29 +577,50 @@ export function ReaderPane({
       if (mod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "f") {
         const target = event.target;
         if (
-          searchOpen || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+          event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
           !(target instanceof Element) || isEditable(target) ||
           !target.closest(".dt-reader-desk") || !paneRef.current?.contains(target)
         ) return;
+        const isSplit = splitModeRef.current !== "single";
+        const paneAttr = target
+          .closest<HTMLElement>("[data-split-pane]")
+          ?.getAttribute("data-split-pane");
+        const targetPane: "primary" | "secondary" = isSplit
+          ? paneAttr === "secondary"
+            ? "secondary"
+            : paneAttr === "primary"
+              ? "primary"
+              : lastActivePaneRef.current
+          : "primary";
+        const alreadyOpen = searchFocusedPaneRef.current !== null;
+        if (alreadyOpen && (!isSplit || searchFocusedPaneRef.current === targetPane)) {
+          return;
+        }
         event.preventDefault();
+        if (isSplit && lastActivePaneRef.current !== targetPane) {
+          lastActivePaneRef.current = targetPane;
+          setLastActivePane(targetPane);
+        }
+        searchFocusedPaneRef.current = targetPane;
         setSearchOpen(true);
+        setSearchFocusNonce((n) => n + 1);
         return;
       }
       if (!material.has_raw_view || isEditable(event.target)) return;
       if (mod && (event.key === "=" || event.key === "+")) {
         event.preventDefault();
-        updatePdfZoomScale(stepPdfZoom(pdfZoomScale, 1));
+        updateActivePaneZoomScale(stepPdfZoom(activePaneZoomScale, 1));
       } else if (mod && event.key === "-") {
         event.preventDefault();
-        updatePdfZoomScale(stepPdfZoom(pdfZoomScale, -1));
+        updateActivePaneZoomScale(stepPdfZoom(activePaneZoomScale, -1));
       } else if (mod && event.key === "0") {
         event.preventDefault();
-        updatePdfZoomScale(1);
+        updateActivePaneZoomScale(1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [material, pdfZoomScale, searchOpen, updatePdfZoomScale]);
+  }, [activePaneZoomScale, material, updateActivePaneZoomScale]);
 
   const toggleLockedHighlight = useCallback(() => {
     setLockedHighlight((current) => {
@@ -526,9 +645,11 @@ export function ReaderPane({
       kind: "highlight" | "underline" | "note" | "citation",
       color: AnnotationColor,
       note = "",
+      options?: { showSavedBar?: boolean },
     ) => {
       if (!material) return Promise.resolve(false);
       const sequence = ++markActionSequence.current;
+      const showSavedBar = options?.showSavedBar ?? true;
       setMarkAction(null);
       const temporaryId = `pending-${Date.now()}-${Math.round(Math.random() * 1e6)}`;
       const now = Date.now() / 1000;
@@ -559,7 +680,7 @@ export function ReaderPane({
           updated_at: now,
         },
         (saved) => {
-          if (sequence !== markActionSequence.current) return;
+          if (sequence !== markActionSequence.current || !showSavedBar) return;
           setActiveAnnotationId(saved.annotation_id);
           setMarkAction({ materialId: material.material_id, annotation: saved, justSaved: true });
         },
@@ -626,6 +747,7 @@ export function ReaderPane({
   const [citationReturnOrigin, setCitationReturnOrigin] = useState<{
     materialId: string;
     locator: number;
+    pane?: "primary" | "secondary";
   } | null>(null);
   const protectedAskTurnRef = useRef<{
     active: boolean;
@@ -643,6 +765,17 @@ export function ReaderPane({
     setSampleTourDismissed(false);
     setSampleFinishDismissed(false);
     setCitationReturnOrigin(null);
+    splitModeRef.current = "single";
+    setSplitMode("single");
+    lastActivePaneRef.current = "primary";
+    setLastActivePane("primary");
+    if (searchFocusedPaneRef.current !== null) {
+      searchFocusedPaneRef.current = "primary";
+    }
+    setSecondaryJump(null);
+    setSecondaryLocator(1);
+    setPageJumpEditing(false);
+    setPageJumpInvalid(false);
     protectedAskTurnRef.current = {
       active: false,
       materialId: material?.material_id ?? null,
@@ -936,17 +1069,126 @@ export function ReaderPane({
   // -- reader actions from the assistant -----------------------------------
 
   const requestJump = useCallback(
-    (target: Omit<JumpRequest, "nonce">, targetMaterialId?: string) => {
+    (
+      target: Omit<JumpRequest, "nonce">,
+      targetMaterialId?: string,
+      explicitPane?: "primary" | "secondary",
+    ) => {
+      const resolvedMaterialId = targetMaterialId ?? material?.material_id ?? null;
+      const targetPane =
+        splitModeRef.current !== "single" && material?.has_raw_view
+          ? (explicitPane ?? lastActivePaneRef.current)
+          : "primary";
+      nonceRef.current += 1;
+      const nextJump: JumpRequest = { ...target, nonce: nonceRef.current };
+      if (targetPane === "secondary") {
+        if (Number.isFinite(target.locator) && target.locator >= 1) {
+          setSecondaryLocator(target.locator);
+        }
+        secondaryJumpMaterialIdRef.current = resolvedMaterialId;
+        setSecondaryJump(nextJump);
+        return;
+      }
       clearSettledTimer();
       if (Number.isFinite(target.locator) && target.locator >= 1) {
         setSettledLocator(target.locator);
       }
-      nonceRef.current += 1;
-      setJump({ ...target, nonce: nonceRef.current });
-      const resolvedMaterialId = targetMaterialId ?? material?.material_id ?? null;
+      setJump(nextJump);
       jumpMaterialIdRef.current = resolvedMaterialId;
     },
-    [clearSettledTimer, material?.material_id],
+    [clearSettledTimer, material?.has_raw_view, material?.material_id],
+  );
+
+  const selectSplitMode = useCallback(
+    (nextMode: PdfSplitMode) => {
+      if (!material?.has_raw_view && nextMode !== "single") return;
+      const prev = splitModeRef.current;
+      if (prev === nextMode) return;
+      if (prev === "single" && nextMode !== "single") {
+        const seedLocator = Math.max(1, headingLocatorRef.current || 1);
+        setSecondaryLocator(seedLocator);
+        setSecondaryZoomScale(pdfZoomScale);
+        if (seedLocator > 1) {
+          nonceRef.current += 1;
+          secondaryJumpMaterialIdRef.current = material?.material_id ?? null;
+          setSecondaryJump({ locator: seedLocator, nonce: nonceRef.current });
+        } else {
+          setSecondaryJump(null);
+        }
+      } else if (nextMode === "single") {
+        lastActivePaneRef.current = "primary";
+        setLastActivePane("primary");
+        setSecondaryJump(null);
+        if (searchFocusedPaneRef.current !== null) {
+          searchFocusedPaneRef.current = "primary";
+        }
+      }
+      splitModeRef.current = nextMode;
+      setSplitMode(nextMode);
+    },
+    [material?.has_raw_view, material?.material_id, pdfZoomScale],
+  );
+
+  const activatePrimaryPane = useCallback(() => {
+    lastActivePaneRef.current = "primary";
+    setLastActivePane("primary");
+  }, []);
+
+  const activateSecondaryPane = useCallback(() => {
+    lastActivePaneRef.current = "secondary";
+    setLastActivePane("secondary");
+  }, []);
+
+  const cycleSplitMode = useCallback(() => {
+    const next: PdfSplitMode =
+      splitMode === "single"
+        ? "vertical"
+        : splitMode === "vertical"
+          ? "horizontal"
+          : "single";
+    selectSplitMode(next);
+  }, [selectSplitMode, splitMode]);
+
+  const handleSecondaryVisibleLocator = useCallback((locator: number) => {
+    setSecondaryLocator(locator);
+  }, []);
+
+  const handlePageLabelsDetected = useCallback(
+    (labels: string[]) => {
+      if (!material || labels.length === 0) return;
+      setDetectedPageLabels((prev) =>
+        prev && prev.materialId === material.material_id && prev.labels.length === labels.length
+          ? prev
+          : { materialId: material.material_id, labels },
+      );
+    },
+    [material],
+  );
+
+  const startSplitDividerDrag = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (splitMode === "single") return;
+      const container = splitContainerRef.current;
+      if (!container) return;
+      event.preventDefault();
+      const mode = splitMode;
+      const onMove = (moveEvent: PointerEvent) => {
+        const rect = container.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const raw =
+          mode === "vertical"
+            ? (moveEvent.clientX - rect.left) / rect.width
+            : (moveEvent.clientY - rect.top) / rect.height;
+        setSplitRatio(Math.max(0.25, Math.min(0.75, raw)));
+      };
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    },
+    [splitMode],
   );
 
   const rememberExplicitLocation = useCallback(
@@ -969,6 +1211,96 @@ export function ReaderPane({
     [historyReady, material],
   );
 
+  const handlePrimaryInternalLinkJump = useCallback(
+    (target: { locator: number; sourceLocator: number; topFraction?: number }) => {
+      if (!material || target.locator < 1 || target.locator > material.unit_count) return;
+      const origin = Math.max(1, target.sourceLocator || headingLocatorRef.current);
+      rememberExplicitLocation(target.locator);
+      pendingTargetRef.current = target.locator;
+      const hasVerticalTarget =
+        typeof target.topFraction === "number" &&
+        Number.isFinite(target.topFraction) &&
+        target.topFraction > 0.05 &&
+        target.topFraction < 0.98;
+      requestJump(
+        hasVerticalTarget
+          ? {
+              locator: target.locator,
+              bbox: [0, target.topFraction!, 1, Math.min(1, target.topFraction! + 0.05)],
+              bboxSpace: "normalised",
+              scrollAlign: "upper_third",
+              positionOnly: true,
+            }
+          : { locator: target.locator },
+        material.material_id,
+        "primary",
+      );
+      if (origin !== target.locator) {
+        setCitationReturnOrigin({
+          materialId: material.material_id,
+          locator: origin,
+          pane: "primary",
+        });
+      }
+    },
+    [material, rememberExplicitLocation, requestJump],
+  );
+
+  const handleSecondaryInternalLinkJump = useCallback(
+    (target: { locator: number; sourceLocator: number; topFraction?: number }) => {
+      if (!material || target.locator < 1 || target.locator > material.unit_count) return;
+      const origin = Math.max(1, target.sourceLocator || secondaryLocatorRef.current);
+      activateSecondaryPane();
+      const hasVerticalTarget =
+        typeof target.topFraction === "number" &&
+        Number.isFinite(target.topFraction) &&
+        target.topFraction > 0.05 &&
+        target.topFraction < 0.98;
+      requestJump(
+        hasVerticalTarget
+          ? {
+              locator: target.locator,
+              bbox: [0, target.topFraction!, 1, Math.min(1, target.topFraction! + 0.05)],
+              bboxSpace: "normalised",
+              scrollAlign: "upper_third",
+              positionOnly: true,
+            }
+          : { locator: target.locator },
+        material.material_id,
+        "secondary",
+      );
+      if (origin !== target.locator) {
+        setCitationReturnOrigin({
+          materialId: material.material_id,
+          locator: origin,
+          pane: "secondary",
+        });
+      }
+    },
+    [activateSecondaryPane, material, requestJump],
+  );
+
+  const handleSearchJumpToHit = useCallback(
+    (hit: { locator: number; match_text: string }) => {
+      if (!material) return;
+      syncSearchFocusedPane();
+      const targetPane =
+        splitModeRef.current !== "single" && material.has_raw_view
+          ? lastActivePaneRef.current
+          : "primary";
+      if (targetPane === "primary") {
+        rememberExplicitLocation(hit.locator);
+        pendingTargetRef.current = hit.locator;
+      }
+      requestJump(
+        { locator: hit.locator, quote: hit.match_text },
+        material.material_id,
+        targetPane,
+      );
+    },
+    [material, rememberExplicitLocation, requestJump, syncSearchFocusedPane],
+  );
+
   // Clicking any clickable inline `.dt-cite-pill` in side-tutor chat jumps the open reader to that page.
   useEffect(() => {
     if (!material) return;
@@ -988,14 +1320,26 @@ export function ReaderPane({
       }
       if (Number.isFinite(page) && page >= 1 && page <= material.unit_count) {
         const targetPage = Math.round(page);
-        const origin = Math.max(1, headingLocatorRef.current);
-        rememberExplicitLocation(targetPage);
-        pendingTargetRef.current = targetPage;
-        requestJump({ locator: targetPage });
+        const targetPane =
+          splitModeRef.current !== "single" && material.has_raw_view
+            ? lastActivePaneRef.current
+            : "primary";
+        const origin = Math.max(
+          1,
+          targetPane === "secondary"
+            ? secondaryLocatorRef.current
+            : headingLocatorRef.current,
+        );
+        if (targetPane === "primary") {
+          rememberExplicitLocation(targetPage);
+          pendingTargetRef.current = targetPage;
+        }
+        requestJump({ locator: targetPage }, material.material_id, targetPane);
         if (origin !== targetPage) {
           setCitationReturnOrigin({
             materialId: material.material_id,
             locator: origin,
+            pane: targetPane,
           });
         }
       }
@@ -1037,13 +1381,21 @@ export function ReaderPane({
         next.delete(entry.materialId);
         return next;
       });
-      // A history/citation entry is a destination too: the newly mounted
-      // document reports page 1 first, and that report must not be saved.
-      pendingTargetRef.current = entry.locator;
-      requestJump({ locator: entry.locator }, entry.materialId);
+      const targetPane =
+        entry.materialId === material?.material_id &&
+        splitModeRef.current !== "single" &&
+        material?.has_raw_view
+          ? lastActivePaneRef.current
+          : "primary";
+      if (targetPane === "primary") {
+        // A history/citation entry is a destination too: the newly mounted
+        // document reports page 1 first, and that report must not be saved.
+        pendingTargetRef.current = entry.locator;
+      }
+      requestJump({ locator: entry.locator }, entry.materialId, targetPane);
       return true;
     },
-    [material?.material_id, openMaterial, requestJump],
+    [material?.has_raw_view, material?.material_id, openMaterial, requestJump],
   );
 
   const selectHistoryEntry = useCallback(
@@ -1159,7 +1511,7 @@ export function ReaderPane({
           // will announce page 1 on mount, and saving that would erase the very
           // position this jump is restoring.
           pendingTargetRef.current = position.locator;
-          requestJump({ locator: position.locator });
+          requestJump({ locator: position.locator }, materialId, "primary");
           return;
         }
         placementPendingRef.current = false;
@@ -1232,12 +1584,23 @@ export function ReaderPane({
         );
         return true;
       }
-      const origin = Math.max(1, headingLocatorRef.current);
-      rememberExplicitLocation(target.locator);
-      // A citation click is a destination: hold position writes until that
-      // page is actually on screen.
-      pendingTargetRef.current = target.locator;
-      requestJump({ locator: target.locator });
+      const targetPane =
+        splitModeRef.current !== "single" && material?.has_raw_view
+          ? lastActivePaneRef.current
+          : "primary";
+      const origin = Math.max(
+        1,
+        targetPane === "secondary"
+          ? secondaryLocatorRef.current
+          : headingLocatorRef.current,
+      );
+      if (targetPane === "primary") {
+        rememberExplicitLocation(target.locator);
+        // A citation click is a destination: hold position writes until that
+        // page is actually on screen.
+        pendingTargetRef.current = target.locator;
+      }
+      requestJump({ locator: target.locator }, material?.material_id, targetPane);
       if (
         options?.recordReturn &&
         material &&
@@ -1247,6 +1610,7 @@ export function ReaderPane({
         setCitationReturnOrigin({
           materialId: material.material_id,
           locator: origin,
+          pane: targetPane,
         });
       }
       return true;
@@ -1273,6 +1637,31 @@ export function ReaderPane({
     return () => window.removeEventListener('hashchange', follow);
   }, [material, navigateCitation]);
 
+  const pendingSemanticJumpRef = useRef<{
+    locator: number;
+    color: AnnotationColor;
+    quote?: string;
+    materialId?: string;
+    ts: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const onSemanticJump = (event: Event) => {
+      const detail = (event as CustomEvent<ReadingSemanticJumpDetail>).detail;
+      if (!detail || !Number.isFinite(detail.locator) || detail.locator < 1) return;
+      pendingSemanticJumpRef.current = {
+        locator: detail.locator,
+        color: detail.color,
+        quote: detail.quote,
+        materialId: detail.materialId,
+        ts: Date.now(),
+      };
+    };
+    window.addEventListener(READING_SEMANTIC_JUMP_EVENT, onSemanticJump);
+    return () =>
+      window.removeEventListener(READING_SEMANTIC_JUMP_EVENT, onSemanticJump);
+  }, []);
+
   useEffect(() => {
     if (!externalJump) return;
     // Wait for the material: `requestJump` labels the jump with the *current*
@@ -1282,26 +1671,53 @@ export function ReaderPane({
     if (!material) return;
     if (externalJumpNonceRef.current === externalJump.nonce) return;
     externalJumpNonceRef.current = externalJump.nonce;
-    explicitJumpRef.current = true;
-    explicitJumpMaterialRef.current = material?.material_id ?? null;
-    rememberExplicitLocation(externalJump.locator);
-    // The viewer only renders pages around `currentLocator`, so jumping without
-    // moving it leaves the target page unrendered — the scroll then has nothing
-    // to land on and the book stays on the cover. The reset effect that used to
-    // set this is skipped for explicit targets, so do it here.
-    setCurrentLocator(externalJump.locator);
-    // The explicit target is the only page allowed to clear the pending jump:
-    // the freshly mounted document will first report page 1, and saving that
-    // would overwrite the position the learner had before they clicked.
-    pendingTargetRef.current = externalJump.locator;
-    if (externalJump.quote) {
+    const semanticHint = pendingSemanticJumpRef.current;
+    const matchedSemantic =
+      semanticHint &&
+      semanticHint.locator === externalJump.locator &&
+      Date.now() - semanticHint.ts < 3000 &&
+      (!semanticHint.materialId || semanticHint.materialId === material.material_id)
+        ? semanticHint
+        : null;
+    if (matchedSemantic) {
+      pendingSemanticJumpRef.current = null;
+    }
+    const enrichedJump: Omit<JumpRequest, "nonce"> = {
+      ...externalJump,
+      ...(matchedSemantic
+        ? {
+            flashColor: externalJump.flashColor ?? matchedSemantic.color,
+            pulse: externalJump.pulse ?? true,
+            quote: externalJump.quote ?? matchedSemantic.quote,
+          }
+        : {}),
+    };
+    const targetPane =
+      splitModeRef.current !== "single" && material.has_raw_view
+        ? lastActivePaneRef.current
+        : "primary";
+    if (targetPane === "primary") {
+      explicitJumpRef.current = true;
+      explicitJumpMaterialRef.current = material?.material_id ?? null;
+      rememberExplicitLocation(enrichedJump.locator);
+      // The viewer only renders pages around `currentLocator`, so jumping without
+      // moving it leaves the target page unrendered — the scroll then has nothing
+      // to land on and the book stays on the cover. The reset effect that used to
+      // set this is skipped for explicit targets, so do it here.
+      setCurrentLocator(enrichedJump.locator);
+      // The explicit target is the only page allowed to clear the pending jump:
+      // the freshly mounted document will first report page 1, and saving that
+      // would overwrite the position the learner had before they clicked.
+      pendingTargetRef.current = enrichedJump.locator;
+    }
+    if (enrichedJump.quote) {
       setActiveQuoteHighlight({
         materialId: material.material_id,
-        locator: externalJump.locator,
-        quote: externalJump.quote,
+        locator: enrichedJump.locator,
+        quote: enrichedJump.quote,
       });
     }
-    requestJump(externalJump);
+    requestJump(enrichedJump, material.material_id, targetPane);
   }, [externalJump, material, rememberExplicitLocation, requestJump]);
 
   useEffect(() => {
@@ -1312,14 +1728,22 @@ export function ReaderPane({
     if (!headingJump) return;
     if (headingJumpNonceRef.current === headingJump.nonce) return;
     headingJumpNonceRef.current = headingJump.nonce;
+    const targetPane =
+      splitModeRef.current !== "single" && material?.has_raw_view
+        ? lastActivePaneRef.current
+        : "primary";
     const targetLocator = headingJump.locator ?? headingLocatorRef.current;
-    rememberExplicitLocation(targetLocator);
+    if (targetPane === "primary") {
+      rememberExplicitLocation(targetLocator);
+    }
     if (material?.has_raw_view && headingJump.locator && headingJump.locator >= 1) {
-      explicitJumpRef.current = true;
-      explicitJumpMaterialRef.current = material.material_id;
-      setCurrentLocator(headingJump.locator);
-      pendingTargetRef.current = headingJump.locator;
-      requestJump({ locator: headingJump.locator });
+      if (targetPane === "primary") {
+        explicitJumpRef.current = true;
+        explicitJumpMaterialRef.current = material.material_id;
+        setCurrentLocator(headingJump.locator);
+        pendingTargetRef.current = headingJump.locator;
+      }
+      requestJump({ locator: headingJump.locator }, material.material_id, targetPane);
     }
   }, [headingJump, material?.has_raw_view, material?.material_id, rememberExplicitLocation, requestJump]);
 
@@ -1401,9 +1825,19 @@ export function ReaderPane({
       if (detail.reader_action !== "goto") return;
       const locator = Number(detail.locator ?? 0);
       if (locator >= 1) {
-        rememberExplicitLocation(locator);
-        pendingTargetRef.current = locator;
-        requestJump({ locator, quote: detail.quote || undefined });
+        const targetPane =
+          splitModeRef.current !== "single" && material.has_raw_view
+            ? lastActivePaneRef.current
+            : "primary";
+        if (targetPane === "primary") {
+          rememberExplicitLocation(locator);
+          pendingTargetRef.current = locator;
+        }
+        requestJump(
+          { locator, quote: detail.quote || undefined },
+          material.material_id,
+          targetPane,
+        );
       }
     };
     window.addEventListener(READER_ACTION_EVENT, onReaderAction);
@@ -1541,7 +1975,7 @@ export function ReaderPane({
       if (quote.length < 4) return;
       setLockedColor(color);
       browserStorage.writeRaw("local", "dt.reader.lockedColor", color);
-      void persistSelectionMark(target, "highlight", color, "");
+      void persistSelectionMark(target, "highlight", color, "", { showSavedBar: false });
       clearSelection();
       window.getSelection()?.removeAllRanges();
 
@@ -1820,13 +2254,102 @@ export function ReaderPane({
   const epubProgress = epubPosition?.materialId === material?.material_id
     && epubPosition?.percentage != null
     ? Math.round(epubPosition.percentage * 100) : null;
+  const activePaneLocator =
+    splitMode !== "single" && material?.has_raw_view && lastActivePane === "secondary"
+      ? secondaryLocator
+      : currentLocator;
   const bookmarkedHere = bookmarks.some(
-    (row) => row.locator === currentLocator,
+    (row) => row.locator === activePaneLocator,
   );
   const materialJump =
     material && jumpMaterialIdRef.current === material.material_id
       ? jump
       : null;
+  const secondaryMaterialJump =
+    material && secondaryJumpMaterialIdRef.current === material.material_id
+      ? secondaryJump
+      : null;
+  const effectivePageLabels = useMemo(() => {
+    if (material?.page_labels && material.page_labels.length > 0) {
+      return material.page_labels;
+    }
+    if (detectedPageLabels && detectedPageLabels.materialId === material?.material_id) {
+      return detectedPageLabels.labels;
+    }
+    return undefined;
+  }, [detectedPageLabels, material?.material_id, material?.page_labels]);
+  const logicalPageDisplay = useMemo(() => {
+    if (!material || isEpub) return null;
+    return formatLogicalPageDisplay(
+      activePaneLocator,
+      material.unit_count,
+      effectivePageLabels,
+    );
+  }, [activePaneLocator, effectivePageLabels, isEpub, material]);
+
+  const primaryLogicalDisplay = useMemo(() => {
+    if (!material || isEpub) return null;
+    return formatLogicalPageDisplay(
+      currentLocator,
+      material.unit_count,
+      effectivePageLabels,
+    );
+  }, [currentLocator, effectivePageLabels, isEpub, material]);
+
+  const secondaryLogicalDisplay = useMemo(() => {
+    if (!material || isEpub) return null;
+    return formatLogicalPageDisplay(
+      secondaryLocator,
+      material.unit_count,
+      effectivePageLabels,
+    );
+  }, [effectivePageLabels, isEpub, material, secondaryLocator]);
+
+  const beginPageJumpEdit = useCallback(() => {
+    if (!material || isEpub) return;
+    const initial =
+      logicalPageDisplay?.logicalLabel ?? String(activePaneLocator);
+    setPageJumpDraft(initial);
+    setPageJumpInvalid(false);
+    setPageJumpEditing(true);
+    window.requestAnimationFrame(() => {
+      pageJumpInputRef.current?.focus();
+      pageJumpInputRef.current?.select();
+    });
+  }, [activePaneLocator, isEpub, logicalPageDisplay, material]);
+
+  const commitPageJump = useCallback(() => {
+    if (!material) {
+      setPageJumpEditing(false);
+      return;
+    }
+    const resolved = resolvePageJumpInput(
+      pageJumpDraft,
+      material.unit_count,
+      effectivePageLabels,
+    );
+    if (resolved === null) {
+      setPageJumpInvalid(true);
+      return;
+    }
+    const targetPane =
+      splitModeRef.current !== "single" && material.has_raw_view
+        ? lastActivePaneRef.current
+        : "primary";
+    if (targetPane === "primary") {
+      rememberExplicitLocation(resolved);
+      pendingTargetRef.current = resolved;
+    }
+    requestJump({ locator: resolved }, material.material_id, targetPane);
+    setPageJumpInvalid(false);
+    setPageJumpEditing(false);
+  }, [
+    effectivePageLabels,
+    material,
+    pageJumpDraft,
+    rememberExplicitLocation,
+    requestJump,
+  ]);
 
   // Inside a workspace these go to the top bar's ⋯, next to the collection's
   // and the conversation's actions; standing alone, the pane keeps its own.
@@ -1852,7 +2375,7 @@ export function ReaderPane({
               unit: unitWord.toLocaleLowerCase(),
             }),
         active: bookmarkedHere,
-        onSelect: () => onToggleBookmarkRef.current?.(currentLocator),
+        onSelect: () => onToggleBookmarkRef.current?.(activePaneLocator),
       });
     }
     if (hasHistory) {
@@ -1970,10 +2493,10 @@ export function ReaderPane({
     });
     return items;
   }, [
+    activePaneLocator,
     autoJump,
     bookmarkedHere,
     cropMargins,
-    currentLocator,
     cyclePdfTheme,
     exporting,
     hasBookmarkAction,
@@ -2002,6 +2525,9 @@ export function ReaderPane({
   const handleJumpSettled = useCallback((settledNonce: number) => {
     setJump((cur) => (cur?.nonce === settledNonce ? null : cur));
   }, []);
+  const handleSecondaryJumpSettled = useCallback((settledNonce: number) => {
+    setSecondaryJump((cur) => (cur?.nonce === settledNonce ? null : cur));
+  }, []);
   const handleExitSnipMode = useCallback(() => {
     setSnipMode(false);
   }, []);
@@ -2025,6 +2551,72 @@ export function ReaderPane({
   );
 
   const menuHosted = useWorkspaceMenuSection("material", menuItems);
+
+  // Strict single-banner arbiter: at most 1 continuous strip above and 1 below
+  // the reading canvas so the text viewport is never squeezed by stacked chrome.
+  const hasVisionOcrCandidate = Boolean(
+    material?.render_mode === "pdf" &&
+      material.has_raw_view &&
+      (material.needs_vision_ocr_pages?.includes(currentLocator) ||
+        material.scan_empty_pages?.includes(currentLocator) ||
+        ((material.extractor === "pymupdf+scan_pending" ||
+          material.extractor === "pdfbackend+scan_pending") &&
+          !material.scan_empty_pages?.length)),
+  );
+  const hasCitationReturnCandidate = Boolean(
+    material &&
+      citationReturnOrigin &&
+      citationReturnOrigin.materialId === material.material_id,
+  );
+  const hasSampleTourCandidate = Boolean(
+    material && isSampleMaterial && !sampleTourDismissed && !sampleReachedEnd,
+  );
+  const hasQuoteHighlightCandidate = Boolean(
+    material &&
+      !material.has_raw_view &&
+      material.render_mode !== "epub" &&
+      activeQuoteHighlight &&
+      activeQuoteHighlight.materialId === material.material_id &&
+      activeQuoteHighlight.locator === currentLocator,
+  );
+  const activeTopBanner:
+    | "search"
+    | "notice"
+    | "citationReturn"
+    | "visionOcr"
+    | "sampleTour"
+    | "quoteHighlight"
+    | null =
+    material && searchOpen
+      ? "search"
+      : notice
+        ? "notice"
+        : hasCitationReturnCandidate
+          ? "citationReturn"
+          : !hosted && hasVisionOcrCandidate
+            ? "visionOcr"
+            : hasSampleTourCandidate
+              ? "sampleTour"
+              : hasQuoteHighlightCandidate
+                ? "quoteHighlight"
+                : null;
+  const hasMarkActionCandidate = Boolean(
+    markAction && markAction.materialId === material?.material_id,
+  );
+  const activeBottomBanner: "markAction" | "flashcard" | "sampleFinish" | null =
+    hasMarkActionCandidate
+      ? "markAction"
+      : flashcardBanner
+        ? "flashcard"
+        : material && isSampleMaterial && sampleReachedEnd && !sampleFinishDismissed
+          ? "sampleFinish"
+          : null;
+  const activePaneLabel =
+    splitMode !== "single" && material?.has_raw_view
+      ? lastActivePane === "secondary"
+        ? t("reader.paneBLabel")
+        : t("reader.paneALabel")
+      : null;
 
   return (
     <div ref={paneRef} className="dt-reader-pane relative flex h-full min-w-0 flex-col bg-[var(--background)]">
@@ -2085,39 +2677,93 @@ export function ReaderPane({
 
         {material && (
           <>
-            {/* The one place the reader's position is stated. Monospace is for
-                code, not for a line of UI copy; tabular figures alone stop the
-                number from jittering as the learner scrolls. Below md it is the
-                "chapter" half of the converged title — title and indicator each
-                truncate inside their own share of the row, so together they
-                can never push the buttons past the edge. */}
-            <span className="min-w-0 max-w-[45%] shrink truncate whitespace-nowrap px-1 text-[13px] tabular-nums text-[var(--muted-foreground)] md:max-w-none md:shrink-0">
-              {positionUnsaved && (
-                <Tooltip
-                  label={t(
-                    "Progress on this page turn could not be saved locally; your previous position may load next time. Turning another page will retry.",
-                  )}
+            {/* The one place the reader's position is stated. Displays logical
+                /PageLabels alongside physical page (e.g. "p.231 (245 / 525)") and
+                turns into a direct logical/physical jump box on click. */}
+            {positionUnsaved && (
+              <Tooltip
+                label={t(
+                  "Progress on this page turn could not be saved locally; your previous position may load next time. Turning another page will retry.",
+                )}
+              >
+                <span className="shrink-0 rounded px-1 py-[1px] text-[10.5px] font-medium text-[color-mix(in_srgb,var(--destructive,#d9534f)_85%,transparent)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--destructive,#d9534f)_35%,transparent)]">
+                  {t("Unsaved")}
+                </span>
+              </Tooltip>
+            )}
+            {isEpub ? (
+              <span className="inline-flex min-w-0 max-w-[45%] shrink items-center truncate whitespace-nowrap px-1 text-[13px] tabular-nums text-[var(--muted-foreground)] md:max-w-none md:shrink-0">
+                <span className="max-w-[180px] truncate">
+                  {currentUnitTitle || material.title}
+                </span>
+                {epubProgress !== null && <span>{` · ${epubProgress}%`}</span>}
+              </span>
+            ) : pageJumpEditing ? (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  commitPageJump();
+                }}
+                className="inline-flex shrink-0 items-center gap-1 px-1 text-[13px] tabular-nums text-[var(--muted-foreground)]"
+              >
+                <input
+                  ref={pageJumpInputRef}
+                  type="text"
+                  data-testid="reader-page-jump-input"
+                  aria-label={t("reader.jumpToPageInput")}
+                  aria-invalid={pageJumpInvalid}
+                  value={pageJumpDraft}
+                  onChange={(event) => {
+                    setPageJumpDraft(event.target.value);
+                    if (pageJumpInvalid) setPageJumpInvalid(false);
+                  }}
+                  onBlur={() => {
+                    setPageJumpEditing(false);
+                    setPageJumpInvalid(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      setPageJumpEditing(false);
+                      setPageJumpInvalid(false);
+                    }
+                  }}
+                  placeholder={t("reader.jumpToPagePlaceholder")}
+                  className={`h-6 w-20 rounded-md border bg-[var(--background)] px-1.5 text-xs tabular-nums text-[var(--foreground)] outline-none focus:ring-1 ${
+                    pageJumpInvalid
+                      ? "border-[var(--destructive)] focus:ring-[var(--destructive)]"
+                      : "border-[var(--primary)] focus:ring-[var(--primary)]"
+                  }`}
+                />
+                <span className="dt-caption text-[var(--muted-foreground)]">
+                  / {material.unit_count}
+                </span>
+              </form>
+            ) : (
+              <Tooltip label={t("reader.jumpToPageHint")}>
+                <button
+                  type="button"
+                  data-testid="reader-page-indicator"
+                  data-logical-page={logicalPageDisplay?.logicalLabel ?? ""}
+                  data-physical-page={activePaneLocator}
+                  onClick={beginPageJumpEdit}
+                  className="inline-flex min-w-0 max-w-[45%] shrink items-center gap-1 truncate whitespace-nowrap rounded-md px-1 py-0.5 text-[13px] tabular-nums text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] md:max-w-none md:shrink-0"
                 >
-                  <span className="mr-1.5 rounded px-1 py-[1px] text-[10.5px] font-medium text-[color-mix(in_srgb,var(--destructive,#d9534f)_85%,transparent)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--destructive,#d9534f)_35%,transparent)]">
-                    {t("Unsaved")}
-                  </span>
-                </Tooltip>
-              )}
-              {isEpub ? (
-                <>
-                  <span className="max-w-[180px] truncate">
-                    {currentUnitTitle || material.title}
-                  </span>
-                  {epubProgress !== null && <span>{` · ${epubProgress}%`}</span>}
-                </>
-              ) : (
-                t("{{unit}} {{n}} / {{total}}", {
-                  unit: unitWord,
-                  n: currentLocator,
-                  total: material.unit_count,
-                })
-              )}
-            </span>
+                  {splitMode !== "single" && material.has_raw_view ? (
+                    <span className="shrink-0 rounded bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] px-1 text-xs font-semibold text-[var(--primary)]">
+                      {lastActivePane === "secondary" ? "B" : "A"}
+                    </span>
+                  ) : null}
+                  {logicalPageDisplay?.logicalLabel
+                    ? logicalPageDisplay.display
+                    : t("{{unit}} {{n}} / {{total}}", {
+                        unit: unitWord,
+                        n: activePaneLocator,
+                        total: material.unit_count,
+                      })}
+                </button>
+              </Tooltip>
+            )}
             {!headSlot && onToggleBookmark && (
               <HeaderButton
                 icon={bookmarkedHere ? BookmarkCheck : Bookmark}
@@ -2131,7 +2777,7 @@ export function ReaderPane({
                       })
                 }
                 active={bookmarkedHere}
-                onClick={() => onToggleBookmark(currentLocator)}
+                onClick={() => onToggleBookmark(activePaneLocator)}
               />
             )}
             <HeaderButton
@@ -2139,40 +2785,41 @@ export function ReaderPane({
               testId="reader-search-toggle"
               label={t("Search in document (Ctrl+F)")}
               active={searchOpen}
-              onClick={() => setSearchOpen((open) => !open)}
+              onClick={toggleSearchOpen}
             />
             {material.has_raw_view && (
               <>
-                <div className="hidden items-center gap-0.5 rounded-md border border-[var(--border)] px-0.5 md:inline-flex">
-                  <HeaderButton
-                    icon={Minus}
-                    testId="pdf-zoom-out"
-                    label={t("Zoom out")}
-                    disabled={pdfZoomScale <= MIN_PDF_ZOOM}
-                    onClick={() =>
-                      updatePdfZoomScale(stepPdfZoom(pdfZoomScale, -1))
-                    }
-                  />
-                  <Tooltip label={t("Reset zoom to 100%")}>
-                    <button
-                      type="button"
-                      data-testid="pdf-zoom-reset"
-                      onClick={() => updatePdfZoomScale(1)}
-                      className="h-7 rounded-md px-1.5 text-xs font-medium tabular-nums text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-                    >
-                      {Math.round(pdfZoomScale * 100)}%
-                    </button>
-                  </Tooltip>
-                  <HeaderButton
-                    icon={Plus}
-                    testId="pdf-zoom-in"
-                    label={t("Zoom in")}
-                    disabled={pdfZoomScale >= MAX_PDF_ZOOM}
-                    onClick={() =>
-                      updatePdfZoomScale(stepPdfZoom(pdfZoomScale, 1))
-                    }
-                  />
-                </div>
+                <ReaderDisplayPopover
+                  zoomScale={activePaneZoomScale}
+                  onZoomIn={() =>
+                    updateActivePaneZoomScale(stepPdfZoom(activePaneZoomScale, 1))
+                  }
+                  onZoomOut={() =>
+                    updateActivePaneZoomScale(stepPdfZoom(activePaneZoomScale, -1))
+                  }
+                  onZoomReset={() => updateActivePaneZoomScale(1)}
+                  cropMargins={cropMargins}
+                  onToggleCropMargins={togglePdfZoom}
+                  readerTheme={pdfTheme}
+                  onSelectTheme={selectPdfTheme}
+                  splitMode={splitMode}
+                  onSelectSplitMode={selectSplitMode}
+                  activePaneLabel={activePaneLabel}
+                  hideEmbeddedAnnotations={hideEmbeddedAnnotations}
+                  onToggleHideEmbeddedAnnotations={toggleHideEmbeddedAnnotations}
+                  hoverPeekEnabled={hoverPeekEnabled}
+                  onToggleHoverPeek={toggleHoverPeek}
+                  lockedHighlight={lockedHighlight}
+                  onToggleLockedHighlight={toggleLockedHighlight}
+                />
+                <HeaderButton
+                  icon={splitMode === "horizontal" ? Rows2 : Columns2}
+                  testId="reader-split-toggle"
+                  label={t("reader.splitToggleTooltip")}
+                  active={splitMode !== "single"}
+                  className="hidden md:inline-flex"
+                  onClick={cycleSplitMode}
+                />
                 <HeaderButton
                   icon={Scissors}
                   testId="pdf-area-snip-toggle"
@@ -2198,7 +2845,7 @@ export function ReaderPane({
             {material && (
               <TextbookKcBridgeChip
                 materialId={material.material_id}
-                currentLocator={currentLocator}
+                currentLocator={activePaneLocator}
                 materialTitle={material.title || material.filename}
                 onJumpToLocator={(locator) => requestJump({ locator })}
               />
@@ -2414,22 +3061,27 @@ export function ReaderPane({
         </div>
       )}
 
-      {material && searchOpen && (
-        <ReaderSearchBar
-          materialId={material.material_id}
-          open={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          onJumpToHit={(hit) => {
-            rememberExplicitLocation(hit.locator);
-            pendingTargetRef.current = hit.locator;
-            requestJump({ locator: hit.locator, quote: hit.match_text });
-          }}
-        />
+      {activeTopBanner === "search" && material && (
+        <div
+          ref={searchBannerRef}
+          data-reader-banner="top"
+          onFocusCapture={syncSearchFocusedPane}
+        >
+          <ReaderSearchBar
+            materialId={material.material_id}
+            open={searchOpen}
+            focusNonce={searchFocusNonce}
+            activePaneLabel={activePaneLabel}
+            onClose={closeSearch}
+            onJumpToHit={handleSearchJumpToHit}
+          />
+        </div>
       )}
 
-      {notice && (
+      {activeTopBanner === "notice" && notice && (
         <div
           role="alert"
+          data-reader-banner="top"
           className="flex items-start gap-2 border-b border-[color-mix(in_srgb,var(--destructive)_25%,transparent)] bg-destructive/[0.06] px-3 py-2"
         >
           <p className="flex-1 text-[11.5px] leading-relaxed text-[var(--destructive)]">
@@ -2447,29 +3099,36 @@ export function ReaderPane({
         </div>
       )}
 
-      {material?.render_mode === "pdf" && material.has_raw_view &&
-        (material.needs_vision_ocr_pages?.includes(currentLocator) ||
-          material.scan_empty_pages?.includes(currentLocator) ||
-          ((material.extractor === "pymupdf+scan_pending" || material.extractor === "pdfbackend+scan_pending") &&
-            !material.scan_empty_pages?.length)) && (
-          <PdfVisionOcrBanner
-            triggerSlot={hosted ? recognitionSlot : undefined}
-            materialId={material.material_id}
-            locator={currentLocator}
-            unitCount={material.unit_count}
-            key={material.material_id}
-            flaggedPages={Array.from(new Set([currentLocator, ...material.needs_vision_ocr_pages ?? [], ...material.scan_empty_pages ?? []]))}
-            onConnectModel={() => setModelDialogOpen(true)}
-            onEnableSnip={() => setSnipMode(true)}
-            onApplied={() => {
-              void openMaterial(material.material_id);
-            }}
-          />
+      {material &&
+        hasVisionOcrCandidate &&
+        (activeTopBanner === "visionOcr" || (hosted && activeTopBanner === null)) && (
+          <div data-reader-banner={!hosted ? "top" : undefined}>
+            <PdfVisionOcrBanner
+              triggerSlot={hosted ? recognitionSlot : undefined}
+              materialId={material.material_id}
+              locator={currentLocator}
+              unitCount={material.unit_count}
+              key={material.material_id}
+              flaggedPages={Array.from(
+                new Set([
+                  currentLocator,
+                  ...(material.needs_vision_ocr_pages ?? []),
+                  ...(material.scan_empty_pages ?? []),
+                ]),
+              )}
+              onConnectModel={() => setModelDialogOpen(true)}
+              onEnableSnip={() => setSnipMode(true)}
+              onApplied={() => {
+                void openMaterial(material.material_id);
+              }}
+            />
+          </div>
         )}
 
-      {material && isSampleMaterial && !sampleTourDismissed && !sampleReachedEnd && (
+      {activeTopBanner === "sampleTour" && material && (
         <div
           data-testid="sample-pack-reader-tour"
+          data-reader-banner="top"
           className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3.5 py-1.5 text-[11.5px] text-[var(--foreground)]"
         >
           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -2524,7 +3183,7 @@ export function ReaderPane({
         </div>
       )}
 
-      {material && (
+      {material && activeTopBanner === null && (
         <ReadingExtensionBar
           materialId={material.material_id}
           locator={currentLocator}
@@ -2535,11 +3194,13 @@ export function ReaderPane({
         />
       )}
 
-      {material &&
+      {activeTopBanner === "citationReturn" &&
+        material &&
         citationReturnOrigin &&
         citationReturnOrigin.materialId === material.material_id && (
           <div
             data-testid="reader-citation-return-bar"
+            data-reader-banner="top"
             className="flex h-8 shrink-0 items-center gap-1.5 border-b border-[var(--border)] bg-[var(--card)] px-2.5 text-xs"
           >
             <button
@@ -2547,8 +3208,11 @@ export function ReaderPane({
               data-testid="reader-citation-return-btn"
               onClick={() => {
                 const origin = citationReturnOrigin.locator;
-                pendingTargetRef.current = origin;
-                requestJump({ locator: origin });
+                const returnPane = citationReturnOrigin.pane ?? "primary";
+                if (returnPane === "primary") {
+                  pendingTargetRef.current = origin;
+                }
+                requestJump({ locator: origin }, material.material_id, returnPane);
                 setCitationReturnOrigin(null);
               }}
               className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 py-0.5 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
@@ -2575,14 +3239,12 @@ export function ReaderPane({
           </div>
         )}
 
-      {material &&
-        !material.has_raw_view &&
-        material.render_mode !== "epub" &&
-        activeQuoteHighlight &&
-        activeQuoteHighlight.materialId === material.material_id &&
-        activeQuoteHighlight.locator === currentLocator && (
+      {activeTopBanner === "quoteHighlight" &&
+        material &&
+        activeQuoteHighlight && (
           <div
             data-testid="reader-quote-highlight-bar"
+            data-reader-banner="top"
             className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px]"
           >
             <div className="min-w-0 flex-1 truncate">
@@ -2654,31 +3316,205 @@ export function ReaderPane({
               onError={setError}
             />
           ) : material.has_raw_view ? (
-            <PdfDocumentView
-              key={material.material_id}
-              materialId={material.material_id}
-              materialTitle={material.title || material.filename}
-              materialKind="general"
-              unitCount={material.unit_count}
-              annotations={annotations}
-              jump={materialJump}
-              onJumpSettled={handleJumpSettled}
-              highlightedAnnotationId={activeAnnotationId}
-              readerTheme={pdfTheme}
-              hideEmbeddedAnnotations={hideEmbeddedAnnotations}
-              cropMargins={cropMargins}
-              zoomScale={pdfZoomScale}
-              onZoomChange={updatePdfZoomScale}
-              resonantPage={resonantPage}
-              snipMode={snipMode}
-              lockedHighlight={lockedHighlight}
-              onExitSnipMode={handleExitSnipMode}
-              onSaveAreaExcerpt={handleSaveAreaExcerpt}
-              onSelection={openSelection}
-              onAnnotationClick={selectMark}
-              onVisibleLocatorChange={handleVisibleLocator}
-              hoverPeekEnabled={hoverPeekEnabled}
-            />
+            <div
+              ref={splitContainerRef}
+              data-testid="reader-pdf-viewport"
+              data-split-mode={splitMode}
+              data-active-pane={lastActivePane}
+              className={`flex h-full min-h-0 min-w-0 ${
+                splitMode === "horizontal" ? "flex-col" : "flex-row"
+              }`}
+            >
+              <div
+                data-testid="reader-split-pane-primary"
+                data-split-pane="primary"
+                data-pane-active={lastActivePane === "primary"}
+                style={
+                  splitMode === "single"
+                    ? undefined
+                    : { flexBasis: `${splitRatio * 100}%`, flexGrow: 0, flexShrink: 0 }
+                }
+                className={`relative min-h-0 min-w-0 ${
+                  splitMode === "single"
+                    ? "flex-1"
+                    : lastActivePane === "primary"
+                      ? "ring-1 ring-inset ring-[color-mix(in_srgb,var(--primary)_40%,transparent)]"
+                      : ""
+                }`}
+              >
+                <PdfDocumentView
+                  key={material.material_id}
+                  paneId="primary"
+                  renderWindowRadius={splitMode === "single" ? 3 : 2}
+                  splitPaneCount={splitMode === "single" ? 1 : 2}
+                  materialId={material.material_id}
+                  materialRevision={material.revision}
+                  materialTitle={material.title || material.filename}
+                  materialKind="general"
+                  unitCount={material.unit_count}
+                  annotations={annotations}
+                  jump={materialJump}
+                  onJumpSettled={handleJumpSettled}
+                  highlightedAnnotationId={activeAnnotationId}
+                  readerTheme={pdfTheme}
+                  hideEmbeddedAnnotations={hideEmbeddedAnnotations}
+                  cropMargins={cropMargins}
+                  zoomScale={pdfZoomScale}
+                  onZoomChange={updatePdfZoomScale}
+                  resonantPage={resonantPage}
+                  snipMode={snipMode}
+                  lockedHighlight={lockedHighlight}
+                  onExitSnipMode={handleExitSnipMode}
+                  onSaveAreaExcerpt={handleSaveAreaExcerpt}
+                  onSelection={openSelection}
+                  onAnnotationClick={selectMark}
+                  onVisibleLocatorChange={handleVisibleLocator}
+                  hoverPeekEnabled={hoverPeekEnabled}
+                  onPaneActivate={activatePrimaryPane}
+                  onInternalLinkJump={handlePrimaryInternalLinkJump}
+                  onPageLabelsDetected={handlePageLabelsDetected}
+                />
+                {splitMode !== "single" && (
+                  <div
+                    data-testid="split-pane-pill-primary"
+                    onPointerDown={activatePrimaryPane}
+                    className={`pointer-events-auto absolute bottom-2.5 right-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium tabular-nums shadow-xs backdrop-blur-sm ${
+                      lastActivePane === "primary"
+                        ? "border-[color-mix(in_srgb,var(--primary)_45%,var(--border))] bg-[color-mix(in_srgb,var(--card)_92%,var(--primary)_8%)] text-[var(--primary)]"
+                        : "border-[var(--border)] bg-[color-mix(in_srgb,var(--card)_88%,transparent)] text-[var(--muted-foreground)]"
+                    }`}
+                  >
+                    <span>A</span>
+                    <span>·</span>
+                    <span>
+                      {primaryLogicalDisplay?.logicalLabel
+                        ? primaryLogicalDisplay.display
+                        : `${currentLocator}/${material.unit_count}`}
+                    </span>
+                    <span>·</span>
+                    <span>{Math.round(pdfZoomScale * 100)}%</span>
+                  </div>
+                )}
+              </div>
+
+              {splitMode !== "single" && (
+                <>
+                  <div
+                    role="separator"
+                    tabIndex={0}
+                    data-testid="reader-split-divider"
+                    aria-label={t("reader.splitDividerLabel")}
+                    aria-orientation={splitMode === "vertical" ? "vertical" : "horizontal"}
+                    aria-valuemin={25}
+                    aria-valuemax={75}
+                    aria-valuenow={Math.round(splitRatio * 100)}
+                    onPointerDown={startSplitDividerDrag}
+                    onDoubleClick={() => setSplitRatio(0.5)}
+                    onKeyDown={(event) => {
+                      const delta =
+                        (splitMode === "vertical" && event.key === "ArrowLeft") ||
+                        (splitMode === "horizontal" && event.key === "ArrowUp")
+                          ? -0.05
+                          : (splitMode === "vertical" && event.key === "ArrowRight") ||
+                              (splitMode === "horizontal" && event.key === "ArrowDown")
+                            ? 0.05
+                            : 0;
+                      if (delta !== 0) {
+                        event.preventDefault();
+                        setSplitRatio((prev) =>
+                          Math.max(0.25, Math.min(0.75, prev + delta)),
+                        );
+                      }
+                    }}
+                    className={`group relative z-10 flex shrink-0 items-center justify-center bg-[var(--border)] transition-colors hover:bg-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--primary)] ${
+                      splitMode === "vertical"
+                        ? "w-1.5 cursor-col-resize"
+                        : "h-1.5 cursor-row-resize"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`rounded-full bg-muted-foreground/45 group-hover:bg-[var(--primary-foreground)] ${
+                        splitMode === "vertical" ? "h-8 w-0.5" : "h-0.5 w-8"
+                      }`}
+                    />
+                  </div>
+                  <div
+                    data-testid="reader-split-pane-secondary"
+                    data-split-pane="secondary"
+                    data-pane-active={lastActivePane === "secondary"}
+                    className={`relative min-h-0 min-w-0 flex-1 ${
+                      lastActivePane === "secondary"
+                        ? "ring-1 ring-inset ring-[color-mix(in_srgb,var(--primary)_40%,transparent)]"
+                        : ""
+                    }`}
+                  >
+                    <PdfDocumentView
+                      key={`${material.material_id}:secondary`}
+                      paneId="secondary"
+                      renderWindowRadius={2}
+                      splitPaneCount={2}
+                      materialId={material.material_id}
+                      materialRevision={material.revision}
+                      materialTitle={material.title || material.filename}
+                      materialKind="general"
+                      unitCount={material.unit_count}
+                      annotations={annotations}
+                      jump={secondaryMaterialJump}
+                      onJumpSettled={handleSecondaryJumpSettled}
+                      highlightedAnnotationId={activeAnnotationId}
+                      readerTheme={pdfTheme}
+                      hideEmbeddedAnnotations={hideEmbeddedAnnotations}
+                      cropMargins={cropMargins}
+                      zoomScale={secondaryZoomScale}
+                      onZoomChange={updateSecondaryZoomScale}
+                      resonantPage={resonantPage}
+                      snipMode={snipMode}
+                      lockedHighlight={lockedHighlight}
+                      onExitSnipMode={handleExitSnipMode}
+                      onSaveAreaExcerpt={handleSaveAreaExcerpt}
+                      onSelection={openSelection}
+                      onAnnotationClick={selectMark}
+                      onVisibleLocatorChange={handleSecondaryVisibleLocator}
+                      hoverPeekEnabled={hoverPeekEnabled}
+                      onPaneActivate={activateSecondaryPane}
+                      onInternalLinkJump={handleSecondaryInternalLinkJump}
+                    />
+                    <div
+                      data-testid="split-pane-pill-secondary"
+                      onPointerDown={activateSecondaryPane}
+                      className={`pointer-events-auto absolute bottom-2.5 right-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium tabular-nums shadow-xs backdrop-blur-sm ${
+                        lastActivePane === "secondary"
+                          ? "border-[color-mix(in_srgb,var(--primary)_45%,var(--border))] bg-[color-mix(in_srgb,var(--card)_92%,var(--primary)_8%)] text-[var(--primary)]"
+                          : "border-[var(--border)] bg-[color-mix(in_srgb,var(--card)_88%,transparent)] text-[var(--muted-foreground)]"
+                      }`}
+                    >
+                      <span>B</span>
+                      <span>·</span>
+                      <span>
+                        {secondaryLogicalDisplay?.logicalLabel
+                          ? secondaryLogicalDisplay.display
+                          : `${secondaryLocator}/${material.unit_count}`}
+                      </span>
+                      <span>·</span>
+                      <span>{Math.round(secondaryZoomScale * 100)}%</span>
+                      <button
+                        type="button"
+                        data-testid="reader-split-close"
+                        aria-label={t("reader.closeSplitViewport")}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          selectSplitMode("single");
+                        }}
+                        className="ml-0.5 inline-flex size-4 items-center justify-center rounded-full hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                      >
+                        <X size={10} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           ) : (
             <TextUnitView
               key={material.material_id}
@@ -2724,13 +3560,14 @@ export function ReaderPane({
           materialId={material.material_id}
           materialKind={material.material_kind ?? "general"}
           locator={settledLocator}
-          hidden={Boolean(appShell?.zenPracticeMode)}
+          hidden={Boolean(appShell?.zenPracticeMode) || activeBottomBanner !== null}
         />
       )}
 
-      {material && isSampleMaterial && sampleReachedEnd && !sampleFinishDismissed && (
+      {activeBottomBanner === "sampleFinish" && material && (
         <div
           data-testid="sample-tour-finish-cta"
+          data-reader-banner="bottom"
           className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-primary/30 bg-primary/[0.08] px-4 py-3 shadow-sm"
         >
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
@@ -2784,10 +3621,11 @@ export function ReaderPane({
         />
       )}
 
-      {flashcardBanner && (
+      {activeBottomBanner === "flashcard" && flashcardBanner && (
         <div
           role="status"
           data-testid="reader-flashcard-status"
+          data-reader-banner="bottom"
           className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs"
         >
           {flashcardBanner.status === "saving" ? (
@@ -2839,16 +3677,18 @@ export function ReaderPane({
         </div>
       )}
 
-      {markAction && markAction.materialId === material?.material_id && (
-        <AnnotationActions
-          annotation={markAction.annotation}
-          materialId={material.material_id}
-          materialTitle={material.title}
-          justSaved={markAction.justSaved}
-          deleting={deletingMarkId === markAction.annotation.annotation_id}
-          onRemove={() => void removeSelectedMark()}
-          onDismiss={dismissMarkAction}
-        />
+      {activeBottomBanner === "markAction" && markAction && markAction.materialId === material?.material_id && (
+        <div data-reader-banner="bottom">
+          <AnnotationActions
+            annotation={markAction.annotation}
+            materialId={material.material_id}
+            materialTitle={material.title}
+            justSaved={markAction.justSaved}
+            deleting={deletingMarkId === markAction.annotation.annotation_id}
+            onRemove={() => void removeSelectedMark()}
+            onDismiss={dismissMarkAction}
+          />
+        </div>
       )}
 
       {/* `popoverOpen` and not just `selection`: dismissal now leaves the
@@ -2877,7 +3717,7 @@ export function ReaderPane({
       {showParseCompare && material && (
         <ParseComparePanel
           material={material}
-          locator={currentLocator}
+          locator={activePaneLocator}
           onNavigate={(next) => {
             if (next >= 1 && next <= material.unit_count) requestJump({ locator: next });
           }}

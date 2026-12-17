@@ -806,7 +806,7 @@
           "phi": -1.26
         }
       },
-      "template_quality": "generic"
+      "template_quality": "dedicated_verified"
     },
     {
       "sub_kc_id": "h_math.u04.t06.s3",
@@ -1073,7 +1073,7 @@
           "phi": 2.51
         }
       },
-      "template_quality": "generic"
+      "template_quality": "dedicated_verified"
     },
     {
       "sub_kc_id": "h_math.u04.t08.s3",

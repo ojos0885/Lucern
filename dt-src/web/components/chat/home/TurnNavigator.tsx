@@ -1,12 +1,40 @@
 "use client";
 
 import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, CheckCircle2, Circle, Compass, ListTree, X } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { getModeBadgeLabel } from "@/features/chat/messages/mode-badge";
-import type { ChatOutlineEntry } from "@/lib/chat-outline";
+import {
+  buildBigPictureOutline,
+  type ChatOutlineEntry,
+} from "@/lib/chat-outline";
 import { DESIGN_MOTION } from "@/lib/design-motion";
+import Tooltip from "@/shared/ui/Tooltip";
+
+const BIG_PICTURE_COPY = {
+  zh: {
+    toggleAria: "切换学习全景大纲 (Alt+O)",
+    toggleShort: "全景",
+    panelTitle: "学习全景大纲",
+    goalLabel: "当前主线目标",
+    stepBadge: (n: number) => `${n} 步`,
+    jumpLatest: "回到最新消息",
+    shortcutHint: "Alt+O 开关 · Esc 关闭",
+    closeAria: "关闭学习全景大纲",
+  },
+  en: {
+    toggleAria: "Toggle The big picture outline (Alt+O)",
+    toggleShort: "Outline",
+    panelTitle: "The big picture",
+    goalLabel: "Session goal",
+    stepBadge: (n: number) => `${n} steps`,
+    jumpLatest: "Jump to latest",
+    shortcutHint: "Alt+O toggle · Esc close",
+    closeAria: "Close The big picture outline",
+  },
+} as const;
 
 /**
  * A rail of ticks in the transcript's left gutter — one per question the
@@ -100,15 +128,28 @@ export function TurnNavigator({
   onJump: (key: string) => void;
   onJumpToBottom: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const reduceMotion = useReducedMotion();
+  const bigPictureId = useId();
   const railRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [pointerInside, setPointerInside] = useState(false);
+  const [bigPictureOpen, setBigPictureOpen] = useState(false);
   const [cardY, setCardY] = useState<number | null>(null);
+
+  const bigPictureLang: "zh" | "en" = (i18n.language || "zh")
+    .toLowerCase()
+    .startsWith("en")
+    ? "en"
+    : "zh";
+  const bigCopy = BIG_PICTURE_COPY[bigPictureLang];
+  const bigPicture = useMemo(
+    () => buildBigPictureOutline(entries, activeKey),
+    [entries, activeKey],
+  );
 
   // Effects below depend on the key list rather than on ``entries`` so a
   // streamed content delta (which rebuilds entries but not their keys)
@@ -121,7 +162,7 @@ export function TurnNavigator({
 
   // Keyboard focus counts as "reaching for the rail" too, so a tabbing
   // user gets the same expanded target the pointer gets.
-  const hot = pointerInside || hoveredKey !== null;
+  const hot = pointerInside || hoveredKey !== null || bigPictureOpen;
 
   // ─── Where does the rail sit? ───
   // Re-measured whenever the wrapper resizes: window resize, sidebar
@@ -204,12 +245,17 @@ export function TurnNavigator({
 
   // ─── Keyboard ───
   // Alt/Option + arrows walk the user's own questions; from the last one
-  // Alt+↓ returns to the live end of the conversation. Editable targets
-  // are skipped so the composer keeps its native word-wise navigation.
+  // Alt+↓ returns to the live end of the conversation. Alt+O toggles
+  // "The big picture" dynamic goal outline; Esc closes it cleanly.
+  // Editable targets are skipped so the composer keeps its native navigation.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && bigPictureOpen && !event.isComposing) {
+        event.preventDefault();
+        setBigPictureOpen(false);
+        return;
+      }
       if (!event.altKey || event.metaKey || event.ctrlKey) return;
-      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
       const target = event.target as HTMLElement | null;
       if (
         target?.isContentEditable ||
@@ -218,6 +264,12 @@ export function TurnNavigator({
       )
         return;
       if (!keyList.length) return;
+      if (event.key.toLowerCase() === "o") {
+        event.preventDefault();
+        setBigPictureOpen((prev) => !prev);
+        return;
+      }
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
       const at = activeKey ? keyList.indexOf(activeKey) : -1;
       event.preventDefault();
       if (event.key === "ArrowUp") {
@@ -229,7 +281,7 @@ export function TurnNavigator({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeKey, keyList, onJump, onJumpToBottom]);
+  }, [activeKey, bigPictureOpen, keyList, onJump, onJumpToBottom]);
 
   // The card is parked beside the tick it describes, computed from the
   // rail's own geometry rather than measured: the row heights are still
@@ -263,11 +315,11 @@ export function TurnNavigator({
   return (
     <div
       ref={railRef}
-      aria-hidden={left === null}
+      aria-hidden={left === null && !bigPictureOpen}
       className="absolute top-1/2 z-20 -translate-y-1/2"
       style={{
-        left: left ?? 0,
-        visibility: left === null ? "hidden" : "visible",
+        left: left ?? 12,
+        visibility: left === null && !bigPictureOpen ? "hidden" : "visible",
       }}
     >
       <nav
@@ -285,10 +337,43 @@ export function TurnNavigator({
           setHoveredKey(null);
         }}
       >
+        <div className="mb-1.5 flex items-center">
+          <Tooltip
+            label={bigCopy.panelTitle}
+            description={bigCopy.shortcutHint}
+            side="right"
+          >
+            <button
+              type="button"
+              data-testid="big-picture-toggle"
+              aria-expanded={bigPictureOpen}
+              aria-controls={bigPictureId}
+              aria-label={bigCopy.toggleAria}
+              onClick={() => {
+                setHoveredKey(null);
+                setBigPictureOpen((prev) => !prev);
+              }}
+              className={`inline-flex h-6 items-center gap-1 rounded-full border px-1.5 text-[10px] font-medium transition-[opacity,background-color,border-color,color] duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                bigPictureOpen
+                  ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)] opacity-100"
+                  : hot
+                    ? "border-[var(--border)] bg-[var(--popover)] text-[var(--foreground-secondary)] opacity-95 hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+                    : "border-transparent bg-transparent text-[var(--muted-foreground)] opacity-45 hover:opacity-100"
+              }`}
+            >
+              <ListTree size={12} aria-hidden="true" className="shrink-0" />
+              {hot ? <span className="whitespace-nowrap">{bigCopy.toggleShort}</span> : null}
+            </button>
+          </Tooltip>
+        </div>
+
         <div
           ref={trackRef}
           className="hide-scrollbar flex flex-col overflow-y-auto overscroll-contain"
-          style={{ maxHeight: `${TRACK_MAX_VH * 100}vh` }}
+          style={{
+            maxHeight: `${TRACK_MAX_VH * 100}vh`,
+            display: left === null ? "none" : undefined,
+          }}
         >
           {entries.map((entry, index) => {
             const isActive = entry.key === activeKey;
@@ -341,6 +426,151 @@ export function TurnNavigator({
           })}
         </div>
 
+        {/* Dynamic "The big picture" goal & milestone outline panel (on-demand via toggle or Alt+O). */}
+        <AnimatePresence>
+          {bigPictureOpen ? (
+            <motion.section
+              id={bigPictureId}
+              data-testid="big-picture-panel"
+              role="region"
+              aria-label={bigCopy.panelTitle}
+              initial={reduceMotion ? false : { opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: reduceMotion ? 0 : -4 }}
+              transition={{
+                duration: reduceMotion ? 0 : DESIGN_MOTION.short,
+                ease: DESIGN_MOTION.ease,
+              }}
+              className="absolute top-1/2 left-full z-20 ml-2 w-[310px] max-w-[min(320px,calc(100vw-48px))] -translate-y-1/2 rounded-2xl border border-[var(--border)] bg-[var(--popover)] p-3.5 text-[var(--popover-foreground)] shadow-[0_18px_48px_-18px_var(--overlay)]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <Compass
+                    size={13.5}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--primary)]"
+                  />
+                  <span className="truncate text-xs font-semibold text-[var(--foreground)]">
+                    {bigCopy.panelTitle}
+                  </span>
+                  <span className="rounded-full bg-[var(--secondary)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)] tabular-nums">
+                    {bigPicture.activeOrdinal}/{bigPicture.total}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  data-testid="big-picture-close"
+                  aria-label={bigCopy.closeAria}
+                  onClick={() => setBigPictureOpen(false)}
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </div>
+
+              {bigPicture.goalTitle ? (
+                <div className="mt-2 rounded-xl border border-border/80 bg-secondary/60 px-2.5 py-2">
+                  <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--muted-foreground)]">
+                    {bigCopy.goalLabel}
+                  </div>
+                  <div
+                    data-testid="big-picture-goal"
+                    className="mt-0.5 line-clamp-2 text-[12px] font-medium leading-[1.45] text-[var(--foreground)]"
+                  >
+                    {bigPicture.goalTitle}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="mt-2 h-1 w-full overflow-hidden rounded-full bg-border/70"
+                  >
+                    <div
+                      className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-200 motion-reduce:transition-none"
+                      style={{ width: `${bigPicture.progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              <ol
+                className="mt-2.5 max-h-[42vh] space-y-1 overflow-y-auto pr-0.5"
+                data-testid="big-picture-milestones"
+              >
+                {bigPicture.milestones.map((milestone) => {
+                  const isCurrent = milestone.status === "current";
+                  const isCompleted = milestone.status === "completed";
+                  return (
+                    <li key={milestone.key}>
+                      <button
+                        type="button"
+                        data-testid={`big-picture-milestone-${milestone.ordinal}`}
+                        data-status={milestone.status}
+                        aria-current={isCurrent ? "step" : undefined}
+                        onClick={() => {
+                          onJump(milestone.key);
+                          if (left === null) setBigPictureOpen(false);
+                        }}
+                        className={`flex w-full items-start gap-2 rounded-xl px-2 py-1.5 text-left transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                          isCurrent
+                            ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                            : "text-[var(--foreground-secondary)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        <span className="mt-0.5 shrink-0">
+                          {isCompleted ? (
+                            <CheckCircle2
+                              size={13}
+                              aria-hidden="true"
+                              className="text-[var(--primary)]"
+                            />
+                          ) : (
+                            <Circle
+                              size={12}
+                              aria-hidden="true"
+                              className={
+                                isCurrent
+                                  ? "fill-[var(--primary)] text-[var(--primary)]"
+                                  : "text-[var(--muted-foreground)] opacity-60"
+                              }
+                            />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-1.5">
+                            <span className="truncate text-[12px] font-medium leading-[1.4]">
+                              {milestone.ordinal}. {milestone.label}
+                            </span>
+                            {milestone.stepCount >= 2 ? (
+                              <span className="shrink-0 rounded-full border border-[var(--border)] px-1.5 py-0 text-[10px] text-[var(--muted-foreground)] tabular-nums">
+                                {bigCopy.stepBadge(milestone.stepCount)}
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <div className="mt-2.5 flex items-center justify-between border-t border-border/80 pt-2 text-[10.5px] text-[var(--muted-foreground)]">
+                <span>{bigCopy.shortcutHint}</span>
+                <button
+                  type="button"
+                  data-testid="big-picture-jump-latest"
+                  onClick={() => {
+                    onJumpToBottom();
+                    if (left === null) setBigPictureOpen(false);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                >
+                  <ArrowDown size={11} aria-hidden="true" />
+                  <span>{bigCopy.jumpLatest}</span>
+                </button>
+              </div>
+            </motion.section>
+          ) : null}
+        </AnimatePresence>
+
         {/* Preview flies out over the transcript. Deliberately
             pointer-transparent so it can never swallow a click meant for
             the message underneath it, and painted on --popover rather
@@ -348,7 +578,7 @@ export function TurnNavigator({
             colour, so the text on top stays crisp instead of picking up
             the paragraph it covers. */}
         <AnimatePresence>
-          {hovered ? (
+          {hovered && !bigPictureOpen ? (
             <motion.div
               key={hovered.key}
               initial={reduceMotion ? false : { opacity: 0, x: -6 }}

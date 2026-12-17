@@ -71,11 +71,12 @@ export class PageLayoutIndex {
       viewportOffset: Math.max(0, -inside),
     };
   }
-  window(locator: number, jump?: number) {
+  window(locator: number, jump?: number, radius = 3) {
+    const safeRadius = Math.max(0, Math.trunc(radius));
     const result = new Set<number>();
     for (
-      let p = Math.max(1, locator - 3);
-      p <= Math.min(this.count, locator + 3);
+      let p = Math.max(1, locator - safeRadius);
+      p <= Math.min(this.count, locator + safeRadius);
       p++
     )
       result.add(p);

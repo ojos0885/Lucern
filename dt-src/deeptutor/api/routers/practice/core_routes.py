@@ -56,6 +56,7 @@ from .shared import (
     TodayGroup,
     TodaySummary,
     UndoRequest,
+    _course_study_due,
     _entry,
     _mastery_due,
     _practice_scope,
@@ -225,6 +226,7 @@ async def summary(
             "vacation_note": str(target_meta.get("vacation_note") or ""),
             "vacation_suppressed_due_count": vac_suppressed_all,
             "needs_post_vacation_ramp": bool(target_meta.get("needs_post_vacation_ramp", False)),
+            "fire_saved_reviews_7d": sum(int(row.get("fire_saved_reviews_7d") or 0) for row in rows),
             "unavailable_workspaces": unavailable,
         }
 
@@ -276,6 +278,15 @@ async def summary(
     ov["vacation_note"] = str(target_meta.get("vacation_note") or "")
     ov["vacation_suppressed_due_count"] = vac_suppressed
     ov["needs_post_vacation_ramp"] = bool(target_meta.get("needs_post_vacation_ramp", False))
+    try:
+        from deeptutor.learning.pacing import _count_fire_saved_reviews_7d
+
+        ov["fire_saved_reviews_7d"] = await asyncio.to_thread(
+            _count_fire_saved_reviews_7d,
+            store.db_path,
+        )
+    except Exception:
+        ov["fire_saved_reviews_7d"] = 0
     if subject_id:
         ov["desired_retention"] = target_meta["desired_retention"]
         ov["exam_date"] = target_meta["exam_date"]
@@ -376,14 +387,40 @@ async def today(timezone: str = "UTC", course_id: str = ""):
             paused=False,
         )
     )
+    cs_due, cs_overdue, cs_est_min, cs_next = await asyncio.to_thread(
+        _course_study_due, now, course_id
+    )
+    cs_paused = pauses.get("course_study") == day
+    if cs_due > 0 or cs_paused:
+        if cs_paused:
+            cs_reason = "已暂停到明天"
+        elif cs_overdue:
+            cs_reason = f"{cs_overdue} 道课程真题已逾期，建议今天优先复练"
+        else:
+            cs_reason = f"{cs_due} 道课程真题今天到期（按课程复练计划排期）"
+        groups.append(
+            TodayGroup(
+                key="course_study",
+                due=0 if cs_paused else cs_due,
+                overdue=0 if cs_paused else cs_overdue,
+                reason=cs_reason,
+                estimate_minutes=0 if cs_paused else cs_est_min,
+                paused=cs_paused,
+            )
+        )
     total_due = sum(group.due for group in groups)
+    non_cs_due = sum(group.due for group in groups if group.key != "course_study")
+    cs_minutes = sum(group.estimate_minutes for group in groups if group.key == "course_study")
+    next_due = summary_row["next_due_at"]
+    if cs_next is not None and (next_due is None or cs_next < next_due):
+        next_due = cs_next
     return TodaySummary(
         date=day,
         timezone=summary_row["timezone"],
         groups=groups,
-        next_due_at=summary_row["next_due_at"],
+        next_due_at=next_due,
         total_due=total_due,
-        estimate_minutes=int(total_due * MINUTES_PER_QUESTION),
+        estimate_minutes=int(non_cs_due * MINUTES_PER_QUESTION) + cs_minutes,
         minutes_per_question=MINUTES_PER_QUESTION,
     )
 
@@ -394,6 +431,11 @@ async def today(timezone: str = "UTC", course_id: str = ""):
 async def defer(request: DeferRequest):
     """暂缓到明天：shift the due rows of a group forward without touching others."""
     from deeptutor.multi_user.learning_access import assigned_reading_material_ids
+
+    if request.group == "course_study":
+        day = time.strftime("%Y-%m-%d", time.localtime(time.time()))
+        _write_pause("course_study", day)
+        return {"moved": 0, "days": request.days, "group": request.group}
 
     store = get_sqlite_session_store()
     moved = await asyncio.to_thread(
@@ -411,13 +453,17 @@ async def pause(request: PauseRequest):
     """暂停今天：same schedule shift, plus a marker so the card can say so."""
     from deeptutor.multi_user.learning_access import assigned_reading_material_ids
 
+    day = time.strftime("%Y-%m-%d", time.localtime(time.time()))
+    if request.group == "course_study":
+        _write_pause(request.group, day)
+        return {"paused": request.group, "day": day, "moved": 0}
+
     store = get_sqlite_session_store()
     moved = await asyncio.to_thread(
         PracticeStore(store.db_path).defer_due,
         1,
         allowed_material_ids=assigned_reading_material_ids(),
     )
-    day = time.strftime("%Y-%m-%d", time.localtime(time.time()))
     _write_pause(request.group, day)
     return {"paused": request.group, "day": day, "moved": moved}
 

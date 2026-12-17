@@ -1515,6 +1515,42 @@
               "prompt_zh": "正确结论：{ok}"
             }
           ]
+        },
+        {
+          "step_id": "s_matrix_blank",
+          "step_index": 3,
+          "kc_id": "h_phys.u01.t02.s2",
+          "answer_type": "short",
+          "prompt_zh": "取初速度方向为正方向：物体 $v_0=4\\text{ m/s}$、$a=-2\\text{ m/s}^2$ 运动 $3\\text{ s}$，补全「速度变化量与末速度」矩阵（单位 $\\text{m/s}$）：$\\begin{bmatrix}\\Delta v & {{dv}} \\\\ v_t & {{vt}}\\end{bmatrix}$",
+          "action_zh": "$\\Delta v = a t = (-2)\\times 3 = -6$，$v_t = v_0 + \\Delta v = 4 + (-6) = -2$。",
+          "why_zh": "矢量运算必须带正负号代入，负号表示末速度方向已与规定正方向相反。",
+          "checker": "",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "\\begin{bmatrix}\\Delta v & -6 \\\\ v_t & -2\\end{bmatrix}",
+          "options": {
+            "dv": "-6 | 6 | -4",
+            "vt": "-2 | 2 | 10"
+          },
+          "distractor_misconceptions": {},
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先用 $\\Delta v = a t$ 算速度变化量，注意加速度负号。"
+            },
+            {
+              "level": 2,
+              "kind": "text_hint",
+              "prompt_zh": "$\\Delta v=-6\\text{ m/s}$，再算 $v_t = 4 - 6 = -2\\text{ m/s}$。"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "结果矩阵：$\\begin{bmatrix}\\Delta v & -6 \\\\ v_t & -2\\end{bmatrix}$。"
+            }
+          ]
         }
       ],
       "eedi_choices": [

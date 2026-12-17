@@ -446,3 +446,132 @@ def withdraw_plan(store: StudyStore, body: WithdrawCourseReviewPlan) -> CourseSt
             records.put("review-order", previous)
             records.record("review-withdraw", body, body.request_id)
         return _view(store, records)
+
+
+_COURSE_TASK_REASON_ZH: dict[str, str] = {
+    "resume": "继续未完成的课程真题草稿",
+    "review_error": "复盘上次真题错因",
+    "retry": "重新挑战课程真题",
+    "delayed": "到期延时巩固检验",
+    "transfer": "变式迁移检验",
+    "compare": "对照核验解题步骤",
+    "try_alone": "独立重做课程真题",
+    "repeat": "到期真题复练",
+    "start": "已排入今日课程计划",
+}
+
+
+def summarize_due_course_study_tasks(
+    *,
+    course_id: str = "",
+    now: float | None = None,
+    allowed_material_ids: set[str] | None = None,
+    courses: object | None = None,
+    reader: object | None = None,
+) -> dict[str, object]:
+    """Read-only aggregation of due course_study review tasks for the global daily review pool.
+
+    Strictly fail-closed: respects reading surface ACL, skips courses under strict lock
+    or active independent attempt lock, and never writes to ``study-v1.sqlite3``.
+    """
+    from deeptutor.multi_user.learning_access import assert_learning_surface
+    from deeptutor.services.courses import CourseNotFoundError, get_course_service
+
+    from .store import is_locked
+
+    empty = {
+        "due": 0,
+        "overdue": 0,
+        "estimate_minutes": 0,
+        "next_due_at": None,
+        "items": [],
+    }
+    try:
+        assert_learning_surface("reading")
+        if is_locked():
+            return empty
+        svc = courses if courses is not None else get_course_service()
+        if course_id:
+            try:
+                course_list = [svc.get(course_id)]
+            except CourseNotFoundError:
+                return empty
+        else:
+            course_list = [
+                c for c in svc.list_courses() if getattr(c, "status", "active") != "archived"
+            ]
+    except Exception:
+        return empty
+
+    moment = float(now) if now is not None else time.time()
+    due_total = 0
+    overdue_total = 0
+    est_minutes = 0
+    earliest_next: float | None = None
+    items: list[dict[str, object]] = []
+
+    for course in course_list:
+        try:
+            cstore = StudyStore(course.id, courses=svc, reader=reader)
+            with cstore.transaction() as records:
+                view = _view(cstore, records, limit=0)
+        except (StudyError, PermissionError):
+            continue
+        except Exception:
+            continue
+
+        for task in view.tasks:
+            mat_id = task.source.material_id
+            if allowed_material_ids is not None and mat_id not in allowed_material_ids:
+                continue
+            if task.reason == "waiting":
+                if task.due_at is not None and (earliest_next is None or task.due_at < earliest_next):
+                    earliest_next = float(task.due_at)
+                continue
+            # Unopened items ("start") only enter the global due badge when explicitly
+            # confirmed in today's course review plan (avoiding unseen-import badge noise).
+            if task.reason == "start":
+                if not (task.in_plan and task.today):
+                    continue
+            elif task.due_at is not None and float(task.due_at) > moment:
+                if earliest_next is None or float(task.due_at) < earliest_next:
+                    earliest_next = float(task.due_at)
+                continue
+
+            due_total += 1
+            if task.due_at is not None and float(task.due_at) < moment - 86_400:
+                overdue_total += 1
+            est_minutes += max(1, int(task.minutes or 5))
+
+            q_label = (
+                f"{course.name} · 第 {task.latest.number} 题"
+                if task.latest is not None and str(task.latest.number or "").strip()
+                else f"{course.name} · 课程真题复练"
+            )
+            items.append(
+                {
+                    "kind": "course_study",
+                    "id": f"cs:{course.id}:{mat_id}:{task.source.item_id}",
+                    "course_id": course.id,
+                    "course_name": course.name,
+                    "material_id": mat_id,
+                    "kc_id": f"course:{course.id}",
+                    "kc_label": course.name,
+                    "title": q_label[:90],
+                    "subtitle": _COURSE_TASK_REASON_ZH.get(task.reason, "课程真题复练"),
+                    "reason": task.reason,
+                    "minutes": max(1, int(task.minutes or 5)),
+                    "due_at": task.due_at,
+                    "retrievability": None,
+                    "p_mastery": None,
+                    "href": f"/courses/{course.id}",
+                }
+            )
+
+    return {
+        "due": due_total,
+        "overdue": overdue_total,
+        "estimate_minutes": est_minutes,
+        "next_due_at": earliest_next,
+        "items": items,
+    }

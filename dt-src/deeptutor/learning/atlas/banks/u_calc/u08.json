@@ -2192,6 +2192,44 @@
               "prompt_zh": "正确结论：{ok}"
             }
           ]
+        },
+        {
+          "step_id": "s_matrix_blank",
+          "step_index": 3,
+          "kc_id": "u_calc.u08.t03.s1",
+          "answer_type": "short",
+          "prompt_zh": "已知 $\\vec{a}=(1,2,0)$、$\\vec{b}=(0,1,3)$，补全计算 $\\vec{a}\\times\\vec{b}$ 的三阶行列式：$\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ {{a1}} & {{a2}} & 0 \\\\ 0 & {{b2}} & {{b3}}\\end{vmatrix}$",
+          "action_zh": "第二行依次填 $\\vec{a}$ 的分量 $(1,2,0)$，第三行依次填 $\\vec{b}$ 的分量 $(0,1,3)$。",
+          "why_zh": "向量积满足反交换律，第二行与第三行顺序颠倒会导致结果全部反号。",
+          "checker": "",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ 1 & 2 & 0 \\\\ 0 & 1 & 3\\end{vmatrix}",
+          "options": {
+            "a1": "1 | 0 | 2",
+            "a2": "2 | 1 | 3",
+            "b2": "1 | 2 | 0",
+            "b3": "3 | 0 | 1"
+          },
+          "distractor_misconceptions": {},
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "第二行放前向量 $\\vec{a}$，第三行放后向量 $\\vec{b}$。"
+            },
+            {
+              "level": 2,
+              "kind": "text_hint",
+              "prompt_zh": "$\\vec{a}=(1,2,0)$，故 $a_1=1,a_2=2$；$\\vec{b}=(0,1,3)$，故 $b_2=1,b_3=3$。"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "行列式为 $\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ 1 & 2 & 0 \\\\ 0 & 1 & 3\\end{vmatrix}$。"
+            }
+          ]
         }
       ],
       "eedi_choices": [

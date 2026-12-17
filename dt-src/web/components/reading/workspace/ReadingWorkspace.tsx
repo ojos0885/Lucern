@@ -847,6 +847,7 @@ export function ReadingWorkspacePage() {
         activeMaterialId={material?.material_id}
         activeMaterialTitle={material?.title || material?.filename || workspace.title}
         currentLocator={locator.get()}
+        annotations={annotations}
         organizedNotes={organizedNotes}
         conversations={conversations}
         activeConversation={activeConversation}

@@ -36,7 +36,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"eps_r":4}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 4,
+          "eps_r": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -75,7 +80,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"eps_r":1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 4,
+          "eps_r": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -116,7 +126,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":8,"q_sign":-1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 8,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -155,7 +170,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":4,"eps_r":1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 4,
+          "eps_r": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -195,7 +215,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":5,"q_sign":-1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 5,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -234,7 +259,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":6,"q_sign":1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 6,
+          "q_sign": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -273,7 +303,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":10,"q_sign":1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 10,
+          "q_sign": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -310,7 +345,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":6,"q_sign":1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 6,
+          "q_sign": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -347,7 +387,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":5,"q_sign":1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 5,
+          "q_sign": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -385,7 +430,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":8,"eps_r":2}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 8,
+          "eps_r": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -425,7 +475,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":2,"eps_r":1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 2,
+          "eps_r": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -464,7 +519,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":2,"eps_r":4}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 2,
+          "eps_r": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -504,7 +564,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":5,"q_sign":-1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 5,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -545,7 +610,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":8,"q_sign":-1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 8,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -584,7 +654,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"eps_r":3}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 4,
+          "eps_r": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -624,7 +699,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"q_sign":-1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 4,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -665,7 +745,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":2,"q_sign":-1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 2,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -704,7 +789,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":2,"q_sign":1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 2,
+          "q_sign": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -743,7 +833,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":3,"q_sign":-1}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 3,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -782,7 +877,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":3,"q_sign":1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 3,
+          "q_sign": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -821,7 +921,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":4,"q_sign":-1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 4,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -860,7 +965,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":2,"q_sign":-1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 2,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -900,7 +1010,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"field","conn":"Q_const","d_mm":10,"eps_r":3}
+        "default_params": {
+          "mode": "field",
+          "conn": "Q_const",
+          "d_mm": 10,
+          "eps_r": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -939,7 +1054,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":4,"q_sign":1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 4,
+          "q_sign": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -979,7 +1099,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":3,"q_sign":-1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 3,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1019,7 +1144,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
-        "default_params": {"mode":"cap","conn":"Q_const","d_mm":6,"q_sign":-1}
+        "default_params": {
+          "mode": "cap",
+          "conn": "Q_const",
+          "d_mm": 6,
+          "q_sign": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1060,7 +1190,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":3.15,"h_or_r":2.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 3.15,
+          "h_or_r": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1101,9 +1235,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":8.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 8.0,
+          "h_or_r": 3.0
+        }
       },
-      "template_quality": "generic"
+      "template_quality": "dedicated_verified"
     },
     {
       "sub_kc_id": "h_phys.u06.t09.s3",
@@ -1141,7 +1279,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.46,"h_or_r":3.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 2.46,
+          "h_or_r": 3.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1180,7 +1322,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.23,"h_or_r":4.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 2.23,
+          "h_or_r": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1221,7 +1367,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":3.38,"h_or_r":2.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 3.38,
+          "h_or_r": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1262,7 +1412,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":2.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "rope",
+          "v0": 2.0,
+          "h_or_r": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1303,7 +1457,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":2.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "rope",
+          "v0": 2.0,
+          "h_or_r": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     }

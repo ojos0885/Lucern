@@ -12,7 +12,6 @@ import {
   Library,
   MessagesSquare,
   Network,
-  Palette,
   Paperclip,
   Search,
   ShieldCheck,
@@ -207,13 +206,6 @@ const CHAT_CHILDREN: SettingsLeaf[] = [
 
 export const SETTINGS_CATEGORIES: SettingsCategory[] = [
   {
-    key: "appearance",
-    label: { zh: "外观", en: "Appearance" },
-    blurb: { zh: "视觉主题、学习文字与代码块", en: "Theme, learning text, and code blocks" },
-    icon: Palette,
-    href: "/settings#appearance",
-  },
-  {
     key: "network",
     label: { zh: "网络", en: "Network" },
       blurb: {
@@ -310,6 +302,8 @@ export const SETTINGS_HUB_HREF = "/settings";
 
 /** Stable aliases keep existing bookmarks and links from older clients working. */
 export const SETTINGS_ALIASES: Record<string, string> = {
+  appearance: "general",
+  theme: "general",
   connections: "llm",
   embedding: "llm",
   models: "llm",
@@ -325,8 +319,13 @@ export const SETTINGS_ALIASES: Record<string, string> = {
   videogen: "multimodal",
   overview: "general",
   chat: "starters",
+  learning: "starters",
+  "learning-progress": "progress",
   agents: "labs",
   "document-parsing": "knowledge",
+  parsing: "knowledge",
+  mineru: "knowledge",
+  docling: "knowledge",
   image: "multimodal",
   video: "multimodal",
   backup: "data-migration",

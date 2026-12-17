@@ -1,5 +1,5 @@
 {
-  "fingerprint": "5c91151819e029d760f7e68f59bae1822f636a95b99a38a2cb4f704fef8b1848",
+  "fingerprint": "05826023392d4b7d133e5d44f48abef822a093a52f010464bf66933fbe5d53b7",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -8032,6 +8032,54 @@
         "methods": [
           "POST"
         ]
+      },
+      {
+        "path": "/btw/drill-tree",
+        "name": "list_btw_drill_tree",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/btw/drill-tree/nodes",
+        "name": "create_btw_drill_node",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/btw/drill-tree/stream",
+        "name": "stream_btw_drill_node",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/btw/drill-tree/nodes/{node_id}",
+        "name": "delete_btw_drill_node",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/btw/drill-tree",
+        "name": "clear_btw_drill_tree",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/btw/drill-tree/export-markdown",
+        "name": "export_btw_drill_tree_markdown",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
       }
     ],
     "deeptutor.api.routers.onboarding:router": [
@@ -8260,6 +8308,16 @@
       {
         "path": "/analyze",
         "name": "analyze_formula_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.feynman:router": [
+      {
+        "path": "/evaluate",
+        "name": "evaluate_feynman_endpoint",
         "kind": "http",
         "methods": [
           "POST"

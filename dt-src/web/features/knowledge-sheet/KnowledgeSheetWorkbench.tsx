@@ -40,6 +40,7 @@ import { InfographicExportModal } from "@/components/learning/InfographicExportM
 import {
   getMaterial,
   listMaterials,
+  type AnnotationItem,
   type MaterialInfo,
   type OutlineRow,
 } from "@/lib/reading-api";
@@ -96,6 +97,7 @@ export interface KnowledgeSheetWorkbenchProps {
   currentLocator?: number;
   outline?: OutlineRow[];
   unitCount?: number;
+  annotations?: readonly AnnotationItem[];
   examDate?: string | null;
   onJumpToLocator?: SheetSourceJump;
   isFullscreen?: boolean;
@@ -653,6 +655,7 @@ export default function KnowledgeSheetWorkbench({
   currentLocator,
   outline,
   unitCount,
+  annotations,
   examDate,
   onJumpToLocator,
   isFullscreen,
@@ -2734,6 +2737,7 @@ export default function KnowledgeSheetWorkbench({
                 onJumpToPage={handleJumpToPage}
                 knownPageIds={knownPageIds}
                 materialId={materialId}
+                annotations={annotations}
                 cramActive={cramActive}
                 expandedMasteredIds={expandedMasteredIds}
                 onToggleMasteredNode={handleToggleMasteredNode}

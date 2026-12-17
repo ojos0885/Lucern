@@ -823,6 +823,17 @@ def _render_item_for_kc(registry: Any, kc_id: str, meta: dict[str, Any], seed: i
                 return getattr(item, k, d)
         resolved_tpl = str(_get_attr("template_id", tpl_id) or tpl_id)
         resolved_kc = str(_get_attr("atlas_kc_id", kc_id) or kc_id)
+        if hasattr(registry, "atlas_path"):
+            req_parts = str(kc_id or "").strip().split(".")
+            res_parts = str(resolved_kc or "").strip().split(".")
+            if (
+                len(req_parts) >= 2
+                and len(res_parts) >= 2
+                and (req_parts[0] != res_parts[0] or req_parts[1] != res_parts[1])
+            ):
+                raise ValueError(
+                    f"Cross-chapter placement fallback forbidden: requested {kc_id!r}, got {resolved_kc!r}"
+                )
         default_tq = "generic" if hasattr(registry, "atlas_path") else "dedicated"
         template_quality = _resolve_raw_tq(
             _get_attr("template_quality", None),

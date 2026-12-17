@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   type ClipboardEventHandler,
   type ComponentProps,
   type KeyboardEventHandler,
@@ -58,7 +59,7 @@ export interface ChatConversationPaneProps {
   onJumpToBottom: () => void;
 }
 
-export function ChatConversationPane({
+export const ChatConversationPane = memo(function ChatConversationPane({
   messagesContainerRef,
   messagesEndRef,
   hasMessages,
@@ -94,7 +95,10 @@ export function ChatConversationPane({
         onMouseUp={onMouseUp}
         onKeyUp={onKeyUp}
         className={`w-full flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable_both-edges] ${hasMessages ? "pt-6" : "pt-2 pb-6"}`}
-        style={{ paddingBottom: "24px" }}
+        style={{
+          paddingBottom: hasMessages ? "112px" : "24px",
+          scrollPaddingBottom: hasMessages ? "128px" : "24px",
+        }}
       >
         <div
           data-chat-column="true"
@@ -115,7 +119,7 @@ export function ChatConversationPane({
           <div
             ref={messagesEndRef}
             data-chat-scroll-end="true"
-            className="h-px w-full shrink-0"
+            className={hasMessages ? "h-10 w-full shrink-0" : "h-px w-full shrink-0"}
           />
         </div>
       </div>
@@ -142,4 +146,4 @@ export function ChatConversationPane({
       ) : null}
     </div>
   );
-}
+});

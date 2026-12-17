@@ -194,7 +194,7 @@ export default function KnowledgeSelector({
                   </button>
                 ) : null}
                 <Link
-                  href="/knowledge-bases"
+                  href="/learning/reading/materials?view=packs"
                   className="inline-flex items-center text-xs text-[var(--primary)] hover:underline"
                 >
                   {t("Create your first knowledge base")}

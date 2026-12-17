@@ -99,7 +99,7 @@ it("navigates back to the course list only after a successful deletion", async (
   );
 
   await waitFor(() =>
-    expect(fixture.push).toHaveBeenCalledWith("/courses"),
+    expect(fixture.push).toHaveBeenCalledWith("/learning/mastery?view=courses"),
   );
   expect(fixture.deleteCourse).toHaveBeenCalledWith("course-1");
   expect(screen.queryByRole("alert")).toBeNull();

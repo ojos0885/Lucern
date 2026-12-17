@@ -120,6 +120,8 @@ const COPY = {
     returnMainLabel: "返回主线",
     fallbackAnchorLabel: "当前推导片段",
     equationPrefix: "等式",
+    sectionPrefix: "要点 ",
+    paragraphPrefix: "段落 ",
   },
   en: {
     title: "Step Branch Q&A",
@@ -149,6 +151,8 @@ const COPY = {
     returnMainLabel: "Back to thread",
     fallbackAnchorLabel: "Current derivation excerpt",
     equationPrefix: "Equation",
+    sectionPrefix: "Point ",
+    paragraphPrefix: "Section ",
   },
 } as const;
 
@@ -170,6 +174,8 @@ const MATH_RELATION_OP_RE = /(?:=|\\Rightarrow|\\implies|\\to|\\le|\\ge|\\approx
 const BARE_EQUATION_RE =
   /(?:^|[\s，,；;：(（])[A-Za-z][A-Za-z0-9_()^'/\s]{0,18}\s*=\s*(?:[-+0-9A-Za-z\\(])[^\s]{0,60}/;
 const URL_LIKE_RE = /https?:\/\/|www\.|\?[a-z0-9_]+=/i;
+const CONCEPT_HEADING_RE = /^\s*#{1,4}\s+(.+)$/;
+const CONCEPT_BULLET_RE = /^\s*[-*•]\s+(.+)$/;
 
 function looksLikeCurrencyToken(inner: string): boolean {
   const trimmed = inner.trim();
@@ -340,6 +346,76 @@ export function extractDerivationAnchors(
       const shortBody = safeMathSlice(cleaned, 40).trim();
       const stepTag = `${copy.stepPrefix}${idx}${copy.stepSuffix}`;
       pushAnchor(idx, shortBody ? `${stepTag} · ${shortBody}` : stepTag, cleaned);
+    }
+  }
+
+  // 4. Extract conceptual section / bullet / multi-paragraph anchors when no math or numbered
+  //    derivation anchors were found (keeps short single-paragraph prose strictly excluded).
+  if (anchors.length === 0) {
+    // 4a. Markdown headings (`##` / `###`) with substantive section bodies.
+    const headingIndices: number[] = [];
+    for (let i = 0; i < lines.length; i += 1) {
+      if (CONCEPT_HEADING_RE.test(lines[i] ?? "")) {
+        headingIndices.push(i);
+      }
+    }
+    if (headingIndices.length >= 2) {
+      for (let h = 0; h < headingIndices.length; h += 1) {
+        if (anchors.length >= maxAnchors) break;
+        const start = headingIndices[h];
+        const end = h + 1 < headingIndices.length ? headingIndices[h + 1] : lines.length;
+        const headingTitle = cleanAnchorLine(
+          (lines[start] ?? "").replace(/^\s*#{1,4}\s+/, ""),
+        );
+        const sectionBody = lines
+          .slice(start + 1, end)
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .join(" ");
+        const excerpt = sectionBody ? `${headingTitle}：${sectionBody}` : headingTitle;
+        if (excerpt.length < 18) continue;
+        const idx = anchors.length + 1;
+        const shortHeading = safeMathSlice(headingTitle, 38).trim();
+        const tag = `${copy.sectionPrefix}${idx}`;
+        pushAnchor(idx, shortHeading ? `${tag} · ${shortHeading}` : tag, excerpt);
+      }
+    }
+
+    // 4b. Bulleted conceptual points (`- ...`, `* ...`, `• ...`).
+    if (anchors.length === 0) {
+      const bullets: string[] = [];
+      for (const line of lines) {
+        const match = line.match(CONCEPT_BULLET_RE);
+        if (!match) continue;
+        const body = cleanAnchorLine(match[1] ?? "");
+        if (body.length >= 18) bullets.push(body);
+      }
+      if (bullets.length >= 2) {
+        for (const body of bullets) {
+          if (anchors.length >= maxAnchors) break;
+          const idx = anchors.length + 1;
+          const shortBody = safeMathSlice(body, 38).trim();
+          const tag = `${copy.sectionPrefix}${idx}`;
+          pushAnchor(idx, shortBody ? `${tag} · ${shortBody}` : tag, body);
+        }
+      }
+    }
+
+    // 4c. Long multi-paragraph conceptual prose separated by blank lines (>= 2 paragraphs, >= 200 chars).
+    if (anchors.length === 0 && stripped.length >= 200) {
+      const paragraphs = stripped
+        .split(/\r?\n\s*\r?\n+/)
+        .map((p) => cleanAnchorLine(p))
+        .filter((p) => p.length >= 40);
+      if (paragraphs.length >= 2) {
+        for (const para of paragraphs) {
+          if (anchors.length >= maxAnchors) break;
+          const idx = anchors.length + 1;
+          const shortPara = safeMathSlice(para, 38).trim();
+          const tag = `${copy.paragraphPrefix}${idx}`;
+          pushAnchor(idx, shortPara ? `${tag} · ${shortPara}` : tag, para);
+        }
+      }
     }
   }
 

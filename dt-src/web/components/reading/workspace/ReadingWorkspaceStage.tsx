@@ -100,6 +100,8 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
     bbox?: number[];
     bboxSpace?: "normalised";
     quote?: string;
+    flashColor?: "yellow" | "green" | "blue" | "pink" | "purple";
+    pulse?: boolean;
     nonce: number;
   } | null;
   openCompare: boolean;

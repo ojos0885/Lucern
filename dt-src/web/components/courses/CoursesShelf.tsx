@@ -10,6 +10,7 @@ import {
   ChevronDown,
   CircleAlert,
   Plus,
+  SlidersHorizontal,
   Undo2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -136,6 +137,7 @@ function Shelf({ workspaceId, recent }: { workspaceId: string; recent: string | 
     const session = conversations.get(course.id)
     const units = course.syllabus ?? []
     const details = scopedUrl('/courses/' + encodeURIComponent(course.id), workspaceId)
+    const primaryHref = isArchived ? details : studyRoute(course.id, workspaceId)
     const panel = 'progress-' + course.id
     const StatusIcon = isArchived ? ArchiveRestore : Archive
     return (
@@ -145,7 +147,7 @@ function Shelf({ workspaceId, recent }: { workspaceId: string; recent: string | 
             <h3 className="text-base font-semibold leading-relaxed">
               <Link
                 prefetch={false}
-                href={details}
+                href={primaryHref}
                 className="inline-flex min-h-11 max-w-full items-center gap-3 rounded-md hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span
@@ -207,6 +209,15 @@ function Shelf({ workspaceId, recent }: { workspaceId: string; recent: string | 
                   {t('study.shelfProgress')}
                   <ChevronDown aria-hidden className={peek ? 'rotate-180' : ''} size={15} />
                 </button>
+                <Link
+                  href={details}
+                  prefetch={false}
+                  className={action}
+                  aria-label={t('Course settings')}
+                >
+                  <SlidersHorizontal size={15} aria-hidden />
+                  <span>{t('Course settings')}</span>
+                </Link>
               </>
             )}
             <button

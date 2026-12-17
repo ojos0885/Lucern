@@ -178,13 +178,30 @@ _ONE_ARG_LATEX_CMDS: frozenset[str] = frozenset(
 )
 
 
-def _find_unresolved_placeholders(text: str) -> list[str]:
-    """Return genuinely unresolved `{var}` placeholders while ignoring valid LaTeX brace groups."""
+def _find_unresolved_placeholders(
+    text: str,
+    *,
+    allowed_blank_slots: set[str] | frozenset[str] | None = None,
+) -> list[str]:
+    """Return genuinely unresolved `{var}` placeholders while ignoring valid LaTeX brace groups
+    and intentional EmbeddedMathBlankScaffold `{{slotId}}` placeholders."""
     found: list[str] = []
     n = len(text)
     i = 0
     while i < n:
         ch = text[i]
+        if (
+            allowed_blank_slots
+            and ch == "{"
+            and i + 1 < n
+            and text[i + 1] == "{"
+        ):
+            close_dbl = text.find("}}", i + 2)
+            if close_dbl != -1:
+                slot_name = text[i + 2 : close_dbl].strip()
+                if slot_name in allowed_blank_slots:
+                    i = close_dbl + 2
+                    continue
         if ch == "\\":
             # Parse LaTeX command name
             j = i + 1
@@ -1789,6 +1806,7 @@ def check_text_gibberish_and_placeholders(
     *,
     subject_id: str,
     item_id: str,
+    allowed_slots_by_label: Mapping[str, set[str]] | None = None,
 ) -> list[InvariantViolation]:
     """Scan rendered text fields for LLM gibberish, duplicate units, and unresolved placeholders."""
     violations: list[InvariantViolation] = []
@@ -1809,7 +1827,8 @@ def check_text_gibberish_and_placeholders(
                     )
                 )
         # Check unresolved `{var}` placeholders outside valid LaTeX command/script args
-        unresolved = _find_unresolved_placeholders(txt)
+        allowed_slots = allowed_slots_by_label.get(label) if allowed_slots_by_label else None
+        unresolved = _find_unresolved_placeholders(txt, allowed_blank_slots=allowed_slots)
         if unresolved:
             violations.append(
                 InvariantViolation(
@@ -1903,14 +1922,30 @@ def check_inv5_spec(spec: StepScaffoldProblemSpec) -> list[InvariantViolation]:
     ]
     for opt in spec.final_options:
         fields.append(("final_option", str(opt.get("text", ""))))
+    allowed_slots_by_label: dict[str, set[str]] = {}
     for step in spec.steps:
-        fields.append((f"{step.step_id}.prompt_zh", step.prompt_zh))
+        p_label = f"{step.step_id}.prompt_zh"
+        fields.append((p_label, step.prompt_zh))
+        if (
+            step.answer_type != "choice"
+            and isinstance(step.options, dict)
+            and step.options
+            and "{{" in step.prompt_zh
+        ):
+            allowed_slots_by_label[p_label] = {str(k).strip() for k in step.options.keys() if str(k).strip()}
         fields.append((f"{step.step_id}.expected_answer", step.expected_answer))
         fields.append((f"{step.step_id}.why_zh", step.why_zh))
         for h in step.hints:
             fields.append((f"{step.step_id}.h{h.level}", h.prompt_zh))
 
-    violations.extend(check_text_gibberish_and_placeholders(fields, subject_id=sid, item_id=pid))
+    violations.extend(
+        check_text_gibberish_and_placeholders(
+            fields,
+            subject_id=sid,
+            item_id=pid,
+            allowed_slots_by_label=allowed_slots_by_label or None,
+        )
+    )
 
     # 6. Univ math KaTeX / bare-LaTeX hygiene checks
     if sid in _UNIV_MATH_SUBJECTS:

@@ -49,6 +49,9 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     "next_public_api_base": "",
     "cors_origin": "",
     "cors_origins": [],
+    # Outbound SSRF allowlist toggles (cloud metadata ranges remain permanently hard-blocked).
+    "ssrf_allow_proxy_fake_ip": False,
+    "ssrf_lan_whitelist": [],
     "disable_ssl_verify": False,
     "chat_attachment_dir": "",
     # Enable the restricted-subprocess code-execution sandbox (the `exec` /
@@ -895,6 +898,10 @@ class RuntimeSettingsService:
             payload["cors_origin"] = value
         if value := self._process_env_value("CORS_ORIGINS"):
             payload["cors_origins"] = value
+        if value := self._process_env_value("DEEPTUTOR_SSRF_ALLOW_FAKE_IP"):
+            payload["ssrf_allow_proxy_fake_ip"] = value
+        if value := self._process_env_value("DEEPTUTOR_SSRF_LAN_WHITELIST"):
+            payload["ssrf_lan_whitelist"] = value
         if value := self._process_env_value("DISABLE_SSL_VERIFY"):
             payload["disable_ssl_verify"] = value
         if value := self._process_env_value("CHAT_ATTACHMENT_DIR"):
@@ -1377,6 +1384,12 @@ class RuntimeSettingsService:
             "next_public_api_base": _string(settings.get("next_public_api_base")),
             "cors_origin": _string(settings.get("cors_origin")),
             "cors_origins": _coerce_origins(settings.get("cors_origins")),
+            "ssrf_allow_proxy_fake_ip": _coerce_bool(
+                settings.get("ssrf_allow_proxy_fake_ip"), False
+            ),
+            "ssrf_lan_whitelist": self._normalize_ssrf_lan_whitelist(
+                settings.get("ssrf_lan_whitelist")
+            ),
             "disable_ssl_verify": _coerce_bool(settings.get("disable_ssl_verify"), False),
             "chat_attachment_dir": _string(settings.get("chat_attachment_dir")),
             "sandbox_allow_subprocess": _coerce_bool(
@@ -1430,6 +1443,12 @@ class RuntimeSettingsService:
                 "blacklist": _host_list(guard.get("blacklist")),
             },
         }
+
+    @staticmethod
+    def _normalize_ssrf_lan_whitelist(raw: Any) -> list[str]:
+        from deeptutor.utils.net_guard import normalize_lan_whitelist
+
+        return normalize_lan_whitelist(raw)
 
     def _normalize_auth(self, settings: dict[str, Any]) -> dict[str, Any]:
         return {

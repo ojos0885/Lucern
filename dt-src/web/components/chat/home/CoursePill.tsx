@@ -172,7 +172,7 @@ export function CoursePill({
           ) : null}
 
           <Link
-            href="/courses"
+            href="/learning/mastery?view=courses"
             data-liquid-control="menu-item"
             onClick={() => setOpen(false)}
             className="flex w-full items-center gap-2 border-t border-border/70 px-3 py-1.5 pt-2 text-[12px] text-[var(--muted-foreground)] transition-colors hover:bg-muted/60 hover:text-[var(--foreground)]"

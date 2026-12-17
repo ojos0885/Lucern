@@ -94,6 +94,11 @@ const LazyMistakeArchiveView = dynamic(
   { ssr: false },
 );
 
+const LazyLearningJournalPanel = dynamic(
+  () => import("@/components/space/LearningJournalPanel"),
+  { ssr: false },
+);
+
 import { Dialog } from "@/shared/ui/Dialog";
 import { useTranslation } from "react-i18next";
 import Tooltip from "@/shared/ui/Tooltip";
@@ -172,20 +177,26 @@ export type NotebookConsoleSection =
   | "wiki"
   | "cheatsheets"
   | "mistakes"
-  | "notebooks";
+  | "notebooks"
+  | "journal";
 export type NotebookConsoleInitialSection =
   | NotebookConsoleSection
-  | "highlights";
+  | "highlights"
+  | "annotations"
+  | "outcomes";
 
 function normalizeSection(
   section?: NotebookConsoleInitialSection,
 ): NotebookConsoleSection {
-  if (section === "highlights") return "cheatsheets";
+  if (section === "highlights" || section === "annotations" || section === "outcomes") {
+    return "cheatsheets";
+  }
   if (
     section === "wiki" ||
     section === "cheatsheets" ||
     section === "mistakes" ||
-    section === "notebooks"
+    section === "notebooks" ||
+    section === "journal"
   ) {
     return section;
   }
@@ -595,7 +606,7 @@ export default function NotebookConsole({
   if (activeSection === "notebooks" && library.loading) {
     return (
       <div role="status" className="flex h-full items-center justify-center">
-        <Loader2 aria-hidden className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
+        <Loader2 aria-hidden className="h-5 w-5 animate-spin motion-reduce:animate-none text-[var(--muted-foreground)]" />
         <span className="sr-only">{t("Loading...")}</span>
       </div>
     );
@@ -603,7 +614,7 @@ export default function NotebookConsole({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col bg-[var(--background)]">
-      {/* ── Top 4-segment workspace switch ────────────────── */}
+      {/* ── Top unified notes workspace switch ────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3 py-2 sm:px-4">
         <div
           role="radiogroup"
@@ -662,6 +673,16 @@ export default function NotebookConsole({
               defaultValue: "Inspiration Clips",
             })}
           </button>
+          <button
+            type="button"
+            role="radio"
+            data-testid="notebooks-tab-journal"
+            aria-checked={activeSection === "journal"}
+            onClick={() => setActiveSection("journal")}
+            className="min-h-[44px] px-3 text-[13px]"
+          >
+            {t("Learning journal")}
+          </button>
         </div>
       </div>
 
@@ -680,6 +701,12 @@ export default function NotebookConsole({
             setActiveSection("wiki");
           }}
         />
+      ) : activeSection === "journal" ? (
+        <div className="min-h-0 flex-1 overflow-y-auto" data-testid="notebooks-journal-panel">
+          <div className="mx-auto w-full max-w-4xl px-5 py-6 sm:px-8">
+            <LazyLearningJournalPanel />
+          </div>
+        </div>
       ) : (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
       {/* ── Notebook rail ─────────────────────────────────── */}

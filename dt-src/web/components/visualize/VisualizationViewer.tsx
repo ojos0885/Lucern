@@ -424,6 +424,17 @@ function HtmlRenderer({
         return;
       }
 
+      if (
+        (data.type === "lucern-kit-height" ||
+          data.type === "lk:height" ||
+          data.type === "deeptutor:visualization:resize") &&
+        typeof data.height === "number" &&
+        Number.isFinite(data.height)
+      ) {
+        setHeight(Math.min(2400, Math.max(240, Math.ceil(data.height) + 20)));
+        return;
+      }
+
       if (incomingNonce && !hasValidNonce) return;
 
       if (data.type === "dt:visualize-prompt" && typeof data.text === "string") {
@@ -443,7 +454,7 @@ function HtmlRenderer({
         typeof data.height === "number" &&
         Number.isFinite(data.height)
       ) {
-        setHeight(Math.min(2400, Math.max(240, Math.ceil(data.height) + 8)));
+        setHeight(Math.min(2400, Math.max(240, Math.ceil(data.height) + 20)));
       }
     };
     window.addEventListener("message", onMessage);
@@ -639,7 +650,7 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
         typeof data.height === "number" &&
         Number.isFinite(data.height)
       ) {
-        setHeight(Math.min(2400, Math.max(240, Math.ceil(data.height) + 8)));
+        setHeight(Math.min(2400, Math.max(240, Math.ceil(data.height) + 20)));
       }
     };
     window.addEventListener("message", onMessage);

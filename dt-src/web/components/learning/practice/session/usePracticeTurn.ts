@@ -21,6 +21,7 @@ import {
 import { inferClientAssessmentModality, type AssessmentModality } from '@/lib/practice-source-clean'
 import { type SavedToastMeta, type PracticeTurnProps } from './sessionTypes'
 import { gradeWithPyodide } from './gradeWithPyodide'
+import { parseVideoTimestampSectionId } from '@/lib/video-segment-hints'
 
 function readImageAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -199,7 +200,15 @@ export function usePracticeTurn({
         }
         const q = new URLSearchParams()
         if (mat.material_id) q.set('material', mat.material_id)
-        if (mat.page) q.set('unit', String(mat.page))
+        const videoSec = parseVideoTimestampSectionId(
+          mat.section_id || question?.entry.section_id,
+        )
+        if (videoSec !== null) {
+          q.set('at', String(videoSec))
+          q.set('videoStart', String(videoSec))
+        } else if (mat.page) {
+          q.set('unit', String(mat.page))
+        }
         if (mat.bbox && mat.bbox.length === 4) {
           q.set('bbox', mat.bbox.join(','))
           q.set('bboxSpace', 'normalised')
@@ -210,7 +219,7 @@ export function usePracticeTurn({
           entryId: id,
           href: scopedUrl(`/learning/reading/${encodeURIComponent(mat.workspace_id)}?${q.toString()}`, workspaceId),
         })
-  }, [entryMaterialId, id, links, workspaceId])
+  }, [entryMaterialId, id, links, question?.entry.section_id, workspaceId])
 
   function handleAnswerPaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
     const items = event.clipboardData?.items

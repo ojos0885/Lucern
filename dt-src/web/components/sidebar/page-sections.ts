@@ -108,7 +108,7 @@ export function pageSections({
           ? [
               { href: '/learning/reading/materials', label: t('Materials'), icon: BookText },
               ...(labsExtensions
-                ? [{ href: '/learning/watching', label: t('Video learning'), icon: PlaySquare }]
+                ? [{ href: '/learning/reading/materials?view=video', label: t('Video learning'), icon: PlaySquare }]
                 : []),
             ]
           : []),
@@ -116,10 +116,10 @@ export function pageSections({
           ? [{ href: '/learning/lab', label: t('studio.learningLab'), icon: FlaskConical }]
           : []),
         ...(surfaceAllowed('practice') && labsExtensions
-          ? [{ href: '/learning/outcomes', label: t('outputs.title'), icon: FileOutput }]
+          ? [{ href: '/notebooks?tab=cheatsheets', label: t('outputs.title'), icon: FileOutput }]
           : []),
         ...(surfaceAllowed('mastery') && labsExtensions
-          ? [{ href: '/courses', label: t('Courses'), icon: Library }]
+          ? [{ href: '/learning/mastery?view=courses', label: t('Courses'), icon: Library }]
           : []),
       ],
     },
@@ -132,7 +132,7 @@ export function pageSections({
           ? [{ href: '/space', label: t('navigation.allResources'), icon: ResourcesShelfIcon }]
           : []),
         { href: '/notebooks', label: t('Notebooks'), icon: BookText },
-        ...(labsExtensions ? shelf(DASHBOARD_GROUPS) : shelf(DASHBOARD_GROUPS).filter(p => p.href === '/knowledge-bases')),
+        ...(labsExtensions ? shelf(DASHBOARD_GROUPS) : shelf(DASHBOARD_GROUPS).filter(p => p.href.startsWith('/learning/reading/materials'))),
       ],
     },
     {
@@ -176,6 +176,11 @@ export function locatePage(pathname: string, sections: PageSection[]) {
   for (const section of sections) {
     const page = section.pages.find(entry => entry.href === pathname)
     if (page) return { section, page }
+  }
+  if (pathname === '/space/journal') {
+    const resources = sections.find(section => section.id === 'resources')
+    const page = resources?.pages.find(entry => entry.href === '/notebooks?tab=journal')
+    if (resources && page) return { section: resources, page }
   }
   return OWN_HEADER.some(pattern => pattern.test(pathname)) ? null : ownerOf(pathname, sections)
 }

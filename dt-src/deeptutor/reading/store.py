@@ -590,6 +590,7 @@ class ReadingStore:
                 ),
                 printed_page_offset=printed_page_offset,
                 kb_id=kb_id,
+                page_labels=extraction.page_labels,
             )
             # Manifest last: its presence is the "this material is usable"
             # signal, so it must not appear before the units it describes.
@@ -826,6 +827,7 @@ class ReadingStore:
                 material_kind=existing.material_kind,
                 classification_source=existing.classification_source,
                 paper_meta=dict(existing.paper_meta or {}),
+                page_labels=extraction.page_labels or existing.page_labels,
             )
             _atomic_write(
                 stage_dir / MANIFEST_NAME,
@@ -1576,6 +1578,37 @@ class ReadingStore:
             return [UnitReference(locator=index) for index in range(1, manifest.unit_count + 1)]
         refs = [UnitReference.from_dict(row) for row in rows if isinstance(row, dict)]
         return [row for row in refs if 1 <= row.locator <= manifest.unit_count]
+
+    def page_labels(self, material_id: str) -> tuple[str, ...]:
+        """Return PDF /PageLabels indexed by 1-based physical page, lazily reading older PDFs."""
+        manifest = self.manifest(material_id)
+        if manifest.page_labels:
+            return manifest.page_labels
+        if manifest.render_mode != "pdf" or not manifest.has_raw_view:
+            return ()
+        cache_path = self._dir(material_id) / "page_labels.json"
+        cached = _read_json(cache_path)
+        if isinstance(cached, list):
+            cleaned = tuple(str(item or "").strip() for item in cached)
+            return cleaned if any(cleaned) else ()
+        raw = self.raw_path(material_id)
+        if raw is None or not raw.is_file():
+            return ()
+        labels: list[str] = []
+        try:
+            from deeptutor.reading.extract import pdf_page_label
+            from deeptutor.services.pdf_backend import open_pdf
+
+            with open_pdf(raw) as doc:
+                if doc.page_labels():
+                    labels = [pdf_page_label(page) for page in doc]
+        except Exception:
+            return ()
+        try:
+            _atomic_write(cache_path, json.dumps(labels, ensure_ascii=False))
+        except OSError:
+            pass
+        return tuple(labels) if any(labels) else ()
 
     def saved_position(self, material_id: str, *, content_id: str | None = None) -> ReadingPosition | None:
         """Read a real saved viewport. A catalog caller can supply its already resolved content ID."""

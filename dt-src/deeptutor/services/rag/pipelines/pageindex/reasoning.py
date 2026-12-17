@@ -192,6 +192,9 @@ async def read_pageindex_with_agent(
     turn_context = context or UnifiedContext(user_message=user_prompt, knowledge_bases=[kb_name])
     client = build_openai_client(
         LLMClientConfig(
+            linked_provider_id=getattr(llm, "linked_provider_id", None),
+            max_concurrency=getattr(llm, "max_concurrency", 20),
+            requests_per_minute=getattr(llm, "requests_per_minute", 600),
             llm_network=getattr(llm, "llm_network", None),
             profile_id=getattr(llm, "profile_id", None),
             model_id=getattr(llm, "model_id", None),
@@ -205,6 +208,9 @@ async def read_pageindex_with_agent(
             reasoning_effort=getattr(llm, "reasoning_effort", None),
             wire_api=getattr(llm, "wire_api", None) or "auto",
             api_format=getattr(llm, "api_format", None) or "auto",
+            context_window=getattr(llm, "context_window", None),
+            capabilities=getattr(llm, "capabilities", None),
+            fallback_configs=getattr(llm, "fallback_configs", ()) or (),
         )
     )
     docs = (

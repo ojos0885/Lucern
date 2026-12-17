@@ -50,7 +50,7 @@ export const DASHBOARD_GROUPS: DashboardGroup[] = [
     items: [
       {
         key: "knowledge",
-        href: "/knowledge-bases",
+        href: "/learning/reading/materials?view=packs",
         icon: BookOpen,
         title: { zh: "教材与资料库", en: "Materials Library" },
         blurb: {
@@ -92,7 +92,7 @@ export const DASHBOARD_GROUPS: DashboardGroup[] = [
       },
       {
         key: "journal",
-        href: "/space/journal",
+        href: "/notebooks?tab=journal",
         icon: NotebookPen,
         title: { zh: "学习日志", en: "Learning journal" },
         blurb: {

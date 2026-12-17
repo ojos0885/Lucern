@@ -47,6 +47,41 @@ export interface ChatOutlineEntry {
   tone?: "user" | "peer";
   /** Small label above the hover preview (Group: who asked whom). */
   badge?: string;
+  /** First clean Markdown heading extracted from the paired assistant reply, if any. */
+  topicHeading?: string;
+  /** Count of numbered derivation steps detected in the paired assistant reply. */
+  stepCount?: number;
+}
+
+export interface BigPictureMilestone {
+  key: string;
+  ordinal: number;
+  label: string;
+  preview: string;
+  status: "completed" | "current" | "upcoming";
+  stepCount: number;
+}
+
+export interface BigPictureOutline {
+  goalTitle: string;
+  total: number;
+  activeOrdinal: number;
+  progressPercent: number;
+  milestones: BigPictureMilestone[];
+}
+
+const OUTLINE_THINK_RE = /<think>[\s\S]*?(?:<\/think>|$)/gi;
+const OUTLINE_INTERNAL_KC_RE =
+  /\b(?:j|h|u)_(?:math|phys|chem|bio|calc|linalg|prob)\.u\d+(?:\.[a-z0-9_]+)+\b/gi;
+const OUTLINE_HEADING_RE = /^\s*#{1,4}\s+(.+)$/m;
+const OUTLINE_STEP_LINE_RE =
+  /^\s*(?:第\s*[1-9]\d?\s*步|Step\s*[1-9]\d?|[1-9]\d?(?:\.(?!\d)\s+|[、)）]\s*)|[（(][1-9]\d?[)）]|[①②③④⑤⑥])\s*[:：\-—]?\s*\S/i;
+
+export function sanitizeOutlineSurfaceText(raw: string): string {
+  if (!raw) return "";
+  return raw
+    .replace(OUTLINE_THINK_RE, " ")
+    .replace(OUTLINE_INTERNAL_KC_RE, " ");
 }
 
 /**
@@ -172,7 +207,7 @@ export function safeMathSlice(text: string, maxLen: number): string {
  */
 export function plainTextPreview(markdown: string, maxLength = 160): string {
   if (!markdown) return "";
-  let text = markdown;
+  let text = sanitizeOutlineSurfaceText(markdown);
   // Block level.
   text = text.replace(/```[\s\S]*?(?:```|$)/g, " ");
   text = text.replace(/~~~[\s\S]*?(?:~~~|$)/g, " ");
@@ -222,6 +257,8 @@ export function buildChatOutline(
     // Deep Research splits one question across two assistant turns and
     // the planning turn can be content-free, hence the scan.
     let reply = "";
+    let topicHeading: string | undefined;
+    let stepCount = 0;
     for (let j = index + 1; j < visible.length; j += 1) {
       const next = visible[j];
       if (next.role === "user") break;
@@ -229,6 +266,22 @@ export function buildChatOutline(
       const preview = plainTextPreview(next.content, 160);
       if (preview) {
         reply = preview;
+        const cleanReply = sanitizeOutlineSurfaceText(next.content).replace(
+          /```[\s\S]*?(?:```|$)/g,
+          "\n",
+        );
+        const headingMatch = cleanReply.match(OUTLINE_HEADING_RE);
+        if (headingMatch?.[1]) {
+          const cleanHeading = plainTextPreview(headingMatch[1], 64);
+          if (cleanHeading.length >= 2) {
+            topicHeading = cleanHeading;
+          }
+        }
+        for (const line of cleanReply.split(/\r?\n/)) {
+          if (OUTLINE_STEP_LINE_RE.test(line)) {
+            stepCount += 1;
+          }
+        }
         break;
       }
     }
@@ -242,6 +295,8 @@ export function buildChatOutline(
       reply,
       capability: msg.capability,
       weight: 0,
+      ...(topicHeading ? { topicHeading } : {}),
+      ...(stepCount > 0 ? { stepCount } : {}),
     });
   }
 
@@ -256,6 +311,64 @@ export function buildChatOutline(
     }
   }
   return entries;
+}
+
+/**
+ * Dynamic "The big picture" goal & milestone summary derived from visible chat turns.
+ */
+export function buildBigPictureOutline(
+  entries: readonly ChatOutlineEntry[],
+  activeKey: string | null,
+): BigPictureOutline {
+  const total = entries.length;
+  if (total === 0) {
+    return {
+      goalTitle: "",
+      total: 0,
+      activeOrdinal: 0,
+      progressPercent: 0,
+      milestones: [],
+    };
+  }
+
+  const foundIdx = activeKey
+    ? entries.findIndex((entry) => entry.key === activeKey)
+    : -1;
+  const activeIdx = foundIdx >= 0 ? foundIdx : total - 1;
+  const activeOrdinal = entries[activeIdx]?.ordinal ?? total;
+
+  const first = entries[0];
+  const rawGoal = (first.topicHeading || first.title || "").trim();
+  const goalTitle =
+    rawGoal.length > 68 ? `${safeMathSlice(rawGoal, 68).trimEnd()}…` : rawGoal;
+
+  const milestones: BigPictureMilestone[] = entries.map((entry, idx) => {
+    const rawLabel = (entry.topicHeading || entry.title || "").trim();
+    const label =
+      rawLabel.length > 52 ? `${safeMathSlice(rawLabel, 52).trimEnd()}…` : rawLabel;
+    const status: BigPictureMilestone["status"] =
+      idx < activeIdx
+        ? "completed"
+        : idx === activeIdx
+          ? "current"
+          : "upcoming";
+    return {
+      key: entry.key,
+      ordinal: entry.ordinal,
+      label,
+      preview: entry.reply || entry.title,
+      status,
+      stepCount: entry.stepCount ?? 0,
+    };
+  });
+
+  return {
+    goalTitle,
+    total,
+    activeOrdinal,
+    progressPercent: Math.round(((activeIdx + 1) / total) * 100),
+    milestones,
+  };
 }
 
 /**

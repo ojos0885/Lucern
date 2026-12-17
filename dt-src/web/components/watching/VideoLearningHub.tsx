@@ -12,7 +12,7 @@ import {
   Search,
   Upload,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import QuietLoading from "@/components/common/QuietLoading";
 import {
@@ -141,8 +141,11 @@ export function VideoLearningHub() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const desktopBrowserCapable = useDesktopLearningBrowser();
+  const handoffAttemptedRef = useRef("");
 
   const requested = params.get("video") === "1";
+  const handoffMaterialId = (params.get("material") || "").trim();
+  const handoffTimestamp = (params.get("at") || params.get("videoStart") || "").trim();
   const tabParam = params.get("tab");
   const hasBrowserUrl = Boolean(params.get("url"));
   const activeTab: "library" | "browser" =
@@ -154,6 +157,7 @@ export function VideoLearningHub() {
   const switchTab = useCallback(
     (nextTab: "library" | "browser") => {
       const next = new URLSearchParams(params.toString());
+      next.set("view", "video");
       if (nextTab === "browser") {
         next.set("tab", "browser");
       } else {
@@ -163,7 +167,7 @@ export function VideoLearningHub() {
         next.delete("sidecar");
       }
       const qs = next.toString();
-      router.replace(`/learning/watching${qs ? `?${qs}` : ""}`, {
+      router.replace(`/learning/reading/materials${qs ? `?${qs}` : ""}`, {
         scroll: false,
       });
     },
@@ -174,9 +178,10 @@ export function VideoLearningHub() {
     setOpened(false);
     if (requested) {
       const next = new URLSearchParams(params.toString());
+      next.set("view", "video");
       next.delete("video");
       const qs = next.toString();
-      router.replace(`/learning/watching${qs ? `?${qs}` : ""}`, {
+      router.replace(`/learning/reading/materials${qs ? `?${qs}` : ""}`, {
         scroll: false,
       });
     }
@@ -210,6 +215,67 @@ export function VideoLearningHub() {
     void refresh();
   }, [refresh, workspaceId]);
 
+  useEffect(() => {
+    if (loading || !handoffMaterialId || activeTab === "browser") return;
+    const key = `${handoffMaterialId}:${handoffTimestamp}`;
+    if (handoffAttemptedRef.current === key) return;
+    const matchedMaterial = materials.find(
+      (item) => item.material_id === handoffMaterialId,
+    );
+    if (!matchedMaterial) return;
+    handoffAttemptedRef.current = key;
+    const secMatch = /^\d+(?:\.\d{1,3})?$/.test(handoffTimestamp)
+      ? Math.floor(Number(handoffTimestamp))
+      : null;
+    const buildTargetUrl = (wsId: string, contentWsId?: string) => {
+      const base = readingCollectionRoute(wsId, contentWsId ?? "");
+      const [pathname, queryStr] = base.split("?", 2);
+      const q = new URLSearchParams(queryStr || "");
+      q.set("material", matchedMaterial.material_id);
+      if (secMatch !== null) {
+        q.set("at", String(secMatch));
+        q.set("videoStart", String(secMatch));
+      }
+      return `${pathname}?${q.toString()}`;
+    };
+    const owningCollection = collections.find((col) =>
+      col.tabs?.some((tab) => tab.material.material_id === matchedMaterial.material_id),
+    );
+    if (owningCollection) {
+      router.replace(
+        buildTargetUrl(
+          owningCollection.workspace_id,
+          matchedMaterial.content_workspace_id ?? "",
+        ),
+      );
+      return;
+    }
+    void openOrReuseReadingWorkspace(
+      {
+        title: matchedMaterial.title || matchedMaterial.filename || t("Video"),
+        material_ids: [matchedMaterial.material_id],
+      },
+      matchedMaterial.content_workspace_id || undefined,
+    )
+      .then((ws) => {
+        router.replace(
+          buildTargetUrl(ws.workspace_id, matchedMaterial.content_workspace_id ?? ""),
+        );
+      })
+      .catch(() => {
+        // Stay on VideoLearningHub library view if workspace opening fails.
+      });
+  }, [
+    activeTab,
+    collections,
+    handoffMaterialId,
+    handoffTimestamp,
+    loading,
+    materials,
+    router,
+    t,
+  ]);
+
   const collectionMap = useMemo(() => {
     const map = new Map<string, ReadingWorkspace>();
     for (const col of collections) {
@@ -238,7 +304,7 @@ export function VideoLearningHub() {
     const browserTarget = extractBrowserLectureQuickUrl(raw);
     if (browserTarget) {
       setQuickError("");
-      router.push(`/learning/watching?tab=browser&url=${encodeURIComponent(browserTarget)}&sidecar=1`);
+      router.push(`/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(browserTarget)}&sidecar=1`);
       return;
     }
     const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
@@ -478,7 +544,7 @@ export function VideoLearningHub() {
               </button>
               {desktopBrowserCapable && (
                 <Link
-                  href="/learning/video-browser"
+                  href="/learning/reading/materials?view=video&tab=browser"
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
                 >
                   <Compass size={15} aria-hidden="true" />
@@ -553,7 +619,7 @@ export function VideoLearningHub() {
               material.source_url &&
               (material.material_id.startsWith("bili_") || material.material_id.startsWith("lec_"))
             ) {
-              const splitHref = `/learning/watching?tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`;
+              const splitHref = `/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`;
               return (
                 <Link
                   key={`${material.content_workspace_id ?? ""}:${material.material_id}`}

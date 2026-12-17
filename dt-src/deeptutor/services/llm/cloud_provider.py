@@ -122,6 +122,81 @@ async def fetch_models(
             return []
 
 
+async def probe_provider_health(
+    config: Any,
+    *,
+    timeout_seconds: float = 3.0,
+) -> tuple[bool, str]:
+    """Lightweight health probe for a cooling provider before failback.
+
+    Sends a bounded ``GET {base_url}/models`` request using the provider's
+    credentials and network routing. Returns ``(True, reason)`` when the
+    endpoint answers with HTTP 2xx or a reachable non-transient 404/405
+    (some minimal gateways omit ``/models``), and ``(False, reason)`` on
+    429 / 5xx / timeout / connection errors.
+    """
+    provider_mode = str(getattr(config, "provider_mode", "standard") or "standard").strip().lower()
+    if provider_mode == "oauth":
+        return True, "oauth_probe_skipped"
+    base_url = str(getattr(config, "effective_url", None) or getattr(config, "base_url", None) or "").strip().rstrip("/")
+    if not base_url:
+        return True, "no_endpoint_probe_skipped"
+
+    binding = str(getattr(config, "binding", None) or getattr(config, "provider_name", None) or "openai").lower()
+    api_format = str(getattr(config, "api_format", None) or "auto")
+    auth_binding = _auth_binding(binding, api_format)
+    get_key = getattr(config, "get_api_key", None)
+    api_key = get_key() if callable(get_key) else getattr(config, "api_key", None)
+    if isinstance(api_key, list):
+        api_key = api_key[0] if api_key else ""
+    headers = build_auth_headers(api_key, auth_binding)
+    headers.pop("Content-Type", None)
+    extra_headers = getattr(config, "extra_headers", None)
+    if isinstance(extra_headers, Mapping):
+        for k, v in extra_headers.items():
+            if k and v is not None:
+                headers[str(k)] = str(v)
+
+    timeout = aiohttp.ClientTimeout(total=max(0.5, float(timeout_seconds)))
+    connector = _get_aiohttp_connector()
+    from deeptutor.services.model_network import model_route
+
+    route = model_route(base_url, getattr(config, "llm_network", None))
+    api_version = str(getattr(config, "api_version", None) or "").strip()
+    if auth_binding == "anthropic" and not base_url.endswith("/v1"):
+        url = f"{base_url}/v1/models"
+    elif auth_binding in {"azure_openai", "azure"} and api_version:
+        prefix = base_url if base_url.endswith("/openai") else f"{base_url}/openai"
+        url = f"{prefix}/models?api-version={api_version}"
+    else:
+        url = f"{base_url}/models"
+    try:
+        async with aiohttp.ClientSession(
+            timeout=timeout,
+            connector=connector,
+            trust_env=route["mode"] == "inherit",
+        ) as session:
+            async with session.get(
+                url,
+                headers=headers,
+                proxy=route.get("proxy_url"),
+                allow_redirects=False,
+            ) as resp:
+                status = int(resp.status)
+                if 200 <= status < 300:
+                    return True, "ok"
+                if status in (404, 405):
+                    return True, f"http_{status}_reachable"
+                if status == 429 or 500 <= status < 600:
+                    return False, f"http_{status}"
+                # Auth or client errors do not indicate transient unavailability
+                # of the gateway itself; let the actual call surface them.
+                return True, f"http_{status}"
+    except Exception as exc:
+        logger.debug("Provider health probe failed for %s: %s", base_url, exc)
+        return False, type(exc).__name__
+
+
 def _warn_deprecated(name: str) -> None:
     warnings.warn(
         f"deeptutor.services.llm.cloud_provider.{name} is deprecated; "
@@ -152,4 +227,5 @@ __all__ = [
     "complete",
     "stream",
     "fetch_models",
+    "probe_provider_health",
 ]
