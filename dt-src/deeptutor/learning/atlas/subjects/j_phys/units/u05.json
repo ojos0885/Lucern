@@ -6,7 +6,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u05",
       "topic_id": "j_phys.u05.t01",
-      "name_zh": "质量是物体固有属性（不随形状、物态、空间位置改变）与常见物体质量估测",
+      "name_zh": "常规条件下的质量概念与常见物体质量估测",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -27,7 +27,8 @@
       ],
       "misconception_codes": [
         "jp_balance_scale_mass_err",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -36,7 +37,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":24.0,"v1_ml":20,"v2_ml":40}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 12.5,
+          "v1_ml": 20,
+          "v2_ml": 40,
+          "subtitle_zh": "切到天平。比较物体质量改变前后，砝码和游码各怎样读。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -64,7 +71,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_si_area_vol_unit_err",
-        "jp_balance_scale_mass_err"
+        "jp_balance_scale_mass_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -73,7 +81,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":32.0,"v1_ml":25,"v2_ml":45}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 37.5,
+          "v1_ml": 25,
+          "v2_ml": 45,
+          "subtitle_zh": "切到天平。比较物体质量改变前后，砝码和游码各怎样读。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -101,7 +115,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_balance_scale_mass_err",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -110,7 +125,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":40.0,"v1_ml":30,"v2_ml":50}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 50,
+          "v1_ml": 30,
+          "v2_ml": 50,
+          "subtitle_zh": "切到天平。比较物体质量改变前后，砝码和游码各怎样读。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -138,7 +159,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_balance_nut_dir_swap",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_balance_scale_mass_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -147,7 +169,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":48.0,"v1_ml":35,"v2_ml":55}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 24.0,
+          "v1_ml": 35,
+          "v2_ml": 55,
+          "subtitle_zh": "看游码的左边缘，调节质量使游码回到零刻度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -185,7 +213,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":56.0,"v1_ml":40,"v2_ml":60}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 36.7,
+          "v1_ml": 40,
+          "v2_ml": 60,
+          "subtitle_zh": "看游码的左边缘，调节质量使游码回到零刻度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -213,7 +247,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_balance_nut_dir_swap",
-        "jp_balance_scale_mass_err"
+        "jp_balance_scale_mass_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -222,7 +257,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":64.0,"v1_ml":45,"v2_ml":65}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 49.9,
+          "v1_ml": 45,
+          "v2_ml": 65,
+          "subtitle_zh": "看游码的左边缘，调节质量使游码回到零刻度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -250,7 +291,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_balance_nut_dir_swap",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_balance_scale_mass_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -259,7 +301,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":72.0,"v1_ml":20,"v2_ml":70}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 50,
+          "v1_ml": 20,
+          "v2_ml": 70,
+          "subtitle_zh": "看游码的左边缘，调节质量使游码回到零刻度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -268,7 +316,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u05",
       "topic_id": "j_phys.u05.t03",
-      "name_zh": "密度是物质本身特性（比值定义 $\\rho=m/V$，与质量、体积无关）与状态/温度影响",
+      "name_zh": "比值定义密度、均匀性和温度及物态的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -289,7 +337,8 @@
       ],
       "misconception_codes": [
         "jp_formula_causal_reverse",
-        "jp_balance_scale_mass_err"
+        "jp_balance_scale_mass_err",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -298,7 +347,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":80.0,"v1_ml":25,"v2_ml":75}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 17.5,
+          "v1_ml": 30,
+          "v2_ml": 50,
+          "subtitle_zh": "保持体积不变改变质量，比较物体与水的密度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -348,7 +403,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":88.0,"v1_ml":30,"v2_ml":80}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 20,
+          "v1_ml": 30,
+          "v2_ml": 50,
+          "subtitle_zh": "保持体积不变改变质量，比较物体与水的密度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -386,7 +447,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":96.0,"v1_ml":35,"v2_ml":45}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 54,
+          "v1_ml": 30,
+          "v2_ml": 50,
+          "subtitle_zh": "保持体积不变改变质量，比较物体与水的密度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -414,7 +481,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_mass_unit_mix",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_st_vt_graph_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -423,7 +491,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":24.0,"v1_ml":40,"v2_ml":50}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 13.5,
+          "v1_ml": 25,
+          "v2_ml": 30,
+          "subtitle_zh": "按比例改变质量和排水体积，比较两组数据的比值。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -451,7 +525,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_mass_unit_mix",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -460,7 +535,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":32.0,"v1_ml":45,"v2_ml":55}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 27,
+          "v1_ml": 25,
+          "v2_ml": 35,
+          "subtitle_zh": "按比例改变质量和排水体积，比较两组数据的比值。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -498,7 +579,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":40.0,"v1_ml":20,"v2_ml":55}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 54,
+          "v1_ml": 25,
+          "v2_ml": 45,
+          "subtitle_zh": "按比例改变质量和排水体积，比较两组数据的比值。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -537,7 +624,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":48.0,"v1_ml":25,"v2_ml":60}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 27,
+          "v1_ml": 20,
+          "v2_ml": 30,
+          "subtitle_zh": "观察量筒的两次示数。物体若没有全浸没会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -575,7 +668,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":56.0,"v1_ml":30,"v2_ml":65}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 54,
+          "v1_ml": 30,
+          "v2_ml": 50,
+          "subtitle_zh": "观察量筒的两次示数。物体若没有全浸没会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -603,7 +702,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_exp_order_bias",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_density_mass_unit_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -612,7 +712,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":64.0,"v1_ml":35,"v2_ml":70}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 12,
+          "v1_ml": 20,
+          "v2_ml": 40,
+          "subtitle_zh": "观察量筒的两次示数。物体若没有全浸没会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -621,7 +727,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u05",
       "topic_id": "j_phys.u05.t05",
-      "name_zh": "无量筒溢水杯/标记液面加水补齐法（仅用天平+水）测固体密度表达式推导",
+      "name_zh": "没有量筒时用天平和等体积水测固体密度",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -641,7 +747,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_exp_order_bias",
-        "jp_density_mass_unit_mix"
+        "jp_density_mass_unit_mix",
+        "jp_balance_scale_mass_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -650,7 +757,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":72.0,"v1_ml":40,"v2_ml":75}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 72,
+          "v1_ml": 25,
+          "v2_ml": 65,
+          "subtitle_zh": "观察量筒的两次示数。物体若没有全浸没会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -659,7 +772,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u05",
       "topic_id": "j_phys.u05.t06",
-      "name_zh": "测液体密度“测总重→倒部分入量筒→测余重”差值法防烧杯壁挂液误差",
+      "name_zh": "液体密度测量中的前后称量差值法",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -678,7 +791,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_exp_order_bias",
-        "jp_density_mass_unit_mix"
+        "jp_density_mass_unit_mix",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -687,7 +801,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":80.0,"v1_ml":45,"v2_ml":80}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 36.7,
+          "v1_ml": 45,
+          "v2_ml": 80,
+          "subtitle_zh": "分别记录两个质量，模拟用容器总质量的差求液体质量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -715,7 +835,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_exp_order_bias",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_density_mass_unit_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -724,7 +845,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":88.0,"v1_ml":20,"v2_ml":40}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 68.7,
+          "v1_ml": 20,
+          "v2_ml": 40,
+          "subtitle_zh": "分别记录两个质量，模拟用容器总质量的差求液体质量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -753,7 +880,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_exp_order_bias",
-        "jp_density_mass_unit_mix"
+        "jp_density_mass_unit_mix",
+        "jp_balance_scale_mass_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -762,7 +890,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":96.0,"v1_ml":25,"v2_ml":45}
+        "default_params": {
+          "mode": "balance_rider",
+          "mass_g": 84.7,
+          "v1_ml": 25,
+          "v2_ml": 45,
+          "subtitle_zh": "分别记录两个质量，模拟用容器总质量的差求液体质量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -800,7 +934,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":24.0,"v1_ml":30,"v2_ml":50}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 27,
+          "v1_ml": 30,
+          "v2_ml": 40,
+          "subtitle_zh": "比较物体的外形体积和排水体积，想一想进水的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -829,7 +969,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_density_mass_unit_mix",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_balance_scale_mass_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -838,7 +979,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":32.0,"v1_ml":35,"v2_ml":55}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 27,
+          "v1_ml": 30,
+          "v2_ml": 50,
+          "subtitle_zh": "比较物体的外形体积和排水体积，想一想进水的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -866,8 +1013,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_balance_scale_mass_err",
         "jp_density_mass_unit_mix",
+        "jp_formula_causal_reverse",
         "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
@@ -877,7 +1024,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"balance_rider","mass_g":40.0,"v1_ml":40,"v2_ml":60}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 27,
+          "v1_ml": 30,
+          "v2_ml": 66,
+          "subtitle_zh": "比较物体的外形体积和排水体积，想一想进水的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -886,7 +1039,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u05",
       "topic_id": "j_phys.u05.t08",
-      "name_zh": "气体热胀冷缩与密度变化（风的形成/暖气装下方/空调装上方）及钢瓶用去一半氧气密度减半",
+      "name_zh": "气体膨胀、对流与刚性容器内气体质量改变后的密度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -904,8 +1057,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_density_mass_unit_mix",
         "jp_formula_causal_reverse",
-        "jp_balance_scale_mass_err"
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -914,7 +1068,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":48.0,"v1_ml":45,"v2_ml":65}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 40,
+          "v1_ml": 25,
+          "v2_ml": 64,
+          "subtitle_zh": "保持质量不变，改变排开水的体积，观察密度变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -923,7 +1083,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u05",
       "topic_id": "j_phys.u05.t08",
-      "name_zh": "水在 $0\\text{–}4^\\circ\\text{C}$ 反常膨胀特性与严冬湖底 $4^\\circ\\text{C}$ 保护水生生物机制",
+      "name_zh": "常压淡水在 4 ℃ 附近的密度极值与冬季水温分层",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -941,8 +1101,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_density_mass_unit_mix",
         "jp_formula_causal_reverse",
-        "jp_balance_scale_mass_err"
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -951,7 +1112,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":56.0,"v1_ml":20,"v2_ml":70}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 40,
+          "v1_ml": 25,
+          "v2_ml": 65,
+          "subtitle_zh": "保持质量不变，改变排开水的体积，观察密度变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -990,7 +1157,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_vernier_density_v1",
-        "default_params": {"mode":"density_cyl","mass_g":64.0,"v1_ml":25,"v2_ml":75}
+        "default_params": {
+          "mode": "density_cyl",
+          "mass_g": 40,
+          "v1_ml": 25,
+          "v2_ml": 66,
+          "subtitle_zh": "保持质量不变，改变排开水的体积，观察密度变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -6,7 +6,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t01",
-      "name_zh": "光源识别、同种均匀介质直线传播条件与真空光速 $c=3\\times 10^8\\text{ m/s}$",
+      "name_zh": "光源、直线传播条件与真空光速近似值",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -32,7 +32,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":12}
+        "default_params": {
+          "f": 10,
+          "u": 12,
+          "subtitle_zh": "对照小孔成像，沿光线找出同一介质中的直线传播部分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -41,7 +45,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t01",
-      "name_zh": "小孔成像特点（倒立实像、形状由物体非小孔决定）与影长/日食月食",
+      "name_zh": "小孔成像的几何条件、影子与日月食",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -60,7 +64,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_pinhole_image_shape_err",
-        "jp_light_rectilinear_pinhole_err"
+        "jp_light_rectilinear_pinhole_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -69,7 +74,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":30}
+        "default_params": {
+          "f": 10,
+          "u": 30,
+          "subtitle_zh": "对照小孔成像，沿光线找出同一介质中的直线传播部分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -109,7 +118,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":32}
+        "default_params": {
+          "f": 10,
+          "u": 32,
+          "subtitle_zh": "对照小孔成像，沿光线找出同一介质中的直线传播部分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -150,7 +163,8 @@
       ],
       "misconception_codes": [
         "jp_light_angle_surface_err",
-        "jp_reflect_causal_order_err"
+        "jp_reflect_causal_order_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -159,7 +173,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":18}
+        "default_params": {
+          "f": 10,
+          "u": 18,
+          "subtitle_zh": "切到反射与折射实验，改变入射角，比较两侧量角的起点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -187,7 +205,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_reflect_causal_order_err",
-        "jp_light_angle_surface_err"
+        "jp_light_angle_surface_err",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -196,7 +215,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":25}
+        "default_params": {
+          "f": 10,
+          "u": 25,
+          "subtitle_zh": "切到反射与折射实验，改变入射角，比较两侧量角的起点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -205,7 +228,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t02",
-      "name_zh": "镜面反射与漫反射均遵循反射定律及迎/背月光走水坑亮暗辨析",
+      "name_zh": "镜面反射、漫反射和水面明暗的观察方向",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -224,7 +247,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_reflect_causal_order_err",
-        "jp_light_angle_surface_err"
+        "jp_light_angle_surface_err",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -233,7 +257,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":5}
+        "default_params": {
+          "f": 10,
+          "u": 5,
+          "subtitle_zh": "切到反射与折射实验，改变入射角，比较两侧量角的起点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -261,7 +289,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_light_angle_surface_err",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_reflect_causal_order_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -270,7 +299,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":11,"u":32}
+        "default_params": {
+          "f": 11,
+          "u": 32,
+          "subtitle_zh": "切到反射与折射实验，改变入射角，比较两侧量角的起点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -298,7 +331,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_light_angle_surface_err",
-        "jp_reflect_causal_order_err"
+        "jp_reflect_causal_order_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -307,7 +341,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":6}
+        "default_params": {
+          "f": 10,
+          "u": 6,
+          "subtitle_zh": "切到反射与折射，观察法线两侧的光线。再设想镜面转动。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -335,7 +373,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_light_angle_surface_err",
-        "jp_reflect_causal_order_err"
+        "jp_reflect_causal_order_err",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -344,7 +383,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":11,"u":5}
+        "default_params": {
+          "f": 11,
+          "u": 5,
+          "subtitle_zh": "切到反射与折射，观察法线两侧的光线。再设想镜面转动。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -353,7 +396,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t03",
-      "name_zh": "平面镜绕入射点旋转 $\\alpha$ 角时反射光线偏转 $2\\alpha$ 规律应用",
+      "name_zh": "固定入射方向时，在入射面内转镜与反射光偏转的关系",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -372,7 +415,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_light_angle_surface_err",
-        "jp_reflect_causal_order_err"
+        "jp_reflect_causal_order_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -381,7 +425,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":7}
+        "default_params": {
+          "f": 10,
+          "u": 7,
+          "subtitle_zh": "切到反射与折射，观察法线两侧的光线。再设想镜面转动。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -390,7 +438,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t04",
-      "name_zh": "平面镜成像核心规律：等大、正立、等距、垂直连线、虚像（破除远小近大错觉）",
+      "name_zh": "平面镜成像的对称性、虚实与视角",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -430,7 +478,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":8}
+        "default_params": {
+          "f": 10,
+          "u": 8,
+          "subtitle_zh": "切到平面镜，比较像与物体到镜面的距离。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -439,7 +491,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t04",
-      "name_zh": "探究平面镜成像特点：薄茶色玻璃板防重影、等大蜡烛等效替代、光屏验虚像",
+      "name_zh": "用薄玻璃板、等大蜡烛及光屏研究平面镜成像",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
@@ -458,7 +510,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_plane_mirror_size_err",
-        "jp_reflect_causal_order_err"
+        "jp_reflect_causal_order_err",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -467,7 +520,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":11,"u":7}
+        "default_params": {
+          "f": 11,
+          "u": 7,
+          "subtitle_zh": "切到平面镜，比较像与物体到镜面的距离。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -508,7 +565,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_plane_mirror_size_err",
-        "jp_light_angle_surface_err"
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -517,7 +575,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":9}
+        "default_params": {
+          "f": 10,
+          "u": 9,
+          "subtitle_zh": "切到平面镜，比较像与物体到镜面的距离。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -545,7 +607,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_plane_mirror_size_err",
-        "jp_light_angle_surface_err"
+        "jp_light_angle_surface_err",
+        "jp_rel_motion_ref_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -554,7 +617,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":20}
+        "default_params": {
+          "f": 10,
+          "u": 20,
+          "subtitle_zh": "切到平面镜，比较像与物体到镜面的距离。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -563,7 +630,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t05",
-      "name_zh": "光的折射定性规律：“空气中角大”、垂直入射方向不变与光路可逆",
+      "name_zh": "空气与水之间的折射方向、法线与光路可逆",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -594,7 +661,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":10}
+        "default_params": {
+          "f": 10,
+          "u": 10,
+          "subtitle_zh": "切到反射与折射，更换介质。比较入射光和折射光与法线的夹角。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -603,7 +674,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t05",
-      "name_zh": "折射虚像浅变规律：岸上看鱼偏浅（叉鱼瞄下方）与水下看鸟偏高作图",
+      "name_zh": "岸上看水中物体和水下看岸上物体的视位置",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -622,7 +693,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_refract_air_angle_small",
-        "jp_light_angle_surface_err"
+        "jp_light_angle_surface_err",
+        "jp_plane_mirror_size_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -631,7 +703,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":11}
+        "default_params": {
+          "f": 10,
+          "u": 11,
+          "subtitle_zh": "切到反射与折射，更换介质。比较入射光和折射光与法线的夹角。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -640,7 +716,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t05",
-      "name_zh": "三大光学现象（直传/反射/折射）生活诗词实例综合辨析与玻璃砖双折射",
+      "name_zh": "直线传播、反射、折射与平行玻璃砖的两次折射",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -660,9 +736,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_pinhole_image_shape_err",
-        "jp_plane_mirror_size_err",
-        "jp_refract_air_angle_small"
+        "jp_refract_air_angle_small",
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -671,7 +747,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":13}
+        "default_params": {
+          "f": 10,
+          "u": 13,
+          "subtitle_zh": "切到反射与折射，更换介质。比较入射光和折射光与法线的夹角。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -680,7 +760,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t06",
-      "name_zh": "三棱镜色散（红光偏折最小、紫光最大）与色光三原色（红绿蓝）",
+      "name_zh": "普通玻璃三棱镜的色散和色光三原色",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -699,7 +779,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_color_ir_uv_mix",
-        "jp_refract_air_angle_small"
+        "jp_refract_air_angle_small",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -708,7 +789,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":14}
+        "default_params": {
+          "f": 10,
+          "u": 14,
+          "subtitle_zh": "切到反射与折射，想一想色散还需要知道什么。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -736,7 +821,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_color_ir_uv_mix",
-        "jp_reflect_causal_order_err"
+        "jp_reflect_causal_order_err",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -745,7 +831,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":11,"u":25}
+        "default_params": {
+          "f": 11,
+          "u": 25,
+          "subtitle_zh": "切到反射与折射，想一想色散还需要知道什么。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -754,7 +844,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t06",
-      "name_zh": "红外线（热效应/遥控/热成像）与紫外线（荧光验钞/杀菌/促钙）应用区分",
+      "name_zh": "红外和紫外的作用、热成像、遥控与荧光",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -773,7 +863,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_color_ir_uv_mix",
-        "jp_refract_air_angle_small"
+        "jp_refract_air_angle_small",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -782,7 +873,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":15}
+        "default_params": {
+          "f": 10,
+          "u": 15,
+          "subtitle_zh": "切到反射与折射，想一想色散还需要知道什么。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -810,7 +905,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lens_converge_diverge_err",
-        "jp_refract_air_angle_small"
+        "jp_refract_air_angle_small",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -819,7 +915,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":16}
+        "default_params": {
+          "f": 10,
+          "u": 25,
+          "cover_half": false,
+          "subtitle_zh": "跟踪两条光线在透镜前后的方向。试试遮住上半片。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -847,7 +948,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lens_converge_diverge_err",
-        "jp_refract_air_angle_small"
+        "jp_refract_air_angle_small",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -856,7 +958,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":5,"u":18}
+        "default_params": {
+          "f": 10,
+          "u": 15,
+          "cover_half": false,
+          "subtitle_zh": "跟踪两条光线在透镜前后的方向。试试遮住上半片。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -884,7 +991,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lens_converge_diverge_err",
-        "jp_refract_air_angle_small"
+        "jp_refract_air_angle_small",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -893,7 +1001,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":17}
+        "default_params": {
+          "f": 10,
+          "u": 8,
+          "cover_half": false,
+          "subtitle_zh": "跟踪两条光线在透镜前后的方向。试试遮住上半片。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -902,7 +1015,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t08",
-      "name_zh": "光具座三心等高调节、焦距粗测及光屏承接不到像的四大故障排查",
+      "name_zh": "光具座共轴调节、焦距粗测与光屏未见清晰像的排查",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -921,7 +1034,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_convex_lens_focal_err",
-        "jp_lens_converge_diverge_err"
+        "jp_lens_converge_diverge_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -930,7 +1044,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":15,"u":18}
+        "default_params": {
+          "f": 10,
+          "u": 28,
+          "cover_half": false,
+          "subtitle_zh": "拖动物体，比较焦点和二倍焦距两侧的成像。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -968,7 +1087,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":19}
+        "default_params": {
+          "f": 10,
+          "u": 20,
+          "cover_half": false,
+          "subtitle_zh": "拖动物体，比较焦点和二倍焦距两侧的成像。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -977,7 +1101,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t08",
-      "name_zh": "“一倍焦距分虚实，二倍焦距分大小”与 $u, v$ 大小直接比较秒判像性质",
+      "name_zh": "比较物距和像距、用相似三角形判断实像大小",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -996,7 +1120,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_convex_lens_focal_err",
-        "jp_lens_converge_diverge_err"
+        "jp_lens_converge_diverge_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1005,7 +1130,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":15,"u":20}
+        "default_params": {
+          "f": 10,
+          "u": 10,
+          "cover_half": false,
+          "subtitle_zh": "拖动物体，比较焦点和二倍焦距两侧的成像。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1033,7 +1163,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_convex_lens_focal_err",
-        "jp_reflect_causal_order_err"
+        "jp_reflect_causal_order_err",
+        "jp_light_rectilinear_pinhole_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1042,7 +1173,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":36}
+        "default_params": {
+          "f": 10,
+          "u": 7,
+          "cover_half": false,
+          "subtitle_zh": "拖动物体，比较焦点和二倍焦距两侧的成像。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1070,7 +1206,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_convex_lens_focal_err",
-        "jp_lens_converge_diverge_err"
+        "jp_lens_converge_diverge_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1079,7 +1216,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":21}
+        "default_params": {
+          "f": 10,
+          "u": 30,
+          "cover_half": false,
+          "subtitle_zh": "怎样移动物体，才能得到适合投影的像？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1118,7 +1260,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_convex_lens_focal_err",
-        "jp_lens_converge_diverge_err"
+        "jp_lens_converge_diverge_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1127,7 +1270,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":22}
+        "default_params": {
+          "f": 10,
+          "u": 15,
+          "cover_half": false,
+          "subtitle_zh": "怎样移动物体，才能得到适合投影的像？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1155,7 +1303,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_convex_lens_focal_err",
-        "jp_lens_converge_diverge_err"
+        "jp_lens_converge_diverge_err",
+        "jp_refract_air_angle_small"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1164,7 +1313,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":23}
+        "default_params": {
+          "f": 10,
+          "u": 8,
+          "cover_half": false,
+          "subtitle_zh": "怎样移动物体，才能得到适合投影的像？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1173,7 +1327,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t10",
-      "name_zh": "实像“物近像远像变大”与虚像“物近像近像变小”双向动态调节",
+      "name_zh": "物距改变时实像和虚像的移动方向与大小",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1192,7 +1346,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lens_dynamic_dir_err",
-        "jp_convex_lens_focal_err"
+        "jp_convex_lens_focal_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1201,7 +1356,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":24}
+        "default_params": {
+          "f": 10,
+          "u": 11,
+          "cover_half": false,
+          "subtitle_zh": "靠近焦点时跟踪像的位置，再遮住上半片。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1229,7 +1389,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lens_dynamic_dir_err",
-        "jp_lens_converge_diverge_err"
+        "jp_lens_converge_diverge_err",
+        "jp_convex_lens_focal_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1238,7 +1399,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"cover_half":true,"u":25}
+        "default_params": {
+          "f": 10,
+          "cover_half": true,
+          "u": 12,
+          "subtitle_zh": "靠近焦点时跟踪像的位置，再遮住上半片。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1267,7 +1433,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lens_dynamic_dir_err",
-        "jp_convex_lens_focal_err"
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1276,7 +1443,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":5,"u":10}
+        "default_params": {
+          "f": 10,
+          "u": 9,
+          "cover_half": false,
+          "subtitle_zh": "靠近焦点时跟踪像的位置，再遮住上半片。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1304,7 +1476,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_myopia_hyperopia_lens_swap",
-        "jp_convex_lens_focal_err"
+        "jp_convex_lens_focal_err",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1313,7 +1486,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":15,"u":30}
+        "default_params": {
+          "f": 8,
+          "u": 30,
+          "cover_half": false,
+          "subtitle_zh": "把光屏当作视网膜。物距不变时，怎样改变会聚程度？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1322,7 +1500,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t11",
-      "name_zh": "近视眼（晶状体太厚像在视网膜前→凹透镜）与远视眼（像在膜后→凸透镜）辨析",
+      "name_zh": "近视和远视的成像位置、镜片作用与老视的区别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1352,7 +1530,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":26}
+        "default_params": {
+          "f": 10,
+          "u": 30,
+          "cover_half": false,
+          "subtitle_zh": "把光屏当作视网膜。物距不变时，怎样改变会聚程度？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1381,7 +1564,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_myopia_hyperopia_lens_swap",
-        "jp_lens_dynamic_dir_err"
+        "jp_lens_dynamic_dir_err",
+        "jp_convex_lens_focal_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1390,7 +1574,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":27}
+        "default_params": {
+          "f": 12,
+          "u": 30,
+          "cover_half": false,
+          "subtitle_zh": "把光屏当作视网膜。物距不变时，怎样改变会聚程度？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1418,7 +1607,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_convex_lens_focal_err",
-        "jp_lens_converge_diverge_err"
+        "jp_lens_converge_diverge_err",
+        "jp_light_angle_surface_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1427,7 +1617,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":28}
+        "default_params": {
+          "f": 8,
+          "u": 40,
+          "cover_half": false,
+          "subtitle_zh": "先用一片透镜作物镜，找出中间像的位置。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1436,7 +1631,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u04",
       "topic_id": "j_phys.u04.t12",
-      "name_zh": "视角大小决定人眼所见大小与望远镜“缩短像距放大视角”原理解析",
+      "name_zh": "视角与望远镜的角放大作用",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 6,
@@ -1456,8 +1651,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_plane_mirror_size_err",
-        "jp_lens_dynamic_dir_err"
+        "jp_convex_lens_focal_err",
+        "jp_lens_dynamic_dir_err",
+        "jp_plane_mirror_size_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1466,7 +1662,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":29}
+        "default_params": {
+          "f": 12,
+          "u": 40,
+          "cover_half": false,
+          "subtitle_zh": "先用一片透镜作物镜，找出中间像的位置。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1494,7 +1695,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lens_dynamic_dir_err",
-        "jp_refract_air_angle_small"
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1503,7 +1705,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_optics_wave_bench_v1",
-        "default_params": {"f":10,"u":31}
+        "default_params": {
+          "f": 15,
+          "u": 40,
+          "cover_half": false,
+          "subtitle_zh": "先用一片透镜作物镜，找出中间像的位置。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

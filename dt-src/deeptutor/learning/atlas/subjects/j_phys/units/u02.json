@@ -25,7 +25,8 @@
       ],
       "misconception_codes": [
         "jp_sound_vibrate_stop_err",
-        "jp_sound_vacuum_propagate"
+        "jp_sound_vacuum_propagate",
+        "jp_speed_unit_unconverted"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -34,7 +35,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":0.8,"freq":200,"timbre":"tuning_fork","dist_m":68}
+        "default_params": {
+          "mode": "echo_sonar",
+          "amp": 0.8,
+          "freq": 200,
+          "timbre": "tuning_fork",
+          "dist_m": 17,
+          "subtitle_zh": "把障碍物移远，观察空气中声波传播所用的时间。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -62,7 +70,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_sound_vacuum_propagate",
-        "jp_sound_vibrate_stop_err"
+        "jp_sound_vibrate_stop_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -71,7 +80,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":1.0,"freq":300,"timbre":"flute","dist_m":136}
+        "default_params": {
+          "mode": "echo_sonar",
+          "amp": 1.0,
+          "freq": 300,
+          "timbre": "flute",
+          "dist_m": 170,
+          "subtitle_zh": "把障碍物移远，观察空气中声波传播所用的时间。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -80,7 +96,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u02",
       "topic_id": "j_phys.u02.t01",
-      "name_zh": "声速规律（$v_\\text{固}>v_\\text{液}>v_\\text{气}$、$15^\\circ\\text{C}$ 空气 $340\\text{ m/s}$）与铁管听双响",
+      "name_zh": "声速与介质、温度的关系及长铁管两次到声",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -100,7 +116,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_sound_vacuum_propagate",
-        "jp_speed_unit_unconverted"
+        "jp_speed_unit_unconverted",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -109,7 +126,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":1.2,"freq":400,"timbre":"violin","dist_m":204}
+        "default_params": {
+          "mode": "echo_sonar",
+          "amp": 1.2,
+          "freq": 400,
+          "timbre": "violin",
+          "dist_m": 340,
+          "subtitle_zh": "把障碍物移远，观察空气中声波传播所用的时间。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -137,7 +161,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_sound_pitch_loud_mix",
-        "jp_sound_vibrate_stop_err"
+        "jp_sound_vibrate_stop_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -146,7 +171,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"timbre_harmonic","amp":1.4,"freq":500,"timbre":"tuning_fork","dist_m":272}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 1.4,
+          "freq": 500,
+          "timbre": "tuning_fork",
+          "dist_m": 272,
+          "subtitle_zh": "每次只改变一个量，比较振幅、频率和波形的变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -184,7 +216,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":1.6,"freq":600,"timbre":"flute","dist_m":340}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 1.6,
+          "freq": 600,
+          "timbre": "flute",
+          "dist_m": 340,
+          "subtitle_zh": "每次只改变一个量，比较振幅、频率和波形的变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -221,7 +260,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":1.8,"freq":700,"timbre":"violin","dist_m":408}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 1.8,
+          "freq": 700,
+          "timbre": "violin",
+          "dist_m": 408,
+          "subtitle_zh": "每次只改变一个量，比较振幅、频率和波形的变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -230,7 +276,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u02",
       "topic_id": "j_phys.u02.t03",
-      "name_zh": "由示波器波形疏密、波幅高度与波形轮廓判定音调、响度、音色",
+      "name_zh": "在相同时间窗和增益下比较声波频率、振幅与波形",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -249,7 +295,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_sound_pitch_loud_mix",
-        "jp_sound_vibrate_stop_err"
+        "jp_sound_vibrate_stop_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -258,7 +305,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"timbre_harmonic","amp":2.0,"freq":800,"timbre":"tuning_fork","dist_m":476}
+        "default_params": {
+          "mode": "timbre_harmonic",
+          "amp": 2.0,
+          "freq": 800,
+          "timbre": "tuning_fork",
+          "dist_m": 476,
+          "subtitle_zh": "保持基频相同，切换音源，比较一个周期内的波形。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -267,7 +321,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u02",
       "topic_id": "j_phys.u02.t03",
-      "name_zh": "吹水瓶（空气柱振动）vs 敲水瓶（瓶水振动）音调高低辨析",
+      "name_zh": "吹瓶和敲瓶时发声系统与音调的变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -286,7 +340,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_sound_pitch_loud_mix",
-        "jp_sound_vibrate_stop_err"
+        "jp_sound_vibrate_stop_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -295,7 +350,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":2.2,"freq":900,"timbre":"flute","dist_m":544}
+        "default_params": {
+          "mode": "timbre_harmonic",
+          "amp": 2.2,
+          "freq": 900,
+          "timbre": "flute",
+          "dist_m": 544,
+          "subtitle_zh": "保持基频相同，切换音源，比较一个周期内的波形。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -323,7 +385,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_sound_pitch_loud_mix",
-        "jp_ctrl_var_uncontrolled"
+        "jp_ctrl_var_uncontrolled",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -332,7 +395,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"timbre_harmonic","amp":2.4,"freq":200,"timbre":"violin","dist_m":68}
+        "default_params": {
+          "mode": "timbre_harmonic",
+          "amp": 2.4,
+          "freq": 200,
+          "timbre": "violin",
+          "dist_m": 68,
+          "subtitle_zh": "保持基频相同，切换音源，比较一个周期内的波形。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -360,7 +430,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ultrasound_info_energy_mix",
-        "jp_sound_pitch_loud_mix"
+        "jp_sound_pitch_loud_mix",
+        "jp_sound_vibrate_stop_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -369,7 +440,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":0.8,"freq":300,"timbre":"tuning_fork","dist_m":136}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 0.8,
+          "freq": 300,
+          "timbre": "tuning_fork",
+          "dist_m": 136,
+          "subtitle_zh": "比较频率和周期。图中音源在可听声范围内。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -397,7 +475,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ultrasound_info_energy_mix",
-        "jp_sound_pitch_loud_mix"
+        "jp_sound_pitch_loud_mix",
+        "jp_sound_vacuum_propagate"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -406,7 +485,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"echo_sonar","amp":1.0,"freq":400,"timbre":"flute","dist_m":204}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 1.0,
+          "freq": 400,
+          "timbre": "flute",
+          "dist_m": 204,
+          "subtitle_zh": "比较频率和周期。图中音源在可听声范围内。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -415,7 +501,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u02",
       "topic_id": "j_phys.u02.t04",
-      "name_zh": "航天探测为何禁用声呐及地震次声波预警情境迁移",
+      "name_zh": "声波的传播条件、太空通信与次声观测的证据边界",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -435,7 +521,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_sound_vacuum_propagate",
-        "jp_ultrasound_info_energy_mix"
+        "jp_ultrasound_info_energy_mix",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -444,7 +531,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"echo_sonar","amp":1.2,"freq":500,"timbre":"violin","dist_m":272}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 1.2,
+          "freq": 500,
+          "timbre": "violin",
+          "dist_m": 272,
+          "subtitle_zh": "比较频率和周期。图中音源在可听声范围内。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -453,7 +547,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u02",
       "topic_id": "j_phys.u02.t05",
-      "name_zh": "回声产生条件（$\\Delta t\\ge 0.1\\text{ s}, s\\ge 17\\text{ m}$）与静止声源往返除 2 计算",
+      "name_zh": "静止收发器的回声测距和可分辨时差的近似条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -483,7 +577,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"echo_sonar","amp":1.4,"freq":600,"timbre":"tuning_fork","dist_m":340}
+        "default_params": {
+          "mode": "echo_sonar",
+          "amp": 1.4,
+          "freq": 600,
+          "timbre": "tuning_fork",
+          "dist_m": 51,
+          "subtitle_zh": "改变障碍距离，读出一次回声经过的路径和时间。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -513,7 +614,7 @@
       "misconception_codes": [
         "jp_echo_roundtrip_half_miss",
         "jp_sound_vacuum_propagate",
-        "jp_ultrasound_info_energy_mix"
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -522,7 +623,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"echo_sonar","amp":1.6,"freq":700,"timbre":"flute","dist_m":408}
+        "default_params": {
+          "mode": "echo_sonar",
+          "amp": 1.6,
+          "freq": 700,
+          "timbre": "flute",
+          "dist_m": 85,
+          "subtitle_zh": "改变障碍距离，读出一次回声经过的路径和时间。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -561,7 +669,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"echo_sonar","amp":1.8,"freq":800,"timbre":"violin","dist_m":476}
+        "default_params": {
+          "mode": "echo_sonar",
+          "amp": 1.8,
+          "freq": 800,
+          "timbre": "violin",
+          "dist_m": 255,
+          "subtitle_zh": "改变障碍距离，读出一次回声经过的路径和时间。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -592,7 +707,7 @@
       "misconception_codes": [
         "jp_echo_roundtrip_half_miss",
         "jp_avg_speed_arith_mean",
-        "jp_ultrasound_info_energy_mix"
+        "jp_speed_unit_unconverted"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -601,7 +716,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"echo_sonar","amp":2.0,"freq":900,"timbre":"tuning_fork","dist_m":544}
+        "default_params": {
+          "mode": "echo_sonar",
+          "amp": 2.0,
+          "freq": 900,
+          "timbre": "tuning_fork",
+          "dist_m": 680,
+          "subtitle_zh": "改变障碍距离，读出一次回声经过的路径和时间。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -629,7 +751,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_noise_control_stage_mix",
-        "jp_sound_pitch_loud_mix"
+        "jp_sound_pitch_loud_mix",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -638,7 +761,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":2.2,"freq":200,"timbre":"flute","dist_m":68}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 2.2,
+          "freq": 200,
+          "timbre": "flute",
+          "dist_m": 68,
+          "subtitle_zh": "模拟接收位置的声音减弱。保持频率不变，只调小振幅。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -647,7 +777,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u02",
       "topic_id": "j_phys.u02.t06",
-      "name_zh": "减弱噪声三途径（声源处、传播过程中、人耳处）精准归类",
+      "name_zh": "从声源、传播过程和人耳三个环节分析降噪",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -666,7 +796,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_noise_control_stage_mix",
-        "jp_sound_pitch_loud_mix"
+        "jp_sound_pitch_loud_mix",
+        "jp_ultrasound_info_energy_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -675,7 +806,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":2.4,"freq":300,"timbre":"violin","dist_m":136}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 2.4,
+          "freq": 300,
+          "timbre": "violin",
+          "dist_m": 136,
+          "subtitle_zh": "模拟接收位置的声音减弱。保持频率不变，只调小振幅。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -713,7 +851,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_sound_oscilloscope_v1",
-        "default_params": {"mode":"wave_3factors","amp":0.8,"freq":400,"timbre":"tuning_fork","dist_m":204}
+        "default_params": {
+          "mode": "wave_3factors",
+          "amp": 0.8,
+          "freq": 400,
+          "timbre": "tuning_fork",
+          "dist_m": 204,
+          "subtitle_zh": "模拟接收位置的声音减弱。保持频率不变，只调小振幅。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

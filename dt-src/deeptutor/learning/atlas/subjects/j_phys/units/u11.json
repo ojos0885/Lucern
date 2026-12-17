@@ -12,7 +12,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -28,7 +28,8 @@
       ],
       "misconception_codes": [
         "jp_si_area_vol_unit_err",
-        "jp_ohm_local_mismatch"
+        "jp_power_vs_work_mix",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -36,8 +37,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":6,"theta":90,"rev":0}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "选择正常串联。由电源功率估算相同时间内消耗的电能。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -46,13 +51,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t01",
-      "name_zh": "电能表参数铭牌解读（红框小数位差值算电能、允许最大功率 $P_{\\max}=UI_{\\max}$）",
+      "name_zh": "电能表的累计读数、标注电流和负载条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -75,8 +80,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":150,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "选择正常串联。由电源功率估算相同时间内消耗的电能。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -91,7 +100,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -104,7 +113,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_power_vs_work_mix",
-        "jp_si_area_vol_unit_err"
+        "jp_si_area_vol_unit_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -112,8 +122,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":8}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "选择正常串联。由电源功率估算相同时间内消耗的电能。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -128,7 +142,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -144,7 +158,8 @@
       ],
       "misconception_codes": [
         "jp_power_vs_work_mix",
-        "jp_power_series_parallel"
+        "jp_power_series_parallel",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -152,8 +167,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":6,"theta":45,"rev":0}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "同步读取电压和电流，比较元件功率与电源输出功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -162,13 +181,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t02",
-      "name_zh": "电功率普适式（$P=W/t=UI$）与纯电阻式（$P=I^2R=U^2/R$）按串并联条件精准优选",
+      "name_zh": "平均功率、稳定直流电功率和纯电阻的计算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -191,8 +210,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":6,"theta":90,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "同步读取电压和电流，比较元件功率与电源输出功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -207,7 +230,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -230,8 +253,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":5}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "同步读取电压和电流，比较元件功率与电源输出功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -240,13 +267,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t03",
-      "name_zh": "破除“额定功率大一定更亮”前概念：灯泡亮暗由实际电功率 $P_\\text{实}$ 唯一决定",
+      "name_zh": "同类灯泡在给定发光条件下的亮度、额定功率和实际功率",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -268,8 +295,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":6,"theta":45,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -278,13 +309,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t03",
-      "name_zh": "同一电压规格不同额定功率两灯串联（小额功大阻更亮）vs 并联（大额功小阻更亮）对比",
+      "name_zh": "同额定电压灯泡在恒阻近似下串联和并联的实际功率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -306,8 +337,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"r_ohm":2}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -322,7 +357,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -336,7 +371,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_rated_actual_bright_err",
-        "jp_ohm_local_mismatch"
+        "jp_ohm_local_mismatch",
+        "jp_power_series_parallel"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -344,8 +380,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":3}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -360,7 +400,7 @@
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -375,8 +415,9 @@
         "j_phys.m7.k3"
       ],
       "misconception_codes": [
+        "jp_rated_actual_bright_err",
         "jp_ohm_local_mismatch",
-        "jp_rated_actual_bright_err"
+        "jp_resistance_depend_ui"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -384,8 +425,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":220,"r_ohm":8}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "调节外部电阻，比较定值电阻两端的电压和功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -394,13 +439,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t04",
-      "name_zh": "恒阻近似下实际功率电压平方律 $P_\\text{实}=(U_\\text{实}/U_\\text{额})^2 P_\\text{额}$ 与灯丝烧断重搭接阻小功大",
+      "name_zh": "恒阻条件下实际功率与电压平方的关系",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -424,7 +469,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_rated_actual_bright_err",
-        "jp_power_series_parallel"
+        "jp_power_series_parallel",
+        "jp_ohm_local_mismatch"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -432,8 +478,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":40,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "调节外部电阻，比较定值电阻两端的电压和功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -448,7 +498,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -471,8 +521,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":11}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "调节外部电阻，比较定值电阻两端的电压和功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -487,7 +541,7 @@
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -503,6 +557,7 @@
       ],
       "misconception_codes": [
         "jp_rated_actual_bright_err",
+        "jp_ohm_local_mismatch",
         "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
@@ -511,8 +566,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":6,"theta":0,"rev":0}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "把定值电阻当作对照，换用小灯泡时需读哪些表？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -527,7 +586,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -540,8 +599,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_circuit_fault_open_short",
         "jp_resistance_depend_ui",
+        "jp_rated_actual_bright_err",
+        "jp_circuit_fault_open_short",
         "jp_ohm_exp_rheostat_role"
       ],
       "verifier_binding": {
@@ -550,8 +610,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":3}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "把定值电阻当作对照，换用小灯泡时需读哪些表？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -566,7 +630,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -589,8 +653,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":2}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "把定值电阻当作对照，换用小灯泡时需读哪些表？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -605,7 +673,7 @@
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -628,8 +696,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":2}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 20,
+          "fault": "normal",
+          "subtitle_zh": "把定值电阻当作对照，换用小灯泡时需读哪些表？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -638,13 +710,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t06",
-      "name_zh": "动态电路安全范围内求总功率最大值/最小值及定值电阻功率变化量 $\\Delta P=P_1-P_2$（慎用 $\\Delta U\\cdot\\Delta I$ 误区）",
+      "name_zh": "电路总功率极值与同一用电器两状态的功率差",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -658,7 +730,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ohm_local_mismatch",
-        "jp_power_series_parallel"
+        "jp_power_series_parallel",
+        "jp_rheostat_slide_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -666,8 +739,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":4}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "逐步改变滑片位置，同时核对电流、电压和允许功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -676,13 +753,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t06",
-      "name_zh": "滑动变阻器自身电功率极大值条件（$R_\\text{滑}=R_0$ 时取极大值）与 $P$-$R_\\text{滑}$ 曲线求 $U, R_0$",
+      "name_zh": "变阻器功率峰值、允许阻值范围与图像",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -715,8 +792,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":10,"theta":90,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "逐步改变滑片位置，同时核对电流、电压和允许功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -731,7 +812,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -752,8 +833,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":5}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "逐步改变滑片位置，同时核对电流、电压和允许功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -762,13 +847,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t06",
-      "name_zh": "结合 $I$-$U$ 图像与串联变阻器求小灯泡/定值电阻最小总功率综合压轴",
+      "name_zh": "从伏安特性和各量程限制求最小总功率",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -781,9 +866,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_ohm_local_mismatch",
         "jp_rated_actual_bright_err",
-        "jp_resistance_depend_ui",
-        "jp_ohm_local_mismatch"
+        "jp_rheostat_slide_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -791,8 +876,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":5}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 20,
+          "fault": "normal",
+          "subtitle_zh": "逐步改变滑片位置，同时核对电流、电压和允许功率。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -807,7 +896,7 @@
       "est_minutes": 9,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -830,8 +919,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":8,"theta":90,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "比较相同电源下串联电阻改变对总功率的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -846,7 +939,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -868,8 +961,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":2}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "比较相同电源下串联电阻改变对总功率的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -878,13 +975,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t07",
-      "name_zh": "电热综合：电水壶/养生壶烧水加热时间与电热效率 $\\eta=\\frac{cm\\Delta t}{Pt}$ 计算（跨 `u09`）",
+      "name_zh": "热水壶的加热时间、有效吸热量和电热效率",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -899,8 +996,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_specific_heat_dt_err",
-        "jp_multi_gear_heater_swap",
-        "jp_mech_efficiency_err"
+        "jp_mech_efficiency_err",
+        "jp_multi_gear_heater_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -908,8 +1005,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":10,"theta":100,"rev":0}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "比较相同电源下串联电阻改变对总功率的影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -924,7 +1025,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -940,7 +1041,7 @@
       ],
       "misconception_codes": [
         "jp_ctrl_var_uncontrolled",
-        "jp_specific_heat_compare_err",
+        "jp_power_series_parallel",
         "jp_series_current_attenuate"
       ],
       "verifier_binding": {
@@ -950,7 +1051,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":11}
+        "default_params": {
+          "mode": "joule",
+          "theta": 135,
+          "rev": 1,
+          "r_ohm": 2,
+          "subtitle_zh": "保持两瓶通电时间和电流相同，比较放热量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -965,7 +1072,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -990,7 +1097,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":6,"theta":0,"rev":1}
+        "default_params": {
+          "mode": "joule",
+          "r_ohm": 4,
+          "theta": 0,
+          "rev": 1,
+          "subtitle_zh": "保持两瓶通电时间和电流相同，比较放热量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -999,13 +1112,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t08",
-      "name_zh": "焦耳定律实验中右侧容器外并联等值分流电阻设计目的（构造 $I_1=2I_2$）与选煤油而非水的原因",
+      "name_zh": "盒外分流电阻、盒内热量与温度变化的观测",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1019,8 +1132,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ctrl_var_uncontrolled",
-        "jp_specific_heat_compare_err",
-        "jp_series_parallel_id_err"
+        "jp_series_parallel_id_err",
+        "jp_series_current_attenuate"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1029,7 +1142,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":10,"theta":135,"rev":0}
+        "default_params": {
+          "mode": "joule",
+          "r_ohm": 8,
+          "theta": 135,
+          "rev": 0,
+          "subtitle_zh": "保持两瓶通电时间和电流相同，比较放热量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1038,13 +1157,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t08",
-      "name_zh": "高压输电减少输电线热损耗 $Q_\\text{损}=I^2R_\\text{线}t=(P/U)^2R_\\text{线}t$ 定量比例估算",
+      "name_zh": "理想输电模型中电压、电流和线路热损耗",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1058,7 +1177,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_power_series_parallel",
-        "jp_ohm_local_mismatch"
+        "jp_ohm_local_mismatch",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1067,7 +1187,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":3}
+        "default_params": {
+          "mode": "joule",
+          "theta": 0,
+          "rev": 1,
+          "r_ohm": 12,
+          "subtitle_zh": "保持两瓶通电时间和电流相同，比较放热量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1082,7 +1208,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1096,7 +1222,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_joule_non_pure_r_err",
-        "jp_ohm_local_mismatch"
+        "jp_ohm_local_mismatch",
+        "jp_mech_efficiency_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1105,7 +1232,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"r_ohm":3}
+        "default_params": {
+          "mode": "motor",
+          "theta": 0,
+          "r_ohm": 3,
+          "rev": 0,
+          "subtitle_zh": "比较电动机与电阻发热，指出输入电能的不同去向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1114,13 +1247,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t09",
-      "name_zh": "电动机正常工作总电功 $W=UIt$、线圈发热 $Q=I^2Rt$、输出机械功 $W_\\text{机}=W-Q$ 与效率 $\\eta=W_\\text{机}/W$ 计算",
+      "name_zh": "直流电动机的能量收支与仅计线圈发热时的效率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1134,7 +1267,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_joule_non_pure_r_err",
-        "jp_mech_efficiency_err"
+        "jp_mech_efficiency_err",
+        "jp_power_vs_work_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1143,7 +1277,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"joule","r_ohm":2,"theta":90,"rev":0}
+        "default_params": {
+          "mode": "motor",
+          "r_ohm": 2,
+          "theta": 45,
+          "rev": 0,
+          "subtitle_zh": "比较电动机与电阻发热，指出输入电能的不同去向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1152,13 +1292,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t09",
-      "name_zh": "电动机卡住不转退化为纯电阻（$I=U/R$ 骤增烧毁线圈）与正常工作电流对比计算",
+      "name_zh": "直流电动机正常运转与持续堵转的电流比较",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1172,7 +1312,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_joule_non_pure_r_err",
-        "jp_ohm_local_mismatch"
+        "jp_ohm_local_mismatch",
+        "jp_rated_actual_bright_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1181,7 +1322,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":3}
+        "default_params": {
+          "mode": "motor",
+          "theta": 90,
+          "rev": 0,
+          "r_ohm": 3,
+          "subtitle_zh": "比较电动机与电阻发热，指出输入电能的不同去向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1190,13 +1337,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t10",
-      "name_zh": "家庭电路进户线顺序（电能表→总开关→保险装置→并联用电器）与火线 $220\\text{ V}$、零线 $0\\text{ V}$、地线作用",
+      "name_zh": "家庭电路图中的相线、中性线、保护接地线和保护装置",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 1,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1212,7 +1359,8 @@
       ],
       "misconception_codes": [
         "jp_house_circuit_safe_err",
-        "jp_series_parallel_id_err"
+        "jp_series_parallel_id_err",
+        "jp_ohm_local_mismatch"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1220,8 +1368,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "只观察低压模型。实际家庭电路的各用电器要怎样连接？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1230,13 +1382,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t10",
-      "name_zh": "家庭电路规范接线作图（火进开关/三孔左零右火上接地）与跨学科实践：为家庭电路做设计（按总功率选导线与独立支路）",
+      "name_zh": "照明开关、接地防护与家庭负载的图纸分析",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1258,8 +1410,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "normal",
+          "subtitle_zh": "只观察低压模型。实际家庭电路的各用电器要怎样连接？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1268,13 +1424,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t10",
-      "name_zh": "试电笔高阻安全原理、正确手握笔尾金属体与辨别火线/零线（禁碰笔尖）规范操作",
+      "name_zh": "传统验电指示的限流原理、读数条件和局限",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1288,7 +1444,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_house_circuit_safe_err",
-        "jp_ohm_local_mismatch"
+        "jp_ohm_local_mismatch",
+        "jp_short_open_state_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1296,8 +1453,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":12}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "normal",
+          "subtitle_zh": "只观察低压模型。实际家庭电路的各用电器要怎样连接？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1306,13 +1467,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t11",
-      "name_zh": "家庭电路电流过大两大原因（短路 vs 总功率过大 $I=P_\\text{总}/U$）、空气开关跳闸与禁铜丝代保险丝",
+      "name_zh": "过载、短路与保护元件的适用范围",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1337,8 +1498,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"r_ohm":8}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "用低压仿真比较不同故障，实际家庭电路不要自行操作。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1347,13 +1512,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t11",
-      "name_zh": "家庭电路故障检测：进户零线断路致电灯不亮但火/零两孔试电笔均发光推理 + 校验灯查短路法",
+      "name_zh": "从给定的电压和亮暗记录分析中性线断路",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1375,8 +1540,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":9}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 10,
+          "fault": "open_r0",
+          "subtitle_zh": "用低压仿真比较不同故障，实际家庭电路不要自行操作。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1385,13 +1554,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u11",
       "topic_id": "j_phys.u11.t11",
-      "name_zh": "低压双/单线触电与高压电弧/跨步电压触电辨析、漏电保护器原理及触电先断电源急救原则",
+      "name_zh": "触电风险、剩余电流保护的局限和安全求助",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 1,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1404,7 +1573,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_house_circuit_safe_err",
-        "jp_short_open_state_mix"
+        "jp_short_open_state_mix",
+        "jp_circuit_fault_open_short"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1412,8 +1582,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":25,"r_ohm":5}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "r_rh": 15,
+          "fault": "short_r0",
+          "subtitle_zh": "用低压仿真比较不同故障，实际家庭电路不要自行操作。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

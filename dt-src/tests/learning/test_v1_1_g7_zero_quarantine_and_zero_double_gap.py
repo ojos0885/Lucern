@@ -186,8 +186,8 @@ def test_domestic_3992_kcs_zero_double_gaps() -> None:
         else:
             double_gaps.append(kid)
 
-    assert interactive >= 3859
-    assert diag_only >= 133
+    assert interactive >= 3913
+    assert interactive + diag_only == 3992
     assert double_gaps == [], f"Remaining double gaps: {double_gaps[:10]}"
 
 

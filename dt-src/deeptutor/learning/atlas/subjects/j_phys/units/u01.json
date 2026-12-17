@@ -6,7 +6,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t01",
-      "name_zh": "长度/时间 SI 基本单位换算与量级估测",
+      "name_zh": "长度、时间的国际单位制基本单位与量级估测",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -43,8 +43,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":2.0,"v0":3.5}
+        "template_id": "phys_j_vernier_density_v1",
+        "default_params": {
+          "mode": "ruler_est",
+          "mass_g": 32.5,
+          "v1_ml": 30,
+          "v2_ml": 60,
+          "subtitle_zh": "切到刻度尺估读。先看零点和最小分度，再读木条右端。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -53,7 +59,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t01",
-      "name_zh": "刻度尺分度值辨识、视线垂直与估读到下一位",
+      "name_zh": "刻度尺的分度值、视差和估读规则",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -81,8 +87,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":3.0,"v0":4.5}
+        "template_id": "phys_j_vernier_density_v1",
+        "default_params": {
+          "mode": "ruler_est",
+          "mass_g": 65,
+          "v1_ml": 30,
+          "v2_ml": 75,
+          "subtitle_zh": "切到刻度尺估读。先看零点和最小分度，再读木条右端。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -110,7 +122,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ruler_zero_offset_miss",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -118,8 +131,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":4.5,"v0":1.8}
+        "template_id": "phys_j_vernier_density_v1",
+        "default_params": {
+          "mode": "ruler_est",
+          "mass_g": 49.8,
+          "v1_ml": 30,
+          "v2_ml": 54,
+          "subtitle_zh": "切到刻度尺估读。先看零点和最小分度，再读木条右端。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -128,7 +147,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t01",
-      "name_zh": "误差与错误辨析及多次测量剔除错值求均值",
+      "name_zh": "区分误差与错误、核查异常读数与重复测量",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -147,7 +166,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_reading_parallax_div_err",
-        "jp_ruler_zero_offset_miss"
+        "jp_ruler_zero_offset_miss",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -156,7 +176,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":4.15,"v0":1.8}
+        "default_params": {
+          "mode": "uniform",
+          "t": 4.2,
+          "v0": 1.8,
+          "subtitle_zh": "比较重复计时和单次计时，想一想读错刻度如何处理。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -193,7 +218,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":3.0,"v0":3.0}
+        "default_params": {
+          "mode": "uniform",
+          "t": 3.0,
+          "v0": 3.0,
+          "subtitle_zh": "从路旁和车内分别观察，哪些物体的位置会改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -230,7 +260,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":4.0,"v0":2.2}
+        "default_params": {
+          "mode": "uniform",
+          "t": 4.0,
+          "v0": 2.2,
+          "subtitle_zh": "从路旁和车内分别观察，哪些物体的位置会改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -258,7 +293,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_rel_motion_ref_swap",
-        "jp_rel_motion_same_dir_err"
+        "jp_rel_motion_same_dir_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -267,7 +303,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":5.0,"v0":1.8}
+        "default_params": {
+          "mode": "uniform",
+          "t": 5.0,
+          "v0": 1.8,
+          "subtitle_zh": "从路旁和车内分别观察，哪些物体的位置会改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -307,7 +348,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.5,"v0":3.0}
+        "default_params": {
+          "mode": "uniform",
+          "t": 0.5,
+          "v0": 3.0,
+          "subtitle_zh": "改变初速度，比较相同时间内小车通过的路程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -356,7 +402,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":3.0,"v0":5.5}
+        "default_params": {
+          "mode": "uniform",
+          "t": 3.0,
+          "v0": 5.5,
+          "subtitle_zh": "改变初速度，比较相同时间内小车通过的路程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -383,8 +434,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_formula_causal_reverse",
         "jp_speed_unit_unconverted",
-        "jp_formula_causal_reverse"
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -393,7 +445,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":3.0,"v0":1.8}
+        "default_params": {
+          "mode": "uniform",
+          "t": 3.0,
+          "v0": 1.8,
+          "subtitle_zh": "改变初速度，比较相同时间内小车通过的路程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -402,7 +459,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t04",
-      "name_zh": "匀速直线运动本质（$v$ 与 $s,t$ 无关）与频闪照片判别",
+      "name_zh": "匀速直线运动的条件与频闪照片的证据限度",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -421,7 +478,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_formula_causal_reverse",
-        "jp_st_vt_graph_mix"
+        "jp_st_vt_graph_mix",
+        "jp_rel_motion_ref_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -430,7 +488,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.5,"v0":5.5}
+        "default_params": {
+          "mode": "uniform",
+          "t": 0.5,
+          "v0": 5.5,
+          "subtitle_zh": "分别读取两图的纵坐标。曲线下方的面积各有什么意义？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -439,7 +502,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t04",
-      "name_zh": "$s$-$t$ 图像斜率算速度与 $v$-$t$ 图像矩形面积算路程",
+      "name_zh": "从路程与时间图的斜率、速率与时间图的面积读出运动量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -480,7 +543,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.5,"v0":4.5}
+        "default_params": {
+          "mode": "accel",
+          "t": 0.5,
+          "v0": 4.5,
+          "dv": 1.2,
+          "subtitle_zh": "分别读取两图的纵坐标。曲线下方的面积各有什么意义？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -489,7 +558,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t04",
-      "name_zh": "$s$-$t$ 与 $v$-$t$ 图像相互转换及两物体出发点/交点辨析",
+      "name_zh": "累计路程、位置与速率图的横纵轴和交点",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -518,7 +587,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.5,"v0":1.8}
+        "default_params": {
+          "mode": "accel",
+          "t": 0.5,
+          "v0": 1.8,
+          "dv": -0.5,
+          "subtitle_zh": "分别读取两图的纵坐标。曲线下方的面积各有什么意义？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -527,7 +602,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t05",
-      "name_zh": "变速运动平均速度严格定义 $\\bar{v}=s_\\text{总}/t_\\text{总}$（破除算术平均）",
+      "name_zh": "变速运动的平均速度 $\\bar{v}=s_{\\mathrm{tot}}/t_{\\mathrm{tot}}$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -558,7 +633,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"accel","t":3.0,"dv":-0.15,"v0":6.0}
+        "default_params": {
+          "mode": "accel",
+          "t": 3.0,
+          "dv": -0.15,
+          "v0": 6.0,
+          "subtitle_zh": "改变结束时刻，比较全程平均速度和末时刻的速度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -607,7 +688,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"accel","t":3.0,"dv":-0.15,"v0":3.0}
+        "default_params": {
+          "mode": "accel",
+          "t": 3.0,
+          "dv": 1.2,
+          "v0": 3.0,
+          "subtitle_zh": "改变结束时刻，比较全程平均速度和末时刻的速度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -635,7 +722,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_avg_speed_arith_mean",
-        "jp_speed_unit_unconverted"
+        "jp_speed_unit_unconverted",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -644,7 +732,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"accel","t":4.5,"v0":1.8,"dv":2.55}
+        "default_params": {
+          "mode": "accel",
+          "t": 4.5,
+          "v0": 1.8,
+          "dv": -0.5,
+          "subtitle_zh": "改变结束时刻，比较全程平均速度和末时刻的速度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -672,9 +766,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_avg_speed_arith_mean",
         "jp_reading_parallax_div_err",
-        "jp_ruler_zero_offset_miss"
+        "jp_ruler_zero_offset_miss",
+        "jp_avg_speed_arith_mean",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -683,7 +778,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"accel","t":3.0,"dv":-0.6}
+        "default_params": {
+          "mode": "accel",
+          "t": 3.0,
+          "dv": 0.5,
+          "v0": 2.0,
+          "subtitle_zh": "对照打点位置，分段读出相同时间内通过的路程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -711,8 +812,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_ruler_zero_offset_miss",
         "jp_avg_speed_arith_mean",
+        "jp_ruler_zero_offset_miss",
         "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
@@ -722,7 +823,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"accel","t":3.0,"dv":2.0}
+        "default_params": {
+          "mode": "accel",
+          "t": 3.0,
+          "dv": 1.5,
+          "v0": 2.0,
+          "subtitle_zh": "对照打点位置，分段读出相同时间内通过的路程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -731,7 +838,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t06",
-      "name_zh": "过中点后再释放的错误操作辨析与早/晚计时误差偏大偏小分析",
+      "name_zh": "连续计时与中途重新释放的差异、计时偏差",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -750,6 +857,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_avg_speed_arith_mean",
+        "jp_ctrl_var_uncontrolled",
         "jp_ruler_zero_offset_miss"
       ],
       "verifier_binding": {
@@ -759,7 +867,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.59,"v0":1.8}
+        "default_params": {
+          "mode": "accel",
+          "t": 0.6,
+          "v0": 1.8,
+          "dv": 0.9,
+          "subtitle_zh": "对照打点位置，分段读出相同时间内通过的路程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -768,7 +882,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t06",
-      "name_zh": "超声波/光电门数字化测速传感器数据表解读与变速特征归纳",
+      "name_zh": "从数字传感器的路程、速度记录与图线判断变速运动",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -788,7 +902,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_st_vt_graph_mix",
-        "jp_avg_speed_arith_mean"
+        "jp_avg_speed_arith_mean",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -797,7 +912,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"accel","t":5.0,"v0":1.8,"dv":-0.6}
+        "default_params": {
+          "mode": "accel",
+          "t": 5.0,
+          "v0": 1.8,
+          "dv": 1.1,
+          "subtitle_zh": "对照打点位置，分段读出相同时间内通过的路程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -825,8 +946,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_rel_motion_ref_swap",
-        "jp_speed_unit_unconverted",
-        "jp_rel_motion_same_dir_err"
+        "jp_rel_motion_same_dir_err",
+        "jp_speed_unit_unconverted"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -835,7 +956,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.5,"v0":2.2}
+        "default_params": {
+          "mode": "uniform",
+          "t": 0.5,
+          "v0": 2.2,
+          "subtitle_zh": "观察车头经过固定位置的时刻。若要让整车通过还要计入什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -863,7 +989,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_rel_motion_same_dir_err",
-        "jp_speed_unit_unconverted"
+        "jp_speed_unit_unconverted",
+        "jp_rel_motion_ref_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -872,7 +999,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.68,"v0":1.8}
+        "default_params": {
+          "mode": "uniform",
+          "t": 0.7,
+          "v0": 1.8,
+          "subtitle_zh": "观察车头经过固定位置的时刻。若要让整车通过还要计入什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -881,7 +1013,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t07",
-      "name_zh": "反应时间+制动距离刹车安全距离与限速判定建模",
+      "name_zh": "汽车反应路程、制动距离与停车过程模型",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -900,8 +1032,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_avg_speed_arith_mean",
         "jp_speed_unit_unconverted",
-        "jp_avg_speed_arith_mean"
+        "jp_st_vt_graph_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -910,7 +1043,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.77,"v0":1.8}
+        "default_params": {
+          "mode": "uniform",
+          "t": 0.8,
+          "v0": 1.8,
+          "subtitle_zh": "观察车头经过固定位置的时刻。若要让整车通过还要计入什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -938,9 +1076,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_rel_motion_same_dir_err",
         "jp_rel_motion_ref_swap",
-        "jp_st_vt_graph_mix",
-        "jp_rel_motion_same_dir_err"
+        "jp_st_vt_graph_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -949,7 +1087,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"chase","t":4.5,"v0":1.8,"dv":-1.05}
+        "default_params": {
+          "mode": "chase",
+          "t": 6,
+          "v0": 3.0,
+          "dv": 2,
+          "subtitle_zh": "比较两车的位置，找到间距从减小到零的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -958,7 +1102,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u01",
       "topic_id": "j_phys.u01.t08",
-      "name_zh": "不同步出发、中途折返或过马路避车安全速度范围计算",
+      "name_zh": "不同时出发、折返与分段相遇的时间条件",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -976,8 +1120,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_rel_motion_ref_swap",
         "jp_rel_motion_same_dir_err",
+        "jp_rel_motion_ref_swap",
         "jp_speed_unit_unconverted"
       ],
       "verifier_binding": {
@@ -987,7 +1131,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.86,"v0":1.8}
+        "default_params": {
+          "mode": "chase",
+          "t": 4,
+          "v0": 1.5,
+          "dv": 2.5,
+          "subtitle_zh": "比较两车的位置，找到间距从减小到零的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1026,7 +1176,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_motion_st_vt_graph_v1",
-        "default_params": {"mode":"uniform","t":0.95,"v0":1.8}
+        "default_params": {
+          "mode": "chase",
+          "t": 5,
+          "v0": 4.0,
+          "dv": 1,
+          "subtitle_zh": "比较两车的位置，找到间距从减小到零的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     }
