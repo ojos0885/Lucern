@@ -12243,29 +12243,29 @@
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
         "stem_zh": "在凸透镜成像实验中，从 $u$-$v$ 图像上读到一点坐标为 $(20\\text{ cm}, 20\\text{ cm})$，求该凸透镜的焦距 $f$ 以及蜡烛与光屏间能成实像的最小距离。给出图像特征，曲线上物距与像距之和在两者相等处取得最小值。",
-        "expected_answer": "$4f = 40\\text{ cm}$",
-        "final_answer": "$4f = 40\\text{ cm}$",
-        "action_zh": "$4f = 40\\text{ cm}$",
-        "why_zh": "利用题给曲线的最小值条件，把等大的两段距离相加就是最小的物屏间距。",
+        "expected_answer": "40 cm",
+        "final_answer": "40 cm",
+        "action_zh": "题给的最小值出现在实像与物体等大时，物距和像距各为两倍焦距。从物到屏的最小距离为 $2f+2f=4f$，即 40 cm。",
+        "why_zh": "题给的最小值出现在实像与物体等大时，物距和像距各为两倍焦距。",
         "final_options": [
           {
             "key": "A",
-            "text": "$2f = 20\\text{ cm}$",
+            "text": "20 cm",
             "misconception_code": "jp_convex_lens_focal_err"
           },
           {
             "key": "B",
-            "text": "$4f = 40\\text{ cm}$",
+            "text": "40 cm",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "$f = 10\\text{ cm}$",
+            "text": "10 cm",
             "misconception_code": "jp_lens_dynamic_dir_err"
           },
           {
             "key": "D",
-            "text": "$3f = 30\\text{ cm}$",
+            "text": "30 cm",
             "misconception_code": "jp_lens_dynamic_dir_err"
           }
         ],
@@ -12300,18 +12300,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "判断变化前后是否还在同一成像区间，再移动物或屏。"
+                "prompt_zh": "先找同时满足物距和像距相等的实像位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "互换物距与像距时，哪项保持不变？",
+                "prompt_zh": "只看屏上清晰的像，能判定它是实像还是虚像吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "物屏间距",
-                  "放大倍数"
+                  "是实像",
+                  "是虚像"
                 ],
-                "sub_expected": "物屏间距",
+                "sub_expected": "是实像",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12327,18 +12327,18 @@
             "kc_id": "j_phys.u04.t10.s3",
             "answer_type": "choice",
             "prompt_zh": "固定蜡烛与光屏仅移动该透镜，若要在光屏上得到清晰实像，蜡烛与光屏间距至少为多少？",
-            "action_zh": "$4f = 40\\text{ cm}$",
-            "why_zh": "利用题给曲线的最小值条件，把等大的两段距离相加就是最小的物屏间距。",
+            "action_zh": "题给的最小值出现在实像与物体等大时，物距和像距各为两倍焦距。从物到屏的最小距离为 $2f+2f=4f$，即 40 cm。",
+            "why_zh": "题给的最小值出现在实像与物体等大时，物距和像距各为两倍焦距。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$2f = 20\\text{ cm}$",
-              "B": "$4f = 40\\text{ cm}$",
-              "C": "$f = 10\\text{ cm}$",
-              "D": "$3f = 30\\text{ cm}$"
+              "A": "20 cm",
+              "B": "40 cm",
+              "C": "10 cm",
+              "D": "30 cm"
             },
             "distractor_misconceptions": {
               "A": "jp_convex_lens_focal_err",
@@ -12366,7 +12366,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利用题给曲线的最小值条件，把等大的两段距离相加就是最小的物屏间距。由此可得“$4f = 40\\text{ cm}$”。"
+                "prompt_zh": "题给的最小值出现在实像与物体等大时，物距和像距各为两倍焦距。从物到屏的最小距离为 $2f+2f=4f$，即 40 cm。"
               }
             ]
           }
