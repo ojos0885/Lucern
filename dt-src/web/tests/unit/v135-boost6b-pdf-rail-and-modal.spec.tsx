@@ -1,0 +1,562 @@
+import fs from "node:fs";
+import path from "node:path";
+import React from "react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { initI18n } from "@/i18n/init";
+import { WhiteboardPdfReferenceRail } from "@/features/whiteboard/components/WhiteboardPdfReferenceRail";
+import { CustomLectureHostModal } from "@/features/whiteboard/components/CustomLectureHostModal";
+import {
+  CustomLectureApiError,
+  streamCustomLecture,
+  type CustomLectureRequest,
+  type CustomLectureResponse,
+  type PdfAnchorSpec,
+} from "@/features/whiteboard/transport/custom-lecture-api";
+
+vi.mock("@/shared/ui/InlineMathText", () => ({
+  InlineMathText: ({ text }: { text: string }) => <span>{text}</span>,
+}));
+
+beforeAll(() => {
+  initI18n("zh");
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function makeSamplePdfAnchor(): PdfAnchorSpec {
+  return {
+    material_id: "mat_phys_001",
+    page_number: 42,
+    excerpt_text: "质量 m = 2 kg 的物块沿倾角 30° 的斜面加速下滑。",
+    quote_locator: "ch3.p42.para2",
+    title: "高中物理必修一 · 牛顿运动定律",
+    frame_page_map: {
+      cf1: 42,
+      cf2: 43,
+      cf3: 44,
+    },
+  };
+}
+
+function makeSampleLecture(
+  overrides?: Partial<CustomLectureResponse>,
+): CustomLectureResponse {
+  return {
+    schema_version: 1,
+    deck_id: "deck:custom:abcdef123456",
+    path_id: "custom:pdf_excerpt",
+    kp_id: "custom:pdf_excerpt:abcdef123456",
+    source_mode: "offline_compiled",
+    total_frames: 3,
+    estimated_minutes: 1.5,
+    feynman_intuition_zh: "沿斜面正交分解重力即可直接求出加速度。",
+    suggested_questions_zh: ["如果斜面粗糙怎么求加速度？"],
+    frames: [
+      {
+        frame_id: "cf1",
+        frame_index: 1,
+        lesson_phase: "p1_hook",
+        keypoint_zh: "破题与条件锁定",
+        blocks: [
+          {
+            id: "cf1_head",
+            kind: "concept_heading",
+            title: "破题与条件锁定",
+            subtitle: "斜面受力分析与加速度",
+          },
+          {
+            id: "cf1_board",
+            kind: "board_markdown",
+            markdown: "第一幕核心板书：已知质量 m = 2 kg，倾角 30°，取 g = 10 m/s²。",
+            tone: "neutral",
+          },
+        ],
+        narration: {
+          tts_fallback_mode: "silent_timer",
+          spoken_narration_zh: "先锁定已知条件与研究对象。",
+          duration_ms: 8000,
+          captions: [],
+        },
+      },
+      {
+        frame_id: "cf2",
+        frame_index: 2,
+        lesson_phase: "p2_build",
+        keypoint_zh: "核心推导与验算",
+        blocks: [
+          {
+            id: "cf2_head",
+            kind: "concept_heading",
+            title: "核心推导与验算",
+          },
+          {
+            id: "cf2_board",
+            kind: "board_markdown",
+            markdown: "第二幕护画布核心板书：沿斜面分力为 10 N，加速度精确值为 5 m/s²。",
+            tone: "neutral",
+          },
+        ],
+        narration: {
+          tts_fallback_mode: "silent_timer",
+          spoken_narration_zh: "沿斜面方向列牛顿第二定律即可求得精确加速度。",
+          duration_ms: 9000,
+          captions: [],
+        },
+      },
+      {
+        frame_id: "cf3",
+        frame_index: 3,
+        lesson_phase: "p3_l0_demo",
+        keypoint_zh: "结论定格与迁移",
+        blocks: [
+          {
+            id: "cf3_head",
+            kind: "concept_heading",
+            title: "结论定格与迁移",
+          },
+          {
+            id: "cf3_board",
+            kind: "board_markdown",
+            markdown: "第三幕总结：光滑斜面加速度仅由倾角与重力加速度决定。",
+            tone: "pitfall",
+          },
+        ],
+        narration: {
+          tts_fallback_mode: "silent_timer",
+          spoken_narration_zh: "记住结论，遇到同构变式直接迁移。",
+          duration_ms: 7000,
+          captions: [],
+        },
+      },
+    ],
+    custom_meta: {
+      source_kind: "pdf_excerpt",
+      pace_mode: "standard",
+      language: "zh",
+      data_saver_mode: false,
+      reasoning_effort_applied: "medium",
+      degraded: false,
+      degraded_reason: null,
+      verified_facts: {
+        sympy_verified: true,
+        verification_mode: "sympy_verified",
+        solver_domain: "physics_mechanics",
+        expressions: ["G_\\parallel = 10\\,\\text{N}", "a = 5\\,\\text{m/s}^2"],
+        computed_values: { final_answer: "a = 5 m/s²" },
+        key_coordinates: [],
+        verification_summary: "SymPy 已精确验算：沿斜面分力 10 N，加速度 a = 5 m/s²。",
+      },
+      pdf_anchor: makeSamplePdfAnchor(),
+      closure_seed: {
+        wrong_question_capture_ready: true,
+        wrong_question_id: null,
+        capture_title: "斜面受力分析与加速度",
+        capture_summary: "斜面受力分析与加速度 — a = 5 m/s²",
+        isomorphic_variant_seed: {
+          solver_domain: "physics_mechanics",
+          verified_anchor_answer: "a = 5 m/s²",
+        },
+      },
+    },
+    ...overrides,
+  };
+}
+
+describe("v1.3.5 Boost #6B: WhiteboardPdfReferenceRail", () => {
+  it("renders highlighted quote, syncs frame page automatically, supports manual page stepping with on-demand loading, and jumps to reader", async () => {
+    const onToggleOpen = vi.fn();
+    const onOpenInReader = vi.fn();
+    const loadPageExcerpt = vi
+      .fn()
+      .mockResolvedValue({ locator: 44, text: "第 44 页原文：牛顿第二定律的斜面推论与临界角分析。" });
+
+    const { rerender } = render(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={makeSamplePdfAnchor()}
+        activeFrameId="cf1"
+        open={true}
+        onToggleOpen={onToggleOpen}
+        side="right"
+        language="zh"
+        onOpenInReader={onOpenInReader}
+        loadPageExcerpt={loadPageExcerpt}
+      />,
+    );
+
+    // 1) Initial anchor page + highlighted quote visible; no eager page fetch needed when excerpt exists
+    expect(screen.getByTestId("wb-pdf-rail")).toHaveAttribute("data-side", "right");
+    expect(screen.getByTestId("wb-pdf-rail-page-badge")).toHaveTextContent("第 42 页");
+    expect(screen.getByTestId("wb-pdf-rail-quote")).toHaveTextContent(
+      "质量 m = 2 kg 的物块沿倾角 30° 的斜面加速下滑。",
+    );
+    expect(loadPageExcerpt).not.toHaveBeenCalled();
+
+    // 2) Switching activeFrameId syncs page automatically when followFramePage is ON (42 -> 43)
+    loadPageExcerpt.mockResolvedValueOnce({
+      locator: 43,
+      text: "第 43 页原文：正交分解的坐标轴选取原则。",
+    });
+    rerender(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={makeSamplePdfAnchor()}
+        activeFrameId="cf2"
+        open={true}
+        onToggleOpen={onToggleOpen}
+        side="right"
+        language="zh"
+        onOpenInReader={onOpenInReader}
+        loadPageExcerpt={loadPageExcerpt}
+      />,
+    );
+    expect(screen.getByTestId("wb-pdf-rail-page-badge")).toHaveTextContent("第 43 页");
+    await waitFor(() => {
+      expect(screen.getByTestId("wb-pdf-rail-page-text")).toHaveTextContent(
+        "正交分解的坐标轴选取原则",
+      );
+    });
+
+    // 3) Manual page stepping (43 -> 44) pauses follow sync and loads page 44 on demand
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-next-page"));
+    expect(screen.getByTestId("wb-pdf-rail-page-badge")).toHaveTextContent("第 44 页");
+    expect(screen.getByTestId("wb-pdf-rail-sync-toggle")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await waitFor(() => {
+      expect(loadPageExcerpt).toHaveBeenCalledWith(
+        "mat_phys_001",
+        44,
+        expect.any(AbortSignal),
+      );
+      expect(screen.getByTestId("wb-pdf-rail-page-text")).toHaveTextContent(
+        "牛顿第二定律的斜面推论",
+      );
+    });
+
+    // 4) Jump to reader button emits exact materialId & current page 44
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-open-reader-btn"));
+    expect(onOpenInReader).toHaveBeenCalledWith({
+      materialId: "mat_phys_001",
+      pageNumber: 44,
+      quoteLocator: "ch3.p42.para2",
+    });
+
+    // 5) One-click re-sync returns rail back to active frame page (43)
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-resync-btn"));
+    expect(screen.getByTestId("wb-pdf-rail-page-badge")).toHaveTextContent("第 43 页");
+    expect(screen.getByTestId("wb-pdf-rail-sync-toggle")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    // 6) Collapse button delegates cleanly
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-collapse-btn"));
+    expect(onToggleOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("never statically imports pdfjs-dist or PdfDocumentView (preserves route JS budget)", () => {
+    const railSrc = fs.readFileSync(
+      path.resolve(
+        process.cwd(),
+        "features/whiteboard/components/WhiteboardPdfReferenceRail.tsx",
+      ),
+      "utf8",
+    );
+    expect(railSrc).not.toMatch(/from\s+["']pdfjs-dist/);
+    expect(railSrc).not.toMatch(/from\s+["']@\/components\/reading\/PdfDocumentView/);
+    expect(railSrc).not.toMatch(/from\s+["']@\/lib\/reading-api["']/);
+  });
+
+  it("supports collapsed state expansion and left-side rail placement", () => {
+    const onToggleOpen = vi.fn();
+    const { rerender } = render(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={makeSamplePdfAnchor()}
+        activeFrameId="cf1"
+        open={false}
+        onToggleOpen={onToggleOpen}
+        side="left"
+        language="zh"
+      />,
+    );
+    expect(screen.getByTestId("wb-pdf-rail-collapsed")).toHaveAttribute("data-side", "left");
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-expand-btn"));
+    expect(onToggleOpen).toHaveBeenCalledWith(true);
+
+    rerender(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={makeSamplePdfAnchor()}
+        activeFrameId="cf1"
+        open={true}
+        onToggleOpen={onToggleOpen}
+        side="left"
+        language="zh"
+      />,
+    );
+    expect(screen.getByTestId("wb-pdf-rail")).toHaveAttribute("data-side", "left");
+  });
+});
+
+describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero Enum Leakage", () => {
+  const baseRequest: CustomLectureRequest = {
+    source_kind: "pdf_excerpt",
+    question_text: "请结合原书讲解这道斜面受力加速度题。",
+    pace_mode: "standard",
+    language: "zh",
+    pdf_context: {
+      material_id: "mat_phys_001",
+      page_number: 42,
+      excerpt_text: "质量 m = 2 kg 的物块沿倾角 30° 的斜面加速下滑。",
+      quote_locator: "ch3.p42.para2",
+      title: "高中物理必修一 · 牛顿运动定律",
+    },
+  };
+
+  it("100% preserves already rendered canvas when Regenerate hits HTTP 429 or Pace Switch hits network failure", async () => {
+    const initialLecture = makeSampleLecture();
+    const compileMock = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new CustomLectureApiError("Rate limited (429)", {
+          kind: "rate_limited_429",
+          status: 429,
+        }),
+      )
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+    render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={initialLecture}
+        useStreaming={false}
+        compileLectureFn={compileMock}
+        loadPageExcerpt={vi.fn().mockResolvedValue({ locator: 43, text: "第43页原文" })}
+      />,
+    );
+
+    // Navigate to Frame 2 so we verify BOTH lecture content AND frame position survive errors
+    fireEvent.click(screen.getByTestId("custom-lecture-frame-tab-2"));
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveAttribute(
+      "data-frame-id",
+      "cf2",
+    );
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveTextContent(
+      "第二幕护画布核心板书：沿斜面分力为 10 N，加速度精确值为 5 m/s²。",
+    );
+    // Side-by-side PDF rail followed cf2 -> page 43
+    expect(screen.getByTestId("wb-pdf-rail-page-badge")).toHaveTextContent("第 43 页");
+
+    // 1) Click Regenerate -> triggers HTTP 429
+    fireEvent.click(screen.getByTestId("custom-lecture-regenerate-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("custom-lecture-guard-banner")).toBeInTheDocument();
+    });
+    // CRITICAL ASSERTION: Canvas 100% preserved on Frame 2, NOT cleared!
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveAttribute(
+      "data-frame-id",
+      "cf2",
+    );
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveTextContent(
+      "第二幕护画布核心板书：沿斜面分力为 10 N，加速度精确值为 5 m/s²。",
+    );
+    expect(screen.getByTestId("custom-lecture-guard-banner")).toHaveTextContent("保留");
+
+    // 2) Switch Pace to Socratic -> triggers Network error
+    fireEvent.click(screen.getByTestId("custom-lecture-pace-socratic"));
+    await waitFor(() => {
+      expect(compileMock).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("custom-lecture-guard-banner")).toHaveTextContent(
+        "网络请求失败",
+      );
+    });
+    // CRITICAL ASSERTION: Canvas STILL 100% preserved AND active pace reverted honestly to standard!
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveTextContent(
+      "第二幕护画布核心板书：沿斜面分力为 10 N，加速度精确值为 5 m/s²。",
+    );
+    expect(screen.getByTestId("custom-lecture-pace-standard")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByTestId("custom-lecture-pace-socratic")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("leaks ZERO internal enum identifiers or internal IDs in Chinese UI across verified & conceptual states", () => {
+    const lecture = makeSampleLecture({
+      custom_meta: {
+        ...makeSampleLecture().custom_meta,
+        degraded: true,
+        degraded_reason: "rate_limited_429",
+      },
+    });
+    const { container } = render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={lecture}
+        useStreaming={false}
+        compileLectureFn={vi.fn()}
+      />,
+    );
+
+    const visibleText = container.textContent ?? "";
+    const forbiddenTokens = [
+      "fast_45s",
+      "standard",
+      "socratic",
+      "photo_problem",
+      "wrong_question",
+      "pdf_excerpt",
+      "free_question",
+      "p1_hook",
+      "p2_build",
+      "p3_l0_demo",
+      "sympy_verified",
+      "rate_limited_429",
+      "no_llm_configured",
+      "offline_compiled",
+      "cloud_llm_stream",
+      "physics_mechanics",
+      "deck:custom:",
+      "custom:pdf_excerpt",
+      "ch3.p42.para2",
+    ];
+    for (const token of forbiddenTokens) {
+      expect(visibleText).not.toContain(token);
+    }
+    expect(visibleText).toContain("原书选段");
+    expect(visibleText).toContain("45秒速通");
+    expect(visibleText).toContain("标准推导");
+    expect(visibleText).toContain("苏格拉底引导");
+    expect(visibleText).toContain("SymPy 已验算");
+  });
+
+  it("honestly displays conceptual badge (never SymPy verified) when sympy_verified=false, and wires all 3 integration slots", () => {
+    const conceptualLecture = makeSampleLecture({
+      custom_meta: {
+        ...makeSampleLecture().custom_meta,
+        source_kind: "free_question",
+        pdf_anchor: null,
+        verified_facts: {
+          sympy_verified: false,
+          verification_mode: "conceptual",
+          solver_domain: "conceptual",
+          expressions: [],
+          computed_values: {},
+          key_coordinates: [],
+          verification_summary: "纯概念问题，按概念推导模式编译。",
+        },
+      },
+    });
+
+    // 1) Default badge honesty check
+    const { unmount } = render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={{ source_kind: "free_question", question_text: "什么是惯性？", language: "zh" }}
+        initialLecture={conceptualLecture}
+      />,
+    );
+    const badge = screen.getByTestId("custom-lecture-verification-badge");
+    expect(badge).toHaveAttribute("data-verified", "false");
+    expect(badge).toHaveTextContent("概念推导");
+    expect(badge).not.toHaveTextContent("SymPy 已验算");
+    unmount();
+
+    // 2) Custom slots (#6A subtitle bar, #6C closure footer & verification badge)
+    render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={{ source_kind: "free_question", question_text: "什么是惯性？", language: "zh" }}
+        initialLecture={conceptualLecture}
+        renderVerificationBadge={({ verifiedFacts }) => (
+          <span data-testid="slot-badge">
+            {verifiedFacts.sympy_verified ? "VERIFIED" : "HONEST_CONCEPT"}
+          </span>
+        )}
+        renderSubtitleBar={({ frameIndex, totalFrames }) => (
+          <div data-testid="slot-subtitle">{`Slot6A ${frameIndex}/${totalFrames}`}</div>
+        )}
+        renderClosureFooter={({ closureSeed }) => (
+          <div data-testid="slot-closure">{`Slot6C ${closureSeed.capture_title}`}</div>
+        )}
+      />,
+    );
+    expect(screen.getByTestId("slot-badge")).toHaveTextContent("HONEST_CONCEPT");
+    expect(screen.getByTestId("slot-subtitle")).toHaveTextContent("Slot6A 1/3");
+    expect(screen.getByTestId("slot-closure")).toHaveTextContent(
+      "Slot6C 斜面受力分析与加速度",
+    );
+  });
+
+  it("parses SSE streamCustomLecture events in strict order and maps HTTP 429 to CustomLectureApiError", async () => {
+    const lecture = makeSampleLecture();
+    const sseBody = [
+      `event: verified_facts\ndata: ${JSON.stringify(lecture.custom_meta.verified_facts)}\n\n`,
+      `event: frame_ready\ndata: ${JSON.stringify({
+        frame_index: 1,
+        total_frames: 3,
+        is_first_frame: true,
+        frame: lecture.frames[0],
+      })}\n\n`,
+      `event: done\ndata: ${JSON.stringify(lecture)}\n\n`,
+    ].join("");
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(sseBody));
+        controller.close();
+      },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(stream, {
+            status: 200,
+            headers: { "Content-Type": "text/event-stream" },
+          }),
+        )
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ detail: "Too Many Requests" }), {
+            status: 429,
+            headers: { "Retry-After": "12" },
+          }),
+        ),
+    );
+
+    const seen: string[] = [];
+    const res = await streamCustomLecture(baseRequest, {
+      onVerifiedFacts: () => seen.push("verified_facts"),
+      onFrameReady: (ev) => seen.push(`frame_ready:${ev.frame_index}`),
+      onDone: () => seen.push("done"),
+    });
+    expect(seen).toEqual(["verified_facts", "frame_ready:1", "done"]);
+    expect(res?.deck_id).toBe(lecture.deck_id);
+
+    await expect(streamCustomLecture(baseRequest)).rejects.toMatchObject({
+      name: "CustomLectureApiError",
+      kind: "rate_limited_429",
+      status: 429,
+      retryAfterSec: 12,
+    });
+  });
+});

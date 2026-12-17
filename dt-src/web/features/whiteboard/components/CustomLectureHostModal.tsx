@@ -1,0 +1,1457 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  HelpCircle,
+  Info,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
+import type {
+  CausalDependencyTreeSpec,
+  ContrastPairCardSpec,
+  FormulaAnatomyCardSpec,
+  FunctionMicroElementSpec,
+  KpiComparisonBarSpec,
+  MatrixGridTransformSpec,
+  VectorForceDiagramSpec,
+  WhiteboardBlock,
+  WhiteboardLessonFrame,
+  WhiteboardQuickCheckSpec,
+} from "../transport/whiteboard-api";
+import {
+  classifyCustomLectureError,
+  compileCustomLecture,
+  streamCustomLecture,
+  type ClosureSeedSpec,
+  type CustomLectureErrorKind,
+  type CustomLectureLanguage,
+  type CustomLecturePaceMode,
+  type CustomLectureRequest,
+  type CustomLectureResponse,
+  type CustomLectureSourceKind,
+  type PdfAnchorSpec,
+  type VerifiedFactSheet,
+} from "../transport/custom-lecture-api";
+import {
+  WhiteboardPdfReferenceRail,
+  type PdfPageExcerptLoader,
+  type PdfReferenceJumpTarget,
+} from "./WhiteboardPdfReferenceRail";
+
+function CustomChartSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="h-[168px] rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4"
+    >
+      <div className="mb-3 h-4 w-1/3 rounded bg-[var(--secondary)]" />
+      <div className="h-[104px] rounded-[var(--dt-radius-md)] bg-[var(--secondary)]" />
+    </div>
+  );
+}
+
+const LazyFormulaAnatomyCard = dynamic(
+  () => import("../charts/FormulaAnatomyCard").then((m) => m.FormulaAnatomyCard),
+  { ssr: false, loading: () => <CustomChartSkeleton /> },
+);
+const LazyKpiComparisonBar = dynamic(
+  () => import("../charts/KpiComparisonBar").then((m) => m.KpiComparisonBar),
+  { ssr: false, loading: () => <CustomChartSkeleton /> },
+);
+const LazyCausalDependencyTree = dynamic(
+  () => import("../charts/CausalDependencyTree").then((m) => m.CausalDependencyTree),
+  { ssr: false, loading: () => <CustomChartSkeleton /> },
+);
+const LazyFunctionMicroElement = dynamic(
+  () => import("../charts/FunctionMicroElement").then((m) => m.FunctionMicroElement),
+  { ssr: false, loading: () => <CustomChartSkeleton /> },
+);
+const LazyVectorForceDiagram = dynamic(
+  () => import("../charts/VectorForceDiagram").then((m) => m.VectorForceDiagram),
+  { ssr: false, loading: () => <CustomChartSkeleton /> },
+);
+const LazyMatrixGridTransform = dynamic(
+  () => import("../charts/MatrixGridTransform").then((m) => m.MatrixGridTransform),
+  { ssr: false, loading: () => <CustomChartSkeleton /> },
+);
+const LazyContrastPairCard = dynamic(
+  () => import("../charts/ContrastPairCard").then((m) => m.ContrastPairCard),
+  { ssr: false, loading: () => <CustomChartSkeleton /> },
+);
+
+export interface CustomLectureSubtitleSlotContext {
+  frame: WhiteboardLessonFrame;
+  frameIndex: number;
+  totalFrames: number;
+  language: CustomLectureLanguage;
+  onPrevFrame: () => void;
+  onNextFrame: () => void;
+}
+
+export interface CustomLectureClosureSlotContext {
+  lecture: CustomLectureResponse;
+  closureSeed: ClosureSeedSpec;
+  verifiedFacts: VerifiedFactSheet;
+  language: CustomLectureLanguage;
+}
+
+export interface CustomLectureVerificationSlotContext {
+  verifiedFacts: VerifiedFactSheet;
+  language: CustomLectureLanguage;
+}
+
+export interface CustomLectureHostModalProps {
+  open: boolean;
+  onClose: () => void;
+  request: CustomLectureRequest | null;
+  initialLecture?: CustomLectureResponse | null;
+  language?: CustomLectureLanguage;
+  workspaceId?: string;
+  pdfRailSide?: "right" | "left";
+  useStreaming?: boolean;
+  compileLectureFn?: typeof compileCustomLecture;
+  streamLectureFn?: typeof streamCustomLecture;
+  loadPageExcerpt?: PdfPageExcerptLoader;
+  onOpenInReader?: (target: PdfReferenceJumpTarget) => void;
+  onLectureReady?: (lecture: CustomLectureResponse) => void;
+  renderSubtitleBar?: (ctx: CustomLectureSubtitleSlotContext) => ReactNode;
+  renderClosureFooter?: (ctx: CustomLectureClosureSlotContext) => ReactNode;
+  renderVerificationBadge?: (ctx: CustomLectureVerificationSlotContext) => ReactNode;
+}
+
+type ModalStatus =
+  | "idle"
+  | "loading_initial"
+  | "regenerating"
+  | "ready"
+  | "error_empty"
+  | "error_preserved";
+
+interface TopBannerNotice {
+  tone: "error" | "warning" | "info";
+  message: string;
+  canRetry: boolean;
+}
+
+const PACE_OPTIONS: readonly CustomLecturePaceMode[] = [
+  "fast_45s",
+  "standard",
+  "socratic",
+];
+
+const INLINE_BOLD_MATH_RE =
+  /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$|\*\*[^*\n]+?\*\*)/g;
+
+function renderFormattedLine(line: string): ReactNode {
+  const parts = line.split(INLINE_BOLD_MATH_RE);
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-[var(--foreground)]">
+          <InlineMathText text={part.slice(2, -2)} inlineDisplayMath />
+        </strong>
+      );
+    }
+    return <InlineMathText key={idx} text={part} inlineDisplayMath />;
+  });
+}
+
+function BoardMarkdownView({ markdown }: { markdown: string }) {
+  const blocks = (markdown || "").trim().split(/\n{2,}/);
+  return (
+    <div className="space-y-2 text-sm leading-6 text-[var(--foreground)]">
+      {blocks.map((block, bIdx) => {
+        const lines = block
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length === 0) return null;
+        if (lines.every((l) => /^[-*+]\s+/.test(l))) {
+          return (
+            <ul key={bIdx} className="list-disc space-y-1 pl-5">
+              {lines.map((l, lIdx) => (
+                <li key={lIdx}>{renderFormattedLine(l.replace(/^[-*+]\s+/, ""))}</li>
+              ))}
+            </ul>
+          );
+        }
+        if (lines.every((l) => /^\d+\.\s+/.test(l))) {
+          return (
+            <ol key={bIdx} className="list-decimal space-y-1 pl-5">
+              {lines.map((l, lIdx) => (
+                <li key={lIdx}>{renderFormattedLine(l.replace(/^\d+\.\s+/, ""))}</li>
+              ))}
+            </ol>
+          );
+        }
+        if (lines.length === 1 && /^#{1,4}\s+/.test(lines[0])) {
+          return (
+            <h3
+              key={bIdx}
+              className="m-0 text-sm font-semibold text-[var(--foreground)]"
+            >
+              {renderFormattedLine(lines[0].replace(/^#{1,4}\s+/, ""))}
+            </h3>
+          );
+        }
+        if (lines.every((l) => l.startsWith(">"))) {
+          return (
+            <blockquote
+              key={bIdx}
+              className="m-0 rounded-[var(--dt-radius-md)] border-l-2 border-[var(--primary)] bg-[var(--secondary)] px-3 py-2 text-xs leading-5 text-[var(--foreground)]"
+            >
+              {lines.map((l, lIdx) => (
+                <div key={lIdx}>{renderFormattedLine(l.replace(/^>\s*/, ""))}</div>
+              ))}
+            </blockquote>
+          );
+        }
+        return (
+          <p key={bIdx} className="m-0">
+            {lines.map((l, lIdx) => (
+              <span key={lIdx}>
+                {lIdx > 0 ? <br /> : null}
+                {renderFormattedLine(l)}
+              </span>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+function renderCustomMicroChart(
+  block: Extract<WhiteboardBlock, { kind: "micro_chart" }>,
+) {
+  const spec = block.normalized_spec;
+  const kind = spec?.kind || block.chart_type;
+  const anchorId = `custom-chart-${block.id}`;
+  switch (kind) {
+    case "formula_anatomy_card":
+      return (
+        <LazyFormulaAnatomyCard
+          spec={spec as FormulaAnatomyCardSpec}
+          titleOverride={block.title_zh}
+          anchorId={anchorId}
+          isPulsed={false}
+        />
+      );
+    case "kpi_comparison_bar":
+      return (
+        <LazyKpiComparisonBar
+          spec={spec as KpiComparisonBarSpec}
+          titleOverride={block.title_zh}
+          subtitleOverride={block.subtitle_zh}
+          anchorId={anchorId}
+          isPulsed={false}
+        />
+      );
+    case "causal_dependency_tree":
+      return (
+        <LazyCausalDependencyTree
+          spec={spec as CausalDependencyTreeSpec}
+          titleOverride={block.title_zh}
+          subtitleOverride={block.subtitle_zh}
+          anchorId={anchorId}
+          isPulsed={false}
+        />
+      );
+    case "function_micro_element":
+      return (
+        <LazyFunctionMicroElement
+          spec={spec as FunctionMicroElementSpec}
+          titleOverride={block.title_zh}
+          anchorId={anchorId}
+          isPulsed={false}
+        />
+      );
+    case "vector_force_diagram":
+      return (
+        <LazyVectorForceDiagram
+          spec={spec as VectorForceDiagramSpec}
+          titleOverride={block.title_zh}
+          anchorId={anchorId}
+          isPulsed={false}
+        />
+      );
+    case "matrix_grid_transform":
+      return (
+        <LazyMatrixGridTransform
+          spec={spec as MatrixGridTransformSpec}
+          titleOverride={block.title_zh}
+          anchorId={anchorId}
+          isPulsed={false}
+        />
+      );
+    case "contrast_pair_card":
+    default: {
+      const safeSpec: ContrastPairCardSpec =
+        spec && spec.kind === "contrast_pair_card"
+          ? spec
+          : {
+              kind: "contrast_pair_card",
+              title_zh: block.title_zh || "",
+              left: { heading: block.title_zh || "", tone: "info", bullets: [] },
+              right: {
+                heading: block.subtitle_zh || "",
+                tone: "focal",
+                bullets: [],
+              },
+            };
+      return (
+        <LazyContrastPairCard
+          spec={safeSpec}
+          titleOverride={block.title_zh}
+          anchorId={anchorId}
+          isPulsed={false}
+        />
+      );
+    }
+  }
+}
+
+function DefaultVerificationBadge({
+  verifiedFacts,
+  language,
+}: {
+  verifiedFacts: VerifiedFactSheet;
+  language: CustomLectureLanguage;
+}) {
+  const { t } = useTranslation();
+  const isEn = language === "en";
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
+
+  if (!verifiedFacts.sympy_verified) {
+    const label =
+      verifiedFacts.verification_mode === "conceptual"
+        ? t("whiteboard.customLecture.badgeConceptual", {
+            defaultValue: isEn ? "Conceptual Walkthrough" : "概念推导",
+          })
+        : t("whiteboard.customLecture.badgeUnverified", {
+            defaultValue: isEn ? "Symbolic Check Unverified" : "未触发符号验算",
+          });
+    return (
+      <span
+        data-testid="custom-lecture-verification-badge"
+        data-verified="false"
+        className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]"
+      >
+        <Info size={13} aria-hidden="true" />
+        <span>{label}</span>
+      </span>
+    );
+  }
+
+  const label = t("whiteboard.customLecture.badgeSympyVerified", {
+    defaultValue: isEn ? "SymPy Verified" : "SymPy 已验算",
+  });
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        data-testid="custom-lecture-verification-badge"
+        data-verified="true"
+        aria-expanded={expanded}
+        aria-controls={detailsId}
+        onClick={() => setExpanded((prev) => !prev)}
+        className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-success/35 bg-success-surface px-2.5 py-0.5 text-xs font-medium text-success-foreground transition-colors duration-150 motion-reduce:transition-none hover:border-success/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+      >
+        <CheckCircle2
+          size={13}
+          className="shrink-0 text-[var(--success)]"
+          aria-hidden="true"
+        />
+        <span>{label}</span>
+        <ChevronDown
+          size={12}
+          aria-hidden="true"
+          className={`shrink-0 transition-transform duration-150 motion-reduce:transition-none ${
+            expanded ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      {expanded ? (
+        <div
+          id={detailsId}
+          data-testid="custom-lecture-verification-details"
+          className="mt-2 max-w-md space-y-1.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-3 text-xs text-[var(--foreground)]"
+        >
+          {verifiedFacts.verification_summary ? (
+            <p className="m-0 leading-5 text-[var(--foreground)]">
+              <InlineMathText text={verifiedFacts.verification_summary} />
+            </p>
+          ) : null}
+          {verifiedFacts.expressions.length > 0 ? (
+            <div className="space-y-1 border-t border-[var(--border)] pt-1.5">
+              {verifiedFacts.expressions.map((expr, idx) => (
+                <div key={idx} className="wb-mono-num text-xs text-[var(--muted-foreground)]">
+                  <InlineMathText text={`$${expr}$`} />
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function InlineQuickCheckCard({
+  spec,
+  language,
+}: {
+  spec: WhiteboardQuickCheckSpec;
+  language: CustomLectureLanguage;
+}) {
+  const { t } = useTranslation();
+  const isEn = language === "en";
+  const [answer, setAnswer] = useState("");
+  const [verdict, setVerdict] = useState<"idle" | "correct" | "nudge">("idle");
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = answer.trim().replace(/\s+/g, "").toLowerCase();
+    if (!cleaned) return;
+    const accepted = [
+      spec.expected_answer_canonical,
+      ...(spec.accepted_variants ?? []),
+    ]
+      .map((item) => item.trim().replace(/\s+/g, "").toLowerCase())
+      .filter(Boolean);
+    setVerdict(accepted.includes(cleaned) ? "correct" : "nudge");
+  };
+
+  return (
+    <div
+      data-testid="custom-lecture-quick-check"
+      className="space-y-2 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-3.5"
+    >
+      <div className="flex items-start gap-2 text-xs font-medium text-[var(--foreground)]">
+        <HelpCircle
+          size={15}
+          className="mt-0.5 shrink-0 text-[var(--primary)]"
+          aria-hidden="true"
+        />
+        <span>
+          <InlineMathText text={spec.question_zh} />
+        </span>
+      </div>
+      <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
+        <input
+          type="text"
+          value={answer}
+          onChange={(e) => {
+            setAnswer(e.target.value);
+            if (verdict !== "idle") setVerdict("idle");
+          }}
+          placeholder={t("whiteboard.customLecture.quickCheckPlaceholder", {
+            defaultValue: isEn ? "Type your quick answer..." : "输入你的 10 秒快检答案…",
+          })}
+          aria-label={t("whiteboard.customLecture.quickCheckInputAria", {
+            defaultValue: isEn ? "Quick check answer" : "快检答案输入",
+          })}
+          className="min-h-8 min-w-[180px] flex-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-xs text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+        />
+        <button
+          type="submit"
+          className="inline-flex min-h-8 items-center rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 text-xs font-medium text-[var(--primary-foreground)] transition-opacity duration-150 motion-reduce:transition-none hover:opacity-90"
+        >
+          {t("whiteboard.customLecture.quickCheckSubmit", {
+            defaultValue: isEn ? "Check" : "提交核对",
+          })}
+        </button>
+      </form>
+      {verdict === "correct" ? (
+        <p className="m-0 rounded-[var(--dt-radius-md)] bg-success-surface px-2.5 py-1.5 text-xs text-success-foreground">
+          <InlineMathText
+            text={
+              spec.praise_zh ||
+              t("whiteboard.customLecture.quickCheckCorrect", {
+                defaultValue: isEn ? "Correct!" : "回答正确，思路很稳！",
+              })
+            }
+          />
+        </p>
+      ) : null}
+      {verdict === "nudge" ? (
+        <p className="m-0 rounded-[var(--dt-radius-md)] bg-warning-surface px-2.5 py-1.5 text-xs text-warning-foreground">
+          <InlineMathText
+            text={
+              spec.gentle_nudge_zh ||
+              t("whiteboard.customLecture.quickCheckNudge", {
+                defaultValue: isEn
+                  ? "Check the key relation on the board and try once more."
+                  : "结合板书核心式再核对一下关键符号与数值。",
+              })
+            }
+          />
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function CustomLectureHostModal({
+  open,
+  onClose,
+  request,
+  initialLecture = null,
+  language,
+  workspaceId,
+  pdfRailSide = "right",
+  useStreaming = true,
+  compileLectureFn = compileCustomLecture,
+  streamLectureFn = streamCustomLecture,
+  loadPageExcerpt,
+  onOpenInReader,
+  onLectureReady,
+  renderSubtitleBar,
+  renderClosureFooter,
+  renderVerificationBadge,
+}: CustomLectureHostModalProps) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const reqSeqRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const pressedOutsideRef = useRef(false);
+
+  const effectiveLanguage: CustomLectureLanguage =
+    language ??
+    initialLecture?.custom_meta.language ??
+    request?.language ??
+    "zh";
+  const isEn = effectiveLanguage === "en";
+
+  const [committedLecture, setCommittedLecture] =
+    useState<CustomLectureResponse | null>(initialLecture);
+  const [streamingFrames, setStreamingFrames] = useState<WhiteboardLessonFrame[]>(
+    [],
+  );
+  const [verifiedFactsPreview, setVerifiedFactsPreview] =
+    useState<VerifiedFactSheet | null>(
+      initialLecture?.custom_meta.verified_facts ?? null,
+    );
+  const [status, setStatus] = useState<ModalStatus>(
+    initialLecture ? "ready" : "idle",
+  );
+  const formatDegradedReason = useCallback(
+    (reason?: string | null): string => {
+      if (reason === "no_llm_configured") {
+        return t("whiteboard.customLecture.degradedNoKey", {
+          defaultValue: isEn
+            ? "No cloud model configured; showing the verified local lecture board."
+            : "当前未配置云端模型，已基于核验事实生成本地精讲板书。",
+        });
+      }
+      if (reason === "rate_limited_429") {
+        return t("whiteboard.customLecture.degraded429", {
+          defaultValue: isEn
+            ? "Cloud quota busy; switched smoothly to verified local lecture board."
+            : "云端模型暂时限流，已保留验算事实并无缝切换为本地精讲板书。",
+        });
+      }
+      if (reason === "llm_timeout") {
+        return t("whiteboard.customLecture.degradedTimeout", {
+          defaultValue: isEn
+            ? "Cloud model timed out; displaying verified local lecture board."
+            : "云端生成超时，已保留验算事实并展示本地精讲板书。",
+        });
+      }
+      return t("whiteboard.customLecture.degradedGeneric", {
+        defaultValue: isEn
+          ? "Switched smoothly to verified local lecture board."
+          : "已无缝切换为保留核验事实的本地精讲板书。",
+      });
+    },
+    [isEn, t],
+  );
+
+  const [topNotice, setTopNotice] = useState<TopBannerNotice | null>(() =>
+    initialLecture?.custom_meta.degraded
+      ? {
+          tone: "info",
+          message: formatDegradedReason(initialLecture.custom_meta.degraded_reason),
+          canRetry: true,
+        }
+      : null,
+  );
+  const [activePace, setActivePace] = useState<CustomLecturePaceMode>(
+    initialLecture?.custom_meta.pace_mode ?? request?.pace_mode ?? "standard",
+  );
+  const [activeFrameIdx, setActiveFrameIdx] = useState(0);
+  const [pdfRailOpen, setPdfRailOpen] = useState<boolean>(
+    Boolean(
+      initialLecture?.custom_meta.pdf_anchor ?? request?.pdf_context?.material_id ?? request?.pdf_context?.excerpt_text,
+    ),
+  );
+
+  // Sync external initialLecture updates without wiping user state needlessly
+  const prevInitialIdRef = useRef<string | null>(initialLecture?.deck_id ?? null);
+  useEffect(() => {
+    const nextId = initialLecture?.deck_id ?? null;
+    if (initialLecture && nextId !== prevInitialIdRef.current) {
+      prevInitialIdRef.current = nextId;
+      setCommittedLecture(initialLecture);
+      setVerifiedFactsPreview(initialLecture.custom_meta.verified_facts);
+      setActivePace(initialLecture.custom_meta.pace_mode);
+      setActiveFrameIdx(0);
+      setStatus("ready");
+      setTopNotice(null);
+      if (initialLecture.custom_meta.pdf_anchor) {
+        setPdfRailOpen(true);
+      }
+    }
+  }, [initialLecture]);
+
+  const formatErrorMessage = useCallback(
+    (kind: CustomLectureErrorKind, hasPreservedCanvas: boolean): string => {
+      if (hasPreservedCanvas) {
+        if (kind === "rate_limited_429") {
+          return t("whiteboard.customLecture.errorPreserved429", {
+            defaultValue: isEn
+              ? "Rate limit reached (429). Your current lecture canvas is safely preserved — please retry shortly."
+              : "当前请求过于频繁，已为你完整保留屏幕上的白板讲题内容，请稍后再试。",
+          });
+        }
+        if (kind === "timeout") {
+          return t("whiteboard.customLecture.errorPreservedTimeout", {
+            defaultValue: isEn
+              ? "Regeneration timed out. Your previous lecture canvas remains intact."
+              : "重新生成超时，已为你完整保留上一份白板讲题内容。",
+          });
+        }
+        return t("whiteboard.customLecture.errorPreservedNetwork", {
+          defaultValue: isEn
+            ? "Network request failed. Your rendered lecture canvas has been preserved."
+            : "网络请求失败，已为你完整保留当前已渲染的白板讲题画布。",
+        });
+      }
+      if (kind === "rate_limited_429") {
+        return t("whiteboard.customLecture.errorEmpty429", {
+          defaultValue: isEn
+            ? "Service is currently busy. Please wait a moment and retry."
+            : "当前请求人数较多，请稍候片刻后点击重试。",
+        });
+      }
+      if (kind === "timeout") {
+        return t("whiteboard.customLecture.errorEmptyTimeout", {
+          defaultValue: isEn
+            ? "Lecture compilation timed out. Please retry."
+            : "白板讲题编译超时，请点击重试。",
+        });
+      }
+      return t("whiteboard.customLecture.errorEmptyNetwork", {
+        defaultValue: isEn
+          ? "Could not reach the lecture compiler. Please check your connection and retry."
+          : "暂时无法连接讲题编译服务，请检查网络后重试。",
+      });
+    },
+    [isEn, t],
+  );
+
+  const committedRef = useRef<CustomLectureResponse | null>(committedLecture);
+  committedRef.current = committedLecture;
+
+  const runCompile = useCallback(
+    async (
+      targetPace: CustomLecturePaceMode,
+      opts?: { preserveExisting?: boolean },
+    ) => {
+      if (!request) return;
+      const preserve = opts?.preserveExisting ?? Boolean(committedRef.current);
+      const seq = ++reqSeqRef.current;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      setActivePace(targetPace);
+      setTopNotice(null);
+      const keepExistingCanvas = Boolean(preserve && committedRef.current);
+      setStatus(keepExistingCanvas ? "regenerating" : "loading_initial");
+      if (!keepExistingCanvas) {
+        committedRef.current = null;
+        setCommittedLecture(null);
+        setVerifiedFactsPreview(null);
+        setActiveFrameIdx(0);
+        setStreamingFrames([]);
+      }
+
+      const payload: CustomLectureRequest = {
+        ...request,
+        pace_mode: targetPace,
+        language: effectiveLanguage,
+      };
+
+      try {
+        let result: CustomLectureResponse | null = null;
+        if (useStreaming) {
+          result = await streamLectureFn(payload, {
+            signal: controller.signal,
+            workspaceId,
+            onVerifiedFacts: (facts) => {
+              if (reqSeqRef.current !== seq) return;
+              setVerifiedFactsPreview(facts);
+            },
+            onDegraded: (ev) => {
+              if (reqSeqRef.current !== seq) return;
+              setTopNotice({
+                tone: "info",
+                message: ev.message || formatDegradedReason(ev.reason),
+                canRetry: true,
+              });
+            },
+            onFrameReady: (ev) => {
+              if (reqSeqRef.current !== seq) return;
+              // During initial load (no committed lecture yet), stream frames live for fast TTFF.
+              // During regeneration, keep the previous committed canvas untouched until the new lecture completes!
+              if (!committedRef.current) {
+                setStreamingFrames((prev) => {
+                  const next = prev.filter((f) => f.frame_index !== ev.frame.frame_index);
+                  next.push(ev.frame);
+                  next.sort((a, b) => a.frame_index - b.frame_index);
+                  return next;
+                });
+              }
+            },
+          });
+        } else {
+          result = await compileLectureFn(payload, {
+            signal: controller.signal,
+            workspaceId,
+          });
+        }
+
+        if (reqSeqRef.current !== seq || controller.signal.aborted) return;
+        if (!result || !Array.isArray(result.frames) || result.frames.length === 0) {
+          throw new Error("Empty lecture response");
+        }
+
+        setCommittedLecture(result);
+        setStreamingFrames([]);
+        setVerifiedFactsPreview(result.custom_meta.verified_facts);
+        setActivePace(result.custom_meta.pace_mode);
+        setActiveFrameIdx(0);
+        setStatus("ready");
+        if (result.custom_meta.pdf_anchor) {
+          setPdfRailOpen(true);
+        }
+        if (result.custom_meta.degraded) {
+          setTopNotice({
+            tone: "info",
+            message: formatDegradedReason(result.custom_meta.degraded_reason),
+            canRetry: true,
+          });
+        } else {
+          setTopNotice(null);
+        }
+        onLectureReady?.(result);
+      } catch (err) {
+        if (reqSeqRef.current !== seq || controller.signal.aborted) return;
+        const { kind } = classifyCustomLectureError(err);
+        const existing = committedRef.current;
+        if (existing) {
+          // CANVAS-GUARD INVARIANT: NEVER clear committedLecture or activeFrameIdx on error!
+          setActivePace(existing.custom_meta.pace_mode);
+          setStatus("error_preserved");
+          setTopNotice({
+            tone: kind === "rate_limited_429" ? "warning" : "error",
+            message: formatErrorMessage(kind, true),
+            canRetry: true,
+          });
+        } else {
+          setStatus("error_empty");
+          setTopNotice({
+            tone: "error",
+            message: formatErrorMessage(kind, false),
+            canRetry: true,
+          });
+        }
+      }
+    },
+    [
+      compileLectureFn,
+      effectiveLanguage,
+      formatDegradedReason,
+      formatErrorMessage,
+      onLectureReady,
+      request,
+      streamLectureFn,
+      useStreaming,
+      workspaceId,
+    ],
+  );
+
+  // Trigger initial compile when modal opens without a preloaded lecture
+  const requestSignature = useMemo(() => {
+    if (!request) return "";
+    return JSON.stringify([
+      request.source_kind,
+      request.question_text ?? "",
+      request.image_description ?? "",
+      request.wrong_question_id ?? "",
+      request.pdf_context?.material_id ?? "",
+      request.pdf_context?.page_number ?? "",
+      request.pdf_context?.excerpt_text ?? "",
+      request.pace_mode ?? "standard",
+      effectiveLanguage,
+    ]);
+  }, [effectiveLanguage, request]);
+
+  const lastLoadedSigRef = useRef<string>("");
+  useEffect(() => {
+    if (!open) return;
+    if (initialLecture && committedRef.current?.deck_id === initialLecture.deck_id) {
+      return;
+    }
+    if (!request || !requestSignature) return;
+    if (lastLoadedSigRef.current === requestSignature && committedRef.current) {
+      return;
+    }
+    lastLoadedSigRef.current = requestSignature;
+    void runCompile(request.pace_mode ?? "standard", { preserveExisting: false });
+  }, [initialLecture, open, request, requestSignature, runCompile]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  // Native <dialog> open / close synchronization with Modern Web Guidance fallback
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (typeof dialog.showModal === "function") {
+        if (!dialog.open) {
+          try {
+            dialog.showModal();
+          } catch {
+            dialog.setAttribute("open", "");
+          }
+        }
+      } else {
+        dialog.setAttribute("open", "");
+      }
+    } else {
+      if (typeof dialog.close === "function" && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+      }
+    }
+  }, [open]);
+
+  // Fallback light-dismiss for browsers lacking native <dialog closedby="any">
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    const supportsClosedBy =
+      typeof HTMLDialogElement !== "undefined" &&
+      "closedBy" in HTMLDialogElement.prototype;
+    if (supportsClosedBy) return;
+
+    const isOutside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return false;
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
+    };
+    const onDown = (e: PointerEvent) => {
+      pressedOutsideRef.current = isOutside(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (pressedOutsideRef.current && isOutside(e)) {
+        onClose();
+      }
+      pressedOutsideRef.current = false;
+    };
+    dialog.addEventListener("pointerdown", onDown);
+    dialog.addEventListener("pointerup", onUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onDown);
+      dialog.removeEventListener("pointerup", onUp);
+    };
+  }, [onClose, open]);
+
+  const activePdfAnchor: PdfAnchorSpec | null = useMemo(() => {
+    if (committedLecture?.custom_meta.pdf_anchor) {
+      return committedLecture.custom_meta.pdf_anchor;
+    }
+    const ctx = request?.pdf_context;
+    if (ctx && (ctx.material_id || ctx.excerpt_text || ctx.page_number)) {
+      return {
+        material_id: ctx.material_id ?? "",
+        page_number: ctx.page_number ?? 1,
+        excerpt_text: ctx.excerpt_text ?? "",
+        quote_locator: ctx.quote_locator ?? "",
+        title: ctx.title ?? "",
+        frame_page_map: {},
+      };
+    }
+    return null;
+  }, [committedLecture, request]);
+
+  if (!open) return null;
+
+  const displayFrames = committedLecture?.frames ?? streamingFrames;
+  const safeFrameIdx = Math.min(
+    Math.max(0, activeFrameIdx),
+    Math.max(0, displayFrames.length - 1),
+  );
+  const currentFrame = displayFrames[safeFrameIdx] ?? null;
+  const activeFacts =
+    committedLecture?.custom_meta.verified_facts ?? verifiedFactsPreview;
+
+  const sourceLabel = (kind: CustomLectureSourceKind): string => {
+    switch (kind) {
+      case "photo_problem":
+        return t("whiteboard.customLecture.sourcePhoto", {
+          defaultValue: isEn ? "Photo Problem" : "拍题精讲",
+        });
+      case "wrong_question":
+        return t("whiteboard.customLecture.sourceWrong", {
+          defaultValue: isEn ? "Mistake Review" : "错题重讲",
+        });
+      case "pdf_excerpt":
+        return t("whiteboard.customLecture.sourcePdf", {
+          defaultValue: isEn ? "PDF Excerpt" : "原书选段",
+        });
+      case "free_question":
+      default:
+        return t("whiteboard.customLecture.sourceFree", {
+          defaultValue: isEn ? "Open Question" : "自由提问",
+        });
+    }
+  };
+
+  const paceLabel = (mode: CustomLecturePaceMode): string => {
+    switch (mode) {
+      case "fast_45s":
+        return t("whiteboard.customLecture.paceFast", {
+          defaultValue: isEn ? "45s Express" : "45秒速通",
+        });
+      case "socratic":
+        return t("whiteboard.customLecture.paceSocratic", {
+          defaultValue: isEn ? "Socratic" : "苏格拉底引导",
+        });
+      case "standard":
+      default:
+        return t("whiteboard.customLecture.paceStandard", {
+          defaultValue: isEn ? "Standard" : "标准推导",
+        });
+    }
+  };
+
+  const phaseLabel = (phase: WhiteboardLessonFrame["lesson_phase"]): string => {
+    switch (phase) {
+      case "p1_hook":
+        return t("whiteboard.customLecture.phaseHook", {
+          defaultValue: isEn ? "Framing" : "破题引入",
+        });
+      case "p3_l0_demo":
+        return t("whiteboard.customLecture.phaseConclusion", {
+          defaultValue: isEn ? "Synthesis" : "结论迁移",
+        });
+      case "p2_build":
+      default:
+        return t("whiteboard.customLecture.phaseBuild", {
+          defaultValue: isEn ? "Derivation" : "核心推导",
+        });
+    }
+  };
+
+  const modalTitle =
+    committedLecture?.custom_meta.closure_seed.capture_title ||
+    (request?.question_text || "").trim().slice(0, 32) ||
+    t("whiteboard.customLecture.defaultModalTitle", {
+      defaultValue: isEn ? "Interactive Whiteboard Walkthrough" : "定制白板讲题剧场",
+    });
+
+  const activeSourceKind: CustomLectureSourceKind =
+    committedLecture?.custom_meta.source_kind ??
+    request?.source_kind ??
+    "free_question";
+
+  const isBusy = status === "loading_initial" || status === "regenerating";
+
+  const handlePrevFrame = () => setActiveFrameIdx((idx) => Math.max(0, idx - 1));
+  const handleNextFrame = () =>
+    setActiveFrameIdx((idx) => Math.min(displayFrames.length - 1, idx + 1));
+
+  const pdfRailElement = activePdfAnchor ? (
+    <WhiteboardPdfReferenceRail
+      pdfAnchor={activePdfAnchor}
+      activeFrameId={currentFrame?.frame_id ?? null}
+      open={pdfRailOpen}
+      onToggleOpen={setPdfRailOpen}
+      side={pdfRailSide}
+      language={effectiveLanguage}
+      workspaceId={workspaceId}
+      onOpenInReader={onOpenInReader}
+      loadPageExcerpt={loadPageExcerpt}
+    />
+  ) : null;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      data-testid="custom-lecture-host-modal"
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={() => {
+        if (dialogRef.current) {
+          dialogRef.current.returnValue = "";
+        }
+      }}
+      {...({ closedby: "any" } as Record<string, string>)}
+      className="wb-stage-shell m-auto flex max-h-[92vh] w-[min(96vw,1220px)] flex-col overflow-hidden overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--background)] p-0 text-[var(--foreground)] backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-[2px]"
+    >
+      {/* Top Header Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <span
+            data-testid="custom-lecture-source-badge"
+            className="inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2.5 text-xs font-medium text-[var(--foreground)]"
+          >
+            <Sparkles size={12} className="text-[var(--primary)]" aria-hidden="true" />
+            <span>{sourceLabel(activeSourceKind)}</span>
+          </span>
+          <h1
+            id={titleId}
+            className="wb-board-serif m-0 truncate text-base font-semibold text-[var(--foreground)]"
+          >
+            <InlineMathText text={modalTitle} />
+          </h1>
+          {activeFacts ? (
+            <div data-testid="custom-lecture-verification-slot">
+              {renderVerificationBadge ? (
+                renderVerificationBadge({
+                  verifiedFacts: activeFacts,
+                  language: effectiveLanguage,
+                })
+              ) : (
+                <DefaultVerificationBadge
+                  verifiedFacts={activeFacts}
+                  language={effectiveLanguage}
+                />
+              )}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Pace switcher, PDF rail toggle, Regenerate & Close */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label={t("whiteboard.customLecture.paceGroupAria", {
+              defaultValue: isEn ? "Lecture pace" : "讲题节奏切换",
+            })}
+            className="inline-flex items-center rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-0.5"
+          >
+            {PACE_OPTIONS.map((mode) => {
+              const selected = activePace === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  data-testid={`custom-lecture-pace-${mode}`}
+                  aria-pressed={selected}
+                  disabled={isBusy || !request}
+                  onClick={() => void runCompile(mode, { preserveExisting: true })}
+                  className={`min-h-8 rounded-[var(--dt-radius-md)] px-2.5 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                    selected
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  } disabled:cursor-not-allowed disabled:opacity-55`}
+                >
+                  {paceLabel(mode)}
+                </button>
+              );
+            })}
+          </div>
+
+          {request ? (
+            <button
+              type="button"
+              data-testid="custom-lecture-regenerate-btn"
+              disabled={isBusy}
+              onClick={() => void runCompile(activePace, { preserveExisting: true })}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-xs font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <RefreshCw
+                size={13}
+                aria-hidden="true"
+                className={
+                  status === "regenerating"
+                    ? "animate-spin motion-reduce:animate-none"
+                    : ""
+                }
+              />
+              <span>
+                {status === "regenerating"
+                  ? t("whiteboard.customLecture.regeneratingLabel", {
+                      defaultValue: isEn ? "Regenerating..." : "重新生成中…",
+                    })
+                  : t("whiteboard.customLecture.regenerateBtn", {
+                      defaultValue: isEn ? "Regenerate" : "重新生成",
+                    })}
+              </span>
+            </button>
+          ) : null}
+
+          {activePdfAnchor ? (
+            <button
+              type="button"
+              data-testid="custom-lecture-pdf-toggle-btn"
+              aria-pressed={pdfRailOpen}
+              onClick={() => setPdfRailOpen((prev) => !prev)}
+              className={`inline-flex min-h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border px-2.5 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                pdfRailOpen
+                  ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                  : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]"
+              }`}
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              <span>
+                {t("whiteboard.customLecture.pdfRailToggle", {
+                  defaultValue: isEn ? "PDF Source" : "原书对照",
+                })}
+              </span>
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            data-testid="custom-lecture-close-btn"
+            aria-label={t("whiteboard.customLecture.closeAria", {
+              defaultValue: isEn ? "Close custom lecture modal" : "关闭白板讲题剧场",
+            })}
+            onClick={onClose}
+            className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {/* Lightweight Top Canvas-Guard / Degraded Banner (NEVER wipes existing canvas!) */}
+      {topNotice ? (
+        <div
+          role={topNotice.tone === "info" ? "status" : "alert"}
+          data-testid="custom-lecture-guard-banner"
+          data-tone={topNotice.tone}
+          className={`flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2 text-xs ${
+            topNotice.tone === "error"
+              ? "bg-destructive/10 text-[var(--danger-text)]"
+              : topNotice.tone === "warning"
+                ? "bg-warning-surface text-warning-foreground"
+                : "bg-[var(--secondary)] text-[var(--foreground)]"
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            {topNotice.tone === "info" ? (
+              <Info size={14} className="shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
+            )}
+            <span>{topNotice.message}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {topNotice.canRetry && request ? (
+              <button
+                type="button"
+                data-testid="custom-lecture-banner-retry-btn"
+                disabled={isBusy}
+                onClick={() => void runCompile(activePace, { preserveExisting: Boolean(committedLecture) })}
+                className="font-medium underline hover:opacity-80 disabled:opacity-50"
+              >
+                {t("whiteboard.customLecture.retryAction", {
+                  defaultValue: isEn ? "Retry" : "重试",
+                })}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              aria-label={t("whiteboard.customLecture.dismissNoticeAria", {
+                defaultValue: isEn ? "Dismiss notice" : "收起提示",
+              })}
+              onClick={() => setTopNotice(null)}
+              className="inline-flex min-h-7 min-w-7 items-center justify-center rounded hover:opacity-75"
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Main Split Workspace: Whiteboard Canvas + Optional Side-by-Side PDF Rail */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+        {pdfRailSide === "left" ? pdfRailElement : null}
+
+        <div className="wb-dot-grid flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          {displayFrames.length === 0 ? (
+            <div
+              data-testid="custom-lecture-empty-state"
+              className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center"
+            >
+              {status === "loading_initial" ? (
+                <>
+                  <Loader2
+                    size={24}
+                    className="animate-spin motion-reduce:animate-none text-[var(--primary)]"
+                    aria-hidden="true"
+                  />
+                  <p className="m-0 text-sm font-medium text-[var(--foreground)]">
+                    {t("whiteboard.customLecture.compilingLabel", {
+                      defaultValue: isEn
+                        ? "Running symbolic verification and compiling whiteboard frames..."
+                        : "正在先算后讲：执行符号验算并编译互动白板分镜…",
+                    })}
+                  </p>
+                </>
+              ) : (
+                <p className="m-0 text-sm text-[var(--muted-foreground)]">
+                  {t("whiteboard.customLecture.noFramesYet", {
+                    defaultValue: isEn
+                      ? "No lecture frames available yet. Retry to generate."
+                      : "暂未生成白板分镜，可点击上方重试重新编译。",
+                  })}
+                </p>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Frame Step Pills */}
+              <nav
+                aria-label={t("whiteboard.customLecture.frameNavAria", {
+                  defaultValue: isEn ? "Lecture frames" : "白板分镜导航",
+                })}
+                className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--card)] px-4 py-2"
+              >
+                {displayFrames.map((frame, idx) => {
+                  const isCurrent = idx === safeFrameIdx;
+                  return (
+                    <button
+                      key={frame.frame_id}
+                      type="button"
+                      data-testid={`custom-lecture-frame-tab-${idx + 1}`}
+                      aria-current={isCurrent ? "step" : undefined}
+                      onClick={() => setActiveFrameIdx(idx)}
+                      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                        isCurrent
+                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                          : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]"
+                      }`}
+                    >
+                      <span className="wb-mono-num">{idx + 1}</span>
+                      <span className="max-w-[140px] truncate">{frame.keypoint_zh}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Active Frame Board Canvas */}
+              {currentFrame ? (
+                <div
+                  data-testid="custom-lecture-canvas"
+                  data-frame-id={currentFrame.frame_id}
+                  className="flex-1 space-y-4 overflow-y-auto p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-[var(--secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
+                      {phaseLabel(currentFrame.lesson_phase)}
+                    </span>
+                    <span className="wb-mono-num text-xs text-[var(--muted-foreground)]">
+                      {t("whiteboard.customLecture.frameCounter", {
+                        current: safeFrameIdx + 1,
+                        total: displayFrames.length,
+                        defaultValue: isEn
+                          ? `Frame ${safeFrameIdx + 1} / ${displayFrames.length}`
+                          : `第 ${safeFrameIdx + 1} / ${displayFrames.length} 幕`,
+                      })}
+                    </span>
+                  </div>
+
+                  {currentFrame.blocks.map((block) => {
+                    if (block.kind === "concept_heading") {
+                      return (
+                        <div
+                          key={block.id}
+                          className="rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] px-4 py-3"
+                        >
+                          <h2 className="wb-board-serif m-0 text-base font-semibold text-[var(--foreground)]">
+                            <InlineMathText text={block.title} />
+                          </h2>
+                          {block.subtitle ? (
+                            <p className="mb-0 mt-1 text-xs text-[var(--muted-foreground)]">
+                              <InlineMathText text={block.subtitle} />
+                            </p>
+                          ) : null}
+                        </div>
+                      );
+                    }
+                    if (block.kind === "board_markdown") {
+                      return (
+                        <div
+                          key={block.id}
+                          data-testid={`custom-lecture-board-${block.id}`}
+                          className={`rounded-[var(--dt-radius-lg)] border p-4 ${
+                            block.tone === "pitfall"
+                              ? "border-[var(--warning)] bg-warning-surface/35"
+                              : "border-[var(--border)] bg-[var(--card)]"
+                          }`}
+                        >
+                          <BoardMarkdownView markdown={block.markdown} />
+                        </div>
+                      );
+                    }
+                    if (block.kind === "micro_chart") {
+                      return (
+                        <div key={block.id} data-testid={`custom-lecture-chart-${block.id}`}>
+                          {renderCustomMicroChart(block)}
+                        </div>
+                      );
+                    }
+                    return null;
+                  })}
+
+                  {currentFrame.quick_check ? (
+                    <InlineQuickCheckCard
+                      key={currentFrame.quick_check.check_id}
+                      spec={currentFrame.quick_check}
+                      language={effectiveLanguage}
+                    />
+                  ) : null}
+                </div>
+              ) : null}
+
+              {/* Subtitle Bar Integration Slot (#6A) */}
+              {currentFrame ? (
+                <div
+                  data-testid="custom-lecture-subtitle-slot"
+                  className="wb-subtitle-glass border-t border-[var(--border)] px-4 py-2.5"
+                >
+                  {renderSubtitleBar ? (
+                    renderSubtitleBar({
+                      frame: currentFrame,
+                      frameIndex: safeFrameIdx + 1,
+                      totalFrames: displayFrames.length,
+                      language: effectiveLanguage,
+                      onPrevFrame: handlePrevFrame,
+                      onNextFrame: handleNextFrame,
+                    })
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="m-0 min-w-0 flex-1 text-xs leading-5 text-[var(--foreground)]">
+                        <InlineMathText
+                          text={
+                            currentFrame.narration.subtitle_zh ||
+                            currentFrame.narration.spoken_narration_zh
+                          }
+                        />
+                      </p>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-testid="custom-lecture-prev-frame-btn"
+                          disabled={safeFrameIdx <= 0}
+                          onClick={handlePrevFrame}
+                          className="inline-flex min-h-8 items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          <ChevronLeft size={14} aria-hidden="true" />
+                          <span>
+                            {t("whiteboard.customLecture.prevFrame", {
+                              defaultValue: isEn ? "Prev" : "上一幕",
+                            })}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="custom-lecture-next-frame-btn"
+                          disabled={safeFrameIdx >= displayFrames.length - 1}
+                          onClick={handleNextFrame}
+                          className="inline-flex min-h-8 items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--primary)] bg-[var(--primary)] px-2.5 text-xs font-medium text-[var(--primary-foreground)] transition-opacity duration-150 motion-reduce:transition-none hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          <span>
+                            {t("whiteboard.customLecture.nextFrame", {
+                              defaultValue: isEn ? "Next" : "下一幕",
+                            })}
+                          </span>
+                          <ChevronRight size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        {pdfRailSide === "right" ? pdfRailElement : null}
+      </div>
+
+      {/* Closure Footer Integration Slot (#6C) */}
+      {committedLecture ? (
+        <footer
+          data-testid="custom-lecture-closure-slot"
+          className="border-t border-[var(--border)] bg-[var(--card)] px-4 py-2.5"
+        >
+          {renderClosureFooter ? (
+            renderClosureFooter({
+              lecture: committedLecture,
+              closureSeed: committedLecture.custom_meta.closure_seed,
+              verifiedFacts: committedLecture.custom_meta.verified_facts,
+              language: effectiveLanguage,
+            })
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <span className="truncate">
+                {t("whiteboard.customLecture.closureSummaryLabel", {
+                  summary: committedLecture.custom_meta.closure_seed.capture_summary,
+                  defaultValue: isEn
+                    ? `Ready for mistake capture & variant drill: ${committedLecture.custom_meta.closure_seed.capture_summary}`
+                    : `已生成闭环种子（支持收编错题与同构变式）：${committedLecture.custom_meta.closure_seed.capture_summary}`,
+                })}
+              </span>
+            </div>
+          )}
+        </footer>
+      ) : null}
+    </dialog>
+  );
+}
