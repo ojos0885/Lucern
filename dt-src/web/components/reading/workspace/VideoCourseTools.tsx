@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import {Captions, ListVideo} from "lucide-react";
 import {getVideoSeries,getChineseTrack,openVideoStudy,type ChineseTrack,type VideoSeries} from "@/lib/reading-workspace-api";
 import {videoStudyRoute} from "@/lib/learning-routes";
-import {youtubeVideoId} from "@/lib/reading-video-sources";
+import {bilibiliEpisodeUrl, bilibiliVideoIdAndPart, youtubeVideoId} from "@/lib/reading-video-sources";
 import {useVideoLearningText} from "@/hooks/useVideoLearningText";
 import {useReadingStudioCopy} from "@/hooks/useReadingStudioCopy";
 
@@ -66,7 +66,8 @@ export function VideoCourseTools({id,video,revision,locator,time,source}: {id:st
     if(open && series?.items.length) activeItemRef.current?.scrollIntoView?.({block:"nearest"});
   },[open,series?.items.length,video]);
   const go=useCallback(async(url:string,title="",list="")=>{
-    if(change.current||!youtubeVideoId(url))return;change.current=true;setSwitching(true);setError("");
+    const isBili = Boolean(bilibiliVideoIdAndPart(url));
+    if(change.current||(!youtubeVideoId(url)&&!isBili))return;change.current=true;setSwitching(true);setError("");
     try{
       const target=await openVideoStudy(url,title);
       if(alive.current)router.push(videoStudyRoute(target,0,undefined,list));
@@ -145,6 +146,9 @@ export function VideoCourseTools({id,video,revision,locator,time,source}: {id:st
         const active = row.id === video && row.position === activePosition;
         const reasonTag = !row.available ? text(unavailableReasonKey(row.unavailable_reason)) : "";
         const titleText = row.available ? row.title : (row.title || text("unavailable_lesson"));
+        const episodeHref = row.id.startsWith("BV") || series.id.startsWith("BV")
+          ? bilibiliEpisodeUrl(series.id.startsWith("BV") ? series.id : row.id.split("?")[0], row.position)
+          : "https://www.youtube.com/watch?v=" + row.id;
         return <li key={`${row.position}-${row.id}`}>
           <button
             ref={active ? activeItemRef : undefined}
@@ -152,7 +156,7 @@ export function VideoCourseTools({id,video,revision,locator,time,source}: {id:st
             aria-current={active ? "true" : undefined}
             disabled={!row.available || switching || row.id === video}
             className="flex min-h-9 w-full items-baseline gap-2.5 rounded px-2 py-1 text-left text-sm hover:bg-[var(--muted)] aria-[current=true]:bg-[var(--muted)] aria-[current=true]:font-semibold disabled:opacity-60"
-            onClick={()=>void go("https://www.youtube.com/watch?v="+row.id, row.title, series.id)}
+            onClick={()=>void go(episodeHref, row.title, series.id)}
           >
             <span className="w-6 shrink-0 text-right tabular-nums text-[var(--muted-foreground)]">{row.position}</span>
             <span className="min-w-0 flex-1 truncate">{titleText}</span>

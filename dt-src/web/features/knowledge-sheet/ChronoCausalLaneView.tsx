@@ -459,6 +459,7 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                                   </div>
                                   <SourceAnchorChips
                                     compact
+                                    nodeId={node.id}
                                     anchors={node.sourceAnchors}
                                     onJumpToLocator={ctx.onJumpToLocator}
                                   />

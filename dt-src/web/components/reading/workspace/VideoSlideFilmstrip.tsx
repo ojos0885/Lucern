@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Camera,
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
   MessageSquarePlus,
   Play,
   Sparkles,
+  StickyNote,
   Target,
   X,
 } from "lucide-react";
@@ -18,6 +19,13 @@ import { useTranslation } from "react-i18next";
 import Markdown from "@/components/common/MarkdownRenderer";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { MathRecallField } from "@/components/common/math/MathRecallField";
+import type { AnnotationItem } from "@/lib/reading-api";
+import { timeFromSourceHref } from "@/lib/reading-media-time";
+import {
+  extractClockMentions,
+  formatVideoClock,
+  sanitizeSttText,
+} from "@/lib/video-segment-hints";
 import {
   commitMicroCheck,
   convertAnnotationToCard,
@@ -28,10 +36,10 @@ import {
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 import {
   extractVideoKeyframes,
+  fetchKeyframeImageDataUrl,
   resolveKeyframeImageUrl,
   type VideoKeyframeItem,
 } from "@/lib/video-keyframes-api";
-import { apiFetch } from "@/shared/api/client";
 
 const ImageOcclusionModal = dynamic(
   () => import("@/components/reading/ImageOcclusionModal").then((m) => m.ImageOcclusionModal),
@@ -52,6 +60,10 @@ export function VideoSlideFilmstrip({
   items,
   activeTime,
   canCaptureLive,
+  notes = [],
+  highlightedSlideId,
+  onHighlightSlideChange,
+  onSelectNote,
   onItemsUpdated,
   onSeek,
   onCaptureCurrent,
@@ -62,6 +74,10 @@ export function VideoSlideFilmstrip({
   items: VideoKeyframeItem[];
   activeTime: number;
   canCaptureLive: boolean;
+  notes?: readonly AnnotationItem[];
+  highlightedSlideId?: string | null;
+  onHighlightSlideChange?: (slideId: string | null) => void;
+  onSelectNote?: (note: AnnotationItem) => void;
   onItemsUpdated: (items: VideoKeyframeItem[], canLocal: boolean) => void;
   onSeek: (seconds: number, locator: number) => void;
   onCaptureCurrent: () => Promise<void>;
@@ -83,6 +99,114 @@ export function VideoSlideFilmstrip({
   const [slideCardSavedIds, setSlideCardSavedIds] = useState<Record<string, boolean>>({});
   const [occlusionSlide, setOcclusionSlide] = useState<{ item: VideoKeyframeItem; dataUrl: string } | null>(null);
   const [occlusionLoadingId, setOcclusionLoadingId] = useState<string | null>(null);
+  const [localHighlightedSlideId, setLocalHighlightedSlideId] = useState<string | null>(null);
+  const [highlightedNoteId, setHighlightedNoteId] = useState<string | null>(null);
+  const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  const activeLinkedSlideId =
+    highlightedSlideId !== undefined ? highlightedSlideId : localHighlightedSlideId;
+
+  const setLinkedSlide = (slideId: string | null) => {
+    setLocalHighlightedSlideId(slideId);
+    onHighlightSlideChange?.(slideId);
+    if (slideId) {
+      cardRefs.current.get(slideId)?.scrollIntoView?.({
+        block: "nearest",
+        behavior: "smooth",
+      });
+    }
+  };
+
+  const findSlideForTimestamp = (seconds: number): VideoKeyframeItem | null => {
+    if (!items.length) return null;
+    let best = items[0];
+    let bestDist = Math.abs(items[0].timestamp - seconds);
+    for (let i = 0; i < items.length; i += 1) {
+      const cur = items[i];
+      const nextTs = items[i + 1]?.timestamp ?? Infinity;
+      if (seconds >= cur.timestamp - 1 && seconds < nextTs - 0.5) {
+        return cur;
+      }
+      const dist = Math.abs(cur.timestamp - seconds);
+      if (dist < bestDist) {
+        best = cur;
+        bestDist = dist;
+      }
+    }
+    return best;
+  };
+
+  // Map notes <-> nearest slide card for bidirectional highlight sync.
+  const slideNotesMap = useMemo(() => {
+    const map = new Map<string, AnnotationItem[]>();
+    if (!items.length || !notes.length) return map;
+    for (const note of notes) {
+      const sec = timeFromSourceHref(note.source_anchor);
+      const targetSlide =
+        sec !== null
+          ? (() => {
+              let picked = items[0];
+              let bestDist = Math.abs(items[0].timestamp - sec);
+              for (let i = 0; i < items.length; i += 1) {
+                const cur = items[i];
+                const nextTs = items[i + 1]?.timestamp ?? Infinity;
+                if (sec >= cur.timestamp - 1 && sec < nextTs - 0.5) return cur;
+                const d = Math.abs(cur.timestamp - sec);
+                if (d < bestDist) {
+                  picked = cur;
+                  bestDist = d;
+                }
+              }
+              return picked;
+            })()
+          : items.find((s) => s.locator === note.locator) ?? items[0];
+      if (!targetSlide) continue;
+      const bucket = map.get(targetSlide.id) ?? [];
+      bucket.push(note);
+      map.set(targetSlide.id, bucket);
+    }
+    return map;
+  }, [items, notes]);
+
+  const activeCheckSlide = useMemo(() => {
+    if (!activeSlideCheck) return null;
+    return (
+      items.find((it) => it.id === activeSlideCheck.keyframe_id) ??
+      items.find((it) => Math.abs(it.timestamp - activeSlideCheck.timestamp) <= 2) ??
+      null
+    );
+  }, [activeSlideCheck, items]);
+
+  const activeCheckFrameSrc = activeCheckSlide
+    ? resolveKeyframeImageUrl(activeCheckSlide.image_url)
+    : null;
+
+  const verdictClockCapsules = useMemo(() => {
+    if (!activeSlideCheck || !slideCheckResult) return [];
+    const baseSec = Math.max(0, Math.floor(activeSlideCheck.timestamp));
+    const list: Array<{ seconds: number; label: string; primary: boolean }> = [
+      {
+        seconds: baseSec,
+        label: activeSlideCheck.time_label || formatVideoClock(baseSec),
+        primary: true,
+      },
+    ];
+    for (const mention of extractClockMentions(slideCheckResult.explanation)) {
+      if (Math.abs(mention.seconds - baseSec) > 1) {
+        list.push({ seconds: mention.seconds, label: mention.label, primary: false });
+      }
+    }
+    return list;
+  }, [activeSlideCheck, slideCheckResult]);
+
+  const jumpFromExplanationCapsule = (seconds: number) => {
+    const matched = findSlideForTimestamp(seconds);
+    const locator = matched?.locator ?? activeCheckSlide?.locator ?? 1;
+    if (matched) {
+      setLinkedSlide(matched.id);
+    }
+    onSeek(seconds, locator);
+  };
 
   // B4-RT1: Convert authenticated HTTP keyframe image to a real `data:image/...;base64,...` data URL
   // so `stageImageOcclusionCards` validates cleanly without CORS canvas taint.
@@ -95,16 +219,8 @@ export function VideoSlideFilmstrip({
     setOcclusionLoadingId(item.id);
     setError("");
     try {
-      const resp = await apiFetch(imgSrc);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const blob = await resp.blob();
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("Could not read slide image."));
-        reader.readAsDataURL(blob);
-      });
-      if (!dataUrl.startsWith("data:image/")) {
+      const dataUrl = await fetchKeyframeImageDataUrl(item.image_url ?? imgSrc);
+      if (!dataUrl) {
         throw new Error("Invalid slide image format.");
       }
       setOcclusionSlide({ item, dataUrl });
@@ -120,9 +236,11 @@ export function VideoSlideFilmstrip({
     setSlideCardSavingId(item.id);
     setError("");
     try {
+      const safeQuote =
+        sanitizeSttText(item.caption) || t("video.slideFallbackQuote");
       await convertAnnotationToCard(
         {
-          quote: (item.caption || `[${item.time_label}]`).trim(),
+          quote: safeQuote,
           material_id: materialId,
           locator: item.locator,
           timestamp_seconds: item.timestamp,
@@ -152,10 +270,11 @@ export function VideoSlideFilmstrip({
         keyframe_id: item.id,
         timestamp: item.timestamp,
         time_label: item.time_label,
-        caption: item.caption || "",
+        caption: sanitizeSttText(item.caption) || "",
         language: i18n?.language || "zh",
       });
       setActiveSlideCheck(res);
+      setLinkedSlide(item.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Slide check failed");
     } finally {
@@ -301,6 +420,36 @@ export function VideoSlideFilmstrip({
             </button>
           </div>
 
+          {activeCheckFrameSrc && activeCheckSlide && (
+            <div
+              data-testid="slide-check-citation-frame"
+              className="flex items-center gap-2.5 rounded-lg border border-border/75 bg-background/70 p-2"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeCheckFrameSrc}
+                alt={sanitizeSttText(activeCheckSlide.caption) || activeCheckSlide.time_label}
+                className="h-14 w-24 shrink-0 rounded-md bg-secondary object-contain"
+              />
+              <div className="min-w-0 flex-1 space-y-1">
+                <button
+                  type="button"
+                  data-testid="slide-check-frame-time-capsule"
+                  onClick={() => jumpFromExplanationCapsule(activeCheckSlide.timestamp)}
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-primary hover:bg-primary/15"
+                >
+                  <Play size={10} aria-hidden="true" />
+                  <span>{activeCheckSlide.time_label}</span>
+                </button>
+                {sanitizeSttText(activeCheckSlide.caption) ? (
+                  <p className="line-clamp-2 text-xs text-muted-foreground">
+                    {sanitizeSttText(activeCheckSlide.caption)}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          )}
+
           {activeSlideCheck.slide_takeaway && (
             <p className="rounded-lg bg-muted px-2.5 py-1.5 dt-caption text-muted-foreground">
               <InlineMathText text={activeSlideCheck.slide_takeaway} inlineDisplayMath />
@@ -414,6 +563,28 @@ export function VideoSlideFilmstrip({
                   <InlineMathText text={slideCheckResult.explanation} inlineDisplayMath />
                 </p>
               )}
+              {verdictClockCapsules.length > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {verdictClockCapsules.map((cap, idx) => (
+                    <button
+                      key={`${cap.seconds}-${idx}`}
+                      type="button"
+                      data-testid={
+                        cap.primary
+                          ? "slide-check-verdict-time-capsule"
+                          : "slide-check-explanation-time-capsule"
+                      }
+                      data-timestamp-seconds={cap.seconds}
+                      onClick={() => jumpFromExplanationCapsule(cap.seconds)}
+                      className="inline-flex items-center gap-1 rounded-full border border-primary/45 bg-background/85 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary transition hover:bg-primary/10"
+                    >
+                      <Play size={10} aria-hidden="true" />
+                      <span>{cap.label}</span>
+                      <span>· {t("video.jumpAndHighlightSlide")}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -427,9 +598,12 @@ export function VideoSlideFilmstrip({
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-dt-md">
           {items.map((item, idx) => {
             const imgSrc = resolveKeyframeImageUrl(item.image_url);
+            const safeCaption = sanitizeSttText(item.caption);
             const nextTs = items[idx + 1]?.timestamp ?? Infinity;
             const isCurrent =
               activeTime >= item.timestamp - 0.5 && activeTime < nextTs - 0.5;
+            const isLinkedHighlight = activeLinkedSlideId === item.id;
+            const linkedNotes = slideNotesMap.get(item.id) ?? [];
             const kindLabel =
               item.kind === "captured"
                 ? copy.kindCaptured
@@ -439,18 +613,29 @@ export function VideoSlideFilmstrip({
             return (
               <div
                 key={item.id}
+                ref={(el) => {
+                  if (el) cardRefs.current.set(item.id, el);
+                  else cardRefs.current.delete(item.id);
+                }}
                 data-slide-card={item.id}
-                className={`dt-caption flex min-w-0 flex-col overflow-hidden rounded-dt-xl border border-s-[3px] bg-card transition-[border-color] duration-short ease-standard motion-reduce:transition-none ${
-                  isCurrent
-                    ? "border-primary"
-                    : "border-border [@media(hover:hover)]:hover:border-primary"
+                data-linked-highlight={isLinkedHighlight ? "true" : undefined}
+                className={`dt-caption flex min-w-0 flex-col overflow-hidden rounded-dt-xl border border-s-[3px] bg-card transition-[border-color,box-shadow] duration-short ease-standard motion-reduce:transition-none ${
+                  isLinkedHighlight
+                    ? "border-primary ring-2 ring-primary/35"
+                    : isCurrent
+                      ? "border-primary"
+                      : "border-border [@media(hover:hover)]:hover:border-primary"
                 }`}
               >
                 <button
                   type="button"
                   aria-current={isCurrent ? "time" : undefined}
                   aria-label={`${copy.jumpLabel} ${item.time_label} · ${kindLabel}`}
-                  onClick={() => onSeek(item.timestamp, item.locator)}
+                  onClick={() => {
+                    setLinkedSlide(item.id);
+                    setHighlightedNoteId(linkedNotes[0]?.annotation_id ?? null);
+                    onSeek(item.timestamp, item.locator);
+                  }}
                   className="block w-full text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 >
                   <span data-slide-preview className="block aspect-video w-full overflow-hidden bg-secondary">
@@ -469,7 +654,7 @@ export function VideoSlideFilmstrip({
                           {copy.slidePrefix} {String(idx + 1).padStart(2, "0")}
                         </span>
                         <span className="line-clamp-3 break-words font-serif text-sm">
-                          {item.caption || item.time_label}
+                          {safeCaption || item.time_label}
                         </span>
                       </span>
                     )}
@@ -477,7 +662,7 @@ export function VideoSlideFilmstrip({
                   <span
                     data-slide-meta
                     className={`dt-caption flex min-h-9 items-center gap-2 border-y border-border px-3 py-2 ${
-                      isCurrent ? "bg-accent text-accent-foreground" : "bg-card text-foreground"
+                      isCurrent || isLinkedHighlight ? "bg-accent text-accent-foreground" : "bg-card text-foreground"
                     }`}
                   >
                     <span className="inline-flex shrink-0 items-center gap-1 font-semibold tabular-nums">
@@ -485,16 +670,64 @@ export function VideoSlideFilmstrip({
                       {item.time_label}
                     </span>
                     <span className="min-w-0 flex-1">{kindLabel}</span>
+                    {linkedNotes.length > 0 && (
+                      <span
+                        data-testid={`slide-linked-note-count-${item.id}`}
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary"
+                      >
+                        <StickyNote size={10} aria-hidden="true" />
+                        {linkedNotes.length}
+                      </span>
+                    )}
                     {isCurrent && (
                       <span className="shrink-0 font-semibold">{t("studio.state.active")}</span>
                     )}
                   </span>
                 </button>
 
-                {imgSrc && item.caption && (
+                {imgSrc && safeCaption && (
                   <p className="line-clamp-2 break-words px-3 pt-2 text-foreground">
-                    {item.caption}
+                    {safeCaption}
                   </p>
+                )}
+
+                {linkedNotes.length > 0 && (
+                  <div
+                    data-testid={`slide-linked-notes-${item.id}`}
+                    className="space-y-1 px-3 pt-2"
+                  >
+                    {linkedNotes.slice(0, 2).map((note) => {
+                      const noteSec = timeFromSourceHref(note.source_anchor) ?? item.timestamp;
+                      const noteActive =
+                        highlightedNoteId === note.annotation_id || isLinkedHighlight;
+                      return (
+                        <button
+                          key={note.annotation_id}
+                          type="button"
+                          data-testid={`slide-note-link-${note.annotation_id}`}
+                          data-note-linked-highlight={noteActive ? "true" : undefined}
+                          onClick={() => {
+                            setLinkedSlide(item.id);
+                            setHighlightedNoteId(note.annotation_id);
+                            onSeek(noteSec, note.locator || item.locator);
+                            onSelectNote?.(note);
+                          }}
+                          className={`flex w-full items-center gap-1.5 rounded-md border px-2 py-1 text-left text-xs transition ${
+                            noteActive
+                              ? "border-primary/50 bg-primary/10 text-foreground"
+                              : "border-border/70 bg-background/70 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                          }`}
+                        >
+                          <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-primary">
+                            {formatVideoClock(noteSec)}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">
+                            {note.note || sanitizeSttText(note.quote) || note.quote}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
 
                 <div className="mt-auto flex flex-wrap items-center gap-2 p-3">
@@ -558,6 +791,7 @@ export function VideoSlideFilmstrip({
                     )}
                     <button
                       type="button"
+                      data-testid={`slide-ask-btn-${item.id}`}
                       onClick={() => onAskSlide(item)}
                       className={`${slideAction} border-border bg-accent text-accent-foreground hover:border-primary`}
                     >
@@ -575,7 +809,9 @@ export function VideoSlideFilmstrip({
         <ImageOcclusionModal
           open={Boolean(occlusionSlide)}
           materialId={materialId}
-          materialTitle={occlusionSlide.item.caption || `[${occlusionSlide.item.time_label}]`}
+          materialTitle={
+            sanitizeSttText(occlusionSlide.item.caption) || `[${occlusionSlide.item.time_label}]`
+          }
           locator={Math.max(1, occlusionSlide.item.locator || 1)}
           normRect={[0, 0, 1, 1]}
           bbox={[0, 0, 1000, 1000]}

@@ -22,9 +22,10 @@ import {
 import { pdfVram } from "@/lib/pdf-vram-manager";
 import { pdfScheduler } from "@/lib/pdf-render-scheduler";
 import { pdfPageCache } from "@/lib/pdf-worker-pages";
+import { extractPdfPageLinks, type PdfInternalLink } from "@/lib/pdf-links";
 import { canvasPixelRatio } from "@/lib/reading-zoom";
 import { fetchPageOcrBlocks } from "@/features/reading-patches/transport/ocr-blocks-client";
-import type { AnnotationItem } from "@/lib/reading-api";
+import type { AnnotationColor, AnnotationItem } from "@/lib/reading-api";
 import { usePageAmberAnchors } from "@/lib/reading-amber-anchors";
 import type { ReaderTheme } from "@/lib/reading-display-preferences";
 import { AnnotationLayer } from "./AnnotationLayer";
@@ -57,6 +58,22 @@ export interface PdfPageProps {
   flashRects?: Array<[number, number, number, number]>;
   /** How `flashRects` was located (quote pass or bbox), for observability. */
   flashMode?: string;
+  /** Semantic color synced with Concept Map / Knowledge Sheet node jumps. */
+  flashColor?: AnnotationColor;
+  /** Whether to pulse the semantic highlight on arrival. */
+  flashPulse?: boolean;
+  /** Number of concurrent split PDF panes sharing VRAM (1 or 2). */
+  splitPaneCount?: number;
+  /** Total page count used to clamp internal PDF link destinations. */
+  totalPages?: number;
+  /** Disable internal link clicks while marquee area-snip mode is active. */
+  snipMode?: boolean;
+  /** Callback when an internal PDF hyperlink (TOC, cross-ref, bib) is clicked. */
+  onInternalLinkClick?: (target: {
+    locator: number;
+    sourceLocator: number;
+    topFraction?: number;
+  }) => void;
   readerTheme?: ReaderTheme;
   hideEmbeddedAnnotations?: boolean;
   resonant?: boolean;
@@ -104,6 +121,12 @@ export const PdfPage = memo(function PdfPage({
   highlightedAnnotationId,
   flashRects,
   flashMode,
+  flashColor,
+  flashPulse = false,
+  splitPaneCount = 1,
+  totalPages,
+  snipMode = false,
+  onInternalLinkClick,
   readerTheme = "auto",
   hideEmbeddedAnnotations = false,
   resonant = false,
@@ -149,6 +172,11 @@ export const PdfPage = memo(function PdfPage({
     boxes: NormalisedBox[];
   } | null>(null);
   const imageBoxes = imageState?.key === inkKey ? imageState.boxes : [];
+  const [linkState, setLinkState] = useState<{
+    key: string;
+    links: PdfInternalLink[];
+  } | null>(null);
+  const internalLinks = linkState?.key === inkKey ? linkState.links : [];
 
   const layout = useMemo(
     () => cropLayout(width, ratio ?? fallbackRatio, inkBox, cropMargins),
@@ -293,11 +321,12 @@ export const PdfPage = memo(function PdfPage({
       const base = page.getViewport({ scale: 1 });
       if (base.width > 0) setRatio(base.height / base.width);
       const viewport = page.getViewport({ scale: settledFullWidth / base.width });
-      // Two pages can be in view. At high zoom a single bitmap must not consume
-      // the other page's share of the device budget (2x committed + 3x painting).
+      // Two pages can be in view (or four in dual-viewport split mode). At high
+      // zoom a single bitmap must not starve sibling pages of the shared budget.
       const unitBytes = viewport.width * viewport.height * 4;
+      const paneFactor = Math.max(1, splitPaneCount);
       const maxDpr = virtualized
-        ? Math.sqrt((pdfVram.limit * 0.99) / (5 * unitBytes))
+        ? Math.sqrt((pdfVram.limit * 0.99) / (5 * paneFactor * unitBytes))
         : Infinity;
       const desired = canvasPixelRatio(
         viewport.width,
@@ -380,7 +409,7 @@ export const PdfPage = memo(function PdfPage({
     };
   }, [
     doc, materialId, locator, inkKey, active, virtualized, readyToPaint, settledFullWidth,
-    hideEmbeddedAnnotations, renderNonce,
+    hideEmbeddedAnnotations, renderNonce, splitPaneCount,
   ]);
 
   // Recover automatically if the canvas context is lost or its backing store
@@ -703,10 +732,47 @@ export const PdfPage = memo(function PdfPage({
     };
   }, [doc, locator, inkKey, active, priority, movingFast, isScrolling, imageBoxesMeasured]);
 
-  // release() only looks up cached pages. It never loads one for cleanup.
+  // Extract internal PDF hyperlinks (TOC, cross-refs, references — #3301) for the
+  // settled active page without ever leaving the app or re-decoding on scroll.
+  const linksMeasured = linkState?.key === inkKey;
+  useEffect(() => {
+    if (!onInternalLinkClick || !active || priority > 1 || movingFast || isScrolling || linksMeasured) {
+      return;
+    }
+    let cancelled = false;
+    const controller = new AbortController();
+    pdfScheduler
+      .run("idle", priorityRef.current, controller.signal, async () => {
+        const page = await pdfPageCache(doc).get(locator);
+        if (cancelled) return;
+        const links = await extractPdfPageLinks(
+          doc,
+          page as unknown as Parameters<typeof extractPdfPageLinks>[1],
+          locator,
+          totalPages,
+          controller.signal,
+        );
+        if (!cancelled) setLinkState({ key: inkKey, links });
+      })
+      .catch(() => {
+        if (!cancelled) setLinkState({ key: inkKey, links: [] });
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [doc, locator, inkKey, active, priority, movingFast, isScrolling, linksMeasured, onInternalLinkClick, totalPages]);
+
+  // Ref-count retained pages so dual split panes viewing the same locator never
+  // prematurely clean up each other's shared PDF.js page proxy.
   useEffect(() => {
     if (!retained) return;
-    return () => pdfPageCache(doc).release(locator);
+    const cache = pdfPageCache(doc);
+    if (typeof cache.pin === "function") {
+      cache.pin(locator);
+      return () => cache.unpin?.(locator);
+    }
+    return () => cache.release(locator);
   }, [doc, locator, retained]);
 
   const pageAnnotations = useMemo(
@@ -763,6 +829,48 @@ export const PdfPage = memo(function PdfPage({
           // Let clicks on gaps/figures fall through to hotspots while text spans keep pointer-events: auto.
           style={{ pointerEvents: "none" }}
         />
+        {/* Internal PDF hyperlink hotspots (#3301): TOC, cross-refs & citations jump in-app. */}
+        {onInternalLinkClick && !snipMode && internalLinks.length > 0 && (
+          <div
+            data-pdf-link-layer="true"
+            className="pointer-events-none absolute inset-0 z-base"
+          >
+            {internalLinks.map((link) => (
+              <button
+                key={link.id}
+                type="button"
+                data-pdf-internal-link={link.targetLocator}
+                aria-label={
+                  link.title
+                    ? `${link.title} (p.${link.targetLocator})`
+                    : t("Jump to page {{page}}", {
+                        page: link.targetLocator,
+                        defaultValue: `Jump to page ${link.targetLocator}`,
+                      })
+                }
+                onMouseDown={(event) => {
+                  event.stopPropagation();
+                }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onInternalLinkClick({
+                    locator: link.targetLocator,
+                    sourceLocator: locator,
+                    topFraction: link.destTopFraction,
+                  });
+                }}
+                className="pointer-events-auto absolute cursor-pointer rounded-[2px] transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] hover:ring-1 hover:ring-[color-mix(in_srgb,var(--primary)_45%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                style={{
+                  left: `${link.rect.x0 * 100}%`,
+                  top: `${link.rect.y0 * 100}%`,
+                  width: `${(link.rect.x1 - link.rect.x0) * 100}%`,
+                  height: `${(link.rect.y1 - link.rect.y0) * 100}%`,
+                }}
+              />
+            ))}
+          </div>
+        )}
         <AnnotationLayer
           annotations={pageAnnotations}
           amberAnchors={pageAmberAnchors}
@@ -770,6 +878,8 @@ export const PdfPage = memo(function PdfPage({
           highlightedAnnotationId={highlightedAnnotationId}
           flashRects={flashRects}
           flashMode={flashMode}
+          flashColor={flashColor}
+          flashPulse={flashPulse}
           readerTheme={readerTheme}
           resonant={resonant}
           onAnnotationClick={onAnnotationClick}

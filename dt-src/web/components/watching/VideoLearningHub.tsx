@@ -12,7 +12,7 @@ import {
   Search,
   Upload,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import QuietLoading from "@/components/common/QuietLoading";
 import {
@@ -141,8 +141,11 @@ export function VideoLearningHub() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const desktopBrowserCapable = useDesktopLearningBrowser();
+  const handoffAttemptedRef = useRef("");
 
   const requested = params.get("video") === "1";
+  const handoffMaterialId = (params.get("material") || "").trim();
+  const handoffTimestamp = (params.get("at") || params.get("videoStart") || "").trim();
   const tabParam = params.get("tab");
   const hasBrowserUrl = Boolean(params.get("url"));
   const activeTab: "library" | "browser" =
@@ -209,6 +212,67 @@ export function VideoLearningHub() {
   useEffect(() => {
     void refresh();
   }, [refresh, workspaceId]);
+
+  useEffect(() => {
+    if (loading || !handoffMaterialId || activeTab === "browser") return;
+    const key = `${handoffMaterialId}:${handoffTimestamp}`;
+    if (handoffAttemptedRef.current === key) return;
+    const matchedMaterial = materials.find(
+      (item) => item.material_id === handoffMaterialId,
+    );
+    if (!matchedMaterial) return;
+    handoffAttemptedRef.current = key;
+    const secMatch = /^\d+(?:\.\d{1,3})?$/.test(handoffTimestamp)
+      ? Math.floor(Number(handoffTimestamp))
+      : null;
+    const buildTargetUrl = (wsId: string, contentWsId?: string) => {
+      const base = readingCollectionRoute(wsId, contentWsId ?? "");
+      const [pathname, queryStr] = base.split("?", 2);
+      const q = new URLSearchParams(queryStr || "");
+      q.set("material", matchedMaterial.material_id);
+      if (secMatch !== null) {
+        q.set("at", String(secMatch));
+        q.set("videoStart", String(secMatch));
+      }
+      return `${pathname}?${q.toString()}`;
+    };
+    const owningCollection = collections.find((col) =>
+      col.tabs?.some((tab) => tab.material.material_id === matchedMaterial.material_id),
+    );
+    if (owningCollection) {
+      router.replace(
+        buildTargetUrl(
+          owningCollection.workspace_id,
+          matchedMaterial.content_workspace_id ?? "",
+        ),
+      );
+      return;
+    }
+    void openOrReuseReadingWorkspace(
+      {
+        title: matchedMaterial.title || matchedMaterial.filename || t("Video"),
+        material_ids: [matchedMaterial.material_id],
+      },
+      matchedMaterial.content_workspace_id || undefined,
+    )
+      .then((ws) => {
+        router.replace(
+          buildTargetUrl(ws.workspace_id, matchedMaterial.content_workspace_id ?? ""),
+        );
+      })
+      .catch(() => {
+        // Stay on VideoLearningHub library view if workspace opening fails.
+      });
+  }, [
+    activeTab,
+    collections,
+    handoffMaterialId,
+    handoffTimestamp,
+    loading,
+    materials,
+    router,
+    t,
+  ]);
 
   const collectionMap = useMemo(() => {
     const map = new Map<string, ReadingWorkspace>();

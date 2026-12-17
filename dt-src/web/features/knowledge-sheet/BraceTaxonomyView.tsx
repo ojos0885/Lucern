@@ -246,6 +246,7 @@ function ConceptBranch({
               <div className="ks-concept-anchor-row">
                 <SourceAnchorChips
                   compact
+                  nodeId={concept.id}
                   anchors={anchorsOnFallback}
                   onJumpToLocator={ctx.onJumpToLocator}
                 />
@@ -309,6 +310,7 @@ function ConceptBranch({
                 <SmallMultiplesRows
                   slots={{ features: concept.slots.features }}
                   ctx={ctx}
+                  nodeId={concept.id}
                   trailingAnchors={anchorsOnFeatures}
                   compactAnchors
                 />
@@ -338,6 +340,7 @@ function ConceptBranch({
                       {anchorsOnFallback ? (
                         <SourceAnchorChips
                           compact
+                          nodeId={concept.id}
                           anchors={anchorsOnFallback}
                           onJumpToLocator={ctx.onJumpToLocator}
                         />
@@ -718,6 +721,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                             {!pillar.slots && pillar.sourceAnchors?.length ? (
                               <SourceAnchorChips
                                 compact
+                                nodeId={pillar.id}
                                 anchors={pillar.sourceAnchors}
                                 onJumpToLocator={ctx.onJumpToLocator}
                               />

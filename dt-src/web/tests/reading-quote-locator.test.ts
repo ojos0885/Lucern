@@ -222,5 +222,36 @@ test("case folding keeps offsets when a lowercase expands (#3445)", () => {
       ["alpha", true],
     ],
   );
+
+  // Multiple Unicode case-folding expansions + astral math surrogate pair (`𝑥` = U+1D465).
+  const multiShift = segmentTextByQuotes("İSTANBUL ﬀ 𝑥 + β = γ", [
+    { quote: "β = γ" },
+  ]);
+  assert.deepEqual(
+    multiShift.map((run) => [run.text, Boolean(run.mark)]),
+    [
+      ["İSTANBUL ﬀ 𝑥 + ", false],
+      ["β = γ", true],
+    ],
+  );
+
+  // Collapsed whitespace fallback after Unicode case expansion keeps exact original slice.
+  const collapsedAfterExpansion = segmentTextByQuotes("İ   alpha\n\tbeta  end", [
+    { quote: "alpha beta" },
+  ]);
+  assert.deepEqual(
+    collapsedAfterExpansion.map((run) => [run.text, Boolean(run.mark)]),
+    [
+      ["İ   ", false],
+      ["alpha\n\tbeta", true],
+      ["  end", false],
+    ],
+  );
+
+  // Multi-span PDF layer with Turkish İ before the target quote keeps exact endOffset.
+  const multiSpan = findQuoteRange(["İSTANBUL ", "theorem proof"], "theorem proof");
+  assert.ok(multiSpan);
+  assert.deepEqual(multiSpan.start, { segment: 1, offset: 0 });
+  assert.deepEqual(multiSpan.end, { segment: 1, offset: 13 });
 });
 

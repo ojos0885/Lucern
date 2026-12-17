@@ -877,6 +877,7 @@ class MaterialDetail(MaterialInfo):
     outline: list[dict[str, Any]] = Field(default_factory=list)
     outline_text: str = ""
     unit_refs: list[dict[str, Any]] = Field(default_factory=list)
+    page_labels: list[str] = Field(default_factory=list)
 
 
 class UnitText(BaseModel):
@@ -1395,35 +1396,84 @@ def lookup_video_study(video_id: str = Query(pattern=r"^[A-Za-z0-9_-]{11}$")):
 async def open_video_study(
     payload: VideoStudyRequest, background_tasks: BackgroundTasks
 ) -> dict[str, Any]:
-    """Resume a single YouTube lesson within the caller's content workspace."""
-    from deeptutor.reading.video_series import playlist_id, remember_source_playlist
+    """Resume a single YouTube or Bilibili multi-P lesson within the caller's content workspace."""
+    from deeptutor.reading.video_series import (
+        bilibili_episode_id,
+        bilibili_episode_url,
+        bilibili_video_parts,
+        playlist_id,
+        remember_source_playlist,
+    )
     from deeptutor.services.session import get_session_store
 
     try:
-        url = normalize_url(payload.url)
-        video_id = youtube_video_id(url)
+        bili = bilibili_video_parts(payload.url)
+        bili_bvid = ""
+        bili_part = 1
+        if bili:
+            bili_bvid, bili_part = bili
+            video_id = bilibili_episode_id(bili_bvid, bili_part)
+            source_kind = "bilibili"
+            source_url = bilibili_episode_url(bili_bvid, bili_part)
+            default_material_id = f"bili_{bili_bvid.lower()}_p{bili_part}"
+        else:
+            url = normalize_url(payload.url)
+            video_id = youtube_video_id(url)
+            source_kind = "youtube"
+            source_url = ""
+            default_material_id = url_material_id(url) if video_id else ""
         if not video_id:
-            raise ReadingError("Choose a YouTube video to study.")
+            raise ReadingError("Choose a YouTube or Bilibili video to study.")
         service = _ingestion()
         allowed_ids = _assigned_material_ids()
-        existing = service.catalog.find_youtube_material(video_id, allowed_ids=allowed_ids)
+        existing = service.catalog.find_youtube_material(
+            video_id,
+            allowed_ids=allowed_ids,
+            material_id=default_material_id if source_kind == "bilibili" else "",
+        )
         if existing is None or payload.new_collection:
             assert_learning_material("", upload=True)
         if existing is not None:
             assert_learning_material(existing.material_id)
         material, workspace, resumed = service.catalog.open_video_collection(
-            video_id, url_material_id(url), payload.title.strip(), new_collection=payload.new_collection,
+            video_id,
+            default_material_id,
+            payload.title.strip(),
+            new_collection=payload.new_collection,
             allowed_ids=allowed_ids,
+            source_kind=source_kind,
+            source_url=source_url,
         )
         if existing is None or material.material_id != existing.material_id:
             record_personal_upload(material.material_id)
-        source_playlist = playlist_id(payload.url)
+        if source_kind == "bilibili":
+            # Ensure newly opened multi-P Bilibili sidecar episodes have a valid
+            # ReadingStore manifest immediately (process_url intentionally rejects
+            # retired Bilibili scraping, so sidecar episodes stay browser-driven).
+            store = _store()
+            try:
+                await asyncio.to_thread(store.manifest, material.material_id)
+            except MaterialNotFound:
+                episode_title = material.title or f"{bili_bvid} P{bili_part}"
+                await asyncio.to_thread(
+                    store.ingest_units,
+                    material.material_id,
+                    filename=f"{bili_bvid}_p{bili_part}.url",
+                    title=episode_title,
+                    unit="segment",
+                    units=[episode_title],
+                    render_mode="video",
+                    extractor="bilibili-no-subtitles",
+                    source_type="url",
+                    source_url=source_url,
+                )
+        source_playlist = playlist_id(payload.url) if source_kind == "youtube" else None
         if source_playlist:
             try:
                 await asyncio.to_thread(remember_source_playlist, _store(), video_id, source_playlist)
             except OSError:
                 logger.warning("Could not save the course link for the opened lesson")
-        if material.status.value == "queued":
+        if source_kind != "bilibili" and material.status.value == "queued":
             background_tasks.add_task(service.process_url, material.material_id, queued_only=True)
         session_id = ""
         if resumed:
@@ -2803,7 +2853,7 @@ async def chinese_subtitle_track(material_id: str, body: ChineseSubtitleRequest)
 
 @router.get("/materials/{material_id}/video-series", response_model=VideoSeriesResponse)
 async def video_series(material_id: str, playlist: str = "", refresh: bool = False):
-    from deeptutor.reading.video_series import catalog
+    from deeptutor.reading.video_series import bilibili_catalog, bilibili_video_parts, catalog
     from deeptutor.reading.youtube_urls import youtube_video_id
     try:
         assert_learning_material(material_id)
@@ -2811,9 +2861,14 @@ async def video_series(material_id: str, playlist: str = "", refresh: bool = Fal
         if material is None:
             raise MaterialNotFound(material_id)
         video = youtube_video_id(material.source_url)
-        if not video:
-            raise ReadingError("Video series require a YouTube source.")
-        return await asyncio.to_thread(catalog, _store(), video, playlist, refresh)
+        if video:
+            return await asyncio.to_thread(catalog, _store(), video, playlist, refresh)
+        bili = bilibili_video_parts(material.source_url)
+        if bili:
+            return await asyncio.to_thread(
+                bilibili_catalog, _store(), material.source_url, selected=playlist, refresh=refresh
+            )
+        raise ReadingError("Video series require a YouTube or Bilibili source.")
     except Exception as exc:
         raise _http_error(exc) from exc
 
@@ -3422,6 +3477,7 @@ def _detail(store: ReadingStore, manifest: Any) -> MaterialDetail:
             # package (#2054).
             "outline_text": format_outline(manifest, outline),
             "unit_refs": [entry.to_dict() for entry in store.unit_references(manifest.material_id)],
+            "page_labels": list(store.page_labels(manifest.material_id)),
         }
     )
 

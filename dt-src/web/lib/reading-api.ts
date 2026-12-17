@@ -88,6 +88,8 @@ export interface MaterialDetail extends MaterialInfo {
   outline: OutlineRow[];
   outline_text: string;
   unit_refs: UnitReference[];
+  /** Embedded PDF /PageLabels indexed by 1-based physical page, when present. */
+  page_labels?: string[];
 }
 
 export interface UnitReference {

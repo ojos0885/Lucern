@@ -227,6 +227,7 @@ function AxiomTierBlock({
           <FsrsHeatChip metrics={node.fsrsMetrics} />
           <SourceAnchorChips
             compact
+            nodeId={node.id}
             anchors={node.sourceAnchors}
             onJumpToLocator={ctx.onJumpToLocator}
           />
@@ -292,6 +293,7 @@ function AxiomTierBlock({
         <FsrsHeatChip metrics={node.fsrsMetrics} />
         <SourceAnchorChips
           compact
+          nodeId={node.id}
           anchors={node.sourceAnchors}
           onJumpToLocator={ctx.onJumpToLocator}
         />

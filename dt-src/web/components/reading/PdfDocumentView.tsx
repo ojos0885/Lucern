@@ -14,18 +14,18 @@ import {
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  loadPdfjs,
   pdfjsCMapUrl,
   pdfjsWasmUrl,
   type PdfDocument,
 } from "@/lib/pdfjs-loader";
+import { acquireSharedPdfDocument } from "@/lib/pdf-shared-document";
 import type {
+  AnnotationColor,
   AnnotationItem,
   NormalisedRect,
   ReadingTextSelector,
 } from "@/lib/reading-api";
 import type { ReaderTheme } from "@/lib/reading-display-preferences";
-import { rawMaterialUrl } from "@/lib/reading-api";
 import { domMatchForQuote, type QuoteRange } from "@/lib/reading-quote-locator";
 import {
   cleanQuote,
@@ -94,6 +94,10 @@ export interface JumpRequest {
   preferBbox?: boolean;
   /** The caller already draws a region frame. Use the box for positioning only. */
   positionOnly?: boolean;
+  /** Semantic color synced with Concept Map / Knowledge Sheet node clicks. */
+  flashColor?: AnnotationColor;
+  /** Play a same-color pulse animation on arrival. */
+  pulse?: boolean;
   /** Changes on every request so repeats of the same target still fire. */
   nonce: number;
 }
@@ -196,21 +200,16 @@ function fitsGrid(values: number[]): boolean {
 }
 
 async function bboxRects(
-  doc: {
-    getPage: (
-      n: number,
-    ) => Promise<{
-      getViewport: (o: { scale: number }) => { width: number; height: number };
-    }>;
-  },
+  doc: PdfDocument,
   locator: number,
   bbox: number[],
   space: BboxSpace = "auto",
 ): Promise<NormalisedRect[] | null> {
   try {
-    const page = await doc.getPage(locator);
+    // Use the shared page cache without calling raw `cleanup()` directly so
+    // dual split panes viewing the same page never tear down each other's proxy.
+    const page = await pdfPageCache(doc).get(locator);
     const viewport = page.getViewport({ scale: 1 });
-    (page as { cleanup?: () => void }).cleanup?.();
     if (!viewport.width || !viewport.height) return null;
     const [x0, y0, x1, y1] = bbox;
     const width = viewport.width;
@@ -314,6 +313,22 @@ export interface PdfDocumentViewProps {
   onRegionPatchApplied?: (revision: number) => void;
   /** Additional tools use the same virtual page bounds and zoom as the canvas. */
   pageOverlay?: (page: number) => ReactNode;
+  /** Identifies the viewport when Zotero-style split screen is active. */
+  paneId?: "primary" | "secondary";
+  /** Strict render window radius (pages mounted on each side of visible page; default ±2). */
+  renderWindowRadius?: number;
+  /** Number of concurrent split panes sharing VRAM (1 or 2). */
+  splitPaneCount?: number;
+  /** Notifies ReaderPane when the user focuses/scrolls/clicks inside this viewport. */
+  onPaneActivate?: () => void;
+  /** Notifies ReaderPane when an internal PDF hyperlink is clicked. */
+  onInternalLinkJump?: (target: {
+    locator: number;
+    sourceLocator: number;
+    topFraction?: number;
+  }) => void;
+  /** Optional callback delivering PDF.js `/PageLabels` when backend manifest lacked them. */
+  onPageLabelsDetected?: (labels: string[]) => void;
 }
 
 /**
@@ -358,7 +373,15 @@ export const PdfDocumentView = memo(function PdfDocumentView({
   materialRevision,
   onRegionPatchApplied,
   pageOverlay,
+  paneId = "primary",
+  renderWindowRadius,
+  splitPaneCount = 1,
+  onPaneActivate,
+  onInternalLinkJump,
+  onPageLabelsDetected,
 }: PdfDocumentViewProps) {
+  const effectiveRenderWindowRadius =
+    renderWindowRadius ?? (splitPaneCount > 1 ? 2 : 3);
   const { t } = useTranslation();
   const tRef = useRef(t);
   useEffect(() => {
@@ -423,7 +446,9 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     locator: number;
     rects: NormalisedRect[];
     /** How the mark was located; exposed for tests and the reader's a11y tree. */
-    mode?: QuoteRange["mode"] | "bbox";
+    mode?: QuoteRange["mode"] | "bbox" | "semantic";
+    color?: AnnotationColor;
+    pulse?: boolean;
   } | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState<{
     nonce: number;
@@ -517,51 +542,39 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     loaded?.materialId === materialId ? loaded.ratio : 1.414; // A4 until measured
   const error = loadError?.materialId === materialId ? loadError.message : null;
 
+  const onPageLabelsDetectedRef = useRef(onPageLabelsDetected);
+  useEffect(() => {
+    onPageLabelsDetectedRef.current = onPageLabelsDetected;
+  }, [onPageLabelsDetected]);
+
   // -- document ------------------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
-    // The loading task — not the document proxy — owns `destroy()`, and
-    // destroying it is what releases the worker port and the buffered file.
-    let task: { destroy: () => Promise<void> } | null = null;
+    const handle = acquireSharedPdfDocument(materialId, {
+      revision: materialRevision,
+      wasmUrl: pdfjsWasmUrl(),
+      cMapUrl: pdfjsCMapUrl(),
+      cMapPacked: true,
+      disableAutoFetch: true,
+      disableStream: true,
+      rangeChunkSize: 1 << 20,
+      canvasMaxAreaInBytes: 64 * 1024 * 1024,
+    });
 
-    (async () => {
-      try {
-        const pdfjs = await loadPdfjs();
-        const loadingTask = pdfjs.getDocument({
-          url: rawMaterialUrl(materialId),
-          // PDF.js loads OpenJPEG/JBIG2/QCMS from these assets when a PDF uses
-          // JPEG2000 or other formats that are not decoded in pure JS.
-          wasmUrl: pdfjsWasmUrl(),
-          // CID fonts (most CJK documents) are translated through PDF.js'
-          // predefined character maps; without this the font is dropped and its
-          // runs vanish from both the canvas and the text layer.
-          cMapUrl: pdfjsCMapUrl(),
-          cMapPacked: true,
-          // The raw route sits behind the session cookie like every other API
-          // route; pdf.js does its own fetching, so it needs telling.
-          withCredentials: true,
-          // pdf.js asks for the file in 64 KB ranges by default. Behind the
-          // app's proxy each range is a full request, and a browser runs six
-          // at a time, so a few-MB paper queued dozens of them before its
-          // pages could draw. 1 MB ranges ask for the same bytes in a handful.
-          disableAutoFetch: true,
-          disableStream: true,
-          rangeChunkSize: 1 << 20,
-          canvasMaxAreaInBytes: 64 * 1024 * 1024,
-        });
-        task = loadingTask;
-        const opened: PdfDocument = await loadingTask.promise;
+    void handle.promise
+      .then((opened) => {
         if (cancelled) return;
-        const first = await pdfPageCache(opened).get(1);
-        const viewport = first.getViewport({ scale: 1 });
-        if (cancelled) return;
+        if (opened.pageLabels && opened.pageLabels.length > 0) {
+          onPageLabelsDetectedRef.current?.(opened.pageLabels);
+        }
         setLoaded({
           materialId,
-          doc: opened,
-          ratio: viewport.width > 0 ? viewport.height / viewport.width : 1.414,
+          doc: opened.doc,
+          ratio: opened.ratio,
         });
-      } catch (caught) {
+      })
+      .catch((caught) => {
         if (cancelled) return;
         setLoadError({
           materialId,
@@ -570,16 +583,14 @@ export const PdfDocumentView = memo(function PdfDocumentView({
               ? caught.message
               : tRef.current("This document could not be opened."),
         });
-      }
-    })();
+      });
 
     return () => {
       cancelled = true;
-      // Release the worker's copy of the file; without this each opened
-      // document leaks a worker port for the life of the session.
-      void task?.destroy();
+      // Release this pane's reference; destroys the worker task once the last pane closes.
+      handle.release();
     };
-  }, [materialId]);
+  }, [materialId, materialRevision]);
 
   // -- width ---------------------------------------------------------------
 
@@ -930,12 +941,71 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     [],
   );
 
+  const annotationsByPageRef = useRef(annotationsByPage);
+  useLayoutEffect(() => {
+    annotationsByPageRef.current = annotationsByPage;
+  }, [annotationsByPage]);
+
+  const handleInternalLink = useCallback(
+    (target: { locator: number; sourceLocator: number; topFraction?: number }) => {
+      onPaneActivate?.();
+      if (onInternalLinkJump) {
+        onInternalLinkJump(target);
+        return;
+      }
+      const clamped = Math.min(Math.max(1, target.locator), unitCount);
+      if (!scrollToLocator(clamped)) {
+        const root = scrollRef.current;
+        if (root && unitCount > 1) {
+          const index = layoutIndexRef.current;
+          ignoreVelocityUntilRef.current = performance.now() + 250;
+          root.scrollTop =
+            index.totalHeight > 0
+              ? Math.max(0, index.tops[clamped])
+              : Math.max(
+                  0,
+                  ((clamped - 1) / (unitCount - 1)) *
+                    (root.scrollHeight - root.clientHeight),
+                );
+        }
+      }
+      setVisibleLocator(clamped);
+      setSettledVisibleLocator(clamped);
+    },
+    [onInternalLinkJump, onPaneActivate, scrollToLocator, unitCount],
+  );
+
   useEffect(() => {
     if (!jump || !doc) return;
     const locator = Math.min(Math.max(1, jump.locator), unitCount);
     const nonce = jump.nonce;
+    const flashColor = jump.flashColor;
+    const flashPulse = Boolean(jump.pulse ?? Boolean(flashColor));
     flashNonceRef.current = nonce;
     const target = quoteTarget(jump.quote);
+    const applySemanticAnchorFallback = (): boolean => {
+      if (!flashColor || flashNonceRef.current !== nonce) return false;
+      const pageAnns = annotationsByPageRef.current.get(locator) ?? [];
+      const sameColorRects = pageAnns
+        .filter((ann) => ann.color === flashColor && ann.rects.length > 0)
+        .flatMap((ann) => ann.rects);
+      const anyAnnRects =
+        sameColorRects.length > 0
+          ? sameColorRects
+          : pageAnns.filter((ann) => ann.rects.length > 0).flatMap((ann) => ann.rects);
+      const rects: NormalisedRect[] =
+        anyAnnRects.length > 0 ? anyAnnRects.slice(0, 6) : [[0.04, 0.03, 0.96, 0.11]];
+      setFallbackNotice(null);
+      setFlash({
+        nonce,
+        locator,
+        rects,
+        mode: "semantic",
+        color: flashColor,
+        pulse: flashPulse,
+      });
+      return true;
+    };
     const syncNormBbox =
       jump.bbox &&
       jump.bbox.length === 4 &&
@@ -1055,14 +1125,20 @@ export const PdfDocumentView = memo(function PdfDocumentView({
             scrollToLocator(locator, rects[0], jump.scrollAlign);
           }
           setFallbackNotice(null);
-          setFlash({ nonce, locator, rects, mode: "bbox" });
+          setFlash({
+            nonce,
+            locator,
+            rects,
+            mode: "bbox",
+            ...(flashColor ? { color: flashColor, pulse: flashPulse } : {}),
+          });
           return true;
         }
         return false;
       };
-      // Visual captions are short and already on the page; after a couple of
-      // seconds without a match the rect is the better answer than polling on.
-      const maxAttempts = target.visual ? 10 : 25;
+      // Visual captions and semantic mind-map arrivals fall back briskly instead
+      // of waiting 3 full seconds on a title that is not verbatim on the page.
+      const maxAttempts = target.visual ? 10 : flashColor ? 6 : 25;
       let attempts = 0;
       const findQuote = () => {
         if (cancelled) return;
@@ -1091,7 +1167,13 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                   scrollToLocator(locator, rects[0], jump.scrollAlign);
                 }
                 setFallbackNotice(null);
-                setFlash({ nonce, locator, rects, mode: match.mode });
+                setFlash({
+                  nonce,
+                  locator,
+                  rects,
+                  mode: match.mode,
+                  ...(flashColor ? { color: flashColor, pulse: flashPulse } : {}),
+                });
                 highlightSettled = true;
                 notifySettledIfReady();
                 return;
@@ -1110,7 +1192,9 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         else {
           void applyBbox().then((applied) => {
             if (!applied && flashNonceRef.current === nonce) {
-              setFallbackNotice({ nonce, locator });
+              if (!applySemanticAnchorFallback()) {
+                setFallbackNotice({ nonce, locator });
+              }
             }
             highlightSettled = true;
             notifySettledIfReady();
@@ -1150,7 +1234,9 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         // initial open, resume and a table-of-contents jump. Only report a
         // degraded citation if someone actually asked for a highlight.
         if (!jump.quote?.trim() && !jump.bbox?.length) {
-          setFallbackNotice(null);
+          if (!applySemanticAnchorFallback()) {
+            setFallbackNotice(null);
+          }
           highlightSettled = true;
           notifySettledIfReady();
           return;
@@ -1158,7 +1244,9 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         // A visual slice without a printed caption: geometry is the only locator.
         void applyBbox().then((applied) => {
           if (!applied && flashNonceRef.current === nonce) {
-            setFallbackNotice({ nonce, locator });
+            if (!applySemanticAnchorFallback()) {
+              setFallbackNotice({ nonce, locator });
+            }
           }
           highlightSettled = true;
           notifySettledIfReady();
@@ -1393,7 +1481,13 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         ref={scrollRef}
         tabIndex={0}
         data-reader-theme={readerTheme}
-        onMouseDown={handleMouseDown}
+        data-pdf-pane={paneId}
+        onFocus={onPaneActivate}
+        onWheel={onPaneActivate}
+        onMouseDown={(event) => {
+          onPaneActivate?.();
+          handleMouseDown(event);
+        }}
         onMouseUp={handlePointerUp}
         onPointerMove={onHoverPeek ? handleDeskPointerMove : undefined}
         onPointerLeave={cancelHoverPeek}
@@ -1450,7 +1544,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                   : undefined,
             }}
           >
-            {layoutIndex.window(visibleLocator, jumpAnchor).map((locator) => {
+            {layoutIndex.window(visibleLocator, jumpAnchor, effectiveRenderWindowRadius).map((locator) => {
               const pageActive = activePages.has(locator);
               const pageKey = measurements.pageKey(locator);
               // Keep text on the primary and citation pages. Only the
@@ -1478,6 +1572,10 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                     movingFast={movingFast}
                     priority={priority}
                     retain={!background}
+                    splitPaneCount={splitPaneCount}
+                    totalPages={unitCount}
+                    snipMode={snipMode}
+                    onInternalLinkClick={handleInternalLink}
                     onCropRatio={onPageRatio}
                     annotations={
                       annotationsByPage.get(locator) ?? EMPTY_ANNOTATIONS
@@ -1492,6 +1590,16 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                       activeFlash?.locator === locator
                         ? activeFlash.mode
                         : undefined
+                    }
+                    flashColor={
+                      activeFlash?.locator === locator
+                        ? activeFlash.color
+                        : undefined
+                    }
+                    flashPulse={
+                      activeFlash?.locator === locator
+                        ? Boolean(activeFlash.pulse)
+                        : false
                     }
                     readerTheme={readerTheme}
                     hideEmbeddedAnnotations={hideEmbeddedAnnotations}
