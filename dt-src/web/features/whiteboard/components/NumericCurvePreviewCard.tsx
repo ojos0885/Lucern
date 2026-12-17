@@ -180,8 +180,16 @@ export function NumericCurvePreviewCard({
             title_zh: initialData.title_zh,
             x_range: initialData.x_range,
             y_range: initialData.y_range,
-            curveIds: initialData.curves.map((c) => `${c.id}:${c.points.length}`),
-            elapsed: initialData.verification_meta?.elapsed_ms ?? null,
+            curves: initialData.curves.map((c) => ({
+              id: c.id,
+              label: c.label,
+              tone: c.tone,
+              points: c.points,
+            })),
+            shaded_area: initialData.shaded_area ?? null,
+            annotations: initialData.annotations ?? [],
+            verification_meta: initialData.verification_meta ?? null,
+            verification_summary: initialData.verification_summary ?? null,
           })
         : "",
     [initialData],

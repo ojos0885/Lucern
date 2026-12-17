@@ -161,6 +161,8 @@ describe("Boost #6C: LectureQuickCheckOverlay (10s QuickCheck & End-of-Lecture C
       expect(screen.getByTestId("quickcheck-feedback-panel")).toBeInTheDocument();
     });
     expect(screen.getByTestId("quickcheck-feedback-panel").textContent).toContain("驻点");
+    expect(screen.getByTestId("quickcheck-feedback-icon-correct")).toBeInTheDocument();
+    expect(screen.queryByTestId("quickcheck-feedback-icon-review")).toBeNull();
 
     fireEvent.click(screen.getByTestId("quickcheck-continue-btn"));
     expect(onContinue).toHaveBeenCalledTimes(1);
@@ -266,6 +268,8 @@ describe("Boost #6C: LectureQuickCheckOverlay (10s QuickCheck & End-of-Lecture C
     });
     expect(onSubmit).toHaveBeenCalledWith("B");
     expect(screen.getByTestId("quickcheck-feedback-panel").textContent).toContain("二阶导符号");
+    expect(screen.getByTestId("quickcheck-feedback-icon-review")).toBeInTheDocument();
+    expect(screen.queryByTestId("quickcheck-feedback-icon-correct")).toBeNull();
   });
 
   it("fires onCountdownElapsed once across re-renders, handles submit errors, and resets closure state on source change", async () => {
@@ -612,5 +616,50 @@ describe("Boost #6C: NumericCurvePreviewCard (FunctionMicroElement reuse + non-c
     );
     expect(screen.getByTestId("numeric-curve-degraded-banner")).toBeInTheDocument();
     expect(screen.getByTestId("numeric-curve-degraded-banner").textContent).toContain("Timeout 408");
+  });
+
+  it("updates rendered canvas when initialData curve point coordinates change even with identical metadata", () => {
+    const shiftedPoints: NumericCurveApiResponse = {
+      ...SAMPLE_CURVE_RESPONSE,
+      curves: [
+        {
+          ...SAMPLE_CURVE_RESPONSE.curves[0],
+          points: [
+            [-2, 3],
+            [-1, -1],
+            [0, 2],
+            [1, 4],
+            [2, -3],
+          ],
+        },
+      ],
+    };
+
+    const { rerender } = render(
+      <NumericCurvePreviewCard
+        initialData={SAMPLE_CURVE_RESPONSE}
+        subjectId="u_calc"
+      />,
+    );
+
+    const beforePts = screen
+      .getByTestId("wb-chart-function_micro_element")
+      .querySelector('svg[role="img"] polyline')
+      ?.getAttribute("points");
+    expect(beforePts).toBeTruthy();
+
+    rerender(
+      <NumericCurvePreviewCard
+        initialData={shiftedPoints}
+        subjectId="u_calc"
+      />,
+    );
+
+    const afterPts = screen
+      .getByTestId("wb-chart-function_micro_element")
+      .querySelector('svg[role="img"] polyline')
+      ?.getAttribute("points");
+    expect(afterPts).toBeTruthy();
+    expect(afterPts).not.toBe(beforePts);
   });
 });

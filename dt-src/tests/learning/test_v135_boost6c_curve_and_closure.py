@@ -756,3 +756,110 @@ async def test_lecture_closure_regression_templates_uniqueness_session_fallback_
     assert any(q["label"] == "极点" for q in body["verification_summary"]["verified_quantities"])
 
 
+@pytest.mark.asyncio
+async def test_curve_worker_has_no_numpy_and_blocks_compound_exponent_bombs() -> None:
+    from deeptutor.core.pure_math_sandbox import inspect_pure_math_python
+    from deeptutor.services.lab.numeric_curve_plotter import (
+        _build_worker_script,
+        _parse_curve_inputs,
+    )
+
+    # 1) Worker script never imports numpy and always satisfies pure_math_sandbox AST limits
+    for exprs, kw in (
+        (["sin(x)/x"], {}),
+        (["exp(-0.2*x)*cos(2*x)"], {}),
+        (["x**3 - 3*x"], {"include_derivatives": True}),
+    ):
+        parsed = _parse_curve_inputs(exprs, x_range=(-4.0, 4.0), **kw)
+        script = _build_worker_script(parsed, x_range=(-4.0, 4.0), sample_count=180, shade=None)
+        assert "numpy" not in script
+        assert inspect_pure_math_python(script).is_pure_math
+
+    # 2) Compound constant & variable-mixed exponent bombs fail closed with HTTP 400
+    compound_bombs = (
+        "10**(sin(0) + 25*25*25*25)",
+        "2**(cos(0) + 20*20*20)",
+        "2**(sin(x) + 25*25)",
+        "2**(x + 15 + 15)",
+        "2**(10*(10*x))",
+        "10**(exp(5))",
+        "10**(1/0.01)",
+        "((x+1)**(sin(0)+10))**(cos(0)+10)",
+        "1/sin(0)",
+    )
+    client = TestClient(_build_test_app())
+    for bomb in compound_bombs:
+        with pytest.raises(NumericCurveError) as exc_info:
+            await plot_numeric_curves_async([bomb], x_range=[-2.0, 2.0])
+        assert exc_info.value.status_code == 400, f"Expected 400 for {bomb!r}"
+        resp = client.post(
+            "/api/lab/numeric-curve",
+            json={"expressions": [bomb], "x_range": [-2.0, 2.0]},
+        )
+        assert resp.status_code == 400, f"HTTP endpoint failed to block {bomb!r}"
+
+    # 3) Legitimate bounded variable/compound exponents still succeed cleanly
+    for valid_expr in ("2**(-x)", "x**(sin(0) + 2)", "2**sin(x)"):
+        ok_res = await plot_numeric_curves_async([valid_expr], x_range=[-2.0, 2.0], sample_count=140)
+        assert ok_res["verification_meta"]["sympy_verified"] is True
+        assert ok_res["verification_meta"]["elapsed_ms"] < 2000
+
+
+@pytest.mark.asyncio
+async def test_curve_even_poles_corner_extrema_and_derivative_pole_propagation() -> None:
+    # 1) Even-order poles: 1/sin(x)**2 on [-4, 4] detects -pi, 0, pi (<1e-6) on even & odd grids
+    for n_samples in (180, 181):
+        res = await plot_numeric_curves_async(["1/sin(x)**2"], x_range=[-4.0, 4.0], sample_count=n_samples)
+        assert res["verification_meta"]["elapsed_ms"] < 2000
+        lm = res["verification_meta"]["exact_landmarks"]
+        poles = [s["x"] for s in lm["singularities"] if s["kind"] == "pole"]
+        assert len(poles) == 3, f"Expected 3 even-order poles for n={n_samples}, got {poles}"
+        for truth_p in (-math.pi, 0.0, math.pi):
+            assert _nearest_err(poles, truth_p) < 1e-6
+        ext_xs = [e["x"] for e in lm["extrema"] if e["kind"] == "local_min"]
+        assert _nearest_err(ext_xs, -math.pi / 2) < 1e-6
+        assert _nearest_err(ext_xs, math.pi / 2) < 1e-6
+
+    # 2) Corner minimum & touching zero: abs(x - 1.2345) on [-2, 4]
+    corner = await plot_numeric_curves_async(["abs(x - 1.2345)"], x_range=[-2.0, 4.0], sample_count=180)
+    assert corner["verification_meta"]["elapsed_ms"] < 2000
+    c_lm = corner["verification_meta"]["exact_landmarks"]
+    assert _nearest_err([z["x"] for z in c_lm["zeros"]], 1.2345) < 1e-6
+    assert any(
+        e["kind"] == "local_min" and abs(e["x"] - 1.2345) < 1e-6 and abs(e["y"]) < 1e-6
+        for e in c_lm["extrema"]
+    ), f"Missed corner minimum for abs(x - 1.2345): {c_lm}"
+
+    # 3) Asymmetric corner minimum: abs(x - 1.2345) + 0.5*x
+    asym = await plot_numeric_curves_async(["abs(x - 1.2345) + 0.5*x"], x_range=[-2.0, 4.0], sample_count=180)
+    assert any(
+        e["kind"] == "local_min" and abs(e["x"] - 1.2345) < 1e-6 and abs(e["y"] - 0.61725) < 1e-6
+        for e in asym["verification_meta"]["exact_landmarks"]["extrema"]
+    )
+
+    # 4) Mixed corner minima + smooth maximum: abs(x**2 - 1)
+    w_curve = await plot_numeric_curves_async(["abs(x**2 - 1)"], x_range=[-2.0, 2.0], sample_count=180)
+    w_lm = w_curve["verification_meta"]["exact_landmarks"]
+    assert _nearest_err([z["x"] for z in w_lm["zeros"]], -1.0) < 1e-6
+    assert _nearest_err([z["x"] for z in w_lm["zeros"]], 1.0) < 1e-6
+    assert any(e["kind"] == "local_max" and abs(e["x"]) < 1e-6 and abs(e["y"] - 1.0) < 1e-6 for e in w_lm["extrema"])
+
+    # 5) Derivative pole propagation: tan(x) alongside 500*x (wide y_range) must still split d/dx(tan(x)) across ±pi/2
+    tan_d = await plot_numeric_curves_async(
+        ["tan(x)", "500*x"],
+        x_range=[-4.0, 4.0],
+        sample_count=180,
+        include_derivatives=True,
+    )
+    assert tan_d["verification_meta"]["elapsed_ms"] < 2000
+    deriv_segs = [c for c in tan_d["curves"] if c["id"].startswith("c1_deriv")]
+    assert len(deriv_segs) >= 3, f"Expected derivative of tan(x) to split across ±pi/2, got {[c['id'] for c in deriv_segs]}"
+    for seg in deriv_segs:
+        xs_seg = [pt[0] for pt in seg["points"]]
+        for pole_x in (-math.pi / 2, math.pi / 2):
+            assert not (xs_seg[0] < pole_x < xs_seg[-1]), (
+                f"Derivative segment {seg['id']} crossed pole {pole_x}: [{xs_seg[0]}, {xs_seg[-1]}]"
+            )
+
+
+

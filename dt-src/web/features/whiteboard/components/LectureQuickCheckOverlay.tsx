@@ -599,7 +599,21 @@ export function LectureQuickCheckOverlay({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-semibold">
-                <CheckCircle2 size={14} aria-hidden="true" className="shrink-0" />
+                {feedback.correct ? (
+                  <CheckCircle2
+                    size={14}
+                    aria-hidden="true"
+                    data-testid="quickcheck-feedback-icon-correct"
+                    className="shrink-0"
+                  />
+                ) : (
+                  <HelpCircle
+                    size={14}
+                    aria-hidden="true"
+                    data-testid="quickcheck-feedback-icon-review"
+                    className="shrink-0"
+                  />
+                )}
                 <span>
                   {feedback.verdictLabel ||
                     (feedback.correct
