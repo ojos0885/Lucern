@@ -174,9 +174,16 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     const diag = await readFile(path.join(os.tmpdir(), 'lucern-install-error.txt'), 'utf8');
     assert.match(diag, /^check_entry\|/);
 
-    // 3. Overwrite upgrade on the registered directory succeeds and preserves unrelated file
+    // 3. Overwrite upgrade with /NOPDF opts out of .pdf association cleanly, then default /S re-registers it
+    execFileSync(outExe, ['/S', '/NOPDF', `/D=${installDir}`], { stdio: 'inherit', env: testEnv });
+    assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
+    assert.equal(regRead('HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', ''), null);
+    assert.equal(regRead('HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', 'Lucern.PDF'), null);
+    assert.equal(regRead('HKCU\\Software\\RegisteredApplications', 'Lucern'), null);
+
     execFileSync(outExe, ['/S', `/D=${installDir}`], { stdio: 'inherit', env: testEnv });
     assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
+    assert.equal(regRead('HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', ''), `"${path.join(installDir, 'Lucern.exe')}" "%1"`);
 
     // 4. Silent uninstall removes ONLY app files + reconstructable caches & preserves user files + workspace/
     execFileSync(path.join(installDir, 'Uninstall Lucern.exe'), ['/S'], { stdio: 'inherit', env: testEnv });

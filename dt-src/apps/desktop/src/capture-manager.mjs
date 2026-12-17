@@ -64,6 +64,7 @@ export function createCaptureManager({
   let activeCapturePayload = null;
   let pendingHandoff = null;
   let listenersRegistered = false;
+  let ipcCleanup = [];
   let disposed = false;
 
   function releaseScreenCaptures() {
@@ -231,7 +232,7 @@ export function createCaptureManager({
     const entry = displayCaptures.get(String(displayId)) ?? displayCaptures.values().next().value;
     destroyOverlays();
 
-    if (!entry || !entry.image) {
+    if (!entry || !entry.image || entry.image.isEmpty?.()) {
       releaseScreenCaptures();
       return;
     }
@@ -239,12 +240,20 @@ export function createCaptureManager({
     let pngBuffer = null;
     try {
       const imageSize = typeof entry.image.getSize === 'function' ? entry.image.getSize() : null;
+      if (imageSize && (imageSize.width <= 0 || imageSize.height <= 0)) {
+        releaseScreenCaptures();
+        return;
+      }
       const cropRect = computePhysicalCropRect(payload?.rect, entry.display, imageSize);
       if (!cropRect) {
         releaseScreenCaptures();
         return;
       }
       const cropped = entry.image.crop(cropRect);
+      if (!cropped || cropped.isEmpty?.()) {
+        releaseScreenCaptures();
+        return;
+      }
       pngBuffer = cropped.toPNG();
     } catch (error) {
       onError(error);
@@ -269,18 +278,27 @@ export function createCaptureManager({
     const assertFromResult = event =>
       Boolean(resultWindow && !resultWindow.isDestroyed?.() && resultWindow.webContents === event.sender);
 
-    ipcMain.on('capture-overlay:select', (event, payload) => {
+    const onSelect = (event, payload) => {
       if (!assertFromOverlay(event)) return;
       void handleSelectionPayload(payload).catch(onError);
-    });
-    ipcMain.on('capture-overlay:cancel', event => {
+    };
+    const onCancel = event => {
       if (!assertFromOverlay(event)) return;
       cancelActiveCapture();
-    });
-    ipcMain.on('capture-result:close', event => {
+    };
+    const onClose = event => {
       if (!assertFromResult(event)) return;
       destroyResultWindow();
-    });
+    };
+    ipcMain.on('capture-overlay:select', onSelect);
+    ipcMain.on('capture-overlay:cancel', onCancel);
+    ipcMain.on('capture-result:close', onClose);
+    ipcCleanup.push(
+      () => ipcMain.removeListener?.('capture-overlay:select', onSelect),
+      () => ipcMain.removeListener?.('capture-overlay:cancel', onCancel),
+      () => ipcMain.removeListener?.('capture-result:close', onClose),
+    );
+
     ipcMain.handle('capture-result:copy', (event, input) => {
       if (!assertFromResult(event)) return { ok: false };
       const text = typeof input?.text === 'string' ? input.text : '';
@@ -322,16 +340,48 @@ export function createCaptureManager({
 
       destroyResultWindow();
       try { focusMainWindow(); } catch {}
+
+      const targetBeforeNav = getTargetWebContents();
+      let alreadyOnChat = false;
+      try {
+        const curUrl = targetBeforeNav?.getURL?.() || '';
+        alreadyOnChat = Boolean(curUrl && new URL(curUrl).pathname === '/chat');
+      } catch {}
+
       try { navigateMainWindow('/chat'); } catch {}
 
-      const target = getTargetWebContents();
-      if (target && !target.isDestroyed?.()) {
-        try {
-          target.send('desktop:capture-handoff', handoff);
-        } catch {}
+      const deliverHandoff = () => {
+        const target = getTargetWebContents();
+        if (target && !target.isDestroyed?.()) {
+          try {
+            target.send('desktop:capture-handoff', handoff);
+          } catch {}
+        }
+      };
+
+      const targetNow = getTargetWebContents();
+      if (targetNow && !targetNow.isDestroyed?.()) {
+        if (!alreadyOnChat && typeof targetNow.once === 'function') {
+          let delivered = false;
+          const sendOnce = () => {
+            if (delivered) return;
+            delivered = true;
+            deliverHandoff();
+          };
+          targetNow.once('did-finish-load', sendOnce);
+          const fallbackTimer = setTimeout(sendOnce, 1200);
+          fallbackTimer.unref?.();
+        } else {
+          deliverHandoff();
+        }
       }
       return { ok: true, savedPath: handoff.savedPath };
     });
+    ipcCleanup.push(
+      () => ipcMain.removeHandler?.('capture-result:copy'),
+      () => ipcMain.removeHandler?.('capture-result:pin'),
+      () => ipcMain.removeHandler?.('capture-result:send-to-lucern'),
+    );
   }
 
   async function startCapture() {
@@ -402,10 +452,21 @@ export function createCaptureManager({
           },
         });
         overlay.setMenu?.(null);
+        // Re-apply explicit DIP bounds after construction to defeat Windows per-monitor mixed-DPI scaling bug.
+        overlay.setBounds?.({
+          x: display.bounds.x,
+          y: display.bounds.y,
+          width: display.bounds.width,
+          height: display.bounds.height,
+        });
         overlay.setAlwaysOnTop?.(true, 'screen-saver');
         overlay.webContents.setWindowOpenHandler?.(() => ({ action: 'deny' }));
         overlay.on('closed', () => {
           overlayWindows = overlayWindows.filter(w => w !== overlay);
+          // Prevent permanent deadlock + nativeImage leak if an overlay is closed externally (e.g. Alt+F4).
+          if (active) {
+            cancelActiveCapture();
+          }
         });
         overlayWindows.push(overlay);
 
@@ -414,11 +475,26 @@ export function createCaptureManager({
           cancelActiveCapture();
           return { ok: false, reason: 'cancelled' };
         }
-        // Lightweight preview for frozen backdrop (resized to DIP width if large)
+        // Lightweight preview for frozen backdrop: resize large 4K captures and encode JPEG when available
+        // so IPC never transfers 15-30 MB PNG strings while full-res nativeImage stays in main for cropping.
         let previewDataUrl = '';
         try {
-          if (image && typeof image.toDataURL === 'function') {
-            previewDataUrl = image.toDataURL();
+          if (image && !image.isEmpty?.()) {
+            const imgSize = typeof image.getSize === 'function' ? image.getSize() : null;
+            const targetPreviewWidth = Math.max(1, Math.min(display.bounds.width, 1920));
+            const previewImg =
+              imgSize && imgSize.width > targetPreviewWidth && typeof image.resize === 'function'
+                ? image.resize({ width: targetPreviewWidth, quality: 'good' })
+                : image;
+            if (typeof previewImg.toJPEG === 'function') {
+              const jpeg = previewImg.toJPEG(88);
+              if (jpeg && jpeg.length > 0) {
+                previewDataUrl = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+              }
+            }
+            if (!previewDataUrl && typeof previewImg.toDataURL === 'function') {
+              previewDataUrl = previewImg.toDataURL();
+            }
           }
         } catch {}
 
@@ -463,6 +539,12 @@ export function createCaptureManager({
     cancelActiveCapture();
     destroyResultWindow();
     pendingHandoff = null;
+    const cleanups = ipcCleanup;
+    ipcCleanup = [];
+    listenersRegistered = false;
+    for (const fn of cleanups) {
+      try { fn(); } catch {}
+    }
   }
 
   return {

@@ -11,7 +11,20 @@
  */
 
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+let cachedSqliteModule;
+function getNodeSqlite() {
+  if (cachedSqliteModule !== undefined) return cachedSqliteModule;
+  try {
+    cachedSqliteModule = require('node:sqlite');
+  } catch {
+    cachedSqliteModule = null;
+  }
+  return cachedSqliteModule;
+}
 
 const DEFAULT_MAX_PDF_BYTES = 200 * 1024 * 1024; // 200 MiB (matches backend MAX_BOOK_BYTES)
 
@@ -38,11 +51,18 @@ export function hasUnsafePathSyntax(rawPath) {
   const trimmed = rawPath.trim();
   if (!trimmed || trimmed.length > 4096) return true;
   if (/[\0\r\n]/.test(trimmed)) return true;
-  // Block Windows Win32 device namespace prefixes (\\.\, \\?\GLOBALROOT, etc.)
-  if (/^\\\\[.?]\\/i.test(trimmed)) return true;
-  // Reject explicit traversal segments before resolution
+  // Block Windows Win32 device namespace prefixes (\\.\, \\?\) AND UNC/SMB shares (\\server\share, //server/share)
+  if (/^\\\\/.test(trimmed) || /^\/\//.test(trimmed)) return true;
+  // Block Windows NTFS Alternate Data Streams (any ':' after an optional drive-letter prefix like C:)
+  const afterDrive = /^[A-Za-z]:/.test(trimmed) ? trimmed.slice(2) : trimmed;
+  if (afterDrive.includes(':')) return true;
+  // Reject explicit traversal segments and trailing-dot/space Win32 extension-spoofing segments
   const segments = trimmed.split(/[\\/]+/);
-  if (segments.some(seg => seg === '..')) return true;
+  for (let i = 0; i < segments.length; i += 1) {
+    const seg = segments[i];
+    if (seg === '..') return true;
+    if (i > 0 && seg && seg !== '.' && /[.\s]$/.test(seg)) return true;
+  }
   return false;
 }
 
@@ -59,18 +79,103 @@ export function isPathInsideRoot(candidatePath, rootPath, platform = process.pla
   return true;
 }
 
+function collectExistingUserDataBases(runtimeHome, fsOps) {
+  const bases = [path.join(runtimeHome, 'data', 'user')];
+  const usersDir = path.join(runtimeHome, 'data', 'users');
+  try {
+    if (fsOps.existsSync(usersDir) && typeof fsOps.readdirSync === 'function') {
+      for (const entry of fsOps.readdirSync(usersDir, { withFileTypes: true })) {
+        if (entry?.isDirectory?.() && entry.name && !entry.name.startsWith('.')) {
+          bases.push(path.join(usersDir, entry.name, 'user'));
+        }
+      }
+    }
+  } catch {
+    // Best-effort multi-user discovery; fail closed on permission/IO errors.
+  }
+  return bases;
+}
+
+function addValidatedWorkspaceRoot(rawDir, fsOps, seen, roots, platform = process.platform) {
+  if (typeof rawDir !== 'string' || !rawDir.trim() || hasUnsafePathSyntax(rawDir)) return;
+  const cleaned = rawDir.trim();
+  if (!path.isAbsolute(cleaned)) return;
+  try {
+    const realDir = fsOps.realpathSync(cleaned);
+    if (!fsOps.statSync(realDir).isDirectory()) return;
+    const key = normalizeComparePath(realDir, platform);
+    if (!seen.has(key)) {
+      seen.add(key);
+      roots.push(realDir);
+    }
+  } catch {
+    // Ignore stale or unreadable workspace roots.
+  }
+}
+
 /**
- * Read registered workspace root paths from `<runtimeHome>/data/user/workspaces/registry.json`
- * (best-effort, strictly filtering to existing absolute directories).
+ * Read registered workspace root paths from Lucern's persistent workspace catalog:
+ * 1. `<runtimeHome>/data/user/.runtime/workspaces.sqlite3` (and multi-user `data/users/<id>/user/.runtime/workspaces.sqlite3`)
+ * 2. `<runtimeHome>/data/user/settings/content_workspace.json` (and multi-user equivalents)
+ * 3. Legacy/override `registry.json` manifests
+ *
+ * Strictly read-only and fail-closed on malformed/unreadable stores.
  */
 export function readRegisteredWorkspaceRoots(runtimeHome, fsOps = fs) {
   if (!runtimeHome || typeof runtimeHome !== 'string') return [];
-  const candidates = [
+  const roots = [];
+  const seen = new Set();
+  const userBases = collectExistingUserDataBases(runtimeHome, fsOps);
+
+  // 1. Primary Lucern backend SQLite workspace catalog (`workspaces.sqlite3`)
+  for (const userBase of userBases) {
+    const dbPath = path.join(userBase, '.runtime', 'workspaces.sqlite3');
+    try {
+      if (!fsOps.existsSync(dbPath)) continue;
+      const sqliteMod = getNodeSqlite();
+      if (!sqliteMod?.DatabaseSync) break;
+      const db = new sqliteMod.DatabaseSync(dbPath, { readOnly: true });
+      try {
+        const rows = db.prepare('SELECT payload FROM workspaces').all();
+        for (const row of rows) {
+          try {
+            const payload = typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
+            const rawDir = payload?.path ?? payload?.root_path ?? payload?.root ?? '';
+            addValidatedWorkspaceRoot(rawDir, fsOps, seen, roots);
+          } catch {
+            // Skip malformed row.
+          }
+        }
+      } finally {
+        try { db.close(); } catch {}
+      }
+    } catch {
+      // Unreadable or locked SQLite catalog fails closed for that file.
+    }
+  }
+
+  // 2. ContentWorkspaceService settings (`content_workspace.json`)
+  for (const userBase of userBases) {
+    const settingsFile = path.join(userBase, 'settings', 'content_workspace.json');
+    try {
+      if (!fsOps.existsSync(settingsFile)) continue;
+      const parsed = JSON.parse(fsOps.readFileSync(settingsFile, 'utf8'));
+      const bindings = Array.isArray(parsed?.bindings) ? parsed.bindings : [];
+      for (const binding of bindings) {
+        const rawDir = binding?.path ?? binding?.root_path ?? binding?.root ?? '';
+        addValidatedWorkspaceRoot(rawDir, fsOps, seen, roots);
+      }
+    } catch {
+      // Malformed settings fails closed.
+    }
+  }
+
+  // 3. Legacy/override JSON registry manifests
+  const jsonCandidates = [
     path.join(runtimeHome, 'data', 'user', 'workspaces', 'registry.json'),
     path.join(runtimeHome, 'data', 'workspaces', 'registry.json'),
   ];
-  const roots = [];
-  for (const regFile of candidates) {
+  for (const regFile of jsonCandidates) {
     try {
       if (!fsOps.existsSync(regFile)) continue;
       const parsed = JSON.parse(fsOps.readFileSync(regFile, 'utf8'));
@@ -81,16 +186,7 @@ export function readRegisteredWorkspaceRoots(runtimeHome, fsOps = fs) {
           : Object.values(parsed?.workspaces || {});
       for (const item of list) {
         const rawDir = item?.root_path ?? item?.path ?? item?.root ?? '';
-        if (typeof rawDir !== 'string' || !rawDir.trim() || hasUnsafePathSyntax(rawDir)) continue;
-        if (!path.isAbsolute(rawDir.trim())) continue;
-        try {
-          const realDir = fsOps.realpathSync(rawDir.trim());
-          if (fsOps.statSync(realDir).isDirectory()) {
-            roots.push(realDir);
-          }
-        } catch {
-          // Ignore stale or unreadable workspace roots.
-        }
+        addValidatedWorkspaceRoot(rawDir, fsOps, seen, roots);
       }
     } catch {
       // Malformed registry fails closed (contributes no extra roots).

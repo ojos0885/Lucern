@@ -158,13 +158,19 @@ export function createPopoutManager({
     }
   }
 
-  function isPopoutWebContents(contents) {
-    if (!contents) return false;
+  function getPopoutWindowForContents(contents) {
+    if (!contents) return null;
     pruneDestroyed();
     for (const entry of popouts.values()) {
-      if (entry.window?.webContents === contents) return true;
+      if (entry.window?.webContents === contents && !entry.window.isDestroyed?.()) {
+        return entry.window;
+      }
     }
-    return false;
+    return null;
+  }
+
+  function isPopoutWebContents(contents) {
+    return Boolean(getPopoutWindowForContents(contents));
   }
 
   function listPopouts() {
@@ -224,8 +230,12 @@ export function createPopoutManager({
       const oldest = [...popouts.values()].sort((a, b) => a.lastFocusedAt - b.lastFocusedAt)[0];
       if (oldest && !oldest.window.isDestroyed?.()) {
         const t0 = performance.now();
+        try {
+          await oldest.window.loadURL(target.url);
+        } catch {
+          return { ok: false, reason: 'load_failed' };
+        }
         oldest.path = target.path;
-        await oldest.window.loadURL(target.url);
         focusEntry(oldest);
         return {
           ok: true,
@@ -278,6 +288,15 @@ export function createPopoutManager({
 
     popWin.setMenuBarVisibility?.(false);
     popWin.removeMenu?.();
+    if (Number.isFinite(initialBounds.x) && Number.isFinite(initialBounds.y)) {
+      // Re-apply explicit DIP bounds after construction to defeat Windows mixed-DPI secondary display scaling bug.
+      popWin.setBounds?.({
+        x: initialBounds.x,
+        y: initialBounds.y,
+        width: initialBounds.width,
+        height: initialBounds.height,
+      });
+    }
 
     const entry = {
       id,
@@ -306,12 +325,22 @@ export function createPopoutManager({
       onAttachWebContents(popWin.webContents, popWin);
     } catch {}
 
-    await popWin.loadURL(target.url);
-    if (!popWin.isDestroyed?.()) {
-      if (initialBounds.maximized) popWin.maximize?.();
-      popWin.show?.();
-      popWin.focus?.();
+    try {
+      await popWin.loadURL(target.url);
+    } catch {
+      popouts.delete(id);
+      try {
+        if (!popWin.isDestroyed?.()) popWin.destroy();
+      } catch {}
+      return { ok: false, reason: 'load_failed' };
     }
+    if (popWin.isDestroyed?.() || disposed) {
+      popouts.delete(id);
+      return { ok: false, reason: disposed ? 'disposed' : 'window_closed' };
+    }
+    if (initialBounds.maximized) popWin.maximize?.();
+    popWin.show?.();
+    popWin.focus?.();
 
     const openDurationMs = Math.round((performance.now() - t0) * 100) / 100;
     return {
@@ -364,6 +393,7 @@ export function createPopoutManager({
     mergeAllPopouts,
     listPopouts,
     isPopoutWebContents,
+    getPopoutWindowForContents,
     disposeAll,
   };
 }

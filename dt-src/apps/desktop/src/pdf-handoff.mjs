@@ -6,13 +6,35 @@
  * - Validates every candidate path through `validatePdfHandoffPath` (absolute path,
  *   no `..` traversal, exists as regular file, `.pdf` extension, `%PDF-` header, size bound).
  * - Never injects raw filesystem paths into renderer URLs.
- * - Imports validated PDFs into the local Lucern ReadingStore via `/api/reading/materials`
- *   and opens `/learning/reading/<material_id>`, falling back cleanly to IPC handoff.
+ * - Imports validated PDFs into the local Lucern ReadingStore via `/api/reading/materials`,
+ *   reuses or creates a Reading Workspace via `/api/reading/workspaces`, and opens
+ *   `/learning/reading/<workspace_id>?material=<material_id>`, falling back cleanly
+ *   to `/learning/reading/materials` + IPC handoff without ever looping.
  */
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { validatePdfHandoffPath } from './workspace-file-guard.mjs';
+
+function findMatchingWorkspaceId(workspacesPayload, materialId) {
+  const list = Array.isArray(workspacesPayload?.workspaces) ? workspacesPayload.workspaces : [];
+  let fallbackMatch = '';
+  for (const ws of list) {
+    const wsId = typeof ws?.workspace_id === 'string' ? ws.workspace_id.trim() : '';
+    if (!wsId) continue;
+    const tabs = Array.isArray(ws?.tabs) ? ws.tabs : [];
+    const tabIds = tabs
+      .map(tab => String(tab?.material?.material_id ?? tab?.material_id ?? '').trim())
+      .filter(Boolean);
+    if (tabIds.length === 1 && tabIds[0] === materialId) {
+      return wsId;
+    }
+    if (!fallbackMatch && (tabIds.includes(materialId) || ws?.active_material_id === materialId)) {
+      fallbackMatch = wsId;
+    }
+  }
+  return fallbackMatch;
+}
 
 /**
  * Extract the first valid local `.pdf` file path from a string or argv array.
@@ -29,7 +51,7 @@ export function extractPdfArgPath(input, options = {}) {
     const trimmed = raw.trim().replace(/^"(.*)"$/, '$1').trim();
     if (!trimmed) continue;
     // Skip CLI flags (-flag, --flag, /flag) and protocol URIs
-    if (trimmed.startsWith('-') || trimmed.startsWith('/') && !path.isAbsolute(trimmed)) continue;
+    if (trimmed.startsWith('-') || (trimmed.startsWith('/') && !path.isAbsolute(trimmed))) continue;
     if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)) continue;
     if (path.extname(trimmed).toLowerCase() !== '.pdf') continue;
 
@@ -55,15 +77,61 @@ export function createPdfHandoffBridge({
   readFileImpl = readFile,
   onError = () => {},
 } = {}) {
-  let pendingPdf = null;
+  /** Unflushed PDF awaiting upload & navigation (cleared once flushed so did-finish-load never loops). */
+  let queuedPdf = null;
+  /** Latest handoff payload retrievable by renderer via consumePendingPdf(). */
+  let pendingConsumer = null;
   let importing = false;
   const attachedContents = new WeakSet();
+
+  async function resolveReadingWorkspaceId(backendOrigin, fetchImpl, materialId, title) {
+    try {
+      const listUrl = new URL('/api/reading/workspaces?navigation=true', backendOrigin).href;
+      const listResp = await fetchImpl(listUrl, {
+        method: 'GET',
+        credentials: 'include',
+        redirect: 'error',
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (listResp?.ok) {
+        const existingId = findMatchingWorkspaceId(await listResp.json(), materialId);
+        if (existingId) return existingId;
+      }
+    } catch {
+      // Fall through to workspace creation.
+    }
+
+    try {
+      const createUrl = new URL('/api/reading/workspaces', backendOrigin).href;
+      const createResp = await fetchImpl(createUrl, {
+        method: 'POST',
+        credentials: 'include',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: String(title || 'PDF').slice(0, 300),
+          material_ids: [materialId],
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (createResp?.ok) {
+        const created = await createResp.json();
+        const wsId = typeof created?.workspace?.workspace_id === 'string'
+          ? created.workspace.workspace_id.trim()
+          : (typeof created?.workspace_id === 'string' ? created.workspace_id.trim() : '');
+        if (wsId) return wsId;
+      }
+    } catch (error) {
+      onError(error);
+    }
+    return '';
+  }
 
   async function importPdfToReading(pdfInfo) {
     const backendOrigin = getBackendOrigin();
     const fetchImpl = getFetchImpl();
     if (!backendOrigin || typeof fetchImpl !== 'function') {
-      return { imported: false, reason: 'backend_not_ready' };
+      return { imported: false, retryable: true, reason: 'backend_not_ready' };
     }
     try {
       const bytes = await readFileImpl(pdfInfo.path);
@@ -80,46 +148,65 @@ export function createPdfHandoffBridge({
         signal: AbortSignal.timeout(45_000),
       });
       if (!response || !response.ok) {
-        return { imported: false, reason: `http_${response?.status ?? 0}` };
+        return { imported: false, retryable: false, reason: `http_${response?.status ?? 0}` };
       }
       const detail = await response.json();
       const materialId = typeof detail?.material_id === 'string' && detail.material_id.trim()
         ? detail.material_id.trim()
         : '';
       if (!materialId) {
-        return { imported: false, reason: 'missing_material_id' };
+        return { imported: false, retryable: false, reason: 'missing_material_id' };
       }
+      const title =
+        (typeof detail?.title === 'string' && detail.title.trim()) ||
+        pdfInfo.fileName.replace(/\.pdf$/i, '') ||
+        pdfInfo.fileName;
+      const workspaceId = await resolveReadingWorkspaceId(backendOrigin, fetchImpl, materialId, title);
+      const route = workspaceId
+        ? `/learning/reading/${encodeURIComponent(workspaceId)}?material=${encodeURIComponent(materialId)}`
+        : '/learning/reading/materials';
       return {
         imported: true,
+        retryable: false,
         materialId,
-        route: `/learning/reading/${encodeURIComponent(materialId)}`,
+        workspaceId: workspaceId || null,
+        route,
       };
     } catch (error) {
       onError(error);
-      return { imported: false, reason: 'upload_failed' };
+      return { imported: false, retryable: false, reason: 'upload_failed' };
     }
   }
 
   async function flushToTarget(contents = getTargetWebContents()) {
-    if (!pendingPdf || importing) return false;
+    if (!queuedPdf || importing) return false;
     if (!contents || contents.isDestroyed?.() || contents.isLoading?.()) return false;
 
-    const current = pendingPdf;
+    const current = queuedPdf;
+    // Dequeue BEFORE awaiting async upload/navigation so did-finish-load on the navigated page
+    // can never re-upload the same PDF in an infinite loop.
+    queuedPdf = null;
     importing = true;
     try {
       const importRes = await importPdfToReading(current);
+      if (importRes.retryable) {
+        // Backend wasn't ready yet; keep queued unless a newer PDF superseded it.
+        if (!queuedPdf) queuedPdf = current;
+        return false;
+      }
+
       const payload = {
         filePath: current.path,
         fileName: current.fileName,
         sizeBytes: current.sizeBytes,
         imported: importRes.imported,
         materialId: importRes.materialId || null,
+        workspaceId: importRes.workspaceId || null,
         route: importRes.route || '/learning/reading/materials',
       };
 
-      // Update pending payload with import result before notifying renderer
-      if (pendingPdf === current) {
-        pendingPdf = { ...current, ...payload };
+      if (pendingConsumer?.capturedAt === current.capturedAt && pendingConsumer?.path === current.path) {
+        pendingConsumer = { ...current, ...payload };
       }
 
       if (importRes.imported && importRes.route) {
@@ -134,6 +221,13 @@ export function createPdfHandoffBridge({
       return true;
     } finally {
       importing = false;
+      // If a newer PDF arrived while this import was in flight, flush it next.
+      if (queuedPdf) {
+        const nextTarget = getTargetWebContents();
+        if (nextTarget && !nextTarget.isDestroyed?.() && !nextTarget.isLoading?.()) {
+          void flushToTarget(nextTarget);
+        }
+      }
     }
   }
 
@@ -141,7 +235,7 @@ export function createPdfHandoffBridge({
     if (!contents || attachedContents.has(contents) || typeof contents.on !== 'function') return;
     attachedContents.add(contents);
     contents.on('did-finish-load', () => {
-      if (pendingPdf) {
+      if (queuedPdf) {
         void flushToTarget(contents);
       }
     });
@@ -152,12 +246,14 @@ export function createPdfHandoffBridge({
     if (!info) return null;
 
     try { approvePdfFile(info.path); } catch {}
-    pendingPdf = {
+    const entry = {
       path: info.path,
       fileName: info.fileName,
       sizeBytes: info.sizeBytes,
       capturedAt: Date.now(),
     };
+    queuedPdf = entry;
+    pendingConsumer = entry;
 
     try { focusWindow(); } catch {}
 
@@ -165,17 +261,18 @@ export function createPdfHandoffBridge({
     if (target && !target.isDestroyed?.() && !target.isLoading?.()) {
       void flushToTarget(target);
     }
-    return pendingPdf;
+    return entry;
   }
 
   function consumePendingPdf() {
-    const item = pendingPdf;
-    pendingPdf = null;
+    const item = pendingConsumer;
+    pendingConsumer = null;
+    queuedPdf = null;
     return item;
   }
 
   function peekPendingPdf() {
-    return pendingPdf;
+    return pendingConsumer;
   }
 
   return {

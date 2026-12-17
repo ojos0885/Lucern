@@ -86,13 +86,18 @@ test('capture-shortcut normalizes valid accelerators, rejects bare keys, detects
   const persisted = JSON.parse(await readFile(configFile, 'utf8'));
   assert.equal(persisted.captureShortcut, 'CommandOrControl+Shift+S');
 
-  // Rebinding to an occupied shortcut fails cleanly and rolls back to previous working shortcut
+  // Rebinding to an occupied shortcut fails cleanly, rolls back to previous working shortcut,
+  // and does NOT permanently poison status().conflict once rolled back to a working shortcut!
   occupied.add('Alt+Shift+S');
   const rebindConflict = await mgr.setShortcut('Alt+Shift+S');
   assert.equal(rebindConflict.ok, false);
   assert.equal(rebindConflict.error, 'shortcut_conflict');
+  assert.equal(rebindConflict.conflict, true);
+  assert.equal(rebindConflict.conflictDetail.accelerator, 'Alt+Shift+S');
   assert.equal(registered.has('CommandOrControl+Shift+S'), true);
   assert.equal(mgr.status().accelerator, 'CommandOrControl+Shift+S');
+  assert.equal(mgr.status().registered, true);
+  assert.equal(mgr.status().conflict, false);
 
   // Disable shortcut cleanly and verify persistence
   const disabled = await mgr.setShortcut('');
@@ -209,6 +214,21 @@ test('capture-ocr formats 4 LaTeX delimiter modes, parses SSE OCR responses, and
   assert.equal(noLlm.reason, 'no_llm_configured');
   assert.ok(noLlm.savedPath);
 
+  // 2b. Backend prebaked_offline reply (no real VLM OCR) MUST degrade to offline_fallback, never copy prose as LaTeX!
+  const prebaked = await recognizeCapturedImage({
+    pngBuffer: pngBytes,
+    backendOrigin: 'http://127.0.0.1:8001',
+    runtimeHome: dir,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      text: async () => 'event: done\ndata: {"status":"ok","source":"prebaked_offline","answer":"Offline study hint"}\n\n',
+    }),
+  });
+  assert.equal(prebaked.ok, false);
+  assert.equal(prebaked.fallback, true);
+  assert.equal(prebaked.reason, 'no_llm_configured');
+
   // 3. Offline / network failure graceful fallback (never throws)
   const offline = await recognizeCapturedImage({
     pngBuffer: pngBytes,
@@ -246,6 +266,7 @@ test('capture-manager creates on-demand windows, releases nativeImage buffers im
       createdWindows.push(this);
     }
     setMenu() {}
+    setBounds(b) { this.appliedBounds = b; }
     setAlwaysOnTop() {}
     async loadFile() {}
     show() {}
@@ -258,9 +279,12 @@ test('capture-manager creates on-demand windows, releases nativeImage buffers im
     }
   }
 
+  const removedHandlers = [];
   const mockIpcMain = {
     on: (ch, fn) => ipcListeners.set(ch, fn),
+    removeListener: ch => { ipcListeners.delete(ch); },
     handle: (ch, fn) => ipcHandlers.set(ch, fn),
+    removeHandler: ch => { ipcHandlers.delete(ch); removedHandlers.push(ch); },
   };
 
   let lastCropRect = null;
@@ -312,15 +336,26 @@ test('capture-manager creates on-demand windows, releases nativeImage buffers im
     pinned: false,
   });
 
-  // Start capture -> 1 overlay created
+  // Start capture -> 1 overlay created with explicit mixed-DPI setBounds
   const started = await mgr.startCapture();
   assert.equal(started.ok, true);
   assert.equal(mgr.stats().overlayWindowCount, 1);
   const overlayWin = createdWindows[0];
+  assert.deepEqual(overlayWin.appliedBounds, { x: 0, y: 0, width: 1920, height: 1080 });
+
+  // External overlay close (e.g. Alt+F4) MUST reset active & release screen captures (no permanent deadlock!)
+  overlayWin.destroy();
+  assert.equal(mgr.stats().active, false);
+  assert.equal(mgr.stats().retainedScreenCaptureCount, 0);
+
+  // Start capture again cleanly after Alt+F4 close
+  const started2 = await mgr.startCapture();
+  assert.equal(started2.ok, true);
+  const overlayWin2 = createdWindows[1];
 
   // Simulate drag selection -> overlay destroyed & full-screen nativeImage released immediately!
   await mgr.handleSelectionPayload({ displayId: 10, rect: { x: 100, y: 80, width: 200, height: 100 } });
-  assert.equal(overlayWin.isDestroyed(), true);
+  assert.equal(overlayWin2.isDestroyed(), true);
   assert.equal(mgr.stats().overlayWindowCount, 0);
   assert.equal(mgr.stats().retainedScreenCaptureCount, 0);
   assert.equal(mgr.stats().hasResultWindow, true);
@@ -330,7 +365,7 @@ test('capture-manager creates on-demand windows, releases nativeImage buffers im
   // Auto-copied on OCR success!
   assert.equal(clipboardText, '$a^2 + b^2 = c^2$');
 
-  const resultWin = createdWindows[1];
+  const resultWin = createdWindows[2];
   const doneMsg = resultWin.sent.find(m => m.ch === 'capture-result:update' && m.payload.phase === 'done');
   assert.equal(doneMsg.payload.autoCopied, true);
   assert.equal(doneMsg.payload.formattedByMode['block-bracket'], '\\[a^2 + b^2 = c^2\\]');
@@ -357,6 +392,8 @@ test('capture-manager creates on-demand windows, releases nativeImage buffers im
   assert.equal(mgr.consumePendingHandoff(), null);
 
   mgr.dispose();
+  assert.equal(ipcListeners.size, 0, 'dispose must clean up ipcMain listeners');
+  assert.ok(removedHandlers.includes('capture-result:send-to-lucern'));
 });
 
 test('idle desktop-os controllers stay far below the 25 MB memory redline', () => {

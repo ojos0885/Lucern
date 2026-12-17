@@ -173,8 +173,8 @@ export function createCaptureShortcutManager({
     }
   }
 
-  function emitConflict(accelerator, reason) {
-    lastConflict = {
+  function buildConflictDetail(accelerator, reason) {
+    return {
       accelerator,
       displayLabel: formatShortcutLabel(accelerator, platform),
       reason,
@@ -182,11 +182,19 @@ export function createCaptureShortcutManager({
         .filter(item => item !== accelerator)
         .map(acc => ({ accelerator: acc, label: formatShortcutLabel(acc, platform) })),
     };
+  }
+
+  function emitConflict(accelerator, reason, { persist = true } = {}) {
+    const detail = buildConflictDetail(accelerator, reason);
+    if (persist) {
+      lastConflict = detail;
+    }
     try {
-      onConflict(lastConflict);
+      onConflict(detail);
     } catch {
       // Non-fatal UI notification failure.
     }
+    return detail;
   }
 
   async function init() {
@@ -258,19 +266,27 @@ export function createCaptureShortcutManager({
     const res = tryRegister(normalized);
     if (!res.registered) {
       // Roll back previous working binding so user is never left broken on conflict
+      let rolledBack = false;
       if (previousActive) {
         const restored = tryRegister(previousActive);
-        if (restored.registered) activeAccelerator = previousActive;
+        if (restored.registered) {
+          activeAccelerator = previousActive;
+          rolledBack = true;
+        }
       }
-      if (res.conflict) {
-        emitConflict(normalized, res.reason);
-      }
+      // Only persist conflict state on the manager if no working shortcut remains active;
+      // still emit & return the conflict detail for the failed rebind attempt.
+      const attemptConflict = res.conflict
+        ? emitConflict(normalized, res.reason, { persist: !rolledBack })
+        : null;
       return {
+        ...status(),
         ok: false,
         error: res.conflict ? 'shortcut_conflict' : res.reason,
+        conflict: Boolean(res.conflict),
+        conflictDetail: attemptConflict,
         conflictAccelerator: normalized,
         previousAccelerator: previousConfigured,
-        ...status(),
       };
     }
 

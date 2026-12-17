@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 export interface CaptureShortcutSuggestion {
   accelerator: string
@@ -148,14 +148,25 @@ export function keyboardEventToAccelerator(event: KeyboardEvent): string | null 
   if (['Control', 'Shift', 'Alt', 'Meta', 'OS', 'Dead', 'Process'].includes(key)) {
     return null
   }
-  const normalized =
-    key.length === 1
-      ? key.toUpperCase()
-      : key === ' '
-        ? 'Space'
-        : /^F([1-9]|1[0-9]|2[0-4])$/i.test(key)
-          ? key.toUpperCase()
-          : key
+  const code = typeof event.code === 'string' ? event.code : ''
+  let normalized = ''
+  if (/^Key([A-Z])$/.test(code)) {
+    normalized = code.slice(3)
+  } else if (/^Digit([0-9])$/.test(code)) {
+    normalized = code.slice(5)
+  } else if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) {
+    normalized = code
+  } else if (code === 'Space') {
+    normalized = 'Space'
+  } else if (key.length === 1) {
+    normalized = key.toUpperCase()
+  } else if (key === ' ') {
+    normalized = 'Space'
+  } else if (/^F([1-9]|1[0-9]|2[0-4])$/i.test(key)) {
+    normalized = key.toUpperCase()
+  } else {
+    normalized = key
+  }
 
   if (!/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Space|Tab|Insert|Delete|Home|End|PageUp|PageDown|PrintScreen)$/.test(normalized)) {
     return null
@@ -163,8 +174,10 @@ export function keyboardEventToAccelerator(event: KeyboardEvent): string | null 
   return [...mods, normalized].join('+')
 }
 
+const subscribeNoop = () => () => {}
+
 export function useDesktopOsBridge() {
-  const [bridge] = useState<LucernDesktopBridge | null>(() => getLucernDesktopBridge())
+  const bridge = useSyncExternalStore(subscribeNoop, getLucernDesktopBridge, () => null)
   const [shortcutStatus, setShortcutStatus] = useState<CaptureShortcutStatus | null>(null)
   const [shortcutConflict, setShortcutConflict] = useState<ShortcutConflictDetail | null>(null)
 
@@ -247,8 +260,17 @@ export function useDesktopOsBridge() {
 
   return {
     available: Boolean(bridge),
-    popoutAvailable: isDesktopOsPopoutAvailable(),
-    captureAvailable: isDesktopOsCaptureAvailable(),
+    popoutAvailable: Boolean(
+      bridge &&
+        typeof bridge.openPopout === 'function' &&
+        typeof bridge.focusPopout === 'function' &&
+        typeof bridge.mergePopouts === 'function',
+    ),
+    captureAvailable: Boolean(
+      bridge &&
+        typeof bridge.getCaptureShortcut === 'function' &&
+        typeof bridge.setCaptureShortcut === 'function',
+    ),
     isPopout: Boolean(bridge?.isPopout),
     shortcutStatus,
     shortcutConflict,

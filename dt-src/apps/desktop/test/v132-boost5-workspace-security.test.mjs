@@ -71,12 +71,19 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   assert.equal(opened.length, 4);
   assert.equal(shown.length, 1);
 
-  // Rejects outside path, traversal, null bytes, device paths, relative paths
+  // Rejects outside path, traversal, null bytes, device paths, UNC shares, NTFS ADS, trailing dots, relative paths
   assert.equal(hasUnsafePathSyntax('C:\\foo\\..\\bar'), true);
   assert.equal(hasUnsafePathSyntax('\\\\.\\PhysicalDrive0'), true);
+  assert.equal(hasUnsafePathSyntax('\\\\evil-smb.example\\share\\book.pdf'), true);
+  assert.equal(hasUnsafePathSyntax('//evil-smb.example/share/book.pdf'), true);
+  assert.equal(hasUnsafePathSyntax('C:\\workspace\\evil.exe::$DATA'), true);
+  assert.equal(hasUnsafePathSyntax('C:\\workspace\\run.bat.'), true);
   assert.equal(hasUnsafePathSyntax('C:\\foo\0.pdf'), true);
   assert.equal((await guard.safeOpenPath(mockShell, outsideSecret)).reason, 'outside_allowed_workspace');
   assert.equal((await guard.safeOpenPath(mockShell, `${runtimeHome}${path.sep}..${path.sep}outside-secret${path.sep}secret.txt`)).reason, 'unsafe_path_syntax');
+  assert.equal((await guard.safeOpenPath(mockShell, '\\\\evil-smb.example\\share\\book.pdf')).reason, 'unsafe_path_syntax');
+  assert.equal((await guard.safeOpenPath(mockShell, `${runtimeHome}${path.sep}evil.exe::$DATA`)).reason, 'unsafe_path_syntax');
+  assert.equal((await guard.safeOpenPath(mockShell, `${runtimeHome}${path.sep}run.bat.`)).reason, 'unsafe_path_syntax');
   assert.equal(guard.safeShowItemInFolder(mockShell, outsideSecret).reason, 'outside_allowed_workspace');
 
   // Rejects executable files inside workspace for openPath
@@ -107,15 +114,60 @@ test('Upstream #3652: workspaceFileGuard permits workspace/logs/registered roots
   }
 });
 
+test('Upstream #3652: readRegisteredWorkspaceRoots reads real Lucern workspaces.sqlite3 and content_workspace.json catalogs', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-catalog-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const runtimeHome = path.join(root, 'workspace');
+  const sqliteWs = path.join(root, 'chem-workspace');
+  const settingsWs = path.join(root, 'math-workspace');
+  await mkdir(path.join(runtimeHome, 'data', 'user', '.runtime'), { recursive: true });
+  await mkdir(path.join(runtimeHome, 'data', 'user', 'settings'), { recursive: true });
+  await mkdir(sqliteWs, { recursive: true });
+  await mkdir(settingsWs, { recursive: true });
+
+  await writeFile(
+    path.join(runtimeHome, 'data', 'user', 'settings', 'content_workspace.json'),
+    JSON.stringify({ bindings: [{ id: 'ws_math', path: settingsWs }] }),
+    'utf8',
+  );
+
+  // Create a real workspaces.sqlite3 table matching Lucern backend WorkspaceCatalogMixin
+  let sqliteTested = false;
+  try {
+    const { DatabaseSync } = await import('node:sqlite');
+    const dbPath = path.join(runtimeHome, 'data', 'user', '.runtime', 'workspaces.sqlite3');
+    const db = new DatabaseSync(dbPath);
+    db.exec('CREATE TABLE workspaces (id TEXT PRIMARY KEY, payload TEXT NOT NULL)');
+    db.prepare('INSERT INTO workspaces (id, payload) VALUES (?, ?)').run(
+      'ws_chem',
+      JSON.stringify({ id: 'ws_chem', path: sqliteWs }),
+    );
+    db.close();
+    sqliteTested = true;
+  } catch {
+    // Older Node runtime without built-in node:sqlite
+  }
+
+  const discovered = readRegisteredWorkspaceRoots(runtimeHome);
+  const normalized = discovered.map(p => p.toLowerCase());
+  assert.ok(normalized.includes(settingsWs.toLowerCase()), 'should discover content_workspace.json binding');
+  if (sqliteTested) {
+    assert.ok(normalized.includes(sqliteWs.toLowerCase()), 'should discover workspaces.sqlite3 binding');
+  }
+});
+
 test('Upstream #3652: path-picker hardens defaultPath, guards destroyed windows, and trusts pop-out main frames only', async () => {
   const mainFrame = { url: 'http://127.0.0.1:3782/chat' };
   const mainContent = { mainFrame };
   const popoutFrame = { url: 'http://127.0.0.1:3782/learning/reading/doc-1' };
   const popoutContent = { mainFrame: popoutFrame };
+  const popoutWin = { id: 'pop-win', isDestroyed: () => false };
   const seenDialogs = [];
 
   const handlers = createPathPickerHandlers({
     getWindow: () => ({ isDestroyed: () => true }), // destroyed window must degrade to undefined parent
+    getWindowForSender: sender => (sender === popoutContent ? popoutWin : null),
     getContent: () => mainContent,
     getContentOrigin: () => 'http://127.0.0.1:3782',
     isExtraTrustedWebContents: sender => sender === popoutContent,
@@ -126,20 +178,21 @@ test('Upstream #3652: path-picker hardens defaultPath, guards destroyed windows,
     },
   });
 
-  // Pop-out main frame is trusted; traversal defaultPath is stripped; destroyed win becomes undefined
+  // Pop-out main frame is trusted and attaches dialog to its own Pop-out window; traversal defaultPath is stripped
   const picked = await handlers.pickFile(
     { sender: popoutContent, senderFrame: popoutFrame },
     { title: 'Pick PDF', defaultPath: 'D:\\SafeWorkspace\\..\\Windows' },
   );
   assert.equal(picked, 'D:\\SafeWorkspace\\book.pdf');
-  assert.equal(seenDialogs[0].win, undefined);
+  assert.equal(seenDialogs[0].win, popoutWin);
   assert.equal(seenDialogs[0].opts.defaultPath, undefined);
 
-  // Valid workspace defaultPath is forwarded
+  // Valid workspace defaultPath is forwarded and destroyed main window degrades safely to undefined parent
   await handlers.pickDirectory(
     { sender: mainContent, senderFrame: mainFrame },
     { title: 'Pick Dir', defaultPath: 'D:\\SafeWorkspace' },
   );
+  assert.equal(seenDialogs[1].win, undefined);
   assert.equal(seenDialogs[1].opts.defaultPath, 'D:\\SafeWorkspace');
 
   // Subframe inside pop-out is still rejected

@@ -96,6 +96,11 @@ describe('desktop-os CommandPalette & shortcut bridge', () => {
   it('converts keyboard events to accelerators and renders DesktopShortcutCard conflict banner', async () => {
     const evt = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, altKey: true })
     expect(keyboardEventToAccelerator(evt)).toBe('CommandOrControl+Alt+S')
+    // Shifted digit (key='!', code='Digit1') and Option+S (key='ß', code='KeyS') must still resolve cleanly
+    const shiftDigit = new KeyboardEvent('keydown', { key: '!', code: 'Digit1', ctrlKey: true, shiftKey: true })
+    expect(keyboardEventToAccelerator(shiftDigit)).toBe('CommandOrControl+Shift+1')
+    const altMangled = new KeyboardEvent('keydown', { key: 'ß', code: 'KeyS', altKey: true, shiftKey: true })
+    expect(keyboardEventToAccelerator(altMangled)).toBe('Alt+Shift+S')
     const bare = new KeyboardEvent('keydown', { key: 's' })
     expect(keyboardEventToAccelerator(bare)).toBeNull()
 

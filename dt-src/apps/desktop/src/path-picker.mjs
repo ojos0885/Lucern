@@ -31,6 +31,7 @@ export function sanitizeFileFilters(rawFilters) {
 
 export function createPathPickerHandlers({
   getWindow,
+  getWindowForSender = null,
   getContent,
   getContentOrigin,
   showOpenDialog,
@@ -59,8 +60,10 @@ export function createPathPickerHandlers({
     }
   }
 
-  function resolveSafeWindow() {
+  function resolveSafeWindow(sender) {
     try {
+      const preferred = typeof getWindowForSender === 'function' ? getWindowForSender(sender) : null;
+      if (preferred && !preferred.isDestroyed?.()) return preferred;
       const win = getWindow?.();
       if (!win || win.isDestroyed?.()) return undefined;
       return win;
@@ -83,7 +86,7 @@ export function createPathPickerHandlers({
     assertTrustedContent,
     async pickDirectory(event, rawTitleOrOptions) {
       assertTrustedContent(event);
-      const win = resolveSafeWindow();
+      const win = resolveSafeWindow(event?.sender);
       const rawTitle = typeof rawTitleOrOptions === 'string' ? rawTitleOrOptions : rawTitleOrOptions?.title;
       const defaultPath = typeof rawTitleOrOptions === 'object' ? sanitizeDefaultPath(rawTitleOrOptions?.defaultPath) : undefined;
       const title = typeof rawTitle === 'string' && rawTitle.trim() ? rawTitle.trim().slice(0, 120) : undefined;
@@ -102,7 +105,7 @@ export function createPathPickerHandlers({
 
     async pickFile(event, options) {
       assertTrustedContent(event);
-      const win = resolveSafeWindow();
+      const win = resolveSafeWindow(event?.sender);
       const title =
         options && typeof options.title === 'string' && options.title.trim()
           ? options.title.trim().slice(0, 120)

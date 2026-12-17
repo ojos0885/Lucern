@@ -7,27 +7,60 @@
 
   let displayId = null;
   let dragging = false;
+  let activePointerId = null;
   let startX = 0;
   let startY = 0;
   let curX = 0;
   let curY = 0;
+  let loadedBackdropImg = null;
+
+  function renderBackdrop(selectionRect = null) {
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const cssW = Math.max(1, window.innerWidth);
+    const cssH = Math.max(1, window.innerHeight);
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    if (loadedBackdropImg) {
+      ctx.drawImage(loadedBackdropImg, 0, 0, cssW, cssH);
+    }
+    ctx.fillStyle = 'rgba(18, 15, 12, 0.28)';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Keep the actively selected formula region bright & crisp (Mathpix cutout)
+    if (selectionRect && selectionRect.width > 0 && selectionRect.height > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(selectionRect.x, selectionRect.y, selectionRect.width, selectionRect.height);
+      ctx.clip();
+      ctx.clearRect(selectionRect.x, selectionRect.y, selectionRect.width, selectionRect.height);
+      if (loadedBackdropImg) {
+        ctx.drawImage(loadedBackdropImg, 0, 0, cssW, cssH);
+      }
+      ctx.restore();
+    }
+  }
 
   function drawDimBackdrop(imageUrl) {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    loadedBackdropImg = null;
     if (imageUrl) {
       const img = new Image();
       img.onload = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(18, 15, 12, 0.24)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        loadedBackdropImg = img;
+        renderBackdrop();
+      };
+      img.onerror = () => {
+        loadedBackdropImg = null;
+        renderBackdrop();
       };
       img.src = imageUrl;
     } else {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = 'rgba(18, 15, 12, 0.24)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      renderBackdrop();
     }
   }
 
@@ -42,6 +75,7 @@
     selectionEl.style.height = `${h}px`;
     sizeTag.textContent = `${Math.round(w)} × ${Math.round(h)}`;
     sizeTag.style.top = y < 30 ? '6px' : '-26px';
+    renderBackdrop({ x, y, width: w, height: h });
   }
 
   window.captureOverlay?.onInit?.(payload => {
@@ -60,6 +94,8 @@
     }
     if (event.button !== 0) return;
     dragging = true;
+    activePointerId = event.pointerId;
+    try { document.documentElement.setPointerCapture?.(event.pointerId); } catch {}
     startX = event.clientX;
     startY = event.clientY;
     curX = startX;
@@ -79,6 +115,10 @@
   window.addEventListener('pointerup', event => {
     if (!dragging) return;
     dragging = false;
+    if (activePointerId !== null) {
+      try { document.documentElement.releasePointerCapture?.(activePointerId); } catch {}
+      activePointerId = null;
+    }
     curX = event.clientX;
     curY = event.clientY;
     const x = Math.min(startX, curX);

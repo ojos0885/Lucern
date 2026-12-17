@@ -83,6 +83,7 @@ test('popout window manager places first popout on secondary monitor, shares ses
     }
     setMenuBarVisibility() {}
     removeMenu() {}
+    setBounds(b) { this.appliedBounds = b; }
     getBounds() { return this.bounds; }
     getTitle() { return this.title; }
     isMinimized() { return this.minimized; }
@@ -92,6 +93,9 @@ test('popout window manager places first popout on secondary monitor, shares ses
     isFocused() { return this.focused; }
     isDestroyed() { return this.destroyed; }
     async loadURL(url) {
+      if (url.includes('fail-load')) {
+        throw new Error('ERR_CONNECTION_REFUSED');
+      }
       this.currentUrl = url;
       this.webContents.mainFrame.url = url;
     }
@@ -126,24 +130,34 @@ test('popout window manager places first popout on secondary monitor, shares ses
   assert.equal(created[0].opts.webPreferences.partition, 'persist:deeptutor');
   assert.ok(created[0].opts.webPreferences.additionalArguments.includes('--lucern-popout=true'));
   assert.ok(created[0].opts.x >= 1920);
+  assert.ok(created[0].appliedBounds && created[0].appliedBounds.x >= 1920, 'mixed-DPI setBounds must be re-applied');
   assert.equal(manager.isPopoutWebContents(created[0].webContents), true);
+  assert.equal(manager.getPopoutWindowForContents(created[0].webContents), created[0]);
+
+  // Failed loadURL must destroy & remove popout immediately without leaking hidden windows
+  const failed = await manager.openPopout('/fail-load');
+  assert.equal(failed.ok, false);
+  assert.equal(failed.reason, 'load_failed');
+  assert.equal(manager.listPopouts().length, 1);
+  assert.equal(created[1].isDestroyed(), true);
 
   // Opening the exact same route focuses existing pop-out without duplicating
   const dup = await manager.openPopout('/learning/reading/calc-101');
   assert.equal(dup.ok, true);
   assert.equal(dup.reused, true);
-  assert.equal(created.length, 1);
+  assert.equal(created.length, 2);
+  assert.equal(manager.listPopouts().length, 1);
 
   // Open second distinct route
   const open2 = await manager.openPopout('/learning/practice');
   assert.equal(open2.ok, true);
   assert.equal(manager.listPopouts().length, 2);
 
-  // Focus pop-out restores minimized window
-  created[1].minimized = true;
+  // Focus pop-out restores minimized window (created[1] was destroyed failed load, created[2] is open2)
+  created[2].minimized = true;
   const focused = manager.focusPopout(open2.id);
   assert.equal(focused.ok, true);
-  assert.equal(created[1].minimized, false);
+  assert.equal(created[2].minimized, false);
 
   // Merge all closes all pop-outs, focuses main window, and navigates main window to active pop-out route
   const merged = manager.mergeAllPopouts();

@@ -860,6 +860,10 @@ namespace Lucern.Setup
                 }
                 catch (Exception ex)
                 {
+                    if (!existingApp && string.Equals(failStep, "shortcuts_and_reg", StringComparison.Ordinal))
+                    {
+                        ClearPdfAssociationEntries();
+                    }
                     // Reverse rollback published -> stageDir, then backupDir -> installDir
                     while (published.Count > 0)
                     {

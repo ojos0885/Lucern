@@ -123,6 +123,7 @@
       ocrPane.hidden = true;
       fallbackPane.hidden = true;
       copyBtn.hidden = true;
+      askBtn.disabled = true;
       askBtn.textContent = copyText('askLucern');
       state.showOriginal = false;
       syncOriginalToggle();
@@ -130,6 +131,7 @@
     }
 
     loadingPane.hidden = true;
+    askBtn.disabled = false;
     if (payload.ok && payload.coreLatex) {
       state.fallback = false;
       state.coreLatex = payload.coreLatex;

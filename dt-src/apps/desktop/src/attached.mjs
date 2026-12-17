@@ -188,8 +188,19 @@ function navigateMainRoute(routePath) {
   try {
     const targetUrl = new URL(routePath, origin).href;
     window.webContents.send('desktop:navigate-route', routePath);
-    if (window.webContents.getURL() !== targetUrl) {
-      void safeLoadDesktopURL(window.webContents, targetUrl).catch(() => {});
+    const currentUrl = window.webContents.getURL?.() || '';
+    if (currentUrl !== targetUrl) {
+      let samePathQueryChange = false;
+      try {
+        const cur = new URL(currentUrl);
+        const tgt = new URL(targetUrl);
+        samePathQueryChange = cur.origin === tgt.origin && cur.pathname === tgt.pathname && (cur.search !== tgt.search || cur.hash !== tgt.hash);
+      } catch {}
+      if (samePathQueryChange) {
+        void window.webContents.loadURL(targetUrl).catch(() => {});
+      } else {
+        void safeLoadDesktopURL(window.webContents, targetUrl).catch(() => {});
+      }
     }
     return true;
   } catch {
@@ -336,6 +347,10 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
   void trayQuickReview?.refreshNow?.();
   if (pdfHandoff?.peekPendingPdf?.() && !window.isDestroyed()) {
     void pdfHandoff.flushToTarget(window.webContents);
+  }
+  const shortcutState = captureShortcut?.status?.();
+  if (shortcutState?.conflict && shortcutState.conflictDetail && !window.isDestroyed() && !window.webContents.isDestroyed()) {
+    try { window.webContents.send('desktop:shortcut-conflict', shortcutState.conflictDetail); } catch {}
   }
   void log(`Opened ${new URL(entry).pathname} after ${Math.round(process.uptime() * 1000)} ms in the desktop process`);
   if (!quitting && Number.isInteger(warmup?.port) && warmup.port > 0 && warmup.port <= 65535 && warmup.instance) {
@@ -658,6 +673,7 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(null);
     const trusted = createPathPickerHandlers({
       getWindow: () => window,
+      getWindowForSender: sender => popoutManager?.getPopoutWindowForContents(sender) ?? window,
       getContent: () => window?.webContents,
       getContentOrigin: () => {
         const url = window?.webContents.getURL();
@@ -826,8 +842,10 @@ if (!app.requestSingleInstanceLock()) {
     desktopSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
     desktopSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
       if (permission === 'clipboard-sanitized-write') return callback(true);
-      if (permission !== 'media' || contents !== window.webContents || !allowed(details.requestingUrl || contents.getURL())) return callback(false);
-      const result = await dialog.showMessageBox(window, {type:'question', message:label('mediaPrompt'),
+      const trustedTarget = contents === window.webContents || Boolean(popoutManager?.isPopoutWebContents(contents));
+      if (permission !== 'media' || !trustedTarget || !allowed(details.requestingUrl || contents.getURL())) return callback(false);
+      const parentWin = popoutManager?.getPopoutWindowForContents(contents) ?? window;
+      const result = await dialog.showMessageBox(parentWin, {type:'question', message:label('mediaPrompt'),
         buttons:[label('deny'),label('allow')], defaultId:0, cancelId:0});
       callback(result.response === 1);
     });

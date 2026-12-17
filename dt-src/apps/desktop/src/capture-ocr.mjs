@@ -220,6 +220,12 @@ export async function recognizeCapturedImage({
     if (status && status !== 'ok') {
       return fallback(String(status));
     }
+    // Reject non-vision backend fallbacks (`prebaked_offline` / `fallback`) so generic offline text
+    // is never mistaken for real screenshot OCR LaTeX.
+    const source = donePayload?.source;
+    if (source === 'prebaked_offline' || source === 'fallback') {
+      return fallback('no_llm_configured', `source=${source}`);
+    }
 
     const rawText = String(donePayload?.answer || deltaText || '').trim();
     const coreLatex = extractCoreLatex(rawText);

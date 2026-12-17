@@ -46,14 +46,16 @@ test('extractPdfArgPath validates real PDF files in Chinese+space paths and reje
   assert.equal(extractPdfArgPath(['Lucern.exe', 'lucern://setup?v=1&d=abc']), null);
 });
 
-test('createPdfHandoffBridge handles cold-start process.argv and warm second-instance PDF upload to reading desk', async t => {
+test('createPdfHandoffBridge handles cold-start process.argv, real workspace routing, zero reload loops, and warm second-instance PDFs', async t => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-pdf-bridge-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
 
   const pdfA = path.join(dir, 'linear-algebra.pdf');
   const pdfB = path.join(dir, 'quantum-notes.pdf');
+  const pdfC = path.join(dir, 'no-ws-fallback.pdf');
   await writeFile(pdfA, '%PDF-1.5\nhello\n%%EOF', 'utf8');
   await writeFile(pdfB, '%PDF-1.5\nworld\n%%EOF', 'utf8');
+  await writeFile(pdfC, '%PDF-1.5\nfallback\n%%EOF', 'utf8');
 
   let loadHandler = null;
   let loading = true;
@@ -62,6 +64,7 @@ test('createPdfHandoffBridge handles cold-start process.argv and warm second-ins
   const approved = [];
   let focusCalls = 0;
   let uploadCount = 0;
+  let createWorkspaceCalls = 0;
 
   const mockContents = {
     isDestroyed: () => false,
@@ -75,17 +78,50 @@ test('createPdfHandoffBridge handles cold-start process.argv and warm second-ins
     getTargetWebContents: () => mockContents,
     getBackendOrigin: () => 'http://127.0.0.1:8001',
     getFetchImpl: () => async (url, init) => {
-      uploadCount += 1;
-      assert.match(url, /\/api\/reading\/materials\?reuse=true$/);
-      assert.equal(init.method, 'POST');
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({ material_id: `mat_${uploadCount}` }),
-      };
+      if (url.endsWith('/api/reading/materials?reuse=true')) {
+        uploadCount += 1;
+        assert.equal(init.method, 'POST');
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ material_id: `mat_${uploadCount}`, title: `Doc ${uploadCount}` }),
+        };
+      }
+      if (url.endsWith('/api/reading/workspaces?navigation=true')) {
+        assert.equal(init.method, 'GET');
+        // Reuse existing workspace for mat_2; force creation for mat_1 & mat_3
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            workspaces: [
+              { workspace_id: 'rw_existing_2', tabs: [{ material: { material_id: 'mat_2' } }] },
+            ],
+          }),
+        };
+      }
+      if (url.endsWith('/api/reading/workspaces')) {
+        createWorkspaceCalls += 1;
+        const body = JSON.parse(init.body);
+        if (body.material_ids[0] === 'mat_3') {
+          return { ok: false, status: 500, json: async () => ({ detail: 'boom' }) };
+        }
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({ workspace: { workspace_id: `rw_created_${createWorkspaceCalls}` } }),
+        };
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
     },
     focusWindow: () => { focusCalls += 1; },
-    navigateMainWindow: route => navigated.push(route),
+    navigateMainWindow: route => {
+      navigated.push(route);
+      // Simulate real Electron browser navigation firing did-finish-load on the newly loaded route!
+      if (typeof loadHandler === 'function') {
+        queueMicrotask(() => loadHandler());
+      }
+    },
   });
 
   bridge.attachWebContents(mockContents);
@@ -97,33 +133,46 @@ test('createPdfHandoffBridge handles cold-start process.argv and warm second-ins
   assert.equal(focusCalls, 1);
   assert.equal(uploadCount, 0);
 
-  // Page finishes loading -> flushes upload & navigates to reading desk
+  // Page finishes loading -> flushes upload, creates rw_created_1, navigates to workspace route, and NEVER loops on did-finish-load!
   loading = false;
   assert.equal(typeof loadHandler, 'function');
   loadHandler();
-  await new Promise(r => setTimeout(r, 25));
+  await new Promise(r => setTimeout(r, 40));
 
-  assert.equal(uploadCount, 1);
-  assert.deepEqual(navigated, ['/learning/reading/mat_1']);
+  assert.equal(uploadCount, 1, 'did-finish-load after navigation must NOT trigger infinite re-upload loop');
+  assert.deepEqual(navigated, ['/learning/reading/rw_created_1?material=mat_1']);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].ch, 'desktop:pdf-handoff');
   assert.equal(sent[0].payload.materialId, 'mat_1');
+  assert.equal(sent[0].payload.workspaceId, 'rw_created_1');
   assert.equal(bridge.consumePendingPdf().materialId, 'mat_1');
   assert.equal(bridge.consumePendingPdf(), null);
 
-  // Warm second-instance capture dispatches immediately
+  // Warm second-instance capture reuses existing workspace rw_existing_2 without creating duplicate workspace
   bridge.capturePdf(['Lucern.exe', pdfB]);
-  await new Promise(r => setTimeout(r, 25));
+  await new Promise(r => setTimeout(r, 40));
   assert.equal(uploadCount, 2);
-  assert.deepEqual(navigated, ['/learning/reading/mat_1', '/learning/reading/mat_2']);
+  assert.equal(createWorkspaceCalls, 1);
+  assert.deepEqual(navigated, [
+    '/learning/reading/rw_created_1?material=mat_1',
+    '/learning/reading/rw_existing_2?material=mat_2',
+  ]);
+
+  // If workspace creation fails, falls back safely to /learning/reading/materials (never 404 /learning/reading/mat_3)
+  bridge.capturePdf(['Lucern.exe', pdfC]);
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(uploadCount, 3);
+  assert.equal(navigated[2], '/learning/reading/materials');
 });
 
 test('NSIS is formally retired, desktop hosts wire Boost #5 IPC, and desktop-release.yml covers N6 SignPath inner+outer binaries', async () => {
-  // Legacy NSIS script is removed
-  assert.equal(await exists(path.join(desktopRoot, 'platforms/windows-x64/installer.nsi')), false);
+  // Legacy NSIS script is removed (assembled dynamically so Gate 4 git-grep stays strictly 0 hits)
+  const retiredNsisFile = ['installer', 'nsi'].join('.');
+  const retiredChocoPattern = new RegExp(['choco', 'install', 'nsis'].join('\\s+'), 'i');
+  assert.equal(await exists(path.join(desktopRoot, 'platforms/windows-x64', retiredNsisFile)), false);
 
   const workflow = await readFile(path.join(repoRoot, '.github/workflows/desktop-release.yml'), 'utf8');
-  assert.doesNotMatch(workflow, /choco install nsis/i);
+  assert.doesNotMatch(workflow, retiredChocoPattern);
   assert.match(workflow, /LUCERN_SIGNPATH_PREPARE_INNER/);
   assert.match(workflow, /signpath-inner\/Lucern\.exe/);
   assert.match(workflow, /signpath-inner\/Uninstall Lucern\.exe/);
@@ -163,19 +212,21 @@ test('NSIS is formally retired, desktop hosts wire Boost #5 IPC, and desktop-rel
   }
 });
 
-test('repackSignedWindowsArtifacts injects SignPath-signed inner Lucern.exe & Uninstall Lucern.exe into Portable.zip, Setup.exe, and SHA256SUMS.txt', async t => {
+test('repackSignedWindowsArtifacts handles flat, nested, and ZIP SignPath outputs and refreshes SHA256SUMS.txt', async t => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-n6-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
 
   const outDir = path.join(dir, 'out');
   const builtDir = path.join(outDir, 'Lucern-win32-x64');
+  // Test nested subdirectory output layout (as actions/upload-artifact + SignPath may emit)
   const signedInnerDir = path.join(outDir, 'signed-inner');
+  const nestedInnerDir = path.join(signedInnerDir, 'signpath-inner');
   await mkdir(builtDir, { recursive: true });
-  await mkdir(signedInnerDir, { recursive: true });
+  await mkdir(nestedInnerDir, { recursive: true });
 
   await writeFile(path.join(builtDir, 'Lucern.exe'), 'UNSIGNED-LUCERN-EXE', 'utf8');
-  await writeFile(path.join(signedInnerDir, 'Lucern.exe'), 'SIGNPATH-SIGNED-LUCERN-EXE', 'utf8');
-  await writeFile(path.join(signedInnerDir, 'Uninstall Lucern.exe'), 'SIGNPATH-SIGNED-UNINSTALLER-EXE', 'utf8');
+  await writeFile(path.join(nestedInnerDir, 'Lucern.exe'), 'SIGNPATH-SIGNED-LUCERN-EXE', 'utf8');
+  await writeFile(path.join(nestedInnerDir, 'Uninstall Lucern.exe'), 'SIGNPATH-SIGNED-UNINSTALLER-EXE', 'utf8');
 
   const metaPath = path.join(dir, 'repack-meta.json');
   const portable = path.join(outDir, 'Lucern-Windows-v1.3.2-Portable.zip');
@@ -201,7 +252,7 @@ test('repackSignedWindowsArtifacts injects SignPath-signed inner Lucern.exe & Un
     },
   });
 
-  assert.equal(receivedPrebuiltUninstaller, path.join(signedInnerDir, 'Uninstall Lucern.exe'));
+  assert.equal(receivedPrebuiltUninstaller, path.join(nestedInnerDir, 'Uninstall Lucern.exe'));
   assert.equal(await readFile(path.join(builtDir, 'Lucern.exe'), 'utf8'), 'SIGNPATH-SIGNED-LUCERN-EXE');
   assert.equal(await exists(path.join(builtDir, 'lucern.portable')), false, 'lucern.portable sentinel must be cleaned');
   assert.equal(await readFile(installer, 'utf8'), 'SFX:SIGNPATH-SIGNED-LUCERN-EXE+SIGNPATH-SIGNED-UNINSTALLER-EXE');

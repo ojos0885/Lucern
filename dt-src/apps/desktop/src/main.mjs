@@ -378,8 +378,19 @@ function navigateMainRoute(routePath) {
   try {
     const targetUrl = new URL(routePath, contentOrigin).href;
     content.send('desktop:navigate-route', routePath);
-    if (content.getURL() !== targetUrl) {
-      void safeLoadDesktopURL(content, targetUrl).catch(() => {});
+    const currentUrl = content.getURL?.() || '';
+    if (currentUrl !== targetUrl) {
+      let samePathQueryChange = false;
+      try {
+        const cur = new URL(currentUrl);
+        const tgt = new URL(targetUrl);
+        samePathQueryChange = cur.origin === tgt.origin && cur.pathname === tgt.pathname && (cur.search !== tgt.search || cur.hash !== tgt.hash);
+      } catch {}
+      if (samePathQueryChange) {
+        void content.loadURL(targetUrl).catch(() => {});
+      } else {
+        void safeLoadDesktopURL(content, targetUrl).catch(() => {});
+      }
     }
     return true;
   } catch {
@@ -542,6 +553,10 @@ async function commitRuntime(ready, installed, transaction, saveActive = true) {
   void trayQuickReview?.refreshNow?.();
   if (pdfHandoff?.peekPendingPdf?.() && view?.webContents) {
     void pdfHandoff.flushToTarget(view.webContents);
+  }
+  const shortcutState = captureShortcut?.status?.();
+  if (shortcutState?.conflict && shortcutState.conflictDetail && view?.webContents && !view.webContents.isDestroyed?.()) {
+    try { view.webContents.send('desktop:shortcut-conflict', shortcutState.conflictDetail); } catch {}
   }
 }
 
@@ -1466,8 +1481,10 @@ if (singleInstanceAction === 'exit-immediately') {
   coreSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
   coreSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
     if (permission === 'clipboard-sanitized-write') return callback(true);
-    if (permission !== 'media' || contents !== view?.webContents || details.requestingUrl && !details.requestingUrl.startsWith(state.url + '/')) return callback(false);
-    const result = await dialog.showMessageBox(window, { type: 'question', message: t('mediaPrompt'), buttons: [t('deny'), t('allow')], defaultId: 0, cancelId: 0 });
+    const trustedTarget = contents === view?.webContents || Boolean(popoutManager?.isPopoutWebContents(contents));
+    if (permission !== 'media' || !trustedTarget || details.requestingUrl && !details.requestingUrl.startsWith(state.url + '/')) return callback(false);
+    const parentWin = popoutManager?.getPopoutWindowForContents(contents) ?? window;
+    const result = await dialog.showMessageBox(parentWin, { type: 'question', message: t('mediaPrompt'), buttons: [t('deny'), t('allow')], defaultId: 0, cancelId: 0 });
     callback(result.response === 1);
   });
   if (splashLoad) await splashLoad;
@@ -1653,6 +1670,7 @@ if (singleInstanceAction === 'exit-immediately') {
   }
   const pathPicker = createPathPickerHandlers({
     getWindow: () => window,
+    getWindowForSender: sender => popoutManager?.getPopoutWindowForContents(sender) ?? window,
     getContent: () => view?.webContents,
     getContentOrigin: () => contentOrigin,
     showOpenDialog: (win, opts) => dialog.showOpenDialog(win, opts),
