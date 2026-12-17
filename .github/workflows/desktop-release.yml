@@ -490,6 +490,15 @@ jobs:
             security delete-keychain "$RUNNER_TEMP/signing.keychain-db"
           fi
 
+      - name: Upload Microsoft Store MSIX package artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-store-msix-${{ github.ref_name }}
+          retention-days: 30
+          path: dt-src/apps/desktop/out/*-Store.msix
+          if-no-files-found: ignore
+
       - name: Keep the validation build
         if: always() && env.PUBLISH != 'true'
         uses: actions/upload-artifact@v4

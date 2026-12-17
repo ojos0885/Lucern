@@ -10,6 +10,7 @@ import { PACKAGER, stageApp } from '../../scripts/lib/stage.mjs';
 import { pruneElectronLocales } from '../../scripts/prune-runtime.mjs';
 import { generateSha256Sums, signWindowsArtifact } from '../../scripts/sign-windows.mjs';
 import { buildPlanBInstaller } from './setup-ui/build-installer.mjs';
+import { buildWindowsStoreMsix, findWindowsSdkTool } from './build-msix.mjs';
 
 /** Windows file versions are four numbers; 1.0 becomes 1.0.0.0 and 1.7.1rc2 becomes 1.7.1.0. */
 export const fileVersion = version => {
@@ -88,6 +89,21 @@ export default async function packageWindows(target) {
   });
   await signWindowsArtifact(installer);
 
+  // 8b. Build unsigned Microsoft Store MSIX package when Windows SDK makeappx.exe is present.
+  // Uploaded unsigned to Microsoft Partner Center so Microsoft Store re-signs it with Store trust.
+  let msix = null;
+  if (process.env.LUCERN_SKIP_MSIX !== '1' && await findWindowsSdkTool('makeappx.exe')) {
+    msix = path.join(out, `${stem}-Store.msix`);
+    await buildWindowsStoreMsix({
+      sourceDir: built,
+      seedArchivePath: path.join(target.seed, seedManifest.archive),
+      outFile: msix,
+      iconPath: path.join(appRoot, 'assets/icon.png'),
+      version,
+      arch: target.arch,
+    });
+  }
+
   // 9. Export signed Plan 2 parallel-runtime bundle + manifest for seamless in-app hot-switch updates
   const runtimeArchive = path.join(out, seedManifest.archive);
   const runtimeManifest = path.join(out, `Lucern-Runtime-v${version}-${target.id}.manifest.json`);
@@ -117,8 +133,8 @@ export default async function packageWindows(target) {
 
   // 10. Emit SHA256SUMS.txt last (after signing Portable.zip and Setup.exe)
   const sha256Sums = await generateSha256Sums(
-    [portable, installer, runtimeArchive, runtimeManifest],
+    [portable, installer, runtimeArchive, runtimeManifest, ...(msix ? [msix] : [])],
     path.join(out, 'SHA256SUMS.txt'),
   );
-  return [built, portable, installer, runtimeArchive, runtimeManifest, sha256Sums];
+  return [built, portable, installer, ...(msix ? [msix] : []), runtimeArchive, runtimeManifest, sha256Sums];
 }

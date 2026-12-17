@@ -320,13 +320,18 @@ export default function AboutSettingsPage() {
   }, [i18n.language, status?.checked_at]);
 
   const installMode = status?.installation.mode ?? "unknown";
+  const isStoreManaged = Boolean(capabilities?.storeManaged);
   const isDesktopUnknown = edition.short !== "Web" && installMode === "unknown";
-  const installLabel = isDesktopUnknown
-    ? t("Desktop client")
-    : t(INSTALLATION_LABELS[installMode]);
-  const installDescription = isDesktopUnknown
-    ? t("Managed by the local Lucern desktop launcher with private local storage.")
-    : t(status?.installation.reason || "How Lucern is installed here.");
+  const installLabel = isStoreManaged
+    ? "Microsoft Store"
+    : isDesktopUnknown
+      ? t("Desktop client")
+      : t(INSTALLATION_LABELS[installMode]);
+  const installDescription = isStoreManaged
+    ? t("Managed automatically by Microsoft Store with private local storage.")
+    : isDesktopUnknown
+      ? t("Managed by the local Lucern desktop launcher with private local storage.")
+      : t(status?.installation.reason || "How Lucern is installed here.");
   const canUpdate = Boolean(
     status?.is_admin &&
     status.check_enabled &&

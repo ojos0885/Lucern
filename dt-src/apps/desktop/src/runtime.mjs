@@ -273,6 +273,7 @@ export class SourceRuntime extends EventEmitter {
           ...(desktopServer ? { DEEPTUTOR_DESKTOP_WARM_AFTER_HOME: '1' } : {}),
           ...(this.launchOptions.preflightDone === true && this.launchOptions.preflightResolved === true ? { DEEPTUTOR_PREFLIGHT_DONE: '1' } : {}),
           ...(this.launchOptions.readonlySchema ? { DEEPTUTOR_READONLY_SCHEMA_MODE: '1' } : {}),
+          ...(this.launchOptions.storeManaged ? { LUCERN_STORE_MANAGED: '1' } : {}),
           ...(Array.isArray(this.launchOptions.cloudSyncPaths) && this.launchOptions.cloudSyncPaths.length
             ? { LUCERN_CLOUD_SYNC_PATHS: JSON.stringify(this.launchOptions.cloudSyncPaths) }
             : {}),
