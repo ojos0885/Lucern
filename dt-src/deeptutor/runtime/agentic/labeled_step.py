@@ -54,6 +54,7 @@ from deeptutor.runtime.agentic.usage import (
 )
 from deeptutor.runtime.stream_bus import StreamBus
 from deeptutor.services.llm import clean_thinking_tags
+from deeptutor.services.llm.types import finish_was_truncated
 from deeptutor.services.llm.capabilities import disable_response_format_at_runtime
 from deeptutor.services.llm.multimodal import should_degrade_to_text, strip_image_parts_inplace
 from deeptutor.services.llm.prompt_cache import create_with_cache_fallback
@@ -120,6 +121,10 @@ class LabeledStepResult:
     # writers use it to reject token-limit truncation instead of persisting a
     # visibly cut-off section as a successful result.
     finish_reason: str | None = None
+    # Original provider finish_reason before any adapter normalization (#3608).
+    raw_finish_reason: str | None = None
+    # True when provider metadata or truncated JSON signals incomplete tool args.
+    incomplete_tool_arguments: bool = False
     # Some OpenAI-compatible gateways stop yielding chunks without closing
     # the SSE response. The generic labeled-step reader keeps its bounded idle
     # escape hatch, but exposes that fact so strict callers can retry rather
@@ -239,8 +244,19 @@ async def run_labeled_step(
     usage_seen: Any = None
     output_chars_seen = 0
     finish_reason_seen: str | None = None
+    raw_finish_reason_seen: str | None = None
+    incomplete_tool_args_seen = False
     usage_trailer_waited = False
     stream_idle_timeout = False
+
+    def _merge_finish_reason(current: str | None, incoming: str | None) -> str | None:
+        cleaned = str(incoming or "").strip() or None
+        if cleaned is None:
+            return current
+        # Never let a trailing non-truncated trailer overwrite an earlier truncation (#3608).
+        if finish_was_truncated(current) and not finish_was_truncated(cleaned):
+            return current
+        return cleaned
 
     async def _open_sub_trace() -> None:
         nonlocal sub_trace_opened
@@ -578,8 +594,9 @@ async def run_labeled_step(
             if not choices:
                 continue
             choice = choices[0]
-            if getattr(choice, "finish_reason", None):
-                finish_reason_seen = str(choice.finish_reason)
+            choice_finish = getattr(choice, "finish_reason", None)
+            if choice_finish:
+                finish_reason_seen = _merge_finish_reason(finish_reason_seen, str(choice_finish))
             # Anthropic's signed thinking blocks arrive here rather than on the
             # delta, and they cannot be rebuilt from text — the signature is
             # what makes them replayable.
@@ -590,6 +607,22 @@ async def run_labeled_step(
                     thinking_blocks = [
                         dict(block) for block in signed_blocks if isinstance(block, dict)
                     ]
+                raw_reason = provider_fields.get("raw_finish_reason")
+                if raw_reason:
+                    raw_finish_reason_seen = _merge_finish_reason(
+                        raw_finish_reason_seen, str(raw_reason)
+                    )
+                    if finish_was_truncated(raw_finish_reason_seen) and not finish_was_truncated(
+                        finish_reason_seen
+                    ):
+                        finish_reason_seen = raw_finish_reason_seen
+                if provider_fields.get("incomplete_tool_arguments"):
+                    incomplete_tool_args_seen = True
+            if choice_finish or raw_finish_reason_seen:
+                tc_acc.observe_finish_reason(
+                    finish_reason_seen,
+                    raw_finish_reason=raw_finish_reason_seen,
+                )
             delta = choice.delta
             if delta is None:
                 continue
@@ -704,6 +737,8 @@ async def run_labeled_step(
         text=text,
         tool_calls=ordered_tool_calls,
         finish_reason=finish_reason_seen,
+        raw_finish_reason=raw_finish_reason_seen or finish_reason_seen,
+        incomplete_tool_arguments=incomplete_tool_args_seen or tc_acc.has_incomplete_arguments,
         stream_idle_timeout=stream_idle_timeout,
         reasoning_content=reasoning_acc_text,
         thinking_blocks=tuple(thinking_blocks),

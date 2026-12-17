@@ -1,0 +1,908 @@
+"""Lucern v1.3.2 Boost #5B — Wave 2 document import ecosystem, MinerU 3.x, mastery & hardening tests."""
+
+from __future__ import annotations
+
+import base64
+from contextlib import contextmanager
+import io
+import json
+from pathlib import Path
+import stat
+from types import SimpleNamespace
+import zipfile
+
+from fastapi import HTTPException, UploadFile
+import pytest
+
+from deeptutor.agents._shared.json_output import extract_json_object
+from deeptutor.api.routers.knowledge.course_zip import (
+    CourseZipLimits,
+    extract_course_zip_safe,
+)
+from deeptutor.api.routers.knowledge.shared import (
+    _save_uploaded_files,
+    generate_fresh_task_id,
+)
+from deeptutor.api.utils.task_id_manager import TaskIDManager
+from deeptutor.capabilities.mastery.choices import (
+    evaluate_choice_selection,
+    resolve_option_by_statement,
+)
+from deeptutor.notes.doc_import import (
+    NoteDocumentImportError,
+    extract_docx_markdown,
+    extract_text_layer_pdf_markdown,
+    parse_document_for_note,
+)
+from deeptutor.notes.doc_store import NoteDocStorage
+from deeptutor.runtime.agentic.client import (
+    _adapter_finish,
+    _openai_tool_call,
+    _ProviderOpenAIAdapter,
+    _ProviderOpenAIStream,
+    _response_fields,
+)
+from deeptutor.runtime.agentic.labeled_step import run_labeled_step
+from deeptutor.runtime.agentic.tool_call_stream import ToolCallAccumulator
+from deeptutor.runtime.stream_bus import StreamBus
+from deeptutor.services.parsing.engines.mineru import local as mineru_local
+from deeptutor.services.parsing.engines.mineru.config import (
+    MinerUConfig,
+    resolve_mineru_config,
+)
+from deeptutor.services.parsing.engines.mineru.engine import MinerUParser
+from deeptutor.services.parsing.engines.mineru.local_options import resolve_local_options
+from deeptutor.services.parsing.types import ParsedDocument
+from deeptutor.services.practice.importing import parse_rows
+from deeptutor.services.session.attachment_parsing import (
+    EpubExtractionError,
+    extract_epub_text_from_bytes,
+    parse_chat_pdf_attachments,
+)
+from deeptutor.services.session.quote_attachments import (
+    QUOTE_ATTACHMENT_TYPE,
+    read_quotes,
+    read_structured_quotes,
+    structured_quote_block,
+)
+from deeptutor.services.storage.attachment_store import LocalDiskAttachmentStore
+from deeptutor.utils.archive_extractor import ArchiveTooLargeError
+
+
+# ---------------------------------------------------------------------------
+# Helpers for building real binary fixtures (.epub, .docx, .pdf, .zip)
+# ---------------------------------------------------------------------------
+
+
+def _build_epub_bytes(
+    *,
+    title: str = "Linear Algebra Notes",
+    chapters: list[tuple[str, str]] | None = None,
+    extra_entries: list[tuple[str | zipfile.ZipInfo, bytes]] | None = None,
+    opf_xml_override: bytes | None = None,
+) -> bytes:
+    chapters = chapters or [
+        ("ch1.xhtml", "<html><body><h1>Chapter 1</h1><p>Eigenvalues and vectors.</p></body></html>"),
+        ("ch2.xhtml", "<html><body><h2>Chapter 2</h2><ul><li>Orthogonality</li><li>SVD</li></ul></body></html>"),
+    ]
+    manifest_items = "\n".join(
+        f'<item id="c{idx}" href="{href}" media-type="application/xhtml+xml"/>'
+        for idx, (href, _) in enumerate(chapters, 1)
+    )
+    spine_items = "\n".join(f'<itemref idref="c{idx}"/>' for idx in range(1, len(chapters) + 1))
+    opf_bytes = opf_xml_override or (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<package xmlns="http://www.idpf.org/2007/opf" version="3.0">'
+        f'<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{title}</dc:title></metadata>'
+        f"<manifest>{manifest_items}</manifest>"
+        f"<spine>{spine_items}</spine>"
+        "</package>"
+    ).encode("utf-8")
+    container_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+        "<rootfiles>"
+        '<rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>'
+        "</rootfiles></container>"
+    ).encode("utf-8")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("mimetype", b"application/epub+zip")
+        zf.writestr("META-INF/container.xml", container_xml)
+        zf.writestr("OEBPS/content.opf", opf_bytes)
+        for href, html_body in chapters:
+            zf.writestr(f"OEBPS/{href}", html_body.encode("utf-8"))
+        for entry_name, entry_data in extra_entries or []:
+            zf.writestr(entry_name, entry_data)
+    return buf.getvalue()
+
+
+def _build_docx_bytes(
+    document_xml: str,
+    *,
+    extra_entries: list[tuple[str | zipfile.ZipInfo, bytes]] | None = None,
+) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(
+            "[Content_Types].xml",
+            '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>',
+        )
+        zf.writestr("word/document.xml", document_xml.encode("utf-8"))
+        for entry_name, entry_data in extra_entries or []:
+            zf.writestr(entry_name, entry_data)
+    return buf.getvalue()
+
+
+def _build_minimal_pdf_bytes(*, text: str | None) -> bytes:
+    """Create a real, spec-valid PDF 1.4 file with or without a text layer."""
+    objects: list[bytes] = []
+    objects.append(b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
+    objects.append(b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n")
+    if text:
+        escaped = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        stream_data = f"BT /F1 12 Tf 72 720 Td ({escaped}) Tj ET\n".encode("latin-1")
+        objects.append(
+            b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n"
+        )
+        objects.append(
+            f"4 0 obj\n<< /Length {len(stream_data)} >>\nstream\n".encode("latin-1")
+            + stream_data
+            + b"endstream\nendobj\n"
+        )
+        objects.append(
+            b"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
+        )
+    else:
+        objects.append(
+            b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>\nendobj\n"
+        )
+
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for obj in objects:
+        offsets.append(len(out))
+        out.extend(obj)
+    xref_pos = len(out)
+    out.extend(f"xref\n0 {len(offsets)}\n".encode("latin-1"))
+    out.extend(b"0000000000 65535 f \n")
+    for off in offsets[1:]:
+        out.extend(f"{off:010d} 00000 n \n".encode("latin-1"))
+    out.extend(
+        f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode(
+            "latin-1"
+        )
+    )
+    return bytes(out)
+
+
+def _symlink_zipinfo(name: str) -> zipfile.ZipInfo:
+    info = zipfile.ZipInfo(name)
+    info.create_system = 3  # Unix
+    info.external_attr = (stat.S_IFLNK | 0o777) << 16
+    return info
+
+
+class _TmpNotePathService:
+    def __init__(self, root: Path) -> None:
+        self._root = root
+
+    def get_co_writer_docs_dir(self) -> Path:
+        return self._root / "documents"
+
+    def get_co_writer_doc_root(self, doc_id: str) -> Path:
+        return self._root / "documents" / f"doc_{doc_id}"
+
+    def get_co_writer_doc_manifest(self, doc_id: str) -> Path:
+        return self.get_co_writer_doc_root(doc_id) / "manifest.json"
+
+
+# ---------------------------------------------------------------------------
+# 1. Chat EPUB attachment extraction + security + same-name PDF order (#3640)
+# ---------------------------------------------------------------------------
+
+
+def test_epub_extraction_preserves_spine_order_and_title() -> None:
+    raw = _build_epub_bytes(
+        title="Calculus Essentials",
+        chapters=[
+            ("sec_b.xhtml", "<html><body><h1>Part One</h1><p>Limits and continuity.</p></body></html>"),
+            ("sec_a.xhtml", "<html><body><h2>Part Two</h2><p>Derivatives and chain rule.</p></body></html>"),
+        ],
+    )
+    text = extract_epub_text_from_bytes(raw)
+    assert "# Calculus Essentials" in text
+    assert text.index("Part One") < text.index("Part Two")
+    assert "Derivatives and chain rule." in text
+
+
+def test_epub_rejects_zip_slip_xxe_symlink_and_bomb() -> None:
+    # Zip Slip
+    zip_slip = _build_epub_bytes(extra_entries=[(zipfile.ZipInfo("../../etc/passwd"), b"root")])
+    with pytest.raises(EpubExtractionError, match="traversal"):
+        extract_epub_text_from_bytes(zip_slip)
+
+    # XXE / DTD entity injection in OPF
+    xxe_opf = (
+        b'<?xml version="1.0"?>'
+        b'<!DOCTYPE package [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+        b'<package><metadata><dc:title>&xxe;</dc:title></metadata></package>'
+    )
+    xxe_epub = _build_epub_bytes(opf_xml_override=xxe_opf)
+    with pytest.raises(EpubExtractionError, match="DTD|ENTITY"):
+        extract_epub_text_from_bytes(xxe_epub)
+
+    # POSIX symlink inside EPUB
+    symlink_epub = _build_epub_bytes(extra_entries=[(_symlink_zipinfo("OEBPS/link.xhtml"), b"/etc/hosts")])
+    with pytest.raises(EpubExtractionError, match="symbolic link"):
+        extract_epub_text_from_bytes(symlink_epub)
+
+    # Zip bomb (total uncompressed cap exceeded)
+    bomb = _build_epub_bytes(
+        chapters=[("huge.xhtml", "<html><body><p>" + ("A" * 50_000) + "</p></body></html>")]
+    )
+    with pytest.raises(EpubExtractionError, match="size limit|extraction limit"):
+        extract_epub_text_from_bytes(bomb, max_total_bytes=4096)
+
+
+@pytest.mark.asyncio
+async def test_chat_epub_and_same_name_pdf_preserve_exact_upload_order(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    store = LocalDiskAttachmentStore(root=tmp_path / "attachments")
+    await store.put(session_id="s1", attachment_id="pdf-1", filename="notes.pdf", data=b"FIRST_PDF")
+    await store.put(session_id="s1", attachment_id="pdf-2", filename="notes.pdf", data=b"SECOND_PDF")
+    epub_bytes = _build_epub_bytes(
+        title="Discrete Math",
+        chapters=[("c1.xhtml", "<html><body><p>Graph theory basics.</p></body></html>")],
+    )
+    await store.put(session_id="s1", attachment_id="epub-1", filename="book.epub", data=epub_bytes)
+
+    class _OrderedParser:
+        def parse(self, path: Path, **_: object) -> ParsedDocument:
+            raw = path.read_bytes()
+            if raw == b"FIRST_PDF":
+                return ParsedDocument(markdown="Parsed First Copy")
+            return ParsedDocument(markdown="Parsed Second Copy")
+
+    monkeypatch.setattr("deeptutor.services.parsing.get_parse_service", lambda: _OrderedParser())
+
+    records, contexts = await parse_chat_pdf_attachments(
+        [
+            {"id": "pdf-1", "filename": "notes.pdf", "extracted_text": "raw-1", "extracted_chars": 5},
+            {"id": "epub-1", "filename": "book.epub", "extracted_text": "", "extracted_chars": 0},
+            {"id": "pdf-2", "filename": "notes.pdf", "extracted_text": "raw-2", "extracted_chars": 5},
+        ],
+        attachment_store=store,
+        session_id="s1",
+        document_texts=[
+            "[File: notes.pdf]\nraw-1",
+            "[File: book.epub - could not be read: unsupported]",
+            "[File: notes.pdf]\nraw-2",
+        ],
+    )
+
+    assert records[0]["extracted_text"] == "Parsed First Copy"
+    assert "Graph theory basics." in records[1]["extracted_text"]
+    assert records[2]["extracted_text"] == "Parsed Second Copy"
+
+    assert contexts[0] == "[File: notes.pdf]\nParsed First Copy"
+    assert contexts[1].startswith("[File: book.epub]\n")
+    assert "Graph theory basics." in contexts[1]
+    assert contexts[2] == "[File: notes.pdf]\nParsed Second Copy"
+
+
+# ---------------------------------------------------------------------------
+# 2. Notes import (.docx / .md / text-layer .pdf) -> editable block page
+# ---------------------------------------------------------------------------
+
+
+def test_notes_import_docx_md_and_text_layer_pdf_to_editable_pages(tmp_path: Path) -> None:
+    storage = NoteDocStorage(_TmpNotePathService(tmp_path))
+
+    # Real DOCX with Heading1, bold run, list item, and table
+    docx_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+      <w:body>
+        <w:p>
+          <w:pPr><w:pStyle w:val="Heading1"/></w:pPr>
+          <w:r><w:t>Thermodynamics Summary</w:t></w:r>
+        </w:p>
+        <w:p>
+          <w:r><w:rPr><w:b/></w:rPr><w:t>First Law:</w:t></w:r>
+          <w:r><w:t> Energy is conserved.</w:t></w:r>
+        </w:p>
+        <w:p>
+          <w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>
+          <w:r><w:t>Isothermal process keeps T constant</w:t></w:r>
+        </w:p>
+        <w:tbl>
+          <w:tr>
+            <w:tc><w:p><w:r><w:t>Symbol</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>Meaning</w:t></w:r></w:p></w:tc>
+          </w:tr>
+          <w:tr>
+            <w:tc><w:p><w:r><w:t>Q</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>Heat</w:t></w:r></w:p></w:tc>
+          </w:tr>
+        </w:tbl>
+      </w:body>
+    </w:document>"""
+    docx_bytes = _build_docx_bytes(docx_xml)
+    doc_from_docx = storage.import_document(data=docx_bytes, filename="thermo.docx")
+    assert doc_from_docx.title == "Thermodynamics Summary"
+    assert doc_from_docx.blocks and len(doc_from_docx.blocks) >= 3
+    assert "**First Law:**" in doc_from_docx.content
+    assert "Isothermal process keeps T constant" in doc_from_docx.content
+
+    # Markdown import
+    md_bytes = "# Quantum Mechanics\n\n- Wavefunction $\\psi(x)$\n- Observables are Hermitian\n".encode("utf-8")
+    doc_from_md = storage.import_document(data=md_bytes, filename="qm.md")
+    assert doc_from_md.title == "Quantum Mechanics"
+    assert doc_from_md.blocks and any(b["type"] == "bulletListItem" for b in doc_from_md.blocks)
+
+    # Text-layer PDF import
+    pdf_bytes = _build_minimal_pdf_bytes(text="Maxwell equations unify electricity and magnetism.")
+    doc_from_pdf = storage.import_document(data=pdf_bytes, filename="maxwell.pdf")
+    assert doc_from_pdf.title == "maxwell"
+    assert "Maxwell equations unify electricity and magnetism." in doc_from_pdf.content
+    assert doc_from_pdf.blocks
+
+    # Scan-only PDF (no text layer) fails cleanly with actionable error
+    scan_pdf_bytes = _build_minimal_pdf_bytes(text=None)
+    with pytest.raises(NoteDocumentImportError) as scan_err:
+        extract_text_layer_pdf_markdown(scan_pdf_bytes)
+    assert scan_err.value.code == "empty_text_layer"
+
+    # Malicious DOCX with XXE is rejected
+    xxe_docx = _build_docx_bytes(
+        '<!DOCTYPE w:document [<!ENTITY boom SYSTEM "file:///etc/passwd">]><w:document/>'
+    )
+    with pytest.raises(NoteDocumentImportError) as xxe_err:
+        extract_docx_markdown(xxe_docx)
+    assert xxe_err.value.code == "security_violation"
+
+    # Malicious DOCX with Zip Slip is rejected
+    slip_docx = _build_docx_bytes(
+        docx_xml, extra_entries=[(zipfile.ZipInfo("../evil.xml"), b"bad")]
+    )
+    with pytest.raises(NoteDocumentImportError) as slip_err:
+        parse_document_for_note(slip_docx, "evil.docx")
+    assert slip_err.value.code == "security_violation"
+
+
+# ---------------------------------------------------------------------------
+# 3. Knowledge course .zip hierarchy preservation + security + safe re-import
+# ---------------------------------------------------------------------------
+
+
+def test_course_zip_preserves_hierarchy_blocks_attacks_and_reimports_safely(tmp_path: Path) -> None:
+    allowed = {".md", ".txt", ".pdf", ".zip"}
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("Course101/Chapter01/01-intro.md", b"# Intro v1")
+        zf.writestr("Course101/Chapter01/slides/deck.txt", b"Slide deck v1")
+        zf.writestr("Course101/Chapter02/02-proofs.md", b"# Proofs v1")
+        zf.writestr(zipfile.ZipInfo("../../escape.md"), b"pwned")
+        zf.writestr(_symlink_zipinfo("Course101/Chapter01/symlink.md"), b"/etc/passwd")
+        zf.writestr("__MACOSX/._01-intro.md", b"junk")
+    buf.seek(0)
+
+    names, _ = _save_uploaded_files(
+        [UploadFile(filename="course.zip", file=buf)],
+        raw_dir,
+        allowed_extensions=allowed,
+    )
+    assert sorted(names) == [
+        "Course101/Chapter01/01-intro.md",
+        "Course101/Chapter01/slides/deck.txt",
+        "Course101/Chapter02/02-proofs.md",
+    ]
+    assert (raw_dir / "Course101" / "Chapter01" / "slides" / "deck.txt").read_bytes() == b"Slide deck v1"
+    assert not (tmp_path / "escape.md").exists()
+    assert not (raw_dir / "Course101" / "Chapter01" / "symlink.md").exists()
+
+    # Re-importing same paths with default replace_existing=False rejects without modifying originals
+    buf_v2_fail = io.BytesIO()
+    with zipfile.ZipFile(buf_v2_fail, "w") as zf:
+        zf.writestr("Course101/Chapter01/01-intro.md", b"# Intro v2")
+        zf.writestr("Course101/Chapter03/03-new.md", b"# New")
+    buf_v2_fail.seek(0)
+    with pytest.raises(HTTPException) as conflict:
+        _save_uploaded_files(
+            [UploadFile(filename="course.zip", file=buf_v2_fail)],
+            raw_dir,
+            allowed_extensions=allowed,
+            replace_existing=False,
+        )
+    assert conflict.value.status_code == 400
+    assert (raw_dir / "Course101" / "Chapter01" / "01-intro.md").read_bytes() == b"# Intro v1"
+    assert not (raw_dir / "Course101" / "Chapter03" / "03-new.md").exists()
+
+    # Safe re-import with replace_existing=True updates existing files and preserves hierarchy
+    buf_v2_ok = io.BytesIO()
+    with zipfile.ZipFile(buf_v2_ok, "w") as zf:
+        zf.writestr("Course101/Chapter01/01-intro.md", b"# Intro v2")
+        zf.writestr("Course101/Chapter03/03-new.md", b"# New Chapter")
+    buf_v2_ok.seek(0)
+    updated_names, _ = _save_uploaded_files(
+        [UploadFile(filename="course.zip", file=buf_v2_ok)],
+        raw_dir,
+        allowed_extensions=allowed,
+        replace_existing=True,
+    )
+    assert sorted(updated_names) == [
+        "Course101/Chapter01/01-intro.md",
+        "Course101/Chapter03/03-new.md",
+    ]
+    assert (raw_dir / "Course101" / "Chapter01" / "01-intro.md").read_bytes() == b"# Intro v2"
+    assert (raw_dir / "Course101" / "Chapter03" / "03-new.md").read_bytes() == b"# New Chapter"
+    assert (raw_dir / "Course101" / "Chapter02" / "02-proofs.md").read_bytes() == b"# Proofs v1"
+
+    # File-count ceiling and total-byte ceiling enforcement
+    limit_zip = tmp_path / "too_many.zip"
+    with zipfile.ZipFile(limit_zip, "w") as zf:
+        for i in range(5):
+            zf.writestr(f"ch/f{i}.md", b"hello world")
+    with pytest.raises(ArchiveTooLargeError, match="maximum file limit"):
+        extract_course_zip_safe(
+            limit_zip,
+            raw_dir,
+            allowed_extensions={".md"},
+            allow_overwrite=True,
+            limits=CourseZipLimits(max_files=3),
+        )
+    with pytest.raises(ArchiveTooLargeError, match="total uncompressed"):
+        extract_course_zip_safe(
+            limit_zip,
+            raw_dir,
+            allowed_extensions={".md"},
+            allow_overwrite=True,
+            limits=CourseZipLimits(max_total_bytes=16),
+        )
+
+
+# ---------------------------------------------------------------------------
+# 4. MinerU 3.x local CLI parameter passthrough & signature parity
+# ---------------------------------------------------------------------------
+
+
+def test_mineru_local_options_bool_coercion_aliases_and_cli_passthrough(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("DEEPTUTOR_MINERU_BACKEND", raising=False)
+    monkeypatch.setattr(
+        "deeptutor.services.parsing.engines.mineru.config.load_mineru_settings",
+        lambda: {
+            "mode": "local",
+            "model_version": "",
+            "language": "zh-CN",
+            "enable_formula": "false",
+            "enable_table": "0",
+            "is_ocr": "true",
+        },
+    )
+    cfg = resolve_mineru_config()
+    assert cfg.enable_formula is False
+    assert cfg.enable_table is False
+    assert cfg.is_ocr is True
+
+    opts = resolve_local_options(cfg)
+    assert opts.cli_args() == [
+        "--backend",
+        "pipeline",
+        "--method",
+        "ocr",
+        "--lang",
+        "ch",
+        "--formula",
+        "false",
+        "--table",
+        "false",
+    ]
+    assert resolve_local_options(MinerUConfig(language="ko")).language == "korean"
+    assert resolve_local_options(MinerUConfig(language="ar")).language == "arabic"
+
+    # Signature captures formula / table / OCR / language accurately
+    parser = MinerUParser()
+    sig_off = parser.signature(MinerUConfig(enable_formula=False, enable_table=False, is_ocr=True))
+    sig_on = parser.signature(MinerUConfig(enable_formula=True, enable_table=True, is_ocr=False))
+    assert sig_off.hash() != sig_on.hash()
+
+    # Forwarded through parse_pdf_with_mineru wrapper without dropping options
+    sample_pdf = tmp_path / "doc.pdf"
+    sample_pdf.write_bytes(b"%PDF-1.4")
+    captured: list[list[str]] = []
+
+    @contextmanager
+    def _fake_cli(cmd, log_path, env):
+        captured.append(cmd)
+        out_dir = Path(cmd[cmd.index("-o") + 1]) / "doc"
+        out_dir.mkdir(parents=True)
+        (out_dir / "doc.md").write_text("# ok", encoding="utf-8")
+        log_path.write_text("done", encoding="utf-8")
+        yield SimpleNamespace(poll=lambda: 0)
+
+    monkeypatch.setattr(mineru_local, "cli_process", _fake_cli)
+    ok = mineru_local.parse_pdf_with_mineru(
+        str(sample_pdf), str(tmp_path / "out"), cli_command="mineru", config=cfg
+    )
+    assert ok is True
+    assert captured and captured[0][5:] == opts.cli_args()
+
+    # Windows magic-pdf.exe non-PDF input is classified as LEGACY_CLI_INPUT
+    img = tmp_path / "scan.png"
+    img.write_bytes(b"\x89PNG\r\n\x1a\n")
+    res = mineru_local.parse_document_with_mineru_result(
+        str(img), str(tmp_path / "out2"), cli_command="magic-pdf.exe"
+    )
+    assert not res.ok
+    assert res.reason is mineru_local.LocalParseReason.LEGACY_CLI_INPUT
+
+
+# ---------------------------------------------------------------------------
+# 5. Structured quote attachments (chat quote-reply)
+# ---------------------------------------------------------------------------
+
+
+def test_structured_quote_reply_provenance_preserved() -> None:
+    payload = base64.b64encode("Newton's second law: $F = ma$".encode("utf-8")).decode("ascii")
+    records = [
+        {
+            "type": QUOTE_ATTACHMENT_TYPE,
+            "filename": "quote-reply-assistant-42.md",
+            "base64": payload,
+            "mime_type": "text/markdown",
+        }
+    ]
+    structured = read_structured_quotes(records)
+    assert len(structured) == 1
+    assert structured[0].source_message_id == "42"
+    assert structured[0].source_role == "assistant"
+    assert records[0]["quote_meta"] == {"source_message_id": "42", "source_role": "assistant"}
+    rendered = structured_quote_block(structured)
+    assert "[Reply to assistant message: 42]" in rendered
+    assert "> Newton's second law: $F = ma$" in rendered
+    assert read_quotes(records) == ["Newton's second law: $F = ma$"]
+
+
+# ---------------------------------------------------------------------------
+# 6. Mastery objective choice grading by statement + semantic fallback
+# ---------------------------------------------------------------------------
+
+
+def test_mastery_choice_grading_checks_selected_statement_and_falls_back_safely() -> None:
+    options = {
+        "A": "Velocity is a scalar quantity",
+        "B": "Acceleration is the time derivative of velocity",
+        "C": "Force equals mass divided by acceleration",
+    }
+
+    # Exact statement text with trailing punctuation resolves cleanly
+    assert resolve_option_by_statement("**Acceleration is the time derivative of velocity.**", options) == "B"
+
+    # Letter + matching statement -> correct
+    ok_eval = evaluate_choice_selection("B. Acceleration is the time derivative of velocity.", "B", options)
+    assert ok_eval.is_correct is True
+    assert ok_eval.requires_semantic_judge is False
+    assert ok_eval.selected_label == "B"
+
+    # Mismatched letter paired with another option's statement -> graded by actual selected statement
+    conflict_eval = evaluate_choice_selection("A: Acceleration is the time derivative of velocity", "B", options)
+    assert conflict_eval.statement_conflict is True
+    assert conflict_eval.selected_label == "B"
+    assert conflict_eval.is_correct is True
+
+    wrong_statement_eval = evaluate_choice_selection("B: Velocity is a scalar quantity", "B", options)
+    assert wrong_statement_eval.statement_conflict is True
+    assert wrong_statement_eval.selected_label == "A"
+    assert wrong_statement_eval.is_correct is False
+
+    # Reference answer has NO explicit option letter (paraphrased prose) ->
+    # must fall back to semantic/AI judge carrying the actual selected statement text!
+    semantic_eval = evaluate_choice_selection(
+        "B",
+        "Rate of change of velocity with respect to time",
+        options,
+    )
+    assert semantic_eval.expected_label == ""
+    assert semantic_eval.requires_semantic_judge is True
+    assert semantic_eval.is_correct is None
+    assert "Acceleration is the time derivative of velocity" in semantic_eval.answer_for_grading
+
+
+# ---------------------------------------------------------------------------
+# 7. #3608 Truncated tool calls retain original provider finish_reason
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_truncated_tool_call_preserves_original_finish_reason_non_stream_and_stream() -> None:
+    truncated_call = SimpleNamespace(
+        id="tc_1",
+        name="search_kb",
+        arguments={},
+        raw_arguments='{"query": "eigenvalues',
+        arguments_complete=False,
+    )
+    truncated_response = SimpleNamespace(
+        content="",
+        tool_calls=[truncated_call],
+        finish_reason="max_tokens",
+        reasoning_content="",
+        thinking_blocks=[],
+        provider_specific_fields={},
+        usage={"prompt_tokens": 10, "completion_tokens": 128},
+        reported_model="claude-sonnet",
+    )
+
+    assert _adapter_finish(truncated_response) == "max_tokens"
+    fields = _response_fields(truncated_response)
+    assert fields["raw_finish_reason"] == "max_tokens"
+    assert fields["incomplete_tool_arguments"] is True
+
+    wire_tc = _openai_tool_call(truncated_call, index=0)
+    assert wire_tc.function.arguments == '{"query": "eigenvalues'
+
+    # Non-streaming adapter preserves max_tokens and raw truncated arguments
+    class _FakeProvider:
+        async def chat(self, **_kwargs):
+            return truncated_response
+
+        async def chat_stream(self, **_kwargs):
+            return truncated_response
+
+    adapter = _ProviderOpenAIAdapter(_FakeProvider())
+    non_stream = await adapter.chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
+    assert non_stream.choices[0].finish_reason == "max_tokens"
+    assert non_stream.choices[0].provider_specific_fields["raw_finish_reason"] == "max_tokens"
+    assert non_stream.choices[0].message.tool_calls[0].function.arguments == '{"query": "eigenvalues'
+
+    # Streaming adapter + run_labeled_step preserve length/max_tokens even if a trailing stop arrives
+    class _TrailingStopClient:
+        def __init__(self) -> None:
+            self.chat = SimpleNamespace(completions=self)
+
+        async def create(self, **_kwargs):
+            async def _gen():
+                yield SimpleNamespace(
+                    choices=[
+                        SimpleNamespace(
+                            delta=SimpleNamespace(
+                                content="``TOOL``",
+                                tool_calls=[
+                                    SimpleNamespace(
+                                        index=0,
+                                        id="call_trunc",
+                                        function=SimpleNamespace(
+                                            name="search_kb",
+                                            arguments='{"query": "cut off',
+                                        ),
+                                    )
+                                ],
+                            ),
+                            finish_reason="length",
+                            provider_specific_fields={"raw_finish_reason": "max_tokens"},
+                        )
+                    ],
+                    usage=None,
+                )
+                # Trailing gateway trailer sends finish_reason="stop" — must NOT overwrite truncation!
+                yield SimpleNamespace(
+                    choices=[
+                        SimpleNamespace(
+                            delta=SimpleNamespace(content="", tool_calls=None),
+                            finish_reason="stop",
+                            provider_specific_fields={},
+                        )
+                    ],
+                    usage={"prompt_tokens": 10, "completion_tokens": 100},
+                )
+
+            return _gen()
+
+    step = await run_labeled_step(
+        client=_TrailingStopClient(),
+        model="m",
+        messages=[{"role": "user", "content": "hi"}],
+        completion_kwargs={},
+        tool_schemas=[{"type": "function", "function": {"name": "search_kb"}}],
+        allowed_labels=("TOOL", "FINISH"),
+        final_labels=frozenset({"FINISH"}),
+        tool_label="TOOL",
+        stream=StreamBus(),
+        source="test",
+        stage="test",
+        iter_meta={},
+    )
+    assert step.finish_reason == "length"
+    assert step.raw_finish_reason == "max_tokens"
+    assert step.incomplete_tool_arguments is True
+
+    # Accumulator itself preserves truncation across trailers
+    acc = ToolCallAccumulator()
+    acc.observe_finish_reason("length", raw_finish_reason="max_tokens")
+    acc.observe_finish_reason("stop")
+    assert acc.finish_reason == "length"
+    assert acc.raw_finish_reason == "max_tokens"
+    assert acc.is_truncated is True
+
+
+# ---------------------------------------------------------------------------
+# 8. #3638 extract_json_object skips prose/LaTeX prefixes containing braces
+# ---------------------------------------------------------------------------
+
+
+def test_extract_json_object_skips_latex_and_prose_braces_before_payload() -> None:
+    sample_cn = '根据集合 {a, b} 与公式 \\frac{1}{2}，结果如下：{"score": 90, "passed": true}'
+    assert extract_json_object(sample_cn) == {"score": 90, "passed": True}
+
+    unclosed_brace_prefix = 'Note: set { "broken prose without closing quote... Final: {"ok": 1, "items": [1, 2]}'
+    assert extract_json_object(unclosed_brace_prefix) == {"ok": 1, "items": [1, 2]}
+
+    leading_array_prefix = 'Candidate scores [10, 20, 30, 40, 50, 60] -> verdict {"verdict": "correct"}'
+    assert extract_json_object(leading_array_prefix) == {"verdict": "correct"}
+
+    # Still refuses to fall back to JSON inside <think>
+    with pytest.raises(json.JSONDecodeError):
+        extract_json_object('<think>{"draft": 1}</think>Set {a, b} only, no JSON here')
+
+
+# ---------------------------------------------------------------------------
+# 9. #3548 Practice CSV quoting + #3393 Reused finished task key rotation
+# ---------------------------------------------------------------------------
+
+
+def test_practice_csv_import_handles_commas_quotes_and_embedded_newlines() -> None:
+    csv_payload = (
+        'question,question_type,correct_answer,explanation\r\n'
+        '"What is ""Newton\'s 2nd Law"", and what are its units?\nExplain briefly.",short_answer,'
+        '"F = m * a, measured in Newtons (N)","Force equals mass times acceleration; see Ch. 2, Sec. 1."\r\n'
+        '"Compare A, B, and C",short_answer,"A > B > C","Simple, clear, concise"\r\n'
+    ).encode("utf-8")
+    parsed = parse_rows(csv_payload, "physics_bank.csv")
+    assert len(parsed) == 2
+    _, first = parsed[0]
+    assert 'Newton\'s 2nd Law' in first["question"]
+    assert '"Newton\'s 2nd Law"' in first["question"]
+    assert "\nExplain briefly." in first["question"]
+    assert first["correct_answer"] == "F = m * a, measured in Newtons (N)"
+    assert first["explanation"] == "Force equals mass times acceleration; see Ch. 2, Sec. 1."
+
+
+def test_reusing_finished_task_key_issues_fresh_task_id_without_crosstalk() -> None:
+    manager = TaskIDManager()
+    manager._task_ids = {}
+    manager._task_metadata = {}
+
+    first_id = generate_fresh_task_id("kb_upload", "course-kb", task_manager=manager)
+    # While active ("running"), the same key stays idempotent
+    same_running_id = generate_fresh_task_id("kb_upload", "course-kb", task_manager=manager)
+    assert same_running_id == first_id
+
+    # Once completed/error/cancelled, reusing the same task key MUST issue a brand-new task ID
+    for terminal_status in ("completed", "error", "cancelled"):
+        prev_id = manager.get_task_id("course-kb")
+        assert prev_id is not None
+        manager.update_task_status(prev_id, terminal_status)
+        next_id = generate_fresh_task_id("kb_upload", "course-kb", task_manager=manager)
+        assert next_id != prev_id
+        assert manager.get_task_metadata(next_id)["status"] == "running"
+        # Old task metadata stays intact for audit/history
+        assert manager.get_task_metadata(prev_id)["status"] == terminal_status
+
+
+# ---------------------------------------------------------------------------
+# 10. Additional adversarial edge cases (rollback, streaming truncation, CSV security)
+# ---------------------------------------------------------------------------
+
+
+def test_course_zip_overwrite_rolls_back_on_mid_archive_failure(tmp_path: Path) -> None:
+    raw_dir = tmp_path / "raw"
+    chapter_dir = raw_dir / "Course101" / "Chapter01"
+    chapter_dir.mkdir(parents=True)
+    existing = chapter_dir / "01-intro.md"
+    existing.write_bytes(b"ORIGINAL_V1")
+
+    # First member overwrites existing file; second member triggers a bad CRC mid-stream.
+    bad_zip = tmp_path / "corrupt_reimport.zip"
+    with zipfile.ZipFile(bad_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("Course101/Chapter01/01-intro.md", b"OVERWRITTEN_V2")
+        zf.writestr("Course101/Chapter02/02-new.md", b"NEW_CHAPTER_CONTENT")
+
+    # Corrupt a byte inside the second entry's compressed payload to trigger BadZipFile mid-extraction
+    data = bytearray(bad_zip.read_bytes())
+    second_sig = data.rfind(b"PK\x03\x04")
+    assert second_sig > 0
+    payload_pos = second_sig + 30 + len("Course101/Chapter02/02-new.md")
+    data[payload_pos] ^= 0xFF
+    bad_zip.write_bytes(bytes(data))
+
+    with pytest.raises((zipfile.BadZipFile, Exception)):
+        extract_course_zip_safe(
+            bad_zip,
+            raw_dir,
+            allowed_extensions={".md"},
+            allow_overwrite=True,
+        )
+
+    # Transactional rollback: original file restored verbatim, new file & dir removed!
+    assert existing.read_bytes() == b"ORIGINAL_V1"
+    assert not (raw_dir / "Course101" / "Chapter02" / "02-new.md").exists()
+
+
+@pytest.mark.asyncio
+async def test_provider_openai_stream_preserves_truncated_tool_call_finish_reason() -> None:
+    truncated_call = SimpleNamespace(
+        id="tc_stream_1",
+        name="run_code",
+        arguments={},
+        raw_arguments='{"code": "print(1',
+        arguments_complete=False,
+    )
+    truncated_response = SimpleNamespace(
+        content="``TOOL``",
+        tool_calls=[truncated_call],
+        finish_reason="max_tokens",
+        reasoning_content="",
+        thinking_blocks=[],
+        provider_specific_fields={},
+        usage={"prompt_tokens": 5, "completion_tokens": 64},
+        reported_model="claude-3-7-sonnet",
+    )
+
+    class _StreamingProvider:
+        async def chat_stream(self, **_kwargs):
+            return truncated_response
+
+    stream_obj = _ProviderOpenAIStream(
+        provider=_StreamingProvider(),
+        messages=[{"role": "user", "content": "run"}],
+        tools=[{"type": "function", "function": {"name": "run_code"}}],
+        model="claude-3-7-sonnet",
+        max_tokens=64,
+        temperature=0.0,
+        reasoning_effort=None,
+        tool_choice="auto",
+        extra_kwargs={},
+    )
+    chunks = [chunk async for chunk in stream_obj]
+    terminal = [c for c in chunks if c.choices[0].finish_reason]
+    assert len(terminal) == 1
+    assert terminal[0].choices[0].finish_reason == "max_tokens"
+    assert terminal[0].choices[0].provider_specific_fields["raw_finish_reason"] == "max_tokens"
+    assert terminal[0].choices[0].provider_specific_fields["incomplete_tool_arguments"] is True
+    tool_chunks = [c for c in chunks if c.choices[0].delta.tool_calls]
+    assert tool_chunks[0].choices[0].delta.tool_calls[0].function.arguments == '{"code": "print(1'
+
+
+def test_practice_csv_semicolon_and_formula_injection_guard() -> None:
+    semi_csv = (
+        'question;correct_answer;explanation\n'
+        '"What is ""a;b""?";"x, y";"Notes with ; and ""quotes"""\n'
+    ).encode("utf-8")
+    parsed = parse_rows(semi_csv, "eu_questions.csv")
+    assert len(parsed) == 1
+    assert parsed[0][1]["question"] == 'What is "a;b"?'
+    assert parsed[0][1]["correct_answer"] == "x, y"
+
+    # Dangerous formula injection inside quoted cell must still be blocked
+    evil_csv = b'question,correct_answer\n"=CMD|\' /C calc\'!A0",42\n'
+    with pytest.raises(ValueError, match="formula"):
+        parse_rows(evil_csv, "evil.csv")
+
+
+def test_note_import_rejects_unsupported_and_empty_inputs() -> None:
+    with pytest.raises(NoteDocumentImportError) as unsupported:
+        parse_document_for_note(b"hello", "slides.pptx")
+    assert unsupported.value.code == "unsupported_format"
+
+    with pytest.raises(NoteDocumentImportError) as empty_md:
+        parse_document_for_note(b"   \n\t  ", "blank.md")
+    assert empty_md.value.code == "empty_document"
+

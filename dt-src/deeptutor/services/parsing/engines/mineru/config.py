@@ -28,6 +28,28 @@ MAX_PAGES_PER_PART_CEILING = 200
 DEFAULT_MAX_PAGES_PER_PART = 180
 
 
+_FALSE_STRINGS = frozenset({"0", "false", "no", "off", "n", ""})
+_TRUE_STRINGS = frozenset({"1", "true", "yes", "on", "y"})
+
+
+def _coerce_bool(value: object, *, default: bool) -> bool:
+    """Safely coerce persisted/env boolean values without treating ``"false"`` as True."""
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return bool(value)
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in _FALSE_STRINGS:
+            return False
+        if normalized in _TRUE_STRINGS:
+            return True
+        return default
+    return bool(value)
+
+
 class MinerUError(ParserError):
     """Raised when a MinerU parse fails (local CLI missing, cloud API error,
     misconfiguration). Carries a user-facing message; the capability layer
@@ -87,6 +109,19 @@ class MinerUConfig:
         object.__setattr__(
             self, "local_backend_override", os.environ.get("DEEPTUTOR_MINERU_BACKEND", "")
         )
+        object.__setattr__(self, "enable_formula", _coerce_bool(self.enable_formula, default=True))
+        object.__setattr__(self, "enable_table", _coerce_bool(self.enable_table, default=True))
+        object.__setattr__(self, "is_ocr", _coerce_bool(self.is_ocr, default=False))
+        object.__setattr__(
+            self,
+            "normalize_tiny_scans",
+            _coerce_bool(self.normalize_tiny_scans, default=False),
+        )
+        object.__setattr__(
+            self,
+            "allow_local_model_download",
+            _coerce_bool(self.allow_local_model_download, default=False),
+        )
         if self.max_pages_per_part > MAX_PAGES_PER_PART_CEILING:
             object.__setattr__(self, "max_pages_per_part", MAX_PAGES_PER_PART_CEILING)
         elif self.max_pages_per_part < 1:
@@ -128,11 +163,13 @@ def resolve_mineru_config() -> MinerUConfig:
         model_download_endpoint=str(settings.get("model_download_endpoint") or ""),
         model_version=str(settings.get("model_version") or "pipeline"),
         language=str(settings.get("language") or "auto"),
-        enable_formula=bool(settings.get("enable_formula", True)),
-        enable_table=bool(settings.get("enable_table", True)),
-        is_ocr=bool(settings.get("is_ocr", False)),
-        normalize_tiny_scans=bool(settings.get("normalize_tiny_scans", False)),
-        allow_local_model_download=bool(settings.get("allow_local_model_download", False)),
+        enable_formula=_coerce_bool(settings.get("enable_formula"), default=True),
+        enable_table=_coerce_bool(settings.get("enable_table"), default=True),
+        is_ocr=_coerce_bool(settings.get("is_ocr"), default=False),
+        normalize_tiny_scans=_coerce_bool(settings.get("normalize_tiny_scans"), default=False),
+        allow_local_model_download=_coerce_bool(
+            settings.get("allow_local_model_download"), default=False
+        ),
         max_pages_per_part=(
             DEFAULT_MAX_PAGES_PER_PART
             if settings.get("max_pages_per_part") is None

@@ -10,6 +10,7 @@ import {
   Cloud,
   Download,
   FileText,
+  FileUp,
   Image as ImageIcon,
   Layers,
   Loader2,
@@ -51,6 +52,14 @@ const WebDavSettings = dynamic(
   () =>
     import("@/features/settings/sections/mobile-sync/WebDavSettings").then(
       (mod) => mod.WebDavSettings,
+    ),
+  { ssr: false },
+);
+
+const NoteDocumentImportModal = dynamic(
+  () =>
+    import("@/components/notebook/NoteDocumentImportModal").then(
+      (mod) => mod.NoteDocumentImportModal,
     ),
   { ssr: false },
 );
@@ -267,6 +276,7 @@ export default function NotebookConsole({
   const [infographicOpen, setInfographicOpen] = useState(false);
   const [ankiExportOpen, setAnkiExportOpen] = useState(false);
   const [webdavOpen, setWebdavOpen] = useState(false);
+  const [importDocOpen, setImportDocOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<NotebookConsoleSection>(() =>
     normalizeSection(initialSection),
   );
@@ -749,6 +759,20 @@ export default function NotebookConsole({
                   className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                 >
                   <FileText size={15} />
+                </button>
+              </Tooltip>
+              <Tooltip label={t("wave2Docs.importNoteBtn")} side="top">
+                <button
+                  type="button"
+                  data-testid="notebook-import-doc-btn"
+                  onMouseEnter={() => {
+                    void import("@/components/notebook/NoteDocumentImportModal");
+                  }}
+                  onClick={() => setImportDocOpen(true)}
+                  aria-label={t("wave2Docs.importNoteBtn")}
+                  className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                >
+                  <FileUp size={15} aria-hidden="true" />
                 </button>
               </Tooltip>
               <Tooltip label={t("New notebook")} side="top">
@@ -1484,6 +1508,45 @@ export default function NotebookConsole({
         >
           <WebDavSettings />
         </Dialog>
+      ) : null}
+      {importDocOpen ? (
+        <NoteDocumentImportModal
+          open={importDocOpen}
+          notebooks={scopedNotebooks}
+          defaultNotebookId={selectedId}
+          onClose={() => setImportDocOpen(false)}
+          onImported={async (payload) => {
+            const { apiFetch, apiUrl } = await import("@/lib/api");
+            let notebookId = payload.notebookId;
+            if (!notebookId) {
+              const created = await createNotebook({
+                name: payload.title.slice(0, 48),
+              });
+              notebookId = created.id;
+            }
+            const res = await apiFetch(apiUrl("/api/notebooks/actions/add-record"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                notebook_ids: [notebookId],
+                record_type: "co_writer",
+                title: payload.title,
+                user_query: payload.sourceFilename,
+                output: payload.markdown,
+                metadata: {
+                  source_format: payload.sourceFormat,
+                  source_filename: payload.sourceFilename,
+                  editable: true,
+                },
+              }),
+            });
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}`);
+            }
+            notify(t("wave2Docs.importSuccess"), { tone: "success" });
+            await library.reload();
+          }}
+        />
       ) : null}
     </div>
   );

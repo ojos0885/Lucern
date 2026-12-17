@@ -123,6 +123,11 @@ export default function KbFilePreview({
   // Master-detail caps the inline pane height; fullscreen lets a tall PDF use
   // the whole window so you're not stuck reading half a page at a time.
   const [fullscreen, setFullscreen] = useState(false);
+  const [breadcrumbExpanded, setBreadcrumbExpanded] = useState(false);
+
+  useEffect(() => {
+    setBreadcrumbExpanded(false);
+  }, [source?.filename]);
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -241,10 +246,69 @@ export default function KbFilePreview({
           <HeaderIcon size={15} strokeWidth={1.6} className={spec.tint} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12.5px] font-medium text-[var(--foreground)]">
-            {source.filename}
-          </div>
-          <div className="truncate text-[10.5px] uppercase tracking-wide text-[var(--muted-foreground)]">
+          {(() => {
+            const segments = source.filename.split("/").filter(Boolean);
+            const collapsible = segments.length > 3;
+            const visibleSegments =
+              collapsible && !breadcrumbExpanded
+                ? [segments[0], "…", segments[segments.length - 2], segments[segments.length - 1]]
+                : segments;
+            return (
+              <nav
+                aria-label={source.filename}
+                data-testid="kb-path-breadcrumb"
+                className="flex min-w-0 flex-wrap items-center gap-1 text-xs font-medium text-[var(--foreground)]"
+              >
+                {visibleSegments.map((seg, idx) => {
+                  const isEllipsis = collapsible && !breadcrumbExpanded && idx === 1;
+                  const isLast = idx === visibleSegments.length - 1;
+                  return (
+                    <span key={`${seg}-${idx}`} className="inline-flex min-w-0 items-center gap-1">
+                      {idx > 0 && (
+                        <span aria-hidden="true" className="text-[var(--muted-foreground)]">
+                          /
+                        </span>
+                      )}
+                      {isEllipsis ? (
+                        <button
+                          type="button"
+                          data-testid="kb-breadcrumb-expand-btn"
+                          aria-label={t("wave2Docs.breadcrumbExpand", {
+                            count: segments.length,
+                          })}
+                          onClick={() => setBreadcrumbExpanded(true)}
+                          className="rounded px-1 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                        >
+                          …
+                        </button>
+                      ) : (
+                        <span
+                          className={
+                            isLast
+                              ? "truncate text-[var(--foreground)]"
+                              : "truncate text-[var(--muted-foreground)]"
+                          }
+                        >
+                          {seg}
+                        </span>
+                      )}
+                    </span>
+                  );
+                })}
+                {collapsible && breadcrumbExpanded && (
+                  <button
+                    type="button"
+                    data-testid="kb-breadcrumb-collapse-btn"
+                    onClick={() => setBreadcrumbExpanded(false)}
+                    className="ml-1 rounded px-1 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  >
+                    {t("wave2Docs.breadcrumbCollapse")}
+                  </button>
+                )}
+              </nav>
+            );
+          })()}
+          <div className="truncate text-xs uppercase tracking-wide text-[var(--muted-foreground)]">
             {sizeLabel ? `${spec.label} · ${sizeLabel}` : spec.label}
           </div>
         </div>

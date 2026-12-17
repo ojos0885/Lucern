@@ -331,6 +331,8 @@ async def _resolve_pending_choice(
     ``ask_user`` event. The expected answer is normalised to a stable label
     when it resolves, else left as registered.
     """
+    from deeptutor.capabilities.mastery.choices import resolve_option_by_statement
+
     options = pending.choice_map
     if not has_option_bodies(options):
         try:
@@ -342,7 +344,12 @@ async def _resolve_pending_choice(
         except Exception:
             logger.warning("Failed to recover legacy mastery choice options", exc_info=True)
             options = {}
-    return options, resolve_answer(pending.expected_answer, options) or pending.expected_answer
+    resolved_expected = (
+        resolve_answer(pending.expected_answer, options)
+        or resolve_option_by_statement(pending.expected_answer, options)
+        or pending.expected_answer
+    )
+    return options, resolved_expected
 
 
 def _source_material_id(path_id: str, evidence: dict | None = None) -> str:
@@ -1912,29 +1919,34 @@ class MasteryGradeTool(BaseTool):
             and pending.question_type == "choice"
             and (interaction is None or interaction.status != InteractionStatus.GRADED)
         ):
+            from deeptutor.capabilities.mastery.choices import evaluate_choice_selection
+
             choice_options, expected_answer = await _resolve_pending_choice(
                 pending, _resolve_turn_id(kwargs)
             )
-            answer_for_grading = resolve_choice_submission(answer, choice_options)
-            if not answer_for_grading:
+            evaluation = evaluate_choice_selection(answer, expected_answer, choice_options)
+            if evaluation.expected_label:
+                expected_answer = evaluation.expected_label
+            if evaluation.selected_label and not evaluation.requires_semantic_judge:
+                answer_for_grading = evaluation.answer_for_grading
+            elif evaluation.requires_semantic_judge and evaluation.selected_label:
+                # Reference answer has no explicit option letter (or statement conflicted):
+                # pass the learner's selected statement text to the semantic/AI judge.
+                answer_for_grading = evaluation.answer_for_grading
+            else:
                 from deeptutor.learning.pending import can_semantically_judge_choice
 
-                expected_resolved = (
-                    resolve_choice_submission(expected_answer, choice_options)
-                    if choice_options
-                    else ""
-                )
                 if has_option_bodies(choice_options) and not (
                     can_semantically_judge_choice(answer, choice_options)
-                    or (choice_options and not expected_resolved)
+                    or (choice_options and not evaluation.expected_label)
                 ):
                     # Grading is a permanent, deterministic record. An answer
                     # we cannot map onto an option and cannot semantically judge
                     # (empty, clarifying question, ambiguous labels) stays ungraded.
                     return _unreadable_choice_result(answer, choice_options)
-                # Declarative prose answer or unresolved key: pass raw reply to
-                # semantic judging instead of short-circuiting to ungraded.
-                answer_for_grading = answer
+                # Declarative prose answer or unresolved key: pass raw/selected
+                # statement to semantic judging instead of short-circuiting to ungraded.
+                answer_for_grading = evaluation.answer_for_grading or answer
         from deeptutor.learning.service import MasteryInteractionError
 
         try:

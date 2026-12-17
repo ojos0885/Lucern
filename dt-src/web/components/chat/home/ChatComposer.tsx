@@ -54,8 +54,8 @@ import {
   X,
 } from "lucide-react";
 import {
-  ATTACHMENT_ACCEPT,
-} from "@/lib/doc-attachments";
+  CHAT_ATTACHMENT_ACCEPT,
+} from "@/features/chat/controllers/pending-attachments";
 import type { CognitiveLensId, PedagogyTurnClientConfig } from "@/features/pedagogy/model/types";
 import { useTranslation } from "react-i18next";
 
@@ -197,6 +197,10 @@ interface PendingAttachment {
   size?: number;
   mimeType?: string;
   text?: string;
+  quoteMeta?: {
+    sourceMessageId?: string;
+    sourceRole?: "assistant" | "user";
+  };
 }
 
 interface KnowledgeBase {
@@ -1158,6 +1162,30 @@ function ChatComposer({
         ? onSend(content, { pedagogyTurn: { cognitive_lens: activeLens } })
         : onSend(content);
       if (sendResult === false) return false;
+      const restoreFailedDraft = () => {
+        if (!content) return;
+        const currentText = inputHandleRef.current?.getValue() ?? "";
+        if (!currentText) {
+          inputHandleRef.current?.setValue(content);
+          draftTextRef.current = content;
+          setHasContent(Boolean(content.trim()));
+          draftSignal?.set(Boolean(content.trim()));
+          if (activeLens) setPendingLens(activeLens);
+        }
+      };
+      if (
+        sendResult &&
+        typeof (sendResult as Promise<unknown>).then === "function"
+      ) {
+        void (sendResult as Promise<unknown>).then(
+          (resolved) => {
+            if (resolved === false) restoreFailedDraft();
+          },
+          () => {
+            restoreFailedDraft();
+          },
+        );
+      }
       if (activeLens) setPendingLens(null);
       // The turn runtime owns rejected/failed submissions. Clear only the
       // hydrated composer draft, after any older autosave finishes.
@@ -1783,7 +1811,7 @@ function ChatComposer({
             ref={fileInputRef}
             type="file"
             multiple
-            accept={ATTACHMENT_ACCEPT}
+            accept={CHAT_ATTACHMENT_ACCEPT}
             onChange={handleFileInputChange}
             className="hidden"
             aria-hidden="true"
@@ -1819,6 +1847,11 @@ function ChatComposer({
               <QuotedPassage
                 key={`quote-${index}`}
                 quote={quoteText(file)}
+                sourceLabel={
+                  file.quoteMeta || file.filename.startsWith("quote-reply-")
+                    ? t("chatQuote.replyingTo")
+                    : undefined
+                }
                 onRemove={() => onRemoveAttachment(index)}
               />
             ) : null,

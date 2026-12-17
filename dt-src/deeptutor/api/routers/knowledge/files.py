@@ -1039,6 +1039,10 @@ async def upload_files(
         None,
         description="Require image analysis with the pinned VLM; false skips images, omitted follows the pinned policy.",
     ),
+    replace_existing: bool = Form(
+        False,
+        description="Allow course .zip re-imports to safely overwrite existing files at the same path.",
+    ),
 ):
     """Upload files to a knowledge base and process them in background.
 
@@ -1102,12 +1106,14 @@ async def upload_files(
         _validate_upload_batch(files, allowed_extensions=upload_extensions, rel_paths=rel_paths)
         writers.enter_context(lifecycle.writer(kb_path, epoch))
         raw_dir.mkdir(exist_ok=True)
+        allow_replace = replace_existing if isinstance(replace_existing, bool) else False
         uploaded_files, uploaded_file_paths = await _save_uploaded_files_off_loop(
             files,
             raw_dir,
             allowed_extensions=upload_extensions,
             rel_paths=rel_paths,
             dest_subdir=_sanitize_rel_subdir(dest_subdir),
+            replace_existing=allow_replace,
         )
         lifecycle.assert_current(kb_path, epoch)
         task_id = _build_unique_task_id("kb_upload", kb_name)
@@ -1306,7 +1312,7 @@ async def _create_knowledge_base_owned(
         _enforce_provider_formats(rag_provider, files)
         allowed_extensions = FileTypeRouter.accepted_upload_extensions()
         if allowed_extensions:
-            allowed_extensions = allowed_extensions | FileTypeRouter.MARGINNOTE_ARCHIVES
+            allowed_extensions = allowed_extensions | {".zip"} | FileTypeRouter.MARGINNOTE_ARCHIVES
         _validate_upload_batch(files, allowed_extensions=allowed_extensions, rel_paths=rel_paths)
 
         kb_path = Path(kb_base_dir) / name
