@@ -28,7 +28,7 @@ from deeptutor.services.voice import (
     transcribe_audio,
 )
 from deeptutor.services.voice.audio import _parse_pcm_content_type, _pcm16_to_wav
-from deeptutor.services.voice.base import VoiceProviderTimeout
+from deeptutor.services.voice.base import VoiceProviderHTTPError, VoiceProviderTimeout
 from deeptutor.services.voice.config import validate_loopback_tts_url
 from deeptutor.services.voice.local_packs import (
     DEFAULT_VOICE_PACK_ID,
@@ -785,6 +785,225 @@ async def text_to_speech(payload: TTSRequest) -> Response:
             "Cache-Control": "no-store",
             "X-Lucern-TTS-Tier": tts_tier,
         },
+    )
+
+
+def _resolve_tts_provider_name(text_hint: str = "") -> str:
+    try:
+        from deeptutor.services.config.provider_runtime import resolve_tts_runtime_config
+
+        cfg = resolve_tts_runtime_config(allow_offline_fallback=True, text_hint=text_hint)
+        provider_name = str(getattr(cfg, "provider_name", "") or "").strip()
+        if provider_name:
+            return provider_name
+    except Exception:
+        pass
+    return _resolve_tts_tier(text_hint)
+
+
+class CueTTSRequest(BaseModel):
+    """Single-cue low-latency TTS request body."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cue_id: str = Field(..., min_length=1, max_length=128)
+    text: str = Field(..., min_length=1, max_length=4_000)
+    language: str | None = None
+    pace_mode: Literal["fast_45s", "standard", "socratic"] = "standard"
+    voice: str | None = None
+    format: str | None = None
+    block_id: str | None = None
+
+
+class CueTimelineItemInput(BaseModel):
+    """One semantic narration cue submitted for measured timeline reconciliation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cue_id: str = Field(..., min_length=1, max_length=128)
+    block_id: str = Field(default="", max_length=128)
+    text: str = Field(..., min_length=1, max_length=4_000)
+    start_ms: int = Field(default=0, ge=0)
+    end_ms: int = Field(default=0, ge=0)
+    measured_duration_ms: int | None = Field(default=None, ge=0)
+
+
+class CueTimelineRequest(BaseModel):
+    """Batch cue timeline measurement & reconciliation request body."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cues: list[CueTimelineItemInput] = Field(..., min_length=1, max_length=64)
+    language: str | None = None
+    pace_mode: Literal["fast_45s", "standard", "socratic"] = "standard"
+    voice: str | None = None
+    format: str | None = None
+    synthesize_missing: bool = True
+    include_audio_base64: bool = False
+    data_saver_mode: bool = False
+    max_concurrency: int = Field(default=3, ge=1, le=6)
+
+
+class ReconciledCueTimelineItem(BaseModel):
+    """Reconciled cue timing entry returned by ``POST /tts/cues/timeline``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cue_id: str
+    block_id: str
+    text: str
+    estimated_start_ms: int
+    estimated_end_ms: int
+    actual_start_ms: int
+    actual_end_ms: int
+    actual_duration_ms: int
+    pause_after_ms: int
+    measured: bool
+    duration_source: str
+    provider: str | None = None
+    audio_base64: str | None = None
+    content_type: str | None = None
+    degraded: bool = False
+    error_code: str | None = None
+
+
+class CueTimelineResponse(BaseModel):
+    """Measured cue timeline response with residual drift diagnostics."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pace_mode: Literal["fast_45s", "standard", "socratic"]
+    total_duration_ms: int
+    max_drift_ms: float
+    pre_reconcile_drift_ms: float
+    degraded: bool = False
+    degraded_reason: str | None = None
+    tts_tier: str
+    cues: list[ReconciledCueTimelineItem]
+
+
+@router.post("/tts/cue", response_class=WireResponse, responses=media_response("audio/*"))
+async def text_to_speech_cue(payload: CueTTSRequest) -> Response:
+    """Synthesize a single narration cue and return measured millisecond duration headers."""
+    from deeptutor.services.voice.cue_timeline import (
+        sanitize_header_value,
+        synthesize_cue_audio,
+    )
+
+    clean_cue_id = sanitize_header_value(payload.cue_id)
+    if not clean_cue_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="cue_id must not be empty."
+        )
+    clean_text = str(payload.text or "").strip()
+    if not clean_text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cue text must not be empty."
+        )
+
+    tts_tier = await asyncio.to_thread(_resolve_tts_tier, clean_text)
+    try:
+        if not await asyncio.to_thread(_active_tts_is_local, clean_text):
+            await asyncio.to_thread(_reserve_learner_voice_call)
+        result = await synthesize_cue_audio(
+            clean_cue_id,
+            clean_text,
+            language=payload.language,
+            pace_mode=payload.pace_mode,
+            voice=payload.voice,
+            response_format=payload.format,
+            include_base64=False,
+            synthesizer=synthesize_speech,
+            provider_resolver=_resolve_tts_provider_name,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except VoiceProviderTimeout as exc:
+        raise HTTPException(status_code=status.HTTP_504_GATEWAY_TIMEOUT, detail=str(exc)) from exc
+    except VoiceProviderHTTPError as exc:
+        if exc.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
+            ) from exc
+        logger.warning("Cue TTS provider HTTP error: %s", exc)
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    except VoiceProviderError as exc:
+        logger.warning("Cue TTS provider error: %s", exc)
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+
+    return Response(
+        content=result.audio_bytes,
+        media_type=result.content_type,
+        headers={
+            "Cache-Control": "no-store",
+            "X-Lucern-Cue-Id": sanitize_header_value(result.cue_id),
+            "X-Lucern-Cue-Duration-Ms": str(result.actual_duration_ms),
+            "X-Lucern-Duration-Source": result.duration_source,
+            "X-Lucern-Provider": sanitize_header_value(result.provider or tts_tier),
+            "X-Lucern-TTS-Tier": tts_tier,
+            "X-Lucern-Pace-Mode": result.pace_mode,
+            "Access-Control-Expose-Headers": (
+                "X-Lucern-Cue-Duration-Ms, X-Lucern-Cue-Id, X-Lucern-Provider, "
+                "X-Lucern-TTS-Tier, X-Lucern-Pace-Mode, X-Lucern-Duration-Source"
+            ),
+        },
+    )
+
+
+@router.post("/tts/cues/timeline", response_model=CueTimelineResponse)
+async def text_to_speech_cues_timeline(payload: CueTimelineRequest) -> CueTimelineResponse:
+    """Measure/verify multi-cue audio durations (Cue-0 prioritized) and reconcile exact intervals."""
+    from deeptutor.services.voice.cue_timeline import synthesize_cue_timeline
+
+    tts_tier = await asyncio.to_thread(_resolve_tts_tier, payload.cues[0].text)
+
+    async def _quota_guard(cue_text: str) -> None:
+        if not await asyncio.to_thread(_active_tts_is_local, cue_text):
+            await asyncio.to_thread(_reserve_learner_voice_call)
+
+    batch = await synthesize_cue_timeline(
+        payload.cues,
+        language=payload.language,
+        pace_mode=payload.pace_mode,
+        voice=payload.voice,
+        response_format=payload.format,
+        synthesize_missing=payload.synthesize_missing,
+        include_audio_base64=payload.include_audio_base64,
+        data_saver_mode=payload.data_saver_mode,
+        max_concurrency=payload.max_concurrency,
+        synthesizer=synthesize_speech,
+        quota_guard=_quota_guard,
+        provider_resolver=_resolve_tts_provider_name,
+    )
+    return CueTimelineResponse(
+        pace_mode=batch.pace_mode,
+        total_duration_ms=batch.total_duration_ms,
+        max_drift_ms=batch.max_drift_ms,
+        pre_reconcile_drift_ms=batch.pre_reconcile_drift_ms,
+        degraded=batch.degraded,
+        degraded_reason=batch.degraded_reason,
+        tts_tier=tts_tier,
+        cues=[
+            ReconciledCueTimelineItem(
+                cue_id=item.timing.cue_id,
+                block_id=item.timing.block_id,
+                text=item.timing.text,
+                estimated_start_ms=item.timing.estimated_start_ms,
+                estimated_end_ms=item.timing.estimated_end_ms,
+                actual_start_ms=item.timing.actual_start_ms,
+                actual_end_ms=item.timing.actual_end_ms,
+                actual_duration_ms=item.timing.actual_duration_ms,
+                pause_after_ms=item.timing.pause_after_ms,
+                measured=item.timing.measured,
+                duration_source=item.duration_source,
+                provider=item.provider,
+                audio_base64=item.audio_base64,
+                content_type=item.content_type,
+                degraded=item.degraded,
+                error_code=item.error_code,
+            )
+            for item in batch.items
+        ],
     )
 
 
