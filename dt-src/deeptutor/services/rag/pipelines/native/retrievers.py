@@ -6,6 +6,7 @@ from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError as Futur
 from contextlib import closing
 from contextvars import copy_context
 from dataclasses import dataclass, field
+from enum import Enum
 from hashlib import sha256
 import json, logging, os, sqlite3, stat as stat_mode, threading, time, uuid
 from pathlib import Path
@@ -19,7 +20,7 @@ from deeptutor.services.embedding.adapters.base import EmbeddingProviderError
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.rag import fts_tokens
 from deeptutor.services.rag.chunk_types import (
-    BaseNode, BaseRetriever, Document, FUSION_MODES, MetadataMode, NativeSentenceSplitter,
+    BaseNode, BaseRetriever, Document, FUSION_MODES, ImageNode, MetadataMode, NativeSentenceSplitter,
     NodeWithScore, QueryBundle, Settings, doc_to_json, json_to_doc, reciprocal_rank_fuse,
 )
 from deeptutor.services.rag.doc_fts import DocumentFtsIndex
@@ -453,9 +454,11 @@ def stored_nodes(path):
 
 
 class FtsNodeRetriever(BaseRetriever):
-    def __init__(self, index, top_k, state, temporary=None):
+    def __init__(self, index, top_k, state, temporary=None, *, owns_temporary: bool = True):
         super().__init__()
-        self.index, self.similarity_top_k, self.sidecar_state, self._temporary = index, top_k, state, temporary
+        self.index, self.similarity_top_k, self.sidecar_state = index, top_k, state
+        self._temporary = temporary
+        self._owns_temporary = bool(owns_temporary)
 
     def retrieve_scoped(self, query, *, document_keys=None, page_window=None):
         with closing(self.index._connect()) as con:
@@ -478,14 +481,76 @@ class FtsNodeRetriever(BaseRetriever):
                     results.append(NodeWithScore(node=json_to_doc(payload), score=hit.score))
             return results
 
+    def close(self) -> None:
+        if self._temporary is not None:
+            if self._owns_temporary:
+                try:
+                    self._temporary.cleanup()
+                except OSError:
+                    pass
+            self._temporary = None
+
     def _retrieve(self, query_bundle):
         return self.retrieve_scoped(query_bundle.query_str)
+
+
+def _sidecar_node_metadata_payload(node: BaseNode) -> dict[str, Any]:
+    """Serialize node metadata for FTS sidecar without mutating *node* or copying embeddings/body text.
+
+    Constructs the compact metadata record directly for :class:`BaseNode` instances
+    so concurrent readers never observe mutated ``node.embedding`` and neither dense
+    embeddings nor ``metadata`` dicts are deep-copied into temporary RAM.
+    """
+    if isinstance(node, BaseNode):
+        data: dict[str, Any] = {
+            "id_": node.id_,
+            "metadata": node.metadata,
+            "excluded_embed_metadata_keys": node.excluded_embed_metadata_keys,
+            "excluded_llm_metadata_keys": node.excluded_llm_metadata_keys,
+            "relationships": {
+                (k.value if isinstance(k, Enum) else str(k)): v.to_dict()
+                for k, v in node.relationships.items()
+            },
+            "metadata_template": node.metadata_template,
+            "metadata_separator": node.metadata_separator,
+            "mimetype": node.mimetype,
+            "start_char_idx": node.start_char_idx,
+            "end_char_idx": node.end_char_idx,
+            "text_template": node.text_template,
+            "class_name": node.class_name(),
+        }
+        if isinstance(node, ImageNode):
+            data.update(
+                {
+                    "image": node.image,
+                    "image_path": node.image_path,
+                    "image_url": node.image_url,
+                    "image_mimetype": node.image_mimetype,
+                }
+            )
+        return {"__data__": data, "__type__": node.get_type()}
+
+    payload = doc_to_json(node)
+    data = payload.get("__data__")
+    if isinstance(data, dict):
+        data.pop("text", None)
+        data.pop("embedding", None)
+        data.pop("text_embedding", None)
+        text_resource = data.get("text_resource")
+        if isinstance(text_resource, dict):
+            text_resource.pop("text", None)
+            text_resource.pop("embeddings", None)
+    return payload
 
 
 def _project(index, nodes, fingerprint, force):
     from .storage import _restore_lexical_pdf_locator
 
     with closing(index._connect()) as con, con:
+        # Cap SQLite page cache (~4 MiB) and spill FTS5 merge temp files to disk
+        # to keep peak memory bounded when rebuilding large KB sidecars.
+        con.execute("PRAGMA cache_size = -4096")
+        con.execute("PRAGMA temp_store = FILE")
         con.executescript(_COMPAT_SCHEMA)
         con.execute("BEGIN IMMEDIATE")
         row = con.execute("SELECT fingerprint FROM legacy_fts_version WHERE id=1").fetchone()
@@ -503,9 +568,8 @@ def _project(index, nodes, fingerprint, force):
             locator = meta["page"] if meta.get("content_type") == "source_visual" and type(meta.get("page")) is int else physical_page(meta)
             cur = con.execute("INSERT INTO fts_chunk_locators(chunk_id,doc_id,locator) VALUES(?,?,?)", (node.node_id, doc, locator or 0))
             con.execute("INSERT INTO doc_chunks_fts(rowid,body,search_tokens) VALUES(?,?,?)", (cur.lastrowid, node.get_content(MetadataMode.NONE), " ".join(encode_fts_tokens(node.get_content(MetadataMode.EMBED)))))
-            payload = doc_to_json(node)
-            payload["__data__"].pop("text", None)
-            con.execute("INSERT INTO legacy_node_metadata VALUES(?,?)", (node.node_id, json.dumps(payload, ensure_ascii=False)))
+            payload = _sidecar_node_metadata_payload(node)
+            con.execute("INSERT INTO legacy_node_metadata VALUES(?,?)", (node.node_id, json.dumps(payload, ensure_ascii=False, separators=(",", ":"))))
         con.execute("INSERT OR REPLACE INTO legacy_fts_version VALUES(1,?)", (fingerprint,))
         return "rebuilt"
 
@@ -525,7 +589,7 @@ def open_node_retriever(storage_dir, *, top_k, nodes=None, force=False):
             continue
         if stat_mode.S_ISLNK(attrs.st_mode) or (getattr(attrs, "st_file_attributes", 0) & stat_mode.FILE_ATTRIBUTE_REPARSE_POINT):
             raise ValueError("Invalid lexical index location")
-    if nodes is None and not force and stat is not None and target.is_file():
+    if not force and stat is not None and target.is_file():
         try:
             ro_index = DocumentFtsIndex(target, read_only=True)
             with closing(ro_index._connect()) as con:
@@ -545,14 +609,14 @@ def open_node_retriever(storage_dir, *, top_k, nodes=None, force=False):
                     cur = con.execute("SELECT 1 FROM legacy_fts_version WHERE id=1 AND fingerprint=?", (fingerprint,)).fetchone()
             if cur:
                 return FtsNodeRetriever(index, top_k, "loaded"), fingerprint
-        temporary = TemporaryDirectory(prefix="deeptutor-fts-")
+        temporary = TemporaryDirectory(prefix="deeptutor-fts-", ignore_cleanup_errors=True)
         index = DocumentFtsIndex(Path(temporary.name) / "doc_fts.sqlite3")
         _project(index, node_source, fingerprint, False)
         state = "temporary_sqlite"
     except sqlite3.DatabaseError as exc:
         if getattr(exc, "sqlite_errorcode", None) not in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB):
             raise
-        temporary = TemporaryDirectory(prefix="deeptutor-fts-recovery-")
+        temporary = TemporaryDirectory(prefix="deeptutor-fts-recovery-", ignore_cleanup_errors=True)
         index = DocumentFtsIndex(Path(temporary.name) / "doc_fts.sqlite3")
         _project(index, node_source, fingerprint, False)
         state = "temporary_sqlite"
@@ -562,11 +626,17 @@ def open_node_retriever(storage_dir, *, top_k, nodes=None, force=False):
 class LexicalBM25Retriever(FtsNodeRetriever):
     def __init__(self, nodes, *, top_k, engine=None):
         if engine is None:
-            owner = TemporaryDirectory(prefix="deeptutor-scoped-fts-")
+            owner = TemporaryDirectory(prefix="deeptutor-scoped-fts-", ignore_cleanup_errors=True)
             ret, _ = open_node_retriever(Path(owner.name), top_k=top_k, nodes=lambda: iter(nodes))
-            super().__init__(ret.index, top_k, ret.sidecar_state, owner)
+            super().__init__(ret.index, top_k, ret.sidecar_state, owner, owns_temporary=True)
         else:
-            super().__init__(engine.index, top_k, engine.sidecar_state, engine._temporary)
+            super().__init__(
+                engine.index,
+                top_k,
+                engine.sidecar_state,
+                engine._temporary,
+                owns_temporary=False,
+            )
 
     @property
     def engine(self):
@@ -984,13 +1054,24 @@ def _scoped_index(index: Any, document_keys: tuple[str, ...] | None, visual_reco
     data = getattr(getattr(getattr(index, "vector_store", None), "data", None), "embedding_dict", None)
     if not isinstance(data, dict):
         raise ValueError("This vector backend cannot enforce selected-document retrieval scope.")
-    nodes = []
+    # Share read-only node & embedding references instead of deep-copying every
+    # node and duplicating float embedding lists into a brand-new vector store.
+    scoped_docstore = NativeDocumentStore()
+    scoped_embeddings: dict[str, list[float]] = {}
     for node in documents.values():
-        if node.node_id in selected_ids and node.node_id in data:
-            c = node.model_copy(deep=True)
-            c.embedding = data[node.node_id]
-            nodes.append(c)
-    return NativeVectorIndex(nodes=nodes, embed_model=getattr(index, "_embed_model", None)) if nodes else None
+        nid = node.node_id
+        if nid in selected_ids and nid in data:
+            scoped_docstore._docs[nid] = node
+            scoped_embeddings[nid] = data[nid]
+    if not scoped_embeddings:
+        return None
+    scoped_vstore = NativeVectorStore()
+    scoped_vstore.data.embedding_dict = scoped_embeddings
+    return NativeVectorIndex(
+        nodes=None,
+        embed_model=getattr(index, "_embed_model", None),
+        storage_context=NativeStorageContext(docstore=scoped_docstore, vector_store=scoped_vstore),
+    )
 
 
 def _scoped_corpus(index: Any, document_keys: tuple[str, ...] | None, lexical_class: Any, visual_records=None, *, page_window: tuple[int, int] | None = None, raw_root: Path | None = None):
@@ -1033,7 +1114,8 @@ def retrieve_scoped_nodes(index: Any, query: str, document_keys: list[str] | Non
     vector = _capture(traced(index.as_retriever(similarity_top_k=vector_count), "vector"), channels, channel_kind="vector")
     if bm25_cls is not None and (config is None or config.profile == HYBRID_PROFILE):
         lexical_count = min(config.candidate_top_k(count, config.bm25_top_k_multiplier), len(nodes)) if config else count
-        lexical = _capture(traced(bm25_cls(list(nodes), top_k=lexical_count, engine=engine), "lexical"), channels, channel_kind="lexical")
+        lexical_nodes = () if (bm25_cls is LexicalBM25Retriever and engine is not None) else list(nodes)
+        lexical = _capture(traced(bm25_cls(lexical_nodes, top_k=lexical_count, engine=engine), "lexical"), channels, channel_kind="lexical")
         fusion_cls = _ConcurrentRRFQueryFusionRetriever if QueryFusionRetriever is _DEFAULT_QUERY_FUSION_CLS else QueryFusionRetriever
         retriever = fusion_cls([vector, _MatchedOnlyRetriever(lexical)], mode=FUSION_MODES.RECIPROCAL_RANK, similarity_top_k=count, num_queries=1, use_async=False)
     else:

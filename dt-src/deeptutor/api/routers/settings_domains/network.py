@@ -22,6 +22,8 @@ class NetworkSettingsUpdate(BaseModel):
     frontend_port: int = Field(ge=1, le=65535)
     public_api_base: str = ""
     cors_origins: list[str] = Field(default_factory=list)
+    ssrf_allow_proxy_fake_ip: bool | None = None
+    ssrf_lan_whitelist: list[str] | None = None
 
 
 def _api_base_source(system: dict[str, Any]) -> str:
@@ -56,6 +58,8 @@ def _network_settings_payload() -> dict[str, Any]:
             "cors_origins": normalize_origins(
                 [file_system["cors_origin"], file_system["cors_origins"]]
             ),
+            "ssrf_allow_proxy_fake_ip": bool(file_system["ssrf_allow_proxy_fake_ip"]),
+            "ssrf_lan_whitelist": list(file_system["ssrf_lan_whitelist"]),
         },
         "effective": {
             "backend_url": backend_url,
@@ -65,6 +69,8 @@ def _network_settings_payload() -> dict[str, Any]:
             "cors_mode": "explicit" if auth_enabled else "permissive",
             "cors_origins": cors_origins,
             "allow_remote_http_origins": not auth_enabled,
+            "ssrf_allow_proxy_fake_ip": bool(effective_system["ssrf_allow_proxy_fake_ip"]),
+            "ssrf_lan_whitelist": list(effective_system["ssrf_lan_whitelist"]),
         },
         "auth": {
             "enabled": auth_enabled,
@@ -161,9 +167,23 @@ async def change_gateway(payload: GatewayChange):
 )
 async def update_network_settings(payload: NetworkSettingsUpdate):
     def _update_sync():
+        from deeptutor.utils.net_guard import validate_lan_whitelist
+
         common._require_settings_admin()
         service = common.get_runtime_settings_service()
         current = service.load_system(include_process_overrides=False)
+        next_allow_fake_ip = (
+            bool(payload.ssrf_allow_proxy_fake_ip)
+            if payload.ssrf_allow_proxy_fake_ip is not None
+            else bool(current.get("ssrf_allow_proxy_fake_ip", False))
+        )
+        if payload.ssrf_lan_whitelist is not None:
+            try:
+                next_lan_whitelist = validate_lan_whitelist(payload.ssrf_lan_whitelist)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from None
+        else:
+            next_lan_whitelist = list(current.get("ssrf_lan_whitelist") or [])
         service.save_system(
             {
                 **current,
@@ -172,6 +192,8 @@ async def update_network_settings(payload: NetworkSettingsUpdate):
                 "next_public_api_base_external": payload.public_api_base.strip(),
                 "cors_origin": "",
                 "cors_origins": normalize_origins(payload.cors_origins),
+                "ssrf_allow_proxy_fake_ip": next_allow_fake_ip,
+                "ssrf_lan_whitelist": next_lan_whitelist,
             }
         )
         return _network_settings_payload()

@@ -12,6 +12,8 @@ import httpx
 from deeptutor.utils.net_guard import (
     _extract_embedded_wildcard_ip,
     _is_forbidden_ip,
+    get_ssrf_policy,
+    is_hard_blocked_metadata_ip,
     validate_outbound_url,
 )
 
@@ -47,11 +49,15 @@ def origin(url: str | httpx.URL) -> tuple[str, str, int]:
 def validate_destination(url, private_origin=None):
     try:
         scheme, host, port = origin(url)
+        policy = get_ssrf_policy()
         private = bool(private_origin) and (scheme, host, port) == origin(private_origin)
         if private and host != "localhost":
             try:
                 ip = ipaddress.ip_address(host)
-                private = ip.is_loopback or any(ip in net for net in _PRIVATE_NETS)
+                if is_hard_blocked_metadata_ip(ip):
+                    private = False
+                else:
+                    private = ip.is_loopback or any(ip in net for net in _PRIVATE_NETS)
             except ValueError:
                 private = False
         if host != "localhost" or not private:
@@ -59,6 +65,10 @@ def validate_destination(url, private_origin=None):
                 str(url),
                 allowed_schemes=("http", "https"),
                 allow_private=private,
+                # Literal 198.18.x.x is never a valid pinned destination unless explicitly
+                # enabled via policy AND never when only DNS Fake-IP is requested.
+                allow_fake_ip=False,
+                lan_whitelist=policy.lan_whitelist,
                 resolve_dns=False,
             )
         return host, port, private
@@ -66,8 +76,9 @@ def validate_destination(url, private_origin=None):
         raise DestinationRejected("The requested HTTP destination is not allowed.") from exc
 
 
-def resolve_addresses(url, private_origin=None, *, allow_fake_ip_dns: bool = False):
+def resolve_addresses(url, private_origin=None, *, allow_fake_ip_dns: bool | None = None):
     host, port, private = validate_destination(url, private_origin)
+    policy = get_ssrf_policy()
     resolved_via_dns = False
     try:
         try:
@@ -83,13 +94,21 @@ def resolve_addresses(url, private_origin=None, *, allow_fake_ip_dns: bool = Fal
     if not addresses:
         raise DestinationRejected("The destination has no verifiable address.")
     is_wildcard, embedded_ip = _extract_embedded_wildcard_ip(host)
+    policy_fake_ip = policy.allow_proxy_fake_ip if allow_fake_ip_dns is None else bool(allow_fake_ip_dns)
     effective_fake_ip = bool(
-        allow_fake_ip_dns and resolved_via_dns and not (is_wildcard and embedded_ip is None)
+        policy_fake_ip and resolved_via_dns and not (is_wildcard and embedded_ip is None)
     )
     for address in addresses:
         ip = getattr(address, "ipv4_mapped", None) or address
+        if is_hard_blocked_metadata_ip(ip):
+            raise DestinationRejected("The destination is outside the allowed network.")
         private_allowed = private and (ip.is_loopback or any(ip in net for net in _PRIVATE_NETS))
-        if _is_forbidden_ip(ip, allow_private=private_allowed, allow_fake_ip_dns=effective_fake_ip):
+        if _is_forbidden_ip(
+            ip,
+            allow_private=private_allowed,
+            allow_fake_ip_dns=effective_fake_ip,
+            lan_whitelist=policy.lan_networks,
+        ):
             raise DestinationRejected("The destination is outside the allowed network.")
     return tuple(dict.fromkeys(str(address) for address in addresses))
 

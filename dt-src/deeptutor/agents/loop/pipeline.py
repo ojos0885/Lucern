@@ -954,6 +954,9 @@ class AgenticLoopPipeline:
             reasoning_effort=self.reasoning_effort,
             wire_api=getattr(self.llm_config, "wire_api", None) or "auto",
             api_format=getattr(self.llm_config, "api_format", None) or "auto",
+            context_window=getattr(self.llm_config, "context_window", None),
+            capabilities=getattr(self.llm_config, "capabilities", None),
+            fallback_configs=getattr(self.llm_config, "fallback_configs", ()) or (),
         )
 
     def _load_prompt_pack(self) -> dict[str, Any]:

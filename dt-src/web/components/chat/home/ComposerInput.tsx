@@ -39,6 +39,7 @@ import {
   applyRawLatexInsertion,
   extractMathExpressions,
   getClosedValidMathExpressions,
+  hasMathCandidate,
   jumpNextMathSlot,
   loadRecentMathIds,
   matchMathSlashQuery,
@@ -429,8 +430,18 @@ export const ComposerInput = memo(
     useAutoSizedTextarea(textareaRef, input, { min: minHeight, max: 200 });
 
     const updateSlashPopup = useCallback((value: string, cursorPos: number) => {
+      if (!value.startsWith("/")) {
+        setSlashCommands((prev) => (prev.length === 0 ? prev : []));
+        setShowSlashPopup(false);
+        setShowLanguagePopup(false);
+        return;
+      }
       const matches = matchingSlashCommands(value, cursorPos, availableSlashCommands);
-      setSlashCommands(matches);
+      setSlashCommands((prev) =>
+        prev.length === matches.length && prev.every((item, idx) => item === matches[idx])
+          ? prev
+          : matches,
+      );
       setActiveSlashIndex(0);
       setShowSlashPopup(matches.length > 0);
       setShowLanguagePopup(false);
@@ -438,23 +449,31 @@ export const ComposerInput = memo(
 
     const syncDraftState = useCallback(
       (value: string, nextCursorPos: number) => {
-        const hadClosedMath = getClosedValidMathExpressions(inputRef.current).length > 0;
-        const willHaveClosedMath = getClosedValidMathExpressions(value).length > 0;
+        const hadClosedMath =
+          hasMathCandidate(inputRef.current) &&
+          getClosedValidMathExpressions(inputRef.current).length > 0;
+        const willHaveClosedMath =
+          hasMathCandidate(value) &&
+          getClosedValidMathExpressions(value).length > 0;
         setArmed(false);
         setInputBoth(value);
         onInputChange(value);
         setCursorBoth(nextCursorPos);
-        const atOpen = shouldOpenAtPopup(value, nextCursorPos);
+        const atOpen = value.includes("@") && shouldOpenAtPopup(value, nextCursorPos);
         setShowAtPopup(atOpen);
         setAtQuery(atOpen ? atMentionQuery(value, nextCursorPos) : "");
         updateSlashPopup(value, nextCursorPos);
-        const mathMatch = matchMathSlashQuery(
-          value,
-          nextCursorPos,
-          loadRecentMathIds(),
-        );
-        setMathSlashMatch(mathMatch);
-        setActiveMathSlashIndex(0);
+        if (value.includes("\\")) {
+          const mathMatch = matchMathSlashQuery(
+            value,
+            nextCursorPos,
+            loadRecentMathIds(),
+          );
+          setMathSlashMatch(mathMatch);
+          setActiveMathSlashIndex(0);
+        } else {
+          setMathSlashMatch((prev) => (prev === null ? prev : null));
+        }
 
         if (!hadClosedMath && willHaveClosedMath) {
           requestAnimationFrame(() => {

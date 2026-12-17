@@ -136,14 +136,35 @@ def _knowledge_health():
         return {"status": "error", "error": str(e), "traceback": traceback.format_exc()}
 
 
+def _effective_retrieval_profile_lightweight(profile: str | None) -> str:
+    """Resolve effective retrieval profile without eagerly importing ``retrievers.py``."""
+    import sys
+
+    loaded = sys.modules.get("deeptutor.services.rag.pipelines.native.retrievers")
+    if loaded is not None:
+        resolver = getattr(loaded, "effective_retrieval_profile", None)
+        if callable(resolver):
+            return resolver(profile)
+    from deeptutor.services.rag.pipelines.native.config import (
+        HYBRID_PROFILE,
+        VECTOR_PROFILE,
+        normalize_retrieval_profile,
+    )
+    from deeptutor.services.rag.preflight import probe_bm25_available
+
+    norm = normalize_retrieval_profile(profile)
+    return VECTOR_PROFILE if norm == HYBRID_PROFILE and not probe_bm25_available() else norm
+
+
 @router.get(
     "/knowledge-bases/rag-providers",
     response_model=knowledge_responses.GetRagProvidersResponse,
     response_model_exclude_unset=True,
 )
-def get_rag_providers():
-    """Get list of available RAG providers (with the active per-engine mode)."""
-    try:
+async def get_rag_providers():
+    """Get list of available RAG providers (offloaded off the FastAPI event loop)."""
+
+    def _load_sync():
         from deeptutor.services.config import get_kb_config_service
         from deeptutor.services.rag.service import RAGService
 
@@ -159,6 +180,9 @@ def get_rag_providers():
             # (self-contained on disk). Drives the "link existing folder" UI.
             provider["linkable"] = provider.get("id") in LINKABLE_PROVIDERS
         return {"providers": providers}
+
+    try:
+        return await asyncio.to_thread(_load_sync)
     except Exception as e:
         logger.error(f"Error getting RAG providers: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -254,18 +278,16 @@ async def get_llamaindex_pipeline_config():
     is what would actually run — a hybrid configuration degrades to vector-only
     when the BM25 package is missing (e.g. Python 3.14 installs, #1792).
     """
-    from deeptutor.services.config import get_runtime_settings_service
-    from deeptutor.services.rag.pipelines.native.rerank import (
-        get_cloud_rerank_health,
-    )
-    from deeptutor.services.rag.pipelines.native.retrievers import (
-        effective_retrieval_profile,
-    )
 
     def _load_sync():
+        from deeptutor.services.config import get_runtime_settings_service
+        from deeptutor.services.rag.pipelines.native.rerank import (
+            get_cloud_rerank_health,
+        )
+
         settings = get_runtime_settings_service().load_llamaindex()
         payload = _public_llamaindex_config(settings)
-        payload["effective_retrieval_profile"] = effective_retrieval_profile(
+        payload["effective_retrieval_profile"] = _effective_retrieval_profile_lightweight(
             settings.get("retrieval_profile")
         )
         payload["rerank_health"] = get_cloud_rerank_health()
@@ -337,16 +359,14 @@ async def update_llamaindex_pipeline_config(payload: LlamaIndexConfigUpdate):
     Retrieval knobs take effect on the next query; indexing knobs only affect
     documents processed after the save.
     """
-    from deeptutor.services.config import get_runtime_settings_service
-    from deeptutor.services.rag.pipelines.native.rerank import (
-        _validate_rerank_endpoint_url,
-        get_cloud_rerank_health,
-    )
-    from deeptutor.services.rag.pipelines.native.retrievers import (
-        effective_retrieval_profile,
-    )
 
     def _update_sync():
+        from deeptutor.services.config import get_runtime_settings_service
+        from deeptutor.services.rag.pipelines.native.rerank import (
+            _validate_rerank_endpoint_url,
+            get_cloud_rerank_health,
+        )
+
         service = get_runtime_settings_service()
         current = service.load_llamaindex(include_process_overrides=False)
         # Merge only the provided fields so partial saves never wipe others.
@@ -379,7 +399,7 @@ async def update_llamaindex_pipeline_config(payload: LlamaIndexConfigUpdate):
                 )
         saved = service.save_llamaindex({**current, **updates})
         out = _public_llamaindex_config(saved)
-        out["effective_retrieval_profile"] = effective_retrieval_profile(
+        out["effective_retrieval_profile"] = _effective_retrieval_profile_lightweight(
             saved.get("retrieval_profile")
         )
         out["rerank_health"] = get_cloud_rerank_health()
@@ -464,16 +484,20 @@ async def test_llamaindex_rerank(payload: LlamaIndexRerankTestRequest):
 
 
 @router.get("/knowledge-bases/rag-pipelines/{provider}/preflight", dependencies=[Depends(require_admin)])
-def get_rag_pipeline_preflight(provider: str):
-    """Check whether ``provider`` can run in the current environment.
+async def get_rag_pipeline_preflight(provider: str):
+    """Check whether ``provider`` can run in the current environment (off event loop).
 
     Returns ``{ok, checks:[{key,label,ok,detail,optional}]}`` — package
     install, API key, and active model requirements per engine.
     """
-    try:
+
+    def _run_preflight():
         from deeptutor.services.rag.preflight import engine_preflight
 
         return engine_preflight(provider)
+
+    try:
+        return await asyncio.to_thread(_run_preflight)
     except Exception as e:
         logger.error(f"Error running preflight for '{provider}': {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -532,13 +556,13 @@ def _model_options_payload(kinds: list[str]) -> dict:
     response_model=knowledge_responses.GetRagModelOptionsResponse,
     response_model_exclude_unset=True,
 )
-def get_rag_model_options(kinds: str = "llm,embedding"):
+async def get_rag_model_options(kinds: str = "llm,embedding"):
     """List configured models (secret-free) for the requested model kinds."""
     try:
         requested = [
             k.strip() for k in kinds.split(",") if k.strip() in _ENGINE_MODEL_KINDS
         ] or list(_ENGINE_MODEL_KINDS)
-        return _model_options_payload(requested)
+        return await asyncio.to_thread(_model_options_payload, requested)
     except Exception as e:
         logger.error(f"Error reading model options: {e}")
         raise HTTPException(status_code=500, detail=str(e))

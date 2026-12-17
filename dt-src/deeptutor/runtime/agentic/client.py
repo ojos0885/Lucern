@@ -8,7 +8,9 @@ provider gating, Azure detection, SSL bypass, or per-model token caps.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections import deque
+from collections.abc import Awaitable, Callable
+import contextlib
 from dataclasses import dataclass, replace
 import inspect
 import json
@@ -99,9 +101,12 @@ class LLMClientConfig:
     service_name: str | None = None
     max_concurrency: int = 20
     requests_per_minute: int = 600
+    context_window: int | None = None
+    capabilities: dict[str, bool] | None = None
+    fallback_configs: tuple["LLMClientConfig", ...] = ()
 
     @classmethod
-    def from_config(cls, config):
+    def from_config(cls, config, *, include_fallbacks: bool = True):
         from dataclasses import fields
 
         values = {
@@ -109,7 +114,18 @@ class LLMClientConfig:
             for item in fields(cls)
             if hasattr(config, item.name)
         }
-        values["base_url"] = getattr(config, "effective_url", None) or config.base_url
+        values["base_url"] = getattr(config, "effective_url", None) or getattr(
+            config, "base_url", None
+        )
+        if not include_fallbacks:
+            values["fallback_configs"] = ()
+        elif "fallback_configs" in values:
+            raw_fallbacks = values["fallback_configs"] or ()
+            values["fallback_configs"] = tuple(
+                item if isinstance(item, cls) else cls.from_config(item, include_fallbacks=False)
+                for item in raw_fallbacks
+                if item is not None and str(getattr(item, "model", None) or "").strip()
+            )
         return cls(**values)
 
     def __post_init__(self) -> None:
@@ -119,6 +135,23 @@ class LLMClientConfig:
         from deeptutor.services.model_network import normalize_model_network
 
         object.__setattr__(self, "llm_network", normalize_model_network(self.llm_network))
+        if self.capabilities is not None:
+            object.__setattr__(
+                self,
+                "capabilities",
+                {str(k): bool(v) for k, v in self.capabilities.items() if isinstance(v, bool)},
+            )
+        raw_fallbacks = self.fallback_configs or ()
+        normalized_fallbacks: list[LLMClientConfig] = []
+        for item in raw_fallbacks:
+            if isinstance(item, LLMClientConfig):
+                if str(item.model or "").strip():
+                    normalized_fallbacks.append(item)
+            elif item is not None and str(getattr(item, "model", None) or "").strip():
+                normalized_fallbacks.append(
+                    type(self).from_config(item, include_fallbacks=False)
+                )
+        object.__setattr__(self, "fallback_configs", tuple(normalized_fallbacks))
         # Same rule as LLMConfig: an explicit ``api_format`` decides
         # ``wire_api``; a caller that only knows ``wire_api`` gets the format
         # derived from it. The two fields never disagree.
@@ -289,6 +322,253 @@ async def _close_client(client: Any) -> None:
         await result
 
 
+def _chunk_has_output(chunk: Any) -> bool:
+    choices = getattr(chunk, "choices", None) or ()
+    for choice in choices:
+        delta = getattr(choice, "delta", None)
+        if delta is not None:
+            if getattr(delta, "content", None):
+                return True
+            if getattr(delta, "reasoning_content", None) or getattr(delta, "reasoning", None):
+                return True
+            if getattr(delta, "tool_calls", None) or getattr(delta, "function_call", None):
+                return True
+        fields = getattr(choice, "provider_specific_fields", None)
+        if isinstance(fields, dict) and (
+            fields.get("tool_args_preview")
+            or fields.get("thinking_blocks")
+            or fields.get("reasoning_content")
+        ):
+            return True
+    return False
+
+
+def _chunk_is_terminal(chunk: Any) -> bool:
+    choices = getattr(chunk, "choices", None) or ()
+    return any(bool(getattr(choice, "finish_reason", None)) for choice in choices)
+
+
+def _extract_pre_output_chunk_error(chunk: Any) -> Exception | None:
+    """Detect in-band SSE error frames emitted before any output token."""
+    from deeptutor.services.llm.exceptions import (
+        LLMAPIError,
+        LLMRateLimitError,
+    )
+
+    err = getattr(chunk, "error", None)
+    finish_reasons = [
+        str(getattr(choice, "finish_reason", None) or "").strip().lower()
+        for choice in (getattr(chunk, "choices", None) or ())
+    ]
+    has_error_finish = any(reason in {"error", "failed"} for reason in finish_reasons)
+    if not err and not has_error_finish:
+        return None
+
+    status_code: int | None = None
+    message = ""
+    if isinstance(err, dict):
+        raw_code = err.get("code") if err.get("code") is not None else err.get("status")
+        if isinstance(raw_code, int) and 100 <= raw_code <= 599:
+            status_code = raw_code
+        elif isinstance(raw_code, str) and raw_code.strip().isdigit():
+            parsed = int(raw_code.strip())
+            if 100 <= parsed <= 599:
+                status_code = parsed
+        message = str(err.get("message") or err.get("error") or err)
+    elif err is not None:
+        raw_code = getattr(err, "status_code", None) or getattr(err, "code", None)
+        if isinstance(raw_code, int) and 100 <= raw_code <= 599:
+            status_code = raw_code
+        message = str(getattr(err, "message", None) or err)
+    else:
+        message = "Provider stream terminated with error before first token."
+
+    if status_code == 429:
+        return LLMRateLimitError(message or "Rate limited in SSE error frame")
+    if status_code is not None:
+        return LLMAPIError(message or f"Provider SSE error {status_code}", status_code=status_code)
+    return LLMProviderTransportError(message)
+
+
+class _FailoverStream:
+    """Stream wrapper holding pre-first-token primed chunks and forbidding mid-stream failover."""
+
+    def __init__(
+        self,
+        primed: list[Any],
+        iterator: Any,
+        raw_stream: Any,
+        *,
+        emitted_output: bool,
+        on_close: Callable[[], Awaitable[None]] | None = None,
+        on_midstream_error: Callable[[Exception], None] | None = None,
+    ) -> None:
+        self._primed = deque(primed)
+        self._iterator = iterator
+        self._raw_stream = raw_stream
+        self._emitted_output = emitted_output
+        self._on_close = on_close
+        self._on_midstream_error = on_midstream_error
+        self._closed = False
+        self._client_closed = False
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._raw_stream, name)
+
+    def __aiter__(self) -> "_FailoverStream":
+        return self
+
+    async def _close_owned_client(self) -> None:
+        if self._client_closed or self._on_close is None:
+            return
+        self._client_closed = True
+        with contextlib.suppress(Exception):
+            await self._on_close()
+
+    async def __anext__(self) -> Any:
+        if self._primed:
+            chunk = self._primed.popleft()
+            if _chunk_has_output(chunk):
+                self._emitted_output = True
+            return chunk
+        try:
+            chunk = await self._iterator.__anext__()
+        except StopAsyncIteration:
+            await self._close_owned_client()
+            raise
+        except Exception as exc:
+            if self._emitted_output:
+                if self._on_midstream_error is not None:
+                    with contextlib.suppress(Exception):
+                        self._on_midstream_error(exc)
+                with contextlib.suppress(Exception):
+                    setattr(exc, "partial_response", True)
+                    setattr(exc, "retryable", False)
+            await self._close_owned_client()
+            raise
+        if _chunk_has_output(chunk):
+            self._emitted_output = True
+        return chunk
+
+    async def close(self) -> None:
+        if self._closed:
+            await self._close_owned_client()
+            return
+        self._closed = True
+        from deeptutor.core.stream_cleanup import close_stream
+
+        try:
+            if self._iterator is not self._raw_stream:
+                await close_stream(self._iterator)
+            await close_stream(self._raw_stream)
+        finally:
+            await self._close_owned_client()
+
+    async def aclose(self) -> None:
+        await self.close()
+
+    async def __aenter__(self) -> "_FailoverStream":
+        return self
+
+    async def __aexit__(self, *args: Any) -> None:
+        await self.close()
+
+
+async def _prime_failover_stream(
+    raw_stream: Any,
+    *,
+    on_close: Callable[[], Awaitable[None]] | None = None,
+    on_midstream_error: Callable[[Exception], None] | None = None,
+) -> _FailoverStream:
+    """Pull until the first output chunk (or clean terminal/EOF) so pre-output failures fail over."""
+    from deeptutor.core.stream_cleanup import close_stream
+
+    primed: list[Any] = []
+    iterator = raw_stream.__aiter__()
+    emitted_output = False
+    try:
+        while True:
+            try:
+                chunk = await iterator.__anext__()
+            except StopAsyncIteration:
+                break
+            if _chunk_has_output(chunk):
+                primed.append(chunk)
+                emitted_output = True
+                break
+            pre_error = _extract_pre_output_chunk_error(chunk)
+            if pre_error is not None:
+                raise pre_error
+            primed.append(chunk)
+            if _chunk_is_terminal(chunk):
+                break
+    except BaseException:
+        if iterator is not raw_stream:
+            with contextlib.suppress(Exception):
+                await close_stream(iterator)
+        with contextlib.suppress(Exception):
+            await close_stream(raw_stream)
+        if on_close is not None:
+            with contextlib.suppress(Exception):
+                await on_close()
+        raise
+    return _FailoverStream(
+        primed,
+        iterator,
+        raw_stream,
+        emitted_output=emitted_output,
+        on_close=on_close,
+        on_midstream_error=on_midstream_error,
+    )
+
+
+def _filter_incompatible_response_format(
+    request: dict[str, Any],
+    *,
+    binding: str,
+    model: str,
+    base_url: str | None,
+    api_format: str = "auto",
+    capabilities: dict[str, bool] | None = None,
+) -> dict[str, Any]:
+    rf = request.get("response_format")
+    if rf is None:
+        return request
+    from deeptutor.services.llm.capabilities import (
+        is_response_format_disabled_at_runtime,
+        supports_response_format,
+    )
+
+    spec = find_by_name(binding)
+    backend = effective_backend(spec, api_format)
+    cap_binding = (
+        "anthropic"
+        if backend == "anthropic"
+        else "azure_openai"
+        if backend == "azure_openai"
+        else (spec.name if spec is not None else binding or "openai")
+    )
+    rf_mode = str(rf.get("type") or "").strip().lower() if isinstance(rf, dict) else None
+    explicit_json_cap = capabilities.get("json_output") if isinstance(capabilities, dict) else None
+    runtime_disabled = is_response_format_disabled_at_runtime(
+        cap_binding, model, mode=rf_mode or None, base_url=base_url
+    )
+    if (
+        runtime_disabled
+        or explicit_json_cap is False
+        or (
+            explicit_json_cap is not True
+            and not supports_response_format(
+                cap_binding, model, mode=rf_mode or None, base_url=base_url
+            )
+        )
+    ):
+        updated = dict(request)
+        updated.pop("response_format", None)
+        return updated
+    return request
+
+
 def build_openai_client(config: LLMClientConfig) -> Any:
     """Create the request's model view; its transport is shared with services calls."""
     from deeptutor.services.llm.metrics import instrument_client
@@ -300,21 +580,91 @@ def build_openai_client(config: LLMClientConfig) -> Any:
     original = client.chat.completions.create
 
     async def create(**kwargs):
-        if (
-            not config.profile_id
-            or not config.model_id
-            or kwargs.get("model", config.model) != config.model
-            or kwargs.get("extra_headers")
-        ):
-            from deeptutor.services.onboarding.trial_quota import invoke_with_trial_quota
+        from deeptutor.services.llm.config import preserve_failover_reasoning_effort
+        from deeptutor.services.llm.factory import (
+            _run_with_ordered_failover,
+            get_failover_coordinator,
+        )
+        from deeptutor.services.onboarding.trial_quota import invoke_with_trial_quota
 
+        if kwargs.get("model", config.model) != config.model or kwargs.get("extra_headers"):
             return await invoke_with_trial_quota(config, original, **kwargs)
-        from deeptutor.services.model_router.runtime import run_routed
 
-        async def invoke(selected):
-            if selected is config:
-                return await original(**kwargs)
-            view = LLMClientConfig.from_config(selected)
+        requested_effort = kwargs.get("reasoning_effort")
+        is_stream = bool(kwargs.get("stream"))
+
+        async def _call_candidate(
+            candidate: Any,
+            *,
+            primary_for_failover: Any,
+            is_failover: bool,
+            apply_trial_quota: bool,
+            prime_stream: bool,
+        ) -> Any:
+            def _make_midstream_error_recorder(active_cfg: Any) -> Callable[[Exception], None]:
+                def _record_midstream(exc: Exception) -> None:
+                    from deeptutor.services.llm.error_mapping import (
+                        http_status,
+                        retry_after_seconds,
+                    )
+                    from deeptutor.services.llm.exceptions import (
+                        LLMRateLimitError,
+                        LLMTimeoutError,
+                    )
+                    from deeptutor.services.llm.factory import is_failover_eligible_error
+
+                    status = http_status(exc)
+                    is_transient = (
+                        is_failover_eligible_error(exc)
+                        or isinstance(
+                            exc,
+                            (LLMRateLimitError, LLMTimeoutError, LLMProviderTransportError),
+                        )
+                        or (status is not None and (status in (408, 429) or 500 <= status < 600))
+                    )
+                    if is_transient:
+                        get_failover_coordinator().record_failure(
+                            active_cfg,
+                            retry_after=retry_after_seconds(exc),
+                            reason=f"midstream:{exc}",
+                        )
+
+                return _record_midstream
+
+            if candidate is config and not is_failover:
+                call_fn = (
+                    (lambda: invoke_with_trial_quota(config, original, **kwargs))
+                    if apply_trial_quota
+                    else (lambda: original(**kwargs))
+                )
+                result = await call_fn()
+                return (
+                    await _prime_failover_stream(
+                        result,
+                        on_midstream_error=_make_midstream_error_recorder(config),
+                    )
+                    if prime_stream
+                    else result
+                )
+
+            view = (
+                candidate
+                if isinstance(candidate, LLMClientConfig)
+                else LLMClientConfig.from_config(candidate)
+            )
+            switched_model = is_failover or (
+                view.model != config.model or view.binding != config.binding
+            )
+            if switched_model:
+                view = preserve_failover_reasoning_effort(
+                    requested_effort,
+                    preserve_failover_reasoning_effort(
+                        getattr(primary_for_failover, "reasoning_effort", None),
+                        view,
+                    ),
+                )
+            elif requested_effort is not None:
+                view = preserve_failover_reasoning_effort(requested_effort, view)
             resolved = _build_openai_client(view, disable_ssl_verify=None)
             target = instrument_client(
                 resolved, model=view.model or "", provider=view.binding, config=view
@@ -332,16 +682,23 @@ def build_openai_client(config: LLMClientConfig) -> Any:
             used = sum(_count_model_context_tokens(m) for m in request.get("messages") or [])
             if request.get("tools"):
                 used += _count_model_context_tokens(request["tools"])
-            tokens = fit_request_output(request_window(selected, view.model or ""), used, tokens or 4096)
+            tokens = fit_request_output(
+                request_window(candidate, view.model or ""), used, tokens or 4096
+            )
             request.pop("reasoning_effort", None)
             old_extra = build_provider_extra_kwargs(
-                binding=config.binding, model=config.model, reasoning_effort=config.reasoning_effort
+                binding=config.binding,
+                model=config.model,
+                reasoning_effort=requested_effort or config.reasoning_effort,
+                base_url=config.base_url,
+                context_window=config.context_window,
             )
-            if "extra_body" in request:
+            if "extra_body" in request and isinstance(request["extra_body"], dict):
+                old_body_keys = set((old_extra.get("extra_body") or {}).keys())
                 body = {
                     k: v
                     for k, v in request["extra_body"].items()
-                    if k not in old_extra.get("extra_body", {})
+                    if k not in old_body_keys
                 }
                 if body:
                     request["extra_body"] = body
@@ -353,15 +710,89 @@ def build_openai_client(config: LLMClientConfig) -> Any:
                 max_tokens=tokens,
                 binding=view.binding,
                 reasoning_effort=view.reasoning_effort,
+                base_url=view.base_url,
+                context_window=view.context_window,
             )
             if "extra_body" in resolved_params:
+                existing_body = (
+                    request.get("extra_body") if isinstance(request.get("extra_body"), dict) else {}
+                )
                 resolved_params["extra_body"] = {
-                    **request.get("extra_body", {}),
+                    **existing_body,
                     **resolved_params["extra_body"],
                 }
-            return await target.chat.completions.create(
-                **{**request, **resolved_params, "model": view.model}
+            request = _filter_incompatible_response_format(
+                request,
+                binding=view.binding,
+                model=view.model or "",
+                base_url=view.base_url,
+                api_format=view.api_format,
+                capabilities=view.capabilities,
             )
+            merged_request = {**request, **resolved_params, "model": view.model}
+
+            async def _close_resolved() -> None:
+                await _close_client(resolved)
+
+            try:
+                if apply_trial_quota or is_failover:
+                    result = await invoke_with_trial_quota(
+                        view, target.chat.completions.create, **merged_request
+                    )
+                else:
+                    result = await target.chat.completions.create(**merged_request)
+            except BaseException:
+                with contextlib.suppress(Exception):
+                    await _close_resolved()
+                raise
+
+            if prime_stream:
+                return await _prime_failover_stream(
+                    result,
+                    on_close=_close_resolved,
+                    on_midstream_error=_make_midstream_error_recorder(view),
+                )
+            if is_stream:
+                return _FailoverStream(
+                    [],
+                    result.__aiter__(),
+                    result,
+                    emitted_output=False,
+                    on_close=_close_resolved,
+                )
+            with contextlib.suppress(Exception):
+                await _close_resolved()
+            return result
+
+        async def _invoke_with_failover(selected: Any, *, apply_trial_quota: bool) -> Any:
+            chain = get_failover_coordinator().build_candidate_chain(selected)
+            if len(chain) <= 1:
+                return await _call_candidate(
+                    selected,
+                    primary_for_failover=selected,
+                    is_failover=False,
+                    apply_trial_quota=apply_trial_quota,
+                    prime_stream=False,
+                )
+
+            async def _invoke_candidate(candidate: Any, _is_last: bool) -> Any:
+                return await _call_candidate(
+                    candidate,
+                    primary_for_failover=selected,
+                    is_failover=candidate is not selected,
+                    apply_trial_quota=apply_trial_quota,
+                    prime_stream=is_stream,
+                )
+
+            return await _run_with_ordered_failover(selected, _invoke_candidate)
+
+        if not config.profile_id or not config.model_id:
+            return await _invoke_with_failover(config, apply_trial_quota=True)
+
+        from deeptutor.services.model_router.runtime import run_routed
+
+        async def invoke(selected):
+            return await _invoke_with_failover(selected, apply_trial_quota=False)
 
         has_images = any(
             isinstance(m.get("content"), list)
@@ -808,6 +1239,8 @@ def build_completion_kwargs(
     max_tokens: int,
     binding: str | None = None,
     reasoning_effort: str | None = None,
+    base_url: str | None = None,
+    context_window: int | None = None,
 ) -> dict[str, Any]:
     """Compose temperature + per-model token-limit kwargs into one dict."""
     kwargs: dict[str, Any] = {} if temperature is None else {"temperature": temperature}
@@ -818,6 +1251,8 @@ def build_completion_kwargs(
             binding=binding,
             model=model,
             reasoning_effort=reasoning_effort,
+            base_url=base_url,
+            context_window=context_window,
         )
     )
     # Apply model-intrinsic overrides last, matching OpenAICompatProvider. A

@@ -794,6 +794,15 @@ describe("Item ⑦ Materials & Knowledge Library Complete Redesign", () => {
     expect(screen.getByPlaceholderText("e.g. Calculus I / Mechanics Notes")).toHaveValue(
       "Quantum_Physics",
     );
+    // Opening CreateKbModal must NOT eagerly preload native pipeline config while folded.
+    expect(mocks.getNativePipelineConfig).not.toHaveBeenCalled();
+    const advancedDetails = screen
+      .getByText(/Advanced: Retrieval engine/i)
+      .closest("details") as HTMLDetailsElement;
+    expect(advancedDetails).toBeTruthy();
+    expect(advancedDetails.open).toBe(false);
+    advancedDetails.open = true;
+    fireEvent(advancedDetails, new Event("toggle"));
     await waitFor(() => {
       expect(mocks.getNativePipelineConfig).toHaveBeenCalled();
     });

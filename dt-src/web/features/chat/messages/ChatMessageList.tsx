@@ -26,6 +26,11 @@ const CitationSources = dynamic(
   () => import("@/components/chat/home/CitationSources"),
   { ssr: false, loading: InlineStripSkeleton },
 );
+const RagSourceFigures = dynamic(
+  () => import("@/components/chat/home/RagSourceFigures"),
+  { ssr: false, loading: InlineStripSkeleton },
+);
+import { hasCandidateRagFigures } from "@/lib/rag-source-figures";
 import type { Citation } from "@/lib/citation-sources";
 import type { TrustPostureMeta, TurnPedagogyMeta } from "@/contracts/generated/turn-protocol";
 import { splitParagraphFold } from "@/features/pedagogy/model/paragraph-fold";
@@ -1575,6 +1580,9 @@ export const AssistantMessage = memo(function AssistantMessage({
         onPeekCitation={onPeekCitation}
         onJumpToCitation={onJumpToCitation}
       />
+      {hasCandidateRagFigures(events) ? (
+        <RagSourceFigures events={events} />
+      ) : null}
       {(() => {
         let correction: {
           severity?: string;

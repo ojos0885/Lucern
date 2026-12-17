@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { StepChecklist, type TaskStepItem } from "@/components/activity";
 import type { StreamEvent } from "@/features/chat/model/protocol";
+import {
+  useComposerDraftSignal,
+  type ComposerDraftSignal,
+} from "@/lib/composer-draft-signal";
 import {
   buildChecklistFromTurn,
   buildStageSteps,
@@ -29,13 +33,14 @@ export { buildStageSteps, deriveTurnPetActivity, type StageStep };
  * - Auto-yields once answer text is streaming and retires cleanly as soon as the
  *   learner starts composing the next turn (interrupted runs stay pinned for retry).
  */
-export function TurnStageBar({
+export const TurnStageBar = memo(function TurnStageBar({
   steps,
   events,
   streaming,
   failed,
   hasStreamingContent = false,
   composerHasDraft = false,
+  draftSignal,
   inReadingWorkspace = false,
   onRetryStep,
 }: {
@@ -45,9 +50,11 @@ export function TurnStageBar({
   failed: boolean;
   hasStreamingContent?: boolean;
   composerHasDraft?: boolean;
+  draftSignal?: ComposerDraftSignal;
   inReadingWorkspace?: boolean;
   onRetryStep?: (step: TaskStepItem) => void;
 }) {
+  const liveHasDraft = useComposerDraftSignal(draftSignal, composerHasDraft);
   const { t, i18n } = useTranslation();
   const zh = (i18n.language || "").toLowerCase().startsWith("zh");
   const [now, setNow] = useState(() => Date.now());
@@ -152,7 +159,7 @@ export function TurnStageBar({
 
   // Once the learner starts composing their next message after a successful turn,
   // retire the settled summary strip gracefully to keep the desk clear.
-  if (!streaming && !interrupted && composerHasDraft) return null;
+  if (!streaming && !interrupted && liveHasDraft) return null;
 
   const summaryDuration = formatStepDuration(wallMs);
   const openStage = steps.find((step) => step.endedAt === null);
@@ -207,6 +214,6 @@ export function TurnStageBar({
       />
     </div>
   );
-}
+});
 
 export default TurnStageBar;

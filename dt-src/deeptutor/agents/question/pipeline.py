@@ -431,6 +431,9 @@ class QuestionPipeline:
         self.model = getattr(self.llm_config, "model", None)
         self.reasoning_effort = getattr(self.llm_config, "reasoning_effort", None)
         self.client_config = LLMClientConfig(
+            linked_provider_id=getattr(self.llm_config, "linked_provider_id", None),
+            max_concurrency=getattr(self.llm_config, "max_concurrency", 20),
+            requests_per_minute=getattr(self.llm_config, "requests_per_minute", 600),
             llm_network=getattr(self.llm_config, "llm_network", None),
             profile_id=getattr(self.llm_config, "profile_id", None),
             model_id=getattr(self.llm_config, "model_id", None),
@@ -444,6 +447,9 @@ class QuestionPipeline:
             reasoning_effort=self.reasoning_effort,
             wire_api=getattr(self.llm_config, "wire_api", None) or "auto",
             api_format=getattr(self.llm_config, "api_format", None) or "auto",
+            context_window=getattr(self.llm_config, "context_window", None),
+            capabilities=getattr(self.llm_config, "capabilities", None),
+            fallback_configs=getattr(self.llm_config, "fallback_configs", ()) or (),
         )
 
         self.registry = get_tool_registry()

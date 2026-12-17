@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   type ClipboardEventHandler,
   type ComponentProps,
   type KeyboardEventHandler,
@@ -58,7 +59,7 @@ export interface ChatConversationPaneProps {
   onJumpToBottom: () => void;
 }
 
-export function ChatConversationPane({
+export const ChatConversationPane = memo(function ChatConversationPane({
   messagesContainerRef,
   messagesEndRef,
   hasMessages,
@@ -142,4 +143,4 @@ export function ChatConversationPane({
       ) : null}
     </div>
   );
-}
+});

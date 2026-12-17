@@ -618,6 +618,9 @@ def _static_supports_response_format(
     b_low = (binding or "").strip().lower()
     mode_norm = (mode or "").strip().lower() if mode else None
     if _is_local_target(binding, base_url):
+        provider_caps = PROVIDER_CAPABILITIES.get(b_low)
+        if provider_caps and provider_caps.get("supports_response_format") is False:
+            return False
         if b_low == "lm_studio" and mode_norm in (None, "json_object"):
             return bool(_static_capability(binding, "supports_response_format", model, default=True))
         return True

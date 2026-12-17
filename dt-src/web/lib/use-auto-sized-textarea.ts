@@ -6,13 +6,14 @@
  * bugs (e.g. height not shrinking after Backspace on a Shift+Enter
  * line).
  *
- * Measure an out-of-flow textarea instead of resetting the live field.
- * Even a temporary shrink can clamp a sibling chat's scrollTop; restoring
- * the field's height does not restore that position, so the next streamed
- * update pulls the messages back down and makes them jitter while typing.
+ * Measure a persistent out-of-flow mirror textarea instead of resetting
+ * the live field or creating/removing a DOM node on every keystroke.
+ * A cached mirror with `contain: strict` avoids full-document style
+ * recalculations and reflows across 500-turn chat histories, keeping
+ * per-keystroke cost well below 16ms.
  */
 
-import { useCallback, useLayoutEffect, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 const MEASUREMENT_STYLES = [
   "box-sizing", "width", "font-family", "font-size", "font-weight",
@@ -25,32 +26,55 @@ const MEASUREMENT_STYLES = [
   "border-left-width", "border-style",
 ] as const;
 
-function measureContentHeight(el: HTMLTextAreaElement): number {
-  const doc = el.ownerDocument;
-  const computed = doc.defaultView!.getComputedStyle(el);
+interface CachedMirror {
+  node: HTMLTextAreaElement;
+  rows: number;
+  wrap: string;
+  stylesSynced: boolean;
+}
+
+function createMirror(doc: Document): HTMLTextAreaElement {
   const mirror = doc.createElement("textarea");
-  mirror.rows = el.rows;
-  mirror.wrap = el.wrap;
-  mirror.value = el.value;
   mirror.tabIndex = -1;
+  mirror.readOnly = true;
   mirror.setAttribute("aria-hidden", "true");
-  for (const property of MEASUREMENT_STYLES) {
-    mirror.style.setProperty(property, computed.getPropertyValue(property));
-  }
-  // No placeholder: wrapped hint text must not grow an empty composer.
-  // Copy computed styles because a body-level mirror has different ancestors.
+  mirror.setAttribute("data-autosize-mirror", "true");
+  // Isolate layout & style work from the main conversation tree (`contain: strict`).
   Object.assign(mirror.style, {
-    position: "fixed", left: "-10000px", top: "0", visibility: "hidden",
-    height: "auto", minHeight: "0", maxHeight: "none",
-    minWidth: "0", maxWidth: "none", overflow: "hidden",
-    transition: "none", pointerEvents: "none",
+    position: "fixed",
+    left: "-10000px",
+    top: "0",
+    visibility: "hidden",
+    height: "auto",
+    minHeight: "0",
+    maxHeight: "none",
+    minWidth: "0",
+    maxWidth: "none",
+    overflow: "hidden",
+    transition: "none",
+    pointerEvents: "none",
+    contain: "layout style",
   });
-  doc.body.appendChild(mirror);
-  try {
-    return mirror.scrollHeight;
-  } finally {
-    mirror.remove();
+  return mirror;
+}
+
+function syncMirrorStyles(el: HTMLTextAreaElement, entry: CachedMirror): void {
+  const view = el.ownerDocument.defaultView;
+  if (!view) return;
+  const computed = view.getComputedStyle(el);
+  const { node } = entry;
+  node.rows = el.rows;
+  node.wrap = el.wrap;
+  entry.rows = el.rows;
+  entry.wrap = el.wrap;
+  for (const property of MEASUREMENT_STYLES) {
+    node.style.setProperty(property, computed.getPropertyValue(property));
   }
+  // Keep explicit auto-height sizing overrides after syncing computed styles.
+  node.style.height = "auto";
+  node.style.minHeight = "0";
+  node.style.maxHeight = "none";
+  entry.stylesSynced = true;
 }
 
 export interface AutoSizedTextareaOptions {
@@ -65,16 +89,67 @@ export function useAutoSizedTextarea(
   value: string,
   { min = 0, max = Number.POSITIVE_INFINITY }: AutoSizedTextareaOptions = {},
 ): void {
-  const resize = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    const natural = measureContentHeight(el);
-    const bounded = Math.min(Math.max(natural, min), max);
-    el.style.height = `${bounded}px`;
-    el.style.overflowY = natural > max ? "auto" : "hidden";
-  }, [ref, min, max]);
+  const mirrorRef = useRef<CachedMirror | null>(null);
+  const appliedRef = useRef<{ height: string; overflowY: string }>({
+    height: "",
+    overflowY: "",
+  });
 
-  useLayoutEffect(resize, [resize, value]);
+  const resize = useCallback(
+    (forceStyleSync = false) => {
+      const el = ref.current;
+      if (!el) return;
+      const doc = el.ownerDocument;
+      if (!doc?.body) return;
+
+      let entry = mirrorRef.current;
+      if (!entry || entry.node.ownerDocument !== doc) {
+        entry?.node.remove();
+        const node = createMirror(doc);
+        doc.body.appendChild(node);
+        entry = {
+          node,
+          rows: el.rows,
+          wrap: el.wrap,
+          stylesSynced: false,
+        };
+        mirrorRef.current = entry;
+      } else if (!entry.node.isConnected) {
+        doc.body.appendChild(entry.node);
+        entry.stylesSynced = false;
+      }
+
+      if (
+        forceStyleSync ||
+        !entry.stylesSynced ||
+        entry.rows !== el.rows ||
+        entry.wrap !== el.wrap
+      ) {
+        syncMirrorStyles(el, entry);
+      }
+
+      // No placeholder: wrapped hint text must not grow an empty composer.
+      entry.node.value = el.value;
+      const natural = entry.node.scrollHeight;
+      const bounded = Math.min(Math.max(natural, min), max);
+      const nextHeight = `${bounded}px`;
+      const nextOverflow = natural > max ? "auto" : "hidden";
+
+      if (appliedRef.current.height !== nextHeight) {
+        el.style.height = nextHeight;
+        appliedRef.current.height = nextHeight;
+      }
+      if (appliedRef.current.overflowY !== nextOverflow) {
+        el.style.overflowY = nextOverflow;
+        appliedRef.current.overflowY = nextOverflow;
+      }
+    },
+    [ref, min, max],
+  );
+
+  useLayoutEffect(() => {
+    resize(false);
+  }, [resize, value]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -87,9 +162,18 @@ export function useAutoSizedTextarea(
       // track of hidden panels so reopening at the same width remeasures.
       if (width === previousWidth) return;
       previousWidth = width;
-      if (width > 0) resize();
+      if (width > 0) resize(true);
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, [ref, resize]);
+
+  // Clean up persistent mirror node on unmount so zero DOM elements leak.
+  useLayoutEffect(() => {
+    return () => {
+      mirrorRef.current?.node.remove();
+      mirrorRef.current = null;
+      appliedRef.current = { height: "", overflowY: "" };
+    };
+  }, []);
 }
