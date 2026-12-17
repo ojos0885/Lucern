@@ -680,9 +680,20 @@ def _render_occlusion_pair(
         )
 
 
+def _active_user_redactions() -> tuple[str, ...]:
+    from deeptutor.notes.anki_export import extract_active_user_privacy_identifiers
+
+    return extract_active_user_privacy_identifiers()
+
+
 def _source_citation(row: dict[str, Any]) -> str:
-    mat_title = _scrub_export_privacy_paths(str(row.get("material_title") or "").strip())
-    sec_title = _scrub_export_privacy_paths(str(row.get("section_title") or "").strip())
+    active_ids = _active_user_redactions()
+    mat_title = _scrub_export_privacy_paths(
+        str(row.get("material_title") or "").strip(), extra_redactions=active_ids
+    )
+    sec_title = _scrub_export_privacy_paths(
+        str(row.get("section_title") or "").strip(), extra_redactions=active_ids
+    )
     sec_id = str(row.get("section_id") or "").strip()
     clean_sec = re.sub(r"\s*\[bbox:[^\]]+\]", "", sec_title).strip()
     if not clean_sec and sec_id.isdigit():
@@ -1234,14 +1245,24 @@ def list_export_filters(
                 bindings,
             ).fetchone()[0]
         )
+    active_ids = _active_user_redactions()
     return {
         "materials": [
-            {"id": str(r["mat_key"]), "title": _scrub_export_privacy_paths(str(r["title"])), "count": int(r["cnt"])}
+            {
+                "id": str(r["mat_key"]),
+                "title": _scrub_export_privacy_paths(str(r["title"]), extra_redactions=active_ids),
+                "count": int(r["cnt"]),
+            }
             for r in mat_rows
             if r["mat_key"]
         ],
         "kcs": [
-            {"tag": _scrub_export_privacy_paths(labels.get(r["tag"]) or str(r["tag"])), "count": int(r["cnt"])}
+            {
+                "tag": _scrub_export_privacy_paths(
+                    labels.get(r["tag"]) or str(r["tag"]), extra_redactions=active_ids
+                ),
+                "count": int(r["cnt"]),
+            }
             for r in kc_rows
             if r["tag"]
         ],
@@ -1310,10 +1331,18 @@ def _safe_export_sync_key(
 
 
 def _collect_all_row_redactions(rows: list[dict[str, Any]]) -> tuple[str, ...]:
-    from deeptutor.notes.anki_export import extract_row_privacy_identifiers
+    from deeptutor.notes.anki_export import (
+        extract_active_user_privacy_identifiers,
+        extract_row_privacy_identifiers,
+    )
 
     found: list[str] = []
     seen: set[str] = set()
+    for ident in extract_active_user_privacy_identifiers():
+        low = ident.lower()
+        if low not in seen:
+            seen.add(low)
+            found.append(ident)
     for row in rows:
         for ident in extract_row_privacy_identifiers(row):
             low = ident.lower()
@@ -2307,7 +2336,9 @@ def build_top20_frequent_worksheet_export(
         "actual_count": len(items),
         "total": len(items),
         "worksheet_id": ws_id,
-        "title": _scrub_export_privacy_paths(resolved_title),
+        "title": _scrub_export_privacy_paths(
+            resolved_title, extra_redactions=_collect_all_row_redactions(raw_rows)
+        ),
         "items": items,
         "html": html_doc,
         "markdown": md_doc,

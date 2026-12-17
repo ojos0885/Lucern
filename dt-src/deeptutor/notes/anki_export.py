@@ -87,27 +87,330 @@ _ACCOUNT_KV_RE = re.compile(
 _INTERNAL_ACCOUNT_ID_RE = re.compile(
     r"(?<![A-Za-z0-9_-])(?:owner|user|usr|acct|uid)_[A-Za-z0-9_-]{6,}"
 )
-_PATH_SEG_NO_SEP = r"[^\\/\s\"'<>|)\]}]+"
-_PATH_DIR_SEG_WITH_SPACE = rf"{_PATH_SEG_NO_SEP}(?:[ ]{_PATH_SEG_NO_SEP}){{0,3}}"
-_HOST_PATH_SCRUB_RE = re.compile(
+_HOST_PATH_ROOT_RE = re.compile(
     r"(?i)"
     # 1. file:// URIs (2 or 3 slashes, optional localhost, drive letter or /Users|/home)
-    r"(?:file://(?:localhost)?(?:/+[A-Za-z]:[/\\]|/+(?:Users|home)/|[A-Za-z]:[/\\])"
-    rf"(?:{_PATH_DIR_SEG_WITH_SPACE}[/\\]+)*{_PATH_SEG_NO_SEP}?)"
+    r"(?P<file>file://(?:localhost)?(?:/+[A-Za-z]:(?P<file_sep>[/\\])|/+(?:Users|home)/|[A-Za-z]:(?P<file_sep2>[/\\])))"
     # 2. UNC network paths (\\host\Users\..., \\host\home\..., \\host\c$\...)
-    r"|(?:(?<![A-Za-z0-9_/\\])\\{2,4}[A-Za-z0-9._-]+\\{1,4}"
+    r"|(?P<unc>(?<![A-Za-z0-9_/\\])\\{2,4}[A-Za-z0-9._-]+\\{1,4}"
     r"(?:Users|home|Documents and Settings|[A-Za-z]\$)"
-    rf"(?:\\{{1,4}}(?:{_PATH_DIR_SEG_WITH_SPACE}\\{{1,4}})*{_PATH_SEG_NO_SEP})?)"
+    r"(?=\\|$|[\s\"'<>()[\]{}$=:;,?!.，。；：！？（）【】「」《》、·]))"
     # 3. WSL / GitBash / Cygwin Windows mounts (/mnt/c/Users/..., /c/Users/...)
-    r"|(?:(?<![A-Za-z0-9_/\\])/(?:mnt/|cygdrive/)?[A-Za-z]/(?:Users|Documents and Settings)"
-    rf"(?:/(?:{_PATH_DIR_SEG_WITH_SPACE}/)*{_PATH_SEG_NO_SEP})?)"
+    r"|(?P<wsl>(?<![A-Za-z0-9_/\\])/(?:mnt/|cygdrive/)?[A-Za-z]/(?:Users|Documents and Settings)"
+    r"(?=/|$|[\s\"'<>()[\]{}$=:;,?!.，。；：！？（）【】「」《》、·]))"
     # 4. Windows drive paths (1-4 backslashes for raw/JSON-escaped paths, or forward slashes)
-    r"|(?:(?<![A-Za-z0-9_/\\])(?:(?:\\{2,4}|/{2})\?(?:\\{1,4}|/))?[A-Za-z]:(?:\\{1,4}|/)"
+    r"|(?P<win>(?<![A-Za-z0-9_/\\])(?:(?:\\{2,4}|/{2})\?(?:\\{1,4}|/))?[A-Za-z]:(?P<win_sep>\\{1,4}|/)"
     r"(?:Users|Documents and Settings|AppData|ProgramData|Windows)"
-    rf"(?:(?:\\{{1,4}}|/)(?:{_PATH_DIR_SEG_WITH_SPACE}(?:\\{{1,4}}|/))*{_PATH_SEG_NO_SEP})?)"
+    r"(?=[\\/]|$|[\s\"'<>()[\]{}$=:;,?!.，。；：！？（）【】「」《》、·]))"
     # 5. macOS / Linux home paths (/Users/<name>/..., /home/<name>/...)
-    rf"|(?:(?<![A-Za-z0-9_/\\])/(?:Users|home)/(?:{_PATH_DIR_SEG_WITH_SPACE}/)*{_PATH_SEG_NO_SEP})"
+    r"|(?P<posix>(?<![A-Za-z0-9_/\\])/(?:Users|home)/"
+    r"(?=[^\\/\s\"'<>|()[\]{}$=:;,?*!，。；：！？（）【】「」《》、·]))"
 )
+_PATH_SEG_CHAR_RE = re.compile(
+    r"[^\\/\s\"'<>|()[\]{}$=:;,?*!，。；：！？（）【】「」《》、·]+"
+)
+_PATH_FILE_EXT_RE = re.compile(r"\.[A-Za-z][A-Za-z0-9]{1,5}$")
+_PATH_PROSE_STOPWORDS = frozenset(
+    {
+        "and",
+        "or",
+        "where",
+        "when",
+        "then",
+        "than",
+        "for",
+        "with",
+        "from",
+        "has",
+        "have",
+        "had",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "to",
+        "in",
+        "on",
+        "at",
+        "by",
+        "as",
+        "if",
+        "that",
+        "this",
+        "these",
+        "those",
+        "the",
+        "a",
+        "an",
+        "of",
+        "into",
+        "onto",
+        "about",
+        "after",
+        "before",
+        "while",
+        "until",
+        "since",
+        "because",
+        "therefore",
+        "hence",
+        "thus",
+        "but",
+        "not",
+        "no",
+        "yes",
+        "so",
+        "yet",
+        "nor",
+        "solve",
+        "compute",
+        "find",
+        "calculate",
+        "evaluate",
+        "simplify",
+        "prove",
+        "show",
+        "let",
+        "given",
+        "suppose",
+        "assume",
+        "note",
+        "see",
+        "check",
+        "refer",
+        "compare",
+        "using",
+        "via",
+        "price",
+        "cost",
+        "formula",
+        "equation",
+        "ratio",
+        "value",
+        "result",
+        "answer",
+    }
+)
+_PATH_SLASH_PROSE_LEFT = frozenset(
+    {
+        "and",
+        "or",
+        "yes",
+        "no",
+        "true",
+        "false",
+        "on",
+        "off",
+        "if",
+        "per",
+        "vs",
+        "min",
+        "max",
+        "in",
+        "out",
+        "read",
+        "write",
+    }
+)
+_PATH_BACKSLASH_RUN_RE = re.compile(r"\\{1,4}")
+_PATH_SLASH_RUN_RE = re.compile(r"/+")
+
+
+def _match_path_sep(text: str, pos: int, sep: str, *, allow_mixed: bool) -> int:
+    if pos >= len(text):
+        return pos
+    if sep == "\\":
+        m = _PATH_BACKSLASH_RUN_RE.match(text, pos)
+        if m is not None:
+            return m.end()
+        if allow_mixed and text[pos] == "/":
+            return pos + 1
+        return pos
+    m = _PATH_SLASH_RUN_RE.match(text, pos)
+    return m.end() if m is not None else pos
+
+
+def _try_bridge_spaced_dir_segment(
+    text: str,
+    space_pos: int,
+    tok: str,
+    sep: str,
+    *,
+    is_user_seg: bool,
+) -> tuple[str, int] | None:
+    """Bridge 1-2 space-separated words inside a directory name (e.g. ``Alice Secret``)
+    only when followed by the same path separator and a plausible child path entry.
+
+    Never bridges past terminal filenames (``hw.pdf``), prose connectors, or into
+    math/LaTeX divisions like ``$x/y$``, ``a/b``, or ``\\frac{1}{2}``.
+    """
+    if tok.endswith(".") or _PATH_FILE_EXT_RE.search(tok):
+        return None
+    n = len(text)
+    scan = space_pos
+    words: list[str] = []
+    for _ in range(2):
+        if scan >= n or text[scan] != " ":
+            break
+        wm = _PATH_SEG_CHAR_RE.match(text, scan + 1)
+        if wm is None:
+            break
+        w = wm.group(0)
+        scan = wm.end()
+        if w.endswith(".") or _PATH_FILE_EXT_RE.search(w):
+            break
+        words.append(w)
+
+        sep_end = _match_path_sep(text, scan, sep, allow_mixed=False)
+        if sep_end <= scan:
+            continue
+        after_m = _PATH_SEG_CHAR_RE.match(text, sep_end)
+        if after_m is None:
+            break
+        after_seg = after_m.group(0)
+        after_end = after_m.end()
+        has_further_sep = _match_path_sep(text, after_end, sep, allow_mixed=False) > after_end
+        after_has_ext = bool(_PATH_FILE_EXT_RE.search(after_seg))
+
+        low_words = [x.lower() for x in words]
+        is_docs_and_settings = tok.lower() == "documents" and low_words == ["and", "settings"]
+        if not is_docs_and_settings and any(lw in _PATH_PROSE_STOPWORDS for lw in low_words):
+            continue
+
+        if not has_further_sep and not after_has_ext:
+            last_w = words[-1]
+            if last_w.lower() in _PATH_SLASH_PROSE_LEFT:
+                continue
+            if after_seg.isdigit():
+                continue
+            if len(last_w) <= 2 and len(after_seg) <= 2:
+                continue
+            if sep == "\\" and len(last_w) == 1 and last_w.isalpha() and last_w.islower():
+                continue
+            if not is_user_seg and (sep == "/" or not after_seg[0].isupper()):
+                continue
+            if is_user_seg and len(words) >= 2 and last_w.islower() and after_seg.islower():
+                continue
+
+        return f"{tok} {' '.join(words)}", sep_end
+    return None
+
+
+def _format_scrubbed_host_path(raw: str) -> str:
+    trailing = ""
+    while raw and raw[-1] in ".,;:!?，。；：！？":
+        trailing = raw[-1] + trailing
+        raw = raw[:-1]
+    trimmed = raw.rstrip("/\\")
+    if not trimmed:
+        return trailing
+    parts = [p for p in re.split(r"[\\/]+", trimmed) if p]
+    if not parts:
+        return f"[local-path]{trailing}"
+    last = parts[-1]
+    last_low = last.lower()
+    prev_low = parts[-2].lower() if len(parts) >= 2 else ""
+    if (
+        prev_low in {"users", "home", "documents and settings"}
+        or last_low in {"users", "home", "appdata", "programdata", "windows"}
+        or re.fullmatch(r"[a-z][:$]", last_low)
+    ):
+        return f"[local-path]{trailing}"
+    return f"{last}{trailing}"
+
+
+def _scrub_host_paths(text: str) -> str:
+    """Scrub local host filesystem paths in O(n) time without eating adjacent prose or math."""
+    n = len(text)
+    cursor = 0
+    out: list[str] = []
+    while cursor < n:
+        m = _HOST_PATH_ROOT_RE.search(text, cursor)
+        if m is None:
+            out.append(text[cursor:])
+            break
+        out.append(text[cursor : m.start()])
+
+        root_text = m.group(0)
+        if m.group("unc") is not None:
+            sep = "\\"
+            allow_mixed_contig = False
+        elif m.group("win") is not None:
+            sep = "\\" if "\\" in (m.group("win_sep") or "") else "/"
+            allow_mixed_contig = True
+        elif m.group("file") is not None:
+            fsep = m.group("file_sep") or m.group("file_sep2") or "/"
+            sep = "\\" if fsep == "\\" else "/"
+            allow_mixed_contig = False
+        else:
+            sep = "/"
+            allow_mixed_contig = False
+
+        root_parts = [p for p in re.split(r"[\\/]+", root_text.rstrip("/\\")) if p]
+        prev_seg_low = root_parts[-1].lower() if root_parts else ""
+        pos = m.end()
+        expect_seg = root_text.endswith(("/", "\\"))
+
+        if not expect_seg:
+            sep_end = _match_path_sep(text, pos, sep, allow_mixed=allow_mixed_contig)
+            if sep_end > pos:
+                next_seg = _PATH_SEG_CHAR_RE.match(text, sep_end)
+                if next_seg is not None:
+                    pos = sep_end
+                    expect_seg = True
+                elif not (
+                    sep == "\\"
+                    and sep_end == pos + 1
+                    and sep_end < n
+                    and text[sep_end] == '"'
+                ):
+                    pos = sep_end
+
+        while expect_seg and pos < n:
+            seg_m = _PATH_SEG_CHAR_RE.match(text, pos)
+            if seg_m is None:
+                break
+            tok = seg_m.group(0)
+            pos = seg_m.end()
+
+            sep_end = _match_path_sep(text, pos, sep, allow_mixed=allow_mixed_contig)
+            if sep_end > pos:
+                prev_seg_low = tok.lower()
+                next_seg = _PATH_SEG_CHAR_RE.match(text, sep_end)
+                if next_seg is not None:
+                    pos = sep_end
+                    continue
+                if not (
+                    sep == "\\"
+                    and sep_end == pos + 1
+                    and sep_end < n
+                    and text[sep_end] == '"'
+                ):
+                    pos = sep_end
+                break
+
+            if pos < n and text[pos] == " ":
+                bridged = _try_bridge_spaced_dir_segment(
+                    text,
+                    pos,
+                    tok,
+                    sep,
+                    is_user_seg=prev_seg_low in {"users", "home", "documents and settings"},
+                )
+                if bridged is not None:
+                    full_seg, next_pos = bridged
+                    prev_seg_low = full_seg.lower()
+                    pos = next_pos
+                    continue
+            break
+
+        out.append(_format_scrubbed_host_path(text[m.start() : pos]))
+        cursor = pos
+    return "".join(out)
+
+
 _REDACTION_MARKER_RE = re.compile(
     r"\[(?:redacted(?:-[a-z]+)?|local-url|local-path)\]",
     re.IGNORECASE,
@@ -115,6 +418,8 @@ _REDACTION_MARKER_RE = re.compile(
 _GENERIC_ACCOUNT_STOPWORDS = frozenset(
     {
         "local",
+        "local-admin",
+        "local_admin",
         "default",
         "guest",
         "admin",
@@ -146,6 +451,32 @@ EXPORT_PII_ROW_KEYS: frozenset[str] = frozenset(
         "session_token",
     }
 )
+
+
+def extract_active_user_privacy_identifiers() -> tuple[str, ...]:
+    """Collect non-generic account identifiers from the active request CurrentUser, if any."""
+    try:
+        from deeptutor.multi_user.context import get_current_user_or_none
+
+        user = get_current_user_or_none()
+    except Exception:
+        return ()
+    if user is None:
+        return ()
+    found: list[str] = []
+    seen: set[str] = set()
+    for attr in ("username", "id", "email"):
+        raw = getattr(user, attr, None)
+        if not isinstance(raw, str):
+            continue
+        val = raw.strip()
+        low = val.lower()
+        if len(val) < 4 or low in _GENERIC_ACCOUNT_STOPWORDS:
+            continue
+        if low not in seen:
+            seen.add(low)
+            found.append(val)
+    return tuple(found)
 
 
 def extract_row_privacy_identifiers(row: Mapping[str, Any] | None) -> tuple[str, ...]:
@@ -201,30 +532,7 @@ def scrub_export_privacy(
     text = _INTERNAL_ACCOUNT_ID_RE.sub("[redacted-account]", text)
 
     # 4. Local host filesystem paths (basename-only for files; never emit home username)
-    def _replace_path(match: re.Match[str]) -> str:
-        raw = match.group(0)
-        trailing = ""
-        while raw and raw[-1] in ".,;:!?，。；：！？":
-            trailing = raw[-1] + trailing
-            raw = raw[:-1]
-        trimmed = raw.rstrip("/\\")
-        if not trimmed:
-            return trailing
-        parts = [p for p in re.split(r"[\\/]+", trimmed) if p]
-        if not parts:
-            return f"[local-path]{trailing}"
-        last = parts[-1]
-        last_low = last.lower()
-        prev_low = parts[-2].lower() if len(parts) >= 2 else ""
-        if (
-            prev_low in {"users", "home", "documents and settings"}
-            or last_low in {"users", "home", "appdata", "programdata", "windows"}
-            or re.fullmatch(r"[a-z][:$]", last_low)
-        ):
-            return f"[local-path]{trailing}"
-        return f"{last}{trailing}"
-
-    text = _HOST_PATH_SCRUB_RE.sub(_replace_path, text)
+    text = _scrub_host_paths(text)
 
     # 5. Caller-supplied explicit account identifiers (e.g. row's owner_id/username)
     for ident in extra_redactions:
@@ -312,7 +620,11 @@ def practice_metadata(data: dict) -> dict:
 
 
 def encode_practice_metadata(item: Mapping, deck_path: list[str], sync_key: str) -> str:
-    extra_ids = extract_row_privacy_identifiers(item)
+    extra_ids = tuple(
+        dict.fromkeys(
+            (*extract_active_user_privacy_identifiers(), *extract_row_privacy_identifiers(item))
+        )
+    )
 
     def _clean(val: Any) -> str:
         return scrub_export_privacy(val, extra_redactions=extra_ids)
@@ -474,6 +786,11 @@ def render_anki_export(cards: Sequence[Mapping[str, Any]]) -> str:
     lines = list(ANKI_HEADERS)
     batch_redactions: list[str] = []
     seen_ids: set[str] = set()
+    for ident in extract_active_user_privacy_identifiers():
+        low = ident.lower()
+        if low not in seen_ids:
+            seen_ids.add(low)
+            batch_redactions.append(ident)
     for card in cards:
         for ident in extract_row_privacy_identifiers(card):
             low = ident.lower()

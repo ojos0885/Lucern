@@ -1298,3 +1298,358 @@ def test_anki_connect_route_does_not_crash_on_missing_taxonomy_attrs(
     )
     assert resp.status_code == 200
     assert resp.json()["total"] == 0
+
+
+def test_host_path_scrub_never_corrupts_adjacent_prose_or_latex_math() -> None:
+    """Host path scrubbing must never consume adjacent prose, divisions, or LaTeX formulas."""
+    collision_cases = [
+        # Exact 6 review collision cases
+        (
+            r"From C:\Users\alice\hw.pdf compute $x/y = 3$ and price $10",
+            r"From hw.pdf compute $x/y = 3$ and price $10",
+        ),
+        (
+            "Refer to /Users/alice/ch1.pdf where $x/y = 2$",
+            "Refer to ch1.pdf where $x/y = 2$",
+        ),
+        (
+            r"Path C:\Users\Alice Secret\Desktop\exam.pdf has formula $a/b = 2$ and price $10",
+            r"Path exam.pdf has formula $a/b = 2$ and price $10",
+        ),
+        (
+            "Check /Users/Alice Secret/Desktop/hw1.pdf then solve $x/2 = 5$",
+            "Check hw1.pdf then solve $x/2 = 5$",
+        ),
+        (
+            r"From C:\Users\alice\exam.pdf (note: a/b = 1)",
+            r"From exam.pdf (note: a/b = 1)",
+        ),
+        (
+            r"From C:\Users\alice\exam.pdf solve $\frac{1}{2} + \frac{3}{4}$",
+            r"From exam.pdf solve $\frac{1}{2} + \frac{3}{4}$",
+        ),
+        # Additional multi-path, directory-without-extension, UNC/WSL/file:// & CJK collisions
+        (
+            r"Compare C:\Users\alice\a.pdf and C:\Users\bob\b.pdf",
+            r"Compare a.pdf and b.pdf",
+        ),
+        (
+            "Compare /Users/alice/a.pdf and /Users/bob/b.pdf",
+            "Compare a.pdf and b.pdf",
+        ),
+        (
+            "See /Users/alice/docs and compute a/b = 2",
+            "See docs and compute a/b = 2",
+        ),
+        (
+            "See /Users/alice/Desktop and/or Documents",
+            "See Desktop and/or Documents",
+        ),
+        (
+            "See /Users/alice/Desktop Input/Output",
+            "See Desktop Input/Output",
+        ),
+        (
+            "See /Users/alice where a/b = 2",
+            "See [local-path] where a/b = 2",
+        ),
+        (
+            r"From C:\Users\alice\Desktop solve \frac{1}{2}",
+            r"From Desktop solve \frac{1}{2}",
+        ),
+        (
+            "参考 /Users/alice/docs 计算 a/b = 2",
+            "参考 docs 计算 a/b = 2",
+        ),
+        (
+            r"\\my-laptop\Users\Alice Secret\Desktop\exam.pdf solve $\frac{1}{2}$",
+            r"exam.pdf solve $\frac{1}{2}$",
+        ),
+        (
+            r"/mnt/c/Users/Alice Secret/Desktop/exam.pdf where $x/y = 2$",
+            r"exam.pdf where $x/y = 2$",
+        ),
+        (
+            r"file://C:/Users/Alice Secret/Desktop/exam.pdf where $x/y = 2$",
+            r"exam.pdf where $x/y = 2$",
+        ),
+        (
+            r"C:\\\\Users\\\\alice_secret\\\\hw.pdf compute $x/y = 3$",
+            r"hw.pdf compute $x/y = 3$",
+        ),
+        (
+            r"C:\Users\Alice Secret\My Documents\exam.pdf",
+            "exam.pdf",
+        ),
+        (
+            r"From C:\Users\alice\hw.pdf$x/y = 3$",
+            r"From hw.pdf$x/y = 3$",
+        ),
+    ]
+    for raw, expected in collision_cases:
+        assert scrub_export_privacy(raw) == expected
+
+    # Verify end-to-end Anki MathJax rendering keeps formulas and $10 intact
+    html_div = markdown_to_anki_html(
+        r"From C:\Users\alice\hw.pdf compute $x/y = 3$ and price $10"
+    )
+    assert "alice" not in html_div.lower()
+    assert r"\(x/y = 3\)" in html_div
+    assert "$10" in html_div
+
+    html_frac = markdown_to_anki_html(
+        r"From C:\Users\alice\exam.pdf solve $\frac{1}{2} + \frac{3}{4}$"
+    )
+    assert "alice" not in html_frac.lower()
+    assert r"\(\frac{1}{2} + \frac{3}{4}\)" in html_frac
+
+
+@pytest.mark.asyncio
+async def test_db_loaded_exports_scrub_active_current_user_across_all_channels(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DB-loaded rows omit owner_id/username columns; active CurrentUser must still be scrubbed everywhere."""
+    from deeptutor.multi_user.context import reset_current_user, set_current_user
+    from deeptutor.multi_user.models import CurrentUser, UserScope
+    from deeptutor.services.practice.exporter import push_to_anki_connect
+
+    db_path = tmp_path / "active_user_export.db"
+    store = SQLiteSessionStore(db_path)
+
+    active_username = "zhang_wei_private"
+    active_uid = "98a7bc12ef"
+    await store.upsert_notebook_entries(
+        None,
+        [
+            {
+                "origin_type": "external_import",
+                "origin_ref": f"import_{active_username}",
+                "question_id": "q_auth_scrub_1",
+                "question": (
+                    f"Prepared by {active_username} (id {active_uid}): "
+                    r"compute $x/y = 2$ costing $10."
+                ),
+                "question_type": "single_choice",
+                "options": {
+                    "A": f"{active_username} option A ($x/y = 2$)",
+                    "B": f"id {active_uid} option B ($10)",
+                },
+                "correct_answer": f"$x/y = 2$ (verified by {active_username})",
+                "explanation": f"Owned by {active_username}, account {active_uid}.",
+                "is_correct": False,
+                "result": "wrong",
+                "source": f"notes/{active_username}",
+                "material_id": "mat_priv_1",
+                "material_title": f"{active_username} Calculus Notes",
+                "section_id": "5",
+                "section_title": f"p.5 {active_uid}",
+                "knowledge_point_id": f"calc.{active_username}",
+            }
+        ],
+    )
+
+    user = CurrentUser(
+        id=active_uid,
+        username=active_username,
+        role="student",
+        scope=UserScope(kind="user", user_id=active_uid, root=tmp_path / "user_root"),
+    )
+    tok = set_current_user(user)
+    try:
+        rows = load_export_rows(db_path, scope="all", allowed_material_ids={"mat_priv_1"})
+        # Confirm DB-loaded rows indeed lack explicit owner_id/username columns
+        assert len(rows) == 1
+        assert "owner_id" not in rows[0]
+        assert "username" not in rows[0]
+
+        # 1. .apkg SQLite + media
+        apkg_bytes = build_apkg_bytes(rows, deck_name=f"Lucern::{active_username}")
+        with zipfile.ZipFile(io.BytesIO(apkg_bytes), "r") as zf:
+            anki_bytes = zf.read("collection.anki2")
+            media_raw = zf.read("media").decode("utf-8")
+        anki_file = tmp_path / "active_user.anki2"
+        anki_file.write_bytes(anki_bytes)
+        with closing(sqlite3.connect(anki_file)) as conn:
+            apkg_dump = (
+                media_raw
+                + "\n"
+                + json.dumps(conn.execute("SELECT * FROM col").fetchall(), ensure_ascii=False)
+                + "\n"
+                + json.dumps(conn.execute("SELECT * FROM notes").fetchall(), ensure_ascii=False)
+                + "\n"
+                + json.dumps(conn.execute("SELECT * FROM cards").fetchall(), ensure_ascii=False)
+            )
+
+        # 2. Markdown, CSV, Worksheet JSON, Blank Self-Test HTML & MD, Top-20 bundle
+        md = build_markdown_export(rows, title=f"Notes for {active_username}")
+        csv_out = build_csv_export(rows)
+        ws_json = json.dumps(sanitize_worksheet_export_rows(rows), ensure_ascii=False)
+        blank_html = build_blank_self_test_html(
+            rows, title=f"Sheet {active_username} {active_uid}", language="en"
+        )
+        blank_md = build_blank_self_test_markdown(
+            rows, title=f"Sheet {active_username} {active_uid}", language="en"
+        )
+        top20_pkg = build_top20_frequent_worksheet_export(
+            db_path,
+            title=f"Redo {active_username} {active_uid}",
+            language="en",
+            allowed_material_ids={"mat_priv_1"},
+        )
+        top20_dump = json.dumps(top20_pkg, ensure_ascii=False)
+
+        # 3. AnkiConnect RPC payload
+        captured_rpc: list[dict[str, Any]] = []
+
+        class _FakeResp:
+            def __init__(self, body: bytes) -> None:
+                self._body = body
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self) -> _FakeResp:
+                return self
+
+            def __exit__(self, *args: Any) -> bool:
+                return False
+
+        class _FakeOpener:
+            def open(self, req: Any, timeout: float = 4.0) -> _FakeResp:
+                payload = json.loads(req.data.decode("utf-8"))
+                captured_rpc.append(payload)
+                if payload["action"] == "addNotes":
+                    return _FakeResp(json.dumps({"result": [101], "error": None}).encode("utf-8"))
+                return _FakeResp(json.dumps({"result": 1, "error": None}).encode("utf-8"))
+
+        monkeypatch.setattr("urllib.request.build_opener", lambda *a, **kw: _FakeOpener())
+        push_to_anki_connect(rows, deck_name=f"Lucern::{active_username}")
+        anki_connect_dump = json.dumps(captured_rpc, ensure_ascii=False)
+
+        # 4. notes/anki_export.render_anki_export
+        tsv = render_anki_export(
+            [
+                {
+                    "front": f"Card by {active_username} ({active_uid}) $10",
+                    "back": f"Answer $x/y = 2$ for {active_username}",
+                    "page_title": f"{active_username} Deck",
+                    "card_id": "flash:active-user",
+                }
+            ]
+        )
+
+        for channel, dump in (
+            ("apkg", apkg_dump),
+            ("markdown", md),
+            ("csv", csv_out),
+            ("worksheet_json", ws_json),
+            ("blank_html", blank_html),
+            ("blank_md", blank_md),
+            ("top20_pkg", top20_dump),
+            ("anki_connect", anki_connect_dump),
+            ("anki_tsv", tsv),
+        ):
+            assert active_username not in dump, f"Active username leaked in {channel}!"
+            assert active_uid not in dump, f"Active user id leaked in {channel}!"
+            assert "$10" in dump, f"Price $10 damaged in {channel}!"
+    finally:
+        reset_current_user(tok)
+
+    # Generic stopwords (local, local-admin, admin) and short (< 4 char) IDs must NOT be redacted!
+    for generic_id, generic_name in (("local-admin", "local"), ("u12", "bob"), ("admin", "usr")):
+        generic_user = CurrentUser(
+            id=generic_id,
+            username=generic_name,
+            role="admin",
+            scope=UserScope(kind="admin", user_id=generic_id, root=tmp_path / "admin_root"),
+        )
+        gtok = set_current_user(generic_user)
+        try:
+            sample = [
+                {
+                    "id": 77,
+                    "question": "A local admin and bob check local-admin policy with u12 ($10).",
+                    "correct_answer": "local",
+                    "explanation": "Keep bob and local intact.",
+                }
+            ]
+            md_generic = build_markdown_export(sample, title="Local Admin Notes")
+            assert "local-admin" in md_generic
+            assert "bob" in md_generic
+            assert "u12" in md_generic
+            assert "[redacted-account]" not in md_generic
+        finally:
+            reset_current_user(gtok)
+
+
+@pytest.mark.asyncio
+async def test_pure_math_child_stdout_shielding_and_last_json_frame_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Stray stdout output before/around the child JSON frame must not corrupt result or peak RSS."""
+    import deeptutor.core.pure_math_sandbox as pms
+
+    # 1. Direct unit test of _child_main_from_stdin stdout shielding + restoration
+    orig_out = io.StringIO()
+    err_buf = io.StringIO()
+    fake_in = io.StringIO(
+        json.dumps({"code": "print(6 * 7)", "stdin": "", "timeout_s": 5.0, "max_output_chars": 4096})
+    )
+
+    real_exec = pms._execute_verified_code_sync
+
+    def _noisy_exec(*args: Any, **kwargs: Any) -> pms.PureMathExecOutcome:
+        # Simulate a C/Python library writing to sys.stdout outside user print capture
+        sys.stdout.write("STRAY_LIBRARY_STDOUT_NOISE\n")
+        return real_exec(*args, **kwargs)
+
+    monkeypatch.setattr(sys, "stdin", fake_in)
+    monkeypatch.setattr(sys, "stdout", orig_out)
+    monkeypatch.setattr(sys, "stderr", err_buf)
+    monkeypatch.setattr(pms, "_execute_verified_code_sync", _noisy_exec)
+
+    pms._child_main_from_stdin()
+    assert sys.stdout is orig_out  # Restored cleanly in finally!
+    assert "STRAY_LIBRARY_STDOUT_NOISE" in err_buf.getvalue()
+    assert "STRAY_LIBRARY_STDOUT_NOISE" not in orig_out.getvalue()
+    frame = json.loads(orig_out.getvalue().strip())
+    assert frame["exit_code"] == 0
+    assert frame["stdout"].strip() == "42"
+    assert isinstance(frame["child_peak_rss_bytes"], int)
+
+    # 2. _parse_child_json_frame tolerates stray leading/trailing lines & non-protocol dicts
+    noisy_stdout = (
+        "OpenBLAS WARNING - could not determine L2 cache size\n"
+        '{"unrelated": "debug_log"}\n'
+        '{"stdout": "99\\n", "stderr": "", "exit_code": 0, "timed_out": false, '
+        '"error": "", "child_peak_rss_bytes": 12345678}\n'
+        "atexit cleanup notice\n"
+    )
+    parsed = pms._parse_child_json_frame(noisy_stdout)
+    assert parsed is not None
+    assert parsed["stdout"] == "99\n"
+    assert parsed["exit_code"] == 0
+    assert parsed["child_peak_rss_bytes"] == 12345678
+
+    # 3. End-to-end run_pure_math_python_async recovers structured result & RSS despite stray stdout
+    class _StrayStdoutProc:
+        pid = 0
+        returncode = 0
+
+        async def communicate(self, input: bytes | None = None) -> tuple[bytes, bytes]:
+            payload = (
+                b"Native BLAS banner without trailing newline\n"
+                b'{"stdout": "x**3/3\\n", "stderr": "", "exit_code": 0, '
+                b'"timed_out": false, "error": "", "child_peak_rss_bytes": 24681012}\n'
+            )
+            return payload, b""
+
+    async def _fake_spawn(*args: Any, **kwargs: Any) -> _StrayStdoutProc:
+        return _StrayStdoutProc()
+
+    monkeypatch.setattr(pms.asyncio, "create_subprocess_exec", _fake_spawn)
+    outcome = await run_pure_math_python_async("print(1 + 1)", timeout_s=5.0)
+    assert outcome.exit_code == 0
+    assert outcome.stdout == "x**3/3\n"
+    assert outcome.child_peak_rss_bytes == 24681012
+    assert outcome.mode == "builtin_pure_math_subprocess"

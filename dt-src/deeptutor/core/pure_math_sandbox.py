@@ -1136,37 +1136,74 @@ class WindowsJobObject:
             k32.CloseHandle(wintypes.HANDLE(handle))
 
 
+def _parse_child_json_frame(out_text: str) -> dict[str, Any] | None:
+    """Parse structured JSON protocol frame from child stdout, tolerating stray output lines."""
+    cleaned = (out_text or "").strip()
+    if not cleaned:
+        return None
+    try:
+        data = json.loads(cleaned)
+        if isinstance(data, dict) and "exit_code" in data:
+            return data
+    except json.JSONDecodeError:
+        pass
+    for line in reversed(cleaned.splitlines()):
+        candidate = line.strip()
+        if not candidate or not candidate.startswith("{"):
+            continue
+        try:
+            data = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict) and "exit_code" in data:
+            return data
+    return None
+
+
 def _child_main_from_stdin() -> None:
     """Entry point invoked inside the isolated pure-math child process."""
     orig_stdout = sys.stdout
+    # Shield the JSON stdout protocol channel from any stray library/print output.
+    sys.stdout = sys.stderr
+
+    def _emit_frame(frame: dict[str, Any]) -> None:
+        orig_stdout.write("\n" + json.dumps(frame, ensure_ascii=False) + "\n")
+        orig_stdout.flush()
+
     try:
-        raw = sys.stdin.read()
-        payload = json.loads(raw)
-    except Exception as exc:
-        orig_stdout.write(json.dumps({"exit_code": 1, "error": f"invalid payload: {exc}"}))
-        return
+        try:
+            raw = sys.stdin.read()
+            payload = json.loads(raw)
+        except Exception as exc:
+            _emit_frame(
+                {
+                    "exit_code": 1,
+                    "error": f"invalid payload: {exc}",
+                    "child_peak_rss_bytes": _read_self_peak_rss_bytes(),
+                }
+            )
+            return
 
-    # Remove empty/cwd path entries so workspace files can never shadow stdlib/math libs.
-    cwd = os.getcwd()
-    sys.path = [p for p in sys.path if p and os.path.abspath(p) != os.path.abspath(cwd)]
+        # Remove empty/cwd path entries so workspace files can never shadow stdlib/math libs.
+        cwd = os.getcwd()
+        sys.path = [p for p in sys.path if p and os.path.abspath(p) != os.path.abspath(cwd)]
 
-    # Best-effort CPU rlimit on POSIX; parent also enforces hard wall-clock kill.
-    if os.name != "nt":
-        with suppress(Exception):
-            import resource
+        # Best-effort CPU rlimit on POSIX; parent also enforces hard wall-clock kill.
+        if os.name != "nt":
+            with suppress(Exception):
+                import resource
 
-            cpu_s = max(2, int(payload.get("timeout_s") or 15) + 1)
-            resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 2))
+                cpu_s = max(2, int(payload.get("timeout_s") or 15) + 1)
+                resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 2))
 
-    outcome = _execute_verified_code_sync(
-        str(payload.get("code") or ""),
-        timeout_s=float(payload.get("timeout_s") or 15.0),
-        max_output_chars=int(payload.get("max_output_chars") or 10_000),
-        stdin=str(payload.get("stdin") or ""),
-        use_trace_guard=False,
-    )
-    orig_stdout.write(
-        json.dumps(
+        outcome = _execute_verified_code_sync(
+            str(payload.get("code") or ""),
+            timeout_s=float(payload.get("timeout_s") or 15.0),
+            max_output_chars=int(payload.get("max_output_chars") or 10_000),
+            stdin=str(payload.get("stdin") or ""),
+            use_trace_guard=False,
+        )
+        _emit_frame(
             {
                 "stdout": outcome.stdout,
                 "stderr": outcome.stderr,
@@ -1174,11 +1211,21 @@ def _child_main_from_stdin() -> None:
                 "timed_out": outcome.timed_out,
                 "error": outcome.error,
                 "child_peak_rss_bytes": _read_self_peak_rss_bytes(),
-            },
-            ensure_ascii=False,
+            }
         )
-    )
-    orig_stdout.flush()
+    except Exception as exc:
+        _emit_frame(
+            {
+                "stdout": "",
+                "stderr": traceback.format_exc(),
+                "exit_code": 1,
+                "timed_out": False,
+                "error": f"pure-math child error: {exc}",
+                "child_peak_rss_bytes": _read_self_peak_rss_bytes(),
+            }
+        )
+    finally:
+        sys.stdout = orig_stdout
 
 
 def _minimal_child_env() -> dict[str, str]:
@@ -1297,9 +1344,11 @@ async def run_pure_math_python_async(
     package_root = str(Path(__file__).resolve().parents[2])
     harness = (
         "import sys; "
+        "_o = sys.stdout; sys.stdout = sys.stderr; "
         f"p = {package_root!r}; "
         "sys.path.insert(0, p) if p not in sys.path else None; "
         "from deeptutor.core.pure_math_sandbox import _child_main_from_stdin; "
+        "sys.stdout = _o; "
         "_child_main_from_stdin()"
     )
     payload_bytes = json.dumps(
@@ -1378,22 +1427,18 @@ async def run_pure_math_python_async(
 
     out_text = (raw_out or b"").decode("utf-8", errors="replace").strip()
     err_text = (raw_err or b"").decode("utf-8", errors="replace").strip()
-    if out_text:
-        try:
-            data = json.loads(out_text)
-            if isinstance(data, dict):
-                return PureMathExecOutcome(
-                    stdout=str(data.get("stdout") or ""),
-                    stderr=str(data.get("stderr") or ""),
-                    exit_code=int(data.get("exit_code") or 0),
-                    timed_out=bool(data.get("timed_out", False)),
-                    error=str(data.get("error") or ""),
-                    mode="builtin_pure_math_subprocess",
-                    child_peak_rss_bytes=max(0, int(data.get("child_peak_rss_bytes") or 0)),
-                    job_object_used=job_used,
-                )
-        except json.JSONDecodeError:
-            pass
+    data = _parse_child_json_frame(out_text)
+    if data is not None:
+        return PureMathExecOutcome(
+            stdout=str(data.get("stdout") or ""),
+            stderr=str(data.get("stderr") or ""),
+            exit_code=int(data.get("exit_code") or 0),
+            timed_out=bool(data.get("timed_out", False)),
+            error=str(data.get("error") or ""),
+            mode="builtin_pure_math_subprocess",
+            child_peak_rss_bytes=max(0, int(data.get("child_peak_rss_bytes") or 0)),
+            job_object_used=job_used,
+        )
     return PureMathExecOutcome(
         stdout=out_text,
         stderr=err_text,
