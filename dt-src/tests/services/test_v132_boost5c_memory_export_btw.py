@@ -15,12 +15,14 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from contextlib import closing
 import io
 import json
 import os
 from pathlib import Path
 import re
 import sqlite3
+import subprocess
 import sys
 import time
 from typing import Any
@@ -35,6 +37,7 @@ from deeptutor.api.routers.btw import router as btw_router
 from deeptutor.api.routers.practice.ecosystem_routes import router as practice_eco_router
 from deeptutor.api.routers.practice.worksheet_routes import _grade_and_commit_worksheet_return
 from deeptutor.core.pure_math_sandbox import (
+    WindowsJobObject,
     _minimal_child_env,
     is_heavy_pure_math_workload,
     run_ephemeral_sympy_worker_async,
@@ -999,3 +1002,299 @@ def test_weak_model_degradation_matrix_and_iron_rule_4_reasoning_effort_never_do
     )
     assert "<polyline" in svg_curve
     assert "<script" not in svg_curve
+
+    # Non-finite coordinates & empty matrix rows degrade safely without nan/inf
+    svg_nan = render_deterministic_static_svg_template(
+        kind="coordinate_curve",
+        title="Noisy Points",
+        points=[(0, 0), (float("nan"), 1), (2, float("inf")), (3, 9)],
+        language="en",
+    )
+    assert "<polyline" in svg_nan
+    assert "nan" not in svg_nan.lower() and "inf" not in svg_nan.lower()
+
+    svg_all_nan = render_deterministic_static_svg_template(
+        kind="coordinate_curve",
+        title="Fallback Curve",
+        points=[(float("nan"), 1), (float("inf"), 2)],
+        language="en",
+    )
+    assert "<svg " in svg_all_nan
+    assert "<polyline" not in svg_all_nan
+    assert "nan" not in svg_all_nan.lower() and "inf" not in svg_all_nan.lower()
+
+    svg_empty_matrix = render_deterministic_static_svg_template(
+        kind="matrix_grid",
+        title="Empty Matrix",
+        matrix_rows=[[], []],
+        language="en",
+    )
+    assert "<svg " in svg_empty_matrix
+
+
+# ---------------------------------------------------------------------------
+# 5. Adversarial Red-Team Regressions (PDF Routing, Job Tree Kill, Privacy,
+#    Top-20 Subject Weighting, Chained /btw Errors & Rescue Mid-Stream Guard)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_pdf_auto_routing_small_vs_large_bool_pages_and_job_grandchild_kill(
+    tmp_path: Path,
+) -> None:
+    tiny_pdf = _make_minimal_multipage_pdf(tmp_path / "tiny2.pdf", ["Page 1", "Page 2"])
+    tiny_res = await memory_reclaim.extract_pdf_pages_isolated_async(
+        tiny_pdf,
+        high_water_mb=4096.0,
+    )
+    assert tiny_res["mode"] == "inprocess"
+    assert tiny_res["reason"] == "small_pdf_inprocess"
+    assert tiny_res["page_count"] == 2
+
+    # 30-page PDF with small batch_size=10 MUST still auto-isolate into ephemeral workers
+    big_pdf = _make_minimal_multipage_pdf(
+        tmp_path / "big30.pdf", [f"Textbook page {i}" for i in range(1, 31)]
+    )
+    big_res = await memory_reclaim.extract_pdf_pages_isolated_async(
+        big_pdf,
+        batch_size=10,
+        high_water_mb=4096.0,
+    )
+    assert big_res["mode"] == "ephemeral_subprocess"
+    assert big_res["reason"] == "large_pdf_page_count"
+    assert big_res["batches"] == 3
+    assert len(big_res["pages"]) == 30
+    assert all(pid != os.getpid() for pid in big_res["worker_pids"])
+
+    # Boolean True in page_numbers must NOT be coerced to page 1
+    bool_res = await memory_reclaim.extract_pdf_pages_isolated_async(
+        tiny_pdf,
+        page_numbers=[True, 2],  # type: ignore[list-item]
+        force_subprocess=True,
+    )
+    assert list(bool_res["pages"].keys()) == [2]
+
+    # Verify Windows Job Object terminates spawned grandchild processes atomically
+    if sys.platform == "win32":
+        pid_file = tmp_path / "grandchild.pid"
+        child_script = (
+            "import subprocess, sys, time; "
+            "gc = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)']); "
+            f"open({str(pid_file)!r}, 'w', encoding='utf-8').write(str(gc.pid)); "
+            "time.sleep(30)"
+        )
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            child_script,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        job = WindowsJobObject()
+        try:
+            assert job.assign_pid(proc.pid) is True
+            for _ in range(50):
+                if pid_file.is_file() and pid_file.read_text(encoding="utf-8").strip():
+                    break
+                await asyncio.sleep(0.1)
+            gc_pid = int(pid_file.read_text(encoding="utf-8").strip())
+            assert job.terminate(1) is True
+            await asyncio.wait_for(proc.wait(), timeout=3.0)
+        finally:
+            job.close()
+        await asyncio.sleep(0.25)
+        chk = subprocess.run(
+            ["tasklist", "/FI", f"PID eq {gc_pid}", "/NH"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert str(gc_pid) not in chk.stdout
+
+
+def test_top20_ranking_honors_internal_subject_and_kp_ids_with_display_kc_labels() -> None:
+    from deeptutor.services.practice.exporter import rank_frequent_mistakes
+
+    rows_with_underscore = [
+        {"id": 10, "lapses": 2, "kc_tag": "链式法则", "_knowledge_point_id": "u_calc.u02.chain", "_subject_id": "u_calc"},
+        {"id": 11, "lapses": 2, "kc_tag": "矩阵乘法", "_knowledge_point_id": "u_linalg.u01.mul", "_subject_id": "u_linalg"},
+        {"id": 12, "lapses": 2, "kc_tag": "特征值", "_knowledge_point_id": "u_linalg.u02.eig", "_subject_id": "u_linalg"},
+        {"id": 13, "lapses": 2, "kc_tag": "行列式", "_knowledge_point_id": "u_linalg.u03.det", "_subject_id": "u_linalg"},
+        {"id": 14, "lapses": 2, "kc_tag": "矩阵秩", "_knowledge_point_id": "u_linalg.u04.rank", "_subject_id": "u_linalg"},
+    ]
+    ranked = rank_frequent_mistakes(rows_with_underscore, now_ts=1_750_000_000.0)
+    score_by_id = {r["id"]: r["frequency_score"] for r in ranked}
+    # u_linalg has 4 mistakes vs u_calc's 1 mistake, so u_linalg items must score higher
+    assert score_by_id[11] > score_by_id[10]
+    assert ranked[-1]["id"] == 10
+    assert "_subject_id" not in ranked[0]
+    assert "_knowledge_point_id" not in ranked[0]
+
+
+def test_adversarial_privacy_scrub_and_cross_row_isolation(tmp_path: Path) -> None:
+    adversarial_cases = [
+        (r"\\my-laptop\Users\alice_secret\exam.pdf", "alice_secret"),
+        ("/mnt/c/Users/alice_secret/Desktop/exam.pdf", "alice_secret"),
+        ("/c/Users/alice_secret/Desktop/exam.pdf", "alice_secret"),
+        ("file://C:/Users/alice_secret/exam.pdf", "alice_secret"),
+        (r"C:\Users\Alice Secret\Desktop\exam.pdf", "Secret"),
+        ("/Users/Alice Secret/Desktop/exam.pdf", "Secret"),
+        (r"C:\Users\张三\Desktop\考试.pdf", "张三"),
+        ("alice@example.com_backup", "alice@example.com"),
+        ("contact alice&#64;university.edu now", "university.edu"),
+        ("https://example.com/?email=alice%40university.edu", "alice%40university.edu"),
+        ("http://192.168.1.10:8001/pocket?token=secret_lan_tok_999", "secret_lan_tok_999"),
+        ("Server 127.0.0.1 bound", "127.0.0.1"),
+        ("[::1]:8001/api?token=secret12345", "[::1]:8001"),
+        ("hf_AbCdEfGhIjKlMnOpQrStUvWxYz123456", "hf_AbCd"),
+        ("gsk_AbCdEfGhIjKlMnOpQrStUvWxYz123456", "gsk_AbCd"),
+        ("Authorization: Basic dXNlcjpwYXNzd29yZDEyMw==", "dXNlcjp"),
+        (r"C:\\\\Users\\\\alice_secret\\\\hw.pdf", "alice_secret"),
+    ]
+    for payload, forbidden in adversarial_cases:
+        cleaned = scrub_export_privacy(payload)
+        assert forbidden not in cleaned, f"{forbidden!r} leaked in {cleaned!r} (from {payload!r})"
+    assert scrub_export_privacy("file://C:/Users/alice_secret/exam.pdf") == "exam.pdf"
+
+    # Zero false positives on legitimate math & prose
+    preserved_samples = [
+        r"Price $10 and $5.50",
+        r"$$\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$$",
+        r"$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$",
+        r"Compute $A @ B$ where $x_1 = 2$",
+        "Basic calculus and localhost concepts",
+    ]
+    for sample in preserved_samples:
+        assert scrub_export_privacy(sample) == sample
+
+    # ReDoS timing guard on long space-heavy path-like text
+    t0 = time.perf_counter()
+    scrub_export_privacy("C:\\Users\\" + ("a b " * 2500))
+    assert (time.perf_counter() - t0) < 0.25
+
+    # Cross-row PII union, sync_key user_* rejection, nested URL scrub & HTML base64 stripping
+    png = _make_png_data_url()
+    rows = [
+        {
+            "id": 901,
+            "username": "alice_secret_name",
+            "question": f"Q1 plot ![C:\\Users\\alice_secret_name\\p.png]({png})",
+            "correct_answer": "1",
+            "sync_key": "user_secret_123456",
+        },
+        {
+            "id": 902,
+            "email": "bob@school.org",
+            "question": "Q2 references alice_secret_name directly",
+            "correct_answer": "2",
+            "user_answer_images": [
+                {
+                    "url": "http://127.0.0.1:8001/files/attachments/s/a/b.png?token=tok999",
+                    "filename": "C:\\Users\\alice_secret_name\\hand.png",
+                }
+            ],
+        },
+    ]
+    ws_dump = json.dumps(sanitize_worksheet_export_rows(rows), ensure_ascii=False)
+    for leak in ("alice_secret_name", "bob@school.org", "user_secret_123456", "127.0.0.1", "tok999"):
+        assert leak not in ws_dump
+
+    apkg_bytes = build_apkg_bytes(rows)
+    with zipfile.ZipFile(io.BytesIO(apkg_bytes), "r") as zf:
+        anki_bytes = zf.read("collection.anki2")
+    db_file = tmp_path / "cross_row.anki2"
+    db_file.write_bytes(anki_bytes)
+    with closing(sqlite3.connect(db_file)) as conn:
+        notes_dump = str(conn.execute("SELECT guid, tags, flds, sfld FROM notes").fetchall())
+    for leak in ("alice_secret_name", "bob@school.org", "user_secret_123456", "127.0.0.1", "tok999"):
+        assert leak not in notes_dump
+
+    blank_html = build_blank_self_test_html(rows, language="en")
+    assert "data:image/png;base64," not in blank_html
+    assert "alice_secret_name" not in blank_html
+
+
+@pytest.mark.asyncio
+async def test_btw_chained_api_connection_error_retry_and_rescue_midstream_preserve(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleep_delays: list[float] = []
+
+    async def fake_sleep(delay: float) -> None:
+        sleep_delays.append(delay)
+
+    monkeypatch.setattr(btw_service.asyncio, "sleep", fake_sleep)
+
+    class APIConnectionError(Exception):
+        pass
+
+    attempts = 0
+
+    async def chained_conn_complete(*args: Any, **kwargs: Any) -> str:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            err = APIConnectionError("Connection error.")
+            err.__cause__ = ConnectionResetError("Connection reset by peer")
+            raise err
+        return "Recovered from chained APIConnectionError."
+
+    monkeypatch.setattr(btw_service, "complete", chained_conn_complete)
+    res = await btw_service.answer_btw_question(question="What is a limit?", language="en")
+    assert res["status"] == "ok"
+    assert attempts == 2
+    assert sleep_delays == [pytest.approx(0.6)]
+
+    # Reasoning-headroom rescue stream failing mid-stream MUST preserve streamed partial output
+    rescue_calls = 0
+
+    async def rescue_midstream_fail(*args: Any, **kwargs: Any):
+        nonlocal rescue_calls
+        rescue_calls += 1
+        if rescue_calls == 1:
+            yield "<think>long reasoning only</think>"
+            return
+        yield "Partial rescued explanation."
+        raise ConnectionResetError("peer reset mid-rescue")
+
+    monkeypatch.setattr(btw_service, "stream", rescue_midstream_fail)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+    events = [ev async for ev in btw_service.stream_btw_question(question="Explain MVT", language="en")]
+    assert rescue_calls == 2
+    err_evs = [ev["data"] for ev in events if ev["event"] == "error"]
+    assert len(err_evs) == 1
+    assert err_evs[0]["partial_preserved"] is True
+    assert "Partial rescued explanation." in err_evs[0]["preserved_answer"]
+
+
+def test_anki_connect_route_does_not_crash_on_missing_taxonomy_attrs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "ac.db"
+    store = SQLiteSessionStore(db_path)
+    monkeypatch.setattr(
+        "deeptutor.api.routers.practice.ecosystem_routes.get_sqlite_session_store",
+        lambda: store,
+    )
+    monkeypatch.setattr(
+        "deeptutor.api.routers.practice.ecosystem_routes._assert_local_ecosystem_admin",
+        lambda: None,
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.practice.exporter.push_to_anki_connect",
+        lambda rows, **kwargs: {
+            "added": len(rows),
+            "pushed": len(rows),
+            "duplicates_or_skipped": 0,
+            "total": len(rows),
+            "deck_name": kwargs.get("deck_name", "Lucern"),
+        },
+    )
+    app = FastAPI()
+    app.include_router(practice_eco_router, prefix="/api/question-notebook/practice")
+    client = TestClient(app)
+    resp = client.post(
+        "/api/question-notebook/practice/export/anki-connect",
+        json={"scope": "mistakes"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["total"] == 0

@@ -21,7 +21,7 @@ import json
 import logging
 import os
 from pathlib import Path
-import signal
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,6 +32,7 @@ from typing import Any, Literal
 from deeptutor.core.pure_math_sandbox import (
     PureMathExecOutcome,
     WindowsJobObject,
+    _kill_child_tree,
     _minimal_child_env,
     _read_self_peak_rss_bytes,
     is_heavy_pure_math_workload,
@@ -50,13 +51,16 @@ _activity_generation = 0
 _idle_handle: asyncio.TimerHandle | None = None
 _idle_loop: asyncio.AbstractEventLoop | None = None
 _last_idle_collection = 0.0
-_last_working_set_trim = 0.0
+_last_working_set_trim = -60.0
 
 # 8 GB laptop defaults (overridable via LUCERN_RSS_HIGH_WATER_MB)
 DEFAULT_RSS_HIGH_WATER_MB = 512.0
 DEFAULT_PDF_ISOLATION_PAGE_THRESHOLD = 20
 DEFAULT_PDF_ISOLATION_FILE_BYTES = 4 * 1024 * 1024
 _MAX_PDF_WORKER_TIMEOUT_S = 120.0
+_PDF_PAGES_COUNT_RE_A = re.compile(rb"/Type\s*/Pages\b[^>]{0,400}?/Count\s+(\d+)")
+_PDF_PAGES_COUNT_RE_B = re.compile(rb"/Count\s+(\d+)[^>]{0,400}?/Type\s*/Pages\b")
+_PDF_PAGE_OBJ_RE = re.compile(rb"/Type\s*/Page(?![sA-Za-z])")
 
 
 @dataclass
@@ -378,8 +382,9 @@ def check_rss_high_water_and_reclaim(
         if rss_bytes_override is not None
         else get_process_rss_bytes()
     )
-    with _metrics_lock:
-        _metrics.peak_observed_rss_bytes = max(_metrics.peak_observed_rss_bytes, rss_before)
+    if rss_bytes_override is None:
+        with _metrics_lock:
+            _metrics.peak_observed_rss_bytes = max(_metrics.peak_observed_rss_bytes, rss_before)
 
     if not force and rss_before < threshold_bytes:
         return {
@@ -394,15 +399,15 @@ def check_rss_high_water_and_reclaim(
         }
 
     collected, trimmed = release_unused_memory(aggressive=True, force_working_set_trim=True)
-    rss_after = get_process_rss_bytes()
     with _metrics_lock:
         _metrics.high_water_triggers += 1
         _metrics.last_trigger_ts = time.time()
         strategy = _metrics.last_strategy
+        rss_after = _metrics.last_rss_after_bytes or get_process_rss_bytes()
         if rss_bytes_override is not None:
-            # Keep reported before-value consistent with caller's injected reading.
             reclaimed = max(0, rss_before - rss_after)
         else:
+            rss_before = _metrics.last_rss_before_bytes or rss_before
             reclaimed = _metrics.last_reclaimed_bytes
 
     return {
@@ -555,8 +560,32 @@ async def run_sympy_with_memory_guard(
                 outcome.child_peak_rss_bytes,
             )
             _metrics.last_worker_exit_reclaimed_bytes = outcome.child_peak_rss_bytes
-    check_rss_high_water_and_reclaim(high_water_mb=high_water_mb)
+    await asyncio.to_thread(check_rss_high_water_and_reclaim, high_water_mb=high_water_mb)
     return outcome
+
+
+def _estimate_pdf_page_count_fast(pdf_path: Path, file_size: int) -> int:
+    """Estimate PDF page count using pure stdlib bytes scan (zero pypdfium2 import in parent)."""
+    if file_size >= DEFAULT_PDF_ISOLATION_FILE_BYTES:
+        return DEFAULT_PDF_ISOLATION_PAGE_THRESHOLD
+    try:
+        raw = pdf_path.read_bytes()
+    except OSError:
+        return 1
+    tree_counts = [
+        int(m.group(1))
+        for pat in (_PDF_PAGES_COUNT_RE_A, _PDF_PAGES_COUNT_RE_B)
+        for m in pat.finditer(raw)
+    ]
+    max_tree = max(tree_counts, default=0)
+    page_objs = len(_PDF_PAGE_OBJ_RE.findall(raw))
+    est = max(max_tree, page_objs)
+    if est > 0:
+        return est
+    # PDF 1.5+ compressed object streams hide /Type /Page tokens inside Flate streams.
+    if b"/ObjStm" in raw:
+        return max(1, file_size // 12_000)
+    return 1
 
 
 def _pdf_batch_worker_main_from_stdin() -> None:
@@ -567,6 +596,8 @@ def _pdf_batch_worker_main_from_stdin() -> None:
     its heap; exiting the process returns 100% of native C++ RSS to the OS.
     """
     orig_stdout = sys.stdout
+    # Shield the JSON stdout protocol channel from any library/print output.
+    sys.stdout = sys.stderr
     try:
         payload = json.loads(sys.stdin.read())
         pdf_path = Path(str(payload["pdf_path"]))
@@ -589,7 +620,9 @@ def _pdf_batch_worker_main_from_stdin() -> None:
             total_pages = int(doc.page_count)
             if isinstance(raw_pages, list) and raw_pages:
                 targets = [
-                    int(p) for p in raw_pages if isinstance(p, int) and 1 <= int(p) <= total_pages
+                    int(p)
+                    for p in raw_pages
+                    if isinstance(p, int) and not isinstance(p, bool) and 1 <= int(p) <= total_pages
                 ]
             else:
                 end_page = min(total_pages, start_page + batch_size - 1)
@@ -621,47 +654,6 @@ def _pdf_batch_worker_main_from_stdin() -> None:
             )
         )
     orig_stdout.flush()
-
-
-async def _kill_worker_process(
-    process: asyncio.subprocess.Process,
-    *,
-    job: WindowsJobObject | None = None,
-) -> None:
-    if process.returncode is not None:
-        return
-    if sys.platform != "win32":
-        with suppress(ProcessLookupError, PermissionError):
-            os.killpg(process.pid, signal.SIGKILL)
-        if process.returncode is None:
-            with suppress(ProcessLookupError):
-                process.kill()
-        return
-    if job is not None and job.active:
-        job.terminate(1)
-        with suppress(asyncio.TimeoutError, ProcessLookupError):
-            await asyncio.wait_for(process.wait(), timeout=1.5)
-        if process.returncode is not None:
-            return
-    try:
-        killer = await asyncio.create_subprocess_exec(
-            "taskkill",
-            "/PID",
-            str(process.pid),
-            "/T",
-            "/F",
-            stdout=asyncio.subprocess.DEVNULL,
-            stderr=asyncio.subprocess.DEVNULL,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        with suppress(asyncio.TimeoutError):
-            await asyncio.wait_for(killer.wait(), timeout=5.0)
-    except OSError:
-        with suppress(ProcessLookupError):
-            process.kill()
-    if process.returncode is None:
-        with suppress(ProcessLookupError):
-            process.kill()
 
 
 async def _run_pdf_batch_subprocess(
@@ -720,14 +712,14 @@ async def _run_pdf_batch_subprocess(
                 timeout=timeout_s,
             )
         except asyncio.TimeoutError as exc:
-            await _kill_worker_process(process, job=job)
+            await _kill_child_tree(process, job=job)
             with suppress(Exception):
                 await asyncio.wait_for(process.wait(), timeout=3.0)
             with _metrics_lock:
                 _metrics.isolated_worker_timeouts += 1
             raise TimeoutError(f"PDF isolated worker timed out after {timeout_s:.1f}s") from exc
         except asyncio.CancelledError:
-            await _kill_worker_process(process, job=job)
+            await _kill_child_tree(process, job=job)
             with suppress(Exception):
                 await asyncio.wait_for(process.wait(), timeout=3.0)
             raise
@@ -739,7 +731,11 @@ async def _run_pdf_batch_subprocess(
     err_text = (raw_err or b"").decode("utf-8", errors="replace").strip()
     if not out_text:
         raise RuntimeError(err_text or f"PDF isolated worker exited with code {process.returncode}")
-    data = json.loads(out_text)
+    try:
+        data = json.loads(out_text)
+    except json.JSONDecodeError:
+        last_line = next((ln.strip() for ln in reversed(out_text.splitlines()) if ln.strip()), "")
+        data = json.loads(last_line)
     if not isinstance(data, dict) or not data.get("ok"):
         raise RuntimeError(str((data or {}).get("error") or err_text or "PDF worker failed"))
     data["job_object_used"] = job_used
@@ -772,7 +768,13 @@ async def extract_pdf_pages_isolated_async(
     bounded_batch = max(1, min(int(batch_size), 100))
     bounded_timeout = max(1.0, min(float(timeout_s), _MAX_PDF_WORKER_TIMEOUT_S))
     requested_pages = (
-        sorted({int(p) for p in page_numbers if isinstance(p, int) and int(p) >= 1})
+        sorted(
+            {
+                int(p)
+                for p in page_numbers
+                if isinstance(p, int) and not isinstance(p, bool) and int(p) >= 1
+            }
+        )
         if page_numbers is not None
         else None
     )
@@ -780,9 +782,15 @@ async def extract_pdf_pages_isolated_async(
     can_spawn = (not getattr(sys, "frozen", False)) and bool(
         getattr(sys, "executable", "") and Path(sys.executable).is_file()
     )
+    if requested_pages is not None:
+        estimated_pages = len(requested_pages)
+    elif force_subprocess is not None:
+        estimated_pages = 0
+    else:
+        estimated_pages = await asyncio.to_thread(_estimate_pdf_page_count_fast, target, file_size)
     use_sub, reason = should_use_ephemeral_worker(
         "pdf",
-        estimated_pages=(len(requested_pages) if requested_pages is not None else bounded_batch),
+        estimated_pages=estimated_pages,
         file_size_bytes=file_size,
         rss_bytes=rss_before,
         high_water_mb=high_water_mb,
@@ -899,7 +907,7 @@ async def extract_pdf_pages_isolated_async(
             )
             _metrics.last_worker_exit_reclaimed_bytes = peak_child_rss
 
-    check_rss_high_water_and_reclaim(high_water_mb=high_water_mb)
+    await asyncio.to_thread(check_rss_high_water_and_reclaim, high_water_mb=high_water_mb)
     return {
         "pages": pages_out,
         "page_count": total_pages,

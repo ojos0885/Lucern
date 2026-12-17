@@ -39,10 +39,19 @@ _LOCAL_LOOPBACK_URL_RE = re.compile(
     r"(?::\d{1,5})?(?:/[^\s\"'<>)\]}]*|\?[^\s\"'<>)\]}]*)?"
 )
 _LOCAL_LOOPBACK_HOST_TOKEN_RE = re.compile(
-    r"(?i)\b(?:127\.0\.0\.1|localhost)(?::\d{1,5}(?:/[^\s\"'<>)\]}]*|\?[^\s\"'<>)\]}]*)?|(?:(?:/|\?)[^\s\"'<>)\]}]+))"
+    r"(?i)(?:"
+    r"(?<![0-9.])127\.0\.0\.1(?::\d{1,5})?(?:(?:/|\?)[^\s\"'<>)\]}]*)?(?![0-9.])"
+    r"|\blocalhost(?::\d{1,5}(?:(?:/|\?)[^\s\"'<>)\]}]*)?|(?:(?:/|\?)[^\s\"'<>)\]}]+))"
+    r"|\[::1\](?::\d{1,5}(?:(?:/|\?)[^\s\"'<>)\]}]*)?|(?:(?:/|\?)[^\s\"'<>)\]}]+))"
+    r")"
 )
-_POCKET_SID_RE = re.compile(r"(?i)\btarn_pocket_sid\s*=\s*[^\s;\"'<>)\]}]+")
-_BEARER_TOKEN_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{8,}")
+_URL_SECRET_QUERY_PARAM_RE = re.compile(
+    r"(?i)([?&])(token|access_token|auth_token|refresh_token|session_token|"
+    r"api_key|apikey|secret|sid|tarn_pocket_sid|key)=([^&#\s\"'<>)\]}]{6,})"
+)
+_POCKET_SID_RE = re.compile(r"(?i)\btarn_pocket_sid\s*=\s*[^\s;\"'<>)\]}&]+")
+_BEARER_TOKEN_RE = re.compile(r"(?i)\bBearer[ \t]+[A-Za-z0-9._~+/=-]{8,}")
+_BASIC_AUTH_RE = re.compile(r"(?i)\bAuthorization[ \t]*:[ \t]*Basic[ \t]+[A-Za-z0-9+/=]{8,}")
 # Match sk- API keys (hyphenated) without touching Lucern sync tags `lucern::sk_<hash>`.
 _API_KEY_RE = re.compile(
     r"(?<![A-Za-z0-9_-])(?:"
@@ -50,6 +59,9 @@ _API_KEY_RE = re.compile(
     r"|AIza[0-9A-Za-z_-]{20,}"
     r"|gh[pousr]_[A-Za-z0-9]{20,}"
     r"|github_pat_[A-Za-z0-9_]{20,}"
+    r"|hf_[A-Za-z0-9]{20,}"
+    r"|gsk_[A-Za-z0-9]{20,}"
+    r"|pplx-[A-Za-z0-9]{20,}"
     r"|AKIA[0-9A-Z]{16}(?![A-Za-z0-9])"
     r"|xox[baprs]-[A-Za-z0-9-]{10,}"
     r")"
@@ -59,12 +71,14 @@ _JWT_TOKEN_RE = re.compile(
 )
 _SECRET_KV_RE = re.compile(
     r"(?i)\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|"
-    r"secret[_-]?key|session[_-]?token|client[_-]?secret)\s*[:=]\s*"
+    r"secret[_-]?key|session[_-]?token|client[_-]?secret|private[_-]?key)\s*[:=]\s*"
     r"[\"']?[A-Za-z0-9._~+/=-]{8,}[\"']?"
 )
 _EMAIL_RE = re.compile(
-    r"(?i)(?:mailto:)?(?<![A-Za-z0-9._%+-])"
-    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?![A-Za-z0-9_-])"
+    r"(?i)(?:mailto:(?://)?|mailto%3a)?"
+    r"(?<![A-Za-z0-9._%+-])"
+    r"[A-Za-z0-9._+-]+(?:@|&#0*64;|&#[xX]0*40;|%40)"
+    r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}(?![A-Za-z0-9-])"
 )
 _ACCOUNT_KV_RE = re.compile(
     r"(?i)\b(?:owner_id|user_id|account_id|account_name|username|login_name|"
@@ -73,12 +87,26 @@ _ACCOUNT_KV_RE = re.compile(
 _INTERNAL_ACCOUNT_ID_RE = re.compile(
     r"(?<![A-Za-z0-9_-])(?:owner|user|usr|acct|uid)_[A-Za-z0-9_-]{6,}"
 )
+_PATH_SEG_NO_SEP = r"[^\\/\s\"'<>|)\]}]+"
+_PATH_DIR_SEG_WITH_SPACE = rf"{_PATH_SEG_NO_SEP}(?:[ ]{_PATH_SEG_NO_SEP}){{0,3}}"
 _HOST_PATH_SCRUB_RE = re.compile(
     r"(?i)"
-    r"(?:file://(?:localhost)?/(?:[A-Za-z]:|(?:Users|home)/)[^\s\"'<>|)\]}]+)"
-    r"|(?:(?<![A-Za-z0-9_/\\])(?:(?:\\{2,4}|/{2})\?(?:\\{1,2}|/))?[A-Za-z]:(?:\\{1,2}|/)"
-    r"(?:Users|Documents and Settings|AppData|ProgramData|Windows)(?:(?:\\{1,2}|/)[^\s\"'<>|)\]}]+)?)"
-    r"|(?:(?<![A-Za-z0-9_/\\])/(?:Users|home)/[^/\s\"'<>|)\]}]+(?:/[^\s\"'<>|)\]}]+)*)"
+    # 1. file:// URIs (2 or 3 slashes, optional localhost, drive letter or /Users|/home)
+    r"(?:file://(?:localhost)?(?:/+[A-Za-z]:[/\\]|/+(?:Users|home)/|[A-Za-z]:[/\\])"
+    rf"(?:{_PATH_DIR_SEG_WITH_SPACE}[/\\]+)*{_PATH_SEG_NO_SEP}?)"
+    # 2. UNC network paths (\\host\Users\..., \\host\home\..., \\host\c$\...)
+    r"|(?:(?<![A-Za-z0-9_/\\])\\{2,4}[A-Za-z0-9._-]+\\{1,4}"
+    r"(?:Users|home|Documents and Settings|[A-Za-z]\$)"
+    rf"(?:\\{{1,4}}(?:{_PATH_DIR_SEG_WITH_SPACE}\\{{1,4}})*{_PATH_SEG_NO_SEP})?)"
+    # 3. WSL / GitBash / Cygwin Windows mounts (/mnt/c/Users/..., /c/Users/...)
+    r"|(?:(?<![A-Za-z0-9_/\\])/(?:mnt/|cygdrive/)?[A-Za-z]/(?:Users|Documents and Settings)"
+    rf"(?:/(?:{_PATH_DIR_SEG_WITH_SPACE}/)*{_PATH_SEG_NO_SEP})?)"
+    # 4. Windows drive paths (1-4 backslashes for raw/JSON-escaped paths, or forward slashes)
+    r"|(?:(?<![A-Za-z0-9_/\\])(?:(?:\\{2,4}|/{2})\?(?:\\{1,4}|/))?[A-Za-z]:(?:\\{1,4}|/)"
+    r"(?:Users|Documents and Settings|AppData|ProgramData|Windows)"
+    rf"(?:(?:\\{{1,4}}|/)(?:{_PATH_DIR_SEG_WITH_SPACE}(?:\\{{1,4}}|/))*{_PATH_SEG_NO_SEP})?)"
+    # 5. macOS / Linux home paths (/Users/<name>/..., /home/<name>/...)
+    rf"|(?:(?<![A-Za-z0-9_/\\])/(?:Users|home)/(?:{_PATH_DIR_SEG_WITH_SPACE}/)*{_PATH_SEG_NO_SEP})"
 )
 _REDACTION_MARKER_RE = re.compile(
     r"\[(?:redacted(?:-[a-z]+)?|local-url|local-path)\]",
@@ -154,13 +182,15 @@ def scrub_export_privacy(
     if not text:
         return ""
 
-    # 1. Loopback URLs & local session tokens
+    # 1. Loopback URLs & local/URL session tokens
     text = _LOCAL_LOOPBACK_URL_RE.sub("[local-url]", text)
     text = _LOCAL_LOOPBACK_HOST_TOKEN_RE.sub("[local-url]", text)
+    text = _URL_SECRET_QUERY_PARAM_RE.sub(r"\1\2=[redacted-token]", text)
     text = _POCKET_SID_RE.sub("[redacted-token]", text)
 
-    # 2. Bearer / JWT / API keys / explicit secret k=v assignments
+    # 2. Bearer / Basic Auth / JWT / API keys / explicit secret k=v assignments
     text = _BEARER_TOKEN_RE.sub("Bearer [redacted]", text)
+    text = _BASIC_AUTH_RE.sub("Authorization: Basic [redacted]", text)
     text = _JWT_TOKEN_RE.sub("[redacted-token]", text)
     text = _API_KEY_RE.sub("[redacted-key]", text)
     text = _SECRET_KV_RE.sub("[redacted-secret]", text)
@@ -189,7 +219,7 @@ def scrub_export_privacy(
         if (
             prev_low in {"users", "home", "documents and settings"}
             or last_low in {"users", "home", "appdata", "programdata", "windows"}
-            or re.fullmatch(r"[a-z]:", last_low)
+            or re.fullmatch(r"[a-z][:$]", last_low)
         ):
             return f"[local-path]{trailing}"
         return f"{last}{trailing}"
@@ -442,8 +472,17 @@ def render_anki_export(cards: Sequence[Mapping[str, Any]]) -> str:
         UTF-8 text with header lines, one row per card, and a trailing newline.
     """
     lines = list(ANKI_HEADERS)
+    batch_redactions: list[str] = []
+    seen_ids: set[str] = set()
     for card in cards:
-        extra_ids = extract_row_privacy_identifiers(card)
+        for ident in extract_row_privacy_identifiers(card):
+            low = ident.lower()
+            if low not in seen_ids:
+                seen_ids.add(low)
+                batch_redactions.append(ident)
+    global_ids = tuple(batch_redactions)
+    for card in cards:
+        extra_ids = tuple(dict.fromkeys((*extract_row_privacy_identifiers(card), *global_ids)))
         title = scrub_export_privacy(str(card.get("page_title", "")), extra_redactions=extra_ids)
         front = markdown_to_anki_html(
             scrub_export_privacy(str(card.get("front", "")), extra_redactions=extra_ids)

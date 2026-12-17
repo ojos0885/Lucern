@@ -146,6 +146,7 @@ describe("v1.3.2 Boost #5C PracticeExportModal Top-20 Frequent Mistakes A4 prese
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     cleanup();
   });
 
@@ -271,7 +272,7 @@ describe("v1.3.2 Boost #5C PracticeExportModal Top-20 Frequent Mistakes A4 prese
     // Download A4 Blank Self-Test button adapts to Top-12 preset and passes preset + include_qr
     mocks.downloadBlankSelfTestSheet.mockResolvedValue({
       blob: new Blob(["<html></html>"], { type: "text/html" }),
-      filename: "lucern_top20_frequent_mistakes.html",
+      filename: "lucern_blank_self_test.html",
     });
     const createObjUrl = vi.fn(() => "blob:top20");
     const revokeObjUrl = vi.fn();
@@ -280,6 +281,12 @@ describe("v1.3.2 Boost #5C PracticeExportModal Top-20 Frequent Mistakes A4 prese
       createObjectURL: createObjUrl,
       revokeObjectURL: revokeObjUrl,
     });
+    let downloadedName = "";
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        downloadedName = this.download;
+      });
 
     const blankBtn = screen.getByTestId("export-blank-self-test-btn");
     expect(blankBtn.textContent).toContain("12");
@@ -294,5 +301,46 @@ describe("v1.3.2 Boost #5C PracticeExportModal Top-20 Frequent Mistakes A4 prese
       limit: 20,
       include_qr: true,
     });
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(downloadedName).toBe("lucern_top20_frequent_mistakes.html");
+
+    // Changing textbook filter resets activePreset cleanly back to "default"
+    fireEvent.change(screen.getByTestId("export-material-select"), {
+      target: { value: "mat_calc" },
+    });
+    mocks.downloadBlankSelfTestSheet.mockClear();
+    fireEvent.click(screen.getByTestId("export-blank-self-test-btn"));
+    await waitFor(() => {
+      expect(mocks.downloadBlankSelfTestSheet).toHaveBeenCalledTimes(1);
+    });
+    expect(mocks.downloadBlankSelfTestSheet.mock.calls[0][0]).toMatchObject({
+      preset: "default",
+      material_id: "mat_calc",
+      include_qr: false,
+    });
+  });
+
+  it("disables Top-20 preset when totalAvailableCount is positive but mistake_count resolves to 0", async () => {
+    mocks.fetchPracticeExportFilters.mockResolvedValue({
+      materials: [{ id: "mat_calc", title: "Calculus Vol.1", count: 10 }],
+      kcs: [],
+      mistake_count: 0,
+      total_count: 10,
+    });
+
+    const { container } = render(
+      <PracticeExportModal
+        open={true}
+        onClose={() => {}}
+        totalAvailableCount={10}
+      />,
+    );
+
+    const top20Btn = screen.getByTestId("export-top20-frequent-btn") as HTMLButtonElement;
+    await waitFor(() => {
+      expect(top20Btn.disabled).toBe(true);
+    });
+    expect(screen.getByTestId("export-empty-bank-notice")).toBeTruthy();
+    expect(countViewportBanners(container)).toBeLessThanOrEqual(1);
   });
 });

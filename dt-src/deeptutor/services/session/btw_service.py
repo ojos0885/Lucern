@@ -97,6 +97,7 @@ _BTW_TRANSIENT_BASE_BACKOFF_SEC = 0.6
 _BTW_TRANSIENT_STATUS_CODES = frozenset({502, 503})
 _BTW_TRANSIENT_ERROR_TYPE_NAMES = frozenset(
     {
+        "APIConnectionError",
         "RemoteProtocolError",
         "ReadError",
         "ConnectError",
@@ -113,29 +114,42 @@ _BTW_TRANSIENT_ERROR_RE = re.compile(
 
 
 def _is_retryable_btw_transient_error(exc: BaseException) -> bool:
-    """Return True iff *exc* is a pre-first-token transient 502/503/connection-reset fault."""
-    if isinstance(
-        exc,
-        (asyncio.CancelledError, LLMConfigError, PermissionError, ValueError, TypeError),
-    ):
-        return False
-    if isinstance(exc, LLMOperationPaused) or bool(getattr(exc, "partial_response", False)):
-        return False
-    if isinstance(exc, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
-        return True
-    if isinstance(exc, LLMProviderTransportError):
-        return True
+    """Return True iff *exc* (or its chained cause) is a pre-first-token 502/503/reset fault."""
+    current: BaseException | None = exc
+    seen: set[int] = set()
+    for _ in range(6):
+        if current is None or id(current) in seen:
+            return False
+        seen.add(id(current))
+        if isinstance(
+            current,
+            (asyncio.CancelledError, LLMConfigError, PermissionError, ValueError, TypeError),
+        ):
+            return False
+        if isinstance(current, LLMOperationPaused) or bool(getattr(current, "partial_response", False)):
+            return False
+        if isinstance(current, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+            return True
+        if isinstance(current, LLMProviderTransportError):
+            return True
 
-    status = getattr(exc, "status_code", None)
-    if status is None:
-        resp = getattr(exc, "response", None)
-        status = getattr(resp, "status_code", None) if resp is not None else None
-    if isinstance(status, int):
-        return status in _BTW_TRANSIENT_STATUS_CODES
+        status = getattr(current, "status_code", None)
+        if status is None:
+            resp = getattr(current, "response", None)
+            status = getattr(resp, "status_code", None) if resp is not None else None
+        if isinstance(status, int):
+            return status in _BTW_TRANSIENT_STATUS_CODES
 
-    if type(exc).__name__ in _BTW_TRANSIENT_ERROR_TYPE_NAMES:
-        return True
-    return bool(_BTW_TRANSIENT_ERROR_RE.search(str(exc)))
+        if type(current).__name__ in _BTW_TRANSIENT_ERROR_TYPE_NAMES:
+            return True
+        if _BTW_TRANSIENT_ERROR_RE.search(str(current)):
+            return True
+
+        nxt = getattr(current, "__cause__", None)
+        if nxt is None:
+            nxt = getattr(current, "__context__", None)
+        current = nxt if isinstance(nxt, BaseException) else None
+    return False
 
 
 def _btw_transient_backoff_delay(attempt_index: int) -> float:
@@ -2544,33 +2558,76 @@ async def stream_btw_question(
                 retry_kwargs = dict(stream_kwargs)
                 retry_kwargs["max_tokens"] = max(eff_max_tokens, _REASONING_BTW_RETRY_MAX_TOKENS)
                 retry_deadline = time.perf_counter() + max(retry_remaining, min(eff_timeout, 25.0))
-                llm_gen = stream(
-                    prompt=user_prompt,
-                    system_prompt=system_prompt,
-                    **retry_kwargs,
-                )
-                retry_ait = llm_gen.__aiter__()
-                while True:
-                    rem = retry_deadline - time.perf_counter()
-                    if rem <= 0:
-                        break
-                    try:
-                        raw_chunk = await asyncio.wait_for(retry_ait.__anext__(), timeout=rem)
-                    except StopAsyncIteration:
-                        break
-                    text_chunk = str(raw_chunk or "")
-                    if not text_chunk:
-                        continue
-                    visible = splitter.feed(text_chunk)
-                    if visible:
-                        answer_parts.append(visible)
+                try:
+                    llm_gen = stream(
+                        prompt=user_prompt,
+                        system_prompt=system_prompt,
+                        **retry_kwargs,
+                    )
+                    retry_ait = llm_gen.__aiter__()
+                    while True:
+                        rem = retry_deadline - time.perf_counter()
+                        if rem <= 0:
+                            break
+                        try:
+                            raw_chunk = await asyncio.wait_for(retry_ait.__anext__(), timeout=rem)
+                        except StopAsyncIteration:
+                            break
+                        text_chunk = str(raw_chunk or "")
+                        if not text_chunk:
+                            continue
+                        visible = splitter.feed(text_chunk)
+                        if visible:
+                            answer_parts.append(visible)
+                            if not guard_active:
+                                emitted_any_visible = True
+                                yield {"event": "delta", "data": {"text": visible}}
+                    trailing = splitter.flush()
+                    if trailing:
+                        answer_parts.append(trailing)
                         if not guard_active:
-                            yield {"event": "delta", "data": {"text": visible}}
-                trailing = splitter.flush()
-                if trailing:
-                    answer_parts.append(trailing)
-                    if not guard_active:
-                        yield {"event": "delta", "data": {"text": trailing}}
+                            emitted_any_visible = True
+                            yield {"event": "delta", "data": {"text": trailing}}
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    if llm_gen is not None and hasattr(llm_gen, "aclose"):
+                        try:
+                            await llm_gen.aclose()
+                        except Exception:
+                            pass
+                        llm_gen = None
+                    if emitted_any_visible:
+                        logger.warning(
+                            "Ephemeral /btw/stream rescue failed mid-stream after visible output (%s); preserving partial answer",
+                            type(exc).__name__,
+                        )
+                        trailing = splitter.flush()
+                        if trailing:
+                            answer_parts.append(trailing)
+                            if not guard_active:
+                                yield {"event": "delta", "data": {"text": trailing}}
+                        preserved_answer = "".join(answer_parts).strip()
+                        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+                        err_msg = (
+                            "Connection interrupted mid-stream. Already streamed content has been preserved."
+                            if language == "en"
+                            else "流式传输中途连接中断，已保留当前已生成的全部内容。"
+                        )
+                        yield {
+                            "event": "error",
+                            "data": {
+                                "message": err_msg,
+                                "status": "error",
+                                "partial_preserved": True,
+                                "preserved_answer": preserved_answer,
+                                "copyable_prompt": copyable_prompt,
+                                "latency_ms": elapsed_ms,
+                                "jump_anchor_id": resolved_jump_anchor,
+                            },
+                        }
+                        return
+                    raise
                 full_answer = "".join(answer_parts).strip()
 
         if not full_answer:

@@ -182,16 +182,15 @@ export function PracticeExportModal({
 
   const isEmptyMistakeBank =
     !effectiveIds &&
-    (typeof totalAvailableCount === "number"
-      ? totalAvailableCount <= 0
-      : mistakeCount !== null
+    ((typeof totalAvailableCount === "number" && totalAvailableCount <= 0) ||
+      (mistakeCount !== null
         ? mistakeCount <= 0
         : totalBankCount !== null
           ? totalBankCount <= 0
           : filtersLoaded &&
             !(scratchpadCandidates && scratchpadCandidates.length > 0) &&
             filters.materials.length === 0 &&
-            filters.kcs.length === 0);
+            filters.kcs.length === 0));
 
   const showEmptyBankNotice =
     !errorMsg && !statusMsg && activeTab === "export" && isEmptyMistakeBank;
@@ -267,15 +266,19 @@ export function PracticeExportModal({
         include_qr: chosenPreset === "top20_frequent",
       };
       const { blob, filename } = await downloadBlankSelfTestSheet(blankPayload);
+      const downloadName =
+        chosenPreset === "top20_frequent" && filename === "lucern_blank_self_test.html"
+          ? "lucern_top20_frequent_mistakes.html"
+          : filename;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = filename;
+      a.download = downloadName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatusMsg(t("r83.export.blankSelfTestReady", { filename }));
+      setStatusMsg(t("r83.export.blankSelfTestReady", { filename: downloadName }));
     } catch (err) {
       setErrorMsg(formatExportError(err));
     } finally {
@@ -695,6 +698,7 @@ export function PracticeExportModal({
                   value={materialId}
                   onChange={(next) => {
                     setMaterialId(next);
+                    setActivePreset("default");
                     setWorksheetRows(null);
                   }}
                   options={[
@@ -721,6 +725,7 @@ export function PracticeExportModal({
                   value={kcTag}
                   onChange={(next) => {
                     setKcTag(next);
+                    setActivePreset("default");
                     setWorksheetRows(null);
                   }}
                   options={[

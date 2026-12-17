@@ -21,6 +21,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 import html
+import math
 import re
 from typing import Any, Literal
 
@@ -556,8 +557,23 @@ def render_deterministic_static_svg_template(
         f'<text x="24" y="34" font-size="16" font-weight="700" fill="var(--dt-fg, #1f2328)" font-family="system-ui, sans-serif">{safe_title}</text>',
     ]
 
-    if kind == "matrix_grid" and matrix_rows:
-        rows = [list(r)[:6] for r in list(matrix_rows)[:6]]
+    clean_matrix_rows = (
+        [list(r)[:6] for r in list(matrix_rows)[:6] if r]
+        if kind == "matrix_grid" and matrix_rows
+        else []
+    )
+    finite_points: list[tuple[float, float]] = []
+    if kind == "coordinate_curve" and points:
+        for pair in list(points)[:64]:
+            try:
+                fx, fy = float(pair[0]), float(pair[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if math.isfinite(fx) and math.isfinite(fy):
+                finite_points.append((fx, fy))
+
+    if kind == "matrix_grid" and clean_matrix_rows:
+        rows = clean_matrix_rows
         n_rows = len(rows)
         n_cols = max((len(r) for r in rows), default=1)
         cell_w = min(84, max(44, int(520 / max(1, n_cols))))
@@ -590,8 +606,8 @@ def render_deterministic_static_svg_template(
                     f'<text x="{cx + cell_w // 2}" y="{cy + cell_h // 2 + 5}" text-anchor="middle" '
                     f'font-size="13" fill="var(--dt-fg, #1f2328)" font-family="ui-monospace, monospace">{label}</text>'
                 )
-    elif kind == "coordinate_curve" and len(points) >= 2:
-        pts = [(float(x), float(y)) for x, y in list(points)[:64]]
+    elif kind == "coordinate_curve" and len(finite_points) >= 2:
+        pts = finite_points
         xs = [p[0] for p in pts]
         ys = [p[1] for p in pts]
         min_x, max_x = min(xs), max(xs)

@@ -378,6 +378,18 @@ def _scrub_export_privacy_paths(
     return scrub_export_privacy(value, extra_redactions=extra_redactions)
 
 
+def _merge_redactions(*groups: tuple[str, ...]) -> tuple[str, ...]:
+    merged: list[str] = []
+    seen: set[str] = set()
+    for grp in groups:
+        for ident in grp:
+            low = ident.lower()
+            if low not in seen:
+                seen.add(low)
+                merged.append(ident)
+    return tuple(merged)
+
+
 def sanitize_worksheet_export_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Return privacy-scrubbed copies of practice rows suitable for ``worksheet_json`` export."""
     from deeptutor.notes.anki_export import (
@@ -386,66 +398,41 @@ def sanitize_worksheet_export_rows(rows: list[dict[str, Any]]) -> list[dict[str,
         scrub_export_privacy,
     )
 
+    global_redactions = _collect_all_row_redactions(rows)
+
+    def _scrub_value(val: Any, redactions: tuple[str, ...], *, key_name: str = "") -> Any:
+        if isinstance(val, str):
+            if key_name in {"image_data_url", "data_url"} and val.strip().lower().startswith("data:image/"):
+                return val
+            return scrub_export_privacy(val, extra_redactions=redactions)
+        if isinstance(val, list):
+            return [_scrub_value(elem, redactions) for elem in val]
+        if isinstance(val, dict):
+            return {
+                str(k): _scrub_value(v, redactions, key_name=str(k))
+                for k, v in val.items()
+                if str(k) not in EXPORT_PII_ROW_KEYS
+                and not (key_name == "options" and str(k) in _OCCLUSION_OPTION_KEYS)
+            }
+        return val
+
     cleaned_rows: list[dict[str, Any]] = []
     for item in rows:
         if not isinstance(item, dict):
             continue
-        extra_ids = extract_row_privacy_identifiers(item)
-
-        def _clean(val: Any) -> str:
-            return scrub_export_privacy(val, extra_redactions=extra_ids)
-
-        out: dict[str, Any] = {
-            k: v for k, v in item.items() if str(k) not in EXPORT_PII_ROW_KEYS
-        }
-        for key in (
-            "question",
-            "correct_answer",
-            "explanation",
-            "user_answer",
-            "kc_tag",
-            "citation",
-            "source",
-            "material_title",
-            "section_title",
-            "origin_ref",
-            "deck_name",
-        ):
-            if key in out and isinstance(out[key], str):
-                out[key] = _clean(out[key])
-        if isinstance(out.get("deck_path"), list):
-            out["deck_path"] = [_clean(seg) for seg in out["deck_path"]]
-        if isinstance(out.get("options"), dict):
-            out["options"] = {
-                str(k): (_clean(v) if isinstance(v, str) else v)
-                for k, v in out["options"].items()
-                if str(k) not in _OCCLUSION_OPTION_KEYS
-            }
-        if isinstance(out.get("occlusion"), dict):
-            occ = dict(out["occlusion"])
-            if isinstance(occ.get("boxes"), list):
-                occ["boxes"] = [
-                    {
-                        **b,
-                        "label": _clean(b.get("label") or ""),
-                    }
-                    if isinstance(b, dict)
-                    else b
-                    for b in occ["boxes"]
-                ]
-            out["occlusion"] = occ
-        if isinstance(out.get("user_answer_images"), list):
-            safe_imgs = []
-            for img in out["user_answer_images"]:
-                if isinstance(img, dict):
-                    safe_imgs.append(
-                        {
-                            k: (_clean(v) if k in {"filename", "alt"} and isinstance(v, str) else v)
-                            for k, v in img.items()
-                            if str(k) not in EXPORT_PII_ROW_KEYS
-                        }
-                    )
-            out["user_answer_images"] = safe_imgs
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
+        out: dict[str, Any] = {}
+        for k, v in item.items():
+            key_str = str(k)
+            if key_str in EXPORT_PII_ROW_KEYS:
+                continue
+            if key_str in {"sync_key", "lucern_sync_key"} and isinstance(v, str):
+                clean_opts = _clean_choice_options(item.get("options"))
+                out[key_str] = _safe_export_sync_key(
+                    item, clean_opts, ["Lucern"], extra_redactions=row_redactions
+                )
+                continue
+            out[key_str] = _scrub_value(v, row_redactions, key_name=key_str)
         cleaned_rows.append(out)
     return cleaned_rows
 
@@ -759,10 +746,15 @@ def compute_worksheet_id(rows: list[dict[str, Any]], *, worksheet_id: str = "") 
 
 
 def _normalize_subject_key(row: dict[str, Any]) -> str:
-    subj = str(row.get("subject_id") or "").strip().lower()
+    subj = str(row.get("subject_id") or row.get("_subject_id") or "").strip().lower()
     if subj:
         return subj
-    kc = str(row.get("knowledge_point_id") or row.get("kc_tag") or "").strip().lower()
+    kc = str(
+        row.get("knowledge_point_id")
+        or row.get("_knowledge_point_id")
+        or row.get("kc_tag")
+        or ""
+    ).strip().lower()
     if "." in kc:
         return kc.split(".", 1)[0].strip()
     return ""
@@ -783,7 +775,12 @@ def rank_frequent_mistakes(
     kc_counts: dict[str, int] = {}
     subject_counts: dict[str, int] = {}
     for r in rows:
-        kc_key = str(r.get("knowledge_point_id") or r.get("kc_tag") or "").strip().lower()
+        kc_key = str(
+            r.get("knowledge_point_id")
+            or r.get("_knowledge_point_id")
+            or r.get("kc_tag")
+            or ""
+        ).strip().lower()
         if kc_key:
             kc_counts[kc_key] = kc_counts.get(kc_key, 0) + 1
         subj_key = _normalize_subject_key(r)
@@ -822,7 +819,12 @@ def rank_frequent_mistakes(
         else:
             recency_score = min(4, recent_wrong_7d) * 2.5
 
-        kc_key = str(item.get("knowledge_point_id") or item.get("kc_tag") or "").strip().lower()
+        kc_key = str(
+            item.get("knowledge_point_id")
+            or item.get("_knowledge_point_id")
+            or item.get("kc_tag")
+            or ""
+        ).strip().lower()
         subj_key = _normalize_subject_key(item)
         kc_freq = kc_counts.get(kc_key, 0) if kc_key else 0
         subj_freq = subject_counts.get(subj_key, 0) if subj_key else 0
@@ -968,7 +970,7 @@ def load_export_rows(
             params.extend(tax_params)
 
         order_clause = (
-            "COALESCE(r.lapses, 0) DESC, n.updated_at DESC, n.id ASC"
+            "COALESCE(r.lapses, 0) DESC, COALESCE(n.attempt_count, 0) DESC, n.updated_at DESC, n.id ASC"
             if is_top20 and has_state
             else "n.updated_at DESC, n.id DESC"
         )
@@ -1282,13 +1284,20 @@ def _extract_row_occlusion(item: dict[str, Any]) -> tuple[dict[str, Any] | None,
 _SAFE_SYNC_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]{1,128}$")
 
 
-def _safe_export_sync_key(item: dict[str, Any], clean_opts: dict[str, str], path: list[str]) -> str:
+def _safe_export_sync_key(
+    item: dict[str, Any],
+    clean_opts: dict[str, str],
+    path: list[str],
+    *,
+    extra_redactions: tuple[str, ...] = (),
+) -> str:
     candidate = str(item.get("lucern_sync_key") or item.get("sync_key") or "").strip()
     if (
         candidate
         and _SAFE_SYNC_KEY_RE.fullmatch(candidate)
         and not candidate.lower().startswith("sk-")
-        and not re.match(r"^(?:owner|usr|acct|uid)_[A-Za-z0-9_-]{6,}$", candidate, re.IGNORECASE)
+        and not re.match(r"^(?:owner|user|usr|acct|uid)_[A-Za-z0-9_-]{6,}$", candidate, re.IGNORECASE)
+        and _scrub_export_privacy_paths(candidate, extra_redactions=extra_redactions) == candidate
     ):
         return candidate
     return entry_sync_key(
@@ -1420,7 +1429,7 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
     }
     card_decks = []
     for row in rows:
-        row_redactions = extract_row_privacy_identifiers(row) or global_redactions
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(row), global_redactions)
         raw_deck_val = row.get("deck_path", row.get("deck_name", deck_name))
         if isinstance(raw_deck_val, (list, tuple)):
             raw_deck_val = [
@@ -1506,9 +1515,9 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
 
         for idx, item in enumerate(rows, 1):
             card_deck_id, path = card_decks[idx - 1]
-            row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+            row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
             occ, clean_opts = _extract_row_occlusion(item)
-            sync_key = _safe_export_sync_key(item, clean_opts, path)
+            sync_key = _safe_export_sync_key(item, clean_opts, path, extra_redactions=row_redactions)
             clean_citation = _scrub_export_privacy_paths(
                 item.get("citation") or "", extra_redactions=row_redactions
             )
@@ -1766,7 +1775,7 @@ def build_markdown_export(rows: list[dict[str, Any]], *, title: str = "Lucern �
 
     lines = [f"# {_clean_text(title, global_redactions)}", ""]
     for idx, item in enumerate(rows, 1):
-        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
         lines.append(f"## {idx}. {_clean_text(item['question'], row_redactions)}")
         choice_opts = _clean_choice_options(item.get("options"))
         if choice_opts:
@@ -1810,7 +1819,7 @@ def build_csv_export(rows: list[dict[str, Any]]) -> str:
     writer = csv.writer(buf)
     writer.writerow(["id", "question", "options", "correct_answer", "explanation", "kc_tag", "source"])
     for item in rows:
-        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
         choice_opts = _clean_choice_options(item.get("options"))
         opts_str = " | ".join(
             f"{k}. {_clean_text(v, row_redactions)}" for k, v in sorted(choice_opts.items())
@@ -1883,7 +1892,7 @@ def push_to_anki_connect(
     _rpc("createDeck", {"deck": clean_deck_name})
     notes = []
     for item in rows:
-        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
         front = _html_card_text(
             _scrub_export_privacy_paths(item["question"], extra_redactions=row_redactions)
         )
@@ -1906,10 +1915,18 @@ def push_to_anki_connect(
         clean_cite = _scrub_export_privacy_paths(item.get("citation") or "", extra_redactions=row_redactions)
         if clean_cite:
             back = f"{back}<br><small>{html.escape(clean_cite)}</small>"
-        sync_key = _safe_export_sync_key(item, choice_opts, [clean_deck_name])
+        sync_key = _safe_export_sync_key(
+            item, choice_opts, [clean_deck_name], extra_redactions=row_redactions
+        )
         tags = ["Lucern", f"lucern::sk_{sync_key}"]
         clean_kc = _scrub_export_privacy_paths(
             item.get("kc_tag") or "", extra_redactions=row_redactions
+        ).strip()
+        clean_kc = re.sub(
+            r"\[(?:redacted(?:-[a-z]+)?|local-url|local-path)\]",
+            " ",
+            clean_kc,
+            flags=re.IGNORECASE,
         ).strip()
         if clean_kc:
             tags.append(re.sub(r"\s+", "_", clean_kc))
@@ -1961,7 +1978,7 @@ def build_blank_self_test_markdown(
         "",
     ]
     for idx, item in enumerate(rows, 1):
-        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
         clean_cite = _scrub_export_privacy_paths(
             item.get("citation") or "", extra_redactions=row_redactions
         )
@@ -1999,7 +2016,7 @@ def build_blank_self_test_markdown(
         ]
     )
     for idx, item in enumerate(rows, 1):
-        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
         ans = (
             _scrub_export_privacy_paths(
                 _strip_inline_data_uris_for_text(item.get("correct_answer") or ""),
@@ -2073,7 +2090,7 @@ def build_blank_self_test_html(
     a_blocks: list[str] = []
     failures: dict[int, set[str]] = {}
     for idx, item in enumerate(rows, 1):
-        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        row_redactions = _merge_redactions(extract_row_privacy_identifiers(item), global_redactions)
         issues: set[str] = set()
         eid = int(item.get("id") or 0)
         opts_html = ""
@@ -2081,7 +2098,7 @@ def build_blank_self_test_html(
         if choice_opts:
             opt_items = "".join(
                 f"<li><strong>{html.escape(k)}.</strong> "
-                f"{printable_math(_scrub_export_privacy_paths(_normalize_legacy_anki_math(v), extra_redactions=row_redactions), failures=issues)}</li>"
+                f"{printable_math(_scrub_export_privacy_paths(_strip_inline_data_uris_for_text(_normalize_legacy_anki_math(v)), extra_redactions=row_redactions), failures=issues)}</li>"
                 for k, v in sorted(choice_opts.items())
             )
             opts_html = f"<ul class='opts'>{opt_items}</ul>"
@@ -2097,7 +2114,8 @@ def build_blank_self_test_html(
         id_badge = f" <span class='q-id'>#{eid}</span>" if eid > 0 else ""
         anchor_tag = f"<span class='q-anchor' data-q-index='{idx}' data-entry-id='{eid}'>[#Q{idx}]</span>{id_badge}"
         clean_q = _scrub_export_privacy_paths(
-            _normalize_legacy_anki_math(item["question"]), extra_redactions=row_redactions
+            _strip_inline_data_uris_for_text(_normalize_legacy_anki_math(item["question"])),
+            extra_redactions=row_redactions,
         )
         q_blocks.append(
             f"<article class='q-card' data-entry-id='{eid}'>"
@@ -2106,7 +2124,7 @@ def build_blank_self_test_html(
             f"</article>"
         )
         clean_exp = _scrub_export_privacy_paths(
-            _normalize_legacy_anki_math(item.get("explanation") or ""),
+            _strip_inline_data_uris_for_text(_normalize_legacy_anki_math(item.get("explanation") or "")),
             extra_redactions=row_redactions,
         )
         exp_html = (
@@ -2116,7 +2134,7 @@ def build_blank_self_test_html(
         )
         clean_ans = (
             _scrub_export_privacy_paths(
-                _normalize_legacy_anki_math(item.get("correct_answer") or ""),
+                _strip_inline_data_uris_for_text(_normalize_legacy_anki_math(item.get("correct_answer") or "")),
                 extra_redactions=row_redactions,
             )
             or "—"
