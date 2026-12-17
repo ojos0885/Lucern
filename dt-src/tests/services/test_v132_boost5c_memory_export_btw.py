@@ -1653,3 +1653,199 @@ async def test_pure_math_child_stdout_shielding_and_last_json_frame_fallback(
     assert outcome.stdout == "x**3/3\n"
     assert outcome.child_peak_rss_bytes == 24681012
     assert outcome.mode == "builtin_pure_math_subprocess"
+
+
+def test_privacy_scrub_protects_latex_macros_markers_longest_first_and_direct_anki_helpers(
+    tmp_path: Path,
+) -> None:
+    """extra_redactions / active CurrentUser must never break LaTeX macros or redaction markers."""
+    from deeptutor.multi_user.context import reset_current_user, set_current_user
+    from deeptutor.multi_user.models import CurrentUser, UserScope
+    from deeptutor.notes.anki_export import deck_name, note_tags
+
+    # 1. Pure ASCII-alpha usernames matching LaTeX macros or marker words never corrupt math/markers
+    for tok_name in ("frac", "sqrt", "alpha", "cdot", "text", "account", "redacted"):
+        raw = rf"Compute $\frac{{1}}{{2}} + \sqrt{{4}} + \alpha \cdot x$ for {tok_name} (alice@example.com)"
+        cleaned = scrub_export_privacy(raw, extra_redactions=(tok_name,))
+        assert r"\frac{1}{2}" in cleaned
+        assert r"\sqrt{4}" in cleaned
+        assert r"\alpha \cdot x" in cleaned
+        assert "[redacted-email]" in cleaned
+        assert "[[redacted" not in cleaned
+        if tok_name not in ("account", "redacted"):
+            assert f"for [redacted-account]" in cleaned
+
+    # 2. Longest-first ordering prevents partial suffix leak on hyphenated/compound IDs
+    assert (
+        scrub_export_privacy(
+            "Owner alice-chen-2026 uploaded file by alice",
+            extra_redactions=("alice", "alice-chen-2026"),
+        )
+        == "Owner [redacted-account] uploaded file by [redacted-account]"
+    )
+
+    # 3. CJK username scrubbing preserves LaTeX
+    assert (
+        scrub_export_privacy(r"这是张伟同学的错题，求$\frac{1}{2}$", extra_redactions=("张伟同学",))
+        == r"这是[redacted-account]的错题，求$\frac{1}{2}$"
+    )
+
+    # 4. Active CurrentUser named 'frac' preserves MathJax \frac across .apkg/MD/CSV/JSON
+    frac_user = CurrentUser(
+        id="usr_frac_9876",
+        username="frac",
+        role="student",
+        scope=UserScope(kind="user", user_id="usr_frac_9876", root=tmp_path / "u_frac"),
+    )
+    tok = set_current_user(frac_user)
+    try:
+        row = {
+            "id": 301,
+            "question": r"From C:\Users\alice\hw.pdf solve $\frac{1}{2} + x/y = 3$ ($10) for frac",
+            "options": {"A": r"$\frac{1}{2}$", "B": "$10"},
+            "correct_answer": r"$\frac{1}{2}$",
+            "explanation": r"从/Users/alice/hw.pdf计算x/y=2，账号 usr_frac_9876",
+            "kc_tag": "math.fractions",
+            "citation": r"C:\Users\alice\book.pdf",
+            "lapses": 3,
+            "is_mistake": True,
+        }
+        apkg_bytes = build_apkg_bytes([row], deck_name=r"C:\Users\alice\Deck::frac")
+        with zipfile.ZipFile(io.BytesIO(apkg_bytes), "r") as zf:
+            db_bytes = zf.read("collection.anki2")
+        anki_file = tmp_path / "frac_user.anki2"
+        anki_file.write_bytes(db_bytes)
+        with closing(sqlite3.connect(anki_file)) as conn:
+            flds = conn.execute("SELECT flds FROM notes").fetchone()[0]
+        assert r"\(\frac{1}{2} + x/y = 3\)" in flds
+        assert "从hw.pdf计算x/y=2" in flds
+        assert "usr_frac_9876" not in flds
+        assert "alice" not in flds.lower()
+        assert "$10" in flds
+
+        md = build_markdown_export([row])
+        csv_out = build_csv_export([row])
+        ws_json = json.dumps(sanitize_worksheet_export_rows([row]), ensure_ascii=False)
+        for out in (md, csv_out, ws_json):
+            assert "frac{1}{2}" in out
+            assert "[redacted-account]{1}{2}" not in out
+            assert "从hw.pdf计算x/y=2" in out
+            assert "usr_frac_9876" not in out
+            assert "$10" in out
+    finally:
+        reset_current_user(tok)
+
+    # 5. Direct anki_export helpers (deck_name, note_tags, markdown_to_anki_html) scrub active CurrentUser
+    priv_user = CurrentUser(
+        id="usr_direct_5555",
+        username="alice_secret_99",
+        role="student",
+        scope=UserScope(kind="user", user_id="usr_direct_5555", root=tmp_path / "u_direct"),
+    )
+    tok2 = set_current_user(priv_user)
+    try:
+        assert "alice_secret_99" not in deck_name("alice_secret_99 Calculus")
+        assert "alice_secret_99" not in note_tags("alice_secret_99 Calculus")
+        rendered = markdown_to_anki_html("Note by alice_secret_99: $x/y = 2$")
+        assert "alice_secret_99" not in rendered
+        assert r"\(x/y = 2\)" in rendered
+    finally:
+        reset_current_user(tok2)
+
+
+def test_host_path_scrub_cjk_attached_prose_spaced_titles_parens_and_json_quotes() -> None:
+    """Host path scrubbing handles CJK-attached prose, spaced initials/parens, and JSON escaped quotes."""
+    cases = [
+        # CJK prose immediately attached without space
+        (r"从/Users/alice/hw.pdf计算x/y=2", r"从hw.pdf计算x/y=2"),
+        (r"见C:\Users\alice\Desktop\exam.pdf里的\alpha和\beta", r"见exam.pdf里的\alpha和\beta"),
+        (r"从C:\Users\alice\hw.pdf求解\frac{1}{2}", r"从hw.pdf求解\frac{1}{2}"),
+        (r"来自/Users/alice/notes.md的题目，求$x/y=2$", r"来自notes.md的题目，求$x/y=2$"),
+        (r"打开C:\Users\alice\Desktop\math.pdf查看公式a/b=3和$10", r"打开math.pdf查看公式a/b=3和$10"),
+        (r"用户/Users/alice的笔记", r"用户[local-path]的笔记"),
+        (r"路径C:\Users\alice\Desktop\数学 笔记\第1章.pdf求x/y=2", r"路径第1章.pdf求x/y=2"),
+        (r"C:\Users\alice的目录\hw.pdf", "hw.pdf"),
+        # Spaced directory bridging must never eat prose ratios or LaTeX
+        ("From /Users/alice take Velocity/Time = 2", "From [local-path] take Velocity/Time = 2"),
+        ("See /Users/alice miles/hour = 60", "See [local-path] miles/hour = 60"),
+        (r"Check C:\Users\alice\work graph SetA\SetB", r"Check work graph SetA\SetB"),
+        (r"Check C:\Users\alice alpha\beta", r"Check [local-path] alpha\beta"),
+        ("From /Users/alice a/b c/d", "From [local-path] a/b c/d"),
+        (r"From C:\Users\alice\hw.pdf\frac{1}{2}", r"From hw.pdf\frac{1}{2}"),
+        (r"From C:\Users\alice\hw.pdf. Then a/b = 2", r"From hw.pdf. Then a/b = 2"),
+        (r"From C:\Users\alice\hw.pdf\\x/y = 2", r"From hw.pdf\\x/y = 2"),
+        # Spaced usernames/folders with initials, titles, parentheses & chained spaces
+        (r"C:\Users\J. Smith\Desktop\exam.pdf", "exam.pdf"),
+        (r"C:\Users\Dr. Alice\Desktop\exam.pdf", "exam.pdf"),
+        (r"C:\Users\Alice (Admin)\Desktop\exam.pdf", "exam.pdf"),
+        (r"C:\Users\Alice Secret\my notes\exam.pdf", "exam.pdf"),
+        ("/Users/Alice Secret/my notes/exam.pdf", "exam.pdf"),
+        (r"C:\Users\alice\My Docs\subdir (v2)\sub2\exam.pdf", "exam.pdf"),
+        (r"C:\Users\alice\Program Files (x86)\tool.exe", "tool.exe"),
+        (r"See C:\Users\alice\work (Note) and x/y = 2", r"See work (Note) and x/y = 2"),
+        (r"See C:\Users\alice\work (x/y) = 2", r"See work (x/y) = 2"),
+    ]
+    for raw, expected in cases:
+        assert scrub_export_privacy(raw) == expected
+
+    # JSON escaped quotes after trailing Windows backslash must remain valid JSON
+    raw_json_trailing = json.dumps({"path": "C:\\Users\\alice\\"})
+    assert json.loads(scrub_export_privacy(raw_json_trailing)) == {"path": "[local-path]"}
+    raw_json_escaped_quote = json.dumps({"path": 'C:\\Users\\alice\\"'})
+    assert json.loads(scrub_export_privacy(raw_json_escaped_quote)) == {"path": '[local-path]"'}
+
+
+@pytest.mark.asyncio
+async def test_child_frame_parsers_handle_same_line_noise_bogus_json_and_pdf_stdout_restore(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Both pure-math and PDF worker framers tolerate same-line noise, bogus JSON, and restore stdout."""
+    import deeptutor.core.pure_math_sandbox as pms
+    import deeptutor.runtime.memory_reclaim as mr
+
+    # 1. Pure-math parser ignores non-int exit_code, prefers tagged frame, and handles same-line prefix
+    tagged_vs_stray = (
+        'Native banner without newline{"stdout": "ok\\n", "stderr": "", "exit_code": 0, '
+        '"timed_out": false, "error": "", "child_peak_rss_bytes": 556677, "_pure_math_frame": 1}\n'
+        '{"exit_code": "bogus"}\n'
+        '{"exit_code": 99}\n'
+    )
+    parsed_pm = pms._parse_child_json_frame(tagged_vs_stray)
+    assert parsed_pm is not None
+    assert parsed_pm["exit_code"] == 0
+    assert parsed_pm["stdout"] == "ok\n"
+    assert parsed_pm["child_peak_rss_bytes"] == 556677
+
+    # End-to-end run_pure_math_python_async with same-line banner & trailing bogus JSON
+    class _NoisySameLineProc:
+        pid = 0
+        returncode = 0
+
+        async def communicate(self, input: bytes | None = None) -> tuple[bytes, bytes]:
+            return tagged_vs_stray.encode("utf-8"), b""
+
+    async def _fake_spawn(*args: Any, **kwargs: Any) -> _NoisySameLineProc:
+        return _NoisySameLineProc()
+
+    monkeypatch.setattr(pms.asyncio, "create_subprocess_exec", _fake_spawn)
+    outcome = await run_pure_math_python_async("print(1 + 1)", timeout_s=5.0)
+    assert outcome.exit_code == 0
+    assert outcome.stdout == "ok\n"
+    assert outcome.child_peak_rss_bytes == 556677
+
+    # 2. PDF batch worker restores sys.stdout in finally and emits tagged frame resilient to noise
+    orig_out = io.StringIO()
+    err_buf = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", orig_out)
+    monkeypatch.setattr(sys, "stderr", err_buf)
+    monkeypatch.setattr(sys, "stdin", io.StringIO("invalid-json-payload"))
+    mr._pdf_batch_worker_main_from_stdin()
+    assert sys.stdout is orig_out
+    raw_pdf_frame = orig_out.getvalue()
+    parsed_pdf = mr._parse_pdf_worker_json_frame(
+        "stray pdfium banner" + raw_pdf_frame + '\n{"ok": "bogus"}\n{"ok": true}\n'
+    )
+    assert parsed_pdf is not None
+    assert parsed_pdf["ok"] is False
+    assert parsed_pdf.get("_pdf_worker_frame") == 1
+    assert "invalid payload" in parsed_pdf["error"]

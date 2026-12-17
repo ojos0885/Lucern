@@ -32,6 +32,7 @@ from typing import Any, Literal
 from deeptutor.core.pure_math_sandbox import (
     PureMathExecOutcome,
     WindowsJobObject,
+    _decode_json_object_at_line_tail,
     _kill_child_tree,
     _minimal_child_env,
     _read_self_peak_rss_bytes,
@@ -588,6 +589,36 @@ def _estimate_pdf_page_count_fast(pdf_path: Path, file_size: int) -> int:
     return 1
 
 
+_PDF_WORKER_FRAME_MARKER = "_pdf_worker_frame"
+
+
+def _is_valid_pdf_worker_frame(obj: Any) -> bool:
+    return isinstance(obj, dict) and isinstance(obj.get("ok"), bool)
+
+
+def _parse_pdf_worker_json_frame(out_text: str) -> dict[str, Any] | None:
+    """Parse structured JSON protocol frame from PDF worker stdout, tolerating stray output."""
+    cleaned = (out_text or "").strip()
+    if not cleaned:
+        return None
+    try:
+        data = json.loads(cleaned)
+        if _is_valid_pdf_worker_frame(data):
+            return data
+    except json.JSONDecodeError:
+        pass
+    fallback_match: dict[str, Any] | None = None
+    for line in reversed(cleaned.splitlines()):
+        data = _decode_json_object_at_line_tail(line)
+        if data is None or not _is_valid_pdf_worker_frame(data):
+            continue
+        if data.get(_PDF_WORKER_FRAME_MARKER) == 1:
+            return data
+        if fallback_match is None:
+            fallback_match = data
+    return fallback_match
+
+
 def _pdf_batch_worker_main_from_stdin() -> None:
     """Short-lived child entrypoint for isolated PDF batch page text extraction.
 
@@ -598,62 +629,63 @@ def _pdf_batch_worker_main_from_stdin() -> None:
     orig_stdout = sys.stdout
     # Shield the JSON stdout protocol channel from any library/print output.
     sys.stdout = sys.stderr
-    try:
-        payload = json.loads(sys.stdin.read())
-        pdf_path = Path(str(payload["pdf_path"]))
-        raw_pages = payload.get("page_numbers")
-        start_page = int(payload.get("start_page") or 1)
-        batch_size = max(1, int(payload.get("batch_size") or 25))
-    except Exception as exc:
-        orig_stdout.write(json.dumps({"ok": False, "error": f"invalid payload: {exc}"}))
+
+    def _emit_frame(frame: dict[str, Any]) -> None:
+        tagged = {**frame, _PDF_WORKER_FRAME_MARKER: 1}
+        orig_stdout.write("\n" + json.dumps(tagged, ensure_ascii=False) + "\n")
         orig_stdout.flush()
-        return
-
-    cwd = os.getcwd()
-    sys.path = [p for p in sys.path if p and os.path.abspath(p) != os.path.abspath(cwd)]
 
     try:
-        from deeptutor.services.pdf_backend import open_pdf
+        try:
+            payload = json.loads(sys.stdin.read())
+            pdf_path = Path(str(payload["pdf_path"]))
+            raw_pages = payload.get("page_numbers")
+            start_page = int(payload.get("start_page") or 1)
+            batch_size = max(1, int(payload.get("batch_size") or 25))
+        except Exception as exc:
+            _emit_frame({"ok": False, "error": f"invalid payload: {exc}"})
+            return
 
-        pages_out: dict[str, str] = {}
-        with open_pdf(pdf_path) as doc:
-            total_pages = int(doc.page_count)
-            if isinstance(raw_pages, list) and raw_pages:
-                targets = [
-                    int(p)
-                    for p in raw_pages
-                    if isinstance(p, int) and not isinstance(p, bool) and 1 <= int(p) <= total_pages
-                ]
-            else:
-                end_page = min(total_pages, start_page + batch_size - 1)
-                targets = list(range(max(1, start_page), end_page + 1))
-            for page_no in targets:
-                pages_out[str(page_no)] = doc[page_no - 1].extract_text()
-        orig_stdout.write(
-            json.dumps(
+        cwd = os.getcwd()
+        sys.path = [p for p in sys.path if p and os.path.abspath(p) != os.path.abspath(cwd)]
+
+        try:
+            from deeptutor.services.pdf_backend import open_pdf
+
+            pages_out: dict[str, str] = {}
+            with open_pdf(pdf_path) as doc:
+                total_pages = int(doc.page_count)
+                if isinstance(raw_pages, list) and raw_pages:
+                    targets = [
+                        int(p)
+                        for p in raw_pages
+                        if isinstance(p, int) and not isinstance(p, bool) and 1 <= int(p) <= total_pages
+                    ]
+                else:
+                    end_page = min(total_pages, start_page + batch_size - 1)
+                    targets = list(range(max(1, start_page), end_page + 1))
+                for page_no in targets:
+                    pages_out[str(page_no)] = doc[page_no - 1].extract_text()
+            _emit_frame(
                 {
                     "ok": True,
                     "pid": os.getpid(),
                     "total_pages": total_pages,
                     "pages": pages_out,
                     "child_peak_rss_bytes": _read_self_peak_rss_bytes(),
-                },
-                ensure_ascii=False,
+                }
             )
-        )
-    except Exception as exc:
-        orig_stdout.write(
-            json.dumps(
+        except Exception as exc:
+            _emit_frame(
                 {
                     "ok": False,
                     "pid": os.getpid(),
                     "error": f"{type(exc).__name__}: {exc}",
                     "child_peak_rss_bytes": _read_self_peak_rss_bytes(),
-                },
-                ensure_ascii=False,
+                }
             )
-        )
-    orig_stdout.flush()
+    finally:
+        sys.stdout = orig_stdout
 
 
 async def _run_pdf_batch_subprocess(
@@ -668,9 +700,11 @@ async def _run_pdf_batch_subprocess(
     package_root = str(Path(__file__).resolve().parents[2])
     harness = (
         "import sys; "
+        "_o = sys.stdout; sys.stdout = sys.stderr; "
         f"p = {package_root!r}; "
         "sys.path.insert(0, p) if p not in sys.path else None; "
         "from deeptutor.runtime.memory_reclaim import _pdf_batch_worker_main_from_stdin; "
+        "sys.stdout = _o; "
         "_pdf_batch_worker_main_from_stdin()"
     )
     payload_bytes = json.dumps(
@@ -731,11 +765,7 @@ async def _run_pdf_batch_subprocess(
     err_text = (raw_err or b"").decode("utf-8", errors="replace").strip()
     if not out_text:
         raise RuntimeError(err_text or f"PDF isolated worker exited with code {process.returncode}")
-    try:
-        data = json.loads(out_text)
-    except json.JSONDecodeError:
-        last_line = next((ln.strip() for ln in reversed(out_text.splitlines()) if ln.strip()), "")
-        data = json.loads(last_line)
+    data = _parse_pdf_worker_json_frame(out_text)
     if not isinstance(data, dict) or not data.get("ok"):
         raise RuntimeError(str((data or {}).get("error") or err_text or "PDF worker failed"))
     data["job_object_used"] = job_used

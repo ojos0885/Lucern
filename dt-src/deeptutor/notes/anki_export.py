@@ -109,7 +109,89 @@ _HOST_PATH_ROOT_RE = re.compile(
 _PATH_SEG_CHAR_RE = re.compile(
     r"[^\\/\s\"'<>|()[\]{}$=:;,?*!，。；：！？（）【】「」《》、·]+"
 )
+_PATH_PAREN_TAG_RE = re.compile(r"\([A-Za-z0-9_.+-]{1,24}\)")
 _PATH_FILE_EXT_RE = re.compile(r"\.[A-Za-z][A-Za-z0-9]{1,5}$")
+_CJK_CHAR_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]")
+_PATH_FILE_EXT_BEFORE_CJK_RE = re.compile(
+    r"\.([A-Za-z][A-Za-z0-9]{1,5})(?=[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af])"
+)
+_ASCII_PREFIX_BEFORE_CJK_RE = re.compile(
+    r"^([A-Za-z0-9._-]+)(?=[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af])"
+)
+_TERMINAL_FILE_EXTS = frozenset(
+    {
+        "pdf",
+        "md",
+        "txt",
+        "doc",
+        "docx",
+        "ppt",
+        "pptx",
+        "xls",
+        "xlsx",
+        "csv",
+        "json",
+        "yaml",
+        "yml",
+        "xml",
+        "html",
+        "htm",
+        "png",
+        "jpg",
+        "jpeg",
+        "webp",
+        "gif",
+        "svg",
+        "bmp",
+        "apkg",
+        "tex",
+        "py",
+        "js",
+        "ts",
+        "tsx",
+        "jsx",
+        "zip",
+        "tar",
+        "gz",
+        "epub",
+        "mp3",
+        "mp4",
+        "wav",
+        "log",
+        "ini",
+        "cfg",
+        "toml",
+        "sql",
+        "sqlite",
+        "sqlite3",
+        "db",
+        "exe",
+        "dmg",
+        "pkg",
+        "rtf",
+        "odt",
+        "ods",
+        "odp",
+    }
+)
+_COMMON_HOME_SUBDIRS = frozenset(
+    {
+        "desktop",
+        "documents",
+        "downloads",
+        "appdata",
+        "library",
+        "pictures",
+        "music",
+        "videos",
+        "onedrive",
+        "dropbox",
+        "icloud",
+        "workspace",
+        "projects",
+        "notes",
+    }
+)
 _PATH_PROSE_STOPWORDS = frozenset(
     {
         "and",
@@ -218,6 +300,34 @@ _PATH_BACKSLASH_RUN_RE = re.compile(r"\\{1,4}")
 _PATH_SLASH_RUN_RE = re.compile(r"/+")
 
 
+def _has_terminal_file_ext(seg: str) -> bool:
+    trimmed = seg.rstrip(".")
+    m = _PATH_FILE_EXT_RE.search(trimmed)
+    return bool(m is not None and m.start() > 0 and trimmed[m.start() + 1 :].lower() in _TERMINAL_FILE_EXTS)
+
+
+def _trim_seg_before_cjk_prose(
+    text: str,
+    seg_start: int,
+    seg: str,
+    *,
+    sep: str,
+    allow_mixed: bool,
+    is_user_seg: bool,
+) -> tuple[str, int, bool]:
+    """Stop a path segment cleanly before immediately-attached CJK prose (no space)."""
+    m_ext = _PATH_FILE_EXT_BEFORE_CJK_RE.search(seg)
+    if m_ext is not None and m_ext.start() > 0 and m_ext.group(1).lower() in _TERMINAL_FILE_EXTS:
+        return seg[: m_ext.end()], seg_start + m_ext.end(), True
+    if is_user_seg:
+        m_asc = _ASCII_PREFIX_BEFORE_CJK_RE.match(seg)
+        if m_asc is not None:
+            seg_end = seg_start + len(seg)
+            if _match_path_sep(text, seg_end, sep, allow_mixed=allow_mixed) <= seg_end:
+                return m_asc.group(1), seg_start + m_asc.end(), True
+    return seg, seg_start + len(seg), False
+
+
 def _match_path_sep(text: str, pos: int, sep: str, *, allow_mixed: bool) -> int:
     if pos >= len(text):
         return pos
@@ -230,6 +340,42 @@ def _match_path_sep(text: str, pos: int, sep: str, *, allow_mixed: bool) -> int:
         return pos
     m = _PATH_SLASH_RUN_RE.match(text, pos)
     return m.end() if m is not None else pos
+
+
+def _has_spaced_child_sep(text: str, pos: int, sep: str) -> bool:
+    """Return True if *pos* is followed by 1-2 spaced dir/paren tokens and another *sep* + segment."""
+    n = len(text)
+    scan = pos
+    words: list[str] = []
+    for _ in range(2):
+        if scan >= n or text[scan] != " ":
+            break
+        wm = _PATH_SEG_CHAR_RE.match(text, scan + 1)
+        if wm is None:
+            pm = _PATH_PAREN_TAG_RE.match(text, scan + 1)
+            if pm is None:
+                break
+            w = pm.group(0)
+            scan = pm.end()
+        else:
+            w = wm.group(0)
+            scan = wm.end()
+            if w.lower() in _PATH_PROSE_STOPWORDS:
+                break
+            if _has_terminal_file_ext(w):
+                break
+        words.append(w)
+        sep_end = _match_path_sep(text, scan, sep, allow_mixed=False)
+        if sep_end <= scan:
+            continue
+        nxt = _PATH_SEG_CHAR_RE.match(text, sep_end)
+        if nxt is None:
+            break
+        nxt_seg = nxt.group(0)
+        if len(words[-1]) <= 2 and len(nxt_seg) <= 2:
+            continue
+        return True
+    return False
 
 
 def _try_bridge_spaced_dir_segment(
@@ -246,21 +392,35 @@ def _try_bridge_spaced_dir_segment(
     Never bridges past terminal filenames (``hw.pdf``), prose connectors, or into
     math/LaTeX divisions like ``$x/y$``, ``a/b``, or ``\\frac{1}{2}``.
     """
-    if tok.endswith(".") or _PATH_FILE_EXT_RE.search(tok):
+    if not is_user_seg and _has_terminal_file_ext(tok):
+        return None
+    if tok.endswith(".") and not is_user_seg and len(tok) > 4:
         return None
     n = len(text)
     scan = space_pos
     words: list[str] = []
+    has_paren_word = False
     for _ in range(2):
         if scan >= n or text[scan] != " ":
             break
         wm = _PATH_SEG_CHAR_RE.match(text, scan + 1)
         if wm is None:
-            break
-        w = wm.group(0)
-        scan = wm.end()
-        if w.endswith(".") or _PATH_FILE_EXT_RE.search(w):
-            break
+            pm = _PATH_PAREN_TAG_RE.match(text, scan + 1)
+            if pm is None:
+                break
+            w = pm.group(0)
+            scan = pm.end()
+            has_paren_word = True
+        else:
+            w = wm.group(0)
+            scan = wm.end()
+            if _has_terminal_file_ext(w) or (
+                _PATH_FILE_EXT_BEFORE_CJK_RE.search(w) is not None
+                and _PATH_FILE_EXT_BEFORE_CJK_RE.search(w).group(1).lower() in _TERMINAL_FILE_EXTS  # type: ignore[union-attr]
+            ):
+                break
+            if w.endswith(".") and not is_user_seg:
+                break
         words.append(w)
 
         sep_end = _match_path_sep(text, scan, sep, allow_mixed=False)
@@ -269,14 +429,27 @@ def _try_bridge_spaced_dir_segment(
         after_m = _PATH_SEG_CHAR_RE.match(text, sep_end)
         if after_m is None:
             break
-        after_seg = after_m.group(0)
-        after_end = after_m.end()
-        has_further_sep = _match_path_sep(text, after_end, sep, allow_mixed=False) > after_end
-        after_has_ext = bool(_PATH_FILE_EXT_RE.search(after_seg))
+        after_raw = after_m.group(0)
+        after_seg, after_end, after_cjk_ext = _trim_seg_before_cjk_prose(
+            text,
+            after_m.start(),
+            after_raw,
+            sep=sep,
+            allow_mixed=False,
+            is_user_seg=False,
+        )
+        has_further_sep = (not after_cjk_ext) and (
+            _match_path_sep(text, after_end, sep, allow_mixed=False) > after_end
+            or _has_spaced_child_sep(text, after_end, sep)
+        )
+        after_has_ext = after_cjk_ext or bool(_PATH_FILE_EXT_RE.search(after_seg.rstrip(".")))
 
         low_words = [x.lower() for x in words]
         is_docs_and_settings = tok.lower() == "documents" and low_words == ["and", "settings"]
         if not is_docs_and_settings and any(lw in _PATH_PROSE_STOPWORDS for lw in low_words):
+            continue
+
+        if (tok.endswith(".") or has_paren_word) and not (has_further_sep or after_has_ext):
             continue
 
         if not has_further_sep and not after_has_ext:
@@ -289,13 +462,34 @@ def _try_bridge_spaced_dir_segment(
                 continue
             if sep == "\\" and len(last_w) == 1 and last_w.isalpha() and last_w.islower():
                 continue
-            if not is_user_seg and (sep == "/" or not after_seg[0].isupper()):
+            if not is_docs_and_settings and any(
+                w.isascii() and w.islower() for w in words
+            ):
                 continue
-            if is_user_seg and len(words) >= 2 and last_w.islower() and after_seg.islower():
-                continue
+            if not is_user_seg:
+                if sep == "/" or not after_seg[0].isupper():
+                    continue
+                if not (tok[0].isupper() or _CJK_CHAR_RE.search(tok)):
+                    continue
+            else:
+                if after_seg.lower() not in _COMMON_HOME_SUBDIRS and not (
+                    tok[0].isupper()
+                    and all(w[0].isupper() for w in words)
+                    and after_seg[0].isupper()
+                ):
+                    continue
 
         return f"{tok} {' '.join(words)}", sep_end
     return None
+
+
+def _consume_trailing_sep(text: str, pos: int, sep_end: int, sep: str) -> int:
+    """Consume trailing path separator while preserving an odd backslash escaping ``\"`` in JSON."""
+    if sep == "\\" and sep_end < len(text) and text[sep_end] == '"':
+        bs_count = sep_end - pos
+        if bs_count % 2 == 1:
+            return sep_end - 1
+    return sep_end
 
 
 def _format_scrubbed_host_path(raw: str) -> str:
@@ -360,20 +554,26 @@ def _scrub_host_paths(text: str) -> str:
                 if next_seg is not None:
                     pos = sep_end
                     expect_seg = True
-                elif not (
-                    sep == "\\"
-                    and sep_end == pos + 1
-                    and sep_end < n
-                    and text[sep_end] == '"'
-                ):
-                    pos = sep_end
+                else:
+                    pos = _consume_trailing_sep(text, pos, sep_end, sep)
 
         while expect_seg and pos < n:
             seg_m = _PATH_SEG_CHAR_RE.match(text, pos)
             if seg_m is None:
                 break
-            tok = seg_m.group(0)
-            pos = seg_m.end()
+            is_user_seg = prev_seg_low in {"users", "home", "documents and settings"}
+            tok, pos, stop_now = _trim_seg_before_cjk_prose(
+                text,
+                seg_m.start(),
+                seg_m.group(0),
+                sep=sep,
+                allow_mixed=allow_mixed_contig,
+                is_user_seg=is_user_seg,
+            )
+            if stop_now:
+                break
+            if not is_user_seg and _has_terminal_file_ext(tok):
+                break
 
             sep_end = _match_path_sep(text, pos, sep, allow_mixed=allow_mixed_contig)
             if sep_end > pos:
@@ -382,13 +582,7 @@ def _scrub_host_paths(text: str) -> str:
                 if next_seg is not None:
                     pos = sep_end
                     continue
-                if not (
-                    sep == "\\"
-                    and sep_end == pos + 1
-                    and sep_end < n
-                    and text[sep_end] == '"'
-                ):
-                    pos = sep_end
+                pos = _consume_trailing_sep(text, pos, sep_end, sep)
                 break
 
             if pos < n and text[pos] == " ":
@@ -397,7 +591,7 @@ def _scrub_host_paths(text: str) -> str:
                     pos,
                     tok,
                     sep,
-                    is_user_seg=prev_seg_low in {"users", "home", "documents and settings"},
+                    is_user_seg=is_user_seg,
                 )
                 if bridged is not None:
                     full_seg, next_pos = bridged
@@ -534,16 +728,31 @@ def scrub_export_privacy(
     # 4. Local host filesystem paths (basename-only for files; never emit home username)
     text = _scrub_host_paths(text)
 
-    # 5. Caller-supplied explicit account identifiers (e.g. row's owner_id/username)
+    # 5. Caller-supplied explicit account identifiers (e.g. row's owner_id/username),
+    # applied longest-first outside existing redaction markers and never inside LaTeX macros.
+    ordered_idents: list[str] = []
+    seen_idents: set[str] = set()
     for ident in extra_redactions:
         token = str(ident or "").strip()
-        if len(token) < 4 or token.lower() in _GENERIC_ACCOUNT_STOPWORDS:
+        low = token.lower()
+        if len(token) < 4 or low in _GENERIC_ACCOUNT_STOPWORDS or low in seen_idents:
             continue
-        pattern = re.compile(
-            rf"(?<![A-Za-z0-9_]){re.escape(token)}(?![A-Za-z0-9_])",
-            re.IGNORECASE,
-        )
-        text = pattern.sub("[redacted-account]", text)
+        seen_idents.add(low)
+        ordered_idents.append(token)
+    ordered_idents.sort(key=lambda s: (-len(s), s.lower()))
+
+    for token in ordered_idents:
+        # Pure ASCII-alpha tokens must never match LaTeX control sequences like \frac or \sqrt.
+        lb = r"(?<![A-Za-z0-9_\\])" if (token.isascii() and token.isalpha()) else r"(?<![A-Za-z0-9_])"
+        pattern = re.compile(rf"{lb}{re.escape(token)}(?![A-Za-z0-9_])", re.IGNORECASE)
+        out_chunks: list[str] = []
+        last_idx = 0
+        for marker_m in _REDACTION_MARKER_RE.finditer(text):
+            out_chunks.append(pattern.sub("[redacted-account]", text[last_idx : marker_m.start()]))
+            out_chunks.append(marker_m.group(0))
+            last_idx = marker_m.end()
+        out_chunks.append(pattern.sub("[redacted-account]", text[last_idx:]))
+        text = "".join(out_chunks)
 
     return text
 
@@ -669,7 +878,10 @@ def deck_name(title: str) -> str:
     Returns:
         A sanitised hierarchical deck name.
     """
-    scrubbed = scrub_export_privacy(title or "")
+    scrubbed = scrub_export_privacy(
+        title or "",
+        extra_redactions=extract_active_user_privacy_identifiers(),
+    )
     cleaned = _CONTROL_CHARS.sub("", scrubbed.strip()) or "Untitled"
     cleaned = cleaned.replace("::", " — ")
     return f"DeepTutor::{cleaned}"
@@ -684,7 +896,13 @@ def note_tags(title: str) -> str:
     Returns:
         ``deeptutor`` plus an optional title slug.
     """
-    scrubbed = _REDACTION_MARKER_RE.sub(" ", scrub_export_privacy(title or ""))
+    scrubbed = _REDACTION_MARKER_RE.sub(
+        " ",
+        scrub_export_privacy(
+            title or "",
+            extra_redactions=extract_active_user_privacy_identifiers(),
+        ),
+    )
     slug = _SLUG_SPLIT.sub("-", scrubbed.strip())
     slug = re.sub(r"-{2,}", "-", slug).strip("-").lower()
     if not slug or slug == "deeptutor":
@@ -707,7 +925,10 @@ def markdown_to_anki_html(text: str) -> str:
     """
     if not text:
         return ""
-    scrubbed = scrub_export_privacy(text)
+    scrubbed = scrub_export_privacy(
+        text,
+        extra_redactions=extract_active_user_privacy_identifiers(),
+    )
     normalized = scrubbed.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
     slots: list[str] = []
 

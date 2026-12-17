@@ -1136,6 +1136,46 @@ class WindowsJobObject:
             k32.CloseHandle(wintypes.HANDLE(handle))
 
 
+_PURE_MATH_FRAME_MARKER = "_pure_math_frame"
+
+
+def _is_valid_child_frame(obj: Any) -> bool:
+    return (
+        isinstance(obj, dict)
+        and isinstance(obj.get("exit_code"), int)
+        and not isinstance(obj.get("exit_code"), bool)
+    )
+
+
+def _decode_json_object_at_line_tail(line: str) -> dict[str, Any] | None:
+    """Decode a JSON object occupying the whole *line* or its suffix after stray prefix text."""
+    candidate = line.strip()
+    if not candidate or "}" not in candidate:
+        return None
+    if candidate.startswith("{"):
+        try:
+            data = json.loads(candidate)
+            return data if isinstance(data, dict) else None
+        except json.JSONDecodeError:
+            pass
+    decoder = json.JSONDecoder()
+    search_end = len(candidate)
+    # Limit reverse scans on pathological brace-heavy lines to stay strictly bounded.
+    for _ in range(32):
+        brace_idx = candidate.rfind("{", 0, search_end)
+        if brace_idx < 0:
+            break
+        try:
+            obj, end = decoder.raw_decode(candidate, brace_idx)
+        except json.JSONDecodeError:
+            search_end = brace_idx
+            continue
+        if isinstance(obj, dict) and end == len(candidate):
+            return obj
+        search_end = brace_idx
+    return None
+
+
 def _parse_child_json_frame(out_text: str) -> dict[str, Any] | None:
     """Parse structured JSON protocol frame from child stdout, tolerating stray output lines."""
     cleaned = (out_text or "").strip()
@@ -1143,21 +1183,20 @@ def _parse_child_json_frame(out_text: str) -> dict[str, Any] | None:
         return None
     try:
         data = json.loads(cleaned)
-        if isinstance(data, dict) and "exit_code" in data:
+        if _is_valid_child_frame(data):
             return data
     except json.JSONDecodeError:
         pass
+    fallback_match: dict[str, Any] | None = None
     for line in reversed(cleaned.splitlines()):
-        candidate = line.strip()
-        if not candidate or not candidate.startswith("{"):
+        data = _decode_json_object_at_line_tail(line)
+        if data is None or not _is_valid_child_frame(data):
             continue
-        try:
-            data = json.loads(candidate)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(data, dict) and "exit_code" in data:
+        if data.get(_PURE_MATH_FRAME_MARKER) == 1:
             return data
-    return None
+        if fallback_match is None:
+            fallback_match = data
+    return fallback_match
 
 
 def _child_main_from_stdin() -> None:
@@ -1167,7 +1206,8 @@ def _child_main_from_stdin() -> None:
     sys.stdout = sys.stderr
 
     def _emit_frame(frame: dict[str, Any]) -> None:
-        orig_stdout.write("\n" + json.dumps(frame, ensure_ascii=False) + "\n")
+        tagged = {**frame, _PURE_MATH_FRAME_MARKER: 1}
+        orig_stdout.write("\n" + json.dumps(tagged, ensure_ascii=False) + "\n")
         orig_stdout.flush()
 
     try:
@@ -1429,14 +1469,16 @@ async def run_pure_math_python_async(
     err_text = (raw_err or b"").decode("utf-8", errors="replace").strip()
     data = _parse_child_json_frame(out_text)
     if data is not None:
+        raw_rss = data.get("child_peak_rss_bytes")
+        peak_rss = raw_rss if (isinstance(raw_rss, int) and not isinstance(raw_rss, bool)) else 0
         return PureMathExecOutcome(
             stdout=str(data.get("stdout") or ""),
             stderr=str(data.get("stderr") or ""),
-            exit_code=int(data.get("exit_code") or 0),
+            exit_code=int(data["exit_code"]),
             timed_out=bool(data.get("timed_out", False)),
             error=str(data.get("error") or ""),
             mode="builtin_pure_math_subprocess",
-            child_peak_rss_bytes=max(0, int(data.get("child_peak_rss_bytes") or 0)),
+            child_peak_rss_bytes=max(0, peak_rss),
             job_object_used=job_used,
         )
     return PureMathExecOutcome(
