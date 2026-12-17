@@ -333,7 +333,7 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
     expect(advForAlias).not.toHaveAttribute("open");
   });
 
-  it("removes redundant feedback, duplicate search, and duplicate theme popover from StudioWorkspaceHeader", () => {
+  it("removes duplicate search and duplicate theme popover from StudioWorkspaceHeader while retaining direct feedback access", () => {
     mocks.pathname = "/chat";
     render(
       <PageChromeProvider>
@@ -341,7 +341,7 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
       </PageChromeProvider>,
     );
 
-    expect(screen.queryByTestId("studio-feedback-trigger")).toBeNull();
+    expect(screen.getByTestId("studio-feedback-trigger")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /navigation\.search/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Theme$/i })).toBeNull();
 
@@ -350,8 +350,8 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
       "utf8",
     );
     expect(headerSrc).not.toContain("QuickAppearancePopover");
-    expect(headerSrc).not.toContain("QuickFeedbackDialog");
-    expect(headerSrc).not.toContain("studio-feedback-trigger");
+    expect(headerSrc).toContain("QuickFeedbackDialog");
+    expect(headerSrc).toContain("studio-feedback-trigger");
   });
 
   it("hides Web AI relay misc button from ReviewFeedback", () => {

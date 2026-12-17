@@ -15,6 +15,7 @@ import {
   Check,
   ChevronDown,
   Maximize2,
+  MessageSquarePlus,
   Minimize2,
   X,
 } from "lucide-react";
@@ -72,6 +73,14 @@ const LazyFamilyProfileSwitcher = dynamic(
   () =>
     import("@/features/family-profiles/components/FamilyProfileSwitcher").then(
       (module) => module.FamilyProfileSwitcher,
+    ),
+  { ssr: false },
+);
+
+const LazyQuickFeedbackDialog = dynamic(
+  () =>
+    import("@/components/feedback/QuickFeedbackDialog").then(
+      (module) => module.QuickFeedbackDialog,
     ),
   { ssr: false },
 );
@@ -231,6 +240,7 @@ export function StudioWorkspaceHeader() {
 
   const [scrolledPath, setScrolledPath] = useState(pathname);
   const [scrolled, setScrolled] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const mainElRef = useRef<HTMLElement | null>(null);
   const scrollRafRef = useRef<number | null>(null);
   const pendingScrollTargetRef = useRef<EventTarget | null>(null);
@@ -332,6 +342,7 @@ export function StudioWorkspaceHeader() {
   const exact = located ? located.page.href === pathname : false;
 
   return (
+    <>
     <nav
       aria-label={t("navigation.location")}
       data-selection-toolbar
@@ -535,6 +546,33 @@ export function StudioWorkspaceHeader() {
         <LazyTopbarSyncStatusPill />
         <LazyFamilyProfileSwitcher />
 
+        <Tooltip
+          label={t("feedback.triggerTooltip", {
+            defaultValue: "快捷反馈（支持上传截图，自动归档至仓库 feedback 分支）",
+          })}
+          side="bottom"
+        >
+          <button
+            data-no-drag="true"
+            type="button"
+            data-testid="studio-feedback-trigger"
+            data-liquid-control="button"
+            aria-label={t("feedback.triggerLabel", { defaultValue: "反馈" })}
+            aria-haspopup="dialog"
+            onClick={() => {
+              setWsOpen(false);
+              setSubjectOpen(false);
+              setFeedbackOpen(true);
+            }}
+            className="dt-studio-header-btn shrink-0 whitespace-nowrap border border-border/70 bg-secondary/50 px-2.5 text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+          >
+            <MessageSquarePlus size={13.5} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            <span className="hidden whitespace-nowrap sm:inline text-[12px] font-medium">
+              {t("feedback.triggerLabel", { defaultValue: "反馈" })}
+            </span>
+          </button>
+        </Tooltip>
+
         {zenMode ? (
           <Tooltip label={`${t("studio.exitZen")} (${t("Esc")})`} side="bottom">
             <button
@@ -573,5 +611,12 @@ export function StudioWorkspaceHeader() {
         )}
       </div>
     </nav>
+    {feedbackOpen && (
+      <LazyQuickFeedbackDialog
+        open={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+      />
+    )}
+    </>
   );
 }
