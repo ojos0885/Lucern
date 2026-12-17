@@ -13994,5 +13994,6 @@
   "practiceExport.top20LoadedStatus": "已按遗忘频次与近期错因精选 {{count}} 道高频错题（卷号 {{worksheetId}}），可直接打印或下载 A4 自测卷。",
   "practiceExport.top20LoadedNoSheetStatus": "已按遗忘频次与近期错因精选 {{count}} 道高频错题，可直接打印 A4 重做卷。",
   "practiceExport.top20DownloadHtmlBtn": "下载高频 {{count}} 题 A4 自测卷",
-  "practiceExport.top20EmptyBankBanner": "当前筛选范围内暂无错题可生成高频 20 题重做卷，请先完成练习或切换筛选条件。"
+  "practiceExport.top20EmptyBankBanner": "当前筛选范围内暂无错题可生成高频 20 题重做卷，请先完成练习或切换筛选条件。",
+  "Managed automatically by Microsoft Store with private local storage.": "由 Microsoft Store 自动托管更新，全部学习数据保留在本地私密存储。"
 }

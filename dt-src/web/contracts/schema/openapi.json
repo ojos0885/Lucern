@@ -5086,10 +5086,22 @@
             "title": "Format",
             "type": "string"
           },
+          "grade_band": {
+            "default": "",
+            "maxLength": 32,
+            "title": "Grade Band",
+            "type": "string"
+          },
           "include_qr": {
-            "default": false,
-            "title": "Include Qr",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Qr"
           },
           "kc_tag": {
             "default": "",
@@ -5116,6 +5128,27 @@
             "title": "Material Id",
             "type": "string"
           },
+          "misconception_code": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Misconception Code",
+            "type": "string"
+          },
+          "module_id": {
+            "default": "",
+            "maxLength": 128,
+            "title": "Module Id",
+            "type": "string"
+          },
+          "preset": {
+            "default": "default",
+            "enum": [
+              "default",
+              "top20_frequent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
           "scope": {
             "default": "mistakes",
             "enum": [
@@ -5124,6 +5157,12 @@
               "all"
             ],
             "title": "Scope",
+            "type": "string"
+          },
+          "subject_id": {
+            "default": "",
+            "maxLength": 128,
+            "title": "Subject Id",
             "type": "string"
           },
           "title": {
@@ -5584,6 +5623,12 @@
             },
             "title": "Rel Paths",
             "type": "array"
+          },
+          "replace_existing": {
+            "default": false,
+            "description": "Allow course .zip re-imports to safely overwrite existing files at the same path.",
+            "title": "Replace Existing",
+            "type": "boolean"
           }
         },
         "required": [
@@ -35085,6 +35130,19 @@
           "frontend_url": {
             "title": "Frontend Url",
             "type": "string"
+          },
+          "ssrf_allow_proxy_fake_ip": {
+            "default": false,
+            "title": "Ssrf Allow Proxy Fake Ip",
+            "type": "boolean"
+          },
+          "ssrf_lan_whitelist": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Ssrf Lan Whitelist",
+            "type": "array"
           }
         },
         "required": [
@@ -35120,6 +35178,19 @@
           "public_api_base": {
             "title": "Public Api Base",
             "type": "string"
+          },
+          "ssrf_allow_proxy_fake_ip": {
+            "default": false,
+            "title": "Ssrf Allow Proxy Fake Ip",
+            "type": "boolean"
+          },
+          "ssrf_lan_whitelist": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Ssrf Lan Whitelist",
+            "type": "array"
           }
         },
         "required": [
@@ -55118,6 +55189,13 @@
             "title": "Outline Text",
             "type": "string"
           },
+          "page_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Page Labels",
+            "type": "array"
+          },
           "paper_meta": {
             "additionalProperties": true,
             "title": "Paper Meta",
@@ -57629,6 +57707,31 @@
             "default": "",
             "title": "Public Api Base",
             "type": "string"
+          },
+          "ssrf_allow_proxy_fake_ip": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ssrf Allow Proxy Fake Ip"
+          },
+          "ssrf_lan_whitelist": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ssrf Lan Whitelist"
           }
         },
         "required": [
@@ -65049,6 +65152,15 @@
             "default": "",
             "maxLength": 128,
             "title": "Module Id",
+            "type": "string"
+          },
+          "preset": {
+            "default": "default",
+            "enum": [
+              "default",
+              "top20_frequent"
+            ],
+            "title": "Preset",
             "type": "string"
           },
           "scope": {
@@ -108709,7 +108821,7 @@
     },
     "/api/knowledge-bases/rag-pipelines/{provider}/preflight": {
       "get": {
-        "description": "Check whether ``provider`` can run in the current environment.\n\nReturns ``{ok, checks:[{key,label,ok,detail,optional}]}`` — package\ninstall, API key, and active model requirements per engine.",
+        "description": "Check whether ``provider`` can run in the current environment (off event loop).\n\nReturns ``{ok, checks:[{key,label,ok,detail,optional}]}`` — package\ninstall, API key, and active model requirements per engine.",
         "operationId": "get_rag_pipeline_preflight_api_knowledge_bases_rag_pipelines__provider__preflight_get",
         "parameters": [
           {
@@ -108783,7 +108895,7 @@
     },
     "/api/knowledge-bases/rag-providers": {
       "get": {
-        "description": "Get list of available RAG providers (with the active per-engine mode).",
+        "description": "Get list of available RAG providers (offloaded off the FastAPI event loop).",
         "operationId": "get_rag_providers_api_knowledge_bases_rag_providers_get",
         "parameters": [
           {
@@ -158525,7 +158637,7 @@
     },
     "/api/reading/video-study/open": {
       "post": {
-        "description": "Resume a single YouTube lesson within the caller's content workspace.",
+        "description": "Resume a single YouTube or Bilibili multi-P lesson within the caller's content workspace.",
         "operationId": "open_video_study_api_reading_video_study_open_post",
         "parameters": [
           {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@/shared/ui/Dialog";
 import { SemanticCallout } from "@/shared/ui/SemanticCallout";
+import Tooltip from "@/shared/ui/Tooltip";
 import { WorksheetPreview } from "./export/WorksheetPreview";
 import {
   Camera,
@@ -786,22 +787,26 @@ export function PracticeExportModal({
 
           {activeTab === "export" && (
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
-              <button
-                type="button"
-                data-testid="export-top20-frequent-btn"
-                aria-label={t("practiceExport.top20PresetAria")}
-                title={isEmptyMistakeBank ? t("practiceExport.top20EmptyTitle") : t("practiceExport.top20PresetAria")}
-                disabled={Boolean(busyAction) || isEmptyMistakeBank}
-                onClick={() => void handleLoadTop20FrequentWorksheet()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2.5 text-xs font-semibold text-[var(--primary-foreground)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              <Tooltip
+                label={isEmptyMistakeBank ? t("practiceExport.top20EmptyTitle") : t("practiceExport.top20PresetAria")}
+                side="top"
               >
-                {busyAction === "top20_frequent" ? (
-                  <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <ListOrdered size={14} aria-hidden="true" />
-                )}
-                {t("practiceExport.top20PresetBtn")}
-              </button>
+                <button
+                  type="button"
+                  data-testid="export-top20-frequent-btn"
+                  aria-label={t("practiceExport.top20PresetAria")}
+                  disabled={Boolean(busyAction) || isEmptyMistakeBank}
+                  onClick={() => void handleLoadTop20FrequentWorksheet()}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2.5 text-xs font-semibold text-[var(--primary-foreground)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {busyAction === "top20_frequent" ? (
+                    <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <ListOrdered size={14} aria-hidden="true" />
+                  )}
+                  {t("practiceExport.top20PresetBtn")}
+                </button>
+              </Tooltip>
 
               <button
                 type="button"

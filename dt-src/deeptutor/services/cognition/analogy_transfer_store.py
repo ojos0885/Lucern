@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import sqlite3
 import time
-from typing import Literal
+from typing import Literal, Sequence
 
 from deeptutor.services.cognition.identity import scope_keys
 from deeptutor.services.storage.sqlite_conn import open_sqlite
@@ -264,6 +264,57 @@ def evaluate_subject_transfer_state(
     )
 
 
+def suggest_familiar_domain_prompt(
+    db_path: Path | None,
+    *,
+    subject_id: str = "",
+    kc_id: str = "",
+    existing_domains: Sequence[str] = (),
+    user_id: str | None = None,
+    workspace_id: str | None = None,
+    now: float | None = None,
+    language: str = "zh",
+) -> dict[str, object]:
+    """Low-intrusion suggestion to add a familiar everyday domain for analogies.
+
+    Triggers ONLY when the learner has positive local analogy transfer signals
+    (>= 2 recent samples, rolling score > 0, not downweighted by pure-math opt-out)
+    and has fewer than 2 configured familiar domains.
+    """
+    configured = [str(d).strip() for d in existing_domains if str(d).strip()]
+    state = evaluate_subject_transfer_state(
+        db_path,
+        subject_id=subject_id,
+        kc_id=kc_id,
+        user_id=user_id,
+        workspace_id=workspace_id,
+        now=now,
+    )
+    should_suggest = (
+        not state.downweight
+        and len(configured) < 2
+        and state.sample_count >= 2
+        and state.rolling_score > 0.0
+    )
+    is_zh = str(language or "zh").strip().lower().startswith("zh")
+    message = ""
+    if should_suggest:
+        message = (
+            "如果你喜欢用生活类比理解抽象概念，可以在学习画像里补充 1–2 个你熟悉的领域（如音乐、摄影、运动或游戏），后续讲解会更贴近你的直觉。"
+            if is_zh
+            else "If everyday analogies help you grasp abstract ideas, you can optionally add 1–2 familiar domains (e.g., music, photography, sports) in your learner profile."
+        )
+    return {
+        "should_suggest": should_suggest,
+        "subject_id": state.subject_id,
+        "reason": "positive_transfer_sparse_domains" if should_suggest else (state.reason or "not_applicable"),
+        "rolling_score": state.rolling_score,
+        "sample_count": state.sample_count,
+        "configured_domain_count": len(configured),
+        "message": message,
+    }
+
+
 __all__ = [
     "AnalogySignalKind",
     "AnalogySignalOutcome",
@@ -273,4 +324,5 @@ __all__ = [
     "evaluate_subject_transfer_state",
     "normalize_subject_key",
     "record_analogy_transfer_signal",
+    "suggest_familiar_domain_prompt",
 ]

@@ -1610,6 +1610,58 @@ class FSRSScheduler(SpacedRepetitionScheduler):
         return state
 
 
+def recommend_cost_aware_retention(
+    stability_days: float,
+    *,
+    review_cost_seconds: float = 25.0,
+    lapse_penalty_seconds: float = 120.0,
+    days_until_exam: float | None = None,
+    weights: Sequence[float] = DEFAULT_FSRS_WEIGHTS,
+    min_retention: float = 0.75,
+    max_retention: float = 0.96,
+) -> dict[str, float]:
+    """Lightweight Cost-ADR over FSRS-6 21-param forgetting curve.
+
+    Selects the target retention ``R`` that minimizes expected daily review cost
+    per retained knowledge point ``(c_pass + (1 - R) * c_lapse) / (I(R) * R)``,
+    with a bounded recall floor when an exam deadline is imminent.
+    """
+    s = max(float(stability_days), 0.25)
+    c_pass = max(1.0, float(review_cost_seconds))
+    c_lapse = max(0.0, float(lapse_penalty_seconds))
+    lo = validate_desired_retention(max(MIN_DESIRED_RETENTION, float(min_retention)))
+    hi = validate_desired_retention(min(MAX_DESIRED_RETENTION, float(max_retention)))
+    if lo > hi:
+        lo, hi = hi, lo
+    decay = fsrs_decay_for_weights(weights)
+
+    if days_until_exam is not None and math.isfinite(days_until_exam) and days_until_exam > 0:
+        if days_until_exam <= 7:
+            lo = max(lo, min(hi, 0.92))
+        elif days_until_exam <= 21:
+            lo = max(lo, min(hi, 0.88))
+
+    best_r = lo
+    best_cost = float("inf")
+    best_interval = fsrs_next_interval(s, lo, decay=decay)
+    steps = max(1, int(round((hi - lo) * 100)))
+    for i in range(steps + 1):
+        r = min(hi, round(lo + i * 0.01, 4))
+        interval = fsrs_next_interval(s, r, decay=decay)
+        expected_review_cost = c_pass + (1.0 - r) * c_lapse
+        daily_cost_per_retained = expected_review_cost / max(_EPS, interval * r)
+        if daily_cost_per_retained < best_cost:
+            best_cost = daily_cost_per_retained
+            best_r = r
+            best_interval = interval
+
+    return {
+        "desired_retention": round(best_r, 2),
+        "recommended_interval_days": round(best_interval, 2),
+        "expected_daily_cost_seconds": round(best_cost, 4),
+    }
+
+
 __all__ = [
     "BaselineRetentionScheduler",
     "DEFAULT_FSRS_WEIGHTS",
@@ -1637,5 +1689,6 @@ __all__ = [
     "fsrs_power_forgetting_curve",
     "fsrs_stability_from_interval",
     "fsrs_step_specimen_memory",
+    "recommend_cost_aware_retention",
     "review_sort_key",
 ]

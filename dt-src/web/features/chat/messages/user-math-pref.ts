@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { browserStorage } from "@/shared/storage";
 
 const STORAGE_KEY = "lucern:chat:user-math-render";
 const CHANGE_EVENT = "lucern:user-math-pref-change";
@@ -181,7 +182,8 @@ let fallbackUserMathPref = false;
 export function readUserMathRenderPreference(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "1";
+    const raw = browserStorage.readRaw("local", STORAGE_KEY);
+    return raw === null ? fallbackUserMathPref : raw === "1";
   } catch {
     return fallbackUserMathPref;
   }
@@ -191,7 +193,7 @@ export function writeUserMathRenderPreference(enabled: boolean): void {
   fallbackUserMathPref = enabled;
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
+    browserStorage.writeRaw("local", STORAGE_KEY, enabled ? "1" : "0");
   } catch {
     // Ignore private-mode / quota errors; in-memory fallback still updates.
   }

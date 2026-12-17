@@ -92,6 +92,8 @@ test('buildAppxManifestXml emits exact Partner Center identity, runFullTrust, an
   assert.match(xml, /<rescap:Capability Name="runFullTrust" \/>/);
   assert.match(xml, /<Capability Name="internetClient" \/>/);
   assert.match(xml, /<uap:Protocol Name="lucern">/);
+  assert.match(xml, /<uap:FileTypeAssociation Name="pdf">/);
+  assert.match(xml, /<uap:FileType ContentType="application\/pdf">\.pdf<\/uap:FileType>/);
   assert.match(xml, /<Resource Language="zh-cn" \/>/);
   assert.match(xml, /<Resource Language="en-us" \/>/);
 

@@ -2438,10 +2438,12 @@ export interface components {
        */
       readonly format?: "html" | "markdown";
       /**
-       * Include Qr
-       * @default false
+       * Grade Band
+       * @default
        */
-      readonly include_qr?: boolean;
+      readonly grade_band?: string;
+      /** Include Qr */
+      readonly include_qr?: boolean | null;
       /**
        * Kc Tag
        * @default
@@ -2463,11 +2465,32 @@ export interface components {
        */
       readonly material_id?: string;
       /**
+       * Misconception Code
+       * @default
+       */
+      readonly misconception_code?: string;
+      /**
+       * Module Id
+       * @default
+       */
+      readonly module_id?: string;
+      /**
+       * Preset
+       * @default default
+       * @enum {string}
+       */
+      readonly preset?: "default" | "top20_frequent";
+      /**
        * Scope
        * @default mistakes
        * @enum {string}
        */
       readonly scope?: "mistakes" | "due" | "all";
+      /**
+       * Subject Id
+       * @default
+       */
+      readonly subject_id?: string;
       /**
        * Title
        * @default
@@ -2692,6 +2715,12 @@ export interface components {
       readonly rag_provider?: string;
       /** Rel Paths */
       readonly rel_paths?: readonly string[];
+      /**
+       * Replace Existing
+       * @description Allow course .zip re-imports to safely overwrite existing files at the same path.
+       * @default false
+       */
+      readonly replace_existing?: boolean;
     };
     /** Body_upload_material_api_reading_materials_post */
     readonly Body_upload_material_api_reading_materials_post: {
@@ -15080,6 +15109,16 @@ export interface components {
       readonly cors_origins: readonly string[];
       /** Frontend Url */
       readonly frontend_url: string;
+      /**
+       * Ssrf Allow Proxy Fake Ip
+       * @default false
+       */
+      readonly ssrf_allow_proxy_fake_ip?: boolean;
+      /**
+       * Ssrf Lan Whitelist
+       * @default []
+       */
+      readonly ssrf_lan_whitelist?: readonly string[];
     } & {
       readonly [key: string]: unknown;
     };
@@ -15093,6 +15132,16 @@ export interface components {
       readonly frontend_port: number;
       /** Public Api Base */
       readonly public_api_base: string;
+      /**
+       * Ssrf Allow Proxy Fake Ip
+       * @default false
+       */
+      readonly ssrf_allow_proxy_fake_ip?: boolean;
+      /**
+       * Ssrf Lan Whitelist
+       * @default []
+       */
+      readonly ssrf_lan_whitelist?: readonly string[];
     } & {
       readonly [key: string]: unknown;
     };
@@ -23412,6 +23461,8 @@ export interface components {
        * @default
        */
       readonly outline_text?: string;
+      /** Page Labels */
+      readonly page_labels?: readonly string[];
       /** Paper Meta */
       readonly paper_meta?: {
         readonly [key: string]: unknown;
@@ -24776,6 +24827,10 @@ export interface components {
        * @default
        */
       readonly public_api_base?: string;
+      /** Ssrf Allow Proxy Fake Ip */
+      readonly ssrf_allow_proxy_fake_ip?: boolean | null;
+      /** Ssrf Lan Whitelist */
+      readonly ssrf_lan_whitelist?: readonly string[] | null;
     };
     /** NodePatchInput */
     readonly NodePatchInput: {
@@ -28131,6 +28186,12 @@ export interface components {
        * @default
        */
       readonly module_id?: string;
+      /**
+       * Preset
+       * @default default
+       * @enum {string}
+       */
+      readonly preset?: "default" | "top20_frequent";
       /**
        * Scope
        * @default mistakes

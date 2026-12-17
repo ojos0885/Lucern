@@ -13994,5 +13994,6 @@
   "practiceExport.top20LoadedStatus": "Selected {{count}} high-frequency mistakes by lapses and recent misses (Sheet {{worksheetId}}). Ready to print or download.",
   "practiceExport.top20LoadedNoSheetStatus": "Selected {{count}} high-frequency mistakes by lapses and recent misses. Ready to print.",
   "practiceExport.top20DownloadHtmlBtn": "Download Top {{count}} A4 Self-Test",
-  "practiceExport.top20EmptyBankBanner": "No mistakes available in the current scope for a Top 20 redo worksheet. Complete practice or adjust filters."
+  "practiceExport.top20EmptyBankBanner": "No mistakes available in the current scope for a Top 20 redo worksheet. Complete practice or adjust filters.",
+  "Managed automatically by Microsoft Store with private local storage.": "Managed automatically by Microsoft Store with private local storage."
 }
