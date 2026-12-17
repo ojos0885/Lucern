@@ -210,23 +210,29 @@ export default function FileDropZone({
         </div>
       </button>
 
-      {!disabled && (
-        <button
-          type="button"
-          onClick={() => dirInputRef.current?.click()}
-          className="text-[11px] font-medium text-[var(--muted-foreground)] underline-offset-2 transition-colors hover:text-[var(--foreground)] hover:underline"
-        >
-          {t("Or upload a folder (one-time import)")}
-        </button>
-      )}
+      {(!disabled || !hidePolicyHint) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {!disabled ? (
+            <button
+              type="button"
+              onClick={() => dirInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] active:scale-[0.98]"
+            >
+              {t("Or upload a folder (one-time import)")}
+            </button>
+          ) : (
+            <span />
+          )}
 
-      {!hidePolicyHint && (
-        <p className="text-[11px] text-[var(--muted-foreground)]">
-          {uploadPolicy.extensions.length} {t("types")} ·{" "}
-          {t("Maximum file size: {{size}}", {
-            size: formatFileSize(uploadPolicy.max_file_size_bytes),
-          })}
-        </p>
+          {!hidePolicyHint && (
+            <p className="text-[11px] text-[var(--muted-foreground)]">
+              {uploadPolicy.extensions.length} {t("types")} ·{" "}
+              {t("Maximum file size: {{size}}", {
+                size: formatFileSize(uploadPolicy.max_file_size_bytes),
+              })}
+            </p>
+          )}
+        </div>
       )}
 
       <input

@@ -735,15 +735,14 @@ export default function NotebookConsole({
             {t("Learning Space")}
           </Link>
 
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 font-serif text-[14px] font-semibold tracking-tight text-[var(--foreground)]">
-              <NotebookPen size={14} strokeWidth={1.7} />
-              {t("Inspiration Clips")}
-              <span className="rounded-full bg-[var(--muted)] px-1.5 py-0.5 text-[12px] font-normal tabular-nums text-[var(--muted-foreground)]">
+          <div className="flex items-center justify-between gap-1.5">
+            <h2 className="flex min-w-0 flex-1 items-center gap-1.5 font-serif text-[14px] font-semibold tracking-tight text-[var(--foreground)]">
+              <span className="truncate">{t("Inspiration Clips")}</span>
+              <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-0.5 text-[12px] font-normal tabular-nums text-[var(--muted-foreground)]">
                 {scopedNotebooks.length}
               </span>
             </h2>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-0.5">
               <Tooltip label={t("closedLoop.cheatsheetBtn")} side="top">
                 <button
                   type="button"
@@ -756,7 +755,7 @@ export default function NotebookConsole({
                     setCheatsheetOpen(true);
                   }}
                   aria-label={t("closedLoop.cheatsheetBtn")}
-                  className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                 >
                   <FileText size={15} />
                 </button>
@@ -770,7 +769,7 @@ export default function NotebookConsole({
                   }}
                   onClick={() => setImportDocOpen(true)}
                   aria-label={t("wave2Docs.importNoteBtn")}
-                  className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                 >
                   <FileUp size={15} aria-hidden="true" />
                 </button>
@@ -782,7 +781,7 @@ export default function NotebookConsole({
                   onClick={() => setCreating((v) => !v)}
                   aria-label={t("New notebook")}
                   aria-expanded={creating}
-                  className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                 >
                   <Plus size={15} />
                 </button>

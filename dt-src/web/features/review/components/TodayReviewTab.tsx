@@ -751,9 +751,21 @@ export function TodayReviewTab({
                 <div
                   data-testid="review-fire-saved-pill"
                   data-fire-saved={String(fireSavedCount)}
-                  className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-success/30 bg-success-surface px-2.5 py-1.5 text-[12.5px] text-[var(--success-foreground)]"
+                  className={
+                    fireSavedCount > 0
+                      ? "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-success/30 bg-success-surface px-2.5 py-1.5 text-[12.5px] text-[var(--success-foreground)]"
+                      : "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1.5 text-[12.5px] text-[var(--muted-foreground)]"
+                  }
                 >
-                  <Sparkles size={13} className="shrink-0 text-[var(--success)]" aria-hidden="true" />
+                  <Sparkles
+                    size={13}
+                    className={
+                      fireSavedCount > 0
+                        ? "shrink-0 text-[var(--success)]"
+                        : "shrink-0 text-[var(--primary)]"
+                    }
+                    aria-hidden="true"
+                  />
                   <span className="font-medium tabular-nums">
                     {fireSavedCount > 0
                       ? t("reviewWorkbench.hero.fireSavedPositive", {
@@ -958,11 +970,7 @@ export function TodayReviewTab({
                   !summary ||
                   (Boolean(roundLimit) && !totalTodayDue && !newTodayAvailable)
                 }
-                className={
-                  (totalTodayDue ?? 0) > 0
-                    ? "inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-6 text-[14px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
-                    : "inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-6 text-[14px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--muted)] disabled:opacity-40"
-                }
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-6 text-[14px] font-medium text-[var(--primary-foreground)] transition-transform transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-40"
               >
                 {starting ? (
                   <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />
@@ -983,7 +991,7 @@ export function TodayReviewTab({
                 data-testid="start-quick-5min-btn"
                 onClick={() => onStart(scope, 7, isVacationActive)}
                 disabled={starting || !summary}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted/60 disabled:opacity-40"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-transparent px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted/60 active:scale-[0.98] disabled:opacity-40"
               >
                 <Clock size={14} className="text-[var(--primary)]" aria-hidden="true" />
                 <span>
@@ -998,10 +1006,10 @@ export function TodayReviewTab({
                   type="button"
                   data-testid="vacation-mode-toggle"
                   onClick={() => setVacationSheetOpen(true)}
-                  className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dt-radius-md)] border px-3.5 text-[13px] font-medium transition-colors ${
+                  className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dt-radius-md)] border px-3.5 text-[13px] font-medium transition-colors active:scale-[0.98] ${
                     isVacationActive || needsVacationRamp
                       ? "border-warning/40 bg-warning-surface text-warning-foreground"
-                      : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-primary/40 hover:bg-muted/60"
+                      : "border-[var(--border)] bg-transparent text-[var(--foreground)] hover:border-primary/40 hover:bg-muted/60"
                   }`}
                 >
                   <Palmtree size={14} aria-hidden="true" />

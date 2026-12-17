@@ -300,7 +300,7 @@ export function ReviewScopeTree({
           onSelectOverview();
           onCloseMobile?.();
         }}
-        className={`flex w-full items-center justify-between gap-2 rounded-[var(--dt-radius-md)] px-2.5 py-2 text-left text-[13px] transition-colors duration-[var(--dt-duration-short)] ${
+        className={`flex w-full flex-col gap-0.5 rounded-[var(--dt-radius-md)] px-2.5 py-2 text-left text-[13px] transition-colors duration-[var(--dt-duration-short)] ${
           isOverviewActive
             ? "bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
             : "text-[var(--foreground)] hover:bg-muted/60"
@@ -310,7 +310,7 @@ export function ReviewScopeTree({
           <Layers size={14} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
           <span className="truncate">{t("reviewWorkbench.scopeTree.allOverview")}</span>
         </span>
-        <span className="shrink-0 text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+        <span className="pl-5 text-xs font-normal tabular-nums text-[var(--muted-foreground)]">
           {overview
             ? t("reviewWorkbench.scopeTree.overviewSummary", {
                 due: overview.total_due,

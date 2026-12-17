@@ -2005,6 +2005,19 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
   box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
 }
 
+/* Night Study dark mode: recess the track and lift the active segment with warm amber contrast */
+.dark .lk-seg {
+  background: color-mix(in srgb, var(--background) 72%, var(--secondary));
+}
+
+.dark .lk-seg > :is(button, [role="radio"], [role="tab"]):is([aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--background) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--primary) 36%, var(--border));
+}
+
 @media (hover: hover) and (pointer: fine) {
   .lk-seg > :is(button, [role="radio"], [role="tab"]):not(:disabled):hover {
     color: var(--foreground);

@@ -761,8 +761,8 @@ export function PracticeExportModal({
               onClick={() => setActiveTab("export")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-semibold transition ${
                 activeTab === "export"
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
-                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  ? "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-xs"
+                  : "border border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
               <Printer size={13} aria-hidden="true" />
@@ -776,8 +776,8 @@ export function PracticeExportModal({
               onClick={() => setActiveTab("sync")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-semibold transition ${
                 activeTab === "sync"
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
-                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  ? "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-xs"
+                  : "border border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
               <FolderSync size={13} aria-hidden="true" />
@@ -786,96 +786,106 @@ export function PracticeExportModal({
           </div>
 
           {activeTab === "export" && (
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
-              <Tooltip
-                label={isEmptyMistakeBank ? t("practiceExport.top20EmptyTitle") : t("practiceExport.top20PresetAria")}
-                side="top"
-              >
+            <div className="space-y-2.5 print:hidden">
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <Tooltip
+                  label={isEmptyMistakeBank ? t("practiceExport.top20EmptyTitle") : t("practiceExport.top20PresetAria")}
+                  side="top"
+                >
+                  <button
+                    type="button"
+                    data-testid="export-top20-frequent-btn"
+                    aria-label={t("practiceExport.top20PresetAria")}
+                    disabled={Boolean(busyAction) || isEmptyMistakeBank}
+                    onClick={() => void handleLoadTop20FrequentWorksheet()}
+                    className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+                      worksheetRows !== null && activePreset === "top20_frequent"
+                        ? "border border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                        : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"
+                    }`}
+                  >
+                    {busyAction === "top20_frequent" ? (
+                      <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
+                    ) : (
+                      <ListOrdered size={14} aria-hidden="true" />
+                    )}
+                    {t("practiceExport.top20PresetBtn")}
+                  </button>
+                </Tooltip>
+
                 <button
                   type="button"
-                  data-testid="export-top20-frequent-btn"
-                  aria-label={t("practiceExport.top20PresetAria")}
-                  disabled={Boolean(busyAction) || isEmptyMistakeBank}
-                  onClick={() => void handleLoadTop20FrequentWorksheet()}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2.5 text-xs font-semibold text-[var(--primary-foreground)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  data-testid="export-apkg-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void triggerDownload("apkg")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--muted)] active:scale-[0.98] disabled:opacity-50"
                 >
-                  {busyAction === "top20_frequent" ? (
+                  {busyAction === "apkg" ? (
                     <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
                   ) : (
-                    <ListOrdered size={14} aria-hidden="true" />
+                    <Package size={14} className="text-[var(--primary)]" />
                   )}
-                  {t("practiceExport.top20PresetBtn")}
+                  {t("export_btn_apkg", { defaultValue: "导出 Anki .apkg" })}
                 </button>
-              </Tooltip>
+              </div>
 
-              <button
-                type="button"
-                data-testid="export-apkg-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void triggerDownload("apkg")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] px-3 py-2.5 text-xs font-semibold text-[var(--primary)] transition hover:opacity-90 disabled:opacity-50"
-              >
-                {busyAction === "apkg" ? (
-                  <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <Package size={14} />
-                )}
-                {t("export_btn_apkg", { defaultValue: "导出 Anki .apkg" })}
-              </button>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <button
+                  type="button"
+                  data-testid="export-worksheet-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void handleLoadWorksheet(false)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busyAction === "worksheet" ? (
+                    <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <Printer size={13} />
+                  )}
+                  <span className="truncate">{t("export_btn_worksheet", { defaultValue: "生成 A4 错题重做卷" })}</span>
+                </button>
 
-              <button
-                type="button"
-                data-testid="export-worksheet-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void handleLoadWorksheet(false)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--muted)] disabled:opacity-50"
-              >
-                {busyAction === "worksheet" ? (
-                  <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <Printer size={14} />
-                )}
-                {t("export_btn_worksheet", { defaultValue: "生成 A4 错题重做卷" })}
-              </button>
+                <button
+                  type="button"
+                  data-testid="export-blank-self-test-btn"
+                  disabled={Boolean(busyAction) || (activePreset === "top20_frequent" && isEmptyMistakeBank)}
+                  onClick={() => void triggerBlankSelfTestDownload()}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busyAction === "blank_self_test" ? (
+                    <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <Download size={13} />
+                  )}
+                  <span className="truncate">
+                    {activePreset === "top20_frequent" && worksheetRows && worksheetRows.length > 0
+                      ? t("practiceExport.top20DownloadHtmlBtn", { count: worksheetRows.length })
+                      : t("r83.export.blankSelfTestBtn")}
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                data-testid="export-blank-self-test-btn"
-                disabled={Boolean(busyAction) || (activePreset === "top20_frequent" && isEmptyMistakeBank)}
-                onClick={() => void triggerBlankSelfTestDownload()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-xs font-medium hover:bg-[var(--muted)] disabled:opacity-50"
-              >
-                {busyAction === "blank_self_test" ? (
-                  <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <Download size={14} />
-                )}
-                {activePreset === "top20_frequent" && worksheetRows && worksheetRows.length > 0
-                  ? t("practiceExport.top20DownloadHtmlBtn", { count: worksheetRows.length })
-                  : t("r83.export.blankSelfTestBtn")}
-              </button>
+                <button
+                  type="button"
+                  data-testid="export-markdown-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void triggerDownload("markdown")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  <FileText size={13} />
+                  <span>{t("r83.export.formatMarkdown")}</span>
+                </button>
 
-              <button
-                type="button"
-                data-testid="export-markdown-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void triggerDownload("markdown")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-xs font-medium hover:bg-[var(--muted)] disabled:opacity-50"
-              >
-                <FileText size={14} />
-                {t("r83.export.formatMarkdown")}
-              </button>
-
-              <button
-                type="button"
-                data-testid="export-csv-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void triggerDownload("csv")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-xs font-medium hover:bg-[var(--muted)] disabled:opacity-50"
-              >
-                <FileSpreadsheet size={14} />
-                {t("r83.export.formatCsv")}
-              </button>
+                <button
+                  type="button"
+                  data-testid="export-csv-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void triggerDownload("csv")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  <FileSpreadsheet size={13} />
+                  <span>{t("r83.export.formatCsv")}</span>
+                </button>
+              </div>
             </div>
           )}
 

@@ -29,7 +29,7 @@ const BIG_PICTURE_COPY = {
     toggleShort: "Outline",
     panelTitle: "The big picture",
     goalLabel: "Session goal",
-    stepBadge: (n: number) => `${n} steps`,
+    stepBadge: (n: number) => `${n} ${n === 1 ? "step" : "steps"}`,
     jumpLatest: "Jump to latest",
     shortcutHint: "Alt+O toggle · Esc close",
     closeAria: "Close The big picture outline",

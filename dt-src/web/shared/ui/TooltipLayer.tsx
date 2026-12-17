@@ -77,7 +77,7 @@ export default function TooltipLayer({
           ? { left: position.left, top: position.top }
           : { left: 0, top: 0 }
       }
-      className={`pointer-events-none fixed z-tooltip max-w-72 rounded-lg bg-foreground px-2.5 py-1.5 text-left text-xs font-medium leading-snug text-background shadow-lg [overflow-wrap:anywhere] ${position ? "opacity-100" : "opacity-0"}`}
+      className={`dt-tooltip-surface pointer-events-none fixed z-tooltip max-w-72 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium leading-snug shadow-lg [overflow-wrap:anywhere] ${position ? "opacity-100" : "opacity-0"}`}
     >
       {shortcut ? (
         <span className="flex items-center gap-2">
