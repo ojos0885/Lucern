@@ -35,7 +35,36 @@ _OCR_LANGUAGES = frozenset(
         "devanagari",
     }
 )
-_CH_ALIASES = frozenset({"auto", "en", "japan", "chinese_cht", "latin"})
+_CH_ALIASES = frozenset(
+    {
+        "auto",
+        "en",
+        "en-us",
+        "en_us",
+        "en-gb",
+        "en_gb",
+        "zh",
+        "zh-cn",
+        "zh_cn",
+        "zh-hans",
+        "zh-hant",
+        "zh-tw",
+        "zh_tw",
+        "chinese",
+        "chinese_cht",
+        "ja",
+        "jp",
+        "japan",
+        "latin",
+    }
+)
+_LANGUAGE_ALIASES: dict[str, str] = {
+    "ko": "korean",
+    "kr": "korean",
+    "ar": "arabic",
+    "ru": "cyrillic",
+    "hi": "devanagari",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +96,7 @@ class LocalMinerUOptions:
 def resolve_local_options(config: MinerUConfig) -> LocalMinerUOptions:
     from .config import MinerUError
 
-    requested_model = config.model_version.strip().lower()
+    requested_model = config.model_version.strip().lower() or "pipeline"
     override = config.local_backend_override.strip().lower()
     backend = override or {"pipeline": "pipeline", "vlm": "vlm-engine"}.get(
         requested_model, requested_model
@@ -83,6 +112,8 @@ def resolve_local_options(config: MinerUConfig) -> LocalMinerUOptions:
     language = config.language.strip().lower() or "auto"
     if language in _CH_ALIASES:
         language = "ch"
+    else:
+        language = _LANGUAGE_ALIASES.get(language, language)
     if language not in _OCR_LANGUAGES:
         raise MinerUError(
             f"Local MinerU does not support OCR language {config.language!r}. "
@@ -95,6 +126,6 @@ def resolve_local_options(config: MinerUConfig) -> LocalMinerUOptions:
         # preserves scanned PDFs, including the probability textbook.
         method="ocr" if config.is_ocr else "auto",
         language=language,
-        enable_formula=config.enable_formula,
-        enable_table=config.enable_table,
+        enable_formula=bool(config.enable_formula),
+        enable_table=bool(config.enable_table),
     )

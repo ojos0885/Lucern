@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@/shared/ui/Dialog";
 import { SemanticCallout } from "@/shared/ui/SemanticCallout";
+import Tooltip from "@/shared/ui/Tooltip";
 import { WorksheetPreview } from "./export/WorksheetPreview";
 import {
   Camera,
@@ -12,6 +13,7 @@ import {
   FileText,
   FolderOpen,
   FolderSync,
+  ListOrdered,
   Loader2,
   Package,
   Printer,
@@ -53,6 +55,8 @@ export interface PracticeExportModalProps {
   initialOpenReturn?: boolean;
   subjectId?: string;
   moduleId?: string;
+  /** Optional known mistake/item count so empty-bank presets can disable upfront before filters resolve. */
+  totalAvailableCount?: number;
 }
 
 /**
@@ -68,6 +72,7 @@ export function PracticeExportModal({
   initialOpenReturn = false,
   subjectId = "",
   moduleId = "",
+  totalAvailableCount,
 }: PracticeExportModalProps) {
   const { t, i18n } = useTranslation();
   const [scope, setScope] = useState<PracticeExportScope>(defaultScope);
@@ -77,6 +82,10 @@ export function PracticeExportModal({
     materials: [],
     kcs: [],
   });
+  const [filtersLoaded, setFiltersLoaded] = useState(false);
+  const [mistakeCount, setMistakeCount] = useState<number | null>(null);
+  const [totalBankCount, setTotalBankCount] = useState<number | null>(null);
+  const [activePreset, setActivePreset] = useState<"default" | "top20_frequent">("default");
   const [deckName, setDeckName] = useState("Lucern · Spaced Review");
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState("");
@@ -110,6 +119,10 @@ export function PracticeExportModal({
     if (!open) return;
     // R15-LOW-01: Reset transient banners, results & default tab cleanly every time the persistent modal reopens
     setScope(defaultScope);
+    setActivePreset("default");
+    setFiltersLoaded(false);
+    setMistakeCount(null);
+    setTotalBankCount(null);
     setActiveTab("export");
     setReturnOpen(Boolean(initialOpenReturn));
     setErrorMsg("");
@@ -120,7 +133,15 @@ export function PracticeExportModal({
     if (!effectiveIds) {
       void fetchPracticeExportFilters(workspaceId)
         .then((res) => {
-          if (active && res) setFilters(res);
+          if (!active || !res) return;
+          setFilters(res);
+          setFiltersLoaded(true);
+          const ext = res as PracticeExportFiltersResponse & {
+            mistake_count?: number;
+            total_count?: number;
+          };
+          setMistakeCount(typeof ext.mistake_count === "number" ? ext.mistake_count : null);
+          setTotalBankCount(typeof ext.total_count === "number" ? ext.total_count : null);
         })
         .catch(() => {});
     }
@@ -159,6 +180,23 @@ export function PracticeExportModal({
   };
 
   if (!open) return null;
+
+  const isEmptyMistakeBank =
+    !effectiveIds &&
+    ((typeof totalAvailableCount === "number" && totalAvailableCount <= 0) ||
+      (mistakeCount !== null
+        ? mistakeCount <= 0
+        : totalBankCount !== null
+          ? totalBankCount <= 0
+          : filtersLoaded &&
+            !(scratchpadCandidates && scratchpadCandidates.length > 0) &&
+            filters.materials.length === 0 &&
+            filters.kcs.length === 0));
+
+  const showEmptyBankNotice =
+    !errorMsg && !statusMsg && activeTab === "export" && isEmptyMistakeBank;
+  const showTaxonomyScopeNotice =
+    !errorMsg && !statusMsg && !showEmptyBankNotice && !effectiveIds && Boolean(subjectId || moduleId);
 
   const formatExportError = (err: unknown): string => {
     const msg = err instanceof Error ? err.message : String(err);
@@ -208,32 +246,40 @@ export function PracticeExportModal({
     }
   };
 
-  const triggerBlankSelfTestDownload = async () => {
+  const triggerBlankSelfTestDownload = async (overridePreset?: "default" | "top20_frequent") => {
+    const chosenPreset = overridePreset ?? activePreset;
     setBusyAction("blank_self_test");
     setErrorMsg("");
     setStatusMsg("");
     try {
       const lang: "zh" | "en" = (i18n.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
-      const { blob, filename } = await downloadBlankSelfTestSheet({
-        scope,
-        format: "html",
+      const blankPayload = {
+        scope: chosenPreset === "top20_frequent" ? ("mistakes" as const) : scope,
+        preset: chosenPreset,
+        format: "html" as const,
         entry_ids: effectiveIds,
         material_id: effectiveIds ? "" : materialId,
         kc_tag: effectiveIds ? "" : kcTag,
         ...(effectiveIds ? {} : { ...(subjectId ? { subject_id: subjectId } : {}), ...(moduleId ? { module_id: moduleId } : {}) }),
         title: deckName.trim() || undefined,
         language: lang,
-        include_qr: false,
-      });
+        limit: chosenPreset === "top20_frequent" ? 20 : 30,
+        include_qr: chosenPreset === "top20_frequent",
+      };
+      const { blob, filename } = await downloadBlankSelfTestSheet(blankPayload);
+      const downloadName =
+        chosenPreset === "top20_frequent" && filename === "lucern_blank_self_test.html"
+          ? "lucern_top20_frequent_mistakes.html"
+          : filename;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = filename;
+      a.download = downloadName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatusMsg(t("r83.export.blankSelfTestReady", { filename }));
+      setStatusMsg(t("r83.export.blankSelfTestReady", { filename: downloadName }));
     } catch (err) {
       setErrorMsg(formatExportError(err));
     } finally {
@@ -484,6 +530,7 @@ export function PracticeExportModal({
 
   const handleLoadWorksheet = async (autoPrint = false) => {
     setBusyAction("worksheet");
+    setActivePreset("default");
     setErrorMsg("");
     setStatusMsg("");
     try {
@@ -509,6 +556,63 @@ export function PracticeExportModal({
     }
   };
 
+  const handleLoadTop20FrequentWorksheet = async () => {
+    if (isEmptyMistakeBank) return;
+    setBusyAction("top20_frequent");
+    setActivePreset("top20_frequent");
+    setScope("mistakes");
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const defaultTitle = t("practiceExport.top20DefaultTitle");
+      const trimmedDeck = deckName.trim();
+      const resolvedTitle =
+        trimmedDeck && trimmedDeck !== "Lucern · Spaced Review" ? trimmedDeck : defaultTitle;
+      const top20Payload = {
+        scope: "mistakes" as const,
+        preset: "top20_frequent" as const,
+        entry_ids: effectiveIds,
+        material_id: effectiveIds ? "" : materialId,
+        kc_tag: effectiveIds ? "" : kcTag,
+        ...(effectiveIds
+          ? {}
+          : {
+              ...(subjectId ? { subject_id: subjectId } : {}),
+              ...(moduleId ? { module_id: moduleId } : {}),
+            }),
+        deck_name: resolvedTitle,
+        limit: 20,
+      };
+      const res = await fetchPracticeWorksheet(top20Payload, workspaceId);
+      const ext = res as typeof res & { worksheet_id?: string };
+      setWorksheetRows(res.items);
+      setDeckName(resolvedTitle);
+      if (ext.worksheet_id) {
+        setReturnSheetId(ext.worksheet_id);
+      }
+      if (res.items.length === 0) {
+        setErrorMsg(t("practiceExport.top20EmptyBankBanner"));
+      } else if (ext.worksheet_id) {
+        setStatusMsg(
+          t("practiceExport.top20LoadedStatus", {
+            count: res.items.length,
+            worksheetId: ext.worksheet_id,
+          }),
+        );
+      } else {
+        setStatusMsg(
+          t("practiceExport.top20LoadedNoSheetStatus", {
+            count: res.items.length,
+          }),
+        );
+      }
+    } catch (err) {
+      setErrorMsg(formatExportError(err));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   return (
     <Dialog open={open} onClose={onClose} size="xl" closeLabel={t("Close")}
       title={t("export_modal_title", { defaultValue: "导出错题与生成 A4 重做卷" })}
@@ -520,7 +624,7 @@ export function PracticeExportModal({
         .practice-export-dialog > header { display: none; }
       }`}</style>
       <div data-testid="practice-export-modal" className="space-y-5">
-          {!effectiveIds && (subjectId || moduleId) && (
+          {showTaxonomyScopeNotice && (
             <SemanticCallout tone="info" data-testid="export-taxonomy-scope-notice">
               {t("reviewWorkbench.export.scopedFilterNotice", {
                 scope: [subjectId, moduleId]
@@ -528,6 +632,11 @@ export function PracticeExportModal({
                   .map((tok) => formatReadableKcLabel(tok, t))
                   .join(" · "),
               })}
+            </SemanticCallout>
+          )}
+          {showEmptyBankNotice && (
+            <SemanticCallout tone="info" data-testid="export-empty-bank-notice">
+              {t("practiceExport.top20EmptyBankBanner")}
             </SemanticCallout>
           )}
           <div className="grid gap-3 sm:grid-cols-2 print:hidden">
@@ -547,6 +656,7 @@ export function PracticeExportModal({
                   value={scope}
                   onChange={(next) => {
                     setScope(next as PracticeExportScope);
+                    setActivePreset("default");
                     setWorksheetRows(null);
                   }}
                   options={[
@@ -589,6 +699,7 @@ export function PracticeExportModal({
                   value={materialId}
                   onChange={(next) => {
                     setMaterialId(next);
+                    setActivePreset("default");
                     setWorksheetRows(null);
                   }}
                   options={[
@@ -615,6 +726,7 @@ export function PracticeExportModal({
                   value={kcTag}
                   onChange={(next) => {
                     setKcTag(next);
+                    setActivePreset("default");
                     setWorksheetRows(null);
                   }}
                   options={[
@@ -649,8 +761,8 @@ export function PracticeExportModal({
               onClick={() => setActiveTab("export")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-semibold transition ${
                 activeTab === "export"
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
-                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  ? "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-xs"
+                  : "border border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
               <Printer size={13} aria-hidden="true" />
@@ -664,8 +776,8 @@ export function PracticeExportModal({
               onClick={() => setActiveTab("sync")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-semibold transition ${
                 activeTab === "sync"
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
-                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  ? "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-xs"
+                  : "border border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
               <FolderSync size={13} aria-hidden="true" />
@@ -674,73 +786,106 @@ export function PracticeExportModal({
           </div>
 
           {activeTab === "export" && (
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
-              <button
-                type="button"
-                data-testid="export-apkg-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void triggerDownload("apkg")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2.5 text-xs font-semibold text-[var(--primary-foreground)] transition hover:opacity-90 disabled:opacity-50"
-              >
-                {busyAction === "apkg" ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Package size={14} />
-                )}
-                {t("export_btn_apkg", { defaultValue: "导出 Anki .apkg" })}
-              </button>
+            <div className="space-y-2.5 print:hidden">
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <Tooltip
+                  label={isEmptyMistakeBank ? t("practiceExport.top20EmptyTitle") : t("practiceExport.top20PresetAria")}
+                  side="top"
+                >
+                  <button
+                    type="button"
+                    data-testid="export-top20-frequent-btn"
+                    aria-label={t("practiceExport.top20PresetAria")}
+                    disabled={Boolean(busyAction) || isEmptyMistakeBank}
+                    onClick={() => void handleLoadTop20FrequentWorksheet()}
+                    className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+                      worksheetRows !== null && activePreset === "top20_frequent"
+                        ? "border border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                        : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"
+                    }`}
+                  >
+                    {busyAction === "top20_frequent" ? (
+                      <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
+                    ) : (
+                      <ListOrdered size={14} aria-hidden="true" />
+                    )}
+                    {t("practiceExport.top20PresetBtn")}
+                  </button>
+                </Tooltip>
 
-              <button
-                type="button"
-                data-testid="export-worksheet-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void handleLoadWorksheet(false)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] px-3 py-2.5 text-xs font-semibold text-[var(--primary)] hover:opacity-90 disabled:opacity-50"
-              >
-                {busyAction === "worksheet" ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Printer size={14} />
-                )}
-                {t("export_btn_worksheet", { defaultValue: "生成 A4 错题重做卷" })}
-              </button>
+                <button
+                  type="button"
+                  data-testid="export-apkg-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void triggerDownload("apkg")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--muted)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busyAction === "apkg" ? (
+                    <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <Package size={14} className="text-[var(--primary)]" />
+                  )}
+                  {t("export_btn_apkg", { defaultValue: "导出 Anki .apkg" })}
+                </button>
+              </div>
 
-              <button
-                type="button"
-                data-testid="export-blank-self-test-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void triggerBlankSelfTestDownload()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-xs font-medium hover:bg-[var(--muted)] disabled:opacity-50"
-              >
-                {busyAction === "blank_self_test" ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Download size={14} />
-                )}
-                {t("r83.export.blankSelfTestBtn")}
-              </button>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <button
+                  type="button"
+                  data-testid="export-worksheet-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void handleLoadWorksheet(false)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busyAction === "worksheet" ? (
+                    <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <Printer size={13} />
+                  )}
+                  <span className="truncate">{t("export_btn_worksheet", { defaultValue: "生成 A4 错题重做卷" })}</span>
+                </button>
 
-              <button
-                type="button"
-                data-testid="export-markdown-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void triggerDownload("markdown")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-xs font-medium hover:bg-[var(--muted)] disabled:opacity-50"
-              >
-                <FileText size={14} />
-                {t("r83.export.formatMarkdown")}
-              </button>
+                <button
+                  type="button"
+                  data-testid="export-blank-self-test-btn"
+                  disabled={Boolean(busyAction) || (activePreset === "top20_frequent" && isEmptyMistakeBank)}
+                  onClick={() => void triggerBlankSelfTestDownload()}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busyAction === "blank_self_test" ? (
+                    <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <Download size={13} />
+                  )}
+                  <span className="truncate">
+                    {activePreset === "top20_frequent" && worksheetRows && worksheetRows.length > 0
+                      ? t("practiceExport.top20DownloadHtmlBtn", { count: worksheetRows.length })
+                      : t("r83.export.blankSelfTestBtn")}
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                data-testid="export-csv-btn"
-                disabled={Boolean(busyAction)}
-                onClick={() => void triggerDownload("csv")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-xs font-medium hover:bg-[var(--muted)] disabled:opacity-50"
-              >
-                <FileSpreadsheet size={14} />
-                {t("r83.export.formatCsv")}
-              </button>
+                <button
+                  type="button"
+                  data-testid="export-markdown-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void triggerDownload("markdown")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  <FileText size={13} />
+                  <span>{t("r83.export.formatMarkdown")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="export-csv-btn"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => void triggerDownload("csv")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] active:scale-[0.98] disabled:opacity-50"
+                >
+                  <FileSpreadsheet size={13} />
+                  <span>{t("r83.export.formatCsv")}</span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -1037,7 +1182,14 @@ export function PracticeExportModal({
             </div>
           )}
 
-          {statusMsg && (
+          {errorMsg ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-[var(--destructive)] bg-[color-mix(in_srgb,var(--destructive)_8%,transparent)] px-3.5 py-2 text-xs text-[var(--destructive)] print:hidden"
+            >
+              {errorMsg}
+            </p>
+          ) : statusMsg ? (
             <p
               role="status"
               className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--muted)] px-3.5 py-2 text-xs font-medium text-[var(--foreground)] print:hidden"
@@ -1045,16 +1197,7 @@ export function PracticeExportModal({
               <Check size={14} className="text-[var(--primary)]" />
               {statusMsg}
             </p>
-          )}
-
-          {errorMsg && (
-            <p
-              role="alert"
-              className="rounded-xl border border-[var(--destructive)] bg-[color-mix(in_srgb,var(--destructive)_8%,transparent)] px-3.5 py-2 text-xs text-[var(--destructive)] print:hidden"
-            >
-              {errorMsg}
-            </p>
-          )}
+          ) : null}
 
           {worksheetRows !== null && <WorksheetPreview deckName={deckName} worksheetRows={worksheetRows} triggerIsolatedPrint={triggerIsolatedPrint} />}
       </div>

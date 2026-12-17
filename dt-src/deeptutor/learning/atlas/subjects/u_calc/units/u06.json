@@ -30,7 +30,7 @@
       "misconception_codes": [
         "uc_defint_signed_area_mix",
         "uc_riemann_sum_dx_range",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -49,7 +49,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t01",
-      "name_zh": "辨析一阶微元合法近似 vs 阶梯悖论（为何弧长不能用 $dx$ 近似 $ds$）",
+      "name_zh": "微元近似的误差阶与阶梯悖论",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -73,7 +73,7 @@
       "misconception_codes": [
         "uc_arc_len_ds_missing_one",
         "uc_infinitesimal_order_swap",
-        "integral_bounds_not_updated"
+        "uc_riemann_sum_dx_range"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -115,8 +115,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_defint_signed_area_mix",
-        "coefficient_dropped",
-        "integral_bounds_not_updated"
+        "uc_riemann_sum_dx_range",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -160,7 +160,7 @@
       "misconception_codes": [
         "uc_defint_signed_area_mix",
         "integral_bounds_not_updated",
-        "coefficient_dropped"
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -205,7 +205,7 @@
       ],
       "misconception_codes": [
         "uc_defint_signed_area_mix",
-        "uc_defint_sym_wallis_err",
+        "uc_piecewise_abs_domain_err",
         "integral_bounds_not_updated"
       ],
       "verifier_binding": {
@@ -251,7 +251,7 @@
       "misconception_codes": [
         "uc_defint_signed_area_mix",
         "coefficient_dropped",
-        "integral_bounds_not_updated"
+        "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -358,7 +358,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t03",
-      "name_zh": "参数方程（摆线/星形线/椭圆）围成图形面积 $\\int \\lvert y(t)x'(t)\\rvert dt$",
+      "name_zh": "参数曲线围成的面积与积分方向、覆盖次数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -402,7 +402,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t04",
-      "name_zh": "圆盘法 $\\pi\\int y^2dx$ 与垫圈法 $\\pi\\int(R^2-r^2)dx$（严防 $(R-r)^2$ 错写）",
+      "name_zh": "圆盘与垫圈截面的旋转体体积",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -471,7 +471,7 @@
       ],
       "misconception_codes": [
         "uc_rev_vol_washer_sub_err",
-        "coefficient_dropped",
+        "uc_rev_shell_vs_disk_mix",
         "integral_bounds_not_updated"
       ],
       "verifier_binding": {
@@ -515,7 +515,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_rev_vol_washer_sub_err",
-        "uc_defint_signed_area_mix",
+        "uc_rev_shell_vs_disk_mix",
         "integral_bounds_not_updated"
       ],
       "verifier_binding": {
@@ -536,7 +536,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t04",
-      "name_zh": "绕斜直线 $Ax+By+C=0$ 旋转体体积（古尔丁定理/点到直线距离微元）",
+      "name_zh": "斜轴不穿过区域内部时的旋转体体积与古尔丁定理",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -551,7 +551,8 @@
         "M2"
       ],
       "prerequisite_ids": [
-        "u_calc.u06.t04.s3"
+        "u_calc.u06.t04.s3",
+        "u_calc.u06.t01.s3"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -559,7 +560,7 @@
       "misconception_codes": [
         "uc_rev_vol_washer_sub_err",
         "uc_arc_len_ds_missing_one",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -579,7 +580,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t05",
-      "name_zh": "柱壳法 $V=2\\pi\\int_a^b \\lvert x-c\\rvert[f(x)-g(x)]dx$ 推导及与圆盘法选型对比",
+      "name_zh": "柱壳法与圆盘法的切片方向及跨轴处理",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -646,7 +647,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_rev_shell_vs_disk_mix",
-        "coefficient_dropped",
+        "uc_rev_vol_washer_sub_err",
         "integral_bounds_not_updated"
       ],
       "verifier_binding": {
@@ -780,7 +781,7 @@
       "misconception_codes": [
         "uc_arc_len_ds_missing_one",
         "uc_area_polar_half_r2",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -799,7 +800,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t06",
-      "name_zh": "旋转体侧面积 $S=2\\pi\\int y\\sqrt{1+y'^2}dx$（含参数形式）计算",
+      "name_zh": "旋转曲面侧面积与母线弧微分、轴距",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -823,7 +824,7 @@
       "misconception_codes": [
         "uc_arc_len_ds_missing_one",
         "uc_rev_shell_vs_disk_mix",
-        "integral_bounds_not_updated"
+        "uc_rev_vol_washer_sub_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -864,7 +865,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_arc_len_ds_missing_one",
-        "uc_defint_signed_area_mix",
+        "uc_subst_sqrt_quad_sign",
         "integral_bounds_not_updated"
       ],
       "verifier_binding": {
@@ -917,7 +918,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {},
+        "default_params": {"title_zh":"水层重量是变力，比较水层提升距离和做功密度","title_en":"Compare lift distance and work density for each layer of water"},
         "scene_id": "u_calc.u06.work_pumping_cone"
       },
       "template_quality": "dedicated_verified"
@@ -927,7 +928,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t07",
-      "name_zh": "抽水做功建系微元（薄水层质量 $dm=\\rho A(x)dx$ × 提升高度 $h(x)$）",
+      "name_zh": "抽水做功微元与提升高度",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1012,7 +1013,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t08",
-      "name_zh": "液体静水侧压力 $dF=\\rho g x w(x)dx$（垂直/倾斜闸门深度定位）",
+      "name_zh": "静水压力的竖直深度与倾斜闸门面积微元",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1034,7 +1035,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_phys_work_depth_var_err",
-        "uc_defint_signed_area_mix",
+        "coefficient_dropped",
         "integral_bounds_not_updated"
       ],
       "verifier_binding": {
@@ -1086,7 +1087,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"均匀细棒对质点的万有引力（含共线与垂直分解微元）"},
+        "default_params": {"title_zh":"同一横坐标的引力微元，棒外质点到各微元的距离不同","u":-0.8,"title_en":"Distances from points on a rod to a point mass off the rod"},
         "scene_id": "u_calc.u06.pressure_centroid_3d"
       },
       "template_quality": "dedicated_verified"
@@ -1112,15 +1113,15 @@
       ],
       "prerequisite_ids": [
         "u_calc.u06.t02.s2",
-        "u_calc.u06.t08.s1"
+        "u_calc.u05.t05.s1"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_mult_int_centroid_denom",
-        "uc_phys_work_depth_var_err",
-        "integral_bounds_not_updated"
+        "uc_defint_signed_area_mix",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1129,7 +1130,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"均匀平面薄片形心/质心 (x,y) 与静矩公式（防漏除总面积 A）"},
+        "default_params": {"title_zh":"均匀薄片的竖直条宽与静矩，比较正负横坐标","u":1.4,"title_en":"Vertical strips and first moments at positive and negative x"},
         "scene_id": "u_calc.u06.pressure_centroid_3d"
       },
       "template_quality": "dedicated_verified"
@@ -1181,7 +1182,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u06",
       "topic_id": "u_calc.u06.t09",
-      "name_zh": "消费者剩余 $CS=\\int_0^{Q_0}p_d(Q)dQ-p_0Q_0$ 与生产者剩余 $PS$ 计算",
+      "name_zh": "消费者剩余与生产者剩余的面积表示",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1204,7 +1205,7 @@
       "misconception_codes": [
         "uc_econ_surplus_integral_dir",
         "uc_econ_demand_elasticity_err",
-        "uc_indef_const_c_missing"
+        "uc_defint_signed_area_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1213,7 +1214,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"消费者剩余 CS = ∫(0→Q₀) pd(Q)dQ - p₀Q₀ 与生产者剩余 PS 计算"},
+        "default_params": {"title_zh":"平衡价格上下的面积，比较两种剩余","q":2,"elapsed":0,"title_en":"Consumer and producer surplus on opposite sides of the equilibrium price"},
         "scene_id": "u_calc.u06.econ_surplus_integral"
       },
       "template_quality": "dedicated_verified"
@@ -1244,9 +1245,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "uc_econ_surplus_integral_dir",
-        "uc_improper_p_test_swap",
-        "uc_indef_const_c_missing"
+        "uc_econ_demand_elasticity_err",
+        "uc_fermat_boundary_non_diff",
+        "integral_bounds_not_updated"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1255,7 +1256,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"连续现金流贴现现值与最适投资年限经济积分建模"},
+        "default_params": {"title_zh":"固定交易量时观察边际价值随贴现时间变化","q":2.5,"elapsed":2,"title_en":"Discount the marginal value over time at fixed quantity"},
         "scene_id": "u_calc.u06.econ_surplus_integral"
       },
       "template_quality": "dedicated_verified"

@@ -271,8 +271,8 @@ export function TurnPostActionBar({
       ? branchCopy.triggerLabel
       : branchCopy.historicalTriggerLabel;
     const pillToneClass = isLastAssistant
-      ? "border-[var(--border)] bg-[var(--card)] text-[var(--foreground-secondary)]"
-      : "border-border/80 bg-card/80 text-[var(--muted-foreground)]";
+      ? "border-transparent bg-transparent text-[var(--muted-foreground)]"
+      : "border-transparent bg-transparent text-[var(--muted-foreground)]";
     return (
       <>
         <div
@@ -439,7 +439,7 @@ export function TurnPostActionBar({
             type="button"
             data-testid={`adaptive-capsule-${id}`}
             onClick={() => dispatchAction(prompt, pedagogyTurn)}
-            className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-transparent bg-transparent px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--border)] hover:bg-[var(--card)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
           >
             <Icon
               size={12.5}
@@ -532,7 +532,7 @@ export function TurnPostActionBar({
             type="button"
             data-testid={`explanation-chip-${move}`}
             onClick={() => dispatchAction(prompt, { explanation_move: move })}
-            className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-transparent bg-transparent px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--border)] hover:bg-[var(--card)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
           >
             <Icon
               size={12.5}

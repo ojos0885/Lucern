@@ -12,7 +12,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -25,7 +25,8 @@
       ],
       "misconception_codes": [
         "jp_charge_create_proton_move",
-        "jp_charge_attract_current_err"
+        "jp_charge_attract_current_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -34,7 +35,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":10}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "沿电源两极追踪闭合电路，区分电流方向和电子移动方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -43,13 +48,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t01",
-      "name_zh": "电流方向规定（正电荷定向移动，与金属自由电子反向）、电源外部流向与半导体二极管单向导电",
+      "name_zh": "约定电流方向、金属中电子的定向移动与二极管",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -71,7 +76,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":12}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "沿电源两极追踪闭合电路，区分电流方向和电子移动方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -86,7 +95,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -99,7 +108,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_short_open_state_mix",
-        "jp_charge_attract_current_err"
+        "jp_charge_attract_current_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -108,7 +118,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":0}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "沿电源两极追踪闭合电路，区分电流方向和电子移动方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -123,7 +137,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -138,7 +152,8 @@
       ],
       "misconception_codes": [
         "jp_series_parallel_id_err",
-        "jp_short_open_state_mix"
+        "jp_short_open_state_mix",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -147,7 +162,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":2}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "先找电压表两端的节点，比较主电路和电表支路。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -162,7 +181,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -175,7 +194,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_series_parallel_id_err",
-        "jp_short_open_state_mix"
+        "jp_short_open_state_mix",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -184,7 +204,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":15}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "先找电压表两端的节点，比较主电路和电表支路。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -199,7 +223,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -212,7 +236,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_series_parallel_id_err",
-        "jp_short_open_state_mix"
+        "jp_short_open_state_mix",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -221,7 +246,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":15}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "先找电压表两端的节点，比较主电路和电表支路。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -230,19 +259,61 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t03",
-      "name_zh": "电流单位换算（$\\text{A, mA, }\\mu\\text{A}$）及电流表“串联、正进负出、试触选量程、禁直连电源”规范",
+      "name_zh": "电流单位和电流表的串联、极性、量程与使用边界",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
       "kaoyan_tracks": [],
       "prerequisite_ids": [
         "j_phys.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_series_parallel_id_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "看清表盘量程，移动滑片，比较指针和数字读数。"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t03",
+      "name_zh": "电流表双量程（$0\\text{–}0.6\\text{ A}$ 分度值 $0.02\\text{ A}$；$0\\text{–}3\\text{ A}$ 分度值 $0.1\\text{ A}$）精确读数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t03.s1"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -259,44 +330,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":0}
-      },
-      "template_quality": "dedicated_verified"
-    },
-    {
-      "sub_kc_id": "j_phys.u10.t03.s2",
-      "subject_id": "j_phys",
-      "unit_id": "j_phys.u10",
-      "topic_id": "j_phys.u10.t03",
-      "name_zh": "电流表双量程（$0\\text{–}0.6\\text{ A}$ 分度值 $0.02\\text{ A}$；$0\\text{–}3\\text{ A}$ 分度值 $0.1\\text{ A}$）精确读数",
-      "kp_type": "procedure",
-      "tier": "A",
-      "est_minutes": 6,
-      "difficulty_tier": 2,
-      "is_placement_anchor": false,
-      "semester_order": 3,
-      "hs_term": null,
-      "global_semester_order": null,
-      "course_phase": null,
-      "kaoyan_tracks": [],
-      "prerequisite_ids": [
-        "j_phys.u10.t03.s1"
-      ],
-      "soft_reference_ids": [],
-      "cross_subject_bridges": [],
-      "legacy_v1_kc_ids": [],
-      "misconception_codes": [
-        "jp_meter_range_5x_read_err",
-        "jp_reading_parallax_div_err"
-      ],
-      "verifier_binding": {
-        "plugin": "physics",
-        "checker": "check_instrument_reading"
-      },
-      "visualizer_binding": {
-        "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":1}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "看清表盘量程，移动滑片，比较指针和数字读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -311,7 +349,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -324,7 +362,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_meter_range_5x_read_err",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -333,7 +372,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":3}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "看清表盘量程，移动滑片，比较指针和数字读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -348,7 +391,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -362,7 +405,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_series_parallel_id_err",
-        "jp_meter_range_5x_read_err"
+        "jp_meter_range_5x_read_err",
+        "jp_short_open_state_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -371,7 +415,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":4}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 15,
+          "subtitle_zh": "看清表盘量程，移动滑片，比较指针和数字读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -380,13 +428,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t04",
-      "name_zh": "破除“串联电流越流越小”前概念：探究串联 $I=I_1=I_2$ 与并联 $I=I_1+I_2$ 规律",
+      "name_zh": "用实验检验串联和并联电路的电流规律",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -401,7 +449,8 @@
       ],
       "misconception_codes": [
         "jp_series_current_attenuate",
-        "jp_series_parallel_id_err"
+        "jp_series_parallel_id_err",
+        "jp_meter_range_5x_read_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -410,7 +459,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":9}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "先记录主电路电流，再判断各串联元件中的电流。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -419,13 +472,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t04",
-      "name_zh": "探究串并联电流实验必须换用不同规格小灯泡多次测量防偶然误差设计",
+      "name_zh": "更换不同规格灯泡检验电流规律的普遍性",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -437,6 +490,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
         "jp_series_current_attenuate",
         "jp_reading_parallax_div_err"
       ],
@@ -447,7 +501,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":5}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "先记录主电路电流，再判断各串联元件中的电流。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -462,7 +520,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -476,7 +534,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_meter_range_5x_read_err",
-        "jp_series_current_attenuate"
+        "jp_series_current_attenuate",
+        "jp_series_parallel_id_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -485,7 +544,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":6}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "先记录主电路电流，再判断各串联元件中的电流。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -494,13 +557,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t05",
-      "name_zh": "电压作用（形成电流原因）、常见电压值与电压表“并联、正进负出、可直测电源”规范",
+      "name_zh": "电源电压与持续电流的条件、电压表的接法和量程",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 1,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -513,7 +576,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_meter_range_5x_read_err",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_charge_attract_current_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -522,7 +586,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":7}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "沿电压表两端连线，判断所测的是哪一段电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -537,7 +605,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -561,7 +629,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":8}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "沿电压表两端连线，判断所测的是哪一段电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -576,7 +648,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -600,7 +672,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":15}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "沿电压表两端连线，判断所测的是哪一段电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -615,7 +691,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -629,7 +705,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_series_parallel_id_err",
-        "jp_meter_range_5x_read_err"
+        "jp_meter_range_5x_read_err",
+        "jp_short_open_state_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -638,7 +715,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":11}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 15,
+          "subtitle_zh": "沿电压表两端连线，判断所测的是哪一段电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -653,7 +734,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -667,7 +748,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_series_parallel_id_err",
-        "jp_meter_range_5x_read_err"
+        "jp_meter_range_5x_read_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -676,7 +758,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":13}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "移动滑片，检查定值电阻与变阻器两端的电压之和。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -691,7 +777,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -704,6 +790,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_series_parallel_id_err",
         "jp_meter_range_5x_read_err",
         "jp_reading_parallax_div_err"
       ],
@@ -714,7 +801,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":14}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "移动滑片，检查定值电阻与变阻器两端的电压之和。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -729,7 +820,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -742,7 +833,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_series_parallel_id_err",
-        "jp_meter_range_5x_read_err"
+        "jp_meter_range_5x_read_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -751,7 +843,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":16}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "移动滑片，检查定值电阻与变阻器两端的电压之和。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -760,13 +856,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t07",
-      "name_zh": "电阻是导体本身性质（决定因素：材料、长度、横截面积、温度；与 $U, I$ 无关）",
+      "name_zh": "电阻与材料、长度、横截面积和温度的关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -779,7 +875,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_resistance_depend_ui",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -788,7 +885,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":17}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "观察接入电阻丝长度的变化，哪些条件保持不变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -803,7 +904,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -815,8 +916,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_ctrl_var_uncontrolled",
         "jp_resistance_depend_ui",
+        "jp_ctrl_var_uncontrolled",
         "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
@@ -826,7 +927,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":0}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "观察接入电阻丝长度的变化，哪些条件保持不变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -835,13 +940,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t07",
-      "name_zh": "导体、绝缘体相对性（烧红玻璃导电）、半导体（热敏/光敏/二极管）与超导体零电阻应用边界",
+      "name_zh": "导电性的条件、半导体元件及超导现象的适用范围",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -854,7 +959,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_resistance_depend_ui",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_mech_efficiency_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -863,7 +969,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":18}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "观察接入电阻丝长度的变化，哪些条件保持不变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -878,7 +988,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -893,7 +1003,8 @@
       ],
       "misconception_codes": [
         "jp_rheostat_slide_dir_err",
-        "jp_short_open_state_mix"
+        "jp_short_open_state_mix",
+        "jp_resistance_depend_ui"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -902,7 +1013,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":19}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "跟踪滑片与固定接线柱之间的电阻丝长度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -917,7 +1032,7 @@
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -930,7 +1045,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_rheostat_slide_dir_err",
-        "jp_resistance_depend_ui"
+        "jp_resistance_depend_ui",
+        "jp_short_open_state_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -939,7 +1055,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"normal","r_rh":20}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "跟踪滑片与固定接线柱之间的电阻丝长度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -954,7 +1074,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -967,7 +1087,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_reading_parallax_div_err",
-        "jp_rheostat_slide_dir_err"
+        "jp_rheostat_slide_dir_err",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -976,7 +1097,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":1}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "跟踪滑片与固定接线柱之间的电阻丝长度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -991,7 +1116,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1007,9 +1132,9 @@
         "j_phys.m6.k4"
       ],
       "misconception_codes": [
+        "jp_resistance_depend_ui",
         "jp_ctrl_var_uncontrolled",
-        "jp_rheostat_slide_dir_err",
-        "jp_resistance_depend_ui"
+        "jp_rheostat_slide_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1018,7 +1143,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":1}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "保持定值电阻不变，调节滑片记录三组电流和电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1027,13 +1156,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t09",
-      "name_zh": "探究 $I$-$R$ 关系：换大电阻后滑变“换大调大”维持电压表示数恒定与因果结论规范表述",
+      "name_zh": "保持被测电阻两端电压不变的调节方法与控制条件",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1046,7 +1175,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ohm_exp_rheostat_role",
-        "jp_resistance_depend_ui"
+        "jp_resistance_depend_ui",
+        "jp_rheostat_slide_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1055,7 +1185,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":2}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "保持定值电阻不变，调节滑片记录三组电流和电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1064,13 +1198,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t09",
-      "name_zh": "探究 $I$-$R$ 实验中滑动变阻器所需最小最大阻值 $R_{\\text{滑}\\min}=\\frac{U-U_0}{U_0}R_{\\max}$ 与控制电压合理区间推算",
+      "name_zh": "控制定值电阻分压时所需变阻器范围和电流上限",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1083,7 +1217,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ohm_exp_rheostat_role",
-        "jp_rheostat_slide_dir_err"
+        "jp_rheostat_slide_dir_err",
+        "jp_resistance_depend_ui"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1092,7 +1227,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":2}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "保持定值电阻不变，调节滑片记录三组电流和电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1107,7 +1246,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1121,7 +1260,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_resistance_depend_ui",
-        "jp_ctrl_var_uncontrolled"
+        "jp_ctrl_var_uncontrolled",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1130,7 +1270,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":3}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 15,
+          "subtitle_zh": "保持定值电阻不变，调节滑片记录三组电流和电压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1145,7 +1289,7 @@
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1170,7 +1314,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":3}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "分别用整条电路和定值电阻两端的数据核算电流。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1185,7 +1333,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1221,7 +1369,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":4}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "分别用整条电路和定值电阻两端的数据核算电流。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1236,7 +1388,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1249,7 +1401,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ohm_local_mismatch",
-        "jp_parallel_r_sum_trap"
+        "jp_parallel_r_sum_trap",
+        "jp_series_parallel_id_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1258,7 +1411,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":4}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "分别用整条电路和定值电阻两端的数据核算电流。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1273,7 +1430,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1289,7 +1446,8 @@
       ],
       "misconception_codes": [
         "jp_ohm_local_mismatch",
-        "jp_ohm_exp_rheostat_role"
+        "jp_ohm_exp_rheostat_role",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1298,7 +1456,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":5}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "选正常串联，调节滑片，检查不同电压下测得的电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1313,7 +1475,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1337,7 +1499,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":5}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "选正常串联，调节滑片，检查不同电压下测得的电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1346,13 +1512,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t11",
-      "name_zh": "伏安法实验故障（电压表误并滑变两端导致示数变化反向等）精准排查",
+      "name_zh": "用电表读数判断伏安法测电阻的接线问题",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1365,7 +1531,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ohm_local_mismatch",
-        "jp_ohm_exp_rheostat_role"
+        "jp_ohm_exp_rheostat_role",
+        "jp_series_parallel_id_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1374,7 +1541,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":6}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "选正常串联，调节滑片，检查不同电压下测得的电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1389,7 +1560,7 @@
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1413,7 +1584,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":6}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 15,
+          "subtitle_zh": "选正常串联，调节滑片，检查不同电压下测得的电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1428,7 +1603,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1452,7 +1627,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":7}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "从较大的接入阻值开始，关注电表量程变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1467,7 +1646,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1480,6 +1659,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_series_parallel_id_err",
         "jp_rheostat_slide_dir_err",
         "jp_ohm_local_mismatch"
       ],
@@ -1490,7 +1670,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":7}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 14,
+          "subtitle_zh": "从较大的接入阻值开始，关注电表量程变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1505,7 +1689,7 @@
       "est_minutes": 7,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1528,7 +1712,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":8}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "从较大的接入阻值开始，关注电表量程变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1543,7 +1731,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1567,7 +1755,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":12}
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "对照正常、断路和短路三个状态，记录两只电表的示数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1576,13 +1768,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t13",
-      "name_zh": "并联电路支路断路与短路特征分析及用导线/电流表/检测灯排查故障步骤",
+      "name_zh": "并联电路中的断路和短路、分支与干路故障判断",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1605,7 +1797,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"open_r0","r_rh":9}
+        "default_params": {
+          "fault": "open_r0",
+          "r_rh": 10,
+          "subtitle_zh": "对照正常、断路和短路三个状态，记录两只电表的示数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1614,13 +1810,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u10",
       "topic_id": "j_phys.u10.t13",
-      "name_zh": "双元件串联多现象组合（含灯灭/亮 + 电流/电压表示数突变）故障逆向唯一推理",
+      "name_zh": "根据灯泡亮暗和仪表示数检验单故障假设的唯一性",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1643,7 +1839,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_junior_circuit_em_v1",
-        "default_params": {"fault":"short_r0","r_rh":8}
+        "default_params": {
+          "fault": "short_r0",
+          "r_rh": 10,
+          "subtitle_zh": "对照正常、断路和短路三个状态，记录两只电表的示数。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -166,10 +166,16 @@ def test_lagrange_mvt_and_audited_stem_facts_zero_regressions() -> None:
     assert "不要求" in joined_md or "切勿" in joined_md
     assert len(tree_specs) == 1
     tree = tree_specs[0]
-    assert len(tree.nodes) == 3
-    assert {(e.from_id, e.to) for e in tree.edges} == {("node1", "node2"), ("node1", "node3")}
+    assert len(tree.nodes) == 5
+    assert {(e.from_id, e.to) for e in tree.edges} == {
+        ("node1", "node2"),
+        ("node1", "node3"),
+        ("node2", "node4"),
+        ("node3", "node4"),
+        ("node4", "node5"),
+    }
     levels_by_id = {n.id: n.level for n in tree.nodes}
-    assert levels_by_id == {"node1": 0, "node2": 1, "node3": 1}
+    assert levels_by_id == {"node1": 0, "node2": 1, "node3": 1, "node4": 2, "node5": 3}
     labels = [n.label_zh for n in tree.nodes]
     assert any(r"f'(\xi)" in lbl for lbl in labels)
     assert any("f(b) - f(a)" in lbl for lbl in labels)

@@ -70,6 +70,7 @@ export interface DesktopUpdateCapabilities {
   runtimeHotSwitch: boolean;
   silentInstaller: boolean;
   canDiscardUpdate?: boolean;
+  storeManaged?: boolean;
   lastUpdate?: {
     expectedRuntimeId: string;
     actualRuntimeId: string;
@@ -163,6 +164,9 @@ export function desktopReleaseStatus(
 ): NonNullable<AppUpdateStatus["desktop_release_status"]> {
   if (!status || status.check_error || caps === undefined || status.desktop_release_status === "unverified") {
     return "unverified";
+  }
+  if (caps?.storeManaged) {
+    return "current";
   }
   const { release, repository } = status;
   if (repository && (repository.dirty || !["behind", "identical"].includes(repository.comparison))) {

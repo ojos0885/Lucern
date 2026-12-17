@@ -37,6 +37,29 @@ const DOC_ROLES: readonly KbDocRole[] = [
   "textbook",
 ];
 
+/** Cap DOM nodes for large course directories (>60 items) to avoid lag (#3587). */
+export const KB_LIST_PAGE_SIZE = 60;
+
+interface VisibleTreeRow {
+  node: TreeNode;
+  depth: number;
+}
+
+function flattenVisibleTree(
+  nodes: TreeNode[],
+  expanded: ReadonlySet<string>,
+  depth = 0,
+  out: VisibleTreeRow[] = [],
+): VisibleTreeRow[] {
+  for (const node of nodes) {
+    out.push({ node, depth });
+    if (node.type === "folder" && expanded.has(node.path) && node.children.length > 0) {
+      flattenVisibleTree(node.children, expanded, depth + 1, out);
+    }
+  }
+  return out;
+}
+
 function roleBadgeTone(role: KbDocRole): {
   bg: string;
   fg: string;
@@ -178,6 +201,8 @@ export default function KbDocumentList({
   const [dragPath, setDragPath] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [collapsedRailLimit, setCollapsedRailLimit] = useState(KB_LIST_PAGE_SIZE);
 
   const load = useCallback(
     async (force = false) => {
@@ -188,10 +213,15 @@ export default function KbDocumentList({
         const next = await listKnowledgeBaseFiles(kbName, { force });
         setFiles(next);
         onFilesLoadedRef.current?.(next);
-        // Default-expand every folder so files are visible without digging.
+        // Default-expand every folder for small/medium KBs, but collapse folders
+        // when a course archive has >60 items so initial render stays fast (#3587).
         setExpanded(
-          new Set(next.filter((e) => e.type === "folder").map((e) => e.name)),
+          next.length > KB_LIST_PAGE_SIZE
+            ? new Set()
+            : new Set(next.filter((e) => e.type === "folder").map((e) => e.name)),
         );
+        setPageIndex(0);
+        setCollapsedRailLimit(KB_LIST_PAGE_SIZE);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       } finally {
@@ -221,6 +251,22 @@ export default function KbDocumentList({
     () => files.filter((e) => e.type !== "folder"),
     [files],
   );
+  const visibleRows = useMemo(
+    () => flattenVisibleTree(root, expanded),
+    [root, expanded],
+  );
+  const totalPages = Math.max(1, Math.ceil(visibleRows.length / KB_LIST_PAGE_SIZE));
+  const safePageIndex = Math.min(pageIndex, totalPages - 1);
+  useEffect(() => {
+    if (pageIndex > totalPages - 1) {
+      setPageIndex(Math.max(0, totalPages - 1));
+    }
+  }, [pageIndex, totalPages]);
+  const pagedRows = useMemo(() => {
+    if (visibleRows.length <= KB_LIST_PAGE_SIZE) return visibleRows;
+    const start = safePageIndex * KB_LIST_PAGE_SIZE;
+    return visibleRows.slice(start, start + KB_LIST_PAGE_SIZE);
+  }, [visibleRows, safePageIndex]);
 
   const toggleFolder = (path: string) =>
     setExpanded((prev) => {
@@ -340,7 +386,7 @@ export default function KbDocumentList({
         </Tooltip>
         <div className="my-1 h-px w-6 bg-border/60" />
         <div className="flex w-full flex-1 flex-col items-center gap-0.5 overflow-y-auto pb-2">
-          {fileEntries.map((file) => {
+          {fileEntries.slice(0, collapsedRailLimit).map((file) => {
             const spec = docIconFor(file.name);
             const Icon = spec.Icon;
             const active = selectedFile === file.name;
@@ -364,6 +410,24 @@ export default function KbDocumentList({
               </button>
             );
           })}
+          {fileEntries.length > collapsedRailLimit && (
+            <button
+              type="button"
+              data-testid="kb-rail-load-more"
+              aria-label={t("wave2Docs.listLoadMore", {
+                count: Math.min(
+                  KB_LIST_PAGE_SIZE,
+                  fileEntries.length - collapsedRailLimit,
+                ),
+              })}
+              onClick={() =>
+                setCollapsedRailLimit((prev) => prev + KB_LIST_PAGE_SIZE)
+              }
+              className="mt-1 flex h-7 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              +{Math.min(KB_LIST_PAGE_SIZE, fileEntries.length - collapsedRailLimit)}
+            </button>
+          )}
         </div>
       </aside>
     );
@@ -409,11 +473,6 @@ export default function KbDocumentList({
               {node.name}
             </span>
           </div>
-          {open && node.children.length > 0 && (
-            <ul className="space-y-px">
-              {node.children.map((child) => renderNode(child, depth + 1))}
-            </ul>
-          )}
         </li>
       );
     }
@@ -435,60 +494,63 @@ export default function KbDocumentList({
           }}
           onDragEnd={() => setDragPath(null)}
           style={indent}
-          className={`flex items-center gap-1.5 rounded-md py-1.5 pr-1 text-left transition-colors ${
+          className={`relative flex items-start gap-1.5 rounded-md py-1.5 pr-1.5 text-left transition-colors ${
             active
               ? "bg-primary/10 text-[var(--foreground)]"
               : "hover:bg-muted/50"
           } ${dragPath === node.path ? "opacity-50" : ""}`}
         >
-          <button
-            type="button"
-            onClick={() => onSelect(file)}
-            aria-label={node.path}
-            className="flex min-w-0 flex-1 items-center gap-2 text-left"
-          >
-            <Icon
-              size={13}
-              strokeWidth={1.6}
-              className={`shrink-0 ${spec.tint}`}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[12px] font-medium text-[var(--foreground)]">
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => onSelect(file)}
+              aria-label={node.path}
+              title={node.name}
+              className="flex w-full min-w-0 items-center gap-1.5 text-left"
+            >
+              <Icon
+                size={13}
+                strokeWidth={1.6}
+                className={`shrink-0 ${spec.tint}`}
+              />
+              <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--foreground)]">
                 {node.name}
-              </div>
-              <div className="truncate text-[10px] text-[var(--muted-foreground)]">
+              </span>
+            </button>
+            <div className="mt-0.5 flex items-center gap-1.5 pl-5">
+              <span className="min-w-0 truncate text-[10px] text-[var(--muted-foreground)]">
                 {file.size ? formatBytes(file.size) : ""}
                 {file.modified ? ` · ${formatRelative(file.modified)}` : ""}
-              </div>
+              </span>
+              <button
+                type="button"
+                disabled={readOnly || busy}
+                data-testid={`kb-file-role-badge-${node.path}`}
+                aria-haspopup="menu"
+                aria-expanded={roleMenuFor === node.path}
+                aria-label={t("knowledge.docRole.changeAria", {
+                  name: node.name,
+                  role: roleLabel(currentRole),
+                  defaultValue: "Change document role for {{name}} ({{role}})",
+                })}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (readOnly) return;
+                  setMoveMenuFor(null);
+                  setConfirmDeleteFor(null);
+                  setRoleMenuFor((cur) => (cur === node.path ? null : node.path));
+                }}
+                style={{
+                  backgroundColor: badgeTone.bg,
+                  color: badgeTone.fg,
+                  borderColor: badgeTone.border,
+                }}
+                className="inline-flex shrink-0 items-center rounded-full border px-1.5 py-0 text-xs font-medium leading-4 transition-opacity hover:opacity-85 disabled:cursor-default disabled:opacity-75"
+              >
+                {roleLabel(currentRole)}
+              </button>
             </div>
-          </button>
-          <button
-            type="button"
-            disabled={readOnly || busy}
-            data-testid={`kb-file-role-badge-${node.path}`}
-            aria-haspopup="menu"
-            aria-expanded={roleMenuFor === node.path}
-            aria-label={t("knowledge.docRole.changeAria", {
-              name: node.name,
-              role: roleLabel(currentRole),
-              defaultValue: "Change document role for {{name}} ({{role}})",
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (readOnly) return;
-              setMoveMenuFor(null);
-              setConfirmDeleteFor(null);
-              setRoleMenuFor((cur) => (cur === node.path ? null : node.path));
-            }}
-            style={{
-              backgroundColor: badgeTone.bg,
-              color: badgeTone.fg,
-              borderColor: badgeTone.border,
-            }}
-            className="inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-85 disabled:cursor-default disabled:opacity-75"
-          >
-            {roleLabel(currentRole)}
-          </button>
+          </div>
           {confirmDeleteFor === node.path ? (
             <div className="flex shrink-0 items-center gap-0.5 pr-0.5">
               <span className="px-0.5 text-[10px] font-medium text-red-600 dark:text-red-400">
@@ -517,7 +579,7 @@ export default function KbDocumentList({
               </Tooltip>
             </div>
           ) : (
-            <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover/row:opacity-100">
+            <div className="pointer-events-none absolute right-1 top-1 flex shrink-0 items-center rounded bg-[var(--background)] pl-1 opacity-0 transition-opacity group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100">
               <Tooltip label={t("Move to…")} side="top">
                 <button
                   type="button"
@@ -751,7 +813,54 @@ export default function KbDocumentList({
             {t("No files yet. Add one using the Add Documents tab.")}
           </div>
         ) : (
-          <ul className="space-y-px">{root.map((n) => renderNode(n, 0))}</ul>
+          <>
+            <ul className="space-y-px" data-testid="kb-document-tree">
+              {pagedRows.map(({ node, depth }) => renderNode(node, depth))}
+            </ul>
+            {visibleRows.length > KB_LIST_PAGE_SIZE && (
+              <div
+                data-testid="kb-list-pagination"
+                className="mt-2 flex flex-col gap-1.5 border-t border-[var(--border)] px-1 pt-2 text-xs text-[var(--muted-foreground)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span>
+                    {t("wave2Docs.listShowingRange", {
+                      shown: pagedRows.length,
+                      total: visibleRows.length,
+                    })}
+                  </span>
+                  <span className="tabular-nums">
+                    {t("wave2Docs.listPageSummary", {
+                      page: safePageIndex + 1,
+                      pages: totalPages,
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-1">
+                  <button
+                    type="button"
+                    data-testid="kb-list-prev-page"
+                    disabled={safePageIndex <= 0}
+                    onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                    className="flex-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {t("wave2Docs.listPrevPage")}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="kb-list-next-page"
+                    disabled={safePageIndex >= totalPages - 1}
+                    onClick={() =>
+                      setPageIndex((p) => Math.min(totalPages - 1, p + 1))
+                    }
+                    className="flex-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {t("wave2Docs.listNextPage")}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </aside>

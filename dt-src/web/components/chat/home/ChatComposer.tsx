@@ -54,8 +54,9 @@ import {
   X,
 } from "lucide-react";
 import {
-  ATTACHMENT_ACCEPT,
-} from "@/lib/doc-attachments";
+  CHAT_ATTACHMENT_ACCEPT,
+  isEpubFile,
+} from "@/features/chat/controllers/pending-attachments";
 import type { CognitiveLensId, PedagogyTurnClientConfig } from "@/features/pedagogy/model/types";
 import { useTranslation } from "react-i18next";
 
@@ -197,6 +198,10 @@ interface PendingAttachment {
   size?: number;
   mimeType?: string;
   text?: string;
+  quoteMeta?: {
+    sourceMessageId?: string;
+    sourceRole?: "assistant" | "user";
+  };
 }
 
 interface KnowledgeBase {
@@ -1158,14 +1163,47 @@ function ChatComposer({
         ? onSend(content, { pedagogyTurn: { cognitive_lens: activeLens } })
         : onSend(content);
       if (sendResult === false) return false;
-      if (activeLens) setPendingLens(null);
-      // The turn runtime owns rejected/failed submissions. Clear only the
-      // hydrated composer draft, after any older autosave finishes.
-      if (restoredDraftRef.current && !restoreFailedRef.current) {
-        void enqueueDraftWrite(() => saveWorkspaceDraft(
-          { text: "", attachments: [] }, location.workspaceId, location.pathname,
-        )).catch(() => {});
+      const clearPersistedDraft = () => {
+        if (restoredDraftRef.current && !restoreFailedRef.current) {
+          void enqueueDraftWrite(() => saveWorkspaceDraft(
+            { text: "", attachments: [] }, location.workspaceId, location.pathname,
+          )).catch(() => {});
+        }
+      };
+      const restoreFailedDraft = () => {
+        if (!content) return;
+        const currentText = inputHandleRef.current?.getValue() ?? "";
+        if (!currentText) {
+          inputHandleRef.current?.setValue(content);
+          draftTextRef.current = content;
+          setHasContent(Boolean(content.trim()));
+          draftSignal?.set(Boolean(content.trim()));
+          if (activeLens) setPendingLens(activeLens);
+        }
+      };
+      const isAsyncSend = Boolean(
+        sendResult &&
+          typeof (sendResult as Promise<unknown>).then === "function",
+      );
+      if (isAsyncSend) {
+        void (sendResult as Promise<unknown>).then(
+          (resolved) => {
+            if (resolved === false) {
+              restoreFailedDraft();
+            } else {
+              clearPersistedDraft();
+            }
+          },
+          () => {
+            restoreFailedDraft();
+          },
+        );
+      } else {
+        // The turn runtime owns rejected/failed submissions. Clear only the
+        // hydrated composer draft, after any older autosave finishes.
+        clearPersistedDraft();
       }
+      if (activeLens) setPendingLens(null);
       draftSignal?.set(false);
       setHasContent(false);
       setVoiceRawTranscript(null);
@@ -1322,22 +1360,23 @@ function ChatComposer({
           ]
         : []),
       // Quotes are drawn as passages above the input, not listed as files.
-      ...attachments.flatMap((file, index): ContextTreeItem[] =>
-        isQuoteAttachment(file)
-          ? []
-          : [
-              {
-                key: `file-${index}`,
-                icon: Paperclip,
-                kind: t("Attach files"),
-                label: file.filename,
-                thumbnailUrl:
-                  file.type === "image" ? file.previewUrl : undefined,
-                onClick: () => onPreviewAttachment?.(index),
-                onRemove: () => onRemoveAttachment(index),
-              },
-            ],
-      ),
+      ...attachments.flatMap((file, index): ContextTreeItem[] => {
+        if (isQuoteAttachment(file)) return [];
+        const epub = isEpubFile({ name: file.filename, type: file.mimeType });
+        return [
+          {
+            key: `file-${index}`,
+            icon: epub ? BookOpen : Paperclip,
+            kind: epub ? t("wave2Docs.epubBadge") : t("Attach files"),
+            label: file.filename,
+            showKind: epub || undefined,
+            thumbnailUrl:
+              file.type === "image" ? file.previewUrl : undefined,
+            onClick: () => onPreviewAttachment?.(index),
+            onRemove: () => onRemoveAttachment(index),
+          },
+        ];
+      }),
       ...selectedKnowledgeBases.map((id): ContextTreeItem => ({
         key: `kb-${id}`,
         icon: Database,
@@ -1783,7 +1822,7 @@ function ChatComposer({
             ref={fileInputRef}
             type="file"
             multiple
-            accept={ATTACHMENT_ACCEPT}
+            accept={CHAT_ATTACHMENT_ACCEPT}
             onChange={handleFileInputChange}
             className="hidden"
             aria-hidden="true"
@@ -1819,6 +1858,11 @@ function ChatComposer({
               <QuotedPassage
                 key={`quote-${index}`}
                 quote={quoteText(file)}
+                sourceLabel={
+                  file.quoteMeta || file.filename.startsWith("quote-reply-")
+                    ? t("chatQuote.replyingTo")
+                    : undefined
+                }
                 onRemove={() => onRemoveAttachment(index)}
               />
             ) : null,

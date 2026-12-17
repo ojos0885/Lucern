@@ -119,7 +119,7 @@
       "misconception_codes": [
         "uc_ode_superposition_err",
         "uc_implicit_y_prime_miss",
-        "coefficient_dropped"
+        "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -137,7 +137,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t02",
-      "name_zh": "可分离变量方程识别与两端分别积分化简（含 $\\ln\\lvert y\\rvert=x+C\\Rightarrow y=Ce^x$）",
+      "name_zh": "分离变量后的对数绝对值与解族",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -180,7 +180,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t02",
-      "name_zh": "除以 $g(y)$ 时核查 $g(y)=0$ 常数解/奇解是否被漏丢",
+      "name_zh": "分离变量前的平衡解与除法丢解检查",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -206,7 +206,7 @@
       "misconception_codes": [
         "uc_ode_sep_singular_sol_loss",
         "uc_indef_const_c_missing",
-        "coefficient_dropped"
+        "uc_ode_superposition_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -246,9 +246,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "uc_ode_homog_y_over_x_err",
+        "uc_ode_sep_singular_sol_loss",
         "coefficient_dropped",
-        "uc_indef_const_c_missing"
+        "chain_rule_missing_inner"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -282,7 +282,8 @@
         "M3"
       ],
       "prerequisite_ids": [
-        "u_calc.u07.t02.s1"
+        "u_calc.u07.t02.s2",
+        "u_calc.u07.t02.s3"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -333,7 +334,7 @@
       ],
       "misconception_codes": [
         "uc_ode_homog_y_over_x_err",
-        "uc_trig_subst_back_var",
+        "uc_ode_sep_singular_sol_loss",
         "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
@@ -376,7 +377,7 @@
       "misconception_codes": [
         "uc_ode_homog_y_over_x_err",
         "uc_ode_sep_singular_sol_loss",
-        "uc_indef_const_c_missing"
+        "uc_domain_comp_inv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -394,7 +395,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t04",
-      "name_zh": "一阶线性方程标准型 $y'+P(x)y=Q(x)$ 化归与积分因子 $\\mu=e^{\\int Pdx}$",
+      "name_zh": "一阶线性方程的标准化与积分因子",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -436,7 +437,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t04",
-      "name_zh": "常数变易/通解公式 $y=e^{-\\int Pdx}(\\int Q e^{\\int Pdx}dx+C)$ 精确求解",
+      "name_zh": "用常数变易法求解一阶线性方程",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -568,7 +569,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t05",
-      "name_zh": "伯努利方程 $y'+P(x)y=Q(x)y^n$ 代换 $z=y^{1-n}$ 化一阶线性",
+      "name_zh": "伯努利方程的线性化与零解检查",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -590,7 +591,7 @@
       "misconception_codes": [
         "uc_ode_bernoulli_z_sub_err",
         "uc_ode_sep_singular_sol_loss",
-        "uc_indef_const_c_missing"
+        "uc_ode_linear_int_factor_sign"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -608,7 +609,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t05",
-      "name_zh": "全微分方程 $\\frac{\\partial P}{\\partial y}=\\frac{\\partial Q}{\\partial x}$ 判别与偏积分还原通解",
+      "name_zh": "单连通域上 $C^1$ 系数的全微分判据 $P_y=Q_x$ 与偏积分法",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -622,7 +623,8 @@
         "M1"
       ],
       "prerequisite_ids": [
-        "u_calc.u07.t04.s1"
+        "u_calc.u07.t01.s2",
+        "u_calc.u04.t03.s3"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -630,7 +632,7 @@
       "misconception_codes": [
         "uc_ode_linear_int_factor_sign",
         "uc_indef_const_c_missing",
-        "coefficient_dropped"
+        "uc_implicit_y_prime_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -669,7 +671,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_ode_linear_int_factor_sign",
-        "uc_ode_bernoulli_z_sub_err",
+        "uc_domain_comp_inv_miss",
         "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
@@ -753,7 +755,7 @@
       "misconception_codes": [
         "uc_ode_reducible_p_chain_err",
         "uc_indef_const_c_missing",
-        "coefficient_dropped"
+        "uc_ode_superposition_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -771,7 +773,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t06",
-      "name_zh": "缺 $x$ 型 $y''=f(y,y')$ 令 $p=y'$ 且 $y''=p\\frac{dp}{dy}$ 精确降阶",
+      "name_zh": "缺 $x$ 型 $y''=f(y,y')$ 的常值解与局部可逆时的降阶 $y''=p\\,dp/dy$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -794,7 +796,7 @@
       "misconception_codes": [
         "uc_ode_reducible_p_chain_err",
         "chain_rule_missing_inner",
-        "uc_indef_const_c_missing"
+        "uc_ode_sep_singular_sol_loss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -812,7 +814,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t06",
-      "name_zh": "结合初值条件提前定常数化简二次积分的实战技巧",
+      "name_zh": "降阶后结合初值确定积分常数与分支",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -879,7 +881,7 @@
       "misconception_codes": [
         "uc_ode_superposition_err",
         "uc_ode_char_root_mult",
-        "uc_ode_homog_only"
+        "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -897,7 +899,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t07",
-      "name_zh": "线性非齐次解的结构（齐通+特解）与自由项叠加原理",
+      "name_zh": "非齐次线性方程的通解与叠加原理",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -920,8 +922,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_ode_superposition_err",
-        "uc_ode_particular_resonance_k",
-        "uc_ode_homog_only"
+        "uc_ode_homog_only",
+        "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -963,7 +965,7 @@
       "misconception_codes": [
         "uc_ode_superposition_err",
         "uc_ode_homog_only",
-        "coefficient_dropped"
+        "uc_ode_particular_resonance_k"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1025,7 +1027,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t08",
-      "name_zh": "相异实根、二重实根 $(C_1+C_2x)e^{rx}$ 与共轭复根 $e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)$ 构造",
+      "name_zh": "由相异实根、二重实根与共轭复根构造实通解",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1050,7 +1052,7 @@
       ],
       "misconception_codes": [
         "uc_ode_char_root_mult",
-        "uc_ode_homog_only",
+        "uc_ode_superposition_err",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1094,8 +1096,8 @@
       ],
       "misconception_codes": [
         "uc_ode_char_root_mult",
-        "uc_ode_superposition_err",
-        "coefficient_dropped"
+        "uc_ode_homog_only",
+        "uc_ode_superposition_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1154,7 +1156,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t09",
-      "name_zh": "第一类自由项 $P_m(x)e^{\\lambda x}$ 特解设形 $x^k Q_m(x)e^{\\lambda x}$ 与重数 $k$ 判定",
+      "name_zh": "多项式指数自由项的特解形式与共振重数",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1179,7 +1181,7 @@
       "misconception_codes": [
         "uc_ode_particular_resonance_k",
         "uc_ode_homog_only",
-        "uc_ode_superposition_err"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1197,7 +1199,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t09",
-      "name_zh": "第一类非齐次方程完整求解（齐通+特解代回 SymPy 验算）",
+      "name_zh": "常系数非齐次方程的特解、通解与代回检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1241,7 +1243,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t09",
-      "name_zh": "第二类自由项 $e^{\\lambda x}(P_l\\cos\\omega x+P_n\\sin\\omega x)$ 特解设形与共振 $k=1$",
+      "name_zh": "二阶实常系数方程的指数三角型特解与非零频率下的一次共振",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1325,7 +1327,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t10",
-      "name_zh": "欧拉方程 $x^2y''+pxy'+qy=f(x)$ 令 $x=e^t$ 算子变换 $x^2y''=D(D-1)y$",
+      "name_zh": "欧拉方程的对数代换与算子变换",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1347,7 +1349,7 @@
       "misconception_codes": [
         "uc_ode_euler_sub",
         "uc_ode_char_root_mult",
-        "uc_indef_const_c_missing"
+        "chain_rule_missing_inner"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1387,7 +1389,7 @@
       "misconception_codes": [
         "uc_ode_euler_sub",
         "uc_antideriv_abs_ln_miss",
-        "uc_indef_const_c_missing"
+        "uc_ode_char_root_mult"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1419,6 +1421,7 @@
         "M1"
       ],
       "prerequisite_ids": [
+        "u_calc.u07.t07.s2",
         "u_calc.u07.t08.s2",
         "u_calc.u04.t04.s2"
       ],
@@ -1427,7 +1430,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_ode_homog_only",
-        "uc_ode_char_root_mult",
+        "uc_ode_superposition_err",
         "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
@@ -1471,9 +1474,9 @@
         "u_calc.m7.k6"
       ],
       "misconception_codes": [
-        "uc_ode_linear_int_factor_sign",
-        "uc_ode_sep_singular_sol_loss",
-        "uc_indef_const_c_missing"
+        "uc_implicit_y_prime_miss",
+        "uc_inv_func_deriv_var_swap",
+        "uc_ode_sep_singular_sol_loss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1517,7 +1520,7 @@
       ],
       "misconception_codes": [
         "uc_ode_linear_int_factor_sign",
-        "uc_indef_const_c_missing",
+        "uc_ode_superposition_err",
         "uc_ode_sep_singular_sol_loss"
       ],
       "verifier_binding": {
@@ -1561,7 +1564,7 @@
       "misconception_codes": [
         "uc_ode_char_root_mult",
         "uc_ode_particular_resonance_k",
-        "uc_indef_const_c_missing"
+        "uc_ode_superposition_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1579,7 +1582,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t12",
-      "name_zh": "差分概念与一阶常系数齐次差分方程 $y_{t+1}+ay_t=0$ 通解 $C(-a)^t$",
+      "name_zh": "一阶常系数齐次差分方程的通解与稳定性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1593,14 +1596,15 @@
         "M3"
       ],
       "prerequisite_ids": [
-        "u_calc.u07.t07.s2"
+        "u_calc.u01.t02.s1",
+        "u_calc.u01.t07.s2"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_diff_eq_char_sign",
-        "uc_ode_superposition_err",
+        "uc_seq_subseq_conv_err",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1619,7 +1623,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u07",
       "topic_id": "u_calc.u07.t12",
-      "name_zh": "非齐次差分方程 $y_{t+1}+ay_t=b$ / $d^t$ 特解构造（含 $a=-1$ 共振乘 $t$）",
+      "name_zh": "非齐次差分方程 $y_{t+1}+ay_t=b$ 或 $d^t$ 的特解与相应共振条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,

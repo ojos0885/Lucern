@@ -164,7 +164,7 @@ def test_lucern_brand_assets_and_apkg_model_name(tmp_path) -> None:
     assert desktop_pkg["productName"] == "Lucern"
     assert desktop_pkg["name"] == "lucern-desktop"
     assert "name: 'Lucern'" in (desktop_root / "scripts" / "lib" / "stage.mjs").read_text(encoding="utf-8")
-    assert '!define APP "Lucern"' in (
-        desktop_root / "platforms" / "windows-x64" / "installer.nsi"
+    assert 'public const string AppName = "Lucern";' in (
+        desktop_root / "platforms" / "windows-x64" / "setup-ui" / "LucernSetup.cs"
     ).read_text(encoding="utf-8")
     assert "label: 'Lucern'" in (desktop_root / "src" / "main.mjs").read_text(encoding="utf-8")

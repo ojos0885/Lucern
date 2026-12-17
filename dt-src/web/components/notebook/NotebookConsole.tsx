@@ -10,6 +10,7 @@ import {
   Cloud,
   Download,
   FileText,
+  FileUp,
   Image as ImageIcon,
   Layers,
   Loader2,
@@ -51,6 +52,14 @@ const WebDavSettings = dynamic(
   () =>
     import("@/features/settings/sections/mobile-sync/WebDavSettings").then(
       (mod) => mod.WebDavSettings,
+    ),
+  { ssr: false },
+);
+
+const NoteDocumentImportModal = dynamic(
+  () =>
+    import("@/components/notebook/NoteDocumentImportModal").then(
+      (mod) => mod.NoteDocumentImportModal,
     ),
   { ssr: false },
 );
@@ -267,6 +276,7 @@ export default function NotebookConsole({
   const [infographicOpen, setInfographicOpen] = useState(false);
   const [ankiExportOpen, setAnkiExportOpen] = useState(false);
   const [webdavOpen, setWebdavOpen] = useState(false);
+  const [importDocOpen, setImportDocOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<NotebookConsoleSection>(() =>
     normalizeSection(initialSection),
   );
@@ -725,15 +735,14 @@ export default function NotebookConsole({
             {t("Learning Space")}
           </Link>
 
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 font-serif text-[14px] font-semibold tracking-tight text-[var(--foreground)]">
-              <NotebookPen size={14} strokeWidth={1.7} />
-              {t("Inspiration Clips")}
-              <span className="rounded-full bg-[var(--muted)] px-1.5 py-0.5 text-[12px] font-normal tabular-nums text-[var(--muted-foreground)]">
+          <div className="flex items-center justify-between gap-1.5">
+            <h2 className="flex min-w-0 flex-1 items-center gap-1.5 font-serif text-[14px] font-semibold tracking-tight text-[var(--foreground)]">
+              <span className="truncate">{t("Inspiration Clips")}</span>
+              <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-0.5 text-[12px] font-normal tabular-nums text-[var(--muted-foreground)]">
                 {scopedNotebooks.length}
               </span>
             </h2>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-0.5">
               <Tooltip label={t("closedLoop.cheatsheetBtn")} side="top">
                 <button
                   type="button"
@@ -746,9 +755,23 @@ export default function NotebookConsole({
                     setCheatsheetOpen(true);
                   }}
                   aria-label={t("closedLoop.cheatsheetBtn")}
-                  className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                 >
                   <FileText size={15} />
+                </button>
+              </Tooltip>
+              <Tooltip label={t("wave2Docs.importNoteBtn")} side="top">
+                <button
+                  type="button"
+                  data-testid="notebook-import-doc-btn"
+                  onMouseEnter={() => {
+                    void import("@/components/notebook/NoteDocumentImportModal");
+                  }}
+                  onClick={() => setImportDocOpen(true)}
+                  aria-label={t("wave2Docs.importNoteBtn")}
+                  className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                >
+                  <FileUp size={15} aria-hidden="true" />
                 </button>
               </Tooltip>
               <Tooltip label={t("New notebook")} side="top">
@@ -758,7 +781,7 @@ export default function NotebookConsole({
                   onClick={() => setCreating((v) => !v)}
                   aria-label={t("New notebook")}
                   aria-expanded={creating}
-                  className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                 >
                   <Plus size={15} />
                 </button>
@@ -1484,6 +1507,40 @@ export default function NotebookConsole({
         >
           <WebDavSettings />
         </Dialog>
+      ) : null}
+      {importDocOpen ? (
+        <NoteDocumentImportModal
+          open={importDocOpen}
+          notebooks={scopedNotebooks}
+          defaultNotebookId={selectedId}
+          onClose={() => setImportDocOpen(false)}
+          onImported={async (payload) => {
+            const { saveImportedNoteRecord } = await import(
+              "./note-document-importer"
+            );
+            let notebookId = payload.notebookId;
+            if (!notebookId) {
+              const createdName = payload.title.slice(0, 48);
+              const created = await createNotebook({ name: createdName });
+              notebookId = created.id;
+              if (courseScope) {
+                await attachCourseResource(courseScope.id, {
+                  kind: "notebook",
+                  ref_id: notebookId,
+                  label: createdName,
+                });
+                onScopeChanged?.();
+              }
+            }
+            const saved = await saveImportedNoteRecord({ ...payload, notebookId });
+            notify(t("wave2Docs.importSuccess"), { tone: "success" });
+            await library.reload();
+            await library.refreshDetail(notebookId);
+            if (saved.recordId) {
+              setExpandedRecordId(saved.recordId);
+            }
+          }}
+        />
       ) : null}
     </div>
   );

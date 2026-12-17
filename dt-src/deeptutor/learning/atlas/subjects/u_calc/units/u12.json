@@ -84,7 +84,7 @@
       ],
       "misconception_codes": [
         "uc_series_tail_ops_err",
-        "uc_partial_frac_deg_err",
+        "coefficient_dropped",
         "uc_limit_arith_exist_req"
       ],
       "verifier_binding": {
@@ -103,7 +103,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t01",
-      "name_zh": "级数线性运算、有限项增删不变性及加括号收敛逆命题反例",
+      "name_zh": "收敛级数的线性运算、有限项改动保持敛散性与分组逆命题反例",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 9,
@@ -170,7 +170,7 @@
       ],
       "misconception_codes": [
         "uc_series_nth_test_rev",
-        "uc_series_tail_ops_err",
+        "uc_seq_subseq_conv_err",
         "uc_limit_arith_exist_req"
       ],
       "verifier_binding": {
@@ -189,7 +189,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t02",
-      "name_zh": "通项检验法秒杀发散级数（含幂指/三角非零极限或振荡通项）",
+      "name_zh": "通项检验法判断发散及其适用边界",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -215,7 +215,7 @@
       "misconception_codes": [
         "uc_series_nth_test_rev",
         "uc_important_lim_form",
-        "uc_limit_arith_exist_req"
+        "uc_seq_subseq_conv_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -258,7 +258,7 @@
       "misconception_codes": [
         "uc_series_nth_test_rev",
         "uc_limit_arith_exist_req",
-        "uc_equiv_inf_in_sum"
+        "uc_infinitesimal_order_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -300,7 +300,7 @@
       "misconception_codes": [
         "uc_pos_series_comp_dir_err",
         "uc_improper_p_test_swap",
-        "uc_limit_arith_exist_req"
+        "uc_series_nth_test_rev"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -343,7 +343,7 @@
       "misconception_codes": [
         "uc_pos_series_comp_dir_err",
         "uc_series_nth_test_rev",
-        "uc_limit_arith_exist_req"
+        "uc_series_tail_ops_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -385,7 +385,7 @@
       "misconception_codes": [
         "uc_pos_series_comp_dir_err",
         "uc_equiv_inf_in_sum",
-        "uc_limit_arith_exist_req"
+        "uc_series_tail_ops_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -466,8 +466,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_pos_series_ratio_eq1",
-        "uc_important_lim_form",
-        "uc_limit_arith_exist_req"
+        "uc_pos_series_comp_dir_err",
+        "uc_series_nth_test_rev"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -554,7 +554,7 @@
       "misconception_codes": [
         "uc_pos_series_ratio_eq1",
         "uc_improper_p_test_swap",
-        "uc_limit_arith_exist_req"
+        "uc_series_tail_ops_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -596,7 +596,7 @@
       "misconception_codes": [
         "uc_series_nth_test_rev",
         "uc_pos_series_ratio_eq1",
-        "uc_limit_arith_exist_req"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -637,7 +637,7 @@
       "misconception_codes": [
         "uc_alt_series_abs_cond",
         "uc_series_nth_test_rev",
-        "uc_limit_arith_exist_req"
+        "uc_series_tail_ops_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -679,8 +679,8 @@
       ],
       "misconception_codes": [
         "uc_alt_series_abs_cond",
-        "uc_taylor_remainder_order",
-        "uc_limit_arith_exist_req"
+        "uc_series_nth_test_rev",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -714,7 +714,8 @@
       ],
       "prerequisite_ids": [
         "u_calc.u12.t05.s2",
-        "u_calc.u03.t08.s2"
+        "u_calc.u03.t08.s2",
+        "u_calc.u12.t04.s1"
       ],
       "soft_reference_ids": [],
       "cross_subject_bridges": [],
@@ -722,7 +723,7 @@
       "misconception_codes": [
         "uc_alt_series_abs_cond",
         "uc_equiv_inf_in_sum",
-        "uc_limit_arith_exist_req"
+        "uc_taylor_remainder_order"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -825,7 +826,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t06",
-      "name_zh": "绝对收敛与条件收敛四则运算规律及条件收敛重排改变和直觉",
+      "name_zh": "实级数的线性组合、柯西乘积与重排",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -848,7 +849,7 @@
       "misconception_codes": [
         "uc_alt_series_abs_cond",
         "uc_series_tail_ops_err",
-        "uc_series_nth_test_rev"
+        "uc_limit_arith_exist_req"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -889,7 +890,7 @@
       "misconception_codes": [
         "uc_power_series_endpt",
         "uc_power_series_radius_gap",
-        "uc_pos_series_ratio_eq1"
+        "uc_alt_series_abs_cond"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -933,7 +934,7 @@
       "misconception_codes": [
         "uc_power_series_radius_gap",
         "uc_pos_series_ratio_eq1",
-        "uc_limit_arith_exist_req"
+        "uc_power_series_endpt"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -951,7 +952,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t07",
-      "name_zh": "含端点完整收敛域求解（必逐一代入 $x=x_0\\pm R$ 判开闭区间）与缺项幂级数开方求 $R$",
+      "name_zh": "幂级数收敛半径、缺项处理与 $0<R<\\infty$ 时两个端点分别审敛",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1018,7 +1019,7 @@
       "misconception_codes": [
         "uc_power_series_endpt",
         "uc_power_series_radius_gap",
-        "uc_pos_series_ratio_eq1"
+        "uc_domain_comp_inv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1143,7 +1144,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_power_series_sum_const",
-        "uc_partial_frac_deg_err",
+        "coefficient_dropped",
         "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
@@ -1204,7 +1205,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t09",
-      "name_zh": "五大标准初等函数麦克劳林级数及其精确含端点收敛域速记表",
+      "name_zh": "五种初等函数的麦克劳林级数与实收敛域",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -1314,7 +1315,7 @@
       "misconception_codes": [
         "uc_taylor_series_interval_err",
         "uc_power_series_sum_const",
-        "uc_taylor_remainder_order"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1398,7 +1399,7 @@
       "misconception_codes": [
         "uc_power_series_sum_const",
         "uc_power_series_endpt",
-        "uc_taylor_remainder_order"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1521,7 +1522,7 @@
       "misconception_codes": [
         "uc_fourier_dirichlet_jump",
         "uc_defint_sym_wallis_err",
-        "trig_function_swap"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1539,7 +1540,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t11",
-      "name_zh": "周期 $2\\pi$ 函数傅里叶系数 $a_0, a_n, b_n$ 计算（奇函数仅 $b_n$、偶函数仅 $a_n$）",
+      "name_zh": "周期 $2l$ 的傅里叶系数与奇偶性化简",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1561,8 +1562,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_fourier_even_odd_ext_err",
-        "uc_ibp_sign_or_uv_swap",
-        "trig_function_swap"
+        "uc_defint_sym_wallis_err",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1580,7 +1581,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t11",
-      "name_zh": "狄利克雷收敛定理：连续点收敛于 $f(x)$、间断点与周期端点收敛于左右极限均值",
+      "name_zh": "分段光滑周期函数在狄利克雷条件下的傅里叶收敛值与周期端点左右极限",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1642,7 +1643,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_fourier_dirichlet_jump",
-        "uc_series_tail_ops_err",
+        "coefficient_dropped",
         "uc_fourier_even_odd_ext_err"
       ],
       "verifier_binding": {
@@ -1661,7 +1662,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t12",
-      "name_zh": "$[0,\\pi]$ 上奇延拓展开为正弦级数与偶延拓展开为余弦级数（端点收敛差异）",
+      "name_zh": "半区间奇偶延拓、正弦与余弦展开的端点行为",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1701,7 +1702,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u12",
       "topic_id": "u_calc.u12.t12",
-      "name_zh": "一般周期 $2l$ 函数在 $[-l,l]$ 与 $[0,l]$ 的傅里叶展开（角频率 $\\frac{n\\pi x}{l}$ 缩放）",
+      "name_zh": "周期 $2l$ 的傅里叶展开与半区间奇偶延拓",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,

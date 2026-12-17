@@ -139,6 +139,18 @@
   border-radius: var(--dt-radius-md, 8px);
 }
 
+/* Tooltips stay dark charcoal on Warm Paper and use an elevated obsidian surface in Night Study */
+.dt-tooltip-surface {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.dark .dt-tooltip-surface {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-light .dt-composer-surface,
   .dark .dt-composer-surface {

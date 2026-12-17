@@ -14,9 +14,9 @@ import {
 } from "@/components/reading/QuickFollowUpChips";
 import {
   DRILL_SELECTION_BRANCH_EVENT,
-  parsePageNumber,
   type DrillSelectionBranchDetail,
-} from "@/features/drill-tree";
+} from "@/features/drill-tree/model/types";
+import { parsePageNumber } from "@/features/drill-tree/model/tree-utils";
 import { safeMathSlice } from "@/shared/ui/InlineMathText";
 
 interface AnswerSelectionState {

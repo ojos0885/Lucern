@@ -43,9 +43,19 @@ class TaskIDManager:
         """
         self.cleanup_old_tasks()
         with self._lock:
-            # If task already exists, return existing ID
-            if task_key in self._task_ids:
-                return self._task_ids[task_key]
+            # Active (non-terminal) tasks keep idempotent reuse for the same task_key,
+            # while terminal tasks (completed/error/cancelled) release task_key and
+            # detach it from archived metadata so later cleanup never evicts the new run (#3393).
+            existing_id = self._task_ids.get(task_key)
+            if existing_id is not None:
+                metadata = self._task_metadata.get(existing_id)
+                status = str((metadata or {}).get("status") or "").lower()
+                if metadata is None or status in {"completed", "error", "cancelled"}:
+                    if metadata is not None:
+                        metadata["task_key"] = None
+                    self._task_ids.pop(task_key, None)
+                else:
+                    return existing_id
 
             # Generate new ID
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { access, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -200,6 +200,8 @@ export async function buildPlanBInstaller({
   version,
   fileVersion,
   signUninstaller = true,
+  prebuiltUninstallerPath = null,
+  exportUninstallerPath = null,
   keepArtifactsDir = null,
 }) {
   const fxDir = await findDotNetFrameworkDir();
@@ -230,29 +232,39 @@ export async function buildPlanBInstaller({
       `/r:${path.join(fxDir, 'System.Xaml.dll')}`,
     ];
 
-    // 1. Compile Plan B WPF Uninstaller ("Uninstall Lucern.exe")
-    const uninstAsm = path.join(tmpDir, 'UninstAssemblyInfo.cs');
+    // 1. Compile or reuse Plan B WPF Uninstaller ("Uninstall Lucern.exe")
     const uninstExe = path.join(tmpDir, 'Uninstall Lucern.exe');
-    await writeFile(uninstAsm, makeAssemblyInfo({
-      title: 'Lucern Uninstaller',
-      description: `Uninstall Lucern for Windows v${version}`,
-      version,
-      fileVersion,
-    }), 'utf8');
+    if (prebuiltUninstallerPath) {
+      await access(prebuiltUninstallerPath);
+      await copyFile(prebuiltUninstallerPath, uninstExe);
+    } else {
+      const uninstAsm = path.join(tmpDir, 'UninstAssemblyInfo.cs');
+      await writeFile(uninstAsm, makeAssemblyInfo({
+        title: 'Lucern Uninstaller',
+        description: `Uninstall Lucern for Windows v${version}`,
+        version,
+        fileVersion,
+      }), 'utf8');
 
-    compileCSharp(fxDir, [
-      '/target:winexe',
-      ...wpfRefs,
-      `/win32icon:${iconPath}`,
-      `/win32manifest:${manifestPath}`,
-      `/resource:${markPath},mark.png`,
-      `/out:${uninstExe}`,
-      path.join(__dirname, 'LucernUninstaller.cs'),
-      uninstAsm,
-    ]);
+      compileCSharp(fxDir, [
+        '/target:winexe',
+        ...wpfRefs,
+        `/win32icon:${iconPath}`,
+        `/win32manifest:${manifestPath}`,
+        `/resource:${markPath},mark.png`,
+        `/out:${uninstExe}`,
+        path.join(__dirname, 'LucernUninstaller.cs'),
+        uninstAsm,
+      ]);
 
-    if (signUninstaller) {
-      await signWindowsArtifact(uninstExe);
+      if (signUninstaller) {
+        await signWindowsArtifact(uninstExe);
+      }
+    }
+
+    if (exportUninstallerPath) {
+      await mkdir(path.dirname(exportUninstallerPath), { recursive: true });
+      await copyFile(uninstExe, exportUninstallerPath);
     }
 
     // 2. Compile Plan B WPF Setup Stub ("LucernSetupStub.exe") with mark.png + 3 real-run carousel slides

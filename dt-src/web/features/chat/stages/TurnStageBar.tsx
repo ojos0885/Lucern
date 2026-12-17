@@ -178,7 +178,9 @@ export const TurnStageBar = memo(function TurnStageBar({
           .join(" · ")
       : [
           t("Completed"),
-          t("{{count}} steps", { count: checklistSteps.length }),
+          checklistSteps.length === 1
+            ? t("1 step")
+            : t("{{count}} steps", { count: checklistSteps.length }),
         ].join(" · ");
 
   const expandedSummaryLabel = streaming

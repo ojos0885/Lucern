@@ -44,33 +44,36 @@ def test_check_repo_hygiene_blocks_forbidden_binaries(suffix: str) -> None:
     assert check_repo_hygiene.main() == 0
 
 
-def test_installer_nsi_zero_hkuds_residue_hkcu_uri_and_model_preservation() -> None:
-    nsi_path = DT_SRC / "apps" / "desktop" / "platforms" / "windows-x64" / "installer.nsi"
-    nsi = nsi_path.read_text(encoding="utf-8")
+def test_plan_b_installer_zero_hkuds_residue_hkcu_uri_pdf_and_model_preservation() -> None:
+    setup_ui = DT_SRC / "apps" / "desktop" / "platforms" / "windows-x64" / "setup-ui"
+    setup_cs = (setup_ui / "LucernSetup.cs").read_text(encoding="utf-8")
+    uninst_cs = (setup_ui / "LucernUninstaller.cs").read_text(encoding="utf-8")
+    build_mjs = (setup_ui / "build-installer.mjs").read_text(encoding="utf-8")
 
-    assert "hkuds" not in nsi.lower()
-    assert 'VIAddVersionKey "CompanyName" "Lucern Project"' in nsi
-    assert 'VIAddVersionKey "LegalCopyright" "Copyright Lucern Project. Licensed under Apache-2.0."' in nsi
-    assert 'WriteRegStr HKCU "${UNINSTALL}" "Publisher" "Lucern Project"' in nsi
+    for src in (setup_cs, uninst_cs, build_mjs):
+        assert "hkuds" not in src.lower()
 
-    # No-UAC URI scheme install & uninstall cleanup
-    assert 'WriteRegStr HKCU "Software\\Classes\\lucern" "" "URL:Lucern Protocol"' in nsi
-    assert 'WriteRegStr HKCU "Software\\Classes\\lucern" "URL Protocol" ""' in nsi
-    assert 'DeleteRegKey HKCU "Software\\Classes\\lucern"' in nsi
+    assert '[assembly: AssemblyCompany("Lucern Project")]' in build_mjs
+    assert '[assembly: AssemblyCopyright("Copyright Lucern Project. Licensed under Apache-2.0.")]' in build_mjs
+    assert 'unKey.SetValue("Publisher", "Lucern Project", RegistryValueKind.String);' in setup_cs
 
-    # Unchecked-by-default model deletion checkbox + safe preservation of model_cache and users
-    assert "UN_MODEL_CHECKBOX" in nsi
-    assert "${NSD_SetState} $UnDeleteModelCheckbox ${BST_UNCHECKED}" in nsi
-    assert '${If} $UnDeleteModelCache == "1"' in nsi
-    assert 'RMDir /r "${ROOT_DIR}\\workspace\\data\\model_cache"' in nsi
+    # No-UAC URI scheme & non-hijacking .pdf OpenWith association install & uninstall cleanup
+    assert 'public const string RegScheme = @"Software\\Classes\\lucern";' in setup_cs
+    assert 'sch.SetValue("", "URL:Lucern Protocol", RegistryValueKind.String);' in setup_cs
+    assert 'sch.SetValue("URL Protocol", "", RegistryValueKind.String);' in setup_cs
+    assert 'public const string RegPdfProgId = @"Software\\Classes\\Lucern.PDF";' in setup_cs
+    assert 'public const string RegPdfExtOpenWith = @"Software\\Classes\\.pdf\\OpenWithProgids";' in setup_cs
+    assert "DeleteRegTree(RegScheme);" in uninst_cs
+    assert "DeleteRegTree(RegPdfProgId);" in uninst_cs
+    assert 'DeleteRegValue(RegPdfExtOpenWith, "Lucern.PDF");' in uninst_cs
 
-    # Ensure blind RMDir /r "${ROOT_DIR}\workspace" only runs when BOTH checkboxes are checked
-    clean_macro = nsi.split("!macro CleanUserRootCaches ROOT_DIR", 1)[1].split("!macroend", 1)[0]
-    blind_rm_pos = clean_macro.find('RMDir /r "${ROOT_DIR}\\workspace"')
-    assert blind_rm_pos != -1
-    preceding = clean_macro[:blind_rm_pos]
-    assert '${If} $UnDeleteModelCache == "1"' in preceding.splitlines()[-2]
-    assert '${AndIf} $R4 != "model_cache"' in clean_macro
+    # Unchecked-by-default data & model deletion checkboxes + safe preservation of model_cache
+    assert "_cbData = new CheckBox" in uninst_cs
+    assert "_cbModels = new CheckBox" in uninst_cs
+    assert uninst_cs.count("IsChecked = false") >= 2
+    assert 'string modelCacheDir = Path.Combine(wsDataDir, "model_cache");' in uninst_cs
+    assert "if (deleteModelCache)" in uninst_cs
+    assert 'if (string.Equals(name, "model_cache", StringComparison.OrdinalIgnoreCase)) continue;' in uninst_cs
 
 
 def test_notices_and_third_party_notices_parity() -> None:

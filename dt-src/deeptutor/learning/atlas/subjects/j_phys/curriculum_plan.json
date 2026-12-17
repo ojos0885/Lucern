@@ -20,7 +20,7 @@
     "北师大版",
     "教科版"
   ],
-  "curriculum_spine_zh": "机械运动与测量 → 声光热物态 → 力学压强浮力简单机械 → 内能电路欧姆定律电功率电磁",
+  "curriculum_spine_zh": "测量与机械运动 → 声、物态与光 → 质量与密度 → 力、压强、浮力与机械能 → 内能、电路与能源",
   "semesters": [
     {
       "semester_id": "sem_3",
@@ -35,12 +35,12 @@
     {
       "semester_id": "sem_5",
       "order": 5,
-      "name_zh": "九年级上册"
+      "name_zh": "九年级上学期"
     },
     {
       "semester_id": "sem_6",
       "order": 6,
-      "name_zh": "九年级下册"
+      "name_zh": "九年级下学期"
     }
   ],
   "units": [
@@ -62,14 +62,15 @@
       "prereq_units": [],
       "successor_units": [
         "j_phys.u02",
-        "j_phys.u06",
-        "j_phys.u08"
+        "j_phys.u04",
+        "j_phys.u05",
+        "j_phys.u06"
       ],
       "core_problem_models_zh": [
         "① 磨损刻度尺与停表读数",
         "② 参照物双向互判与风向旗帜模型",
-        "③ $\\text{km/h}\\leftrightarrow\\text{m/s}$ 单位锁",
-        "④ $s$-$t$/$v$-$t$ 图像面积斜率转化",
+        "③ 速度单位 km/h 与 m/s 的换算",
+        "④ 比较路程图的斜率与速度图的有向面积，区分路程与位移（拓展）",
         "⑤ 分段路程/时间平均速度",
         "⑥ 列车过桥与相遇追及建模。"
       ],
@@ -137,19 +138,19 @@
         },
         {
           "topic_id": "j_phys.u01.t03",
-          "title_zh": "速度的定义与单位换算锁",
+          "title_zh": "速度的定义与单位换算",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u01.t04",
-          "title_zh": "匀速直线运动与 $s$-$t$、$v$-$t$ 图像",
+          "title_zh": "位置、路程与速度图像的读法（拓展）",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u01.t05",
-          "title_zh": "变速运动与全程平均速度测算",
+          "title_zh": "变速运动的全程平均速度",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -161,13 +162,13 @@
         },
         {
           "topic_id": "j_phys.u01.t07",
-          "title_zh": "列车过桥、钻隧道与安全通行建模",
+          "title_zh": "列车过桥与通过隧道（拓展）",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "j_phys.u01.t08",
-          "title_zh": "相遇、追及与多过程运动综合",
+          "title_zh": "分段运动中的相遇和追及（拓展）",
           "est_minutes": 20,
           "tier": "C"
         }
@@ -214,7 +215,7 @@
         {
           "topic_id": "j_phys.u01.t03",
           "unit_id": "j_phys.u01",
-          "title_zh": "速度的定义与单位换算锁",
+          "title_zh": "速度的定义与单位换算",
           "textbook_section": "八上 §1.3",
           "est_minutes": 22,
           "tier": "A",
@@ -231,7 +232,7 @@
         {
           "topic_id": "j_phys.u01.t04",
           "unit_id": "j_phys.u01",
-          "title_zh": "匀速直线运动与 $s$-$t$、$v$-$t$ 图像",
+          "title_zh": "位置、路程与速度图像的读法（拓展）",
           "textbook_section": "八上 §1.3",
           "est_minutes": 24,
           "tier": "A",
@@ -246,7 +247,7 @@
         {
           "topic_id": "j_phys.u01.t05",
           "unit_id": "j_phys.u01",
-          "title_zh": "变速运动与全程平均速度测算",
+          "title_zh": "变速运动的全程平均速度",
           "textbook_section": "八上 §1.3",
           "est_minutes": 24,
           "tier": "A",
@@ -281,7 +282,7 @@
         {
           "topic_id": "j_phys.u01.t07",
           "unit_id": "j_phys.u01",
-          "title_zh": "列车过桥、钻隧道与安全通行建模",
+          "title_zh": "列车过桥与通过隧道（拓展）",
           "textbook_section": "八上 §1.3 拓展",
           "est_minutes": 22,
           "tier": "B",
@@ -296,7 +297,7 @@
         {
           "topic_id": "j_phys.u01.t08",
           "unit_id": "j_phys.u01",
-          "title_zh": "相遇、追及与多过程运动综合",
+          "title_zh": "分段运动中的相遇和追及（拓展）",
           "textbook_section": "八上 Ch.1 综合",
           "est_minutes": 20,
           "tier": "C",
@@ -319,10 +320,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 2,
-      "name_zh": "声现象与波动启蒙",
+      "name_zh": "声现象与声音的传播",
       "core_literacy_goals_zh": [
         "认识声音由振动产生且需介质传播",
-        "区分音调、响度、音色的物理决定因素与示波器波形表征",
+        "从频率、振幅、波形和接收条件讨论音调、响度和音色",
         "理解次/超声波应用与噪声控制三途径。"
       ],
       "prereq_units": [
@@ -400,13 +401,13 @@
         },
         {
           "topic_id": "j_phys.u02.t04",
-          "title_zh": "声的利用（信息 vs 能量）与超声波/次声波",
+          "title_zh": "声传递信息和能量、超声与次声",
           "est_minutes": 18,
           "tier": "B"
         },
         {
           "topic_id": "j_phys.u02.t05",
-          "title_zh": "回声定位、回声测距与多介质传声差",
+          "title_zh": "回声测距与不同介质中的传播时间",
           "est_minutes": 22,
           "tier": "A"
         },
@@ -477,7 +478,7 @@
         {
           "topic_id": "j_phys.u02.t04",
           "unit_id": "j_phys.u02",
-          "title_zh": "声的利用（信息 vs 能量）与超声波/次声波",
+          "title_zh": "声传递信息和能量、超声与次声",
           "textbook_section": "八上 §2.3",
           "est_minutes": 18,
           "tier": "B",
@@ -492,7 +493,7 @@
         {
           "topic_id": "j_phys.u02.t05",
           "unit_id": "j_phys.u02",
-          "title_zh": "回声定位、回声测距与多介质传声差",
+          "title_zh": "回声测距与不同介质中的传播时间",
           "textbook_section": "八上 §2.1, §2.3",
           "est_minutes": 22,
           "tier": "A",
@@ -537,15 +538,14 @@
         "辨析六种物态变化及吸放热方向",
         "读懂晶体/非晶体熔凝曲线与水沸腾温度-时间曲线。"
       ],
-      "prereq_units": [
-        "j_phys.u09"
-      ],
+      "prereq_units": [],
       "successor_units": [
+        "j_phys.u05",
         "j_phys.u09"
       ],
       "core_problem_models_zh": [
         "① 零下/不准确温度计比例修正",
-        "② 晶体 vs 非晶体熔凝图像与固液共存态",
+        "② 对比晶体和非晶体的熔化曲线，分析晶体固液共存的条件",
         "③ 影响蒸发快慢三因素",
         "④ 水沸腾气泡与气压-沸点关系",
         "⑤ 霜露雾凇/碘锤/干冰“白气”辨析",
@@ -632,13 +632,13 @@
         },
         {
           "topic_id": "j_phys.u03.t06",
-          "title_zh": "液化放热、“白气”本质与液化两途径",
+          "title_zh": "液化放热与白气的形成",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u03.t07",
-          "title_zh": "升华、凝华与六种物态变化循环网",
+          "title_zh": "升华、凝华与物态变化",
           "est_minutes": 23,
           "tier": "A"
         },
@@ -745,7 +745,7 @@
         {
           "topic_id": "j_phys.u03.t06",
           "unit_id": "j_phys.u03",
-          "title_zh": "液化放热、“白气”本质与液化两途径",
+          "title_zh": "液化放热与白气的形成",
           "textbook_section": "八上 §3.3",
           "est_minutes": 22,
           "tier": "A",
@@ -762,7 +762,7 @@
         {
           "topic_id": "j_phys.u03.t07",
           "unit_id": "j_phys.u03",
-          "title_zh": "升华、凝华与六种物态变化循环网",
+          "title_zh": "升华、凝华与物态变化",
           "textbook_section": "八上 §3.4",
           "est_minutes": 23,
           "tier": "A",
@@ -804,10 +804,13 @@
       "order": 4,
       "name_zh": "光现象与凸透镜成像",
       "core_literacy_goals_zh": [
-        "掌握光在同种均匀介质中沿直线传播、反射定律、平面镜对称成像、折射定性规律与色散",
-        "精通凸透镜成像全区间规律、动态调节与近/远视矫正。"
+        "用光线表示光在同种均匀透明介质中的传播，结合反射、折射和色散解释现象",
+        "探究凸透镜成像条件，说明近视、远视的矫正原理。"
       ],
-      "prereq_units": [],
+      "prereq_units": [
+        "j_phys.u01",
+        "j_phys.u02"
+      ],
       "successor_units": [],
       "core_problem_models_zh": [
         "① 小孔成像实像与日食月食",
@@ -900,7 +903,7 @@
         },
         {
           "topic_id": "j_phys.u04.t03",
-          "title_zh": "光的反射规范作图与镜面旋转角计算",
+          "title_zh": "反射光路作图与镜面转动",
           "est_minutes": 22,
           "tier": "B"
         },
@@ -912,7 +915,7 @@
         },
         {
           "topic_id": "j_phys.u04.t05",
-          "title_zh": "光的折射规律、视深虚像与光路作图",
+          "title_zh": "折射光路和水中物体的视深",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -924,7 +927,7 @@
         },
         {
           "topic_id": "j_phys.u04.t07",
-          "title_zh": "凸/凹透镜对光的作用与三条特殊光线作图",
+          "title_zh": "凸透镜与凹透镜的作用和光路",
           "est_minutes": 22,
           "tier": "A"
         },
@@ -936,19 +939,19 @@
         },
         {
           "topic_id": "j_phys.u04.t09",
-          "title_zh": "照相机、投影仪、放大镜与凸透镜焦距反推",
+          "title_zh": "成像装置和焦距的估计",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u04.t10",
-          "title_zh": "凸透镜动态调节、半镜遮挡与物像移动速度",
+          "title_zh": "物距变化、光屏调节与半镜遮挡（拓展）",
           "est_minutes": 24,
           "tier": "B"
         },
         {
           "topic_id": "j_phys.u04.t11",
-          "title_zh": "眼睛成像机制与近视/远视透镜矫正",
+          "title_zh": "眼睛成像及近视、远视的矫正",
           "est_minutes": 22,
           "tier": "A"
         },
@@ -1001,7 +1004,7 @@
         {
           "topic_id": "j_phys.u04.t03",
           "unit_id": "j_phys.u04",
-          "title_zh": "光的反射规范作图与镜面旋转角计算",
+          "title_zh": "反射光路作图与镜面转动",
           "textbook_section": "八上 §4.2",
           "est_minutes": 22,
           "tier": "B",
@@ -1036,7 +1039,7 @@
         {
           "topic_id": "j_phys.u04.t05",
           "unit_id": "j_phys.u04",
-          "title_zh": "光的折射规律、视深虚像与光路作图",
+          "title_zh": "折射光路和水中物体的视深",
           "textbook_section": "八上 §4.4",
           "est_minutes": 24,
           "tier": "A",
@@ -1068,7 +1071,7 @@
         {
           "topic_id": "j_phys.u04.t07",
           "unit_id": "j_phys.u04",
-          "title_zh": "凸/凹透镜对光的作用与三条特殊光线作图",
+          "title_zh": "凸透镜与凹透镜的作用和光路",
           "textbook_section": "八上 §5.1",
           "est_minutes": 22,
           "tier": "A",
@@ -1101,7 +1104,7 @@
         {
           "topic_id": "j_phys.u04.t09",
           "unit_id": "j_phys.u04",
-          "title_zh": "照相机、投影仪、放大镜与凸透镜焦距反推",
+          "title_zh": "成像装置和焦距的估计",
           "textbook_section": "八上 §5.2–5.3",
           "est_minutes": 24,
           "tier": "A",
@@ -1118,7 +1121,7 @@
         {
           "topic_id": "j_phys.u04.t10",
           "unit_id": "j_phys.u04",
-          "title_zh": "凸透镜动态调节、半镜遮挡与物像移动速度",
+          "title_zh": "物距变化、光屏调节与半镜遮挡（拓展）",
           "textbook_section": "八上 §5.3 深化",
           "est_minutes": 24,
           "tier": "B",
@@ -1133,7 +1136,7 @@
         {
           "topic_id": "j_phys.u04.t11",
           "unit_id": "j_phys.u04",
-          "title_zh": "眼睛成像机制与近视/远视透镜矫正",
+          "title_zh": "眼睛成像及近视、远视的矫正",
           "textbook_section": "八上 §5.4",
           "est_minutes": 22,
           "tier": "A",
@@ -1173,7 +1176,7 @@
       "order": 5,
       "name_zh": "质量、密度与物质测量",
       "core_literacy_goals_zh": [
-        "理解质量是物体属性、密度是物质特性",
+        "理解质量是物体的属性，能在温度、状态等条件相同时用密度比较材料",
         "熟练操作托盘天平与量筒测量固液密度",
         "掌握 $m$-$V$ 图像与空心、合金、瓶装等体积/等质量比例问题。"
       ],
@@ -1243,7 +1246,7 @@
       "lesson_splits": [
         {
           "topic_id": "j_phys.u05.t01",
-          "title_zh": "质量的属性本质、单位换算与量级估测",
+          "title_zh": "质量及其单位与估测",
           "est_minutes": 20,
           "tier": "A"
         },
@@ -1255,13 +1258,13 @@
         },
         {
           "topic_id": "j_phys.u05.t03",
-          "title_zh": "密度的物理本质、公式与单位换算锁",
+          "title_zh": "密度的定义、计算和单位换算",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u05.t04",
-          "title_zh": "$m$-$V$ 图像分析与等质量/等体积比例法",
+          "title_zh": "由质量与体积图像比较密度",
           "est_minutes": 22,
           "tier": "A"
         },
@@ -1273,19 +1276,19 @@
         },
         {
           "topic_id": "j_phys.u05.t06",
-          "title_zh": "实验测量液体密度与特殊替代测量法",
+          "title_zh": "液体密度实验与替代测量",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u05.t07",
-          "title_zh": "密度应用：空心球判别、合金混合与冰水互变",
+          "title_zh": "空心物体、混合物和冰水互变（拓展）",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "j_phys.u05.t08",
-          "title_zh": "密度与温度（水 $4^\\circ\\text{C}$ 反常膨胀）及瓶装液体综合",
+          "title_zh": "温度、状态与密度变化",
           "est_minutes": 20,
           "tier": "B"
         }
@@ -1299,7 +1302,7 @@
         {
           "topic_id": "j_phys.u05.t01",
           "unit_id": "j_phys.u05",
-          "title_zh": "质量的属性本质、单位换算与量级估测",
+          "title_zh": "质量及其单位与估测",
           "textbook_section": "八上 §6.1",
           "est_minutes": 20,
           "tier": "A",
@@ -1334,7 +1337,7 @@
         {
           "topic_id": "j_phys.u05.t03",
           "unit_id": "j_phys.u05",
-          "title_zh": "密度的物理本质、公式与单位换算锁",
+          "title_zh": "密度的定义、计算和单位换算",
           "textbook_section": "八上 §6.2",
           "est_minutes": 24,
           "tier": "A",
@@ -1351,7 +1354,7 @@
         {
           "topic_id": "j_phys.u05.t04",
           "unit_id": "j_phys.u05",
-          "title_zh": "$m$-$V$ 图像分析与等质量/等体积比例法",
+          "title_zh": "由质量与体积图像比较密度",
           "textbook_section": "八上 §6.2",
           "est_minutes": 22,
           "tier": "A",
@@ -1384,7 +1387,7 @@
         {
           "topic_id": "j_phys.u05.t06",
           "unit_id": "j_phys.u05",
-          "title_zh": "实验测量液体密度与特殊替代测量法",
+          "title_zh": "液体密度实验与替代测量",
           "textbook_section": "八上 §6.3",
           "est_minutes": 24,
           "tier": "A",
@@ -1399,7 +1402,7 @@
         {
           "topic_id": "j_phys.u05.t07",
           "unit_id": "j_phys.u05",
-          "title_zh": "密度应用：空心球判别、合金混合与冰水互变",
+          "title_zh": "空心物体、混合物和冰水互变（拓展）",
           "textbook_section": "八上 §6.4",
           "est_minutes": 22,
           "tier": "B",
@@ -1414,7 +1417,7 @@
         {
           "topic_id": "j_phys.u05.t08",
           "unit_id": "j_phys.u05",
-          "title_zh": "密度与温度（水 $4^\\circ\\text{C}$ 反常膨胀）及瓶装液体综合",
+          "title_zh": "温度、状态与密度变化",
           "textbook_section": "八上 §6.4 深化",
           "est_minutes": 20,
           "tier": "B",
@@ -1455,8 +1458,8 @@
         "① 力的示意图与相互作用力辨析",
         "② 弹簧伸长量与测力计两端受力读数",
         "③ 重力竖直向下（含斜面）与 $G=mg$",
-        "④ 伽利略斜面理想实验与惯性解释三段论",
-        "⑤ 二力平衡 vs 相互作用力",
+        "④ 根据伽利略斜面实验推理，解释物体保持原运动状态的原因",
+        "⑤ 用研究对象区分平衡力与相互作用力",
         "⑥ 推箱/爬杆/传送带静动摩擦力方向与大小",
         "⑦ 叠块整体隔离初步与 $F$-$t$/$v$-$t$ 联动判摩擦。"
       ],
@@ -1530,7 +1533,7 @@
         },
         {
           "topic_id": "j_phys.u06.t02",
-          "title_zh": "力的三要素与规范受力示意图（FBD 启蒙）",
+          "title_zh": "力的三要素与示意图",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -1542,7 +1545,7 @@
         },
         {
           "topic_id": "j_phys.u06.t04",
-          "title_zh": "重力 $G=mg$、方向竖直向下与重心",
+          "title_zh": "重力的大小、方向和作用点",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -1554,13 +1557,13 @@
         },
         {
           "topic_id": "j_phys.u06.t06",
-          "title_zh": "惯性本质、前概念纠偏与三段论解释",
+          "title_zh": "用惯性解释运动现象",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u06.t07",
-          "title_zh": "二力平衡条件与相互作用力精准区分",
+          "title_zh": "二力平衡与相互作用力的区别",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -1584,7 +1587,7 @@
         },
         {
           "topic_id": "j_phys.u06.t11",
-          "title_zh": "多物体叠块摩擦与 $F$-$t$/$v$-$t$ 图像综合",
+          "title_zh": "从运动过程判断摩擦力（拓展）",
           "est_minutes": 25,
           "tier": "C"
         }
@@ -1615,7 +1618,7 @@
         {
           "topic_id": "j_phys.u06.t02",
           "unit_id": "j_phys.u06",
-          "title_zh": "力的三要素与规范受力示意图（FBD 启蒙）",
+          "title_zh": "力的三要素与示意图",
           "textbook_section": "八下 §7.1",
           "est_minutes": 24,
           "tier": "A",
@@ -1650,7 +1653,7 @@
         {
           "topic_id": "j_phys.u06.t04",
           "unit_id": "j_phys.u06",
-          "title_zh": "重力 $G=mg$、方向竖直向下与重心",
+          "title_zh": "重力的大小、方向和作用点",
           "textbook_section": "八下 §7.3",
           "est_minutes": 24,
           "tier": "A",
@@ -1684,7 +1687,7 @@
         {
           "topic_id": "j_phys.u06.t06",
           "unit_id": "j_phys.u06",
-          "title_zh": "惯性本质、前概念纠偏与三段论解释",
+          "title_zh": "用惯性解释运动现象",
           "textbook_section": "八下 §8.1",
           "est_minutes": 24,
           "tier": "A",
@@ -1701,7 +1704,7 @@
         {
           "topic_id": "j_phys.u06.t07",
           "unit_id": "j_phys.u06",
-          "title_zh": "二力平衡条件与相互作用力精准区分",
+          "title_zh": "二力平衡与相互作用力的区别",
           "textbook_section": "八下 §8.2",
           "est_minutes": 25,
           "tier": "A",
@@ -1768,7 +1771,7 @@
         {
           "topic_id": "j_phys.u06.t11",
           "unit_id": "j_phys.u06",
-          "title_zh": "多物体叠块摩擦与 $F$-$t$/$v$-$t$ 图像综合",
+          "title_zh": "从运动过程判断摩擦力（拓展）",
           "textbook_section": "八下 Ch.7–8 综合",
           "est_minutes": 25,
           "tier": "C",
@@ -1794,8 +1797,8 @@
       "order": 7,
       "name_zh": "压强与浮力",
       "core_literacy_goals_zh": [
-        "精通固体压强 $p=F/S$ 与柱体 $p=\\rho gh$、液体压强自由液面深度本质、连通器、大气压强与流体压强流速关系",
-        "精通称重法/压力差法/阿基米德原理/平衡法四法求浮力与浮沉应用。"
+        "用垂直于受力面的压力和受力面积求平均压强。区分静止均匀液体因深度增加的压强 $\\rho gh$ 与均匀直柱体正放在水平面上仅由自重产生的压强",
+        "从受力、排液量和沉浮状态求浮力，解释连通器、大气压与流动压强差的应用。"
       ],
       "prereq_units": [
         "j_phys.u05",
@@ -1806,10 +1809,10 @@
       ],
       "core_problem_models_zh": [
         "① 有效接触面积叠放与柱体横/竖切割",
-        "② 自由液面深度 $h$ 与三类容器（柱/广口/缩口）$F_\\text{底}$ vs $G_\\text{液}$",
+        "② 同种静止液体的深度与底部压强，比较不同容器底部受到的压力和液体重力",
         "③ U 形管压强计探究",
         "④ 连通器船闸与托里拆利大气压",
-        "⑤ 伯努利机翼/吸管/地铁安全线",
+        "⑤ 吸管中的静压差、流动中的压强差和机翼对气流的作用",
         "⑥ 称重法与压力差法",
         "⑦ 阿基米德溢水杯与 $V_\\text{排}$ 判定",
         "⑧ 浮沉条件、密度计/潜水艇/轮船",
@@ -1902,13 +1905,13 @@
         },
         {
           "topic_id": "j_phys.u07.t02",
-          "title_zh": "柱体压强 $p=\\rho gh$、切割叠放与比例计算",
+          "title_zh": "直柱体自重产生的压强与叠放问题",
           "est_minutes": 25,
           "tier": "B"
         },
         {
           "topic_id": "j_phys.u07.t03",
-          "title_zh": "液体压强 $p=\\rho gh$、自由液面深度与容器形状",
+          "title_zh": "液体压强与深度、密度的关系",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -1920,7 +1923,7 @@
         },
         {
           "topic_id": "j_phys.u07.t05",
-          "title_zh": "连通器原理、船闸与液柱平衡（归位液体压强后）",
+          "title_zh": "连通器、船闸与液柱平衡",
           "est_minutes": 25,
           "tier": "B"
         },
@@ -1932,7 +1935,7 @@
         },
         {
           "topic_id": "j_phys.u07.t07",
-          "title_zh": "流体压强与流速关系（伯努利定性模型 · 补齐）",
+          "title_zh": "流速、压强差与升力",
           "est_minutes": 25,
           "tier": "B"
         },
@@ -1944,7 +1947,7 @@
         },
         {
           "topic_id": "j_phys.u07.t09",
-          "title_zh": "阿基米德原理与 $V_\\text{排}$ 精准判定",
+          "title_zh": "阿基米德原理与排开液体的体积",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -1962,7 +1965,7 @@
         },
         {
           "topic_id": "j_phys.u07.t12",
-          "title_zh": "压强浮力综合：冰块融化、放入捞出与液面变化",
+          "title_zh": "液面变化、压强与受力分析（拓展）",
           "est_minutes": 25,
           "tier": "C"
         },
@@ -1999,7 +2002,7 @@
         {
           "topic_id": "j_phys.u07.t02",
           "unit_id": "j_phys.u07",
-          "title_zh": "柱体压强 $p=\\rho gh$、切割叠放与比例计算",
+          "title_zh": "直柱体自重产生的压强与叠放问题",
           "textbook_section": "八下 §9.1 深化",
           "est_minutes": 25,
           "tier": "B",
@@ -2016,7 +2019,7 @@
         {
           "topic_id": "j_phys.u07.t03",
           "unit_id": "j_phys.u07",
-          "title_zh": "液体压强 $p=\\rho gh$、自由液面深度与容器形状",
+          "title_zh": "液体压强与深度、密度的关系",
           "textbook_section": "八下 §9.2",
           "est_minutes": 25,
           "tier": "A",
@@ -2051,7 +2054,7 @@
         {
           "topic_id": "j_phys.u07.t05",
           "unit_id": "j_phys.u07",
-          "title_zh": "连通器原理、船闸与液柱平衡（归位液体压强后）",
+          "title_zh": "连通器、船闸与液柱平衡",
           "textbook_section": "八下 §9.2",
           "est_minutes": 25,
           "tier": "B",
@@ -2086,7 +2089,7 @@
         {
           "topic_id": "j_phys.u07.t07",
           "unit_id": "j_phys.u07",
-          "title_zh": "流体压强与流速关系（伯努利定性模型 · 补齐）",
+          "title_zh": "流速、压强差与升力",
           "textbook_section": "八下 §9.5(2024) / §9.4(2012)",
           "est_minutes": 25,
           "tier": "B",
@@ -2119,7 +2122,7 @@
         {
           "topic_id": "j_phys.u07.t09",
           "unit_id": "j_phys.u07",
-          "title_zh": "阿基米德原理与 $V_\\text{排}$ 精准判定",
+          "title_zh": "阿基米德原理与排开液体的体积",
           "textbook_section": "八下 §10.2",
           "est_minutes": 25,
           "tier": "A",
@@ -2171,8 +2174,8 @@
         {
           "topic_id": "j_phys.u07.t12",
           "unit_id": "j_phys.u07",
-          "title_zh": "压强浮力综合：冰块融化、放入捞出与液面变化",
-          "textbook_section": "八下 Ch.9–10 压轴",
+          "title_zh": "液面变化、压强与受力分析（拓展）",
+          "textbook_section": "八下 Ch.9–10 综合应用",
           "est_minutes": 25,
           "tier": "C",
           "kaoyan_tracks": [],
@@ -2216,8 +2219,8 @@
       "order": 8,
       "name_zh": "功、功率、机械能与简单机械",
       "core_literacy_goals_zh": [
-        "掌握做功两要素、功率 $P=W/t=Fv$",
-        "补齐现仓缺失的动能/重力势能/弹性势能及机械能转化守恒",
+        "辨认做功的必要条件，用 $P=W/t$ 求一段时间内的平均功率",
+        "区分动能、重力势能和弹性势能，说明机械能守恒的条件",
         "掌握杠杆垂直力臂作图、杠杆平衡与动态最小力、定/动滑轮与滑轮组绕线、机械效率计算与提升策略。"
       ],
       "prereq_units": [
@@ -2228,10 +2231,10 @@
         "j_phys.u09"
       ],
       "core_problem_models_zh": [
-        "① 三类不做功判别与 $W=Fs$",
-        "② $P=W/t=Fv$ 爬楼与汽车爬坡换挡",
+        "① 比较三种不做功的情形和恒力沿位移方向做功 $W=Fs$",
+        "② 平均功率与匀速直线运动时沿运动方向的恒力功率 $P=Fv$",
         "③ 动能/势能影响因素与变质量情境（洒水车/热气球）",
-        "④ 单摆/蹦极/卫星机械能转化与摩擦耗散",
+        "④ 单摆的机械能转化，区分理想过程与摩擦耗散",
         "⑤ 杠杆五要素、垂直力臂与最小动力作图",
         "⑥ 杠杆动态转动平衡与杆秤刻度原理",
         "⑦ 竖直/水平滑轮组绕线与机械效率",
@@ -2301,25 +2304,25 @@
       "lesson_splits": [
         {
           "topic_id": "j_phys.u08.t01",
-          "title_zh": "功的物理定义、三类不做功与 $W=Fs$ 计算",
+          "title_zh": "做功的两个条件与功的计算",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u08.t02",
-          "title_zh": "功率 $P=W/t=Fv$ 物理意义与变式应用",
+          "title_zh": "功率与做功快慢",
           "est_minutes": 25,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u08.t03",
-          "title_zh": "动能、重力势能与弹性势能影响因素（补齐）",
+          "title_zh": "动能、重力势能和弹性势能的影响因素",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u08.t04",
-          "title_zh": "机械能及其转化与守恒/摩擦耗散（补齐）",
+          "title_zh": "机械能转化、守恒和摩擦耗散",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -2331,7 +2334,7 @@
         },
         {
           "topic_id": "j_phys.u08.t06",
-          "title_zh": "杠杆最小动力作图与动态转动平衡分析",
+          "title_zh": "杠杆转动与最小动力（拓展）",
           "est_minutes": 25,
           "tier": "B"
         },
@@ -2361,7 +2364,7 @@
         },
         {
           "topic_id": "j_phys.u08.t11",
-          "title_zh": "斜面/杠杆效率与滑轮组+浮力综合压轴",
+          "title_zh": "斜面、杠杆与滑轮组的机械效率（拓展）",
           "est_minutes": 23,
           "tier": "B"
         }
@@ -2375,7 +2378,7 @@
         {
           "topic_id": "j_phys.u08.t01",
           "unit_id": "j_phys.u08",
-          "title_zh": "功的物理定义、三类不做功与 $W=Fs$ 计算",
+          "title_zh": "做功的两个条件与功的计算",
           "textbook_section": "八下 §11.1",
           "est_minutes": 24,
           "tier": "A",
@@ -2392,7 +2395,7 @@
         {
           "topic_id": "j_phys.u08.t02",
           "unit_id": "j_phys.u08",
-          "title_zh": "功率 $P=W/t=Fv$ 物理意义与变式应用",
+          "title_zh": "功率与做功快慢",
           "textbook_section": "八下 §11.2",
           "est_minutes": 25,
           "tier": "A",
@@ -2409,7 +2412,7 @@
         {
           "topic_id": "j_phys.u08.t03",
           "unit_id": "j_phys.u08",
-          "title_zh": "动能、重力势能与弹性势能影响因素（补齐）",
+          "title_zh": "动能、重力势能和弹性势能的影响因素",
           "textbook_section": "八下 §11.3",
           "est_minutes": 24,
           "tier": "A",
@@ -2424,7 +2427,7 @@
         {
           "topic_id": "j_phys.u08.t04",
           "unit_id": "j_phys.u08",
-          "title_zh": "机械能及其转化与守恒/摩擦耗散（补齐）",
+          "title_zh": "机械能转化、守恒和摩擦耗散",
           "textbook_section": "八下 §11.4",
           "est_minutes": 25,
           "tier": "A",
@@ -2456,7 +2459,7 @@
         {
           "topic_id": "j_phys.u08.t06",
           "unit_id": "j_phys.u08",
-          "title_zh": "杠杆最小动力作图与动态转动平衡分析",
+          "title_zh": "杠杆转动与最小动力（拓展）",
           "textbook_section": "八下 §12.1 深化",
           "est_minutes": 25,
           "tier": "B",
@@ -2544,7 +2547,7 @@
         {
           "topic_id": "j_phys.u08.t11",
           "unit_id": "j_phys.u08",
-          "title_zh": "斜面/杠杆效率与滑轮组+浮力综合压轴",
+          "title_zh": "斜面、杠杆与滑轮组的机械效率（拓展）",
           "textbook_section": "八下 §12.4 深化(2024) / §12.3 深化(2012)",
           "est_minutes": 23,
           "tier": "B",
@@ -2569,10 +2572,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 9,
-      "name_zh": "内能、比热容与热机（从八上归位九年级）",
+      "name_zh": "内能、比热容与热机",
       "core_literacy_goals_zh": [
         "从微观分子动理论理解内能及做功/热传递两改变途径",
-        "深入理解比热容物质特性并熟练完成 $Q=cm\\Delta t$ 与热平衡计算",
+        "定比热且无物态变化时用 $Q=cm\\Delta t$ 计算热量，说明热平衡时的能量去向",
         "掌握热值、四冲程内燃机工作原理、热机效率与能量守恒定律。"
       ],
       "prereq_units": [
@@ -2584,12 +2587,12 @@
       ],
       "core_problem_models_zh": [
         "① 扩散现象与分子间引斥力",
-        "② 温度/内能/热量辩证辨析与两途径等效",
-        "③ 比较不同物质吸热能力（控制质量与相同热源加热时间转换法）",
-        "④ $Q=cm\\Delta t$ 温差计算、1 atm 水温 $100^\\circ\\text{C}$ 截断与图像求比热容比",
-        "⑤ 热平衡方程",
-        "⑥ 四冲程气门活塞判读与转速 2:1 换算",
-        "⑦ 热值 $Q=mq/Vq$ 与热机效率计算。"
+        "② 区分状态量与传递的能量，比较做功和热传递对于内能的影响",
+        "③ 质量和物态相同，以同功率加热相同时间，比较温升并估计散热影响",
+        "④ 识别常压下纯水沸腾的平台和水完全汽化后的过程，分段解释温度曲线",
+        "⑤ 在无热损失、无相变时比较吸热与放热（拓展）",
+        "⑥ 根据气门和活塞判读冲程，单缸四冲程热机每两转完成一个循环",
+        "⑦ 完全燃烧，按质量热值用 $Q=mq$，按体积热值用 $Q=Vq_V$。计算热机效率"
       ],
       "misconception_alerts": [
         "jp_molecular_macro_diffusion_err",
@@ -2651,7 +2654,7 @@
         },
         {
           "topic_id": "j_phys.u09.t02",
-          "title_zh": "内能、温度与热量辩证关系及改变内能两途径",
+          "title_zh": "内能、温度和热量，改变内能的两种途径",
           "est_minutes": 22,
           "tier": "A"
         },
@@ -2663,13 +2666,13 @@
         },
         {
           "topic_id": "j_phys.u09.t04",
-          "title_zh": "热量公式 $Q=cm\\Delta t$、沸点截断与比热容图像",
+          "title_zh": "用比热容计算温度变化与热量",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u09.t05",
-          "title_zh": "热平衡方程与多物质混合末温计算",
+          "title_zh": "无热损失时混合后的温度（拓展）",
           "est_minutes": 22,
           "tier": "B"
         },
@@ -2681,7 +2684,7 @@
         },
         {
           "topic_id": "j_phys.u09.t07",
-          "title_zh": "燃料热值 $Q=mq/Vq$ 与热机效率计算",
+          "title_zh": "热值和热机效率",
           "est_minutes": 22,
           "tier": "A"
         },
@@ -2718,7 +2721,7 @@
         {
           "topic_id": "j_phys.u09.t02",
           "unit_id": "j_phys.u09",
-          "title_zh": "内能、温度与热量辩证关系及改变内能两途径",
+          "title_zh": "内能、温度和热量，改变内能的两种途径",
           "textbook_section": "九全 §13.3(2024)/§13.2",
           "est_minutes": 22,
           "tier": "A",
@@ -2753,7 +2756,7 @@
         {
           "topic_id": "j_phys.u09.t04",
           "unit_id": "j_phys.u09",
-          "title_zh": "热量公式 $Q=cm\\Delta t$、沸点截断与比热容图像",
+          "title_zh": "用比热容计算温度变化与热量",
           "textbook_section": "九全 §13.1(2024)/§13.3",
           "est_minutes": 24,
           "tier": "A",
@@ -2770,7 +2773,7 @@
         {
           "topic_id": "j_phys.u09.t05",
           "unit_id": "j_phys.u09",
-          "title_zh": "热平衡方程与多物质混合末温计算",
+          "title_zh": "无热损失时混合后的温度（拓展）",
           "textbook_section": "九全 Ch.13 深化",
           "est_minutes": 22,
           "tier": "B",
@@ -2802,7 +2805,7 @@
         {
           "topic_id": "j_phys.u09.t07",
           "unit_id": "j_phys.u09",
-          "title_zh": "燃料热值 $Q=mq/Vq$ 与热机效率计算",
+          "title_zh": "热值和热机效率",
           "textbook_section": "九全 §14.3(2024)/§14.2",
           "est_minutes": 22,
           "tier": "A",
@@ -2843,10 +2846,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 10,
-      "name_zh": "电路、电压电阻与欧姆定律（中考电学基石与重灾区之一）",
+      "name_zh": "电路、电压电阻与欧姆定律",
       "core_literacy_goals_zh": [
         "理解电荷转移与电流方向规定",
-        "精通串并联识别、电流表/电压表规范操作与串并联电流电压规律",
+        "根据接线节点判断串并联，选择合适电表量程，用测量数据检验电流与电压关系",
         "理解电阻影响因素与滑动变阻器",
         "掌握探究欧姆定律、欧姆定律同一性计算、伏安法测电阻、动态电路与电路故障诊断。"
       ],
@@ -2857,11 +2860,11 @@
       ],
       "core_problem_models_zh": [
         "① 验电器与电子转移方向",
-        "② 去表法/节点法串并联识别与开关设计",
-        "③ 电表双量程 5 倍读数与选表",
+        "② 先标记节点和开关状态，再用理想电表近似分析串并联",
+        "③ 读取量程与分度值，比较同一指针位置在不同量程的示数",
         "④ 串并联 $I, U$ 规律与换不同规格灯泡实验",
         "⑤ 影响电阻因素与滑动变阻器“一上一下”",
-        "⑥ 探究 $I$-$U$-$R$ 控制变量与滑变“换大调大”门槛",
+        "⑥ 分别控制电阻与电压，换用定值电阻后调滑片恢复目标电压",
         "⑦ 串并联欧姆计算与分压分流比",
         "⑧ 伏安法与单表缺表（安阻/伏阻）测电阻",
         "⑨ 动态电路（滑片/开关/敏电阻）变化与安全极值范围",
@@ -2950,7 +2953,7 @@
         },
         {
           "topic_id": "j_phys.u10.t02",
-          "title_zh": "串并联电路识别（去表法/节点法）与开关设计",
+          "title_zh": "从接线节点判断串、并联与开关作用",
           "est_minutes": 23,
           "tier": "A"
         },
@@ -2998,7 +3001,7 @@
         },
         {
           "topic_id": "j_phys.u10.t10",
-          "title_zh": "欧姆定律同一性、串并联等效电阻与分压分流",
+          "title_zh": "欧姆定律的适用条件和串、并联应用",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -3010,7 +3013,7 @@
         },
         {
           "topic_id": "j_phys.u10.t12",
-          "title_zh": "动态电路分析（滑片/开关/敏电阻）与安全极值",
+          "title_zh": "动态电路与电表量程限制（拓展）",
           "est_minutes": 23,
           "tier": "A"
         },
@@ -3047,7 +3050,7 @@
         {
           "topic_id": "j_phys.u10.t02",
           "unit_id": "j_phys.u10",
-          "title_zh": "串并联电路识别（去表法/节点法）与开关设计",
+          "title_zh": "从接线节点判断串、并联与开关作用",
           "textbook_section": "九全 §15.3",
           "est_minutes": 23,
           "tier": "A",
@@ -3180,7 +3183,7 @@
         {
           "topic_id": "j_phys.u10.t10",
           "unit_id": "j_phys.u10",
-          "title_zh": "欧姆定律同一性、串并联等效电阻与分压分流",
+          "title_zh": "欧姆定律的适用条件和串、并联应用",
           "textbook_section": "九全 §17.2, §17.4",
           "est_minutes": 25,
           "tier": "A",
@@ -3216,7 +3219,7 @@
         {
           "topic_id": "j_phys.u10.t12",
           "unit_id": "j_phys.u10",
-          "title_zh": "动态电路分析（滑片/开关/敏电阻）与安全极值",
+          "title_zh": "动态电路与电表量程限制（拓展）",
           "textbook_section": "九全 §17.4(2024/2012 均保留)",
           "est_minutes": 23,
           "tier": "A",
@@ -3258,12 +3261,12 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 11,
-      "name_zh": "电功、电功率、焦耳定律与生活用电（中考电学压轴区）",
+      "name_zh": "电功、电功率、焦耳定律与生活用电",
       "core_literacy_goals_zh": [
         "掌握电能/电功与电能表转数测功率",
-        "精通电功率四公式优选、额定与实际功率、测小灯泡电功率、动态功率极值与多挡位电热器",
+        "从实际电压、电流计算功率，区分额定与实际值，解释灯丝电阻变化与电热器换挡",
         "理解焦耳定律并严分纯电阻与非纯电阻",
-        "掌握家庭电路连接、试电笔查零线断路与安全用电。"
+        "在电路图或低压模拟装置中辨认家庭电路、常见故障和保护措施。"
       ],
       "prereq_units": [
         "j_phys.u09",
@@ -3275,12 +3278,12 @@
       "core_problem_models_zh": [
         "① 电能表 $\\text{kW}\\cdot\\text{h}\\leftrightarrow\\text{J}$ 与转数测实功率",
         "② 串并联电功率比值",
-        "③ 铭牌求 $R, I_\\text{额}$、实际功率平方律与 $I$-$U$ 曲线交点",
+        "③ 比较恒定电阻与灯丝变阻时的功率，说明只用铭牌数据估算的限制",
         "④ 伏安法/单表法测小灯泡额定功率与灯丝变阻",
-        "⑤ 动态电路功率极值与 $\\Delta U/\\Delta I$",
+        "⑤ 结合表计和元件允许范围估计功率，在给定电路中解释电压变化量与电流变化量的比值",
         "⑥ 多挡位电热器（串并切换/单双开关）功率比与电热烧水效率",
         "⑦ 焦耳定律探究（控制电流/电阻与 U 形管液柱/温度计转换法）及电动机非纯电阻核算",
-        "⑧ 家庭电路接线、跳闸双因与进户零线断路试电笔排查。"
+        "⑧ 根据模拟电路图辨认过载、短路和漏电，分析保护器的适用条件"
       ],
       "misconception_alerts": [
         "jp_power_series_parallel",
@@ -3351,19 +3354,19 @@
         },
         {
           "topic_id": "j_phys.u11.t02",
-          "title_zh": "电功率物理意义、四公式优选与串并联比例",
+          "title_zh": "电功率的定义与计算条件",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u11.t03",
-          "title_zh": "串并联灯泡亮暗比较（破除额定功率决定亮度）",
+          "title_zh": "灯的实际功率与亮度",
           "est_minutes": 25,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u11.t04",
-          "title_zh": "额定与实际电功率平方律及非线性 $I$-$U$ 曲线",
+          "title_zh": "铭牌、灯丝电阻与电流电压曲线",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -3375,7 +3378,7 @@
         },
         {
           "topic_id": "j_phys.u11.t06",
-          "title_zh": "动态电路电功率极值、比例与 $\\Delta P$ 综合",
+          "title_zh": "电路允许的功率范围（拓展）",
           "est_minutes": 25,
           "tier": "C"
         },
@@ -3387,13 +3390,13 @@
         },
         {
           "topic_id": "j_phys.u11.t08",
-          "title_zh": "实验探究焦耳定律与 $Q=I^2Rt$ 计算",
+          "title_zh": "焦耳定律与电热实验",
           "est_minutes": 25,
           "tier": "A"
         },
         {
           "topic_id": "j_phys.u11.t09",
-          "title_zh": "纯电阻 vs 非纯电阻（电动机）电能与焦耳热辨析",
+          "title_zh": "电动机的输入功率和发热量",
           "est_minutes": 24,
           "tier": "A"
         },
@@ -3405,7 +3408,7 @@
         },
         {
           "topic_id": "j_phys.u11.t11",
-          "title_zh": "电流过大双因、零线断路故障与安全用电原则",
+          "title_zh": "家庭电路电流过大与用电安全",
           "est_minutes": 24,
           "tier": "A"
         }
@@ -3436,7 +3439,7 @@
         {
           "topic_id": "j_phys.u11.t02",
           "unit_id": "j_phys.u11",
-          "title_zh": "电功率物理意义、四公式优选与串并联比例",
+          "title_zh": "电功率的定义与计算条件",
           "textbook_section": "九全 §18.2",
           "est_minutes": 24,
           "tier": "A",
@@ -3453,7 +3456,7 @@
         {
           "topic_id": "j_phys.u11.t03",
           "unit_id": "j_phys.u11",
-          "title_zh": "串并联灯泡亮暗比较（破除额定功率决定亮度）",
+          "title_zh": "灯的实际功率与亮度",
           "textbook_section": "九全 §18.2 深化",
           "est_minutes": 25,
           "tier": "A",
@@ -3470,7 +3473,7 @@
         {
           "topic_id": "j_phys.u11.t04",
           "unit_id": "j_phys.u11",
-          "title_zh": "额定与实际电功率平方律及非线性 $I$-$U$ 曲线",
+          "title_zh": "铭牌、灯丝电阻与电流电压曲线",
           "textbook_section": "九全 §18.2 深化",
           "est_minutes": 25,
           "tier": "A",
@@ -3505,8 +3508,8 @@
         {
           "topic_id": "j_phys.u11.t06",
           "unit_id": "j_phys.u11",
-          "title_zh": "动态电路电功率极值、比例与 $\\Delta P$ 综合",
-          "textbook_section": "九全 Ch.18 压轴",
+          "title_zh": "电路允许的功率范围（拓展）",
+          "textbook_section": "九全 Ch.18 综合应用",
           "est_minutes": 25,
           "tier": "C",
           "kaoyan_tracks": [],
@@ -3536,7 +3539,7 @@
         {
           "topic_id": "j_phys.u11.t08",
           "unit_id": "j_phys.u11",
-          "title_zh": "实验探究焦耳定律与 $Q=I^2Rt$ 计算",
+          "title_zh": "焦耳定律与电热实验",
           "textbook_section": "九全 §18.4",
           "est_minutes": 25,
           "tier": "A",
@@ -3554,7 +3557,7 @@
         {
           "topic_id": "j_phys.u11.t09",
           "unit_id": "j_phys.u11",
-          "title_zh": "纯电阻 vs 非纯电阻（电动机）电能与焦耳热辨析",
+          "title_zh": "电动机的输入功率和发热量",
           "textbook_section": "九全 §18.4 深化",
           "est_minutes": 24,
           "tier": "A",
@@ -3588,7 +3591,7 @@
         {
           "topic_id": "j_phys.u11.t11",
           "unit_id": "j_phys.u11",
-          "title_zh": "电流过大双因、零线断路故障与安全用电原则",
+          "title_zh": "家庭电路电流过大与用电安全",
           "textbook_section": "九全 §19.1–19.2(2024) / §19.2–19.3(2012)",
           "est_minutes": 24,
           "tier": "A",
@@ -3613,24 +3616,28 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 12,
-      "name_zh": "电与磁、信息传递与能源（补齐能源可持续发展）",
+      "name_zh": "电与磁、信息传递与能源",
       "core_literacy_goals_zh": [
-        "建立磁场与磁感线（外 N→S、内 S→N）模型",
+        "用闭合磁感线表示磁场，说明条形磁体外部和内部的方向",
         "掌握奥斯特实验、安培定则与电磁铁/电磁继电器自动控制",
         "严格区分电动机（通电受力）与发电机（电磁感应）原理图与能量转化",
-        "掌握电磁波 $c=\\lambda f$ 与信息通信",
-        "补齐现仓空白的能源分类、核裂变/核聚变、太阳能与能源可持续发展。"
+        "用 $c=\\lambda f$ 描述电磁波在真空中的传播，了解信息传递",
+        "比较能源分类标准，初步区分裂变和聚变，结合太阳能讨论可持续利用。"
       ],
-      "prereq_units": [],
+      "prereq_units": [
+        "j_phys.u02",
+        "j_phys.u10",
+        "j_phys.u11"
+      ],
       "successor_units": [],
       "core_problem_models_zh": [
         "① 磁体磁性/地磁场与磁感线闭合方向",
         "② 安培定则双向（由电流判极性、由极性画绕线）",
         "③ 电磁铁影响因素与温控/水位电磁继电器电路设计",
         "④ 电动机原理、换向器作用与扬声器",
-        "⑤ 电磁感应三条件、发电机与动圈话筒",
+        "⑤ 闭合回路中产生感应电流的实验条件，发电机与动圈式话筒的能量转化",
         "⑥ 电磁波谱、真空传播与 $c=\\lambda f$ 计算",
-        "⑦ 一次/二次、可再生/不可再生、核裂变（核电站）vs 核聚变（太阳）与能量转移方向性。"
+        "⑦ 区分一次和二次能源、可再生和不可再生能源，比较核电站与太阳中的能量来源"
       ],
       "misconception_alerts": [
         "jp_magnet_pole_field_err",
@@ -3714,13 +3721,13 @@
         },
         {
           "topic_id": "j_phys.u12.t06",
-          "title_zh": "电磁波、波速公式 $c=\\lambda f$ 与现代信息通信",
+          "title_zh": "电磁波、真空中的传播速度与通信",
           "est_minutes": 21,
           "tier": "B"
         },
         {
           "topic_id": "j_phys.u12.t07",
-          "title_zh": "能源分类、核能与跨学科实践：为节约能源设计方案（补齐）",
+          "title_zh": "能源分类、核能与节约能源的方案",
           "est_minutes": 20,
           "tier": "B"
         }
@@ -3821,7 +3828,7 @@
         {
           "topic_id": "j_phys.u12.t06",
           "unit_id": "j_phys.u12",
-          "title_zh": "电磁波、波速公式 $c=\\lambda f$ 与现代信息通信",
+          "title_zh": "电磁波、真空中的传播速度与通信",
           "textbook_section": "九全 Ch.21 电磁波及其应用(§21.1–21.3, 2024) / 信息的传递(§21.1–21.4, 2012)",
           "est_minutes": 21,
           "tier": "B",
@@ -3838,7 +3845,7 @@
         {
           "topic_id": "j_phys.u12.t07",
           "unit_id": "j_phys.u12",
-          "title_zh": "能源分类、核能与跨学科实践：为节约能源设计方案（补齐）",
+          "title_zh": "能源分类、核能与节约能源的方案",
           "textbook_section": "九全 Ch.22 (§22.1–22.3, 2024 含节能方案 / §22.1–22.4, 2012)",
           "est_minutes": 20,
           "tier": "B",

@@ -10,15 +10,15 @@
   "official_standard_ref": {
     "document": "工科类本科数学基础课程教学基本要求（高等数学）",
     "issuing_authority": "教育部高等学校大学数学课程教学指导委员会",
-    "year": 2020,
+    "year": 2014,
     "band": "大学本科（高等数学 / 微积分）"
   },
   "edition_aliases": [
-    "同济《高等数学》(7/8版)",
-    "Stewart Calculus (8/9e)",
-    "考研数学一/二/三大纲"
+    "同济《高等数学》第八版",
+    "Stewart Calculus: Early Transcendentals (9e)",
+    "考研数学一、二、三复习分轨"
   ],
-  "curriculum_spine_zh": "极限连续 → 一元微分与中值泰勒 → 一元积分与微元建模 → 微分方程 → 空间解析几何 → 多元微积分与三大守恒 → 无穷级数",
+  "curriculum_spine_zh": "极限与连续 → 一元微分、中值定理与泰勒公式 → 一元积分与应用 → 微分方程 → 空间解析几何 → 多元微积分与场的积分定理 → 无穷级数",
   "semesters": [
     {
       "semester_id": "sem_1",
@@ -43,7 +43,7 @@
       "order": 1,
       "name_zh": "第 1 章 函数、极限与连续",
       "core_literacy_goals_zh": [
-        "彻底完成从“高中静态代数”向“大学 $\\varepsilon$-$\\delta$ 动态逼近与局部-整体分析”的范式跃迁；建立未定式型判别纪律与阶数直觉；精准掌握间断点四分类与闭区间存在性证明"
+        "用 $\\varepsilon$ 与 $\\delta$ 或 $N$ 描述极限。区分单侧极限、双侧极限与函数值，辨析间断类型，核对闭区间定理的假设。"
       ],
       "prereq_units": [],
       "successor_units": [
@@ -51,11 +51,12 @@
         "u_calc.u03",
         "u_calc.u04",
         "u_calc.u05",
+        "u_calc.u07",
         "u_calc.u09",
         "u_calc.u12"
       ],
       "core_problem_models_zh": [
-        "$\\varepsilon$-$\\delta$/$\\varepsilon$-$N$ 控制放缩、夹逼与递推单调有界数列极限、$1^\\infty$ 指数化简、乘除安全等价替换 vs 加减转泰勒、含参分段点连续定参、零点与介值辅助函数证明"
+        "从误差要求构造 $\\delta$ 或 $N$，用夹逼或单调有界性证明收敛。幂指型先查底数再取对数，和差替换估计相消误差，分段点比较左右极限，存在性证明构造连续辅助函数。"
       ],
       "misconception_alerts": [
         "uc_domain_comp_inv_miss",
@@ -68,7 +69,7 @@
         "uc_limit_arith_exist_req"
       ],
       "mandatory_experiments": [
-        "离线 Kit v2 `ucalc_eps_delta_v1`（动态调 $\\varepsilon$ 反求 $\\delta$，切换可去/跳跃间断体悟去心邻域本质）"
+        "离线 Kit v2 `ucalc_eps_delta_v1` 中调整 $\\varepsilon$ 和 $\\delta$。比较连续点、可去间断点和跳跃点，判断去心邻域内的误差是否符合要求。"
       ],
       "kc_tiers": {
         "A": [
@@ -179,7 +180,7 @@
         },
         {
           "topic_id": "u_calc.u01.t09",
-          "title_zh": "等价无穷小乘除安全替换与加减相消禁区",
+          "title_zh": "等价无穷小的乘除替换与加减相消时的误差检验",
           "est_minutes": 28,
           "tier": "A"
         },
@@ -197,7 +198,7 @@
         },
         {
           "topic_id": "u_calc.u01.t12",
-          "title_zh": "间断点四分类【可去/跳跃/无穷/振荡】",
+          "title_zh": "可去、跳跃、无穷、振荡等间断点的辨析",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -395,7 +396,7 @@
         {
           "topic_id": "u_calc.u01.t09",
           "unit_id": "u_calc.u01",
-          "title_zh": "等价无穷小乘除安全替换与加减相消禁区",
+          "title_zh": "等价无穷小的乘除替换与加减相消时的误差检验",
           "textbook_section": "§1.7",
           "est_minutes": 28,
           "tier": "A",
@@ -460,7 +461,7 @@
         {
           "topic_id": "u_calc.u01.t12",
           "unit_id": "u_calc.u01",
-          "title_zh": "间断点四分类【可去/跳跃/无穷/振荡】",
+          "title_zh": "可去、跳跃、无穷、振荡等间断点的辨析",
           "textbook_section": "§1.8",
           "est_minutes": 25,
           "tier": "A",
@@ -482,7 +483,7 @@
           "topic_id": "u_calc.u01.t13",
           "unit_id": "u_calc.u01",
           "title_zh": "初等函数连续性与一致连续直观",
-          "textbook_section": "§1.9",
+          "textbook_section": "§1.9/§1.10",
           "est_minutes": 25,
           "tier": "B",
           "kaoyan_tracks": [
@@ -535,7 +536,7 @@
       "order": 2,
       "name_zh": "第 2 章 导数与微分",
       "core_literacy_goals_zh": [
-        "打通导数定义、几何切线、瞬时变化率与一阶线性微分逼近的等价视角；实现多重复合、隐函数、对数求导、参数方程二阶导与莱布尼茨高阶导的零误差符号运算"
+        "从差商识别导数、切线斜率与瞬时变化率。用线性主部说明一元可导与可微等价，按依赖关系计算各阶导数。"
       ],
       "prereq_units": [
         "u_calc.u01"
@@ -550,7 +551,7 @@
         "u_calc.u11"
       ],
       "core_problem_models_zh": [
-        "导数定义增量配比与抽象函数求导、多层复合链式法则、隐函数一/二阶导、幂指函数对数求导、参数方程 $\\frac{d^2y}{dx^2}=\\frac{d(y'_x)/dt}{x'(t)}$、莱布尼茨高阶导、相关变化率与数三边际弹性"
+        "从增量比求导，区分链式法则、隐函数求导、幂指函数的对数求导与莱布尼茨公式。若 $x^\\prime(t)\\ne0$，参数方程的二阶导数为 $\\frac{d(y^\\prime_x)/dt}{x^\\prime(t)}$。用相关变化率解释边际量和弹性。"
       ],
       "misconception_alerts": [
         "uc_diff_vs_cont_converse",
@@ -558,12 +559,12 @@
         "uc_one_sided_lim_sign",
         "coefficient_dropped",
         "uc_deriv_func_lim_converse",
-        "uc_discontinuity_type_err",
         "trig_function_swap",
-        "uc_quotient_rule_sign_denom"
+        "uc_quotient_rule_sign_denom",
+        "chain_rule_missing_inner"
       ],
       "mandatory_experiments": [
-        "对比 $y=|x|$、$y=x^{2/3}$ 与 $y=x^2\\sin(1/x)$ 的局部放大线性化失败机制"
+        "在原点比较 $y=\\lvert x\\rvert$、$y=x^{2/3}$ 和 $y=x^2\\sin(1/x)$（补定义 $y(0)=0$）。分别检查两侧差商，区分尖点、无穷斜率及可导而导数不连续。"
       ],
       "kc_tiers": {
         "A": [
@@ -621,7 +622,7 @@
         },
         {
           "topic_id": "u_calc.u02.t02",
-          "title_zh": "可导必连续反例辨析与切线法线方程",
+          "title_zh": "可导推出连续、逆命题的反例与切线法线方程",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -711,7 +712,7 @@
         {
           "topic_id": "u_calc.u02.t02",
           "unit_id": "u_calc.u02",
-          "title_zh": "可导必连续反例辨析与切线法线方程",
+          "title_zh": "可导推出连续、逆命题的反例与切线法线方程",
           "textbook_section": "§2.1",
           "est_minutes": 25,
           "tier": "A",
@@ -904,7 +905,7 @@
           "topic_id": "u_calc.u02.t11",
           "unit_id": "u_calc.u02",
           "title_zh": "相关变化率与经济边际弹性分析",
-          "textbook_section": "§2.4/§2.5",
+          "textbook_section": "§2.4/§2.5 及经济拓展",
           "est_minutes": 25,
           "tier": "B",
           "kaoyan_tracks": [
@@ -934,7 +935,7 @@
       "order": 3,
       "name_zh": "第 3 章 微分中值定理与导数的应用",
       "core_literacy_goals_zh": [
-        "建立“由局部导数反推整体性质”的中值证明体系；掌握洛必达严格前置核验与泰勒多项式上下同阶逼近两大极限核武器；完成从单调极值到凹凸拐点、渐近线与曲率的函数全貌刻画"
+        "根据区间与端点条件选择中值定理。使用洛必达法则前逐次验型，用泰勒公式保留余项并识别相消阶数。结合单调性、极值、凹凸、渐近线和曲率描绘曲线。"
       ],
       "prereq_units": [
         "u_calc.u01",
@@ -948,7 +949,7 @@
         "u_calc.u12"
       ],
       "core_problem_models_zh": [
-        "微分方程还原法构造罗尔辅助函数、拉格朗日/柯西双中值证明、洛必达前检验与五类变型未定式、6 大麦克劳林展开上下同阶求极限与高阶导、导数证不等式、完整函数作图与曲率圆计算"
+        "构造罗尔辅助函数，联用拉格朗日与柯西中值定理。转化未定式，比较麦克劳林展开中首个非零项的阶数。用导数证明不等式，确定函数图像与曲率圆。"
       ],
       "misconception_alerts": [
         "uc_fermat_boundary_non_diff",
@@ -1062,7 +1063,7 @@
         },
         {
           "topic_id": "u_calc.u03.t08",
-          "title_zh": "常见麦克劳林展开表与上下同阶极限求法",
+          "title_zh": "常见麦克劳林展开与相消后首个非零项的确定",
           "est_minutes": 28,
           "tier": "A"
         },
@@ -1257,7 +1258,7 @@
         {
           "topic_id": "u_calc.u03.t08",
           "unit_id": "u_calc.u03",
-          "title_zh": "常见麦克劳林展开表与上下同阶极限求法",
+          "title_zh": "常见麦克劳林展开与相消后首个非零项的确定",
           "textbook_section": "§3.3",
           "est_minutes": 28,
           "tier": "A",
@@ -1322,7 +1323,7 @@
           "topic_id": "u_calc.u03.t11",
           "unit_id": "u_calc.u03",
           "title_zh": "极值第一/二充分条件与闭区间最值建模",
-          "textbook_section": "§3.5",
+          "textbook_section": "§3.5 及经济拓展",
           "est_minutes": 26,
           "tier": "A",
           "kaoyan_tracks": [
@@ -1392,7 +1393,7 @@
       "order": 4,
       "name_zh": "第 4 章 不定积分",
       "core_literacy_goals_zh": [
-        "建立“识别被积结构 → 匹配凑微/二换/分部/有理拆项路径 → 必带 $+C$ 与 $\\ln\\lvert x\\rvert$ → 求导逆向自证”的闭环积分计算肌肉记忆"
+        "比较换元、分部积分与有理分式分解的适用条件。在每个连通区间保留独立积分常数，出现对数时核对真数符号，最后求导回验。"
       ],
       "prereq_units": [
         "u_calc.u01",
@@ -1405,7 +1406,7 @@
         "u_calc.u12"
       ],
       "core_problem_models_zh": [
-        "基本积分表直接变形、凑微分线性/三角/对数缩放、三角代换（$\\sqrt{a^2-x^2}, \\sqrt{a^2+x^2}, \\sqrt{x^2-a^2}$）直角三角形回代、根式与倒代换、分部积分“反对幂指三”/表格法/循环解方程/递推、有理函数长除与重因式/不可约二次式拆项、三角有理式万能代换"
+        "凑微分与线性缩放、三角代换的区间与回代、根式和倒代换、循环分部积分与递推、长除与部分分式、半角代换中的定义域限制。"
       ],
       "misconception_alerts": [
         "uc_indef_const_c_missing",
@@ -1418,7 +1419,7 @@
         "chain_rule_missing_inner"
       ],
       "mandatory_experiments": [
-        "建立“积分结构决策树”卡片 + 每道结果执行 SymPy `diff(F, x) - f == 0` 强制逆向验算习惯"
+        "先标出区间和换元条件，再选择积分方法。对答案求导，在原被积函数有定义的每个区间分别验证。"
       ],
       "kc_tiers": {
         "A": [
@@ -1760,7 +1761,7 @@
       "order": 5,
       "name_zh": "第 5 章 定积分",
       "core_literacy_goals_zh": [
-        "透彻理解定积分“分割-近似-求和-取极限”的黎曼和本质；精通变上限积分求导（含外变量 $x$ 提取）、换元必换限、对称性/区间再现/华里士点火公式，以及两类反常积分（尤其内部瑕点拆分）的精确计算与审敛判别"
+        "从黎曼和建立定积分与有向面积的联系。区分积分变量和外部参数，换元时同步处理上下限，利用对称性和递推简化积分。遇到无穷限或内部瑕点，分别检验各侧收敛性。"
       ],
       "prereq_units": [
         "u_calc.u01",
@@ -1788,7 +1789,7 @@
         "integral_bounds_not_updated"
       ],
       "mandatory_experiments": [
-        "离线 Kit v2 `ucalc_riemann_rev_3d_v1`（左侧黎曼矩形和动态细分 $n\\to\\infty$ 逼近真实面积，对比代数面积正负抵消）"
+        "离线 Kit v2 `ucalc_riemann_rev_3d_v1` 中改变有限分割数并切换左端点、中点和右端点，比较近似和与精确积分的误差。"
       ],
       "kc_tiers": {
         "A": [
@@ -1864,7 +1865,7 @@
         },
         {
           "topic_id": "u_calc.u05.t05",
-          "title_zh": "被积函数含外变量 $x$ 的变限积分与牛顿-莱布尼茨公式",
+          "title_zh": "牛顿–莱布尼茨公式、含外变量或绝对值的积分",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -2000,7 +2001,7 @@
         {
           "topic_id": "u_calc.u05.t05",
           "unit_id": "u_calc.u05",
-          "title_zh": "被积函数含外变量 $x$ 的变限积分与牛顿-莱布尼茨公式",
+          "title_zh": "牛顿–莱布尼茨公式、含外变量或绝对值的积分",
           "textbook_section": "§5.2",
           "est_minutes": 26,
           "tier": "A",
@@ -2160,7 +2161,7 @@
       "order": 6,
       "name_zh": "第 6 章 定积分的应用",
       "core_literacy_goals_zh": [
-        "内化微元法（元素法）“以直代曲、以常代变、高阶无穷小可舍”的建模灵魂；熟练完成直角/极坐标/参数几何量与变力做功、水压力、引力、质心及经济剩余的微元列式"
+        "对可加量选取微元，检查局部近似误差累积后是否趋零。用定积分表示面积、体积、弧长、做功、水压力、引力、质心与经济剩余，并核对单位。"
       ],
       "prereq_units": [
         "u_calc.u02",
@@ -2390,7 +2391,7 @@
           "topic_id": "u_calc.u06.t06",
           "unit_id": "u_calc.u06",
           "title_zh": "平面曲线弧长与旋转体侧面积",
-          "textbook_section": "§6.2",
+          "textbook_section": "§6.2 及曲面面积拓展",
           "est_minutes": 26,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2429,7 +2430,7 @@
           "topic_id": "u_calc.u06.t08",
           "unit_id": "u_calc.u06",
           "title_zh": "物理微元应用【二】：水压力、引力与平面形心质心",
-          "textbook_section": "§6.3",
+          "textbook_section": "§6.3 及形心拓展",
           "est_minutes": 26,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2447,7 +2448,7 @@
           "topic_id": "u_calc.u06.t09",
           "unit_id": "u_calc.u06",
           "title_zh": "经济积分应用：由边际求总函数与消费者/生产者剩余",
-          "textbook_section": "§6.3 拓展",
+          "textbook_section": "第六章拓展（经济应用）",
           "est_minutes": 25,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2473,9 +2474,10 @@
       "order": 7,
       "name_zh": "第 7 章 微分方程",
       "core_literacy_goals_zh": [
-        "彻底理顺“判方程类型 → 求齐次通解（特征根优先！）→ 构造非齐次特解（重根共振因子 $x^k$）→ 初值定常数 → 代回原方程验算”的完整求解链，掌握常见高阶微分方程求解流程"
+        "按方程结构选择分离变量、代换、积分因子或降阶，检查除法可能丢失的解。对线性常系数方程用特征根构造基本解，按重数修正共振特解。代回原方程、初值和定义区间。"
       ],
       "prereq_units": [
+        "u_calc.u01",
         "u_calc.u02",
         "u_calc.u04",
         "u_calc.u05"
@@ -2485,7 +2487,7 @@
         "u_calc.u12"
       ],
       "core_problem_models_zh": [
-        "可分离/齐次/一阶线性/伯努利/全微分方程、三类可降阶高阶方程、二阶常系数齐次（实相异/实重根/共轭复根）与非齐次（多项式×指数、指数×三角、叠加原理）、欧拉方程变量替换 $x=e^t$、变限积分转初值 ODE、冷却/混合/几何切线/数三蛛网差分建模"
+        "区分可分离、齐次、一阶线性、伯努利与恰当方程。分类降阶，求解二阶常系数方程，检查共振重数。欧拉方程在 $x>0$ 与 $x<0$ 分别用 $t=\\ln\\lvert x\\rvert$。将变限积分转为初值问题，建立冷却、混合、切线与差分模型。"
       ],
       "misconception_alerts": [
         "uc_ode_superposition_err",
@@ -2498,7 +2500,7 @@
         "uc_ode_homog_y_over_x_err"
       ],
       "mandatory_experiments": [
-        "通过 SymPy 强检“最终通解代回原 ODE 左端恒等于右端 + 朗斯基行列式非零”，直观观察阻尼振动 $\\alpha<0$、无阻尼 $\\alpha=0$ 与共振 $x^k$ 放大机制"
+        "将解代回方程并验证初值。在线性齐次方程中检查基本解组的朗斯基行列式。对比阻尼、无阻尼和共振，观察振幅变化。"
       ],
       "kc_tiers": {
         "A": [
@@ -2558,7 +2560,7 @@
         },
         {
           "topic_id": "u_calc.u07.t02",
-          "title_zh": "可分离变量方程与奇解检验",
+          "title_zh": "可分离变量方程与除法前的平衡解检查",
           "est_minutes": 25,
           "tier": "A"
         },
@@ -2570,13 +2572,13 @@
         },
         {
           "topic_id": "u_calc.u07.t04",
-          "title_zh": "一阶线性微分方程：积分因子与常数变易法",
+          "title_zh": "一阶线性方程的积分因子与常数变易法",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "u_calc.u07.t05",
-          "title_zh": "伯努利方程与全微分方程",
+          "title_zh": "伯努利方程与全微分方程（拓展）",
           "est_minutes": 25,
           "tier": "B"
         },
@@ -2653,7 +2655,7 @@
         {
           "topic_id": "u_calc.u07.t02",
           "unit_id": "u_calc.u07",
-          "title_zh": "可分离变量方程与奇解检验",
+          "title_zh": "可分离变量方程与除法前的平衡解检查",
           "textbook_section": "§7.2",
           "est_minutes": 25,
           "tier": "A",
@@ -2695,7 +2697,7 @@
         {
           "topic_id": "u_calc.u07.t04",
           "unit_id": "u_calc.u07",
-          "title_zh": "一阶线性微分方程：积分因子与常数变易法",
+          "title_zh": "一阶线性方程的积分因子与常数变易法",
           "textbook_section": "§7.4",
           "est_minutes": 28,
           "tier": "A",
@@ -2717,8 +2719,8 @@
         {
           "topic_id": "u_calc.u07.t05",
           "unit_id": "u_calc.u07",
-          "title_zh": "伯努利方程与全微分方程",
-          "textbook_section": "§7.4/拓展",
+          "title_zh": "伯努利方程与全微分方程（拓展）",
+          "textbook_section": "§7.4 及全微分拓展",
           "est_minutes": 25,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2819,7 +2821,7 @@
           "topic_id": "u_calc.u07.t10",
           "unit_id": "u_calc.u07",
           "title_zh": "欧拉方程与高阶常系数方程推广",
-          "textbook_section": "§7.9",
+          "textbook_section": "§7.6–§7.9",
           "est_minutes": 25,
           "tier": "C",
           "kaoyan_tracks": [
@@ -2857,7 +2859,7 @@
           "topic_id": "u_calc.u07.t12",
           "unit_id": "u_calc.u07",
           "title_zh": "一阶常系数线性差分方程与经济动态模型",
-          "textbook_section": "Ch.7 数三拓展",
+          "textbook_section": "第七章拓展（差分方程）",
           "est_minutes": 25,
           "tier": "B",
           "kaoyan_tracks": [
@@ -2883,7 +2885,7 @@
       "order": 8,
       "name_zh": "第 8 章 向量代数与空间解析几何",
       "core_literacy_goals_zh": [
-        "熟练三维向量点积/叉积/混合积的代数运算与右手几何意义；精通空间平面与直线多形式互化、夹角距离公式，能凭标准方程秒画柱面、旋转曲面、常见二次曲面与空间曲线坐标面投影"
+        "用点积、叉积与混合积处理投影、定向及体积。利用直线和平面方程计算角度与距离，以截痕和投影辨认空间曲面与曲线。"
       ],
       "prereq_units": [],
       "successor_units": [
@@ -3205,7 +3207,7 @@
       "order": 9,
       "name_zh": "第 9 章 多元函数微分法及其应用",
       "core_literacy_goals_zh": [
-        "彻底厘清多元函数“连续、偏导存在、可微、偏导连续”四者严密推导关系与经典反例；精通多元复合一/二阶链式树状图、隐函数（组）求导、梯度与方向导数及无条件/拉格朗日条件极值优化"
+        "用反例区分连续、偏导存在、可微与偏导连续。按链式法则计算复合函数与隐函数的导数。区分方向导数与梯度，求无约束及带约束的极值。"
       ],
       "prereq_units": [
         "u_calc.u01",
@@ -3231,7 +3233,7 @@
         "uc_partial_exist_not_diff"
       ],
       "mandatory_experiments": [
-        "离线 Kit v2 `ucalc_grad_contour_v1`（交互旋转方向向量 $\\vec{l}$，对比单位向量投影与未单位化误差，直观验证 $\\nabla f$ 垂直等高线且为最速上升方向）"
+        "在离线 Kit v2 `ucalc_grad_contour_v1` 旋转单位方向向量。当 $\\nabla f\\ne0$ 时核对它与等值线的垂直关系及最速上升方向。对比梯度为零时的方向导数。"
       ],
       "kc_tiers": {
         "A": [
@@ -3363,7 +3365,7 @@
         },
         {
           "topic_id": "u_calc.u09.t13",
-          "title_zh": "二元函数的泰勒公式与最小二乘法/经济优化引介",
+          "title_zh": "二元函数的泰勒公式、最小二乘与经济优化拓展",
           "est_minutes": 25,
           "tier": "B"
         }
@@ -3626,8 +3628,8 @@
         {
           "topic_id": "u_calc.u09.t13",
           "unit_id": "u_calc.u09",
-          "title_zh": "二元函数的泰勒公式与最小二乘法/经济优化引介",
-          "textbook_section": "§9.9/§9.10",
+          "title_zh": "二元函数的泰勒公式、最小二乘与经济优化拓展",
+          "textbook_section": "§9.9/§9.10 及经济拓展",
           "est_minutes": 25,
           "tier": "B",
           "kaoyan_tracks": [
@@ -3654,7 +3656,7 @@
       "order": 10,
       "name_zh": "第 10 章 重积分",
       "core_literacy_goals_zh": [
-        "打通“画投影区域 → 判对称性（普通/轮换）→ 选最优坐标系并补齐雅可比（$r$, $r$, $\\rho^2\\sin\\varphi$）→ 定穿入穿出上下限 → 化累次积分”的重积分工业级解题流水线"
+        "从投影和对称性确定积分区域，列出分段界限。极坐标与柱坐标用 $r$，球坐标在极角为 $\\varphi$ 时用 $\\rho^2\\sin\\varphi$。一般换元检查覆盖次数与雅可比绝对值。"
       ],
       "prereq_units": [
         "u_calc.u05",
@@ -3759,7 +3761,7 @@
         },
         {
           "topic_id": "u_calc.u10.t06",
-          "title_zh": "二重积分一般雅可比换元与无界区域广义二重积分",
+          "title_zh": "一般二重积分换元、雅可比与广义积分拓展",
           "est_minutes": 25,
           "tier": "C"
         },
@@ -3903,8 +3905,8 @@
         {
           "topic_id": "u_calc.u10.t06",
           "unit_id": "u_calc.u10",
-          "title_zh": "二重积分一般雅可比换元与无界区域广义二重积分",
-          "textbook_section": "§10.2",
+          "title_zh": "一般二重积分换元、雅可比与广义积分拓展",
+          "textbook_section": "§10.2 及广义积分拓展",
           "est_minutes": 25,
           "tier": "C",
           "kaoyan_tracks": [
@@ -4012,7 +4014,7 @@
       "order": 11,
       "name_zh": "第 11 章 曲线积分与曲面积分",
       "core_literacy_goals_zh": [
-        "彻底厘清“第一型（无向标量微元 $ds/dS$，与方向无关）”与“第二型（有向矢量通量/做功，反转方向变号）”的本质鸿沟；打通牛顿-莱布尼茨 → 格林 → 斯托克斯 → 高斯三大场论统一定理，攻克复连通域奇点挖洞/挖球这一数一最高频压轴痛点"
+        "第一型积分使用无向弧长或面积微元。反转方向会改变第二型积分的符号。根据场的光滑性、区域与边界的定向选用格林、斯托克斯或高斯公式，遇到奇点时检查新增的内边界。"
       ],
       "prereq_units": [
         "u_calc.u02",
@@ -4024,7 +4026,7 @@
       ],
       "successor_units": [],
       "core_problem_models_zh": [
-        "弧长/面积曲线曲面积分对称性与代入方程化简、参数化第二型曲线积分、格林公式补线与原点奇点挖小圆/小椭圆、路径无关验证与偏积分/折线法恢复势函数、第二型曲面合一投影法与两类转换、高斯公式补平面盖与原点挖小球、斯托克斯公式选最简辅助平面转化、散度与旋度场论运算"
+        "按参数方向计算曲线积分，比较补线与挖孔边界。利用势函数端点差、曲面投影、补盖与挖球求积分。使用斯托克斯公式更换曲面前检查同向边界与场的定义域，计算散度及旋度。"
       ],
       "misconception_alerts": [
         "uc_line_int1_ds_missing",
@@ -4037,7 +4039,7 @@
         "uc_partial_var_not_fixed"
       ],
       "mandatory_experiments": [
-        "离线 Kit v2 `ucalc_green_gauss_hole_v1`（动态拖动原点奇点小圆半径 $\\varepsilon$，演示外逆内顺定向割线正反抵消，直观理解为何积分值与路径形状无关恒等于 $2\\pi$）"
+        "在离线 Kit v2 `ucalc_green_gauss_hole_v1` 的挖洞模式改变内圆半径。对图中的角度场，绕原点一周的逆时针外圈积分为 $2\\pi$，顺时针内圈为 $-2\\pi$。核查割线两侧互消。"
       ],
       "kc_tiers": {
         "A": [
@@ -4383,7 +4385,7 @@
       "order": 12,
       "name_zh": "第 12 章 无穷级数",
       "core_literacy_goals_zh": [
-        "建立离散无穷求和的严格敛散性判别体系（破解“通项趋零即收敛”的顽固直觉误区）；精通幂级数收敛域（含缺项与端点逐检）与逐项求导/积分求分析性质及和函数；深入掌握傅里叶级数、狄利克雷收敛定理与奇偶延拓"
+        "由部分和定义判定收敛，区分绝对收敛与条件收敛。求幂级数收敛半径，逐个检查有限端点。核对逐项运算范围、傅里叶系数、奇偶延拓与周期端点的极限值。"
       ],
       "prereq_units": [
         "u_calc.u01",
@@ -4400,14 +4402,14 @@
         "uc_series_nth_test_rev",
         "uc_series_tail_ops_err",
         "uc_limit_arith_exist_req",
-        "uc_partial_frac_deg_err",
         "uc_seq_subseq_conv_err",
         "uc_important_lim_form",
         "uc_equiv_inf_in_sum",
-        "uc_pos_series_comp_dir_err"
+        "uc_pos_series_comp_dir_err",
+        "coefficient_dropped"
       ],
       "mandatory_experiments": [
-        "利用泰勒多项式误差图对照幂级数收敛半径（如 $\\frac{1}{1+x^2}$ 在 $|x|<1$ 内收敛而在 $x=\\pm 1$ 发散的复平面奇点直觉）及方波傅里叶前 $N$ 项吉布斯现象示意图"
+        "比较 $1/(1+x^2)$ 在零点的幂级数于 $\\lvert x\\rvert<1$ 和 $x=\\pm1$ 时的通项与部分和。另画方波傅里叶部分和，考察间断点的收敛值与附近的吉布斯现象。"
       ],
       "kc_tiers": {
         "A": [
@@ -4481,7 +4483,7 @@
         },
         {
           "topic_id": "u_calc.u12.t04",
-          "title_zh": "正项级数比值、根值与积分审敛法【含 $\\rho=1$ 失效处置】",
+          "title_zh": "正项级数的比值法、根值法与积分法",
           "est_minutes": 26,
           "tier": "A"
         },
@@ -4604,7 +4606,7 @@
         {
           "topic_id": "u_calc.u12.t04",
           "unit_id": "u_calc.u12",
-          "title_zh": "正项级数比值、根值与积分审敛法【含 $\\rho=1$ 失效处置】",
+          "title_zh": "正项级数的比值法、根值法与积分法",
           "textbook_section": "§12.2",
           "est_minutes": 26,
           "tier": "A",
@@ -4747,7 +4749,7 @@
           "topic_id": "u_calc.u12.t11",
           "unit_id": "u_calc.u12",
           "title_zh": "傅里叶级数、三角正交系与狄利克雷收敛定理",
-          "textbook_section": "§12.7",
+          "textbook_section": "§12.7/§12.8",
           "est_minutes": 26,
           "tier": "B",
           "kaoyan_tracks": [

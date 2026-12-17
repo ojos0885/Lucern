@@ -182,10 +182,6 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
 
-      - name: Install the Windows installer toolchain
-        if: runner.os == 'Windows'
-        run: choco install nsis --yes --no-progress
-
       - name: Check and test the shell
         run: npm ci && npm run check && npm test
 
@@ -237,7 +233,11 @@ jobs:
       - name: Package
         env:
           APPLE_SIGNING_IDENTITY: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          LUCERN_SIGNPATH_PREPARE_INNER: ${{ runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true' && '1' || '' }}
         run: npm run package -- --target ${{ matrix.target }}
+
+      - name: Enforce desktop bundle size budgets
+        run: node scripts/check-bundle-budgets.mjs out
 
       - name: Assemble CycloneDX 1.5 SBOM
         id: inventory
@@ -279,17 +279,47 @@ jobs:
           retention-days: 7
           path: dt-src/apps/desktop/out/notarization-*.json
 
-      - name: Upload unsigned Windows binaries for SignPath
+      # N6: Two-stage SignPath Authenticode coverage (skipped cleanly when SIGNPATH_API_TOKEN is unset):
+      # Stage 1 signs inner Lucern.exe + Uninstall Lucern.exe, repacks Portable.zip & Setup.exe,
+      # and Stage 2 signs the outer Setup.exe before refreshing SHA256SUMS.txt.
+      - name: Upload unsigned inner Windows binaries for SignPath
+        id: signpath_inner_input
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-inner-${{ github.run_id }}
+          retention-days: 1
+          path: |
+            dt-src/apps/desktop/out/signpath-inner/Lucern.exe
+            dt-src/apps/desktop/out/signpath-inner/Uninstall Lucern.exe
+
+      - name: Sign inner Windows binaries via SignPath Foundation
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: lucern
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.signpath_inner_input.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dt-src/apps/desktop/out/signed-inner
+
+      - name: Repack Portable.zip and Setup.exe with signed inner binaries
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        run: node scripts/repack-signed-windows.mjs --signed-dir out/signed-inner --meta out/signpath-inner/repack-meta.json
+
+      - name: Upload outer Windows installer for SignPath
         id: signpath_input
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: windows-unsigned-${{ github.run_id }}
+          name: windows-unsigned-setup-${{ github.run_id }}
           retention-days: 1
           path: |
             dt-src/apps/desktop/out/*-Setup.exe
 
-      - name: Sign Windows installer via SignPath Foundation
+      - name: Sign outer Windows installer via SignPath Foundation
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
         uses: signpath/github-action-submit-signing-request@v1
         with:
@@ -303,10 +333,7 @@ jobs:
 
       - name: Promote signed Windows installer and refresh SHA256SUMS
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
-        run: |
-          set -euo pipefail
-          cp -f out/signed/*-Setup.exe out/
-          node -e "import('./scripts/sign-windows.mjs').then(async m => { const fs = await import('node:fs'); const files = fs.readdirSync('out').filter(f => f.endsWith('-Setup.exe') || f.endsWith('-Portable.zip') || f.endsWith('.tar.gz') || f.endsWith('.manifest.json')).sort().map(f => 'out/' + f); await m.generateSha256Sums(files, 'out/SHA256SUMS.txt'); });"
+        run: node scripts/repack-signed-windows.mjs --promote-setup --signed-dir out/signed --out-dir out --meta out/signpath-inner/repack-meta.json
 
       - name: Attest the shipped desktop SBOM (attempt 1)
         id: attest_sbom_1
@@ -465,6 +492,15 @@ jobs:
           if [ -f "$RUNNER_TEMP/signing.keychain-db" ]; then
             security delete-keychain "$RUNNER_TEMP/signing.keychain-db"
           fi
+
+      - name: Upload Microsoft Store MSIX package artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-store-msix-${{ github.ref_name }}
+          retention-days: 30
+          path: dt-src/apps/desktop/out/*-Store.msix
+          if-no-files-found: ignore
 
       - name: Keep the validation build
         if: always() && env.PUBLISH != 'true'

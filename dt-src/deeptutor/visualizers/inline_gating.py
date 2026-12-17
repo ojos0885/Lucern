@@ -18,6 +18,14 @@ from deeptutor.services.llm.model_tier import (
     ModelTier,
     resolve_model_tier,
 )
+from deeptutor.services.llm.weak_model_degrade import (
+    DEGRADATION_MATRIX,
+    SCENE_COMPLEX_HTML_DIAGRAM,
+    TIER_HIGH as _DEGRADE_TIER_HIGH,
+    TIER_LOCAL_SMALL as _DEGRADE_TIER_LOCAL,
+    TIER_MID as _DEGRADE_TIER_MID,
+    resolve_weak_model_degradation,
+)
 from deeptutor.visualizers.protocol import VISUALIZE_MODE_KEY
 
 #: Capabilities where inline interactive visuals may co-render alongside prose.
@@ -84,6 +92,9 @@ class InlineVisualGateDecision:
     explicit_request: bool = False
     pure_text_lookup: bool = False
     allowed_visualizers: tuple[str, ...] = ()
+    degradation_strategy: str = ""
+    visual_mode: str = "interactive_html"
+    use_static_svg_template: bool = False
 
     def to_metadata(self) -> dict[str, Any]:
         return {
@@ -93,6 +104,9 @@ class InlineVisualGateDecision:
             "explicit_request": self.explicit_request,
             "pure_text_lookup": self.pure_text_lookup,
             "allowed_visualizers": list(self.allowed_visualizers),
+            "degradation_strategy": self.degradation_strategy,
+            "visual_mode": self.visual_mode,
+            "use_static_svg_template": self.use_static_svg_template,
         }
 
 
@@ -153,6 +167,39 @@ def _resolve_tier_and_tool_surface(
     return profile.tier, profile.tool_surface
 
 
+def _visual_degrade_fields(
+    tier: ModelTier,
+    *,
+    binding: str = "",
+    model: str = "",
+    base_url: str | None = None,
+    metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Resolve deterministic visual degradation metadata from Boost #5C's matrix."""
+    explicit_tier = str((metadata or {}).get("_model_tier") or "").strip().lower()
+    if explicit_tier in {"frontier", "mid", "local_7b_14b"} or (not model and not binding):
+        mapped = (
+            _DEGRADE_TIER_HIGH
+            if tier == TIER_FRONTIER
+            else (_DEGRADE_TIER_LOCAL if tier == TIER_LOCAL else _DEGRADE_TIER_MID)
+        )
+        policy = DEGRADATION_MATRIX[SCENE_COMPLEX_HTML_DIAGRAM][mapped]
+    else:
+        decision = resolve_weak_model_degradation(
+            SCENE_COMPLEX_HTML_DIAGRAM,
+            binding=binding or None,
+            model=model or None,
+            base_url=base_url,
+            metadata=metadata,
+        )
+        policy = decision.policy
+    return {
+        "degradation_strategy": policy.strategy,
+        "visual_mode": policy.visual_mode,
+        "use_static_svg_template": policy.use_static_svg_template,
+    }
+
+
 def resolve_inline_visuals_gate(
     context: UnifiedContext,
     *,
@@ -167,6 +214,13 @@ def resolve_inline_visuals_gate(
         binding=binding,
         model=model,
         base_url=base_url,
+    )
+    degrade = _visual_degrade_fields(
+        tier,
+        binding=binding,
+        model=model,
+        base_url=base_url,
+        metadata=meta,
     )
 
     if meta.get(VISUALIZE_MODE_KEY):
@@ -239,6 +293,7 @@ def resolve_inline_visuals_gate(
                 explicit_request=True,
                 pure_text_lookup=False,
                 allowed_visualizers=LOCAL_ALLOWED_VISUALIZERS,
+                **degrade,
             )
         return InlineVisualGateDecision(
             enabled=False,
@@ -246,6 +301,7 @@ def resolve_inline_visuals_gate(
             reason="disabled_local_default",
             explicit_request=False,
             pure_text_lookup=pure_text_lookup,
+            **degrade,
         )
 
     if pure_text_lookup and not explicit_request:
@@ -255,6 +311,7 @@ def resolve_inline_visuals_gate(
             reason="disabled_lookup",
             explicit_request=False,
             pure_text_lookup=True,
+            **degrade,
         )
 
     return InlineVisualGateDecision(
@@ -263,6 +320,7 @@ def resolve_inline_visuals_gate(
         reason=f"{tier}_default",
         explicit_request=explicit_request,
         pure_text_lookup=False,
+        **degrade,
     )
 
 

@@ -154,8 +154,14 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
       const currentTheme = getStoredThemePreference();
       const localThemeChanged =
         quickThemeSaving || hasPendingQuickThemeSave() || currentTheme !== themeAtRequest;
+      // Match AppShellContext: an explicit browser-stored theme preference is
+      // the live DOM palette and must not be overwritten by the server default,
+      // preventing Settings from highlighting "Warm Paper" on a Dark canvas.
       const loadedTheme =
-        (localThemeChanged ? currentTheme : null) ?? normalizeThemePreference(payload.ui.theme) ?? "system";
+        (localThemeChanged ? currentTheme : null) ??
+        currentTheme ??
+        normalizeThemePreference(payload.ui.theme) ??
+        "system";
       const loadedDisplay = normalizeLearningDisplay(payload.ui);
       if (displayOwner === recoveryPrincipal()) {
         serverDisplayLoadedRef.current = true;

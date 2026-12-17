@@ -73,10 +73,10 @@ def test_backup_excludes_voice_and_model_caches_and_installer_cleans_model_cache
     assert _persistent_file("data/workspace/.episode-jobs/ep_1/0000.pcm") is False
     assert _persistent_file("data/notes/study.md") is True
 
-    nsi_text = (
-        REPO_ROOT / "apps" / "desktop" / "platforms" / "windows-x64" / "installer.nsi"
+    uninst_text = (
+        REPO_ROOT / "apps" / "desktop" / "platforms" / "windows-x64" / "setup-ui" / "LucernUninstaller.cs"
     ).read_text(encoding="utf-8")
-    assert r"workspace\data\model_cache" in nsi_text
+    assert 'Path.Combine(wsDataDir, "model_cache")' in uninst_text
 
 
 @pytest.mark.asyncio

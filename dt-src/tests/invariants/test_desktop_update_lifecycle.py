@@ -320,3 +320,16 @@ async def test_existing_router_accepts_old_bodies_and_checks_new_handoff_fields(
     assert conflict.value.status_code == 409
     request.sha256 = ready.installer_sha256
     assert (await system.restart_desktop_for_update(request))["status"] == "idle"
+
+
+@pytest.mark.asyncio
+async def test_store_managed_env_blocks_out_of_band_desktop_updates(monkeypatch):
+    monkeypatch.setenv("LUCERN_STORE_MANAGED", "1")
+    with pytest.raises(HTTPException) as apply_err:
+        await system.apply_desktop_update(system.DesktopUpdateApplyRequest(prefer_runtime=True))
+    assert apply_err.value.status_code == 403
+    with pytest.raises(HTTPException) as restart_err:
+        await system.restart_desktop_for_update(
+            system.DesktopUpdateRestartRequest(operation_id="op", target_version="1.3.2")
+        )
+    assert restart_err.value.status_code == 403

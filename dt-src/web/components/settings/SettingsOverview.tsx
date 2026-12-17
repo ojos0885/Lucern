@@ -247,7 +247,7 @@ export default function SettingsOverview() {
           description={t("Switch interface theme and answer typography immediately.")}
         >
           <SettingRow
-            title={t("Theme")}
+            title={t("v1_1_polish_a.trackA.appearanceThemeLinkTitle")}
             description={t("System follows the device's light or dark appearance.")}
             control={
               <SegmentedChoice

@@ -7,6 +7,7 @@ import {
   applyDesktopUpdate,
   checkAppUpdate,
   appUpdateIndicator,
+  desktopReleaseStatus,
   desktopUpdateIsActive,
   ensureDesktopRuntimeStaged,
   fetchAppUpdateJob,
@@ -345,4 +346,33 @@ test("private update indicators require verified commit equality and never reuse
   assert.equal(appUpdateIndicator({ ...current, repository: { ...repository, comparison: "behind" } }).kind, "update");
   assert.equal(appUpdateIndicator({ ...current, check_enabled: false }).kind, "current"); // an explicit manual check
   assert.equal(appUpdateIndicator({ ...current, check_enabled: false, repository: undefined }).kind, "disabled");
+});
+
+test("Microsoft Store managed capabilities suppress in-app installable status", () => {
+  const status = {
+    ...statusPayload,
+    current_version: "1.3.1",
+    desktop_installer_supported: true,
+    desktop_runtime_supported: true,
+    release: {
+      ...statusPayload.release,
+      version: "1.3.2",
+      installer_url: "https://releases.lucern.cc/Setup.exe",
+      checksums_url: "https://releases.lucern.cc/SHA256SUMS.txt",
+    },
+  };
+  assert.equal(
+    desktopReleaseStatus(status, {
+      mode: "bundled",
+      platform: "win32",
+      arch: "x64",
+      shellVersion: "1.3.1",
+      coreVersion: "1.3.1",
+      runtimeHotSwitch: false,
+      silentInstaller: false,
+      canDiscardUpdate: false,
+      storeManaged: true,
+    }),
+    "current",
+  );
 });

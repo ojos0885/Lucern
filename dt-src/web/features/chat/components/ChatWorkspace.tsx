@@ -167,6 +167,7 @@ import {
 } from "@/lib/file-attachments";
 import {
   fileToPendingAttachment,
+  makeQuoteReplyAttachment,
   selectAttachmentFiles,
   toOutgoingAttachment,
   type PendingAttachment,
@@ -2227,9 +2228,30 @@ export default function ChatWorkspace() {
     };
   }, [passageShown, handleMessagesSelection]);
 
+  const handleQuoteReply = useCallback(
+    (payload: { quote: string; messageId?: number | string; role: "assistant" | "user" }) => {
+      const quote = makeQuoteReplyAttachment(payload.quote, {
+        sourceMessageId: payload.messageId,
+        sourceRole: payload.role,
+      });
+      if (!quote) return;
+      setAttachments((prev) => [
+        ...prev.filter((item) => !isQuoteAttachment(item)),
+        quote,
+      ]);
+      focusComposerRef.current?.();
+    },
+    [],
+  );
+
   // "Add to chat": the passage rides the next message as a quote.
   const addSelectedPassageToChat = useCallback(() => {
-    const quote = selectedPassage ? quoteAttachment(selectedPassage.text) : null;
+    const quote = selectedPassage
+      ? makeQuoteReplyAttachment(selectedPassage.text, {
+          sourceMessageId: selectedPassage.messageId,
+          sourceRole: "assistant",
+        })
+      : null;
     if (quote) {
       setAttachments((prev) =>
         prev.some((item) => isQuoteAttachment(item) && item.text === quote.text)
@@ -2720,6 +2742,14 @@ export default function ChatWorkspace() {
         undefined,
         memoryPayload,
       ];
+      const previousAttachments = attachments;
+      const restoreSendFailure = () => {
+        restoreDraft(content);
+        if (isDisplayedSession(targetKey)) {
+          setAttachments(previousAttachments);
+          showAttachmentError(t("chatQuote.sendFailedKept"));
+        }
+      };
       if (state.isStreaming) {
         // Sent while a turn runs: it waits its turn. Plain words can steer
         // the running turn at its next step; anything carrying attachments,
@@ -2740,7 +2770,26 @@ export default function ChatWorkspace() {
           !selectedPartnerGroup;
         queueMessage(finalMessageContent, send, plainWords, targetKey);
       } else {
-        sendMessage(...send);
+        try {
+          const dispatchResult: unknown = sendMessage(...send);
+          if (dispatchResult === false) {
+            restoreSendFailure();
+            return false;
+          }
+          if (
+            dispatchResult &&
+            typeof (dispatchResult as Promise<unknown>).then === "function"
+          ) {
+            const resolved = await (dispatchResult as Promise<unknown>);
+            if (resolved === false) {
+              restoreSendFailure();
+              return false;
+            }
+          }
+        } catch {
+          restoreSendFailure();
+          return false;
+        }
         if (isDisplayedSession(targetKey)) setRetryingTurn(null);
       }
       if (
@@ -2804,6 +2853,7 @@ export default function ChatWorkspace() {
       selectedNotebookRecords.length,
       selectedQuestionEntries.length,
       sendMessage,
+      showAttachmentError,
       queueMessage,
       retrying,
       shouldAutoScrollRef,
@@ -3415,6 +3465,7 @@ export default function ChatWorkspace() {
                     onRetryFailedSubmission={retryFailedSubmission}
                     onRetryUserMessage={handleRetryUserMessage}
                     onPedagogyAction={handlePedagogyAction}
+                    onQuoteReply={handleQuoteReply}
                     selectedBranches={state.selectedBranches}
                     onEditMessage={editMessage}
                     onSwitchBranch={switchBranch}

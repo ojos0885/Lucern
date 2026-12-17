@@ -12,7 +12,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -27,7 +27,8 @@
       ],
       "misconception_codes": [
         "jp_magnet_pole_field_err",
-        "jp_action_reaction_vs_balance"
+        "jp_action_reaction_vs_balance",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -35,8 +36,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"r_ohm":5}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "观察线圈通电和断电时的磁极变化，指出外部磁场方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -51,7 +56,7 @@
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -63,8 +68,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_mag_field_line_geomag_err",
         "jp_magnet_pole_field_err",
-        "jp_mag_field_line_geomag_err"
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -72,8 +78,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"r_ohm":12}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "观察线圈通电和断电时的磁极变化，指出外部磁场方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -82,13 +92,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t01",
-      "name_zh": "地磁场（地磁北极在地理南极附近）与磁偏角现象（沈括发现）判别",
+      "name_zh": "磁针指向、磁偏角与地理名称和磁极极性的区别",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -100,8 +110,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_mag_field_line_geomag_err",
         "jp_magnet_pole_field_err",
-        "jp_mag_field_line_geomag_err"
+        "jp_rel_motion_ref_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -109,8 +120,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":2,"rev":1,"r_ohm":3}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 15,
+          "subtitle_zh": "观察线圈通电和断电时的磁极变化，指出外部磁场方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -125,7 +140,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -150,8 +165,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"rev":0}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 5,
+          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -166,7 +185,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -188,8 +207,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -204,7 +227,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -217,7 +240,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ampere_right_hand_err",
-        "jp_magnet_pole_field_err"
+        "jp_magnet_pole_field_err",
+        "jp_mag_field_line_geomag_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -225,8 +249,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":11}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 15,
+          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -241,7 +269,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -254,8 +282,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_rheostat_slide_dir_err",
         "jp_ampere_right_hand_err",
+        "jp_rheostat_slide_dir_err",
         "jp_magnet_pole_field_err"
       ],
       "verifier_binding": {
@@ -264,8 +292,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":11}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 20,
+          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -280,7 +312,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -294,8 +326,9 @@
         "j_phys.m8.k3"
       ],
       "misconception_codes": [
+        "jp_magnet_pole_field_err",
         "jp_ctrl_var_uncontrolled",
-        "jp_magnet_pole_field_err"
+        "jp_ampere_right_hand_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -303,8 +336,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":2,"rev":1,"r_ohm":11}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "open_r0",
+          "r_rh": 5,
+          "subtitle_zh": "模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -313,13 +350,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t03",
-      "name_zh": "电磁继电器实质（低电压弱电流控制高电压强电流开关）及动静触点、控制/工作双回路识别",
+      "name_zh": "电磁继电器的控制回路、工作回路和触点动作",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -332,8 +369,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_magnet_pole_field_err",
         "jp_short_open_state_mix",
-        "jp_magnet_pole_field_err"
+        "jp_series_parallel_id_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -341,8 +379,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":6}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 10,
+          "subtitle_zh": "模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -357,7 +399,7 @@
       "est_minutes": 7,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -371,7 +413,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ohm_local_mismatch",
-        "jp_rheostat_slide_dir_err"
+        "jp_rheostat_slide_dir_err",
+        "jp_ampere_right_hand_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -379,8 +422,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":4}
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {
+          "fault": "normal",
+          "r_rh": 15,
+          "subtitle_zh": "模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -395,7 +442,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -421,7 +468,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"r_ohm":10}
+        "default_params": {
+          "mode": "motor",
+          "theta": 0,
+          "r_ohm": 10,
+          "rev": 0,
+          "subtitle_zh": "反接电源，比较线圈两边所受磁场力的方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -436,7 +489,7 @@
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -449,7 +502,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_motor_commutator_force_err",
-        "jp_charge_attract_current_err"
+        "jp_charge_attract_current_err",
+        "jp_ampere_right_hand_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -458,7 +512,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":45,"r_ohm":6}
+        "default_params": {
+          "mode": "motor",
+          "theta": 60,
+          "r_ohm": 6,
+          "rev": 0,
+          "subtitle_zh": "反接电源，比较线圈两边所受磁场力的方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -467,13 +527,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t04",
-      "name_zh": "跨学科实践：制作简易直流电动机（单侧刮漆漆包线换向原理）及扬声器、电流表表头原理辨析",
+      "name_zh": "简易电动机的断续通电与换向、扬声器和表头",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -486,7 +546,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_motor_commutator_force_err",
-        "jp_mag_field_line_geomag_err"
+        "jp_mag_field_line_geomag_err",
+        "jp_magnet_pole_field_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -495,7 +556,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":5}
+        "default_params": {
+          "mode": "motor",
+          "theta": 90,
+          "rev": 0,
+          "r_ohm": 5,
+          "subtitle_zh": "反接电源，比较线圈两边所受磁场力的方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -504,13 +571,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t05",
-      "name_zh": "探究产生感应电流三必要条件：闭合电路 + 部分导体 + 切割磁感线（顺磁感线运动无电流）",
+      "name_zh": "导轨模型的感应电流、闭合条件和回路整体变化",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -536,7 +603,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"generator","theta":135,"rev":1,"r_ohm":6}
+        "default_params": {
+          "mode": "generator",
+          "theta": 0,
+          "rev": 0,
+          "r_ohm": 6,
+          "subtitle_zh": "切换发电机转向，比较电流、受力方向和表针偏转。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -545,13 +618,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t05",
-      "name_zh": "发电机（电磁感应、机械能→电能、无电源仅电流计）与电动机（通电受力、有电源）对比双辨",
+      "name_zh": "从能量来源区分电动机和发电机的工作原理",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -575,7 +648,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"generator","theta":45,"r_ohm":3}
+        "default_params": {
+          "mode": "generator",
+          "theta": 60,
+          "r_ohm": 3,
+          "rev": 0,
+          "subtitle_zh": "切换发电机转向，比较电流、受力方向和表针偏转。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -590,7 +669,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -613,7 +692,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"generator","theta":90,"rev":1,"r_ohm":10}
+        "default_params": {
+          "mode": "generator",
+          "theta": 90,
+          "rev": 0,
+          "r_ohm": 10,
+          "subtitle_zh": "切换发电机转向，比较电流、受力方向和表针偏转。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -628,7 +713,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -642,7 +727,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_motor_vs_gen_principle",
-        "jp_em_induction_parallel_cut"
+        "jp_em_induction_parallel_cut",
+        "jp_motor_commutator_force_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -651,7 +737,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":7}
+        "default_params": {
+          "mode": "generator",
+          "theta": 180,
+          "rev": 0,
+          "r_ohm": 7,
+          "subtitle_zh": "切换发电机转向，比较电流、受力方向和表针偏转。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -660,13 +752,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t06",
-      "name_zh": "电磁波由迅速变化电流产生、可在真空中传播（与声波对比）及真空波速恒等于光速 $c=3\\times 10^8\\text{ m/s}$",
+      "name_zh": "无线电波、声波的传播条件和真空光速",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -682,7 +774,8 @@
       ],
       "misconception_codes": [
         "jp_em_wave_medium_comm_err",
-        "jp_sound_vacuum_propagate"
+        "jp_sound_vacuum_propagate",
+        "jp_refract_air_angle_small"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -690,8 +783,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":7}
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {
+          "mode": "wave_3factors",
+          "freq": 200,
+          "amp": 1.5,
+          "subtitle_zh": "用声波的周期与频率作类比，区分声波与电磁波传播条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -706,7 +804,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -728,8 +826,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":2}
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {
+          "mode": "wave_3factors",
+          "freq": 400,
+          "amp": 1.5,
+          "subtitle_zh": "用声波的周期与频率作类比，区分声波与电磁波传播条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -738,13 +841,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t06",
-      "name_zh": "微波通信、卫星中继、光纤全反射通信及 5G 移动通信信息传递方式辨析",
+      "name_zh": "卫星中继、光纤与移动通信的传输介质和频段",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -758,7 +861,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_em_wave_medium_comm_err",
-        "jp_sound_vacuum_propagate"
+        "jp_sound_vacuum_propagate",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -766,8 +870,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":8}
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {
+          "mode": "wave_3factors",
+          "freq": 800,
+          "amp": 1.5,
+          "subtitle_zh": "用声波的周期与频率作类比，区分声波与电磁波传播条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -782,7 +891,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -795,7 +904,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_energy_primary_sec_err",
-        "jp_energy_renew_nuclear_mix"
+        "jp_energy_renew_nuclear_mix",
+        "jp_heat_engine_eff_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -804,7 +914,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":9}
+        "default_params": {
+          "mode": "generator",
+          "theta": 0,
+          "rev": 0,
+          "r_ohm": 9,
+          "subtitle_zh": "从发电机观察能量转化，沿机械能的来源继续追溯。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -813,13 +929,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u12",
       "topic_id": "j_phys.u12.t07",
-      "name_zh": "核能获取两途径：核裂变（可控链式反应→核电站；不可控→原子弹）vs 核聚变（太阳内部/氢弹）",
+      "name_zh": "重核裂变与轻核聚变、核电站和太阳的能量来源",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -832,7 +948,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_energy_renew_nuclear_mix",
-        "jp_energy_primary_sec_err"
+        "jp_energy_primary_sec_err",
+        "jp_heat_engine_eff_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -841,7 +958,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":3,"rev":1,"r_ohm":11}
+        "default_params": {
+          "mode": "generator",
+          "theta": 60,
+          "rev": 0,
+          "r_ohm": 11,
+          "subtitle_zh": "从发电机观察能量转化，沿机械能的来源继续追溯。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -856,7 +979,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 6,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -869,9 +992,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_energy_renew_nuclear_mix",
+        "jp_mech_efficiency_err",
         "jp_energy_primary_sec_err",
-        "jp_mech_efficiency_err"
+        "jp_energy_renew_nuclear_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -880,7 +1003,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_em_motor_generator_v1",
-        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":4}
+        "default_params": {
+          "mode": "generator",
+          "theta": 90,
+          "rev": 0,
+          "r_ohm": 4,
+          "subtitle_zh": "从发电机观察能量转化，沿机械能的来源继续追溯。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -82,8 +82,10 @@ import {
   Loader2,
   MessageSquare,
   Pencil,
+  Quote,
   RefreshCcw,
   RotateCcw,
+  Sigma,
   Square,
   UserRound,
   UsersRound,
@@ -100,6 +102,11 @@ import { LearningText } from "@/components/common/LearningText";
 import AssistantResponse from "@/components/common/AssistantResponse";
 import { isAutoReadingActionMessage, videoTaskKind, videoAnswerContent } from "./video-task";
 import { getModeBadgeLabel } from "./mode-badge";
+import {
+  escapeCurrencyDollarsForMath,
+  shouldRenderUserMath,
+  useUserMathRenderPreference,
+} from "./user-math-pref";
 
 const ChatChoiceBar = dynamic(
   () => import("@/components/common/ChatChoiceBar"),
@@ -1776,23 +1783,29 @@ export function RoughActionButton({
   icon: Icon,
   label,
   onClick,
+  onMouseDown,
   disabled,
+  testId,
 }: {
   icon: LucideIcon;
   label: string;
-  onClick: () => void;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onMouseDown?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   disabled?: boolean;
+  testId?: string;
 }) {
   return (
     <Tooltip label={label} side="top">
       <button
         type="button"
+        data-testid={testId}
+        onMouseDown={onMouseDown}
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
         className="inline-flex items-center justify-center rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-muted/50 hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-35"
       >
-        <Icon size={15} strokeWidth={1.5} />
+        <Icon size={15} strokeWidth={1.5} aria-hidden="true" />
       </button>
     </Tooltip>
   );
@@ -2014,6 +2027,7 @@ export const UserMessage = memo(function UserMessage({
   // the Edit button to surface — ``editMessage`` in the context handles
   // the optimistic case by triggering a session reload to resolve the
   // real id before submitting the branch.
+  const [userMathEnabled, setUserMathEnabled] = useUserMathRenderPreference();
   const [replacementAvailable, setReplacementAvailable] = useState(false);
   const needsReplacement = Boolean(msg.failedSubmission && onEdit);
   useEffect(() => {
@@ -2072,6 +2086,12 @@ export const UserMessage = memo(function UserMessage({
   // snapshot's Space references — rendered as one collapsed tree under
   // the bubble (the sent-message mirror of the composer's tree).
   const snap = msg.requestSnapshot;
+  const hasMathCandidate =
+    msg.content.includes("$") || msg.content.includes("\\");
+  const renderUserMath = shouldRenderUserMath(msg.content, userMathEnabled);
+  const renderedUserText = renderUserMath
+    ? escapeCurrencyDollarsForMath(msg.content)
+    : msg.content;
   const handedTo = parseAnswerBy(snap?.config?.answer_by);
   const refTreeItems: ContextTreeItem[] = [
     ...(consultation ? [{
@@ -2271,7 +2291,11 @@ export const UserMessage = memo(function UserMessage({
             ))}
             <div dir="auto" className="whitespace-pre-wrap">
               <LearningText size={14}>
-                <InlineMathText text={msg.content} />
+                {renderUserMath ? (
+                  <InlineMathText text={renderedUserText} />
+                ) : (
+                  msg.content
+                )}
               </LearningText>
             </div>
           </div>
@@ -2317,7 +2341,7 @@ export const UserMessage = memo(function UserMessage({
             after an edit forks the transcript (#1410): it stays on this
             action row, outside the hover reveal that gates Copy/Edit, so
             the way back to history is visible without hovering. */}
-        {!editing && (onCopy || canEdit || siblingInfo) && msg.content && (
+        {!editing && (onCopy || canEdit || siblingInfo || hasMathCandidate) && msg.content && (
           <div className="flex h-7 items-center justify-end gap-1">
             {siblingInfo && siblingInfo.total > 1 && (
               <BranchNavigator
@@ -2327,8 +2351,35 @@ export const UserMessage = memo(function UserMessage({
                 }
               />
             )}
-            {(onCopy || canEdit) && (
+            {(onCopy || canEdit || hasMathCandidate) && (
               <div data-study-actions="" className="flex items-center gap-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                {hasMathCandidate && (
+                  <Tooltip
+                    label={
+                      userMathEnabled
+                        ? t("chatQuote.mathToggleOn")
+                        : t("chatQuote.mathToggleOff")
+                    }
+                    side="top"
+                  >
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={userMathEnabled}
+                      aria-label={t("chatQuote.mathToggleLabel")}
+                      data-testid="user-math-render-toggle"
+                      onClick={() => setUserMathEnabled(!userMathEnabled)}
+                      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                        userMathEnabled
+                          ? "bg-[var(--accent)] text-[var(--primary)]"
+                          : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <Sigma size={13} strokeWidth={1.7} aria-hidden="true" />
+                      <span>{t("chatQuote.mathToggleShort")}</span>
+                    </button>
+                  </Tooltip>
+                )}
                 {onCopy && (
                   <CopyActionButton content={msg.content} onCopy={onCopy} />
                 )}
@@ -2564,6 +2615,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   onPeekCitation,
   onJumpToCitation,
   onPedagogyAction,
+  onQuoteReply,
 }: {
   messages: ChatMessageItem[];
   omitVideoTasks?: boolean;
@@ -2670,6 +2722,11 @@ export const ChatMessageList = memo(function ChatMessageList({
   defaultLocator?: number;
   onPrefillInput?: (text: string) => void;
   onPedagogyAction?: (action: TurnPedagogyActionPayload) => void;
+  onQuoteReply?: (payload: {
+    quote: string;
+    messageId?: number | string;
+    role: "assistant" | "user";
+  }) => void;
 }) {
   const { t } = useTranslation();
   // One lookup for both bubbles; the map is memoized by the chat page, so a
@@ -2926,6 +2983,8 @@ export const ChatMessageList = memo(function ChatMessageList({
     y: number;
     role: "user" | "assistant";
     text: string;
+    messageId?: number | string;
+    selectedText?: string;
     turnUserId: number | null;
   } | null>(null);
 
@@ -2936,6 +2995,8 @@ export const ChatMessageList = memo(function ChatMessageList({
   const contextMenuItems = (target: {
     role: "user" | "assistant";
     text: string;
+    messageId?: number | string;
+    selectedText?: string;
     turnUserId: number | null;
   }): ContextMenuItem[] => {
     const items: ContextMenuItem[] = [
@@ -2945,6 +3006,18 @@ export const ChatMessageList = memo(function ChatMessageList({
         onSelect: () => onCopyAssistantMessage(target.text),
       },
     ];
+    if (target.role === "assistant" && onQuoteReply && target.text.trim()) {
+      items.push({
+        label: t("chatQuote.replyAction"),
+        icon: Quote,
+        onSelect: () =>
+          onQuoteReply({
+            quote: target.selectedText || buildQuoteExcerpt(target.text),
+            messageId: target.messageId,
+            role: "assistant",
+          }),
+      });
+    }
     if (target.role === "user" && onRetryUserMessage && !isStreaming && target.text.trim()) {
       items.push({
         label: t("Retry this message"),
@@ -3255,6 +3328,8 @@ export const ChatMessageList = memo(function ChatMessageList({
                 y: event.clientY,
                 role: "assistant",
                 text: visibleAnswer || "",
+                messageId: msg.id,
+                selectedText: getActiveQuoteSelection(event.currentTarget),
                 turnUserId: deletableTurnUserId,
               });
             }}
@@ -3487,6 +3562,28 @@ export const ChatMessageList = memo(function ChatMessageList({
                         onCopy={onCopyAssistantMessage}
                       />
                     )}
+                    {showActions && onQuoteReply && visibleAnswer.trim() && (
+                      <RoughActionButton
+                        icon={Quote}
+                        label={t("chatQuote.replyAction")}
+                        testId="quote-reply-btn"
+                        onMouseDown={(event) => {
+                          // Prevent mousedown focus shift from collapsing the learner's text selection.
+                          event.preventDefault();
+                        }}
+                        onClick={(event) => {
+                          const container = event.currentTarget.closest(
+                            "[data-chat-message-role='assistant']",
+                          );
+                          const selected = getActiveQuoteSelection(container);
+                          onQuoteReply({
+                            quote: selected || buildQuoteExcerpt(visibleAnswer),
+                            messageId: msg.id,
+                            role: "assistant",
+                          });
+                        }}
+                      />
+                    )}
                     {showActions && !compactActions && (
                       <PlayAudioButton
                         playbackRate={voiceRate}
@@ -3569,6 +3666,31 @@ export const ChatMessageList = memo(function ChatMessageList({
 });
 
 ChatMessageList.displayName = "ChatMessageList";
+
+function getActiveQuoteSelection(container: Element | null): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) return "";
+    if (container) {
+      const anchor = sel.anchorNode;
+      const focus = sel.focusNode;
+      if (!anchor || !focus || !container.contains(anchor) || !container.contains(focus)) {
+        return "";
+      }
+    }
+    return sel.toString().trim().slice(0, 600);
+  } catch {
+    return "";
+  }
+}
+
+function buildQuoteExcerpt(text: string, maxChars = 600): string {
+  const cleaned = (text || "").replace(/\s*\r?\n+\s*/g, " ").trim();
+  if (cleaned.length <= maxChars) return cleaned;
+  const slice = cleaned.slice(0, maxChars).trimEnd();
+  return `${slice}…`;
+}
 
 /** Above a message handed to someone: their mark and "Handed to <name>". */
 function HandedToBadge({

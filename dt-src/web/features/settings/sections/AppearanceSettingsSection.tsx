@@ -18,6 +18,7 @@ import { useUiSettings } from "@/features/settings/store";
 import { themeChoices } from "@/features/settings/theme-choices";
 import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
 import { ThemePreviewCard } from "@/components/settings/ThemePreviewCard";
+import { DesktopShortcutCard } from "@/features/desktop-os";
 import { useStudioSettingsCopy } from "@/hooks/useStudioSettingsCopy";
 import type { ProseFont, Theme } from "@/lib/theme";
 import {
@@ -449,6 +450,12 @@ export default function AppearanceSettingsPage({
           }
         />
       </SettingSection>
+
+      {!embedded && (
+        <div className="mt-6">
+          <DesktopShortcutCard />
+        </div>
+      )}
     </div>
   );
 }
