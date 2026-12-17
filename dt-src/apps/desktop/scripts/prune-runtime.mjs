@@ -1,11 +1,125 @@
+import { execFileSync } from 'node:child_process';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { readdir, readFile, rm, stat } from 'node:fs/promises';
+import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
 
 const removePath = target => rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 });
+
+export const KEEP_BOTOCORE_SERVICES = Object.freeze([
+  'bedrock',
+  'bedrock-runtime',
+  'bedrock-agent',
+  'bedrock-agent-runtime',
+  's3',
+  'sts',
+]);
+
+export const ZIPIMPORT_PURE_PYTHON_SDKS = Object.freeze(['openai', 'anthropic']);
+const NATIVE_EXT_RE = /\.(?:pyd|dll|so|dylib|exe)$/i;
+
+async function hasNativeBinary(dirPath) {
+  const pending = [dirPath];
+  while (pending.length > 0) {
+    const dir = pending.pop();
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        pending.push(full);
+      } else if (NATIVE_EXT_RE.test(entry.name)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function resolvePythonBinary(pythonDir) {
+  const candidates = [
+    path.join(pythonDir, 'python.exe'),
+    path.join(pythonDir, 'bin', 'python3'),
+    path.join(pythonDir, 'bin', 'python3.12'),
+    'python3',
+    'python',
+  ];
+  for (const candidate of candidates) {
+    try {
+      execFileSync(candidate, ['-c', 'import zipfile'], { stdio: 'ignore', windowsHide: true });
+      return candidate;
+    } catch {
+      // try next
+    }
+  }
+  return null;
+}
+
+/**
+ * Bundle deep pure-Python SDKs (`openai`, `anthropic`) into a single read-only
+ * `lucern_sdk_bundles.zip` mounted via `lucern_sdk_bundles.pth` while leaving
+ * `.dist-info/` intact for `importlib.metadata` and license/SBOM audits.
+ * Eliminates >4,000 tiny files and 164-char deep paths under Windows MAX_PATH.
+ */
+export async function bundlePurePythonSdks(
+  siteDir,
+  pythonDir,
+  packageNames = ZIPIMPORT_PURE_PYTHON_SDKS,
+) {
+  const eligible = [];
+  for (const pkg of packageNames) {
+    const pkgDir = path.join(siteDir, pkg);
+    if (!(await exists(pkgDir))) continue;
+    if (await hasNativeBinary(pkgDir)) continue;
+    eligible.push(pkg);
+  }
+  if (eligible.length === 0) return { bundled: [], removedDirs: 0 };
+
+  const pyExe = resolvePythonBinary(pythonDir);
+  if (!pyExe) return { bundled: [], removedDirs: 0 };
+
+  const bundlePath = path.join(siteDir, 'lucern_sdk_bundles.zip');
+  const pthPath = path.join(siteDir, 'lucern_sdk_bundles.pth');
+  const pyCode = [
+    'import os, sys, zipfile',
+    'from pathlib import Path',
+    'site_dir = Path(sys.argv[1])',
+    'bundle = Path(sys.argv[2])',
+    'pkgs = sys.argv[3:]',
+    'with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as zf:',
+    '    for pkg in pkgs:',
+    '        pkg_dir = site_dir / pkg',
+    '        for root, dirs, files in os.walk(pkg_dir):',
+    '            dirs[:] = sorted(d for d in dirs if d != "__pycache__")',
+    '            rpath = Path(root)',
+    '            py_files = [f for f in files if f.endswith(".py")]',
+    '            if py_files and "__init__.py" not in files:',
+    '                rel_init = (rpath / "__init__.py").relative_to(site_dir).as_posix()',
+    '                zf.writestr(rel_init, "")',
+    '            for fn in sorted(files):',
+    '                if fn.endswith(".pyc"):',
+    '                    continue',
+    '                fp = rpath / fn',
+    '                zf.write(fp, fp.relative_to(site_dir).as_posix())',
+  ].join('\n');
+  execFileSync(pyExe, ['-c', pyCode, siteDir, bundlePath, ...eligible], {
+    stdio: 'ignore',
+    windowsHide: true,
+  });
+
+  const info = await stat(bundlePath);
+  if (info.size <= 0) {
+    await removePath(bundlePath);
+    return { bundled: [], removedDirs: 0 };
+  }
+  await writeFile(pthPath, 'lucern_sdk_bundles.zip\n', 'utf8');
+  let removedDirs = 0;
+  for (const pkg of eligible) {
+    await removePath(path.join(siteDir, pkg));
+    removedDirs += 1;
+  }
+  return { bundled: eligible, removedDirs };
+}
 
 async function exists(target) {
   try {
@@ -98,12 +212,43 @@ async function prunePython(pythonDir) {
     }
   }
 
+  const keepBotocore = new Set(KEEP_BOTOCORE_SERVICES);
+  const bundledSdks = [];
+
   for (const siteDir of sitePackagesDirs) {
-    const sympyTesting = path.join(siteDir, 'sympy', 'testing');
-    if (await exists(sympyTesting)) {
-      await removePath(sympyTesting);
-      removed += 1;
+    // 1. Prune unused LiteLLM Proxy experimental dashboard (~17.5 MB, 867 files, 160-char paths)
+    //    and dead nested test/example directories that inflate Windows Portable.zip paths.
+    const extraSitePruneTargets = [
+      'sympy/testing',
+      'sympy/parsing/autolev/test-examples',
+      'sympy/physics/mechanics/tests',
+      'numpy/f2py/tests',
+      'litellm/proxy/_experimental',
+      'youtube_transcript_api/test',
+      'dashscope/examples',
+      'dashscope/acli/examples',
+    ];
+    for (const rel of extraSitePruneTargets) {
+      const target = path.join(siteDir, rel);
+      if (await exists(target)) {
+        await removePath(target);
+        removed += 1;
+      }
     }
+
+    // 2. Selectively prune unused botocore/data AWS service schemas (~17 MB, ~1,900 files,
+    //    eliminating all 469 `endpoint-rule-set-1.json.gz` paths) while retaining Bedrock/S3/STS
+    //    plus top-level metadata files (`endpoints.json`, `partitions.json`, etc.).
+    const botocoreData = path.join(siteDir, 'botocore', 'data');
+    if (await exists(botocoreData)) {
+      for (const entry of await readdir(botocoreData, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        if (keepBotocore.has(entry.name.toLowerCase())) continue;
+        await removePath(path.join(botocoreData, entry.name));
+        removed += 1;
+      }
+    }
+
     for (const pkg of await readdir(siteDir, { withFileTypes: true })) {
       if (!pkg.isDirectory()) continue;
       const testsDir = path.join(siteDir, pkg.name, 'tests');
@@ -111,6 +256,14 @@ async function prunePython(pythonDir) {
         await removePath(testsDir);
         removed += 1;
       }
+    }
+
+    // 3. Bundle pure-Python deep-path SDKs (`openai`, `anthropic`) into `lucern_sdk_bundles.zip`
+    //    mounted via `.pth` (retaining `.dist-info/` for importlib.metadata & SBOM checks).
+    const bundleResult = await bundlePurePythonSdks(siteDir, pythonDir);
+    if (bundleResult.bundled.length > 0) {
+      bundledSdks.push(...bundleResult.bundled);
+      removed += bundleResult.removedDirs;
     }
   }
 
@@ -135,7 +288,7 @@ async function prunePython(pythonDir) {
     }
   }
 
-  return { removed };
+  return { removed, bundledSdks };
 }
 
 export async function pruneElectronLocales(electronDir) {
@@ -277,6 +430,7 @@ export async function pruneRuntime({
   const summary = {
     nodeRemoved: 0,
     pythonRemoved: 0,
+    bundledSdks: [],
     localesRemoved: 0,
     banksCompressed: 0,
     atlasPacksRemoved: 0,
@@ -288,6 +442,7 @@ export async function pruneRuntime({
     summary.nodeRemoved = nodeResult.removed;
     const pythonResult = await prunePython(path.join(resolvedRuntime, 'python'));
     summary.pythonRemoved = pythonResult.removed;
+    summary.bundledSdks = pythonResult.bundledSdks ?? [];
     if (stripAtlasPacks) {
       const stripResult = await stripAtlasPacksFromRuntime(resolvedRuntime);
       summary.atlasPacksRemoved = stripResult.removed;

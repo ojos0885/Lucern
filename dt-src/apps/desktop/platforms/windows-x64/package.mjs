@@ -1,12 +1,11 @@
 import { packager } from '@electron/packager';
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { verifyReleaseManifest } from '../../scripts/lib/runtime-compatibility.mjs';
 import { sha256 } from '../../src/bundles.mjs';
-import { systemTar } from '../../src/platform.mjs';
 import { appRoot } from '../../scripts/lib/target.mjs';
 import { PACKAGER, stageApp } from '../../scripts/lib/stage.mjs';
+import { createWindowsPortableZip } from '../../scripts/lib/windows-zip.mjs';
 import { pruneElectronLocales } from '../../scripts/prune-runtime.mjs';
 import { generateSha256Sums, signWindowsArtifact } from '../../scripts/sign-windows.mjs';
 import { buildPlanBInstaller } from './setup-ui/build-installer.mjs';
@@ -61,10 +60,10 @@ export default async function packageWindows(target) {
   const portableSentinel = path.join(built, 'lucern.portable');
   await rm(portable, { force: true });
 
-  // 4-6. Write lucern.portable -> pack Portable.zip -> delete lucern.portable
+  // 4-6. Write lucern.portable -> pack standard non-streaming Portable.zip (Lucern/) -> delete lucern.portable
   await writeFile(portableSentinel, JSON.stringify({ portable: true, formatVersion: 1 }) + '\n', 'utf8');
   try {
-    execFileSync(systemTar(), ['--format', 'zip', '-cf', portable, '-C', path.dirname(built), path.basename(built)], { stdio: 'inherit' });
+    await createWindowsPortableZip({ sourceDir: built, outZip: portable, topLevelName: 'Lucern' });
   } finally {
     await rm(portableSentinel, { force: true });
   }

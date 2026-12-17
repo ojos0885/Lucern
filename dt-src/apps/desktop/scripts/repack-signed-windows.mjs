@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { systemTar } from '../src/platform.mjs';
 import { appRoot } from './lib/target.mjs';
+import { createWindowsPortableZip } from './lib/windows-zip.mjs';
 import { generateSha256Sums } from './sign-windows.mjs';
 import { buildPlanBInstaller } from '../platforms/windows-x64/setup-ui/build-installer.mjs';
 
@@ -195,16 +196,12 @@ export async function repackSignedWindowsArtifacts({
     // 1. Replace inner Lucern.exe in the unpacked build directory
     await copyFile(signedLucernExe, path.join(meta.builtDir, 'Lucern.exe'));
 
-    // 2. Rebuild Portable.zip with signed Lucern.exe + lucern.portable sentinel
+    // 2. Rebuild standard non-streaming Portable.zip (Lucern/) with signed Lucern.exe + lucern.portable sentinel
     const portableSentinel = path.join(meta.builtDir, 'lucern.portable');
     await rm(meta.portable, { force: true });
     await writeFile(portableSentinel, JSON.stringify({ portable: true, formatVersion: 1 }) + '\n', 'utf8');
     try {
-      execFileSync(
-        tarCommand,
-        ['--format', 'zip', '-cf', meta.portable, '-C', path.dirname(meta.builtDir), path.basename(meta.builtDir)],
-        { stdio: 'inherit' },
-      );
+      await createWindowsPortableZip({ sourceDir: meta.builtDir, outZip: meta.portable, topLevelName: 'Lucern' });
     } finally {
       await rm(portableSentinel, { force: true });
     }
