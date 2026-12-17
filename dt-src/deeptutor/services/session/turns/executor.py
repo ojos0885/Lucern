@@ -640,6 +640,7 @@ class TurnExecutor:
             execution: _TurnExecution,
             session_id: str,
             ui_language: str,
+            allow_llm: bool = True,
         ) -> None: ...
 
     @workspace_writer
@@ -2783,18 +2784,31 @@ class TurnExecutor:
                     try:
                         current_usage.reset(usage_token)
                         usage_token = None
+                        from deeptutor.runtime.resource_guard import MemoryCriticalError
                         from deeptutor.services.llm.local_concurrency import local_background_slot
 
-                        async with local_background_slot(
-                            binding=getattr(llm_config, "provider_name", None)
-                            or getattr(llm_config, "binding", None),
-                            base_url=getattr(llm_config, "effective_url", None)
-                            or getattr(llm_config, "base_url", None),
-                        ):
+                        try:
+                            async with local_background_slot(
+                                binding=getattr(llm_config, "provider_name", None)
+                                or getattr(llm_config, "binding", None),
+                                base_url=getattr(llm_config, "effective_url", None)
+                                or getattr(llm_config, "base_url", None),
+                                skip_on_pressure=True,
+                                wait_timeout_s=3.0,
+                            ):
+                                await self._maybe_generate_session_title(
+                                    execution=execution,
+                                    session_id=session_id,
+                                    ui_language=turn_lang,
+                                )
+                        except (MemoryCriticalError, TimeoutError, asyncio.TimeoutError):
+                            # Never hold the session lease hostage under memory pressure or background contention;
+                            # immediately apply the zero-LLM heuristic title fallback so the next turn can proceed.
                             await self._maybe_generate_session_title(
                                 execution=execution,
                                 session_id=session_id,
                                 ui_language=turn_lang,
+                                allow_llm=False,
                             )
                     except Exception:
                         logger.warning(
@@ -3772,86 +3786,92 @@ class TurnExecutor:
                         _post_msg_id = int(assistant_message_id) if assistant_message_id else None
 
                         async def _run_post_turn_guard_and_draft() -> None:
+                            from deeptutor.runtime.resource_guard import MemoryCriticalError
                             from deeptutor.services.llm.local_concurrency import (
                                 local_background_slot,
                             )
 
-                            async with local_background_slot(
-                                binding=getattr(llm_config, "provider_name", None)
-                                or getattr(llm_config, "binding", None),
-                                base_url=getattr(llm_config, "effective_url", None)
-                                or getattr(llm_config, "base_url", None),
-                            ):
-                                ref_sol = _inline_ref_sol
-                                if _is_problem_turn and not _guard_finalized_inline:
-                                    try:
-                                        if reference_task is not None:
-                                            ref_sol = await reference_task
-                                        elif defer_local_reference and ref_sol is None:
-                                            ref_sol = await solve_reference_solution(
-                                                raw_user_content,
+                            try:
+                                async with local_background_slot(
+                                    binding=getattr(llm_config, "provider_name", None)
+                                    or getattr(llm_config, "binding", None),
+                                    base_url=getattr(llm_config, "effective_url", None)
+                                    or getattr(llm_config, "base_url", None),
+                                    skip_on_pressure=True,
+                                    wait_timeout_s=15.0,
+                                ):
+                                    ref_sol = _inline_ref_sol
+                                    if _is_problem_turn and not _guard_finalized_inline:
+                                        try:
+                                            if reference_task is not None:
+                                                ref_sol = await reference_task
+                                            elif defer_local_reference and ref_sol is None:
+                                                ref_sol = await solve_reference_solution(
+                                                    raw_user_content,
+                                                    language=turn_lang,
+                                                    image_data_url=_first_img_data_url,
+                                                    extracted_text=_attachment_extracted_text,
+                                                )
+                                            guard_out = await finalize_turn_tutor_guard(
+                                                _post_db,
+                                                turn_id=turn_id,
+                                                session_id=session_id,
+                                                assistant_message_id=_post_msg_id,
+                                                user_prompt=raw_user_content,
+                                                assistant_answer=assistant_content,
+                                                pedagogy_mode=_effective_pedagogy_for_guard,
+                                                is_first_turn=_is_first_problem_turn,
+                                                ref_sol=ref_sol,
+                                                material_id=_post_mat_id,
                                                 language=turn_lang,
-                                                image_data_url=_first_img_data_url,
-                                                extracted_text=_attachment_extracted_text,
+                                                allow_llm_judge=False,
+                                                forced_fold_offset=(
+                                                    _spoiler_gate.trip_offset
+                                                    if (_spoiler_gate is not None and _spoiler_gate.tripped)
+                                                    else None
+                                                ),
+                                                guidance_policy=effective_guidance_policy,
                                             )
-                                        guard_out = await finalize_turn_tutor_guard(
-                                            _post_db,
-                                            turn_id=turn_id,
-                                            session_id=session_id,
-                                            assistant_message_id=_post_msg_id,
-                                            user_prompt=raw_user_content,
-                                            assistant_answer=assistant_content,
-                                            pedagogy_mode=_effective_pedagogy_for_guard,
-                                            is_first_turn=_is_first_problem_turn,
-                                            ref_sol=ref_sol,
-                                            material_id=_post_mat_id,
-                                            language=turn_lang,
-                                            allow_llm_judge=False,
-                                            forced_fold_offset=(
-                                                _spoiler_gate.trip_offset
-                                                if (_spoiler_gate is not None and _spoiler_gate.tripped)
-                                                else None
-                                            ),
-                                            guidance_policy=effective_guidance_policy,
-                                        )
-                                        ref_sol = guard_out.get("reference_solution")
-                                    except Exception:  # noqa: BLE001
-                                        logger.debug("Post-turn runtime tutor guard failed", exc_info=True)
-                                # WP-11 LLM Call Budget Gate: disable implicit per-turn
-                                # flashcard auto-drafting by default so ordinary chat
-                                # turns stay within 1-2 LLM calls. Users still draft
-                                # cards explicitly via UI actions or by opting into
-                                # DEEPTUTOR_AUTO_DRAFT_PER_TURN=1.
-                                _auto_draft_opt_in = os.getenv(
-                                    "DEEPTUTOR_AUTO_DRAFT_PER_TURN", ""
-                                ).strip().lower() in {"1", "true", "yes", "on"}
-                                if _auto_draft_opt_in and len((assistant_content or "").strip()) >= 120:
-                                    try:
-                                        await auto_draft_staged_cards_from_turn(
-                                            _post_db,
-                                            user_prompt=raw_user_content,
-                                            assistant_answer=assistant_content,
-                                            session_id=session_id,
-                                            turn_id=turn_id,
-                                            material_id=_post_mat_id,
-                                            locator=_loc_post,
-                                            language=turn_lang,
-                                            reference_solution=ref_sol,
-                                        )
-                                    except Exception:  # noqa: BLE001
-                                        logger.debug("Post-turn staged card auto-draft skipped", exc_info=True)
-                                if _can_check_followup and isinstance(new_user_message_id, int):
-                                    try:
-                                        await evaluate_student_followup_attempt(
-                                            self.store,
-                                            session_id=session_id,
-                                            user_message_id=new_user_message_id,
-                                            student_text=raw_user_content,
-                                            turn_id=turn_id,
-                                            language=turn_lang,
-                                        )
-                                    except Exception:  # noqa: BLE001
-                                        logger.debug("Student follow-up attempt grading skipped", exc_info=True)
+                                            ref_sol = guard_out.get("reference_solution")
+                                        except Exception:  # noqa: BLE001
+                                            logger.debug("Post-turn runtime tutor guard failed", exc_info=True)
+                                    # WP-11 LLM Call Budget Gate: disable implicit per-turn
+                                    # flashcard auto-drafting by default so ordinary chat
+                                    # turns stay within 1-2 LLM calls. Users still draft
+                                    # cards explicitly via UI actions or by opting into
+                                    # DEEPTUTOR_AUTO_DRAFT_PER_TURN=1.
+                                    _auto_draft_opt_in = os.getenv(
+                                        "DEEPTUTOR_AUTO_DRAFT_PER_TURN", ""
+                                    ).strip().lower() in {"1", "true", "yes", "on"}
+                                    if _auto_draft_opt_in and len((assistant_content or "").strip()) >= 120:
+                                        try:
+                                            await auto_draft_staged_cards_from_turn(
+                                                _post_db,
+                                                user_prompt=raw_user_content,
+                                                assistant_answer=assistant_content,
+                                                session_id=session_id,
+                                                turn_id=turn_id,
+                                                material_id=_post_mat_id,
+                                                locator=_loc_post,
+                                                language=turn_lang,
+                                                reference_solution=ref_sol,
+                                            )
+                                        except Exception:  # noqa: BLE001
+                                            logger.debug("Post-turn staged card auto-draft skipped", exc_info=True)
+                                    if _can_check_followup and isinstance(new_user_message_id, int):
+                                        try:
+                                            await evaluate_student_followup_attempt(
+                                                self.store,
+                                                session_id=session_id,
+                                                user_message_id=new_user_message_id,
+                                                student_text=raw_user_content,
+                                                turn_id=turn_id,
+                                                language=turn_lang,
+                                            )
+                                        except Exception:  # noqa: BLE001
+                                            logger.debug("Student follow-up attempt grading skipped", exc_info=True)
+                            except (MemoryCriticalError, TimeoutError, asyncio.TimeoutError):
+                                logger.debug("Post-turn guard/draft deferred due to local memory pressure or slot timeout")
 
                         asyncio.create_task(_run_post_turn_guard_and_draft())
                         reference_handed_off = True
@@ -3865,18 +3885,31 @@ class TurnExecutor:
                 try:
                     current_usage.reset(usage_token)
                     usage_token = None
+                    from deeptutor.runtime.resource_guard import MemoryCriticalError
                     from deeptutor.services.llm.local_concurrency import local_background_slot
 
-                    async with local_background_slot(
-                        binding=getattr(llm_config, "provider_name", None)
-                        or getattr(llm_config, "binding", None),
-                        base_url=getattr(llm_config, "effective_url", None)
-                        or getattr(llm_config, "base_url", None),
-                    ):
+                    try:
+                        async with local_background_slot(
+                            binding=getattr(llm_config, "provider_name", None)
+                            or getattr(llm_config, "binding", None),
+                            base_url=getattr(llm_config, "effective_url", None)
+                            or getattr(llm_config, "base_url", None),
+                            skip_on_pressure=True,
+                            wait_timeout_s=3.0,
+                        ):
+                            await self._maybe_generate_session_title(
+                                execution=execution,
+                                session_id=session_id,
+                                ui_language=turn_lang,
+                            )
+                    except (MemoryCriticalError, TimeoutError, asyncio.TimeoutError):
+                        # Never hold the session lease hostage under memory pressure or background contention;
+                        # immediately apply the zero-LLM heuristic title fallback so the next turn can proceed.
                         await self._maybe_generate_session_title(
                             execution=execution,
                             session_id=session_id,
                             ui_language=turn_lang,
+                            allow_llm=False,
                         )
                 except Exception:
                     # Not debug: this step is the only thing that names a

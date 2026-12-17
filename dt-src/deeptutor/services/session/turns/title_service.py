@@ -70,18 +70,18 @@ class SessionTitleService:
         return set()
 
     async def _maybe_generate_session_title(
-        self, *, execution: _TurnExecution, session_id: str, ui_language: str,
+        self, *, execution: _TurnExecution, session_id: str, ui_language: str, allow_llm: bool = True,
     ) -> None:
         if not session_id or session_id in self._titles_in_progress:
             return
         self._titles_in_progress.add(session_id)
         try:
-            await self._generate_session_title(execution, session_id, ui_language)
+            await self._generate_session_title(execution, session_id, ui_language, allow_llm=allow_llm)
         finally:
             self._titles_in_progress.discard(session_id)
 
     async def _generate_session_title(
-        self, execution: _TurnExecution, session_id: str, ui_language: str,
+        self, execution: _TurnExecution, session_id: str, ui_language: str, *, allow_llm: bool = True,
     ) -> None:
         """Generate a short LLM-written title for a freshly-named session.
 
@@ -117,76 +117,77 @@ class SessionTitleService:
             return
 
         title = ""
-        try:
-            from deeptutor.services.llm import stream as llm_stream
-
-            zh = str(ui_language or "").lower().startswith("zh")
-            if zh:
-                sys_prompt = (
-                    "你需要为一段对话生成一个简洁的标题。"
-                    "直接输出标题文本，不要引号、不要 Markdown 格式、"
-                    '不要末尾标点、不要 "标题：" 这类前缀。'
-                    "标题控制在 4-10 个汉字以内。"
-                )
-                user_prompt = (
-                    "请基于以下对话生成标题：\n\n"
-                    f"[用户]\n{_clip_text(first_user, 800)}\n\n"
-                    f"[助手]\n{_clip_text(first_assistant, 1500)}"
-                )
-            else:
-                sys_prompt = (
-                    "You generate a concise, descriptive title for a "
-                    "conversation. Output only the title as plain text "
-                    "— no quotes, no markdown, no trailing punctuation, "
-                    'no "Title:" prefix. Keep it 4-8 words.'
-                )
-                user_prompt = (
-                    "Generate a title for this conversation:\n\n"
-                    f"[User]\n{_clip_text(first_user, 800)}\n\n"
-                    f"[Assistant]\n{_clip_text(first_assistant, 1500)}"
-                )
-
-            async def _collect_title() -> str:
-                buf: list[str] = []
-                async for c in llm_stream(
-                    prompt=user_prompt,
-                    system_prompt=sys_prompt,
-                    temperature=0.3,
-                    max_tokens=256,
-                    reasoning_effort="none",
-                ):
-                    buf.append(c)
-                return "".join(buf)
-
-            from deeptutor.services.model_selection.tasks import TaskKind, task_llm_scope
-            from deeptutor.services.llm.attribution import call_attribution_scope
-            from deeptutor.services.llm.metrics import TurnUsage, current_usage
-
-            # DONE has already frozen the answer's usage summary. A separate
-            # collector retains the real owning turn in the ledger without
-            # mutating that already-published summary. wait_for copies scope.
-            usage_token = current_usage.set(
-                TurnUsage(session_id=session_id, turn_id=execution.turn_id, source="session_title")
-            )
+        if allow_llm:
             try:
-                with (
-                    task_llm_scope(TaskKind.SESSION_TITLE),
-                    call_attribution_scope(
-                        operation_id=execution.turn_id,
-                        prompt_version="session-title-v1",
-                    ),
-                ):
-                    raw_title = await asyncio.wait_for(_collect_title(), timeout=20.0)
-            finally:
-                current_usage.reset(usage_token)
-            if _looks_like_error_payload(raw_title):
-                logger.debug("Title model streamed an error payload — falling back")
-                raw_title = ""
-            title = _sanitize_session_title(raw_title)
-        except asyncio.TimeoutError:
-            logger.debug("Title LLM call timed out — falling back")
-        except Exception:
-            logger.debug("Title LLM call failed", exc_info=True)
+                from deeptutor.services.llm import stream as llm_stream
+
+                zh = str(ui_language or "").lower().startswith("zh")
+                if zh:
+                    sys_prompt = (
+                        "你需要为一段对话生成一个简洁的标题。"
+                        "直接输出标题文本，不要引号、不要 Markdown 格式、"
+                        '不要末尾标点、不要 "标题：" 这类前缀。'
+                        "标题控制在 4-10 个汉字以内。"
+                    )
+                    user_prompt = (
+                        "请基于以下对话生成标题：\n\n"
+                        f"[用户]\n{_clip_text(first_user, 800)}\n\n"
+                        f"[助手]\n{_clip_text(first_assistant, 1500)}"
+                    )
+                else:
+                    sys_prompt = (
+                        "You generate a concise, descriptive title for a "
+                        "conversation. Output only the title as plain text "
+                        "— no quotes, no markdown, no trailing punctuation, "
+                        'no "Title:" prefix. Keep it 4-8 words.'
+                    )
+                    user_prompt = (
+                        "Generate a title for this conversation:\n\n"
+                        f"[User]\n{_clip_text(first_user, 800)}\n\n"
+                        f"[Assistant]\n{_clip_text(first_assistant, 1500)}"
+                    )
+
+                async def _collect_title() -> str:
+                    buf: list[str] = []
+                    async for c in llm_stream(
+                        prompt=user_prompt,
+                        system_prompt=sys_prompt,
+                        temperature=0.3,
+                        max_tokens=256,
+                        reasoning_effort="none",
+                    ):
+                        buf.append(c)
+                    return "".join(buf)
+
+                from deeptutor.services.model_selection.tasks import TaskKind, task_llm_scope
+                from deeptutor.services.llm.attribution import call_attribution_scope
+                from deeptutor.services.llm.metrics import TurnUsage, current_usage
+
+                # DONE has already frozen the answer's usage summary. A separate
+                # collector retains the real owning turn in the ledger without
+                # mutating that already-published summary. wait_for copies scope.
+                usage_token = current_usage.set(
+                    TurnUsage(session_id=session_id, turn_id=execution.turn_id, source="session_title")
+                )
+                try:
+                    with (
+                        task_llm_scope(TaskKind.SESSION_TITLE),
+                        call_attribution_scope(
+                            operation_id=execution.turn_id,
+                            prompt_version="session-title-v1",
+                        ),
+                    ):
+                        raw_title = await asyncio.wait_for(_collect_title(), timeout=20.0)
+                finally:
+                    current_usage.reset(usage_token)
+                if _looks_like_error_payload(raw_title):
+                    logger.debug("Title model streamed an error payload — falling back")
+                    raw_title = ""
+                title = _sanitize_session_title(raw_title)
+            except asyncio.TimeoutError:
+                logger.debug("Title LLM call timed out — falling back")
+            except Exception:
+                logger.debug("Title LLM call failed", exc_info=True)
 
         if not title:
             mastery_path_id = str(

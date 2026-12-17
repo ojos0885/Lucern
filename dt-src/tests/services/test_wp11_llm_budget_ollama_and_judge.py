@@ -403,3 +403,38 @@ async def test_turn_executor_direct_mode_skips_reference_solver_and_auto_draft(
 def test_dead_fast_local_accel_module_removed() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     assert not (repo_root / "deeptutor" / "services" / "rag" / "fast_local_accel.py").exists()
+
+
+@pytest.mark.asyncio
+async def test_local_background_slot_never_deadlocks_under_memory_pressure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression: post-turn title/background jobs must never hang holding a turn lease under RAM pressure."""
+    from deeptutor.runtime.resource_guard import MemoryCriticalError
+    from deeptutor.services.llm.local_concurrency import local_background_slot
+
+    class _PausedGuard:
+        def is_background_paused(self) -> bool:
+            return True
+
+        async def wait_background_slot(self, *, timeout: float | None = None, poll_interval: float = 0.01) -> bool:
+            await asyncio.sleep(min(timeout or 0.01, 0.02))
+            return False
+
+    monkeypatch.setattr("deeptutor.runtime.resource_guard.get_resource_guard", lambda: _PausedGuard())
+
+    with pytest.raises(MemoryCriticalError):
+        async with local_background_slot(
+            base_url="http://127.0.0.1:11434/v1",
+            skip_on_pressure=True,
+            wait_timeout_s=0.05,
+        ):
+            pass
+
+    with pytest.raises(TimeoutError):
+        async with local_background_slot(
+            base_url="http://127.0.0.1:11434/v1",
+            skip_on_pressure=False,
+            wait_timeout_s=0.05,
+        ):
+            pass
