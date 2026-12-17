@@ -96,6 +96,7 @@ import { ModeSwitch } from "./ModeSwitch";
 import { MasteryPathCrumb } from "@/components/layout/instance-crumbs";
 import { PageBarSlot, usePageBarOffers } from "@/components/layout/PageChrome";
 import { topicDisplayName, type Translate } from "./format";
+import { FeynmanTriggerButton } from "@/features/feynman/FeynmanTriggerButton";
 
 
 import { ProgressRing } from "./ProgressRing";
@@ -2073,6 +2074,7 @@ export function MasteryStudy({
         ) : null}
 
         <div className="flex shrink-0 items-center gap-1.5 pl-2">
+          <FeynmanTriggerButton testId="mastery-feynman-rubric-btn" compact detail={{ conceptTitle: activePointName || displayName, pathId, kcId: activeKcId || waypoint.id || undefined, workspaceId: effectiveWorkspaceId, entrySource: "mastery_kc", onPromoted: () => { void refreshTopic(); } }} />
           <Tooltip label={t("pedagogy.sideQuest.label")}>
             <button
               type="button"

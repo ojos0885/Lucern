@@ -1,5 +1,5 @@
 {
-  "fingerprint": "4303dbeeafc26493168acee20b1b1f564fbb6bf0248d97d71f0d1f85e5f15e3c",
+  "fingerprint": "df7209d9661431e0ea17663b23a00ef3aa850f7b307deb37ac982ef49d19cce7",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -8308,6 +8308,16 @@
       {
         "path": "/analyze",
         "name": "analyze_formula_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.feynman:router": [
+      {
+        "path": "/evaluate",
+        "name": "evaluate_feynman_endpoint",
         "kind": "http",
         "methods": [
           "POST"
