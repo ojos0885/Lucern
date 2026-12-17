@@ -4,11 +4,13 @@ import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  AppWindow,
   BookOpen,
   CircleHelp,
   ClipboardList,
   Contrast,
   CornerDownLeft,
+  ExternalLink,
   FileScan,
   FlaskConical,
   FolderKanban,
@@ -17,6 +19,7 @@ import {
   Maximize2,
   MessageCircle,
   MessagesSquare,
+  Minimize2,
   NotebookPen,
   Palette,
   PenLine,
@@ -54,6 +57,7 @@ import { isSurfaceVisible } from '@/features/pedagogy/model/surface-visibility'
 import { useCognitiveProfile } from '@/features/pedagogy/store/cognitive-profile-store'
 import { STEM_ATLAS_SUBJECTS, STEM_GRADE_BANDS } from '@/features/pedagogy/data/stem-atlas-catalog'
 import { LEARNING_HUB, MASTERY_HOME } from '@/lib/learning-routes'
+import { getLucernDesktopBridge, useDesktopOsPopoutAvailable } from '@/features/desktop-os/bridge'
 
 const PRUNED_CHAT_CONTEXT_ACTION_IDS = new Set([
   'action-viewer',
@@ -153,6 +157,7 @@ export function CommandPalette({
     getPaletteContextActions,
     getServerPaletteContextActions,
   )
+  const desktopPopoutAvailable = useDesktopOsPopoutAvailable()
   const [query, setQuery] = useState('')
   const [quickFilter, setQuickFilter] = useState<PaletteQuickFilterId>('all')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -505,6 +510,41 @@ export function CommandPalette({
       icon: glyph(FolderKanban),
       run: () => void selectWorkspace(ws.workspace_id, '/chat'),
     }))
+    const desktopWindowItems: PaletteItem[] = desktopPopoutAvailable
+      ? [
+          {
+            id: 'desktop-os:popout-open-current',
+            label: t('desktopOs.popoutOpenCurrent'),
+            keywords: 'popout window secondary screen split open 副屏 窗口 弹出 分屏 当前学习页',
+            icon: glyph(ExternalLink),
+            run: () => {
+              const currentPath =
+                typeof window !== 'undefined'
+                  ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+                  : '/chat'
+              void getLucernDesktopBridge()?.openPopout?.(currentPath)
+            },
+          },
+          {
+            id: 'desktop-os:popout-focus',
+            label: t('desktopOs.popoutFocus'),
+            keywords: 'focus popout window secondary screen 聚焦 副屏 窗口 切换',
+            icon: glyph(AppWindow),
+            run: () => {
+              void getLucernDesktopBridge()?.focusPopout?.()
+            },
+          },
+          {
+            id: 'desktop-os:popout-merge-all',
+            label: t('desktopOs.popoutMergeAll'),
+            keywords: 'merge combine close popout windows 合并 所有 副屏 窗口 归并',
+            icon: glyph(Minimize2),
+            run: () => {
+              void getLucernDesktopBridge()?.mergePopouts?.()
+            },
+          },
+        ]
+      : []
     const deepContentItems: PaletteItem[] = q.length >= 2
       ? [
           ...deepHits.reading.map((hit) => ({
@@ -642,6 +682,7 @@ export function CommandPalette({
     const baseGroups: PaletteGroup[] = [
       ...quickFilterJumpGroups,
       { title: t('Content matches'), items: deepContentItems.slice(0, 8) },
+      { title: t('desktopOs.windowGroupTitle'), items: pick(desktopWindowItems, 3) },
       { title: t('Actions'), items: pick(actions, q ? 8 : 5) },
       { title: t('navigation.jumpTo'), items: pick(places, 1 + domainPlaces.length + stemPlaces.length + 1) },
       {
@@ -656,7 +697,7 @@ export function CommandPalette({
       { title: t('navigation.learning'), items: pick(learning, q || quickFilter !== 'all' ? 6 : 0) },
     ]
     return baseGroups.filter(group => group.items.length > 0)
-  }, [query, quickFilter, allowedSurfaces, available, effectiveUiPreset, hideGeekExtensions, labsExtensions, modules, studyStyle, zh, sessions, sources, workspaces, deepHits, contextActions, onSelectSession, onNewChat, router.push, t])
+  }, [query, quickFilter, allowedSurfaces, available, effectiveUiPreset, hideGeekExtensions, labsExtensions, modules, studyStyle, zh, sessions, sources, workspaces, deepHits, contextActions, desktopPopoutAvailable, onSelectSession, onNewChat, router.push, t])
 
   const flat = groups.flatMap(group => group.items)
   const current = Math.min(activeIndex, Math.max(0, flat.length - 1))

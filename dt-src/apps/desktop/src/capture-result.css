@@ -1,0 +1,288 @@
+@import "./shell-tokens.css";
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf6f0;
+  --card: #ffffff;
+  --ink: #1c1814;
+  --muted: #675c50;
+  --edge: #e2d9cb;
+  --primary: #c04a26;
+  --primary-hover: #a53d1d;
+  --ok-bg: #16794b;
+  --ok-ink: #ffffff;
+  --code-bg: #f4efe6;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #181614;
+  --card: #221f1c;
+  --ink: #efeae2;
+  --muted: #a69d91;
+  --edge: #352f29;
+  --primary: #e0834f;
+  --primary-hover: #c96f3d;
+  --ok-bg: #1f8a57;
+  --ok-ink: #ffffff;
+  --code-bg: #141210;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ink);
+  font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(15, 11, 8, 0.28);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--card);
+  -webkit-app-region: drag;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.copied-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  opacity: 0;
+  transition: opacity var(--dt-duration-short) var(--dt-ease-standard);
+}
+.copied-badge.visible { opacity: 1; }
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  -webkit-app-region: no-drag;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  -webkit-app-region: no-drag;
+}
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.chip-btn {
+  min-block-size: 26px;
+  padding: 2px 9px;
+  border-radius: 7px;
+  border-color: var(--edge);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.chip-btn[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 26px;
+  min-block-size: 26px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.icon-btn:hover { background: var(--code-bg); color: var(--ink); }
+.icon-btn[aria-pressed="true"] {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.original-pane {
+  padding: 8px 12px;
+  background: var(--code-bg);
+  border-bottom: 1px solid var(--edge);
+  max-height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.original-pane[hidden] { display: none; }
+.original-pane img {
+  max-width: 100%;
+  max-height: 100px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+}
+
+.status-pane {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  padding: 16px;
+}
+.status-pane[hidden] { display: none; }
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--edge);
+  border-top-color: var(--primary);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ocr-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  min-height: 0;
+}
+.ocr-pane[hidden] { display: none; }
+
+.delimiters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.delim-btn {
+  min-block-size: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--edge);
+  background: var(--card);
+  color: var(--muted);
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.delim-btn[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+}
+
+.latex-box {
+  flex: 1;
+  width: 100%;
+  min-height: 80px;
+  resize: none;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: 12.5px/1.55 Consolas, "Cascadia Mono", monospace;
+}
+.latex-box:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+
+.fallback-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+}
+.fallback-pane[hidden] { display: none; }
+.fallback-msg { margin: 0; font-size: 12.8px; color: var(--ink); }
+.fallback-path {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--edge);
+  background: var(--card);
+}
+
+.secondary-btn {
+  min-block-size: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border-color: var(--edge);
+  background: var(--bg);
+  font-size: 12.2px;
+  font-weight: 500;
+}
+.secondary-btn:hover { border-color: var(--primary); }
+.secondary-btn[hidden] { display: none; }
+
+.primary-btn {
+  min-block-size: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 12.2px;
+  font-weight: 600;
+}
+.primary-btn:hover { background: var(--primary-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+  .copied-badge { transition: none; }
+}

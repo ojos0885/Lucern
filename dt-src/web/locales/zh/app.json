@@ -13937,5 +13937,19 @@
   "ragFigures.openFigure": "查看大图：{{label}}",
   "ragFigures.openFigureWithPage": "查看大图：{{label}}（第 {{page}} 页）",
   "ragFigures.pageShort": "第 {{page}} 页",
-  "ragFigures.close": "关闭插图预览"
+  "ragFigures.close": "关闭插图预览",
+  "desktopOs.windowGroupTitle": "桌面副屏窗口",
+  "desktopOs.popoutOpenCurrent": "在新副屏窗口打开当前学习页",
+  "desktopOs.popoutFocus": "聚焦副屏窗口",
+  "desktopOs.popoutMergeAll": "合并所有副屏窗口",
+  "desktopOs.captureTitle": "全局截题快捷键",
+  "desktopOs.captureDescription": "在任意窗口按下全局快捷键框选题目或公式，自动适配高 DPI 屏幕并识别 LaTeX 回贴剪贴板。",
+  "desktopOs.captureTriggerNow": "立即截题",
+  "desktopOs.shortcutPressKeys": "请按下组合键…（Esc 取消）",
+  "desktopOs.shortcutUnbound": "未设置",
+  "desktopOs.shortcutResetDefault": "恢复默认",
+  "desktopOs.shortcutDisable": "停用",
+  "desktopOs.shortcutConflictNotice": "快捷键 {{shortcut}} 已被系统或其他软件占用，请改绑其他组合键。",
+  "desktopOs.shortcutInvalid": "请至少包含一个修饰键（Ctrl / Alt / Shift）与一个主键。",
+  "desktopOs.shortcutSuggestedAlternatives": "推荐改绑："
 }

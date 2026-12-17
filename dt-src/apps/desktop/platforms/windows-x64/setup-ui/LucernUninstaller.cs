@@ -36,6 +36,12 @@ namespace Lucern.Uninstaller
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool CloseHandle(IntPtr hObject);
+
+        public const uint SHCNE_ASSOCCHANGED = 0x08000000;
+        public const uint SHCNF_IDLIST = 0x0000;
+
+        [DllImport("shell32.dll", SetLastError = false)]
+        public static extern void SHChangeNotify(uint wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
     }
 
     internal static class UninstallEngine
@@ -45,6 +51,10 @@ namespace Lucern.Uninstaller
         public const string RegApp = @"Software\Lucern";
         public const string RegUninstall = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Lucern";
         public const string RegScheme = @"Software\Classes\lucern";
+        public const string RegPdfProgId = @"Software\Classes\Lucern.PDF";
+        public const string RegPdfExtOpenWith = @"Software\Classes\.pdf\OpenWithProgids";
+        public const string RegRegisteredApps = @"Software\RegisteredApplications";
+        public const string RegApplicationsExe = @"Software\Classes\Applications\Lucern.exe";
 
         private static readonly string[] KnownAppEntries = new string[]
         {
@@ -307,6 +317,9 @@ namespace Lucern.Uninstaller
                 SafeDeleteFile(Path.Combine(rootDir, "active.json"));
                 SafeDeleteFile(Path.Combine(rootDir, "upgrade.json"));
                 SafeDeleteFile(Path.Combine(rootDir, "window-bounds.json"));
+                SafeDeleteFile(Path.Combine(rootDir, "popout-bounds.json"));
+                SafeDeleteFile(Path.Combine(rootDir, "desktop-os-config.json"));
+                SafeDeleteFile(Path.Combine(rootDir, "content-zoom.json"));
                 SafeRemoveEmptyDir(rootDir);
             }
         }
@@ -316,6 +329,18 @@ namespace Lucern.Uninstaller
             try
             {
                 Registry.CurrentUser.DeleteSubKeyTree(subKey, false);
+            }
+            catch { }
+        }
+
+        private static void DeleteRegValue(string subKey, string valueName)
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(subKey, true))
+                {
+                    if (key != null) key.DeleteValue(valueName, false);
+                }
             }
             catch { }
         }
@@ -349,7 +374,7 @@ namespace Lucern.Uninstaller
                     SafeDeleteFile(full);
             }
 
-            if (progress != null) progress(62, "正在清理快捷方式与 lucern:// 协议注册...");
+            if (progress != null) progress(62, "正在清理快捷方式、.pdf 文件关联与 lucern:// 协议注册...");
             try
             {
                 string sm = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk");
@@ -360,8 +385,14 @@ namespace Lucern.Uninstaller
             catch { }
 
             DeleteRegTree(RegScheme);
+            DeleteRegTree(RegPdfProgId);
+            DeleteRegTree(RegApplicationsExe);
+            DeleteRegValue(RegPdfExtOpenWith, "Lucern.PDF");
+            DeleteRegValue(RegRegisteredApps, "Lucern");
             DeleteRegTree(RegUninstall);
             DeleteRegTree(RegApp);
+            try { NativeMethods.SHChangeNotify(NativeMethods.SHCNE_ASSOCCHANGED, NativeMethods.SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero); }
+            catch { }
 
             if (progress != null) progress(80, "正在执行分层缓存清理...");
             string localAppData = GetLocalAppDataDir();

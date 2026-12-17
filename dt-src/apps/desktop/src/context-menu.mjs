@@ -24,12 +24,20 @@ export function clipboardHasText(clipboard) {
 }
 
 /**
+ * Clean selection text defensively so zero-width characters or non-string params
+ * never produce phantom empty copy menus or crash on empty states.
+ */
+function sanitizeSelectionText(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+}
+
+/**
  * Build a native OS context menu template for editable inputs (including
  * masked API key / password inputs) and text selections.
  *
- * Returns an empty array for non-editable empty areas so background clicks
- * stay quiet, and respects custom web `contextmenu` handlers (Chromium does
- * not emit Electron's `context-menu` event when a page calls `preventDefault()`).
+ * Hardened against empty/null params, partial Chromium `editFlags` on Windows
+ * `WebContentsView`, and special/malformed paths (Upstream #3652).
  */
 export function buildContextMenuTemplate(
   params,
@@ -38,17 +46,26 @@ export function buildContextMenuTemplate(
     platform = process.platform,
     actions = {},
     hasClipboardText = () => false,
+    isLocalLink = () => false,
   } = {},
 ) {
-  const editFlags = params?.editFlags ?? {};
+  if (!params || typeof params !== 'object') return [];
+  const editFlags = params.editFlags && typeof params.editFlags === 'object' ? params.editFlags : {};
   const t = (key) => translate(language, key);
-  const isEditable = Boolean(params?.isEditable);
+  const isEditable = Boolean(params.isEditable);
+  const selectionText = sanitizeSelectionText(params.selectionText);
 
   if (isEditable) {
-    const isPassword = params?.inputFieldType === 'password';
-    const canPaste = Boolean(editFlags.canPaste || hasClipboardText());
-    const canCut = isPassword ? false : Boolean(editFlags.canCut);
-    const canCopy = isPassword ? false : Boolean(editFlags.canCopy);
+    const isPassword = params.inputFieldType === 'password';
+    let clipboardTextPresent = false;
+    try {
+      clipboardTextPresent = Boolean(hasClipboardText());
+    } catch {
+      clipboardTextPresent = false;
+    }
+    const canPaste = Boolean(editFlags.canPaste || clipboardTextPresent);
+    const canCut = isPassword ? false : Boolean(editFlags.canCut || (selectionText.length > 0 && editFlags.canDelete !== false));
+    const canCopy = isPassword ? false : Boolean(editFlags.canCopy || selectionText.length > 0);
     const redoAccelerator = platform === 'darwin' ? 'Cmd+Shift+Z' : 'CmdOrCtrl+Y';
 
     const items = [
@@ -103,7 +120,7 @@ export function buildContextMenuTemplate(
     items.push(
       {
         label: t('contextDelete'),
-        enabled: Boolean(editFlags.canDelete),
+        enabled: Boolean(editFlags.canDelete || selectionText.length > 0),
         click: () => actions.delete?.(),
       },
       { type: 'separator' },
@@ -111,7 +128,7 @@ export function buildContextMenuTemplate(
         label: t('selectAll'),
         accelerator: 'CmdOrCtrl+A',
         registerAccelerator: false,
-        enabled: Boolean(editFlags.canSelectAll),
+        enabled: editFlags.canSelectAll !== false,
         click: () => actions.selectAll?.(),
       },
     );
@@ -119,20 +136,36 @@ export function buildContextMenuTemplate(
     return items;
   }
 
-  const selectionText = typeof params?.selectionText === 'string' ? params.selectionText.trim() : '';
+  const items = [];
   if (selectionText.length > 0) {
-    return [
-      {
-        label: t('contextCopy'),
-        accelerator: 'CmdOrCtrl+C',
-        registerAccelerator: false,
-        enabled: editFlags.canCopy !== false,
-        click: () => actions.copy?.(),
-      },
-    ];
+    items.push({
+      label: t('contextCopy'),
+      accelerator: 'CmdOrCtrl+C',
+      registerAccelerator: false,
+      enabled: editFlags.canCopy !== false,
+      click: () => actions.copy?.(),
+    });
   }
 
-  return [];
+  const linkURL = typeof params.linkURL === 'string' ? params.linkURL.trim() : '';
+  if (linkURL && typeof actions.openInPopout === 'function') {
+    let local = false;
+    try {
+      local = Boolean(isLocalLink(linkURL));
+    } catch {
+      local = false;
+    }
+    if (local) {
+      if (items.length > 0) items.push({ type: 'separator' });
+      items.push({
+        label: t('openInPopout'),
+        enabled: true,
+        click: () => actions.openInPopout(linkURL),
+      });
+    }
+  }
+
+  return items;
 }
 
 /**
@@ -148,14 +181,20 @@ export function attachContextMenu(
     getWindow,
     getLanguage = () => 'zh',
     platform = process.platform,
+    isLocalLink,
+    openInPopout,
   } = {},
 ) {
   if (!contents?.on || !Menu?.buildFromTemplate) return () => {};
 
   const invoke = (method) => () => {
-    if (contents.isDestroyed?.()) return;
-    contents.focus?.();
-    contents[method]?.();
+    try {
+      if (contents.isDestroyed?.()) return;
+      contents.focus?.();
+      contents[method]?.();
+    } catch {
+      // Ignore transient focus/selection race during menu execution.
+    }
   };
 
   const actions = {
@@ -167,23 +206,40 @@ export function attachContextMenu(
     pasteAndMatchStyle: typeof contents.pasteAndMatchStyle === 'function' ? invoke('pasteAndMatchStyle') : undefined,
     delete: invoke('delete'),
     selectAll: invoke('selectAll'),
+    ...(typeof openInPopout === 'function' ? { openInPopout: (url) => { try { openInPopout(url); } catch {} } } : {}),
   };
 
   const onContextMenu = (_event, params) => {
     if (contents.isDestroyed?.()) return;
+    let language = 'zh';
+    try {
+      language = getLanguage?.() ?? 'zh';
+    } catch {
+      language = 'zh';
+    }
     const template = buildContextMenuTemplate(params, {
-      language: getLanguage?.() ?? 'zh',
+      language,
       platform,
       actions,
       hasClipboardText: () => clipboardHasText(clipboard),
+      isLocalLink,
     });
     if (!template.length) return;
-    const menu = Menu.buildFromTemplate(template);
-    const hostWindow = getWindow?.();
-    if (hostWindow && !hostWindow.isDestroyed?.()) {
-      menu?.popup?.({ window: hostWindow });
-    } else {
-      menu?.popup?.();
+    try {
+      const menu = Menu.buildFromTemplate(template);
+      let hostWindow = null;
+      try {
+        hostWindow = getWindow?.();
+      } catch {
+        hostWindow = null;
+      }
+      if (hostWindow && !hostWindow.isDestroyed?.()) {
+        menu?.popup?.({ window: hostWindow });
+      } else {
+        menu?.popup?.();
+      }
+    } catch {
+      // Never crash renderer interaction if native menu popup fails during window transition.
     }
   };
 

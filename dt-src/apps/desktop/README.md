@@ -40,7 +40,7 @@ scripts/              build-runtime, seal-runtime, smoke, package (all take --ta
 platforms/
   macos-arm64/        target.mjs (Python/Node builds) + package.mjs (DMG)
   macos-x64/          target.mjs + package.mjs (DMG)
-  windows-x64/        target.mjs + package.mjs (zip) + installer.nsi (Setup.exe)
+  windows-x64/        target.mjs + package.mjs (zip) + setup-ui/LucernSetup.cs (Plan B WPF Setup.exe)
 ```
 
 Every build file of a target goes to `.local/<target>/`; downloads go to `out/`.
@@ -70,7 +70,7 @@ desktop IPC privileges; only the private shell page owns the native bridge.
 
 Prerequisites (developers only): Node/npm and `uv`. MacOS targets build on a
 Mac (`macos-x64` also on Apple Silicon, through Rosetta); `windows-x64` builds
-on Windows 10+ with NSIS (`makensis`) installed.
+on Windows 10+ using the built-in .NET Framework 4.x WPF compiler (`csc.exe`).
 
 ```sh
 cd apps/desktop

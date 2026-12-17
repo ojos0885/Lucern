@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Lucern Formula Snip</title>
+  <link rel="stylesheet" href="capture-result.css">
+  <script defer src="capture-result.js"></script>
+</head>
+<body>
+  <main class="card" aria-labelledby="widget-title">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../assets/mark.png" alt="" width="18" height="18">
+        <span id="widget-title">Lucern Snip</span>
+        <span id="copied-badge" class="copied-badge" role="status" aria-live="polite"></span>
+      </div>
+      <div class="top-controls">
+        <button id="toggle-original" class="chip-btn" type="button" aria-pressed="false">Show Original</button>
+        <button id="pin-btn" class="icon-btn" type="button" aria-pressed="false" aria-label="Pin window" title="Pin">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1V4H8v2h1z"/></svg>
+        </button>
+        <button id="close-btn" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="original-pane" class="original-pane" hidden>
+      <img id="original-img" alt="Captured region">
+    </section>
+
+    <section id="loading-pane" class="status-pane">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="loading-text">Recognizing…</span>
+    </section>
+
+    <section id="ocr-pane" class="ocr-pane" hidden>
+      <div class="delimiters" role="group" aria-label="LaTeX delimiters">
+        <button type="button" class="delim-btn" data-mode="inline-dollar" aria-pressed="true">$...$</button>
+        <button type="button" class="delim-btn" data-mode="block-dollar" aria-pressed="false">$$...$$</button>
+        <button type="button" class="delim-btn" data-mode="inline-paren" aria-pressed="false">\(...\)</button>
+        <button type="button" class="delim-btn" data-mode="block-bracket" aria-pressed="false">\[...\]</button>
+      </div>
+      <textarea id="latex-output" class="latex-box" spellcheck="false" aria-label="Recognized LaTeX"></textarea>
+    </section>
+
+    <section id="fallback-pane" class="fallback-pane" hidden>
+      <p id="fallback-msg" class="fallback-msg"></p>
+      <p id="fallback-path" class="fallback-path"></p>
+    </section>
+
+    <footer class="footer">
+      <button id="copy-btn" class="secondary-btn" type="button">Copy LaTeX</button>
+      <button id="ask-btn" class="primary-btn" type="button">Send to Lucern</button>
+    </footer>
+  </main>
+</body>
+</html>

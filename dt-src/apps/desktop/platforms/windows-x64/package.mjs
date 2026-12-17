@@ -1,5 +1,5 @@
 import { packager } from '@electron/packager';
-import { access, copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { verifyReleaseManifest } from '../../scripts/lib/runtime-compatibility.mjs';
@@ -11,16 +11,8 @@ import { pruneElectronLocales } from '../../scripts/prune-runtime.mjs';
 import { generateSha256Sums, signWindowsArtifact } from '../../scripts/sign-windows.mjs';
 import { buildPlanBInstaller } from './setup-ui/build-installer.mjs';
 
-async function findMakensis() {
-  const candidates = [path.join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'NSIS', 'makensis.exe'), 'makensis'];
-  for (const candidate of candidates) {
-    if (!path.isAbsolute(candidate)) return candidate;
-    try { await access(candidate); return candidate; } catch { /* next */ }
-  }
-}
-
 /** Windows file versions are four numbers; 1.0 becomes 1.0.0.0 and 1.7.1rc2 becomes 1.7.1.0. */
-const fileVersion = version => {
+export const fileVersion = version => {
   const parts = (String(version || '').match(/^\d+\.\d+(?:\.\d+)?/)?.[0] ?? '0.0.0').split('.');
   while (parts.length < 4) parts.push('0');
   return parts.slice(0, 4).join('.');
@@ -76,43 +68,24 @@ export default async function packageWindows(target) {
     await rm(portableSentinel, { force: true });
   }
 
-  // 7-8. Build Setup.exe via Plan B single-process WPF installer (default) or legacy NSIS fallback -> sign Setup.exe
+  // 7-8. Build Setup.exe via Plan B single-process WPF installer -> sign Setup.exe
   const installer = path.join(out, `${stem}-Setup.exe`);
   await rm(installer, { force: true });
-  if (process.env.LUCERN_WIN_INSTALLER_ENGINE === 'nsis') {
-    // Legacy NSIS fallback: compile the exact top-level payload into the installer. Never enumerate
-    // or recursively replace the user's chosen installation directory.
-    const entries = await readdir(built, { withFileTypes: true });
-    const payload = path.join(stage, 'windows-payload.nsh');
-    const actions = entries.map(entry => {
-      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.name) ||
-          !(entry.isFile() || (entry.isDirectory() && ['resources', 'locales'].includes(entry.name)))) {
-        throw new Error(`Unexpected installer entry: ${entry.name}`);
-      }
-      return `  !insertmacro \${Action} "${entry.name}"`;
-    });
-    await writeFile(payload, ['!macro Payload Action', ...actions, '!macroend', ''].join('\n'));
-    try {
-      execFileSync(await findMakensis(), [
-        '/INPUTCHARSET', 'UTF8',
-        `/DPAYLOAD=${payload}`, `/DSOURCE=${built}`, `/DOUTFILE=${installer}`, `/DICON=${path.join(appRoot, 'assets/icon.ico')}`,
-        `/DVERSION=${version}`, `/DFILEVERSION=${fileVersion(version)}`,
-        path.join(target.folder, 'installer.nsi'),
-      ], { stdio: 'inherit' });
-    } finally {
-      await rm(payload, { force: true });
-    }
-  } else {
-    await buildPlanBInstaller({
-      sourceDir: built,
-      outFile: installer,
-      iconPath: path.join(appRoot, 'assets/icon.ico'),
-      markPath: path.join(appRoot, 'assets/mark.png'),
-      version,
-      fileVersion: fileVersion(version),
-      signUninstaller: true,
-    });
-  }
+
+  const prepareSignPathInner = process.env.LUCERN_SIGNPATH_PREPARE_INNER === '1';
+  const signPathInnerDir = path.join(out, 'signpath-inner');
+  const exportUninstallerPath = prepareSignPathInner ? path.join(signPathInnerDir, 'Uninstall Lucern.exe') : null;
+
+  await buildPlanBInstaller({
+    sourceDir: built,
+    outFile: installer,
+    iconPath: path.join(appRoot, 'assets/icon.ico'),
+    markPath: path.join(appRoot, 'assets/mark.png'),
+    version,
+    fileVersion: fileVersion(version),
+    signUninstaller: true,
+    exportUninstallerPath,
+  });
   await signWindowsArtifact(installer);
 
   // 9. Export signed Plan 2 parallel-runtime bundle + manifest for seamless in-app hot-switch updates
@@ -122,6 +95,25 @@ export default async function packageWindows(target) {
   await writeFile(runtimeManifest, seedBytes);
   verifyReleaseManifest(JSON.parse(await readFile(runtimeManifest)), publicKey, target, version);
   if (await sha256(runtimeArchive) !== seedManifest.sha256) throw new Error('Published archive changed');
+
+  // N6: When SignPath release signing is active, stage inner executables + metadata for two-stage signing
+  if (prepareSignPathInner) {
+    await mkdir(signPathInnerDir, { recursive: true });
+    await copyFile(path.join(built, 'Lucern.exe'), path.join(signPathInnerDir, 'Lucern.exe'));
+    await writeFile(
+      path.join(signPathInnerDir, 'repack-meta.json'),
+      JSON.stringify({
+        version,
+        fileVersion: fileVersion(version),
+        builtDir: built,
+        portable,
+        installer,
+        runtimeArchive,
+        runtimeManifest,
+      }, null, 2) + '\n',
+      'utf8',
+    );
+  }
 
   // 10. Emit SHA256SUMS.txt last (after signing Portable.zip and Setup.exe)
   const sha256Sums = await generateSha256Sums(

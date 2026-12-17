@@ -6,7 +6,8 @@ import { createPathPickerHandlers } from './path-picker.mjs';
 import { closeProbeAgent } from './processes.mjs';
 // Native window for an existing local desktop home. The installed edition uses
 // main.mjs and its bundled supervisor; both hosts share the same close choices.
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session } from 'electron';
+import * as electron from 'electron';
+const { app, BrowserWindow, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, powerMonitor, screen, session, shell } = electron;
 import { extractClipboardApiKeyCandidate } from './clipboard-key.mjs';
 import { attachedDiagnosticsOrigin, exportDesktopDiagnostics } from './diagnostics-export.mjs';
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
@@ -31,6 +32,12 @@ import {
   loadWindowBounds,
   resolveNativeThemeSource,
 } from './window-bounds.mjs';
+import { createWorkspaceFileGuard, readRegisteredWorkspaceRoots } from './workspace-file-guard.mjs';
+import { createCaptureShortcutManager } from './capture-shortcut.mjs';
+import { createCaptureManager } from './capture-manager.mjs';
+import { createPopoutManager } from './popout-manager.mjs';
+import { createPdfHandoffBridge } from './pdf-handoff.mjs';
+import { createTrayQuickReviewPoller } from './tray-quick-review.mjs';
 
 const desktop = app.getAppPath();
 const home = path.dirname(desktop);
@@ -47,6 +54,14 @@ const icon = existsSync(path.join(home, 'lucern.ico'))
 const splash = path.join(desktop, 'splash.html');
 const python = process.env.DEEPTUTOR_DESKTOP_PYTHON || path.join(home, '.venv/Scripts/pythonw.exe');
 let window, splashWindow, choices, admission, serviceOwner, interfaceWatcher, themeDebounce, trayTrimTimer, restoreServices;
+let pdfHandoff, popoutManager, captureManager, captureShortcut, trayQuickReview;
+let backendOrigin = '';
+const desktopOsConfigFile = path.join(profile, 'desktop-os-config.json');
+const popoutBoundsFile = path.join(profile, 'popout-bounds.json');
+const workspaceFileGuard = createWorkspaceFileGuard({
+  allowedRoots: [home, profile],
+  getDynamicRoots: () => readRegisteredWorkspaceRoots(home),
+});
 let watchAppearance = () => {};
 let quitting = false, exitAllowed = false, handoffDone = false, revealing = false, pendingMaximize = false, hiddenToTrayAt = 0, language = 'zh';
 const allowedOrigins = new Set();
@@ -156,6 +171,50 @@ function helper(operation, signal) {
 
 function allowed(url) {
   try { return allowedOrigins.has(new URL(url).origin); } catch { return false; }
+}
+
+function getFrontendOrigin() {
+  const url = window?.webContents?.getURL?.();
+  if (url && allowed(url)) return new URL(url).origin;
+  const first = [...allowedOrigins][0];
+  return first || '';
+}
+
+function navigateMainRoute(routePath) {
+  if (typeof routePath !== 'string' || !routePath.startsWith('/') || routePath.startsWith('//')) return false;
+  if (!window || window.isDestroyed() || window.webContents.isDestroyed()) return false;
+  const origin = getFrontendOrigin();
+  if (!origin) return false;
+  try {
+    const targetUrl = new URL(routePath, origin).href;
+    window.webContents.send('desktop:navigate-route', routePath);
+    const currentUrl = window.webContents.getURL?.() || '';
+    if (currentUrl !== targetUrl) {
+      let samePathQueryChange = false;
+      try {
+        const cur = new URL(currentUrl);
+        const tgt = new URL(targetUrl);
+        samePathQueryChange = cur.origin === tgt.origin && cur.pathname === tgt.pathname && (cur.search !== tgt.search || cur.hash !== tgt.hash);
+      } catch {}
+      if (samePathQueryChange) {
+        void window.webContents.loadURL(targetUrl).catch(() => {});
+      } else {
+        void safeLoadDesktopURL(window.webContents, targetUrl).catch(() => {});
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function focusAttachedMainWindow() {
+  if (!handoffDone && splashWindow && !splashWindow.isDestroyed()) {
+    splashWindow.show();
+    splashWindow.focus();
+    return;
+  }
+  choices?.reopen();
 }
 
 function activeDialogParent() {
@@ -285,6 +344,14 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
   if (quitting || window.isDestroyed()) return;
   await revealMainWindow();
   window.webContents.setBackgroundThrottling?.(true);
+  void trayQuickReview?.refreshNow?.();
+  if (pdfHandoff?.peekPendingPdf?.() && !window.isDestroyed()) {
+    void pdfHandoff.flushToTarget(window.webContents);
+  }
+  const shortcutState = captureShortcut?.status?.();
+  if (shortcutState?.conflict && shortcutState.conflictDetail && !window.isDestroyed() && !window.webContents.isDestroyed()) {
+    try { window.webContents.send('desktop:shortcut-conflict', shortcutState.conflictDetail); } catch {}
+  }
   void log(`Opened ${new URL(entry).pathname} after ${Math.round(process.uptime() * 1000)} ms in the desktop process`);
   if (!quitting && Number.isInteger(warmup?.port) && warmup.port > 0 && warmup.port <= 65535 && warmup.instance) {
     // The owning native process sends this once, after the page has loaded.
@@ -367,6 +434,9 @@ async function boot() {
     if (await desktopBackup.recover()) return;
     admission ??= helper('--services');
     const state = await admission;
+    if (Number.isInteger(state?.backend) && state.backend > 0 && state.backend <= 65535) {
+      backendOrigin = 'http://127.0.0.1:' + state.backend;
+    }
     const backendReady = waitForBackendHealth(state.backend, state.warmup?.instance);
     void backendReady.then(ready => { if (ready) return markStartup("backend"); }).catch(() => {});
     if (quitting) return;
@@ -461,9 +531,24 @@ if (!app.requestSingleInstanceLock()) {
     },
   });
   setupHandoff.captureUri(process.argv);
+  pdfHandoff = createPdfHandoffBridge({
+    validatePdfPath: candidate => workspaceFileGuard.validatePdfHandoffPath(candidate),
+    approvePdfFile: filePath => workspaceFileGuard.approveFile(filePath),
+    getTargetWebContents: () => (window && !window.isDestroyed() ? window.webContents : null),
+    getBackendOrigin: () => backendOrigin || getFrontendOrigin(),
+    getFetchImpl: () => (session.defaultSession?.fetch ? session.defaultSession.fetch.bind(session.defaultSession) : globalThis.fetch),
+    focusWindow: focusAttachedMainWindow,
+    navigateMainWindow: navigateMainRoute,
+    onError: error => { if (!quitting) void log(error?.message || String(error)); },
+  });
+  pdfHandoff.capturePdf(process.argv);
   app.on('open-url', (event, rawUri) => {
     event.preventDefault();
     setupHandoff.captureUri(rawUri);
+  });
+  app.on('open-file', (event, filePath) => {
+    event.preventDefault();
+    pdfHandoff.capturePdf(filePath);
   });
   // The lock grants one owner the right to start services. Overlap Python
   // and Node startup with Electron's first frame and appearance setup.
@@ -471,6 +556,7 @@ if (!app.requestSingleInstanceLock()) {
   void admission?.catch(() => {}); // boot displays the error once the window exists.
   app.on('second-instance', (_event, argv) => {
     setupHandoff.captureUri(argv);
+    pdfHandoff.capturePdf(argv);
     if (!handoffDone && splashWindow && !splashWindow.isDestroyed()) {
       splashWindow.show();
       splashWindow.focus();
@@ -497,6 +583,10 @@ if (!app.requestSingleInstanceLock()) {
     themeDebounce = undefined;
     try { interfaceWatcher?.close(); } catch {}
     interfaceWatcher = undefined;
+    trayQuickReview?.stop();
+    captureShortcut?.dispose();
+    captureManager?.dispose();
+    popoutManager?.disposeAll();
     closeProbeAgent();
     // Preparation may still be launching children. Finish that admission before
     // stopping services, so closing during a cold start cannot leave a late worker.
@@ -583,12 +673,15 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(null);
     const trusted = createPathPickerHandlers({
       getWindow: () => window,
+      getWindowForSender: sender => popoutManager?.getPopoutWindowForContents(sender) ?? window,
       getContent: () => window?.webContents,
       getContentOrigin: () => {
         const url = window?.webContents.getURL();
         return url && allowed(url) ? new URL(url).origin : undefined;
       },
       showOpenDialog: (win, opts) => dialog.showOpenDialog(win,opts),
+      isExtraTrustedWebContents: sender => Boolean(popoutManager?.isPopoutWebContents(sender)),
+      validateDefaultPath: candidate => workspaceFileGuard.validateTarget(candidate, { allowFiles: false }),
     });
     ipcMain.handle('desktop:export-diagnostics', async (event, options) => {
       const check = () => {
@@ -607,9 +700,61 @@ if (!app.requestSingleInstanceLock()) {
       trusted.assertTrustedContent(event);
       return desktopBackup.perform(...args);
     });
+    ipcMain.handle('desktop:pick-directory', (event, title) => trusted.pickDirectory(event, title));
+    ipcMain.handle('desktop:pick-file', (event, options) => trusted.pickFile(event, options));
     ipcMain.handle('desktop:consume-setup-handoff', event => {
       trusted.assertTrustedContent(event);
       return setupHandoff.consumePendingUri();
+    });
+    ipcMain.handle('desktop:popout-open', (event, targetPath) => {
+      trusted.assertTrustedContent(event);
+      return popoutManager.openPopout(targetPath);
+    });
+    ipcMain.handle('desktop:popout-focus', (event, id) => {
+      trusted.assertTrustedContent(event);
+      return popoutManager.focusPopout(id);
+    });
+    ipcMain.handle('desktop:popout-merge-all', event => {
+      trusted.assertTrustedContent(event);
+      return popoutManager.mergeAllPopouts();
+    });
+    ipcMain.handle('desktop:popout-list', event => {
+      trusted.assertTrustedContent(event);
+      return popoutManager.listPopouts();
+    });
+    ipcMain.handle('desktop:capture-trigger', event => {
+      trusted.assertTrustedContent(event);
+      return captureManager.startCapture();
+    });
+    ipcMain.handle('desktop:capture-shortcut-get', event => {
+      trusted.assertTrustedContent(event);
+      return captureShortcut.status();
+    });
+    ipcMain.handle('desktop:capture-shortcut-set', async (event, accelerator) => {
+      trusted.assertTrustedContent(event);
+      const res = await captureShortcut.setShortcut(accelerator);
+      choices?.refresh();
+      return res;
+    });
+    ipcMain.handle('desktop:capture-consume-pending', event => {
+      trusted.assertTrustedContent(event);
+      return captureManager.consumePendingHandoff();
+    });
+    ipcMain.handle('desktop:pdf-consume-pending', event => {
+      trusted.assertTrustedContent(event);
+      return pdfHandoff.consumePendingPdf();
+    });
+    ipcMain.handle('desktop:open-workspace-path', (event, targetPath) => {
+      trusted.assertTrustedContent(event);
+      return workspaceFileGuard.safeOpenPath(shell, targetPath);
+    });
+    ipcMain.handle('desktop:show-in-folder', (event, targetPath) => {
+      trusted.assertTrustedContent(event);
+      return workspaceFileGuard.safeShowItemInFolder(shell, targetPath);
+    });
+    ipcMain.handle('desktop:tray-review-state', event => {
+      trusted.assertTrustedContent(event);
+      return trayQuickReview.getState();
     });
     ipcMain.handle('desktop:read-clipboard-key-candidate', async event => {
       trusted.assertTrustedContent(event);
@@ -629,6 +774,7 @@ if (!app.requestSingleInstanceLock()) {
     const prefs = await appearance();
     nativeTheme.themeSource = resolveNativeThemeSource(prefs.theme);
     const palette = resolveDesktopThemePalette(prefs, nativeTheme.shouldUseDarkColors);
+    let currentBg = palette.bg;
     const interfaceDir = path.join(home, 'data/user/settings');
     watchAppearance = () => { try {
       if (interfaceWatcher) return;
@@ -641,6 +787,8 @@ if (!app.requestSingleInstanceLock()) {
           const nextSrc = resolveNativeThemeSource(next.theme);
           if (nativeTheme.themeSource !== nextSrc) nativeTheme.themeSource = nextSrc;
           const nextPal = resolveDesktopThemePalette(next, nativeTheme.shouldUseDarkColors);
+          currentBg = nextPal.bg;
+          choices?.refresh();
           if (window && !window.isDestroyed()) window.setBackgroundColor(nextPal.bg);
         }, 150);
       });
@@ -668,11 +816,14 @@ if (!app.requestSingleInstanceLock()) {
       webPreferences: { backgroundThrottling: false, contextIsolation: true, nodeIntegration: false, sandbox: true, preload: fileURLToPath(new URL('./learning-browser-preload.cjs', import.meta.url)) },
     });
     setupHandoff.attachWebContents(window.webContents);
+    pdfHandoff.attachWebContents(window.webContents);
     attachContextMenu(window.webContents, {
       Menu,
       clipboard,
       getWindow: () => window,
       getLanguage: () => language,
+      isLocalLink: target => allowed(target),
+      openInPopout: target => { void popoutManager?.openPopout(target); },
     });
     window.on('focus', () => {
       if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
@@ -696,8 +847,10 @@ if (!app.requestSingleInstanceLock()) {
     desktopSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
     desktopSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
       if (permission === 'clipboard-sanitized-write') return callback(true);
-      if (permission !== 'media' || contents !== window.webContents || !allowed(details.requestingUrl || contents.getURL())) return callback(false);
-      const result = await dialog.showMessageBox(window, {type:'question', message:label('mediaPrompt'),
+      const trustedTarget = contents === window.webContents || Boolean(popoutManager?.isPopoutWebContents(contents));
+      if (permission !== 'media' || !trustedTarget || !allowed(details.requestingUrl || contents.getURL())) return callback(false);
+      const parentWin = popoutManager?.getPopoutWindowForContents(contents) ?? window;
+      const result = await dialog.showMessageBox(parentWin, {type:'question', message:label('mediaPrompt'),
         buttons:[label('deny'),label('allow')], defaultId:0, cancelId:0});
       callback(result.response === 1);
     });
@@ -710,12 +863,99 @@ if (!app.requestSingleInstanceLock()) {
         getLanguage: () => language,
       }),
     });
+    popoutManager = createPopoutManager({
+      BrowserWindow,
+      screen,
+      boundsFile: popoutBoundsFile,
+      preloadPath: fileURLToPath(new URL('./learning-browser-preload.cjs', import.meta.url)),
+      icon,
+      getContentOrigin: () => getFrontendOrigin(),
+      getMainWindow: () => window,
+      getMainCurrentPath: () => {
+        try {
+          const cur = window?.webContents?.getURL?.();
+          if (!cur) return '/chat';
+          const u = new URL(cur);
+          return `${u.pathname}${u.search}${u.hash}`;
+        } catch {
+          return '/chat';
+        }
+      },
+      getBackgroundColor: () => currentBg,
+      focusMainWindow: focusAttachedMainWindow,
+      navigateMainWindow: navigateMainRoute,
+      onAttachWebContents: (popContents, popWin) => {
+        attachContextMenu(popContents, {
+          Menu,
+          clipboard,
+          getWindow: () => popWin,
+          getLanguage: () => language,
+          isLocalLink: target => allowed(target),
+          openInPopout: target => { void popoutManager?.openPopout(target); },
+        });
+        protectLearningLinks(popContents, {
+          parent: popWin,
+          icon,
+          openOutside: openExternalHttps,
+          isLocal: url => allowed(url) || [...allowedOrigins].some(origin => url.startsWith('blob:' + origin + '/')),
+          onChildContents: (childContents, childWindow) => attachContextMenu(childContents, {
+            Menu,
+            clipboard,
+            getWindow: () => childWindow ?? popWin,
+            getLanguage: () => language,
+          }),
+        });
+      },
+    });
+    captureManager = createCaptureManager({
+      BrowserWindow,
+      screen,
+      desktopCapturer,
+      clipboard,
+      nativeImage,
+      ipcMain,
+      getLanguage: () => language,
+      getTheme: () => (nativeTheme.shouldUseDarkColors ? 'dark' : 'light'),
+      getRuntimeHome: () => home,
+      getBackendOrigin: () => backendOrigin || getFrontendOrigin(),
+      getFetchImpl: () => (desktopSession?.fetch ? desktopSession.fetch.bind(desktopSession) : globalThis.fetch),
+      getTargetWebContents: () => (window && !window.isDestroyed() ? window.webContents : null),
+      focusMainWindow: focusAttachedMainWindow,
+      navigateMainWindow: navigateMainRoute,
+      approveFile: filePath => workspaceFileGuard.approveFile(filePath),
+      onError: error => { if (!quitting) void log(error?.message || String(error)); },
+    });
+    captureShortcut = createCaptureShortcutManager({
+      globalShortcut,
+      configFile: desktopOsConfigFile,
+      onTrigger: () => { void captureManager?.startCapture(); },
+      onConflict: detail => {
+        if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) {
+          try { window.webContents.send('desktop:shortcut-conflict', detail); } catch {}
+        }
+      },
+    });
+    void captureShortcut.init().then(() => { choices?.refresh(); }).catch(() => {});
+    trayQuickReview = createTrayQuickReviewPoller({
+      getBackendOrigin: () => backendOrigin || getFrontendOrigin(),
+      isBackendReady: () => Boolean(backendOrigin || getFrontendOrigin()) && handoffDone,
+      isQuitting: () => quitting || exitAllowed,
+      getFetchImpl: () => (desktopSession?.fetch ? desktopSession.fetch.bind(desktopSession) : globalThis.fetch),
+      onUpdate: () => { choices?.refresh(); },
+    });
+    trayQuickReview.start();
     choices = attachCloseChoices(window, {
       icon,
       label,
       appearance,
       isQuitting: () => quitting || exitAllowed,
       onError: e => { if (!quitting) void log(e.message); },
+      getLanguage: () => language,
+      getQuickReviewState: () => trayQuickReview?.getState?.() ?? null,
+      getCaptureShortcutLabel: () => captureShortcut?.status?.().displayLabel || '',
+      onOpenQuickReview: route => { navigateMainRoute(route || '/learning/practice'); },
+      onTriggerCapture: () => { void captureManager?.startCapture(); },
+      onOpenPopout: () => { void popoutManager?.openPopout(); },
       onHideToTray: () => {
         if (quitting) return;
         hiddenToTrayAt = Date.now();
@@ -725,6 +965,7 @@ if (!app.requestSingleInstanceLock()) {
           if (!quitting && hiddenToTrayAt > 0) trimAttachedRendererCache();
         }, 30_000);
         trayTrimTimer.unref?.();
+        void trayQuickReview?.refreshNow?.();
         sendAttachedPowerEvent('tray_background');
       },
       onReopen: (metrics) => {

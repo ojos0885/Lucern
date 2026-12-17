@@ -455,13 +455,15 @@ test('resolveBootSelection never lets stale staged or older-shell quarantine vet
   assert.equal(steadyNewer.manifest.runtimeId, v129.runtimeId);
 });
 
-test('Windows NSIS installer supports silent /S /AUTOSTART relaunch without breaking headless /S smoke tests', async () => {
-  const nsi = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url), 'utf8');
-  assert.match(nsi, /!define MUI_FINISHPAGE_RUN "\$INSTDIR\\\$\{EXE\}"/);
-  assert.match(nsi, /IfSilent 0 _autostart_done[\s\S]*GetOptions.*"\/AUTOSTART"[\s\S]*IfErrors _autostart_done/);
-  assert.doesNotMatch(nsi, /taskkill/i);
-  assert.match(nsi, /!include "FileFunc\.nsh"/);
-  assert.match(nsi, /Function \.onInstSuccess[\s\S]*IfSilent[\s\S]*\/AUTOSTART[\s\S]*Exec '"\$INSTDIR\\\$\{EXE\}"'/);
+test('Windows Plan B WPF installer supports silent /S /AUTOSTART relaunch without breaking headless /S smoke tests', async () => {
+  const setupSrc = await readFile(new URL('../platforms/windows-x64/setup-ui/LucernSetup.cs', import.meta.url), 'utf8');
+  assert.match(setupSrc, /string\.Equals\(raw,\s*"\/S",\s*StringComparison\.OrdinalIgnoreCase\)/);
+  assert.match(setupSrc, /string\.Equals\(raw,\s*"\/UPDATE",\s*StringComparison\.OrdinalIgnoreCase\)/);
+  assert.match(setupSrc, /string\.Equals\(raw,\s*"\/AUTOSTART",\s*StringComparison\.OrdinalIgnoreCase\)/);
+  assert.match(setupSrc, /if \(opts\.AutoStart && !autostartLaunched\)[\s\S]*Process\.Start\(psi\)/);
+  assert.doesNotMatch(setupSrc, /taskkill|TerminateProcess|Process\.Kill/i);
+  assert.match(setupSrc, /Switch\.System\.IO\.UseLegacyPathHandling/);
+  assert.match(setupSrc, /Switch\.System\.IO\.BlockLongPaths/);
 });
 
 function testArchive(name, type, target = '') {

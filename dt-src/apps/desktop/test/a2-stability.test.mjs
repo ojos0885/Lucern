@@ -168,30 +168,29 @@ test('C-08: CrashLoopBreaker applies stratified backoff, trips on 4th failure or
   assert.equal(backendBreaker.recordFailure().tripped, true);
 });
 
-test('C-10: --quit-if-running avoids before-quit deadlock and NSIS installer.nsi enforces graceful quit & layered uninstall', async () => {
+test('C-10: --quit-if-running avoids before-quit deadlock and Plan B WPF installer enforces graceful quit & layered uninstall', async () => {
   assert.equal(resolveQuitFlagAction({ hasSingleInstanceLock: true, argv: ['Lucern.exe', '--quit-if-running'] }), 'exit-immediately');
   assert.equal(resolveQuitFlagAction({ hasSingleInstanceLock: false, argv: ['Lucern.exe', '--quit-if-running'] }), 'delegate-to-primary');
   assert.equal(resolveQuitFlagAction({ hasSingleInstanceLock: true, argv: ['Lucern.exe'] }), 'normal-boot');
   assert.equal(isQuitSignalArgv(['Lucern.exe', '--quit-if-running']), true);
   assert.equal(isQuitSignalArgv(['Lucern.exe']), false);
 
-  // Verify installer.nsi has !macro GracefulStopLucern (48s poll + pre-A2 fallback) and layered uninstall preserving workspace\
-  const nsi = await readFile(path.join(desktopRoot, 'platforms/windows-x64/installer.nsi'), 'utf8');
-  assert.match(nsi, /!macro GracefulStopLucern/);
-  assert.match(nsi, /--quit-if-running/);
-  assert.doesNotMatch(nsi, /taskkill|_force_kill/i);
-  assert.match(nsi, /ConvertFrom-Json.*\.supports_quit_flag.*-is \[bool\].*-eq \$\$true/);
-  assert.match(nsi, /_poll_timeout_\$\{_GSL_UID\}:[\s\S]*CLOSE_RETRY[\s\S]*Abort/);
-  assert.match(nsi, /!insertmacro GracefulStopLucern/);
-  assert.match(nsi, /UninstPage custom un\.DataCleanupPage un\.DataCleanupPageLeave/);
-  assert.match(nsi, /BST_UNCHECKED/);
-  assert.match(nsi, /CleanUserRootCaches/);
-  assert.match(nsi, /RMDir \/r "\$\{ROOT_DIR\}\\runtimes"/);
-  // Regression: NSIS macros must capture ${__LINE__} once via !define instead of expanding it on separate label lines.
-  assert.match(nsi, /!define _GSL_UID \$\{__LINE__\}/);
-  assert.match(nsi, /!define _CURC_UID \$\{__LINE__\}/);
-  assert.doesNotMatch(nsi, /_lucern_stop_done_\$\{__LINE__\}/);
-  assert.doesNotMatch(nsi, /_skip_root_\$\{__LINE__\}/);
+  // Verify Plan B WPF LucernSetup.cs & LucernUninstaller.cs enforce GracefulStopLucern (96x500ms = 48s poll + pre-A2 fallback)
+  // and layered uninstall preserving workspace\ & model_cache by default
+  const setupSrc = await readFile(path.join(desktopRoot, 'platforms/windows-x64/setup-ui/LucernSetup.cs'), 'utf8');
+  const uninstSrc = await readFile(path.join(desktopRoot, 'platforms/windows-x64/setup-ui/LucernUninstaller.cs'), 'utf8');
+  for (const src of [setupSrc, uninstSrc]) {
+    assert.match(src, /GracefulStopLucern/);
+    assert.match(src, /--quit-if-running/);
+    assert.doesNotMatch(src, /taskkill|_force_kill|TerminateProcess|Process\.Kill/i);
+    assert.match(src, /SupportsQuitFlag\(\)\s*\?\s*96\s*:\s*10/);
+    assert.match(src, /CreateFileW/);
+  }
+  assert.match(uninstSrc, /_cbData\s*=\s*new CheckBox[\s\S]*IsChecked\s*=\s*false/);
+  assert.match(uninstSrc, /_cbModels\s*=\s*new CheckBox[\s\S]*IsChecked\s*=\s*false/);
+  assert.match(uninstSrc, /CleanUserRootCaches/);
+  assert.match(uninstSrc, /"runtimes"/);
+  assert.match(uninstSrc, /"model_cache"/);
 
   // Verify window-lifecycle.mjs disposes active modal close-panel when quit triggers (ADR-A2 Trap #2)
   const lifecycleSrc = await readFile(path.join(desktopRoot, 'src/window-lifecycle.mjs'), 'utf8');
