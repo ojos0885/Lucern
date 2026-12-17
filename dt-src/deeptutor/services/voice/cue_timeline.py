@@ -39,7 +39,9 @@ from deeptutor.services.voice.base import VoiceProviderHTTPError, VoiceProviderT
 logger = logging.getLogger(__name__)
 
 PaceMode = Literal["fast_45s", "standard", "socratic"]
-DurationSource = Literal["pcm16", "wav", "ffmpeg_pcm", "mp3_frames", "ogg_opus", "estimated"]
+DurationSource = Literal[
+    "pcm16", "wav", "ffmpeg_pcm", "mp3_frames", "ogg_opus", "provided", "estimated"
+]
 
 VALID_PACE_MODES: frozenset[str] = frozenset({"fast_45s", "standard", "socratic"})
 
@@ -130,13 +132,89 @@ _MP3_SAMPLE_RATES = {
 }
 
 
+def _parse_xing_or_vbri_frame(
+    data: bytes,
+    pos: int,
+    frame_len: int,
+    *,
+    version_id: int,
+    layer_id: int,
+    has_crc: bool,
+    channel_mode: int,
+    samples_per_frame: int,
+) -> tuple[bool, int | None, int]:
+    """Detect a non-audio Xing/Info/VBRI header frame in MPEG frame 0.
+
+    Returns ``(is_header_frame, declared_audio_frames, trim_samples)`` where
+    ``trim_samples`` is LAME ``encoder_delay + encoder_padding`` when present.
+    """
+    if layer_id != 1 or frame_len < 36:
+        return False, None, 0
+    frame_end = pos + frame_len
+
+    # Fraunhofer VBRI header at fixed offset 36 inside frame 0
+    if frame_len >= 54 and data[pos + 36 : pos + 40] == b"VBRI":
+        vbri_frames = struct.unpack_from(">I", data, pos + 50)[0]
+        return True, (vbri_frames if vbri_frames > 0 else None), 0
+
+    if version_id == 3:  # MPEG 1
+        side_info = 17 if channel_mode == 3 else 32
+    else:  # MPEG 2 / 2.5
+        side_info = 9 if channel_mode == 3 else 17
+
+    candidate_offsets = [pos + 4 + (2 if has_crc else 0) + side_info]
+    if has_crc:
+        candidate_offsets.append(pos + 4 + side_info)
+
+    for tag_pos in candidate_offsets:
+        if tag_pos + 8 > frame_end:
+            continue
+        tag = data[tag_pos : tag_pos + 4]
+        if tag not in (b"Xing", b"Info"):
+            continue
+        flags = struct.unpack_from(">I", data, tag_pos + 4)[0]
+        cursor = tag_pos + 8
+        declared_frames: int | None = None
+        if flags & 0x01:
+            if cursor + 4 <= frame_end:
+                val = struct.unpack_from(">I", data, cursor)[0]
+                if val > 0:
+                    declared_frames = val
+            cursor += 4
+        if flags & 0x02:
+            cursor += 4
+        if flags & 0x04:
+            cursor += 100
+        if flags & 0x08:
+            cursor += 4
+
+        trim_samples = 0
+        if cursor + 24 <= frame_end and data[cursor : cursor + 4] in (b"LAME", b"Lavc", b"Lavf"):
+            b0, b1, b2 = data[cursor + 21], data[cursor + 22], data[cursor + 23]
+            enc_delay = (b0 << 4) | (b1 >> 4)
+            enc_padding = ((b1 & 0x0F) << 8) | b2
+            total_trim = enc_delay + enc_padding
+            if 0 < total_trim < max(samples_per_frame * 8, 16_384):
+                trim_samples = total_trim
+
+        return True, declared_frames, trim_samples
+
+    return False, None, 0
+
+
 def _measure_mp3_duration_ms(data: bytes) -> int | None:
-    """Measure exact MP3 duration in ms by scanning MPEG frame headers."""
+    """Measure exact MP3 duration in ms by scanning MPEG frame headers.
+
+    Skips ID3v2/ID3v1 tags and Xing/Info/VBRI metadata frames (plus LAME
+    encoder delay/padding when present) so VBR/CBR MP3 clips stay within
+    ``< 2 ms`` of decoded PCM duration even without ``ffmpeg``.
+    """
     n = len(data)
     if n < 4:
         return None
+    end = n - 128 if n >= 128 and data[n - 128 : n - 125] == b"TAG" else n
     pos = 0
-    if data[:3] == b"ID3" and n >= 10:
+    if data[:3] == b"ID3" and end >= 10:
         tag_size = (
             ((data[6] & 0x7F) << 21)
             | ((data[7] & 0x7F) << 14)
@@ -144,21 +222,31 @@ def _measure_mp3_duration_ms(data: bytes) -> int | None:
             | (data[9] & 0x7F)
         )
         pos = 10 + tag_size + (10 if (data[5] & 0x10) else 0)
-        if pos >= n:
+        if pos >= end:
             return None
 
+    total_samples = 0
+    first_sample_rate = 0
     total_seconds = 0.0
     frames_found = 0
-    while pos + 4 <= n:
+    header_frame_seen = False
+    header_declared_frames: int | None = None
+    header_samples_per_frame = 0
+    header_sample_rate = 0
+    lame_trim_samples = 0
+
+    while pos + 4 <= end:
         if data[pos] != 0xFF or (data[pos + 1] & 0xE0) != 0xE0:
             pos += 1
             continue
-        b1, b2 = data[pos + 1], data[pos + 2]
+        b1, b2, b3 = data[pos + 1], data[pos + 2], data[pos + 3]
         version_id = (b1 >> 3) & 0x03
         layer_id = (b1 >> 1) & 0x03
+        has_crc = (b1 & 0x01) == 0
         bitrate_idx = (b2 >> 4) & 0x0F
         sr_idx = (b2 >> 2) & 0x03
         padding = (b2 >> 1) & 0x01
+        channel_mode = (b3 >> 6) & 0x03
 
         if version_id == 1 or layer_id == 0 or bitrate_idx in (0, 15) or sr_idx == 3:
             pos += 1
@@ -192,17 +280,57 @@ def _measure_mp3_duration_ms(data: bytes) -> int | None:
                 samples_per_frame = 576
                 frame_len = (72 * bitrate) // sample_rate + padding
 
-        if frame_len < 4 or pos + frame_len > n:
-            if frames_found > 0:
+        if frame_len < 4 or pos + frame_len > end:
+            if frames_found > 0 or header_frame_seen:
                 break
             pos += 1
             continue
 
+        # Guard against false sync words in garbage prefix before frame 0
+        if frames_found == 0 and not header_frame_seen and pos + frame_len + 2 <= end:
+            if data[pos + frame_len] != 0xFF or (data[pos + frame_len + 1] & 0xE0) != 0xE0:
+                pos += 1
+                continue
+
+        if frames_found == 0 and not header_frame_seen:
+            is_hdr, decl_frames, trim_s = _parse_xing_or_vbri_frame(
+                data,
+                pos,
+                frame_len,
+                version_id=version_id,
+                layer_id=layer_id,
+                has_crc=has_crc,
+                channel_mode=channel_mode,
+                samples_per_frame=samples_per_frame,
+            )
+            if is_hdr:
+                header_frame_seen = True
+                header_declared_frames = decl_frames
+                header_samples_per_frame = samples_per_frame
+                header_sample_rate = sample_rate
+                lame_trim_samples = trim_s
+                pos += frame_len
+                continue
+
+        if first_sample_rate == 0:
+            first_sample_rate = sample_rate
+        total_samples += samples_per_frame
         total_seconds += samples_per_frame / float(sample_rate)
         frames_found += 1
         pos += frame_len
 
-    if frames_found == 0 or total_seconds <= 0.0:
+    if frames_found == 0:
+        if header_frame_seen and header_declared_frames and header_sample_rate > 0:
+            net_samples = max(
+                1, header_declared_frames * header_samples_per_frame - lame_trim_samples
+            )
+            return max(1, int(round(net_samples * 1000.0 / float(header_sample_rate))))
+        return None
+
+    if lame_trim_samples > 0 and first_sample_rate > 0 and total_samples > lame_trim_samples:
+        total_seconds -= lame_trim_samples / float(first_sample_rate)
+
+    if total_seconds <= 0.0:
         return None
     return max(1, int(round(total_seconds * 1000.0)))
 
@@ -222,7 +350,7 @@ def _measure_ogg_opus_duration_ms(data: bytes) -> int | None:
         idx = data.rfind(b"OggS", 0, search_end)
         if idx < 0:
             break
-        if idx + 14 <= len(data):
+        if idx + 27 <= len(data) and data[idx + 4] == 0:
             granule = struct.unpack_from("<q", data, idx + 6)[0]
             if granule > 0:
                 last_granule = granule
@@ -563,24 +691,31 @@ async def synthesize_cue_audio(
     if not audio_bytes:
         raise VoiceProviderError("TTS provider returned empty audio for cue.")
 
-    pcm_info = _parse_pcm_content_type(content_type)
-    if pcm_info is not None:
-        sample_rate, channels = pcm_info
-        actual_duration_ms, duration_source = measure_audio_duration_ms(
-            audio_bytes,
-            content_type,
+    def _measure_and_finalize() -> tuple[bytes, str, int, DurationSource]:
+        raw_bytes = audio_bytes
+        raw_ct = content_type
+        pcm_info = _parse_pcm_content_type(raw_ct)
+        if pcm_info is not None:
+            sample_rate, channels = pcm_info
+            dur_ms, dur_src = measure_audio_duration_ms(
+                raw_bytes,
+                raw_ct,
+                fallback_text=clean_text,
+                pace_mode=norm_pace,
+            )
+            wav_bytes = _pcm16_to_wav(raw_bytes, sample_rate=sample_rate, channels=channels)
+            return wav_bytes, "audio/wav", dur_ms, dur_src
+        dur_ms, dur_src = measure_audio_duration_ms(
+            raw_bytes,
+            raw_ct,
             fallback_text=clean_text,
             pace_mode=norm_pace,
         )
-        audio_bytes = _pcm16_to_wav(audio_bytes, sample_rate=sample_rate, channels=channels)
-        content_type = "audio/wav"
-    else:
-        actual_duration_ms, duration_source = measure_audio_duration_ms(
-            audio_bytes,
-            content_type,
-            fallback_text=clean_text,
-            pace_mode=norm_pace,
-        )
+        return raw_bytes, raw_ct, dur_ms, dur_src
+
+    audio_bytes, content_type, actual_duration_ms, duration_source = await asyncio.to_thread(
+        _measure_and_finalize
+    )
 
     encoded = base64.b64encode(audio_bytes).decode("ascii") if include_base64 else None
     return CueAudioResult(
@@ -664,13 +799,14 @@ async def synthesize_cue_timeline(
             pre_reconcile_drift_ms=0.0,
         )
 
-    measured_durations: dict[str, int | float] = {}
-    duration_sources: dict[str, DurationSource] = {}
-    providers: dict[str, str | None] = {}
-    audio_b64_map: dict[str, str | None] = {}
-    content_type_map: dict[str, str | None] = {}
-    degraded_map: dict[str, bool] = {}
-    error_code_map: dict[str, str | None] = {}
+    cue_count = len(cue_list)
+    measured_durations: list[int | float | None] = [None] * cue_count
+    duration_sources: list[DurationSource] = ["estimated"] * cue_count
+    providers: list[str | None] = [None] * cue_count
+    audio_b64_list: list[str | None] = [None] * cue_count
+    content_type_list: list[str | None] = [None] * cue_count
+    degraded_flags: list[bool] = [False] * cue_count
+    error_codes: list[str | None] = [None] * cue_count
 
     normalized_cues: list[dict[str, Any]] = []
     for idx, raw in enumerate(cue_list):
@@ -682,6 +818,7 @@ async def synthesize_cue_timeline(
         pre_measured = _read_cue_field(raw, "measured_duration_ms", None)
         normalized_cues.append(
             {
+                "index": idx,
                 "cue_id": cid,
                 "block_id": bid,
                 "text": txt,
@@ -696,30 +833,37 @@ async def synthesize_cue_timeline(
             and math.isfinite(float(pre_measured))
             and float(pre_measured) > 0
         ):
-            measured_durations[cid] = int(round(float(pre_measured)))
-            duration_sources[cid] = "pcm16"
-        else:
-            duration_sources[cid] = "estimated"
+            measured_durations[idx] = int(round(float(pre_measured)))
+            duration_sources[idx] = "provided"
 
     rate_limited_halt = False
     batch_degraded_reason: str | None = None
 
     async def _run_one(entry: dict[str, Any]) -> None:
         nonlocal rate_limited_halt, batch_degraded_reason
+        idx = entry["index"]
         cid = entry["cue_id"]
         txt = entry["text"]
-        if cid in measured_durations:
+        if measured_durations[idx] is not None:
             return
         if rate_limited_halt:
-            degraded_map[cid] = True
-            error_code_map[cid] = "rate_limited"
+            degraded_flags[idx] = True
+            error_codes[idx] = "rate_limited"
+            return
+        # Validate before reserving learner cloud quota so blank entries never burn quota.
+        clean_cid = sanitize_header_value(cid)
+        clean_txt = str(txt or "").strip()
+        if not clean_cid or not clean_txt:
+            degraded_flags[idx] = True
+            error_codes[idx] = "provider_error"
+            batch_degraded_reason = batch_degraded_reason or "provider_error"
             return
         try:
             if quota_guard is not None:
-                await quota_guard(txt)
+                await quota_guard(clean_txt)
             res = await synthesize_cue_audio(
-                cid,
-                txt,
+                clean_cid,
+                clean_txt,
                 language=language,
                 pace_mode=norm_pace,
                 voice=voice,
@@ -728,28 +872,28 @@ async def synthesize_cue_timeline(
                 synthesizer=synthesizer,
                 provider_resolver=provider_resolver,
             )
-            measured_durations[cid] = res.actual_duration_ms
-            duration_sources[cid] = res.duration_source
-            providers[cid] = res.provider
-            audio_b64_map[cid] = res.audio_base64
-            content_type_map[cid] = res.content_type
+            measured_durations[idx] = res.actual_duration_ms
+            duration_sources[idx] = res.duration_source
+            providers[idx] = res.provider
+            audio_b64_list[idx] = res.audio_base64
+            content_type_list[idx] = res.content_type
         except BaseException as exc:
             if isinstance(exc, asyncio.CancelledError):
                 raise
-            degraded_map[cid] = True
+            degraded_flags[idx] = True
             if _is_rate_limit_error(exc):
                 rate_limited_halt = True
-                error_code_map[cid] = "rate_limited"
+                error_codes[idx] = "rate_limited"
                 batch_degraded_reason = batch_degraded_reason or "rate_limited"
             elif isinstance(exc, (VoiceProviderTimeout, TimeoutError)):
-                error_code_map[cid] = "timeout"
+                error_codes[idx] = "timeout"
                 batch_degraded_reason = batch_degraded_reason or "timeout"
             elif isinstance(exc, (VoiceProviderError, ValueError)):
-                error_code_map[cid] = "provider_error"
+                error_codes[idx] = "provider_error"
                 batch_degraded_reason = batch_degraded_reason or "provider_error"
             else:
                 logger.warning("Unexpected error synthesizing cue %s: %s", cid, exc)
-                error_code_map[cid] = "provider_error"
+                error_codes[idx] = "provider_error"
                 batch_degraded_reason = batch_degraded_reason or "provider_error"
 
     if synthesize_missing:
@@ -778,14 +922,14 @@ async def synthesize_cue_timeline(
     items = [
         CueTimelineSynthesizedItem(
             timing=t,
-            duration_source=duration_sources.get(t.cue_id, "estimated"),
-            provider=providers.get(t.cue_id),
-            audio_base64=audio_b64_map.get(t.cue_id),
-            content_type=content_type_map.get(t.cue_id),
-            degraded=degraded_map.get(t.cue_id, False),
-            error_code=error_code_map.get(t.cue_id),
+            duration_source=duration_sources[idx],
+            provider=providers[idx],
+            audio_base64=audio_b64_list[idx],
+            content_type=content_type_list[idx],
+            degraded=degraded_flags[idx],
+            error_code=error_codes[idx],
         )
-        for t in reconciliation.cues
+        for idx, t in enumerate(reconciliation.cues)
     ]
     any_degraded = any(item.degraded for item in items)
     return CueTimelineBatchResult(

@@ -144,6 +144,8 @@ export interface SeekTarget {
   blockId: string | null;
   offsetInCueMs: number;
   elapsedMs: number;
+  inPauseGap: boolean;
+  remainingPauseMs: number;
 }
 
 export interface CueSchedulerSnapshot {
@@ -172,6 +174,7 @@ export interface CueAudioSchedulerOptions {
   paceMode?: WhiteboardPaceMode;
   playbackRate?: PlaybackRateValue;
   dataSaverMode?: boolean;
+  allowInterCuePause?: boolean;
   maxConcurrentPrefetch?: number;
   prefetchAhead?: number;
   useLegacyTtsEndpoint?: boolean;
@@ -277,11 +280,13 @@ function sanitizeDisplayToSpoken(displayText: string): string {
 export function buildScheduledCues(
   narration: WhiteboardNarration,
   paceMode: WhiteboardPaceMode = "standard",
+  options?: { allowInterCuePause?: boolean },
 ): ScheduledCue[] {
   const rawCues = narration.captions ?? [];
   const spokenFull = (narration.spoken_narration_zh || "").trim();
   const subtitleFull = (narration.subtitle_zh || "").trim();
-  const pauseGap = PACE_MODE_CONFIGS[paceMode].interCuePauseMs;
+  const allowPause = options?.allowInterCuePause ?? !narration.audio_url;
+  const pauseGap = allowPause ? PACE_MODE_CONFIGS[paceMode].interCuePauseMs : 0;
 
   if (rawCues.length === 0) {
     const displayText = subtitleFull || spokenFull;
@@ -317,7 +322,11 @@ export function buildScheduledCues(
   const useExactSentencePairs =
     spokenSentences.length === rawCues.length && spokenSentences.length > 0;
 
+  const seenCueIds = new Set<string>();
   const baseCues: ScheduledCue[] = rawCues.map((cue, idx) => {
+    const rawCueId = (cue.cue_id || "").trim() || `cue_${idx}`;
+    const uniqueCueId = seenCueIds.has(rawCueId) ? `${rawCueId}__${idx}` : rawCueId;
+    seenCueIds.add(uniqueCueId);
     const displayText = (cue.text || "").trim() || subtitleFull || spokenFull;
     let spokenText: string;
     if (rawCues.length === 1 && spokenFull) {
@@ -347,7 +356,7 @@ export function buildScheduledCues(
     const estDur = estEnd - estStart;
     return {
       index: idx,
-      cueId: cue.cue_id || `cue_${idx}`,
+      cueId: uniqueCueId,
       blockId: cue.block_id || "",
       displayText,
       spokenText,
@@ -634,6 +643,7 @@ export class CueAudioScheduler {
   private paceMode: WhiteboardPaceMode;
   private playbackRate: PlaybackRateValue;
   private dataSaverMode: boolean;
+  private readonly allowInterCuePause: boolean;
   private readonly language: "zh" | "en";
   private readonly maxConcurrentPrefetch: number;
   private readonly prefetchAhead: number;
@@ -661,6 +671,7 @@ export class CueAudioScheduler {
     this.paceMode = normalizePaceMode(options.paceMode);
     this.playbackRate = normalizePlaybackRate(options.playbackRate);
     this.dataSaverMode = Boolean(options.dataSaverMode);
+    this.allowInterCuePause = options.allowInterCuePause ?? true;
     this.maxConcurrentPrefetch = Math.max(1, options.maxConcurrentPrefetch ?? 2);
     this.prefetchAhead = Math.max(1, options.prefetchAhead ?? 2);
     this.useLegacyTtsEndpoint = Boolean(options.useLegacyTtsEndpoint);
@@ -678,12 +689,16 @@ export class CueAudioScheduler {
     const initial = reconcileCueTimings(
       options.cues,
       undefined,
-      PACE_MODE_CONFIGS[this.paceMode].interCuePauseMs,
+      this.getInterCuePauseMs(),
     );
     this.cues = initial.cues;
     this.totalDurationMs = initial.totalDurationMs;
     this.maxDriftMs = initial.maxDriftMs;
     this.preReconcileDriftMs = initial.preReconcileDriftMs;
+  }
+
+  private getInterCuePauseMs(): number {
+    return this.allowInterCuePause ? PACE_MODE_CONFIGS[this.paceMode].interCuePauseMs : 0;
   }
 
   getGeneration(): number {
@@ -778,7 +793,7 @@ export class CueAudioScheduler {
     const reconciled = reconcileCueTimings(
       this.cues,
       undefined,
-      PACE_MODE_CONFIGS[next].interCuePauseMs,
+      this.getInterCuePauseMs(),
     );
     this.cues = reconciled.cues;
     this.totalDurationMs = reconciled.totalDurationMs;
@@ -794,15 +809,11 @@ export class CueAudioScheduler {
     return this.emit();
   }
 
-  /**
-   * Back-fills a cue's measured audio duration (from ``X-Lucern-Cue-Duration-Ms``,
-   * ``HTMLAudioElement.duration``, or ``AudioBuffer.duration``) and shifts all
-   * subsequent cues continuously while keeping the current cue locked (< 1 ms drift).
-   */
-  reportMeasuredDuration(
+  private applyMeasuredDuration(
     cueId: string,
     durationMs: number,
     source: CueDurationSource,
+    shouldEmit: boolean,
   ): CueSchedulerSnapshot {
     if (!Number.isFinite(durationMs) || durationMs <= 0) {
       return this.getSnapshot();
@@ -816,6 +827,9 @@ export class CueAudioScheduler {
     const prevLocalOffset = prevCurrentCue
       ? Math.max(0, this.elapsedMs - prevCurrentCue.actualStartMs)
       : 0;
+    const wasInPauseGap = Boolean(
+      prevCurrentCue && prevLocalOffset > prevCurrentCue.actualDurationMs,
+    );
 
     const targetCue = this.cues[targetIdx];
     const targetCacheKey = this.getCacheKey(targetCue);
@@ -839,7 +853,7 @@ export class CueAudioScheduler {
     const reconciled = reconcileCueTimings(
       updatedCues,
       { [cueId]: durationMs },
-      PACE_MODE_CONFIGS[this.paceMode].interCuePauseMs,
+      this.getInterCuePauseMs(),
     );
     this.cues = reconciled.cues;
     this.totalDurationMs = reconciled.totalDurationMs;
@@ -849,16 +863,35 @@ export class CueAudioScheduler {
     // Keep current elapsed position locked to the active cue's shifted start.
     const nextCurrentCue = this.getActiveCue();
     if (nextCurrentCue) {
-      const clampedLocal = Math.min(
-        nextCurrentCue.actualDurationMs + nextCurrentCue.pauseAfterMs,
-        prevLocalOffset,
-      );
+      const isLastCue = nextCurrentCue.index === this.cues.length - 1;
+      const maxLocal = wasInPauseGap
+        ? isLastCue
+          ? nextCurrentCue.actualDurationMs
+          : Math.max(
+              nextCurrentCue.actualDurationMs,
+              nextCurrentCue.actualDurationMs + nextCurrentCue.pauseAfterMs - 1,
+            )
+        : nextCurrentCue.actualDurationMs;
+      const clampedLocal = Math.min(maxLocal, prevLocalOffset);
       this.elapsedMs = Math.min(
         this.totalDurationMs,
         nextCurrentCue.actualStartMs + clampedLocal,
       );
     }
-    return this.emit();
+    return shouldEmit ? this.emit() : this.getSnapshot();
+  }
+
+  /**
+   * Back-fills a cue's measured audio duration (from ``X-Lucern-Cue-Duration-Ms``,
+   * ``HTMLAudioElement.duration``, or ``AudioBuffer.duration``) and shifts all
+   * subsequent cues continuously while keeping the current cue locked (< 1 ms drift).
+   */
+  reportMeasuredDuration(
+    cueId: string,
+    durationMs: number,
+    source: CueDurationSource,
+  ): CueSchedulerSnapshot {
+    return this.applyMeasuredDuration(cueId, durationMs, source, true);
   }
 
   /**
@@ -875,6 +908,7 @@ export class CueAudioScheduler {
     if (!cue) return this.getSnapshot();
 
     const safeLocalMs = Math.max(0, Math.round(Number.isFinite(cueLocalMs) ? cueLocalMs : 0));
+    this.currentCueIndex = cueIndex;
 
     if (
       typeof elementDurationMs === "number" &&
@@ -883,16 +917,19 @@ export class CueAudioScheduler {
     ) {
       const roundedDur = Math.round(elementDurationMs);
       if (!cue.measured || Math.abs(roundedDur - cue.actualDurationMs) >= 5) {
-        this.reportMeasuredDuration(cue.cueId, roundedDur, "audio_element");
+        this.applyMeasuredDuration(cue.cueId, roundedDur, "audio_element", false);
       }
-    } else if (safeLocalMs > cue.actualDurationMs) {
-      // Defensive guard: never let elapsedMs spill into Cue i+1 while Cue i audio is still playing.
-      this.reportMeasuredDuration(cue.cueId, safeLocalMs, "audio_element");
     }
 
-    const latestCue = this.cues[cueIndex];
+    let latestCue = this.cues[cueIndex];
     if (!latestCue) return this.getSnapshot();
-    this.currentCueIndex = cueIndex;
+    if (safeLocalMs > latestCue.actualDurationMs) {
+      // Defensive guard: never let elapsedMs spill into Cue i+1 or freeze while Cue i audio plays.
+      this.applyMeasuredDuration(latestCue.cueId, safeLocalMs, "audio_element", false);
+      latestCue = this.cues[cueIndex];
+      if (!latestCue) return this.getSnapshot();
+    }
+
     this.elapsedMs = Math.min(
       this.totalDurationMs,
       latestCue.actualStartMs + Math.min(latestCue.actualDurationMs, safeLocalMs),
@@ -922,6 +959,16 @@ export class CueAudioScheduler {
     const cue = this.cues[targetIdx];
     this.currentCueIndex = targetIdx;
     this.elapsedMs = clamped;
+    const inPauseGap = Boolean(
+      cue &&
+        cue.pauseAfterMs > 0 &&
+        targetIdx < this.cues.length - 1 &&
+        clamped >= cue.actualEndMs,
+    );
+    const remainingPauseMs =
+      inPauseGap && cue
+        ? Math.max(0, cue.actualEndMs + cue.pauseAfterMs - clamped)
+        : 0;
     const offsetInCueMs = cue
       ? Math.max(0, Math.min(cue.actualDurationMs, clamped - cue.actualStartMs))
       : 0;
@@ -932,6 +979,8 @@ export class CueAudioScheduler {
       blockId: cue?.blockId ? cue.blockId : null,
       offsetInCueMs,
       elapsedMs: clamped,
+      inPauseGap,
+      remainingPauseMs,
     };
   }
 
@@ -1052,7 +1101,33 @@ export class CueAudioScheduler {
 
     const existing = this.inFlight.get(index);
     if (existing) {
+      if (options?.priority && !this.synthesizing) {
+        this.synthesizing = true;
+        this.emit();
+        return existing.finally(() => {
+          if (gen === this.generation && this.synthesizing) {
+            this.synthesizing = false;
+            this.emit();
+          }
+        });
+      }
       return existing;
+    }
+
+    // Do not hammer a 429 rate-limited backend again during the same playback run.
+    if (this.degraded && this.degradedReason === "rate_limited") {
+      this.updateCueFields(index, { status: "degraded" });
+      if (options?.priority) {
+        this.synthesizing = false;
+      }
+      this.emit();
+      return {
+        ok: false,
+        aborted: false,
+        status: 429,
+        detail: this.degradedDetail,
+        retryableFallback: true,
+      };
     }
 
     const ac = this.ensureAbortController();
@@ -1225,6 +1300,18 @@ export class CueAudioScheduler {
    * for Cue 1..2 (or only Cue 1 in ``data_saver_mode``).
    */
   async startCuePipeline(startIndex = this.currentCueIndex): Promise<LoadedCueOutcome> {
+    if (this.cues.length === 0) {
+      this.playing = false;
+      this.synthesizing = false;
+      this.emit();
+      return {
+        ok: false,
+        aborted: false,
+        status: 400,
+        detail: "No cues to schedule.",
+        retryableFallback: false,
+      };
+    }
     const safeIdx = Math.max(0, Math.min(this.cues.length - 1, startIndex));
     this.generation += 1;
     this.activeAbort?.abort();

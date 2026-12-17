@@ -458,8 +458,114 @@ def test_tts_cues_timeline_graceful_degradation_on_429_and_timeout(
     assert vbody["total_duration_ms"] == 4400
     assert vbody["max_drift_ms"] < 20.0
     assert vbody["pre_reconcile_drift_ms"] == 2400.0
+    assert vbody["cues"][0]["duration_source"] == "provided"
     assert vbody["cues"][1]["actual_start_ms"] == 2800
     assert vbody["cues"][1]["actual_end_ms"] == 4400
+
+
+def test_mp3_xing_lame_id3v1_and_false_sync_keep_drift_under_2ms(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from deeptutor.capabilities.audio_overview import audio_stitch
+
+    monkeypatch.setattr(
+        audio_stitch,
+        "normalize_to_canonical_pcm",
+        lambda *_a, **_kw: (_ for _ in ()).throw(audio_stitch.AudioStitchError("no ffmpeg")),
+    )
+
+    # MPEG-2 Layer III 24 kHz mono 64 kbps -> 192 bytes/frame, 576 samples/frame = 24.0 ms/frame
+    hdr = bytes([0xFF, 0xF3, 0x84, 0xC0])
+    xing_payload = bytearray(192 - 4)
+    # Mono MPEG-2 side info = 9 bytes -> Xing starts at payload offset 9
+    xing_payload[9:13] = b"Xing"
+    struct.pack_into(">II", xing_payload, 13, 0x01, 100)  # flags=FRAMES_FLAG, 100 audio frames
+    xing_frame = hdr + bytes(xing_payload)
+    audio_frame = hdr + bytes(192 - 4)
+
+    # 1. Xing frame + 100 audio frames + trailing 128-byte ID3v1 tag -> exact 2400 ms (NOT 2424 ms!)
+    id3v1 = b"TAG" + (b"\x00" * 125)
+    mp3_xing = xing_frame + (audio_frame * 100) + id3v1
+    ms_xing, src_xing = measure_audio_duration_ms(mp3_xing, "audio/mpeg")
+    assert src_xing == "mp3_frames"
+    assert ms_xing == 2400
+
+    # 2. Same with LAME encoder delay=576 and padding=1152 (total trim = 1728 samples = 72 ms) -> 2328 ms
+    lame_payload = bytearray(192 - 4)
+    lame_payload[9:13] = b"Info"
+    struct.pack_into(">II", lame_payload, 13, 0x01, 100)
+    # flags=0x01 => LAME tag starts at 9 + 8 + 4 = 21 inside payload (offset 25 in frame)
+    lame_off = 9 + 8 + 4
+    lame_payload[lame_off : lame_off + 4] = b"LAME"
+    delay, pad = 576, 1152
+    lame_payload[lame_off + 21] = (delay >> 4) & 0xFF
+    lame_payload[lame_off + 22] = ((delay & 0x0F) << 4) | ((pad >> 8) & 0x0F)
+    lame_payload[lame_off + 23] = pad & 0xFF
+    mp3_lame = (hdr + bytes(lame_payload)) + (audio_frame * 100)
+    ms_lame, src_lame = measure_audio_duration_ms(mp3_lame, "audio/mpeg")
+    assert src_lame == "mp3_frames"
+    assert ms_lame == 2328
+
+    # 3. Garbage prefix containing a false sync word before valid MPEG-1 Layer III frames
+    garbage_prefix = b"\x00\x11\xff\xfb\x90\x00\xde\xad\xbe\xef"
+    real_frames = _make_mpeg1_layer3_bytes(40)  # 40 * 1152 / 44100 = 1044.9 ms
+    ms_prefixed, src_prefixed = measure_audio_duration_ms(garbage_prefix + real_frames, "audio/mpeg")
+    assert src_prefixed == "mp3_frames"
+    assert abs(ms_prefixed - 1045) <= 1
+
+
+@pytest.mark.asyncio
+async def test_duplicate_cue_ids_stay_isolated_and_blank_inputs_do_not_burn_quota(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen_texts: list[str] = []
+
+    async def distinct_synth(text: str, **_kwargs: Any) -> tuple[bytes, str]:
+        seen_texts.append(text)
+        dur = 1200 if "first" in text else 3400
+        return _make_wav_bytes(dur), "audio/wav"
+
+    batch = await synthesize_cue_timeline(
+        [
+            {"cue_id": "dup", "block_id": "b0", "text": "first cue", "start_ms": 0, "end_ms": 1000},
+            {"cue_id": "dup", "block_id": "b1", "text": "second cue", "start_ms": 1000, "end_ms": 2000},
+        ],
+        synthesizer=distinct_synth,
+        provider_resolver=lambda _t: "local_onnx",
+    )
+    assert seen_texts == ["first cue", "second cue"]
+    assert [item.timing.actual_duration_ms for item in batch.items] == [1200, 3400]
+    assert [
+        (item.timing.actual_start_ms, item.timing.actual_end_ms) for item in batch.items
+    ] == [(0, 1200), (1200, 4600)]
+    assert batch.max_drift_ms < 1.0
+
+    # Whitespace-only or control-only cue_id/text MUST fail 400 BEFORE calling _reserve_learner_voice_call
+    quota_hits: list[str] = []
+    monkeypatch.setattr(voice_router, "_reserve_learner_voice_call", lambda: quota_hits.append("hit"))
+    monkeypatch.setattr(
+        provider_runtime,
+        "resolve_tts_runtime_config",
+        lambda **_: SimpleNamespace(provider_name="siliconflow", base_url="https://api.siliconflow.cn/v1"),
+    )
+
+    resp_ws = client.post("/api/voice/tts/cue", json={"cue_id": "   ", "text": "hello"})
+    assert resp_ws.status_code == 400
+    resp_ctrl = client.post("/api/voice/tts/cue", json={"cue_id": "\r\n", "text": "hello"})
+    assert resp_ctrl.status_code == 400
+    resp_blank_txt = client.post("/api/voice/tts/cue", json={"cue_id": "c0", "text": "   "})
+    assert resp_blank_txt.status_code == 400
+    assert quota_hits == []
+
+    # Blank cue inside /tts/cues/timeline also must not burn learner quota
+    resp_tl_blank = client.post(
+        "/api/voice/tts/cues/timeline",
+        json={"cues": [{"cue_id": "c0", "text": "   "}]},
+    )
+    assert resp_tl_blank.status_code == 200
+    assert resp_tl_blank.json()["degraded"] is True
+    assert quota_hits == []
 
 
 @pytest.mark.asyncio

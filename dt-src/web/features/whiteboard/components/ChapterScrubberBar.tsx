@@ -20,7 +20,8 @@ export interface ChapterScrubberBarProps {
   totalDurationMs: number;
   activeCueIndex: number;
   disabled?: boolean;
-  onSeekMs: (targetMs: number) => void;
+  onSeekMs: (targetMs: number, options?: { dragging?: boolean }) => void;
+  onSeekEnd?: (targetMs: number) => void;
   onSeekCue?: (cueIndex: number) => void;
 }
 
@@ -40,6 +41,7 @@ export function ChapterScrubberBar({
   activeCueIndex,
   disabled = false,
   onSeekMs,
+  onSeekEnd,
   onSeekCue,
 }: ChapterScrubberBarProps) {
   const { t } = useTranslation();
@@ -47,6 +49,9 @@ export function ChapterScrubberBar({
   const [dragging, setDragging] = useState(false);
   const draggingRef = useRef(false);
   const pointerActiveRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
+  const lastDragMsRef = useRef<number>(0);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
 
   const safeTotalMs = Math.max(1, Math.round(Number.isFinite(totalDurationMs) ? totalDurationMs : 1));
   const clampedElapsedMs = Math.max(
@@ -55,73 +60,157 @@ export function ChapterScrubberBar({
   );
   const progressPct = Math.min(100, Math.max(0, (clampedElapsedMs / safeTotalMs) * 100));
 
+  const latestRef = useRef({
+    safeTotalMs,
+    clampedElapsedMs,
+    disabled,
+    onSeekMs,
+    onSeekEnd,
+  });
+  useEffect(() => {
+    latestRef.current = {
+      safeTotalMs,
+      clampedElapsedMs,
+      disabled,
+      onSeekMs,
+      onSeekEnd,
+    };
+  }, [clampedElapsedMs, disabled, onSeekEnd, onSeekMs, safeTotalMs]);
+
   const safeActiveIdx =
     cues.length === 0 ? -1 : Math.max(0, Math.min(cues.length - 1, activeCueIndex));
   const activeCue = safeActiveIdx >= 0 ? cues[safeActiveIdx] : null;
 
-  const clientXToMs = useCallback(
-    (clientX: number): number => {
-      const el = trackRef.current;
-      if (!el) return clampedElapsedMs;
-      const rect = el.getBoundingClientRect();
-      if (!Number.isFinite(rect.width) || rect.width <= 0) {
-        return clampedElapsedMs;
-      }
-      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      return Math.round(ratio * safeTotalMs);
-    },
-    [clampedElapsedMs, safeTotalMs],
-  );
+  const clientXToMs = useCallback((clientX: number): number => {
+    const { clampedElapsedMs: fallbackMs, safeTotalMs: totalMs } = latestRef.current;
+    const el = trackRef.current;
+    if (!el) return fallbackMs;
+    const rect = el.getBoundingClientRect();
+    if (!Number.isFinite(rect.width) || rect.width <= 0) {
+      return fallbackMs;
+    }
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    return Math.round(ratio * totalMs);
+  }, []);
 
-  const seekToClientX = useCallback(
-    (clientX: number) => {
-      if (disabled) return;
-      onSeekMs(clientXToMs(clientX));
-    },
-    [clientXToMs, disabled, onSeekMs],
-  );
+  const stopActiveDragListeners = useCallback(() => {
+    if (dragCleanupRef.current) {
+      dragCleanupRef.current();
+      dragCleanupRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    if (!dragging || typeof window === "undefined") return;
-
-    const onPointerMove = (ev: PointerEvent) => {
-      if (!draggingRef.current) return;
-      seekToClientX(ev.clientX);
-    };
-    const onPointerUp = () => {
-      draggingRef.current = false;
-      pointerActiveRef.current = false;
-      setDragging(false);
-    };
-    const onMouseMove = (ev: MouseEvent) => {
-      if (!draggingRef.current || pointerActiveRef.current) return;
-      seekToClientX(ev.clientX);
-    };
-    const onMouseUp = () => {
-      if (pointerActiveRef.current) return;
-      draggingRef.current = false;
-      setDragging(false);
-    };
-
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
     return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerUp);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+      stopActiveDragListeners();
     };
-  }, [dragging, seekToClientX]);
+  }, [stopActiveDragListeners]);
+
+  const beginDrag = useCallback(
+    (clientX: number, viaPointer: boolean, pointerId: number | null) => {
+      if (latestRef.current.disabled) return;
+      stopActiveDragListeners();
+      pointerActiveRef.current = viaPointer;
+      activePointerIdRef.current = pointerId;
+      draggingRef.current = true;
+      setDragging(true);
+
+      const initialMs = clientXToMs(clientX);
+      lastDragMsRef.current = initialMs;
+      latestRef.current.onSeekMs(initialMs, { dragging: true });
+
+      if (typeof window === "undefined") return;
+
+      const finishDrag = (ev?: PointerEvent | MouseEvent) => {
+        if (
+          viaPointer &&
+          ev &&
+          "pointerId" in ev &&
+          activePointerIdRef.current !== null &&
+          ev.pointerId !== activePointerIdRef.current
+        ) {
+          return;
+        }
+        const finalMs = lastDragMsRef.current;
+        const capturedId = activePointerIdRef.current;
+        stopActiveDragListeners();
+        draggingRef.current = false;
+        pointerActiveRef.current = false;
+        activePointerIdRef.current = null;
+        setDragging(false);
+        if (
+          viaPointer &&
+          capturedId !== null &&
+          trackRef.current &&
+          typeof trackRef.current.releasePointerCapture === "function"
+        ) {
+          try {
+            if (trackRef.current.hasPointerCapture?.(capturedId)) {
+              trackRef.current.releasePointerCapture(capturedId);
+            }
+          } catch {
+            /* ignore */
+          }
+        }
+        if (!latestRef.current.disabled) {
+          latestRef.current.onSeekEnd?.(finalMs);
+        }
+      };
+
+      const onPointerMove = (ev: PointerEvent) => {
+        if (!draggingRef.current) return;
+        if (activePointerIdRef.current !== null && ev.pointerId !== activePointerIdRef.current) {
+          return;
+        }
+        if (latestRef.current.disabled) {
+          finishDrag();
+          return;
+        }
+        const ms = clientXToMs(ev.clientX);
+        lastDragMsRef.current = ms;
+        latestRef.current.onSeekMs(ms, { dragging: true });
+      };
+
+      const onMouseMove = (ev: MouseEvent) => {
+        if (!draggingRef.current || pointerActiveRef.current) return;
+        if (latestRef.current.disabled) {
+          finishDrag();
+          return;
+        }
+        const ms = clientXToMs(ev.clientX);
+        lastDragMsRef.current = ms;
+        latestRef.current.onSeekMs(ms, { dragging: true });
+      };
+
+      const onPointerUp = (ev: PointerEvent) => finishDrag(ev);
+      const onMouseUp = (ev: MouseEvent) => {
+        if (pointerActiveRef.current) return;
+        finishDrag(ev);
+      };
+
+      if (viaPointer) {
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+        dragCleanupRef.current = () => {
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", onPointerUp);
+          window.removeEventListener("pointercancel", onPointerUp);
+        };
+      } else {
+        window.addEventListener("mousemove", onMouseMove);
+        window.addEventListener("mouseup", onMouseUp);
+        dragCleanupRef.current = () => {
+          window.removeEventListener("mousemove", onMouseMove);
+          window.removeEventListener("mouseup", onMouseUp);
+        };
+      }
+    },
+    [clientXToMs, stopActiveDragListeners],
+  );
 
   const handlePointerDown = (ev: React.PointerEvent<HTMLDivElement>) => {
     if (disabled || ev.button !== 0) return;
-    pointerActiveRef.current = true;
-    draggingRef.current = true;
-    setDragging(true);
     if (typeof ev.currentTarget.setPointerCapture === "function") {
       try {
         ev.currentTarget.setPointerCapture(ev.pointerId);
@@ -129,14 +218,12 @@ export function ChapterScrubberBar({
         /* ignore synthetic events without active pointerId */
       }
     }
-    seekToClientX(ev.clientX);
+    beginDrag(ev.clientX, true, ev.pointerId);
   };
 
   const handleMouseDown = (ev: React.MouseEvent<HTMLDivElement>) => {
     if (disabled || ev.button !== 0 || pointerActiveRef.current) return;
-    draggingRef.current = true;
-    setDragging(true);
-    seekToClientX(ev.clientX);
+    beginDrag(ev.clientX, false, null);
   };
 
   const handleKeyDown = (ev: React.KeyboardEvent<HTMLDivElement>) => {

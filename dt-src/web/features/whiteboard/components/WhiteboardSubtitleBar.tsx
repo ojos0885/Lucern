@@ -69,36 +69,6 @@ const VOICE_CAPABILITIES_CHANGED_EVENT = "lucern:voice-capabilities-changed";
 const MAX_TTS_SESSION_CACHE = 36;
 const SILENT_TICK_INTERVAL_MS = 50;
 
-const PACE_MODE_OPTIONS: ReadonlyArray<{
-  mode: WhiteboardPaceMode;
-  labelKey: string;
-  defaultLabel: string;
-  ariaKey: string;
-  defaultAria: string;
-}> = [
-  {
-    mode: "fast_45s",
-    labelKey: "whiteboard.paceFast45s",
-    defaultLabel: "45s Fast",
-    ariaKey: "whiteboard.paceFast45sAria",
-    defaultAria: "45-second fast key-step pace",
-  },
-  {
-    mode: "standard",
-    labelKey: "whiteboard.paceStandard",
-    defaultLabel: "Standard",
-    ariaKey: "whiteboard.paceStandardAria",
-    defaultAria: "Standard step-by-step pace",
-  },
-  {
-    mode: "socratic",
-    labelKey: "whiteboard.paceSocratic",
-    defaultLabel: "Socratic",
-    ariaKey: "whiteboard.paceSocraticAria",
-    defaultAria: "Socratic pace with reflective micro-pauses",
-  },
-];
-
 let cachedCapabilitiesEntry: {
   value: VoiceCapabilitiesPayload | null;
   fetchedAt: number;
@@ -361,6 +331,12 @@ export function WhiteboardSubtitleBar({
   const deferredRevokeUrlsRef = useRef<Set<string>>(new Set());
   const playbackGenRef = useRef(0);
   const pauseTimerRef = useRef<number | null>(null);
+  const pauseProgressIntervalRef = useRef<number | null>(null);
+  const inInterCuePauseRef = useRef(false);
+  const audioCueReadyRef = useRef(false);
+  const audioMetaLoadedRef = useRef(false);
+  const webSpeechCueIndexRef = useRef<number | null>(null);
+  const dragPausedPlaybackRef = useRef(false);
   const activeAudioCueIndexRef = useRef(0);
   const lastBlockRef = useRef<string | null>(null);
   const lastPauseSignalRef = useRef<number>(pauseSignal ?? 0);
@@ -386,7 +362,8 @@ export function WhiteboardSubtitleBar({
       dataSaver: boolean,
       cacheNs: string,
     ) => {
-      const cues = buildScheduledCues(srcNarration, pace);
+      const allowInterCuePause = !srcNarration.audio_url;
+      const cues = buildScheduledCues(srcNarration, pace, { allowInterCuePause });
       const useLegacyTtsEndpoint = (srcNarration.captions?.length ?? 0) === 0;
       return new CueAudioScheduler({
         cues,
@@ -394,6 +371,7 @@ export function WhiteboardSubtitleBar({
         paceMode: pace,
         playbackRate: rate,
         dataSaverMode: dataSaver,
+        allowInterCuePause,
         maxConcurrentPrefetch: 2,
         prefetchAhead: 2,
         useLegacyTtsEndpoint,
@@ -444,11 +422,56 @@ export function WhiteboardSubtitleBar({
       window.clearTimeout(pauseTimerRef.current);
       pauseTimerRef.current = null;
     }
+    if (pauseProgressIntervalRef.current !== null && typeof window !== "undefined") {
+      window.clearInterval(pauseProgressIntervalRef.current);
+      pauseProgressIntervalRef.current = null;
+    }
+    inInterCuePauseRef.current = false;
   }, []);
+
+  const scheduleInterCuePause = useCallback(
+    (
+      gen: number,
+      fromMs: number,
+      pauseMs: number,
+      nextStartMs: number,
+      onDone: () => void,
+    ) => {
+      clearPendingPauseTimer();
+      const scheduler = schedulerRef.current;
+      const effRate = getEffectivePlaybackRate(playbackRateRef.current, paceModeRef.current);
+      const waitMs = Math.max(40, Math.round(pauseMs / Math.max(0.5, effRate)));
+      inInterCuePauseRef.current = true;
+      const startedAt = Date.now();
+      if (typeof window !== "undefined") {
+        pauseProgressIntervalRef.current = window.setInterval(() => {
+          if (gen !== playbackGenRef.current) {
+            clearPendingPauseTimer();
+            return;
+          }
+          const ratio = Math.min(1, (Date.now() - startedAt) / waitMs);
+          const capMs = Math.max(fromMs, nextStartMs - 1);
+          const interpMs = Math.min(capMs, Math.round(fromMs + (nextStartMs - fromMs) * ratio));
+          scheduler?.setElapsedMs(interpMs);
+        }, SILENT_TICK_INTERVAL_MS);
+        pauseTimerRef.current = window.setTimeout(() => {
+          clearPendingPauseTimer();
+          if (gen !== playbackGenRef.current) return;
+          scheduler?.setElapsedMs(nextStartMs);
+          onDone();
+        }, waitMs);
+      }
+    },
+    [clearPendingPauseTimer],
+  );
 
   const stopSpeech = useCallback(() => {
     playbackGenRef.current += 1;
     clearPendingPauseTimer();
+    audioCueReadyRef.current = false;
+    audioMetaLoadedRef.current = false;
+    webSpeechCueIndexRef.current = null;
+    dragPausedPlaybackRef.current = false;
     schedulerRef.current?.pause();
     if (audioRef.current) {
       try {
@@ -630,6 +653,14 @@ export function WhiteboardSubtitleBar({
         window.clearTimeout(pauseTimerRef.current);
         pauseTimerRef.current = null;
       }
+      if (pauseProgressIntervalRef.current !== null && typeof window !== "undefined") {
+        window.clearInterval(pauseProgressIntervalRef.current);
+        pauseProgressIntervalRef.current = null;
+      }
+      inInterCuePauseRef.current = false;
+      audioCueReadyRef.current = false;
+      audioMetaLoadedRef.current = false;
+      webSpeechCueIndexRef.current = null;
       schedulerRef.current?.dispose();
       if (audioRef.current) {
         try {
@@ -678,17 +709,28 @@ export function WhiteboardSubtitleBar({
     if ((narration.audio_url || usingNeuralAudio) && !usingSilentFallback && audioRef.current) {
       const el = audioRef.current;
       el.playbackRate = getEffectivePlaybackRate(playbackRateRef.current, paceModeRef.current);
-      let lastSyncedMs = -1;
+      let lastSyncedMs = Number.isFinite(el.currentTime)
+        ? Math.max(0, Math.round(el.currentTime * 1000))
+        : 0;
+      let lastSyncedCueIdx = activeAudioCueIndexRef.current;
 
-      const syncAudio = () => {
+      const syncAudio = (allowDurationProbe = true) => {
+        if (usingNeuralAudio && (!audioCueReadyRef.current || inInterCuePauseRef.current)) {
+          return;
+        }
         if (!Number.isFinite(el.currentTime)) return;
         const localMs = Math.max(0, Math.round(el.currentTime * 1000));
-        const durMs =
-          Number.isFinite(el.duration) && el.duration > 0
-            ? Math.round(el.duration * 1000)
-            : undefined;
+        const hasMetadata =
+          typeof el.readyState !== "number" || el.readyState >= 1;
+        const canReadDuration =
+          allowDurationProbe &&
+          hasMetadata &&
+          Number.isFinite(el.duration) &&
+          el.duration > 0;
+        const durMs = canReadDuration ? Math.round(el.duration * 1000) : undefined;
         if (usingNeuralAudio) {
           scheduler.syncAudioTime(activeAudioCueIndexRef.current, localMs, durMs);
+          lastSyncedCueIdx = activeAudioCueIndexRef.current;
         } else {
           if (durMs && scheduler.getSnapshot().cues.length === 1) {
             const firstCue = scheduler.getSnapshot().cues[0];
@@ -701,16 +743,26 @@ export function WhiteboardSubtitleBar({
         lastSyncedMs = localMs;
       };
 
-      el.addEventListener("timeupdate", syncAudio);
-      el.addEventListener("loadedmetadata", syncAudio);
-      el.addEventListener("durationchange", syncAudio);
+      const onTimeUpdate = () => syncAudio(true);
+      const onLoadedMetadata = () => syncAudio(true);
+      const onDurationChange = () => syncAudio(audioMetaLoadedRef.current);
+
+      el.addEventListener("timeupdate", onTimeUpdate);
+      el.addEventListener("loadedmetadata", onLoadedMetadata);
+      el.addEventListener("durationchange", onDurationChange);
 
       let rafId = 0;
       const tickRaf = () => {
-        if (Number.isFinite(el.currentTime)) {
+        const canPoll =
+          el.paused !== true &&
+          (!usingNeuralAudio || (audioCueReadyRef.current && !inInterCuePauseRef.current));
+        if (canPoll && Number.isFinite(el.currentTime)) {
           const nextMs = Math.max(0, Math.round(el.currentTime * 1000));
-          if (Math.abs(nextMs - lastSyncedMs) >= 8) {
-            syncAudio();
+          if (usingNeuralAudio && activeAudioCueIndexRef.current !== lastSyncedCueIdx) {
+            lastSyncedCueIdx = activeAudioCueIndexRef.current;
+            lastSyncedMs = nextMs;
+          } else if (Math.abs(nextMs - lastSyncedMs) >= 8) {
+            syncAudio(!usingNeuralAudio || audioMetaLoadedRef.current);
           }
         }
         if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
@@ -737,9 +789,9 @@ export function WhiteboardSubtitleBar({
           if (rafId && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
             window.cancelAnimationFrame(rafId);
           }
-          el.removeEventListener("timeupdate", syncAudio);
-          el.removeEventListener("loadedmetadata", syncAudio);
-          el.removeEventListener("durationchange", syncAudio);
+          el.removeEventListener("timeupdate", onTimeUpdate);
+          el.removeEventListener("loadedmetadata", onLoadedMetadata);
+          el.removeEventListener("durationchange", onDurationChange);
           el.removeEventListener("ended", onEnded);
           el.removeEventListener("error", onError);
         };
@@ -749,16 +801,32 @@ export function WhiteboardSubtitleBar({
         if (rafId && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
           window.cancelAnimationFrame(rafId);
         }
-        el.removeEventListener("timeupdate", syncAudio);
-        el.removeEventListener("loadedmetadata", syncAudio);
-        el.removeEventListener("durationchange", syncAudio);
+        el.removeEventListener("timeupdate", onTimeUpdate);
+        el.removeEventListener("loadedmetadata", onLoadedMetadata);
+        el.removeEventListener("durationchange", onDurationChange);
       };
     }
 
     const timer = window.setInterval(() => {
+      if (inInterCuePauseRef.current || dragPausedPlaybackRef.current) {
+        return;
+      }
       const snap = scheduler.getSnapshot();
       const effRate = getEffectivePlaybackRate(playbackRateRef.current, paceModeRef.current);
-      const nextMs = snap.elapsedMs + Math.round(SILENT_TICK_INTERVAL_MS * effRate);
+      const stepMs = Math.round(SILENT_TICK_INTERVAL_MS * effRate);
+      if (usingWebSpeechFallback && !usingSilentFallback) {
+        // Never let the visual ticker outrun or terminate active Web Speech cues.
+        const spokenIdx = webSpeechCueIndexRef.current ?? snap.currentCueIndex;
+        const spokenCue = snap.cues[spokenIdx];
+        if (!spokenCue) return;
+        const capMs = Math.max(spokenCue.actualStartMs, spokenCue.actualEndMs - 1);
+        const nextMs = Math.min(capMs, snap.elapsedMs + stepMs);
+        if (nextMs > snap.elapsedMs) {
+          scheduler.setElapsedMs(nextMs);
+        }
+        return;
+      }
+      const nextMs = snap.elapsedMs + stepMs;
       if (nextMs >= snap.totalDurationMs) {
         scheduler.setElapsedMs(snap.totalDurationMs);
         scheduler.setPlaying(false);
@@ -775,6 +843,7 @@ export function WhiteboardSubtitleBar({
     playing,
     usingNeuralAudio,
     usingSilentFallback,
+    usingWebSpeechFallback,
   ]);
 
   // Emit throttled learning ticks (every 15s) while whiteboard narration is playing
@@ -822,6 +891,9 @@ export function WhiteboardSubtitleBar({
 
       const gen = ++playbackGenRef.current;
       clearPendingPauseTimer();
+      audioCueReadyRef.current = false;
+      webSpeechCueIndexRef.current = safeIdx;
+      dragPausedPlaybackRef.current = false;
       scheduler.setElapsedMs(targetCue.actualStartMs + Math.max(0, offsetInCueMs));
       scheduler.setPlaying(true);
 
@@ -843,11 +915,13 @@ export function WhiteboardSubtitleBar({
             const latestSnap = scheduler.getSnapshot();
             const cue = latestSnap.cues[idx];
             if (!cue) {
+              webSpeechCueIndexRef.current = null;
               scheduler.setElapsedMs(latestSnap.totalDurationMs);
               scheduler.setPlaying(false);
               setPlaying(false);
               return;
             }
+            webSpeechCueIndexRef.current = idx;
             const spoken = cue.spokenText.trim();
             const segments =
               spoken.length > 240 ? splitSpokenSentences(spoken) : spoken ? [spoken] : [];
@@ -856,6 +930,7 @@ export function WhiteboardSubtitleBar({
                 scheduler.setElapsedMs(latestSnap.cues[idx + 1].actualStartMs);
                 speakCueAt(idx + 1);
               } else {
+                webSpeechCueIndexRef.current = null;
                 scheduler.setElapsedMs(latestSnap.totalDurationMs);
                 scheduler.setPlaying(false);
                 setPlaying(false);
@@ -873,22 +948,18 @@ export function WhiteboardSubtitleBar({
                   const nextCue = postSnap.cues[idx + 1];
                   const pauseMs = doneCue?.pauseAfterMs ?? 0;
                   if (pauseMs > 0) {
-                    const waitMs = Math.max(
-                      40,
-                      Math.round(pauseMs / Math.max(0.5, playbackRateRef.current)),
-                    );
-                    pauseTimerRef.current = window.setTimeout(() => {
-                      pauseTimerRef.current = null;
-                      if (gen !== playbackGenRef.current) return;
-                      scheduler.setElapsedMs(nextCue.actualStartMs);
+                    const fromMs = doneCue?.actualEndMs ?? postSnap.elapsedMs;
+                    scheduler.setElapsedMs(fromMs);
+                    scheduleInterCuePause(gen, fromMs, pauseMs, nextCue.actualStartMs, () => {
                       speakCueAt(idx + 1);
-                    }, waitMs);
+                    });
                     return;
                   }
                   scheduler.setElapsedMs(nextCue.actualStartMs);
                   speakCueAt(idx + 1);
                   return;
                 }
+                webSpeechCueIndexRef.current = null;
                 scheduler.setElapsedMs(postSnap.totalDurationMs);
                 scheduler.setPlaying(false);
                 setPlaying(false);
@@ -902,6 +973,13 @@ export function WhiteboardSubtitleBar({
                 paceModeRef.current,
               );
               utter.onend = speakSegment;
+              utter.onerror = () => {
+                if (gen !== playbackGenRef.current) return;
+                // Preserve exact cue progress and degrade to silent cue-synced timer.
+                webSpeechCueIndexRef.current = null;
+                setUsingWebSpeechFallback(false);
+                setUsingSilentFallback(true);
+              };
               window.speechSynthesis.speak(utter);
             };
             speakSegment();
@@ -911,16 +989,18 @@ export function WhiteboardSubtitleBar({
           setPlaying(true);
           return;
         } catch {
+          webSpeechCueIndexRef.current = null;
           setUsingWebSpeechFallback(false);
           setUsingSilentFallback(true);
         }
       } else {
+        webSpeechCueIndexRef.current = null;
         setUsingWebSpeechFallback(false);
         setUsingSilentFallback(true);
       }
       setPlaying(true);
     },
-    [clearPendingPauseTimer, language],
+    [clearPendingPauseTimer, language, scheduleInterCuePause],
   );
 
   // Cue-level neural TTS pipeline powered by CueAudioScheduler
@@ -942,6 +1022,9 @@ export function WhiteboardSubtitleBar({
 
       const gen = ++playbackGenRef.current;
       clearPendingPauseTimer();
+      audioCueReadyRef.current = false;
+      webSpeechCueIndexRef.current = null;
+      dragPausedPlaybackRef.current = false;
 
       const audio = audioRef.current ?? new Audio();
       audioRef.current = audio;
@@ -954,6 +1037,7 @@ export function WhiteboardSubtitleBar({
       setPlaying(true);
 
       const failHonest = (detail?: string) => {
+        audioCueReadyRef.current = false;
         scheduler.pause();
         setTtsDegradedToFallback(true);
         setUsingNeuralAudio(false);
@@ -983,6 +1067,7 @@ export function WhiteboardSubtitleBar({
       };
 
       const degradeGracefully = (cueIdx: number, cueOffsetMs: number, detail?: string) => {
+        audioCueReadyRef.current = false;
         setTtsDegradedToFallback(true);
         setUsingNeuralAudio(false);
         setSynthesizing(false);
@@ -999,6 +1084,9 @@ export function WhiteboardSubtitleBar({
 
       const playCueAt = async (idx: number, cueOffsetMs: number, isFirstInRun: boolean) => {
         if (gen !== playbackGenRef.current) return;
+        audioCueReadyRef.current = false;
+        audioMetaLoadedRef.current = false;
+        inInterCuePauseRef.current = false;
         const preSnap = scheduler.getSnapshot();
         const targetCue = preSnap.cues[idx];
         if (!targetCue) {
@@ -1021,6 +1109,9 @@ export function WhiteboardSubtitleBar({
           setUsingNeuralAudio(false);
           setSynthesizing(false);
           return;
+        }
+        if (!isFirstInRun && targetCue.status !== "ready") {
+          setSynthesizing(true);
         }
         const outcome = isFirstInRun
           ? await scheduler.startCuePipeline(idx)
@@ -1051,16 +1142,15 @@ export function WhiteboardSubtitleBar({
           playbackRateRef.current,
           paceModeRef.current,
         );
-        if (cueOffsetMs > 0) {
-          try {
-            audio.currentTime = cueOffsetMs / 1000;
-          } catch {
-            /* ignore before metadata */
-          }
+        // Always reset currentTime (including 0) so the previous cue's end offset never leaks.
+        try {
+          audio.currentTime = cueOffsetMs > 0 ? cueOffsetMs / 1000 : 0;
+        } catch {
+          /* ignore before metadata */
         }
 
         const reportAudioMeta = () => {
-          if (gen !== playbackGenRef.current) return;
+          if (gen !== playbackGenRef.current || activeAudioCueIndexRef.current !== idx) return;
           if (Number.isFinite(audio.duration) && audio.duration > 0) {
             scheduler.reportMeasuredDuration(
               outcome.cue.cueId,
@@ -1071,6 +1161,9 @@ export function WhiteboardSubtitleBar({
         };
 
         audio.onloadedmetadata = () => {
+          if (gen !== playbackGenRef.current || activeAudioCueIndexRef.current !== idx) return;
+          audioCueReadyRef.current = true;
+          audioMetaLoadedRef.current = true;
           reportAudioMeta();
           if (cueOffsetMs > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
             try {
@@ -1080,13 +1173,17 @@ export function WhiteboardSubtitleBar({
             }
           }
         };
-        audio.ondurationchange = reportAudioMeta;
+        audio.ondurationchange = () => {
+          if (!audioMetaLoadedRef.current) return;
+          reportAudioMeta();
+        };
 
         scheduler.syncAudioTime(idx, cueOffsetMs);
 
         audio.onended = () => {
           if (gen !== playbackGenRef.current) return;
-          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audioCueReadyRef.current = false;
+          if (audioMetaLoadedRef.current && Number.isFinite(audio.duration) && audio.duration > 0) {
             scheduler.reportMeasuredDuration(
               outcome.cue.cueId,
               Math.round(audio.duration * 1000),
@@ -1099,17 +1196,18 @@ export function WhiteboardSubtitleBar({
             scheduler.syncAudioTime(idx, finishedCue.actualDurationMs);
           }
           if (idx + 1 < latestSnap.cues.length) {
+            const nextCue = latestSnap.cues[idx + 1];
             const pauseMs = finishedCue?.pauseAfterMs ?? 0;
-            if (pauseMs > 0) {
-              const waitMs = Math.max(
-                40,
-                Math.round(pauseMs / Math.max(0.5, playbackRateRef.current)),
+            if (pauseMs > 0 && finishedCue) {
+              scheduleInterCuePause(
+                gen,
+                finishedCue.actualEndMs,
+                pauseMs,
+                nextCue.actualStartMs,
+                () => {
+                  void playCueAt(idx + 1, 0, false);
+                },
               );
-              pauseTimerRef.current = window.setTimeout(() => {
-                pauseTimerRef.current = null;
-                if (gen !== playbackGenRef.current) return;
-                void playCueAt(idx + 1, 0, false);
-              }, waitMs);
               return;
             }
             void playCueAt(idx + 1, 0, false);
@@ -1140,12 +1238,20 @@ export function WhiteboardSubtitleBar({
           } catch {
             /* ignore */
           }
+          return;
         }
+        audioCueReadyRef.current = true;
       };
 
       void playCueAt(safeIdx, offsetInCueMs, true);
     },
-    [clearPendingPauseTimer, hasSpeechSynthesisApi, startFallbackFromCue, t],
+    [
+      clearPendingPauseTimer,
+      hasSpeechSynthesisApi,
+      scheduleInterCuePause,
+      startFallbackFromCue,
+      t,
+    ],
   );
 
   const handleTogglePlay = () => {
@@ -1191,12 +1297,24 @@ export function WhiteboardSubtitleBar({
           playbackRateRef.current,
           paceModeRef.current,
         );
-        if (snap.elapsedMs > 0) {
+        const resumeMs = snap.elapsedMs;
+        if (resumeMs > 0) {
           try {
-            audio.currentTime = snap.elapsedMs / 1000;
+            audio.currentTime = resumeMs / 1000;
           } catch {
             /* ignore */
           }
+          audio.onloadedmetadata = () => {
+            if (Number.isFinite(audio.duration) && audio.duration > 0) {
+              try {
+                audio.currentTime = Math.min(audio.duration, resumeMs / 1000);
+              } catch {
+                /* ignore */
+              }
+            }
+          };
+        } else {
+          audio.onloadedmetadata = null;
         }
         setUsingNeuralAudio(false);
         setUsingSilentFallback(false);
@@ -1211,7 +1329,7 @@ export function WhiteboardSubtitleBar({
       }
     }
 
-    if (!narration.audio_url && hasNaturalTts) {
+    if (!narration.audio_url && hasNaturalTts && !ttsDegradedToFallback) {
       startNeuralFromCue(startCueIdx, cueOffsetMs);
       return;
     }
@@ -1225,8 +1343,121 @@ export function WhiteboardSubtitleBar({
     }
   };
 
+  const commitSeekPlayback = useCallback(
+    (target: ReturnType<CueAudioScheduler["seekToMs"]>) => {
+      const scheduler = schedulerRef.current;
+      if (!scheduler) return;
+      const wasDragPaused = dragPausedPlaybackRef.current;
+      dragPausedPlaybackRef.current = false;
+
+      if (!playing) return;
+
+      const snap = scheduler.getSnapshot();
+      if (snap.totalDurationMs > 0 && target.elapsedMs >= snap.totalDurationMs) {
+        stopSpeech();
+        scheduler.setElapsedMs(snap.totalDurationMs);
+        setPlaying(false);
+        return;
+      }
+
+      if (narration.audio_url) {
+        if (audioRef.current) {
+          try {
+            audioRef.current.currentTime = target.elapsedMs / 1000;
+          } catch {
+            /* ignore */
+          }
+        }
+        return;
+      }
+
+      const useNeural = usingNeuralAudio || (hasNaturalTts && !ttsDegradedToFallback);
+
+      if (target.inPauseGap && target.cueIndex + 1 < snap.cues.length) {
+        const nextIdx = target.cueIndex + 1;
+        const nextCue = snap.cues[nextIdx];
+        if (target.remainingPauseMs <= 40) {
+          scheduler.setElapsedMs(nextCue.actualStartMs);
+          if (useNeural) {
+            startNeuralFromCue(nextIdx, 0);
+          } else {
+            startFallbackFromCue(nextIdx, 0);
+          }
+          return;
+        }
+        const gen = ++playbackGenRef.current;
+        clearPendingPauseTimer();
+        audioCueReadyRef.current = false;
+        if (audioRef.current) {
+          try {
+            audioRef.current.pause();
+          } catch {
+            /* ignore */
+          }
+        }
+        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch {
+            /* ignore */
+          }
+        }
+        scheduleInterCuePause(
+          gen,
+          target.elapsedMs,
+          target.remainingPauseMs,
+          nextCue.actualStartMs,
+          () => {
+            if (useNeural) {
+              startNeuralFromCue(nextIdx, 0);
+            } else {
+              startFallbackFromCue(nextIdx, 0);
+            }
+          },
+        );
+        return;
+      }
+
+      if (
+        !wasDragPaused &&
+        usingNeuralAudio &&
+        target.cueIndex === activeAudioCueIndexRef.current &&
+        audioCueReadyRef.current &&
+        !inInterCuePauseRef.current &&
+        audioRef.current
+      ) {
+        try {
+          audioRef.current.currentTime = target.offsetInCueMs / 1000;
+        } catch {
+          /* ignore */
+        }
+        scheduler.syncAudioTime(target.cueIndex, target.offsetInCueMs);
+        return;
+      }
+
+      if (useNeural) {
+        startNeuralFromCue(target.cueIndex, target.offsetInCueMs);
+        return;
+      }
+
+      startFallbackFromCue(target.cueIndex, target.offsetInCueMs);
+    },
+    [
+      clearPendingPauseTimer,
+      hasNaturalTts,
+      narration.audio_url,
+      playing,
+      scheduleInterCuePause,
+      startFallbackFromCue,
+      startNeuralFromCue,
+      stopSpeech,
+      ttsDegradedToFallback,
+      usingNeuralAudio,
+    ],
+  );
+
   const handleSeekMs = useCallback(
-    (targetMs: number) => {
+    (targetMs: number, options?: { dragging?: boolean }) => {
       const scheduler = schedulerRef.current;
       if (!scheduler) return;
       const target = scheduler.seekToMs(targetMs);
@@ -1239,28 +1470,63 @@ export function WhiteboardSubtitleBar({
         }
       }
 
-      if (!playing) return;
+      if (!playing || narration.audio_url) return;
 
-      if (narration.audio_url) {
+      if (options?.dragging) {
+        // While dragging: update in-place within the active loaded cue without spamming TTS fetches.
+        if (
+          !dragPausedPlaybackRef.current &&
+          usingNeuralAudio &&
+          target.cueIndex === activeAudioCueIndexRef.current &&
+          audioCueReadyRef.current &&
+          !inInterCuePauseRef.current &&
+          !target.inPauseGap &&
+          audioRef.current
+        ) {
+          try {
+            audioRef.current.currentTime = target.offsetInCueMs / 1000;
+          } catch {
+            /* ignore */
+          }
+          return;
+        }
+        if (!dragPausedPlaybackRef.current) {
+          dragPausedPlaybackRef.current = true;
+          playbackGenRef.current += 1;
+          clearPendingPauseTimer();
+          audioCueReadyRef.current = false;
+          webSpeechCueIndexRef.current = null;
+          if (audioRef.current) {
+            try {
+              audioRef.current.pause();
+            } catch {
+              /* ignore */
+            }
+          }
+          if (typeof window !== "undefined" && "speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch {
+              /* ignore */
+            }
+          }
+        }
         return;
       }
 
-      if (usingNeuralAudio || (hasNaturalTts && !ttsDegradedToFallback)) {
-        startNeuralFromCue(target.cueIndex, target.offsetInCueMs);
-        return;
-      }
-
-      startFallbackFromCue(target.cueIndex, target.offsetInCueMs);
+      commitSeekPlayback(target);
     },
-    [
-      hasNaturalTts,
-      narration.audio_url,
-      playing,
-      startFallbackFromCue,
-      startNeuralFromCue,
-      ttsDegradedToFallback,
-      usingNeuralAudio,
-    ],
+    [clearPendingPauseTimer, commitSeekPlayback, narration.audio_url, playing, usingNeuralAudio],
+  );
+
+  const handleSeekEnd = useCallback(
+    (targetMs: number) => {
+      const scheduler = schedulerRef.current;
+      if (!scheduler) return;
+      const target = scheduler.seekToMs(targetMs);
+      commitSeekPlayback(target);
+    },
+    [commitSeekPlayback],
   );
 
   const handleSeekCue = useCallback(
@@ -1282,10 +1548,40 @@ export function WhiteboardSubtitleBar({
 
   const handleSelectPaceMode = (nextMode: WhiteboardPaceMode) => {
     const normalized = normalizePaceMode(nextMode);
-    setInternalPaceMode(normalized);
-    writePersistedPaceMode(normalized);
+    if (controlledPaceMode === undefined) {
+      setInternalPaceMode(normalized);
+      writePersistedPaceMode(normalized);
+    }
     onPaceModeChange?.(normalized);
   };
+
+  const paceModeOptions = useMemo(
+    () =>
+      [
+        {
+          mode: "fast_45s" as const,
+          label: t("whiteboard.paceFast45s", { defaultValue: "45s Fast" }),
+          ariaLabel: t("whiteboard.paceFast45sAria", {
+            defaultValue: "45-second fast key-step pace",
+          }),
+        },
+        {
+          mode: "standard" as const,
+          label: t("whiteboard.paceStandard", { defaultValue: "Standard" }),
+          ariaLabel: t("whiteboard.paceStandardAria", {
+            defaultValue: "Standard step-by-step pace",
+          }),
+        },
+        {
+          mode: "socratic" as const,
+          label: t("whiteboard.paceSocratic", { defaultValue: "Socratic" }),
+          ariaLabel: t("whiteboard.paceSocraticAria", {
+            defaultValue: "Socratic pace with reflective micro-pauses",
+          }),
+        },
+      ] as const,
+    [t],
+  );
 
   const scrubberCues: ChapterScrubberCue[] = useMemo(
     () =>
@@ -1385,7 +1681,7 @@ export function WhiteboardSubtitleBar({
                 })}
                 className="inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5"
               >
-                {PACE_MODE_OPTIONS.map(({ mode, labelKey, defaultLabel, ariaKey, defaultAria }) => {
+                {paceModeOptions.map(({ mode, label, ariaLabel }) => {
                   const active = activePaceMode === mode;
                   return (
                     <button
@@ -1393,7 +1689,7 @@ export function WhiteboardSubtitleBar({
                       type="button"
                       data-testid={`wb-pace-mode-${mode}`}
                       aria-pressed={active}
-                      aria-label={t(ariaKey, { defaultValue: defaultAria })}
+                      aria-label={ariaLabel}
                       onClick={() => handleSelectPaceMode(mode)}
                       className={`rounded-full px-2 py-0.5 text-[12px] font-medium transition-colors ${
                         active
@@ -1401,7 +1697,7 @@ export function WhiteboardSubtitleBar({
                           : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                       }`}
                     >
-                      {t(labelKey, { defaultValue: defaultLabel })}
+                      {label}
                     </button>
                   );
                 })}
@@ -1452,6 +1748,7 @@ export function WhiteboardSubtitleBar({
               totalDurationMs={snapshot.totalDurationMs}
               activeCueIndex={snapshot.currentCueIndex}
               onSeekMs={handleSeekMs}
+              onSeekEnd={handleSeekEnd}
               onSeekCue={handleSeekCue}
             />
 

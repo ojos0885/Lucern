@@ -890,13 +890,24 @@ async def text_to_speech_cue(payload: CueTTSRequest) -> Response:
         synthesize_cue_audio,
     )
 
-    tts_tier = await asyncio.to_thread(_resolve_tts_tier, payload.text)
+    clean_cue_id = sanitize_header_value(payload.cue_id)
+    if not clean_cue_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="cue_id must not be empty."
+        )
+    clean_text = str(payload.text or "").strip()
+    if not clean_text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cue text must not be empty."
+        )
+
+    tts_tier = await asyncio.to_thread(_resolve_tts_tier, clean_text)
     try:
-        if not _active_tts_is_local(payload.text):
+        if not await asyncio.to_thread(_active_tts_is_local, clean_text):
             await asyncio.to_thread(_reserve_learner_voice_call)
         result = await synthesize_cue_audio(
-            payload.cue_id,
-            payload.text,
+            clean_cue_id,
+            clean_text,
             language=payload.language,
             pace_mode=payload.pace_mode,
             voice=payload.voice,
@@ -947,7 +958,7 @@ async def text_to_speech_cues_timeline(payload: CueTimelineRequest) -> CueTimeli
     tts_tier = await asyncio.to_thread(_resolve_tts_tier, payload.cues[0].text)
 
     async def _quota_guard(cue_text: str) -> None:
-        if not _active_tts_is_local(cue_text):
+        if not await asyncio.to_thread(_active_tts_is_local, cue_text):
             await asyncio.to_thread(_reserve_learner_voice_call)
 
     batch = await synthesize_cue_timeline(
