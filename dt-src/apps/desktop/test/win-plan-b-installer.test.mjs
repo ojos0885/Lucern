@@ -60,7 +60,28 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     try {
       const out = execFileSync('reg.exe', val === '' ? ['query', key, '/ve'] : ['query', key, '/v', val], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
       const m = out.match(/REG_\w+\s+([^\r\n]+)/);
-      return m ? m[1].trim() : null;
+      const parsed = m ? m[1].trim() : null;
+      // On a clean Windows host (e.g. GitHub Actions), creating a subkey like `.pdf\OpenWithProgids`
+      // leaves the parent key's unnamed (Default) value unset, which `reg.exe /ve` prints as a
+      // localized placeholder (`(value not set)`, `(数值未设置)`, etc.). Confirm via .NET Registry
+      // so unset defaults always normalize to `null` regardless of OS locale.
+      if (val === '' && parsed !== null && /^\(.+\)$/.test(parsed) && /^HKCU\\/i.test(key)) {
+        const subKey = key.replace(/^HKCU\\/i, '');
+        const ps = [
+          '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
+          `$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($env:LUCERN_REG_SUBKEY)`,
+          'if ($null -eq $k) { exit 0 }',
+          '$v = $k.GetValue("", $null)',
+          'if ($null -ne $v) { [Console]::Out.Write("SET:" + [string]$v) }',
+        ].join('; ');
+        const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+          env: { ...process.env, LUCERN_REG_SUBKEY: subKey },
+        });
+        return raw.startsWith('SET:') ? raw.slice(4) : null;
+      }
+      return parsed;
     } catch {
       return null;
     }
