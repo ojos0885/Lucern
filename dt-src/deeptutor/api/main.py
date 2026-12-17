@@ -606,6 +606,8 @@ from deeptutor.runtime.resource_guard import MemoryCriticalError
 def _sanitize_validation_payload(value: _Any) -> _Any:
     if isinstance(value, (bytes, bytearray)):
         return value[:128].decode("utf-8", errors="replace")
+    if isinstance(value, BaseException):
+        return str(value)
     if isinstance(value, dict):
         return {k: _sanitize_validation_payload(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):

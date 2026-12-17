@@ -36,20 +36,20 @@ _SLOT = re.compile(r"\x00(\d+)\x00")
 # Export privacy sanitization patterns (deliberately safe for $10 prices and LaTeX math).
 _LOCAL_LOOPBACK_URL_RE = re.compile(
     r"(?i)\b(?:https?|wss?)://(?:127\.0\.0\.1|localhost|\[::1\]|0\.0\.0\.0)"
-    r"(?::\d{1,5})?(?:/[^\s\"'<>)\]}]*|\?[^\s\"'<>)\]}]*)?"
+    r"(?::\d{1,5})?(?:/[^\s\"'<>)\]}，。；：！？（）【】「」《》、]*|\?[^\s\"'<>)\]}，。；：！？（）【】「」《》、]*)?"
 )
 _LOCAL_LOOPBACK_HOST_TOKEN_RE = re.compile(
     r"(?i)(?:"
-    r"(?<![0-9.])127\.0\.0\.1(?::\d{1,5})?(?:(?:/|\?)[^\s\"'<>)\]}]*)?(?![0-9.])"
-    r"|\blocalhost(?::\d{1,5}(?:(?:/|\?)[^\s\"'<>)\]}]*)?|(?:(?:/|\?)[^\s\"'<>)\]}]+))"
-    r"|\[::1\](?::\d{1,5}(?:(?:/|\?)[^\s\"'<>)\]}]*)?|(?:(?:/|\?)[^\s\"'<>)\]}]+))"
+    r"(?<![0-9.])127\.0\.0\.1(?::\d{1,5})?(?:(?:/|\?)[^\s\"'<>)\]}，。；：！？（）【】「」《》、]*)?(?![0-9.])"
+    r"|\blocalhost(?::\d{1,5}(?:(?:/|\?)[^\s\"'<>)\]}，。；：！？（）【】「」《》、]*)?|(?:(?:/|\?)[^\s\"'<>)\]}，。；：！？（）【】「」《》、]+))"
+    r"|\[::1\](?::\d{1,5}(?:(?:/|\?)[^\s\"'<>)\]}，。；：！？（）【】「」《》、]*)?|(?:(?:/|\?)[^\s\"'<>)\]}，。；：！？（）【】「」《》、]+))"
     r")"
 )
 _URL_SECRET_QUERY_PARAM_RE = re.compile(
     r"(?i)([?&])(token|access_token|auth_token|refresh_token|session_token|"
-    r"api_key|apikey|secret|sid|tarn_pocket_sid|key)=([^&#\s\"'<>)\]}]{6,})"
+    r"api_key|apikey|secret|sid|tarn_pocket_sid|key)=([^&#\s\"'<>)\]}，。；：！？（）【】「」《》、]{6,})"
 )
-_POCKET_SID_RE = re.compile(r"(?i)\btarn_pocket_sid\s*=\s*[^\s;\"'<>)\]}&]+")
+_POCKET_SID_RE = re.compile(r"(?i)\btarn_pocket_sid\s*=\s*[^\s;\"'<>)\]}&，。；：！？（）【】「」《》、]+")
 _BEARER_TOKEN_RE = re.compile(r"(?i)\bBearer[ \t]+[A-Za-z0-9._~+/=-]{8,}")
 _BASIC_AUTH_RE = re.compile(r"(?i)\bAuthorization[ \t]*:[ \t]*Basic[ \t]+[A-Za-z0-9+/=]{8,}")
 # Match sk- API keys (hyphenated) without touching Lucern sync tags `lucern::sk_<hash>`.

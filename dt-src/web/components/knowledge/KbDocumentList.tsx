@@ -494,60 +494,63 @@ export default function KbDocumentList({
           }}
           onDragEnd={() => setDragPath(null)}
           style={indent}
-          className={`flex items-center gap-1.5 rounded-md py-1.5 pr-1 text-left transition-colors ${
+          className={`relative flex items-start gap-1.5 rounded-md py-1.5 pr-1.5 text-left transition-colors ${
             active
               ? "bg-primary/10 text-[var(--foreground)]"
               : "hover:bg-muted/50"
           } ${dragPath === node.path ? "opacity-50" : ""}`}
         >
-          <button
-            type="button"
-            onClick={() => onSelect(file)}
-            aria-label={node.path}
-            className="flex min-w-0 flex-1 items-center gap-2 text-left"
-          >
-            <Icon
-              size={13}
-              strokeWidth={1.6}
-              className={`shrink-0 ${spec.tint}`}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[12px] font-medium text-[var(--foreground)]">
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => onSelect(file)}
+              aria-label={node.path}
+              title={node.name}
+              className="flex w-full min-w-0 items-center gap-1.5 text-left"
+            >
+              <Icon
+                size={13}
+                strokeWidth={1.6}
+                className={`shrink-0 ${spec.tint}`}
+              />
+              <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--foreground)]">
                 {node.name}
-              </div>
-              <div className="truncate text-[10px] text-[var(--muted-foreground)]">
+              </span>
+            </button>
+            <div className="mt-0.5 flex items-center gap-1.5 pl-5">
+              <span className="min-w-0 truncate text-[10px] text-[var(--muted-foreground)]">
                 {file.size ? formatBytes(file.size) : ""}
                 {file.modified ? ` · ${formatRelative(file.modified)}` : ""}
-              </div>
+              </span>
+              <button
+                type="button"
+                disabled={readOnly || busy}
+                data-testid={`kb-file-role-badge-${node.path}`}
+                aria-haspopup="menu"
+                aria-expanded={roleMenuFor === node.path}
+                aria-label={t("knowledge.docRole.changeAria", {
+                  name: node.name,
+                  role: roleLabel(currentRole),
+                  defaultValue: "Change document role for {{name}} ({{role}})",
+                })}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (readOnly) return;
+                  setMoveMenuFor(null);
+                  setConfirmDeleteFor(null);
+                  setRoleMenuFor((cur) => (cur === node.path ? null : node.path));
+                }}
+                style={{
+                  backgroundColor: badgeTone.bg,
+                  color: badgeTone.fg,
+                  borderColor: badgeTone.border,
+                }}
+                className="inline-flex shrink-0 items-center rounded-full border px-1.5 py-0 text-xs font-medium leading-4 transition-opacity hover:opacity-85 disabled:cursor-default disabled:opacity-75"
+              >
+                {roleLabel(currentRole)}
+              </button>
             </div>
-          </button>
-          <button
-            type="button"
-            disabled={readOnly || busy}
-            data-testid={`kb-file-role-badge-${node.path}`}
-            aria-haspopup="menu"
-            aria-expanded={roleMenuFor === node.path}
-            aria-label={t("knowledge.docRole.changeAria", {
-              name: node.name,
-              role: roleLabel(currentRole),
-              defaultValue: "Change document role for {{name}} ({{role}})",
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (readOnly) return;
-              setMoveMenuFor(null);
-              setConfirmDeleteFor(null);
-              setRoleMenuFor((cur) => (cur === node.path ? null : node.path));
-            }}
-            style={{
-              backgroundColor: badgeTone.bg,
-              color: badgeTone.fg,
-              borderColor: badgeTone.border,
-            }}
-            className="inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-85 disabled:cursor-default disabled:opacity-75"
-          >
-            {roleLabel(currentRole)}
-          </button>
+          </div>
           {confirmDeleteFor === node.path ? (
             <div className="flex shrink-0 items-center gap-0.5 pr-0.5">
               <span className="px-0.5 text-[10px] font-medium text-red-600 dark:text-red-400">
@@ -576,7 +579,7 @@ export default function KbDocumentList({
               </Tooltip>
             </div>
           ) : (
-            <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover/row:opacity-100">
+            <div className="pointer-events-none absolute right-1 top-1 flex shrink-0 items-center rounded bg-[var(--background)] pl-1 opacity-0 transition-opacity group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100">
               <Tooltip label={t("Move to…")} side="top">
                 <button
                   type="button"

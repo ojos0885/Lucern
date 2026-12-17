@@ -38,6 +38,7 @@ import KbDocumentList, {
 import KbDocumentsSection from "@/components/knowledge/KbDocumentsSection";
 import KbFilePreview from "@/components/knowledge/KbFilePreview";
 import ChatComposer from "@/components/chat/home/ChatComposer";
+import { extractMathExpressions } from "@/lib/math-input";
 
 const knowledgeApiMocks = vi.hoisted(() => ({
   listKnowledgeBaseFiles: vi.fn(),
@@ -1197,6 +1198,53 @@ describe("Boost #5B — Hardening regressions", () => {
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+
+  it("extractMathExpressions keeps currency ranges like $5-$10 literal while parsing real formulas", () => {
+    const mixed = "请用两句话解释二次函数 $f(x)=x^2-2x+3$ 的顶点坐标，并顺便说明参考书定价 $5-$10 区间。";
+    const exprs = extractMathExpressions(mixed);
+    expect(exprs.map((e) => e.raw)).toEqual(["$f(x)=x^2-2x+3$"]);
+
+    const currencyBeforeMath = "Costs $5, solve $x+1=2$ right now.";
+    expect(extractMathExpressions(currencyBeforeMath).map((e) => e.raw)).toEqual(["$x+1=2$"]);
+
+    const priceRangeOnly = "Budget is $50 to $100 or $5-$10.";
+    expect(extractMathExpressions(priceRangeOnly)).toEqual([]);
+
+    const realFractionsAndOps = "Evaluate $1/2$ and $2x + 3 = 7$ and $10^2$.";
+    expect(extractMathExpressions(realFractionsAndOps).map((e) => e.raw)).toEqual([
+      "$1/2$",
+      "$2x + 3 = 7$",
+      "$10^2$",
+    ]);
+  });
+
+  it("quote-reply collapses multi-paragraph newlines into spaces so sentences never glue together", () => {
+    const onQuoteReply = vi.fn();
+    render(
+      <ChatMessageList
+        messages={[
+          { id: 1, role: "user", content: "Explain vertex" },
+          {
+            id: 2,
+            parentMessageId: 1,
+            role: "assistant",
+            content: "No files attached to this session.\n\nThe vertex is $(1, 2)$.",
+          },
+        ]}
+        isStreaming={false}
+        onCopyAssistantMessage={vi.fn().mockResolvedValue(undefined)}
+        onRegenerateMessage={vi.fn()}
+        onQuoteReply={onQuoteReply}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("quote-reply-btn"));
+    expect(onQuoteReply).toHaveBeenCalledWith({
+      quote: "No files attached to this session. The vertex is $(1, 2)$.",
+      messageId: 2,
+      role: "assistant",
+    });
   });
 });
 

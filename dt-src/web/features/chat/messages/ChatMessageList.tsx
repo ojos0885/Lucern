@@ -3686,7 +3686,7 @@ function getActiveQuoteSelection(container: Element | null): string {
 }
 
 function buildQuoteExcerpt(text: string, maxChars = 600): string {
-  const cleaned = (text || "").trim();
+  const cleaned = (text || "").replace(/\s*\r?\n+\s*/g, " ").trim();
   if (cleaned.length <= maxChars) return cleaned;
   const slice = cleaned.slice(0, maxChars).trimEnd();
   return `${slice}…`;

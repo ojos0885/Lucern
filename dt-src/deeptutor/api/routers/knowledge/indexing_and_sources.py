@@ -529,6 +529,13 @@ def get_progress(kb_name: str):
         if progress is None:
             return {"status": "not_started", "message": "Initialization not started"}
 
+        if isinstance(progress, dict) and "status" not in progress:
+            return {
+                **progress,
+                "status": str(progress.get("stage") or "unknown"),
+                "message": str(progress.get("message") or ""),
+            }
+
         return progress
     except (HTTPException, AccessError):
         raise

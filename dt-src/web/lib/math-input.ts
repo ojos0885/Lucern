@@ -1796,12 +1796,38 @@ export function extractMathExpressions(
       const end = closeIdx >= 0 ? closeIdx + openLen : text.length;
       const tex = text.slice(i + openLen, closeIdx >= 0 ? closeIdx : text.length);
       const unclosed = closeIdx < 0;
+      const trimmedTex = tex.trim();
+      const hasLatexStructure = /\\[A-Za-z{}%]|[\^_=<>]/.test(tex);
+      const nextCharAfterClose = closeIdx >= 0 ? (text[closeIdx + openLen] ?? "") : "";
 
-      // Ignore plain currency like "$100" when unclosed and purely digits+spaces.
+      // Academic LaTeX currency guard: reject currency pairs/ranges like "$5-$10",
+      // "$50 to $100", "$100, $200", or "价格是$50到$100", plus unclosed "$10 区间".
+      // Advance by 1 char on rejected single-$ currency so a following real formula
+      // (e.g. "Costs $5, solve $x+1=2$") is still parsed cleanly.
+      const isClosedCurrencyPair =
+        !displayMode &&
+        !unclosed &&
+        !hasLatexStructure &&
+        ((/\d/.test(nextCharAfterClose) && /^\d/.test(trimmedTex)) ||
+          /^\d+(?:[.,]\d+)?(?:\s*[-–—~,/]\s*|\s+(?:to|and|or|vs|per|of|for|in|at|from|至|到|和|与)\s*)$/i.test(
+            trimmedTex,
+          ) ||
+          /^\d+(?:[.,]\d+)?(?:,\s+|\s+)(?:[a-zA-Z]{2,}|[\u4e00-\u9fff])/.test(trimmedTex));
+
+      // Ignore plain currency like "$100" or "$10 区间。" when unclosed without math operators.
       const looksLikePlainCurrency =
-        unclosed && /^\d+(?:[.,]\d+)?(?:\s+[a-zA-Z]{2,})?$/.test(tex.trim());
+        !displayMode &&
+        unclosed &&
+        !hasLatexStructure &&
+        !/[+\-*/]/.test(tex) &&
+        /^\d+(?:[.,]\d+)?(?:$|[\s,.;:!?，。；：！？)）\]]|[\u4e00-\u9fff])/.test(trimmedTex);
 
-      if (!looksLikePlainCurrency && tex.trim().length > 0) {
+      if (isClosedCurrencyPair) {
+        i += 1;
+        continue;
+      }
+
+      if (!looksLikePlainCurrency && trimmedTex.length > 0) {
         results.push({
           id: `math-${i}`,
           raw: text.slice(i, end),
