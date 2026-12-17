@@ -18,6 +18,12 @@ from deeptutor.services.llm.config import LLMConfig
 
 def llm_config_from_resolved(resolved: ResolvedLLMConfig) -> LLMConfig:
     """Convert provider-runtime output into the LLM service config shape."""
+    raw_fallbacks = getattr(resolved, "fallback_configs", ()) or ()
+    fallbacks = tuple(
+        llm_config_from_resolved(item)
+        for item in raw_fallbacks
+        if getattr(item, "model", None)
+    )
     return LLMConfig(
         model=resolved.model,
         linked_provider_id=getattr(resolved, "linked_provider_id", None),
@@ -38,6 +44,8 @@ def llm_config_from_resolved(resolved: ResolvedLLMConfig) -> LLMConfig:
         api_format=resolved.api_format,
         reasoning_effort=resolved.reasoning_effort,
         context_window=resolved.context_window,
+        capabilities=dict(getattr(resolved, "capabilities", None) or {}) or None,
+        fallback_configs=fallbacks,
     )
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import ipaddress
 import socket
 from urllib.parse import urlparse
@@ -23,6 +24,7 @@ _STRICT_EXTRA_NETWORKS = [
     ipaddress.ip_network("172.16.0.0/12"),
     ipaddress.ip_network("192.168.0.0/16"),
     ipaddress.ip_network("100.64.0.0/10"),  # carrier-grade NAT / tailscale
+    ipaddress.ip_network("198.18.0.0/15"),  # RFC 2544 / Fake-IP TUN (opt-in via toggle)
     ipaddress.ip_network("::1/128"),
     ipaddress.ip_network("fc00::/7"),  # unique-local v6
 ]
@@ -41,19 +43,51 @@ def _is_blocked(
     addr: ipaddress.IPv4Address | ipaddress.IPv6Address,
     *,
     strict: bool,
+    allow_fake_ip: bool = False,
+    lan_networks: Iterable[ipaddress.IPv4Network | ipaddress.IPv6Network] = (),
 ) -> bool:
+    from deeptutor.utils.net_guard import (
+        _FAKE_IP_PROXY_NET,
+        is_hard_blocked_metadata_ip,
+        is_ip_in_lan_whitelist,
+    )
+
     normalized = _normalize_addr(addr)
-    networks = _BLOCKED_NETWORKS + (_STRICT_EXTRA_NETWORKS if strict else [])
-    return any(normalized in net for net in networks)
+    # Permanent hard-block on cloud metadata & link-local ranges — NEVER bypassable.
+    if is_hard_blocked_metadata_ip(normalized) or any(
+        normalized.version == net.version and normalized in net for net in _BLOCKED_NETWORKS
+    ):
+        return True
+    if not strict:
+        return False
+    if (
+        allow_fake_ip
+        and isinstance(normalized, ipaddress.IPv4Address)
+        and normalized in _FAKE_IP_PROXY_NET
+    ):
+        return False
+    if lan_networks and is_ip_in_lan_whitelist(normalized, lan_networks):
+        return False
+    return any(
+        normalized.version == net.version and normalized in net for net in _STRICT_EXTRA_NETWORKS
+    )
 
 
 def validate_mcp_url(
-    url: str, *, strict: bool = False, trusted_origin: str | None = None
+    url: str,
+    *,
+    strict: bool = False,
+    trusted_origin: str | None = None,
+    allow_fake_ip: bool | None = None,
+    lan_whitelist: Iterable[str] | None = None,
 ) -> tuple[bool, str]:
     """Validate a remote MCP server URL: scheme, hostname, resolved IPs.
 
     ``strict`` applies the self-service posture (see the module docstring): a
-    user-supplied URL may not resolve to loopback or a private range.
+    user-supplied URL may not resolve to loopback or a private range unless
+    explicitly permitted by ``trusted_origin``, the Fake-IP proxy toggle
+    (``198.18.0.0/15``), or the LAN IP/CIDR whitelist. Cloud metadata endpoints
+    are permanently hard-blocked regardless of any toggle or whitelist.
 
     Returns ``(ok, error_message)``; ``error_message`` is empty when ok.
     """
@@ -86,6 +120,10 @@ def validate_mcp_url(
         _extract_embedded_wildcard_ip,
         _is_forbidden_ip,
         _parse_obfuscated_ipv4,
+        get_ssrf_policy,
+        is_hard_blocked_metadata_hostname,
+        is_hard_blocked_metadata_ip,
+        parse_lan_whitelist_networks,
     )
 
     host_norm = hostname.strip().rstrip(".").lower()
@@ -93,16 +131,41 @@ def validate_mcp_url(
         return False, f"Blocked: percent-encoded hostname {hostname!r} is not allowed"
 
     private_allowed = trusted_origin is not None and mcp_origin(url) == trusted_origin
-    # Always block cloud metadata hostnames regardless of strictness
-    if host_norm in {
-        "metadata.google.internal",
-        "metadata.goog",
-        "metadata.azure.internal",
-        "instance-data",
-        "metadata",
-        "169.254.169.254",
-    }:
+    # Always block cloud metadata hostnames regardless of strictness or policy toggles.
+    if is_hard_blocked_metadata_hostname(host_norm):
         return False, f"Blocked: metadata hostname {hostname} is not allowed"
+
+    policy = get_ssrf_policy() if (allow_fake_ip is None or lan_whitelist is None) else None
+    effective_allow_fake_ip = (
+        policy.allow_proxy_fake_ip if allow_fake_ip is None and policy is not None else bool(allow_fake_ip)
+    )
+    effective_lan_nets = (
+        policy.lan_networks
+        if lan_whitelist is None and policy is not None
+        else parse_lan_whitelist_networks(lan_whitelist)
+    )
+
+    # Check literal or obfuscated IPv4/IPv6 up front so permanent metadata hard-blocks
+    # always apply even when strict=False and without waiting for DNS resolution.
+    try:
+        literal_ip: ipaddress.IPv4Address | ipaddress.IPv6Address | None = ipaddress.ip_address(
+            host_norm
+        )
+    except ValueError:
+        literal_ip = _parse_obfuscated_ipv4(host_norm)
+
+    if literal_ip is not None and is_hard_blocked_metadata_ip(literal_ip):
+        return (
+            False,
+            f"Blocked: cloud metadata / link-local address {hostname} ({literal_ip}) is permanently disallowed",
+        )
+
+    is_wildcard_ip_dns, embedded_ip = _extract_embedded_wildcard_ip(host_norm)
+    if is_wildcard_ip_dns and embedded_ip is not None and is_hard_blocked_metadata_ip(embedded_ip):
+        return (
+            False,
+            f"Blocked: wildcard DNS hostname {hostname} embeds permanently disallowed metadata IP {embedded_ip}",
+        )
 
     if strict:
         blocked_by_suffix = (not private_allowed) and any(
@@ -115,37 +178,36 @@ def validate_mcp_url(
         ):
             return False, f"Blocked: internal/rebinding hostname {hostname} is not allowed"
 
-        is_wildcard_ip_dns, embedded_ip = _extract_embedded_wildcard_ip(host_norm)
         if is_wildcard_ip_dns:
             if embedded_ip is None:
                 return False, f"Blocked: unverified wildcard DNS rebinding host {hostname}"
             emb_norm = _normalize_addr(embedded_ip)
             approved_emb = private_allowed and any(emb_norm in net for net in _RFC1918)
-            if _is_forbidden_ip(embedded_ip, allow_private=approved_emb):
+            if _is_forbidden_ip(
+                embedded_ip,
+                allow_private=approved_emb,
+                allow_fake_ip_dns=False,
+                lan_whitelist=effective_lan_nets,
+            ):
                 return (
                     False,
                     f"Blocked: wildcard DNS hostname {hostname} embeds disallowed IP {embedded_ip}",
                 )
 
-        # Reject literal or obfuscated IPv4/IPv6 (decimal 2130706433, octal 0177.0.0.1, hex 0x7f000001, 198.18.x.x)
-        try:
-            literal_ip: ipaddress.IPv4Address | ipaddress.IPv6Address | None = ipaddress.ip_address(
-                host_norm
-            )
-        except ValueError:
-            literal_ip = _parse_obfuscated_ipv4(host_norm)
         if literal_ip is not None:
             lit_norm = _normalize_addr(literal_ip)
             approved_lit = private_allowed and any(lit_norm in net for net in _RFC1918)
-            if _is_blocked(literal_ip, strict=False) or (
-                _is_forbidden_ip(literal_ip, allow_private=approved_lit, allow_fake_ip_dns=False)
+            if _is_blocked(literal_ip, strict=False) or _is_forbidden_ip(
+                literal_ip,
+                allow_private=approved_lit,
+                allow_fake_ip_dns=effective_allow_fake_ip,
+                lan_whitelist=effective_lan_nets,
             ):
                 return (
                     False,
                     f"Blocked: literal/obfuscated address {hostname} ({literal_ip}) is disallowed",
                 )
-    else:
-        is_wildcard_ip_dns, embedded_ip = False, None
+            return True, ""
 
     try:
         infos = socket.getaddrinfo(hostname, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
@@ -155,13 +217,14 @@ def validate_mcp_url(
     resolved = False
     for info in infos:
         try:
-            addr = ipaddress.ip_address(info[4][0])
+            addr = ipaddress.ip_address(str(info[4][0]).split("%", 1)[0])
         except ValueError:
             continue
         resolved = True
         normalized = _normalize_addr(addr)
         approved_rfc1918 = private_allowed and any(normalized in network for network in _RFC1918)
-        # Under Fake-IP TUN (198.18.0.0/15), allow resolved Fake-IP ONLY for verified non-wildcard public domains
+        # Under Fake-IP TUN (198.18.0.0/15), allow resolved Fake-IP ONLY when Fake-IP toggle
+        # is enabled and NEVER for unverified wildcard DNS rebinding domains.
         is_fake_ip_res = (
             isinstance(normalized, ipaddress.IPv4Address) and normalized in _FAKE_IP_PROXY_NET
         )
@@ -171,7 +234,13 @@ def validate_mcp_url(
                 f"Blocked: wildcard host {hostname} resolved via Fake-IP without public embedded IP",
             )
         if _is_blocked(addr, strict=False) or (
-            _is_blocked(addr, strict=strict) and not approved_rfc1918
+            _is_blocked(
+                addr,
+                strict=strict,
+                allow_fake_ip=effective_allow_fake_ip and not (is_wildcard_ip_dns and embedded_ip is None),
+                lan_networks=effective_lan_nets,
+            )
+            and not approved_rfc1918
         ):
             return False, (
                 f"Blocked: {hostname} resolves to a disallowed address ({addr}). "
@@ -183,7 +252,12 @@ def validate_mcp_url(
 
 
 async def validate_mcp_url_async(
-    url: str, *, strict: bool = False, trusted_origin: str | None = None
+    url: str,
+    *,
+    strict: bool = False,
+    trusted_origin: str | None = None,
+    allow_fake_ip: bool | None = None,
+    lan_whitelist: Iterable[str] | None = None,
 ) -> tuple[bool, str]:
     """:func:`validate_mcp_url` off the event loop.
 
@@ -195,7 +269,12 @@ async def validate_mcp_url_async(
     import asyncio
 
     return await asyncio.to_thread(
-        validate_mcp_url, url, strict=strict, trusted_origin=trusted_origin
+        validate_mcp_url,
+        url,
+        strict=strict,
+        trusted_origin=trusted_origin,
+        allow_fake_ip=allow_fake_ip,
+        lan_whitelist=lan_whitelist,
     )
 
 

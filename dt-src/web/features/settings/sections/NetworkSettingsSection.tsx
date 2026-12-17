@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ModelNetworkOverview } from "@/components/settings/ModelNetworkEditor";
 import NetworkGatewaySettings from "@/components/settings/NetworkGatewaySettings";
 import { useGatewayCopy } from "@/components/settings/network-gateway-copy";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown, Loader2, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -14,38 +14,23 @@ import {
   inputClass,
 } from "@/components/settings/shared";
 import { useSettings } from "@/features/settings/store/SettingsStore";
-import { apiFetch, apiUrl } from "@/lib/api";
-
-type NetworkSettings = {
-  backend_port: number;
-  frontend_port: number;
-  public_api_base: string;
-  cors_origins: string[];
-};
-
-type NetworkSettingsPayload = {
-  settings: NetworkSettings;
-  effective: {
-    backend_url: string;
-    frontend_url: string;
-    browser_api_base: string;
-    api_base_source: string;
-    cors_mode: "explicit" | "permissive";
-    cors_origins: string[];
-    allow_remote_http_origins: boolean;
-  };
-  auth: {
-    enabled: boolean;
-    cookie_secure: boolean;
-    cookie_samesite: string;
-    cross_site_cookie_ready: boolean;
-  };
-  restart_required: boolean;
-};
+import {
+  fetchNetworkSettings,
+  saveNetworkSettings,
+  type NetworkSettings,
+  type NetworkSettingsPayload,
+} from "@/features/settings/transport/network-settings-client";
 
 function splitOrigins(value: string): string[] {
   return value
     .split(/[,;\n]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function splitWhitelistEntries(value: string): string[] {
+  return value
+    .split(/[,;\s]+/)
     .map((item) => item.trim())
     .filter(Boolean);
 }
@@ -56,6 +41,8 @@ function normalizeDraft(payload: NetworkSettingsPayload): NetworkSettings {
     frontend_port: payload.settings.frontend_port,
     public_api_base: payload.settings.public_api_base || "",
     cors_origins: payload.settings.cors_origins || [],
+    ssrf_allow_proxy_fake_ip: Boolean(payload.settings.ssrf_allow_proxy_fake_ip),
+    ssrf_lan_whitelist: payload.settings.ssrf_lan_whitelist || [],
   };
 }
 
@@ -97,9 +84,11 @@ export default function NetworkSettingsPage() {
     useSettings();
   const apiBasePlaceholder = "https://api.example.com";
   const corsPlaceholder = "https://learn.example.com\nhttp://10.0.0.5:3782";
+  const lanWhitelistPlaceholder = "192.168.1.0/24\n10.0.0.5\n172.16.0.0/12";
   const [payload, setPayload] = useState<NetworkSettingsPayload | null>(null);
   const [draft, setDraft] = useState<NetworkSettings | null>(null);
   const [corsText, setCorsText] = useState("");
+  const [lanWhitelistText, setLanWhitelistText] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -109,24 +98,17 @@ export default function NetworkSettingsPage() {
       setLoading(true);
       setError(null);
       try {
-        const response = await apiFetch(apiUrl("/api/settings/network"));
-        const data = (await response.json().catch(() => ({}))) as
-          NetworkSettingsPayload | { detail?: string };
-        if (!response.ok) {
-          throw new Error(
-            "detail" in data && data.detail
-              ? data.detail
-              : t("Failed to load network settings."),
-          );
-        }
+        const next = await fetchNetworkSettings(
+          t("Failed to load network settings."),
+        );
         if (cancelled) return;
-        const next = data as NetworkSettingsPayload;
         setPayload(next);
         const pending = pendingExtensionPayload("network") as
           NetworkSettings | undefined;
         const resolved = pending ?? normalizeDraft(next);
         setDraft(resolved);
         setCorsText((resolved.cors_origins || []).join("\n"));
+        setLanWhitelistText((resolved.ssrf_lan_whitelist || []).join("\n"));
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : String(err));
@@ -148,10 +130,13 @@ export default function NetworkSettingsPage() {
       current.backend_port !== draft.backend_port ||
       current.frontend_port !== draft.frontend_port ||
       current.public_api_base !== draft.public_api_base ||
+      current.ssrf_allow_proxy_fake_ip !== draft.ssrf_allow_proxy_fake_ip ||
       JSON.stringify(current.cors_origins) !==
-        JSON.stringify(splitOrigins(corsText))
+        JSON.stringify(splitOrigins(corsText)) ||
+      JSON.stringify(current.ssrf_lan_whitelist) !==
+        JSON.stringify(splitWhitelistEntries(lanWhitelistText))
     );
-  }, [corsText, draft, payload]);
+  }, [corsText, draft, lanWhitelistText, payload]);
 
   // Flush through the global Apply (top toolbar) instead of a local button.
   // Refs keep the registered ``save`` closure reading the latest draft.
@@ -159,32 +144,27 @@ export default function NetworkSettingsPage() {
   draftRef.current = draft;
   const corsRef = useRef(corsText);
   corsRef.current = corsText;
+  const lanWhitelistRef = useRef(lanWhitelistText);
+  lanWhitelistRef.current = lanWhitelistText;
   const save = useCallback(async () => {
     const current = draftRef.current;
     if (!current) return;
     setError(null);
     try {
-      const response = await apiFetch(apiUrl("/api/settings/network"), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const next = await saveNetworkSettings(
+        {
           ...current,
           cors_origins: splitOrigins(corsRef.current),
-        }),
-      });
-      const data = (await response.json().catch(() => ({}))) as
-        NetworkSettingsPayload | { detail?: string };
-      if (!response.ok) {
-        throw new Error(
-          "detail" in data && data.detail
-            ? data.detail
-            : t("Failed to save network settings."),
-        );
-      }
-      const next = data as NetworkSettingsPayload;
+          ssrf_allow_proxy_fake_ip: Boolean(current.ssrf_allow_proxy_fake_ip),
+          ssrf_lan_whitelist: splitWhitelistEntries(lanWhitelistRef.current),
+        },
+        t("Failed to save network settings."),
+      );
       setPayload(next);
-      setDraft(normalizeDraft(next));
-      setCorsText((next.settings.cors_origins || []).join("\n"));
+      const normalized = normalizeDraft(next);
+      setDraft(normalized);
+      setCorsText((normalized.cors_origins || []).join("\n"));
+      setLanWhitelistText((normalized.ssrf_lan_whitelist || []).join("\n"));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       throw err;
@@ -196,11 +176,15 @@ export default function NetworkSettingsPage() {
       dirty,
       save,
       payload: draft
-        ? { ...draft, cors_origins: splitOrigins(corsText) }
+        ? {
+            ...draft,
+            cors_origins: splitOrigins(corsText),
+            ssrf_lan_whitelist: splitWhitelistEntries(lanWhitelistText),
+          }
         : null,
     });
     return () => registerExtension("network", null);
-  }, [dirty, draft, corsText, save, registerExtension]);
+  }, [dirty, draft, corsText, lanWhitelistText, save, registerExtension]);
 
   return (
     <div data-tour="tour-network">
@@ -211,6 +195,99 @@ export default function NetworkSettingsPage() {
 
       <NetworkGatewaySettings />
       <ModelNetworkOverview />
+
+      <section
+        aria-labelledby="network-ssrf-guard-heading"
+        className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-5 py-5"
+      >
+        <div className="mb-4">
+          <h2
+            id="network-ssrf-guard-heading"
+            className="text-sm font-semibold text-[var(--foreground)]"
+          >
+            {t("networkSsrf.sectionTitle")}
+          </h2>
+          <p className="mt-1 max-w-prose text-[12.5px] leading-relaxed text-[var(--muted-foreground)]">
+            {t("networkSsrf.sectionDescription")}
+          </p>
+        </div>
+
+        {loading && (
+          <div className="flex items-center gap-2 text-[13px] text-[var(--muted-foreground)]">
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+            {t("Loading network settings...")}
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="mb-4 rounded-xl border border-[color-mix(in_srgb,var(--destructive)_30%,transparent)] bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)] px-4 py-3 text-[13px] text-[var(--destructive)]">
+            {error}
+          </div>
+        )}
+
+        {!loading && draft && (
+          <div className="space-y-4">
+            <SettingRow
+              title={t("networkSsrf.fakeIpTitle")}
+              description={t("networkSsrf.fakeIpDescription")}
+              control={
+                <label className="inline-flex cursor-pointer items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    aria-label={t("networkSsrf.fakeIpTitle")}
+                    checked={draft.ssrf_allow_proxy_fake_ip}
+                    onChange={(event) =>
+                      setDraft((current) =>
+                        current
+                          ? {
+                              ...current,
+                              ssrf_allow_proxy_fake_ip: event.target.checked,
+                            }
+                          : current,
+                      )
+                    }
+                    className="h-4 w-4 accent-[var(--primary)]"
+                  />
+                  <span className="text-[12.5px] font-medium text-[var(--foreground)]">
+                    {draft.ssrf_allow_proxy_fake_ip
+                      ? t("networkSsrf.enabled")
+                      : t("networkSsrf.disabled")}
+                  </span>
+                </label>
+              }
+            />
+
+            <div className="border-t border-border/60 pt-4">
+              <label
+                htmlFor="network-ssrf-lan-whitelist"
+                className="block text-[13px] font-medium text-[var(--foreground)]"
+              >
+                {t("networkSsrf.lanWhitelistTitle")}
+              </label>
+              <p className="mt-1 text-[12px] leading-relaxed text-[var(--muted-foreground)]">
+                {t("networkSsrf.lanWhitelistDescription")}
+              </p>
+              <textarea
+                id="network-ssrf-lan-whitelist"
+                className={`${inputClass} mt-2.5 min-h-24 resize-y font-mono text-[12.5px] leading-relaxed`}
+                placeholder={lanWhitelistPlaceholder}
+                value={lanWhitelistText}
+                onChange={(event) => setLanWhitelistText(event.target.value)}
+              />
+              <p className="mt-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
+                {t("networkSsrf.lanWhitelistHint")}
+              </p>
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--dt-color-warn,var(--border))] bg-[color-mix(in_srgb,var(--dt-color-warn,var(--muted))_12%,transparent)] px-4 py-3 text-xs leading-relaxed text-[var(--foreground)]">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dt-color-warn,var(--primary))]" aria-hidden="true" />
+              <span>{t("networkSsrf.metadataHardBlockNotice")}</span>
+            </div>
+          </div>
+        )}
+      </section>
+
       <details className="group mt-6 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-5 py-4">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1 text-sm font-semibold text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]">
           <span>{copy('Advanced server settings')}</span>

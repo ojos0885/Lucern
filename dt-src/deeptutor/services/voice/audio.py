@@ -27,8 +27,70 @@ def pcm_to_wav(audio: bytes, sample_rate: int = 24000) -> bytes:
     return output.getvalue()
 
 
-async def normalize_wav(audio: bytes) -> bytes:
-    """16 kHz mono signed PCM WAV; ffmpeg handles browser WebM/Opus too."""
+_SAFE_AUDIO_EXTENSIONS: frozenset[str] = frozenset(
+    {
+        ".wav",
+        ".webm",
+        ".ogg",
+        ".opus",
+        ".mp3",
+        ".m4a",
+        ".mp4",
+        ".flac",
+        ".aac",
+        ".pcm",
+    }
+)
+
+_CONTENT_TYPE_TO_EXTENSION: dict[str, str] = {
+    "audio/wav": ".wav",
+    "audio/x-wav": ".wav",
+    "audio/wave": ".wav",
+    "audio/webm": ".webm",
+    "audio/ogg": ".ogg",
+    "audio/opus": ".opus",
+    "audio/mpeg": ".mp3",
+    "audio/mp3": ".mp3",
+    "audio/mp4": ".m4a",
+    "audio/x-m4a": ".m4a",
+    "audio/flac": ".flac",
+    "audio/aac": ".aac",
+}
+
+
+def _safe_audio_extension(filename: str = "", content_type: str = "") -> str:
+    """Return an allowlisted container suffix for temp input probing (never untrusted paths)."""
+    raw_name = Path(str(filename or "").replace("\\", "/")).name
+    suffix = Path(raw_name).suffix.lower()
+    if suffix in _SAFE_AUDIO_EXTENSIONS:
+        return suffix
+    media_type = str(content_type or "").split(";", 1)[0].strip().lower()
+    return _CONTENT_TYPE_TO_EXTENSION.get(media_type, ".bin")
+
+
+def _distinct_transcode_paths(
+    directory: Path, *, filename: str = "", content_type: str = ""
+) -> tuple[Path, Path]:
+    """Return strictly distinct ``(source_path, target_wav_path)`` inside *directory*.
+
+    Prevents ffmpeg in-place path collisions (e.g. when a caller submits a
+    non-canonical ``.wav`` recording such as ``output.wav`` or ``audio.wav``).
+    """
+    ext = _safe_audio_extension(filename, content_type)
+    source = directory / f"source_input{ext}"
+    target = directory / "transcoded_output.wav"
+    if source.resolve() == target.resolve():
+        target = directory / "transcoded_output_16k.wav"
+    return source, target
+
+
+async def normalize_wav(
+    audio: bytes,
+    *,
+    filename: str = "",
+    content_type: str = "",
+) -> bytes:
+    """16 kHz mono signed PCM WAV; ffmpeg handles browser WebM/Opus and non-16k WAV too."""
     try:
         with wave.open(io.BytesIO(audio), "rb") as wav:
             if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getcomptype()) == (
@@ -40,8 +102,10 @@ async def normalize_wav(audio: bytes) -> bytes:
                 return audio
     except (wave.Error, EOFError):
         pass
-    with tempfile.TemporaryDirectory(prefix="lucern-voice-") as directory:
-        source, target = Path(directory) / "input", Path(directory) / "output.wav"
+    with tempfile.TemporaryDirectory(prefix="lucern-voice-", ignore_cleanup_errors=True) as directory:
+        source, target = _distinct_transcode_paths(
+            Path(directory), filename=filename, content_type=content_type
+        )
         source.write_bytes(audio)
         try:
             process = await asyncio.create_subprocess_exec(
@@ -49,6 +113,7 @@ async def normalize_wav(audio: bytes) -> bytes:
                 "-hide_banner",
                 "-loglevel",
                 "error",
+                "-y",
                 "-i",
                 str(source),
                 "-vn",

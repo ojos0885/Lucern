@@ -117,6 +117,7 @@ export default function CreateKbModal({
   const [engineDefaultSummary, setEngineDefaultSummary] = useState<string[]>(
     [],
   );
+  const [advancedEngineOpen, setAdvancedEngineOpen] = useState(false);
   const [creatingPack, setSubmitting] = useState(false);
   const [openingBook, setOpeningBook] = useState(false);
   const submitting = creatingPack || openingBook;
@@ -192,10 +193,21 @@ export default function CreateKbModal({
     setFolderPath("");
     setProbe(null);
     setProbing(false);
+    setAdvancedEngineOpen(false);
   }, [isOpen, providers, firstLinkable, initialMode, initialSource, initialFiles]);
 
+  const activeProvider = providers.find((p) => p.id === provider);
+  const providerNeedsKey =
+    !!activeProvider?.requires_api_key && activeProvider?.configured === false;
+  const providerUnavailable = activeProvider?.configured === false;
+
   useEffect(() => {
-    if (!isOpen || mode !== "new") return;
+    // Do NOT preload retriever/pipeline config simply upon opening the KB modal;
+    // fetch on demand only when the user opens Advanced settings (or when the
+    // selected provider is unavailable and the panel auto-opens).
+    if (!isOpen || mode !== "new" || (!advancedEngineOpen && !providerUnavailable)) {
+      return;
+    }
     let cancelled = false;
 
     const load = async () => {
@@ -222,7 +234,7 @@ export default function CreateKbModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, mode, provider, t, defaultsRevision]);
+  }, [isOpen, mode, provider, t, defaultsRevision, advancedEngineOpen, providerUnavailable]);
 
   useEffect(() => {
     setProbe(null);
@@ -255,10 +267,6 @@ export default function CreateKbModal({
     }
   };
 
-  const activeProvider = providers.find((p) => p.id === provider);
-  const providerNeedsKey =
-    !!activeProvider?.requires_api_key && activeProvider?.configured === false;
-  const providerUnavailable = activeProvider?.configured === false;
   const isPageIndexOSS = provider === "pageindex-oss";
   const modeOptions = activeProvider?.modes ?? [];
 
@@ -440,6 +448,8 @@ export default function CreateKbModal({
             files={files}
             setFiles={handleFilesChange}
             policyForProvider={policyForProvider}
+            advancedEngineOpen={advancedEngineOpen}
+            setAdvancedEngineOpen={setAdvancedEngineOpen}
             embeddingSection={
               needsEmbedding ? (
                 <EmbeddingModelSelector
@@ -647,6 +657,8 @@ function NewModeFields({
   files,
   setFiles,
   policyForProvider,
+  advancedEngineOpen,
+  setAdvancedEngineOpen,
   embeddingSection,
   t,
 }: {
@@ -668,6 +680,8 @@ function NewModeFields({
   files: File[];
   setFiles: (files: File[]) => void;
   policyForProvider: KnowledgeUploadPolicy;
+  advancedEngineOpen: boolean;
+  setAdvancedEngineOpen: (open: boolean) => void;
   embeddingSection: React.ReactNode;
   t: TFn;
 }) {
@@ -704,7 +718,10 @@ function NewModeFields({
       {embeddingSection && <div>{embeddingSection}</div>}
 
       <details
-        open={providerUnavailable || undefined}
+        open={advancedEngineOpen || providerUnavailable}
+        onToggle={(event) => {
+          setAdvancedEngineOpen(event.currentTarget.open);
+        }}
         className="rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5"
       >
         <summary className="flex cursor-pointer select-none items-center justify-between gap-2 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">

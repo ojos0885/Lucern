@@ -541,6 +541,8 @@ class GetNetworkSettingsResponseEffective(ResponsePayload):
     cors_mode: str
     cors_origins: list[str]
     frontend_url: str
+    ssrf_allow_proxy_fake_ip: bool = False
+    ssrf_lan_whitelist: list[str] = []
 
 
 class GetNetworkSettingsResponseSettings(ResponsePayload):
@@ -548,6 +550,8 @@ class GetNetworkSettingsResponseSettings(ResponsePayload):
     cors_origins: list[str]
     frontend_port: int
     public_api_base: str
+    ssrf_allow_proxy_fake_ip: bool = False
+    ssrf_lan_whitelist: list[str] = []
 
 
 class GetNetworkSettingsResponse(ResponsePayload):

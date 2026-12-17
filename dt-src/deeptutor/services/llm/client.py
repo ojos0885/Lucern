@@ -116,6 +116,9 @@ class LLMClient:
         reasoning_effort = kwargs.pop(
             "reasoning_effort", getattr(self.config, "reasoning_effort", None)
         )
+        fallback_configs = kwargs.pop(
+            "fallback_configs", getattr(self.config, "fallback_configs", ())
+        )
         return await factory_complete(
             prompt=prompt,
             system_prompt=system_prompt or "You are a helpful assistant.",
@@ -126,6 +129,7 @@ class LLMClient:
             binding=getattr(self.config, "binding", "openai"),
             reasoning_effort=reasoning_effort,
             extra_headers=getattr(self.config, "extra_headers", None),
+            fallback_configs=fallback_configs,
             messages=messages,
             **kwargs,
         )
@@ -233,6 +237,8 @@ def reset_llm_client() -> None:
     # The services-layer factory owns the actual SDK connection pools. Keep a
     # settings reload authoritative by retiring clients built from the old
     # credentials/base URL as well as this legacy facade.
+    from .factory import reset_failover_state
     from .provider_factory import reset_runtime_provider_pool
 
+    reset_failover_state()
     reset_runtime_provider_pool()

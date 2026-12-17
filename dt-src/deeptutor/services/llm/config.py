@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 import logging
 from pathlib import Path
 import re
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
 from deeptutor.services.config import resolve_llm_runtime_config
 from deeptutor.services.keypool import primary_api_key
@@ -59,6 +59,8 @@ class LLMConfigUpdate(TypedDict, total=False):
     service_name: str | None
     selection_origin: str | None
     fallback_reason: str | None
+    capabilities: dict[str, bool] | None
+    fallback_configs: tuple["LLMConfig", ...]
 
 
 logger = logging.getLogger(__name__)
@@ -95,11 +97,18 @@ class LLMConfig:
     service_name: str | None = None
     selection_origin: str | None = None
     fallback_reason: str | None = None
+    capabilities: dict[str, bool] | None = None
+    fallback_configs: tuple["LLMConfig", ...] = ()
 
     def __post_init__(self) -> None:
         from deeptutor.services.model_network import normalize_model_network
 
         self.llm_network = normalize_model_network(self.llm_network)
+        self.fallback_configs = tuple(self.fallback_configs or ())
+        if self.capabilities is not None:
+            self.capabilities = {
+                str(k): bool(v) for k, v in self.capabilities.items() if isinstance(v, bool)
+            }
         from deeptutor.services.provider_registry import require_supported_binding
 
         require_supported_binding(self.binding)
@@ -188,6 +197,110 @@ def initialize_environment() -> None:
     """Compatibility entry point. Provider constructors receive credentials directly."""
 
 
+def _llm_config_from_resolved(resolved: object) -> LLMConfig:
+    raw_fallbacks = getattr(resolved, "fallback_configs", ()) or ()
+    fallbacks = tuple(
+        _llm_config_from_resolved(item)
+        for item in raw_fallbacks
+        if getattr(item, "model", None)
+    )
+    raw_caps = getattr(resolved, "capabilities", None)
+    return LLMConfig(
+        model=getattr(resolved, "model"),
+        linked_provider_id=getattr(resolved, "linked_provider_id", None),
+        profile_id=getattr(resolved, "profile_id", None),
+        model_id=getattr(resolved, "model_id", None),
+        service_name=getattr(resolved, "service_name", None),
+        selection_origin=getattr(resolved, "selection_origin", None),
+        api_key=getattr(resolved, "api_key"),
+        base_url=getattr(resolved, "base_url", None),
+        effective_url=getattr(resolved, "effective_url", None),
+        binding=getattr(resolved, "binding", "openai"),
+        provider_name=getattr(resolved, "provider_name", "routing"),
+        provider_mode=getattr(resolved, "provider_mode", "standard"),
+        api_version=getattr(resolved, "api_version", None),
+        extra_headers=getattr(resolved, "extra_headers", None),
+        llm_network=getattr(resolved, "llm_network", None),
+        wire_api=getattr(resolved, "wire_api", "auto"),
+        api_format=getattr(resolved, "api_format", "auto"),
+        reasoning_effort=getattr(resolved, "reasoning_effort", None),
+        context_window=getattr(resolved, "context_window", None),
+        capabilities=dict(raw_caps) if isinstance(raw_caps, dict) and raw_caps else None,
+        fallback_configs=fallbacks,
+    )
+
+
+_REASONING_EFFORT_RANK: dict[str, int] = {
+    "none": 0,
+    "minimal": 1,
+    "minimum": 1,
+    "low": 2,
+    "medium": 3,
+    "high": 4,
+    "xhigh": 5,
+    "max": 6,
+}
+
+_MEDIUM_FLOOR_MODEL_RE = re.compile(
+    r"(?:^|[-_/:.])(?:gemini-4|deepseek-v4(?:\.\d+)?|deepseek-reasoner|deepseek-r1|"
+    r"o[134](?:$|[-_/:.])|qwq|glm-5\.[34])",
+    re.IGNORECASE,
+)
+
+
+def requires_medium_reasoning_floor(model_name: str | None) -> bool:
+    """Whether *model_name* is a forced-thinking or mandatory-reasoning model (floor >= medium)."""
+    from .reasoning_params import is_forced_thinking_model
+
+    text = str(model_name or "").strip()
+    if not text:
+        return False
+    return is_forced_thinking_model(text) or bool(_MEDIUM_FLOOR_MODEL_RE.search(text))
+
+
+def preserve_failover_reasoning_effort(
+    primary_effort: str | None,
+    candidate: LLMConfig | Any,
+) -> Any:
+    """Guarantee failover NEVER lowers ``reasoning_effort`` and keeps forced-thinking >= ``medium``.
+
+    Absolute red line:
+    1. If the primary request carries an explicit ``reasoning_effort``, a failover
+       candidate must never run at a lower effort rank (nor silently drop to ``None``).
+    2. If the candidate is a forced-thinking / mandatory-reasoning model, its
+       effort is floored at ``"medium"`` (never ``None`` / ``"none"`` / ``"minimal"`` / ``"low"``).
+    """
+    primary_norm = (primary_effort or "").strip().lower()
+    cand_effort = getattr(candidate, "reasoning_effort", None)
+    candidate_norm = (cand_effort or "").strip().lower()
+    primary_rank = _REASONING_EFFORT_RANK.get(primary_norm)
+    candidate_rank = _REASONING_EFFORT_RANK.get(candidate_norm)
+
+    effective: str | None = cand_effort
+    effective_rank = candidate_rank
+
+    if primary_rank is not None:
+        if effective_rank is None or effective_rank < primary_rank:
+            effective = primary_norm
+            effective_rank = primary_rank
+    elif primary_norm == "auto":
+        # Never downgrade an adaptive primary ("auto") to an explicit low/off cap.
+        if candidate_rank is not None and candidate_rank < _REASONING_EFFORT_RANK["medium"]:
+            effective = "auto"
+            effective_rank = None
+
+    if requires_medium_reasoning_floor(getattr(candidate, "model", None)):
+        if effective_rank is None or effective_rank < _REASONING_EFFORT_RANK["medium"]:
+            effective = "medium"
+
+    if effective == cand_effort:
+        return candidate
+    try:
+        return replace(candidate, reasoning_effort=effective)
+    except TypeError:
+        return candidate
+
+
 def _get_llm_config_from_resolver() -> LLMConfig:
     """Resolve LLM config from the TutorBot-style runtime adapter."""
     resolved = resolve_llm_runtime_config()
@@ -213,27 +326,7 @@ def _get_llm_config_from_resolver() -> LLMConfig:
             "OpenAI API key is not configured. Set it in Settings > Providers, "
             "or select a local provider such as Ollama."
         )
-    return LLMConfig(
-        model=resolved.model,
-        linked_provider_id=getattr(resolved, "linked_provider_id", None),
-        profile_id=getattr(resolved, "profile_id", None),
-        model_id=getattr(resolved, "model_id", None),
-        service_name=getattr(resolved, "service_name", None),
-        selection_origin=getattr(resolved, "selection_origin", None),
-        api_key=resolved.api_key,
-        base_url=resolved.base_url,
-        effective_url=resolved.effective_url,
-        binding=resolved.binding,
-        provider_name=resolved.provider_name,
-        provider_mode=resolved.provider_mode,
-        api_version=resolved.api_version,
-        extra_headers=resolved.extra_headers,
-        llm_network=resolved.llm_network,
-        wire_api=resolved.wire_api,
-        api_format=resolved.api_format,
-        reasoning_effort=resolved.reasoning_effort,
-        context_window=resolved.context_window,
-    )
+    return _llm_config_from_resolved(resolved)
 
 
 def get_llm_config() -> LLMConfig:
@@ -353,4 +446,6 @@ __all__ = [
     "reload_config",
     "uses_max_completion_tokens",
     "get_token_limit_kwargs",
+    "requires_medium_reasoning_floor",
+    "preserve_failover_reasoning_effort",
 ]

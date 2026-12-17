@@ -164,6 +164,9 @@ class ContextExplorer:
         self.reasoning_effort = getattr(cfg, "reasoning_effort", None)
         self.registry = get_tool_registry()
         self._client_config = LLMClientConfig(
+            linked_provider_id=getattr(cfg, "linked_provider_id", None),
+            max_concurrency=getattr(cfg, "max_concurrency", 20),
+            requests_per_minute=getattr(cfg, "requests_per_minute", 600),
             llm_network=getattr(cfg, "llm_network", None),
             profile_id=getattr(cfg, "profile_id", None),
             model_id=getattr(cfg, "model_id", None),
@@ -177,6 +180,9 @@ class ContextExplorer:
             reasoning_effort=self.reasoning_effort,
             wire_api=getattr(cfg, "wire_api", None) or "auto",
             api_format=getattr(cfg, "api_format", None) or "auto",
+            context_window=getattr(cfg, "context_window", None),
+            capabilities=getattr(cfg, "capabilities", None),
+            fallback_configs=getattr(cfg, "fallback_configs", ()) or (),
         )
 
     @task_call(TaskKind.EXPLORE_CONTEXT, agent=True)

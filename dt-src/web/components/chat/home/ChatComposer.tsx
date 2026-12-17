@@ -11,15 +11,18 @@ import { activeWorkspaceId } from "@/lib/workspace-scope";
 
 import {
   memo,
+  startTransition,
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
   type RefObject,
 } from "react";
+import type { ComposerDraftSignal } from "@/lib/composer-draft-signal";
 import {
   currentWorkspaceDraftLocation,
   saveWorkspaceDraft as saveDraft,
@@ -362,6 +365,7 @@ function ChatComposer({
   trayEnd,
   pet = false,
   petActivityPhase,
+  draftSignal,
   onHasContentChange,
 }: {
   onOpenCommands?: () => void;
@@ -601,6 +605,8 @@ function ChatComposer({
   pet?: boolean;
   /** Semantic live stage mirrored by the study owl's lantern and mood. */
   petActivityPhase?: ComposerPetActivityPhase;
+  /** External draft-presence signal isolated from parent React state (avoids message list re-renders). */
+  draftSignal?: ComposerDraftSignal;
   /** Fires only when the composer flips between empty and non-empty draft. */
   onHasContentChange?: (hasContent: boolean) => void;
 }) {
@@ -702,6 +708,9 @@ function ChatComposer({
   useEffect(() => {
     onHasContentChange?.(hasContent);
   }, [hasContent, onHasContentChange]);
+  useEffect(() => {
+    draftSignal?.set(Boolean(draftTextRef.current.trim()));
+  }, [draftSignal]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const restoreFocusOnReturnRef = useRef(false);
   const inputHandleRef = useRef<ComposerInputHandle>(null);
@@ -1004,12 +1013,14 @@ function ChatComposer({
     const next = current.trim() ? `${current.trimEnd()} ${text}` : text;
     inputHandleRef.current?.setValue(next);
     draftTextRef.current = next;
-    setHasContent(Boolean(next.trim()));
+    const nextHasContent = Boolean(next.trim());
+    draftSignal?.set(nextHasContent);
+    setHasContent(nextHasContent);
     if (hasVoiceStructureLength(next)) {
       setVoiceRawTranscript(next);
       setVoiceStructureDismissed(false);
     }
-  }, []);
+  }, [draftSignal]);
   const recorder = useVoiceRecorder(handleTranscript, {
     enableAltV: true,
     disabled: isStreaming,
@@ -1097,11 +1108,14 @@ function ChatComposer({
   const handleInputChange = useCallback((val: string) => {
     draftTextRef.current = val;
     const next = !!val.trim();
-    setHasContent((prev) => (prev === next ? prev : next));
-    if (!next) {
-      setVoiceRawTranscript(null);
-      setVoiceStructureDismissed(false);
-    }
+    draftSignal?.set(next);
+    startTransition(() => {
+      setHasContent((prev) => (prev === next ? prev : next));
+      if (!next) {
+        setVoiceRawTranscript(null);
+        setVoiceStructureDismissed(false);
+      }
+    });
     if (suppressDraftSaveRef.current) return;
     draftRevisionRef.current += 1;
     if (!restoredDraftRef.current && !restoreFailedRef.current) {
@@ -1111,7 +1125,21 @@ function ChatComposer({
     }
     draftLocationRef.current = currentWorkspaceDraftLocation();
     scheduleDraftSave();
-  }, [scheduleDraftSave]);
+  }, [draftSignal, scheduleDraftSave]);
+
+  const handleToggleMathPalette = useCallback(() => {
+    setMathEditTarget(null);
+    setMathPaletteOpen((prev) => !prev);
+  }, []);
+
+  const handleEditMathFormula = useCallback(
+    (target: MathFormulaEditTarget) => {
+      setToolsOpen(false);
+      setMathEditTarget(target);
+      setMathPaletteOpen(true);
+    },
+    [],
+  );
 
   const doSend = useCallback(
     (content: string) => {
@@ -1138,6 +1166,7 @@ function ChatComposer({
           { text: "", attachments: [] }, location.workspaceId, location.pathname,
         )).catch(() => {});
       }
+      draftSignal?.set(false);
       setHasContent(false);
       setVoiceRawTranscript(null);
       setVoiceStructureDismissed(false);
@@ -1157,7 +1186,7 @@ function ChatComposer({
       return true;
     },
     [awaitingUserReply, capabilityConfigConfirmed, capabilityNeedsConfig,
-      cancelDraftSave, enqueueDraftWrite, focusTextarea, inputDisabled, isStreaming,
+      cancelDraftSave, draftSignal, enqueueDraftWrite, focusTextarea, inputDisabled, isStreaming,
       onRequestConfigConfirm, onSend, pendingLens, queueWhileStreaming, saveWorkspaceDraft],
   );
 
@@ -1229,121 +1258,186 @@ function ChatComposer({
         ? "blocked"
         : "ready";
 
-  const spaceSelectionCounts: SpaceSelectionCounts = {
-    attachments: attachments.length,
-    knowledge: selectedKnowledgeBases.length,
-    chatHistory: selectedHistorySessions.length,
-    books: selectedBookReferences.reduce(
-      (total, ref) => total + ref.pages.length,
-      0,
-    ),
-    reading: selectedReadingReferences.reduce(
-      (total, reference) => total + reference.units.length,
-      0,
-    ),
-    notebooks: selectedNotebookRecords.length,
-    questionBank: selectedQuestionEntries.length,
-    persona: selectedPersona ? 1 : 0,
-    memory: selectedMemoryFiles.length,
-  };
+  const spaceSelectionCounts = useMemo<SpaceSelectionCounts>(
+    () => ({
+      attachments: attachments.length,
+      knowledge: selectedKnowledgeBases.length,
+      chatHistory: selectedHistorySessions.length,
+      books: selectedBookReferences.reduce(
+        (total, ref) => total + ref.pages.length,
+        0,
+      ),
+      reading: selectedReadingReferences.reduce(
+        (total, reference) => total + reference.units.length,
+        0,
+      ),
+      notebooks: selectedNotebookRecords.length,
+      questionBank: selectedQuestionEntries.length,
+      persona: selectedPersona ? 1 : 0,
+      memory: selectedMemoryFiles.length,
+    }),
+    [
+      attachments.length,
+      selectedKnowledgeBases.length,
+      selectedHistorySessions.length,
+      selectedBookReferences,
+      selectedReadingReferences,
+      selectedNotebookRecords.length,
+      selectedQuestionEntries.length,
+      selectedPersona,
+      selectedMemoryFiles.length,
+    ],
+  );
   // One selection summary for files, references, and conversation resources.
-  const contextTreeItems: ContextTreeItem[] = [
-    // L1: the book the reader has open, shown *as* the book rather than as a
-    // library pick. Its × dismisses the inheritance; the turn then runs
-    // ungrounded and the no-textbook guard takes over.
-    ...(inheritedBook
-      ? [
-          {
-            key: `kb-inherited-${inheritedBook.name}`,
-            icon: BookOpen,
-            kind: t("This book (auto)"),
-            label: inheritedBook.name,
-            showKind: true,
-            onRemove: inheritedBook.onDismiss,
-          },
-        ]
-      : []),
-    // L2: the workspace default textbook. Shown only while the learner has not
-    // picked a knowledge base themselves — an explicit pick always outranks the
-    // default, and its × (below) turns the default off for this conversation.
-    ...(defaultBook && selectedKnowledgeBases.length === 0
-      ? [
-          {
-            key: `kb-default-${defaultBook.name}`,
-            icon: BookOpen,
-            kind: t("Default"),
-            label: defaultBook.name,
-            showKind: true,
-            onRemove: defaultBook.onDismiss,
-          },
-        ]
-      : []),
-    // Quotes are drawn as passages above the input, not listed as files.
-    ...attachments.flatMap((file, index): ContextTreeItem[] => isQuoteAttachment(file) ? [] : [{key:`file-${index}`, icon:Paperclip, kind:t("Attach files"),label:file.filename,thumbnailUrl:file.type === "image" ? file.previewUrl : undefined,onClick:()=>onPreviewAttachment?.(index),onRemove:()=>onRemoveAttachment(index)}]),
-    ...selectedKnowledgeBases.map((id): ContextTreeItem => ({key:`kb-${id}`,icon:Database,kind:t("Knowledge"),label:effectiveKnowledgeBases.find(kb=>knowledgeBaseRef(kb)===id)?.name || id,onRemove:()=>onToggleKB(id)})),
-    ...selectedBookReferences.map((book): ContextTreeItem => ({
-      key: `book-${book.bookId}`,
-      icon: BookOpen,
-      kind: t("Book"),
-      label: `${book.bookTitle} (${book.pages.length})`,
-      onRemove: () => onRemoveBookReference(book.bookId),
-    })),
-    ...selectedReadingReferences.map((material): ContextTreeItem => ({
-      key: `reading-${material.materialId}-r${material.revision}`,
-      icon: BookMarked,
-      kind: t("Reading"),
-      label: `${material.materialTitle} (${material.units.length})`,
-      onRemove: onRemoveReadingReference
-        ? () => onRemoveReadingReference(material.materialId)
-        : undefined,
-    })),
-    ...notebookReferenceGroups.map((group): ContextTreeItem => ({
-      key: `nb-${group.notebookId}`,
-      icon: BookOpen,
-      kind: t("Notebook"),
-      label: `${group.notebookName} (${group.count})`,
-      onRemove: () => onRemoveNotebook(group.notebookId),
-    })),
-    ...selectedHistorySessions.map((session): ContextTreeItem => ({
-      key: `hist-${session.sessionId}`,
-      icon: MessageSquare,
-      kind: t("Chat History"),
-      label: session.title,
-      onRemove: () => onRemoveHistory(session.sessionId),
-    })),
-    ...selectedAgentSessions.map((session): ContextTreeItem => ({
-      key: `agent-${session.sessionId}`,
-      icon: Bot,
-      kind: t("My Agents"),
-      label: session.title,
-      onRemove: () => onRemoveAgent(session.sessionId),
-    })),
-    ...selectedQuestionEntries.map((entry): ContextTreeItem => ({
-      key: `q-${entry.id}`,
-      icon: ClipboardList,
-      kind: t("Question Bank"),
-      label: entry.question,
-      onRemove: () => onRemoveQuestion(entry.id),
-    })),
-    ...(selectedPersona
-      ? [
-          {
-            key: "persona",
-            icon: UserRound,
-            kind: t("Persona"),
-            label: selectedPersona,
-            onRemove: onClearPersona,
-          } satisfies ContextTreeItem,
-        ]
-      : []),
-    ...selectedMemoryFiles.map((file): ContextTreeItem => ({
-      key: `mem-${file}`,
-      icon: Brain,
-      kind: t("Memory"),
-      label: file === "summary" ? t("Summary") : t("Profile"),
-      onRemove: () => onToggleMemoryFile(file),
-    })),
-  ];
+  const contextTreeItems = useMemo<ContextTreeItem[]>(
+    () => [
+      // L1: the book the reader has open, shown *as* the book rather than as a
+      // library pick. Its × dismisses the inheritance; the turn then runs
+      // ungrounded and the no-textbook guard takes over.
+      ...(inheritedBook
+        ? [
+            {
+              key: `kb-inherited-${inheritedBook.name}`,
+              icon: BookOpen,
+              kind: t("This book (auto)"),
+              label: inheritedBook.name,
+              showKind: true,
+              onRemove: inheritedBook.onDismiss,
+            },
+          ]
+        : []),
+      // L2: the workspace default textbook. Shown only while the learner has not
+      // picked a knowledge base themselves — an explicit pick always outranks the
+      // default, and its × (below) turns the default off for this conversation.
+      ...(defaultBook && selectedKnowledgeBases.length === 0
+        ? [
+            {
+              key: `kb-default-${defaultBook.name}`,
+              icon: BookOpen,
+              kind: t("Default"),
+              label: defaultBook.name,
+              showKind: true,
+              onRemove: defaultBook.onDismiss,
+            },
+          ]
+        : []),
+      // Quotes are drawn as passages above the input, not listed as files.
+      ...attachments.flatMap((file, index): ContextTreeItem[] =>
+        isQuoteAttachment(file)
+          ? []
+          : [
+              {
+                key: `file-${index}`,
+                icon: Paperclip,
+                kind: t("Attach files"),
+                label: file.filename,
+                thumbnailUrl:
+                  file.type === "image" ? file.previewUrl : undefined,
+                onClick: () => onPreviewAttachment?.(index),
+                onRemove: () => onRemoveAttachment(index),
+              },
+            ],
+      ),
+      ...selectedKnowledgeBases.map((id): ContextTreeItem => ({
+        key: `kb-${id}`,
+        icon: Database,
+        kind: t("Knowledge"),
+        label:
+          effectiveKnowledgeBases.find((kb) => knowledgeBaseRef(kb) === id)
+            ?.name || id,
+        onRemove: () => onToggleKB(id),
+      })),
+      ...selectedBookReferences.map((book): ContextTreeItem => ({
+        key: `book-${book.bookId}`,
+        icon: BookOpen,
+        kind: t("Book"),
+        label: `${book.bookTitle} (${book.pages.length})`,
+        onRemove: () => onRemoveBookReference(book.bookId),
+      })),
+      ...selectedReadingReferences.map((material): ContextTreeItem => ({
+        key: `reading-${material.materialId}-r${material.revision}`,
+        icon: BookMarked,
+        kind: t("Reading"),
+        label: `${material.materialTitle} (${material.units.length})`,
+        onRemove: onRemoveReadingReference
+          ? () => onRemoveReadingReference(material.materialId)
+          : undefined,
+      })),
+      ...notebookReferenceGroups.map((group): ContextTreeItem => ({
+        key: `nb-${group.notebookId}`,
+        icon: BookOpen,
+        kind: t("Notebook"),
+        label: `${group.notebookName} (${group.count})`,
+        onRemove: () => onRemoveNotebook(group.notebookId),
+      })),
+      ...selectedHistorySessions.map((session): ContextTreeItem => ({
+        key: `hist-${session.sessionId}`,
+        icon: MessageSquare,
+        kind: t("Chat History"),
+        label: session.title,
+        onRemove: () => onRemoveHistory(session.sessionId),
+      })),
+      ...selectedAgentSessions.map((session): ContextTreeItem => ({
+        key: `agent-${session.sessionId}`,
+        icon: Bot,
+        kind: t("My Agents"),
+        label: session.title,
+        onRemove: () => onRemoveAgent(session.sessionId),
+      })),
+      ...selectedQuestionEntries.map((entry): ContextTreeItem => ({
+        key: `q-${entry.id}`,
+        icon: ClipboardList,
+        kind: t("Question Bank"),
+        label: entry.question,
+        onRemove: () => onRemoveQuestion(entry.id),
+      })),
+      ...(selectedPersona
+        ? [
+            {
+              key: "persona",
+              icon: UserRound,
+              kind: t("Persona"),
+              label: selectedPersona,
+              onRemove: onClearPersona,
+            } satisfies ContextTreeItem,
+          ]
+        : []),
+      ...selectedMemoryFiles.map((file): ContextTreeItem => ({
+        key: `mem-${file}`,
+        icon: Brain,
+        kind: t("Memory"),
+        label: file === "summary" ? t("Summary") : t("Profile"),
+        onRemove: () => onToggleMemoryFile(file),
+      })),
+    ],
+    [
+      attachments,
+      defaultBook,
+      effectiveKnowledgeBases,
+      inheritedBook,
+      notebookReferenceGroups,
+      onClearPersona,
+      onPreviewAttachment,
+      onRemoveAgent,
+      onRemoveAttachment,
+      onRemoveBookReference,
+      onRemoveHistory,
+      onRemoveNotebook,
+      onRemoveQuestion,
+      onRemoveReadingReference,
+      onToggleKB,
+      onToggleMemoryFile,
+      selectedAgentSessions,
+      selectedBookReferences,
+      selectedHistorySessions,
+      selectedKnowledgeBases,
+      selectedMemoryFiles,
+      selectedPersona,
+      selectedQuestionEntries,
+      selectedReadingReferences,
+      t,
+    ],
+  );
 
   // Chat defaults strictly to plain conversation mode (mode switcher UI removed).
   const trayMode: TrayMode | undefined = undefined;
@@ -1633,6 +1727,7 @@ function ChatComposer({
       ref={composerRef}
       data-reader-input={readingDock || undefined}
       data-composer-pet-host={showPet ? "" : undefined}
+      style={{ contain: "style" }}
       className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-[61]" : "z-20"} mx-auto w-full shrink-0 ${
         // Docked in a pane: the pane is the frame, so the composer keeps a
         // narrow margin instead of the page's wide gutter.
@@ -1779,15 +1874,8 @@ function ChatComposer({
             placeholderCompletion={inputPlaceholderCompletion}
             minHeight={hasMessages || docked || compact ? 28 : 64}
             lead={leadTokens}
-            onToggleMathPalette={() => {
-              setMathEditTarget(null);
-              setMathPaletteOpen((prev) => !prev);
-            }}
-            onEditMathFormula={(target) => {
-              setToolsOpen(false);
-              setMathEditTarget(target);
-              setMathPaletteOpen(true);
-            }}
+            onToggleMathPalette={handleToggleMathPalette}
+            onEditMathFormula={handleEditMathFormula}
             pendingLens={pendingLens}
             onSelectLens={setPendingLens}
             onTriggerSideQuest={onOpenSideQuest}
@@ -1813,7 +1901,9 @@ function ChatComposer({
                 onApplyText={(nextText) => {
                   inputHandleRef.current?.setValue(nextText);
                   draftTextRef.current = nextText;
-                  setHasContent(Boolean(nextText.trim()));
+                  const nextHasContent = Boolean(nextText.trim());
+                  draftSignal?.set(nextHasContent);
+                  setHasContent(nextHasContent);
                 }}
                 onDismiss={() => {
                   setVoiceStructureDismissed(true);

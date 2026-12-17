@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import gzip
 import io
 import ipaddress
@@ -10,18 +11,39 @@ import socket
 from typing import BinaryIO, Iterable
 from urllib.parse import unquote, urlparse
 
+# Cloud metadata & link-local ranges that are PERMANENTLY hard-blocked regardless
+# of any Fake-IP toggle, LAN whitelist, or allow_private flag.
+_HARD_BLOCKED_METADATA_NETWORKS: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = (
+    ipaddress.ip_network("0.0.0.0/8"),
+    ipaddress.ip_network("169.254.0.0/16"),  # AWS/GCP/Azure link-local IMDS (169.254.169.254)
+    ipaddress.ip_network("100.100.100.200/32"),  # Alibaba Cloud ECS metadata
+    ipaddress.ip_network("fe80::/10"),  # IPv6 link-local
+    ipaddress.ip_network("fd00:ec2::254/128"),  # AWS IPv6 IMDS
+    ipaddress.ip_network("::/128"),  # IPv6 unspecified
+)
+
+_HARD_BLOCKED_METADATA_HOSTNAMES = frozenset(
+    {
+        "metadata.google.internal",
+        "metadata.goog",
+        "metadata.azure.internal",
+        "instance-data",
+        "instance-data.ec2.internal",
+        "metadata",
+        "metadata.tencentyun.com",
+        "169.254.169.254",
+        "100.100.100.200",
+        "fd00:ec2::254",
+    }
+)
+
 _BLOCKED_HOSTNAMES = frozenset(
     {
         "localhost",
         "localhost.localdomain",
         "ip6-localhost",
         "ip6-loopback",
-        "metadata.google.internal",
-        "metadata.goog",
-        "metadata.azure.internal",
-        "instance-data",
-        "metadata",
-        "169.254.169.254",
+        *_HARD_BLOCKED_METADATA_HOSTNAMES,
     }
 )
 
@@ -56,9 +78,240 @@ _WILDCARD_IP_DNS_SUFFIXES = (
 _DASHED_IPV4_RE = re.compile(r"(?:^|[.-])(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3})$")
 _HEX8_IPV4_RE = re.compile(r"^(?:0x)?([0-9a-f]{8})$", re.I)
 # RFC 2544 benchmarking range (198.18.0.0/15) is commonly used by virtual TUN DNS
-# resolvers (Fake-IP). Block it when supplied as a literal IP URL, but allow it when
-# returned by OS DNS for a valid public hostname.
+# resolvers (Fake-IP, e.g. Clash/Mihomo). Blocked by default; opt-in via Network
+# settings (`ssrf_allow_proxy_fake_ip`) or explicit caller flag.
 _FAKE_IP_PROXY_NET = ipaddress.ip_network("198.18.0.0/15")
+_MAX_LAN_WHITELIST_ENTRIES = 64
+
+
+@dataclass(frozen=True)
+class SSRFPolicy:
+    """Effective runtime SSRF allowlist policy (cloud metadata is always blocked)."""
+
+    allow_proxy_fake_ip: bool = False
+    lan_whitelist: tuple[str, ...] = ()
+    lan_networks: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = ()
+
+
+_IPV4_MAPPED_PREFIX = ipaddress.ip_network("::ffff:0:0/96")
+_NAT64_WELL_KNOWN_PREFIX = ipaddress.ip_network("64:ff9b::/96")
+_IPV4_COMPAT_PREFIX = ipaddress.ip_network("::/96")
+_HARD_BLOCKED_TRANSITION_V6_NETWORKS: tuple[ipaddress.IPv6Network, ...] = (
+    ipaddress.ip_network("64:ff9b::0.0.0.0/104"),
+    ipaddress.ip_network("64:ff9b::169.254.0.0/112"),
+    ipaddress.ip_network("64:ff9b::100.100.100.200/128"),
+    ipaddress.ip_network("2002:0000::/24"),
+    ipaddress.ip_network("2002:a9fe::/32"),
+    ipaddress.ip_network("2002:6464:64c8::/48"),
+    ipaddress.ip_network("::169.254.0.0/112"),
+    ipaddress.ip_network("::100.100.100.200/128"),
+)
+
+
+def unwrap_ip(
+    ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address,
+) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
+    """Unwrap IPv4-mapped IPv6 addresses (e.g. ``::ffff:169.254.169.254``) to IPv4."""
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+        return ip_obj.ipv4_mapped
+    return ip_obj
+
+
+def _embedded_ipv4_addresses(
+    ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address,
+) -> tuple[ipaddress.IPv4Address, ...]:
+    """Extract IPv4 addresses embedded inside IPv6 transition formats (NAT64/6to4/Teredo/compat)."""
+    if not isinstance(ip_obj, ipaddress.IPv6Address):
+        return ()
+    found: list[ipaddress.IPv4Address] = []
+    if ip_obj.ipv4_mapped is not None:
+        found.append(ip_obj.ipv4_mapped)
+    if ip_obj.sixtofour is not None:
+        found.append(ip_obj.sixtofour)
+    if ip_obj.teredo is not None:
+        found.extend(ip_obj.teredo)
+    if ip_obj in _NAT64_WELL_KNOWN_PREFIX:
+        found.append(ipaddress.IPv4Address(int(ip_obj) & 0xFFFFFFFF))
+    elif ip_obj in _IPV4_COMPAT_PREFIX and int(ip_obj) > 1:
+        found.append(ipaddress.IPv4Address(int(ip_obj) & 0xFFFFFFFF))
+    return tuple(found)
+
+
+def is_hard_blocked_metadata_hostname(host: str) -> bool:
+    """Return True if *host* names a cloud metadata endpoint (never bypassable)."""
+    norm = (host or "").strip().strip("[]").rstrip(".").lower()
+    if not norm:
+        return False
+    return (
+        norm in _HARD_BLOCKED_METADATA_HOSTNAMES
+        or norm.endswith(".metadata.google.internal")
+        or norm.endswith(".metadata.goog")
+        or norm.endswith(".metadata.azure.internal")
+    )
+
+
+def _is_raw_metadata_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if ip_obj.is_link_local or ip_obj.is_unspecified or ip_obj.is_multicast:
+        return True
+    return any(
+        ip_obj.version == net.version and ip_obj in net
+        for net in _HARD_BLOCKED_METADATA_NETWORKS
+    )
+
+
+def is_hard_blocked_metadata_ip(
+    ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address,
+) -> bool:
+    """Return True if *ip_obj* falls in any permanently blocked metadata/link-local range."""
+    unwrapped = unwrap_ip(ip_obj)
+    if _is_raw_metadata_ip(unwrapped):
+        return True
+    return any(_is_raw_metadata_ip(emb) for emb in _embedded_ipv4_addresses(ip_obj))
+
+
+def _split_whitelist_tokens(raw: object) -> list[str]:
+    if raw is None:
+        return []
+    if isinstance(raw, str):
+        items = re.split(r"[,;\s]+", raw)
+    elif isinstance(raw, (list, tuple, set)):
+        items = []
+        for entry in raw:
+            if isinstance(entry, str):
+                items.extend(re.split(r"[,;\s]+", entry))
+    else:
+        return []
+    return [token.strip() for token in items if token and token.strip()]
+
+
+def _parse_single_lan_network(
+    token: str,
+) -> tuple[str, ipaddress.IPv4Network | ipaddress.IPv6Network]:
+    cleaned = token.strip()
+    if "/" in cleaned:
+        try:
+            net = ipaddress.ip_network(cleaned, strict=False)
+        except ValueError as exc:
+            raise ValueError(f"Invalid LAN whitelist CIDR: {cleaned!r}") from exc
+        if isinstance(net, ipaddress.IPv6Network) and net.overlaps(_IPV4_MAPPED_PREFIX):
+            if net.prefixlen < 96:
+                raise ValueError(
+                    f"LAN whitelist entry {cleaned!r} spans IPv4-mapped metadata ranges."
+                )
+            net = ipaddress.IPv4Network(
+                (int(net.network_address) & 0xFFFFFFFF, net.prefixlen - 96),
+                strict=False,
+            )
+        canonical = str(net)
+    else:
+        try:
+            raw_addr = ipaddress.ip_address(cleaned.strip("[]"))
+        except ValueError as exc:
+            raise ValueError(f"Invalid LAN whitelist IP address: {cleaned!r}") from exc
+        if is_hard_blocked_metadata_ip(raw_addr):
+            raise ValueError(
+                f"LAN whitelist entry {cleaned!r} targets a permanently blocked cloud metadata address."
+            )
+        addr = unwrap_ip(raw_addr)
+        net = ipaddress.ip_network(f"{addr}/{addr.max_prefixlen}", strict=False)
+        canonical = str(addr)
+
+    if net.prefixlen == 0:
+        raise ValueError(f"Overly broad CIDR {cleaned!r} is not allowed in LAN whitelist.")
+    for blocked in _HARD_BLOCKED_METADATA_NETWORKS:
+        if net.version == blocked.version and net.overlaps(blocked):
+            raise ValueError(
+                f"LAN whitelist entry {cleaned!r} overlaps permanently blocked cloud metadata range {blocked}."
+            )
+    if isinstance(net, ipaddress.IPv6Network):
+        for transition_blocked in _HARD_BLOCKED_TRANSITION_V6_NETWORKS:
+            if net.overlaps(transition_blocked):
+                raise ValueError(
+                    f"LAN whitelist entry {cleaned!r} overlaps permanently blocked cloud metadata transition range {transition_blocked}."
+                )
+    return canonical, net
+
+
+def validate_lan_whitelist(raw: object) -> list[str]:
+    """Strictly validate user-supplied LAN IP/CIDR whitelist entries.
+
+    Rejects malformed syntax, wildcard ``/0`` networks, and any IP/CIDR that
+    overlaps permanently hard-blocked cloud metadata ranges.
+    """
+    tokens = _split_whitelist_tokens(raw)
+    if len(tokens) > _MAX_LAN_WHITELIST_ENTRIES:
+        raise ValueError(
+            f"LAN whitelist supports at most {_MAX_LAN_WHITELIST_ENTRIES} entries."
+        )
+    result: list[str] = []
+    seen: set[str] = set()
+    for token in tokens:
+        canonical, _net = _parse_single_lan_network(token)
+        if canonical not in seen:
+            seen.add(canonical)
+            result.append(canonical)
+    return result
+
+
+def normalize_lan_whitelist(raw: object) -> list[str]:
+    """Best-effort normalization used when loading persisted settings."""
+    result: list[str] = []
+    seen: set[str] = set()
+    for token in _split_whitelist_tokens(raw):
+        if len(result) >= _MAX_LAN_WHITELIST_ENTRIES:
+            break
+        try:
+            canonical, _net = _parse_single_lan_network(token)
+        except ValueError:
+            continue
+        if canonical not in seen:
+            seen.add(canonical)
+            result.append(canonical)
+    return result
+
+
+def parse_lan_whitelist_networks(
+    entries: Iterable[str] | None,
+) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    """Parse validated LAN whitelist IP/CIDR strings into network objects."""
+    if not entries:
+        return ()
+    nets: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
+    for token in _split_whitelist_tokens(list(entries)):
+        try:
+            _canonical, net = _parse_single_lan_network(token)
+        except ValueError:
+            continue
+        nets.append(net)
+    return tuple(nets)
+
+
+def is_ip_in_lan_whitelist(
+    ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address,
+    lan_networks: Iterable[ipaddress.IPv4Network | ipaddress.IPv6Network],
+) -> bool:
+    """Return True if *ip_obj* matches *lan_networks* and is NOT a hard-blocked metadata IP."""
+    unwrapped = unwrap_ip(ip_obj)
+    if is_hard_blocked_metadata_ip(unwrapped):
+        return False
+    return any(unwrapped.version == net.version and unwrapped in net for net in lan_networks)
+
+
+def get_ssrf_policy() -> SSRFPolicy:
+    """Load the effective SSRF Fake-IP and LAN whitelist policy from runtime settings."""
+    try:
+        from deeptutor.services.config.runtime_settings import load_system_settings
+
+        system = load_system_settings(include_process_overrides=True)
+    except Exception:
+        return SSRFPolicy()
+    allow_fake = bool(system.get("ssrf_allow_proxy_fake_ip", False))
+    raw_whitelist = normalize_lan_whitelist(system.get("ssrf_lan_whitelist"))
+    return SSRFPolicy(
+        allow_proxy_fake_ip=allow_fake,
+        lan_whitelist=tuple(raw_whitelist),
+        lan_networks=parse_lan_whitelist_networks(raw_whitelist),
+    )
 
 
 def _extract_embedded_wildcard_ip(host: str) -> tuple[bool, ipaddress.IPv4Address | ipaddress.IPv6Address | None]:
@@ -112,17 +365,20 @@ def _is_forbidden_ip(
     *,
     allow_private: bool = False,
     allow_fake_ip_dns: bool = False,
+    lan_whitelist: Iterable[ipaddress.IPv4Network | ipaddress.IPv6Network] | None = None,
 ) -> bool:
-    # Unwrap IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1) so they cannot bypass IPv4 checks.
-    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
-        ip_obj = ip_obj.ipv4_mapped
-    if ip_obj.is_link_local or ip_obj.is_unspecified or ip_obj.is_multicast:
+    # Unwrap IPv4-mapped IPv6 addresses (e.g. ::ffff:169.254.169.254) so they cannot bypass IPv4 checks.
+    ip_obj = unwrap_ip(ip_obj)
+    # Permanent unbypassable cloud metadata & link-local hard-block FIRST.
+    if is_hard_blocked_metadata_ip(ip_obj):
         return True
     if (
         allow_fake_ip_dns
         and isinstance(ip_obj, ipaddress.IPv4Address)
         and ip_obj in _FAKE_IP_PROXY_NET
     ):
+        return False
+    if lan_whitelist and is_ip_in_lan_whitelist(ip_obj, lan_whitelist):
         return False
     if not allow_private:
         if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_reserved or not ip_obj.is_global:
@@ -184,6 +440,8 @@ def validate_outbound_url(
     *,
     allowed_schemes: Iterable[str] = ("https",),
     allow_private: bool = False,
+    allow_fake_ip: bool | None = None,
+    lan_whitelist: Iterable[str] | None = None,
     resolve_dns: bool = True,
     fail_closed_dns: bool = True,
     context: str = "Outbound URL",
@@ -192,6 +450,8 @@ def validate_outbound_url(
 
     Rejects disallowed schemes, internal/metadata hostnames, non-global IP literals,
     and hostnames whose DNS records resolve to loopback/private/link-local/reserved IPs.
+    Honors the operator's Fake-IP (``198.18.0.0/15``) toggle and LAN IP/CIDR whitelist,
+    while permanently hard-blocking cloud metadata endpoints regardless of any setting.
     When ``fail_closed_dns`` is True (default), DNS resolution failures are rejected
     except for reserved RFC 2606 test domains (``*.example`` / ``*.test``) used by
     offline mock transports.
@@ -218,6 +478,20 @@ def validate_outbound_url(
     if parsed.username or parsed.password:
         raise ValueError(f"Embedded credentials in URL are not allowed for {context}.")
 
+    # Cloud metadata hostnames are permanently hard-blocked before any policy lookup.
+    if is_hard_blocked_metadata_hostname(host):
+        raise ValueError(f"Cloud metadata hostnames are permanently blocked for {context}.")
+
+    policy = get_ssrf_policy() if (allow_fake_ip is None or lan_whitelist is None) else None
+    effective_allow_fake_ip = (
+        policy.allow_proxy_fake_ip if allow_fake_ip is None and policy is not None else bool(allow_fake_ip)
+    )
+    effective_lan_nets = (
+        policy.lan_networks
+        if lan_whitelist is None and policy is not None
+        else parse_lan_whitelist_networks(lan_whitelist)
+    )
+
     if (
         host in _BLOCKED_HOSTNAMES
         or host in _LOOPBACK_ALIAS_ROOTS
@@ -229,7 +503,12 @@ def validate_outbound_url(
     # BEFORE DNS resolution (essential when RFC 2544 virtual TUN DNS maps hostnames to 198.18.0.0/15).
     is_wildcard_ip_dns, embedded_ip = _extract_embedded_wildcard_ip(host)
     if is_wildcard_ip_dns:
-        if embedded_ip is not None and _is_forbidden_ip(embedded_ip, allow_private=allow_private):
+        if embedded_ip is not None and _is_forbidden_ip(
+            embedded_ip,
+            allow_private=allow_private,
+            allow_fake_ip_dns=False,
+            lan_whitelist=effective_lan_nets,
+        ):
             raise ValueError(
                 f"Wildcard DNS rebinding hostname embedding a private/loopback IP is not allowed for {context}."
             )
@@ -242,7 +521,12 @@ def validate_outbound_url(
         literal_ip = _parse_obfuscated_ipv4(host)
 
     if literal_ip is not None:
-        if _is_forbidden_ip(literal_ip, allow_private=allow_private):
+        if _is_forbidden_ip(
+            literal_ip,
+            allow_private=allow_private,
+            allow_fake_ip_dns=effective_allow_fake_ip,
+            lan_whitelist=effective_lan_nets,
+        ):
             raise ValueError(f"Private, loopback, or link-local IP addresses are not allowed for {context}.")
         return clean
 
@@ -268,8 +552,13 @@ def validate_outbound_url(
                 continue
             # For wildcard IP-in-DNS services whose embedded IP could not be verified as public,
             # do NOT allow Fake-IP DNS (198.18.0.0/15) to bypass SSRF checks.
-            allow_fake = not (is_wildcard_ip_dns and embedded_ip is None)
-            if _is_forbidden_ip(resolved_ip, allow_private=allow_private, allow_fake_ip_dns=allow_fake):
+            allow_fake = effective_allow_fake_ip and not (is_wildcard_ip_dns and embedded_ip is None)
+            if _is_forbidden_ip(
+                resolved_ip,
+                allow_private=allow_private,
+                allow_fake_ip_dns=allow_fake,
+                lan_whitelist=effective_lan_nets,
+            ):
                 raise ValueError(
                     f"Resolved address for {context} is in a blocked private/internal IP range."
                 )
