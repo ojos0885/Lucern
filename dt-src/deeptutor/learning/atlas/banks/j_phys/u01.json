@@ -773,7 +773,7 @@
           "w3": "m_min + s_sec"
         }
       },
-      "stem_zh_template": "刻度尺的零刻线磨损。用分度值为 $1\\text{ mm}$ 的这把尺测木块，两端读数为 ${x0}.00\\text{ cm}$ 和 ${x1}.00\\text{ cm}$。另一只机械停表大盘每圈 $60\\text{ s}$，小盘已过 ${m_min}\\text{ min}$ 后的半分钟线，尚未到下一整分，大盘读 ${s_sec}\\text{ s}$。求木块长度及停表总读数。",
+      "stem_zh_template": "刻度尺的零刻线磨损。用分度值为 $1\\text{ mm}$ 的这把尺测木块，两端读数为 ${x0}.00\\text{ cm}$ 和 ${x1}.00\\text{ cm}$。另一只机械停表大盘每圈 $60\\text{ s}$，小盘已过 ${m_min}\\text{ min}$ 后的半分钟线，尚未到下一整分，大盘读 ${s_sec}\\text{ s}$。两项读数相互独立。先核对木块长度，最终求停表的总读数，用秒表示。",
       "final_answer_template": "{t_tot} s",
       "steps": [
         {
@@ -4808,7 +4808,7 @@
           "w3": "round((s1_km + s2_km) * (t1_h + t2_h), 1)"
         }
       },
-      "stem_zh_template": "一辆客车沿高速公路做变速运动，前段行驶 ${s1_km}\\text{ km}$ 用时 ${t1_h}\\text{ h}$，后段行驶 ${s2_km}\\text{ km}$ 用时 ${t2_h}\\text{ h}$。请按平均速度严格定义，分步求出全程总路程和全程平均速度 $\\bar{v}$（单位：$\\text{km/h}$）。",
+      "stem_zh_template": "一辆客车沿高速公路做变速运动，前段行驶 ${s1_km}\\text{ km}$ 用时 ${t1_h}\\text{ h}$，后段行驶 ${s2_km}\\text{ km}$ 用时 ${t2_h}\\text{ h}$。先算总路程，再求全程平均速度 $\\bar{v}$（单位：$\\text{km/h}$）。",
       "final_answer_template": "{v_avg} km/h",
       "steps": [
         {
@@ -8089,7 +8089,7 @@
           "w3": "round(s_brake + int(round(v_kmh / 3.6)) * t_react * 2, 1)"
         }
       },
-      "stem_zh_template": "汽车在平直公路上以 $v = {v_kmh}\\text{ km/h}$ 匀速行驶，驾驶员发现前方障碍物后的反应时间为 $t_\\text{反} = {t_react}\\text{ s}$（此期间汽车保持原速），踩下刹车后汽车又滑行了制动距离 $s_\\text{制} = {s_brake}\\text{ m}$ 才停下。请分步求反应距离与总停车距离 $s_\\text{总}$（单位：$\\text{m}$）。",
+      "stem_zh_template": "汽车在平直公路上以 $v = {v_kmh}\\text{ km/h}$ 匀速行驶，驾驶员发现前方障碍物后的反应时间为 $t_\\text{反} = {t_react}\\text{ s}$（此期间汽车保持原速），踩下刹车后汽车又滑行了制动距离 $s_\\text{制} = {s_brake}\\text{ m}$ 才停下。计入反应距离后，求总停车距离 $s_\\text{总}$（单位：$\\text{m}$）。",
       "final_answer_template": "{s_tot} m",
       "steps": [
         {
