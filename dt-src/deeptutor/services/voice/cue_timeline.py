@@ -838,9 +838,18 @@ async def synthesize_cue_timeline(
 
     rate_limited_halt = False
     batch_degraded_reason: str | None = None
+    _reason_priority = {"provider_error": 1, "timeout": 2, "rate_limited": 3}
+
+    def _record_degraded_reason(reason: str) -> None:
+        nonlocal batch_degraded_reason
+        if (
+            batch_degraded_reason is None
+            or _reason_priority.get(reason, 0) > _reason_priority.get(batch_degraded_reason, 0)
+        ):
+            batch_degraded_reason = reason
 
     async def _run_one(entry: dict[str, Any]) -> None:
-        nonlocal rate_limited_halt, batch_degraded_reason
+        nonlocal rate_limited_halt
         idx = entry["index"]
         cid = entry["cue_id"]
         txt = entry["text"]
@@ -849,6 +858,7 @@ async def synthesize_cue_timeline(
         if rate_limited_halt:
             degraded_flags[idx] = True
             error_codes[idx] = "rate_limited"
+            _record_degraded_reason("rate_limited")
             return
         # Validate before reserving learner cloud quota so blank entries never burn quota.
         clean_cid = sanitize_header_value(cid)
@@ -856,7 +866,7 @@ async def synthesize_cue_timeline(
         if not clean_cid or not clean_txt:
             degraded_flags[idx] = True
             error_codes[idx] = "provider_error"
-            batch_degraded_reason = batch_degraded_reason or "provider_error"
+            _record_degraded_reason("provider_error")
             return
         try:
             if quota_guard is not None:
@@ -877,24 +887,22 @@ async def synthesize_cue_timeline(
             providers[idx] = res.provider
             audio_b64_list[idx] = res.audio_base64
             content_type_list[idx] = res.content_type
-        except BaseException as exc:
-            if isinstance(exc, asyncio.CancelledError):
-                raise
+        except Exception as exc:
             degraded_flags[idx] = True
             if _is_rate_limit_error(exc):
                 rate_limited_halt = True
                 error_codes[idx] = "rate_limited"
-                batch_degraded_reason = batch_degraded_reason or "rate_limited"
+                _record_degraded_reason("rate_limited")
             elif isinstance(exc, (VoiceProviderTimeout, TimeoutError)):
                 error_codes[idx] = "timeout"
-                batch_degraded_reason = batch_degraded_reason or "timeout"
+                _record_degraded_reason("timeout")
             elif isinstance(exc, (VoiceProviderError, ValueError)):
                 error_codes[idx] = "provider_error"
-                batch_degraded_reason = batch_degraded_reason or "provider_error"
+                _record_degraded_reason("provider_error")
             else:
                 logger.warning("Unexpected error synthesizing cue %s: %s", cid, exc)
                 error_codes[idx] = "provider_error"
-                batch_degraded_reason = batch_degraded_reason or "provider_error"
+                _record_degraded_reason("provider_error")
 
     if synthesize_missing:
         # Step 1: Prioritize Cue 0 so playback can start immediately without tail contention.

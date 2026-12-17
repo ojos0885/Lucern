@@ -47,6 +47,13 @@ export function ChapterScrubberBar({
   const { t } = useTranslation();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [prevDisabled, setPrevDisabled] = useState(disabled);
+  if (disabled !== prevDisabled) {
+    setPrevDisabled(disabled);
+    if (disabled && dragging) {
+      setDragging(false);
+    }
+  }
   const draggingRef = useRef(false);
   const pointerActiveRef = useRef(false);
   const activePointerIdRef = useRef<number | null>(null);
@@ -99,6 +106,15 @@ export function ChapterScrubberBar({
       dragCleanupRef.current = null;
     }
   }, []);
+
+  useEffect(() => {
+    if (disabled && draggingRef.current) {
+      stopActiveDragListeners();
+      draggingRef.current = false;
+      pointerActiveRef.current = false;
+      activePointerIdRef.current = null;
+    }
+  }, [disabled, stopActiveDragListeners]);
 
   useEffect(() => {
     return () => {

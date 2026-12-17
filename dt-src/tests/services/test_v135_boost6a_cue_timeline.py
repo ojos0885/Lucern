@@ -716,3 +716,60 @@ async def test_tts_cues_timeline_cue0_429_degrades_intended_tail_consistently(
         (True, "rate_limited", False),
     ]
     assert batch.items[1].timing.actual_duration_ms == 2500
+
+
+@pytest.mark.asyncio
+async def test_concurrent_tail_timeout_and_429_reports_rate_limited_and_propagates_base_exceptions() -> None:
+    """Under max_concurrency > 1, a concurrent timeout finishing before a 429 must still report
+    ``degraded_reason == 'rate_limited'`` deterministically, and BaseException signals must propagate."""
+    synth_calls: list[str] = []
+    cue1_timed_out = asyncio.Event()
+    cue2_rate_limited = asyncio.Event()
+
+    async def mixed_tail_synth(text: str, **_kwargs: Any) -> tuple[bytes, str]:
+        synth_calls.append(text)
+        if text == "cue0":
+            return _make_wav_bytes(2000), "audio/wav"
+        if text == "cue1":
+            cue1_timed_out.set()
+            raise VoiceProviderTimeout()
+        if text == "cue2":
+            await cue1_timed_out.wait()
+            await asyncio.sleep(0.01)
+            cue2_rate_limited.set()
+            raise VoiceProviderHTTPError("Too many requests", status_code=429)
+        if text == "cue3":
+            # Holds semaphore slot until cue2 hits 429 so cue4 is deterministically halted.
+            await cue2_rate_limited.wait()
+            return _make_wav_bytes(1800), "audio/wav"
+        return _make_wav_bytes(1800), "audio/wav"
+
+    cues = [
+        {"cue_id": f"c{i}", "block_id": f"b{i}", "text": f"cue{i}", "start_ms": i * 1500, "end_ms": (i + 1) * 1500}
+        for i in range(5)
+    ]
+    batch = await synthesize_cue_timeline(
+        cues,
+        max_concurrency=2,
+        synthesizer=mixed_tail_synth,
+        provider_resolver=lambda _t: "siliconflow",
+    )
+    assert batch.degraded is True
+    assert batch.degraded_reason == "rate_limited"
+    assert batch.items[0].timing.measured is True
+    assert (batch.items[1].degraded, batch.items[1].error_code) == (True, "timeout")
+    assert (batch.items[2].degraded, batch.items[2].error_code) == (True, "rate_limited")
+    assert batch.items[3].timing.measured is True
+    assert (batch.items[4].degraded, batch.items[4].error_code) == (True, "rate_limited")
+    assert "cue4" not in synth_calls
+
+    # BaseException subclasses (KeyboardInterrupt / CancelledError) must NEVER be swallowed as provider_error.
+    async def keyboard_interrupt_synth(_text: str, **_kwargs: Any) -> tuple[bytes, str]:
+        raise KeyboardInterrupt("stop now")
+
+    with pytest.raises(KeyboardInterrupt):
+        await synthesize_cue_timeline(
+            cues[:1],
+            synthesizer=keyboard_interrupt_synth,
+            provider_resolver=lambda _t: "local_onnx",
+        )

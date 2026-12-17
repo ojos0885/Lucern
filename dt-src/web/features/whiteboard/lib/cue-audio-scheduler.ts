@@ -335,7 +335,7 @@ export function buildScheduledCues(
       spokenText = spokenSentences[idx];
     } else if (!HAS_RAW_LATEX_RE.test(displayText)) {
       spokenText = displayText;
-    } else if (spokenSentences.length > 0) {
+    } else if (spokenSentences.length >= rawCues.length) {
       const startBucket = Math.floor((idx * spokenSentences.length) / rawCues.length);
       const endBucket = Math.max(
         startBucket + 1,
@@ -786,8 +786,12 @@ export class CueAudioScheduler {
       return this.getSnapshot();
     }
     const prevCue = this.getActiveCue();
+    const rawOffset = prevCue ? Math.max(0, this.elapsedMs - prevCue.actualStartMs) : 0;
+    const wasInPauseGap = Boolean(
+      prevCue && prevCue.pauseAfterMs > 0 && rawOffset >= prevCue.actualDurationMs,
+    );
     const localOffset = prevCue
-      ? Math.max(0, Math.min(prevCue.actualDurationMs, this.elapsedMs - prevCue.actualStartMs))
+      ? Math.min(prevCue.actualDurationMs, rawOffset)
       : 0;
     this.paceMode = next;
     const reconciled = reconcileCueTimings(
@@ -801,10 +805,20 @@ export class CueAudioScheduler {
     this.preReconcileDriftMs = reconciled.preReconcileDriftMs;
     const updatedCue = this.getActiveCue();
     if (updatedCue) {
-      this.elapsedMs = Math.min(
-        this.totalDurationMs,
-        updatedCue.actualStartMs + Math.min(updatedCue.actualDurationMs, localOffset),
-      );
+      if (
+        (wasInPauseGap || localOffset >= updatedCue.actualDurationMs) &&
+        updatedCue.pauseAfterMs <= 0 &&
+        updatedCue.index < this.cues.length - 1
+      ) {
+        const nextCue = this.cues[updatedCue.index + 1];
+        this.currentCueIndex = nextCue.index;
+        this.elapsedMs = nextCue.actualStartMs;
+      } else {
+        this.elapsedMs = Math.min(
+          this.totalDurationMs,
+          updatedCue.actualStartMs + Math.min(updatedCue.actualDurationMs, localOffset),
+        );
+      }
     }
     return this.emit();
   }
@@ -1141,18 +1155,30 @@ export class CueAudioScheduler {
     this.emit();
 
     const run = async (): Promise<LoadedCueOutcome> => {
-      const res = await this.fetcher(
-        {
-          cueId: cue.cueId,
-          blockId: cue.blockId,
-          text: cue.spokenText,
-          language: this.language,
-          paceMode: this.paceMode,
-          index,
-          useLegacyTtsEndpoint: this.useLegacyTtsEndpoint,
-        },
-        ac.signal,
-      );
+      let res: CueFetchResult;
+      try {
+        res = await this.fetcher(
+          {
+            cueId: cue.cueId,
+            blockId: cue.blockId,
+            text: cue.spokenText,
+            language: this.language,
+            paceMode: this.paceMode,
+            index,
+            useLegacyTtsEndpoint: this.useLegacyTtsEndpoint,
+          },
+          ac.signal,
+        );
+      } catch (err) {
+        const aborted = err instanceof Error && err.name === "AbortError";
+        res = {
+          ok: false,
+          aborted,
+          status: 0,
+          detail: !aborted && err instanceof Error ? err.message : "",
+          retryableFallback: !aborted,
+        };
+      }
 
       if (gen !== this.generation) {
         return {
@@ -1167,13 +1193,16 @@ export class CueAudioScheduler {
       if (!res.ok) {
         if (!res.aborted) {
           this.degraded = true;
-          this.degradedReason =
+          const nextReason: CueDegradedReason =
             res.status === 429
               ? "rate_limited"
               : res.retryableFallback
                 ? "timeout"
                 : "provider_error";
-          this.degradedDetail = res.detail;
+          if (this.degradedReason !== "rate_limited" || nextReason === "rate_limited") {
+            this.degradedReason = nextReason;
+            this.degradedDetail = res.detail;
+          }
           this.updateCueFields(index, {
             status: res.retryableFallback ? "degraded" : "error",
           });
@@ -1232,6 +1261,11 @@ export class CueAudioScheduler {
       });
       if (options?.priority) {
         this.synthesizing = false;
+        if (this.degraded && this.degradedReason !== "rate_limited") {
+          this.degraded = false;
+          this.degradedReason = null;
+          this.degradedDetail = "";
+        }
       }
       if (measuredDurationMs && measuredDurationMs > 0) {
         this.reportMeasuredDuration(cue.cueId, measuredDurationMs, durationSource);
