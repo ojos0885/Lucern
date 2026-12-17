@@ -34,6 +34,7 @@ import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, resolveDesktopUserRoot, targetId } from './platform.mjs';
+import { isStorePackage, resolveUpdateCapabilities } from './store-channel.mjs';
 import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
 import { attachCloseChoices } from './window-lifecycle.mjs';
 import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from './theme-palettes.mjs';
@@ -53,10 +54,18 @@ import {
 } from './window-bounds.mjs';
 
 const learningEdition = process.platform === 'win32' && app.isPackaged && existsSync(path.join(process.resourcesPath, 'learning-edition.json'));
+const storePackage = isStorePackage({
+  platform: process.platform,
+  isPackaged: app.isPackaged,
+  resourcesPath: process.resourcesPath,
+  windowsStore: Boolean(process.windowsStore),
+  env: process.env,
+  exists: existsSync,
+});
 const isolated = process.env.OPEN_DEEPTUTOR_ISOLATED === '1';
 if (isolated && !process.env.OPEN_DEEPTUTOR_TEST_HOME) throw new Error('Isolated installation requires its own data directory');
 app.setName('Lucern');
-if (WINDOWS) {
+if (WINDOWS && !storePackage) {
   const baseId = learningEdition ? 'org.deeptutor.learning' : 'org.deeptutor.open-desktop';
   const suffix = isolated ? `.test.${createHash('sha256').update(path.resolve(process.env.OPEN_DEEPTUTOR_TEST_HOME).toLowerCase()).digest('hex').slice(0, 16)}` : '';
   app.setAppUserModelId(baseId + suffix);
@@ -564,7 +573,7 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
     signal?.throwIfAborted();
     if (generation !== launchGeneration || quitting) throw new Error('Desktop launch superseded');
   };
-  lastLaunchOptions = launchOptions || {};
+  lastLaunchOptions = { ...(launchOptions || {}), ...(storePackage ? { storeManaged: true } : {}) };
   const config = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
   await abortable(appReadyPromise, signal);
   check();
@@ -1060,7 +1069,7 @@ async function boot(confirmedManifest) {
 }
 
 async function installUpdate() {
-  if (busy || quitting || restartReserved || !active) return;
+  if (storePackage || busy || quitting || restartReserved || !active) return;
   const choice = await dialog.showOpenDialog(window, { title: t('updateTitle'), properties: ['openFile'], filters: [{ name: t('updateFilter'), extensions: ['json'] }] });
   if (choice.canceled) return;
   const confirmation = await dialog.showMessageBox(window, {
@@ -1152,7 +1161,7 @@ function buildMenu() {
         const choice = await dialog.showMessageBox(window, { message: t('restartConfirm'), buttons: [t('cancel'), t('restart')], defaultId: 0, cancelId: 0 });
         if (choice.response === 1) void boot();
       } },
-      { label: t('installUpdate'), click: () => void installUpdate() }, { type: 'separator' },
+      ...(storePackage ? [] : [{ label: t('installUpdate'), click: () => void installUpdate() }]), { type: 'separator' },
       { label: t('openData'), click: () => void shell.openPath(runtimeHome) },
       { label: t('openLogs'), click: () => void shell.openPath(path.dirname(logPath)) },
     ] },
@@ -1173,7 +1182,7 @@ if (singleInstanceAction === 'exit-immediately') {
 } else if (singleInstanceAction === 'delegate-to-primary') {
   app.quit();
 } else {
-  registerLucernProtocolClient(app);
+  if (!storePackage) registerLucernProtocolClient(app);
   setupHandoff = createSetupHandoffBridge({
     registerSecret: registerLogSecret,
     getTargetWebContents: () => view?.webContents,
@@ -1568,20 +1577,18 @@ if (singleInstanceAction === 'exit-immediately') {
   });
   ipcMain.handle('desktop:update-capabilities', async event => {
     pathPicker.assertTrustedContent(event);
-    return {
-      mode: 'bundled',
+    return resolveUpdateCapabilities({
       platform: process.platform,
       arch: process.arch,
       shellVersion: app.getVersion(),
       coreVersion: coreVersion(),
-      runtimeHotSwitch: true,
-      silentInstaller: WINDOWS,
-      canDiscardUpdate: true,
       lastUpdate: updateOutcome(await readJSON(transactionFile)),
-    };
+      storeManaged: storePackage,
+    });
   });
   ipcMain.handle('desktop:stage-runtime-update', async (event, input) => {
     pathPicker.assertTrustedContent(event);
+    if (storePackage) return { ok: false, code: 'store_managed' };
     if (quitting || busy || restartReserved) return { ok: false, code: 'report_failed' };
     try {
       const manifestPath = resolveTrustedUpdateDownloadPath(input?.manifestPath);
@@ -1599,6 +1606,7 @@ if (singleInstanceAction === 'exit-immediately') {
   });
   ipcMain.handle('desktop:restart-for-update', async (event, input) => {
     pathPicker.assertTrustedContent(event);
+    if (storePackage) throw new Error('Updates are managed by Microsoft Store.');
     return withRuntimeLease(userRoot, async () => {
       if (busy || quitting || restartReserved) throw new Error('Desktop maintenance is busy.');
       if (input?.mode === 'installer' && !WINDOWS) throw new Error('Windows installer required.');

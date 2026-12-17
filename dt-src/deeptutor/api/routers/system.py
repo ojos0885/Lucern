@@ -242,6 +242,12 @@ def _stored_job(store: UpdateJobStore | None = None) -> UpdateJob | None:
         return None
 
 
+def _is_store_managed() -> bool:
+    getenv = getattr(os, "getenv", None)
+    raw = getenv("LUCERN_STORE_MANAGED", "") if callable(getenv) else ""
+    return str(raw).strip().lower() in {"1", "true", "yes"}
+
+
 def _update_payload(
     *,
     result: VersionCheckResult | None,
@@ -293,8 +299,8 @@ def _update_payload(
         "is_admin": get_current_user().is_admin,
         "job": _job_payload(_stored_job(store)),
         "desktop_update": get_desktop_installer_updater().state().to_dict(),
-        "desktop_installer_supported": os.name == "nt",
-        "desktop_runtime_supported": sys.platform in {"win32", "darwin"},
+        "desktop_installer_supported": os.name == "nt" and not _is_store_managed(),
+        "desktop_runtime_supported": sys.platform in {"win32", "darwin"} and not _is_store_managed(),
     }
 
 
@@ -395,6 +401,11 @@ def get_desktop_update_status() -> dict[str, Any]:
 )
 async def apply_desktop_update(request: DesktopUpdateApplyRequest) -> dict[str, Any]:
     """Download & stage the signed runtime bundle (Plan 2) or silent installer fallback (Plan 1)."""
+    if _is_store_managed():
+        raise HTTPException(
+            status_code=403,
+            detail="Updates for this Microsoft Store installation are managed automatically by Microsoft Store.",
+        )
     if sys.platform not in {"win32", "darwin"}:
         raise HTTPException(
             status_code=409,
@@ -478,6 +489,11 @@ async def complete_desktop_runtime_stage(request: DesktopRuntimeStageRequest) ->
 )
 async def restart_desktop_for_update(request: DesktopUpdateRestartRequest) -> dict[str, Any]:
     """Mark restarting (when handled via Electron IPC) or launch staged silent /S /AUTOSTART fallback."""
+    if _is_store_managed():
+        raise HTTPException(
+            status_code=403,
+            detail="Updates for this Microsoft Store installation are managed automatically by Microsoft Store.",
+        )
     try:
         state = await get_desktop_installer_updater().launch_staged_update(
             operation_id=request.operation_id,
