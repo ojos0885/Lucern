@@ -101,6 +101,8 @@ function normalizeAnswerToken(raw: string): string {
   return raw
     .trim()
     .replace(/^\$+|\$+$/g, "")
+    .replace(/\u2212/g, "-")
+    .replace(/＝/g, "=")
     .replace(/\s+/g, "")
     .toLowerCase();
 }
@@ -139,7 +141,9 @@ export function LectureQuickCheckOverlay({
 }: LectureQuickCheckOverlayProps) {
   const { t, i18n } = useTranslation();
   const isEn = (i18n.language || "zh").toLowerCase().startsWith("en");
-  const totalSeconds = Math.max(1, Math.round(countdownSeconds));
+  const totalSeconds = Number.isFinite(countdownSeconds)
+    ? Math.max(1, Math.round(countdownSeconds))
+    : 10;
   const inputId = useId();
   const variantInputId = useId();
 
@@ -151,6 +155,9 @@ export function LectureQuickCheckOverlay({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<QuickCheckSubmitFeedback | null>(null);
   const elapsedFiredRef = useRef(false);
+  const submitSeqRef = useRef(0);
+  const closureSeqRef = useRef(0);
+  const variantSeqRef = useRef(0);
   const onElapsedRef = useRef(onCountdownElapsed);
   onElapsedRef.current = onCountdownElapsed;
 
@@ -171,18 +178,22 @@ export function LectureQuickCheckOverlay({
 
   const closureSourceKey = `${closureSource?.deck_id ?? ""}|${closureSource?.frame_id ?? ""}|${closureSource?.question_id ?? ""}|${closureSource?.question ?? ""}`;
 
-  // Reset countdown when a new QuickCheck mounts
+  // Reset countdown and invalidate any in-flight QuickCheck request when a new QuickCheck mounts
   useEffect(() => {
+    submitSeqRef.current += 1;
     setRemainingSeconds(totalSeconds);
     setPaused(false);
     setAnswerDraft("");
+    setSubmitting(false);
     setSubmitError(null);
     setFeedback(null);
     elapsedFiredRef.current = false;
   }, [quickCheck?.check_id, totalSeconds, mode]);
 
-  // Reset end-card closure state when moving to a different lecture source question
+  // Reset end-card closure state and invalidate stale requests when moving to a different source question
   useEffect(() => {
+    closureSeqRef.current += 1;
+    variantSeqRef.current += 1;
     setClosureLoading(false);
     setClosureError(null);
     setClosureResult(null);
@@ -228,11 +239,13 @@ export function LectureQuickCheckOverlay({
   const handleQuickCheckSubmit = async (rawValue: string) => {
     const cleaned = rawValue.trim();
     if (!cleaned || submitting) return;
+    const seq = ++submitSeqRef.current;
     setSubmitting(true);
     setSubmitError(null);
     try {
       if (onSubmitAnswer) {
         const res = await onSubmitAnswer(cleaned);
+        if (seq !== submitSeqRef.current) return;
         setFeedback(res);
       } else {
         const correct = evaluateLocalAnswer(
@@ -254,9 +267,11 @@ export function LectureQuickCheckOverlay({
                     ? "Review this inflection point"
                     : "再看一眼关键拐点",
                 }));
+        if (seq !== submitSeqRef.current) return;
         setFeedback({ correct, explanation, verificationSummary });
       }
     } catch (err) {
+      if (seq !== submitSeqRef.current) return;
       setSubmitError(
         err instanceof Error
           ? err.message
@@ -267,7 +282,9 @@ export function LectureQuickCheckOverlay({
             }),
       );
     } finally {
-      setSubmitting(false);
+      if (seq === submitSeqRef.current) {
+        setSubmitting(false);
+      }
     }
   };
 
@@ -284,18 +301,26 @@ export function LectureQuickCheckOverlay({
 
   const handleCollectClosure = async () => {
     if (closureLoading || !effectiveClosureQuestion) return;
-    const src: LectureClosureSource = closureSource ?? {
-      question: effectiveClosureQuestion,
-      correct_answer: quickCheck?.expected_answer_canonical || "",
-      subject_id: subjectId,
-      knowledge_point_id: quickCheck?.kc_id || "",
-      frame_id: quickCheck?.anchor_frame_id || "",
-    };
+    const src: LectureClosureSource = closureSource
+      ? {
+          ...closureSource,
+          subject_id: closureSource.subject_id ?? subjectId,
+        }
+      : {
+          question: effectiveClosureQuestion,
+          correct_answer: quickCheck?.expected_answer_canonical || "",
+          subject_id: subjectId,
+          knowledge_point_id: quickCheck?.kc_id || "",
+          frame_id: quickCheck?.anchor_frame_id || "",
+        };
+    const seq = ++closureSeqRef.current;
+    variantSeqRef.current += 1;
     setClosureLoading(true);
     setClosureError(null);
     try {
       if (onCollectAndGenerate) {
         const res = await onCollectAndGenerate(src);
+        if (seq !== closureSeqRef.current) return;
         setClosureResult(res);
       } else {
         const response = await fetch("/api/whiteboard/lecture-closure", {
@@ -307,9 +332,17 @@ export function LectureQuickCheckOverlay({
           }),
         });
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+          let reason = `HTTP ${response.status}`;
+          try {
+            const errBody = (await response.json()) as { detail?: string };
+            if (errBody?.detail) reason = errBody.detail;
+          } catch {
+            // keep HTTP status reason
+          }
+          throw new Error(reason);
         }
         const data = (await response.json()) as LectureClosureResult;
+        if (seq !== closureSeqRef.current) return;
         setClosureResult(data);
       }
       setVariantDraft("");
@@ -317,9 +350,12 @@ export function LectureQuickCheckOverlay({
       setVariantError(null);
       setShowVariantHint(false);
     } catch (err) {
+      if (seq !== closureSeqRef.current) return;
       setClosureError(err instanceof Error ? err.message : "Request failed");
     } finally {
-      setClosureLoading(false);
+      if (seq === closureSeqRef.current) {
+        setClosureLoading(false);
+      }
     }
   };
 
@@ -327,11 +363,13 @@ export function LectureQuickCheckOverlay({
     const cleaned = rawValue.trim();
     const variant = closureResult?.isomorphic_variant;
     if (!cleaned || !variant || variantSubmitting) return;
+    const seq = ++variantSeqRef.current;
     setVariantSubmitting(true);
     setVariantError(null);
     try {
       if (onGradeVariant) {
         const graded = await onGradeVariant(variant, cleaned);
+        if (seq !== variantSeqRef.current) return;
         setVariantGraded({
           correct: graded.correct,
           explanation: graded.explanation ?? variant.explanation ?? "",
@@ -344,11 +382,13 @@ export function LectureQuickCheckOverlay({
         variant.accepted_variants ?? [],
         variant.options,
       );
+      if (seq !== variantSeqRef.current) return;
       setVariantGraded({
         correct,
         explanation: variant.explanation ?? "",
       });
     } catch (err) {
+      if (seq !== variantSeqRef.current) return;
       setVariantError(
         err instanceof Error
           ? err.message
@@ -359,7 +399,9 @@ export function LectureQuickCheckOverlay({
             }),
       );
     } finally {
-      setVariantSubmitting(false);
+      if (seq === variantSeqRef.current) {
+        setVariantSubmitting(false);
+      }
     }
   };
 

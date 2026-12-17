@@ -862,4 +862,191 @@ async def test_curve_even_poles_corner_extrema_and_derivative_pole_propagation()
             )
 
 
+@pytest.mark.asyncio
+async def test_curve_blocks_var_denom_tan_log_exponent_bombs_and_handles_high_deg_poly_and_near_120_ast() -> None:
+    import ast as _ast
+
+    from deeptutor.core.pure_math_sandbox import inspect_pure_math_python
+    from deeptutor.services.lab.numeric_curve_plotter import (
+        _build_worker_script,
+        _parse_curve_inputs,
+    )
+
+    # 1) Variable-cancellation & unbounded-call exponent bombs must fail closed with 400 (never 200 or 408)
+    client = TestClient(_build_test_app())
+    for bomb in (
+        "10**(1 / (x - x + 0.0001))",
+        "2**(10 / (x - x + 0.0001))",
+        "(x + 1)**(1 / (x - x + 0.0001))",
+        "(x + 1)**(10 / (x - x + 0.001))",
+        "2**(tan(1.5707963 + x - x))",
+        "2**(-5 * log(0.000001 * (x - x + 1)))",
+        "10**(1 / abs(x - x + 0.0001))",
+    ):
+        with pytest.raises(NumericCurveError) as exc_info:
+            await plot_numeric_curves_async([bomb], x_range=[-2.0, 2.0])
+        assert exc_info.value.status_code == 400, f"Expected 400 for {bomb!r}"
+        resp = client.post(
+            "/api/lab/numeric-curve",
+            json={"expressions": [bomb], "x_range": [-2.0, 2.0]},
+        )
+        assert resp.status_code == 400, f"HTTP endpoint failed to block {bomb!r}"
+
+    # 2) High-degree polynomials (>16) fall back cleanly to numeric roots/extrema without Poly expansion timeout
+    hi_poly = await plot_numeric_curves_async(["x**17 - x"], x_range=[-2.0, 2.0], sample_count=180)
+    assert hi_poly["verification_meta"]["elapsed_ms"] < 2000
+    hi_lm = hi_poly["verification_meta"]["exact_landmarks"]
+    for tz in (-1.0, 0.0, 1.0):
+        assert _nearest_err([z["x"] for z in hi_lm["zeros"]], tz) < 1e-6
+    truth_c = (1.0 / 17.0) ** (1.0 / 16.0)
+    assert _nearest_err([e["x"] for e in hi_lm["extrema"]], -truth_c) < 1e-6
+    assert _nearest_err([e["x"] for e in hi_lm["extrema"]], truth_c) < 1e-6
+
+    poly_prod = await plot_numeric_curves_async(
+        ["(x + 1)**25 * (x + 2)**25 * (x + 3)**25"],
+        x_range=[-4.0, 0.0],
+        sample_count=140,
+    )
+    assert poly_prod["verification_meta"]["elapsed_ms"] < 2000
+
+    # 3) Single valid 115-node expression (near MAX_EXPR_AST_NODES=120) with derivative stays <= 1500 worker AST nodes
+    big_expr = (
+        "sin(x)+cos(x)+tan(x/4)+exp(-x**2)+sqrt(abs(x)+1)+log(abs(x)+2)+"
+        "atan(x)+tanh(x)+sinh(x/3)+cosh(x/3)+abs(x-1)+floor(x/2)"
+    )
+    assert 110 <= sum(1 for _ in _ast.walk(_ast.parse(big_expr, mode="eval"))) <= 120
+    parsed = _parse_curve_inputs([big_expr], x_range=(-3.0, 3.0), include_derivatives=True)
+    script = _build_worker_script(parsed, x_range=(-3.0, 3.0), sample_count=180, shade=None)
+    assert inspect_pure_math_python(script).is_pure_math
+    big_res = await plot_numeric_curves_async(
+        [big_expr], x_range=[-3.0, 3.0], sample_count=180, include_derivatives=True
+    )
+    assert big_res["verification_meta"]["elapsed_ms"] < 2000
+    assert len(big_res["curves"]) >= 2
+
+
+@pytest.mark.asyncio
+async def test_curve_boundary_poles_adaptive_simpson_shifted_corner_and_router_object_deriv() -> None:
+    # 1) Boundary poles at x_range endpoints
+    csc2_edge = await plot_numeric_curves_async(["1/sin(x)**2"], x_range=[0.0, 4.0], sample_count=180)
+    csc2_poles = [s["x"] for s in csc2_edge["verification_meta"]["exact_landmarks"]["singularities"] if s["kind"] == "pole"]
+    assert _nearest_err(csc2_poles, 0.0) < 1e-6
+    assert _nearest_err(csc2_poles, math.pi) < 1e-6
+
+    tan_edge = await plot_numeric_curves_async(["tan(x)"], x_range=[-math.pi / 2, math.pi / 2], sample_count=180)
+    tan_poles = [s["x"] for s in tan_edge["verification_meta"]["exact_landmarks"]["singularities"] if s["kind"] == "pole"]
+    assert _nearest_err(tan_poles, -math.pi / 2) < 1e-6
+    assert _nearest_err(tan_poles, math.pi / 2) < 1e-6
+
+    # 2) Scale/shift-invariant asymmetric corner minimum
+    tiny_corner = await plot_numeric_curves_async(
+        ["0.001*abs(x - 1.2345) + 0.0009*x + 100"], x_range=[-2.0, 4.0], sample_count=180
+    )
+    tc_ext = tiny_corner["verification_meta"]["exact_landmarks"]["extrema"]
+    assert any(e["kind"] == "local_min" and abs(e["x"] - 1.2345) < 1e-6 for e in tc_ext)
+
+    # 3) Adaptive Simpson quadrature achieves <1e-6 accuracy across corners and fast oscillations
+    x = sp.Symbol("x", real=True)
+    corner_int = await plot_numeric_curves_async(
+        ["abs(x - 1.2345)"], x_range=[-2.0, 4.0], shaded_area=[0.0, 3.0], sample_count=180
+    )
+    truth_abs = float(sp.integrate(sp.Abs(x - sp.Rational("1.2345")), (x, 0, 3)).evalf(15))
+    assert abs(corner_int["verification_meta"]["exact_landmarks"]["integral"]["value"] - truth_abs) < 1e-6
+
+    osc_int = await plot_numeric_curves_async(
+        ["sin(10*x)"], x_range=[0.0, 10.0], shaded_area=[0.0, 10.0], sample_count=180
+    )
+    truth_osc = float(sp.integrate(sp.sin(10 * x), (x, 0, 10)).evalf(15))
+    assert abs(osc_int["verification_meta"]["exact_landmarks"]["integral"]["value"] - truth_osc) < 1e-6
+
+    # 4) Mixed explicit + parametric expands x_range & retains parametric annotations; parametric-only omits bowtie shade
+    mix_res = await plot_numeric_curves_async(
+        [
+            {"id": "e1", "expr": "x"},
+            {"id": "p1", "kind": "parametric", "x_expr": "3*cos(t)+2", "y_expr": "3*sin(t)", "t_range": [0.0, 2 * math.pi]},
+        ],
+        x_range=[-1.0, 1.0],
+        sample_count=140,
+    )
+    assert mix_res["x_range"][1] >= 5.0
+    assert any(abs(a["x"] - 2.0) < 1e-4 and abs(a["y"] - 3.0) < 1e-4 for a in mix_res["annotations"])
+
+    param_shade = await plot_numeric_curves_async(
+        [{"id": "p1", "kind": "parametric", "x_expr": "cos(t)", "y_expr": "sin(t)", "t_range": [0.0, 2 * math.pi]}],
+        x_range=[-2.0, 2.0],
+        shaded_area=[-0.5, 0.5],
+        sample_count=140,
+    )
+    assert param_shade["shaded_area"] is None
+
+    # 5) Router object-form curve specs inherit top-level include_derivatives=True
+    client = TestClient(_build_test_app())
+    r_obj = client.post(
+        "/api/lab/numeric-curve",
+        json={
+            "expressions": [{"id": "f", "expr": "x**3 - 3*x"}],
+            "x_range": [-3.0, 3.0],
+            "include_derivatives": True,
+        },
+    )
+    assert r_obj.status_code == 200
+    assert [c["id"] for c in r_obj.json()["curves"]] == ["f", "f_deriv"]
+
+
+@pytest.mark.asyncio
+async def test_lecture_closure_guards_quadratics_english_max_prob_fractions_and_units(tmp_path: Path) -> None:
+    from deeptutor.services.practice.lecture_closure import (
+        _build_subject_template_variant,
+        _try_sympy_linear_perturbation,
+    )
+
+    # 1) Quadratic equation must NEVER be misclassified as linear
+    store = SQLiteSessionStore(db_path=tmp_path / "quad_guard.db")
+    q_res = await collect_lecture_wrong_question_and_variant(
+        question="解一元二次方程 x^2 - 5x + 6 = 0",
+        correct_answer="x = 2, 3",
+        subject_id="j_math",
+        store=store,
+    )
+    assert "一元一次方程" not in q_res["isomorphic_variant"]["question"]
+    assert q_res["isomorphic_variant"]["generator_mode"] == "deterministic_subject_template"
+
+    # 2) English "Determine the local maximum" must not match "min" inside "determine"
+    en_max = _try_sympy_linear_perturbation(
+        "Determine the local maximum of f(x) = x^3 - 3x",
+        "x = -1",
+        subject_id="u_calc",
+        seed_key="en_max_1",
+        language="en",
+    )
+    assert en_max is not None
+    assert "local maximum" in en_max["question"]
+    assert en_max["expected_answer"].startswith("x = -")
+
+    # 3) Mentioning both max and min asks for stationary points
+    both_ext = _try_sympy_linear_perturbation(
+        "求函数 f(x) = x^3 - 3x 的极大值点与极小值点",
+        "x = ±1",
+        subject_id="u_calc",
+        seed_key="both_1",
+        language="zh",
+    )
+    assert both_ext is not None
+    assert "驻点" in both_ext["question"]
+
+    # 4) u_prob template produces only irreducible fractions (no "4/2", "6/2", "4/4", "6/4")
+    for i in range(40):
+        v = _build_subject_template_variant("u_prob", seed_key=f"prob_irred_{i}", language="zh")
+        for opt_val in v["options"].values():
+            if "/" in opt_val:
+                num, den = (int(p) for p in opt_val.split("/", 1))
+                assert math.gcd(num, den) == 1, f"Unreduced fraction {opt_val!r} in u_prob options"
+
+    # 5) StemVerifyResult with value already ending in unit must not duplicate unit
+    sr = StemVerifyResult(passed=True, tier="stem_physics", details={"expected": "12 N", "unit": "N"})
+    summary = build_ten_subject_verification_summary("h_phys", stem_result=sr)
+    assert summary["verified_quantities"] == [{"label": "expected", "value": "12 N", "unit": "", "exact": "12 N"}]
+
+
+
 

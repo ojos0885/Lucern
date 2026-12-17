@@ -118,6 +118,8 @@ class CompiledExpr:
     used_num_helpers: frozenset[str]
     has_var_div: bool = False
     is_pure_poly: bool = False
+    poly_ok: bool = False
+    denom_poly_ok: bool = False
 
 
 @dataclass(frozen=True)
@@ -235,12 +237,39 @@ def _max_pow_degree(node: ast.AST, var_name: str = "x") -> float:
     return 1.0
 
 
+def _max_poly_degree(node: ast.AST, var_name: str = "x") -> float:
+    """Upper bound on polynomial degree in *var_name* (0 for constants, inf if non-poly)."""
+    if not _contains_var(node, var_name):
+        return 0.0
+    if isinstance(node, ast.Name):
+        return 1.0 if node.id == var_name else 0.0
+    if isinstance(node, ast.UnaryOp):
+        return _max_poly_degree(node.operand, var_name)
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, (ast.Add, ast.Sub)):
+            return max(_max_poly_degree(node.left, var_name), _max_poly_degree(node.right, var_name))
+        if isinstance(node.op, ast.Mult):
+            return _max_poly_degree(node.left, var_name) + _max_poly_degree(node.right, var_name)
+        if isinstance(node.op, ast.Div):
+            if not _contains_var(node.right, var_name):
+                return _max_poly_degree(node.left, var_name)
+            return float("inf")
+        if isinstance(node.op, ast.Pow):
+            if _contains_var(node.right, var_name):
+                return float("inf")
+            exp_c = _eval_compiled_ast(node.right, var_name, 0.0)
+            if not math.isfinite(exp_c) or exp_c < 0.0:
+                return float("inf")
+            return _max_poly_degree(node.left, var_name) * exp_c
+    return float("inf")
+
+
 def _contains_var(node: ast.AST, var_name: str) -> bool:
     return any(isinstance(n, ast.Name) and n.id == var_name for n in ast.walk(node))
 
 
 def _max_abs_exponent_bound(node: ast.AST, var_name: str) -> float:
-    """Upper-bound magnitude of a validated exponent AST assuming |var| <= 1."""
+    """Upper-bound magnitude of a validated exponent AST assuming |var| <= 1 (fail-closed on unbounded ops)."""
     if not _contains_var(node, var_name):
         val = _eval_compiled_ast(node, var_name, 0.0)
         return abs(val) if math.isfinite(val) else float("inf")
@@ -261,7 +290,8 @@ def _max_abs_exponent_bound(node: ast.AST, var_name: str) -> float:
                 if not math.isfinite(rv) or abs(rv) < 1e-12:
                     return float("inf")
                 return lb / abs(rv)
-            return lb
+            # Variable denominator inside an exponent can vanish (e.g. 1/(x - x + 1e-4)), fail closed.
+            return float("inf")
         return float("inf")
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
         fn = node.func.id
@@ -280,9 +310,8 @@ def _max_abs_exponent_bound(node: ast.AST, var_name: str) -> float:
             return arg_b
         if fn in ("floor", "ceiling", "ceil"):
             return arg_b + 1.0
-        if fn in ("log", "ln"):
-            return max(1.0, math.log(max(1.0, arg_b)) + 1.0)
-        return max(1.0, arg_b)
+        # tan/log/ln with variable argument are unbounded near poles or 0+, fail closed.
+        return float("inf")
     return float("inf")
 
 
@@ -301,7 +330,7 @@ def _iter_expr_subtrees(node: ast.AST) -> list[ast.AST]:
 
 
 def _validate_exponent_subexpr(node: ast.AST, var_name: str) -> None:
-    """Fail closed if any constant subexpression or compound bound in an exponent exceeds MAX_EXPONENT_LITERAL."""
+    """Fail closed if any constant subexpression, probe sample, or compound bound in an exponent exceeds MAX_EXPONENT_LITERAL."""
     for sub in _iter_expr_subtrees(node):
         if isinstance(sub, (ast.Constant, ast.Name, ast.UnaryOp, ast.BinOp, ast.Call)) and not _contains_var(
             sub, var_name
@@ -320,6 +349,14 @@ def _validate_exponent_subexpr(node: ast.AST, var_name: str) -> None:
             status_code=400,
             code="exponent_too_large",
         )
+    for probe_x in (0.0, -1.0, 1.0, -0.5, 0.5):
+        pv = _eval_compiled_ast(node, var_name, probe_x)
+        if math.isfinite(pv) and abs(pv) > MAX_EXPONENT_LITERAL:
+            raise NumericCurveError(
+                f"Exponent magnitude exceeds safe plotting bound (|exp| <= {MAX_EXPONENT_LITERAL}).",
+                status_code=400,
+                code="exponent_too_large",
+            )
 
 
 def _eval_compiled_ast(node: ast.AST, var_name: str, val: float) -> float:
@@ -473,6 +510,68 @@ def _host_golden_min(fn: Any, a: float, b: float, n: int = 64) -> float:
     return 0.5 * (a + b)
 
 
+def _host_adaptive_simpson(
+    fn: Any,
+    a: float,
+    b: float,
+    *,
+    tol: float = 1e-10,
+    max_depth: int = 12,
+    max_evals: int = 4000,
+) -> float:
+    """Pure-stdlib adaptive Simpson quadrature on [a, b] (<1e-10 accuracy on smooth panels)."""
+    if abs(b - a) < 1e-15:
+        return 0.0
+    evals = [0]
+
+    def _f(v: float) -> float:
+        evals[0] += 1
+        return float(fn(v))
+
+    fa = _f(a)
+    fb = _f(b)
+    m = 0.5 * (a + b)
+    fm = _f(m)
+    if not (math.isfinite(fa) and math.isfinite(fb) and math.isfinite(fm)):
+        return float("nan")
+    whole = (b - a) * (fa + 4.0 * fm + fb) / 6.0
+
+    def _rec(
+        lo: float,
+        hi: float,
+        flo: float,
+        fhi: float,
+        mid: float,
+        fmid: float,
+        s_whole: float,
+        eps: float,
+        depth: int,
+    ) -> float:
+        if evals[0] >= max_evals:
+            return s_whole
+        lm = 0.5 * (lo + mid)
+        rm = 0.5 * (mid + hi)
+        flm = _f(lm)
+        frm = _f(rm)
+        if not (math.isfinite(flm) and math.isfinite(frm)):
+            return float("nan")
+        h = hi - lo
+        s_left = (h / 12.0) * (flo + 4.0 * flm + fmid)
+        s_right = (h / 12.0) * (fmid + 4.0 * frm + fhi)
+        s2 = s_left + s_right
+        if depth <= 0 or abs(s2 - s_whole) <= 15.0 * eps:
+            return s2 + (s2 - s_whole) / 15.0
+        lv = _rec(lo, mid, flo, fmid, lm, flm, s_left, eps * 0.5, depth - 1)
+        if not math.isfinite(lv):
+            return float("nan")
+        rv = _rec(mid, hi, fmid, fhi, rm, frm, s_right, eps * 0.5, depth - 1)
+        if not math.isfinite(rv):
+            return float("nan")
+        return lv + rv
+
+    return _rec(a, b, fa, fb, m, fm, whole, tol, max_depth)
+
+
 def validate_and_compile_expression(raw: str, *, var_name: str = "x") -> CompiledExpr:
     """Validate a single pure-math expression and emit `(sympy_code, safe_num_code)`."""
     normalized = _normalize_math_expression(raw)
@@ -497,9 +596,11 @@ def validate_and_compile_expression(raw: str, *, var_name: str = "x") -> Compile
     used_helpers: set[str] = set()
     has_var_div = False
     is_pure_poly = True
+    denom_poly_ok = True
+    denom_deg_sum = 0.0
 
     def _compile(node: ast.AST) -> tuple[str, str]:
-        nonlocal has_var_div, is_pure_poly
+        nonlocal has_var_div, is_pure_poly, denom_poly_ok, denom_deg_sum
         if isinstance(node, ast.Expression):
             return _compile(node.body)
 
@@ -590,6 +691,11 @@ def validate_and_compile_expression(raw: str, *, var_name: str = "x") -> Compile
                     return f"({ls} / {rs})", f"({ln} / {rn})"
                 has_var_div = True
                 is_pure_poly = False
+                den_deg = _max_poly_degree(node.right, var_name)
+                if math.isfinite(den_deg):
+                    denom_deg_sum += den_deg
+                else:
+                    denom_poly_ok = False
                 used_helpers.add("_div")
                 return f"({ls} / {rs})", f"_div({ln}, {rn})"
             # ast.Pow: validate all constant subexpressions and compound exponent bounds after whitelist compilation
@@ -628,6 +734,14 @@ def validate_and_compile_expression(raw: str, *, var_name: str = "x") -> Compile
                 is_pure_poly = False
             if _contains_var(node.left, var_name) and (exp_const is None or exp_const < 0.0):
                 has_var_div = True
+                if exp_const is not None and exp_const < 0.0 and abs(exp_const - round(exp_const)) < 1e-12:
+                    base_d = _max_poly_degree(node.left, var_name)
+                    if math.isfinite(base_d):
+                        denom_deg_sum += base_d * abs(exp_const)
+                    else:
+                        denom_poly_ok = False
+                else:
+                    denom_poly_ok = False
             if (
                 isinstance(node.left, (ast.Name, ast.Constant))
                 and isinstance(node.right, ast.Constant)
@@ -683,6 +797,9 @@ def validate_and_compile_expression(raw: str, *, var_name: str = "x") -> Compile
         )
 
     sp_code, num_code = _compile(tree)
+    poly_deg = _max_poly_degree(tree.body, var_name) if is_pure_poly else float("inf")
+    poly_ok = bool(is_pure_poly and math.isfinite(poly_deg) and poly_deg <= 16.0)
+    resolved_denom_poly_ok = bool(has_var_div and denom_poly_ok and denom_deg_sum <= 16.0)
     return CompiledExpr(
         sympy_code=sp_code,
         num_code=num_code,
@@ -692,6 +809,8 @@ def validate_and_compile_expression(raw: str, *, var_name: str = "x") -> Compile
         used_num_helpers=frozenset(used_helpers),
         has_var_div=has_var_div,
         is_pure_poly=is_pure_poly,
+        poly_ok=poly_ok,
+        denom_poly_ok=resolved_denom_poly_ok,
     )
 
 
@@ -803,7 +922,8 @@ def _parse_curve_inputs(
             raw = str(item.get("expr") or item.get("expression") or "").strip()
             comp = validate_and_compile_expression(raw, var_name="x")
             label = str(item.get("label") or raw).strip()[:60]
-            want_deriv = bool(item.get("include_derivative", include_derivatives))
+            raw_inc_d = item.get("include_derivative")
+            want_deriv = bool(include_derivatives if raw_inc_d is None else raw_inc_d)
             parsed.append(
                 ParsedCurveInput(
                     curve_id=cid,
@@ -863,34 +983,48 @@ def _build_worker_script(
     shade: dict[str, Any] | None,
 ) -> str:
     """Emit an AST-compact pure-math + SymPy worker (zero NumPy import overhead, <1,500 AST nodes)."""
-    sp_imports = {"S", "Symbol", "Float", "Poly", "diff", "real_roots", "N", "Rational"}
-    has_var_div = any(c.kind == "explicit" and c.compiled.has_var_div for c in curves)
-    if has_var_div:
-        sp_imports.add("limit")
+    has_parametric = any(c.kind == "parametric" and c.compiled_y is not None for c in curves)
+    explicit_curves = [c for c in curves if c.kind == "explicit"]
+    has_explicit = bool(explicit_curves)
+    has_deriv = any(c.include_derivative for c in explicit_curves)
+    has_poly = any(c.compiled.poly_ok for c in explicit_curves)
+    has_nonpoly_explicit = any(not c.compiled.poly_ok for c in explicit_curves)
+    has_denom_poly = any(c.compiled.denom_poly_ok for c in explicit_curves)
+    mixed_poly = has_poly and has_nonpoly_explicit
+    mixed_denom = has_denom_poly and any(not c.compiled.denom_poly_ok for c in explicit_curves)
+
     shade_target_idx = -1
     want_sympy_integral = False
     if shade is not None:
         shade_target_idx = next((i for i, c in enumerate(curves) if c.curve_id == shade["curve_id"]), -1)
         if shade_target_idx >= 0:
             tgt = curves[shade_target_idx]
-            if tgt.kind == "explicit" and tgt.compiled.is_pure_poly:
+            if tgt.kind == "explicit" and tgt.compiled.poly_ok:
                 want_sympy_integral = True
-                sp_imports.add("integrate")
-    has_parametric = False
-    has_explicit = False
-    has_deriv = False
+
+    need_em = len(explicit_curves) >= 2 or want_sympy_integral
+    need_pr = has_poly or has_denom_poly
+    need_rt_num = has_nonpoly_explicit or (len(explicit_curves) >= 2 and has_nonpoly_explicit)
+    need_mx = has_nonpoly_explicit or has_parametric
+    need_bis = need_rt_num or need_mx
+
+    sp_imports: set[str] = {"S", "Symbol"}
+    if has_poly:
+        sp_imports.update({"Float", "diff"})
+    if need_pr:
+        sp_imports.update({"Poly", "real_roots"})
+    if has_denom_poly:
+        sp_imports.add("limit")
+    if want_sympy_integral:
+        sp_imports.update({"integrate", "N", "Rational"})
+
     used_helpers: set[str] = set()
     for c in curves:
         sp_imports.update(c.compiled.used_sympy_names)
         used_helpers.update(c.compiled.used_num_helpers)
         if c.kind == "parametric" and c.compiled_y is not None:
-            has_parametric = True
             sp_imports.update(c.compiled_y.used_sympy_names)
             used_helpers.update(c.compiled_y.used_num_helpers)
-        else:
-            has_explicit = True
-            if c.include_derivative:
-                has_deriv = True
 
     lines: list[str] = [
         "import math",
@@ -908,44 +1042,69 @@ def _build_worker_script(
     else:
         lines.append("x = Symbol('x', real=True)")
 
+    if has_poly:
+        lines.extend(
+            [
+                "def _ev(e, v):",
+                "    r = e.subs(x, Float(v, 15)).evalf(15)",
+                "    return float(r) if r.is_real and r.is_finite else NAN",
+            ]
+        )
+    if need_bis:
+        lines.extend(
+            [
+                "def _bis(f, a, b):",
+                "    fa, fb = f(a), f(b)",
+                "    if not (ok(fa) and ok(fb)) or fa * fb > 0: return NAN",
+                "    for _ in range(50):",
+                "        m = (a + b) / 2; fm = f(m)",
+                "        if not ok(fm): return NAN",
+                "        if fa * fm <= 0: b = m",
+                "        else: a, fa = m, fm",
+                "    return (a + b) / 2",
+            ]
+        )
+    if need_pr:
+        lines.extend(
+            [
+                "def _pr(e):",
+                "    if not e.is_polynomial(x): return None",
+                "    p = Poly(e, x)",
+                "    return [] if p.degree() == 0 else (None if p.degree() > 16 else [(r, float(r.evalf(15)), str(r)) for r in real_roots(p)])",
+            ]
+        )
+    if need_rt_num:
+        lines.extend(
+            [
+                "def _rn(f, xs, ys):",
+                "    o = []",
+                "    for i, (u, y) in enumerate(zip(xs, ys)):",
+                "        if ok(y) and abs(y) < 1e-12: o.append((u, '', 0.0))",
+                "        elif i and ok(y) and ok(ys[i - 1]) and y * ys[i - 1] < 0:",
+                "            r = _bis(f, xs[i - 1], u); v = f(r) if ok(r) else NAN",
+                "            if ok(v) and abs(v) < 1e-4: o.append((r, '', v))",
+                "    return o",
+            ]
+        )
+    if need_mx:
+        lines.extend(
+            [
+                "def _mx(xs, ys, f):",
+                "    o, p, dp = [], -1, 0.0",
+                "    for k in range(len(ys) - 1):",
+                "        dv = ys[k + 1] - ys[k]",
+                "        if not ok(dv): p = -1",
+                "        elif abs(dv) > 1e-12:",
+                "            if p >= 0 and k - p < 4 and dp * dv < 0:",
+                "                r = _bis(lambda v: f(v + 1e-6) - f(v - 1e-6), xs[p], xs[k + 1])",
+                "                if ok(r): o.append((-1.0 if dp > 0 else 1.0, r))",
+                "            p, dp = k, dv",
+                "    return o",
+            ]
+        )
+
     lines.extend(
         [
-            "def _ev(e, v):",
-            "    r = e.subs(x, Float(v, 15)).evalf(15)",
-            "    return float(r) if r.is_real and r.is_finite else NAN",
-            "def _bis(f, a, b):",
-            "    fa, fb = f(a), f(b)",
-            "    if not (ok(fa) and ok(fb)) or fa * fb > 0: return NAN",
-            "    for _ in range(50):",
-            "        m = (a + b) / 2; fm = f(m)",
-            "        if not ok(fm): return NAN",
-            "        if fa * fm <= 0: b = m",
-            "        else: a, fa = m, fm",
-            "    return (a + b) / 2",
-            "def _pr(e):",
-            "    p = Poly(e, x) if e.is_polynomial(x) else None",
-            "    return None if p is None else ([(r, float(r.evalf(15)), str(r)) for r in real_roots(p)] if 0 < p.degree() <= 16 else [])",
-            "def _rt(e, f, xs):",
-            "    p = _pr(e)",
-            "    if p is not None: return [(rx, rs, 0.0) for _, rx, rs in p]",
-            "    ys = [f(v) for v in xs]; o = []",
-            "    for i, (u, y) in enumerate(zip(xs, ys)):",
-            "        if ok(y) and abs(y) < 1e-12: o.append((u, '', 0.0))",
-            "        elif i and ok(y) and ok(ys[i - 1]) and y * ys[i - 1] < 0:",
-            "            r = _bis(f, xs[i - 1], u); v = f(r) if ok(r) else NAN",
-            "            if ok(v) and abs(v) < 1e-4: o.append((r, '', v))",
-            "    return o",
-            "def _mx(xs, ys, f):",
-            "    o, p, dp = [], -1, 0.0",
-            "    for k in range(len(ys) - 1):",
-            "        dv = ys[k + 1] - ys[k]",
-            "        if not ok(dv): p = -1",
-            "        elif abs(dv) > 1e-12:",
-            "            if p >= 0 and k - p < 4 and dp * dv < 0:",
-            "                r = _bis(lambda v: f(v + 1e-6) - f(v - 1e-6), xs[p], xs[k + 1])",
-            "                if ok(r): o.append((-1.0 if dp > 0 else 1.0, r))",
-            "            p, dp = k, dv",
-            "    return o",
             f"LO, HI, NS = {x_range[0]!r}, {x_range[1]!r}, {int(sample_count)}",
             "XS = [LO + (HI - LO) * i / (NS - 1) for i in range(NS)]",
         ]
@@ -953,12 +1112,13 @@ def _build_worker_script(
     if shade is not None:
         lines.append(f"XS = sorted(set(XS + [{shade['x0']!r}, {shade['x1']!r}]))")
 
+    rich_tuple = has_parametric or has_deriv or mixed_poly or mixed_denom
     spec_items: list[str] = []
     for idx, c in enumerate(curves):
         if c.kind == "explicit":
-            if has_parametric or has_deriv:
+            if rich_tuple:
                 spec_items.append(
-                    f"({idx}, 'e', S({c.compiled.sympy_code}), (lambda x: {c.compiled.num_code}), {int(c.include_derivative)}, None)"
+                    f"({idx}, 'e', S({c.compiled.sympy_code}), (lambda x: {c.compiled.num_code}), {int(c.include_derivative)}, None, {int(c.compiled.poly_ok)}, {int(c.compiled.denom_poly_ok)})"
                 )
             else:
                 spec_items.append(
@@ -968,13 +1128,16 @@ def _build_worker_script(
             assert c.compiled_y is not None
             tr = c.t_range or x_range
             spec_items.append(
-                f"({idx}, 'p', (S({c.compiled.sympy_code}), S({c.compiled_y.sympy_code})), ((lambda t: {c.compiled.num_code}), (lambda t: {c.compiled_y.num_code})), 0, {tr!r})"
+                f"({idx}, 'p', (S({c.compiled.sympy_code}), S({c.compiled_y.sympy_code})), ((lambda t: {c.compiled.num_code}), (lambda t: {c.compiled_y.num_code})), 0, {tr!r}, 0, 0)"
             )
 
     lines.append("SP = [" + ", ".join(spec_items) + "]")
-    lines.append("RC, ZS, EX, IT, SG, EM, INTG = [], [], [], [], [], [], None")
-    if has_parametric or has_deriv:
-        lines.append("for idx, knd, eo, fo, inc_d, tr in SP:")
+    if need_em:
+        lines.append("RC, ZS, EX, IT, SG, EM, INTG = [], [], [], [], [], [], None")
+    else:
+        lines.append("RC, ZS, EX, IT, SG, INTG = [], [], [], [], [], None")
+    if rich_tuple:
+        lines.append("for idx, knd, eo, fo, inc_d, tr, pok, dok in SP:")
     else:
         lines.append("for idx, eo, fo in SP:")
 
@@ -983,7 +1146,7 @@ def _build_worker_script(
             [
                 "    if knd == 'p':",
                 "        ts = [tr[0] + (tr[1] - tr[0]) * i / (NS - 1) for i in range(NS)]",
-                "        px, py = [fo[0](v) for v in ts], [fo[1](v) for v in ts]; dy = diff(eo[1], t)",
+                "        px, py = [fo[0](v) for v in ts], [fo[1](v) for v in ts]",
                 "        RC.append((idx, 0, [(_n(u), _n(v)) for u, v in zip(px, py)], []))",
                 "        EX.extend((idx, sg, _n(fo[0](rt)), _n(fo[1](rt)), '', 0.0) for sg, rt in _mx(ts, py, fo[1]))",
                 "        continue",
@@ -991,41 +1154,91 @@ def _build_worker_script(
         )
 
     if has_explicit:
-        lines.append("    de = diff(eo, x); poles, rem = [], {}")
-        if has_var_div:
+        if has_denom_poly:
+            lines.append("    poles, rem = [], {}")
+            denom_guard = "    if dok:" if mixed_denom else "    if True:"
             lines.extend(
                 [
-                    "    for rs_, rx, rs in (_pr(eo.as_numer_denom()[1]) or []):",
-                    "        if LO <= rx <= HI:",
-                    "            lv = limit(eo, x, rs_)",
-                    "            if lv.is_real and lv.is_finite:",
-                    "                fl = float(lv.evalf(15)); rem[rx] = fl; SG.append((idx, rx, fl, 1, rs, str(lv)))",
-                    "            else: poles.append(rx); SG.append((idx, rx, None, 0, rs, ''))",
+                    denom_guard,
+                    "        for rs_, rx, rs in (_pr(eo.as_numer_denom()[1]) or []):",
+                    "            if LO <= rx <= HI:",
+                    "                lv = limit(eo, x, rs_)",
+                    "                if lv.is_real and lv.is_finite:",
+                    "                    fl = float(lv.evalf(15)); rem[rx] = fl; SG.append((idx, rx, fl, 1, rs, str(lv)))",
+                    "                else: poles.append(rx); SG.append((idx, rx, None, 0, rs, ''))",
+                    "    xs = sorted(set(XS + list(rem))) if rem else XS",
+                    "    ys = [rem[u] if u in rem else fo(u) for u in xs]",
                 ]
             )
-            lines.append("    xs = sorted(set(XS + list(rem))) if rem else XS")
-            lines.append("    ys = [rem[u] if u in rem else fo(u) for u in xs]")
         else:
-            lines.append("    xs = XS; ys = [fo(u) for u in xs]")
-        lines.extend(
-            [
-                "    RC.append((idx, 0, [(u, _n(v)) for u, v in zip(xs, ys)], poles)); EM.append((idx, eo, fo))",
-                "    ZS.extend((idx, rx, rs, rv) for rx, rs, rv in _rt(eo, fo, xs))",
-                "    pc = _pr(de)",
-                "    if pc is not None: EX.extend((idx, _n(_ev(diff(de, x), rx)), rx, _n(fo(rx)), rs, 0.0) for _, rx, rs in pc)",
-                "    else: EX.extend((idx, sg, rx, _n(fo(rx)), '', -1.0) for sg, rx in _mx(xs, ys, fo))",
-            ]
-        )
+            lines.append("    poles = []; xs = XS; ys = [fo(u) for u in xs]")
+
+        if need_em:
+            pok_expr = "pok" if rich_tuple else ("1" if has_poly else "0")
+            lines.append(
+                f"    RC.append((idx, 0, [(u, _n(v)) for u, v in zip(xs, ys)], poles)); EM.append((idx, eo, fo, {pok_expr}))"
+            )
+        else:
+            lines.append("    RC.append((idx, 0, [(u, _n(v)) for u, v in zip(xs, ys)], poles))")
+
+        if has_poly and not has_nonpoly_explicit:
+            lines.extend(
+                [
+                    "    ZS.extend((idx, rx, rs, 0.0) for _, rx, rs in (_pr(eo) or []))",
+                    "    de = diff(eo, x)",
+                    "    EX.extend((idx, _n(_ev(diff(de, x), rx)), rx, _n(fo(rx)), rs, 0.0) for _, rx, rs in (_pr(de) or []))",
+                ]
+            )
+        elif not has_poly:
+            lines.extend(
+                [
+                    "    ZS.extend((idx, rx, rs, rv) for rx, rs, rv in _rn(fo, xs, ys))",
+                    "    EX.extend((idx, sg, rx, _n(fo(rx)), '', -1.0) for sg, rx in _mx(xs, ys, fo))",
+                ]
+            )
+        else:
+            lines.extend(
+                [
+                    "    if pok:",
+                    "        ZS.extend((idx, rx, rs, 0.0) for _, rx, rs in (_pr(eo) or []))",
+                    "        de = diff(eo, x)",
+                    "        EX.extend((idx, _n(_ev(diff(de, x), rx)), rx, _n(fo(rx)), rs, 0.0) for _, rx, rs in (_pr(de) or []))",
+                    "    else:",
+                    "        ZS.extend((idx, rx, rs, rv) for rx, rs, rv in _rn(fo, xs, ys))",
+                    "        EX.extend((idx, sg, rx, _n(fo(rx)), '', -1.0) for sg, rx in _mx(xs, ys, fo))",
+                ]
+            )
 
     if has_deriv:
         lines.append(
             "    if inc_d: RC.append((idx, 1, [(u, _n((fo(u + 1e-6) - fo(u - 1e-6)) * 5e5)) for u in xs], poles))"
         )
 
-    if sum(1 for c in curves if c.kind == "explicit") >= 2:
-        lines.append(
-            "IT = [(c1, c2, rx, _n(f1(rx)), rs, rv) for i, (c1, e1, f1) in enumerate(EM) for c2, e2, f2 in EM[i + 1:] for rx, rs, rv in _rt(e1 - e2, lambda v, a=f1, b=f2: a(v) - b(v), XS)]"
-        )
+    if len(explicit_curves) >= 2:
+        if has_poly and not has_nonpoly_explicit:
+            lines.append(
+                "IT = [(c1, c2, rx, _n(f1(rx)), rs, 0.0) for i, (c1, e1, f1, _) in enumerate(EM) for c2, e2, f2, _ in EM[i + 1:] for _, rx, rs in (_pr(e1 - e2) or [])]"
+            )
+        elif not has_poly:
+            lines.extend(
+                [
+                    "for i, (c1, e1, f1, _) in enumerate(EM):",
+                    "    for c2, e2, f2, _ in EM[i + 1:]:",
+                    "        df = lambda v, a=f1, b=f2: a(v) - b(v)",
+                    "        IT.extend((c1, c2, rx, _n(f1(rx)), rs, rv) for rx, rs, rv in _rn(df, XS, [df(u) for u in XS]))",
+                ]
+            )
+        else:
+            lines.extend(
+                [
+                    "for i, (c1, e1, f1, p1) in enumerate(EM):",
+                    "    for c2, e2, f2, p2 in EM[i + 1:]:",
+                    "        if p1 and p2: IT.extend((c1, c2, rx, _n(f1(rx)), rs, 0.0) for _, rx, rs in (_pr(e1 - e2) or []))",
+                    "        else:",
+                    "            df = lambda v, a=f1, b=f2: a(v) - b(v)",
+                    "            IT.extend((c1, c2, rx, _n(f1(rx)), rs, rv) for rx, rs, rv in _rn(df, XS, [df(u) for u in XS]))",
+                ]
+            )
 
     if want_sympy_integral and shade is not None:
         lines.extend(
@@ -1169,12 +1382,24 @@ def _segment_and_scale_curves(
         segment_map[cid] = seg_ids
 
     x_lo_out, x_hi_out = x_range[0], x_range[1]
-    if raw_curves and all(knd == "p" for _c, _l, _t, knd, _pts, _pl in raw_curves) and final_curves:
-        pxs = [pt[0] for fc in final_curves for pt in fc["points"]]
+    has_param = any(knd == "p" for _c, _l, _t, knd, _pts, _pl in raw_curves)
+    if has_param and final_curves:
+        param_cids = {cid for cid, _l, _t, knd, _pts, _pl in raw_curves if knd == "p"}
+        pxs = [
+            pt[0]
+            for fc in final_curves
+            if fc["id"] in param_cids or any(fc["id"].startswith(f"{pc}_seg") for pc in param_cids)
+            for pt in fc["points"]
+        ]
         if pxs:
             p_span = max(1e-3, max(pxs) - min(pxs))
-            x_lo_out = min(pxs) - 0.12 * p_span
-            x_hi_out = max(pxs) + 0.12 * p_span
+            p_lo = min(pxs) - 0.12 * p_span
+            p_hi = max(pxs) + 0.12 * p_span
+            if all(knd == "p" for _c, _l, _t, knd, _pts, _pl in raw_curves):
+                x_lo_out, x_hi_out = p_lo, p_hi
+            else:
+                x_lo_out = min(x_lo_out, p_lo)
+                x_hi_out = max(x_hi_out, p_hi)
 
     return (
         [round(x_lo_out, 6), round(x_hi_out, 6)],
@@ -1289,10 +1514,14 @@ async def plot_numeric_curves_async(
         x_range=validated_x_range,
         include_derivatives=include_derivatives,
     )
+    default_shade_cid = next(
+        (c.curve_id for c in parsed_curves if c.kind == "explicit"),
+        parsed_curves[0].curve_id,
+    )
     parsed_shade = _parse_shaded_area(
         shaded_area,
         x_range=validated_x_range,
-        default_curve_id=parsed_curves[0].curve_id,
+        default_curve_id=default_shade_cid,
     )
 
     # Prefer a single isolated worker; if dense multi-curve batches exceed pure_math_sandbox's
@@ -1368,8 +1597,6 @@ async def plot_numeric_curves_async(
             peak_rss = max(peak_rss, int(out_b.child_peak_rss_bytes))
             job_used = job_used or bool(out_b.job_object_used)
             sandbox_mode = out_b.mode
-
-    elapsed_ms = max(1, int(round((time.perf_counter() - t_start) * 1000)))
 
     # Host-side validated-AST refinement (0 SymPy imports, 0 eval):
     # detects odd-order & even-order non-polynomial poles (e.g. tan(x), 1/sin(x), 1/sin(x)**2)
@@ -1482,6 +1709,24 @@ async def plot_numeric_curves_async(
                     extra_poles.append(rp)
                     raw_singularities.append((int(idx), rp, None, 0, "", ""))
 
+        # Boundary pole checks at x_range endpoints (e.g. 1/sin(x)**2 on [0, 4], tan(x) on [-pi/2, pi/2])
+        if len(pts) >= 2:
+            x_span_req = validated_x_range[1] - validated_x_range[0]
+            h_far = min(1e-4, 0.05 * x_span_req)
+            h_near = min(1e-6, 0.01 * h_far)
+            for end_x, direction in ((validated_x_range[0], 1.0), (validated_x_range[1], -1.0)):
+                if any(abs(end_x - p) <= 1e-3 for p in extra_poles):
+                    continue
+                v_end = fn_host(end_x)
+                i_end = inv_abs_host(end_x)
+                if ((not math.isfinite(v_end)) or abs(v_end) > 1e6) and i_end < 1e-6:
+                    v_far = fn_host(end_x + direction * h_far)
+                    i_far = inv_abs_host(end_x + direction * h_far)
+                    i_near = inv_abs_host(end_x + direction * h_near)
+                    if math.isfinite(v_far) and i_near < 0.85 * i_far and i_near < 1e-3:
+                        extra_poles.append(end_x)
+                        raw_singularities.append((int(idx), end_x, None, 0, "", ""))
+
         if len(extra_poles) != len(poles):
             raw_curves_idx[r_i] = (idx, is_deriv, pts, extra_poles)
         poles_by_idx[int(idx)] = extra_poles
@@ -1592,12 +1837,17 @@ async def plot_numeric_curves_async(
                 yr2 = _eval_compiled_ast(ast_b, "x", fx + e2)
                 if not all(math.isfinite(v) for v in (yl1, yr1, yl2, yr2)):
                     continue
-                if abs((yr1 - fy) - (fy - yl1)) > max(1e-2, 1e-2 * abs(fy)) * e1:
+                d1_pre = max(abs(yl1 - fy), abs(yr1 - fy))
+                d2_pre = max(abs(yl2 - fy), abs(yr2 - fy))
+                # Dimensionless corner/asymmetry trigger: quadratic smooth extrema satisfy d1/d2 ~= 0.01
+                # and |yr2 - yl2| << d2, whereas corners (even tiny-amplitude or vertically shifted)
+                # violate either scaling or left-right symmetry.
+                if d1_pre > 0.03 * d2_pre + 1e-15 or abs(yr2 - yl2) > 0.15 * d2_pre + 1e-15:
                     rx_ref = _host_golden_min(
                         lambda v, _b=ast_b, _s=sg: _s * _eval_compiled_ast(_b, "x", v),
                         max(x_lo_req, fx - 2e-5),
                         min(x_hi_req, fx + 2e-5),
-                        n=56,
+                        n=60,
                     )
                     if math.isfinite(rx_ref):
                         ry_ref = _eval_compiled_ast(ast_b, "x", rx_ref)
@@ -1672,6 +1922,10 @@ async def plot_numeric_curves_async(
                 def diff_fn(v: float, _b1: ast.AST = b1, _b2: ast.AST = b2) -> float:
                     return _eval_compiled_ast(_b1, "x", v) - _eval_compiled_ast(_b2, "x", v)
                 gvals = [diff_fn(gx) for gx in grid_xs]
+                for gi in (0, len(grid_xs) - 1):
+                    if math.isfinite(gvals[gi]) and abs(gvals[gi]) < 1e-9:
+                        gx_e = grid_xs[gi]
+                        raw_intersections.append((i1, i2, gx_e, _eval_compiled_ast(b1, "x", gx_e), "", gvals[gi]))
                 for gi in range(len(grid_xs) - 1):
                     ga, gb = gvals[gi], gvals[gi + 1]
                     if math.isfinite(ga) and math.isfinite(gb) and ga * gb < 0.0:
@@ -1757,7 +2011,7 @@ async def plot_numeric_curves_async(
                 "exact": str(raw_integral[2] or _clean_float(ival, 8)),
             }
     if integral is None and parsed_shade is not None:
-        # High-precision composite Simpson's rule (M=200, <1e-10 error on smooth curves)
+        # Pure-stdlib adaptive Simpson quadrature split across corners/extrema/removables (<1e-9 error)
         sx0, sx1 = float(parsed_shade["x0"]), float(parsed_shade["x1"])
         target_curve = next(
             (c for c in parsed_curves if c.curve_id == parsed_shade["curve_id"]),
@@ -1771,58 +2025,81 @@ async def plot_numeric_curves_async(
                     for s in singularities
                     if s["curve_id"] == t_cid and s["kind"] == "removable" and "y" in s
                 }
-                m_steps = 200
-                h = (sx1 - sx0) / float(m_steps)
-                vals: list[float] = []
+                t_body = target_curve.compiled.ast_body
+
+                def _eval_intg(xk: float) -> float:
+                    yk = _eval_compiled_ast(t_body, "x", xk)
+                    if math.isfinite(yk):
+                        return yk
+                    matched = next((ry for rx, ry in rem_map.items() if abs(xk - rx) < 1e-9), None)
+                    return matched if matched is not None else float("nan")
+
+                # Seed breakpoints with 16 uniform panels plus interior extrema/zeros/removables
+                n_base = 16
+                knots = [sx0 + (sx1 - sx0) * k / float(n_base) for k in range(n_base + 1)]
+                for item in extrema:
+                    if item["curve_id"] == t_cid and sx0 < float(item["x"]) < sx1:
+                        knots.append(float(item["x"]))
+                for item in zeros:
+                    if item["curve_id"] == t_cid and sx0 < float(item["x"]) < sx1:
+                        knots.append(float(item["x"]))
+                for rx in rem_map:
+                    if sx0 < rx < sx1:
+                        knots.append(rx)
+                knots.sort()
+                dedup_knots: list[float] = [knots[0]]
+                for kv in knots[1:]:
+                    if kv - dedup_knots[-1] > 1e-9:
+                        dedup_knots.append(kv)
+                if dedup_knots[-1] < sx1:
+                    dedup_knots[-1] = sx1
+
+                area = 0.0
                 valid_all = True
-                for k in range(m_steps + 1):
-                    xk = sx0 + h * k
-                    yk = _eval_compiled_ast(target_curve.compiled.ast_body, "x", xk)
-                    if not math.isfinite(yk):
-                        matched_rem = next((ry for rx, ry in rem_map.items() if abs(xk - rx) < 1e-9), None)
-                        if matched_rem is not None:
-                            yk = matched_rem
-                        else:
-                            valid_all = False
-                            break
-                    vals.append(yk)
-                if valid_all and len(vals) == m_steps + 1:
-                    area = (h / 3.0) * (
-                        vals[0]
-                        + vals[-1]
-                        + 4.0 * sum(vals[1:m_steps:2])
-                        + 2.0 * sum(vals[2 : m_steps - 1 : 2])
+                per_panel_tol = 1e-10 / max(1, len(dedup_knots) - 1)
+                for p_idx in range(len(dedup_knots) - 1):
+                    seg_val = _host_adaptive_simpson(
+                        _eval_intg,
+                        dedup_knots[p_idx],
+                        dedup_knots[p_idx + 1],
+                        tol=per_panel_tol,
                     )
-                    if math.isfinite(area):
-                        ival = _clean_float(area, 10)
-                        integral = {
-                            "curve_id": t_cid,
-                            "x0": sx0,
-                            "x1": sx1,
-                            "value": ival,
-                            "exact": str(_clean_float(area, 8)),
-                        }
+                    if not math.isfinite(seg_val):
+                        valid_all = False
+                        break
+                    area += seg_val
+                if valid_all and math.isfinite(area):
+                    ival = _clean_float(area, 10)
+                    integral = {
+                        "curve_id": t_cid,
+                        "x0": sx0,
+                        "x1": sx1,
+                        "value": ival,
+                        "exact": str(_clean_float(area, 8)),
+                    }
 
     shaded_spec: dict[str, Any] | None = None
     if parsed_shade is not None and curves_out:
         target_cid = parsed_shade["curve_id"]
-        chosen_seg_id = target_cid
-        for seg_id, seg_x0, seg_x1 in seg_map.get(target_cid) or []:
-            if seg_x0 <= parsed_shade["x1"] and seg_x1 >= parsed_shade["x0"]:
-                chosen_seg_id = seg_id
-                break
-        else:
-            if not any(c["id"] == chosen_seg_id for c in curves_out):
-                chosen_seg_id = curves_out[0]["id"]
-        shade_label = parsed_shade["label"]
-        if not shade_label and isinstance(integral, dict) and integral.get("value") is not None:
-            shade_label = f"∫ = {_format_num(float(integral['value']))}"
-        shaded_spec = {
-            "curve_id": chosen_seg_id,
-            "x0": round(float(parsed_shade["x0"]), 6),
-            "x1": round(float(parsed_shade["x1"]), 6),
-            **({"label": shade_label} if shade_label else {}),
-        }
+        target_meta = next((c for c in parsed_curves if c.curve_id == target_cid), None)
+        if target_meta is None or target_meta.kind == "explicit":
+            chosen_seg_id = target_cid
+            for seg_id, seg_x0, seg_x1 in seg_map.get(target_cid) or []:
+                if seg_x0 <= parsed_shade["x1"] and seg_x1 >= parsed_shade["x0"]:
+                    chosen_seg_id = seg_id
+                    break
+            else:
+                if not any(c["id"] == chosen_seg_id for c in curves_out):
+                    chosen_seg_id = curves_out[0]["id"]
+            shade_label = parsed_shade["label"]
+            if not shade_label and isinstance(integral, dict) and integral.get("value") is not None:
+                shade_label = f"∫ = {_format_num(float(integral['value']))}"
+            shaded_spec = {
+                "curve_id": chosen_seg_id,
+                "x0": round(float(parsed_shade["x0"]), 6),
+                "x1": round(float(parsed_shade["x1"]), 6),
+                **({"label": shade_label} if shade_label else {}),
+            }
 
     annotations = _build_annotations(
         x_range=out_x_range,
@@ -1836,6 +2113,8 @@ async def plot_numeric_curves_async(
         " · ".join(c.label for c in parsed_curves[:2])
         + (" 等函数曲线" if len(parsed_curves) > 2 else " 数值曲线")
     )
+
+    elapsed_ms = max(1, int(round((time.perf_counter() - t_start) * 1000)))
 
     return {
         "kind": "function_micro_element",

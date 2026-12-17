@@ -662,4 +662,110 @@ describe("Boost #6C: NumericCurvePreviewCard (FunctionMicroElement reuse + non-c
     expect(afterPts).toBeTruthy();
     expect(afterPts).not.toBe(beforePts);
   });
+
+  it("ignores stale async QuickCheck submit after check_id change, guards NaN countdown, and avoids duplicate badge units/labels", async () => {
+    // 1) Stale async submit from QuickCheck #1 must not leak into QuickCheck #2
+    let resolveFirst!: (val: { correct: boolean; explanation: string }) => void;
+    const firstSubmit = vi.fn(
+      () =>
+        new Promise<{ correct: boolean; explanation: string }>((resolve) => {
+          resolveFirst = resolve;
+        }),
+    );
+
+    const { rerender, unmount } = render(
+      <LectureQuickCheckOverlay
+        mode="quick_check"
+        quickCheck={SAMPLE_QUICK_CHECK}
+        countdownSeconds={Number.NaN}
+        onSubmitAnswer={firstSubmit}
+      />,
+    );
+    expect(screen.getByTestId("quickcheck-countdown-value").textContent).toBe("10s");
+
+    fireEvent.change(screen.getByTestId("quickcheck-answer-input"), {
+      target: { value: "0" },
+    });
+    fireEvent.click(screen.getByTestId("quickcheck-submit-btn"));
+
+    rerender(
+      <LectureQuickCheckOverlay
+        mode="quick_check"
+        quickCheck={{
+          ...SAMPLE_QUICK_CHECK,
+          check_id: "qc_inflection_2",
+          question_zh: "第二道快检题",
+        }}
+        onSubmitAnswer={vi.fn()}
+      />,
+    );
+
+    await act(async () => {
+      resolveFirst({ correct: true, explanation: "第一题的延迟反馈" });
+    });
+    expect(screen.queryByTestId("quickcheck-feedback-panel")).toBeNull();
+    unmount();
+
+    // 2) DeterministicVerificationBadge honors overridden engineType in details & avoids "12 N N" duplicate unit
+    const { unmount: unmountBadge } = render(
+      <DeterministicVerificationBadge
+        subjectId="h_phys"
+        engineType="sympy_symbolic"
+        elapsedMs={-5}
+        summary={{
+          subject_id: "h_phys",
+          engine_type: "physics_dimensional",
+          engine_label_zh: "物理量纲与守恒律验算",
+          verified: true,
+        }}
+        verifiedQuantities={[{ label: "F", value: "12 N", unit: "N" }]}
+        defaultOpen
+      />,
+    );
+    const details = screen.getByTestId("deterministic-verification-details");
+    expect(details.textContent).toContain("SymPy 符号验算");
+    expect(details.textContent).not.toContain("物理量纲与守恒律验算");
+    expect(screen.getByTestId("deterministic-quantity-0").textContent).toContain("12 N");
+    expect(screen.getByTestId("deterministic-quantity-0").textContent).not.toContain("12 N N");
+    expect(screen.getByTestId("deterministic-verification-trigger").textContent).not.toContain("-5ms");
+    unmountBadge();
+
+    // 3) Clearing NumericCurvePreviewCard request to null cancels stale in-flight fetch & empty verified_quantities falls back to landmarks
+    let resolveCurve!: (val: NumericCurveApiResponse) => void;
+    const pendingFetch = vi.fn(
+      () =>
+        new Promise<NumericCurveApiResponse>((resolve) => {
+          resolveCurve = resolve;
+        }),
+    );
+    const withEmptySummaryQty: NumericCurveApiResponse = {
+      ...SAMPLE_CURVE_RESPONSE,
+      verification_summary: {
+        subject_id: "u_calc",
+        engine_type: "sympy_symbolic",
+        verified: true,
+        verified_quantities: [],
+      },
+    };
+    const { rerender: rerenderCard } = render(
+      <NumericCurvePreviewCard
+        initialData={withEmptySummaryQty}
+        request={{ expressions: ["sin(x)"], x_range: [-3, 3] }}
+        fetchCurve={pendingFetch}
+      />,
+    );
+    expect(screen.getByTestId("numeric-curve-loading")).toBeInTheDocument();
+
+    // Cancel request -> loading clears and late response is ignored
+    rerenderCard(<NumericCurvePreviewCard initialData={withEmptySummaryQty} request={null} fetchCurve={pendingFetch} />);
+    expect(screen.queryByTestId("numeric-curve-loading")).toBeNull();
+    await act(async () => {
+      resolveCurve({ ...SAMPLE_CURVE_RESPONSE, title_zh: "STALE_CURVE" });
+    });
+    expect(screen.getByTestId("wb-chart-function_micro_element").textContent).not.toContain("STALE_CURVE");
+
+    // Expanding badge confirms fallback to derivedQuantities from landmarks
+    fireEvent.click(screen.getByTestId("deterministic-verification-trigger"));
+    expect(screen.getByTestId("deterministic-verification-details").textContent).toContain("(-1, 2)");
+  });
 });

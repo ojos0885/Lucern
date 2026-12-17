@@ -98,6 +98,7 @@ export interface NumericCurveRequestPayload {
   title_zh?: string;
   include_derivatives?: boolean;
   subject_id?: StemSubjectId;
+  surface?: VerificationSurface;
   language?: "zh" | "en";
 }
 
@@ -203,6 +204,9 @@ export function NumericCurvePreviewCard({
       isValidCurveResponse(initialData)
     ) {
       lastInitialSigRef.current = initialDataSig;
+      abortRef.current?.abort();
+      fetchSeqRef.current += 1;
+      setLoading(false);
       setLastValidData(initialData);
       setDegradedError(null);
     }
@@ -252,7 +256,12 @@ export function NumericCurvePreviewCard({
   );
 
   useEffect(() => {
-    if (!requestKey || !requestRef.current) return;
+    if (!requestKey || !requestRef.current) {
+      abortRef.current?.abort();
+      fetchSeqRef.current += 1;
+      setLoading(false);
+      return;
+    }
     void runFetch(requestRef.current);
   }, [requestKey, runFetch]);
 
@@ -408,8 +417,9 @@ export function NumericCurvePreviewCard({
               )}
               elapsedMs={elapsedMs}
               verifiedQuantities={
-                lastValidData.verification_summary?.verified_quantities ??
-                derivedQuantities
+                lastValidData.verification_summary?.verified_quantities?.length
+                  ? lastValidData.verification_summary.verified_quantities
+                  : derivedQuantities
               }
               summary={lastValidData.verification_summary ?? undefined}
             />

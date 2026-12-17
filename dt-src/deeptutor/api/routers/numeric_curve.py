@@ -38,7 +38,7 @@ class CurveExpressionSpec(BaseModel):
     label: str = ""
     tone: Literal["focal", "info", "ok", "risk"] | None = None
     kind: Literal["explicit", "parametric"] | None = None
-    include_derivative: bool = False
+    include_derivative: bool | None = None
 
 
 class ShadedAreaInput(BaseModel):

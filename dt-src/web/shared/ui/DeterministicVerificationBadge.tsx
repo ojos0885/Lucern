@@ -316,10 +316,15 @@ export function DeterministicVerificationBadge({
   const engineLabel = t(engineCopy.key, {
     defaultValue: isEn ? engineCopy.en : engineCopy.zh,
   });
+  const canUseSummaryEngineLabel =
+    !engineType ||
+    resolved.engineType === summary?.engine_type ||
+    !(resolved.engineType in ENGINE_COPY);
   const detailEngineLabel =
-    (isEn ? summary?.engine_label_en : summary?.engine_label_zh) ||
-    summary?.engine_label ||
-    engineLabel;
+    (canUseSummaryEngineLabel
+      ? (isEn ? summary?.engine_label_en : summary?.engine_label_zh) ||
+        summary?.engine_label
+      : "") || engineLabel;
   const surfaceCopy =
     SURFACE_COPY[resolved.surface] ?? SURFACE_COPY.whiteboard;
   const surfaceLabel = t(surfaceCopy.key, {
@@ -378,7 +383,8 @@ export function DeterministicVerificationBadge({
         <EngineGlyph engineType={resolved.engineType} />
         <span className="truncate">{badgeText}</span>
         {typeof resolved.elapsedMs === "number" &&
-        Number.isFinite(resolved.elapsedMs) ? (
+        Number.isFinite(resolved.elapsedMs) &&
+        resolved.elapsedMs >= 0 ? (
           <span className="shrink-0 font-mono text-xs tabular-nums opacity-80">
             {`${Math.round(resolved.elapsedMs)}ms`}
           </span>
@@ -437,7 +443,10 @@ export function DeterministicVerificationBadge({
                     </dt>
                     <dd className="shrink-0 font-mono font-semibold tabular-nums text-[var(--foreground)]">
                       {qty.value}
-                      {qty.unit ? ` ${qty.unit}` : ""}
+                      {qty.unit &&
+                      !qty.value.trim().endsWith(qty.unit.trim())
+                        ? ` ${qty.unit}`
+                        : ""}
                     </dd>
                   </div>
                 ))}

@@ -342,16 +342,31 @@ def build_ten_subject_verification_summary(
         details = getattr(stem_result, "details", None)
         if isinstance(details, Mapping):
             if not quantities:
-                for key in ("expected", "actual", "value", "unit", "ratio", "balanced", "det", "rank"):
-                    if details.get(key) not in (None, ""):
-                        quantities.append(
-                            {
-                                "label": key,
-                                "value": str(details[key]),
-                                "unit": str(details.get("unit") or "") if key in ("expected", "actual", "value") else "",
-                                "exact": str(details[key]),
-                            }
+                detail_unit = str(details.get("unit") or "").strip()
+                attached_unit = False
+                for key in ("expected", "actual", "value", "ratio", "balanced", "det", "rank", "unit"):
+                    if details.get(key) in (None, ""):
+                        continue
+                    if key == "unit" and attached_unit:
+                        continue
+                    val_str = str(details[key]).strip()
+                    q_unit = ""
+                    if key in ("expected", "actual", "value") and detail_unit:
+                        # Avoid duplicating the unit when the value already includes it (e.g. "12 N" + "N")
+                        already_has_unit = bool(
+                            re.search(rf"(?:^|[\s0-9]){re.escape(detail_unit)}$", val_str)
                         )
+                        if not already_has_unit:
+                            q_unit = detail_unit
+                        attached_unit = True
+                    quantities.append(
+                        {
+                            "label": key,
+                            "value": val_str,
+                            "unit": q_unit,
+                            "exact": val_str,
+                        }
+                    )
             msg = str(details.get("message") or "").strip()
             if msg and not norm_steps:
                 norm_steps.append({"index": 1, "title": msg, "detail": "", "result": ""})
@@ -434,8 +449,11 @@ def _try_sympy_linear_perturbation(
             expr_str = f"x^3 - {new_k}x"
             min_val = root_m**3 - new_k * root_m
             max_val = -min_val
-            asks_min = "极小" in question or "min" in question.lower()
-            asks_max = (not asks_min) and ("极大" in question or "max" in question.lower())
+            q_low = question.lower()
+            has_min = ("极小" in question) or bool(re.search(r"\b(?:min|minimum|minimizer)\b", q_low))
+            has_max = ("极大" in question) or bool(re.search(r"\b(?:max|maximum|maximizer)\b", q_low))
+            asks_min = has_min and not has_max
+            asks_max = has_max and not has_min
             if asks_min:
                 ans = f"x = {root_m}"
                 accepted = [str(root_m), f"x={root_m}", f"x = {root_m}", f"({root_m}, {min_val})"]
@@ -503,8 +521,15 @@ def _try_sympy_linear_perturbation(
                 "verification_summary": summary,
             }
 
-    # Pattern 2: Linear equation a*x + b = c
-    m_lin = re.search(r"(-?\d+)\s*\*?\s*x\s*([+-])\s*(\d+)\s*=\s*(-?\d+)", question)
+    # Pattern 2: Linear equation a*x + b = c (strictly exclude quadratic/cubic/nonlinear equations)
+    has_nonlinear_term = bool(
+        re.search(
+            r"x\s*(?:\*\*|\^)\s*[2-9]|x[²³]|\b(?:sin|cos|tan|log|ln|exp|sqrt)\s*\(|/\s*x\b|二次|三次",
+            question,
+            flags=re.I,
+        )
+    )
+    m_lin = None if has_nonlinear_term else re.search(r"(?<![a-zA-Z0-9_^])(-?\d+)\s*\*?\s*x\s*([+-])\s*(\d+)\s*=\s*(-?\d+)", question)
     if m_lin:
         a_orig = int(m_lin.group(1))
         b_sign = 1 if m_lin.group(2) == "+" else -1
@@ -648,7 +673,7 @@ def _build_subject_template_variant(
         steps = [{"index": 1, "title": "主副对角线求差" if zh else "Compute ad - bc", "result": f"{a*d} - {b*c} = {det}"}]
 
     elif subject_id == "u_prob":
-        n_trials = k + 2
+        n_trials = 2 * k + 1  # odd in {5, 7, 9, 11} so n/2 and n/4 are always irreducible fractions
         mean_num = n_trials
         correct_text = f"{mean_num}/2"
         distractors = [f"{mean_num}/4", f"{mean_num}", "1/2"]
@@ -984,14 +1009,15 @@ async def collect_lecture_wrong_question_and_variant(
                             stored_ans = str(rec.get("answer") or "").strip()
                             stored_exp = str(rec.get("explanation") or "").strip()
                 llm_opts = dict(llm_res.get("options") or {})
-                if stored_ans:
+                llm_question = str(llm_res.get("question") or "").strip()
+                if stored_ans and llm_question:
                     accepted = [stored_ans]
                     if stored_ans.upper() in llm_opts:
                         accepted.append(str(llm_opts[stored_ans.upper()]))
                     variant_core = {
                         "variant_id": vid or f"var_{digest}",
                         "question_mode": str(llm_res.get("question_mode") or "written"),
-                        "question": str(llm_res.get("question") or ""),
+                        "question": llm_question,
                         "options": llm_opts,
                         "expected_answer": stored_ans,
                         "accepted_variants": accepted,
