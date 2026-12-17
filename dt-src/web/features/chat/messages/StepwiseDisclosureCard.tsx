@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Markdown from "@/components/common/MarkdownRenderer";
 import type { StepwiseBlock } from "@/features/pedagogy/model/paragraph-fold";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
 
 export interface StepwiseDisclosureCardProps {
   steps: readonly StepwiseBlock[];
@@ -120,7 +121,9 @@ export function StepwiseDisclosureCard({
                     aria-hidden="true"
                     className="shrink-0 text-[var(--muted-foreground)] transition-transform duration-150 motion-reduce:transition-none group-open:rotate-0 -rotate-90"
                   />
-                  <span className="truncate">{step.label}</span>
+                  <span className="truncate">
+                    <InlineMathText text={step.label} />
+                  </span>
                 </span>
                 {onBranchStep ? (
                   <button
