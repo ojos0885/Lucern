@@ -6,7 +6,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t01",
-      "name_zh": "第一型曲线积分无向性（下限必小于上限）与弧长微元 $ds$ 代入化简规则",
+      "name_zh": "第一型曲线积分的无向性与弧长微元",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -29,7 +29,7 @@
       "misconception_codes": [
         "uc_line_int1_ds_missing",
         "uc_line_int2_dir_sign_err",
-        "integral_bounds_not_updated"
+        "uc_arc_len_ds_missing_one"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -114,7 +114,7 @@
       "misconception_codes": [
         "uc_line_int1_ds_missing",
         "uc_double_int_sym_region_err",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -156,7 +156,7 @@
       "misconception_codes": [
         "uc_line_int2_dir_sign_err",
         "uc_line_int1_ds_missing",
-        "integral_bounds_not_updated"
+        "uc_vec_dot_vs_cross_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -281,7 +281,7 @@
       "misconception_codes": [
         "uc_line_int2_dir_sign_err",
         "uc_grad_dir_deriv_unit",
-        "integral_bounds_not_updated"
+        "uc_vec_dot_vs_cross_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -300,7 +300,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t03",
-      "name_zh": "格林公式三前提核验（闭区域一阶偏导连续、边界封闭、左手正向定向）",
+      "name_zh": "格林公式的正则性、闭合边界与正向约定",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -323,7 +323,7 @@
       "misconception_codes": [
         "uc_line_surf_orient_miss",
         "uc_line_int2_dir_sign_err",
-        "integral_bounds_not_updated"
+        "uc_partial_var_not_fixed"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -343,7 +343,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t03",
-      "name_zh": "封闭平面曲线积分套格林公式 $\\oint Pdx+Qdy=\\iint_D(\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y})dxdy$（顺时针加负号）",
+      "name_zh": "分片光滑正向边界上 $C^1$ 场的格林公式 $\\oint Pdx+Qdy=\\iint_D(Q_x-P_y)dxdy$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -367,7 +367,7 @@
       ],
       "misconception_codes": [
         "uc_line_surf_orient_miss",
-        "uc_partial_var_not_fixed",
+        "coefficient_dropped",
         "uc_double_int_polar_r"
       ],
       "verifier_binding": {
@@ -430,7 +430,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t03",
-      "name_zh": "用格林公式 $A=\\frac{1}{2}\\oint_L x\\,dy-y\\,dx$ 速算复杂参数闭曲线面积",
+      "name_zh": "分片光滑正向简单闭曲线所围面积 $A=\\frac12\\oint_L(x\\,dy-y\\,dx)$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -495,7 +495,7 @@
       "misconception_codes": [
         "uc_green_hole_orient_sign",
         "uc_line_surf_orient_miss",
-        "integral_bounds_not_updated"
+        "uc_line_int2_dir_sign_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -539,7 +539,7 @@
       "misconception_codes": [
         "uc_green_hole_orient_sign",
         "uc_path_indep_simply_conn",
-        "integral_bounds_not_updated"
+        "uc_line_int2_dir_sign_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -581,7 +581,7 @@
       "misconception_codes": [
         "uc_green_hole_orient_sign",
         "uc_line_surf_orient_miss",
-        "integral_bounds_not_updated"
+        "uc_path_indep_simply_conn"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -601,7 +601,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t05",
-      "name_zh": "单连通域四等价条件（路径无关 ⇔ 闭环为零 ⇔ 全微分 ⇔ $Q_x=P_y$）及多连通反例",
+      "name_zh": "单连通域上 $C^1$ 场的路径无关、闭环积分为零、全微分与 $Q_x=P_y$ 等价",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -690,7 +690,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t05",
-      "name_zh": "利用路径无关直接选最简折线或势函数端点差 $u(B)-u(A)$ 秒算积分",
+      "name_zh": "用势函数端点差或域内折线计算路径无关积分",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -756,7 +756,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_path_indep_simply_conn",
-        "uc_ode_linear_int_factor_sign",
+        "uc_partial_var_not_fixed",
         "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
@@ -799,8 +799,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_surf_int1_ds_proj_err",
-        "uc_double_int_polar_r",
-        "integral_bounds_not_updated"
+        "uc_tangent_plane_normal_swap",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -844,7 +844,7 @@
       "misconception_codes": [
         "uc_surf_int1_ds_proj_err",
         "uc_double_int_sym_region_err",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -853,7 +853,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"球面、锥面、柱面第一型曲面积分（先代曲面方程 + 奇偶与轮换对称巧算）"},
+        "default_params": {"title_zh":"先用表面方程消去高度，再比较水平投影前后的面积","u":-0.6,"title_en":"Eliminate height with the surface equation and compare areas before and after projection"},
         "scene_id": "u_calc.u11.surface_int_scalar"
       },
       "template_quality": "dedicated_verified"
@@ -886,7 +886,7 @@
       "misconception_codes": [
         "uc_surf_int1_ds_proj_err",
         "uc_mult_int_centroid_denom",
-        "integral_bounds_not_updated"
+        "uc_double_int_sym_region_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -895,7 +895,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"曲面薄壳质量、质心与转动惯量第一型曲面积分应用"},
+        "default_params": {"title_zh":"把曲面面密度换算到水平投影，比较质量和惯量","u":1.5,"title_en":"Convert shell density to projected density for mass and inertia"},
         "scene_id": "u_calc.u11.surface_int_scalar"
       },
       "template_quality": "dedicated_verified"
@@ -928,7 +928,7 @@
       "misconception_codes": [
         "uc_surf_int2_side_sign_err",
         "uc_tangent_plane_normal_swap",
-        "integral_bounds_not_updated"
+        "uc_vec_dot_vs_cross_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -971,7 +971,7 @@
       "misconception_codes": [
         "uc_surf_int2_side_sign_err",
         "uc_surf_int1_ds_proj_err",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1012,7 +1012,7 @@
       "misconception_codes": [
         "uc_surf_int2_side_sign_err",
         "uc_tangent_plane_normal_swap",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1031,7 +1031,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t07",
-      "name_zh": "第二型曲面积分对称性规则（按指定侧方向核对偶零奇倍 vs 奇零偶倍）",
+      "name_zh": "利用镜面对称判断有向曲面积分的相消与相加",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1053,7 +1053,7 @@
       "misconception_codes": [
         "uc_surf_int2_side_sign_err",
         "uc_double_int_sym_region_err",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1062,7 +1062,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"第二型曲面积分对称性规则（按指定侧方向核对偶零奇倍 vs 奇零偶倍）"},
+        "default_params": {"title_zh":"关于竖直坐标面对称时，比较镜像点法向量的对应分量","sgn":-1,"title_en":"Compare normal components at points mirrored in a vertical coordinate plane"},
         "scene_id": "u_calc.u11.surface_flux_oriented"
       },
       "template_quality": "dedicated_verified"
@@ -1094,7 +1094,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_surf_int2_side_sign_err",
-        "uc_grad_dir_deriv_unit",
+        "uc_vec_unit_dir_cos_err",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1137,7 +1137,7 @@
       "misconception_codes": [
         "uc_surf_int2_side_sign_err",
         "uc_surf_int1_ds_proj_err",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1308,7 +1308,7 @@
       "misconception_codes": [
         "uc_gauss_open_surf_no_cap",
         "uc_surf_int2_side_sign_err",
-        "integral_bounds_not_updated"
+        "uc_triple_int_proj_slice_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1351,7 +1351,7 @@
       "misconception_codes": [
         "uc_gauss_open_surf_no_cap",
         "uc_green_hole_orient_sign",
-        "integral_bounds_not_updated"
+        "uc_surf_int2_side_sign_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1459,7 +1459,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t10",
-      "name_zh": "三维空间曲线积分路径无关条件（$\\operatorname{rot}\\vec{F}=\\vec{0}$）与三维势函数恢复",
+      "name_zh": "三维保守场的判别、单连通条件与势函数恢复",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -1482,7 +1482,7 @@
       "misconception_codes": [
         "uc_stokes_right_hand_curl",
         "uc_path_indep_simply_conn",
-        "coefficient_dropped"
+        "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1545,7 +1545,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u11",
       "topic_id": "u_calc.u11.t11",
-      "name_zh": "矢量分析恒等式（$\\operatorname{rot}(\\nabla u)=\\vec{0}$、$\\operatorname{div}(\\operatorname{rot}\\vec{F})=0$）验证",
+      "name_zh": "二阶偏导连续时 $\\operatorname{rot}(\\nabla u)=\\vec{0}$ 与 $\\operatorname{div}(\\operatorname{rot}\\vec F)=0$",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -1568,7 +1568,7 @@
       "misconception_codes": [
         "uc_stokes_right_hand_curl",
         "uc_mixed_partial_order_cond",
-        "coefficient_dropped"
+        "uc_vec_dot_vs_cross_mix"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1611,7 +1611,7 @@
       "misconception_codes": [
         "uc_line_surf_orient_miss",
         "uc_gauss_open_surf_no_cap",
-        "coefficient_dropped"
+        "uc_stokes_right_hand_curl"
       ],
       "verifier_binding": {
         "plugin": "u_calc",

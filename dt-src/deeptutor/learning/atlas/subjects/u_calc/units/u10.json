@@ -31,7 +31,7 @@
       "misconception_codes": [
         "uc_defint_signed_area_mix",
         "uc_double_int_sym_region_err",
-        "integral_bounds_not_updated"
+        "uc_riemann_sum_dx_range"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -75,7 +75,7 @@
       "misconception_codes": [
         "uc_defint_mvt_cont_miss",
         "uc_double_int_sym_region_err",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -84,7 +84,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"二重积分比较定理、估值不等式与积分中值定理（用于比较大小与求极限）"},
+        "default_params": {"title_zh":"二重积分比较定理、估值不等式与积分中值定理（用于比较大小与求极限）","title_en":"Comparison, bounds and the mean value theorem for double integrals"},
         "scene_id": "u_calc.u10.double_int_prism_vol"
       },
       "template_quality": "dedicated_verified"
@@ -118,7 +118,7 @@
       "misconception_codes": [
         "uc_double_int_order_bounds",
         "uc_defint_signed_area_mix",
-        "integral_bounds_not_updated"
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -127,7 +127,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"分块区域可加性及绝对值/(x,y) 分界线拆分区域"},
+        "default_params": {"title_zh":"沿对称轴把积分区域分成两部分，分别计算曲顶下方的体积","title_en":"Split the region about its symmetry axis and compare volumes under the surface"},
         "scene_id": "u_calc.u10.double_int_prism_vol"
       },
       "template_quality": "dedicated_verified"
@@ -162,7 +162,7 @@
       "misconception_codes": [
         "uc_double_int_order_bounds",
         "integral_bounds_not_updated",
-        "coefficient_dropped"
+        "uc_partial_var_not_fixed"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -229,7 +229,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u10",
       "topic_id": "u_calc.u10.t02",
-      "name_zh": "根据区域几何边界与被积函数可积性优选积分次序（避开分块与不可积项）",
+      "name_zh": "依据积分区域和内层原函数选择二重积分次序",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 7,
@@ -252,8 +252,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_double_int_order_bounds",
-        "uc_double_int_sym_region_err",
-        "integral_bounds_not_updated"
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -362,7 +362,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u10",
       "topic_id": "u_calc.u10.t03",
-      "name_zh": "交换积分次序求解原次序不可积积分（如 $\\int_0^1 dy\\int_y^1 e^{x^2}dx$、$\\frac{\\sin x}{x}$）",
+      "name_zh": "换序计算内层无初等原函数的重积分",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -468,9 +468,12 @@
         "M3"
       ],
       "prerequisite_ids": [
-        "u_calc.u10.t03.s1"
+        "u_calc.u10.t03.s1",
+        "u_calc.u06.t02.s2"
       ],
-      "soft_reference_ids": [],
+      "soft_reference_ids": [
+        "u_calc.u10.t05.s1"
+      ],
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
@@ -541,7 +544,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u10",
       "topic_id": "u_calc.u10.t04",
-      "name_zh": "轮换对称性（区域关于 $y=x$ 对称 $\\implies \\iint_D f(x,y)d\\sigma=\\iint_D f(y,x)d\\sigma$）秒化简",
+      "name_zh": "交换对称区域上的坐标与积分平均法",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -733,7 +736,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u10",
       "topic_id": "u_calc.u10.t05",
-      "name_zh": "偏心圆 $x^2+y^2\\le 2ax$ ($r=2a\\cos\\theta, \\theta\\in[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$) 与平移极坐标对比",
+      "name_zh": "偏心圆盘 $a>0$，$0\\le r\\le 2a\\cos\\theta$，$-\\pi/2\\le\\theta\\le\\pi/2$ 与平移极坐标",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -804,7 +807,7 @@
       "misconception_codes": [
         "uc_double_int_polar_theta_lim",
         "uc_defint_sym_wallis_err",
-        "integral_bounds_not_updated"
+        "uc_double_int_polar_r"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -891,7 +894,7 @@
         "u_calc.m9.k2"
       ],
       "misconception_codes": [
-        "uc_double_int_polar_r",
+        "uc_implicit_sys_jacobian_sign",
         "integral_bounds_not_updated",
         "coefficient_dropped"
       ],
@@ -977,7 +980,7 @@
       "misconception_codes": [
         "uc_double_int_sym_region_err",
         "uc_triple_int_proj_slice_err",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1040,7 +1043,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u10",
       "topic_id": "u_calc.u10.t07",
-      "name_zh": "“先二后一”（截面法）：被积函数仅含 $z$ 时秒算 $\\int_a^b f(z)S(z)dz$",
+      "name_zh": "截面法与只含高度的被积函数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1082,7 +1085,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u10",
       "topic_id": "u_calc.u10.t07",
-      "name_zh": "三重积分投影法与截面法最优路由选择（椭球体/锥体/四面体）",
+      "name_zh": "椭球、锥体、四面体的投影法与截面法选择",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -1271,7 +1274,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_triple_cyl_sph_jacobian",
-        "uc_double_int_polar_r",
+        "coefficient_dropped",
         "integral_bounds_not_updated"
       ],
       "verifier_binding": {
@@ -1334,7 +1337,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u10",
       "topic_id": "u_calc.u10.t09",
-      "name_zh": "偏心球 $x^2+y^2+z^2\\le 2az$（$\\rho=2a\\cos\\varphi,\\ \\varphi\\in[0,\\pi/2]$）球坐标计算",
+      "name_zh": "偏心球体 $x^2+y^2+z^2\\le 2az$ 在 $a>0$ 时的界 $0\\le\\rho\\le 2a\\cos\\varphi,\\ 0\\le\\varphi\\le\\pi/2$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1438,9 +1441,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "uc_arc_len_ds_missing_one",
+        "uc_tangent_plane_normal_swap",
         "uc_double_int_polar_r",
-        "integral_bounds_not_updated"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1483,7 +1486,7 @@
       "misconception_codes": [
         "uc_mult_int_centroid_denom",
         "uc_double_int_sym_region_err",
-        "uc_double_int_polar_r"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1492,7 +1495,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"非均匀平面薄片的质量 M 与质心 (x,y) 二重积分计算"},
+        "default_params": {"title_zh":"把曲面高度视为平面薄片的面密度，比较质量和一次矩","u":-0.6,"title_en":"Use height as surface density and compare mass with first moment"},
         "scene_id": "u_calc.u10.surface_area_inertia"
       },
       "template_quality": "dedicated_verified"
@@ -1525,7 +1528,7 @@
       "misconception_codes": [
         "uc_mult_int_centroid_denom",
         "uc_triple_int_proj_slice_err",
-        "uc_triple_cyl_sph_jacobian"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1534,7 +1537,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"非均匀三维立体的质量 M 与质心 (x,y,z) 三重积分计算"},
+        "default_params": {"title_zh":"沿竖直方向累加质量，再对底面积分，此例体密度取一","u":1.2,"title_en":"Integrate the unit density vertically and then over the base"},
         "scene_id": "u_calc.u10.surface_area_inertia"
       },
       "template_quality": "dedicated_verified"
@@ -1576,7 +1579,7 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"title_zh":"立体对坐标轴的转动惯量（Iz = ∭(x²+y²)dV）与三维引力分量"},
+        "default_params": {"title_zh":"单位体密度时，微柱对竖轴的惯量按到轴距离的平方加权","u":1.6,"title_en":"Weight each column by squared distance from the vertical axis"},
         "scene_id": "u_calc.u10.surface_area_inertia"
       },
       "template_quality": "dedicated_verified"

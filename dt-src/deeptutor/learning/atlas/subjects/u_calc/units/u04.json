@@ -32,7 +32,7 @@
       "misconception_codes": [
         "uc_indef_const_c_missing",
         "uc_discontinuity_type_err",
-        "coefficient_dropped"
+        "uc_diff_vs_cont_converse"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -92,7 +92,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u04",
       "topic_id": "u_calc.u04.t01",
-      "name_zh": "分段连续函数求全局原函数（分段点连续衔接定唯一常数）",
+      "name_zh": "连续被积函数的分段原函数衔接与常数确定",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -117,7 +117,7 @@
       "misconception_codes": [
         "uc_indef_const_c_missing",
         "uc_discontinuity_type_err",
-        "coefficient_dropped"
+        "uc_diff_vs_cont_converse"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -135,7 +135,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u04",
       "topic_id": "u_calc.u04.t02",
-      "name_zh": "18 条核心基本积分公式表（含 $\\ln\\lvert x\\rvert$、$\\arctan$、$\\arcsin$、$\\sec^2$）",
+      "name_zh": "基本积分表与幂函数、对数函数、反三角函数的区分",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -248,7 +248,7 @@
       "misconception_codes": [
         "uc_integral_table_arctan_ln",
         "uc_antideriv_abs_ln_miss",
-        "trig_function_swap"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -335,7 +335,7 @@
       "misconception_codes": [
         "coefficient_dropped",
         "uc_indef_const_c_missing",
-        "trig_function_swap"
+        "uc_antideriv_abs_ln_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -353,7 +353,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u04",
       "topic_id": "u_calc.u04.t03",
-      "name_zh": "$\\int \\frac{f'(x)}{f(x)}dx=\\ln\\lvert f(x)\\rvert+C$ 与常见对数型凑微",
+      "name_zh": "可导函数在非零区间上的对数积分 $\\int \\frac{f'(x)}{f(x)}dx=\\ln\\lvert f(x)\\rvert+C$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -376,7 +376,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_antideriv_abs_ln_miss",
-        "coefficient_dropped",
+        "trig_function_swap",
         "uc_indef_const_c_missing"
       ],
       "verifier_binding": {
@@ -417,9 +417,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "coefficient_dropped",
+        "uc_domain_comp_inv_miss",
         "uc_integral_table_arctan_ln",
-        "uc_indef_const_c_missing"
+        "chain_rule_missing_inner"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -522,7 +522,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u04",
       "topic_id": "u_calc.u04.t04",
-      "name_zh": "二次分母 $\\int\\frac{Ax+B}{ax^2+bx+c}dx$ 拆成导数对数项+配方反正切项",
+      "name_zh": "二次分母配方恒正或恒负时，拆为对数项与反正切项",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -610,7 +610,7 @@
       "misconception_codes": [
         "uc_subst_sqrt_quad_sign",
         "uc_trig_subst_back_var",
-        "uc_indef_const_c_missing"
+        "trig_function_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -695,7 +695,7 @@
       "misconception_codes": [
         "uc_subst_sqrt_quad_sign",
         "uc_trig_subst_back_var",
-        "uc_indef_const_c_missing"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -713,7 +713,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u04",
       "topic_id": "u_calc.u04.t05",
-      "name_zh": "$\\int\\frac{dx}{\\sqrt{x^2\\pm a^2}}=\\ln\\lvert x+\\sqrt{x^2\\pm a^2}\\rvert+C$ 推导与公式表联动",
+      "name_zh": "$a>0$ 时在根式为正的各区间上推导 $\\int\\frac{dx}{\\sqrt{x^2\\pm a^2}}=\\ln\\lvert x+\\sqrt{x^2\\pm a^2}\\rvert+C$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -779,7 +779,7 @@
       "misconception_codes": [
         "uc_trig_subst_back_var",
         "coefficient_dropped",
-        "uc_indef_const_c_missing"
+        "uc_subst_sqrt_quad_sign"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -822,7 +822,7 @@
       "misconception_codes": [
         "uc_trig_subst_back_var",
         "uc_subst_sqrt_quad_sign",
-        "uc_indef_const_c_missing"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -863,7 +863,7 @@
       "misconception_codes": [
         "uc_trig_subst_back_var",
         "uc_integral_table_arctan_ln",
-        "uc_indef_const_c_missing"
+        "chain_rule_missing_inner"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -949,7 +949,7 @@
       "misconception_codes": [
         "uc_ibp_sign_or_uv_swap",
         "coefficient_dropped",
-        "uc_indef_const_c_missing"
+        "trig_function_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -991,7 +991,7 @@
       "misconception_codes": [
         "uc_ibp_sign_or_uv_swap",
         "trig_function_swap",
-        "uc_indef_const_c_missing"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1034,7 +1034,7 @@
       "misconception_codes": [
         "uc_ibp_sign_or_uv_swap",
         "uc_trig_subst_back_var",
-        "uc_indef_const_c_missing"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1119,7 +1119,7 @@
       "misconception_codes": [
         "uc_ibp_cyclic_move_sign",
         "uc_antideriv_abs_ln_miss",
-        "uc_indef_const_c_missing"
+        "uc_ibp_sign_or_uv_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1159,8 +1159,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_ibp_cyclic_move_sign",
-        "coefficient_dropped",
-        "uc_indef_const_c_missing"
+        "uc_ibp_sign_or_uv_swap",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1249,7 +1249,7 @@
       "misconception_codes": [
         "uc_partial_frac_deg_err",
         "uc_antideriv_abs_ln_miss",
-        "uc_indef_const_c_missing"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1333,8 +1333,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_partial_frac_deg_err",
-        "uc_partial_frac_irred_quad",
-        "uc_indef_const_c_missing"
+        "uc_antideriv_abs_ln_miss",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1378,7 +1378,7 @@
       "misconception_codes": [
         "uc_trig_subst_back_var",
         "coefficient_dropped",
-        "uc_indef_const_c_missing"
+        "uc_domain_comp_inv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1421,8 +1421,8 @@
       ],
       "misconception_codes": [
         "uc_trig_subst_back_var",
-        "uc_partial_frac_deg_err",
-        "uc_indef_const_c_missing"
+        "coefficient_dropped",
+        "uc_domain_comp_inv_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1440,7 +1440,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u04",
       "topic_id": "u_calc.u04.t10",
-      "name_zh": "混合结构不定积分决策路由与求导逆向自证闭环",
+      "name_zh": "混合结构的不定积分选法与求导检验",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -1467,7 +1467,7 @@
       "misconception_codes": [
         "uc_indef_const_c_missing",
         "uc_ibp_sign_or_uv_swap",
-        "trig_function_swap"
+        "chain_rule_missing_inner"
       ],
       "verifier_binding": {
         "plugin": "u_calc",

@@ -32,7 +32,7 @@
       "misconception_codes": [
         "uc_domain_comp_inv_miss",
         "uc_multivar_limit_path",
-        "uc_limit_arith_exist_req"
+        "uc_eps_delta_quantifier"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -52,7 +52,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t01",
-      "name_zh": "极坐标放缩夹逼 $\\lvert f(r,\\theta)-A\\rvert\\le g(r)\\to 0$ 证明二元极限存在",
+      "name_zh": "极坐标下一致于角度的估计 $\\lvert f(r,\\theta)-A\\rvert\\le g(r)\\to 0$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -79,7 +79,7 @@
       "misconception_codes": [
         "uc_multivar_limit_path",
         "uc_squeeze_mono_bound_miss",
-        "uc_limit_arith_exist_req"
+        "uc_eps_delta_quantifier"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -97,7 +97,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t01",
-      "name_zh": "路径法证伪极限不存在（选 $y=kx$ 或抛物线 $y=kx^2$，破除“直线全等即存在”）",
+      "name_zh": "用直线和曲线路径否定二元极限的存在性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -122,8 +122,8 @@
       ],
       "misconception_codes": [
         "uc_multivar_limit_path",
-        "uc_limit_arith_exist_req",
-        "uc_equiv_inf_in_sum"
+        "uc_comp_lim_inner_eq_miss",
+        "uc_eps_delta_quantifier"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -211,7 +211,7 @@
       "misconception_codes": [
         "uc_multivar_limit_path",
         "uc_discontinuity_type_err",
-        "uc_limit_arith_exist_req"
+        "uc_eps_delta_quantifier"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -231,7 +231,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t02",
-      "name_zh": "多元初等函数连续区域与有界闭区域最值/介值定理",
+      "name_zh": "有界闭集上连续函数的最值与连通集上连续实函数的介值性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -255,8 +255,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_ivt_rolle_endpt_miss",
-        "uc_multivar_limit_path",
-        "uc_limit_arith_exist_req"
+        "uc_domain_comp_inv_miss",
+        "uc_multivar_limit_path"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -298,7 +298,7 @@
       "misconception_codes": [
         "uc_multivar_limit_path",
         "uc_partial_exist_not_diff",
-        "uc_limit_arith_exist_req"
+        "uc_squeeze_mono_bound_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -345,7 +345,7 @@
       "misconception_codes": [
         "uc_partial_var_not_fixed",
         "uc_partial_exist_not_diff",
-        "chain_rule_missing_inner"
+        "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -391,7 +391,7 @@
       "misconception_codes": [
         "uc_partial_var_not_fixed",
         "chain_rule_missing_inner",
-        "uc_log_diff_power_exp_mix"
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -438,7 +438,7 @@
       "misconception_codes": [
         "uc_partial_var_not_fixed",
         "uc_partial_exist_not_diff",
-        "chain_rule_missing_inner"
+        "uc_piecewise_abs_domain_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -525,7 +525,7 @@
       "misconception_codes": [
         "uc_partial_exist_not_diff",
         "uc_partial_var_not_fixed",
-        "coefficient_dropped"
+        "uc_infinitesimal_order_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -572,7 +572,7 @@
       "misconception_codes": [
         "uc_partial_exist_not_diff",
         "uc_diff_vs_cont_converse",
-        "coefficient_dropped"
+        "uc_infinitesimal_order_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -615,7 +615,7 @@
       "misconception_codes": [
         "uc_partial_exist_not_diff",
         "uc_multivar_limit_path",
-        "coefficient_dropped"
+        "uc_infinitesimal_order_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -657,7 +657,7 @@
       "misconception_codes": [
         "uc_partial_var_not_fixed",
         "coefficient_dropped",
-        "chain_rule_missing_inner"
+        "uc_infinitesimal_order_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -959,7 +959,7 @@
       "misconception_codes": [
         "uc_mixed_partial_order_cond",
         "uc_indef_const_c_missing",
-        "chain_rule_missing_inner"
+        "uc_partial_var_not_fixed"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1108,7 +1108,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t08",
-      "name_zh": "隐函数组存在条件：雅可比行列式 $J=\\frac{\\partial(F,G)}{\\partial(u,v)}\\neq 0$",
+      "name_zh": "方程组的隐函数定理与 $C^1$ 解点的非零雅可比条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1170,8 +1170,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_implicit_sys_jacobian_sign",
-        "uc_implicit_y_prime_miss",
-        "chain_rule_missing_inner"
+        "uc_partial_var_not_fixed",
+        "uc_implicit_y_prime_miss"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1189,7 +1189,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t08",
-      "name_zh": "坐标反变换雅可比互为倒数 $\\frac{\\partial(x,y)}{\\partial(u,v)}\\cdot\\frac{\\partial(u,v)}{\\partial(x,y)}=1$ 应用",
+      "name_zh": "局部可微互逆坐标变换在对应点的雅可比互为倒数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -1229,7 +1229,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t09",
-      "name_zh": "参数空间曲线切向量 $(x'(t),y'(t),z'(t))$ 写切线与法平面方程",
+      "name_zh": "正则空间参数曲线的切向量、切线与法平面",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1253,7 +1253,7 @@
       "misconception_codes": [
         "uc_space_curve_tan_norm_swap",
         "uc_plane_line_normal_dir",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1273,7 +1273,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t09",
-      "name_zh": "隐式曲面 $F(x,y,z)=0$ 与显式曲面 $z=f(x,y)$ 法向量 $(f_x,f_y,-1)$ 写切平面与法线",
+      "name_zh": "隐曲面正则点的梯度法向与图面 $z=f(x,y)$ 的法向 $(f_x,f_y,-1)$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1298,7 +1298,7 @@
       "misconception_codes": [
         "uc_tangent_plane_normal_swap",
         "uc_plane_line_normal_dir",
-        "coefficient_dropped"
+        "uc_space_curve_tan_norm_swap"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1430,7 +1430,7 @@
       "misconception_codes": [
         "uc_grad_dir_deriv_unit",
         "uc_partial_exist_not_diff",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1475,7 +1475,7 @@
       "misconception_codes": [
         "uc_grad_dir_deriv_unit",
         "uc_tangent_plane_normal_swap",
-        "coefficient_dropped"
+        "uc_vec_unit_dir_cos_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1540,7 +1540,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t11",
-      "name_zh": "无条件极值必要条件（$f_x=f_y=0$）与二阶充分条件（$AC-B^2$ 与 $A$ 符号）",
+      "name_zh": "可微内点极值的驻点条件与 $C^2$ 函数二阶判别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1676,7 +1676,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t11",
-      "name_zh": "$AC-B^2=0$ 临界退化点用定义法（增量变号）直接判极值",
+      "name_zh": "$AC-B^2=0$ 时检查增量是否保号，正负均可取时排除极值",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1700,7 +1700,7 @@
       "misconception_codes": [
         "uc_hessian_ac_b2_sign_err",
         "uc_multivar_limit_path",
-        "coefficient_dropped"
+        "uc_taylor_remainder_order"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1720,7 +1720,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u09",
       "topic_id": "u_calc.u09.t12",
-      "name_zh": "拉格朗日乘数法几何本质（$\\nabla f=\\lambda\\nabla\\varphi$ 等值面相切）与构造 $L$",
+      "name_zh": "正则约束下的必要条件 $\\nabla f=\\lambda\\nabla\\varphi$ 与拉格朗日函数",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1837,8 +1837,8 @@
       ],
       "misconception_codes": [
         "uc_lagrange_boundary_miss",
-        "uc_hessian_ac_b2_sign_err",
-        "coefficient_dropped"
+        "uc_fermat_boundary_non_diff",
+        "uc_hessian_ac_b2_sign_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1881,7 +1881,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_lagrange_boundary_miss",
-        "uc_hessian_ac_b2_sign_err",
+        "uc_fermat_boundary_non_diff",
         "coefficient_dropped"
       ],
       "verifier_binding": {

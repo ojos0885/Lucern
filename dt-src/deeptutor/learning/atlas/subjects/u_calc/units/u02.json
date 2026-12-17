@@ -6,7 +6,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t01",
-      "name_zh": "导数极限定义、单侧导数存在充要条件与几何斜率意义",
+      "name_zh": "导数的极限定义、左右导数相等与有限切线斜率",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -95,7 +95,7 @@
       "misconception_codes": [
         "uc_diff_vs_cont_converse",
         "uc_one_sided_lim_sign",
-        "coefficient_dropped"
+        "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -155,7 +155,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t01",
-      "name_zh": "乘积型 $\\lvert x-a\\rvert\\varphi(x)$ 在折点处可导的充要条件（$\\varphi(a)=0$）",
+      "name_zh": "连续因子下 $|x-a|\\varphi(x)$ 在折点可导的判据",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -178,7 +178,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_diff_vs_cont_converse",
-        "uc_deriv_func_lim_converse",
+        "uc_deriv_def_h_scale_err",
         "uc_one_sided_lim_sign"
       ],
       "verifier_binding": {
@@ -283,7 +283,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t02",
-      "name_zh": "“在点 $P$ 处”与“过点 $P$ 作”切线区分及分段光滑定参",
+      "name_zh": "在给定点处与过给定点作切线的区别及接缝处定参",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -306,7 +306,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_diff_vs_cont_converse",
-        "uc_discontinuity_type_err",
+        "uc_one_sided_lim_sign",
         "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
@@ -325,7 +325,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t03",
-      "name_zh": "16 条基本初等函数导数公式表（含反三角与双曲函数）",
+      "name_zh": "初等函数导数表与符号、系数辨析",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -476,7 +476,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t04",
-      "name_zh": "复合结构剥洋葱拆解（识别外层、中间层、内层函数）",
+      "name_zh": "复合结构中外层、中间层与内层的辨认",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -590,7 +590,7 @@
       ],
       "misconception_codes": [
         "chain_rule_missing_inner",
-        "uc_quotient_rule_sign_denom",
+        "uc_diff_vs_cont_converse",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -651,7 +651,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t05",
-      "name_zh": "反函数可导条件（严格单调且 $f'(x)\\neq 0$）与倒数关系",
+      "name_zh": "区间上连续严格单调函数在导数存在且非零处的反函数求导",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -667,7 +667,7 @@
         "M3"
       ],
       "prerequisite_ids": [
-        "u_calc.u02.t03.s1",
+        "u_calc.u02.t04.s2",
         "u_calc.u01.t01.s1"
       ],
       "soft_reference_ids": [],
@@ -738,7 +738,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t05",
-      "name_zh": "反函数二阶导数公式 $\\frac{d^2x}{dy^2}=-\\frac{y''}{(y')^3}$ 推导与应用",
+      "name_zh": "原函数二阶可导且 $y'\\ne0$ 时的反函数二阶导数 $-\\frac{y''}{(y')^3}$",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -892,7 +892,7 @@
       ],
       "misconception_codes": [
         "uc_leibniz_binom_miss",
-        "uc_quotient_rule_sign_denom",
+        "chain_rule_missing_inner",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1021,7 +1021,7 @@
       ],
       "misconception_codes": [
         "uc_implicit_y_prime_miss",
-        "uc_quotient_rule_sign_denom",
+        "chain_rule_missing_inner",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1168,7 +1168,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t08",
-      "name_zh": "指数恒等变形 $e^{v\\ln u}$ 与两边取对数法求幂指函数导数",
+      "name_zh": "正底数幂指函数 $u^v=e^{v\\ln u}$ 的对数求导",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1235,7 +1235,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "uc_log_diff_power_exp_mix",
+        "uc_domain_comp_inv_miss",
         "uc_implicit_y_prime_miss",
         "chain_rule_missing_inner"
       ],
@@ -1278,7 +1278,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "uc_param_d2y_dx2_omit_dt",
-        "uc_quotient_rule_sign_denom",
+        "chain_rule_missing_inner",
         "coefficient_dropped"
       ],
       "verifier_binding": {
@@ -1297,7 +1297,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t09",
-      "name_zh": "参数方程二阶导数 $\\frac{d^2y}{dx^2}=\\frac{d(y'_x)/dt}{x'(t)}$ 严格步骤",
+      "name_zh": "二阶可导参数曲线在 $x'(t)\\ne0$ 处的二阶导数 $\\frac{d(y'_x)/dt}{x'(t)}$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1449,7 +1449,7 @@
       "misconception_codes": [
         "uc_diff_invariance_misuse",
         "uc_diff_vs_cont_converse",
-        "coefficient_dropped"
+        "uc_deriv_def_h_scale_err"
       ],
       "verifier_binding": {
         "plugin": "u_calc",
@@ -1637,7 +1637,7 @@
       "subject_id": "u_calc",
       "unit_id": "u_calc.u02",
       "topic_id": "u_calc.u02.t11",
-      "name_zh": "边际成本/收益/利润与需求价格弹性 $E_d=-\\frac{p}{Q}\\frac{dQ}{dp}$ 计算",
+      "name_zh": "边际成本、收益、利润与正需求的价格弹性 $E_d=-pQ'(p)/Q(p)$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1661,7 +1661,7 @@
       ],
       "misconception_codes": [
         "uc_econ_demand_elasticity_err",
-        "coefficient_dropped",
+        "uc_econ_domain_nonneg_miss",
         "chain_rule_missing_inner"
       ],
       "verifier_binding": {
