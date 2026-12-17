@@ -38,6 +38,7 @@ from deeptutor.reading.store import (
 )
 from deeptutor.services.hint_context import transcript_excerpt
 from deeptutor.services.llm import LLMConfigError, complete, stream
+from deeptutor.services.llm.exceptions import LLMOperationPaused, LLMProviderTransportError
 from deeptutor.services.path_service import get_path_service
 from deeptutor.services.practice.spoiler_calibrator import score_spoiler_probability
 from deeptutor.services.practice.step_scaffold_runtime import (
@@ -89,6 +90,57 @@ _FAST_STREAM_MAX_TOKENS = 380
 _FAST_STREAM_TIMEOUT_SEC = 14.5
 _FAST_STREAM_COALESCE_CHARS = 8
 _FAST_STREAM_COALESCE_SEC = 0.02
+
+# Pre-first-token transient 502/503/connection-reset retry policy for /btw & /btw/stream.
+_BTW_TRANSIENT_MAX_RETRIES = 1
+_BTW_TRANSIENT_BASE_BACKOFF_SEC = 0.6
+_BTW_TRANSIENT_STATUS_CODES = frozenset({502, 503})
+_BTW_TRANSIENT_ERROR_TYPE_NAMES = frozenset(
+    {
+        "RemoteProtocolError",
+        "ReadError",
+        "ConnectError",
+        "BadGatewayError",
+        "ServiceUnavailableError",
+    }
+)
+_BTW_TRANSIENT_ERROR_RE = re.compile(
+    r"(?:\b(?:502|503)\b|bad\s+gateway|service\s+unavailable|"
+    r"connection\s+reset|reset\s+by\s+peer|remote\s+protocol\s+error|"
+    r"server\s+disconnected|broken\s+pipe|connection\s+aborted)",
+    re.IGNORECASE,
+)
+
+
+def _is_retryable_btw_transient_error(exc: BaseException) -> bool:
+    """Return True iff *exc* is a pre-first-token transient 502/503/connection-reset fault."""
+    if isinstance(
+        exc,
+        (asyncio.CancelledError, LLMConfigError, PermissionError, ValueError, TypeError),
+    ):
+        return False
+    if isinstance(exc, LLMOperationPaused) or bool(getattr(exc, "partial_response", False)):
+        return False
+    if isinstance(exc, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+        return True
+    if isinstance(exc, LLMProviderTransportError):
+        return True
+
+    status = getattr(exc, "status_code", None)
+    if status is None:
+        resp = getattr(exc, "response", None)
+        status = getattr(resp, "status_code", None) if resp is not None else None
+    if isinstance(status, int):
+        return status in _BTW_TRANSIENT_STATUS_CODES
+
+    if type(exc).__name__ in _BTW_TRANSIENT_ERROR_TYPE_NAMES:
+        return True
+    return bool(_BTW_TRANSIENT_ERROR_RE.search(str(exc)))
+
+
+def _btw_transient_backoff_delay(attempt_index: int) -> float:
+    """Exponential backoff starting at 0.6s (attempt 0 -> 0.6s, attempt 1 -> 1.2s)."""
+    return float(_BTW_TRANSIENT_BASE_BACKOFF_SEC) * (2 ** max(0, int(attempt_index)))
 
 
 def _has_configured_llm() -> bool:
@@ -1404,18 +1456,35 @@ async def _call_btw_llm(system_prompt: str, user_prompt: str) -> str:
     extra_kwargs: dict[str, Any] = {}
     if effort_override is not None:
         extra_kwargs["reasoning_effort"] = effort_override
-    raw = await asyncio.wait_for(
-        complete(
-            prompt=user_prompt,
-            system_prompt=system_prompt,
-            tools=None,
-            max_tokens=eff_max_tokens,
-            max_retries=0,
-            temperature=_TEMPERATURE,
-            **extra_kwargs,
-        ),
-        timeout=eff_timeout,
-    )
+
+    raw = ""
+    for attempt in range(_BTW_TRANSIENT_MAX_RETRIES + 1):
+        try:
+            raw = await asyncio.wait_for(
+                complete(
+                    prompt=user_prompt,
+                    system_prompt=system_prompt,
+                    tools=None,
+                    max_tokens=eff_max_tokens,
+                    max_retries=0,
+                    temperature=_TEMPERATURE,
+                    **extra_kwargs,
+                ),
+                timeout=eff_timeout,
+            )
+            break
+        except Exception as exc:
+            if attempt < _BTW_TRANSIENT_MAX_RETRIES and _is_retryable_btw_transient_error(exc):
+                delay = _btw_transient_backoff_delay(attempt)
+                logger.warning(
+                    "Transient /btw upstream fault (%s); retrying once in %.2fs",
+                    type(exc).__name__,
+                    delay,
+                )
+                await asyncio.sleep(delay)
+                continue
+            raise
+
     if not str(raw or "").strip() and (is_reasoning or complete is _ORIGINAL_COMPLETE):
         # Thinking-token budget-expansion rescue: raise max_tokens instead of
         # lowering reasoning intensity below medium.
@@ -2363,36 +2432,99 @@ async def stream_btw_question(
     splitter = _FastStreamSplitter()
     answer_parts: list[str] = []
     llm_gen: Any = None
+    emitted_any_visible = False
     try:
-        llm_gen = stream(
-            prompt=user_prompt,
-            system_prompt=system_prompt,
-            **stream_kwargs,
-        )
         deadline = time.perf_counter() + eff_timeout
-        ait = llm_gen.__aiter__()
-        while True:
-            remaining = deadline - time.perf_counter()
-            if remaining <= 0:
-                raise asyncio.TimeoutError("Fast /btw stream exceeded timeout budget")
+        for attempt in range(_BTW_TRANSIENT_MAX_RETRIES + 1):
+            splitter = _FastStreamSplitter()
+            answer_parts = []
+            deadline = time.perf_counter() + eff_timeout
             try:
-                raw_chunk = await asyncio.wait_for(ait.__anext__(), timeout=remaining)
-            except StopAsyncIteration:
-                break
-            text_chunk = str(raw_chunk or "")
-            if not text_chunk:
-                continue
-            visible = splitter.feed(text_chunk)
-            if visible:
-                answer_parts.append(visible)
-                if not guard_active:
-                    yield {"event": "delta", "data": {"text": visible}}
+                llm_gen = stream(
+                    prompt=user_prompt,
+                    system_prompt=system_prompt,
+                    **stream_kwargs,
+                )
+                ait = llm_gen.__aiter__()
+                while True:
+                    remaining = deadline - time.perf_counter()
+                    if remaining <= 0:
+                        raise asyncio.TimeoutError("Fast /btw stream exceeded timeout budget")
+                    try:
+                        raw_chunk = await asyncio.wait_for(ait.__anext__(), timeout=remaining)
+                    except StopAsyncIteration:
+                        break
+                    text_chunk = str(raw_chunk or "")
+                    if not text_chunk:
+                        continue
+                    visible = splitter.feed(text_chunk)
+                    if visible:
+                        answer_parts.append(visible)
+                        if not guard_active:
+                            emitted_any_visible = True
+                            yield {"event": "delta", "data": {"text": visible}}
 
-        trailing = splitter.flush()
-        if trailing:
-            answer_parts.append(trailing)
-            if not guard_active:
-                yield {"event": "delta", "data": {"text": trailing}}
+                trailing = splitter.flush()
+                if trailing:
+                    answer_parts.append(trailing)
+                    if not guard_active:
+                        emitted_any_visible = True
+                        yield {"event": "delta", "data": {"text": trailing}}
+                break
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                if llm_gen is not None and hasattr(llm_gen, "aclose"):
+                    try:
+                        await llm_gen.aclose()
+                    except Exception:
+                        pass
+                    llm_gen = None
+                if emitted_any_visible:
+                    # Canvas-preservation iron rule: once any delta has streamed, NEVER
+                    # retry/concatenate; flush safe buffered text and preserve content.
+                    logger.warning(
+                        "Ephemeral /btw/stream failed mid-stream after visible output (%s); preserving partial answer",
+                        type(exc).__name__,
+                    )
+                    trailing = splitter.flush()
+                    if trailing:
+                        answer_parts.append(trailing)
+                        if not guard_active:
+                            yield {"event": "delta", "data": {"text": trailing}}
+                    preserved_answer = "".join(answer_parts).strip()
+                    elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+                    err_msg = (
+                        "Connection interrupted mid-stream. Already streamed content has been preserved."
+                        if language == "en"
+                        else "流式传输中途连接中断，已保留当前已生成的全部内容。"
+                    )
+                    yield {
+                        "event": "error",
+                        "data": {
+                            "message": err_msg,
+                            "status": "error",
+                            "partial_preserved": True,
+                            "preserved_answer": preserved_answer,
+                            "copyable_prompt": copyable_prompt,
+                            "latency_ms": elapsed_ms,
+                            "jump_anchor_id": resolved_jump_anchor,
+                        },
+                    }
+                    return
+                if (
+                    attempt < _BTW_TRANSIENT_MAX_RETRIES
+                    and _is_retryable_btw_transient_error(exc)
+                ):
+                    delay = _btw_transient_backoff_delay(attempt)
+                    logger.warning(
+                        "Transient pre-first-token /btw/stream fault (%s); retrying once in %.2fs",
+                        type(exc).__name__,
+                        delay,
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+                raise
 
         full_answer = "".join(answer_parts).strip()
         if not full_answer:

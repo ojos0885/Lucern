@@ -33,6 +33,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import subprocess
 import sys
 import tempfile
 import threading
@@ -364,6 +365,70 @@ class PureMathExecOutcome:
     timed_out: bool = False
     error: str = ""
     mode: str = "builtin_pure_math_subprocess"
+    child_peak_rss_bytes: int = 0
+    job_object_used: bool = False
+
+
+_HEAVY_SCIENTIFIC_ROOTS = frozenset({"sympy", "scipy", "numpy"})
+_HEAVY_SYMBOLIC_CALLS = frozenset(
+    {
+        "integrate",
+        "solve",
+        "linsolve",
+        "nonlinsolve",
+        "dsolve",
+        "Matrix",
+        "limit",
+        "series",
+        "simplify",
+        "factor",
+        "expand",
+        "det",
+        "eigenvals",
+        "eigenvects",
+        "groebner",
+        "nsolve",
+        "laplace_transform",
+        "fourier_transform",
+        "rref",
+    }
+)
+
+
+def is_heavy_pure_math_workload(code: str) -> bool:
+    """Return True when *code* imports heavy scientific libs or symbolic solvers.
+
+    Used by memory-reclaim routing so short stdlib arithmetic stays low-overhead
+    while SymPy / NumPy / SciPy workloads always run in short-lived isolated
+    subprocesses whose physical RSS returns 100% to the OS on exit.
+    """
+    if not isinstance(code, str) or not code.strip():
+        return False
+    if len(code) > 1200:
+        return True
+    try:
+        tree = ast.parse(code, mode="exec")
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = (alias.name or "").split(".", 1)[0]
+                if root in _HEAVY_SCIENTIFIC_ROOTS:
+                    return True
+        elif isinstance(node, ast.ImportFrom):
+            root = (node.module or "").split(".", 1)[0]
+            if root in _HEAVY_SCIENTIFIC_ROOTS:
+                return True
+        elif isinstance(node, ast.Call):
+            fn_name = ""
+            if isinstance(node.func, ast.Name):
+                fn_name = node.func.id
+            elif isinstance(node.func, ast.Attribute):
+                fn_name = node.func.attr
+            if fn_name in _HEAVY_SYMBOLIC_CALLS:
+                return True
+    return False
 
 
 def _is_allowed_module_path(module_name: str) -> bool:
@@ -868,6 +933,209 @@ def run_pure_math_inprocess(
     )
 
 
+def _read_self_peak_rss_bytes() -> int:
+    """Best-effort current/peak RSS of this process in bytes (stdlib only)."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class _PROCESS_MEMORY_COUNTERS_EX(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                    ("PrivateUsage", ctypes.c_size_t),
+                ]
+
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.GetCurrentProcess.argtypes = []
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            k32.K32GetProcessMemoryInfo.argtypes = [
+                wintypes.HANDLE,
+                ctypes.c_void_p,
+                wintypes.DWORD,
+            ]
+            k32.K32GetProcessMemoryInfo.restype = wintypes.BOOL
+            pmc = _PROCESS_MEMORY_COUNTERS_EX()
+            pmc.cb = ctypes.sizeof(pmc)
+            if k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
+                return int(max(pmc.PeakWorkingSetSize, pmc.WorkingSetSize))
+        except Exception:
+            return 0
+        return 0
+    try:
+        import resource
+
+        raw = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+        # macOS reports bytes; Linux/BSD report KiB.
+        return raw if sys.platform == "darwin" else raw * 1024
+    except Exception:
+        return 0
+
+
+class WindowsJobObject:
+    """Minimal stdlib Windows Job Object with KILL_ON_JOB_CLOSE tree enforcement.
+
+    Ensures a short-lived worker subprocess (and any grandchildren it spawns)
+    is terminated atomically on timeout, cancellation, or unexpected parent exit.
+    No-op on non-Windows platforms.
+    """
+
+    _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS = 9
+    _JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x00000100
+    _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+    _PROCESS_SET_QUOTA = 0x0100
+    _PROCESS_TERMINATE = 0x0001
+
+    def __init__(self, *, memory_limit_mb: int | None = None) -> None:
+        self._handle: int | None = None
+        self._assigned: bool = False
+        if sys.platform != "win32":
+            return
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class _IO_COUNTERS(ctypes.Structure):
+                _fields_ = [
+                    ("ReadOperationCount", ctypes.c_uint64),
+                    ("WriteOperationCount", ctypes.c_uint64),
+                    ("OtherOperationCount", ctypes.c_uint64),
+                    ("ReadTransferCount", ctypes.c_uint64),
+                    ("WriteTransferCount", ctypes.c_uint64),
+                    ("OtherTransferCount", ctypes.c_uint64),
+                ]
+
+            class _JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
+                _fields_ = [
+                    ("PerProcessUserTimeLimit", ctypes.c_int64),
+                    ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD),
+                    ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t),
+                    ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t),
+                    ("PriorityClass", wintypes.DWORD),
+                    ("SchedulingClass", wintypes.DWORD),
+                ]
+
+            class _JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
+                _fields_ = [
+                    ("BasicLimitInformation", _JOBOBJECT_BASIC_LIMIT_INFORMATION),
+                    ("IoInfo", _IO_COUNTERS),
+                    ("ProcessMemoryLimit", ctypes.c_size_t),
+                    ("JobMemoryLimit", ctypes.c_size_t),
+                    ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                    ("PeakJobMemoryUsed", ctypes.c_size_t),
+                ]
+
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
+            k32.CreateJobObjectW.restype = wintypes.HANDLE
+            k32.SetInformationJobObject.argtypes = [
+                wintypes.HANDLE,
+                ctypes.c_int,
+                wintypes.LPVOID,
+                wintypes.DWORD,
+            ]
+            k32.SetInformationJobObject.restype = wintypes.BOOL
+            k32.CloseHandle.argtypes = [wintypes.HANDLE]
+            k32.CloseHandle.restype = wintypes.BOOL
+
+            handle = k32.CreateJobObjectW(None, None)
+            if not handle:
+                return
+            info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+            flags = self._JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if memory_limit_mb is not None and int(memory_limit_mb) > 0:
+                flags |= self._JOB_OBJECT_LIMIT_PROCESS_MEMORY
+                info.ProcessMemoryLimit = int(memory_limit_mb) * 1024 * 1024
+            info.BasicLimitInformation.LimitFlags = flags
+            if not k32.SetInformationJobObject(
+                handle,
+                self._JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS,
+                ctypes.byref(info),
+                ctypes.sizeof(info),
+            ):
+                k32.CloseHandle(handle)
+                return
+            self._handle = int(handle)
+        except Exception:
+            self._handle = None
+
+    @property
+    def active(self) -> bool:
+        return self._handle is not None and self._assigned
+
+    def assign_pid(self, pid: int) -> bool:
+        if self._handle is None or sys.platform != "win32" or pid <= 0:
+            return False
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+            k32.OpenProcess.restype = wintypes.HANDLE
+            k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+            k32.AssignProcessToJobObject.restype = wintypes.BOOL
+            k32.CloseHandle.argtypes = [wintypes.HANDLE]
+            k32.CloseHandle.restype = wintypes.BOOL
+
+            proc = k32.OpenProcess(
+                self._PROCESS_SET_QUOTA | self._PROCESS_TERMINATE,
+                False,
+                int(pid),
+            )
+            if not proc:
+                return False
+            try:
+                ok = bool(k32.AssignProcessToJobObject(wintypes.HANDLE(self._handle), proc))
+                if ok:
+                    self._assigned = True
+                return ok
+            finally:
+                k32.CloseHandle(proc)
+        except Exception:
+            return False
+
+    def terminate(self, exit_code: int = 1) -> bool:
+        if self._handle is None or sys.platform != "win32":
+            return False
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+            k32.TerminateJobObject.restype = wintypes.BOOL
+            return bool(k32.TerminateJobObject(wintypes.HANDLE(self._handle), int(exit_code)))
+        except Exception:
+            return False
+
+    def close(self) -> None:
+        handle = self._handle
+        self._handle = None
+        if handle is None or sys.platform != "win32":
+            return
+        with suppress(Exception):
+            import ctypes
+            from ctypes import wintypes
+
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.CloseHandle.argtypes = [wintypes.HANDLE]
+            k32.CloseHandle.restype = wintypes.BOOL
+            k32.CloseHandle(wintypes.HANDLE(handle))
+
+
 def _child_main_from_stdin() -> None:
     """Entry point invoked inside the isolated pure-math child process."""
     orig_stdout = sys.stdout
@@ -905,6 +1173,7 @@ def _child_main_from_stdin() -> None:
                 "exit_code": outcome.exit_code,
                 "timed_out": outcome.timed_out,
                 "error": outcome.error,
+                "child_peak_rss_bytes": _read_self_peak_rss_bytes(),
             },
             ensure_ascii=False,
         )
@@ -915,6 +1184,8 @@ def _child_main_from_stdin() -> None:
 def _minimal_child_env() -> dict[str, str]:
     """Build a zero-secret minimal environment for the isolated child process."""
     env: dict[str, str] = {
+        "PYTHONSAFEPATH": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONIOENCODING": "utf-8",
         "PYTHONUTF8": "1",
         "MPLBACKEND": "Agg",
@@ -934,7 +1205,11 @@ def _minimal_child_env() -> dict[str, str]:
     return env
 
 
-async def _kill_child_tree(process: asyncio.subprocess.Process) -> None:
+async def _kill_child_tree(
+    process: asyncio.subprocess.Process,
+    *,
+    job: WindowsJobObject | None = None,
+) -> None:
     if process.returncode is not None:
         return
     if sys.platform != "win32":
@@ -944,6 +1219,12 @@ async def _kill_child_tree(process: asyncio.subprocess.Process) -> None:
             with suppress(ProcessLookupError):
                 process.kill()
         return
+    if job is not None and job.active:
+        job.terminate(1)
+        with suppress(asyncio.TimeoutError, ProcessLookupError):
+            await asyncio.wait_for(process.wait(), timeout=1.5)
+        if process.returncode is not None:
+            return
     try:
         killer = await asyncio.create_subprocess_exec(
             "taskkill",
@@ -953,10 +1234,14 @@ async def _kill_child_tree(process: asyncio.subprocess.Process) -> None:
             "/F",
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         with suppress(asyncio.TimeoutError):
             await asyncio.wait_for(killer.wait(), timeout=5.0)
     except OSError:
+        with suppress(ProcessLookupError):
+            process.kill()
+    if process.returncode is None:
         with suppress(ProcessLookupError):
             process.kill()
 
@@ -974,14 +1259,17 @@ async def run_pure_math_python_async(
     timeout_s: float = MAX_PURE_MATH_AUTO_TIMEOUT_S,
     max_output_chars: int = 10_000,
     stdin: str = "",
+    memory_limit_mb: int | None = None,
+    allow_inprocess_fallback: bool = True,
 ) -> PureMathExecOutcome:
     """Run verified pure-math Python in an isolated built-in runtime.
 
-    Prefers an isolated child process using Lucern's own bundled Python
-    interpreter (so ``sympy``/``fractions``/``numpy``/``scipy`` always work
-    even without host Python on ``PATH``, with hard OS kill on timeout and zero
-    secrets in env). Automatically falls back to the trace-bounded in-process
-    worker thread when running inside a frozen binary or if spawning fails.
+    Prefers a short-lived isolated child process using Lucern's own bundled
+    Python interpreter (with ``PYTHONSAFEPATH=1``, zero secrets in env, hard OS
+    process-tree kill / Windows Job Object on timeout, and 100% OS RSS return
+    when the child exits). Automatically falls back to the trace-bounded
+    in-process worker thread when running inside a frozen binary or if spawning
+    fails (unless ``allow_inprocess_fallback=False``).
     """
     check = inspect_pure_math_python(code)
     if not check.is_pure_math:
@@ -990,8 +1278,14 @@ async def run_pure_math_python_async(
             error=f"Pure-math sandbox rejected code: {check.reason}",
         )
 
-    bounded_timeout = max(1.0, min(float(timeout_s), MAX_PURE_MATH_TIMEOUT_S))
+    bounded_timeout = max(0.5, min(float(timeout_s), MAX_PURE_MATH_TIMEOUT_S))
     if not _can_spawn_bundled_python():
+        if not allow_inprocess_fallback:
+            return PureMathExecOutcome(
+                exit_code=1,
+                error="Isolated pure-math subprocess unavailable in current runtime",
+                mode="builtin_pure_math_subprocess",
+            )
         return await asyncio.to_thread(
             run_pure_math_inprocess,
             code,
@@ -1018,20 +1312,34 @@ async def run_pure_math_python_async(
         ensure_ascii=False,
     ).encode("utf-8")
 
+    spawn_kwargs: dict[str, Any] = {
+        "stdin": asyncio.subprocess.PIPE,
+        "stdout": asyncio.subprocess.PIPE,
+        "stderr": asyncio.subprocess.PIPE,
+        "cwd": tempfile.gettempdir(),
+        "env": _minimal_child_env(),
+        "start_new_session": sys.platform != "win32",
+    }
+    if sys.platform == "win32":
+        spawn_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
     process: asyncio.subprocess.Process | None = None
+    job: WindowsJobObject | None = None
+    job_used = False
     try:
         process = await asyncio.create_subprocess_exec(
             sys.executable,
             "-c",
             harness,
-            stdin=asyncio.subprocess.PIPE,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-            cwd=tempfile.gettempdir(),
-            env=_minimal_child_env(),
-            start_new_session=sys.platform != "win32",
+            **spawn_kwargs,
         )
-    except OSError:
+    except OSError as exc:
+        if not allow_inprocess_fallback:
+            return PureMathExecOutcome(
+                exit_code=1,
+                error=f"Failed to spawn isolated pure-math worker: {exc}",
+                mode="builtin_pure_math_subprocess",
+            )
         return await asyncio.to_thread(
             run_pure_math_inprocess,
             code,
@@ -1041,24 +1349,32 @@ async def run_pure_math_python_async(
         )
 
     try:
-        raw_out, raw_err = await asyncio.wait_for(
-            process.communicate(input=payload_bytes),
-            timeout=bounded_timeout,
-        )
-    except asyncio.TimeoutError:
-        await _kill_child_tree(process)
-        with suppress(Exception):
-            await asyncio.wait_for(process.wait(), timeout=3.0)
-        return PureMathExecOutcome(
-            exit_code=124,
-            timed_out=True,
-            mode="builtin_pure_math_subprocess",
-        )
-    except asyncio.CancelledError:
-        await _kill_child_tree(process)
-        with suppress(Exception):
-            await asyncio.wait_for(process.wait(), timeout=3.0)
-        raise
+        if sys.platform == "win32" and process.pid:
+            job = WindowsJobObject(memory_limit_mb=memory_limit_mb)
+            job_used = job.assign_pid(process.pid)
+        try:
+            raw_out, raw_err = await asyncio.wait_for(
+                process.communicate(input=payload_bytes),
+                timeout=bounded_timeout,
+            )
+        except asyncio.TimeoutError:
+            await _kill_child_tree(process, job=job)
+            with suppress(Exception):
+                await asyncio.wait_for(process.wait(), timeout=3.0)
+            return PureMathExecOutcome(
+                exit_code=124,
+                timed_out=True,
+                mode="builtin_pure_math_subprocess",
+                job_object_used=job_used,
+            )
+        except asyncio.CancelledError:
+            await _kill_child_tree(process, job=job)
+            with suppress(Exception):
+                await asyncio.wait_for(process.wait(), timeout=3.0)
+            raise
+    finally:
+        if job is not None:
+            job.close()
 
     out_text = (raw_out or b"").decode("utf-8", errors="replace").strip()
     err_text = (raw_err or b"").decode("utf-8", errors="replace").strip()
@@ -1073,6 +1389,8 @@ async def run_pure_math_python_async(
                     timed_out=bool(data.get("timed_out", False)),
                     error=str(data.get("error") or ""),
                     mode="builtin_pure_math_subprocess",
+                    child_peak_rss_bytes=max(0, int(data.get("child_peak_rss_bytes") or 0)),
+                    job_object_used=job_used,
                 )
         except json.JSONDecodeError:
             pass
@@ -1082,6 +1400,31 @@ async def run_pure_math_python_async(
         exit_code=process.returncode if process.returncode is not None else 1,
         error="" if process.returncode == 0 else (err_text or "pure-math sandbox child failed"),
         mode="builtin_pure_math_subprocess",
+        job_object_used=job_used,
+    )
+
+
+async def run_ephemeral_sympy_worker_async(
+    code: str,
+    *,
+    timeout_s: float = MAX_PURE_MATH_AUTO_TIMEOUT_S,
+    max_output_chars: int = 10_000,
+    stdin: str = "",
+    memory_limit_mb: int | None = None,
+    allow_inprocess_fallback: bool = False,
+) -> PureMathExecOutcome:
+    """Run heavy SymPy/symbolic code in a short-lived isolated worker subprocess.
+
+    Sets ``PYTHONSAFEPATH=1``, enforces Windows Job Object / POSIX process-group
+    termination on timeout, and returns 100% of child physical RSS to the OS on exit.
+    """
+    return await run_pure_math_python_async(
+        code,
+        timeout_s=timeout_s,
+        max_output_chars=max_output_chars,
+        stdin=stdin,
+        memory_limit_mb=memory_limit_mb,
+        allow_inprocess_fallback=allow_inprocess_fallback,
     )
 
 
@@ -1090,9 +1433,12 @@ __all__ = [
     "MAX_PURE_MATH_CODE_CHARS",
     "PureMathCheck",
     "PureMathExecOutcome",
+    "WindowsJobObject",
     "build_restricted_builtins",
     "inspect_pure_math_python",
+    "is_heavy_pure_math_workload",
     "is_safe_pure_math_exec",
+    "run_ephemeral_sympy_worker_async",
     "run_pure_math_inprocess",
     "run_pure_math_python_async",
 ]

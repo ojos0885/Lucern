@@ -115,6 +115,7 @@ async def stream_btw(payload: BtwStreamRequest, request: Request) -> StreamingRe
             language=payload.language,
         )
         math_guard = MathSafeStreamBuffer()
+        emitted_visible_parts: list[str] = []
         try:
             async for item in gen:
                 if await request.is_disconnected():
@@ -129,15 +130,21 @@ async def stream_btw(payload: BtwStreamRequest, request: Request) -> StreamingRe
                     safe_text = math_guard.filter_visible(raw_text)
                     if not safe_text:
                         continue
+                    emitted_visible_parts.append(safe_text)
                     data["text"] = safe_text
                     yield _format_sse_event("delta", data)
                     continue
                 if event_name in ("done", "error"):
                     tail = math_guard.flush_visible()
                     if tail:
+                        emitted_visible_parts.append(tail)
                         yield _format_sse_event("delta", {"text": tail})
                     if event_name == "done" and isinstance(data.get("answer"), str):
                         data["answer"] = balance_math_delimiters(data["answer"])
+                    elif event_name == "error" and emitted_visible_parts:
+                        preserved = str(data.get("preserved_answer") or "".join(emitted_visible_parts))
+                        data["partial_preserved"] = True
+                        data["preserved_answer"] = balance_math_delimiters(preserved)
                 yield _format_sse_event(event_name, data)
         finally:
             await gen.aclose()

@@ -18,6 +18,7 @@ import html
 import io
 import json
 import logging
+import math
 import os
 from pathlib import Path
 import re
@@ -43,6 +44,9 @@ logger = logging.getLogger(__name__)
 
 ExportFormat = Literal["apkg", "markdown", "csv", "worksheet_json"]
 ExportScope = Literal["mistakes", "due", "all"]
+ExportPreset = Literal["default", "top20_frequent"]
+TOP20_FREQUENT_PRESET: ExportPreset = "top20_frequent"
+TOP20_FREQUENT_LIMIT = 20
 
 _DISPLAY_MATH_RE = re.compile(r"\$\$([\s\S]+?)\$\$")
 _INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)")
@@ -206,6 +210,7 @@ class _ApkgMediaBundle:
 
     def add(self, raw: bytes, ext: str, *, prefix: str = "lucern_media") -> str | None:
         clean_ext = re.sub(r"[^a-z0-9]", "", (ext or "").lower())
+        clean_prefix = re.sub(r"[^a-z0-9_]", "", (prefix or "lucern_media").lower())[:24] or "lucern_media"
         if not raw or clean_ext not in {"png", "jpg", "webp", "svg"}:
             return None
         if len(raw) > _MAX_APKG_IMAGE_BYTES:
@@ -218,7 +223,7 @@ class _ApkgMediaBundle:
             logger.warning("APKG media byte budget reached; skipping additional asset")
             return None
         slot = str(len(self._entries))
-        filename = f"{prefix}_{digest[:16]}.{clean_ext}"
+        filename = f"{clean_prefix}_{digest[:16]}.{clean_ext}"
         self._by_sha256[digest] = filename
         self._media_map[slot] = filename
         self._entries.append((slot, raw))
@@ -356,38 +361,93 @@ def _extract_inline_images_to_bundle(
     return step2, packed, meta_text
 
 
-_HOST_PATH_SCRUB_RE = re.compile(
-    r"(?i)"
-    r"(?:file://(?:localhost)?/(?:[A-Za-z]:|(?:Users|home)/)[^\s\"'<>|)\]]+)"
-    r"|(?:(?<![A-Za-z0-9_/\\])(?:(?:\\{2,4}|/{2})\?(?:\\{1,2}|/))?[A-Za-z]:(?:\\{1,2}|/)(?:Users|Documents and Settings|AppData|ProgramData|Windows)(?:\\{1,2}|/)[^\s\"'<>|)\]]+)"
-    r"|(?:(?<![A-Za-z0-9_/\\])/(?:Users|home)/[^/\s\"'<>|)\]]+(?:/[^\s\"'<>|)\]]+)*)"
-)
 _INLINE_DATA_IMAGE_URI_RE = re.compile(
     r"data:image/[A-Za-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]{16,}",
     re.IGNORECASE,
 )
 
 
-def _scrub_export_privacy_paths(value: Any) -> str:
-    """Replace local Windows/POSIX home paths with basename-only text for safe export."""
-    text = str(value or "")
-    if not text:
-        return ""
+def _scrub_export_privacy_paths(
+    value: Any,
+    *,
+    extra_redactions: tuple[str, ...] = (),
+) -> str:
+    """Scrub host paths, emails, account/owner IDs, loopback URLs/tokens, and API keys."""
+    from deeptutor.notes.anki_export import scrub_export_privacy
 
-    def _replace(match: re.Match[str]) -> str:
-        raw = match.group(0)
-        trailing = ""
-        while raw and raw[-1] in ".,;:!?，。；：！？":
-            trailing = raw[-1] + trailing
-            raw = raw[:-1]
-        trimmed = raw.rstrip("/\\")
-        if not trimmed:
-            return trailing
-        parts = [p for p in re.split(r"[\\/]+", trimmed) if p]
-        base = parts[-1] if parts else "local-file"
-        return f"{base}{trailing}"
+    return scrub_export_privacy(value, extra_redactions=extra_redactions)
 
-    return _HOST_PATH_SCRUB_RE.sub(_replace, text)
+
+def sanitize_worksheet_export_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return privacy-scrubbed copies of practice rows suitable for ``worksheet_json`` export."""
+    from deeptutor.notes.anki_export import (
+        EXPORT_PII_ROW_KEYS,
+        extract_row_privacy_identifiers,
+        scrub_export_privacy,
+    )
+
+    cleaned_rows: list[dict[str, Any]] = []
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        extra_ids = extract_row_privacy_identifiers(item)
+
+        def _clean(val: Any) -> str:
+            return scrub_export_privacy(val, extra_redactions=extra_ids)
+
+        out: dict[str, Any] = {
+            k: v for k, v in item.items() if str(k) not in EXPORT_PII_ROW_KEYS
+        }
+        for key in (
+            "question",
+            "correct_answer",
+            "explanation",
+            "user_answer",
+            "kc_tag",
+            "citation",
+            "source",
+            "material_title",
+            "section_title",
+            "origin_ref",
+            "deck_name",
+        ):
+            if key in out and isinstance(out[key], str):
+                out[key] = _clean(out[key])
+        if isinstance(out.get("deck_path"), list):
+            out["deck_path"] = [_clean(seg) for seg in out["deck_path"]]
+        if isinstance(out.get("options"), dict):
+            out["options"] = {
+                str(k): (_clean(v) if isinstance(v, str) else v)
+                for k, v in out["options"].items()
+                if str(k) not in _OCCLUSION_OPTION_KEYS
+            }
+        if isinstance(out.get("occlusion"), dict):
+            occ = dict(out["occlusion"])
+            if isinstance(occ.get("boxes"), list):
+                occ["boxes"] = [
+                    {
+                        **b,
+                        "label": _clean(b.get("label") or ""),
+                    }
+                    if isinstance(b, dict)
+                    else b
+                    for b in occ["boxes"]
+                ]
+            out["occlusion"] = occ
+        if isinstance(out.get("user_answer_images"), list):
+            safe_imgs = []
+            for img in out["user_answer_images"]:
+                if isinstance(img, dict):
+                    safe_imgs.append(
+                        {
+                            k: (_clean(v) if k in {"filename", "alt"} and isinstance(v, str) else v)
+                            for k, v in img.items()
+                            if str(k) not in EXPORT_PII_ROW_KEYS
+                        }
+                    )
+            out["user_answer_images"] = safe_imgs
+        cleaned_rows.append(out)
+    return cleaned_rows
 
 
 def _strip_inline_data_uris_for_text(value: Any, *, placeholder: str = "[Image]") -> str:
@@ -415,22 +475,26 @@ def _strip_inline_data_uris_for_text(value: Any, *, placeholder: str = "[Image]"
 
 
 def _render_card_html_with_media(
-    value: Any, media_bundle: _ApkgMediaBundle | None = None
+    value: Any,
+    media_bundle: _ApkgMediaBundle | None = None,
+    *,
+    extra_redactions: tuple[str, ...] = (),
 ) -> tuple[str, str]:
     """Render card text to Anki HTML (MathJax ``\\(...\\)`` / ``\\[...\\]``) and pack inline media."""
     from deeptutor.notes.anki_export import markdown_to_anki_html
 
     raw_text = _normalize_legacy_anki_math(str(value or ""))
     if media_bundle is None:
-        safe_raw = _scrub_export_privacy_paths(raw_text)
+        safe_raw = _scrub_export_privacy_paths(raw_text, extra_redactions=extra_redactions)
         return markdown_to_anki_html(safe_raw), safe_raw
     tokenized, packed, meta_text = _extract_inline_images_to_bundle(raw_text, media_bundle)
-    tokenized = _scrub_export_privacy_paths(tokenized)
-    meta_text = _scrub_export_privacy_paths(meta_text)
+    tokenized = _scrub_export_privacy_paths(tokenized, extra_redactions=extra_redactions)
+    meta_text = _scrub_export_privacy_paths(meta_text, extra_redactions=extra_redactions)
     rendered = markdown_to_anki_html(tokenized)
     if packed:
         for idx, (fname, alt) in enumerate(packed):
-            safe_alt = html.escape(alt, quote=True) if alt else ""
+            clean_alt = _scrub_export_privacy_paths(alt, extra_redactions=extra_redactions) if alt else ""
+            safe_alt = html.escape(clean_alt, quote=True) if clean_alt else ""
             alt_attr = f' alt="{safe_alt}"' if safe_alt else ""
             tag = f'<img src="{html.escape(fname, quote=True)}"{alt_attr}>'
             rendered = rendered.replace(f"\x01APKGIMG{idx}\x01", tag)
@@ -684,10 +748,111 @@ def _export_kc_labels(conn, ids):
     )
 
 
+def compute_worksheet_id(rows: list[dict[str, Any]], *, worksheet_id: str = "") -> str:
+    """Compute a deterministic worksheet ID compatible with ``worksheet_routes.py`` (``lws_...``)."""
+    explicit = (worksheet_id or "").strip()
+    if explicit:
+        return explicit
+    entry_ids = [int(item.get("id") or 0) for item in rows if int(item.get("id") or 0) > 0]
+    ws_seed = ",".join(str(eid) for eid in entry_ids) or f"ws-{len(rows)}"
+    return f"lws_{hashlib.sha256(ws_seed.encode('utf-8')).hexdigest()[:10]}"
+
+
+def _normalize_subject_key(row: dict[str, Any]) -> str:
+    subj = str(row.get("subject_id") or "").strip().lower()
+    if subj:
+        return subj
+    kc = str(row.get("knowledge_point_id") or row.get("kc_tag") or "").strip().lower()
+    if "." in kc:
+        return kc.split(".", 1)[0].strip()
+    return ""
+
+
+def rank_frequent_mistakes(
+    rows: list[dict[str, Any]],
+    *,
+    now_ts: float | None = None,
+    limit: int = TOP20_FREQUENT_LIMIT,
+) -> list[dict[str, Any]]:
+    """Deterministically rank mistake cards by lapses, recent wrong weight & subject/KC exam frequency."""
+    if not rows:
+        return []
+    now = float(now_ts) if now_ts is not None else time.time()
+    capped = max(1, min(int(limit), 500))
+
+    kc_counts: dict[str, int] = {}
+    subject_counts: dict[str, int] = {}
+    for r in rows:
+        kc_key = str(r.get("knowledge_point_id") or r.get("kc_tag") or "").strip().lower()
+        if kc_key:
+            kc_counts[kc_key] = kc_counts.get(kc_key, 0) + 1
+        subj_key = _normalize_subject_key(r)
+        if subj_key:
+            subject_counts[subj_key] = subject_counts.get(subj_key, 0) + 1
+
+    scored: list[tuple[tuple[float, int, float, int], dict[str, Any]]] = []
+    for item in rows:
+        lapses = max(0, int(item.get("lapses") or 0))
+        recent_wrong_30d = max(0, int(item.get("_recent_wrong_count") or item.get("recent_wrong_count") or 0))
+        recent_wrong_7d = max(0, int(item.get("_recent_wrong_7d") or item.get("recent_wrong_7d") or 0))
+        attempt_count = max(1, int(item.get("_attempt_count") or item.get("attempt_count") or 1))
+        is_mistake = bool(item.get("is_mistake", True))
+
+        effective_lapses = max(
+            lapses,
+            recent_wrong_30d,
+            (attempt_count - 1) if is_mistake else 0,
+        )
+        lapse_score = effective_lapses * 10.0
+
+        last_wrong_ts = float(
+            item.get("_last_wrong_at")
+            or item.get("last_wrong_at")
+            or item.get("_last_review_at")
+            or item.get("last_review_at")
+            or item.get("_updated_at")
+            or item.get("updated_at")
+            or item.get("_created_at")
+            or item.get("created_at")
+            or 0.0
+        )
+        if last_wrong_ts > 0:
+            age_days = max(0.0, (now - last_wrong_ts) / 86400.0)
+            recency_score = (6.0 / (1.0 + age_days / 7.0)) + min(4, recent_wrong_7d) * 2.5
+        else:
+            recency_score = min(4, recent_wrong_7d) * 2.5
+
+        kc_key = str(item.get("knowledge_point_id") or item.get("kc_tag") or "").strip().lower()
+        subj_key = _normalize_subject_key(item)
+        kc_freq = kc_counts.get(kc_key, 0) if kc_key else 0
+        subj_freq = subject_counts.get(subj_key, 0) if subj_key else 0
+        kc_freq_score = (
+            (min(8.0, math.log1p(kc_freq) * 3.0) if kc_freq > 0 else 0.0)
+            + (min(3.0, math.log1p(subj_freq) * 0.8) if subj_freq > 0 else 0.0)
+            + (0.5 if kc_key else 0.0)
+        )
+
+        total_score = round(lapse_score + recency_score + kc_freq_score, 6)
+        entry_id = int(item.get("id") or 0)
+        out = {
+            k: v
+            for k, v in item.items()
+            if not str(k).startswith("_")
+        }
+        out["frequency_score"] = total_score
+        out["kc_frequency"] = kc_freq
+        sort_key = (-total_score, -effective_lapses, -last_wrong_ts, entry_id)
+        scored.append((sort_key, out))
+
+    scored.sort(key=lambda pair: pair[0])
+    return [row for _, row in scored[:capped]]
+
+
 def load_export_rows(
     db_path: Path,
     *,
     scope: ExportScope = "mistakes",
+    preset: ExportPreset = "default",
     entry_ids: list[int] | None = None,
     material_id: str = "",
     kc_tag: str = "",
@@ -697,12 +862,17 @@ def load_export_rows(
     misconception_code: str = "",
     limit: int = 200,
     allowed_material_ids: set[str] | None = None,
+    now_ts: float | None = None,
 ) -> list[dict[str, Any]]:
     """Query ``notebook_entries`` joined with ``practice_review_state`` for export."""
     if entry_ids == [] or not db_path.exists():
         return []
-    now = time.time()
+    now = float(now_ts) if now_ts is not None else time.time()
+    is_top20 = preset == TOP20_FREQUENT_PRESET
     capped = max(1, min(int(limit), 500))
+    effective_scope: ExportScope = "mistakes" if (is_top20 and not entry_ids) else scope
+    sql_limit = max(capped, 500) if is_top20 else capped
+
     with open_sqlite(db_path, timeout=10) as conn:
         conn.row_factory = sqlite3.Row
         has_entries = conn.execute(
@@ -718,13 +888,16 @@ def load_export_rows(
             "LEFT JOIN practice_review_state r ON r.entry_id = n.id"
             if has_state
             else "LEFT JOIN (SELECT NULL AS entry_id, NULL AS due_at, NULL AS review_count, "
-                 "NULL AS suspended) r ON r.entry_id = n.id"
+                 "NULL AS suspended, NULL AS last_review_at, NULL AS first_wrong_at) r ON r.entry_id = n.id"
         )
         state_cols = (
             "COALESCE(r.is_mistake, CASE WHEN n.is_correct = 0 THEN 1 ELSE 0 END) AS is_mistake, "
-            "COALESCE(r.lapses, 0) AS lapses"
+            "COALESCE(r.lapses, 0) AS lapses, "
+            "r.last_review_at AS _last_review_at, "
+            "r.first_wrong_at AS _first_wrong_at"
             if has_state
-            else "CASE WHEN n.is_correct = 0 THEN 1 ELSE 0 END AS is_mistake, 0 AS lapses"
+            else "CASE WHEN n.is_correct = 0 THEN 1 ELSE 0 END AS is_mistake, 0 AS lapses, "
+                 "NULL AS _last_review_at, NULL AS _first_wrong_at"
         )
 
         from .learner_model import exclude_paper_fsrs_entry_sql
@@ -747,7 +920,7 @@ def load_export_rows(
             placeholders = ",".join("?" for _ in entry_ids)
             clauses.append(f"n.id IN ({placeholders})")
             params.extend(int(x) for x in entry_ids)
-        elif scope == "mistakes":
+        elif effective_scope == "mistakes":
             clauses.append(f"(NOT {_IS_UNSEEN_BANK_SQL})")
             if has_state:
                 clauses.append(
@@ -755,7 +928,7 @@ def load_export_rows(
                 )
             else:
                 clauses.append("n.is_correct = 0")
-        elif scope == "due":
+        elif effective_scope == "due":
             clauses.append(
                 f"(NOT {_IS_UNSEEN_BANK_SQL}) AND {_DUE_AT_SQL} <= ? AND COALESCE(r.suspended, 0) = 0"
             )
@@ -794,21 +967,58 @@ def load_export_rows(
             clauses.append(tax_sql)
             params.extend(tax_params)
 
+        order_clause = (
+            "COALESCE(r.lapses, 0) DESC, n.updated_at DESC, n.id ASC"
+            if is_top20 and has_state
+            else "n.updated_at DESC, n.id DESC"
+        )
         sql = f"""
             SELECT n.*, {state_cols}
             FROM notebook_entries n LEFT JOIN sessions s ON s.id = n.session_id
             {state_join}
             WHERE {" AND ".join(clauses)}
-            ORDER BY n.updated_at DESC, n.id DESC
+            ORDER BY {order_clause}
             LIMIT ?
         """
-        params.append(capped)
+        params.append(sql_limit)
         raw_rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
 
         labels = _export_kc_labels(conn, {row["knowledge_point_id"] for row in raw_rows})
         anki_sources = _imported_anki_sources(conn, raw_rows)
         staged_occlusions: dict[int, dict[str, Any]] = {}
+        recent_wrong_stats: dict[int, tuple[int, int, float]] = {}
         row_ids = [int(r["id"]) for r in raw_rows if r.get("id") is not None]
+        if (
+            is_top20
+            and row_ids
+            and conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_events'"
+            ).fetchone()
+        ):
+            ev_cols = {
+                str(c[1])
+                for c in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
+            }
+            undone_guard = "AND undone_at IS NULL" if "undone_at" in ev_cols else ""
+            cutoff_30d = now - 30.0 * 86400.0
+            cutoff_7d = now - 7.0 * 86400.0
+            for ev_row in conn.execute(
+                f"""SELECT entry_id,
+                           SUM(CASE WHEN reviewed_at >= ? THEN 1 ELSE 0 END) AS wrong_30d,
+                           SUM(CASE WHEN reviewed_at >= ? THEN 1 ELSE 0 END) AS wrong_7d,
+                           MAX(reviewed_at) AS last_wrong_at
+                    FROM practice_review_events
+                    WHERE entry_id IN (SELECT value FROM json_each(?))
+                      AND rating = 'again'
+                      {undone_guard}
+                    GROUP BY entry_id""",  # nosec B608
+                (cutoff_30d, cutoff_7d, json.dumps(row_ids)),
+            ):
+                recent_wrong_stats[int(ev_row["entry_id"])] = (
+                    int(ev_row["wrong_30d"] or 0),
+                    int(ev_row["wrong_7d"] or 0),
+                    float(ev_row["last_wrong_at"] or 0.0),
+                )
         if (
             row_ids
             and conn.execute(
@@ -878,46 +1088,63 @@ def load_export_rows(
         elif isinstance(raw_ans_imgs, list):
             user_answer_images = [img for img in raw_ans_imgs if isinstance(img, dict)]
 
-        normalized.append(
-            {
-                "id": int(row["id"]),
-                "sync_key": entry_sync_key(row),
-                "source": str(row.get("source") or ""),
-                "question": str(row.get("question") or "").strip(),
-                "question_type": str(
-                    row.get("question_type")
-                    or ("image_occlusion" if occlusion is not None else ("choice" if opts else "short_answer"))
-                ),
-                "options": opts,
-                "correct_answer": str(row.get("correct_answer") or "").strip(),
-                "explanation": str(row.get("explanation") or "").strip(),
-                "user_answer": str(row.get("user_answer") or "").strip(),
-                "kc_tag": labels.get(row["knowledge_point_id"])
-                or str(row.get("knowledge_point_id") or "").strip(),
-                "citation": _source_citation(row),
-                **anki_sources.get(row["id"], {}),
-                "lapses": int(row.get("lapses") or 0),
-                "is_mistake": bool(row.get("is_mistake")),
-                **({"occlusion": occlusion} if occlusion is not None else {}),
-                **({"user_answer_images": user_answer_images} if user_answer_images else {}),
-            }
-        )
-    return [r for r in normalized if r["question"]]
+        eid = int(row["id"])
+        w30, w7, last_wrong = recent_wrong_stats.get(eid, (0, 0, 0.0))
+        entry_dict: dict[str, Any] = {
+            "id": eid,
+            "sync_key": entry_sync_key(row),
+            "source": str(row.get("source") or ""),
+            "question": str(row.get("question") or "").strip(),
+            "question_type": str(
+                row.get("question_type")
+                or ("image_occlusion" if occlusion is not None else ("choice" if opts else "short_answer"))
+            ),
+            "options": opts,
+            "correct_answer": str(row.get("correct_answer") or "").strip(),
+            "explanation": str(row.get("explanation") or "").strip(),
+            "user_answer": str(row.get("user_answer") or "").strip(),
+            "kc_tag": labels.get(row["knowledge_point_id"])
+            or str(row.get("knowledge_point_id") or "").strip(),
+            "citation": _source_citation(row),
+            **anki_sources.get(row["id"], {}),
+            "lapses": int(row.get("lapses") or 0),
+            "is_mistake": bool(row.get("is_mistake")),
+            **({"occlusion": occlusion} if occlusion is not None else {}),
+            **({"user_answer_images": user_answer_images} if user_answer_images else {}),
+        }
+        if is_top20:
+            entry_dict["_knowledge_point_id"] = str(row.get("knowledge_point_id") or "").strip()
+            entry_dict["_subject_id"] = str(row.get("subject_id") or "").strip()
+            entry_dict["_attempt_count"] = int(row.get("attempt_count") or 1)
+            entry_dict["_updated_at"] = float(row.get("updated_at") or 0.0)
+            entry_dict["_created_at"] = float(row.get("created_at") or 0.0)
+            entry_dict["_last_review_at"] = float(row.get("_last_review_at") or 0.0)
+            entry_dict["_recent_wrong_count"] = w30
+            entry_dict["_recent_wrong_7d"] = w7
+            entry_dict["_last_wrong_at"] = last_wrong
+        normalized.append(entry_dict)
+    valid = [r for r in normalized if r["question"]]
+    if is_top20:
+        return rank_frequent_mistakes(valid, now_ts=now, limit=min(capped, TOP20_FREQUENT_LIMIT))
+    return valid
 
 
 def list_export_filters(
     db_path: Path, *, allowed_material_ids: set[str] | None = None
 ) -> dict[str, Any]:
-    """Return available textbooks/materials and knowledge-point tags for scoped export."""
+    """Return available textbooks/materials, knowledge-point tags, and active counts for scoped export."""
     if not db_path.exists():
-        return {"materials": [], "kcs": []}
+        return {"materials": [], "kcs": [], "mistake_count": 0, "total_count": 0}
     with open_sqlite(db_path, timeout=10) as conn:
         conn.row_factory = sqlite3.Row
         has_entries = conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
         ).fetchone()
         if not has_entries:
-            return {"materials": [], "kcs": []}
+            return {"materials": [], "kcs": [], "mistake_count": 0, "total_count": 0}
+        has_state = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_state'"
+        ).fetchone()
         allowed = (
             allowed_material_ids
             if allowed_material_ids is not None
@@ -964,17 +1191,60 @@ def list_export_filters(
             bindings,
         ).fetchall()
         labels = _export_kc_labels(conn, [row["tag"] for row in kc_rows])
+        total_count = int(
+            conn.execute(
+                f"""
+                SELECT COUNT(*)
+                FROM notebook_entries n
+                LEFT JOIN sessions s ON s.id = n.session_id
+                WHERE TRIM(COALESCE(n.question, '')) != ''
+                  AND (n.session_id IS NULL OR s.deleted_at IS NULL)
+                  AND {paper_guard}
+                  {acl_sql}
+                """,  # nosec B608
+                bindings,
+            ).fetchone()[0]
+        )
+        state_join = (
+            "LEFT JOIN practice_review_state r ON r.entry_id = n.id"
+            if has_state
+            else "LEFT JOIN (SELECT NULL AS entry_id, NULL AS is_mistake, NULL AS suspended) r ON r.entry_id = n.id"
+        )
+        mistake_clause = (
+            "(COALESCE(r.is_mistake, 0) = 1 OR n.is_correct = 0) AND COALESCE(r.suspended, 0) = 0"
+            if has_state
+            else "n.is_correct = 0"
+        )
+        mistake_count = int(
+            conn.execute(
+                f"""
+                SELECT COUNT(*)
+                FROM notebook_entries n
+                LEFT JOIN sessions s ON s.id = n.session_id
+                {state_join}
+                WHERE TRIM(COALESCE(n.question, '')) != ''
+                  AND (n.session_id IS NULL OR s.deleted_at IS NULL)
+                  AND {paper_guard}
+                  AND (NOT {_IS_UNSEEN_BANK_SQL})
+                  AND {mistake_clause}
+                  {acl_sql}
+                """,  # nosec B608
+                bindings,
+            ).fetchone()[0]
+        )
     return {
         "materials": [
-            {"id": str(r["mat_key"]), "title": str(r["title"]), "count": int(r["cnt"])}
+            {"id": str(r["mat_key"]), "title": _scrub_export_privacy_paths(str(r["title"])), "count": int(r["cnt"])}
             for r in mat_rows
             if r["mat_key"]
         ],
         "kcs": [
-            {"tag": labels.get(r["tag"]) or str(r["tag"]), "count": int(r["cnt"])}
+            {"tag": _scrub_export_privacy_paths(labels.get(r["tag"]) or str(r["tag"])), "count": int(r["cnt"])}
             for r in kc_rows
             if r["tag"]
         ],
+        "mistake_count": mistake_count,
+        "total_count": total_count,
     }
 
 
@@ -1009,12 +1279,58 @@ def _extract_row_occlusion(item: dict[str, Any]) -> tuple[dict[str, Any] | None,
     return _normalize_export_occlusion(occ_candidate), clean_opts
 
 
+_SAFE_SYNC_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]{1,128}$")
+
+
+def _safe_export_sync_key(item: dict[str, Any], clean_opts: dict[str, str], path: list[str]) -> str:
+    candidate = str(item.get("lucern_sync_key") or item.get("sync_key") or "").strip()
+    if (
+        candidate
+        and _SAFE_SYNC_KEY_RE.fullmatch(candidate)
+        and not candidate.lower().startswith("sk-")
+        and not re.match(r"^(?:owner|usr|acct|uid)_[A-Za-z0-9_-]{6,}$", candidate, re.IGNORECASE)
+    ):
+        return candidate
+    return entry_sync_key(
+        {
+            **item,
+            "options": clean_opts,
+            "origin_ref": item.get("origin_ref") or "::".join(path),
+        }
+    )
+
+
+def _collect_all_row_redactions(rows: list[dict[str, Any]]) -> tuple[str, ...]:
+    from deeptutor.notes.anki_export import extract_row_privacy_identifiers
+
+    found: list[str] = []
+    seen: set[str] = set()
+    for row in rows:
+        for ident in extract_row_privacy_identifiers(row):
+            low = ident.lower()
+            if low not in seen:
+                seen.add(low)
+                found.append(ident)
+    return tuple(found)
+
+
 def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · Spaced Review") -> bytes:
     """Build a valid Anki 2.1+ ``.apkg`` zip bundle with lossless offline media & image occlusion."""
-    from deeptutor.notes.anki_export import encode_practice_metadata, practice_deck_path
+    from deeptutor.notes.anki_export import (
+        EXPORT_PII_ROW_KEYS,
+        encode_practice_metadata,
+        extract_row_privacy_identifiers,
+        practice_deck_path,
+    )
 
+    global_redactions = _collect_all_row_redactions(rows)
     deck_name = "::".join(
-        practice_deck_path(_scrub_export_privacy_paths(deck_name or "Lucern · Spaced Review"))
+        practice_deck_path(
+            _scrub_export_privacy_paths(
+                deck_name or "Lucern · Spaced Review",
+                extra_redactions=global_redactions,
+            )
+        )
     )
     now_sec = int(time.time())
     deck_id = _stable_int_id(f"tarn-deck:{deck_name}")
@@ -1104,11 +1420,18 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
     }
     card_decks = []
     for row in rows:
+        row_redactions = extract_row_privacy_identifiers(row) or global_redactions
         raw_deck_val = row.get("deck_path", row.get("deck_name", deck_name))
         if isinstance(raw_deck_val, (list, tuple)):
-            raw_deck_val = [_scrub_export_privacy_paths(seg) for seg in raw_deck_val]
+            raw_deck_val = [
+                _scrub_export_privacy_paths(seg, extra_redactions=row_redactions) or "Lucern"
+                for seg in raw_deck_val
+            ]
         else:
-            raw_deck_val = _scrub_export_privacy_paths(raw_deck_val)
+            raw_deck_val = (
+                _scrub_export_privacy_paths(raw_deck_val, extra_redactions=row_redactions)
+                or "Lucern · Spaced Review"
+            )
         path = practice_deck_path(raw_deck_val)
         name = "::".join(path)
         did = _stable_int_id(f"tarn-deck:{name}")
@@ -1162,6 +1485,7 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             lucern_meta: str,
             sfld: str,
             lapses: int,
+            extra_redactions: tuple[str, ...] = (),
         ) -> None:
             nonlocal seq
             seq += 1
@@ -1169,8 +1493,8 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             note_id = now_sec * 1000 + seq * 2
             card_id = note_id + 1
             csum = int(hashlib.sha1(front_html.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16)
-            safe_sfld = _scrub_export_privacy_paths(sfld)[:64]
-            safe_tags = _scrub_export_privacy_paths(tag_str)
+            safe_sfld = _scrub_export_privacy_paths(sfld, extra_redactions=extra_redactions)[:64]
+            safe_tags = _scrub_export_privacy_paths(tag_str, extra_redactions=extra_redactions)
             conn.execute(
                 "INSERT INTO notes VALUES (?, ?, ?, ?, -1, ?, ?, ?, ?, 0, '')",
                 (note_id, guid, note_mid, now_sec, safe_tags, flds, safe_sfld, csum),
@@ -1182,27 +1506,39 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
 
         for idx, item in enumerate(rows, 1):
             card_deck_id, path = card_decks[idx - 1]
+            row_redactions = extract_row_privacy_identifiers(item) or global_redactions
             occ, clean_opts = _extract_row_occlusion(item)
-            sync_key = (
-                item.get("lucern_sync_key")
-                or item.get("sync_key")
-                or entry_sync_key(
-                    {
-                        **item,
-                        "options": clean_opts,
-                        "origin_ref": item.get("origin_ref") or "::".join(path),
-                    }
-                )
+            sync_key = _safe_export_sync_key(item, clean_opts, path)
+            clean_citation = _scrub_export_privacy_paths(
+                item.get("citation") or "", extra_redactions=row_redactions
             )
-            clean_citation = _scrub_export_privacy_paths(item.get("citation") or "")
             src_html = html.escape(clean_citation) if clean_citation else ""
-            clean_kc_tag = _scrub_export_privacy_paths(item.get("kc_tag") or "").strip()
-            clean_tag = re.sub(r"\s+", "_", clean_kc_tag) if clean_kc_tag else "Lucern"
-            clean_source = _scrub_export_privacy_paths(item.get("source") or "")
-            clean_origin_ref = _scrub_export_privacy_paths(item.get("origin_ref") or "")
-            clean_mat_title = _scrub_export_privacy_paths(item.get("material_title") or "")
-            clean_sec_title = _scrub_export_privacy_paths(item.get("section_title") or "")
+            clean_kc_tag = _scrub_export_privacy_paths(
+                item.get("kc_tag") or "", extra_redactions=row_redactions
+            ).strip()
+            clean_tag_base = re.sub(
+                r"\[(?:redacted(?:-[a-z]+)?|local-url|local-path)\]",
+                " ",
+                clean_kc_tag,
+                flags=re.IGNORECASE,
+            ).strip()
+            clean_tag = re.sub(r"\s+", "_", clean_tag_base) if clean_tag_base else "Lucern"
+            clean_source = _scrub_export_privacy_paths(
+                item.get("source") or "", extra_redactions=row_redactions
+            )
+            clean_origin_ref = _scrub_export_privacy_paths(
+                item.get("origin_ref") or "", extra_redactions=row_redactions
+            )
+            clean_mat_title = _scrub_export_privacy_paths(
+                item.get("material_title") or "", extra_redactions=row_redactions
+            )
+            clean_sec_title = _scrub_export_privacy_paths(
+                item.get("section_title") or "", extra_redactions=row_redactions
+            )
             lapses = int(item.get("lapses") or 0)
+            sanitized_base_item = {
+                k: v for k, v in item.items() if str(k) not in EXPORT_PII_ROW_KEYS
+            }
 
             if occ is not None:
                 boxes = occ["boxes"]
@@ -1239,8 +1575,12 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                         for b_idx, box in enumerate(boxes, 1)
                     ]
 
-                q_html, meta_q = _render_card_html_with_media(item.get("question") or "", media_bundle)
-                exp_html, meta_exp = _render_card_html_with_media(item.get("explanation") or "", media_bundle)
+                q_html, meta_q = _render_card_html_with_media(
+                    item.get("question") or "", media_bundle, extra_redactions=row_redactions
+                )
+                exp_html, meta_exp = _render_card_html_with_media(
+                    item.get("explanation") or "", media_bundle, extra_redactions=row_redactions
+                )
                 multi_fanout = len(card_targets) > 1
 
                 for target_ids, ans_label, box_ord in card_targets:
@@ -1251,15 +1591,19 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                         continue
 
                     card_sync_key = f"{sync_key}_b{box_ord}" if multi_fanout else sync_key
-                    safe_base_q = meta_q or _scrub_export_privacy_paths(item.get("question") or "")
+                    safe_base_q = meta_q or _scrub_export_privacy_paths(
+                        item.get("question") or "", extra_redactions=row_redactions
+                    )
                     card_q = (
                         f"{safe_base_q or 'Image Occlusion'} (#{box_ord}/{len(card_targets)})"
                         if multi_fanout
                         else (safe_base_q or "Image Occlusion")
                     )
-                    ans_html, meta_ans = _render_card_html_with_media(ans_label, media_bundle)
+                    ans_html, meta_ans = _render_card_html_with_media(
+                        ans_label, media_bundle, extra_redactions=row_redactions
+                    )
                     meta_item = {
-                        **item,
+                        **sanitized_base_item,
                         "kc_tag": clean_kc_tag,
                         "source": clean_source,
                         "origin_ref": clean_origin_ref,
@@ -1306,16 +1650,21 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                         lucern_meta=lucern_meta,
                         sfld=card_q,
                         lapses=lapses,
+                        extra_redactions=row_redactions,
                     )
                 continue
 
-            q_html, meta_q = _render_card_html_with_media(item["question"], media_bundle)
+            q_html, meta_q = _render_card_html_with_media(
+                item["question"], media_bundle, extra_redactions=row_redactions
+            )
             front_parts = [q_html]
             meta_opts: dict[str, str] = {}
             if clean_opts:
                 opt_lines = []
                 for k, v in sorted(clean_opts.items()):
-                    opt_html, meta_opt_v = _render_card_html_with_media(v, media_bundle)
+                    opt_html, meta_opt_v = _render_card_html_with_media(
+                        v, media_bundle, extra_redactions=row_redactions
+                    )
                     meta_opts[k] = meta_opt_v[:20_000]
                     opt_lines.append(f"<div><strong>{html.escape(k)}.</strong> {opt_html}</div>")
                 front_parts.append(f"<div class='tarn-opts'>{''.join(opt_lines)}</div>")
@@ -1323,10 +1672,10 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
 
             back_parts = []
             ans_html, meta_ans = _render_card_html_with_media(
-                item.get("correct_answer") or "", media_bundle
+                item.get("correct_answer") or "", media_bundle, extra_redactions=row_redactions
             )
             exp_html, meta_exp = _render_card_html_with_media(
-                item.get("explanation") or "", media_bundle
+                item.get("explanation") or "", media_bundle, extra_redactions=row_redactions
             )
             if ans_html:
                 back_parts.append(f"<div><strong>Answer:</strong> {ans_html}</div>")
@@ -1344,7 +1693,10 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                 fname = media_bundle.add(raw_img, ext, prefix="lucern_ans")
                 if fname is not None:
                     alt = html.escape(
-                        _scrub_export_privacy_paths(str(img_rec.get("filename") or "Answer image")),
+                        _scrub_export_privacy_paths(
+                            str(img_rec.get("filename") or "Answer image"),
+                            extra_redactions=row_redactions,
+                        ),
                         quote=True,
                     )
                     packed_ans_imgs.append(
@@ -1355,14 +1707,17 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             back_html = "".join(back_parts) or "—"
 
             meta_item = {
-                **item,
+                **sanitized_base_item,
                 "kc_tag": clean_kc_tag,
                 "source": clean_source,
                 "origin_ref": clean_origin_ref,
                 "material_title": clean_mat_title,
                 "section_title": clean_sec_title,
                 "citation": clean_citation,
-                "question": (meta_q or _scrub_export_privacy_paths(item["question"]))[:20_000],
+                "question": (
+                    meta_q
+                    or _scrub_export_privacy_paths(item["question"], extra_redactions=row_redactions)
+                )[:20_000],
                 "options": meta_opts,
                 "correct_answer": meta_ans[:20_000],
                 "explanation": meta_exp[:20_000],
@@ -1383,6 +1738,7 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                 lucern_meta=lucern_meta,
                 sfld=meta_q or item["question"],
                 lapses=lapses,
+                extra_redactions=row_redactions,
             )
         conn.commit()
         anki_bytes = conn.serialize()
@@ -1399,25 +1755,32 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
 
 
 def build_markdown_export(rows: list[dict[str, Any]], *, title: str = "Lucern 错题与间隔复习汇编") -> str:
-    def _clean_text(val: Any) -> str:
-        return _scrub_export_privacy_paths(_strip_inline_data_uris_for_text(val))
+    from deeptutor.notes.anki_export import extract_row_privacy_identifiers
 
-    lines = [f"# {_clean_text(title)}", ""]
+    global_redactions = _collect_all_row_redactions(rows)
+
+    def _clean_text(val: Any, redactions: tuple[str, ...] = global_redactions) -> str:
+        return _scrub_export_privacy_paths(
+            _strip_inline_data_uris_for_text(val), extra_redactions=redactions
+        )
+
+    lines = [f"# {_clean_text(title, global_redactions)}", ""]
     for idx, item in enumerate(rows, 1):
-        lines.append(f"## {idx}. {_clean_text(item['question'])}")
+        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        lines.append(f"## {idx}. {_clean_text(item['question'], row_redactions)}")
         choice_opts = _clean_choice_options(item.get("options"))
         if choice_opts:
             lines.append("")
             for k, v in sorted(choice_opts.items()):
-                lines.append(f"- **{k}.** {_clean_text(v)}")
+                lines.append(f"- **{k}.** {_clean_text(v, row_redactions)}")
         lines.append("")
-        clean_cite = _clean_text(item.get("citation"))
+        clean_cite = _clean_text(item.get("citation"), row_redactions)
         if clean_cite:
             lines.append(f"- **出处**：{clean_cite}")
-        if item["kc_tag"]:
-            lines.append(f"- **考点标签**：`{_clean_text(item['kc_tag'])}`")
-        lines.append(f"- **标准答案**：{_clean_text(item['correct_answer']) or '—'}")
-        clean_exp = _clean_text(item.get("explanation"))
+        if item.get("kc_tag"):
+            lines.append(f"- **考点标签**：`{_clean_text(item['kc_tag'], row_redactions)}`")
+        lines.append(f"- **标准答案**：{_clean_text(item.get('correct_answer'), row_redactions) or '—'}")
+        clean_exp = _clean_text(item.get("explanation"), row_redactions)
         if clean_exp:
             lines.append(f"- **解析**：{clean_exp}")
         lines.append("")
@@ -1434,24 +1797,33 @@ def _neutralize_csv_cell(value: Any) -> Any:
 
 
 def build_csv_export(rows: list[dict[str, Any]]) -> str:
-    def _clean_text(val: Any) -> str:
-        return _scrub_export_privacy_paths(_strip_inline_data_uris_for_text(val))
+    from deeptutor.notes.anki_export import extract_row_privacy_identifiers
+
+    global_redactions = _collect_all_row_redactions(rows)
+
+    def _clean_text(val: Any, redactions: tuple[str, ...] = global_redactions) -> str:
+        return _scrub_export_privacy_paths(
+            _strip_inline_data_uris_for_text(val), extra_redactions=redactions
+        )
 
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(["id", "question", "options", "correct_answer", "explanation", "kc_tag", "source"])
     for item in rows:
+        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
         choice_opts = _clean_choice_options(item.get("options"))
-        opts_str = " | ".join(f"{k}. {_clean_text(v)}" for k, v in sorted(choice_opts.items()))
+        opts_str = " | ".join(
+            f"{k}. {_clean_text(v, row_redactions)}" for k, v in sorted(choice_opts.items())
+        )
         writer.writerow(
             [
                 _neutralize_csv_cell(item["id"]),
-                _neutralize_csv_cell(_clean_text(item["question"])),
+                _neutralize_csv_cell(_clean_text(item["question"], row_redactions)),
                 _neutralize_csv_cell(opts_str),
-                _neutralize_csv_cell(_clean_text(item["correct_answer"])),
-                _neutralize_csv_cell(_clean_text(item["explanation"])),
-                _neutralize_csv_cell(_clean_text(item["kc_tag"])),
-                _neutralize_csv_cell(_clean_text(item["citation"])),
+                _neutralize_csv_cell(_clean_text(item.get("correct_answer"), row_redactions)),
+                _neutralize_csv_cell(_clean_text(item.get("explanation"), row_redactions)),
+                _neutralize_csv_cell(_clean_text(item.get("kc_tag"), row_redactions)),
+                _neutralize_csv_cell(_clean_text(item.get("citation"), row_redactions)),
             ]
         )
     return buf.getvalue()
@@ -1504,27 +1876,41 @@ def push_to_anki_connect(
             raise RuntimeError(str(payload["error"]))
         return payload.get("result")
 
-    clean_deck_name = _scrub_export_privacy_paths(deck_name)
+    from deeptutor.notes.anki_export import extract_row_privacy_identifiers
+
+    global_redactions = _collect_all_row_redactions(rows)
+    clean_deck_name = _scrub_export_privacy_paths(deck_name, extra_redactions=global_redactions)
     _rpc("createDeck", {"deck": clean_deck_name})
     notes = []
     for item in rows:
-        front = _html_card_text(_scrub_export_privacy_paths(item["question"]))
+        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        front = _html_card_text(
+            _scrub_export_privacy_paths(item["question"], extra_redactions=row_redactions)
+        )
         choice_opts = _clean_choice_options(item.get("options"))
         if choice_opts:
             opts = "".join(
-                f"<div><strong>{html.escape(k)}.</strong> {_html_card_text(_scrub_export_privacy_paths(v))}</div>"
+                f"<div><strong>{html.escape(k)}.</strong> "
+                f"{_html_card_text(_scrub_export_privacy_paths(v, extra_redactions=row_redactions))}</div>"
                 for k, v in sorted(choice_opts.items())
             )
             front = f"{front}<div style='margin-top:8px'>{opts}</div>"
-        back = _html_card_text(_scrub_export_privacy_paths(item["correct_answer"] or "—"))
+        back = _html_card_text(
+            _scrub_export_privacy_paths(item["correct_answer"] or "—", extra_redactions=row_redactions)
+        )
         if item["explanation"]:
-            back = f"<strong>{back}</strong><br><br>{_html_card_text(_scrub_export_privacy_paths(item['explanation']))}"
-        clean_cite = _scrub_export_privacy_paths(item.get("citation") or "")
+            back = (
+                f"<strong>{back}</strong><br><br>"
+                f"{_html_card_text(_scrub_export_privacy_paths(item['explanation'], extra_redactions=row_redactions))}"
+            )
+        clean_cite = _scrub_export_privacy_paths(item.get("citation") or "", extra_redactions=row_redactions)
         if clean_cite:
             back = f"{back}<br><small>{html.escape(clean_cite)}</small>"
-        sync_key = str(item.get("sync_key") or entry_sync_key(item))
+        sync_key = _safe_export_sync_key(item, choice_opts, [clean_deck_name])
         tags = ["Lucern", f"lucern::sk_{sync_key}"]
-        clean_kc = _scrub_export_privacy_paths(item.get("kc_tag") or "").strip()
+        clean_kc = _scrub_export_privacy_paths(
+            item.get("kc_tag") or "", extra_redactions=row_redactions
+        ).strip()
         if clean_kc:
             tags.append(re.sub(r"\s+", "_", clean_kc))
         notes.append(
@@ -1543,7 +1929,7 @@ def push_to_anki_connect(
         "pushed": created_count,
         "duplicates_or_skipped": max(0, len(notes) - created_count),
         "total": len(notes),
-        "deck_name": deck_name,
+        "deck_name": clean_deck_name,
     }
 
 
@@ -1557,8 +1943,13 @@ def build_blank_self_test_markdown(
     language: str = "zh",
 ) -> str:
     """0-Token A4 Blank Self-Test Markdown (Questions first, Answer Key strictly separated at end)."""
+    from deeptutor.notes.anki_export import extract_row_privacy_identifiers
+
     zh = (language or "zh").lower().startswith("zh")
-    resolved_title = (title or "").strip() or (
+    global_redactions = _collect_all_row_redactions(rows)
+    resolved_title = _scrub_export_privacy_paths(
+        (title or "").strip(), extra_redactions=global_redactions
+    ) or (
         "Lucern A4 空白自测卷（先作答，后对答案）" if zh else "Lucern A4 Blank Self-Test Worksheet"
     )
     lines: list[str] = [
@@ -1570,14 +1961,23 @@ def build_blank_self_test_markdown(
         "",
     ]
     for idx, item in enumerate(rows, 1):
-        clean_cite = _scrub_export_privacy_paths(item.get("citation") or "")
+        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        clean_cite = _scrub_export_privacy_paths(
+            item.get("citation") or "", extra_redactions=row_redactions
+        )
         cite = f" *({clean_cite})*" if clean_cite else ""
-        lines.append(f"### {idx}. {_scrub_export_privacy_paths(item['question'])}{cite}")
+        clean_q = _scrub_export_privacy_paths(
+            _strip_inline_data_uris_for_text(item["question"]), extra_redactions=row_redactions
+        )
+        lines.append(f"### {idx}. {clean_q}{cite}")
         choice_opts = _clean_choice_options(item.get("options"))
         if choice_opts:
             lines.append("")
             for k, v in sorted(choice_opts.items()):
-                lines.append(f"- [ ] **{k}.** {_scrub_export_privacy_paths(v)}")
+                clean_v = _scrub_export_privacy_paths(
+                    _strip_inline_data_uris_for_text(v), extra_redactions=row_redactions
+                )
+                lines.append(f"- [ ] **{k}.** {clean_v}")
         lines.extend(
             [
                 "",
@@ -1599,8 +1999,18 @@ def build_blank_self_test_markdown(
         ]
     )
     for idx, item in enumerate(rows, 1):
-        ans = _scrub_export_privacy_paths(item.get("correct_answer") or "") or "—"
-        exp = _scrub_export_privacy_paths(item.get("explanation") or "")
+        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
+        ans = (
+            _scrub_export_privacy_paths(
+                _strip_inline_data_uris_for_text(item.get("correct_answer") or ""),
+                extra_redactions=row_redactions,
+            )
+            or "—"
+        )
+        exp = _scrub_export_privacy_paths(
+            _strip_inline_data_uris_for_text(item.get("explanation") or ""),
+            extra_redactions=row_redactions,
+        )
         lines.append(f"- **Q{idx}**: {ans}")
         if exp:
             lines.append(f"  - {exp}")
@@ -1622,17 +2032,19 @@ def build_blank_self_test_html(
     include_qr: bool = True,
 ) -> str:
     """Standalone printable A4 MathML worksheet with optional unobtrusive header QR & clean Q1..QN anchors."""
+    from deeptutor.notes.anki_export import extract_row_privacy_identifiers
     from deeptutor.services.practice.pocket_server import generate_qr_svg
 
     zh = (language or "zh").lower().startswith("zh")
-    resolved_title = (title or "").strip() or (
+    global_redactions = _collect_all_row_redactions(rows)
+    resolved_title = _scrub_export_privacy_paths(
+        (title or "").strip(), extra_redactions=global_redactions
+    ) or (
         "Lucern A4 空白自测卷" if zh else "Lucern A4 Blank Self-Test Worksheet"
     )
     entry_ids = [int(item.get("id") or 0) for item in rows if int(item.get("id") or 0) > 0]
     ws_seed = ",".join(str(eid) for eid in entry_ids) or f"ws-{len(rows)}"
-    resolved_ws_id = (worksheet_id or "").strip() or (
-        f"lws_{hashlib.sha256(ws_seed.encode('utf-8')).hexdigest()[:10]}"
-    )
+    resolved_ws_id = compute_worksheet_id(rows, worksheet_id=worksheet_id)
     qr_ids: list[int] = []
     # The scanner uses positions, so never shift an ID across a missing question.
     for item in rows[:40]:
@@ -1661,17 +2073,21 @@ def build_blank_self_test_html(
     a_blocks: list[str] = []
     failures: dict[int, set[str]] = {}
     for idx, item in enumerate(rows, 1):
+        row_redactions = extract_row_privacy_identifiers(item) or global_redactions
         issues: set[str] = set()
         eid = int(item.get("id") or 0)
         opts_html = ""
         choice_opts = _clean_choice_options(item.get("options"))
         if choice_opts:
             opt_items = "".join(
-                f"<li><strong>{html.escape(k)}.</strong> {printable_math(_scrub_export_privacy_paths(v), failures=issues)}</li>"
+                f"<li><strong>{html.escape(k)}.</strong> "
+                f"{printable_math(_scrub_export_privacy_paths(_normalize_legacy_anki_math(v), extra_redactions=row_redactions), failures=issues)}</li>"
                 for k, v in sorted(choice_opts.items())
             )
             opts_html = f"<ul class='opts'>{opt_items}</ul>"
-        clean_cite = _scrub_export_privacy_paths(item.get("citation") or "")
+        clean_cite = _scrub_export_privacy_paths(
+            item.get("citation") or "", extra_redactions=row_redactions
+        )
         cite_html = f"<span class='cite'>{html.escape(clean_cite)}</span>" if clean_cite else ""
         scratch_lines = (
             "<div class='scratch'></div>"
@@ -1680,19 +2096,31 @@ def build_blank_self_test_html(
         )
         id_badge = f" <span class='q-id'>#{eid}</span>" if eid > 0 else ""
         anchor_tag = f"<span class='q-anchor' data-q-index='{idx}' data-entry-id='{eid}'>[#Q{idx}]</span>{id_badge}"
+        clean_q = _scrub_export_privacy_paths(
+            _normalize_legacy_anki_math(item["question"]), extra_redactions=row_redactions
+        )
         q_blocks.append(
             f"<article class='q-card' data-entry-id='{eid}'>"
-            f"<div class='q-head'>{anchor_tag} <strong>Q{idx}.</strong> {printable_math(_scrub_export_privacy_paths(item['question']), failures=issues)} {cite_html}</div>"
+            f"<div class='q-head'>{anchor_tag} <strong>Q{idx}.</strong> {printable_math(clean_q, failures=issues)} {cite_html}</div>"
             f"{opts_html}<div class='answer-box'>{scratch_lines}</div>"
             f"</article>"
         )
-        clean_exp = _scrub_export_privacy_paths(item.get("explanation") or "")
+        clean_exp = _scrub_export_privacy_paths(
+            _normalize_legacy_anki_math(item.get("explanation") or ""),
+            extra_redactions=row_redactions,
+        )
         exp_html = (
             f"<div class='exp'>{printable_math(clean_exp, failures=issues)}</div>"
             if clean_exp
             else ""
         )
-        clean_ans = _scrub_export_privacy_paths(item.get("correct_answer") or "") or "—"
+        clean_ans = (
+            _scrub_export_privacy_paths(
+                _normalize_legacy_anki_math(item.get("correct_answer") or ""),
+                extra_redactions=row_redactions,
+            )
+            or "—"
+        )
         a_blocks.append(
             f"<div class='a-row'><strong>Q{idx}:</strong> {printable_math(clean_ans, failures=issues)}{exp_html}</div>"
         )
@@ -1797,3 +2225,72 @@ def build_blank_self_test_html(
 </body>
 </html>
 """
+
+
+def build_top20_frequent_worksheet_export(
+    db_path: Path,
+    *,
+    material_id: str = "",
+    kc_tag: str = "",
+    grade_band: str = "",
+    subject_id: str = "",
+    module_id: str = "",
+    misconception_code: str = "",
+    title: str = "",
+    language: str = "zh",
+    limit: int = TOP20_FREQUENT_LIMIT,
+    include_qr: bool = True,
+    allowed_material_ids: set[str] | None = None,
+    now_ts: float | None = None,
+) -> dict[str, Any]:
+    """Deterministically build the Top-20 frequent mistakes A4 self-test package."""
+    requested_limit = max(1, min(int(limit), TOP20_FREQUENT_LIMIT))
+    raw_rows = load_export_rows(
+        db_path,
+        scope="mistakes",
+        preset=TOP20_FREQUENT_PRESET,
+        material_id=material_id,
+        kc_tag=kc_tag,
+        grade_band=grade_band,
+        subject_id=subject_id,
+        module_id=module_id,
+        misconception_code=misconception_code,
+        limit=requested_limit,
+        allowed_material_ids=allowed_material_ids,
+        now_ts=now_ts,
+    )
+    items = sanitize_worksheet_export_rows(raw_rows)
+    ws_id = compute_worksheet_id(items)
+    zh = (language or "zh").lower().startswith("zh")
+    resolved_title = (title or "").strip() or (
+        f"Lucern 高频错题 A4 重做卷（Top {len(items)}）"
+        if zh
+        else f"Lucern Top {len(items)} Frequent Mistakes A4 Redo Worksheet"
+    )
+    html_doc = (
+        build_blank_self_test_html(
+            items,
+            title=resolved_title,
+            language=language,
+            worksheet_id=ws_id,
+            include_qr=include_qr,
+        )
+        if items
+        else ""
+    )
+    md_doc = (
+        build_blank_self_test_markdown(items, title=resolved_title, language=language)
+        if items
+        else ""
+    )
+    return {
+        "preset": TOP20_FREQUENT_PRESET,
+        "requested_limit": requested_limit,
+        "actual_count": len(items),
+        "total": len(items),
+        "worksheet_id": ws_id,
+        "title": _scrub_export_privacy_paths(resolved_title),
+        "items": items,
+        "html": html_doc,
+        "markdown": md_doc,
+    }

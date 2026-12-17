@@ -33,6 +33,182 @@ _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
 _SLUG_SPLIT = re.compile(r"[^\w]+", flags=re.UNICODE)
 _SLOT = re.compile(r"\x00(\d+)\x00")
 
+# Export privacy sanitization patterns (deliberately safe for $10 prices and LaTeX math).
+_LOCAL_LOOPBACK_URL_RE = re.compile(
+    r"(?i)\b(?:https?|wss?)://(?:127\.0\.0\.1|localhost|\[::1\]|0\.0\.0\.0)"
+    r"(?::\d{1,5})?(?:/[^\s\"'<>)\]}]*|\?[^\s\"'<>)\]}]*)?"
+)
+_LOCAL_LOOPBACK_HOST_TOKEN_RE = re.compile(
+    r"(?i)\b(?:127\.0\.0\.1|localhost)(?::\d{1,5}(?:/[^\s\"'<>)\]}]*|\?[^\s\"'<>)\]}]*)?|(?:(?:/|\?)[^\s\"'<>)\]}]+))"
+)
+_POCKET_SID_RE = re.compile(r"(?i)\btarn_pocket_sid\s*=\s*[^\s;\"'<>)\]}]+")
+_BEARER_TOKEN_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{8,}")
+# Match sk- API keys (hyphenated) without touching Lucern sync tags `lucern::sk_<hash>`.
+_API_KEY_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])(?:"
+    r"sk-(?:proj-|ant-|live-|test-|svcacct-|or-v1-)?[A-Za-z0-9_-]{12,}"
+    r"|AIza[0-9A-Za-z_-]{20,}"
+    r"|gh[pousr]_[A-Za-z0-9]{20,}"
+    r"|github_pat_[A-Za-z0-9_]{20,}"
+    r"|AKIA[0-9A-Z]{16}(?![A-Za-z0-9])"
+    r"|xox[baprs]-[A-Za-z0-9-]{10,}"
+    r")"
+)
+_JWT_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
+)
+_SECRET_KV_RE = re.compile(
+    r"(?i)\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|"
+    r"secret[_-]?key|session[_-]?token|client[_-]?secret)\s*[:=]\s*"
+    r"[\"']?[A-Za-z0-9._~+/=-]{8,}[\"']?"
+)
+_EMAIL_RE = re.compile(
+    r"(?i)(?:mailto:)?(?<![A-Za-z0-9._%+-])"
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?![A-Za-z0-9_-])"
+)
+_ACCOUNT_KV_RE = re.compile(
+    r"(?i)\b(?:owner_id|user_id|account_id|account_name|username|login_name|"
+    r"user_email|owner_email)\s*[:=]\s*[\"']?[^\s\"'`,;)}\]]+[\"']?"
+)
+_INTERNAL_ACCOUNT_ID_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])(?:owner|user|usr|acct|uid)_[A-Za-z0-9_-]{6,}"
+)
+_HOST_PATH_SCRUB_RE = re.compile(
+    r"(?i)"
+    r"(?:file://(?:localhost)?/(?:[A-Za-z]:|(?:Users|home)/)[^\s\"'<>|)\]}]+)"
+    r"|(?:(?<![A-Za-z0-9_/\\])(?:(?:\\{2,4}|/{2})\?(?:\\{1,2}|/))?[A-Za-z]:(?:\\{1,2}|/)"
+    r"(?:Users|Documents and Settings|AppData|ProgramData|Windows)(?:(?:\\{1,2}|/)[^\s\"'<>|)\]}]+)?)"
+    r"|(?:(?<![A-Za-z0-9_/\\])/(?:Users|home)/[^/\s\"'<>|)\]}]+(?:/[^\s\"'<>|)\]}]+)*)"
+)
+_REDACTION_MARKER_RE = re.compile(
+    r"\[(?:redacted(?:-[a-z]+)?|local-url|local-path)\]",
+    re.IGNORECASE,
+)
+_GENERIC_ACCOUNT_STOPWORDS = frozenset(
+    {
+        "local",
+        "default",
+        "guest",
+        "admin",
+        "user",
+        "owner",
+        "none",
+        "null",
+        "anonymous",
+        "system",
+        "practice",
+        "import",
+        "lucern",
+    }
+)
+EXPORT_PII_ROW_KEYS: frozenset[str] = frozenset(
+    {
+        "owner_id",
+        "user_id",
+        "account_id",
+        "account_name",
+        "username",
+        "login_name",
+        "email",
+        "user_email",
+        "owner_email",
+        "api_key",
+        "access_token",
+        "auth_token",
+        "session_token",
+    }
+)
+
+
+def extract_row_privacy_identifiers(row: Mapping[str, Any] | None) -> tuple[str, ...]:
+    """Collect non-generic account/owner values embedded on a raw row for targeted scrubbing."""
+    if not isinstance(row, Mapping):
+        return ()
+    found: list[str] = []
+    seen: set[str] = set()
+    for key in EXPORT_PII_ROW_KEYS:
+        raw = row.get(key)
+        if not isinstance(raw, str):
+            continue
+        val = raw.strip()
+        if len(val) < 4 or val.lower() in _GENERIC_ACCOUNT_STOPWORDS:
+            continue
+        low = val.lower()
+        if low not in seen:
+            seen.add(low)
+            found.append(val)
+    return tuple(found)
+
+
+def scrub_export_privacy(
+    value: Any,
+    *,
+    extra_redactions: Sequence[str] = (),
+) -> str:
+    """Scrub host paths, emails, account/owner IDs, loopback URLs/tokens, and API keys.
+
+    Preserves legitimate math formulas (``$...$``, ``$$...$$``, LaTeX commands)
+    and currency values like ``$10``.
+    """
+    text = str(value or "")
+    if not text:
+        return ""
+
+    # 1. Loopback URLs & local session tokens
+    text = _LOCAL_LOOPBACK_URL_RE.sub("[local-url]", text)
+    text = _LOCAL_LOOPBACK_HOST_TOKEN_RE.sub("[local-url]", text)
+    text = _POCKET_SID_RE.sub("[redacted-token]", text)
+
+    # 2. Bearer / JWT / API keys / explicit secret k=v assignments
+    text = _BEARER_TOKEN_RE.sub("Bearer [redacted]", text)
+    text = _JWT_TOKEN_RE.sub("[redacted-token]", text)
+    text = _API_KEY_RE.sub("[redacted-key]", text)
+    text = _SECRET_KV_RE.sub("[redacted-secret]", text)
+
+    # 3. Emails and account/owner_id tokens
+    text = _EMAIL_RE.sub("[redacted-email]", text)
+    text = _ACCOUNT_KV_RE.sub("[redacted-account]", text)
+    text = _INTERNAL_ACCOUNT_ID_RE.sub("[redacted-account]", text)
+
+    # 4. Local host filesystem paths (basename-only for files; never emit home username)
+    def _replace_path(match: re.Match[str]) -> str:
+        raw = match.group(0)
+        trailing = ""
+        while raw and raw[-1] in ".,;:!?，。；：！？":
+            trailing = raw[-1] + trailing
+            raw = raw[:-1]
+        trimmed = raw.rstrip("/\\")
+        if not trimmed:
+            return trailing
+        parts = [p for p in re.split(r"[\\/]+", trimmed) if p]
+        if not parts:
+            return f"[local-path]{trailing}"
+        last = parts[-1]
+        last_low = last.lower()
+        prev_low = parts[-2].lower() if len(parts) >= 2 else ""
+        if (
+            prev_low in {"users", "home", "documents and settings"}
+            or last_low in {"users", "home", "appdata", "programdata", "windows"}
+            or re.fullmatch(r"[a-z]:", last_low)
+        ):
+            return f"[local-path]{trailing}"
+        return f"{last}{trailing}"
+
+    text = _HOST_PATH_SCRUB_RE.sub(_replace_path, text)
+
+    # 5. Caller-supplied explicit account identifiers (e.g. row's owner_id/username)
+    for ident in extra_redactions:
+        token = str(ident or "").strip()
+        if len(token) < 4 or token.lower() in _GENERIC_ACCOUNT_STOPWORDS:
+            continue
+        pattern = re.compile(
+            rf"(?<![A-Za-z0-9_]){re.escape(token)}(?![A-Za-z0-9_])",
+            re.IGNORECASE,
+        )
+        text = pattern.sub("[redacted-account]", text)
+
+    return text
+
 # LucernMeta is a non-rendered Anki field. Never deserialize arbitrary row
 # attributes (in particular local IDs, permissions, or review state) from it.
 MAX_LUCERN_META = 512 * 1024
@@ -106,20 +282,32 @@ def practice_metadata(data: dict) -> dict:
 
 
 def encode_practice_metadata(item: Mapping, deck_path: list[str], sync_key: str) -> str:
-    options = item.get("options", {})
-    kind = item.get("question_type") or ("single_choice" if options else "short_answer")
+    extra_ids = extract_row_privacy_identifiers(item)
+
+    def _clean(val: Any) -> str:
+        return scrub_export_privacy(val, extra_redactions=extra_ids)
+
+    raw_options = item.get("options", {})
+    clean_options = (
+        {str(k): _clean(v) for k, v in raw_options.items()}
+        if isinstance(raw_options, dict)
+        else raw_options
+    )
+    clean_deck_path = [_clean(seg) or "Lucern" for seg in deck_path]
+    clean_question = _clean(item["question"]).strip() or "[redacted]"
+    kind = item.get("question_type") or ("single_choice" if clean_options else "short_answer")
     meta = practice_metadata(
         {
             "version": 1,
             "sync_key": sync_key,
-            "deck_path": deck_path,
+            "deck_path": clean_deck_path,
             "question_type": "single_choice" if kind == "choice" else kind,
-            "question": item["question"],
-            "options": options,
-            "correct_answer": item.get("correct_answer", ""),
-            "explanation": item.get("explanation", ""),
-            "citation": item.get("citation", ""),
-            "source": item.get("source", ""),
+            "question": clean_question,
+            "options": clean_options,
+            "correct_answer": _clean(item.get("correct_answer", "")),
+            "explanation": _clean(item.get("explanation", "")),
+            "citation": _clean(item.get("citation", "")),
+            "source": _clean(item.get("source", "")),
         }
     )
     # Anki treats fields as HTML. Preserve literal markup and entities as JSON escapes.
@@ -139,7 +327,8 @@ def deck_name(title: str) -> str:
     Returns:
         A sanitised hierarchical deck name.
     """
-    cleaned = _CONTROL_CHARS.sub("", (title or "").strip()) or "Untitled"
+    scrubbed = scrub_export_privacy(title or "")
+    cleaned = _CONTROL_CHARS.sub("", scrubbed.strip()) or "Untitled"
     cleaned = cleaned.replace("::", " — ")
     return f"DeepTutor::{cleaned}"
 
@@ -153,7 +342,8 @@ def note_tags(title: str) -> str:
     Returns:
         ``deeptutor`` plus an optional title slug.
     """
-    slug = _SLUG_SPLIT.sub("-", (title or "").strip())
+    scrubbed = _REDACTION_MARKER_RE.sub(" ", scrub_export_privacy(title or ""))
+    slug = _SLUG_SPLIT.sub("-", scrubbed.strip())
     slug = re.sub(r"-{2,}", "-", slug).strip("-").lower()
     if not slug or slug == "deeptutor":
         return "deeptutor"
@@ -175,7 +365,8 @@ def markdown_to_anki_html(text: str) -> str:
     """
     if not text:
         return ""
-    normalized = text.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
+    scrubbed = scrub_export_privacy(text)
+    normalized = scrubbed.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
     slots: list[str] = []
 
     def stash(fragment: str) -> str:
@@ -252,12 +443,19 @@ def render_anki_export(cards: Sequence[Mapping[str, Any]]) -> str:
     """
     lines = list(ANKI_HEADERS)
     for card in cards:
-        title = str(card.get("page_title", ""))
-        front = markdown_to_anki_html(str(card.get("front", "")))
-        back = markdown_to_anki_html(str(card.get("back", "")))
+        extra_ids = extract_row_privacy_identifiers(card)
+        title = scrub_export_privacy(str(card.get("page_title", "")), extra_redactions=extra_ids)
+        front = markdown_to_anki_html(
+            scrub_export_privacy(str(card.get("front", "")), extra_redactions=extra_ids)
+        )
+        back = markdown_to_anki_html(
+            scrub_export_privacy(str(card.get("back", "")), extra_redactions=extra_ids)
+        )
         deck = _anki_field(deck_name(title))
         tags = _anki_field(note_tags(title))
-        guid = _anki_field(str(card.get("card_id", "")))
+        guid = _anki_field(
+            scrub_export_privacy(str(card.get("card_id", "")), extra_redactions=extra_ids)
+        )
         lines.append("\t".join((front, back, deck, tags, guid)))
     return "\n".join(lines) + "\n"
 

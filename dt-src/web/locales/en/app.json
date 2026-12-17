@@ -13937,5 +13937,13 @@
   "ragFigures.openFigure": "Inspect figure: {{label}}",
   "ragFigures.openFigureWithPage": "Inspect figure: {{label}} (page {{page}})",
   "ragFigures.pageShort": "p.{{page}}",
-  "ragFigures.close": "Close figure preview"
+  "ragFigures.close": "Close figure preview",
+  "practiceExport.top20PresetBtn": "Top 20 Frequent Mistakes A4",
+  "practiceExport.top20PresetAria": "Generate an A4 redo worksheet of your top 20 frequent mistakes",
+  "practiceExport.top20EmptyTitle": "Your mistake bank is empty. Complete practice and collect mistakes to generate a Top 20 A4 redo worksheet.",
+  "practiceExport.top20DefaultTitle": "Lucern · Top 20 Frequent Mistakes A4 Redo",
+  "practiceExport.top20LoadedStatus": "Selected {{count}} high-frequency mistakes by lapses and recent misses (Sheet {{worksheetId}}). Ready to print or download.",
+  "practiceExport.top20LoadedNoSheetStatus": "Selected {{count}} high-frequency mistakes by lapses and recent misses. Ready to print.",
+  "practiceExport.top20DownloadHtmlBtn": "Download Top {{count}} A4 Self-Test",
+  "practiceExport.top20EmptyBankBanner": "No mistakes available in the current scope for a Top 20 redo worksheet. Complete practice or adjust filters."
 }
