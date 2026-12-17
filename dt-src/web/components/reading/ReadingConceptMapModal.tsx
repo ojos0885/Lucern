@@ -37,10 +37,18 @@ import {
   exportMaterialConceptMap,
   generateAiConceptMap,
   getMaterialConceptMap,
+  type AnnotationColor,
+  type AnnotationItem,
   type ConceptMapNode,
   type MaterialConceptMap,
   type OutlineRow,
 } from "@/lib/reading-api";
+import {
+  dominantAnnotationColorForPage,
+  emitSemanticJumpColor,
+  resolveNodeSemanticColor,
+  semanticColorAccentStyle,
+} from "@/lib/reading-semantic-colors";
 import {
   fetchUnifiedBilinks,
   stageOutlineNodeToCard,
@@ -61,6 +69,7 @@ export interface ReadingConceptMapModalProps {
   currentLocator: number;
   outline?: OutlineRow[];
   unitCount?: number;
+  annotations?: readonly AnnotationItem[];
   initialViewMode?: "outline" | "tree" | "sheet";
   onJumpToLocator: SheetSourceJump;
   onClose: () => void;
@@ -80,6 +89,7 @@ export function ReadingConceptMapModal({
   currentLocator,
   outline,
   unitCount,
+  annotations,
   initialViewMode = "tree",
   onJumpToLocator,
   onClose,
@@ -250,7 +260,15 @@ export function ReadingConceptMapModal({
     }
   };
 
-  const handleJump = (locator: number) => {
+  const handleJump = (locator: number, semanticColor?: AnnotationColor, quote?: string) => {
+    if (semanticColor) {
+      emitSemanticJumpColor({
+        materialId,
+        locator,
+        color: semanticColor,
+        quote,
+      });
+    }
     onJumpToLocator(locator);
     onClose();
   };
@@ -571,6 +589,7 @@ export function ReadingConceptMapModal({
               currentLocator={currentLocator}
               outline={outline}
               unitCount={unitCount}
+              annotations={annotations}
               examDate={examDate || undefined}
               onJumpToLocator={(locator, sourceId, bboxNorm) => {
                 onJumpToLocator(locator, sourceId ?? materialId, bboxNorm);
@@ -632,6 +651,7 @@ export function ReadingConceptMapModal({
                 >
                   <ConceptNodeCard
                     node={root}
+                    annotations={annotations}
                     isCurrentPage={root.locator === currentLocator}
                     onJump={handleJump}
                     onAsk={handleAskNode}
@@ -649,6 +669,7 @@ export function ReadingConceptMapModal({
                           />
                           <ConceptNodeCard
                             node={child}
+                            annotations={annotations}
                             compact
                             isCurrentPage={child.locator === currentLocator}
                             onJump={handleJump}
@@ -677,6 +698,7 @@ export function ReadingConceptMapModal({
                 >
                   <ConceptNodeCard
                     node={root}
+                    annotations={annotations}
                     isCurrentPage={root.locator === currentLocator}
                     onJump={handleJump}
                     onAsk={handleAskNode}
@@ -691,6 +713,7 @@ export function ReadingConceptMapModal({
                           <ConceptNodeCard
                             key={child.id}
                             node={child}
+                            annotations={annotations}
                             compact
                             isCurrentPage={child.locator === currentLocator}
                             onJump={handleJump}
@@ -729,6 +752,7 @@ export function ReadingConceptMapModal({
 
 function ConceptNodeCard({
   node,
+  annotations,
   compact = false,
   isCurrentPage,
   onJump,
@@ -738,15 +762,25 @@ function ConceptNodeCard({
   cardBusy = false,
 }: {
   node: ConceptMapNode;
+  annotations?: readonly AnnotationItem[];
   compact?: boolean;
   isCurrentPage: boolean;
-  onJump: (locator: number) => void;
+  onJump: (locator: number, semanticColor?: AnnotationColor, quote?: string) => void;
   onAsk: (node: ConceptMapNode, mode: "explain" | "quiz") => void;
   onMakeCard?: (node: ConceptMapNode) => void;
   cardStaged?: boolean;
   cardBusy?: boolean;
 }) {
   const { t } = useTranslation();
+  const semanticColor = resolveNodeSemanticColor({
+    heatTier: node.heat_tier,
+    dominantAnnotationColor: dominantAnnotationColorForPage(
+      annotations,
+      node.locator,
+    ),
+    hasMistakes: node.mistake_count > 0,
+  });
+  const semanticAccent = semanticColorAccentStyle(semanticColor);
   const heatClass =
     node.heat_tier === "critical"
       ? "border-rose-500/45 bg-rose-500/[0.05]"
@@ -762,20 +796,37 @@ function ConceptNodeCard({
     <div
       data-testid={`concept-node-${node.id}`}
       data-heat-tier={node.heat_tier ?? "unreviewed"}
+      data-semantic-color={semanticColor}
+      style={{
+        borderLeftWidth: "3px",
+        borderLeftColor: semanticAccent.borderColor,
+      }}
       className={`group rounded-xl border p-2.5 transition ${heatClass}`}
     >
       <div className="flex items-start justify-between gap-2">
         <button
           type="button"
           data-testid={`concept-node-jump-${node.id}`}
-          onClick={() => onJump(node.locator)}
+          data-semantic-color={semanticColor}
+          onClick={() => onJump(node.locator, semanticColor, node.label)}
           className="min-w-0 flex-1 text-left"
         >
           <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-block size-2 shrink-0 rounded-full"
+              style={{ backgroundColor: semanticAccent.dotColor }}
+            />
             <span className={`font-semibold text-[var(--foreground)] ${compact ? "text-xs" : "text-[13px]"}`}>
               {node.label}
             </span>
-            <span className="inline-flex items-center gap-0.5 rounded-md bg-[var(--muted)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--muted-foreground)] tabular-nums">
+            <span
+              style={{
+                borderColor: semanticAccent.chipBorder,
+                backgroundColor: semanticAccent.chipBackground,
+              }}
+              className="inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--foreground)] tabular-nums"
+            >
               <BookOpen size={10} aria-hidden="true" />
               {`p.${node.locator}`}
             </span>

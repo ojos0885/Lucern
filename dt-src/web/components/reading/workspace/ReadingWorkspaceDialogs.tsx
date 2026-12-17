@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { OutlineRow } from "@/lib/reading-api";
+import type { AnnotationItem, OutlineRow } from "@/lib/reading-api";
 import type {
   OrganizedReadingNotes,
   ReadingConversation,
@@ -80,6 +80,7 @@ interface ReadingWorkspaceDialogsProps {
   currentLocator?: number;
   outline?: OutlineRow[];
   unitCount?: number;
+  annotations?: readonly AnnotationItem[];
   organizedNotes: OrganizedReadingNotes | null;
   conversations: ReadingConversation[];
   activeConversation: ReadingConversation | null;
@@ -112,6 +113,7 @@ export function ReadingWorkspaceDialogs({
   currentLocator = 1,
   outline,
   unitCount,
+  annotations,
   organizedNotes,
   conversations,
   activeConversation,
@@ -227,6 +229,7 @@ export function ReadingWorkspaceDialogs({
           currentLocator={currentLocator}
           outline={outline}
           unitCount={activeUnitCount}
+          annotations={annotations}
           onJumpToLocator={(targetLocator, sourceId, bboxNorm) => {
             const targetTab = sourceId
               ? workspace.tabs.find((tab) => tab.material.material_id === sourceId)

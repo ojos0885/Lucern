@@ -295,7 +295,9 @@ def _nearest_cue_info(store: ReadingStore, material_id: str, seconds: float) -> 
                 best_locator = ref.locator
     excerpt = ""
     try:
-        excerpt = store.unit_text(material_id, best_locator).strip()[:140]
+        from deeptutor.reading.video_series import sanitize_stt_transcript_text
+
+        excerpt = sanitize_stt_transcript_text(store.unit_text(material_id, best_locator))[:140]
     except Exception:
         excerpt = ""
     return best_locator, excerpt
@@ -441,7 +443,9 @@ def extract_video_keyframes(
             parsed_t = _ref_start_seconds(ref)
             t = float(parsed_t if parsed_t is not None else 0.0)
             try:
-                txt = store.unit_text(material_id, ref.locator).strip()
+                from deeptutor.reading.video_series import sanitize_stt_transcript_text
+
+                txt = sanitize_stt_transcript_text(store.unit_text(material_id, ref.locator))
             except Exception:
                 txt = ""
             if not txt:

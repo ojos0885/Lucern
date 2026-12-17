@@ -11,7 +11,13 @@ import { ContrastMatrixView } from "./ContrastMatrixView";
 import { DecisionRouterView } from "./DecisionRouterView";
 import { useBraceSettlementCoordinator } from "./ElasticBrace";
 import { PathwayWebView } from "./PathwayWebView";
-import { FormulaFlow } from "./sheet-shared";
+import { FormulaFlow, SheetSemanticColorContext, SourceAnchorChips } from "./sheet-shared";
+import type { AnnotationColor, AnnotationItem } from "@/lib/reading-api";
+import {
+  dominantAnnotationColorForPage,
+  resolveNodeSemanticColor,
+  semanticColorAccentStyle,
+} from "@/lib/reading-semantic-colors";
 import { InlineMathFormula } from "./InlineMathFormula";
 import { missingSheetContent } from "./contentCoverage";
 import {
@@ -47,6 +53,7 @@ export interface KnowledgeSheetPageRendererProps {
   isPrintMode?: boolean;
   isStreaming?: boolean;
   materialId?: string;
+  annotations?: readonly AnnotationItem[];
   cramActive?: boolean;
   expandedMasteredIds?: ReadonlySet<string>;
   onToggleMasteredNode?: (nodeId: string) => void;
@@ -77,6 +84,7 @@ export function KnowledgeSheetPageRenderer({
   isPrintMode = false,
   isStreaming = false,
   materialId,
+  annotations,
   cramActive = false,
   expandedMasteredIds,
   onToggleMasteredNode,
@@ -120,8 +128,55 @@ export function KnowledgeSheetPageRenderer({
     [knownPageIds, deck.pages],
   );
 
+  const semanticColors = useMemo(() => {
+    const colorByNodeId = new Map<string, AnnotationColor>();
+    const colorByLocator = new Map<number, AnnotationColor>();
+    for (const node of page.nodes) {
+      const firstLocator =
+        node.sourceAnchors?.find(
+          (a) => typeof a.locator === "number" && a.locator >= 1,
+        )?.locator ?? 0;
+      const color = resolveNodeSemanticColor({
+        heatTier: node.fsrsMetrics?.heatTier,
+        nodeTier: node.tier,
+        dominantAnnotationColor: dominantAnnotationColorForPage(
+          annotations,
+          firstLocator,
+        ),
+        hasMistakes: (node.fsrsMetrics?.mistakeCount ?? 0) > 0,
+      });
+      colorByNodeId.set(node.id, color);
+      for (const anchor of node.sourceAnchors ?? []) {
+        if (typeof anchor.locator === "number" && anchor.locator >= 1) {
+          if (!colorByLocator.has(anchor.locator)) {
+            colorByLocator.set(anchor.locator, color);
+          }
+        }
+      }
+    }
+    return { annotations, colorByNodeId, colorByLocator };
+  }, [annotations, page.nodes]);
+
+  useLayoutEffect(() => {
+    const root = innerRef.current;
+    if (!root) return;
+    const nodeEls = root.querySelectorAll<HTMLElement>("[data-node-id]");
+    nodeEls.forEach((el) => {
+      const nodeId = el.dataset.nodeId;
+      if (!nodeId) return;
+      const color = semanticColors.colorByNodeId.get(nodeId);
+      if (!color) return;
+      el.dataset.semanticColor = color;
+      const accent = semanticColorAccentStyle(color);
+      el.style.setProperty("--ks-node-semantic-dot", accent.dotColor);
+      el.style.setProperty("--ks-node-semantic-border", accent.borderColor);
+      el.style.borderLeftColor = accent.borderColor;
+    });
+  }, [semanticColors, page, zoomLevel, cramActive]);
+
   const ctx: SheetInteractionContext = {
     materialId: materialId || deck.sources?.[0]?.materialId,
+    annotations,
     isPrintMode,
     isStreaming,
     clozeMode,
@@ -169,6 +224,7 @@ export function KnowledgeSheetPageRenderer({
       : "";
 
   return (
+    <SheetSemanticColorContext.Provider value={semanticColors}>
     <div
       ref={innerRef}
       className="ks-sheet-inner ks-sheet"
@@ -237,10 +293,32 @@ export function KnowledgeSheetPageRenderer({
                   if (norm.length >= 24) seenSlotTexts.add(norm);
                   return true;
                 });
+                const nodeColor =
+                  semanticColors.colorByNodeId.get(node.id) ?? "blue";
+                const nodeAccent = semanticColorAccentStyle(nodeColor);
                 return (
-                  <div key={node.id} className="ks-supplement-item" data-node-id={node.id}>
-                    <div className="ks-supplement-item-title">
+                  <div
+                    key={node.id}
+                    className="ks-supplement-item"
+                    data-node-id={node.id}
+                    data-semantic-color={nodeColor}
+                    style={{ borderLeft: `3px solid ${nodeAccent.borderColor}` }}
+                  >
+                    <div className="ks-supplement-item-title flex flex-wrap items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className="inline-block size-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: nodeAccent.dotColor }}
+                      />
                       <InlineMathFormula text={node.title} />
+                      {node.sourceAnchors?.length ? (
+                        <SourceAnchorChips
+                          compact
+                          semanticColor={nodeColor}
+                          anchors={node.sourceAnchors}
+                          onJumpToLocator={ctx.onJumpToLocator}
+                        />
+                      ) : null}
                     </div>
                     {node.formulas?.length ? <FormulaFlow formulas={node.formulas} ctx={ctx} /> : null}
                     {uniqueTexts.length > 0 ? (
@@ -260,5 +338,6 @@ export function KnowledgeSheetPageRenderer({
         );
       })()}
     </div>
+    </SheetSemanticColorContext.Provider>
   );
 }

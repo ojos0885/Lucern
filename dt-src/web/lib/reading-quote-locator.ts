@@ -71,10 +71,15 @@ const SOFT_CHARS = new Set([
   "】",
 ]);
 
+interface ProjectionOrigin extends QuotePosition {
+  /** Exclusive UTF-16 end offset in the source segment (2 for surrogate pairs). */
+  endOffset: number;
+}
+
 interface Projection {
   text: string;
   /** For each character in `text`, where it came from. */
-  origin: QuotePosition[];
+  origin: ProjectionOrigin[];
 }
 
 interface ProjectOptions {
@@ -122,17 +127,22 @@ const MATH_SIGILS = new Set(["$", "\\", "{", "}", "^", "~", "&"]);
 function project(segments: string[], options: ProjectOptions): Projection {
   const { soften, joinWithSpace, stripMath = false } = options;
   let text = "";
-  const origin: QuotePosition[] = [];
+  const origin: ProjectionOrigin[] = [];
   let pendingSpace = false;
 
   for (let segment = 0; segment < segments.length; segment += 1) {
     if (joinWithSpace && segment > 0 && text.length > 0) pendingSpace = true;
     const value = segments[segment] ?? "";
-    for (let offset = 0; offset < value.length; offset += 1) {
-      const char = value[offset];
-      // NFKC expands ligatures (ﬁ → fi) and compatibility forms that PDF text
-      // extraction and LLM transcription disagree about. Expanding before the
-      // whitespace test means a compatibility space is handled like a space.
+    for (let offset = 0; offset < value.length; ) {
+      const codePoint = value.codePointAt(offset);
+      const charLen = codePoint !== undefined && codePoint > 0xffff ? 2 : 1;
+      const char = value.slice(offset, offset + charLen);
+      const endOffset = offset + charLen;
+      // NFKC expands ligatures (ﬁ → fi), astral mathematical variants (𝑥 → x),
+      // and compatibility forms that PDF text extraction and LLM transcription
+      // disagree about. Every output UTF-16 unit maps back to the full source
+      // code point [offset, endOffset) so expanding case folds (e.g. İ → i\u0307)
+      // or surrogate pairs never shift downstream offsets (#3445).
       const normalized = char.normalize("NFKC").toLowerCase();
       for (let pieceIndex = 0; pieceIndex < normalized.length; pieceIndex += 1) {
         const piece = normalized[pieceIndex];
@@ -147,12 +157,13 @@ function project(segments: string[], options: ProjectOptions): Projection {
         if (stripMath && MATH_SIGILS.has(piece)) continue;
         if (pendingSpace) {
           text += " ";
-          origin.push({ segment, offset });
+          origin.push({ segment, offset, endOffset });
           pendingSpace = false;
         }
         text += piece;
-        origin.push({ segment, offset });
+        origin.push({ segment, offset, endOffset });
       }
+      offset = endOffset;
     }
   }
   return { text, origin };
@@ -172,9 +183,10 @@ function rangeFrom(
   const lastChar = projection.origin[index + length - 1];
   if (!start || !lastChar) return null;
   return {
-    start,
-    // End offsets are exclusive, matching DOM Range semantics.
-    end: { segment: lastChar.segment, offset: lastChar.offset + 1 },
+    start: { segment: start.segment, offset: start.offset },
+    // End offsets are exclusive, matching DOM Range semantics, and always land
+    // on a complete UTF-16 code point boundary (#3445).
+    end: { segment: lastChar.segment, offset: lastChar.endOffset },
     mode,
   };
 }
@@ -472,20 +484,36 @@ function windowMatch(
  * produce nested `<mark>` runs whose colours multiply into mud.
  */
 /**
- * Lowercase without changing the UTF-16 length.
+ * Case-fold with an explicit origin map back to UTF-16 offsets in `value` (#3445).
  *
- * Some letters expand under `toLowerCase()` — Turkish `İ` becomes `i` plus a
- * combining dot. Because highlight offsets index the original text, an
- * expansion would shift every later match by one and misalign the highlight.
+ * Letters such as Turkish `İ` (`U+0130`) expand from 1 UTF-16 unit to 2 (`i\u0307`)
+ * under `toLowerCase()`, and astral symbols occupy 2 UTF-16 units. Tracking
+ * `(startOffset, endOffset)` per folded code unit guarantees matched ranges
+ * always slice `value` at exact original character boundaries without drift.
  */
-function foldCase(value: string): string {
-  let out = "";
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
-    const lower = char.toLowerCase();
-    out += lower.length === 1 ? lower : char;
+interface FoldedIndex {
+  text: string;
+  starts: number[];
+  ends: number[];
+}
+
+function foldWithOrigin(value: string): FoldedIndex {
+  let text = "";
+  const starts: number[] = [];
+  const ends: number[] = [];
+  for (let offset = 0; offset < value.length; ) {
+    const codePoint = value.codePointAt(offset);
+    const charLen = codePoint !== undefined && codePoint > 0xffff ? 2 : 1;
+    const endOffset = offset + charLen;
+    const lower = value.slice(offset, endOffset).toLowerCase();
+    for (let i = 0; i < lower.length; i += 1) {
+      text += lower[i];
+      starts.push(offset);
+      ends.push(endOffset);
+    }
+    offset = endOffset;
   }
-  return out;
+  return { text, starts, ends };
 }
 
 export function segmentTextByQuotes<T extends { quote: string }>(
@@ -494,23 +522,34 @@ export function segmentTextByQuotes<T extends { quote: string }>(
 ): Array<{ text: string; mark: T | null }> {
   if (!text) return [];
   const found: Array<{ start: number; end: number; mark: T }> = [];
-  const haystack = foldCase(text);
+  const haystack = foldWithOrigin(text);
+  let collapsedHaystack: Projection | null = null;
 
   for (const mark of marks) {
-    const needle = foldCase((mark.quote || "").trim());
-    if (!needle) continue;
-    let at = haystack.indexOf(needle);
-    if (at < 0) {
-      // Fall back to whitespace-collapsed matching for a quote that was copied
-      // out of a re-wrapped rendering of this same text.
-      const collapsed = needle.replace(/\s+/g, " ");
-      at = haystack.replace(/\s+/g, " ").indexOf(collapsed);
-      if (at < 0) continue;
-      // The offset is in collapsed space and cannot index `text`; skip rather
-      // than mark the wrong run.
-      continue;
+    const rawQuote = (mark.quote || "").trim();
+    if (!rawQuote) continue;
+    const needle = rawQuote.toLowerCase();
+    const at = haystack.text.indexOf(needle);
+    if (at >= 0) {
+      const start = haystack.starts[at];
+      const end = haystack.ends[at + needle.length - 1];
+      if (start !== undefined && end !== undefined && end > start) {
+        found.push({ start, end, mark });
+        continue;
+      }
     }
-    found.push({ start: at, end: at + needle.length, mark });
+
+    // Fall back to whitespace-collapsed & NFKC-normalized projection while
+    // preserving exact source UTF-16 offsets via the projection origin table.
+    collapsedHaystack ??= project([text], { soften: false, joinWithSpace: false });
+    const collapsedNeedle = projectQuote(rawQuote, { soften: false, joinWithSpace: false });
+    if (!collapsedNeedle) continue;
+    const collapsedAt = collapsedHaystack.text.indexOf(collapsedNeedle);
+    if (collapsedAt < 0) continue;
+    const mapped = rangeFrom(collapsedHaystack, collapsedAt, collapsedNeedle.length, "collapsed");
+    if (mapped && mapped.end.offset > mapped.start.offset) {
+      found.push({ start: mapped.start.offset, end: mapped.end.offset, mark });
+    }
   }
 
   found.sort((a, b) => a.start - b.start || b.end - a.end);

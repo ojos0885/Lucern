@@ -1,19 +1,14 @@
 "use client";
 
-import type { AnnotationItem, NormalisedRect } from "@/lib/reading-api";
+import type { AnnotationColor, AnnotationItem, NormalisedRect } from "@/lib/reading-api";
 import type { AmberAnchorItem } from "@/lib/reading-amber-anchors";
 import type { ReaderTheme } from "@/lib/reading-display-preferences";
+import { SEMANTIC_COLOR_RGB } from "@/lib/reading-semantic-colors";
 import { useTranslation } from "react-i18next";
 import Tooltip from "@/shared/ui/Tooltip";
 
 /** Ink for each palette colour, tuned to stay readable over black-on-white text. */
-const COLOR_INK: Record<string, string> = {
-  yellow: "250 220 90",
-  green: "140 219 148",
-  blue: "122 192 250",
-  pink: "250 161 199",
-  purple: "199 174 250",
-};
+const COLOR_INK: Record<string, string> = SEMANTIC_COLOR_RGB;
 
 function ink(color: string): string {
   return COLOR_INK[color] ?? COLOR_INK.yellow;
@@ -27,6 +22,10 @@ export interface AnnotationLayerProps {
   flashRects?: NormalisedRect[];
   /** Matching pass that produced `flashRects`; surfaced as a data attribute. */
   flashMode?: string;
+  /** Semantic color synced with Concept Map / Knowledge Sheet node clicks. */
+  flashColor?: AnnotationColor;
+  /** Play a same-color pulse animation on arrival from a mind-map node. */
+  flashPulse?: boolean;
   readerTheme?: ReaderTheme;
   resonant?: boolean;
   onAnnotationClick?: (annotation: AnnotationItem) => void;
@@ -53,6 +52,8 @@ export function AnnotationLayer({
   highlightedAnnotationId,
   flashRects,
   flashMode,
+  flashColor,
+  flashPulse = false,
   readerTheme = "auto",
   resonant = false,
   onAnnotationClick,
@@ -186,18 +187,30 @@ export function AnnotationLayer({
       )}
       {(flashRects ?? []).map((rect, index) => {
         const [x0, y0, x1, y1] = rect;
+        const semanticRgb = flashColor ? ink(flashColor) : null;
         return (
           <span
             key={`flash-${index}`}
             aria-hidden
             data-dt-flash-mode={flashMode ?? "quote"}
             data-dt-resonance={resonant ? "true" : undefined}
-            className={`dt-reader-flash absolute rounded-[2px] ${blendClass}`}
+            data-semantic-color={flashColor ?? undefined}
+            data-semantic-pulse={flashColor && flashPulse ? "true" : undefined}
+            className={`dt-reader-flash absolute rounded-[2px] ${blendClass} ${
+              flashColor && flashPulse ? "dt-semantic-pulse" : ""
+            }`}
             style={{
               left: `${x0 * 100}%`,
               top: `${y0 * 100}%`,
               width: `${Math.max(0, x1 - x0) * 100}%`,
               height: `${Math.max(0, y1 - y0) * 100}%`,
+              ...(semanticRgb
+                ? ({
+                    "--dt-semantic-rgb": semanticRgb,
+                    backgroundColor: `rgb(${semanticRgb} / 0.44)`,
+                    border: `1.5px solid rgb(${semanticRgb} / 0.92)`,
+                  } as React.CSSProperties)
+                : {}),
             }}
           />
         );

@@ -1,9 +1,27 @@
 "use client";
 
-import type { ReactNode, RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import type { FileText } from "lucide-react";
+import {
+  Columns2,
+  Eye,
+  EyeOff,
+  type FileText,
+  Highlighter,
+  Maximize2,
+  Minimize2,
+  Minus,
+  Plus,
+  Rows2,
+  Square,
+  SunMoon,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Tooltip from "@/shared/ui/Tooltip";
+import type { ReaderTheme } from "@/lib/reading-display-preferences";
+import { MAX_PDF_ZOOM, MIN_PDF_ZOOM } from "@/lib/reading-zoom";
+
+export type PdfSplitMode = "single" | "vertical" | "horizontal";
 
 export function HeaderButton({
   icon: Icon,
@@ -202,5 +220,362 @@ export function ReaderHead({
     <header className="dt-reader-head flex h-11 shrink-0 items-center gap-1 px-3">
       {children}
     </header>
+  );
+}
+
+export interface ReaderDisplayPopoverProps {
+  zoomScale: number;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onZoomReset: () => void;
+  cropMargins: boolean;
+  onToggleCropMargins: () => void;
+  readerTheme: ReaderTheme;
+  onSelectTheme: (theme: ReaderTheme) => void;
+  splitMode: PdfSplitMode;
+  onSelectSplitMode: (mode: PdfSplitMode) => void;
+  activePaneLabel?: string | null;
+  hideEmbeddedAnnotations: boolean;
+  onToggleHideEmbeddedAnnotations: () => void;
+  hoverPeekEnabled: boolean;
+  onToggleHoverPeek: () => void;
+  lockedHighlight: boolean;
+  onToggleLockedHighlight: () => void;
+}
+
+/**
+ * Zotero 7-style compact `Aa` display popover consolidating zoom, fit mode,
+ * paper theme, split viewport mode, and reading display toggles into a single
+ * clean top-bar trigger.
+ */
+export function ReaderDisplayPopover({
+  zoomScale,
+  onZoomIn,
+  onZoomOut,
+  onZoomReset,
+  cropMargins,
+  onToggleCropMargins,
+  readerTheme,
+  onSelectTheme,
+  splitMode,
+  onSelectSplitMode,
+  activePaneLabel,
+  hideEmbeddedAnnotations,
+  onToggleHideEmbeddedAnnotations,
+  hoverPeekEnabled,
+  onToggleHoverPeek,
+  lockedHighlight,
+  onToggleLockedHighlight,
+}: ReaderDisplayPopoverProps) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !triggerRef.current) return;
+    const updatePosition = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 800;
+      const estimatedHeight = 310;
+      const fitsBelow = rect.bottom + 8 + estimatedHeight <= vh;
+      const top = fitsBelow
+        ? Math.round(rect.bottom + 6)
+        : Math.max(8, Math.round(rect.top - estimatedHeight - 6));
+      const right = Math.max(8, Math.round(vw - rect.right));
+      setCoords({ top, right });
+    };
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (
+        !panelRef.current?.contains(target) &&
+        !triggerRef.current?.contains(target)
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
+  const zoomPercent = Math.round(zoomScale * 100);
+  const popoverNode =
+    open && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={panelRef}
+            data-testid="reader-display-popover"
+            data-anchored="true"
+            role="dialog"
+            aria-label={t("reader.displayPopoverTitle")}
+            style={
+              coords
+                ? { top: `${coords.top}px`, right: `${coords.right}px` }
+                : { top: "48px", right: "12px" }
+            }
+            className="dt-aa-popover fixed z-modal w-72 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-xs text-[var(--foreground)] shadow-xl"
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-[var(--foreground)]">
+                {t("reader.displayPopoverTitle")}
+              </span>
+              {activePaneLabel ? (
+                <span
+                  data-testid="reader-display-active-pane"
+                  className="rounded-md bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-1.5 py-0.5 text-xs font-semibold text-[var(--primary)]"
+                >
+                  {activePaneLabel}
+                </span>
+              ) : null}
+            </div>
+
+            {/* Zoom */}
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="text-xs text-[var(--muted-foreground)]">
+                {t("reader.displayZoom")}
+              </span>
+              <div className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+                <button
+                  type="button"
+                  data-testid="pdf-zoom-out"
+                  aria-label={t("Zoom out")}
+                  disabled={zoomScale <= MIN_PDF_ZOOM}
+                  onClick={onZoomOut}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-35"
+                >
+                  <Minus size={12} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  data-testid="pdf-zoom-reset"
+                  aria-label={t("Reset zoom to 100%")}
+                  onClick={onZoomReset}
+                  className="h-6 min-w-[44px] rounded-md px-1.5 text-xs font-semibold tabular-nums text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+                >
+                  {zoomPercent}%
+                </button>
+                <button
+                  type="button"
+                  data-testid="pdf-zoom-in"
+                  aria-label={t("Zoom in")}
+                  disabled={zoomScale >= MAX_PDF_ZOOM}
+                  onClick={onZoomIn}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-35"
+                >
+                  <Plus size={12} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Fit mode */}
+            <div className="mb-2.5 grid grid-cols-2 gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+              <button
+                type="button"
+                data-testid="reader-fit-page"
+                aria-pressed={!cropMargins}
+                onClick={() => {
+                  if (cropMargins) onToggleCropMargins();
+                }}
+                className={`inline-flex h-7 items-center justify-center gap-1 rounded-md text-xs font-medium transition ${
+                  !cropMargins
+                    ? "bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] text-[var(--primary)]"
+                    : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                <Maximize2 size={11} aria-hidden="true" />
+                <span>{t("Fit page")}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="reader-fit-text"
+                aria-pressed={cropMargins}
+                onClick={() => {
+                  if (!cropMargins) onToggleCropMargins();
+                }}
+                className={`inline-flex h-7 items-center justify-center gap-1 rounded-md text-xs font-medium transition ${
+                  cropMargins
+                    ? "bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] text-[var(--primary)]"
+                    : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                <Minimize2 size={11} aria-hidden="true" />
+                <span>{t("Fit text")}</span>
+              </button>
+            </div>
+
+            {/* Paper Theme */}
+            <div className="mb-2.5">
+              <div className="mb-1 flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
+                <SunMoon size={11} aria-hidden="true" />
+                <span>{t("reader.displayTheme")}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+                {(
+                  [
+                    ["auto", t("reader.themeAuto")],
+                    ["sepia", t("reader.themeSepia")],
+                    ["night", t("reader.themeNight")],
+                  ] as const
+                ).map(([themeId, label]) => (
+                  <button
+                    key={themeId}
+                    type="button"
+                    data-testid={`reader-theme-${themeId}`}
+                    aria-pressed={readerTheme === themeId}
+                    onClick={() => onSelectTheme(themeId)}
+                    className={`h-7 rounded-md text-xs font-medium transition ${
+                      readerTheme === themeId
+                        ? "bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] text-[var(--primary)]"
+                        : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Zotero 7 Split Viewport */}
+            <div className="mb-2.5">
+              <div className="mb-1 text-xs text-[var(--muted-foreground)]">
+                {t("reader.splitViewportTitle")}
+              </div>
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+                {(
+                  [
+                    ["single", Square, t("reader.splitSingle")],
+                    ["vertical", Columns2, t("reader.splitVertical")],
+                    ["horizontal", Rows2, t("reader.splitHorizontal")],
+                  ] as const
+                ).map(([modeId, Icon, label]) => (
+                  <button
+                    key={modeId}
+                    type="button"
+                    data-testid={`reader-split-${modeId}`}
+                    aria-pressed={splitMode === modeId}
+                    onClick={() => {
+                      onSelectSplitMode(modeId);
+                      setOpen(false);
+                    }}
+                    className={`inline-flex h-7 items-center justify-center gap-1 rounded-md text-xs font-medium transition ${
+                      splitMode === modeId
+                        ? "bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] text-[var(--primary)]"
+                        : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    <Icon size={11} aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Quick display toggles */}
+            <div className="space-y-1 border-t border-[var(--border)] pt-2">
+              <button
+                type="button"
+                data-testid="reader-display-toggle-embedded-ann"
+                aria-pressed={hideEmbeddedAnnotations}
+                onClick={onToggleHideEmbeddedAnnotations}
+                className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  {hideEmbeddedAnnotations ? <EyeOff size={12} /> : <Eye size={12} />}
+                  <span>
+                    {hideEmbeddedAnnotations
+                      ? t("reader.showEmbeddedAnnotations")
+                      : t("reader.hideEmbeddedAnnotations")}
+                  </span>
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {hideEmbeddedAnnotations ? t("reader.stateOn") : t("reader.stateOff")}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-testid="reader-display-toggle-hover-peek"
+                aria-pressed={hoverPeekEnabled}
+                onClick={onToggleHoverPeek}
+                className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  {hoverPeekEnabled ? <Eye size={12} /> : <EyeOff size={12} />}
+                  <span>{t("wp07.reader.hoverPeek")}</span>
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {hoverPeekEnabled ? t("reader.stateOn") : t("reader.stateOff")}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-testid="reader-display-toggle-locked-highlight"
+                aria-pressed={lockedHighlight}
+                onClick={onToggleLockedHighlight}
+                className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Highlighter size={12} />
+                  <span>{t("reader.lockedHighlightToggle")}</span>
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {lockedHighlight ? t("reader.stateOn") : t("reader.stateOff")}
+                </span>
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <>
+      <Tooltip label={t("reader.displayPopoverTitle")} suppressed={open}>
+        <button
+          ref={triggerRef}
+          type="button"
+          data-testid="reader-display-popover-trigger"
+          data-liquid-control="icon"
+          aria-label={t("reader.displayPopoverTitle")}
+          aria-expanded={open}
+          onClick={() => setOpen((prev) => !prev)}
+          className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-medium tabular-nums transition-colors ${
+            open || splitMode !== "single" || readerTheme !== "auto"
+              ? "border-[color-mix(in_srgb,var(--primary)_40%,var(--border))] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]"
+              : "border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          <span className="font-serif text-[12.5px] font-semibold leading-none">
+            {t("reader.displayTriggerGlyph")}
+          </span>
+          <span className="hidden text-xs leading-none lg:inline">{zoomPercent}%</span>
+        </button>
+      </Tooltip>
+      {popoverNode}
+    </>
   );
 }

@@ -65,8 +65,23 @@ async def convert_annotation_to_recall_card(
 
     zh = language.lower().startswith("zh")
     is_video = source_kind == "video" or timestamp_seconds > 0
+    _VIDEO_CLOCK_RE = re.compile(r"\s*[\[\(【（]?\b\d{1,2}:\d{2}(?::\d{2})?\b[\]\)】）]?")
     ts_label = _format_video_timestamp(timestamp_seconds) if is_video else ""
-    cite_suffix = f" [{ts_label}]" if ts_label else (f" [p.{locator}]" if locator > 0 else "")
+    if is_video:
+        from deeptutor.reading.video_series import sanitize_stt_transcript_text
+
+        cleaned_video_quote = _VIDEO_CLOCK_RE.sub("", raw_quote).strip()
+        sanitized_video_quote = sanitize_stt_transcript_text(cleaned_video_quote)
+        front_source_quote = (
+            sanitized_video_quote
+            or ("该视频关键片段的核心内容" if zh else "the key concept from this video moment")
+        )
+    else:
+        front_source_quote = raw_quote
+    # Never leak mm:ss timestamps onto the video flashcard front (spoiler);
+    # keep the time capsule on the back explanation and section metadata only.
+    front_cite_suffix = f" [p.{locator}]" if (not is_video and locator > 0) else ""
+    back_cite_suffix = f" [{ts_label}]" if ts_label else front_cite_suffix
     page_excerpt, page_img_url, _ = (
         ("", "", False)
         if is_video
@@ -74,20 +89,20 @@ async def convert_annotation_to_recall_card(
     )
 
     sys_p = (
-        "你是主动提取记忆卡片设计师。学生刚刚在教材中划线了一段关键内容，请将其转化为 **1 张高价值填空/费曼提取微测卡**（绝不原样照抄整句让人背诵，而是挖空最关键的定理条件、公式核心项或追问因果机制）。\n"
+        "你是主动提取记忆卡片设计师。学生刚刚在教材中划线了一段关键内容，请将其转化为 **1 张高价值填空/费曼提取微测卡**（绝不原样照抄整句让人背诵，而是挖空最关键的定理条件、公式核心项或追问因果机制；视频卡片题干中不得包含 mm:ss 时间戳以防剧透）。\n"
         "严格只输出 JSON："
         '{"blindspot_tag":"4到12字核心考点","question":"挖空题干或1句话因果追问（公式用$...$）",'
         '"expected_answer":"精炼标准答案","explanation":"结合原文的一句话解析"}'
         if zh
-        else "Convert the learner's textbook highlight into ONE active-recall Cloze or causal question card.\n"
+        else "Convert the learner's textbook highlight into ONE active-recall Cloze or causal question card (never include mm:ss timestamps in the front question stem for videos).\n"
         "Return ONLY JSON: "
         '{"blindspot_tag":"short concept tag","question":"cloze or why-stem","expected_answer":"concise target","explanation":"1-sentence note"}'
     )
     page_context = ("所在页上下文：\n" + page_excerpt) if page_excerpt else ""
     usr_p = (
-        f"划线原文：{raw_quote[:1200]}\n"
+        f"划线原文：{front_source_quote[:1200]}\n"
         f"{('读者批注：' + note[:400]) if note else ''}\n"
-        f"{('教材：' + material_title + cite_suffix) if material_title else ''}\n"
+        f"{('教材：' + material_title + front_cite_suffix) if material_title else ''}\n"
         f"{page_context}"
     )
 
@@ -102,29 +117,36 @@ async def convert_annotation_to_recall_card(
         q_text = str(llm_data.get("question") or "").strip()
         exp_ans = str(llm_data.get("expected_answer") or "").strip()
         exp_note = str(llm_data.get("explanation") or "").strip()
+        if is_video and ts_label and ts_label not in exp_note:
+            exp_note = f"{exp_note} [{ts_label}]".strip()
 
     if not q_text or not exp_ans:
-        snippet = _clean_snippet(raw_quote, 76)
+        snippet = _clean_snippet(front_source_quote, 76)
         # Smart Cloze fallback: mask formula or second clause if multi-clause
-        clauses = [c.strip() for c in re.split(r"[，,；;：:。]", raw_quote) if c.strip()]
+        clauses = [c.strip() for c in re.split(r"[，,；;：:。]", front_source_quote) if c.strip()]
         if len(clauses) >= 2:
             target_clause = clauses[-1][:64]
             lead_clause = "，".join(clauses[:-1])[:96]
             q_text = (
-                f"【精读划线主动提取{cite_suffix}】根据《{material_title or '当前教材'}》原文：「{lead_clause}，______」，请补全关键结论或成立条件："
+                f"【精读划线主动提取{front_cite_suffix}】根据《{material_title or '当前教材'}》原文：「{lead_clause}，______」，请补全关键结论或成立条件："
                 if zh
-                else f"[Highlight Recall{cite_suffix}] Complete the key conclusion from '{lead_clause}, ______':"
+                else f"[Highlight Recall{front_cite_suffix}] Complete the key conclusion from '{lead_clause}, ______':"
             )
             exp_ans = target_clause
         else:
             q_text = (
-                f"【精读划线费曼提取{cite_suffix}】合上书页，请默写或用 1 句话复述划线命题的核心判据（提示：{snippet[:24]}…）："
+                f"【精读划线费曼提取{front_cite_suffix}】合上书页，请默写或用 1 句话复述划线命题的核心判据（提示：{snippet[:24]}…）："
                 if zh
-                else f"[Highlight Recall{cite_suffix}] Recall the core condition or formula of the highlighted passage ({snippet[:28]}…):"
+                else f"[Highlight Recall{front_cite_suffix}] Recall the core condition or formula of the highlighted passage ({snippet[:28]}…):"
             )
             exp_ans = snippet
-        tag = tag or (_clean_snippet(note or raw_quote, 14) if zh else "Highlight Recall")
-        exp_note = f"源自精读划线原文：「{snippet}」{cite_suffix}"
+        tag = tag or (_clean_snippet(note or front_source_quote, 14) if zh else "Highlight Recall")
+        exp_note = f"源自精读划线原文：「{snippet}」{back_cite_suffix}"
+
+    if is_video and q_text:
+        # Unconditionally strip any accidental mm:ss / hh:mm:ss timestamp spoiler
+        # from BOTH LLM and fallback video flashcard front stems.
+        q_text = _VIDEO_CLOCK_RE.sub("", q_text).strip()
 
     safe_img = (image_url or "").strip()
     if safe_img and len(safe_img) <= 1_500_000 and (

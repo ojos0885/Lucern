@@ -180,11 +180,13 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                               {linkedNode?.sourceAnchors?.length ? (
                                 <SourceAnchorChips
                                   compact
+                                  nodeId={linkedNode.id}
                                   anchors={linkedNode.sourceAnchors}
                                   onJumpToLocator={ctx.onJumpToLocator}
                                 />
                               ) : (
                                 <SourceLocatorChip
+                                  nodeId={linkedNode?.id ?? row.nodeId}
                                   locator={row.sourceLocator}
                                   onJumpToLocator={ctx.onJumpToLocator}
                                 />

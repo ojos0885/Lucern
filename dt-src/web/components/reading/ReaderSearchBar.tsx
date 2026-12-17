@@ -12,6 +12,8 @@ import {
 export interface ReaderSearchBarProps {
   materialId: string;
   open: boolean;
+  focusNonce?: number;
+  activePaneLabel?: string | null;
   onClose: () => void;
   onJumpToHit: (hit: MaterialSearchHit) => void;
 }
@@ -24,11 +26,17 @@ export interface ReaderSearchBarProps {
 export function ReaderSearchBar({
   materialId,
   open,
+  focusNonce = 0,
+  activePaneLabel,
   onClose,
   onJumpToHit,
 }: ReaderSearchBarProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const onJumpToHitRef = useRef(onJumpToHit);
+  useEffect(() => {
+    onJumpToHitRef.current = onJumpToHit;
+  }, [onJumpToHit]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -45,11 +53,12 @@ export function ReaderSearchBar({
 
   useEffect(() => {
     if (!open) return;
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       inputRef.current?.focus();
       inputRef.current?.select();
     }, 0);
-  }, [open]);
+    return () => window.clearTimeout(timer);
+  }, [open, focusNonce]);
 
   useEffect(() => {
     if (!open || !trimmedQuery) return;
@@ -63,7 +72,7 @@ export function ReaderSearchBar({
           setScopedResult({ materialId, data: res });
           setActiveIndex(0);
           if (res.hits.length > 0) {
-            onJumpToHit(res.hits[0]);
+            onJumpToHitRef.current(res.hits[0]);
           }
         })
         .catch((err) => {
@@ -78,7 +87,7 @@ export function ReaderSearchBar({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [materialId, open, trimmedQuery, onJumpToHit, t]);
+  }, [materialId, open, trimmedQuery, t]);
 
   if (!open) return null;
 
@@ -87,7 +96,7 @@ export function ReaderSearchBar({
     if (!hits.length) return;
     const next = (activeIndex + delta + hits.length) % hits.length;
     setActiveIndex(next);
-    onJumpToHit(hits[next]);
+    onJumpToHitRef.current(hits[next]);
   };
   const activeHit = hits[activeIndex] ?? null;
 
@@ -100,6 +109,14 @@ export function ReaderSearchBar({
     >
       <div className="flex items-center gap-1.5">
         <Search size={13} className="shrink-0 text-[var(--muted-foreground)]" aria-hidden="true" />
+        {activePaneLabel ? (
+          <span
+            data-testid="pdf-search-active-pane"
+            className="shrink-0 rounded bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-1.5 py-0.5 text-xs font-semibold text-[var(--primary)]"
+          >
+            {activePaneLabel}
+          </span>
+        ) : null}
         <input
           ref={inputRef}
           type="text"
