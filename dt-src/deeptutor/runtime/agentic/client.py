@@ -41,7 +41,11 @@ from deeptutor.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
 )
 from deeptutor.services.llm.transport_pool import pooled_model_transport
-from deeptutor.services.llm.types import finish_allows_tools
+from deeptutor.services.llm.types import (
+    complete_tool_arguments,
+    finish_allows_tools,
+    finish_was_truncated,
+)
 from deeptutor.services.provider_registry import (
     api_format_for_provider,
     api_format_from_legacy,
@@ -946,6 +950,7 @@ class _ProviderOpenAIAdapter:
             from deeptutor.services.llm.error_mapping import map_response_error
 
             raise map_response_error(response)
+        response_fields = _response_fields(response)
         return SimpleNamespace(
             choices=[
                 SimpleNamespace(
@@ -957,9 +962,10 @@ class _ProviderOpenAIAdapter:
                         ],
                         reasoning_content=response.reasoning_content,
                         thinking_blocks=response.thinking_blocks,
-                        provider_specific_fields=_response_fields(response),
+                        provider_specific_fields=response_fields,
                     ),
                     finish_reason=_adapter_finish(response),
+                    provider_specific_fields=response_fields,
                 )
             ],
             usage=response.usage or None,
@@ -967,22 +973,41 @@ class _ProviderOpenAIAdapter:
         )
 
 
+def _has_incomplete_tool_arguments(response: Any) -> bool:
+    for call in getattr(response, "tool_calls", None) or ():
+        if not getattr(call, "arguments_complete", True):
+            return True
+        raw_args = getattr(call, "raw_arguments", None)
+        if isinstance(raw_args, str) and raw_args.strip() and not complete_tool_arguments(raw_args):
+            return True
+        if not isinstance(getattr(call, "arguments", None), dict) or not getattr(call, "name", ""):
+            return True
+    return False
+
+
 def _adapter_finish(response: Any) -> str:
-    reason = response.finish_reason or "interrupted"
+    fields = getattr(response, "provider_specific_fields", None)
+    raw_provider_reason = (
+        str(fields.get("raw_finish_reason") or "").strip() if isinstance(fields, dict) else ""
+    )
+    reason = str(getattr(response, "finish_reason", None) or "").strip() or "interrupted"
+    # Preserve original provider truncation finish_reason (#3608): never coerce
+    # a truncated turn (`length`/`max_tokens`/`max_output_tokens`) into `tool_calls`.
+    if finish_was_truncated(raw_provider_reason) and not finish_was_truncated(reason):
+        return raw_provider_reason
+    if finish_was_truncated(reason):
+        return reason
+    if response.tool_calls and _has_incomplete_tool_arguments(response):
+        return reason
     return "tool_calls" if response.tool_calls and finish_allows_tools(reason) else reason
 
 
 def _response_fields(response: Any) -> dict[str, Any]:
     fields = dict(response.provider_specific_fields or {})
-    if response.tool_calls:
+    if getattr(response, "finish_reason", None):
         fields.setdefault("raw_finish_reason", response.finish_reason)
-        if any(
-            not getattr(call, "arguments_complete", True)
-            or not isinstance(call.arguments, dict)
-            or not call.name
-            for call in response.tool_calls
-        ):
-            fields["incomplete_tool_arguments"] = True
+    if response.tool_calls and _has_incomplete_tool_arguments(response):
+        fields["incomplete_tool_arguments"] = True
     return fields
 
 
@@ -1187,9 +1212,24 @@ _AnthropicOpenAIStream = _ProviderOpenAIStream
 
 
 def _openai_tool_call(tool_call: Any, *, index: int) -> Any:
+    raw_arguments = getattr(tool_call, "raw_arguments", None)
+    arguments_complete = getattr(tool_call, "arguments_complete", True)
+    arguments = getattr(tool_call, "arguments", None)
+    if (not arguments_complete) and isinstance(raw_arguments, str):
+        serialized_arguments = raw_arguments
+    elif isinstance(arguments, str):
+        serialized_arguments = arguments
+    elif (
+        isinstance(raw_arguments, str)
+        and raw_arguments.strip()
+        and not complete_tool_arguments(raw_arguments)
+    ):
+        serialized_arguments = raw_arguments
+    else:
+        serialized_arguments = json.dumps(arguments or {}, ensure_ascii=False)
     function = SimpleNamespace(
         name=getattr(tool_call, "name", ""),
-        arguments=json.dumps(getattr(tool_call, "arguments", {}) or {}, ensure_ascii=False),
+        arguments=serialized_arguments,
     )
     return SimpleNamespace(
         index=index,

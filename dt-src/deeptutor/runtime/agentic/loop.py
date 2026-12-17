@@ -358,7 +358,11 @@ async def run_agentic_loop(
                     thinking_blocks=list(step.thinking_blocks) or None,
                 )
             )
-            if step.tool_calls and finish_was_truncated(step.finish_reason):
+            if step.tool_calls and (
+                finish_was_truncated(step.finish_reason)
+                or finish_was_truncated(step.raw_finish_reason)
+                or step.incomplete_tool_arguments
+            ):
                 # A batch the provider cut off mid-arguments is never repaired
                 # and never dispatched. A round truncated after the TOOL label
                 # with zero parsed calls falls through to protocol repair: an

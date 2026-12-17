@@ -220,7 +220,7 @@ def _parse_local(
 
     if (
         cli_command
-        and Path(cli_command).name == "magic-pdf"
+        and Path(cli_command).stem.lower() == "magic-pdf"
         and source_path.suffix.lower() != ".pdf"
     ):
         raise MinerUError(

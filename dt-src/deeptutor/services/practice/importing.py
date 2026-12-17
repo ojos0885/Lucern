@@ -479,6 +479,68 @@ def _parse_apkg_rows(data: bytes) -> list[tuple[int, dict]]:
     return rows
 
 
+def _resolve_csv_delimiter(content: str, suffix: str) -> str:
+    """Choose a CSV/TSV delimiter safely without letting csv.Sniffer break on RFC 4180 quotes (#3548)."""
+    if suffix == ".tsv":
+        return "\t"
+    known_headers = {alias.lower() for group in ALIASES.values() for alias in group}
+    best_delimiter = ","
+    best_score = (-1, -1, -1)
+    for delimiter in (",", ";", "\t"):
+        sample_rows: list[list[str]] = []
+        try:
+            reader = csv.reader(
+                io.StringIO(content, newline=""),
+                delimiter=delimiter,
+                quotechar='"',
+                doublequote=True,
+                skipinitialspace=(delimiter != "\t"),
+            )
+            for row in reader:
+                if any(cell.strip() for cell in row):
+                    sample_rows.append(row)
+                if len(sample_rows) >= 5:
+                    break
+        except csv.Error:
+            continue
+        if not sample_rows:
+            continue
+        header_cols = len(sample_rows[0])
+        if header_cols < 2:
+            continue
+        header_hits = sum(1 for cell in sample_rows[0] if cell.strip().lower() in known_headers)
+        consistent = sum(1 for row in sample_rows[1:] if len(row) == header_cols)
+        score = (header_hits, consistent, header_cols)
+        if score > best_score:
+            best_score = score
+            best_delimiter = delimiter
+    return best_delimiter
+
+
+def _parse_rows_csv(content: str, suffix: str) -> list[list[str]]:
+    delimiter = _resolve_csv_delimiter(content, suffix)
+    rows: list[list[str]] = []
+    for row in csv.reader(
+        io.StringIO(content, newline=""),
+        delimiter=delimiter,
+        quotechar='"',
+        doublequote=True,
+        skipinitialspace=(delimiter != "\t"),
+    ):
+        if not rows and not any(cell.strip() for cell in row):
+            continue
+        if len(row) > MAX_COLUMNS:
+            raise ValueError("Import at most 64 columns at a time")
+        if any(_is_dangerous_formula_cell(val) for val in row):
+            raise ValueError(
+                "Replace spreadsheet formulas or dangerous formula prefixes (=, +, -, @) with plain values before importing"
+            )
+        rows.append(row)
+        if len(rows) > MAX_ROWS + 1:
+            raise ValueError("Import at most 500 questions at a time")
+    return rows
+
+
 def parse_rows(data: bytes, filename: str) -> list[tuple[int, dict]]:
     suffix = Path(filename).suffix.lower()
     max_limit = MAX_APKG_BYTES if suffix == ".apkg" else MAX_BYTES
@@ -500,21 +562,7 @@ def parse_rows(data: bytes, filename: str) -> list[tuple[int, dict]]:
         except UnicodeDecodeError:
             content = data.decode("gb18030")
         try:
-            dialect = csv.Sniffer().sniff(content[:8192], delimiters=",;\t")
-        except csv.Error:
-            dialect = csv.excel_tab if suffix == ".tsv" else csv.excel
-        rows = []
-        try:
-            for row in csv.reader(io.StringIO(content, newline=""), dialect):
-                if len(row) > MAX_COLUMNS:
-                    raise ValueError("Import at most 64 columns at a time")
-                if any(_is_dangerous_formula_cell(val) for val in row):
-                    raise ValueError(
-                        "Replace spreadsheet formulas or dangerous formula prefixes (=, +, -, @) with plain values before importing"
-                    )
-                rows.append(row)
-                if len(rows) > MAX_ROWS + 1:
-                    raise ValueError("Import at most 500 questions at a time")
+            rows = _parse_rows_csv(content, suffix)
         except csv.Error as exc:
             raise ValueError("Invalid CSV data or a cell exceeds the supported size") from exc
     elif suffix == ".xlsx":

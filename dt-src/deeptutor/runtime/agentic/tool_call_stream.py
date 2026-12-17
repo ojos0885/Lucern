@@ -30,6 +30,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from deeptutor.services.llm.types import complete_tool_arguments, finish_was_truncated
+
 __all__ = ["ToolCallAccumulator"]
 
 
@@ -51,6 +53,57 @@ class ToolCallAccumulator:
         self._parts: dict[int, dict[str, Any]] = {}
         self._index_to_slot: dict[int, int] = {}
         self._last_slot: int | None = None
+        self._finish_reason: str | None = None
+        self._raw_finish_reason: str | None = None
+
+    @property
+    def finish_reason(self) -> str | None:
+        """Observed terminal finish reason, preserving truncation over later trailers (#3608)."""
+        return self._finish_reason
+
+    @property
+    def raw_finish_reason(self) -> str | None:
+        """Original provider finish reason before normalization (#3608)."""
+        return self._raw_finish_reason or self._finish_reason
+
+    @property
+    def is_truncated(self) -> bool:
+        return finish_was_truncated(self._finish_reason) or finish_was_truncated(
+            self._raw_finish_reason
+        )
+
+    @property
+    def has_incomplete_arguments(self) -> bool:
+        for part in self._parts.values():
+            if not part.get("name"):
+                continue
+            raw = str(part.get("arguments") or "")
+            if raw.strip() and not complete_tool_arguments(raw):
+                return True
+        return False
+
+    def observe_finish_reason(
+        self,
+        finish_reason: str | None,
+        *,
+        raw_finish_reason: str | None = None,
+    ) -> None:
+        """Record finish_reason without letting a non-truncated reason clobber truncation."""
+        for attr, incoming in (
+            ("_finish_reason", finish_reason),
+            ("_raw_finish_reason", raw_finish_reason),
+        ):
+            cleaned = str(incoming or "").strip() or None
+            if cleaned is None:
+                continue
+            current = getattr(self, attr)
+            if finish_was_truncated(current) and not finish_was_truncated(cleaned):
+                continue
+            setattr(self, attr, cleaned)
+        if finish_was_truncated(self._raw_finish_reason) and not finish_was_truncated(
+            self._finish_reason
+        ):
+            self._finish_reason = self._raw_finish_reason
 
     @property
     def last_slot(self) -> int | None:

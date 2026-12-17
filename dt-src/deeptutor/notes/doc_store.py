@@ -320,6 +320,25 @@ class NoteDocStorage:
             self._write(document)
             return document
 
+    def import_document(
+        self,
+        *,
+        data: bytes,
+        filename: str,
+        title: str | None = None,
+        parent_id: str | None = None,
+    ) -> CoWriterDocument:
+        """Import a `.docx`, `.md`, or text-layer `.pdf` into a new editable block page."""
+        from deeptutor.notes.doc_import import import_document_to_note_page
+
+        return import_document_to_note_page(
+            self,
+            data=data,
+            filename=filename,
+            title=title,
+            parent_id=parent_id,
+        )
+
     def load_document(self, doc_id: str) -> CoWriterDocument | None:
         data = _read_json(self.manifest_path(doc_id))
         if data is None:

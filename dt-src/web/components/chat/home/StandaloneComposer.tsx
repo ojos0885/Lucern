@@ -143,8 +143,8 @@ const CHAT_ONLY_CAPABILITY = {
 } satisfies CapabilityDef;
 
 interface StandaloneComposerProps {
-  /** Route a send. The composer clears its own transient selections after. */
-  onSubmit: (submission: StandaloneComposerSubmission) => void;
+  /** Route a send. Return false or reject to keep draft & quotes intact. */
+  onSubmit: (submission: StandaloneComposerSubmission) => void | boolean | Promise<unknown>;
   onCancelStreaming: () => void;
   isStreaming: boolean;
   /** Drives the composer's empty-state → conversation layout transition. */
@@ -797,21 +797,29 @@ function StandaloneComposerImpl({
       if (selectedPartnerGroup) config = { ...(config ?? {}), partner_discussion_group_id: selectedPartnerGroup };
       config = { ...(config ?? {}), _resource_reuse: resourceReuse.policy,
         _persistent_knowledge_bases: retainedKnowledgeBases(selectedKnowledgeBases, agentNameSet, resourceReuse.policy) };
-      onSubmit({
-        content,
-        config,
-        attachments: outgoingAttachments,
-        knowledgeBases: selectedKbOnly,
-        notebookReferences: notebookReferencesPayload,
-        historyReferences: selectedHistorySessions.map((s) => s.sessionId),
-        bookReferences: selectedBooksToPayload(selectedBookReferences),
-        questionNotebookReferences: selectedQuestionEntries.map((e) => e.id),
-        memoryReferences: [...selectedMemoryFiles],
-        persona: selectedPersona,
-        llmSelection,
-        subagentBudget: null,
-        pedagogyTurn: sendOptions?.pedagogyTurn ?? null,
-      });
+      try {
+        const submitResult = await onSubmit({
+          content,
+          config,
+          attachments: outgoingAttachments,
+          knowledgeBases: selectedKbOnly,
+          notebookReferences: notebookReferencesPayload,
+          historyReferences: selectedHistorySessions.map((s) => s.sessionId),
+          bookReferences: selectedBooksToPayload(selectedBookReferences),
+          questionNotebookReferences: selectedQuestionEntries.map((e) => e.id),
+          memoryReferences: [...selectedMemoryFiles],
+          persona: selectedPersona,
+          llmSelection,
+          subagentBudget: null,
+          pedagogyTurn: sendOptions?.pedagogyTurn ?? null,
+        });
+        if (submitResult === false) {
+          return false;
+        }
+      } catch {
+        // Canvas protection: preserve draft and quoted attachments on send failure.
+        return false;
+      }
 
       // One-shot references are consumed by the send; the knowledge-base
       // scope is sticky and deliberately survives it.

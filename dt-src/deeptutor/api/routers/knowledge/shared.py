@@ -293,10 +293,52 @@ IMAGE_ACCEPT_MIME_TYPES = {
 }
 
 
+_TERMINAL_TASK_STATUSES = frozenset({"completed", "error", "cancelled"})
+
+
+def generate_fresh_task_id(
+    task_type: str,
+    task_key: str,
+    *,
+    task_manager: TaskIDManager | None = None,
+) -> str:
+    """Issue a task ID for ``task_key``, minting a fresh ID if the prior task ended.
+
+    Active (non-terminal) tasks keep idempotent reuse for the same ``task_key``,
+    while terminal tasks (``completed`` / ``error`` / ``cancelled``) release the
+    key and detach ``task_key`` from their archived metadata so later cleanup
+    never evicts the new running task and runs never collide (#3393).
+    """
+    manager = task_manager or TaskIDManager.get_instance()
+    manager.cleanup_old_tasks()
+    with manager._lock:
+        existing_id = manager._task_ids.get(task_key)
+        if existing_id is not None:
+            metadata = manager._task_metadata.get(existing_id)
+            status = str((metadata or {}).get("status") or "").lower()
+            if metadata is None or status in _TERMINAL_TASK_STATUSES:
+                if metadata is not None:
+                    metadata["task_key"] = None
+                manager._task_ids.pop(task_key, None)
+            else:
+                return existing_id
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        unique_id = uuid4().hex[:8]
+        task_id = f"{task_type}_{timestamp}_{unique_id}"
+        manager._task_ids[task_key] = task_id
+        manager._task_metadata[task_id] = {
+            "task_type": task_type,
+            "task_key": task_key,
+            "created_at": datetime.now().isoformat(),
+            "status": "running",
+        }
+        return task_id
+
+
 def _build_unique_task_id(task_type: str, task_key_prefix: str) -> str:
-    task_manager = TaskIDManager.get_instance()
     task_key = f"{task_key_prefix}_{datetime.now().isoformat()}_{uuid4().hex[:8]}"
-    return task_manager.generate_task_id(task_type, task_key)
+    return generate_fresh_task_id(task_type, task_key)
 
 
 def _mark_kb_queued_for_processing(
@@ -334,17 +376,22 @@ def _save_zip_archive(
     sanitized_filename: str,
     target_dir: Path,
     allowed_extensions: set[str] | None,
+    *,
+    allow_overwrite: bool = False,
 ) -> list[Path]:
-    """Safely expand an uploaded ``.zip`` into ``target_dir``.
+    """Safely expand an uploaded course ``.zip`` into ``target_dir``.
 
-    The archive itself is never persisted; each member is validated and
-    extracted via :func:`safe_extract_zip` (Zip Slip / zip-bomb / extension
-    guards). Returns the list of written file paths.
+    The archive itself is never persisted; directory hierarchy is preserved and
+    each member is validated and extracted via :func:`extract_course_zip_safe`
+    (Zip Slip / symlink / zip-bomb / file-count / extension guards). When
+    ``allow_overwrite=True``, existing same-path files are transactionally updated.
+    Returns the list of written file paths.
     """
     import tempfile
     import zipfile
 
-    from deeptutor.utils.archive_extractor import ArchiveTooLargeError, safe_extract_zip
+    from deeptutor.api.routers.knowledge.course_zip import extract_course_zip_safe
+    from deeptutor.utils.archive_extractor import ArchiveTooLargeError
 
     file.file.seek(0)
     max_size = DocumentValidator.MAX_FILE_SIZE
@@ -366,8 +413,11 @@ def _save_zip_archive(
                 tmp.write(chunk)
 
         try:
-            result = safe_extract_zip(
-                tmp_path, target_dir, allowed_extensions=allowed_extensions or set()
+            result = extract_course_zip_safe(
+                tmp_path,
+                target_dir,
+                allowed_extensions=allowed_extensions or set(),
+                allow_overwrite=allow_overwrite,
             )
         except ArchiveTooLargeError as exc:
             raise HTTPException(
@@ -380,16 +430,22 @@ def _save_zip_archive(
                 detail=f"'{sanitized_filename}' is not a valid zip archive.",
             ) from exc
         except FileExistsError as exc:
-            # The extractor refuses to replace a document the KB already holds.
-            # Name the member only: the OS error carries the server's path.
-            existing = Path(exc.filename or "").name or "a file"
+            # The extractor refuses to replace a document the KB already holds
+            # unless re-import overwrite was explicitly requested. Name the
+            # archive-relative member only so the server's path is never leaked.
+            existing = str(exc.filename or "").strip() or "a file"
             raise HTTPException(
                 status_code=400,
                 detail=(
                     f"Archive '{sanitized_filename}' contains '{existing}', which is "
-                    "already in this knowledge base. Rename it in the archive or "
-                    "remove the existing document, then upload again."
+                    "already in this knowledge base. Rename it in the archive, enable "
+                    "re-import overwrite, or remove the existing document, then upload again."
                 ),
+            ) from exc
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Rejected archive '{sanitized_filename}': {exc}",
             ) from exc
 
         if not result.extracted:
@@ -453,6 +509,7 @@ def _save_uploaded_files(
     kb_name: str | None = None,
     rel_paths: list[str] | None = None,
     dest_subdir: str = "",
+    replace_existing: bool = False,
 ) -> tuple[list[str], list[str]]:
     """
     Save uploaded files to the local raw/ directory.
@@ -510,9 +567,14 @@ def _save_uploaded_files(
                         )
                     else:
                         paths = _save_zip_archive(
-                            file, sanitized_filename, dest_dir, allowed_extensions
+                            file,
+                            sanitized_filename,
+                            dest_dir,
+                            allowed_extensions,
+                            allow_overwrite=replace_existing,
                         )
-                        written_file_paths.extend(paths)
+                        if not replace_existing:
+                            written_file_paths.extend(paths)
                     for dest in paths:
                         uploaded_files.append(dest.relative_to(target_dir).as_posix())
                         uploaded_file_paths.append(str(dest))
@@ -573,6 +635,7 @@ async def _save_uploaded_files_off_loop(
     kb_name: str | None = None,
     rel_paths: list[str] | None = None,
     dest_subdir: str = "",
+    replace_existing: bool = False,
 ) -> tuple[list[str], list[str]]:
     """:func:`_save_uploaded_files` on a worker thread.
 
@@ -594,6 +657,7 @@ async def _save_uploaded_files_off_loop(
             kb_name=kb_name,
             rel_paths=rel_paths,
             dest_subdir=dest_subdir,
+            replace_existing=replace_existing,
         )
     )
     # A cancelled request must drain its worker before releasing the KB writer.

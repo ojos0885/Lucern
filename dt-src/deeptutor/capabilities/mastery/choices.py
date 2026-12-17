@@ -25,6 +25,7 @@ module free of infrastructure wiring.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 import logging
 import re
 from typing import Any
@@ -33,6 +34,7 @@ from deeptutor.learning.pending import (
     OPTION_PREFIX_RE,
     canonical_labels,
     has_option_bodies,
+    is_chem_subject,
     is_readable_choice_answer,
     option_label_intent,
     parse_options,
@@ -257,10 +259,281 @@ async def recover_options_from_turn(store: Any, turn_id: str, question: str) -> 
     return {}
 
 
+_MARKDOWN_WRAP_RE = re.compile(r"(?:\*\*|__|~~|`)")
+_TRAILING_PUNCT_RE = re.compile(r"[\s.。!！?？;；,，:：]+$")
+_LEADING_BULLET_RE = re.compile(r"^\s*[-*+•]\s+")
+_CHOICE_STATEMENT_PREFIX_RE = re.compile(
+    r"^\s*(?:\*\*|__|`)?"
+    r"(?:[(\（\[【]\s*([A-Za-z])\s*[)\）\]】](?:\*\*|__|`)?\s*([.:：、\-–—]?\s*)"
+    r"|([A-Za-z])(?:\*\*|__|`)?\s*(?:[.:：、)）](?:\*\*|__|`)?\s*|\s+[-–—]\s+))"
+    r"(.+)$",
+    re.DOTALL,
+)
+
+
+def _split_choice_label_and_statement(text: str) -> tuple[str, str]:
+    """Extract an option label plus accompanying statement, including ``(A) ...`` / ``（A）...``."""
+    label, body = split_label_and_body(text)
+    if label:
+        return label, body
+    match = _CHOICE_STATEMENT_PREFIX_RE.match(text)
+    if match is None:
+        return "", text
+    resolved_label = (match.group(1) or match.group(3) or "").upper()
+    resolved_body = (match.group(4) or "").strip()
+    return resolved_label, resolved_body
+
+
+def _options_case_sensitive(options: Mapping[str, str]) -> bool:
+    """Preserve case when two options differ ONLY in capitalization (e.g. ``CO`` vs ``Co``)."""
+    bodies = [" ".join(str(body or "").split()) for body in options.values() if str(body or "").strip()]
+    return len({body.casefold() for body in bodies}) < len(set(bodies))
+
+
+def normalize_choice_statement(text: str, *, case_sensitive: bool = False) -> str:
+    """Normalize an option statement for robust text comparison."""
+    cleaned = _LEADING_BULLET_RE.sub("", str(text or "").strip())
+    cleaned = _MARKDOWN_WRAP_RE.sub("", cleaned)
+    cleaned = " ".join(cleaned.split())
+    cleaned = _TRAILING_PUNCT_RE.sub("", cleaned).strip()
+    return cleaned if case_sensitive else cleaned.casefold()
+
+
+def resolve_option_by_statement(
+    text: str,
+    options: Mapping[str, str],
+    *,
+    subject_id: str = "",
+) -> str:
+    """Resolve an option label by matching its statement text uniquely."""
+    if not text or not options or not has_option_bodies(dict(options)):
+        return ""
+    case_sensitive = is_chem_subject(subject_id) or _options_case_sensitive(options)
+    needle = normalize_choice_statement(text, case_sensitive=case_sensitive)
+    if not needle:
+        return ""
+    matches = [
+        label
+        for label, body in options.items()
+        if normalize_choice_statement(body, case_sensitive=case_sensitive) == needle
+    ]
+    return matches[0] if len(matches) == 1 else ""
+
+
+@dataclass(frozen=True)
+class ChoiceEvaluation:
+    """Resolved objective-choice selection combining label and statement checks."""
+
+    selected_label: str
+    selected_statement: str
+    expected_label: str
+    expected_statement: str
+    answer_for_grading: str
+    requires_semantic_judge: bool
+    is_correct: bool | None
+    statement_conflict: bool = False
+
+
+def evaluate_choice_selection(
+    user_answer: str,
+    expected_answer: str,
+    options: Mapping[str, str],
+    *,
+    subject_id: str = "",
+) -> ChoiceEvaluation:
+    """Evaluate a learner's choice answer by both option label and selected statement.
+
+    Fixes two real-world misgrading modes:
+    1. When the learner writes a label paired with a statement belonging to another
+       option (or writes statement text with trailing punctuation/Markdown), compare
+       the actual selected statement in addition to the label.
+    2. When ``expected_answer`` does not specify an explicit option letter (e.g. a
+       paraphrased reference statement), pass the learner's selected statement text
+       to the semantic/AI judge instead of a bare letter like ``"B"``.
+    """
+    choice_map = dict(options or {})
+    bodies_present = has_option_bodies(choice_map)
+    case_sensitive = is_chem_subject(subject_id) or (
+        _options_case_sensitive(choice_map) if bodies_present else False
+    )
+
+    raw_user = str(user_answer or "").strip()
+    raw_expected = str(expected_answer or "").strip()
+
+    # 1. Resolve expected answer (label + statement).
+    expected_label = resolve_answer(raw_expected, choice_map, subject_id=subject_id) if choice_map else ""
+    if not expected_label and bodies_present:
+        expected_label = resolve_option_by_statement(
+            raw_expected, choice_map, subject_id=subject_id
+        )
+    if expected_label and bodies_present:
+        exp_prefix, exp_body = _split_choice_label_and_statement(raw_expected)
+        if exp_prefix and exp_body:
+            body_label = resolve_option_by_statement(
+                exp_body, choice_map, subject_id=subject_id
+            )
+            if body_label and body_label != exp_prefix:
+                expected_label = body_label
+    expected_statement = (
+        choice_map.get(expected_label, "") if expected_label and bodies_present else raw_expected
+    )
+
+    # 2. Resolve learner's selection (both label and actual selected statement).
+    statement_conflict = False
+    selected_label = ""
+    selected_statement = ""
+    user_prefix, user_body = _split_choice_label_and_statement(raw_user)
+
+    if bodies_present and user_prefix and user_body and user_prefix in choice_map:
+        body_match = resolve_option_by_statement(user_body, choice_map, subject_id=subject_id)
+        if body_match and body_match != user_prefix:
+            # Learner explicitly wrote another option's statement next to a mismatched letter.
+            statement_conflict = True
+            selected_label = body_match
+            selected_statement = choice_map[body_match]
+        elif (
+            normalize_choice_statement(user_body, case_sensitive=case_sensitive)
+            == normalize_choice_statement(choice_map[user_prefix], case_sensitive=case_sensitive)
+        ):
+            selected_label = user_prefix
+            selected_statement = choice_map[user_prefix]
+        else:
+            # Letter with custom prose that contradicts or modifies the option body:
+            # retain both so downstream semantic/statement comparison inspects the prose.
+            selected_label = user_prefix
+            selected_statement = user_body
+            statement_conflict = True
+    else:
+        selected_label = (
+            resolve_choice_submission(raw_user, choice_map, subject_id=subject_id)
+            if choice_map
+            else ""
+        )
+        if not selected_label and bodies_present:
+            selected_label = resolve_option_by_statement(
+                raw_user, choice_map, subject_id=subject_id
+            )
+        if selected_label and bodies_present:
+            selected_statement = choice_map.get(selected_label, "")
+        else:
+            selected_statement = raw_user
+
+    # 3. Decide deterministic verdict vs semantic/AI judge fallback.
+    if expected_label:
+        if selected_label and not statement_conflict:
+            if bodies_present and expected_statement and selected_statement:
+                label_ok = selected_label == expected_label
+                statement_ok = normalize_choice_statement(
+                    selected_statement, case_sensitive=case_sensitive
+                ) == normalize_choice_statement(
+                    expected_statement, case_sensitive=case_sensitive
+                )
+                return ChoiceEvaluation(
+                    selected_label=selected_label,
+                    selected_statement=selected_statement,
+                    expected_label=expected_label,
+                    expected_statement=expected_statement,
+                    answer_for_grading=selected_label,
+                    requires_semantic_judge=False,
+                    is_correct=label_ok and statement_ok,
+                    statement_conflict=False,
+                )
+            return ChoiceEvaluation(
+                selected_label=selected_label,
+                selected_statement=selected_statement,
+                expected_label=expected_label,
+                expected_statement=expected_statement,
+                answer_for_grading=selected_label,
+                requires_semantic_judge=False,
+                is_correct=selected_label == expected_label,
+                statement_conflict=False,
+            )
+
+        if selected_label and statement_conflict:
+            # If the user's statement unambiguously resolved to a real option body, grade by it.
+            resolved_body_label = (
+                resolve_option_by_statement(
+                    selected_statement, choice_map, subject_id=subject_id
+                )
+                if bodies_present
+                else ""
+            )
+            if resolved_body_label:
+                return ChoiceEvaluation(
+                    selected_label=resolved_body_label,
+                    selected_statement=choice_map[resolved_body_label],
+                    expected_label=expected_label,
+                    expected_statement=expected_statement,
+                    answer_for_grading=resolved_body_label,
+                    requires_semantic_judge=False,
+                    is_correct=resolved_body_label == expected_label,
+                    statement_conflict=True,
+                )
+            return ChoiceEvaluation(
+                selected_label=selected_label,
+                selected_statement=selected_statement,
+                expected_label=expected_label,
+                expected_statement=expected_statement,
+                answer_for_grading=f"{selected_label}: {selected_statement}",
+                requires_semantic_judge=True,
+                is_correct=None,
+                statement_conflict=True,
+            )
+
+        # Learner gave declarative prose without resolving to a single option -> semantic judge.
+        return ChoiceEvaluation(
+            selected_label="",
+            selected_statement=selected_statement,
+            expected_label=expected_label,
+            expected_statement=expected_statement,
+            answer_for_grading=raw_user,
+            requires_semantic_judge=True,
+            is_correct=None,
+            statement_conflict=False,
+        )
+
+    # Expected answer has NO explicit option letter (paraphrased or free-text key):
+    # first check direct normalized statement match, else fall back to semantic/AI judge
+    # with the learner's selected statement text attached!
+    if selected_statement and expected_statement:
+        if normalize_choice_statement(
+            selected_statement, case_sensitive=case_sensitive
+        ) == normalize_choice_statement(expected_statement, case_sensitive=case_sensitive):
+            return ChoiceEvaluation(
+                selected_label=selected_label,
+                selected_statement=selected_statement,
+                expected_label="",
+                expected_statement=expected_statement,
+                answer_for_grading=selected_statement,
+                requires_semantic_judge=False,
+                is_correct=True,
+                statement_conflict=statement_conflict,
+            )
+
+    semantic_payload = (
+        f"{selected_label}: {selected_statement}"
+        if selected_label and selected_statement and selected_statement != selected_label
+        else (selected_statement or raw_user)
+    )
+    return ChoiceEvaluation(
+        selected_label=selected_label,
+        selected_statement=selected_statement,
+        expected_label="",
+        expected_statement=expected_statement,
+        answer_for_grading=semantic_payload,
+        requires_semantic_judge=True,
+        is_correct=None,
+        statement_conflict=statement_conflict,
+    )
+
+
 __all__ = [
+    "ChoiceEvaluation",
     "canonical_labels",
+    "evaluate_choice_selection",
     "has_option_bodies",
     "is_readable_choice_answer",
+    "normalize_choice_statement",
     "option_label_intent",
     "labelled_options",
     "parse_options",
@@ -268,6 +541,7 @@ __all__ = [
     "recover_options_from_turn",
     "resolve_answer",
     "resolve_choice_submission",
+    "resolve_option_by_statement",
     "split_label_and_body",
     "strip_echoed_options",
 ]

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FolderInput, Loader2, RefreshCw, Upload } from "lucide-react";
 import {
   listKnowledgeBaseFiles,
   type KnowledgeUploadPolicy,
 } from "@/features/knowledge/api/files";
+import { uploadCourseZipWithReplace } from "./course-zip-upload";
 import {
   kbCanUploadDocuments,
   kbNeedsReindex,
@@ -55,9 +56,28 @@ export default function KbDocumentsSection({
   // Existing folders in this KB, offered as a destination for the batch.
   const [folders, setFolders] = useState<string[]>([]);
   const [destSubdir, setDestSubdir] = useState("");
+  const [replaceExisting, setReplaceExisting] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+  const activeKbNameRef = useRef(kb.name);
+
+  useEffect(() => {
+    activeKbNameRef.current = kb.name;
+  }, [kb.name]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
+    setReplaceExisting(false);
+    setUploadError(null);
+    setUploadSuccess(null);
     void listKnowledgeBaseFiles(kb.name)
       .then((entries) => {
         if (cancelled) return;
@@ -136,6 +156,9 @@ export default function KbDocumentsSection({
             : null;
 
   const selection = validateFiles(files, policyForProvider, t);
+  const hasZipSelected = selection.validFiles.some((f) =>
+    f.name.toLowerCase().endsWith(".zip"),
+  );
   const canRetry = Boolean(onRetry) && isError && !isIndexingHere;
   // Unsupported files are skipped (shown in the drop zone), not blocking, so a
   // picked folder with mixed content still uploads its supported members.
@@ -147,12 +170,58 @@ export default function KbDocumentsSection({
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
+    const targetKbName = kb.name;
+    const isActiveKb = () =>
+      mountedRef.current && activeKbNameRef.current === targetKbName;
     setSubmitting(true);
+    setUploadError(null);
+    setUploadSuccess(null);
     try {
-      await onUpload(selection.validFiles, destSubdir || undefined);
-      setFiles([]);
+      if (hasZipSelected && replaceExisting) {
+        const result = await uploadCourseZipWithReplace(
+          targetKbName,
+          selection.validFiles,
+          { destSubdir: destSubdir || undefined },
+        );
+        const importedCount =
+          result.files.length > 0 ? result.files.length : selection.validFiles.length;
+        try {
+          const refreshed = await listKnowledgeBaseFiles(targetKbName, { force: true });
+          if (isActiveKb()) {
+            setFolders(
+              refreshed
+                .filter((entry) => entry.type === "folder")
+                .map((entry) => entry.name)
+                .sort((a, b) => a.localeCompare(b)),
+            );
+          }
+        } catch {
+          // Upload already succeeded; keep existing folder list if refresh fails transiently.
+        }
+        if (isActiveKb()) {
+          setUploadSuccess(
+            t("wave2Docs.courseZipReimportSuccess", { count: importedCount }),
+          );
+        }
+      } else {
+        await onUpload(selection.validFiles, destSubdir || undefined);
+      }
+      if (isActiveKb()) {
+        setFiles([]);
+        setReplaceExisting(false);
+      }
+    } catch (err) {
+      if (hasZipSelected && replaceExisting) {
+        if (isActiveKb()) {
+          setUploadError(err instanceof Error ? err.message : String(err));
+        }
+      } else {
+        throw err;
+      }
     } finally {
-      setSubmitting(false);
+      if (mountedRef.current) {
+        setSubmitting(false);
+      }
     }
   };
 
@@ -221,12 +290,67 @@ export default function KbDocumentsSection({
         />
       )}
 
+      {uploadError && (
+        <div
+          role="alert"
+          data-testid="kb-zip-upload-error"
+          className="rounded-lg border border-[var(--destructive)] bg-[var(--card)] px-3 py-2 text-xs text-[var(--destructive)]"
+        >
+          {uploadError}
+        </div>
+      )}
+
+      {uploadSuccess && (
+        <div
+          role="status"
+          data-testid="kb-zip-upload-success"
+          className="rounded-lg border border-[var(--border)] bg-[var(--accent)] px-3 py-2 text-xs text-[var(--foreground)]"
+        >
+          {uploadSuccess}
+        </div>
+      )}
+
       <FileDropZone
         files={files}
-        onChange={setFiles}
+        onChange={(next) => {
+          setFiles(next);
+          setUploadError(null);
+          setUploadSuccess(null);
+        }}
         uploadPolicy={policyForProvider}
         disabled={!canUpload || isUploadingHere}
       />
+
+      {hasZipSelected && (
+        <div className="flex flex-col gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 text-xs">
+          <p className="text-[var(--muted-foreground)]">
+            {t("wave2Docs.courseZipHint")}
+          </p>
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-medium text-[var(--foreground)]">
+              {t("wave2Docs.courseZipOverwriteLabel")}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={replaceExisting}
+              aria-label={t("wave2Docs.courseZipOverwriteLabel")}
+              data-testid="kb-zip-replace-toggle"
+              disabled={!canUpload || isUploadingHere}
+              onClick={() => setReplaceExisting((prev) => !prev)}
+              className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-[var(--border)] p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-40 ${
+                replaceExisting ? "bg-[var(--primary)]" : "bg-[var(--muted)]"
+              }`}
+            >
+              <span
+                className={`block h-3.5 w-3.5 rounded-full bg-[var(--card)] transition-transform ${
+                  replaceExisting ? "translate-x-4" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      )}
 
       {folders.length > 0 && files.length > 0 && (
         <label className="flex items-center gap-2 text-[12px] text-[var(--muted-foreground)]">

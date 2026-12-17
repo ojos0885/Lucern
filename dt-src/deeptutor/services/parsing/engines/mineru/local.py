@@ -134,6 +134,7 @@ def parse_document_with_mineru_result(
     cli_command: str | None = None,
     extra_env: dict[str, str] | None = None,
     options: LocalMinerUOptions | None = None,
+    config=None,
 ) -> LocalParseResult:
     """Parse with MinerU and report *why* a failure happened.
 
@@ -190,7 +191,7 @@ def parse_document_with_mineru_result(
             suffix or "(no file extension)",
         )
 
-    if Path(mineru_cmd).name == "magic-pdf" and suffix != ".pdf":
+    if Path(mineru_cmd).stem.lower() == "magic-pdf" and suffix != ".pdf":
         print("✗ Error: The legacy magic-pdf CLI only accepts PDF files.")
         print("Install the current CLI with `pip install mineru` for images and Office files.")
         return LocalParseResult.failure(
@@ -202,8 +203,8 @@ def parse_document_with_mineru_result(
         if options is None:
             from .config import MinerUConfig
 
-            options = resolve_local_options(MinerUConfig())
-        if Path(mineru_cmd).stem == "magic-pdf":
+            options = resolve_local_options(config if config is not None else MinerUConfig())
+        if Path(mineru_cmd).stem.lower() == "magic-pdf":
             raise ValueError("The legacy magic-pdf CLI does not support these MinerU 3.4 options.")
     except ValueError as exc:
         return LocalParseResult.failure(LocalParseReason.CONFIGURATION, str(exc))
@@ -456,6 +457,8 @@ def parse_document_with_mineru(
     on_output: Callable[[str], None] | None = None,
     cli_command: str | None = None,
     extra_env: dict[str, str] | None = None,
+    options: LocalMinerUOptions | None = None,
+    config=None,
 ) -> bool:
     """Parse a supported document or image using MinerU.
 
@@ -472,6 +475,8 @@ def parse_document_with_mineru(
         on_output=on_output,
         cli_command=cli_command,
         extra_env=extra_env,
+        options=options,
+        config=config,
     ).ok
 
 
@@ -481,6 +486,8 @@ def parse_pdf_with_mineru(
     on_output: Callable[[str], None] | None = None,
     cli_command: str | None = None,
     extra_env: dict[str, str] | None = None,
+    options: LocalMinerUOptions | None = None,
+    config=None,
 ):
     """Backward-compatible PDF-only wrapper around the generic CLI adapter."""
     pdf_file = Path(pdf_path)
@@ -493,11 +500,15 @@ def parse_pdf_with_mineru(
         on_output=on_output,
         cli_command=cli_command,
         extra_env=extra_env,
+        options=options,
+        config=config,
     )
 
 
 def main():
     """Main function"""
+    from .config import MinerUConfig
+
     parser = argparse.ArgumentParser(
         description="Parse PDF files using MinerU and save results to reference_papers directory",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -520,10 +531,37 @@ Examples:
         default=None,
         help="Base path for output directory (default: reference_papers)",
     )
+    parser.add_argument(
+        "--lang",
+        type=str,
+        default="auto",
+        help="OCR language passed to MinerU 3.x CLI (default: auto)",
+    )
+    parser.add_argument(
+        "--ocr",
+        action="store_true",
+        help="Force OCR parsing mode (--method ocr)",
+    )
+    parser.add_argument(
+        "--no-formula",
+        action="store_true",
+        help="Disable formula recognition (--formula false)",
+    )
+    parser.add_argument(
+        "--no-table",
+        action="store_true",
+        help="Disable table recognition (--table false)",
+    )
 
     args = parser.parse_args()
+    cfg = MinerUConfig(
+        language=args.lang,
+        is_ocr=args.ocr,
+        enable_formula=not args.no_formula,
+        enable_table=not args.no_table,
+    )
 
-    success = parse_pdf_with_mineru(args.pdf_path, args.output)
+    success = parse_pdf_with_mineru(args.pdf_path, args.output, config=cfg)
 
     if success:
         print("\n✓ Parsing completed!")
