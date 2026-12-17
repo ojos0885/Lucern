@@ -734,3 +734,196 @@ async def test_additional_stem_edge_cases_latex_fraction_complex_roots_english_p
     assert wq_resp.total_frames == 4
     assert wq_resp.custom_meta.closure_seed.wrong_question_id == "wq_only_99"
     assert wq_resp.custom_meta.verified_facts.sympy_verified is False
+
+
+@pytest.mark.asyncio
+async def test_adversarial_physics_honesty_units_radicals_and_mixed_circuits() -> None:
+    """Prevent false SymPy-verified hallucinations on radical mu, SI units, unknown friction, and mixed circuits."""
+    # 1) Radical & LaTeX friction coefficient μ = √3/6 on 30° incline -> f = 5 N, a = 5/2 m/s² (NEVER a = 5!)
+    for stem in (
+        "质量 m = 2 kg 的物块置于倾角 30° 的粗糙斜面上，动摩擦因数 μ = √3/6，取 g = 10 m/s²，求加速度。",
+        r"质量 m = 2 kg 的物块置于倾角 30° 的粗糙斜面上，动摩擦因数 $\mu = \frac{\sqrt{3}}{6}$，取 g = 10 m/s^2，求加速度。",
+    ):
+        facts, _ = await compute_verified_fact_sheet(CustomLectureRequest(question_text=stem, subject_hint="h_phys"))
+        assert facts.sympy_verified is True
+        assert facts.computed_values["friction_force_N"]["exact"] == "5"
+        assert facts.computed_values["acceleration_m_s2"]["exact"] == "5/2"
+
+    # 2) Uniform sliding down 30° rough incline -> μ = tan(30°) = sqrt(3)/3, a = 0
+    uni_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="质量 m = 2 kg 的物块在倾角 30° 的粗糙斜面上匀速下滑，求动摩擦因数 μ。", subject_hint="h_phys")
+    )
+    assert uni_facts.sympy_verified is True
+    assert uni_facts.computed_values["uniform_sliding"] is True
+    assert uni_facts.computed_values["mu_exact"]["exact"] == "sqrt(3)/3"
+    assert uni_facts.computed_values["acceleration_m_s2"]["exact"] == "0"
+
+    # 3) Rough incline with missing μ OR external pulling force F -> MUST stay honestly unverified (NEVER fabricate μ=0!)
+    for dishonest_trap in (
+        "质量 m = 2 kg 的物块在倾角 30° 的粗糙斜面上加速下滑，加速度为 2 m/s^2，求动摩擦因数。",
+        "质量 m = 2 kg 的物块置于倾角 30° 光滑斜面上，用平行斜面向上的拉力 F = 15 N 拉动，求加速度。",
+    ):
+        trap_facts, _ = await compute_verified_fact_sheet(CustomLectureRequest(question_text=dishonest_trap, subject_hint="h_phys"))
+        assert trap_facts.sympy_verified is False
+        assert trap_facts.verification_mode == "conceptual"
+
+    # 4) Grams (500 g -> 0.5 kg) and g = 9.8 m/s^2 + kinematics no ASCII BEL (\x07) in English markdown
+    gram_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="质量 m = 500 g 的小滑块沿倾角 30° 光滑斜面下滑，g = 10 m/s^2，求重力分力。")
+    )
+    assert gram_facts.sympy_verified is True
+    assert math.isclose(gram_facts.computed_values["mass_kg"], 0.5, rel_tol=1e-6)
+    assert gram_facts.computed_values["parallel_component_N"]["exact"] == "5/2"
+
+    g98_resp = await CustomLectureCompiler(llm_client_factory=lambda: None).compile(
+        CustomLectureRequest(
+            question_text="A 2 kg block slides down a smooth 30° incline of length L = 5 m (use 9.8 m/s^2). Find acceleration.",
+            language="en",
+        )
+    )
+    assert g98_resp.custom_meta.verified_facts.sympy_verified is True
+    assert g98_resp.custom_meta.verified_facts.computed_values["acceleration_m_s2"]["exact"] == "49/10"
+    all_en_md = "\n".join(b.markdown for f in g98_resp.frames for b in f.blocks if b.kind == "board_markdown")
+    assert "\x07" not in all_en_md
+    assert r"\approx" in all_en_md
+
+    # 5) kΩ SI unit scaling: R1 = 2 kΩ, R2 = 4 kΩ in series -> R_ext = 6000 Ω, I = 1/500 A
+    kohm_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="电源 E = 12 V，内阻 r = 0 Ω，电阻 R1 = 2 kΩ 与 R2 = 4 kΩ 串联，求电流。")
+    )
+    assert kohm_facts.sympy_verified is True
+    assert kohm_facts.computed_values["R_ext_ohm"]["exact"] == "6000"
+    assert kohm_facts.computed_values["I_total_A"]["exact"] == "1/500"
+
+    # 6) Series-then-parallel ((R1+R2)||R3) AND R1 + (R2||R3) AND ambiguous 4-resistor honesty
+    sp_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="电源 E = 12 V，内阻 r = 0 Ω，R1 = 2 Ω 与 R2 = 4 Ω 串联后再与 R3 = 3 Ω 并联，求总电流。")
+    )
+    assert sp_facts.sympy_verified is True
+    assert sp_facts.computed_values["R_ext_ohm"]["exact"] == "2"
+    assert sp_facts.computed_values["I_total_A"]["exact"] == "6"
+
+    r1s_r23p_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="电源 E = 14 V，内阻 r = 1 Ω，R1 = 4 Ω 与并联的 R2 = 6 Ω、R3 = 3 Ω 串联，求总电流。")
+    )
+    assert r1s_r23p_facts.sympy_verified is True
+    assert r1s_r23p_facts.computed_values["R_ext_ohm"]["exact"] == "6"
+    assert r1s_r23p_facts.computed_values["I_total_A"]["exact"] == "2"
+
+    amb_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="电源 E = 12 V，R1 = 2 Ω，R2 = 3 Ω，R3 = 4 Ω，R4 = 6 Ω 混联（含串联和并联），求总电流。")
+    )
+    assert amb_facts.sympy_verified is False
+    assert amb_facts.verification_mode == "conceptual"
+
+
+@pytest.mark.asyncio
+async def test_adversarial_calculus_integrals_unicode_systems_and_zero_500_recovery(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Cover parenthesized integrands, Unicode superscripts/H⁺, y=... systems, fractions in matrices, and router zero-500."""
+    # 1) Parenthesized integrands: \sin(x) and (x+1)(x-1) must NOT lose parentheses
+    sin_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"计算定积分 $\int_{0}^{\pi} \sin(x)\,dx$")
+    )
+    assert sin_facts.sympy_verified is True
+    assert sin_facts.computed_values["definite_value"] == "2"
+
+    prod_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"计算定积分 $\int_{0}^{2} (x+1)(x-1)\,dx$")
+    )
+    assert prod_facts.sympy_verified is True
+    assert prod_facts.computed_values["definite_value"] == "2/3"
+
+    # 2) Divergent integral honestly unverified (no inf ast.literal_eval crash)
+    div_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"计算 $\int_{0}^{1} \frac{1}{x}\,dx$")
+    )
+    assert div_facts.sympy_verified is False
+    assert div_facts.verification_mode == "unverified_error"
+
+    # 3) 2-variable system containing `y = 2x + 1` MUST solve system, NOT get hijacked by calculus!
+    sys_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="解方程组：y = 2x + 1，3x - y = 4")
+    )
+    assert sys_facts.sympy_verified is True
+    assert sys_facts.solver_domain == "algebra"
+    assert sys_facts.computed_values["solutions"][0]["x"] == "5"
+    assert sys_facts.computed_values["solutions"][0]["y"] == "11"
+
+    # 4) Unicode H⁺ / negative superscripts 10⁻³ and x⁻² + \(...\) delimiters + fractional LaTeX matrix
+    ph_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="已知某稀盐酸溶液中 c(H⁺) = 10⁻³ mol/L，求溶液的 pH。", subject_hint="h_chem")
+    )
+    assert ph_facts.sympy_verified is True
+    assert ph_facts.computed_values["pH"] == "3"
+
+    neg_eq_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="求解 x⁻² = 4")
+    )
+    assert neg_eq_facts.sympy_verified is True
+    assert {r["exact"] for r in neg_eq_facts.computed_values["roots"]} == {"-1/2", "1/2"}
+
+    paren_calc, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"求函数 \(f(x) = \sin(x)\) 在闭区间 $[0, \pi]$ 上的最大值")
+    )
+    assert paren_calc.sympy_verified is True
+    assert paren_calc.computed_values["global_max"]["y"] == "1"
+    assert paren_calc.computed_values["global_min"]["y"] == "0"
+
+    mat_frac, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"求矩阵 $\begin{pmatrix} 1/2 & 1 \\ 0 & 2 \end{pmatrix}$ 的特征值")
+    )
+    assert mat_frac.sympy_verified is True
+    assert mat_frac.computed_values["determinant"] == "1"
+    assert {e["value"] for e in mat_frac.computed_values["eigenvalues"]} == {"1/2", "2"}
+
+    # 5) Multi-part calculus question preserves tangent slope eval_point in summary
+    mp_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="(1) 已知 f(x) = x^3 - 3x，求 f(x) 的极值；(2) 求曲线在 x = 2 处的切线斜率。")
+    )
+    assert mp_facts.sympy_verified is True
+    assert mp_facts.computed_values["eval_point"]["slope"] == "9"
+    assert "9" in mp_facts.verification_summary
+
+    # 6) Sandbox OSError + unexpected router exception -> zero 500 & unbroken SSE fallback
+    import deeptutor.learning.custom_lecture_compiler as compiler_mod
+
+    async def _boom_sandbox(*_args: Any, **_kwargs: Any) -> Any:
+        raise OSError("subprocess spawn failed")
+
+    monkeypatch.setattr(compiler_mod, "run_ephemeral_sympy_worker_async", _boom_sandbox)
+    err_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="解方程 x^2 - 9 = 0")
+    )
+    assert err_facts.sympy_verified is False
+    assert err_facts.verification_mode == "unverified_error"
+
+    class _ExplodingCompiler(CustomLectureCompiler):
+        async def compile(self, req: CustomLectureRequest) -> CustomLectureResponse:
+            raise RuntimeError("unexpected sync boom")
+
+        async def stream(self, req: CustomLectureRequest) -> Any:
+            yield {"event": "verified_facts", "data": err_facts.model_dump()}
+            raise RuntimeError("unexpected mid-stream boom")
+
+    client = _build_test_app(_ExplodingCompiler(llm_client_factory=lambda: None))
+    sync_res = client.post(
+        "/api/whiteboard/custom-lecture",
+        json={"source_kind": "free_question", "question_text": "什么是牛顿第一定律？"},
+    )
+    assert sync_res.status_code == 200
+    assert sync_res.json()["custom_meta"]["degraded"] is True
+    assert sync_res.json()["custom_meta"]["degraded_reason"] == "compiler_error"
+
+    sse_res = client.post(
+        "/api/whiteboard/custom-lecture/stream",
+        json={"source_kind": "free_question", "question_text": "什么是牛顿第一定律？", "pace_mode": "fast_45s"},
+    )
+    assert sse_res.status_code == 200
+    ev_list = _parse_sse_stream(sse_res.text)
+    ev_names = [name for name, _ in ev_list]
+    assert ev_names[0] == "verified_facts"
+    assert ev_names[1] == "degraded"
+    assert ev_names[-1] == "done"
+    assert ev_names.count("frame_ready") == 3

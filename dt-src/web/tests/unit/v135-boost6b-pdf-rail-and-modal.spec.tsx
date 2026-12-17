@@ -559,4 +559,162 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
       retryAfterSec: 12,
     });
   });
+
+  it("renders single-newline ### headings/lists without raw hashes, syncs native <dialog> close, retries failed pace, and aborts stale rapid pace switches", async () => {
+    const onClose = vi.fn();
+    const mdLecture = makeSampleLecture({
+      frames: [
+        {
+          ...makeSampleLecture().frames[0],
+          blocks: [
+            {
+              id: "cf1_board",
+              kind: "board_markdown",
+              markdown: "### 导数与极值点精确推导\n1. **原函数**：f(x)=x^3-3x^2+2\n- $x=0$ 极大值",
+              tone: "neutral",
+            },
+          ],
+          quick_check: {
+            check_id: "cf1_qc_deriv",
+            kc_id: "custom:free_question:123",
+            question_zh: "10 秒快检：一阶导数 f'(x) 等于什么？",
+            expected_answer_canonical: "3*x**2 - 6*x",
+            accepted_variants: ["3x^2-6x"],
+            sympy_expr: "3*x**2 - 6*x",
+            praise_zh: "完全正确！",
+            gentle_nudge_zh: "再核对一下幂函数求导。",
+            anchor_frame_id: "cf1",
+            anchor_block_id: "cf1_board",
+          },
+        },
+      ],
+    });
+
+    const socraticLecture = makeSampleLecture({
+      deck_id: "deck:custom:socratic999",
+      custom_meta: {
+        ...makeSampleLecture().custom_meta,
+        pace_mode: "socratic",
+      },
+    });
+
+    const deferredFirst: { resolve: ((v: CustomLectureResponse) => void) | null } = {
+      resolve: null,
+    };
+    const compileMock = vi
+      .fn()
+      // 1st click (socratic) -> fails with 429
+      .mockRejectedValueOnce(
+        new CustomLectureApiError("Rate limited (429)", {
+          kind: "rate_limited_429",
+          status: 429,
+        }),
+      )
+      // 2nd click (banner Retry) -> succeeds and MUST have requested socratic!
+      .mockResolvedValueOnce(socraticLecture)
+      // 3rd click (fast_45s) -> stays slow/in-flight while 4th click (standard) finishes first
+      .mockImplementationOnce(
+        () =>
+          new Promise<CustomLectureResponse>((resolve) => {
+            deferredFirst.resolve = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(makeSampleLecture({ deck_id: "deck:custom:std_final" }));
+
+    render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={onClose}
+        request={baseRequest}
+        initialLecture={mdLecture}
+        useStreaming={false}
+        compileLectureFn={compileMock}
+      />,
+    );
+
+    // 1) BoardMarkdownView parses single-newline ### heading as <h3>, never raw "###"
+    const board = screen.getByTestId("custom-lecture-board-cf1_board");
+    expect(board.querySelector("h3")).toHaveTextContent("导数与极值点精确推导");
+    expect(board.textContent).not.toContain("###");
+    expect(board.querySelector("ol")).not.toBeNull();
+    expect(board.querySelector("ul")).not.toBeNull();
+
+    // 2) InlineQuickCheckCard accepts human-typed notation like "f'(x) = 3x² - 6x"
+    const qcInput = screen.getByLabelText("快检答案输入");
+    fireEvent.change(qcInput, { target: { value: "f'(x) = 3x² - 6x" } });
+    fireEvent.submit(qcInput.closest("form")!);
+    expect(screen.getByTestId("custom-lecture-quick-check")).toHaveTextContent("完全正确！");
+
+    // 3) Switching to socratic fails 429 -> clicking banner Retry MUST retry socratic (not reverted standard!)
+    fireEvent.click(screen.getByTestId("custom-lecture-pace-socratic"));
+    await waitFor(() => {
+      expect(screen.getByTestId("custom-lecture-guard-banner")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("custom-lecture-pace-standard")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByTestId("custom-lecture-banner-retry-btn"));
+    await waitFor(() => {
+      expect(compileMock).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("custom-lecture-pace-socratic")).toHaveAttribute("aria-pressed", "true");
+    });
+    expect(compileMock.mock.calls[1][0].pace_mode).toBe("socratic");
+
+    // 4) Rapid pace switching mid-flight aborts stale request so old response cannot overwrite newer one
+    fireEvent.click(screen.getByTestId("custom-lecture-pace-fast_45s"));
+    const firstSignal = compileMock.mock.calls[2][1]?.signal as AbortSignal | undefined;
+    fireEvent.click(screen.getByTestId("custom-lecture-pace-standard"));
+    expect(firstSignal?.aborted).toBe(true);
+    await waitFor(() => {
+      expect(screen.getByTestId("custom-lecture-pace-standard")).toHaveAttribute("aria-pressed", "true");
+    });
+    // Resolve stale first request late -> MUST be ignored
+    deferredFirst.resolve?.(
+      makeSampleLecture({
+        deck_id: "deck:custom:stale_fast",
+        custom_meta: { ...makeSampleLecture().custom_meta, pace_mode: "fast_45s" },
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(screen.getByTestId("custom-lecture-pace-standard")).toHaveAttribute("aria-pressed", "true");
+
+    // 5) Native <dialog> uses open:flex (not unconditional flex) and syncs native close event to onClose
+    const dialogEl = screen.getByTestId("custom-lecture-host-modal");
+    expect(dialogEl.className).toContain("open:flex");
+    expect(dialogEl.className.split(/\s+/)).not.toContain("flex");
+    fireEvent(dialogEl, new Event("close"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("scopes WhiteboardPdfReferenceRail load errors per page so stepping back to a cached page shows text instead of stale error", async () => {
+    const loadPageExcerpt = vi
+      .fn()
+      .mockResolvedValueOnce({ locator: 43, text: "第 43 页缓存原文：合力决定加速度。" })
+      .mockRejectedValueOnce(new Error("page 44 fetch failed"));
+
+    render(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={makeSamplePdfAnchor()}
+        activeFrameId="cf2"
+        open={true}
+        onToggleOpen={vi.fn()}
+        language="zh"
+        loadPageExcerpt={loadPageExcerpt}
+      />,
+    );
+
+    // Page 43 loads and caches cleanly
+    await waitFor(() => {
+      expect(screen.getByTestId("wb-pdf-rail-page-text")).toHaveTextContent("合力决定加速度");
+    });
+
+    // Step to page 44 -> fails and shows page 44 error
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-next-page"));
+    await waitFor(() => {
+      expect(screen.getByTestId("wb-pdf-rail-error")).toBeInTheDocument();
+    });
+
+    // Step back to cached page 43 -> error MUST disappear and cached text MUST show!
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-prev-page"));
+    expect(screen.queryByTestId("wb-pdf-rail-error")).not.toBeInTheDocument();
+    expect(screen.getByTestId("wb-pdf-rail-page-text")).toHaveTextContent("合力决定加速度");
+  });
 });

@@ -54,8 +54,12 @@ async def compile_custom_lecture_endpoint(
     payload: CustomLectureRequest,
     compiler: CustomLectureCompiler = Depends(get_custom_lecture_compiler),
 ) -> CustomLectureResponse:
-    """Synchronously compile and return a complete `CustomLectureResponse`."""
-    return await compiler.compile(payload)
+    """Synchronously compile and return a complete `CustomLectureResponse` (zero-500 guarded)."""
+    try:
+        return await compiler.compile(payload)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Custom lecture sync compile degraded unexpectedly: %s", exc)
+        return compiler.build_emergency_fallback(payload, reason="compiler_error")
 
 
 @router.post(
@@ -75,6 +79,9 @@ async def stream_custom_lecture_endpoint(
 
     async def event_stream() -> AsyncGenerator[str, None]:
         gen = compiler.stream(payload)
+        emitted_facts = False
+        emitted_done = False
+        last_facts_payload: dict[str, Any] | None = None
         try:
             async for item in gen:
                 if await request.is_disconnected():
@@ -82,21 +89,61 @@ async def stream_custom_lecture_endpoint(
                 event_name = str(item.get("event") or "message")
                 raw_data = item.get("data")
                 data = dict(raw_data) if isinstance(raw_data, dict) else {}
+                if event_name == "verified_facts":
+                    emitted_facts = True
+                    last_facts_payload = data
+                elif event_name == "done":
+                    emitted_done = True
                 yield _format_sse_event(event_name, data)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Custom lecture SSE stream degraded unexpectedly: %s", exc)
-            yield _format_sse_event(
-                "degraded",
-                {
-                    "reason": "stream_error",
-                    "preserved_verified_facts": False,
-                    "message": (
-                        "Stream encountered a transient error; please retry."
-                        if payload.language == "en"
-                        else "讲题流遇到临时波动，已安全结束，可随时重试。"
-                    ),
-                },
-            )
+            if not emitted_done and not await request.is_disconnected():
+                from deeptutor.learning.custom_lecture_compiler import VerifiedFactSheet
+
+                preserved_facts: VerifiedFactSheet | None = None
+                if last_facts_payload is not None:
+                    try:
+                        preserved_facts = VerifiedFactSheet.model_validate(last_facts_payload)
+                    except Exception:  # noqa: BLE001
+                        preserved_facts = None
+                fallback_resp = compiler.build_emergency_fallback(
+                    payload,
+                    reason="stream_error",
+                    facts=preserved_facts,
+                )
+                if not emitted_facts:
+                    yield _format_sse_event(
+                        "verified_facts",
+                        fallback_resp.custom_meta.verified_facts.model_dump(),
+                    )
+                yield _format_sse_event(
+                    "degraded",
+                    {
+                        "reason": "stream_error",
+                        "preserved_verified_facts": preserved_facts is not None,
+                        "sympy_verified": fallback_resp.custom_meta.verified_facts.sympy_verified,
+                        "message": (
+                            "Stream encountered a transient error; switched smoothly to local lecture board."
+                            if payload.language == "en"
+                            else "讲题流遇到临时波动，已无缝切换为本地精讲板书。"
+                        ),
+                    },
+                )
+                total = len(fallback_resp.frames)
+                for idx, frame in enumerate(fallback_resp.frames, start=1):
+                    if await request.is_disconnected():
+                        break
+                    yield _format_sse_event(
+                        "frame_ready",
+                        {
+                            "frame_index": idx,
+                            "total_frames": total,
+                            "is_first_frame": idx == 1,
+                            "frame": frame.model_dump(by_alias=True),
+                        },
+                    )
+                if not await request.is_disconnected():
+                    yield _format_sse_event("done", fallback_resp.model_dump(by_alias=True))
         finally:
             await gen.aclose()
 

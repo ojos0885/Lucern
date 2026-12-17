@@ -9,6 +9,8 @@ import {
   FileText,
   Link2,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
   RotateCcw,
@@ -21,6 +23,7 @@ import type {
   CustomLectureLanguage,
   PdfAnchorSpec,
 } from "../transport/custom-lecture-api";
+import "../whiteboard.css";
 
 export interface PdfReferenceJumpTarget {
   materialId: string;
@@ -63,11 +66,16 @@ function buildCanonicalReaderHref(
   materialId: string,
   pageNumber: number,
   workspaceId?: string,
+  quote?: string,
 ): string {
   const query = new URLSearchParams({
     material: materialId,
     unit: String(Math.max(1, pageNumber)),
   });
+  const cleanQuote = (quote || "").trim();
+  if (cleanQuote) {
+    query.set("quote", cleanQuote.slice(0, 200));
+  }
   const base = `${READING_MATERIALS}?${query.toString()}`;
   const ws = workspaceId ?? activeWorkspaceId();
   return ws ? scopedUrl(base, ws) : base;
@@ -133,7 +141,7 @@ export function WhiteboardPdfReferenceRail({
   const [manualPage, setManualPage] = useState<number>(() => resolvedFramePage);
   const [pageTextMap, setPageTextMap] = useState<Record<number, string>>({});
   const [loadingPage, setLoadingPage] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  const [errorPage, setErrorPage] = useState<number | null>(null);
   const [requestSeq, setRequestSeq] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -144,18 +152,34 @@ export function WhiteboardPdfReferenceRail({
   const materialId = (pdfAnchor?.material_id || "").trim();
   const excerptText = (pdfAnchor?.excerpt_text || "").trim();
   const cachedPageText = pageTextMap[displayedPage];
+  const hasLoadErrorOnCurrentPage = errorPage === displayedPage;
 
   // Reset cached excerpts if the underlying material changes
   const prevMaterialRef = useRef(materialId);
   useEffect(() => {
     if (prevMaterialRef.current !== materialId) {
       prevMaterialRef.current = materialId;
+      abortRef.current?.abort();
       setPageTextMap({});
-      setLoadError(false);
+      setLoadingPage(false);
+      setErrorPage(null);
+      setRequestSeq(0);
       setFollowFramePage(true);
       setManualPage(resolvedFramePage);
     }
   }, [materialId, resolvedFramePage]);
+
+  // Reset follow state when jumping to a different anchored excerpt/page within the same material
+  const anchorIdentity = `${materialId}|${anchorPage}|${excerptText}`;
+  const prevAnchorIdentityRef = useRef(anchorIdentity);
+  useEffect(() => {
+    if (prevAnchorIdentityRef.current !== anchorIdentity) {
+      prevAnchorIdentityRef.current = anchorIdentity;
+      setFollowFramePage(true);
+      setManualPage(resolvedFramePage);
+      setErrorPage(null);
+    }
+  }, [anchorIdentity, resolvedFramePage]);
 
   // On-demand lazy page text loading only when rail is open and user views a page without excerpt
   const triggerLoadPageText = useCallback(
@@ -165,7 +189,7 @@ export function WhiteboardPdfReferenceRail({
       const controller = new AbortController();
       abortRef.current = controller;
       setLoadingPage(true);
-      setLoadError(false);
+      setErrorPage((prev) => (prev === pageNum ? null : prev));
       try {
         const loader = loadPageExcerpt ?? defaultDynamicPageExcerptLoader;
         const unit = await loader(materialId, pageNum, controller.signal);
@@ -174,7 +198,7 @@ export function WhiteboardPdfReferenceRail({
         setPageTextMap((prev) => ({ ...prev, [pageNum]: snippet }));
       } catch {
         if (!controller.signal.aborted) {
-          setLoadError(true);
+          setErrorPage(pageNum);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -254,7 +278,12 @@ export function WhiteboardPdfReferenceRail({
       return;
     }
     if (typeof window !== "undefined" && materialId) {
-      const href = buildCanonicalReaderHref(materialId, displayedPage, workspaceId);
+      const href = buildCanonicalReaderHref(
+        materialId,
+        displayedPage,
+        workspaceId,
+        isOnAnchorPage ? excerptText : undefined,
+      );
       window.open(href, "_blank", "noopener,noreferrer");
     }
   };
@@ -281,7 +310,11 @@ export function WhiteboardPdfReferenceRail({
           onClick={() => onToggleOpen(true)}
           className="inline-flex min-h-9 flex-col items-center gap-1.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] px-2 py-2.5 text-xs font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
         >
-          <PanelRightOpen size={16} aria-hidden="true" />
+          {side === "left" ? (
+            <PanelLeftOpen size={16} aria-hidden="true" />
+          ) : (
+            <PanelRightOpen size={16} aria-hidden="true" />
+          )}
           <span className="wb-mono-num">
             {t("whiteboard.pdfRail.pageShort", {
               page: displayedPage,
@@ -324,7 +357,11 @@ export function WhiteboardPdfReferenceRail({
           onClick={() => onToggleOpen(false)}
           className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-[var(--dt-radius-md)] text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
         >
-          <PanelRightClose size={15} aria-hidden="true" />
+          {side === "left" ? (
+            <PanelLeftClose size={15} aria-hidden="true" />
+          ) : (
+            <PanelRightClose size={15} aria-hidden="true" />
+          )}
         </button>
       </div>
 
@@ -470,7 +507,10 @@ export function WhiteboardPdfReferenceRail({
               <button
                 type="button"
                 data-testid="wb-pdf-rail-load-page-btn"
-                onClick={() => setRequestSeq((n) => n + 1)}
+                onClick={() => {
+                  setRequestSeq((n) => n + 1);
+                  void triggerLoadPageText(displayedPage);
+                }}
                 className="text-xs font-medium text-[var(--primary)] hover:underline"
               >
                 {t("whiteboard.pdfRail.loadPageText", {
@@ -497,8 +537,8 @@ export function WhiteboardPdfReferenceRail({
                 })}
               </span>
             </div>
-          ) : loadError ? (
-            <div role="status" className="space-y-1.5 text-xs text-[var(--muted-foreground)]">
+          ) : hasLoadErrorOnCurrentPage ? (
+            <div role="status" data-testid="wb-pdf-rail-error" className="space-y-1.5 text-xs text-[var(--muted-foreground)]">
               <p className="m-0">
                 {t("whiteboard.pdfRail.loadFailed", {
                   defaultValue: isEn
@@ -508,6 +548,7 @@ export function WhiteboardPdfReferenceRail({
               </p>
               <button
                 type="button"
+                data-testid="wb-pdf-rail-retry-btn"
                 onClick={() => void triggerLoadPageText(displayedPage)}
                 className="font-medium text-[var(--primary)] hover:underline"
               >

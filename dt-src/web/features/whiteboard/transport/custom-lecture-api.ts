@@ -378,6 +378,7 @@ export async function streamCustomLecture(
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
     let finalLecture: CustomLectureResponse | null = null;
+    let lastDegraded: CustomLectureDegradedEvent | null = null;
 
     const dispatchFrame = (rawPart: string) => {
       const parsed = parseSseFrame(rawPart);
@@ -385,7 +386,8 @@ export async function streamCustomLecture(
       if (parsed.event === "verified_facts") {
         callbacks.onVerifiedFacts?.(parsed.data as VerifiedFactSheet);
       } else if (parsed.event === "degraded") {
-        callbacks.onDegraded?.(parsed.data as CustomLectureDegradedEvent);
+        lastDegraded = parsed.data as CustomLectureDegradedEvent;
+        callbacks.onDegraded?.(lastDegraded);
       } else if (parsed.event === "frame_ready") {
         callbacks.onFrameReady?.(parsed.data as CustomLectureFrameReadyEvent);
       } else if (parsed.event === "done") {
@@ -411,6 +413,21 @@ export async function streamCustomLecture(
       }
     } finally {
       reader.releaseLock();
+    }
+
+    if (!finalLecture && lastDegraded) {
+      const reason = (lastDegraded as CustomLectureDegradedEvent).reason;
+      const errKind: CustomLectureErrorKind =
+        reason === "rate_limited_429"
+          ? "rate_limited_429"
+          : reason === "llm_timeout"
+            ? "timeout"
+            : "server";
+      throw new CustomLectureApiError(
+        (lastDegraded as CustomLectureDegradedEvent).message ||
+          "Custom lecture stream terminated without final deck",
+        { kind: errKind, status: errKind === "rate_limited_429" ? 429 : undefined },
+      );
     }
 
     return finalLecture;

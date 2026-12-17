@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import {
+  Component,
   useCallback,
   useEffect,
   useId,
@@ -58,6 +59,37 @@ import {
   type PdfPageExcerptLoader,
   type PdfReferenceJumpTarget,
 } from "./WhiteboardPdfReferenceRail";
+import "../whiteboard.css";
+
+interface CustomChartErrorBoundaryProps {
+  fallbackMessage: string;
+  children: ReactNode;
+}
+
+class CustomChartErrorBoundary extends Component<
+  CustomChartErrorBoundaryProps,
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          role="status"
+          className="rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4 text-xs text-[var(--muted-foreground)]"
+        >
+          {this.props.fallbackMessage}
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function CustomChartSkeleton() {
   return (
@@ -152,6 +184,7 @@ interface TopBannerNotice {
   tone: "error" | "warning" | "info";
   message: string;
   canRetry: boolean;
+  retryPace?: CustomLecturePaceMode;
 }
 
 const PACE_OPTIONS: readonly CustomLecturePaceMode[] = [
@@ -178,59 +211,127 @@ function renderFormattedLine(line: string): ReactNode {
   });
 }
 
+type ParsedMdBlock =
+  | { kind: "heading"; text: string }
+  | { kind: "ul"; items: string[] }
+  | { kind: "ol"; items: string[] }
+  | { kind: "quote"; lines: string[] }
+  | { kind: "paragraph"; lines: string[] };
+
+function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
+  const rawLines = (markdown || "").replace(/\r\n/g, "\n").split("\n");
+  const blocks: ParsedMdBlock[] = [];
+  let idx = 0;
+
+  while (idx < rawLines.length) {
+    const trimmed = rawLines[idx].trim();
+    if (!trimmed) {
+      idx += 1;
+      continue;
+    }
+    if (/^#{1,4}\s+/.test(trimmed)) {
+      blocks.push({ kind: "heading", text: trimmed.replace(/^#{1,4}\s+/, "") });
+      idx += 1;
+      continue;
+    }
+    if (/^[-*+]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (idx < rawLines.length && /^[-*+]\s+/.test(rawLines[idx].trim())) {
+        items.push(rawLines[idx].trim().replace(/^[-*+]\s+/, ""));
+        idx += 1;
+      }
+      blocks.push({ kind: "ul", items });
+      continue;
+    }
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (idx < rawLines.length && /^\d+\.\s+/.test(rawLines[idx].trim())) {
+        items.push(rawLines[idx].trim().replace(/^\d+\.\s+/, ""));
+        idx += 1;
+      }
+      blocks.push({ kind: "ol", items });
+      continue;
+    }
+    if (trimmed.startsWith(">")) {
+      const qLines: string[] = [];
+      while (idx < rawLines.length && rawLines[idx].trim().startsWith(">")) {
+        qLines.push(rawLines[idx].trim().replace(/^>\s*/, ""));
+        idx += 1;
+      }
+      blocks.push({ kind: "quote", lines: qLines });
+      continue;
+    }
+    const pLines: string[] = [];
+    while (idx < rawLines.length) {
+      const line = rawLines[idx].trim();
+      if (
+        !line ||
+        /^#{1,4}\s+/.test(line) ||
+        /^[-*+]\s+/.test(line) ||
+        /^\d+\.\s+/.test(line) ||
+        line.startsWith(">")
+      ) {
+        break;
+      }
+      pLines.push(line);
+      idx += 1;
+    }
+    if (pLines.length > 0) {
+      blocks.push({ kind: "paragraph", lines: pLines });
+    }
+  }
+
+  return blocks;
+}
+
 function BoardMarkdownView({ markdown }: { markdown: string }) {
-  const blocks = (markdown || "").trim().split(/\n{2,}/);
+  const blocks = useMemo(() => parseBoardMarkdownBlocks(markdown), [markdown]);
   return (
     <div className="space-y-2 text-sm leading-6 text-[var(--foreground)]">
       {blocks.map((block, bIdx) => {
-        const lines = block
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        if (lines.length === 0) return null;
-        if (lines.every((l) => /^[-*+]\s+/.test(l))) {
-          return (
-            <ul key={bIdx} className="list-disc space-y-1 pl-5">
-              {lines.map((l, lIdx) => (
-                <li key={lIdx}>{renderFormattedLine(l.replace(/^[-*+]\s+/, ""))}</li>
-              ))}
-            </ul>
-          );
-        }
-        if (lines.every((l) => /^\d+\.\s+/.test(l))) {
-          return (
-            <ol key={bIdx} className="list-decimal space-y-1 pl-5">
-              {lines.map((l, lIdx) => (
-                <li key={lIdx}>{renderFormattedLine(l.replace(/^\d+\.\s+/, ""))}</li>
-              ))}
-            </ol>
-          );
-        }
-        if (lines.length === 1 && /^#{1,4}\s+/.test(lines[0])) {
+        if (block.kind === "heading") {
           return (
             <h3
               key={bIdx}
               className="m-0 text-sm font-semibold text-[var(--foreground)]"
             >
-              {renderFormattedLine(lines[0].replace(/^#{1,4}\s+/, ""))}
+              {renderFormattedLine(block.text)}
             </h3>
           );
         }
-        if (lines.every((l) => l.startsWith(">"))) {
+        if (block.kind === "ul") {
+          return (
+            <ul key={bIdx} className="m-0 list-disc space-y-1 pl-5">
+              {block.items.map((item, lIdx) => (
+                <li key={lIdx}>{renderFormattedLine(item)}</li>
+              ))}
+            </ul>
+          );
+        }
+        if (block.kind === "ol") {
+          return (
+            <ol key={bIdx} className="m-0 list-decimal space-y-1 pl-5">
+              {block.items.map((item, lIdx) => (
+                <li key={lIdx}>{renderFormattedLine(item)}</li>
+              ))}
+            </ol>
+          );
+        }
+        if (block.kind === "quote") {
           return (
             <blockquote
               key={bIdx}
               className="m-0 rounded-[var(--dt-radius-md)] border-l-2 border-[var(--primary)] bg-[var(--secondary)] px-3 py-2 text-xs leading-5 text-[var(--foreground)]"
             >
-              {lines.map((l, lIdx) => (
-                <div key={lIdx}>{renderFormattedLine(l.replace(/^>\s*/, ""))}</div>
+              {block.lines.map((l, lIdx) => (
+                <div key={lIdx}>{renderFormattedLine(l)}</div>
               ))}
             </blockquote>
           );
         }
         return (
           <p key={bIdx} className="m-0">
-            {lines.map((l, lIdx) => (
+            {block.lines.map((l, lIdx) => (
               <span key={lIdx}>
                 {lIdx > 0 ? <br /> : null}
                 {renderFormattedLine(l)}
@@ -399,7 +500,7 @@ function DefaultVerificationBadge({
         <div
           id={detailsId}
           data-testid="custom-lecture-verification-details"
-          className="mt-2 max-w-md space-y-1.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-3 text-xs text-[var(--foreground)]"
+          className="absolute left-0 top-full z-20 mt-1.5 w-[min(24rem,82vw)] space-y-1.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-3 text-xs text-[var(--foreground)] shadow-lg"
         >
           {verifiedFacts.verification_summary ? (
             <p className="m-0 leading-5 text-[var(--foreground)]">
@@ -421,6 +522,74 @@ function DefaultVerificationBadge({
   );
 }
 
+function normalizeQuickCheckAnswer(raw: string): string {
+  let s = (raw || "")
+    .trim()
+    .toLowerCase()
+    .replace(/，/g, ",")
+    .replace(/；/g, ",")
+    .replace(/＝/g, "=")
+    .replace(/－|−|–|—/g, "-")
+    .replace(/×|·/g, "*")
+    .replace(/²/g, "^2")
+    .replace(/³/g, "^3")
+    .replace(/⁴/g, "^4")
+    .replace(/\*\*/g, "^")
+    .replace(/\s+/g, "");
+  // Normalize implicit multiplication (3*x -> 3x, 3*(x -> 3(x)
+  s = s.replace(/(\d)\*([a-z(])/g, "$1$2").replace(/([a-z)])\*\(/g, "$1(");
+  // Strip common LHS assignment prefixes like f'(x)=, a=, i=, r=, x=, mu=, ph=
+  s = s.replace(/^(?:f'\([a-z]\)|f\([a-z]\)|y|a|i|r_?外|r_?ext|r|u|x|μ|mu|ph)=/i, "");
+  // Strip trailing physical units
+  s = s.replace(/(?:m\/s\^?2|mol\/l|mol|ohm|ω|n|a|v|w)$/i, "");
+  return s;
+}
+
+function isQuickCheckMatch(rawInput: string, spec: WhiteboardQuickCheckSpec): boolean {
+  const cleanedRaw = rawInput.trim().toLowerCase();
+  const normalized = normalizeQuickCheckAnswer(rawInput);
+  if (!normalized) return false;
+
+  const accepted = [
+    spec.expected_answer_canonical,
+    ...(spec.accepted_variants ?? []),
+  ]
+    .map((item) => normalizeQuickCheckAnswer(item))
+    .filter(Boolean);
+
+  if (accepted.includes(normalized)) return true;
+
+  // Order-insensitive match for comma-separated multi-root answers (e.g. "3, -1/2" vs "-1/2, 3")
+  if (normalized.includes(",")) {
+    const inputSorted = normalized
+      .split(",")
+      .map((part) => normalizeQuickCheckAnswer(part))
+      .filter(Boolean)
+      .sort()
+      .join(",");
+    for (const acc of accepted) {
+      if (!acc.includes(",")) continue;
+      const accSorted = acc
+        .split(",")
+        .map((part) => normalizeQuickCheckAnswer(part))
+        .filter(Boolean)
+        .sort()
+        .join(",");
+      if (inputSorted && inputSorted === accSorted) return true;
+    }
+  }
+
+  // Conceptual reflection keyword groups (`must_include_any`)
+  if (Array.isArray(spec.must_include_any) && spec.must_include_any.length > 0) {
+    const allGroupsMatched = spec.must_include_any.every((group) =>
+      group.some((kw) => cleanedRaw.includes(kw.toLowerCase())),
+    );
+    if (allGroupsMatched) return true;
+  }
+
+  return false;
+}
+
 function InlineQuickCheckCard({
   spec,
   language,
@@ -435,15 +604,8 @@ function InlineQuickCheckCard({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const cleaned = answer.trim().replace(/\s+/g, "").toLowerCase();
-    if (!cleaned) return;
-    const accepted = [
-      spec.expected_answer_canonical,
-      ...(spec.accepted_variants ?? []),
-    ]
-      .map((item) => item.trim().replace(/\s+/g, "").toLowerCase())
-      .filter(Boolean);
-    setVerdict(accepted.includes(cleaned) ? "correct" : "nudge");
+    if (!answer.trim()) return;
+    setVerdict(isQuickCheckMatch(answer, spec) ? "correct" : "nudge");
   };
 
   return (
@@ -615,19 +777,31 @@ export function CustomLectureHostModal({
   const prevInitialIdRef = useRef<string | null>(initialLecture?.deck_id ?? null);
   useEffect(() => {
     const nextId = initialLecture?.deck_id ?? null;
-    if (initialLecture && nextId !== prevInitialIdRef.current) {
+    if (!initialLecture) {
+      prevInitialIdRef.current = null;
+      return;
+    }
+    if (nextId !== prevInitialIdRef.current) {
       prevInitialIdRef.current = nextId;
       setCommittedLecture(initialLecture);
+      setStreamingFrames([]);
       setVerifiedFactsPreview(initialLecture.custom_meta.verified_facts);
       setActivePace(initialLecture.custom_meta.pace_mode);
       setActiveFrameIdx(0);
       setStatus("ready");
-      setTopNotice(null);
-      if (initialLecture.custom_meta.pdf_anchor) {
-        setPdfRailOpen(true);
-      }
+      setTopNotice(
+        initialLecture.custom_meta.degraded
+          ? {
+              tone: "info",
+              message: formatDegradedReason(initialLecture.custom_meta.degraded_reason),
+              canRetry: true,
+              retryPace: initialLecture.custom_meta.pace_mode,
+            }
+          : null,
+      );
+      setPdfRailOpen(Boolean(initialLecture.custom_meta.pdf_anchor));
     }
-  }, [initialLecture]);
+  }, [formatDegradedReason, initialLecture]);
 
   const formatErrorMessage = useCallback(
     (kind: CustomLectureErrorKind, hasPreservedCanvas: boolean): string => {
@@ -677,6 +851,8 @@ export function CustomLectureHostModal({
 
   const committedRef = useRef<CustomLectureResponse | null>(committedLecture);
   committedRef.current = committedLecture;
+  const streamingFramesRef = useRef<WhiteboardLessonFrame[]>(streamingFrames);
+  streamingFramesRef.current = streamingFrames;
 
   const runCompile = useCallback(
     async (
@@ -684,7 +860,10 @@ export function CustomLectureHostModal({
       opts?: { preserveExisting?: boolean },
     ) => {
       if (!request) return;
-      const preserve = opts?.preserveExisting ?? Boolean(committedRef.current);
+      const hasRenderedCanvas = Boolean(
+        committedRef.current || streamingFramesRef.current.length > 0,
+      );
+      const preserve = opts?.preserveExisting ?? hasRenderedCanvas;
       const seq = ++reqSeqRef.current;
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -692,10 +871,11 @@ export function CustomLectureHostModal({
 
       setActivePace(targetPace);
       setTopNotice(null);
-      const keepExistingCanvas = Boolean(preserve && committedRef.current);
+      const keepExistingCanvas = Boolean(preserve && hasRenderedCanvas);
       setStatus(keepExistingCanvas ? "regenerating" : "loading_initial");
       if (!keepExistingCanvas) {
         committedRef.current = null;
+        streamingFramesRef.current = [];
         setCommittedLecture(null);
         setVerifiedFactsPreview(null);
         setActiveFrameIdx(0);
@@ -724,6 +904,7 @@ export function CustomLectureHostModal({
                 tone: "info",
                 message: ev.message || formatDegradedReason(ev.reason),
                 canRetry: true,
+                retryPace: targetPace,
               });
             },
             onFrameReady: (ev) => {
@@ -735,6 +916,7 @@ export function CustomLectureHostModal({
                   const next = prev.filter((f) => f.frame_index !== ev.frame.frame_index);
                   next.push(ev.frame);
                   next.sort((a, b) => a.frame_index - b.frame_index);
+                  streamingFramesRef.current = next;
                   return next;
                 });
               }
@@ -752,6 +934,8 @@ export function CustomLectureHostModal({
           throw new Error("Empty lecture response");
         }
 
+        committedRef.current = result;
+        streamingFramesRef.current = [];
         setCommittedLecture(result);
         setStreamingFrames([]);
         setVerifiedFactsPreview(result.custom_meta.verified_facts);
@@ -766,6 +950,7 @@ export function CustomLectureHostModal({
             tone: "info",
             message: formatDegradedReason(result.custom_meta.degraded_reason),
             canRetry: true,
+            retryPace: targetPace,
           });
         } else {
           setTopNotice(null);
@@ -775,14 +960,18 @@ export function CustomLectureHostModal({
         if (reqSeqRef.current !== seq || controller.signal.aborted) return;
         const { kind } = classifyCustomLectureError(err);
         const existing = committedRef.current;
-        if (existing) {
-          // CANVAS-GUARD INVARIANT: NEVER clear committedLecture or activeFrameIdx on error!
-          setActivePace(existing.custom_meta.pace_mode);
+        const hasPartialStream = streamingFramesRef.current.length > 0;
+        if (existing || hasPartialStream) {
+          // CANVAS-GUARD INVARIANT: NEVER clear rendered frames or activeFrameIdx on error!
+          if (existing) {
+            setActivePace(existing.custom_meta.pace_mode);
+          }
           setStatus("error_preserved");
           setTopNotice({
             tone: kind === "rate_limited_429" ? "warning" : "error",
             message: formatErrorMessage(kind, true),
             canRetry: true,
+            retryPace: targetPace,
           });
         } else {
           setStatus("error_empty");
@@ -790,6 +979,7 @@ export function CustomLectureHostModal({
             tone: "error",
             message: formatErrorMessage(kind, false),
             canRetry: true,
+            retryPace: targetPace,
           });
         }
       }
@@ -815,17 +1005,30 @@ export function CustomLectureHostModal({
       request.question_text ?? "",
       request.image_description ?? "",
       request.wrong_question_id ?? "",
+      request.subject_hint ?? "",
+      Boolean(request.data_saver_mode),
       request.pdf_context?.material_id ?? "",
       request.pdf_context?.page_number ?? "",
       request.pdf_context?.excerpt_text ?? "",
+      request.pdf_context?.quote_locator ?? "",
+      request.pdf_context?.title ?? "",
+      request.pdf_context?.page_anchors ?? [],
       request.pace_mode ?? "standard",
       effectiveLanguage,
     ]);
   }, [effectiveLanguage, request]);
 
   const lastLoadedSigRef = useRef<string>("");
+  const dismissedThisOpenRef = useRef(false);
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      // Cancel any in-flight compilation immediately when modal closes
+      reqSeqRef.current += 1;
+      abortRef.current?.abort();
+      dismissedThisOpenRef.current = false;
+      return;
+    }
+    dismissedThisOpenRef.current = false;
     if (initialLecture && committedRef.current?.deck_id === initialLecture.deck_id) {
       return;
     }
@@ -834,6 +1037,13 @@ export function CustomLectureHostModal({
       return;
     }
     lastLoadedSigRef.current = requestSignature;
+    setPdfRailOpen(
+      Boolean(
+        request.pdf_context?.material_id ||
+          request.pdf_context?.excerpt_text ||
+          request.pdf_context?.page_number,
+      ),
+    );
     void runCompile(request.pace_mode ?? "standard", { preserveExisting: false });
   }, [initialLecture, open, request, requestSignature, runCompile]);
 
@@ -1030,15 +1240,22 @@ export function CustomLectureHostModal({
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (!dismissedThisOpenRef.current) {
+          dismissedThisOpenRef.current = true;
+          onClose();
+        }
       }}
       onClose={() => {
         if (dialogRef.current) {
           dialogRef.current.returnValue = "";
         }
+        if (open && !dismissedThisOpenRef.current) {
+          dismissedThisOpenRef.current = true;
+          onClose();
+        }
       }}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="wb-stage-shell m-auto flex max-h-[92vh] w-[min(96vw,1220px)] flex-col overflow-hidden overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--background)] p-0 text-[var(--foreground)] backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-[2px]"
+      className="wb-stage-shell m-auto open:flex max-h-[92vh] w-[min(96vw,1220px)] flex-col overflow-hidden overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--background)] p-0 text-[var(--foreground)] backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-[2px]"
     >
       {/* Top Header Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
@@ -1090,7 +1307,7 @@ export function CustomLectureHostModal({
                   type="button"
                   data-testid={`custom-lecture-pace-${mode}`}
                   aria-pressed={selected}
-                  disabled={isBusy || !request}
+                  disabled={!request || status === "loading_initial"}
                   onClick={() => void runCompile(mode, { preserveExisting: true })}
                   className={`min-h-8 rounded-[var(--dt-radius-md)] px-2.5 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
                     selected
@@ -1196,7 +1413,13 @@ export function CustomLectureHostModal({
                 type="button"
                 data-testid="custom-lecture-banner-retry-btn"
                 disabled={isBusy}
-                onClick={() => void runCompile(activePace, { preserveExisting: Boolean(committedLecture) })}
+                onClick={() =>
+                  void runCompile(topNotice.retryPace ?? activePace, {
+                    preserveExisting: Boolean(
+                      committedLecture || streamingFrames.length > 0,
+                    ),
+                  })
+                }
                 className="font-medium underline hover:opacity-80 disabled:opacity-50"
               >
                 {t("whiteboard.customLecture.retryAction", {
@@ -1342,7 +1565,15 @@ export function CustomLectureHostModal({
                     if (block.kind === "micro_chart") {
                       return (
                         <div key={block.id} data-testid={`custom-lecture-chart-${block.id}`}>
-                          {renderCustomMicroChart(block)}
+                          <CustomChartErrorBoundary
+                            fallbackMessage={t("whiteboard.chartRenderError", {
+                              defaultValue: isEn
+                                ? "This visual could not be rendered; the board derivation remains intact."
+                                : "该微图暂无法渲染，已保留板书正文。",
+                            })}
+                          >
+                            {renderCustomMicroChart(block)}
+                          </CustomChartErrorBoundary>
                         </div>
                       );
                     }
