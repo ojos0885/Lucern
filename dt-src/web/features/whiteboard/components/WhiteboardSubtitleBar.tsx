@@ -13,24 +13,43 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  chunkSpeechForBrowser,
-  splitChineseSpeechChunks,
-} from "@/components/voice/SpeechButton";
-import {
-  fetchTtsAudioChunk,
   fetchVoiceCapabilities,
   type VoiceCapabilitiesPayload,
 } from "@/features/settings/transport/voice-quickwin-api";
 import { getLocale } from "@/lib/datetime";
 import { notify } from "@/lib/notifications";
+import { useDataSaverMode } from "@/shared/storage/data-saver";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { ChapterScrubberBar, type ChapterScrubberCue } from "./ChapterScrubberBar";
+import {
+  AUDIO_PLAYBACK_RATES,
+  CueAudioScheduler,
+  buildScheduledCues,
+  getEffectivePlaybackRate,
+  normalizePaceMode,
+  normalizePlaybackRate,
+  readPersistedPaceMode,
+  readPersistedPlaybackRate,
+  splitSpokenSentences,
+  writePersistedPaceMode,
+  writePersistedPlaybackRate,
+  type CachedCueAudio,
+  type CueSchedulerSnapshot,
+  type PlaybackRateValue,
+  type WhiteboardPaceMode,
+} from "../lib/cue-audio-scheduler";
 import { formatSvgMathLabel } from "../lib/exportSvgAsset";
 import type { WhiteboardNarration } from "../transport/whiteboard-api";
+
+export type { PlaybackRateValue, WhiteboardPaceMode };
 
 export interface WhiteboardSubtitleBarProps {
   frameId: string;
   narration: WhiteboardNarration;
   language?: "zh" | "en";
+  paceMode?: WhiteboardPaceMode;
+  onPaceModeChange?: (mode: WhiteboardPaceMode) => void;
+  dataSaverMode?: boolean;
   pausedByInterrupt?: boolean;
   pauseSignal?: number;
   resumeSignal?: number;
@@ -45,15 +64,40 @@ export interface WhiteboardSubtitleBarProps {
   onEnterPractice?: () => void;
 }
 
-const SILENT_READING_CHARS_PER_SEC = 4.2;
 const VOICE_CAPABILITIES_CACHE_TTL_MS = 5000;
 const VOICE_CAPABILITIES_CHANGED_EVENT = "lucern:voice-capabilities-changed";
-const MAX_TTS_SESSION_CACHE = 24;
-const AUDIO_PLAYBACK_RATES = [
-  { rate: 0.85, label: "0.85" },
-  { rate: 1, label: "1.0" },
-  { rate: 1.25, label: "1.25" },
-] as const;
+const MAX_TTS_SESSION_CACHE = 36;
+const SILENT_TICK_INTERVAL_MS = 50;
+
+const PACE_MODE_OPTIONS: ReadonlyArray<{
+  mode: WhiteboardPaceMode;
+  labelKey: string;
+  defaultLabel: string;
+  ariaKey: string;
+  defaultAria: string;
+}> = [
+  {
+    mode: "fast_45s",
+    labelKey: "whiteboard.paceFast45s",
+    defaultLabel: "45s Fast",
+    ariaKey: "whiteboard.paceFast45sAria",
+    defaultAria: "45-second fast key-step pace",
+  },
+  {
+    mode: "standard",
+    labelKey: "whiteboard.paceStandard",
+    defaultLabel: "Standard",
+    ariaKey: "whiteboard.paceStandardAria",
+    defaultAria: "Standard step-by-step pace",
+  },
+  {
+    mode: "socratic",
+    labelKey: "whiteboard.paceSocratic",
+    defaultLabel: "Socratic",
+    ariaKey: "whiteboard.paceSocraticAria",
+    defaultAria: "Socratic pace with reflective micro-pauses",
+  },
+];
 
 let cachedCapabilitiesEntry: {
   value: VoiceCapabilitiesPayload | null;
@@ -234,10 +278,30 @@ export function resolveSubtitleDisplayText(
   return sanitizeSubtitleDisplayText(cue || narration.spoken_narration_zh || "");
 }
 
+function buildNarrationFingerprint(
+  frameId: string,
+  language: "zh" | "en",
+  narration: WhiteboardNarration,
+): string {
+  return JSON.stringify([
+    frameId,
+    language,
+    narration.audio_url ?? "",
+    narration.tts_fallback_mode,
+    narration.spoken_narration_zh ?? "",
+    narration.subtitle_zh ?? "",
+    narration.duration_ms ?? 0,
+    (narration.captions ?? []).map((c) => [c.cue_id, c.block_id, c.start_ms, c.end_ms, c.text]),
+  ]);
+}
+
 export function WhiteboardSubtitleBar({
   frameId,
   narration,
   language = "zh",
+  paceMode: controlledPaceMode,
+  onPaceModeChange,
+  dataSaverMode: dataSaverModeProp,
   pausedByInterrupt = false,
   pauseSignal,
   resumeSignal,
@@ -252,6 +316,22 @@ export function WhiteboardSubtitleBar({
   onEnterPractice,
 }: WhiteboardSubtitleBarProps) {
   const { t } = useTranslation();
+  const storeDataSaver = useDataSaverMode();
+  const effectiveDataSaver = dataSaverModeProp ?? storeDataSaver;
+
+  const [internalPaceMode, setInternalPaceMode] = useState<WhiteboardPaceMode>(() =>
+    readPersistedPaceMode(),
+  );
+  const activePaceMode = controlledPaceMode
+    ? normalizePaceMode(controlledPaceMode)
+    : internalPaceMode;
+  const paceModeRef = useRef<WhiteboardPaceMode>(activePaceMode);
+
+  const [playbackRate, setPlaybackRate] = useState<PlaybackRateValue>(() =>
+    readPersistedPlaybackRate(),
+  );
+  const playbackRateRef = useRef<PlaybackRateValue>(playbackRate);
+
   const [playing, setPlaying] = useState(false);
   const [synthesizing, setSynthesizing] = useState(false);
   const [usingNeuralAudio, setUsingNeuralAudio] = useState(false);
@@ -259,9 +339,9 @@ export function WhiteboardSubtitleBar({
   const [capabilities, setCapabilities] = useState<VoiceCapabilitiesPayload | null>(() =>
     readFreshCapabilitiesCache(),
   );
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState<number>(1);
-  const playbackRateRef = useRef<number>(1);
+  const capabilitiesRef = useRef<VoiceCapabilitiesPayload | null>(capabilities);
+  capabilitiesRef.current = capabilities;
+
   const hasSpeechSynthesisApi =
     typeof window !== "undefined" &&
     "speechSynthesis" in window &&
@@ -275,19 +355,75 @@ export function WhiteboardSubtitleBar({
       narration.tts_fallback_mode === "silent_timer" &&
       !hasSpeechSynthesisApi,
   );
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioCacheRef = useRef<Map<string, { url: string; ttsTier: string | null }>>(
-    new Map(),
-  );
+  const audioCacheRef = useRef<Map<string, CachedCueAudio>>(new Map());
   const deferredRevokeUrlsRef = useRef<Set<string>>(new Set());
   const playbackGenRef = useRef(0);
-  const ttsAbortRef = useRef<AbortController | null>(null);
-  const priorChunksDurationMsRef = useRef(0);
+  const pauseTimerRef = useRef<number | null>(null);
+  const activeAudioCueIndexRef = useRef(0);
   const lastBlockRef = useRef<string | null>(null);
   const lastPauseSignalRef = useRef<number>(pauseSignal ?? 0);
   const lastResumeSignalRef = useRef<number>(resumeSignal ?? 0);
   const startPlayRef = useRef<() => void>(() => {});
   const lastFocusTickAtRef = useRef<number>(0);
+
+  const narrationFingerprint = useMemo(
+    () => buildNarrationFingerprint(frameId, language, narration),
+    [frameId, language, narration],
+  );
+  const narrationRef = useRef(narration);
+  narrationRef.current = narration;
+
+  const snapshotListenerRef = useRef<(snap: CueSchedulerSnapshot) => void>(() => {});
+  const schedulerRef = useRef<CueAudioScheduler | null>(null);
+  const createScheduler = useCallback(
+    (
+      srcNarration: WhiteboardNarration,
+      lang: "zh" | "en",
+      pace: WhiteboardPaceMode,
+      rate: PlaybackRateValue,
+      dataSaver: boolean,
+      cacheNs: string,
+    ) => {
+      const cues = buildScheduledCues(srcNarration, pace);
+      const useLegacyTtsEndpoint = (srcNarration.captions?.length ?? 0) === 0;
+      return new CueAudioScheduler({
+        cues,
+        language: lang,
+        paceMode: pace,
+        playbackRate: rate,
+        dataSaverMode: dataSaver,
+        maxConcurrentPrefetch: 2,
+        prefetchAhead: 2,
+        useLegacyTtsEndpoint,
+        sessionCache: audioCacheRef.current,
+        deferredRevokeUrls: deferredRevokeUrlsRef.current,
+        getActiveAudioUrl: () => audioRef.current?.src ?? null,
+        cacheNamespace: cacheNs,
+        maxSessionCache: MAX_TTS_SESSION_CACHE,
+        onStateChange: (snap) => snapshotListenerRef.current(snap),
+      });
+    },
+    [],
+  );
+
+  const [snapshot, setSnapshot] = useState<CueSchedulerSnapshot>(() => {
+    const cacheNs =
+      capabilities?.active_tts_label || capabilities?.active_voice_quality || "tts";
+    const initialScheduler = createScheduler(
+      narration,
+      language,
+      activePaceMode,
+      playbackRate,
+      effectiveDataSaver,
+      cacheNs,
+    );
+    schedulerRef.current = initialScheduler;
+    return initialScheduler.getSnapshot();
+  });
+  snapshotListenerRef.current = setSnapshot;
+
   const hasOpusAudio =
     narration.tts_fallback_mode === "opus_pack" && Boolean(narration.audio_url);
   const hasNaturalTts =
@@ -303,21 +439,24 @@ export function WhiteboardSubtitleBar({
   const showNaturalBadge = !hasOpusAudio && hasNaturalTts && !ttsDegradedToFallback;
   const unifiedNavEnabled = totalFrames !== undefined;
 
-  const totalDurationMs = useMemo(() => {
-    if (narration.duration_ms > 0) return narration.duration_ms;
-    const len = (narration.spoken_narration_zh || "").trim().length;
-    return Math.max(2500, Math.round((len / SILENT_READING_CHARS_PER_SEC) * 1000));
-  }, [narration.duration_ms, narration.spoken_narration_zh]);
+  const clearPendingPauseTimer = useCallback(() => {
+    if (pauseTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(pauseTimerRef.current);
+      pauseTimerRef.current = null;
+    }
+  }, []);
 
   const stopSpeech = useCallback(() => {
     playbackGenRef.current += 1;
-    ttsAbortRef.current?.abort();
-    ttsAbortRef.current = null;
+    clearPendingPauseTimer();
+    schedulerRef.current?.pause();
     if (audioRef.current) {
       try {
         audioRef.current.pause();
         audioRef.current.onended = null;
         audioRef.current.onerror = null;
+        audioRef.current.onloadedmetadata = null;
+        audioRef.current.ondurationchange = null;
       } catch {
         /* ignore */
       }
@@ -344,20 +483,22 @@ export function WhiteboardSubtitleBar({
     }
     setSynthesizing(false);
     setUsingNeuralAudio(false);
-  }, []);
+  }, [clearPendingPauseTimer]);
 
   // Query active voice capabilities & subscribe to live updates from Settings
   useEffect(() => {
     let active = true;
     void getCachedVoiceCapabilities(false).then((next) => {
-      if (active) {
+      if (active && next !== capabilitiesRef.current) {
         setCapabilities(next);
       }
     });
     const onCapabilitiesChanged = () => {
       void getCachedVoiceCapabilities(true).then((next) => {
         if (active) {
-          setCapabilities(next);
+          if (next !== capabilitiesRef.current) {
+            setCapabilities(next);
+          }
           setTtsDegradedToFallback(false);
         }
       });
@@ -373,23 +514,75 @@ export function WhiteboardSubtitleBar({
     };
   }, []);
 
-  // Reset clock cleanly on frame transition
+  // Keep scheduler cache namespace, data-saver flag, pace, and playback rate synchronized
   useEffect(() => {
+    const cacheNs =
+      capabilities?.active_tts_label || capabilities?.active_voice_quality || "tts";
+    schedulerRef.current?.setCacheNamespace(cacheNs);
+  }, [capabilities]);
+
+  useEffect(() => {
+    schedulerRef.current?.setDataSaverMode(effectiveDataSaver);
+  }, [effectiveDataSaver]);
+
+  useEffect(() => {
+    paceModeRef.current = activePaceMode;
+    schedulerRef.current?.setPaceMode(activePaceMode);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = getEffectivePlaybackRate(
+        playbackRateRef.current,
+        activePaceMode,
+      );
+    }
+  }, [activePaceMode]);
+
+  useEffect(() => {
+    playbackRateRef.current = playbackRate;
+    schedulerRef.current?.setPlaybackRate(playbackRate);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = getEffectivePlaybackRate(
+        playbackRate,
+        paceModeRef.current,
+      );
+    }
+  }, [playbackRate]);
+
+  // Reset clock & rebuild scheduler cleanly ONLY on actual frame/narration content transition
+  const prevFingerprintRef = useRef<string>(narrationFingerprint);
+  useEffect(() => {
+    if (prevFingerprintRef.current === narrationFingerprint && schedulerRef.current) {
+      return;
+    }
+    prevFingerprintRef.current = narrationFingerprint;
     stopSpeech();
+    schedulerRef.current?.dispose();
+    const curNarration = narrationRef.current;
+    const cacheNs =
+      capabilities?.active_tts_label || capabilities?.active_voice_quality || "tts";
+    const nextScheduler = createScheduler(
+      curNarration,
+      language,
+      paceModeRef.current,
+      playbackRateRef.current,
+      effectiveDataSaver,
+      cacheNs,
+    );
+    schedulerRef.current = nextScheduler;
+    activeAudioCueIndexRef.current = 0;
+    setSnapshot(nextScheduler.getSnapshot());
     setPlaying(false);
-    setElapsedMs(0);
     setTtsDegradedToFallback(false);
-    priorChunksDurationMsRef.current = 0;
     const webSpeechReady =
-      !narration.audio_url &&
-      (narration.tts_fallback_mode === "web_speech" ||
+      !curNarration.audio_url &&
+      (curNarration.tts_fallback_mode === "web_speech" ||
         (typeof window !== "undefined" && "speechSynthesis" in window));
     setUsingWebSpeechFallback(webSpeechReady);
-    setUsingSilentFallback(!narration.audio_url && !webSpeechReady);
+    setUsingSilentFallback(!curNarration.audio_url && !webSpeechReady);
     lastBlockRef.current = null;
-  }, [frameId, narration.audio_url, narration.tts_fallback_mode, stopSpeech]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [narrationFingerprint]);
 
-  // External pause (e.g. tutor Q&A interrupt)
+  // External pause (e.g. tutor Q&A interrupt) — preserves elapsedMs & currentCueIndex (Iron Law #5)
   useEffect(() => {
     if (pausedByInterrupt && playing) {
       stopSpeech();
@@ -433,13 +626,18 @@ export function WhiteboardSubtitleBar({
     const deferred = deferredRevokeUrlsRef.current;
     return () => {
       playbackGenRef.current += 1;
-      ttsAbortRef.current?.abort();
-      ttsAbortRef.current = null;
+      if (pauseTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(pauseTimerRef.current);
+        pauseTimerRef.current = null;
+      }
+      schedulerRef.current?.dispose();
       if (audioRef.current) {
         try {
           audioRef.current.pause();
           audioRef.current.onended = null;
           audioRef.current.onerror = null;
+          audioRef.current.onloadedmetadata = null;
+          audioRef.current.ondurationchange = null;
           audioRef.current.src = "";
         } catch {
           /* ignore */
@@ -471,30 +669,64 @@ export function WhiteboardSubtitleBar({
     };
   }, []);
 
-  useEffect(() => {
-    playbackRateRef.current = playbackRate;
-    if (audioRef.current) {
-      audioRef.current.playbackRate = playbackRate;
-    }
-  }, [playbackRate]);
-
-  // Silent reading timer decoupled from .opus / neural TTS <audio>
+  // High-precision audio clock sync (< 16 ms frame lock) & silent/Web Speech cue timer
   useEffect(() => {
     if (!playing) return;
+    const scheduler = schedulerRef.current;
+    if (!scheduler) return;
+
     if ((narration.audio_url || usingNeuralAudio) && !usingSilentFallback && audioRef.current) {
       const el = audioRef.current;
-      el.playbackRate = playbackRate;
+      el.playbackRate = getEffectivePlaybackRate(playbackRateRef.current, paceModeRef.current);
+      let lastSyncedMs = -1;
+
       const syncAudio = () => {
+        if (!Number.isFinite(el.currentTime)) return;
+        const localMs = Math.max(0, Math.round(el.currentTime * 1000));
+        const durMs =
+          Number.isFinite(el.duration) && el.duration > 0
+            ? Math.round(el.duration * 1000)
+            : undefined;
+        if (usingNeuralAudio) {
+          scheduler.syncAudioTime(activeAudioCueIndexRef.current, localMs, durMs);
+        } else {
+          if (durMs && scheduler.getSnapshot().cues.length === 1) {
+            const firstCue = scheduler.getSnapshot().cues[0];
+            if (firstCue && (!firstCue.measured || Math.abs(durMs - firstCue.actualDurationMs) >= 5)) {
+              scheduler.reportMeasuredDuration(firstCue.cueId, durMs, "audio_element");
+            }
+          }
+          scheduler.setElapsedMs(localMs);
+        }
+        lastSyncedMs = localMs;
+      };
+
+      el.addEventListener("timeupdate", syncAudio);
+      el.addEventListener("loadedmetadata", syncAudio);
+      el.addEventListener("durationchange", syncAudio);
+
+      let rafId = 0;
+      const tickRaf = () => {
         if (Number.isFinite(el.currentTime)) {
-          const offset = usingNeuralAudio ? priorChunksDurationMsRef.current : 0;
-          setElapsedMs(Math.min(totalDurationMs, offset + Math.round(el.currentTime * 1000)));
+          const nextMs = Math.max(0, Math.round(el.currentTime * 1000));
+          if (Math.abs(nextMs - lastSyncedMs) >= 8) {
+            syncAudio();
+          }
+        }
+        if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+          rafId = window.requestAnimationFrame(tickRaf);
         }
       };
-      el.addEventListener("timeupdate", syncAudio);
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+        rafId = window.requestAnimationFrame(tickRaf);
+      }
+
       if (narration.audio_url) {
         const onEnded = () => {
+          const snap = scheduler.getSnapshot();
+          scheduler.setElapsedMs(snap.totalDurationMs);
+          scheduler.setPlaying(false);
           setPlaying(false);
-          setElapsedMs(totalDurationMs);
         };
         const onError = () => {
           setUsingSilentFallback(true);
@@ -502,32 +734,45 @@ export function WhiteboardSubtitleBar({
         el.addEventListener("ended", onEnded);
         el.addEventListener("error", onError);
         return () => {
+          if (rafId && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+            window.cancelAnimationFrame(rafId);
+          }
           el.removeEventListener("timeupdate", syncAudio);
+          el.removeEventListener("loadedmetadata", syncAudio);
+          el.removeEventListener("durationchange", syncAudio);
           el.removeEventListener("ended", onEnded);
           el.removeEventListener("error", onError);
         };
       }
+
       return () => {
+        if (rafId && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+          window.cancelAnimationFrame(rafId);
+        }
         el.removeEventListener("timeupdate", syncAudio);
+        el.removeEventListener("loadedmetadata", syncAudio);
+        el.removeEventListener("durationchange", syncAudio);
       };
     }
 
     const timer = window.setInterval(() => {
-      setElapsedMs((prev) => {
-        const next = prev + Math.round(120 * playbackRate);
-        if (next >= totalDurationMs) {
-          setPlaying(false);
-          return totalDurationMs;
-        }
-        return next;
-      });
-    }, 120);
+      const snap = scheduler.getSnapshot();
+      const effRate = getEffectivePlaybackRate(playbackRateRef.current, paceModeRef.current);
+      const nextMs = snap.elapsedMs + Math.round(SILENT_TICK_INTERVAL_MS * effRate);
+      if (nextMs >= snap.totalDurationMs) {
+        scheduler.setElapsedMs(snap.totalDurationMs);
+        scheduler.setPlaying(false);
+        setPlaying(false);
+        return;
+      }
+      scheduler.setElapsedMs(nextMs);
+    }, SILENT_TICK_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [
     narration.audio_url,
     playbackRate,
+    activePaceMode,
     playing,
-    totalDurationMs,
     usingNeuralAudio,
     usingSilentFallback,
   ]);
@@ -555,72 +800,152 @@ export function WhiteboardSubtitleBar({
     };
   }, [playing]);
 
-  const activeCue = useMemo(() => {
-    const cues = narration.captions ?? [];
-    if (cues.length === 0) return null;
-    const hit = cues.find((c) => elapsedMs >= c.start_ms && elapsedMs <= c.end_ms);
-    return hit ?? (elapsedMs >= totalDurationMs ? cues[cues.length - 1] : cues[0]);
-  }, [elapsedMs, narration.captions, totalDurationMs]);
-
+  const activeCue = snapshot.activeCue;
   useEffect(() => {
-    const nextBlock = activeCue?.block_id ?? null;
+    const nextBlock = activeCue?.blockId ? activeCue.blockId : null;
     if (nextBlock !== lastBlockRef.current) {
       lastBlockRef.current = nextBlock;
       onActiveBlockChange?.(nextBlock);
     }
   }, [activeCue, onActiveBlockChange]);
 
-  const handleTogglePlay = () => {
-    if (playing) {
-      stopSpeech();
-      setPlaying(false);
-      return;
-    }
+  // Fallback playback (Web Speech cue-by-cue or silent cue timer) — synchronous start for tests
+  const startFallbackFromCue = useCallback(
+    (startIndex: number, offsetInCueMs = 0) => {
+      const scheduler = schedulerRef.current;
+      if (!scheduler) return;
+      const snap = scheduler.getSnapshot();
+      const cues = snap.cues;
+      const safeIdx = Math.max(0, Math.min(cues.length - 1, startIndex));
+      const targetCue = cues[safeIdx];
+      if (!targetCue) return;
 
-    if (elapsedMs >= totalDurationMs) {
-      setElapsedMs(0);
-    }
+      const gen = ++playbackGenRef.current;
+      clearPendingPauseTimer();
+      scheduler.setElapsedMs(targetCue.actualStartMs + Math.max(0, offsetInCueMs));
+      scheduler.setPlaying(true);
 
-    if (narration.audio_url) {
-      try {
-        const audio = audioRef.current ?? new Audio(narration.audio_url);
-        audioRef.current = audio;
-        if (audio.src !== narration.audio_url) {
-          audio.src = narration.audio_url;
-        }
-        audio.playbackRate = playbackRateRef.current;
-        setUsingNeuralAudio(false);
-        setUsingSilentFallback(false);
-        setPlaying(true);
-        void audio.play().catch(() => {
+      const hasTextToSpeak = cues.some((c) => Boolean(c.spokenText.trim()));
+      if (
+        hasTextToSpeak &&
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window &&
+        typeof SpeechSynthesisUtterance !== "undefined"
+      ) {
+        try {
+          window.speechSynthesis.cancel();
+          setUsingWebSpeechFallback(true);
+          setUsingSilentFallback(false);
+          const lang = getLocale(language);
+
+          const speakCueAt = (idx: number) => {
+            if (gen !== playbackGenRef.current) return;
+            const latestSnap = scheduler.getSnapshot();
+            const cue = latestSnap.cues[idx];
+            if (!cue) {
+              scheduler.setElapsedMs(latestSnap.totalDurationMs);
+              scheduler.setPlaying(false);
+              setPlaying(false);
+              return;
+            }
+            const spoken = cue.spokenText.trim();
+            const segments =
+              spoken.length > 240 ? splitSpokenSentences(spoken) : spoken ? [spoken] : [];
+            if (segments.length === 0) {
+              if (idx + 1 < latestSnap.cues.length) {
+                scheduler.setElapsedMs(latestSnap.cues[idx + 1].actualStartMs);
+                speakCueAt(idx + 1);
+              } else {
+                scheduler.setElapsedMs(latestSnap.totalDurationMs);
+                scheduler.setPlaying(false);
+                setPlaying(false);
+              }
+              return;
+            }
+
+            let segIdx = 0;
+            const speakSegment = () => {
+              if (gen !== playbackGenRef.current) return;
+              if (segIdx >= segments.length) {
+                const postSnap = scheduler.getSnapshot();
+                const doneCue = postSnap.cues[idx];
+                if (idx + 1 < postSnap.cues.length) {
+                  const nextCue = postSnap.cues[idx + 1];
+                  const pauseMs = doneCue?.pauseAfterMs ?? 0;
+                  if (pauseMs > 0) {
+                    const waitMs = Math.max(
+                      40,
+                      Math.round(pauseMs / Math.max(0.5, playbackRateRef.current)),
+                    );
+                    pauseTimerRef.current = window.setTimeout(() => {
+                      pauseTimerRef.current = null;
+                      if (gen !== playbackGenRef.current) return;
+                      scheduler.setElapsedMs(nextCue.actualStartMs);
+                      speakCueAt(idx + 1);
+                    }, waitMs);
+                    return;
+                  }
+                  scheduler.setElapsedMs(nextCue.actualStartMs);
+                  speakCueAt(idx + 1);
+                  return;
+                }
+                scheduler.setElapsedMs(postSnap.totalDurationMs);
+                scheduler.setPlaying(false);
+                setPlaying(false);
+                return;
+              }
+              const utter = new SpeechSynthesisUtterance(segments[segIdx]);
+              segIdx += 1;
+              utter.lang = lang;
+              utter.rate = getEffectivePlaybackRate(
+                playbackRateRef.current,
+                paceModeRef.current,
+              );
+              utter.onend = speakSegment;
+              window.speechSynthesis.speak(utter);
+            };
+            speakSegment();
+          };
+
+          speakCueAt(safeIdx);
+          setPlaying(true);
+          return;
+        } catch {
+          setUsingWebSpeechFallback(false);
           setUsingSilentFallback(true);
-        });
-        return;
-      } catch {
+        }
+      } else {
+        setUsingWebSpeechFallback(false);
         setUsingSilentFallback(true);
       }
-    }
+      setPlaying(true);
+    },
+    [clearPendingPauseTimer, language],
+  );
 
-    const text = (narration.spoken_narration_zh || "").trim();
-    if (!narration.audio_url && hasNaturalTts) {
-      const chunks = splitChineseSpeechChunks(text, 120);
-      if (chunks.length === 0) {
+  // Cue-level neural TTS pipeline powered by CueAudioScheduler
+  const startNeuralFromCue = useCallback(
+    (startIndex: number, offsetInCueMs = 0) => {
+      const scheduler = schedulerRef.current;
+      if (!scheduler) return;
+      const snap = scheduler.getSnapshot();
+      const cues = snap.cues;
+      const safeIdx = Math.max(0, Math.min(cues.length - 1, startIndex));
+      if (!cues[safeIdx] || !cues[safeIdx].spokenText.trim()) {
         setUsingNeuralAudio(false);
         setUsingWebSpeechFallback(false);
         setUsingSilentFallback(true);
         setPlaying(true);
+        scheduler.setPlaying(true);
         return;
       }
 
       const gen = ++playbackGenRef.current;
-      ttsAbortRef.current?.abort();
-      const ac = new AbortController();
-      ttsAbortRef.current = ac;
+      clearPendingPauseTimer();
 
       const audio = audioRef.current ?? new Audio();
       audioRef.current = audio;
 
-      priorChunksDurationMsRef.current = 0;
       setTtsDegradedToFallback(false);
       setUsingWebSpeechFallback(false);
       setUsingSilentFallback(false);
@@ -628,71 +953,8 @@ export function WhiteboardSubtitleBar({
       setSynthesizing(true);
       setPlaying(true);
 
-      const cacheNs =
-        capabilities?.active_tts_label || capabilities?.active_voice_quality || "tts";
-      type ChunkUrlResult =
-        | { ok: true; url: string; ttsTier: string | null }
-        | { ok: false; aborted: boolean; status: number; detail: string };
-      const chunkPromises = new Map<number, Promise<ChunkUrlResult>>();
-
-      const getOrFetchChunk = (idx: number): Promise<ChunkUrlResult> => {
-        const existing = chunkPromises.get(idx);
-        if (existing) return existing;
-        const chunkText = chunks[idx];
-        const cacheKey = `${cacheNs}:${chunkText}`;
-        const cached = audioCacheRef.current.get(cacheKey);
-        if (cached) {
-          const hit = Promise.resolve({
-            ok: true as const,
-            url: cached.url,
-            ttsTier: cached.ttsTier,
-          });
-          chunkPromises.set(idx, hit);
-          return hit;
-        }
-        const promise: Promise<ChunkUrlResult> = fetchTtsAudioChunk(
-          chunkText,
-          ac.signal,
-        ).then((res) => {
-          if (!res.ok) {
-            return res;
-          }
-          const cache = audioCacheRef.current;
-          const existingAfterAwait = cache.get(cacheKey);
-          if (existingAfterAwait) {
-            return {
-              ok: true as const,
-              url: existingAfterAwait.url,
-              ttsTier: existingAfterAwait.ttsTier,
-            };
-          }
-          const url = URL.createObjectURL(res.blob);
-          if (cache.size >= MAX_TTS_SESSION_CACHE) {
-            const oldestKey = cache.keys().next().value;
-            if (oldestKey !== undefined) {
-              const evicted = cache.get(oldestKey);
-              cache.delete(oldestKey);
-              if (evicted) {
-                if (audioRef.current?.src === evicted.url) {
-                  deferredRevokeUrlsRef.current.add(evicted.url);
-                } else {
-                  try {
-                    URL.revokeObjectURL(evicted.url);
-                  } catch {
-                    /* ignore */
-                  }
-                }
-              }
-            }
-          }
-          cache.set(cacheKey, { url, ttsTier: res.ttsTier });
-          return { ok: true as const, url, ttsTier: res.ttsTier };
-        });
-        chunkPromises.set(idx, promise);
-        return promise;
-      };
-
       const failHonest = (detail?: string) => {
+        scheduler.pause();
         setTtsDegradedToFallback(true);
         setUsingNeuralAudio(false);
         setSynthesizing(false);
@@ -720,46 +982,151 @@ export function WhiteboardSubtitleBar({
         );
       };
 
-      const playChunk = async (idx: number): Promise<void> => {
-        if (gen !== playbackGenRef.current) return;
-        const res = await getOrFetchChunk(idx);
-        if (gen !== playbackGenRef.current) return;
+      const degradeGracefully = (cueIdx: number, cueOffsetMs: number, detail?: string) => {
+        setTtsDegradedToFallback(true);
+        setUsingNeuralAudio(false);
         setSynthesizing(false);
-        if (!res.ok) {
-          if (res.aborted) return;
-          failHonest(res.detail);
-          return;
-        }
-        if (idx + 1 < chunks.length) {
-          void getOrFetchChunk(idx + 1);
-        }
-        audio.src = res.url;
-        if (typeof audio.load === "function") {
-          audio.load();
-        }
-        audio.playbackRate = playbackRateRef.current;
-        audio.onended = () => {
-          if (gen !== playbackGenRef.current) return;
-          const chunkDurMs =
-            Number.isFinite(audio.duration) && audio.duration > 0
-              ? Math.round(audio.duration * 1000)
-              : Math.round(
-                  (chunks[idx].length / Math.max(1, text.length)) * totalDurationMs,
-                );
-          priorChunksDurationMsRef.current += chunkDurMs;
-          if (idx + 1 < chunks.length) {
-            void playChunk(idx + 1);
-            return;
-          }
+        notify(
+          detail ||
+            t("whiteboard.ttsDegradedFallback", {
+              defaultValue:
+                "Voice service is busy; switched to backup narration without losing progress.",
+            }),
+          { tone: "info" },
+        );
+        startFallbackFromCue(cueIdx, cueOffsetMs);
+      };
+
+      const playCueAt = async (idx: number, cueOffsetMs: number, isFirstInRun: boolean) => {
+        if (gen !== playbackGenRef.current) return;
+        const preSnap = scheduler.getSnapshot();
+        const targetCue = preSnap.cues[idx];
+        if (!targetCue) {
+          scheduler.setElapsedMs(preSnap.totalDurationMs);
+          scheduler.setPlaying(false);
           setPlaying(false);
           setUsingNeuralAudio(false);
           setSynthesizing(false);
-          setElapsedMs(totalDurationMs);
+          return;
+        }
+        if (!targetCue.spokenText.trim()) {
+          if (idx + 1 < preSnap.cues.length) {
+            scheduler.setElapsedMs(preSnap.cues[idx + 1].actualStartMs);
+            void playCueAt(idx + 1, 0, isFirstInRun);
+            return;
+          }
+          scheduler.setElapsedMs(preSnap.totalDurationMs);
+          scheduler.setPlaying(false);
+          setPlaying(false);
+          setUsingNeuralAudio(false);
+          setSynthesizing(false);
+          return;
+        }
+        const outcome = isFirstInRun
+          ? await scheduler.startCuePipeline(idx)
+          : await scheduler.loadCue(idx, { priority: true });
+        if (gen !== playbackGenRef.current) return;
+        setSynthesizing(false);
+
+        if (!outcome.ok) {
+          if (outcome.aborted) return;
+          if (outcome.retryableFallback) {
+            degradeGracefully(idx, cueOffsetMs, outcome.detail);
+            return;
+          }
+          failHonest(outcome.detail);
+          return;
+        }
+
+        if (!isFirstInRun) {
+          void scheduler.schedulePrefetchAfter(idx);
+        }
+
+        activeAudioCueIndexRef.current = idx;
+        audio.src = outcome.url;
+        if (typeof audio.load === "function") {
+          audio.load();
+        }
+        audio.playbackRate = getEffectivePlaybackRate(
+          playbackRateRef.current,
+          paceModeRef.current,
+        );
+        if (cueOffsetMs > 0) {
+          try {
+            audio.currentTime = cueOffsetMs / 1000;
+          } catch {
+            /* ignore before metadata */
+          }
+        }
+
+        const reportAudioMeta = () => {
+          if (gen !== playbackGenRef.current) return;
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            scheduler.reportMeasuredDuration(
+              outcome.cue.cueId,
+              Math.round(audio.duration * 1000),
+              "audio_element",
+            );
+          }
         };
+
+        audio.onloadedmetadata = () => {
+          reportAudioMeta();
+          if (cueOffsetMs > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
+            try {
+              audio.currentTime = Math.min(audio.duration, cueOffsetMs / 1000);
+            } catch {
+              /* ignore */
+            }
+          }
+        };
+        audio.ondurationchange = reportAudioMeta;
+
+        scheduler.syncAudioTime(idx, cueOffsetMs);
+
+        audio.onended = () => {
+          if (gen !== playbackGenRef.current) return;
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            scheduler.reportMeasuredDuration(
+              outcome.cue.cueId,
+              Math.round(audio.duration * 1000),
+              "audio_element",
+            );
+          }
+          const latestSnap = scheduler.getSnapshot();
+          const finishedCue = latestSnap.cues[idx];
+          if (finishedCue) {
+            scheduler.syncAudioTime(idx, finishedCue.actualDurationMs);
+          }
+          if (idx + 1 < latestSnap.cues.length) {
+            const pauseMs = finishedCue?.pauseAfterMs ?? 0;
+            if (pauseMs > 0) {
+              const waitMs = Math.max(
+                40,
+                Math.round(pauseMs / Math.max(0.5, playbackRateRef.current)),
+              );
+              pauseTimerRef.current = window.setTimeout(() => {
+                pauseTimerRef.current = null;
+                if (gen !== playbackGenRef.current) return;
+                void playCueAt(idx + 1, 0, false);
+              }, waitMs);
+              return;
+            }
+            void playCueAt(idx + 1, 0, false);
+            return;
+          }
+          scheduler.setElapsedMs(latestSnap.totalDurationMs);
+          scheduler.setPlaying(false);
+          setPlaying(false);
+          setUsingNeuralAudio(false);
+          setSynthesizing(false);
+        };
+
         audio.onerror = () => {
           if (gen !== playbackGenRef.current) return;
           failHonest();
         };
+
         try {
           await audio.play();
         } catch {
@@ -776,46 +1143,80 @@ export function WhiteboardSubtitleBar({
         }
       };
 
-      void playChunk(0);
+      void playCueAt(safeIdx, offsetInCueMs, true);
+    },
+    [clearPendingPauseTimer, hasSpeechSynthesisApi, startFallbackFromCue, t],
+  );
+
+  const handleTogglePlay = () => {
+    const scheduler = schedulerRef.current;
+    if (!scheduler) return;
+
+    if (playing) {
+      stopSpeech();
+      setPlaying(false);
       return;
     }
 
-    // Attempt Web Speech fallback if available; silent 4.2 chars/s clock always runs in parallel
+    let snap = scheduler.getSnapshot();
+    if (snap.elapsedMs >= snap.totalDurationMs && snap.totalDurationMs > 0) {
+      scheduler.seekToMs(0);
+      snap = scheduler.getSnapshot();
+    }
+
+    let startCueIdx = Math.max(0, snap.currentCueIndex);
+    let startCue = snap.cues[startCueIdx];
+    let cueOffsetMs = startCue
+      ? Math.max(0, Math.min(startCue.actualDurationMs, snap.elapsedMs - startCue.actualStartMs))
+      : 0;
     if (
-      text &&
-      typeof window !== "undefined" &&
-      "speechSynthesis" in window &&
-      typeof SpeechSynthesisUtterance !== "undefined"
+      startCue &&
+      startCueIdx + 1 < snap.cues.length &&
+      cueOffsetMs >= Math.max(1, startCue.actualDurationMs - 20)
     ) {
+      startCueIdx += 1;
+      startCue = snap.cues[startCueIdx];
+      cueOffsetMs = 0;
+      scheduler.setElapsedMs(startCue.actualStartMs);
+    }
+
+    if (narration.audio_url) {
       try {
-        window.speechSynthesis.cancel();
-        const chunks = chunkSpeechForBrowser(text, 140);
-        if (chunks.length > 0) {
-          setUsingWebSpeechFallback(true);
-          setUsingSilentFallback(false);
-          const lang = getLocale(language);
-          let idx = 0;
-          const speakNext = () => {
-            if (idx >= chunks.length) return;
-            const utter = new SpeechSynthesisUtterance(chunks[idx++]);
-            utter.lang = lang;
-            utter.onend = speakNext;
-            window.speechSynthesis.speak(utter);
-          };
-          speakNext();
-        } else {
-          setUsingWebSpeechFallback(false);
-          setUsingSilentFallback(true);
+        const audio = audioRef.current ?? new Audio(narration.audio_url);
+        audioRef.current = audio;
+        if (audio.src !== narration.audio_url) {
+          audio.src = narration.audio_url;
         }
+        audio.playbackRate = getEffectivePlaybackRate(
+          playbackRateRef.current,
+          paceModeRef.current,
+        );
+        if (snap.elapsedMs > 0) {
+          try {
+            audio.currentTime = snap.elapsedMs / 1000;
+          } catch {
+            /* ignore */
+          }
+        }
+        setUsingNeuralAudio(false);
+        setUsingSilentFallback(false);
+        setPlaying(true);
+        scheduler.setPlaying(true);
+        void audio.play().catch(() => {
+          setUsingSilentFallback(true);
+        });
+        return;
       } catch {
-        setUsingWebSpeechFallback(false);
         setUsingSilentFallback(true);
       }
-    } else {
-      setUsingWebSpeechFallback(false);
-      setUsingSilentFallback(true);
     }
-    setPlaying(true);
+
+    if (!narration.audio_url && hasNaturalTts) {
+      startNeuralFromCue(startCueIdx, cueOffsetMs);
+      return;
+    }
+
+    startFallbackFromCue(startCueIdx, cueOffsetMs);
   };
 
   startPlayRef.current = () => {
@@ -824,11 +1225,82 @@ export function WhiteboardSubtitleBar({
     }
   };
 
-  const progressPct = Math.min(
-    100,
-    Math.max(0, Math.round((elapsedMs / Math.max(1, totalDurationMs)) * 100)),
+  const handleSeekMs = useCallback(
+    (targetMs: number) => {
+      const scheduler = schedulerRef.current;
+      if (!scheduler) return;
+      const target = scheduler.seekToMs(targetMs);
+
+      if (narration.audio_url && audioRef.current) {
+        try {
+          audioRef.current.currentTime = target.elapsedMs / 1000;
+        } catch {
+          /* ignore */
+        }
+      }
+
+      if (!playing) return;
+
+      if (narration.audio_url) {
+        return;
+      }
+
+      if (usingNeuralAudio || (hasNaturalTts && !ttsDegradedToFallback)) {
+        startNeuralFromCue(target.cueIndex, target.offsetInCueMs);
+        return;
+      }
+
+      startFallbackFromCue(target.cueIndex, target.offsetInCueMs);
+    },
+    [
+      hasNaturalTts,
+      narration.audio_url,
+      playing,
+      startFallbackFromCue,
+      startNeuralFromCue,
+      ttsDegradedToFallback,
+      usingNeuralAudio,
+    ],
   );
-  const captionText = resolveSubtitleDisplayText(narration, activeCue?.text);
+
+  const handleSeekCue = useCallback(
+    (cueIndex: number) => {
+      const scheduler = schedulerRef.current;
+      if (!scheduler) return;
+      const cue = scheduler.getSnapshot().cues[cueIndex];
+      if (!cue) return;
+      handleSeekMs(cue.actualStartMs);
+    },
+    [handleSeekMs],
+  );
+
+  const handleSelectPlaybackRate = (nextRate: PlaybackRateValue) => {
+    const normalized = normalizePlaybackRate(nextRate);
+    setPlaybackRate(normalized);
+    writePersistedPlaybackRate(normalized);
+  };
+
+  const handleSelectPaceMode = (nextMode: WhiteboardPaceMode) => {
+    const normalized = normalizePaceMode(nextMode);
+    setInternalPaceMode(normalized);
+    writePersistedPaceMode(normalized);
+    onPaceModeChange?.(normalized);
+  };
+
+  const scrubberCues: ChapterScrubberCue[] = useMemo(
+    () =>
+      snapshot.cues.map((cue) => ({
+        cueId: cue.cueId,
+        blockId: cue.blockId,
+        label: resolveSubtitleDisplayText(narration, cue.displayText),
+        startMs: cue.actualStartMs,
+        endMs: cue.actualEndMs,
+        measured: cue.measured,
+      })),
+    [narration, snapshot.cues],
+  );
+
+  const captionText = resolveSubtitleDisplayText(narration, activeCue?.displayText);
   const captionPlainTitle = formatSvgMathLabel(captionText);
 
   return (
@@ -850,7 +1322,11 @@ export function WhiteboardSubtitleBar({
           className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--accent)] px-3 text-[12.5px] font-semibold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)]"
         >
           {synthesizing ? (
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            <Loader2
+              size={14}
+              className="animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
           ) : playing ? (
             <Pause size={14} aria-hidden="true" />
           ) : (
@@ -872,78 +1348,113 @@ export function WhiteboardSubtitleBar({
             >
               <InlineMathText text={captionText} inlineDisplayMath />
             </p>
-            {hasOpusAudio || showNaturalBadge ? (
-              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                {hasOpusAudio ? (
-                  <span
-                    data-testid="wb-opus-audio-badge"
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--success)] bg-[var(--success-surface)] px-2 py-0.5 text-[12px] font-medium text-[var(--success)]"
-                  >
-                    <Volume2 size={11} aria-hidden="true" />
-                    <span>
-                      {t("whiteboard.opusAudioReadyBadge", {
-                        defaultValue: "Offline voice ready",
-                      })}
-                    </span>
-                  </span>
-                ) : (
-                  <span
-                    data-testid="wb-natural-voice-badge"
-                    title={capabilities?.active_tts_label || undefined}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--accent)] px-2 py-0.5 text-[12px] font-medium text-[var(--accent-foreground)]"
-                  >
-                    <Volume2 size={12} aria-hidden="true" />
-                    <span>
-                      {t("whiteboard.naturalVoiceReadyBadge", {
-                        defaultValue: "Natural voice",
-                      })}
-                    </span>
-                  </span>
-                )}
-                <div
-                  role="group"
-                  aria-label={t("whiteboard.audioSpeedGroupAria", {
-                    defaultValue: "Playback speed",
-                  })}
-                  className="inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5"
+
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+              {hasOpusAudio ? (
+                <span
+                  data-testid="wb-opus-audio-badge"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--success)] bg-[var(--success-surface)] px-2 py-0.5 text-[12px] font-medium text-[var(--success)]"
                 >
-                  {AUDIO_PLAYBACK_RATES.map(({ rate, label }) => {
-                    const active = playbackRate === rate;
-                    return (
-                      <button
-                        key={rate}
-                        type="button"
-                        data-testid={`wb-audio-rate-${rate}`}
-                        aria-pressed={active}
-                        aria-label={t("whiteboard.audioSpeedAria", {
-                          rate: label,
-                          defaultValue: "Playback speed {{rate}}x",
-                        })}
-                        onClick={() => setPlaybackRate(rate)}
-                        className={`rounded-full px-2 py-0.5 text-[12px] font-medium tabular-nums transition-colors ${
-                          active
-                            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                        }`}
-                      >
-                        {t("whiteboard.audioSpeedChip", {
-                          rate: label,
-                          defaultValue: "{{rate}}x",
-                        })}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-          </div>
-          <div className="mt-1 flex items-center gap-2">
-            <div className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--muted)]">
+                  <Volume2 size={11} aria-hidden="true" />
+                  <span>
+                    {t("whiteboard.opusAudioReadyBadge", {
+                      defaultValue: "Offline voice ready",
+                    })}
+                  </span>
+                </span>
+              ) : showNaturalBadge ? (
+                <span
+                  data-testid="wb-natural-voice-badge"
+                  title={capabilities?.active_tts_label || undefined}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--accent)] px-2 py-0.5 text-[12px] font-medium text-[var(--accent-foreground)]"
+                >
+                  <Volume2 size={12} aria-hidden="true" />
+                  <span>
+                    {t("whiteboard.naturalVoiceReadyBadge", {
+                      defaultValue: "Natural voice",
+                    })}
+                  </span>
+                </span>
+              ) : null}
+
               <div
-                className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
-                style={{ width: `${progressPct}%` }}
-              />
+                role="group"
+                data-testid="wb-pace-mode-group"
+                aria-label={t("whiteboard.paceGroupAria", {
+                  defaultValue: "Narration pace",
+                })}
+                className="inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5"
+              >
+                {PACE_MODE_OPTIONS.map(({ mode, labelKey, defaultLabel, ariaKey, defaultAria }) => {
+                  const active = activePaceMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      data-testid={`wb-pace-mode-${mode}`}
+                      aria-pressed={active}
+                      aria-label={t(ariaKey, { defaultValue: defaultAria })}
+                      onClick={() => handleSelectPaceMode(mode)}
+                      className={`rounded-full px-2 py-0.5 text-[12px] font-medium transition-colors ${
+                        active
+                          ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                          : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      {t(labelKey, { defaultValue: defaultLabel })}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                data-testid="wb-audio-speed-group"
+                aria-label={t("whiteboard.audioSpeedGroupAria", {
+                  defaultValue: "Playback speed",
+                })}
+                className="inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5"
+              >
+                {AUDIO_PLAYBACK_RATES.map(({ rate, label }) => {
+                  const active = playbackRate === rate;
+                  return (
+                    <button
+                      key={rate}
+                      type="button"
+                      data-testid={`wb-audio-rate-${rate}`}
+                      aria-pressed={active}
+                      aria-label={t("whiteboard.audioSpeedAria", {
+                        rate: label,
+                        defaultValue: "Playback speed {{rate}}x",
+                      })}
+                      onClick={() => handleSelectPlaybackRate(rate)}
+                      className={`rounded-full px-2 py-0.5 text-[12px] font-medium tabular-nums transition-colors ${
+                        active
+                          ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                          : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      {t("whiteboard.audioSpeedChip", {
+                        rate: label,
+                        defaultValue: "{{rate}}x",
+                      })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <ChapterScrubberBar
+              cues={scrubberCues}
+              elapsedMs={snapshot.elapsedMs}
+              totalDurationMs={snapshot.totalDurationMs}
+              activeCueIndex={snapshot.currentCueIndex}
+              onSeekMs={handleSeekMs}
+              onSeekCue={handleSeekCue}
+            />
+
             {!hasOpusAudio &&
             (!hasNaturalTts || ttsDegradedToFallback) &&
             usingWebSpeechFallback ? (
@@ -983,12 +1494,14 @@ export function WhiteboardSubtitleBar({
                 )}
               </span>
             ) : !unifiedNavEnabled && !showNaturalBadge && usingSilentFallback ? (
-              <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[var(--muted-foreground)]">
+              <span
+                data-testid="wb-silent-cue-fallback-hint"
+                className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[var(--muted-foreground)]"
+              >
                 <Volume2 size={12} aria-hidden="true" />
                 <span>
-                  {t("whiteboard.subtitleFallbackHint", {
-                    defaultValue: "Silent reading timer · {{rate}} chars/s",
-                    rate: SILENT_READING_CHARS_PER_SEC,
+                  {t("whiteboard.silentCueTimerHint", {
+                    defaultValue: "Silent cue-synced reading",
                   })}
                 </span>
               </span>
