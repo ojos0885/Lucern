@@ -199,6 +199,28 @@ def _reconcile_embedding_flags(knowledge_bases: dict, base_dir: Path | None = No
             continue
 
         if signature is None and not fp:
+            # Document-IR / non-vector KBs never depend on an embedding signature,
+            # so still self-heal stale v1.4.0 embedding_mismatch flags even when
+            # no embedding API key is currently configured.
+            kb_dir = (base_dir / kb_name) if base_dir is not None else None
+            if (
+                kb_dir is not None
+                and provider_uses_embedding_versions(provider)
+                and kb_entry.get("embedding_mismatch")
+                and not kb_entry.get("embedding_model")
+            ):
+                versions = inspect_kb_versions(kb_dir, provider)
+                has_ready_embedding_version = any(
+                    bool(version.get("ready"))
+                    for version in versions
+                    if version.get("layout") != "document_ir"
+                )
+                if not has_ready_embedding_version:
+                    kb_entry.pop("embedding_mismatch", None)
+                    if kb_entry.get("needs_reindex"):
+                        kb_entry["needs_reindex"] = False
+                    kb_entry["index_versions"] = versions
+                    changed = True
             continue
 
         if not provider_uses_embedding_versions(provider):
@@ -247,15 +269,29 @@ def _reconcile_embedding_flags(knowledge_bases: dict, base_dir: Path | None = No
         # No matching ready index version on disk.
         stored_model = kb_entry.get("embedding_model")
         # Empty/in-progress version dirs are created before indexing finishes.
-        # They should not mark a brand-new KB as needing re-index.
+        # Document-IR receipts (layout == "document_ir", e.g. scanned/no-text KBs)
+        # do not depend on an embedding signature, so they must not trigger an
+        # embedding mismatch or force a re-index.
         versions = []
-        has_ready_version = False
+        has_ready_embedding_version = False
         if kb_dir is not None:
             versions = inspect_kb_versions(kb_dir, provider)
-            has_ready_version = any(bool(version.get("ready")) for version in versions)
+            embedding_versions = [
+                version
+                for version in versions
+                if version.get("layout") != "document_ir"
+            ]
+            has_ready_embedding_version = any(
+                bool(version.get("ready")) for version in embedding_versions
+            )
             kb_entry["index_versions"] = versions
 
-        if not has_ready_version and not stored_model:
+        if not has_ready_embedding_version and not stored_model:
+            if kb_entry.get("embedding_mismatch"):
+                kb_entry.pop("embedding_mismatch", None)
+                if kb_entry.get("needs_reindex"):
+                    kb_entry["needs_reindex"] = False
+                changed = True
             continue
 
         current_model = fp[0] if fp else ""
@@ -264,8 +300,8 @@ def _reconcile_embedding_flags(knowledge_bases: dict, base_dir: Path | None = No
         mismatch = (stored_model and stored_model != current_model) or (
             stored_dim is not None and current_dim and stored_dim != current_dim
         )
-        # If ready versions exist but none match active signature, that's also a mismatch.
-        if has_ready_version:
+        # If ready embedding versions exist but none match active signature, that's also a mismatch.
+        if has_ready_embedding_version:
             mismatch = True
 
         if mismatch and not kb_entry.get("embedding_mismatch"):
@@ -275,6 +311,8 @@ def _reconcile_embedding_flags(knowledge_bases: dict, base_dir: Path | None = No
             changed = True
         elif not mismatch and kb_entry.get("embedding_mismatch"):
             kb_entry.pop("embedding_mismatch", None)
+            if kb_entry.get("needs_reindex"):
+                kb_entry["needs_reindex"] = False
             changed = True
 
     return changed

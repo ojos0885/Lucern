@@ -1162,4 +1162,109 @@ describe("Item ⑦ Materials & Knowledge Library Complete Redesign", () => {
     expect(inferMaterialSubject("线性代数(居余马)")).toBe("u_linalg");
     expect(inferMaterialSubject("未知自定义资料")).toBe("general");
   });
+
+  it("renders scan_unindexed readiness without repair false alarm and routes repair by KB state (reindex vs retry)", async () => {
+    const retry = vi.fn().mockResolvedValue({});
+    const reindex = vi.fn().mockResolvedValue({});
+    const kbs: KnowledgeBase[] = [
+      {
+        id: "account:kb:ProbScanClean",
+        name: "ProbScanClean",
+        status: "ready",
+        metadata: {
+          rag_provider: "native",
+          readiness_state: "scan_unindexed",
+          searchable_text_ratio: 0,
+        },
+        statistics: {
+          raw_documents: 1,
+          rag_provider: "native",
+          needs_reindex: false,
+        },
+      },
+      {
+        id: "account:kb:MismatchNeedsReindex",
+        name: "MismatchNeedsReindex",
+        status: "ready",
+        metadata: {
+          rag_provider: "native",
+          embedding_mismatch: true,
+        },
+        statistics: {
+          raw_documents: 2,
+          rag_provider: "native",
+          needs_reindex: true,
+        },
+      },
+      {
+        id: "account:kb:ErroredKb",
+        name: "ErroredKb",
+        status: "error",
+        metadata: {
+          rag_provider: "native",
+        },
+        statistics: {
+          raw_documents: 1,
+          rag_provider: "native",
+        },
+      },
+    ];
+
+    mocks.useKnowledgeBases.mockReturnValue(
+      createDefaultKbHook({ kbs, retry, reindex }),
+    );
+    mocks.listKnowledgeBaseFiles.mockResolvedValue([
+      { name: "textbook.pdf", size: 4096, type: "file" },
+    ]);
+
+    render(<KnowledgePage />);
+
+    // 1. Clean scanned KB shows scan_unindexed readiness button and NO repair state.
+    const cleanCard = await screen.findByTestId(
+      "textbook-work-card-account:kb:ProbScanClean",
+    );
+    const scanBtn = await within(cleanCard).findByTestId(
+      "work-card-readiness-account:kb:ProbScanClean",
+    );
+    expect(scanBtn).toHaveAttribute("data-readiness-state", "scan_unindexed");
+    expect(within(cleanCard).queryByText("Needs repair · View reason")).toBeNull();
+
+    // 2. Ready KB with embedding_mismatch + needs_reindex shows model-unavailable reason + settings link,
+    // and clicking "Repair index" routes to reindex() instead of retry() (avoiding /retry 409 deadlock).
+    const mismatchCard = screen.getByTestId(
+      "textbook-work-card-account:kb:MismatchNeedsReindex",
+    );
+    fireEvent.click(
+      within(mismatchCard).getByRole("button", { name: /Needs repair/i }),
+    );
+    expect(
+      within(mismatchCard).getByText(
+        "The embedding or indexing model is unavailable. Check your model settings and retry.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(mismatchCard).getByRole("link", { name: "Open AI model settings" }),
+    ).toHaveAttribute("href", "/settings/llm");
+
+    await act(async () => {
+      fireEvent.click(
+        within(mismatchCard).getByRole("button", { name: "Repair index" }),
+      );
+    });
+    expect(reindex).toHaveBeenCalledWith("account:kb:MismatchNeedsReindex", undefined, undefined);
+    expect(retry).not.toHaveBeenCalled();
+
+    // 3. True error-state KB clicking "Repair index" still routes to retry().
+    const errorCard = screen.getByTestId("textbook-work-card-account:kb:ErroredKb");
+    fireEvent.click(
+      within(errorCard).getByRole("button", { name: /Needs repair/i }),
+    );
+    await act(async () => {
+      fireEvent.click(
+        within(errorCard).getByRole("button", { name: "Repair index" }),
+      );
+    });
+    expect(retry).toHaveBeenCalledWith("account:kb:ErroredKb");
+    expect(reindex).toHaveBeenCalledTimes(1);
+  });
 });

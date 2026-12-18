@@ -8,12 +8,29 @@ import type { OutlineRow, UnitReference } from '@/lib/reading-api'
 import type { ReaderHeading } from '@/lib/reading-outline'
 import type { ReadingLibraryMaterial, ReadingWorkspaceTab } from '@/lib/reading-workspace-api'
 
+const smartTocMocks = vi.hoisted(() => ({
+  extractBookSmartToc: vi.fn(),
+  notify: vi.fn(),
+}))
+
+vi.mock('@/lib/reading-workspace-api', async () => ({
+  ...(await vi.importActual('@/lib/reading-workspace-api')),
+  extractBookSmartToc: (...args: unknown[]) => smartTocMocks.extractBookSmartToc(...args),
+}))
+
+vi.mock('@/lib/notifications', () => ({
+  notify: (...args: unknown[]) => smartTocMocks.notify(...args),
+}))
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (value: string, vars?: Record<string, string | number>) =>
-      vars
-        ? value.replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars[k] ?? ''))
-        : value,
+    t: (value: string, vars?: Record<string, string | number>) => {
+      const template =
+        typeof vars?.defaultValue === 'string' ? vars.defaultValue : value
+      return vars
+        ? template.replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars[k] ?? ''))
+        : template
+    },
   }),
 }))
 
@@ -299,5 +316,180 @@ describe('reading source navigator', () => {
     // Control char \x07 (which renders as a tofu □ box in PDF bookmarks) is stripped cleanly.
     expect(screen.getByText('考点二 投资性房地产的后续计量（★★★）')).toBeInTheDocument()
     expect(list!.textContent).not.toContain('\u0007')
+  })
+
+  it('shows persistent Smart TOC calibration recovery banner and supports recalibration + manual body page 1', async () => {
+    smartTocMocks.extractBookSmartToc.mockReset()
+    smartTocMocks.notify.mockReset()
+    const user = userEvent.setup()
+    const onRefreshOutline = vi.fn().mockResolvedValue(undefined)
+    const pdfMaterial: ReadingLibraryMaterial = {
+      ...baseMaterial,
+      material_id: 'scan-prob-1',
+      filename: '概率论与数理统计(浙大四版).pdf',
+      title: '概率论与数理统计(浙大四版)',
+      render_mode: 'pdf',
+      mime: 'application/pdf',
+    }
+    const pdfTab: ReadingWorkspaceTab = {
+      material: pdfMaterial,
+      tab_order: 0,
+      pinned: false,
+      opened: true,
+      added_at: 1,
+    }
+
+    smartTocMocks.extractBookSmartToc
+      .mockResolvedValueOnce({
+        ok: false,
+        doc_id: 'scan-prob-1',
+        material_id: 'scan-prob-1',
+        readiness_state: 'scan_unindexed',
+        toc_source: 'vision_smart_toc',
+        printed_page_offset: null,
+        outline_count: 0,
+        uncalibrated_count: 80,
+        calibration_required: true,
+        error_reason: 'offset_calibration_timeout',
+        outline_preview: [],
+        vision_required: false,
+        message: '已识别 80 条目录，但正文页码偏移校准超时。',
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        doc_id: 'scan-prob-1',
+        material_id: 'scan-prob-1',
+        readiness_state: 'smart_toc_ready',
+        toc_source: 'vision_smart_toc',
+        printed_page_offset: 10,
+        outline_count: 27,
+        uncalibrated_count: 53,
+        calibration_required: false,
+        outline_preview: [],
+        vision_required: false,
+        message: '已校准 27 条章节目录。',
+      })
+
+    render(
+      <SourceNavigator
+        material={pdfMaterial}
+        materials={[pdfTab]}
+        activeMaterialId="scan-prob-1"
+        onSelectMaterial={vi.fn()}
+        onRemoveMaterial={vi.fn()}
+        outline={[]}
+        pageHeadings={[]}
+        activeHeadingId={null}
+        onNavigateHeading={vi.fn()}
+        refs={[]}
+        transcript={[]}
+        transcriptUnavailable={false}
+        chaptersOnly={false}
+        search=""
+        onSearch={vi.fn()}
+        activeLocator={1}
+        annotationCount={0}
+        unitCount={424}
+        open
+        onClose={vi.fn()}
+        onNavigate={vi.fn()}
+        bookmarks={[]}
+        onRemoveBookmark={vi.fn()}
+        onRefreshOutline={onRefreshOutline}
+      />,
+    )
+
+    // 1. Clicking "Extract Smart TOC" when calibration times out surfaces the persistent banner.
+    await user.click(screen.getByTestId('reader-extract-smart-toc-btn'))
+    const banner = await screen.findByTestId('reader-smart-toc-calibration-banner')
+    expect(banner).toHaveTextContent('80')
+    expect(screen.getByTestId('reader-smart-toc-recalibrate-btn')).toBeInTheDocument()
+    expect(onRefreshOutline).not.toHaveBeenCalled()
+
+    // 2. Expand manual body page 1 input, enter 11, and apply -> sends body_page_one_physical_page: 11.
+    await user.click(screen.getByTestId('reader-smart-toc-manual-toggle-btn'))
+    await user.type(screen.getByTestId('reader-smart-toc-manual-page-input'), '11')
+    await user.click(screen.getByTestId('reader-smart-toc-manual-apply-btn'))
+
+    expect(smartTocMocks.extractBookSmartToc).toHaveBeenNthCalledWith(2, {
+      material_id: 'scan-prob-1',
+      force: true,
+      body_page_one_physical_page: 11,
+    })
+    expect(onRefreshOutline).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders calibration banner immediately on load when uncalibratedTocCount > 0 and recalibrates cached hints', async () => {
+    smartTocMocks.extractBookSmartToc.mockReset()
+    const user = userEvent.setup()
+    const onRefreshOutline = vi.fn().mockResolvedValue(undefined)
+    const pdfMaterial: ReadingLibraryMaterial = {
+      ...baseMaterial,
+      material_id: 'scan-prob-cached',
+      filename: '概率论与数理统计(浙大四版).pdf',
+      title: '概率论与数理统计(浙大四版)',
+      render_mode: 'pdf',
+      mime: 'application/pdf',
+    }
+    const pdfTab: ReadingWorkspaceTab = {
+      material: pdfMaterial,
+      tab_order: 0,
+      pinned: false,
+      opened: true,
+      added_at: 1,
+    }
+
+    smartTocMocks.extractBookSmartToc.mockResolvedValueOnce({
+      ok: true,
+      doc_id: 'scan-prob-cached',
+      material_id: 'scan-prob-cached',
+      readiness_state: 'smart_toc_ready',
+      toc_source: 'vision_smart_toc',
+      printed_page_offset: 10,
+      outline_count: 27,
+      uncalibrated_count: 53,
+      calibration_required: false,
+      outline_preview: [],
+      vision_required: false,
+      message: '已校准 27 条章节目录。',
+    })
+
+    render(
+      <SourceNavigator
+        material={pdfMaterial}
+        materials={[pdfTab]}
+        activeMaterialId="scan-prob-cached"
+        onSelectMaterial={vi.fn()}
+        onRemoveMaterial={vi.fn()}
+        outline={[]}
+        pageHeadings={[]}
+        activeHeadingId={null}
+        onNavigateHeading={vi.fn()}
+        refs={[]}
+        transcript={[]}
+        transcriptUnavailable={false}
+        chaptersOnly={false}
+        search=""
+        onSearch={vi.fn()}
+        activeLocator={1}
+        annotationCount={0}
+        unitCount={424}
+        open
+        onClose={vi.fn()}
+        onNavigate={vi.fn()}
+        bookmarks={[]}
+        onRemoveBookmark={vi.fn()}
+        onRefreshOutline={onRefreshOutline}
+        uncalibratedTocCount={80}
+      />,
+    )
+
+    expect(screen.getByTestId('reader-smart-toc-calibration-banner')).toHaveTextContent('80')
+    await user.click(screen.getByTestId('reader-smart-toc-recalibrate-btn'))
+    expect(smartTocMocks.extractBookSmartToc).toHaveBeenCalledWith({
+      material_id: 'scan-prob-cached',
+      force: true,
+    })
+    expect(onRefreshOutline).toHaveBeenCalledTimes(1)
   })
 })

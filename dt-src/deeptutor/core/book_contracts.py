@@ -53,6 +53,9 @@ class SmartTocExtractResponse(ResponsePayload):
     toc_source: TocSource = "none"
     printed_page_offset: int | None = None
     outline_count: int = 0
+    uncalibrated_count: int = 0
+    calibration_required: bool = False
+    error_reason: str | None = None
     outline_preview: list[SmartTocEntryPayload] = Field(default_factory=list)
     vision_required: bool = False
     message: str = ""

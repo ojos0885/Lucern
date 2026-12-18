@@ -113,12 +113,14 @@ export function mapFailureReasonKey(
   code?: string,
   embeddingStatus?: string,
   indexingModelUnavailable?: boolean,
+  embeddingMismatch?: boolean,
 ): { reasonKey: string; requiresModelSettings: boolean } {
   const normalized = (code ?? "").toLowerCase();
   if (
     embeddingStatus === "missing" ||
     embeddingStatus === "changed" ||
     embeddingStatus === "unconfigured" ||
+    embeddingMismatch ||
     indexingModelUnavailable ||
     normalized.includes("model_incompatible") ||
     normalized.includes("model_unavailable") ||
@@ -188,12 +190,14 @@ export function resolveWorkCardStatus(
 
   const status = resolveKbStatus(kb);
   const needsReindex = kbNeedsReindex(kb);
+  const embeddingMismatch = Boolean(kb.metadata?.embedding_mismatch);
   const embeddingUnavailable = kbEmbeddingUnavailable(kb);
   const indexingModelUnavailable = Boolean(kb.metadata?.indexing_model_unavailable);
 
   if (
     status === "error" ||
     needsReindex ||
+    embeddingMismatch ||
     embeddingUnavailable ||
     indexingModelUnavailable
   ) {
@@ -202,6 +206,7 @@ export function resolveWorkCardStatus(
       failure?.code,
       kb.metadata?.embedding_status,
       indexingModelUnavailable,
+      embeddingMismatch,
     );
     return {
       kind: "repair",

@@ -820,6 +820,9 @@ export interface SmartTocExtractRequest {
   material_id?: string;
   doc_id?: string;
   force?: boolean;
+  reextract_toc?: boolean;
+  body_page_one_physical_page?: number;
+  manual_printed_page_offset?: number;
 }
 
 export interface SmartTocExtractResponse {
@@ -836,6 +839,9 @@ export interface SmartTocExtractResponse {
   toc_source: "pdf_bookmarks" | "parse_cache" | "vision_smart_toc" | "none";
   printed_page_offset?: number | null;
   outline_count: number;
+  uncalibrated_count?: number;
+  calibration_required?: boolean;
+  error_reason?: string | null;
   outline_preview: Array<{
     node_id: string;
     parent_id?: string | null;
@@ -858,6 +864,6 @@ export async function extractBookSmartToc(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
     signal,
-    timeoutMs: 120_000,
+    timeoutMs: 180_000,
   });
 }

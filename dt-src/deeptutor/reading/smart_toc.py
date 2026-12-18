@@ -23,6 +23,10 @@ _DEFAULT_MAX_CANDIDATES = 6
 _DEFAULT_DPI = 96
 _VLM_IMAGE_MAX_WIDTH = 900
 _VLM_JPEG_QUALITY = 68
+_VLM_PROBE_MAX_WIDTH = 640
+_VLM_PROBE_JPEG_QUALITY = 55
+_CALIBRATION_MIN_TIMEOUT_SECONDS = 35.0
+_CALIBRATION_MAX_TIMEOUT_SECONDS = 50.0
 
 _TOC_HINT_RE = re.compile(
     r"(?:目\s*录|table\s+of\s+contents|\bcontents\b|第\s*[一二三四五六七八九十0-9]+\s*章|chapter\s+\d+)",
@@ -83,6 +87,7 @@ class SmartTocResult:
     printed_page_offset: int | None
     candidate_pages: tuple[int, ...] = ()
     error_reason: str | None = None
+    calibration_error: str | None = None
 
 
 def is_scanned_without_toc(extraction: Any) -> bool:
@@ -333,10 +338,16 @@ async def _invoke_vlm(
     timeout_sec: float,
     max_tokens: int = 2400,
     semaphore: asyncio.Semaphore | None = None,
+    image_max_width: int = _VLM_IMAGE_MAX_WIDTH,
+    image_jpeg_quality: int = _VLM_JPEG_QUALITY,
 ) -> str:
     content: list[dict[str, Any]] = [{"type": "text", "text": user_text}]
     for raw_img in image_bytes_list:
-        mime, payload = _encode_vlm_image(raw_img)
+        mime, payload = _encode_vlm_image(
+            raw_img,
+            max_width=image_max_width,
+            quality=image_jpeg_quality,
+        )
         b64 = base64.b64encode(payload).decode("ascii")
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
 
@@ -448,6 +459,62 @@ def _title_match_in_unit(title: str, unit_text: str) -> bool:
     return any(p in norm_unit for p in parts[-2:])
 
 
+def normalize_cached_toc_hints(hints: Any) -> list[dict[str, Any]]:
+    """Convert persisted ``smart_toc_hints`` dicts back into raw TOC entries."""
+    if not isinstance(hints, list):
+        return []
+    rows: list[dict[str, Any]] = []
+    for item in hints:
+        if not isinstance(item, dict):
+            continue
+        title = " ".join(str(item.get("title") or "").split()).strip()
+        if not title:
+            continue
+        raw_level = _coerce_positive_int(item.get("level")) or 1
+        level: Literal[1, 2, 3] = (
+            1 if raw_level <= 1 else (2 if raw_level == 2 else 3)
+        )
+        printed_page = _coerce_positive_int(item.get("printed_page"))
+        printed_label = item.get("printed_label")
+        if printed_label is None and printed_page is not None:
+            printed_label = str(printed_page)
+        rows.append(
+            {
+                "level": level,
+                "title": title[:160],
+                "printed_page": printed_page,
+                "printed_label": (
+                    str(printed_label).strip() if printed_label is not None else None
+                ),
+            }
+        )
+        if len(rows) >= 400:
+            break
+    return rows
+
+
+def estimate_toc_max_page(
+    pdf_path: Path | str,
+    extraction: Any,
+    *,
+    max_front_pages: int = _DEFAULT_MAX_FRONT_PAGES,
+    max_candidates: int = _DEFAULT_MAX_CANDIDATES,
+    dpi: int = _DEFAULT_DPI,
+) -> int:
+    """Estimate the last front-matter TOC physical page locally (zero VLM calls)."""
+    try:
+        scored = _select_scored_toc_candidates(
+            Path(pdf_path),
+            extraction,
+            max_front_pages=max_front_pages,
+            max_candidates=max_candidates,
+            dpi=dpi,
+        )
+    except Exception:  # noqa: BLE001
+        return 0
+    return max((page_no for page_no, _, _ in scored), default=0)
+
+
 async def calibrate_printed_page_offset(
     pdf_path: Path,
     raw_entries: list[dict[str, Any]],
@@ -455,14 +522,20 @@ async def calibrate_printed_page_offset(
     *,
     max_toc_page: int = 0,
     client: Any | None = None,
-    timeout_sec: float = 8.0,
+    timeout_sec: float = _CALIBRATION_MIN_TIMEOUT_SECONDS,
     dpi: int = _DEFAULT_DPI,
     offset_probe_fn: Callable[..., Any] | None = None,
+    error_sink: dict[str, str] | None = None,
 ) -> int | None:
     """Return a verified physical-minus-printed offset; None means unconfirmed."""
+    def _record_error(code: str) -> None:
+        if error_sink is not None:
+            error_sink["error"] = code
+
     units = tuple(getattr(extraction, "units", ()) or ())
     unit_count = len(units)
     if unit_count <= 0:
+        _record_error("offset_not_found")
         return None
 
     anchor = next(
@@ -477,6 +550,7 @@ async def calibrate_printed_page_offset(
         None,
     )
     if anchor is None:
+        _record_error("offset_not_found")
         return None
 
     printed_p = int(anchor["printed_page"])
@@ -504,16 +578,20 @@ async def calibrate_printed_page_offset(
         if len(votes[best]) >= 2 and len(votes[best]) * 2 > sum(map(len, votes.values())):
             return best
 
-    # 2. Candidate physical pages for visual offset probe
+    # 2. Candidate physical pages for visual offset probe.
+    # Keep start_cand first so immediate-body books match on index 0, and space out
+    # subsequent probes (+2, +6, +12) so trailing TOC/preface/blank pages do not
+    # waste all probe slots.
     start_cand = max(1, printed_p, max_toc_page + 1 if max_toc_page > 0 else printed_p)
     cand_pages: list[int] = []
-    for delta in (0, 1, 2, 4, 7):
+    for delta in (0, 2, 6, 12):
         cand = start_cand + delta
         if 1 <= cand <= unit_count and cand not in cand_pages:
             cand_pages.append(cand)
         if len(cand_pages) >= 4:
             break
     if not cand_pages:
+        _record_error("offset_not_found")
         return None
 
     if offset_probe_fn is not None:
@@ -524,32 +602,46 @@ async def calibrate_printed_page_offset(
             if isinstance(probed, int) and not isinstance(probed, bool):
                 if max_toc_page < probed <= unit_count:
                     return probed - printed_p
-        except Exception:  # noqa: BLE001
+            _record_error("offset_not_found")
+        except (TimeoutError, asyncio.TimeoutError) as exc:
+            _record_error("offset_calibration_timeout")
+            logger.warning("Smart TOC offset probe timed out for %s: %s", pdf_path.name, exc)
+            return None
+        except Exception as exc:  # noqa: BLE001
+            _record_error(f"offset_calibration_error:{type(exc).__name__}")
+            logger.warning("Smart TOC offset probe failed for %s: %s", pdf_path.name, exc)
             return None
         return None
 
     if client is None or timeout_sec < 0.8:
+        _record_error("offset_calibration_skipped")
         return None
 
     try:
         from deeptutor.reading.vision_ocr import render_pdf_page_png
 
+        probe_pages = cand_pages[:3]
         probe_pairs = await asyncio.to_thread(
             lambda: [
                 (p, render_pdf_page_png(pdf_path, p, dpi=dpi))
-                for p in cand_pages[:3]
+                for p in probe_pages
             ]
         )
         if not probe_pairs:
+            _record_error("offset_not_found")
             return None
         sys_p = (
-            "You calibrate textbook page numbers from page images. "
-            "Respond strictly with JSON only."
+            "You calibrate textbook printed page numbers from page images. "
+            "Respond strictly with compact JSON only."
         )
         usr_p = (
             f"Target heading: '{anchor_title}' (printed page {printed_p}). "
-            f"We provide {len(probe_pairs)} page images (0-indexed). "
-            "Return JSON: {\"matched_index\": int_or_null, \"printed_pages\": [{\"index\": int, \"printed_page\": int_or_null}]}"
+            f"We provide {len(probe_pairs)} textbook page images (0-indexed). "
+            "For each image, read its Arabic body printed page number from the page header or footer "
+            "(use null for blank, cover, preface, Roman-numeral, or Table of Contents pages). "
+            "Also set matched_index to the 0-based image index showing the target heading, or null. "
+            "Return JSON only: "
+            "{\"matched_index\": int_or_null, \"printed_pages\": [{\"index\": int, \"printed_page\": int_or_null}]}"
         )
         raw = await _invoke_vlm(
             client,
@@ -557,7 +649,9 @@ async def calibrate_printed_page_offset(
             user_text=usr_p,
             image_bytes_list=[img for _, img in probe_pairs],
             timeout_sec=timeout_sec,
-            max_tokens=400,
+            max_tokens=320,
+            image_max_width=_VLM_PROBE_MAX_WIDTH,
+            image_jpeg_quality=_VLM_PROBE_JPEG_QUALITY,
         )
         from deeptutor.utils.json_parser import parse_json_response
 
@@ -569,8 +663,10 @@ async def calibrate_printed_page_offset(
                 and not isinstance(matched_idx, bool)
                 and 0 <= matched_idx < len(probe_pairs)
             ):
-                return probe_pairs[matched_idx][0] - printed_p
-            offsets = set()
+                cand_offset = probe_pairs[matched_idx][0] - printed_p
+                if max_toc_page < printed_p + cand_offset <= unit_count:
+                    return cand_offset
+            offsets: list[tuple[int, int]] = []
             for row in parsed.get("printed_pages") or ():
                 if not isinstance(row, dict):
                     continue
@@ -582,11 +678,36 @@ async def calibrate_printed_page_offset(
                     and 0 <= idx < len(probe_pairs)
                     and det_p is not None
                 ):
-                    offsets.add((idx, probe_pairs[idx][0] - det_p))
-            if len(offsets) >= 2 and len({off for _, off in offsets}) == 1:
-                return next(iter(offsets))[1]
+                    cand_offset = probe_pairs[idx][0] - det_p
+                    if max_toc_page < printed_p + cand_offset <= unit_count:
+                        offsets.append((idx, cand_offset))
+            unique_offsets = {off for _, off in offsets}
+            if len(offsets) >= 2 and len(unique_offsets) == 1:
+                return offsets[0][1]
+            if len(offsets) == 1:
+                return offsets[0][1]
+        _record_error("offset_not_found")
+        logger.warning(
+            "Smart TOC offset calibration could not confirm printed page offset for %s (candidates=%s)",
+            pdf_path.name,
+            [p for p, _ in probe_pairs],
+        )
+    except (TimeoutError, asyncio.TimeoutError) as exc:
+        _record_error("offset_calibration_timeout")
+        logger.warning(
+            "Smart TOC offset calibration timed out for %s after %.1fs: %s",
+            pdf_path.name,
+            timeout_sec,
+            exc,
+        )
     except Exception as exc:  # noqa: BLE001
-        logger.debug("Smart TOC offset calibration skipped: %s", exc)
+        _record_error(f"offset_calibration_error:{type(exc).__name__}")
+        logger.warning(
+            "Smart TOC offset calibration failed for %s (%s): %s",
+            pdf_path.name,
+            type(exc).__name__,
+            exc,
+        )
     return None
 
 
@@ -658,6 +779,7 @@ async def extract_smart_toc(
     vision_client: Any | None = None,
     allow_client_resolution: bool = True,
     offset_probe_fn: Callable[..., Any] | None = None,
+    manual_offset: int | None = None,
     on_progress: Callable[[str, int, int], None] | None = None,
 ) -> SmartTocResult:
     """Extract a calibrated Smart TOC from front-matter pages of a scanned PDF (fail-open)."""
@@ -903,34 +1025,58 @@ async def extract_smart_toc(
 
     remaining = timeout_sec - (time.perf_counter() - started)
     _report_progress("calibrate_offset", len(scored_candidates), len(scored_candidates))
-    offset = await calibrate_printed_page_offset(
-        source,
-        raw_entries,
-        extraction,
-        max_toc_page=max(confirmed_toc_pages, default=0),
-        client=client if remaining >= 1.0 else None,
-        timeout_sec=max(0.5, remaining),
-        dpi=dpi,
-        offset_probe_fn=offset_probe_fn,
-    )
+    calibration_diag: dict[str, str] = {}
+    if manual_offset is not None:
+        offset: int | None = int(manual_offset)
+    else:
+        if timeout_sec >= _CALIBRATION_MIN_TIMEOUT_SECONDS:
+            calibration_timeout = max(
+                _CALIBRATION_MIN_TIMEOUT_SECONDS,
+                min(_CALIBRATION_MAX_TIMEOUT_SECONDS, remaining),
+            )
+        else:
+            calibration_timeout = max(
+                0.8,
+                min(timeout_sec, max(remaining, timeout_sec * 0.5)),
+            )
+        offset = await calibrate_printed_page_offset(
+            source,
+            raw_entries,
+            extraction,
+            max_toc_page=max(confirmed_toc_pages, default=0),
+            client=client,
+            timeout_sec=calibration_timeout,
+            dpi=dpi,
+            offset_probe_fn=offset_probe_fn,
+            error_sink=calibration_diag,
+        )
 
     entries = _finalize_entries(raw_entries, offset=offset, unit_count=unit_count)
     if not entries:
         return empty
 
+    cal_error = calibration_diag.get("error") if offset is None else None
     return SmartTocResult(
         entries=entries,
         toc_source="vision_smart_toc",
         printed_page_offset=offset,
         candidate_pages=candidate_pages,
+        error_reason=cal_error,
+        calibration_error=cal_error,
     )
+
+
+finalize_smart_toc_entries = _finalize_entries
 
 
 __all__ = [
     "SmartTocEntry",
     "SmartTocResult",
     "calibrate_printed_page_offset",
+    "estimate_toc_max_page",
     "extract_smart_toc",
+    "finalize_smart_toc_entries",
     "is_scanned_without_toc",
+    "normalize_cached_toc_hints",
     "select_toc_candidate_pages",
 ]

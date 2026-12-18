@@ -724,6 +724,7 @@ export function ReadingWorkspacePage() {
             }))
           }
           onRefreshOutline={handleStageRefresh}
+          uncalibratedTocCount={material?.uncalibrated_toc_count ?? 0}
           annotationCount={annotations.length}
           unitCount={material?.unit_count ?? 0}
           open={navigatorOpen} overlay={panels.navigatorOverlay}

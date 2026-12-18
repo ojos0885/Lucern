@@ -78,6 +78,7 @@ export function SourceNavigator({
   onRemoveBookmark,
   onOpenAnnotation,
   onRefreshOutline,
+  uncalibratedTocCount = 0,
 }: {
   material: ReadingLibraryMaterial | null;
   materials: ReadingWorkspaceTab[];
@@ -113,6 +114,7 @@ export function SourceNavigator({
    */
   onOpenAnnotation?: (locator: number, quote?: string) => void;
   onRefreshOutline?: () => Promise<void> | void;
+  uncalibratedTocCount?: number;
 }) {
   const { t } = useTranslation();
   const chapterRead = useChapterReadState(material?.material_id ?? "unscoped");
@@ -122,16 +124,49 @@ export function SourceNavigator({
   const reading = useReading();
   const [view, setView] = useState<"contents" | "notes">("contents");
   const [extractingSmartToc, setExtractingSmartToc] = useState(false);
+  const [uncalibratedState, setUncalibratedState] = useState<{
+    materialId: string;
+    count: number;
+    errorReason: string | null;
+  } | null>(null);
+  const [showManualOffset, setShowManualOffset] = useState(false);
+  const [manualPageInput, setManualPageInput] = useState("");
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | null>(
     null,
   );
-  const handleExtractSmartToc = async () => {
+  useEffect(() => {
+    setShowManualOffset(false);
+    setManualPageInput("");
+  }, [material?.material_id]);
+
+  const localUncalibrated =
+    uncalibratedState && uncalibratedState.materialId === material?.material_id
+      ? uncalibratedState
+      : null;
+  const effectiveUncalibratedCount =
+    localUncalibrated !== null ? localUncalibrated.count : uncalibratedTocCount;
+  const effectiveCalibrationError = localUncalibrated?.errorReason ?? null;
+
+  const handleExtractSmartToc = async (options?: {
+    bodyPageOnePhysicalPage?: number;
+    reextractToc?: boolean;
+  }) => {
     const targetId = material?.material_id;
     if (!targetId || extractingSmartToc) return;
     setExtractingSmartToc(true);
     try {
-      const res = await extractBookSmartToc({ material_id: targetId, force: true });
+      const res = await extractBookSmartToc({
+        material_id: targetId,
+        force: true,
+        ...(options?.bodyPageOnePhysicalPage !== undefined
+          ? { body_page_one_physical_page: options.bodyPageOnePhysicalPage }
+          : {}),
+        ...(options?.reextractToc ? { reextract_toc: true } : {}),
+      });
       if (res.ok && res.outline_count > 0) {
+        setUncalibratedState(null);
+        setShowManualOffset(false);
+        setManualPageInput("");
         notify(
           t("materialsLibrary.smartTocSuccess", {
             count: res.outline_count,
@@ -140,6 +175,21 @@ export function SourceNavigator({
           { tone: "success" },
         );
         await onRefreshOutline?.();
+      } else if (res.calibration_required && (res.uncalibrated_count ?? 0) > 0) {
+        setUncalibratedState({
+          materialId: targetId,
+          count: res.uncalibrated_count ?? 0,
+          errorReason: res.error_reason ?? null,
+        });
+        notify(
+          res.message ||
+            t("reader.smartTocCalibrationBanner", {
+              count: res.uncalibrated_count ?? 0,
+              defaultValue:
+                "Found {{count}} TOC entries; waiting for body page offset calibration.",
+            }),
+          { tone: "info" },
+        );
       } else if (res.vision_required) {
         notify(
           t("materialsLibrary.smartTocVisionRequired", {
@@ -170,6 +220,22 @@ export function SourceNavigator({
     } finally {
       setExtractingSmartToc(false);
     }
+  };
+
+  const handleApplyManualOffset = () => {
+    const maxPage = Math.max(1, unitCount);
+    const parsed = Number.parseInt(manualPageInput.trim(), 10);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > maxPage) {
+      notify(
+        t("reader.smartTocCalibrationInvalidPage", {
+          max: maxPage,
+          defaultValue: "Enter a PDF page number between 1 and {{max}}.",
+        }),
+        { tone: "error" },
+      );
+      return;
+    }
+    void handleExtractSmartToc({ bodyPageOnePhysicalPage: parsed });
   };
   const notesAvailable = Boolean(onOpenAnnotation);
   const showNotes = notesAvailable && view === "notes";
@@ -621,28 +687,125 @@ export function SourceNavigator({
                             <>
                               {pageFallback && onRefreshOutline ? (
                                 <div className="mb-2 px-1 pt-0.5">
-                                  <button
-                                    type="button"
-                                    data-testid="reader-extract-smart-toc-btn"
-                                    disabled={extractingSmartToc}
-                                    onClick={() => void handleExtractSmartToc()}
-                                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-[var(--accent)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--accent-foreground)] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-65"
-                                  >
-                                    {extractingSmartToc ? (
-                                      <Loader2 size={12} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                                    ) : (
-                                      <Sparkles size={12} className="shrink-0" aria-hidden="true" />
-                                    )}
-                                    <span className="truncate">
-                                      {extractingSmartToc
-                                        ? t("materialsLibrary.statusSmartTocExtracting", {
-                                            defaultValue: "Extracting TOC…",
-                                          })
-                                        : t("reader.smartTocExtractBtn", {
-                                            defaultValue: "Extract Smart TOC",
+                                  {effectiveUncalibratedCount > 0 ? (
+                                    <div
+                                      data-testid="reader-smart-toc-calibration-banner"
+                                      className="space-y-2 rounded-lg border border-amber-500/35 bg-[var(--warning-surface,var(--accent))] p-2.5 text-[11.5px] leading-[1.45]"
+                                    >
+                                      <p className="font-medium text-[var(--foreground)]">
+                                        {effectiveCalibrationError === "offset_calibration_timeout"
+                                          ? t("reader.smartTocCalibrationTimeoutBanner", {
+                                              count: effectiveUncalibratedCount,
+                                              defaultValue:
+                                                "Found {{count}} TOC entries, but page offset calibration timed out.",
+                                            })
+                                          : t("reader.smartTocCalibrationBanner", {
+                                              count: effectiveUncalibratedCount,
+                                              defaultValue:
+                                                "Found {{count}} TOC entries; waiting for body page offset calibration.",
+                                            })}
+                                      </p>
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <button
+                                          type="button"
+                                          data-testid="reader-smart-toc-recalibrate-btn"
+                                          disabled={extractingSmartToc}
+                                          onClick={() => void handleExtractSmartToc()}
+                                          className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-[var(--card)] px-2 py-1 text-[11px] font-medium text-[var(--foreground)] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-65"
+                                        >
+                                          {extractingSmartToc ? (
+                                            <Loader2 size={11} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                          ) : (
+                                            <Sparkles size={11} className="shrink-0" aria-hidden="true" />
+                                          )}
+                                          <span>
+                                            {extractingSmartToc
+                                              ? t("reader.smartTocCalibrationRecalibrating", {
+                                                  defaultValue: "Calibrating…",
+                                                })
+                                              : t("reader.smartTocCalibrationRecalibrate", {
+                                                  defaultValue: "Recalibrate",
+                                                })}
+                                          </span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          data-testid="reader-smart-toc-manual-toggle-btn"
+                                          aria-expanded={showManualOffset}
+                                          disabled={extractingSmartToc}
+                                          onClick={() => setShowManualOffset((prev) => !prev)}
+                                          className="inline-flex items-center rounded-md border border-[var(--border)] bg-transparent px-2 py-1 text-[11px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--card)] hover:text-[var(--foreground)] disabled:opacity-65"
+                                        >
+                                          {t("reader.smartTocCalibrationManualBtn", {
+                                            defaultValue: "Set body page 1",
                                           })}
-                                    </span>
-                                  </button>
+                                        </button>
+                                      </div>
+                                      {showManualOffset ? (
+                                        <form
+                                          className="flex items-center gap-1.5 pt-0.5"
+                                          onSubmit={(event) => {
+                                            event.preventDefault();
+                                            handleApplyManualOffset();
+                                          }}
+                                        >
+                                          <label
+                                            htmlFor="reader-smart-toc-manual-page"
+                                            className="shrink-0 text-[11px] text-[var(--muted-foreground)]"
+                                          >
+                                            {t("reader.smartTocCalibrationManualLabel", {
+                                              defaultValue: "Body page 1 = PDF page",
+                                            })}
+                                          </label>
+                                          <input
+                                            id="reader-smart-toc-manual-page"
+                                            type="number"
+                                            min={1}
+                                            max={Math.max(1, unitCount)}
+                                            inputMode="numeric"
+                                            value={manualPageInput}
+                                            onChange={(event) => setManualPageInput(event.target.value)}
+                                            placeholder="11"
+                                            data-testid="reader-smart-toc-manual-page-input"
+                                            className="w-14 rounded-md border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 text-[11.5px] tabular-nums text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                                          />
+                                          <button
+                                            type="submit"
+                                            disabled={extractingSmartToc}
+                                            data-testid="reader-smart-toc-manual-apply-btn"
+                                            className="shrink-0 rounded-md bg-[var(--primary)] px-2 py-0.5 text-[11px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-60"
+                                          >
+                                            {t("reader.smartTocCalibrationApply", {
+                                              defaultValue: "Apply",
+                                            })}
+                                          </button>
+                                        </form>
+                                      ) : null}
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      data-testid="reader-extract-smart-toc-btn"
+                                      disabled={extractingSmartToc}
+                                      onClick={() => void handleExtractSmartToc()}
+                                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-[var(--accent)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--accent-foreground)] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-65"
+                                    >
+                                      {extractingSmartToc ? (
+                                        <Loader2 size={12} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                      ) : (
+                                        <Sparkles size={12} className="shrink-0" aria-hidden="true" />
+                                      )}
+                                      <span className="truncate">
+                                        {extractingSmartToc
+                                          ? t("materialsLibrary.statusSmartTocExtracting", {
+                                              defaultValue: "Extracting TOC…",
+                                            })
+                                          : t("reader.smartTocExtractBtn", {
+                                              defaultValue: "Extract Smart TOC",
+                                            })}
+                                      </span>
+                                    </button>
+                                  )}
                                 </div>
                               ) : null}
                               <WorkspaceOutlineBranch

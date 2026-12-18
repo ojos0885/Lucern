@@ -90,6 +90,8 @@ export interface MaterialDetail extends MaterialInfo {
   unit_refs: UnitReference[];
   /** Embedded PDF /PageLabels indexed by 1-based physical page, when present. */
   page_labels?: string[];
+  /** Count of persisted Smart TOC hints waiting for body-page offset calibration. */
+  uncalibrated_toc_count?: number;
 }
 
 export interface UnitReference {

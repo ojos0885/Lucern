@@ -181,3 +181,228 @@ def test_ready_status_records_last_indexed_only_when_index_changes(
     info = KnowledgeBaseManager(base_dir=str(tmp_path)).get_info("kb")
     assert info["metadata"]["last_indexed_at"] == "2026-05-04T10:00:00"
     assert info["metadata"]["last_indexed_count"] == 2
+
+
+def test_document_ir_scanned_kb_does_not_mark_embedding_mismatch_or_reindex(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Scanned/no-text Document-IR KBs (layout='document_ir') must never be flagged as embedding_mismatch."""
+    _patch_active_embedding(monkeypatch, sig_hash="active-signature")
+
+    kb_dir = tmp_path / "prob-scan"
+    kb_dir.mkdir(parents=True)
+    (kb_dir / "doc-ir-index.json").write_text(
+        json.dumps(
+            {
+                "schema": "lucern.doc-ir.v1",
+                "ready": True,
+                "readiness_state": "scan_unindexed",
+                "doc_count": 1,
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "kb_config.json").write_text(
+        json.dumps(
+            {
+                "knowledge_bases": {
+                    "prob-scan": {
+                        "path": "prob-scan",
+                        "rag_provider": "native",
+                        "status": "ready",
+                        "readiness_state": "scan_unindexed",
+                        "searchable_text_ratio": 0.0,
+                        "scan_ocr_required": True,
+                        "vector_status": {
+                            "doc1": {
+                                "mode": "no_text",
+                                "expected_chunks": 0,
+                                "confirmed_chunks": 0,
+                                "last_error": None,
+                            }
+                        },
+                        "needs_reindex": False,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    reloaded = KnowledgeBaseManager(base_dir=str(tmp_path))
+    entry = reloaded.config["knowledge_bases"]["prob-scan"]
+    assert entry.get("embedding_mismatch", False) is False
+    assert entry.get("needs_reindex", False) is False
+    assert any(v.get("layout") == "document_ir" for v in entry.get("index_versions", []))
+
+
+def test_document_ir_scanned_kb_self_heals_legacy_v140_dirty_flags(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Existing v1.4.0 scanned KBs previously dirtied with embedding_mismatch/needs_reindex self-heal on load."""
+    from deeptutor.knowledge.manager import _reconcile_embedding_flags
+
+    _patch_active_embedding(monkeypatch, sig_hash="active-signature")
+
+    kb_dir = tmp_path / "prob-dirty"
+    kb_dir.mkdir(parents=True)
+    (kb_dir / "doc-ir-index.json").write_text(
+        json.dumps(
+            {
+                "schema": "lucern.doc-ir.v1",
+                "ready": True,
+                "readiness_state": "scan_unindexed",
+                "doc_count": 1,
+            }
+        ),
+        encoding="utf-8",
+    )
+    dirty_kbs = {
+        "prob-dirty": {
+            "path": "prob-dirty",
+            "rag_provider": "native",
+            "status": "ready",
+            "readiness_state": "scan_unindexed",
+            "needs_reindex": True,
+            "embedding_mismatch": True,
+        }
+    }
+    assert _reconcile_embedding_flags(dirty_kbs, tmp_path) is True
+    assert "embedding_mismatch" not in dirty_kbs["prob-dirty"]
+    assert dirty_kbs["prob-dirty"]["needs_reindex"] is False
+
+    # Also verify KnowledgeBaseManager persists the healed state back to kb_config.json.
+    (tmp_path / "kb_config.json").write_text(
+        json.dumps(
+            {
+                "knowledge_bases": {
+                    "prob-dirty": {
+                        "path": "prob-dirty",
+                        "rag_provider": "native",
+                        "status": "ready",
+                        "readiness_state": "scan_unindexed",
+                        "needs_reindex": True,
+                        "embedding_mismatch": True,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    reloaded = KnowledgeBaseManager(base_dir=str(tmp_path))
+    entry = reloaded.config["knowledge_bases"]["prob-dirty"]
+    assert entry.get("embedding_mismatch", False) is False
+    assert entry.get("needs_reindex", False) is False
+    persisted = json.loads((tmp_path / "kb_config.json").read_text(encoding="utf-8"))
+    persisted_entry = persisted["knowledge_bases"]["prob-dirty"]
+    assert persisted_entry.get("embedding_mismatch", False) is False
+    assert persisted_entry.get("needs_reindex", False) is False
+
+
+def test_native_kb_with_mismatched_stored_embedding_model_still_flags_reindex(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression guard: real vector KBs with mismatched embedding model/dim still flag embedding_mismatch."""
+    _patch_active_embedding(monkeypatch, sig_hash="active-signature")
+
+    kb_dir = tmp_path / "text-kb"
+    kb_dir.mkdir(parents=True)
+    (kb_dir / "doc-ir-index.json").write_text(
+        json.dumps({"schema": "lucern.doc-ir.v1", "ready": True, "doc_count": 1}),
+        encoding="utf-8",
+    )
+    (tmp_path / "kb_config.json").write_text(
+        json.dumps(
+            {
+                "knowledge_bases": {
+                    "text-kb": {
+                        "path": "text-kb",
+                        "rag_provider": "native",
+                        "status": "ready",
+                        "embedding_model": "embed-legacy-old",
+                        "embedding_dim": 1536,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    reloaded = KnowledgeBaseManager(base_dir=str(tmp_path))
+    entry = reloaded.config["knowledge_bases"]["text-kb"]
+    assert entry["embedding_mismatch"] is True
+    assert entry["needs_reindex"] is True
+
+
+def test_document_ir_scanned_kb_self_heals_even_without_active_embedding_config(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When no embedding API key is configured, stale v1.4.0 flags on Document-IR KBs still heal,
+    while real vector KBs keep their mismatch flag untouched."""
+    from deeptutor.knowledge import manager as manager_module
+    from deeptutor.services.rag import embedding_signature
+
+    monkeypatch.setattr(manager_module, "_get_embedding_fingerprint", lambda: None)
+    monkeypatch.setattr(embedding_signature, "signature_from_embedding_config", lambda: None)
+
+    scan_dir = tmp_path / "prob-no-key"
+    scan_dir.mkdir(parents=True)
+    (scan_dir / "doc-ir-index.json").write_text(
+        json.dumps(
+            {
+                "schema": "lucern.doc-ir.v1",
+                "ready": True,
+                "readiness_state": "scan_unindexed",
+                "doc_count": 1,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    vec_dir = tmp_path / "vec-no-key"
+    version_dir = vec_dir / "version-1"
+    version_dir.mkdir(parents=True)
+    (version_dir / "docstore.json").write_text("{}", encoding="utf-8")
+    (version_dir / "index_store.json").write_text("{}", encoding="utf-8")
+    (version_dir / "meta.json").write_text(
+        json.dumps({"signature": "old-sig", "version": "version-1"}),
+        encoding="utf-8",
+    )
+
+    (tmp_path / "kb_config.json").write_text(
+        json.dumps(
+            {
+                "knowledge_bases": {
+                    "prob-no-key": {
+                        "path": "prob-no-key",
+                        "rag_provider": "native",
+                        "status": "ready",
+                        "readiness_state": "scan_unindexed",
+                        "needs_reindex": True,
+                        "embedding_mismatch": True,
+                    },
+                    "vec-no-key": {
+                        "path": "vec-no-key",
+                        "rag_provider": "llamaindex",
+                        "status": "ready",
+                        "needs_reindex": True,
+                        "embedding_mismatch": True,
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    reloaded = KnowledgeBaseManager(base_dir=str(tmp_path))
+    scan_entry = reloaded.config["knowledge_bases"]["prob-no-key"]
+    assert scan_entry.get("embedding_mismatch", False) is False
+    assert scan_entry.get("needs_reindex", False) is False
+
+    vec_entry = reloaded.config["knowledge_bases"]["vec-no-key"]
+    assert vec_entry.get("embedding_mismatch") is True
+    assert vec_entry.get("needs_reindex") is True

@@ -28,7 +28,15 @@ from deeptutor.reading.catalog_store import ReadingCatalogStore
 from deeptutor.reading.extract import extract_material
 from deeptutor.reading.material_lock import material_lock
 from deeptutor.reading.models import OutlineEntry, ReadingError
-from deeptutor.reading.smart_toc import SmartTocResult, extract_smart_toc, is_scanned_without_toc
+from deeptutor.reading.smart_toc import (
+    SmartTocResult,
+    calibrate_printed_page_offset,
+    estimate_toc_max_page,
+    extract_smart_toc,
+    finalize_smart_toc_entries,
+    is_scanned_without_toc,
+    normalize_cached_toc_hints,
+)
 from deeptutor.reading.store import ReadingStore, _safe_filename
 from deeptutor.services.config.vault_settings import read_kb_config, write_kb_config
 from deeptutor.services.doc_hub.catalog import DocumentHub, compute_searchable_text_ratio
@@ -273,6 +281,7 @@ def _persist_smart_toc_to_hub(
     readiness_state: DocReadinessState,
     global_reading_book: bool = False,
     navigation_hints: list[dict[str, Any]] | None = None,
+    max_toc_page: int | None = None,
 ) -> None:
     with material_lock(hub.root, doc_id), hub.connect() as conn:
         row = conn.execute(
@@ -305,6 +314,8 @@ def _persist_smart_toc_to_hub(
         meta = json.loads(meta_row[0]) if meta_row else {}
         if navigation_hints is not None:
             meta["smart_toc_hints"] = navigation_hints
+        if max_toc_page is not None and max_toc_page > 0:
+            meta["smart_toc_max_toc_page"] = int(max_toc_page)
         if toc_source == "vision_smart_toc":
             meta["outline"] = [entry.to_dict() for entry in outline_entries]
         meta["toc_source"] = toc_source
@@ -1084,6 +1095,9 @@ async def extract_smart_toc_for_target(
     material_id: str | None = None,
     doc_id: str | None = None,
     force: bool = False,
+    reextract_toc: bool = False,
+    body_page_one_physical_page: int | None = None,
+    manual_printed_page_offset: int | None = None,
     vision_client: Any | None = None,
     offset_probe_fn: Any | None = None,
     reading_store: ReadingStore | None = None,
@@ -1141,13 +1155,28 @@ async def extract_smart_toc_for_target(
     if extraction is None:
         extraction = await asyncio.to_thread(extract_material, pdf_path)
 
+    unit_count = len(extraction.units)
+    manual_offset: int | None = None
+    if body_page_one_physical_page is not None:
+        if body_page_one_physical_page < 1 or body_page_one_physical_page > unit_count:
+            raise ValueError(
+                f"正文第 1 页对应的 PDF 页码必须在 1 到 {unit_count} 之间。"
+            )
+        manual_offset = int(body_page_one_physical_page) - 1
+    elif manual_printed_page_offset is not None:
+        if manual_printed_page_offset < 0 or manual_printed_page_offset >= unit_count:
+            raise ValueError(
+                f"正文页码偏移量必须在 0 到 {max(0, unit_count - 1)} 之间。"
+            )
+        manual_offset = int(manual_printed_page_offset)
+
     searchable_text_ratio = compute_searchable_text_ratio(extraction.units)
     real_existing = tuple(
         e for e in (extraction.outline or ()) if e.title.strip() and e.verified_locator(
-            len(extraction.units), existing_meta.get("toc_source", ""), existing_meta.get("printed_page_offset")
+            unit_count, existing_meta.get("toc_source", ""), existing_meta.get("printed_page_offset")
         )
     )
-    if real_existing and not force:
+    if real_existing and not force and not reextract_toc and manual_offset is None:
         toc_src_raw = str(existing_meta.get("toc_source") or "pdf_bookmarks")
         toc_source: TocSource = (
             toc_src_raw
@@ -1155,7 +1184,7 @@ async def extract_smart_toc_for_target(
             else "pdf_bookmarks"
         )  # type: ignore[assignment]
         entries = _outline_to_smart_entries(
-            real_existing, len(extraction.units), existing_ir_rows=existing_ir_rows
+            real_existing, unit_count, existing_ir_rows=existing_ir_rows
         )
         readiness: DocReadinessState = (
             "full_text_ready" if searchable_text_ratio >= 0.05 else "smart_toc_ready"
@@ -1176,35 +1205,99 @@ async def extract_smart_toc_for_target(
             message=f"已有 {len(entries)} 条目录项。",
         )
 
-    client = vision_client
-    if client is None:
-        try:
-            from deeptutor.services.llm.vision_bridge import resolve_vision_client
-
-            client, _ = await asyncio.to_thread(resolve_vision_client)
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Smart TOC vision client resolution failed: %s", exc)
-            client = None
-    if client is None:
-        return SmartTocExtractResponse(
-            ok=False,
-            doc_id=resolved_doc_id or "",
-            material_id=resolved_material_id,
-            kb_id=primary_kb_id,
-            readiness_state="full_text_ready" if searchable_text_ratio >= 0.05 else "scan_unindexed",
-            toc_source="none",
-            outline_count=0,
-            outline_preview=[],
-            vision_required=True,
-            message="请先在设置中配置支持视觉能力的模型，再进行扫描版目录识别。",
-        )
-
-    smart_res = await extract_smart_toc(
-        pdf_path,
-        extraction,
-        vision_client=client,
-        offset_probe_fn=offset_probe_fn,
+    cached_hints = (
+        normalize_cached_toc_hints(existing_meta.get("smart_toc_hints"))
+        if not reextract_toc and (not real_existing or manual_offset is not None)
+        else []
     )
+    raw_saved_max_toc = existing_meta.get("smart_toc_max_toc_page")
+    saved_max_toc_page = (
+        int(raw_saved_max_toc)
+        if isinstance(raw_saved_max_toc, int) and not isinstance(raw_saved_max_toc, bool) and raw_saved_max_toc > 0
+        else 0
+    )
+
+    smart_res: SmartTocResult
+    resolved_max_toc_page = saved_max_toc_page
+    if cached_hints and manual_offset is not None:
+        # Offline instant calibration from already-extracted hints (0 VLM calls).
+        calibrated_entries = finalize_smart_toc_entries(
+            cached_hints,
+            offset=manual_offset,
+            unit_count=unit_count,
+        )
+        smart_res = SmartTocResult(
+            entries=calibrated_entries,
+            toc_source="vision_smart_toc",
+            printed_page_offset=manual_offset,
+        )
+    else:
+        client = vision_client
+        if client is None:
+            try:
+                from deeptutor.services.llm.vision_bridge import resolve_vision_client
+
+                client, _ = await asyncio.to_thread(resolve_vision_client)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Smart TOC vision client resolution failed: %s", exc)
+                client = None
+        if client is None:
+            return SmartTocExtractResponse(
+                ok=False,
+                doc_id=resolved_doc_id or "",
+                material_id=resolved_material_id,
+                kb_id=primary_kb_id,
+                readiness_state="full_text_ready" if searchable_text_ratio >= 0.05 else "scan_unindexed",
+                toc_source="vision_smart_toc" if cached_hints else "none",
+                outline_count=0,
+                uncalibrated_count=len(cached_hints),
+                calibration_required=bool(cached_hints),
+                outline_preview=[],
+                vision_required=True,
+                message="请先在设置中配置支持视觉能力的模型，再进行扫描版目录识别。",
+            )
+
+        if cached_hints:
+            # Reuse persisted hints and run ONLY stage-2 offset calibration (0 TOC VLM calls).
+            if resolved_max_toc_page <= 0:
+                resolved_max_toc_page = await asyncio.to_thread(
+                    estimate_toc_max_page, pdf_path, extraction
+                )
+            calibration_diag: dict[str, str] = {}
+            offset = await calibrate_printed_page_offset(
+                pdf_path,
+                cached_hints,
+                extraction,
+                max_toc_page=resolved_max_toc_page,
+                client=client,
+                timeout_sec=50.0,
+                offset_probe_fn=offset_probe_fn,
+                error_sink=calibration_diag,
+            )
+            calibrated_entries = finalize_smart_toc_entries(
+                cached_hints,
+                offset=offset,
+                unit_count=unit_count,
+            )
+            cal_err = calibration_diag.get("error") if offset is None else None
+            smart_res = SmartTocResult(
+                entries=calibrated_entries,
+                toc_source="vision_smart_toc",
+                printed_page_offset=offset,
+                error_reason=cal_err,
+                calibration_error=cal_err,
+            )
+        else:
+            smart_res = await extract_smart_toc(
+                pdf_path,
+                extraction,
+                vision_client=client,
+                offset_probe_fn=offset_probe_fn,
+                manual_offset=manual_offset,
+            )
+            if smart_res.candidate_pages:
+                resolved_max_toc_page = max(smart_res.candidate_pages)
+
     if not smart_res.entries:
         reason = getattr(smart_res, "error_reason", None)
         if reason == "timeout":
@@ -1221,12 +1314,15 @@ async def extract_smart_toc_for_target(
             readiness_state="full_text_ready" if searchable_text_ratio >= 0.05 else "scan_unindexed",
             toc_source="none",
             outline_count=0,
+            uncalibrated_count=0,
+            calibration_required=False,
+            error_reason=reason,
             outline_preview=[],
             vision_required=False,
             message=err_msg,
         )
 
-    outline_tuple, smart_entries, hints = _project_smart_toc(smart_res, len(extraction.units))
+    outline_tuple, smart_entries, hints = _project_smart_toc(smart_res, unit_count)
     readiness_state: DocReadinessState = (
         "full_text_ready" if searchable_text_ratio >= 0.05 else
         "smart_toc_ready" if smart_entries else "scan_unindexed"
@@ -1243,6 +1339,7 @@ async def extract_smart_toc_for_target(
             printed_page_offset=smart_res.printed_page_offset,
             readiness_state=readiness_state,
             navigation_hints=hints,
+            max_toc_page=resolved_max_toc_page or None,
         )
 
     def _sync_stores_and_kbs() -> None:
@@ -1263,6 +1360,39 @@ async def extract_smart_toc_for_target(
 
     await asyncio.to_thread(_sync_stores_and_kbs)
 
+    if not smart_entries and hints:
+        cal_reason = (
+            getattr(smart_res, "calibration_error", None)
+            or getattr(smart_res, "error_reason", None)
+            or "offset_calibration_failed"
+        )
+        if cal_reason == "offset_calibration_timeout":
+            cal_msg = (
+                f"已识别 {len(hints)} 条目录，但正文页码偏移校准超时；"
+                "可直接点击「重新校准」或手动指定正文第 1 页对应的 PDF 页码。"
+            )
+        else:
+            cal_msg = (
+                f"已识别 {len(hints)} 条目录，但未能自动确认正文页码偏移；"
+                "请点击「重新校准」或手动指定正文第 1 页对应的 PDF 页码。"
+            )
+        return SmartTocExtractResponse(
+            ok=False,
+            doc_id=resolved_doc_id or "",
+            material_id=resolved_material_id,
+            kb_id=primary_kb_id,
+            readiness_state=readiness_state,
+            toc_source="vision_smart_toc",
+            printed_page_offset=None,
+            outline_count=0,
+            uncalibrated_count=len(hints),
+            calibration_required=True,
+            error_reason=cal_reason,
+            outline_preview=[],
+            vision_required=False,
+            message=cal_msg,
+        )
+
     return SmartTocExtractResponse(
         ok=True,
         doc_id=resolved_doc_id or "",
@@ -1272,6 +1402,9 @@ async def extract_smart_toc_for_target(
         toc_source="vision_smart_toc",
         printed_page_offset=smart_res.printed_page_offset,
         outline_count=len(smart_entries),
+        uncalibrated_count=len(hints),
+        calibration_required=False,
+        error_reason=None,
         outline_preview=smart_entries[:50],
         vision_required=False,
         message=(

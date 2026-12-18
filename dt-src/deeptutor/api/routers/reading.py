@@ -878,6 +878,7 @@ class MaterialDetail(MaterialInfo):
     outline_text: str = ""
     unit_refs: list[dict[str, Any]] = Field(default_factory=list)
     page_labels: list[str] = Field(default_factory=list)
+    uncalibrated_toc_count: int = 0
 
 
 class UnitText(BaseModel):
@@ -3585,8 +3586,42 @@ def _info(store: ReadingStore, manifest: Any) -> MaterialInfo:
     )
 
 
+def _material_uncalibrated_toc_count(material_id: str) -> int:
+    """Count persisted uncalibrated smart_toc_hints in DocumentHub for a material without an outline."""
+    try:
+        from deeptutor.multi_user.paths import get_account_path_service
+        from deeptutor.services.doc_hub.catalog import DocumentHub
+
+        hub = DocumentHub(get_account_path_service().get_user_root())
+        if not hub.db_path.is_file():
+            return 0
+        with hub.connect(read_only=True) as conn:
+            row = conn.execute(
+                """SELECT doc_id FROM collection_documents
+                   WHERE collection_kind='reading' AND collection_id=? LIMIT 1""",
+                (material_id,),
+            ).fetchone()
+            doc_id = str(row[0]) if row else material_id
+            meta_row = conn.execute(
+                "SELECT metadata_json FROM ir_source_meta WHERE doc_id=?",
+                (doc_id,),
+            ).fetchone()
+        if not meta_row or not meta_row[0]:
+            return 0
+        meta = json.loads(meta_row[0])
+        hints = meta.get("smart_toc_hints") if isinstance(meta, dict) else None
+        return len(hints) if isinstance(hints, list) else 0
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def _detail(store: ReadingStore, manifest: Any) -> MaterialDetail:
     outline = store.outline(manifest.material_id)
+    uncalibrated_toc_count = (
+        0
+        if outline
+        else _material_uncalibrated_toc_count(manifest.material_id)
+    )
     return MaterialDetail(
         **manifest.to_dict()
         | {
@@ -3600,6 +3635,7 @@ def _detail(store: ReadingStore, manifest: Any) -> MaterialDetail:
             "outline_text": format_outline(manifest, outline),
             "unit_refs": [entry.to_dict() for entry in store.unit_references(manifest.material_id)],
             "page_labels": list(store.page_labels(manifest.material_id)),
+            "uncalibrated_toc_count": uncalibrated_toc_count,
         }
     )
 

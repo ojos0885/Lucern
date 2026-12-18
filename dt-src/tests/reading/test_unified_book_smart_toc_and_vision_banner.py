@@ -871,3 +871,228 @@ def test_sparse_cached_parse_runs_toc_decision_without_automatic_vision(isolated
     resolve.assert_not_called()
 
 
+def test_smart_toc_stage2_calibration_gets_independent_timeout_after_slow_stage1(
+    isolated_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Even when stage-1 TOC extraction burns 55s of a 75s budget, stage-2 gets >= 35s independent timeout."""
+    from deeptutor.reading import smart_toc
+    from deeptutor.reading.extract import extract_material
+
+    pdf_path = _make_scanned_pdf(isolated_env / "slow_stage1_40p.pdf", page_count=40)
+    extraction = extract_material(pdf_path)
+
+    monkeypatch.setattr(
+        smart_toc,
+        "_select_scored_toc_candidates",
+        lambda *_a, **_kw: [(7, b"\xff\xd8\xff\xd9", 82.0), (8, b"\xff\xd8\xff\xd9", 79.0)],
+    )
+
+    # Simulate 56 seconds elapsing during stage-1 VLM calls.
+    clock = {"t": 100.0}
+    monkeypatch.setattr(smart_toc.time, "perf_counter", lambda: clock["t"])
+
+    async def slow_vlm(*_args, **_kwargs) -> str:
+        clock["t"] = 156.0
+        return json.dumps(
+            {
+                "entries": [
+                    {"level": 1, "title": "第一章 概率论的基本概念", "printed_page": 1},
+                    {"level": 2, "title": "§1 随机试验", "printed_page": 1},
+                ]
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr(smart_toc, "_invoke_vlm", slow_vlm)
+
+    recorded: dict[str, Any] = {}
+
+    async def fake_calibrate(pdf, raw_entries, ext, **kwargs):
+        recorded["timeout_sec"] = kwargs.get("timeout_sec")
+        recorded["client"] = kwargs.get("client")
+        return 10
+
+    monkeypatch.setattr(smart_toc, "calibrate_printed_page_offset", fake_calibrate)
+
+    sentinel_client = object()
+    res = asyncio.run(
+        smart_toc.extract_smart_toc(
+            pdf_path,
+            extraction,
+            timeout_sec=75.0,
+            vision_client=sentinel_client,
+        )
+    )
+    assert recorded["client"] is sentinel_client
+    assert float(recorded["timeout_sec"]) >= 35.0
+    assert res.printed_page_offset == 10
+    assert res.entries[0].start_page == 11
+
+
+def test_smart_toc_calibration_spaced_probes_converge_past_blank_and_preface_pages(
+    isolated_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """When the first 2 probe pages are blank/preface, the 3rd spaced probe converges offset via printed page."""
+    from deeptutor.reading import smart_toc
+    from deeptutor.reading.extract import extract_material
+
+    pdf_path = _make_scanned_pdf(isolated_env / "preface_gap_40p.pdf", page_count=40)
+    extraction = extract_material(pdf_path)
+
+    rendered_pages: list[int] = []
+    monkeypatch.setattr(
+        "deeptutor.reading.vision_ocr.render_pdf_page_png",
+        lambda _p, page_no, dpi=96: (rendered_pages.append(page_no) or b"\x89PNG\r\n\x1a\n"),
+    )
+
+    vlm_kwargs: dict[str, Any] = {}
+
+    async def fake_vlm(_client, **kwargs) -> str:
+        vlm_kwargs.update(kwargs)
+        # First 2 probes (pages 9 and 11) are blank/preface; 3rd probe (page 15) shows printed page 5 => offset=10
+        return json.dumps(
+            {
+                "matched_index": None,
+                "printed_pages": [
+                    {"index": 0, "printed_page": None},
+                    {"index": 1, "printed_page": None},
+                    {"index": 2, "printed_page": 5},
+                ],
+            }
+        )
+
+    monkeypatch.setattr(smart_toc, "_invoke_vlm", fake_vlm)
+
+    raw_entries = [
+        {"level": 1, "title": "第一章 概率论的基本概念", "printed_page": 1},
+        {"level": 2, "title": "§1 随机试验", "printed_page": 1},
+    ]
+    diag: dict[str, str] = {}
+    offset = asyncio.run(
+        smart_toc.calibrate_printed_page_offset(
+            pdf_path,
+            raw_entries,
+            extraction,
+            max_toc_page=8,
+            client=object(),
+            timeout_sec=35.0,
+            error_sink=diag,
+        )
+    )
+    assert rendered_pages == [9, 11, 15]
+    assert vlm_kwargs["image_max_width"] == 640
+    assert vlm_kwargs["image_jpeg_quality"] == 55
+    assert offset == 10
+    assert diag == {}
+
+
+def test_smart_toc_reuses_cached_hints_and_supports_manual_body_page_one_calibration(
+    isolated_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Failed calibration returns ok=False + uncalibrated_count, reuses cached hints on retry, and supports offline manual offset."""
+    from deeptutor.api.routers.reading import _material_uncalibrated_toc_count
+    from deeptutor.reading import smart_toc
+    import deeptutor.services.llm.vision_bridge as vision_bridge
+    from deeptutor.services.doc_hub.unified_book import extract_smart_toc_for_target
+
+    pdf_path = _make_scanned_pdf(isolated_env / "cached_hints_120p.pdf", page_count=120)
+    monkeypatch.setattr(vision_bridge, "resolve_vision_client", lambda: (None, {}))
+
+    ingested = asyncio.run(
+        unified_book_ingest(
+            pdf_path,
+            filename="概率论与数理统计(浙大四版).pdf",
+            kb_name="prob_cached_hints",
+        )
+    )
+    assert ingested.readiness_state == "scan_unindexed"
+
+    # Build 80 realistic TOC entries (matching real-world textbook size).
+    toc_entries = [
+        {"level": 1 if i % 5 == 0 else 2, "title": f"第{i + 1}节 示例标题", "printed_page": i + 1}
+        for i in range(80)
+    ]
+
+    stage1_calls = {"count": 0}
+
+    class Stage1OnlyVisionClient:
+        config = SimpleNamespace(model="Qwen/Qwen3-VL-30B-A3B-Instruct")
+
+        async def complete_messages(self, messages: list[dict], **kwargs) -> str:
+            stage1_calls["count"] += 1
+            return json.dumps({"entries": toc_entries}, ensure_ascii=False)
+
+    async def timeout_probe(*_args):
+        raise TimeoutError("simulated calibration timeout")
+
+    # 1. Stage-1 extracts 80 hints, stage-2 times out -> ok=False (NOT ok=True!), uncalibrated_count=80
+    failed = asyncio.run(
+        extract_smart_toc_for_target(
+            material_id=ingested.material_id,
+            force=True,
+            vision_client=Stage1OnlyVisionClient(),
+            offset_probe_fn=timeout_probe,
+        )
+    )
+    assert failed.ok is False
+    assert failed.outline_count == 0
+    assert failed.uncalibrated_count == 80
+    assert failed.calibration_required is True
+    assert failed.error_reason == "offset_calibration_timeout"
+    assert "80" in failed.message
+    assert stage1_calls["count"] >= 1
+    assert _material_uncalibrated_toc_count(ingested.material_id) == 80
+
+    # 2. Retry with force=True must reuse persisted smart_toc_hints (0 stage-1 TOC VLM calls!).
+    class ForbidStage1Client:
+        async def complete_messages(self, *args, **kwargs) -> str:
+            raise AssertionError("stage-1 VLM must not be called when reusing cached smart_toc_hints")
+
+    monkeypatch.setattr(smart_toc, "estimate_toc_max_page", lambda *_a, **_kw: 10)
+    recalibrated = asyncio.run(
+        extract_smart_toc_for_target(
+            material_id=ingested.material_id,
+            force=True,
+            vision_client=ForbidStage1Client(),
+            offset_probe_fn=lambda _p, _a, _c: 11,
+        )
+    )
+    assert recalibrated.ok is True
+    assert recalibrated.printed_page_offset == 10
+    assert recalibrated.outline_count == 80
+    assert recalibrated.calibration_required is False
+    assert recalibrated.outline_preview[0].start_page == 11
+
+    r_store = ReadingStore()
+    assert len(r_store.outline(ingested.material_id)) == 80
+    assert r_store.outline(ingested.material_id)[0].locator == 11
+
+    # 3. Reset back to uncalibrated hints and verify offline manual body_page_one_physical_page (0 VLM clients!).
+    failed_again = asyncio.run(
+        extract_smart_toc_for_target(
+            material_id=ingested.material_id,
+            force=True,
+            reextract_toc=True,
+            vision_client=Stage1OnlyVisionClient(),
+            offset_probe_fn=timeout_probe,
+        )
+    )
+    assert failed_again.ok is False
+    assert failed_again.uncalibrated_count == 80
+
+    # No vision client configured at all -> manual offset still succeeds instantaneously offline!
+    manual = asyncio.run(
+        extract_smart_toc_for_target(
+            material_id=ingested.material_id,
+            force=True,
+            body_page_one_physical_page=12,
+        )
+    )
+    assert manual.ok is True
+    assert manual.printed_page_offset == 11
+    assert manual.outline_count == 80
+    assert manual.outline_preview[0].start_page == 12
+    assert r_store.outline(ingested.material_id)[0].locator == 12
+    assert _material_uncalibrated_toc_count(ingested.material_id) == 0
+
+

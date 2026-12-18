@@ -3,6 +3,7 @@
 import {
   kbDocCount,
   knowledgeBaseRef,
+  resolveKbStatus,
   uploadPolicyForProvider,
   validateFiles,
   type KnowledgeBase,
@@ -589,6 +590,16 @@ export default function KnowledgePage() {
             { tone: "success" },
           );
           await refresh({ force: true, showSpinner: false });
+        } else if (res.calibration_required && (res.uncalibrated_count ?? 0) > 0) {
+          notify(
+            res.message ||
+              t("materialsLibrary.smartTocCalibrationRequired", {
+                count: res.uncalibrated_count,
+                defaultValue:
+                  "Extracted {{count}} TOC entries, but body page offset calibration is still needed in the reader.",
+              }),
+            { tone: "info" },
+          );
         } else if (res.vision_required) {
           notify(
             t("materialsLibrary.smartTocVisionRequired", {
@@ -630,6 +641,26 @@ export default function KnowledgePage() {
       }
     },
     [retry, setError],
+  );
+
+  const handleRepair = useCallback(
+    async (kbRef: string) => {
+      const target = kbs.find((item) => knowledgeBaseRef(item) === kbRef);
+      const isErrorState =
+        target !== undefined &&
+        (resolveKbStatus(target) === "error" ||
+          (target.progress ?? target.statistics?.progress)?.stage === "error");
+      if (isErrorState) {
+        await handleRetry(kbRef);
+        return;
+      }
+      try {
+        await handleReindex(kbRef);
+      } catch {
+        // handleReindex already records the top error banner state.
+      }
+    },
+    [handleReindex, handleRetry, kbs],
   );
 
   if (legacyEngineRedirect) {
@@ -679,7 +710,7 @@ export default function KnowledgePage() {
               onOpenReader={handleOpenReader}
               onExtractSmartToc={handleExtractSmartToc}
               onAskBook={handleAskBook}
-              onRepair={handleRetry}
+              onRepair={handleRepair}
               onDeleteKb={handleDelete}
             />
           ) : (
