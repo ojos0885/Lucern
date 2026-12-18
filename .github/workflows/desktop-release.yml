@@ -18,6 +18,10 @@ name: Desktop Release
 #   R2_ACCOUNT_ID                (optional) Cloudflare R2 S3 API credentials to
 #   R2_ACCESS_KEY_ID             mirror Windows release assets and latest.json
 #   R2_SECRET_ACCESS_KEY         to the lucern-releases bucket (releases.lucern.cc).
+#   MSSTORE_TENANT_ID            (optional) Microsoft Entra ID + Partner Center API
+#   MSSTORE_SELLER_ID            credentials to automatically upload the built
+#   MSSTORE_CLIENT_ID            *-Store.msix, sync Chinese CHANGELOG notes, and
+#   MSSTORE_CLIENT_SECRET        submit updates to Microsoft Store (9N7ZX955WHC1).
 #   APPLE_CERTIFICATE_P12, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
 #   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
 #                                Required for signed and notarized Mac tag builds.
@@ -49,6 +53,14 @@ on:
         description: Attach downloads to the existing release instead of only validating
         type: boolean
         default: false
+      publish_store:
+        description: Submit Windows Store MSIX to Microsoft Store when publishing (requires MSSTORE_* secrets)
+        type: boolean
+        default: true
+      store_commit:
+        description: Commit the Microsoft Store submission for certification immediately (false keeps a draft)
+        type: boolean
+        default: true
 
 env:
   RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
@@ -573,3 +585,68 @@ jobs:
             } else {
               core.info(`Verified all ${expected.length} desktop downloads for ${tag} (targets=${targets.join(',')}).`);
             }
+
+  publish-microsoft-store:
+    name: Publish MSIX to Microsoft Store
+    needs: [preflight, build]
+    if: >-
+      ((github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
+      || (github.event_name == 'workflow_dispatch' && inputs.publish && inputs.publish_store))
+      && contains(needs.preflight.outputs.targets, 'windows-x64')
+    environment: desktop-release
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      HAS_MSSTORE: ${{ secrets.MSSTORE_TENANT_ID != '' && secrets.MSSTORE_SELLER_ID != '' && secrets.MSSTORE_CLIENT_ID != '' && secrets.MSSTORE_CLIENT_SECRET != '' }}
+      STORE_COMMIT: ${{ github.event_name == 'workflow_dispatch' && !inputs.store_commit && 'false' || 'true' }}
+    steps:
+      - name: Notice when Microsoft Store credentials are not configured
+        if: env.HAS_MSSTORE != 'true'
+        shell: pwsh
+        run: |
+          Write-Host "::notice::Skipping automatic Microsoft Store submission. Configure MSSTORE_TENANT_ID, MSSTORE_SELLER_ID, MSSTORE_CLIENT_ID, and MSSTORE_CLIENT_SECRET in the desktop-release environment secrets to auto-publish future releases to Store ID 9N7ZX955WHC1."
+
+      - name: Checkout release metadata and publish helper
+        if: env.HAS_MSSTORE == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        if: env.HAS_MSSTORE == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download built Windows Store MSIX artifact
+        if: env.HAS_MSSTORE == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-store-msix-${{ github.ref_name }}
+          path: msix-artifact
+
+      - name: Setup Microsoft Store Developer CLI
+        if: env.HAS_MSSTORE == 'true'
+        uses: microsoft/microsoft-store-apppublisher@v1.4
+
+      - name: Upload MSIX, sync CHANGELOG notes, and submit to Microsoft Store
+        if: env.HAS_MSSTORE == 'true'
+        shell: pwsh
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: |
+          $msix = Get-ChildItem -Path "msix-artifact" -Filter "*-Store.msix" -Recurse | Select-Object -First 1
+          if (-not $msix) {
+            throw "Expected *-Store.msix inside msix-artifact directory."
+          }
+          node dt-src/apps/desktop/scripts/publish-microsoft-store.mjs `
+            --msix "$($msix.FullName)" `
+            --tag "$env:RELEASE_TAG" `
+            --changelog "CHANGELOG.md" `
+            --commit "$env:STORE_COMMIT"
