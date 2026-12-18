@@ -24,9 +24,12 @@ from typing import Any, Literal
 BlockType = Literal["heading", "paragraph", "formula", "table", "caption", "list", "code"]
 
 _MD_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
-_ZH_CHAPTER_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*[篇部章](?:\s*[:：、.\s-]*(.+))?$")
-_ZH_SECTION_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*节(?:\s*[:：、.\s-]*(.+))?$")
-_EN_CHAPTER_RE = re.compile(r"^(?:Chapter|Part)\s+[0-9IVXLC]+(?:\.[0-9]+)?(?:\s*[:：.\s-]+(.+))?$", re.IGNORECASE)
+_ZH_CHAPTER_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*[篇部章](?:(?:\s+|[:：、.\-—])\s*(.+))?$")
+_ZH_SECTION_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*节(?:(?:\s+|[:：、.\-—])\s*(.+))?$")
+_EN_CHAPTER_RE = re.compile(
+    r"^(?:Chapter|Part)\s+[0-9IVXLC]+(?:\.[0-9]+)?(?:(?P<sep>\s*[:：.\-—]\s*|\s+)(?P<title>.+))?$",
+    re.IGNORECASE,
+)
 _NUM_HEADING_RE = re.compile(r"^(?P<sec>§\s*)?(?P<num>[0-9]+(?:\.[0-9]+){1,3})\s+(?P<title>\S.{0,80})$")
 _UNIT_TOKEN_RE = re.compile(
     r"^(?:m/s\^?\d*|m·s|m|cm|mm|km|nm|μm|kg|g|mg|mol|L|mL|Pa|kPa|MPa|Hz|kHz|MHz|GHz|V|mV|A|mA|W|kW|J|kJ|N|K|s|ms|ns|min|h|hr|%|°C|°F|Ω|kΩ|eV|MeV)\b"
@@ -298,16 +301,46 @@ class DocumentAst:
                     summary=str(sraw.get("summary") or ""),
                 )
             )
+        raw_page_count = raw.get("page_count")
+        default_page_count = max((b.page_no for b in blocks), default=0)
+        resolved_page_count = _safe_int(raw_page_count, default_page_count)
         return cls(
             title=str(raw.get("title") or ""),
             toc_tree=toc_tree,
             sections=sections,
             blocks=blocks,
-            page_count=max(0, int(raw.get("page_count", 1))),
+            page_count=max(0, resolved_page_count if resolved_page_count is not None else default_page_count),
             subject_id=str(raw["subject_id"]) if raw.get("subject_id") else None,
             material_id=str(raw["material_id"]) if raw.get("material_id") else None,
             metadata=dict(raw.get("metadata") or {}),
         )
+
+
+def _safe_int(value: Any, default: int | None = None) -> int | None:
+    if value is None or isinstance(value, bool):
+        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else default
+    if isinstance(value, str):
+        cleaned = value.strip()
+        if not cleaned:
+            return default
+        try:
+            return int(cleaned)
+        except ValueError:
+            return default
+    return default
+
+
+def _safe_bbox(raw: Any) -> tuple[float, float, float, float] | None:
+    if not isinstance(raw, (list, tuple)) or len(raw) != 4:
+        return None
+    try:
+        return (float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3]))
+    except (TypeError, ValueError):
+        return None
 
 
 def _detect_heading(line: str) -> tuple[int, str] | None:
@@ -322,8 +355,12 @@ def _detect_heading(line: str) -> tuple[int, str] | None:
             return 1, stripped
         if _ZH_SECTION_RE.match(stripped):
             return 2, stripped
-        if _EN_CHAPTER_RE.match(stripped):
-            return 1, stripped
+        en_ch = _EN_CHAPTER_RE.match(stripped)
+        if en_ch:
+            sep = (en_ch.group("sep") or "").strip()
+            ch_title = (en_ch.group("title") or "").strip()
+            if not ch_title or sep or ch_title[0].isupper() or ch_title[0].isdigit() or ("\u4e00" <= ch_title[0] <= "\u9fff"):
+                return 1, stripped
         num = _NUM_HEADING_RE.match(stripped)
         if num:
             dots = num.group("num").count(".")
@@ -414,7 +451,27 @@ def _match_single_line_display_formula(stripped: str) -> str | None:
 
 def _has_closing_marker(lines: Sequence[str], start_idx: int, end_marker: str) -> bool:
     for j in range(start_idx, len(lines)):
-        if lines[j].strip().endswith(end_marker):
+        cur = lines[j].strip()
+        if not cur:
+            continue
+        if cur.startswith("```") or _detect_heading(cur) is not None:
+            return False
+        if _match_single_line_display_formula(cur) is not None:
+            return False
+        if cur.endswith(end_marker):
+            return True
+    return False
+
+
+def _has_closing_env(lines: Sequence[str], start_idx: int, env_name: str) -> bool:
+    close_token = f"\\end{{{env_name}}}"
+    for j in range(start_idx, len(lines)):
+        cur = lines[j].strip()
+        if not cur:
+            continue
+        if cur.startswith("```") or _detect_heading(cur) is not None:
+            return False
+        if close_token in cur:
             return True
     return False
 
@@ -675,16 +732,18 @@ class DocLayoutAstParser:
                     _append_block("formula", raw_f, page_no, latex=inner)
                     continue
 
-                if _BEGIN_ENV_RE.match(stripped):
+                env_match = _BEGIN_ENV_RE.match(stripped)
+                if env_match and (_END_ENV_RE.search(stripped) or _has_closing_env(lines, i + 1, env_match.group(1))):
                     _flush_para()
                     formula_lines = [stripped]
                     if not _END_ENV_RE.search(stripped):
+                        close_token = f"\\end{{{env_match.group(1)}}}"
                         i += 1
                         while i < n:
                             cur = lines[i].strip()
                             formula_lines.append(cur)
                             i += 1
-                            if _END_ENV_RE.search(cur):
+                            if close_token in cur or _END_ENV_RE.search(cur):
                                 break
                     else:
                         i += 1
@@ -771,7 +830,15 @@ class DocLayoutAstParser:
         metadata: Mapping[str, Any] | None = None,
     ) -> DocumentAst:
         """Parse Markdown text with optional ``<!-- page: N -->`` or form-feed ``\\f`` page breaks."""
-        raw = str(markdown or "")
+        raw = str(markdown or "").replace("\r\n", "\n").replace("\r", "\n")
+        if not raw.strip():
+            return self.parse_pages(
+                [],
+                title=title,
+                subject_id=subject_id,
+                material_id=material_id,
+                metadata=metadata,
+            )
         if "\f" in raw:
             pages = [(idx, chunk) for idx, chunk in enumerate(raw.split("\f"), start=1)]
             return self.parse_pages(
@@ -785,7 +852,7 @@ class DocLayoutAstParser:
         pages_acc: list[tuple[int, list[str]]] = []
         current_page = 1
         current_lines: list[str] = []
-        for line in raw.replace("\r\n", "\n").split("\n"):
+        for line in raw.split("\n"):
             m = _PAGE_MARKER_RE.match(line.strip())
             if m:
                 if current_lines or pages_acc:
@@ -840,27 +907,31 @@ class DocLayoutAstParser:
             return sec
 
         for item in blocks:
+            if not isinstance(item, Mapping):
+                continue
             raw_type = str(item.get("type") or item.get("block_type") or "text").lower()
-            page_no = (
-                max(1, int(item["page_no"]))
-                if item.get("page_no") is not None
-                else max(1, (int(item["page_idx"]) if item.get("page_idx") is not None else 0) + 1)
-            )
-            max_page = max(max_page, page_no)
-            text = str(item.get("text") or item.get("content") or item.get("table_body") or "").strip()
-            bbox_raw = item.get("bbox")
-            bbox = (
-                (float(bbox_raw[0]), float(bbox_raw[1]), float(bbox_raw[2]), float(bbox_raw[3]))
-                if isinstance(bbox_raw, (list, tuple)) and len(bbox_raw) == 4
-                else None
-            )
+            parsed_page_no = _safe_int(item.get("page_no"))
+            if parsed_page_no is not None:
+                page_no = max(1, parsed_page_no)
+            else:
+                parsed_page_idx = _safe_int(item.get("page_idx"), 0)
+                page_no = max(1, (parsed_page_idx if parsed_page_idx is not None else 0) + 1)
+            raw_text = item.get("text")
+            if raw_text is None or str(raw_text).strip() == "":
+                raw_text = item.get("content")
+            if raw_text is None or str(raw_text).strip() == "":
+                raw_text = item.get("table_body")
+            text = str(raw_text or "").strip()
+            bbox = _safe_bbox(item.get("bbox"))
 
-            text_level = item.get("text_level") or item.get("level")
+            raw_level = item.get("text_level") if item.get("text_level") is not None else item.get("level")
+            parsed_level = _safe_int(raw_level)
             is_heading = raw_type in {"title", "heading", "section_header"} or (
-                raw_type == "text" and text_level is not None
+                raw_type == "text" and parsed_level is not None and parsed_level >= 1
             )
             if is_heading and text:
-                level = max(1, min(6, int(text_level or 1)))
+                max_page = max(max_page, page_no)
+                level = max(1, min(6, parsed_level if parsed_level is not None and parsed_level >= 1 else 1))
                 while toc_stack and toc_stack[-1].level >= level:
                     toc_stack.pop()
                 sec_counter += 1
@@ -907,13 +978,17 @@ class DocLayoutAstParser:
                 continue
 
             if not text:
-                # Extract caption arrays if present on image/table dicts
-                caps = item.get("image_caption") or item.get("table_caption") or []
-                if isinstance(caps, list) and caps:
+                # Extract caption arrays or strings if present on image/table dicts
+                caps = item.get("image_caption") or item.get("table_caption")
+                if isinstance(caps, str) and caps.strip():
+                    text = caps.strip()
+                    raw_type = "table_caption" if item.get("table_caption") else "image_caption"
+                elif isinstance(caps, (list, tuple)) and caps:
                     text = " ".join(str(c) for c in caps if c).strip()
                     raw_type = "table_caption" if item.get("table_caption") else "image_caption"
             if not text:
                 continue
+            max_page = max(max_page, page_no)
 
             block_type: BlockType
             latex: str | None = None

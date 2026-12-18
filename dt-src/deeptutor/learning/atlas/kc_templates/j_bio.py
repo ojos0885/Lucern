@@ -1,6 +1,6 @@
 """Junior-high Biology (`j_bio`) deterministic parameterized KC templates.
 
-Covers all 14 placement anchors and core sub-KCs across cells/microscopy,
+Covers all 16 placement anchors and core sub-KCs across cells/microscopy,
 plant photosynthesis & respiration, human physiology/regulation, genetics,
 and ecosystems (strictly junior-high curriculum scope).
 """

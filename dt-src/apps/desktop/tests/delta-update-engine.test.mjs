@@ -435,6 +435,53 @@ test('security hardening: case-insensitive runtime protection, nested canonical 
         }),
       err => err.code === 'runtime_protection_violation',
     );
+
+    // 6. Child filenames starting with ".." inside currentRuntimeDir must NOT bypass runtime protection
+    await assert.rejects(
+      () =>
+        applyDeltaUpdateWithFallback({
+          manifest,
+          baseFilePath: baseFile,
+          currentRuntimeDir: rtDir,
+          targetFilePath: path.join(rtDir, '..evil.bundle'),
+          patchProvider: async () => patch.compressed,
+          fullPackageProvider: async () => target,
+        }),
+      err => err.code === 'runtime_protection_violation',
+    );
+    await assert.rejects(
+      () =>
+        applyDeltaUpdateWithFallback({
+          manifest,
+          baseFilePath: baseFile,
+          currentRuntimeDir: rtDir,
+          stageDir: path.join(rtDir, '..stage'),
+          targetFilePath: path.join(tempRoot, 'next', 'core.bundle'),
+          patchProvider: async () => patch.compressed,
+          fullPackageProvider: async () => target,
+        }),
+      err => err.code === 'runtime_protection_violation',
+    );
+
+    // 7. Invalid insert data, fractional chunkSize, and malformed publicKey fail with typed DeltaUpdateError
+    assert.throws(
+      () => applyDeltaPatch(base, [{ op: 'insert', data: 12345 }]),
+      err => err.name === 'DeltaUpdateError' && err.code === 'patch_corrupt',
+    );
+    assert.throws(
+      () =>
+        createDeltaManifest({
+          baseVersion: '1.3.5',
+          targetVersion: '1.4.0',
+          patchResult: patch,
+          chunkSize: 0.4,
+        }),
+      err => err.name === 'DeltaUpdateError' && err.code === 'manifest_invalid',
+    );
+    assert.throws(
+      () => verifyDeltaManifestSignature(reordered, 'not-a-valid-pem-key'),
+      err => err.name === 'DeltaUpdateError' && err.code === 'signature_invalid',
+    );
   } finally {
     await rm(tempRoot, { recursive: true, force: true });
   }

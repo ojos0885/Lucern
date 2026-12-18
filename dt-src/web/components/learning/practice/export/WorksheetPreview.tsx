@@ -59,8 +59,11 @@ function scratchpadMmForType(qType: string): number {
 
 function estimateBlankQuestionHeightMm(item: PracticeExportRow): number {
   const text = String(item.question || "");
-  const explicitLines = text.split(/\r?\n/).length;
-  const wrappedLines = Math.max(explicitLines, Math.ceil(text.length / 44));
+  const paragraphs = text.split(/\r?\n/);
+  const wrappedLines = paragraphs.reduce(
+    (sum, line) => sum + Math.max(1, Math.ceil(line.length / 44)),
+    0,
+  );
   const stemMm = Math.max(12, wrappedLines * 5.6);
   const choiceEntries = filterChoiceOptionEntries(
     item.options as Record<string, unknown> | undefined,
@@ -501,7 +504,7 @@ export function WorksheetPreview({
 
           {/* Section 1: Blank Redo Exam */}
           {showA4Guides ? (
-            <div data-testid="worksheet-a4-sheets-container" className="space-y-2">
+            <div data-testid="worksheet-a4-sheets-container" className="space-y-2 print:space-y-6">
               {plan.blankPages.map((page, pageIdx) => (
                 <div key={`blank-page-${page.pageNumber}`}>
                   {pageIdx > 0 ? renderPageBreakLine(page.pageNumber) : null}
@@ -538,7 +541,7 @@ export function WorksheetPreview({
               })}
             </h4>
             {showA4Guides ? (
-              <div className="space-y-2">
+              <div className="space-y-2 print:space-y-4">
                 {plan.answerPages.map((page, pageIdx) => (
                   <div key={`ans-page-${page.pageNumber}`}>
                     {pageIdx > 0 ? renderPageBreakLine(page.pageNumber) : null}

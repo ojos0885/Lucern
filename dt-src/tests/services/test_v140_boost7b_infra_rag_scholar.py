@@ -12,6 +12,7 @@ Covers:
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 import random
@@ -185,6 +186,20 @@ def test_rolling_time_machine_pre_restore_emergency_snapshot_and_corrupt_recover
     assert Path(f"{recovery.pre_restore_snapshot.path}-wal").is_file()
     assert _read_note_count(db_path) == 5
 
+    # Regression: restoring oldest emergency snapshot while live DB is corrupt and emergency vault is full
+    # MUST protect the target emergency snapshot from forensic-backup pruning (never overwrite with empty DB).
+    tm_small = RollingTimeMachine(db_path, tmp_path / "vault_small", max_snapshots=7, max_emergency_snapshots=2)
+    _seed_learning_db(db_path, 7)
+    emerg_oldest = tm_small.create_snapshot(trigger="pre-restore", note="oldest-emergency-7")
+    _seed_learning_db(db_path, 9)
+    tm_small.create_snapshot(trigger="pre-restore", note="newer-emergency-9")
+    db_path.write_bytes(b"TOTALLY_CORRUPTED_LIVE_DB_BYTES")
+    emerg_recovery = tm_small.restore_snapshot(emerg_oldest.snapshot_id)
+    assert emerg_recovery.ok is True
+    assert emerg_recovery.recovered_from_corrupt_live_db is True
+    assert emerg_recovery.record_counts["notes"] == 7
+    assert _read_note_count(db_path) == 7
+
 
 def test_rolling_time_machine_bounded_lock_timeout_no_deadlock(tmp_path: Path) -> None:
     db_path = tmp_path / "locked.sqlite3"
@@ -208,6 +223,35 @@ def test_rolling_time_machine_bounded_lock_timeout_no_deadlock(tmp_path: Path) -
     finally:
         locker.rollback()
         locker.close()
+
+    # Regression: DELETE-mode DB with BEGIN EXCLUSIVE lock must fail fast within lock_timeout
+    # and MUST NOT misclassify a healthy locked DB as corrupt or create a bogus forensic backup!
+    del_db = tmp_path / "locked_delete.sqlite3"
+    del_vault = tmp_path / "vault_delete"
+    c = sqlite3.connect(str(del_db))
+    try:
+        c.execute("PRAGMA journal_mode=DELETE")
+        c.execute("CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
+        c.execute("INSERT INTO notes (id, body) VALUES (1, 'healthy')")
+        c.commit()
+    finally:
+        c.close()
+
+    tm_del = RollingTimeMachine(del_db, del_vault, lock_timeout=0.25)
+    del_snap = tm_del.create_snapshot(trigger="manual")
+    del_locker = sqlite3.connect(str(del_db))
+    try:
+        del_locker.execute("BEGIN EXCLUSIVE")
+        del_locker.execute("INSERT INTO notes (id, body) VALUES (2, 'in-flight')")
+        t0 = time.monotonic()
+        with pytest.raises(TimeMachineError, match="timed out"):
+            tm_del.restore_snapshot(del_snap.snapshot_id, lock_timeout=0.25)
+        assert (time.monotonic() - t0) < 2.0
+        assert tm_del.list_emergency_snapshots() == []
+    finally:
+        del_locker.rollback()
+        del_locker.close()
+    assert _read_note_count(del_db) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -335,6 +379,44 @@ def test_doc_layout_ast_adversarial_markdown_edge_cases() -> None:
     assert null_page_idx_ast.page_count == 1
     assert null_page_idx_ast.blocks[0].page_no == 1
 
+    # Malformed numeric fields, level=0 body text, trailing blank items, and string captions
+    malformed_ast = parse_content_blocks_to_ast(
+        [
+            {"type": "text", "text": "Empty page idx", "page_idx": ""},
+            {"type": "text", "text": "Bad page no", "page_no": "abc", "bbox": [None, 0, 1, 2]},
+            {"type": "text", "level": 0, "text": "Normal level-zero body paragraph", "page_idx": 0},
+            {"type": "image", "image_caption": "Fig 2: String caption", "page_idx": 0},
+            {"type": "text", "text": "   ", "page_idx": 99},
+        ]
+    )
+    assert malformed_ast.page_count == 1
+    assert malformed_ast.blocks[2].block_type == "paragraph"
+    assert malformed_ast.blocks[3].block_type == "caption"
+    assert DocumentAst.from_dict({"title": "NoPageCount", "blocks": [], "toc_tree": [], "sections": []}).page_count == 0
+
+    # Empty markdown & CR-only line endings with page markers
+    assert parse_markdown_to_ast("").page_count == 0
+    assert parse_markdown_to_ast("   \n\n  ").page_count == 0
+    cr_ast = parse_markdown_to_ast("<!-- page: 1 -->\r# Ch1\r<!-- page: 4 -->\rBody")
+    assert cr_ast.page_count == 4
+
+    # Unclosed multi-line $$ / \begin{equation} must NOT swallow subsequent headings;
+    # Chinese/English prose starting with 第N章/Chapter N must NOT shatter the TOC tree.
+    prose_and_unclosed = (
+        "$$x + y = z\n\n"
+        "# Chapter 2 Real Heading\n\n"
+        "$$a = b$$\n\n"
+        "\\begin{equation}\nE = hf\n\n"
+        "# Chapter 3 After Unclosed Env\n\n"
+        "第1章通用解析内容与细胞背景\n\n"
+        "Chapter 3 discusses photosynthesis in detail\n"
+    )
+    pu_ast = parse_pages_to_ast([(1, prose_and_unclosed)], title="Unclosed Guard")
+    assert [n.title for n in pu_ast.toc_tree] == [
+        "Chapter 2 Real Heading",
+        "Chapter 3 After Unclosed Env",
+    ]
+
 
 # ---------------------------------------------------------------------------
 # 3. Two-Stage TOC-Tree Retriever + Single-Subject Professor Hard Isolation
@@ -453,6 +535,22 @@ def test_toc_tree_retriever_long_textbook_pruning_and_zero_cross_subject_leakage
     deep_res = retriever.retrieve("Sylvester matrix equation", subject_scope="u_linalg", top_k_sections=1, top_k_passages=3)
     assert any("Sylvester" in hit.text for hit in deep_res.hits)
     assert all(hit.subject_id == "u_linalg" for hit in deep_res.hits)
+
+    # Ubiquitous unmatched token in query must NOT collapse Stage-1 TOC pruning on 320-page book
+    ubiquitous_res = retriever.retrieve("光合作用 拓展阅读", subject_scope="j_bio", top_k_sections=1, top_k_passages=5)
+    assert ubiquitous_res.stats.pruned_block_ratio >= 0.80
+    assert all(hit.subject_id == "j_bio" for hit in ubiquitous_res.hits)
+
+    # remove_material with blank subject_id MUST fail closed (delete 0 docs across subjects)
+    retriever.register_document(
+        parse_pages_to_ast([(1, "# H\nPhysics doc")], title="P", subject_id="h_phys", material_id="shared_mat")
+    )
+    retriever.register_document(
+        parse_pages_to_ast([(1, "# H\nBio doc")], title="B", subject_id="j_bio", material_id="shared_mat")
+    )
+    assert retriever.remove_material("shared_mat", subject_id="   ") == 0
+    assert retriever.remove_material("shared_mat", subject_id="h_phys") == 1
+    assert retriever.remove_material("shared_mat", subject_id="j_bio") == 1
 
 
 # ---------------------------------------------------------------------------
@@ -635,6 +733,85 @@ async def test_scholar_importer_extracts_metadata_and_blocks_ssrf_redirects() ->
     with pytest.raises(ScholarUnsupportedUrlError):
         await importer.resolve("https://example.com/not-a-paper")
 
+    # Regression: percent-encoded null byte & traversal in DOI URLs rejected
+    with pytest.raises(ScholarSSRFBlockedError):
+        normalize_scholar_input("https://doi.org/10.1000/foo%00bar", resolve_dns=False)
+    with pytest.raises(ScholarUnsupportedUrlError):
+        normalize_scholar_input("https://doi.org/10.1000/%2e%2e/secret", resolve_dns=False)
+
+    # Regression: gzip-compressed upstream responses (Content-Encoding: gzip) decode cleanly without double-gunzip error,
+    # redirect without Location maps to upstream_http_error, overflow cdate & protocol-relative pdf/bad PMC are sanitized.
+    def _gzip_and_edge_handler(request: httpx.Request) -> httpx.Response:
+        u = str(request.url)
+        if "api.crossref.org/works/" in u:
+            if "NOLOC" in u:
+                return httpx.Response(302)
+            payload = json.dumps(
+                {
+                    "message": {
+                        "title": ["Gzipped Crossref Paper"],
+                        "author": [{"given": "Ada", "family": "Lovelace"}],
+                        "published-print": {"date-parts": [[2025, 1, 1]]},
+                    }
+                }
+            ).encode("utf-8")
+            return httpx.Response(
+                200,
+                content=gzip.compress(payload),
+                headers={"content-encoding": "gzip", "content-type": "application/json"},
+            )
+        if "api2.openreview.net/notes" in u:
+            payload = json.dumps(
+                {
+                    "notes": [
+                        {
+                            "cdate": 1e20,
+                            "content": {
+                                "title": {"value": "Extreme Timestamp Paper"},
+                                "venue": {"value": "ICLR 2025"},
+                                "pdf": {"value": "//169.254.169.254/latest"},
+                            },
+                        }
+                    ]
+                }
+            ).encode("utf-8")
+            return httpx.Response(
+                200,
+                content=gzip.compress(payload),
+                headers={"content-encoding": "gzip", "content-type": "application/json"},
+            )
+        if "esummary.fcgi" in u:
+            return httpx.Response(
+                200,
+                json={
+                    "result": {
+                        "31452104": {
+                            "title": "Bad PMC Test.",
+                            "articleids": [{"idtype": "pmc", "value": "../evil"}],
+                        }
+                    }
+                },
+            )
+        if "efetch.fcgi" in u:
+            return httpx.Response(404)
+        return httpx.Response(404)
+
+    gz_imp = ScholarUrlImporter(transport=httpx.MockTransport(_gzip_and_edge_handler), resolve_dns=False)
+    _, gz_meta = await gz_imp.resolve("10.1038/gzip-paper")
+    assert gz_meta.title == "Gzipped Crossref Paper"
+    assert gz_meta.year == 2025
+
+    with pytest.raises(ScholarImportError) as exc_noloc:
+        await gz_imp.resolve("10.1000/NOLOC")
+    assert exc_noloc.value.code == "upstream_http_error"
+
+    _, or_edge = await gz_imp.resolve("https://openreview.net/forum?id=EdgeCase123")
+    assert or_edge.year == 2025
+    assert or_edge.pdf_url == "https://openreview.net/pdf?id=EdgeCase123"
+
+    _, pm_edge = await gz_imp.resolve("PMID:31452104")
+    assert pm_edge.pdf_url is None
+
 
 @pytest.mark.asyncio
 async def test_scholar_openreview_v1_fallback_dns_rebind_pdf_and_malformed_upstream() -> None:
@@ -796,6 +973,13 @@ def test_curriculum_standards_radar_scans_all_subjects_and_detects_synthetic_def
     assert "u_discrete" in health["subjects"]
     assert "h_phys" in health["subjects"]
     assert health["has_cycles"] is False
+
+    # Regression: single-subject filtered audit must resolve cross-subject bridges against all subjects on disk
+    single_hphys = run_edugraph_health_check(include_subjects=["h_phys"])
+    assert single_hphys.subjects_scanned == ("h_phys",)
+    assert single_hphys.total_kcs == health["subjects"]["h_phys"]["kc_count"]
+    assert single_hphys.total_broken_cross_prereqs == 0
+    assert single_hphys.subjects["h_phys"].broken_cross_prereqs == ()
 
     # Both new subjects achieve 100% standard_items coverage, 0 cycles, 0 broken prereqs, 0 empty anchors
     for sid in ("j_bio", "u_discrete"):

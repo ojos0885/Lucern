@@ -369,6 +369,8 @@ class TocTreeRetriever:
         return doc_key
 
     def remove_material(self, material_id: str, *, subject_id: str | None = None) -> int:
+        if _is_blank_scope(subject_id):
+            return 0
         norm_subj = _norm_scope(subject_id)
         to_delete = [
             key
@@ -577,9 +579,10 @@ class TocTreeRetriever:
         content_candidates = [b for b in candidate_blocks if b.block.block_type != "heading"]
         pool = content_candidates if content_candidates else candidate_blocks
 
-        # Rare-term recall guard: if Stage-1 subtrees have 0 occurrences of one or more query tokens
-        # that DO exist elsewhere strictly inside `scoped_docs`, include only those matching scoped
-        # blocks (still 100% inside subject_scope/material_ids) so deep-body terms aren't missed.
+        # Rare-term recall guard: if Stage-1 subtrees have 0 occurrences of genuinely rare
+        # query tokens that DO exist elsewhere strictly inside `scoped_docs`, include only a
+        # bounded set of matching scoped blocks (still 100% inside subject_scope/material_ids)
+        # so deep-body terms aren't missed without letting ubiquitous words collapse TOC pruning.
         if not used_fallback and q_tokens and pool:
             unique_q = list(dict.fromkeys(q_tokens))
             routed_vocab: set[str] = set()
@@ -588,19 +591,43 @@ class TocTreeRetriever:
             missing_tokens = [tok for tok in unique_q if tok not in routed_vocab]
             if missing_tokens:
                 seen_keys = {(b.doc_key, b.block.block_id) for b in pool}
-                rescue_blocks: list[_IndexedBlock] = []
+                scoped_content_total = sum(
+                    1
+                    for doc in scoped_docs
+                    for b in doc.all_blocks
+                    if b.block.block_type != "heading"
+                )
+                rare_df_cap = max(8, int(scoped_content_total * 0.10))
+                missing_df: Counter[str] = Counter()
                 for doc in scoped_docs:
                     for iblk in doc.all_blocks:
                         if iblk.block.block_type == "heading":
                             continue
-                        if (iblk.doc_key, iblk.block.block_id) in seen_keys:
-                            continue
-                        if any(tok in iblk.tokens for tok in missing_tokens):
-                            rescue_blocks.append(iblk)
-                if rescue_blocks:
-                    used_fallback = True
-                    pool = [*pool, *rescue_blocks]
-                    candidate_blocks = [*candidate_blocks, *rescue_blocks]
+                        for tok in missing_tokens:
+                            if tok in iblk.tokens:
+                                missing_df[tok] += 1
+                rare_missing = [tok for tok in missing_tokens if 0 < missing_df[tok] <= rare_df_cap]
+                if rare_missing:
+                    rescue_scored: list[tuple[int, int, _IndexedBlock]] = []
+                    for doc in scoped_docs:
+                        for iblk in doc.all_blocks:
+                            if iblk.block.block_type == "heading":
+                                continue
+                            if (iblk.doc_key, iblk.block.block_id) in seen_keys:
+                                continue
+                            m_hits = sum(1 for tok in rare_missing if tok in iblk.tokens)
+                            if m_hits > 0:
+                                q_hits = sum(1 for tok in unique_q if tok in iblk.tokens)
+                                rescue_scored.append((m_hits, q_hits, iblk))
+                    if rescue_scored:
+                        rescue_scored.sort(
+                            key=lambda t: (-t[0], -t[1], t[2].block.page_no, t[2].block.block_id)
+                        )
+                        rescue_limit = max(max(1, top_k_passages) * 4, 16)
+                        rescue_blocks = [t[2] for t in rescue_scored[:rescue_limit]]
+                        used_fallback = True
+                        pool = [*pool, *rescue_blocks]
+                        candidate_blocks = [*candidate_blocks, *rescue_blocks]
 
         # Map routed TOC boost by (doc_key, section_id)
         section_route_boost: dict[tuple[str, str], float] = {}

@@ -16,6 +16,7 @@ Security contract:
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 import html
 import ipaddress
@@ -47,10 +48,11 @@ _ARXIV_LEGACY_ID_RE = re.compile(
 )
 _ARXIV_PREFIX_RE = re.compile(r"^arxiv\s*:\s*(\S+)$", re.IGNORECASE)
 _OPENREVIEW_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
-_DOI_RE = re.compile(r"^(10\.[0-9]{4,9}/[^\s<>\"'{}|\\^`]+)$")
+_DOI_RE = re.compile(r"^(10\.[0-9]{4,9}/[^\s\x00-\x1f\x7f<>\"'{}|\\^`?#]+)$")
 _DOI_PREFIX_RE = re.compile(r"^doi\s*:\s*(\S+)$", re.IGNORECASE)
 _PMID_RE = re.compile(r"^([0-9]{4,10})$")
 _PMID_PREFIX_RE = re.compile(r"^pmid\s*:\s*([0-9]{4,10})$", re.IGNORECASE)
+_PMC_ID_RE = re.compile(r"^PMC[0-9]+$", re.IGNORECASE)
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://")
 _UNSAFE_SCHEME_PREFIX_RE = re.compile(r"^(?:file|ftp|ftps|gopher|javascript|data|dict|ldap|sftp|ssh|ws|wss):", re.IGNORECASE)
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
@@ -163,6 +165,15 @@ _INTERNAL_DTD_RE = re.compile(r"<!DOCTYPE\b[^>]*\[", re.IGNORECASE | re.DOTALL)
 _EXTERNAL_DOCTYPE_RE = re.compile(r"<!DOCTYPE\b[^>\[]*>", re.IGNORECASE | re.DOTALL)
 
 
+def _is_valid_doi(candidate: str) -> bool:
+    if not _DOI_RE.fullmatch(candidate):
+        return False
+    segments = candidate.split("/")
+    return not any(seg in {".", ".."} for seg in segments)
+
+
+def _has_control_chars(value: str) -> bool:
+    return any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
 def _strip_trailing_doi_punctuation(doi: str) -> str:
     cleaned = doi.strip()
     while cleaned and cleaned[-1] in ".,;":
@@ -324,7 +335,7 @@ def normalize_scholar_input(
     text = str(raw_input or "").strip()
     if not text:
         raise ScholarUnsupportedUrlError("Scholar URL or identifier is required.")
-    if any(ch in text for ch in ("\r", "\n", "\x00")):
+    if _has_control_chars(text):
         raise ScholarSSRFBlockedError("Control characters are not allowed in Scholar URL.")
 
     # 1. Explicit URL or scheme/host SSRF probe -> validate FIRST via net_guard!
@@ -369,8 +380,11 @@ def normalize_scholar_input(
             raise ScholarUnsupportedUrlError("OpenReview URL must specify a valid ?id= parameter on /forum or /pdf.")
 
         if host in _DOI_HOSTS:
-            candidate_doi = _strip_trailing_doi_punctuation(unquote(path).lstrip("/").strip())
-            if _DOI_RE.fullmatch(candidate_doi):
+            decoded_path = unquote(path)
+            if _has_control_chars(decoded_path):
+                raise ScholarSSRFBlockedError("Control characters are not allowed in Scholar URL.")
+            candidate_doi = _strip_trailing_doi_punctuation(decoded_path.lstrip("/").strip())
+            if _is_valid_doi(candidate_doi):
                 return _build_doi_ref(candidate_doi, text)
             raise ScholarUnsupportedUrlError(f"Unrecognized DOI path: {candidate_doi!r}")
 
@@ -397,10 +411,10 @@ def normalize_scholar_input(
     m_doi_pref = _DOI_PREFIX_RE.fullmatch(text)
     if m_doi_pref:
         cand_doi = _strip_trailing_doi_punctuation(m_doi_pref.group(1))
-        if _DOI_RE.fullmatch(cand_doi):
+        if _is_valid_doi(cand_doi):
             return _build_doi_ref(cand_doi, text)
     cand_bare_doi = _strip_trailing_doi_punctuation(text)
-    if _DOI_RE.fullmatch(cand_bare_doi):
+    if _is_valid_doi(cand_bare_doi):
         return _build_doi_ref(cand_bare_doi, text)
 
     m_pmid_pref = _PMID_PREFIX_RE.fullmatch(text)
@@ -514,18 +528,21 @@ def _parse_openreview_json(
     venue = _clean_text(str(_openreview_field(content, "venue") or _openreview_field(content, "venueid") or "OpenReview"))
     year: int | None = None
     cdate = note.get("pdate") or note.get("cdate") or note.get("tcdate")
-    if isinstance(cdate, (int, float)) and cdate > 1_000_000_000:
+    if isinstance(cdate, (int, float)) and not isinstance(cdate, bool) and cdate > 1_000_000_000:
         from datetime import datetime, timezone
 
         ts = cdate / 1000.0 if cdate > 10_000_000_000 else float(cdate)
-        year = datetime.fromtimestamp(ts, tz=timezone.utc).year
-    elif m_yr := re.search(r"\b(19[89]\d|20[0-3]\d)\b", venue):
+        try:
+            year = datetime.fromtimestamp(ts, tz=timezone.utc).year
+        except (OverflowError, OSError, ValueError):
+            year = None
+    if year is None and (m_yr := re.search(r"\b(19[89]\d|20[0-3]\d)\b", venue)):
         year = int(m_yr.group(1))
 
     pdf_field = _openreview_field(content, "pdf")
-    if isinstance(pdf_field, str) and pdf_field.startswith("/"):
+    if isinstance(pdf_field, str) and pdf_field.startswith("/") and not pdf_field.startswith("//"):
         pdf_candidate = f"https://openreview.net{pdf_field}"
-    elif isinstance(pdf_field, str) and pdf_field.startswith("http"):
+    elif isinstance(pdf_field, str) and pdf_field.startswith(("http://", "https://")):
         pdf_candidate = pdf_field
     else:
         pdf_candidate = ref.pdf_url
@@ -628,8 +645,8 @@ def _parse_pubmed_json(
         val = str(aid.get("value") or "").strip()
         if idtype == "doi" and val:
             doi_val = val
-        elif idtype == "pmc" and val:
-            pmc_id = val
+        elif idtype == "pmc" and val and _PMC_ID_RE.fullmatch(val):
+            pmc_id = val.upper()
     pdf_url = (
         _safe_optional_pdf_url(f"https://pmc.ncbi.nlm.nih.gov/articles/{pmc_id}/pdf/", resolve_dns=resolve_dns)
         if pmc_id
@@ -668,13 +685,24 @@ class ScholarUrlImporter:
     def resolve_dns(self) -> bool:
         return self._resolve_dns
 
-    async def _safe_get(self, url: str, *, accept: str = "application/json, application/xml, text/xml") -> httpx.Response:
-        current_url = _enforce_ssrf_url(
+    async def _enforce_url_async(self, url: str, *, context: str) -> str:
+        if self._resolve_dns:
+            return await asyncio.to_thread(
+                _enforce_ssrf_url,
+                url,
+                resolve_dns=True,
+                fail_closed_dns=True,
+                context=context,
+            )
+        return _enforce_ssrf_url(
             url,
-            resolve_dns=self._resolve_dns,
-            fail_closed_dns=self._resolve_dns,
-            context="Scholar metadata fetch",
+            resolve_dns=False,
+            fail_closed_dns=False,
+            context=context,
         )
+
+    async def _safe_get(self, url: str, *, accept: str = "application/json, application/xml, text/xml") -> httpx.Response:
+        current_url = await self._enforce_url_async(url, context="Scholar metadata fetch")
         headers = {
             "User-Agent": "Lucern-ScholarImporter/1.4 (+https://lucern.cc)",
             "Accept": accept,
@@ -686,12 +714,13 @@ class ScholarUrlImporter:
                         if resp.status_code in {301, 302, 303, 307, 308}:
                             location = resp.headers.get("location")
                             if not location:
-                                break
+                                raise ScholarImportError(
+                                    f"Upstream metadata server returned HTTP {resp.status_code} without Location header",
+                                    code="upstream_http_error",
+                                )
                             next_url = urljoin(current_url, location)
-                            current_url = _enforce_ssrf_url(
+                            current_url = await self._enforce_url_async(
                                 next_url,
-                                resolve_dns=self._resolve_dns,
-                                fail_closed_dns=self._resolve_dns,
                                 context="Scholar redirect target",
                             )
                             continue
@@ -717,9 +746,18 @@ class ScholarUrlImporter:
                                 )
                             chunks.append(chunk)
 
+                        # aiter_bytes() already decodes Content-Encoding (gzip/deflate/br), so strip
+                        # hop/encoding headers before materializing to avoid double-decompression crashes.
+                        materialized_headers = httpx.Headers(
+                            [
+                                (k, v)
+                                for k, v in resp.headers.multi_items()
+                                if k.lower() not in {"content-encoding", "content-length", "transfer-encoding"}
+                            ]
+                        )
                         return httpx.Response(
                             status_code=resp.status_code,
-                            headers=resp.headers,
+                            headers=materialized_headers,
                             content=b"".join(chunks),
                             request=resp.request,
                         )
@@ -737,19 +775,28 @@ class ScholarUrlImporter:
         fetch_metadata: bool = True,
     ) -> tuple[NormalizedScholarRef, ScholarPaperMetadata]:
         """Validate, normalize, and optionally fetch structured metadata for a scholarly link."""
-        ref = normalize_scholar_input(
-            raw_url,
-            resolve_dns=self._resolve_dns,
-            fail_closed_dns=self._resolve_dns,
-        )
+        if self._resolve_dns:
+            ref = await asyncio.to_thread(
+                normalize_scholar_input,
+                raw_url,
+                resolve_dns=True,
+                fail_closed_dns=True,
+            )
+        else:
+            ref = normalize_scholar_input(raw_url, resolve_dns=False, fail_closed_dns=False)
 
         if not fetch_metadata:
+            safe_pdf = (
+                await asyncio.to_thread(_safe_optional_pdf_url, ref.pdf_url, resolve_dns=True)
+                if self._resolve_dns
+                else _safe_optional_pdf_url(ref.pdf_url, resolve_dns=False)
+            )
             stub = ScholarPaperMetadata(
                 provider=ref.provider,
                 identifier=ref.identifier,
                 canonical_url=ref.canonical_url,
                 title=f"{ref.provider.upper()}:{ref.identifier}",
-                pdf_url=_safe_optional_pdf_url(ref.pdf_url, resolve_dns=self._resolve_dns),
+                pdf_url=safe_pdf,
                 doi=ref.identifier if ref.provider == "doi" else None,
                 source_url=ref.raw_input,
             )
@@ -757,35 +804,46 @@ class ScholarUrlImporter:
 
         if ref.provider == "arxiv":
             resp = await self._safe_get(ref.metadata_url, accept="application/atom+xml, application/xml")
-            return ref, _parse_arxiv_atom(resp.text, ref, resolve_dns=self._resolve_dns)
+            meta = (
+                await asyncio.to_thread(_parse_arxiv_atom, resp.text, ref, resolve_dns=True)
+                if self._resolve_dns
+                else _parse_arxiv_atom(resp.text, ref, resolve_dns=False)
+            )
+            return ref, meta
 
         if ref.provider == "openreview":
             # Try OpenReview API v2 first, then fall back to API v1 for legacy venues (e.g. ICLR 2017-2023).
             v1_url = f"https://api.openreview.net/notes?id={quote(ref.identifier, safe='')}"
             try:
                 resp = await self._safe_get(ref.metadata_url, accept="application/json")
-                return ref, _parse_openreview_json(
-                    _parse_json_object(resp, provider="openreview"),
-                    ref,
-                    resolve_dns=self._resolve_dns,
+                payload = _parse_json_object(resp, provider="openreview")
+                meta = (
+                    await asyncio.to_thread(_parse_openreview_json, payload, ref, resolve_dns=True)
+                    if self._resolve_dns
+                    else _parse_openreview_json(payload, ref, resolve_dns=False)
                 )
+                return ref, meta
             except ScholarImportError as exc:
                 if exc.code not in {"metadata_not_found", "upstream_http_error"}:
                     raise
                 resp_v1 = await self._safe_get(v1_url, accept="application/json")
-                return ref, _parse_openreview_json(
-                    _parse_json_object(resp_v1, provider="openreview"),
-                    ref,
-                    resolve_dns=self._resolve_dns,
+                payload_v1 = _parse_json_object(resp_v1, provider="openreview")
+                meta_v1 = (
+                    await asyncio.to_thread(_parse_openreview_json, payload_v1, ref, resolve_dns=True)
+                    if self._resolve_dns
+                    else _parse_openreview_json(payload_v1, ref, resolve_dns=False)
                 )
+                return ref, meta_v1
 
         if ref.provider == "doi":
             resp = await self._safe_get(ref.metadata_url, accept="application/json")
-            return ref, _parse_crossref_json(
-                _parse_json_object(resp, provider="crossref"),
-                ref,
-                resolve_dns=self._resolve_dns,
+            payload = _parse_json_object(resp, provider="crossref")
+            meta = (
+                await asyncio.to_thread(_parse_crossref_json, payload, ref, resolve_dns=True)
+                if self._resolve_dns
+                else _parse_crossref_json(payload, ref, resolve_dns=False)
             )
+            return ref, meta
 
         if ref.provider == "pubmed":
             resp = await self._safe_get(ref.metadata_url, accept="application/json")
@@ -803,12 +861,23 @@ class ScholarUrlImporter:
                 abstract_text = " ".join(p for p in parts if p)
             except ScholarImportError:
                 abstract_text = ""
-            return ref, _parse_pubmed_json(
-                summary_payload,
-                ref,
-                abstract_text=abstract_text,
-                resolve_dns=self._resolve_dns,
+            meta = (
+                await asyncio.to_thread(
+                    _parse_pubmed_json,
+                    summary_payload,
+                    ref,
+                    abstract_text=abstract_text,
+                    resolve_dns=True,
+                )
+                if self._resolve_dns
+                else _parse_pubmed_json(
+                    summary_payload,
+                    ref,
+                    abstract_text=abstract_text,
+                    resolve_dns=False,
+                )
             )
+            return ref, meta
 
         raise ScholarUnsupportedUrlError(f"Unsupported provider: {ref.provider}")
 

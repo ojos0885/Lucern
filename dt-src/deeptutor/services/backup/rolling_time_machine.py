@@ -187,19 +187,32 @@ def _quote_ident(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
-def _inspect_sqlite_db(db_path: Path, *, read_only: bool = True) -> tuple[bool, list[str], dict[str, int]]:
+def _is_sqlite_lock_error(exc: sqlite3.Error) -> bool:
+    msg = str(exc).lower()
+    return "locked" in msg or "busy" in msg
+
+
+def _inspect_sqlite_db(
+    db_path: Path,
+    *,
+    read_only: bool = True,
+    timeout: float = DEFAULT_LOCK_TIMEOUT_SECONDS,
+    raise_on_lock: bool = False,
+) -> tuple[bool, list[str], dict[str, int]]:
     """Run ``PRAGMA integrity_check`` and collect per-table row counts."""
     if not _looks_like_sqlite_file(db_path):
         return False, ["File is not a valid SQLite 3 database header"], {}
+    bounded_timeout = max(0.05, float(timeout))
     problems: list[str] = []
     counts: dict[str, int] = {}
     try:
         if read_only:
             uri = db_path.resolve().as_uri() + "?mode=ro"
-            conn = sqlite3.connect(uri, uri=True, timeout=5.0)
+            conn = sqlite3.connect(uri, uri=True, timeout=bounded_timeout)
         else:
-            conn = sqlite3.connect(str(db_path), timeout=5.0)
+            conn = sqlite3.connect(str(db_path), timeout=bounded_timeout)
         with closing(conn):
+            conn.execute(f"PRAGMA busy_timeout={max(50, int(bounded_timeout * 1000))}")
             rows = conn.execute("PRAGMA integrity_check").fetchall()
             if not rows or [str(r[0]).lower() for r in rows] != ["ok"]:
                 problems.append(f"SQLite integrity_check failed: {[r[0] for r in rows][:5]}")
@@ -213,8 +226,16 @@ def _inspect_sqlite_db(db_path: Path, *, read_only: bool = True) -> tuple[bool, 
                     cnt = conn.execute(f"SELECT COUNT(*) FROM {_quote_ident(tname)}").fetchone()[0]
                     counts[tname] = int(cnt)
                 except sqlite3.Error as exc:
+                    if raise_on_lock and _is_sqlite_lock_error(exc):
+                        raise TimeMachineError(
+                            f"SQLite inspection timed out after {bounded_timeout:.2f}s waiting for database lock: {exc}"
+                        ) from exc
                     problems.append(f"Failed counting rows in table {tname!r}: {exc}")
     except sqlite3.Error as exc:
+        if raise_on_lock and _is_sqlite_lock_error(exc):
+            raise TimeMachineError(
+                f"SQLite inspection timed out after {bounded_timeout:.2f}s waiting for database lock: {exc}"
+            ) from exc
         problems.append(f"SQLite open/check failed: {exc}")
         return False, problems, {}
     return len(problems) == 0, problems, counts
@@ -228,8 +249,11 @@ def _sqlite_online_backup(
     sleep: float = 0.005,
     timeout: float = DEFAULT_LOCK_TIMEOUT_SECONDS,
     seal_delete_journal: bool = True,
+    read_only_src: bool = False,
 ) -> None:
     """Perform a non-blocking hot copy using ``sqlite3.Connection.backup()`` with a bounded lock deadline."""
+    if not src_path.is_file():
+        raise TimeMachineError(f"Source SQLite database does not exist: {src_path}")
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     bounded_timeout = max(0.05, float(timeout))
     deadline = time.monotonic() + bounded_timeout
@@ -241,7 +265,12 @@ def _sqlite_online_backup(
             )
 
     try:
-        with closing(sqlite3.connect(str(src_path), timeout=bounded_timeout)) as src_conn:
+        src_conn = (
+            sqlite3.connect(src_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=bounded_timeout)
+            if read_only_src
+            else sqlite3.connect(str(src_path), timeout=bounded_timeout)
+        )
+        with closing(src_conn):
             with closing(sqlite3.connect(str(dst_path), timeout=bounded_timeout)) as dst_conn:
                 src_conn.backup(dst_conn, pages=pages, progress=_progress, sleep=sleep)
                 dst_conn.commit()
@@ -258,6 +287,10 @@ def _sqlite_online_backup(
     except TimeMachineError:
         raise
     except sqlite3.Error as exc:
+        if _is_sqlite_lock_error(exc):
+            raise TimeMachineError(
+                f"SQLite backup timed out after {bounded_timeout:.2f}s waiting for database lock: {exc}"
+            ) from exc
         raise TimeMachineError(f"SQLite online backup failed: {exc}") from exc
 
     if seal_delete_journal:
@@ -447,7 +480,12 @@ class RollingTimeMachine:
             self._write_index()
             return record
 
-    def _capture_corrupt_live_forensic_backup(self, note: str = "") -> SnapshotRecord | None:
+    def _capture_corrupt_live_forensic_backup(
+        self,
+        note: str = "",
+        *,
+        protected_ids: set[str] | None = None,
+    ) -> SnapshotRecord | None:
         """If the live DB is unreadable/corrupt, preserve its raw bytes before restoring."""
         if not self.db_path.is_file():
             return None
@@ -488,7 +526,12 @@ class RollingTimeMachine:
             note=note or "Forensic raw backup of corrupted live DB before rollback",
         )
         _atomic_write_json(self._meta_path_for(final_path), record.to_dict())
-        self._prune_dir(self.emergency_dir, keep=self.max_emergency_snapshots, is_emergency=True)
+        self._prune_dir(
+            self.emergency_dir,
+            keep=self.max_emergency_snapshots,
+            is_emergency=True,
+            protected_ids=protected_ids,
+        )
         self._write_index()
         return record
 
@@ -564,8 +607,17 @@ class RollingTimeMachine:
             if dry_run:
                 with tempfile.TemporaryDirectory(prefix="lucern-tm-drill-") as tmpdir:
                     drill_db = Path(tmpdir) / self.db_path.name
-                    _sqlite_online_backup(snap_path, drill_db, timeout=effective_timeout)
-                    ok, problems, counts = _inspect_sqlite_db(drill_db, read_only=True)
+                    _sqlite_online_backup(
+                        snap_path,
+                        drill_db,
+                        timeout=effective_timeout,
+                        read_only_src=True,
+                    )
+                    ok, problems, counts = _inspect_sqlite_db(
+                        drill_db,
+                        read_only=True,
+                        timeout=effective_timeout,
+                    )
                     if not ok:
                         raise SnapshotIntegrityError(
                             f"Restore drill failed integrity check: {'; '.join(problems)}"
@@ -585,7 +637,12 @@ class RollingTimeMachine:
             recovered_from_corrupt = False
             pre_restore_snap: SnapshotRecord | None = None
             if self.db_path.is_file():
-                live_ok, _live_problems, _live_counts = _inspect_sqlite_db(self.db_path, read_only=True)
+                live_ok, _live_problems, _live_counts = _inspect_sqlite_db(
+                    self.db_path,
+                    read_only=True,
+                    timeout=effective_timeout,
+                    raise_on_lock=True,
+                )
                 if live_ok:
                     pre_restore_snap = self.create_snapshot(
                         trigger="pre-restore",
@@ -596,14 +653,20 @@ class RollingTimeMachine:
                 else:
                     recovered_from_corrupt = True
                     pre_restore_snap = self._capture_corrupt_live_forensic_backup(
-                        note=f"Forensic backup of corrupted live DB before restoring {snapshot_id}"
+                        note=f"Forensic backup of corrupted live DB before restoring {snapshot_id}",
+                        protected_ids={snapshot_id},
                     )
 
             # Step 2: Restore verified snapshot cleanly with bounded lock timeout.
             if recovered_from_corrupt or not self.db_path.is_file():
                 tmp_restore = self.db_path.with_name(f".{self.db_path.name}.restore-{uuid.uuid4().hex[:6]}.tmp")
                 try:
-                    _sqlite_online_backup(snap_path, tmp_restore, timeout=effective_timeout)
+                    _sqlite_online_backup(
+                        snap_path,
+                        tmp_restore,
+                        timeout=effective_timeout,
+                        read_only_src=True,
+                    )
                     for suffix in ("-wal", "-shm"):
                         sidecar = Path(f"{self.db_path}{suffix}")
                         if sidecar.exists():
@@ -624,10 +687,15 @@ class RollingTimeMachine:
                     self.db_path,
                     timeout=effective_timeout,
                     seal_delete_journal=False,
+                    read_only_src=True,
                 )
 
             # Step 3: Post-restore integrity verification.
-            post_ok, post_problems, post_counts = _inspect_sqlite_db(self.db_path, read_only=True)
+            post_ok, post_problems, post_counts = _inspect_sqlite_db(
+                self.db_path,
+                read_only=True,
+                timeout=effective_timeout,
+            )
             if not post_ok:
                 raise SnapshotIntegrityError(
                     f"Post-restore verification failed: {'; '.join(post_problems)}"

@@ -81,7 +81,19 @@ function isPathInsideOrEqual(candidatePath, protectedDir) {
   const normDir = normalizePathForCompare(protectedDir);
   if (normCandidate === normDir) return true;
   const rel = path.relative(normDir, normCandidate);
-  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+  if (rel === '' || rel === '..' || path.isAbsolute(rel)) return false;
+  if (rel.startsWith(`..${path.sep}`) || rel.startsWith('../')) return false;
+  return true;
+}
+
+function toInsertBuffer(rawData) {
+  if (Buffer.isBuffer(rawData)) return rawData;
+  if (rawData instanceof Uint8Array) return Buffer.from(rawData);
+  if (typeof rawData === 'string') return Buffer.from(rawData, 'utf8');
+  if (Array.isArray(rawData) && rawData.every(n => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 255)) {
+    return Buffer.from(rawData);
+  }
+  throw new DeltaUpdateError('patch_corrupt', 'Insert operation data must be a Buffer, Uint8Array, string, or byte array');
 }
 
 function assertHex64(value, fieldName) {
@@ -253,12 +265,17 @@ export function verifyDeltaManifestSignature(manifest, publicKey) {
   if (!manifest?.signature || typeof manifest.signature !== 'string') {
     throw new DeltaUpdateError('signature_invalid', 'Delta manifest signature is missing');
   }
-  const ok = verify(
-    null,
-    Buffer.from(canonicalDeltaManifest(manifest)),
-    publicKey,
-    Buffer.from(manifest.signature, 'base64'),
-  );
+  let ok = false;
+  try {
+    ok = verify(
+      null,
+      Buffer.from(canonicalDeltaManifest(manifest)),
+      publicKey,
+      Buffer.from(manifest.signature, 'base64'),
+    );
+  } catch (error) {
+    throw new DeltaUpdateError('signature_invalid', `Delta manifest signature verification failed: ${error.message}`, error);
+  }
   if (!ok) {
     throw new DeltaUpdateError('signature_invalid', 'Delta manifest signature verification failed');
   }
@@ -283,6 +300,9 @@ export function createDeltaManifest({
 }) {
   if (!patchResult || !Buffer.isBuffer(patchResult.compressed)) {
     throw new DeltaUpdateError('manifest_invalid', 'patchResult with compressed Buffer is required');
+  }
+  if (chunkSize !== 0 && !isPositiveSafeInt(chunkSize)) {
+    throw new DeltaUpdateError('manifest_invalid', 'chunkSize must be 0 or a positive safe integer');
   }
   const payload = patchResult.compressed;
   const patches = [];
@@ -389,7 +409,7 @@ export function serializeDeltaPatch(ops, { baseSize, targetSize }) {
       rec.writeUInt32BE(item.length, 5);
       parts.push(rec);
     } else if (item.op === 'insert') {
-      const data = Buffer.isBuffer(item.data) ? item.data : Buffer.from(item.data ?? []);
+      const data = toInsertBuffer(item.data ?? []);
       if (data.length === 0 || data.length > UINT32_MAX) {
         throw new DeltaUpdateError('patch_corrupt', 'Insert operation must have non-empty uint32 data');
       }
@@ -700,7 +720,7 @@ export function applyDeltaPatch(baseInput, patchOrOps, options = {}) {
       }
       chunks.push(base.subarray(item.offset, item.offset + item.length));
     } else if (item.op === 'insert') {
-      const data = Buffer.isBuffer(item.data) ? item.data : Buffer.from(item.data ?? []);
+      const data = toInsertBuffer(item.data ?? []);
       outputLength += data.length;
       if (outputLength > maxOutputBytes) {
         throw new DeltaUpdateError('patch_corrupt', `Reconstructed output exceeds maxOutputBytes (${maxOutputBytes})`);

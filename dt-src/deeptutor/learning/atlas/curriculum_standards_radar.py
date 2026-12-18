@@ -410,23 +410,34 @@ def run_edugraph_health_check(
     include_subjects: Iterable[str] | None = None,
 ) -> EduGraphHealthReport:
     """Execute one-shot read-only EduGraph health check over all subjects on disk."""
-    loaded = _load_subjects_readonly(
-        Path(subjects_dir) if subjects_dir is not None else None,
-        include_subjects=include_subjects,
-    )
-    all_kc_ids: set[str] = {kid for snap in loaded.values() for kid in snap.kcs}
+    root_path = Path(subjects_dir) if subjects_dir is not None else None
+    all_loaded = _load_subjects_readonly(root_path, include_subjects=None)
+    if include_subjects is not None:
+        allow = {str(s).strip() for s in include_subjects}
+        loaded = {sid: snap for sid, snap in all_loaded.items() if sid in allow}
+    else:
+        loaded = all_loaded
+
+    # Resolve cross-subject references & incoming bridge edges against the full universe on disk
+    # so single-subject checks (`include_subjects=["h_phys"]`) don't false-positive on valid bridges.
+    all_kc_ids: set[str] = {kid for snap in all_loaded.values() for kid in snap.kcs}
+    scoped_kc_ids: set[str] = {kid for snap in loaded.values() for kid in snap.kcs}
     template_kc_ids = _discover_available_template_kc_ids(loaded.keys())
 
     # Global directed graph: edge kc_id -> prereq_id (dependency direction)
-    global_adj: dict[str, list[str]] = {}
     global_in_degree: dict[str, int] = defaultdict(int)
+    for snap in all_loaded.values():
+        for kid, kc in snap.kcs.items():
+            prereqs = list(dict.fromkeys(str(p).strip() for p in (kc.get("prerequisite_ids") or []) if str(p).strip()))
+            for pid in prereqs:
+                if pid in all_kc_ids and pid != kid:
+                    global_in_degree[pid] += 1
+
+    global_adj: dict[str, list[str]] = {}
     for snap in loaded.values():
         for kid, kc in snap.kcs.items():
             prereqs = list(dict.fromkeys(str(p).strip() for p in (kc.get("prerequisite_ids") or []) if str(p).strip()))
             global_adj[kid] = prereqs
-            for pid in prereqs:
-                if pid in all_kc_ids and pid != kid:
-                    global_in_degree[pid] += 1
 
     global_cycles = tuple(_detect_cycles(global_adj))
 
@@ -513,7 +524,7 @@ def run_edugraph_health_check(
 
     return EduGraphHealthReport(
         subjects_scanned=tuple(sorted(loaded.keys())),
-        total_kcs=len(all_kc_ids),
+        total_kcs=len(scoped_kc_ids),
         total_isolated_kcs=total_isolated,
         global_cycles=global_cycles,
         total_broken_intra_prereqs=total_broken_intra,

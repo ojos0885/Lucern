@@ -12,6 +12,7 @@ Note: Kept standalone without editing ``deeptutor/api/main.py`` during parallel 
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 import json
 import time
@@ -146,14 +147,22 @@ async def import_scholar_paper(
     """Import an academic paper by URL with deterministic staged status or SSE streaming."""
     import_id = f"sch_{uuid.uuid4().hex[:12]}"
 
-    # Pre-validate synchronously so SSRF or invalid URL errors return immediate HTTP 400/422
-    # before opening an SSE stream (eliminating silent client failures).
+    # Pre-validate before opening an SSE stream (offloading DNS lookup off the event loop
+    # when resolve_dns=True) so SSRF or invalid URL errors return immediate HTTP 400/422.
     try:
-        pre_ref = normalize_scholar_input(
-            body.url,
-            resolve_dns=importer.resolve_dns,
-            fail_closed_dns=importer.resolve_dns,
-        )
+        if importer.resolve_dns:
+            pre_ref = await asyncio.to_thread(
+                normalize_scholar_input,
+                body.url,
+                resolve_dns=True,
+                fail_closed_dns=True,
+            )
+        else:
+            pre_ref = normalize_scholar_input(
+                body.url,
+                resolve_dns=False,
+                fail_closed_dns=False,
+            )
     except ScholarSSRFBlockedError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

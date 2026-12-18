@@ -275,6 +275,15 @@ describe("v1.4.0 Boost #7B: WorksheetPreview A4 Visual Pagination Dashed Guides"
     };
     const hugePlan = estimateA4WorksheetPages([hugeRow]);
     expect(hugePlan.oversizedQuestionIds).toEqual([999]);
+
+    // Multi-paragraph question with long wrapped paragraphs accounts for per-paragraph wrapping
+    const multiParaRow: PracticeExportRow = {
+      ...rows[0],
+      id: 998,
+      question: `${"甲".repeat(140)}\n${"乙".repeat(10)}\n${"丙".repeat(10)}`,
+    };
+    const multiParaPlan = estimateA4WorksheetPages([multiParaRow]);
+    expect(multiParaPlan.blankPages[0].rows[0].estimatedHeightMm).toBeGreaterThanOrEqual(90);
   });
 
   it("renders A4 dashed frames, page numbers, break lines, and toggles them cleanly while keeping print:hidden", () => {
