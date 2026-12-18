@@ -47,6 +47,61 @@ try {
         if ($sumsText -notmatch ("(?m)^" + [regex]::Escape($expectedPortableHash) + "\s+" + [regex]::Escape($portableZip[0].Name) + "$")) {
             throw "SHA256SUMS.txt missing or mismatched entry for $($portableZip[0].Name)"
         }
+        # Anti-0x80004005 gate: verify native Windows extraction into a realistic ~95-char
+        # Downloads\Lucern-Windows-vX.Y.Z-Portable (1) prefix via both .NET and Shell zipfldr.
+        Write-Host 'Verifying Portable.zip native extraction under realistic deep Downloads prefix...'
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zipReader = [System.IO.Compression.ZipFile]::OpenRead($portableZip[0].FullName)
+        try {
+            $expectedZipFiles = @($zipReader.Entries | Where-Object { -not $_.FullName.EndsWith('/') }).Count
+        } finally {
+            $zipReader.Dispose()
+        }
+        $smokeTag = [guid]::NewGuid().ToString('N').Substring(0, 6)
+        $portableDotNetDest = Join-Path $env:TEMP "Downloads\Lucern-Win-Portable (1)-$smokeTag"
+        New-Item -ItemType Directory -Path $portableDotNetDest -Force | Out-Null
+        $oldProgress = $ProgressPreference
+        $ProgressPreference = 'SilentlyContinue'
+        try {
+            Expand-Archive -LiteralPath $portableZip[0].FullName -DestinationPath $portableDotNetDest -Force
+            $dotNetFiles = @(Get-ChildItem -LiteralPath $portableDotNetDest -Recurse -File).Count
+            if ($dotNetFiles -ne $expectedZipFiles) {
+                throw "Expand-Archive file count mismatch: got $dotNetFiles, expected $expectedZipFiles"
+            }
+            if (!(Test-Path -LiteralPath (Join-Path $portableDotNetDest 'Lucern\Lucern.exe')) -or !(Test-Path -LiteralPath (Join-Path $portableDotNetDest 'Lucern\lucern.portable'))) {
+                throw 'Portable.zip missing Lucern\Lucern.exe or Lucern\lucern.portable after Expand-Archive'
+            }
+        } finally {
+            $ProgressPreference = $oldProgress
+            Remove-Item -LiteralPath $portableDotNetDest -Recurse -Force -ErrorAction SilentlyContinue
+        }
+
+        $portableShellDest = Join-Path $env:TEMP "Downloads\Lucern-ShellZip (1)-$smokeTag"
+        New-Item -ItemType Directory -Path $portableShellDest -Force | Out-Null
+        try {
+            $shellApp = New-Object -ComObject Shell.Application
+            $zipNs = $shellApp.NameSpace($portableZip[0].FullName)
+            $dstNs = $shellApp.NameSpace($portableShellDest)
+            if ($null -ne $zipNs -and $null -ne $dstNs) {
+                # 0x414 = FOF_SILENT (0x04) | FOF_NOCONFIRMATION (0x10) | FOF_NOERRORUI (0x400)
+                $dstNs.CopyHere($zipNs.Items(), 0x414)
+                $shellDeadline = (Get-Date).AddMinutes(10)
+                do {
+                    $shellFiles = @(Get-ChildItem -LiteralPath $portableShellDest -Recurse -File -ErrorAction SilentlyContinue).Count
+                    if ($shellFiles -ge $expectedZipFiles) { break }
+                    Start-Sleep -Seconds 3
+                } while ((Get-Date) -lt $shellDeadline)
+                if ($shellFiles -ne $expectedZipFiles) {
+                    throw "Shell.Application (zipfldr.dll) extraction incomplete: got $shellFiles / $expectedZipFiles"
+                }
+                if (!(Test-Path -LiteralPath (Join-Path $portableShellDest 'Lucern\Lucern.exe'))) {
+                    throw 'Portable.zip missing Lucern\Lucern.exe after Shell.Application extraction'
+                }
+            }
+        } finally {
+            Remove-Item -LiteralPath $portableShellDest -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        Write-Host "PASS: Portable.zip extracted cleanly ($expectedZipFiles files) via both Expand-Archive and Shell.Application."
     }
     $schemeRegPath = 'Registry::HKEY_CURRENT_USER\Software\Classes\lucern'
     if (!(Test-Path -LiteralPath $schemeRegPath)) { throw 'Missing HKCU\Software\Classes\lucern URI registration' }

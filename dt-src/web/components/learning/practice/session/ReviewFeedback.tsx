@@ -6,7 +6,7 @@ import { TargetedMicroRemediationCard } from '../TargetedMicroRemediationCard'
 import { WorkedExampleLadderCard } from '../WorkedExampleLadderCard'
 import Link from 'next/link'
 import { scopedUrl } from '@/lib/workspace-scope'
-import { AlertTriangle, ArrowRight, BookOpen, ChevronDown, GitBranch, Layers, PauseCircle, Play, Sparkles } from 'lucide-react'
+import { AlertTriangle, ArrowRight, BookOpen, ChevronDown, GitBranch, Layers, PauseCircle, Play, Presentation, Sparkles } from 'lucide-react'
 import { type AppealReason } from '@/lib/practice-api'
 import {
   buildVideoTimestampJumpHref,
@@ -19,6 +19,7 @@ import {
 } from '@/lib/practice-source-clean'
 import { type PracticeTurnState } from './usePracticeTurn'
 import { FeynmanTriggerButton } from '@/features/feynman/FeynmanTriggerButton'
+import { dispatchOpenCustomLecture } from '@/features/whiteboard/model/custom-lecture-events'
 import dynamic from 'next/dynamic'
 
 const SymPyIsomorphicVariantPanel = dynamic(
@@ -537,6 +538,31 @@ export function ReviewFeedback({
             )}
 
             <FeynmanTriggerButton testId="review-feynman-rubric-btn" detail={{ conceptTitle: entry.section_title?.trim() || (entry.question ? entry.question.trim().slice(0, 80) : t('feynmanRubric.defaultMistakeConcept')), conceptSummary: reference?.explanation || reference?.correct_answer || '', sourceContext: entry.question ?? '', entryId: Number.isFinite(resolvedEntryId) && resolvedEntryId > 0 ? resolvedEntryId : undefined, kcId: entry.knowledge_point_id || undefined, materialId: entry.material_id || undefined, workspaceId, entrySource: 'mistake_review' }} />
+            {entry.question?.trim() ? (
+              <button
+                type="button"
+                data-testid="review-custom-lecture-btn"
+                onClick={() =>
+                  dispatchOpenCustomLecture({
+                    request: {
+                      source_kind: 'wrong_question',
+                      question_text: entry.question ?? '',
+                      wrong_question_id: Number.isFinite(resolvedEntryId) && resolvedEntryId > 0 ? String(resolvedEntryId) : undefined,
+                      subject_hint: entry.subject_id || undefined,
+                    },
+                    workspaceId,
+                  })
+                }
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
+              >
+                <Presentation size={13} className="text-primary" aria-hidden="true" />
+                <span>
+                  {t('whiteboard.customLecture.launchMistakeBtn', {
+                    defaultValue: 'Whiteboard Walkthrough',
+                  })}
+                </span>
+              </button>
+            ) : null}
           </div>
 
           <LazyTasteFeedbackPills

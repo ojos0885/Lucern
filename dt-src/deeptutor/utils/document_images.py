@@ -199,7 +199,9 @@ class ImageCollection:
         """One-line note for the extracted text describing what was dropped."""
         parts: list[str] = []
         if self.skipped_vector:
-            parts.append(f"{self.skipped_vector} 张矢量图(EMF/WMF)未提取")
+            parts.append(
+                f"{self.skipped_vector} 张矢量图(EMF/WMF)未提取（若含 MathType 公式，建议另存为 PDF 后上传）"
+            )
         if self.skipped_other:
             parts.append(f"{self.skipped_other} 张不支持的图片格式未提取")
         if self.skipped_budget:
@@ -410,6 +412,44 @@ def _is_hidden_docx_run(
     return False
 
 
+_SUPERSCRIPT_MAP = str.maketrans("0123456789+-=()", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾")
+_SUBSCRIPT_MAP = str.maketrans("0123456789+-=()", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎")
+_ASCII_SCRIPT_CHARS = frozenset("0123456789+-=()")
+
+
+def _docx_run_vert_align(run_node: Any) -> str:
+    """Return ``superscript`` / ``subscript`` when a Word run sets ``w:vertAlign``."""
+    rpr = _child_with_local_name(run_node, "rPr")
+    if rpr is None:
+        return ""
+    va = _child_with_local_name(rpr, "vertAlign")
+    if va is None:
+        return ""
+    val = _attribute_with_local_name(va, "val").strip().lower()
+    return val if val in {"superscript", "subscript"} else ""
+
+
+def _format_docx_vert_align(text: str, align: str) -> str:
+    stripped = text.strip()
+    if not stripped:
+        return text
+    lead = text[: len(text) - len(text.lstrip())]
+    trail = text[len(text.rstrip()) :]
+    if all(ch in _ASCII_SCRIPT_CHARS for ch in stripped):
+        mapped = stripped.translate(_SUPERSCRIPT_MAP if align == "superscript" else _SUBSCRIPT_MAP)
+        return f"{lead}{mapped}{trail}"
+    marker = "^" if align == "superscript" else "_"
+    return f"{lead}{marker}{{{stripped}}}{trail}"
+
+
+def _vml_imagedata_rid(node: Any) -> str:
+    """Return ``r:id`` (or ``o:relid``) on a VML ``v:imagedata`` element."""
+    for key, value in node.attrib.items():
+        if value and _local_name(key) in {"id", "relid"}:
+            return str(value)
+    return ""
+
+
 def render_docx_text(
     node: Any,
     *,
@@ -434,8 +474,22 @@ def render_docx_text(
     elif name == "p":
         ppr = _child_with_local_name(node, "pPr")
         _dark_bg = _dark_bg or _node_inherits_dark_bg(ppr, _dark_style_ids)
-    if name == "r" and _is_hidden_docx_run(node, dark_bg=_dark_bg, dark_style_ids=_dark_style_ids):
-        return ""
+    if name == "r":
+        if _is_hidden_docx_run(node, dark_bg=_dark_bg, dark_style_ids=_dark_style_ids):
+            return ""
+        rendered = "".join(
+            render_docx_text(child, _dark_bg=_dark_bg, _dark_style_ids=_dark_style_ids)
+            for child in node
+        )
+        align = _docx_run_vert_align(node)
+        if align and rendered:
+            return _format_docx_vert_align(rendered, align)
+        return rendered
+    if name == "object":
+        has_ole_or_img = any(
+            _local_name(el.tag) in {"OLEObject", "imagedata"} for el in node.iter()
+        )
+        return "[公式/矢量图未解析]" if has_ole_or_img else ""
     if name == "t":
         return node.text or ""
     if name == "tab":
@@ -554,8 +608,8 @@ def extract_docx_rich(data: bytes, *, budget: ImageBudget | None = None) -> Docx
                 seen_rids: set[str] = set()
                 for child in node.iter():
                     cname = _local_name(child.tag)
-                    if cname == "blip":
-                        rid = _blip_embed_rid(child)
+                    if cname in {"blip", "imagedata"}:
+                        rid = _blip_embed_rid(child) if cname == "blip" else _vml_imagedata_rid(child)
                         if not rid or rid in seen_rids:
                             continue
                         seen_rids.add(rid)

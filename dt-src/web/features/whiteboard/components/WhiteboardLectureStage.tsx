@@ -128,6 +128,13 @@ const DynamicContrastPairCard = dynamic(
   () => import("../charts/ContrastPairCard").then((m) => m.ContrastPairCard),
   { ssr: false, loading: () => <MicroCardSkeleton /> },
 );
+const LazyLectureQuickCheckOverlay = dynamic(
+  () =>
+    import("./LectureQuickCheckOverlay").then(
+      (m) => m.LectureQuickCheckOverlay,
+    ),
+  { ssr: false },
+);
 
 interface ChartErrorBoundaryProps {
   fallbackMessage: string;
@@ -625,6 +632,7 @@ function WhiteboardLesson({
   const [highlights, setHighlights] = useState<WhiteboardOutcomeItem[]>([]);
   const [pinnedNotice, setPinnedNotice] = useState(false);
   const [pulsedBlockId, setPulsedBlockId] = useState<string | null>(null);
+  const [activeNarratedBlockId, setActiveNarratedBlockId] = useState<string | null>(null);
   const [interruptPaused, setInterruptPaused] = useState(false);
   const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false);
   const formulaAnatomyOpen = useFormulaAnatomyOpen();
@@ -688,6 +696,10 @@ function WhiteboardLesson({
       // Keep existing highlights on transient errors.
     }
   }, [begin, internationalMode, kpId, pathId, workspaceId]);
+
+  useEffect(() => {
+    setActiveNarratedBlockId(null);
+  }, [framePos, deck?.deck_id]);
 
   useEffect(() => {
     if (deck && !upgradingAi) void loadHighlights();
@@ -1430,7 +1442,7 @@ function WhiteboardLesson({
 
   frameBlocks.forEach((block, bIdx) => {
     const domId = `wb-block-${block.id}`;
-    const isPulsed = pulsedBlockId === domId;
+    const isPulsed = pulsedBlockId === domId || activeNarratedBlockId === domId;
 
     if (block.kind === "concept_heading") {
       const subtitleTrimmed = block.subtitle?.trim() ?? "";
@@ -1904,7 +1916,9 @@ function WhiteboardLesson({
               >
                 {renderMicroChart(effectivePersistentVisual, {
                   anchorId: `wb-block-${effectivePersistentVisual.id}`,
-                  isPulsed: pulsedBlockId === `wb-block-${effectivePersistentVisual.id}`,
+                  isPulsed:
+                    pulsedBlockId === `wb-block-${effectivePersistentVisual.id}` ||
+                    activeNarratedBlockId === `wb-block-${effectivePersistentVisual.id}`,
                   activeByrneRefs,
                   onByrneHover: setActiveByrneRefs,
                 })}
@@ -2389,6 +2403,21 @@ function WhiteboardLesson({
                 </div>
               )}
               {inlineQaNode}
+              {isFinalFrame && !internationalMode ? (
+                <div className="mt-3" data-testid="wb-final-closure-slot">
+                  <LazyLectureQuickCheckOverlay
+                    mode="end_card"
+                    closureSource={{
+                      question: currentFrame.keypoint_zh || kpTitle || kpId,
+                      explanation: deck.feynman_intuition_zh || "",
+                      knowledge_point_id: kpId,
+                      mastery_path_id: pathId,
+                      deck_id: deck.deck_id,
+                      frame_id: currentFrame.frame_id,
+                    }}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -2512,6 +2541,15 @@ function WhiteboardLesson({
           pauseSignal={drawerPauseSignal}
           resumeSignal={narrationResumeSignal}
           onPlayingChange={setNarrationPlaying}
+          onActiveBlockChange={(blockId) => {
+            setActiveNarratedBlockId(
+              blockId
+                ? blockId.startsWith("wb-block-")
+                  ? blockId
+                  : `wb-block-${blockId}`
+                : null,
+            );
+          }}
           frameIndex={framePos}
           totalFrames={totalFrames}
           isFinalFrame={isFinalFrame}

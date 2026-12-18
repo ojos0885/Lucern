@@ -20,6 +20,7 @@
   - Bundles Python / Next.js / Electron, preserves all local study data across in-place upgrades, and supports SHA-256 + Ed25519 verified in-app updates (**Cloudflare R2 primary with automatic GitHub Releases fallback**).
 - **Portable Archive**:
   - GitHub Releases: [Download `Lucern-Windows-Portable.zip`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Portable.zip) · Cloudflare R2 Mirror: [Download `Lucern-Windows-Portable.zip`](https://releases.lucern.cc/latest/Lucern-Windows-Portable.zip)
+  - Extraction tip: Extract to a short path (e.g. `D:\Lucern`) or use **7-Zip / WinRAR**; if an older portable archive hits Windows Explorer `0x80004005` under `Downloads`, cancel and extract to a shorter path (or use `Setup.exe`).
 - **Verification & Provenance**: Official releases include `SHA256SUMS.txt`, CycloneDX 1.5 SBOMs, Ed25519 runtime sealing, and GitHub Sigstore attestations — see [`SECURITY.md`](SECURITY.md#code-signing-policy) and [`PRIVACY.md`](PRIVACY.md).
 
 ---

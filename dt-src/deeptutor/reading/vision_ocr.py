@@ -44,6 +44,7 @@ logger = logging.getLogger(__name__)
 
 MAX_BATCH_OCR_PAGES = 30
 DEFAULT_RENDER_DPI = 150
+PAPER_RENDER_DPI = 200
 CACHE_DB_FILENAME = "vision_ocr_cache.sqlite3"
 
 _PAGE_SEMAPHORES: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakValueDictionary()
@@ -290,8 +291,46 @@ def linked_kb_for_material(store: Any, material_id: str) -> str | None:
         return None
 
 
-def _vision_prompts(*, is_crop: bool, language: str) -> tuple[str, str]:
+def _vision_prompts(*, is_crop: bool, language: str, is_paper: bool = False) -> tuple[str, str]:
     zh = (language or "zh").lower().startswith("zh")
+    if is_paper:
+        if zh:
+            sys_p = (
+                "你是高精度中文试卷与作业 OCR 引擎。请忠实转写图片中的印刷题干、题号、分值、表格与数学/物理/化学公式"
+                "（行内用 `$...$`，独立公式用 `$$...$$`，表格用标准 Markdown 表格），并严格遵守以下 5 条规则：\n"
+                "1. 【严禁替学生改错】将学生手写解答、填空或方框订正放入 `【学生手写】...` 块中逐笔原样抄录，"
+                "绝对禁止按数学常识自动修正学生写错的数字、运算符号或移项步骤；\n"
+                "2. 【精确还原符号】严格区分 `÷` 与 `+`、负号与短横、上标指数与下标（含化学式角标），"
+                "切勿将印刷指数或普通数字脑补替换为常见年份；\n"
+                "3. 【纯图禁止脑补】对纯图选项、几何图形、电路图或实验装置图，严禁编造文字几何描述，"
+                "仅输出简洁锚点（如 `[图：选项A]`、`[图：第11题图]`）；\n"
+                "4. 【过滤页面噪音】忽略相邻折页边缘的残缺半句、纸背透字以及页眉页脚（如“第 X 页 共 Y 页”“保留版权”）；\n"
+                "5. 【双栏阅读顺序】遇 A3/B4 双栏试卷，先完整从上到下转写左栏全部内容，再转写右栏全部内容。\n"
+                "只输出干净的 Markdown 正文，不要添加额外评论或批改意见。"
+            )
+            usr_p = (
+                "请严格按试卷 OCR 规则识别这张选区截图中的印刷题目与手写笔迹（切勿替学生改错）。"
+                if is_crop
+                else "请严格按试卷 OCR 规则完整转写这一整页试卷中的印刷题目、公式、表格与手写笔迹（切勿替学生改错）。"
+            )
+        else:
+            sys_p = (
+                "You are a high-precision exam paper and homework OCR engine. Transcribe printed stems, question numbers, "
+                "marks, tables, and STEM formulas faithfully (`$...$` inline, `$$...$$` display, Markdown tables) following 5 rules:\n"
+                "1. NEVER auto-correct student mistakes: wrap handwritten work in `[Student Handwriting] ...` verbatim.\n"
+                "2. Preserve exact operators (`÷` vs `+`), signs, exponents, and chemical subscripts verbatim.\n"
+                "3. For pure-figure options or diagrams, NEVER invent geometry descriptions; emit concise anchors like `[Figure: Option A]`.\n"
+                "4. Ignore truncated adjacent-page edge bleed, bleed-through, and running page footers.\n"
+                "5. For two-column sheets, transcribe the entire left column top-to-bottom before the right column.\n"
+                "Output ONLY clean Markdown with no commentary."
+            )
+            usr_p = (
+                "Transcribe this cropped exam region verbatim without correcting any student handwriting."
+                if is_crop
+                else "Transcribe this entire exam page verbatim without correcting any student handwriting."
+            )
+        return sys_p, usr_p
+
     if zh:
         sys_p = (
             "你是高精度学术教材与论文 OCR 引擎。请忠实转写图片中的全部文字、标题、表格与数学公式。"
@@ -418,13 +457,20 @@ async def _recognize_page_core(
             "markdown": "", "model_used": "", "message": "Select a formula region first.",
         }
     content_id = base.source_hash or material_id
+    is_paper = False
+    try:
+        manifest_obj = store.manifest(material_id)
+        is_paper = getattr(manifest_obj, "material_kind", "general") == "paper"
+    except Exception:
+        is_paper = False
+    render_dpi = PAPER_RENDER_DPI if is_paper else DEFAULT_RENDER_DPI
     raw_pdf = store.raw_path(material_id)
     png_bytes = await asyncio.to_thread(
         render_pdf_page_png,
         raw_pdf,
         locator,
         bbox=norm_bbox,
-        dpi=DEFAULT_RENDER_DPI,
+        dpi=render_dpi,
     )
     page_hash = hashlib.sha256(png_bytes).hexdigest()
     cache = _cache_for_store(store)
@@ -553,7 +599,11 @@ async def _recognize_page_core(
                 "page_hash": page_hash,
             }
 
-    sys_p, usr_p = _vision_prompts(is_crop=norm_bbox is not None, language=language)
+    sys_p, usr_p = _vision_prompts(
+        is_crop=norm_bbox is not None,
+        language=language,
+        is_paper=is_paper,
+    )
     sem = semaphore or get_vlm_page_semaphore()
     async with sem:
         if vision_caller is not None:

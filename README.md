@@ -20,6 +20,7 @@
   - 内置完整 Python / Next.js / Electron 运行时，支持无缝覆盖升级并保留本地全部学习记录；应用内支持 **R2 优先、失败自动回退 GitHub** 的 SHA-256 + Ed25519 校验更新。
 - **便携免安装版**：
   - GitHub 官方源：[下载 `Lucern-Windows-Portable.zip`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Portable.zip) · Cloudflare R2 镜像：[下载 `Lucern-Windows-Portable.zip`](https://releases.lucern.cc/latest/Lucern-Windows-Portable.zip)
+  - 解压提示：建议使用 **7-Zip / WinRAR / Bandizip** 或解压至短路径（如 `D:\Lucern`）；若旧版便携包在 Windows 自带解压器中解压到“下载”目录时出现 `0x80004005`，请取消并改用短路径解压（或改用 `Setup.exe`）。
 - **完整性与溯源**：每个正式 Release 均附带 `SHA256SUMS.txt`、CycloneDX 1.5 SBOM、Ed25519 运行时封签与 GitHub Sigstore 构建溯源证明；详见 [`SECURITY.md`](SECURITY.md#code-signing-policy) 与 [`PRIVACY.md`](PRIVACY.md)。
 
 ---

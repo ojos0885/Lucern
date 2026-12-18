@@ -783,7 +783,7 @@ def _build_system_prompt(
 ) -> str:
     if language == "en":
         parts = [
-            "Ephemeral side-question tutor. Reply in 3-5 sentences via Semantic Wave: plain intuition -> tiny analogy + boundary -> strict concept. Use KaTeX ($...$/$$...$$)."
+            "Ephemeral tutor. 3-5 sentences via Semantic Wave: intuition -> analogy+boundary -> strict concept. Obey method constraints & grade-level limits. Balanced KaTeX ($...$/$$...$$)."
         ]
         if page_num is not None:
             parts.append(f" Cite [p.{page_num}] for page info.")
@@ -801,7 +801,7 @@ def _build_system_prompt(
         return "".join(parts)
 
     parts = [
-        "你是轻量旁问助教（不记录会话），用3-5句「语义波」短答：1句大白话直觉→1个小类比及失效边界→扣回严格概念。数学/化学公式须用规范 KaTeX（$...$ 或 $$...$$）。"
+        "你是轻量旁问助教（不记录会话），用3-5句「语义波」短答：1句大白话直觉→1个小类比及失效边界→扣回严格概念。严格遵守题目限定方法（如“列方程”不可偷换为算术）与学段大纲（初中/小学题不超纲引入导数或大学概念；低年级减法方程如 $a-x=b$ 优先教两边加 $x$ 移项）。数学/化学公式须用规范 KaTeX（$...$ 或 $$...$$）并确保完整闭合。"
     ]
     if page_num is not None:
         parts.append(f"涉及当前页内容时自然标注 [p.{page_num}]。")
@@ -1460,6 +1460,24 @@ async def _handle_visual_runtime_repair(
         }
 
 
+def _looks_truncated_btw_reply(text: str) -> bool:
+    """Detect reasoning replies cut off mid-LaTeX (e.g. unclosed ``$$`` or trailing ``\\``)."""
+    stripped = str(text or "").strip()
+    if not stripped:
+        return True
+    # Strip escaped dollar signs before counting display-math fences.
+    unescaped = re.sub(r"\\\$", "", stripped)
+    if unescaped.count("$$") % 2 == 1:
+        return True
+    if stripped.count(r"\[") > stripped.count(r"\]"):
+        return True
+    if stripped.count(r"\(") > stripped.count(r"\)"):
+        return True
+    if re.search(r"(?:\\|\\[A-Za-z]+(?:\{[^}]*)?)$", stripped):
+        return True
+    return False
+
+
 async def _call_btw_llm(system_prompt: str, user_prompt: str) -> str:
     eff_max_tokens, eff_timeout, effort_override, is_reasoning = _resolve_btw_generation_budget(
         base_max_tokens=_MAX_TOKENS,
@@ -1499,13 +1517,16 @@ async def _call_btw_llm(system_prompt: str, user_prompt: str) -> str:
                 continue
             raise
 
-    if not str(raw or "").strip() and (is_reasoning or complete is _ORIGINAL_COMPLETE):
+    raw_text = str(raw or "")
+    needs_empty_rescue = not raw_text.strip() and (is_reasoning or complete is _ORIGINAL_COMPLETE)
+    needs_truncation_rescue = bool(raw_text.strip()) and is_reasoning and _looks_truncated_btw_reply(raw_text)
+    if needs_empty_rescue or needs_truncation_rescue:
         # Thinking-token budget-expansion rescue: raise max_tokens instead of
         # lowering reasoning intensity below medium.
         retry_kwargs = dict(extra_kwargs)
         if "reasoning_effort" not in retry_kwargs and is_reasoning:
             retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
-        raw = await asyncio.wait_for(
+        rescued = await asyncio.wait_for(
             complete(
                 prompt=user_prompt,
                 system_prompt=system_prompt,
@@ -1517,6 +1538,13 @@ async def _call_btw_llm(system_prompt: str, user_prompt: str) -> str:
             ),
             timeout=eff_timeout,
         )
+        rescued_text = str(rescued or "")
+        if rescued_text.strip() and (
+            not raw_text.strip()
+            or not _looks_truncated_btw_reply(rescued_text)
+            or len(rescued_text.strip()) > len(raw_text.strip())
+        ):
+            raw = rescued
     return raw
 
 

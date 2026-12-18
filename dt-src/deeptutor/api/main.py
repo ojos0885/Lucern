@@ -812,6 +812,12 @@ app.add_middleware(
         "X-Lucern-OMML-Equations",
         "X-Lucern-OMML-Fallback",
         "X-Lucern-References",
+        "X-Lucern-Cue-Duration-Ms",
+        "X-Lucern-Cue-Id",
+        "X-Lucern-Duration-Source",
+        "X-Lucern-Provider",
+        "X-Lucern-TTS-Tier",
+        "X-Lucern-Pace-Mode",
     ],
 )
 

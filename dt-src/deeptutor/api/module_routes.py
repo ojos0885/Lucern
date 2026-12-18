@@ -206,3 +206,21 @@ def mount_module_routes(app: FastAPI, loader: RouterLoader) -> None:
         prefix="/api/feynman",
         tags=["feynman"],
     )
+    include(
+        "deeptutor.api.routers.custom_lecture:router",
+        "learning",
+        prefix="/api/whiteboard",
+        tags=["whiteboard"],
+    )
+    include(
+        "deeptutor.api.routers.numeric_curve:lab_router",
+        "learning",
+        prefix="/api/lab",
+        tags=["lab"],
+    )
+    include(
+        "deeptutor.api.routers.numeric_curve:closure_router",
+        "learning",
+        prefix="/api/whiteboard",
+        tags=["whiteboard"],
+    )

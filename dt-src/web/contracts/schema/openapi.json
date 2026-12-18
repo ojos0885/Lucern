@@ -5640,9 +5640,31 @@
       "Body_upload_material_api_reading_materials_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
-            "title": "File",
-            "type": "string"
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "files": {
+            "anyOf": [
+              {
+                "items": {
+                  "contentMediaType": "application/octet-stream",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files"
           },
           "material_kind": {
             "anyOf": [
@@ -5662,9 +5684,6 @@
             "title": "Material Kind"
           }
         },
-        "required": [
-          "file"
-        ],
         "title": "Body_upload_material_api_reading_materials_post",
         "type": "object"
       },
@@ -11591,6 +11610,45 @@
         "title": "ClosedLoopStatsResponseTopRoiWeaknessesItem",
         "type": "object"
       },
+      "ClosureSeedSpec": {
+        "additionalProperties": false,
+        "description": "Closure metadata enabling mistake capture and isomorphic variant generation (#6C).",
+        "properties": {
+          "capture_summary": {
+            "default": "",
+            "title": "Capture Summary",
+            "type": "string"
+          },
+          "capture_title": {
+            "default": "",
+            "title": "Capture Title",
+            "type": "string"
+          },
+          "isomorphic_variant_seed": {
+            "additionalProperties": true,
+            "title": "Isomorphic Variant Seed",
+            "type": "object"
+          },
+          "wrong_question_capture_ready": {
+            "default": true,
+            "title": "Wrong Question Capture Ready",
+            "type": "boolean"
+          },
+          "wrong_question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wrong Question Id"
+          }
+        },
+        "title": "ClosureSeedSpec",
+        "type": "object"
+      },
       "ColdStartDiagnosticGenerateRequest": {
         "properties": {
           "force": {
@@ -16059,6 +16117,287 @@
         "title": "CreateWorkspaceResponse",
         "type": "object"
       },
+      "CueTTSRequest": {
+        "additionalProperties": false,
+        "description": "Single-cue low-latency TTS request body.",
+        "properties": {
+          "block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Id"
+          },
+          "cue_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Cue Id",
+            "type": "string"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "pace_mode": {
+            "default": "standard",
+            "enum": [
+              "fast_45s",
+              "standard",
+              "socratic"
+            ],
+            "title": "Pace Mode",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "cue_id",
+          "text"
+        ],
+        "title": "CueTTSRequest",
+        "type": "object"
+      },
+      "CueTimelineItemInput": {
+        "additionalProperties": false,
+        "description": "One semantic narration cue submitted for measured timeline reconciliation.",
+        "properties": {
+          "block_id": {
+            "default": "",
+            "maxLength": 128,
+            "title": "Block Id",
+            "type": "string"
+          },
+          "cue_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Cue Id",
+            "type": "string"
+          },
+          "end_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "measured_duration_ms": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured Duration Ms"
+          },
+          "start_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cue_id",
+          "text"
+        ],
+        "title": "CueTimelineItemInput",
+        "type": "object"
+      },
+      "CueTimelineRequest": {
+        "additionalProperties": false,
+        "description": "Batch cue timeline measurement & reconciliation request body.",
+        "properties": {
+          "cues": {
+            "items": {
+              "$ref": "#/components/schemas/CueTimelineItemInput"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Cues",
+            "type": "array"
+          },
+          "data_saver_mode": {
+            "default": false,
+            "title": "Data Saver Mode",
+            "type": "boolean"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "include_audio_base64": {
+            "default": false,
+            "title": "Include Audio Base64",
+            "type": "boolean"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "max_concurrency": {
+            "default": 3,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Max Concurrency",
+            "type": "integer"
+          },
+          "pace_mode": {
+            "default": "standard",
+            "enum": [
+              "fast_45s",
+              "standard",
+              "socratic"
+            ],
+            "title": "Pace Mode",
+            "type": "string"
+          },
+          "synthesize_missing": {
+            "default": true,
+            "title": "Synthesize Missing",
+            "type": "boolean"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "cues"
+        ],
+        "title": "CueTimelineRequest",
+        "type": "object"
+      },
+      "CueTimelineResponse": {
+        "additionalProperties": false,
+        "description": "Measured cue timeline response with residual drift diagnostics.",
+        "properties": {
+          "cues": {
+            "items": {
+              "$ref": "#/components/schemas/ReconciledCueTimelineItem"
+            },
+            "title": "Cues",
+            "type": "array"
+          },
+          "degraded": {
+            "default": false,
+            "title": "Degraded",
+            "type": "boolean"
+          },
+          "degraded_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degraded Reason"
+          },
+          "max_drift_ms": {
+            "title": "Max Drift Ms",
+            "type": "number"
+          },
+          "pace_mode": {
+            "enum": [
+              "fast_45s",
+              "standard",
+              "socratic"
+            ],
+            "title": "Pace Mode",
+            "type": "string"
+          },
+          "pre_reconcile_drift_ms": {
+            "title": "Pre Reconcile Drift Ms",
+            "type": "number"
+          },
+          "total_duration_ms": {
+            "title": "Total Duration Ms",
+            "type": "integer"
+          },
+          "tts_tier": {
+            "title": "Tts Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pace_mode",
+          "total_duration_ms",
+          "max_drift_ms",
+          "pre_reconcile_drift_ms",
+          "tts_tier",
+          "cues"
+        ],
+        "title": "CueTimelineResponse",
+        "type": "object"
+      },
       "CuratedPackInstallRequest": {
         "properties": {
           "language": {
@@ -16138,6 +16477,406 @@
           "priced_calls"
         ],
         "title": "CurrencyTotal",
+        "type": "object"
+      },
+      "CurveExpressionSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "expr": {
+            "default": "",
+            "title": "Expr",
+            "type": "string"
+          },
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "include_derivative": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Derivative"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "explicit",
+                  "parametric"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "t_range": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Range"
+          },
+          "tone": {
+            "anyOf": [
+              {
+                "enum": [
+                  "focal",
+                  "info",
+                  "ok",
+                  "risk"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tone"
+          },
+          "x_expr": {
+            "default": "",
+            "title": "X Expr",
+            "type": "string"
+          },
+          "y_expr": {
+            "default": "",
+            "title": "Y Expr",
+            "type": "string"
+          }
+        },
+        "title": "CurveExpressionSpec",
+        "type": "object"
+      },
+      "CustomLectureMeta": {
+        "additionalProperties": false,
+        "description": "Extension metadata carried alongside a WhiteboardLessonDeck.",
+        "properties": {
+          "closure_seed": {
+            "$ref": "#/components/schemas/ClosureSeedSpec"
+          },
+          "data_saver_mode": {
+            "default": false,
+            "title": "Data Saver Mode",
+            "type": "boolean"
+          },
+          "degraded": {
+            "default": false,
+            "title": "Degraded",
+            "type": "boolean"
+          },
+          "degraded_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degraded Reason"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "pace_mode": {
+            "enum": [
+              "fast_45s",
+              "standard",
+              "socratic"
+            ],
+            "title": "Pace Mode",
+            "type": "string"
+          },
+          "pdf_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PdfAnchorSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasoning_effort_applied": {
+            "default": "medium",
+            "title": "Reasoning Effort Applied",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "photo_problem",
+              "wrong_question",
+              "pdf_excerpt",
+              "free_question"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "verified_facts": {
+            "$ref": "#/components/schemas/VerifiedFactSheet"
+          }
+        },
+        "required": [
+          "source_kind",
+          "pace_mode",
+          "verified_facts",
+          "closure_seed"
+        ],
+        "title": "CustomLectureMeta",
+        "type": "object"
+      },
+      "CustomLectureRequest": {
+        "additionalProperties": false,
+        "description": "Unified input contract across photo problems, wrong questions, PDF excerpts, and free questions.",
+        "properties": {
+          "data_saver_mode": {
+            "default": false,
+            "title": "Data Saver Mode",
+            "type": "boolean"
+          },
+          "image_description": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Image Description",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "pace_mode": {
+            "default": "standard",
+            "enum": [
+              "fast_45s",
+              "standard",
+              "socratic"
+            ],
+            "title": "Pace Mode",
+            "type": "string"
+          },
+          "pdf_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PdfContextInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question_text": {
+            "default": "",
+            "maxLength": 6000,
+            "title": "Question Text",
+            "type": "string"
+          },
+          "source_kind": {
+            "default": "free_question",
+            "enum": [
+              "photo_problem",
+              "wrong_question",
+              "pdf_excerpt",
+              "free_question"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "subject_hint": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Subject Hint",
+            "type": "string"
+          },
+          "wrong_question_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wrong Question Id"
+          }
+        },
+        "title": "CustomLectureRequest",
+        "type": "object"
+      },
+      "CustomLectureResponse": {
+        "additionalProperties": false,
+        "description": "100% WhiteboardLessonDeck-compatible response extended with ``custom_meta``.",
+        "properties": {
+          "custom_meta": {
+            "$ref": "#/components/schemas/CustomLectureMeta"
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "minimum": 0.5,
+            "title": "Estimated Minutes",
+            "type": "number"
+          },
+          "familiar_progress": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Familiar Progress",
+            "type": "number"
+          },
+          "feynman_intuition_zh": {
+            "default": "",
+            "title": "Feynman Intuition Zh",
+            "type": "string"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/WhiteboardLessonFrame"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "kp_id": {
+            "title": "Kp Id",
+            "type": "string"
+          },
+          "last_frame_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Frame Id"
+          },
+          "path_id": {
+            "title": "Path Id",
+            "type": "string"
+          },
+          "persistent_visual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "$ref": "#/components/schemas/DiagramSvgBlock"
+              },
+              {
+                "$ref": "#/components/schemas/MicroChartBlock"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistent Visual"
+          },
+          "pinned_lab": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_mode": {
+            "enum": [
+              "offline_s2d_a3",
+              "offline_compiled",
+              "local_tutor_stream",
+              "cloud_llm_stream"
+            ],
+            "title": "Source Mode",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "suggested_questions_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Questions Zh",
+            "type": "array"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "total_frames": {
+            "minimum": 1.0,
+            "title": "Total Frames",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deck_id",
+          "path_id",
+          "kp_id",
+          "source_mode",
+          "total_frames",
+          "estimated_minutes",
+          "custom_meta"
+        ],
+        "title": "CustomLectureResponse",
         "type": "object"
       },
       "DailyPlanSlotResponse": {
@@ -26499,83 +27238,19 @@
         "title": "FsrsOperationResponse",
         "type": "object"
       },
-      "FunctionAnnotationItem": {
-        "additionalProperties": false,
-        "properties": {
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "x": {
-            "title": "X",
-            "type": "number"
-          },
-          "y": {
-            "title": "Y",
-            "type": "number"
-          }
-        },
-        "required": [
-          "x",
-          "y",
-          "text"
-        ],
-        "title": "FunctionAnnotationItem",
-        "type": "object"
-      },
-      "FunctionCurveItem": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "points": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "title": "Points",
-            "type": "array"
-          },
-          "tone": {
-            "default": "focal",
-            "enum": [
-              "focal",
-              "info",
-              "ok",
-              "risk"
-            ],
-            "title": "Tone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "label"
-        ],
-        "title": "FunctionCurveItem",
-        "type": "object"
-      },
       "FunctionMicroElementSpec": {
         "additionalProperties": false,
         "properties": {
           "annotations": {
             "items": {
-              "$ref": "#/components/schemas/FunctionAnnotationItem"
+              "$ref": "#/components/schemas/deeptutor__learning__whiteboard_compiler__FunctionAnnotationItem"
             },
             "title": "Annotations",
             "type": "array"
           },
           "curves": {
             "items": {
-              "$ref": "#/components/schemas/FunctionCurveItem"
+              "$ref": "#/components/schemas/deeptutor__learning__whiteboard_compiler__FunctionCurveItem"
             },
             "title": "Curves",
             "type": "array"
@@ -26596,7 +27271,7 @@
           "shaded_area": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FunctionShadedArea"
+                "$ref": "#/components/schemas/deeptutor__learning__whiteboard_compiler__FunctionShadedArea"
               },
               {
                 "type": "null"
@@ -26655,35 +27330,6 @@
           "description"
         ],
         "title": "FunctionProcessStepItem",
-        "type": "object"
-      },
-      "FunctionShadedArea": {
-        "additionalProperties": false,
-        "properties": {
-          "curve_id": {
-            "title": "Curve Id",
-            "type": "string"
-          },
-          "label": {
-            "default": "",
-            "title": "Label",
-            "type": "string"
-          },
-          "x0": {
-            "title": "X0",
-            "type": "number"
-          },
-          "x1": {
-            "title": "X1",
-            "type": "number"
-          }
-        },
-        "required": [
-          "curve_id",
-          "x0",
-          "x1"
-        ],
-        "title": "FunctionShadedArea",
         "type": "object"
       },
       "GatewayChange": {
@@ -47323,6 +47969,147 @@
         "title": "LectureCheckpointUpsertRequest",
         "type": "object"
       },
+      "LectureClosureRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_llm_variant": {
+            "default": false,
+            "title": "Allow Llm Variant",
+            "type": "boolean"
+          },
+          "correct_answer": {
+            "default": "",
+            "title": "Correct Answer",
+            "type": "string"
+          },
+          "deck_id": {
+            "default": "",
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "explanation": {
+            "default": "",
+            "title": "Explanation",
+            "type": "string"
+          },
+          "frame_id": {
+            "default": "",
+            "title": "Frame Id",
+            "type": "string"
+          },
+          "knowledge_point_id": {
+            "default": "",
+            "title": "Knowledge Point Id",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "mastery_path_id": {
+            "default": "",
+            "title": "Mastery Path Id",
+            "type": "string"
+          },
+          "misconception_code": {
+            "default": "",
+            "title": "Misconception Code",
+            "type": "string"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "default": "",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "session_id": {
+            "default": "",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "subject_id": {
+            "default": "",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "user_answer": {
+            "default": "",
+            "title": "User Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "LectureClosureRequest",
+        "type": "object"
+      },
+      "LectureClosureResponse": {
+        "properties": {
+          "fsrs_scheduled": {
+            "default": true,
+            "title": "Fsrs Scheduled",
+            "type": "boolean"
+          },
+          "fsrs_state": {
+            "additionalProperties": true,
+            "title": "Fsrs State",
+            "type": "object"
+          },
+          "isomorphic_variant": {
+            "additionalProperties": true,
+            "title": "Isomorphic Variant",
+            "type": "object"
+          },
+          "mutates_verified_mastered": {
+            "const": false,
+            "default": false,
+            "title": "Mutates Verified Mastered",
+            "type": "boolean"
+          },
+          "notebook_item_id": {
+            "title": "Notebook Item Id",
+            "type": "integer"
+          },
+          "verification_summary": {
+            "additionalProperties": true,
+            "title": "Verification Summary",
+            "type": "object"
+          }
+        },
+        "required": [
+          "notebook_item_id",
+          "fsrs_state",
+          "isomorphic_variant",
+          "verification_summary"
+        ],
+        "title": "LectureClosureResponse",
+        "type": "object"
+      },
       "LectureDigestRequest": {
         "properties": {
           "blackboard_notes": {
@@ -58313,6 +59100,181 @@
         "title": "NotebookReference",
         "type": "object"
       },
+      "NumericCurveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expressions": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/components/schemas/CurveExpressionSpec"
+                }
+              ]
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Expressions",
+            "type": "array"
+          },
+          "include_derivatives": {
+            "default": false,
+            "title": "Include Derivatives",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "sample_count": {
+            "default": 180,
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "shaded_area": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "$ref": "#/components/schemas/ShadedAreaInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shaded Area"
+          },
+          "subject_id": {
+            "default": "h_math",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "surface": {
+            "default": "whiteboard",
+            "enum": [
+              "chat",
+              "whiteboard",
+              "practice",
+              "reading"
+            ],
+            "title": "Surface",
+            "type": "string"
+          },
+          "timeout_s": {
+            "default": 2.0,
+            "title": "Timeout S",
+            "type": "number"
+          },
+          "title_zh": {
+            "default": "",
+            "title": "Title Zh",
+            "type": "string"
+          },
+          "x_range": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "X Range",
+            "type": "array"
+          }
+        },
+        "required": [
+          "expressions"
+        ],
+        "title": "NumericCurveRequest",
+        "type": "object"
+      },
+      "NumericCurveResponse": {
+        "properties": {
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/deeptutor__api__routers__numeric_curve__FunctionAnnotationItem"
+            },
+            "title": "Annotations",
+            "type": "array"
+          },
+          "curves": {
+            "items": {
+              "$ref": "#/components/schemas/deeptutor__api__routers__numeric_curve__FunctionCurveItem"
+            },
+            "title": "Curves",
+            "type": "array"
+          },
+          "kind": {
+            "const": "function_micro_element",
+            "default": "function_micro_element",
+            "title": "Kind",
+            "type": "string"
+          },
+          "shaded_area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/deeptutor__api__routers__numeric_curve__FunctionShadedArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_zh": {
+            "title": "Title Zh",
+            "type": "string"
+          },
+          "verification_meta": {
+            "additionalProperties": true,
+            "title": "Verification Meta",
+            "type": "object"
+          },
+          "verification_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Summary"
+          },
+          "x_range": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X Range",
+            "type": "array"
+          },
+          "y_range": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y Range",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title_zh",
+          "x_range",
+          "y_range",
+          "curves",
+          "verification_meta"
+        ],
+        "title": "NumericCurveResponse",
+        "type": "object"
+      },
       "ObsidianImportRequest": {
         "properties": {
           "include_highlights": {
@@ -62153,6 +63115,99 @@
           "paused"
         ],
         "title": "PauseResponse",
+        "type": "object"
+      },
+      "PdfAnchorSpec": {
+        "additionalProperties": false,
+        "description": "Side-by-side PDF reference anchor attached to a compiled custom lecture.",
+        "properties": {
+          "excerpt_text": {
+            "default": "",
+            "title": "Excerpt Text",
+            "type": "string"
+          },
+          "frame_page_map": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Frame Page Map",
+            "type": "object"
+          },
+          "material_id": {
+            "default": "",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "page_number": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Page Number",
+            "type": "integer"
+          },
+          "quote_locator": {
+            "default": "",
+            "title": "Quote Locator",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "PdfAnchorSpec",
+        "type": "object"
+      },
+      "PdfContextInput": {
+        "additionalProperties": false,
+        "description": "Optional PDF source context anchoring a custom lecture to an original page.",
+        "properties": {
+          "excerpt_text": {
+            "default": "",
+            "maxLength": 6000,
+            "title": "Excerpt Text",
+            "type": "string"
+          },
+          "material_id": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Material Id",
+            "type": "string"
+          },
+          "page_anchors": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Page Anchors",
+            "type": "array"
+          },
+          "page_number": {
+            "anyOf": [
+              {
+                "maximum": 99999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Number"
+          },
+          "quote_locator": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Quote Locator",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "PdfContextInput",
         "type": "object"
       },
       "PdfPreciseAnchorPayload": {
@@ -70989,6 +72044,120 @@
         "title": "RecommendedRetrievalProfile",
         "type": "object"
       },
+      "ReconciledCueTimelineItem": {
+        "additionalProperties": false,
+        "description": "Reconciled cue timing entry returned by ``POST /tts/cues/timeline``.",
+        "properties": {
+          "actual_duration_ms": {
+            "title": "Actual Duration Ms",
+            "type": "integer"
+          },
+          "actual_end_ms": {
+            "title": "Actual End Ms",
+            "type": "integer"
+          },
+          "actual_start_ms": {
+            "title": "Actual Start Ms",
+            "type": "integer"
+          },
+          "audio_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Base64"
+          },
+          "block_id": {
+            "title": "Block Id",
+            "type": "string"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "cue_id": {
+            "title": "Cue Id",
+            "type": "string"
+          },
+          "degraded": {
+            "default": false,
+            "title": "Degraded",
+            "type": "boolean"
+          },
+          "duration_source": {
+            "title": "Duration Source",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "estimated_end_ms": {
+            "title": "Estimated End Ms",
+            "type": "integer"
+          },
+          "estimated_start_ms": {
+            "title": "Estimated Start Ms",
+            "type": "integer"
+          },
+          "measured": {
+            "title": "Measured",
+            "type": "boolean"
+          },
+          "pause_after_ms": {
+            "title": "Pause After Ms",
+            "type": "integer"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cue_id",
+          "block_id",
+          "text",
+          "estimated_start_ms",
+          "estimated_end_ms",
+          "actual_start_ms",
+          "actual_end_ms",
+          "actual_duration_ms",
+          "pause_after_ms",
+          "measured",
+          "duration_source"
+        ],
+        "title": "ReconciledCueTimelineItem",
+        "type": "object"
+      },
       "RecordIn": {
         "properties": {
           "issues": {
@@ -77684,6 +78853,35 @@
           "warnings"
         ],
         "title": "SetupShortcodePreviewResponse",
+        "type": "object"
+      },
+      "ShadedAreaInput": {
+        "additionalProperties": false,
+        "properties": {
+          "curve_id": {
+            "default": "",
+            "title": "Curve Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x0",
+          "x1"
+        ],
+        "title": "ShadedAreaInput",
         "type": "object"
       },
       "SheetBudgetWarning": {
@@ -93647,6 +94845,105 @@
         "title": "VectorForceDiagramSpec",
         "type": "object"
       },
+      "VerifiedFactCoordinate": {
+        "additionalProperties": false,
+        "description": "A SymPy-verified 2D key point (extremum, root, intercept, etc.).",
+        "properties": {
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "VerifiedFactCoordinate",
+        "type": "object"
+      },
+      "VerifiedFactSheet": {
+        "additionalProperties": false,
+        "description": "Read-only Stage-1 Grounded Fact Sheet computed before calling the director LLM.",
+        "properties": {
+          "computed_values": {
+            "additionalProperties": true,
+            "title": "Computed Values",
+            "type": "object"
+          },
+          "elapsed_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Elapsed Ms",
+            "type": "integer"
+          },
+          "expressions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Expressions",
+            "type": "array"
+          },
+          "key_coordinates": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedFactCoordinate"
+            },
+            "title": "Key Coordinates",
+            "type": "array"
+          },
+          "sandbox_mode": {
+            "default": "none",
+            "title": "Sandbox Mode",
+            "type": "string"
+          },
+          "solver_domain": {
+            "default": "conceptual",
+            "enum": [
+              "calculus",
+              "algebra",
+              "linear_algebra",
+              "physics_mechanics",
+              "physics_circuit",
+              "chemistry_stoichiometry",
+              "arithmetic",
+              "conceptual"
+            ],
+            "title": "Solver Domain",
+            "type": "string"
+          },
+          "sympy_verified": {
+            "default": false,
+            "title": "Sympy Verified",
+            "type": "boolean"
+          },
+          "verification_mode": {
+            "default": "conceptual",
+            "enum": [
+              "sympy_verified",
+              "conceptual",
+              "unverified_timeout",
+              "unverified_error"
+            ],
+            "title": "Verification Mode",
+            "type": "string"
+          },
+          "verification_summary": {
+            "default": "",
+            "title": "Verification Summary",
+            "type": "string"
+          }
+        },
+        "title": "VerifiedFactSheet",
+        "type": "object"
+      },
       "VerifyBackupResponse": {
         "additionalProperties": true,
         "properties": {
@@ -98460,6 +99757,196 @@
           "workspace_id"
         ],
         "title": "ListWorkspacesResponseWorkspacesItem",
+        "type": "object"
+      },
+      "deeptutor__api__routers__numeric_curve__FunctionAnnotationItem": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "text"
+        ],
+        "title": "FunctionAnnotationItem",
+        "type": "object"
+      },
+      "deeptutor__api__routers__numeric_curve__FunctionCurveItem": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "tone": {
+            "enum": [
+              "focal",
+              "info",
+              "ok",
+              "risk"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "points",
+          "tone"
+        ],
+        "title": "FunctionCurveItem",
+        "type": "object"
+      },
+      "deeptutor__api__routers__numeric_curve__FunctionShadedArea": {
+        "properties": {
+          "curve_id": {
+            "title": "Curve Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "curve_id",
+          "x0",
+          "x1"
+        ],
+        "title": "FunctionShadedArea",
+        "type": "object"
+      },
+      "deeptutor__learning__whiteboard_compiler__FunctionAnnotationItem": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "text"
+        ],
+        "title": "FunctionAnnotationItem",
+        "type": "object"
+      },
+      "deeptutor__learning__whiteboard_compiler__FunctionCurveItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "tone": {
+            "default": "focal",
+            "enum": [
+              "focal",
+              "info",
+              "ok",
+              "risk"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "FunctionCurveItem",
+        "type": "object"
+      },
+      "deeptutor__learning__whiteboard_compiler__FunctionShadedArea": {
+        "additionalProperties": false,
+        "properties": {
+          "curve_id": {
+            "title": "Curve Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "curve_id",
+          "x0",
+          "x1"
+        ],
+        "title": "FunctionShadedArea",
         "type": "object"
       }
     }
@@ -112800,6 +114287,83 @@
         "summary": "Get Web Sources",
         "tags": [
           "knowledge-bases"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/lab/numeric-curve": {
+      "post": {
+        "description": "Compute a SymPy-verified numeric curve spec inside an isolated pure-math subprocess.",
+        "operationId": "plot_numeric_curve_endpoint_api_lab_numeric_curve_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumericCurveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumericCurveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plot Numeric Curve Endpoint",
+        "tags": [
+          "lab"
         ],
         "x-contract-surface": "internal"
       }
@@ -147261,7 +148825,7 @@
         "x-contract-surface": "browser"
       },
       "post": {
-        "description": "Ingest an uploaded document and return it ready to read.\n\nThe upload is streamed to a temp file with a running size check, so an\noversized file is rejected before it is fully buffered rather than after.\n\nAudio and video answer as soon as the file is stored and transcription is\nqueued, the same shape as a URL import. Holding the request open for the\nlength of a lecture meant no progress could reach the client, the browser\nor a proxy could time the upload out after the transcription had already\nbeen paid for, and nothing was left on disk to retry from.",
+        "description": "Ingest an uploaded document (or single/multi-page exam photos) and return it ready to read.\n\nThe upload is streamed to a temp file with a running size check, so an\noversized file is rejected before it is fully buffered rather than after.\n\nAudio and video answer as soon as the file is stored and transcription is\nqueued, the same shape as a URL import. Holding the request open for the\nlength of a lecture meant no progress could reach the client, the browser\nor a proxy could time the upload out after the transcription had already\nbeen paid for, and nothing was left on disk to retry from.",
         "operationId": "upload_material_api_reading_materials_post",
         "parameters": [
           {
@@ -147336,8 +148900,7 @@
                 "$ref": "#/components/schemas/Body_upload_material_api_reading_materials_post"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -178309,6 +179872,161 @@
         "x-contract-surface": "browser"
       }
     },
+    "/api/voice/tts/cue": {
+      "post": {
+        "description": "Synthesize a single narration cue and return measured millisecond duration headers.",
+        "operationId": "text_to_speech_cue_api_voice_tts_cue_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CueTTSRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Text To Speech Cue",
+        "tags": [
+          "voice"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/voice/tts/cues/timeline": {
+      "post": {
+        "description": "Measure/verify multi-cue audio durations (Cue-0 prioritized) and reconcile exact intervals.",
+        "operationId": "text_to_speech_cues_timeline_api_voice_tts_cues_timeline_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CueTimelineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CueTimelineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Text To Speech Cues Timeline",
+        "tags": [
+          "voice"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/warmup": {
       "get": {
         "description": "Public readiness probe (used by the splash page and the launcher).",
@@ -178394,6 +180112,237 @@
           "warmup"
         ],
         "x-contract-surface": "admin"
+      }
+    },
+    "/api/whiteboard/custom-lecture": {
+      "post": {
+        "description": "Synchronously compile and return a complete `CustomLectureResponse` (zero-500 guarded).",
+        "operationId": "compile_custom_whiteboard_lecture",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomLectureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomLectureResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compile a SymPy-grounded 3-6 frame whiteboard lecture from any problem, mistake, PDF excerpt, or free question",
+        "tags": [
+          "whiteboard"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/whiteboard/custom-lecture/stream": {
+      "post": {
+        "description": "Stream `verified_facts`, `frame_ready`, optional `degraded`, and `done` SSE events.",
+        "operationId": "stream_custom_whiteboard_lecture",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomLectureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream SymPy verified facts and interactive whiteboard frames over SSE",
+        "tags": [
+          "whiteboard"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/whiteboard/lecture-closure": {
+      "post": {
+        "description": "Capture a lecture wrong question into Question Notebook (FSRS-6) and return 1 isomorphic variant.",
+        "operationId": "whiteboard_lecture_closure_endpoint_api_whiteboard_lecture_closure_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LectureClosureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LectureClosureResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Whiteboard Lecture Closure Endpoint",
+        "tags": [
+          "whiteboard"
+        ],
+        "x-contract-surface": "internal"
       }
     },
     "/api/wiki/import-legacy": {

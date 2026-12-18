@@ -1,5 +1,5 @@
 {
-  "fingerprint": "01c4b24f632cebfd9edf997b2997f2f8eca9d185d7024423922f0ab45b592f71",
+  "fingerprint": "2d02fac6f923817996f67d89581fa5d415a5a731d156109f621332e9f4fa5aa0",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -6750,6 +6750,22 @@
         ]
       },
       {
+        "path": "/tts/cue",
+        "name": "text_to_speech_cue",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tts/cues/timeline",
+        "name": "text_to_speech_cues_timeline",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/stt",
         "name": "speech_to_text",
         "kind": "http",
@@ -8318,6 +8334,44 @@
       {
         "path": "/evaluate",
         "name": "evaluate_feynman_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.custom_lecture:router": [
+      {
+        "path": "/custom-lecture",
+        "name": "compile_custom_lecture_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/custom-lecture/stream",
+        "name": "stream_custom_lecture_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.numeric_curve:lab_router": [
+      {
+        "path": "/numeric-curve",
+        "name": "plot_numeric_curve_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.numeric_curve:closure_router": [
+      {
+        "path": "/lecture-closure",
+        "name": "whiteboard_lecture_closure_endpoint",
         "kind": "http",
         "methods": [
           "POST"

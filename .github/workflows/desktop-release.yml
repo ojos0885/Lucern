@@ -239,6 +239,10 @@ jobs:
       - name: Enforce desktop bundle size budgets
         run: node scripts/check-bundle-budgets.mjs out
 
+      - name: Audit Windows Portable.zip compatibility and path lengths
+        if: runner.os == 'Windows'
+        run: node scripts/check-portable-zip.mjs out
+
       - name: Assemble CycloneDX 1.5 SBOM
         id: inventory
         env:
@@ -307,7 +311,9 @@ jobs:
 
       - name: Repack Portable.zip and Setup.exe with signed inner binaries
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
-        run: node scripts/repack-signed-windows.mjs --signed-dir out/signed-inner --meta out/signpath-inner/repack-meta.json
+        run: |
+          node scripts/repack-signed-windows.mjs --signed-dir out/signed-inner --meta out/signpath-inner/repack-meta.json
+          node scripts/check-portable-zip.mjs out
 
       - name: Upload outer Windows installer for SignPath
         id: signpath_input

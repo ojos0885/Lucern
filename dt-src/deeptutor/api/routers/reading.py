@@ -2034,17 +2034,96 @@ async def list_materials() -> list[MaterialInfo]:
         raise _http_error(exc) from exc
 
 
+_IMAGE_UPLOAD_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
+_MAX_IMAGE_BUNDLE_PAGES = 30
+_MAX_IMAGE_BUNDLE_PIXELS = 64_000_000
+_IMAGE_BUNDLE_MAX_EDGE = 2200
+
+
+def _bundle_image_uploads_to_pdf(image_paths: list[Path], out_pdf: Path) -> Path:
+    """Convert one or more uploaded exam/document photos into a single multi-page PDF."""
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    if not image_paths:
+        raise HTTPException(status_code=400, detail="No image files supplied.")
+    if len(image_paths) > _MAX_IMAGE_BUNDLE_PAGES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"At most {_MAX_IMAGE_BUNDLE_PAGES} photos can be bundled into one document.",
+        )
+
+    pages: list[Any] = []
+    try:
+        for img_path in image_paths:
+            try:
+                with Image.open(img_path) as raw_img:
+                    width, height = raw_img.size
+                    if width <= 0 or height <= 0 or width * height > _MAX_IMAGE_BUNDLE_PIXELS:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f"{img_path.name} exceeds allowed image dimensions.",
+                        )
+                    oriented = ImageOps.exif_transpose(raw_img)
+                    has_alpha = oriented.mode in {"RGBA", "LA"} or (
+                        oriented.mode == "P" and "transparency" in oriented.info
+                    )
+                    if has_alpha:
+                        rgba = oriented.convert("RGBA")
+                        rgb = Image.new("RGB", rgba.size, (255, 255, 255))
+                        rgb.paste(rgba, mask=rgba.split()[-1])
+                        rgba.close()
+                    else:
+                        rgb = oriented.convert("RGB")
+                    if oriented is not raw_img:
+                        oriented.close()
+            except HTTPException:
+                raise
+            except (UnidentifiedImageError, OSError, ValueError) as exc:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{img_path.name} is not a valid image file.",
+                ) from exc
+
+            w, h = rgb.size
+            longest = max(w, h)
+            if longest > _IMAGE_BUNDLE_MAX_EDGE:
+                scale = _IMAGE_BUNDLE_MAX_EDGE / float(longest)
+                resized = rgb.resize(
+                    (max(1, round(w * scale)), max(1, round(h * scale))),
+                    Image.Resampling.LANCZOS,
+                )
+                rgb.close()
+                rgb = resized
+            pages.append(rgb)
+
+        pages[0].save(
+            out_pdf,
+            "PDF",
+            resolution=150.0,
+            save_all=True,
+            append_images=pages[1:],
+        )
+    finally:
+        for page in pages:
+            try:
+                page.close()
+            except Exception:
+                pass
+    return out_pdf
+
+
 @router.post("/materials", response_model=MaterialDetail)
 async def upload_material(
     background_tasks: BackgroundTasks,
-    file: UploadFile = File(...),  # noqa: B008
+    file: UploadFile | None = File(default=None),  # noqa: B008
     reuse: bool = Query(default=True),
     material_kind: Literal["auto", "general", "paper", "textbook"] | None = Query(default=None),
     material_kind_form: Literal["auto", "general", "paper", "textbook"] | None = Form(
         default=None, alias="material_kind"
     ),
+    files: list[UploadFile] | None = File(default=None),  # noqa: B008
 ) -> MaterialDetail:
-    """Ingest an uploaded document and return it ready to read.
+    """Ingest an uploaded document (or single/multi-page exam photos) and return it ready to read.
 
     The upload is streamed to a temp file with a running size check, so an
     oversized file is rejected before it is fully buffered rather than after.
@@ -2059,9 +2138,34 @@ async def upload_material(
         assert_learning_material("", upload=True)
     except PermissionError as exc:
         raise _http_error(exc) from exc
-    filename = (file.filename or "").strip()
-    if not filename:
+
+    uploads: list[UploadFile] = []
+    if isinstance(file, UploadFile):
+        uploads.append(file)
+    elif file is not None and hasattr(file, "read") and hasattr(file, "filename"):
+        uploads.append(file)
+    if isinstance(files, list):
+        uploads.extend(f for f in files if f is not None and hasattr(f, "read"))
+    if not uploads:
+        raise HTTPException(status_code=400, detail="No file was uploaded.")
+
+    filenames = [(u.filename or "").strip() for u in uploads]
+    if any(not name for name in filenames):
         raise HTTPException(status_code=400, detail="The upload has no filename.")
+
+    is_image_upload = all(Path(name).suffix.lower() in _IMAGE_UPLOAD_EXTENSIONS for name in filenames)
+    if len(uploads) > 1 and not is_image_upload:
+        raise HTTPException(
+            status_code=400,
+            detail="Multi-file upload only supports image files (.jpg, .jpeg, .png, .webp).",
+        )
+    if is_image_upload and len(uploads) > _MAX_IMAGE_BUNDLE_PAGES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"At most {_MAX_IMAGE_BUNDLE_PAGES} photos can be uploaded together.",
+        )
+
+    filename = filenames[0]
     if filename.lower().endswith(".epub.zip"):
         filename = filename[: -len(".zip")]
 
@@ -2070,22 +2174,40 @@ async def upload_material(
     tmp_path = tmp_dir / Path(filename).name
     written = 0
     try:
-        with tmp_path.open("wb") as sink:
-            while chunk := await file.read(_UPLOAD_CHUNK):
-                written += len(chunk)
-                if written > MAX_MATERIAL_BYTES:
-                    raise HTTPException(
-                        status_code=413,
-                        detail=(
-                            f"{filename} exceeds the "
-                            f"{MAX_MATERIAL_BYTES // (1024 * 1024)} MB limit."
-                        ),
-                    )
-                sink.write(chunk)
-                if digest is not None:
-                    digest.update(chunk)
-        if written == 0:
-            raise HTTPException(status_code=400, detail=f"{filename} is empty.")
+        saved_paths: list[Path] = []
+        for idx, upload in enumerate(uploads):
+            target_name = Path(filenames[idx]).name
+            dest = tmp_path if len(uploads) == 1 else tmp_dir / f"{idx:03d}_{target_name}"
+            file_written = 0
+            with dest.open("wb") as sink:
+                while chunk := await upload.read(_UPLOAD_CHUNK):
+                    written += len(chunk)
+                    file_written += len(chunk)
+                    if written > MAX_MATERIAL_BYTES:
+                        raise HTTPException(
+                            status_code=413,
+                            detail=(
+                                f"{filenames[idx]} exceeds the "
+                                f"{MAX_MATERIAL_BYTES // (1024 * 1024)} MB limit."
+                            ),
+                        )
+                    sink.write(chunk)
+                    if digest is not None and not is_image_upload:
+                        digest.update(chunk)
+            if file_written == 0:
+                raise HTTPException(status_code=400, detail=f"{filenames[idx]} is empty.")
+            saved_paths.append(dest)
+
+        if is_image_upload:
+            stem = Path(filename).stem or "exam-photos"
+            filename = f"{stem}.pdf"
+            bundled_pdf = tmp_dir / Path(filename).name
+            await asyncio.to_thread(_bundle_image_uploads_to_pdf, saved_paths, bundled_pdf)
+            tmp_path = bundled_pdf
+            if digest is not None:
+                with tmp_path.open("rb") as pdf_fh:
+                    while pdf_chunk := pdf_fh.read(_UPLOAD_CHUNK):
+                        digest.update(pdf_chunk)
 
         store = _store()
         if digest is not None:
