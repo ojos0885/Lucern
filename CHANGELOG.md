@@ -4,6 +4,25 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.4.0] — 2026-12-18
+
+### 动态演示引擎、纸感白板与三阶离线导出（Boost #7A）
+- **Motion Scene DSL v2 与 OpenMAIC 五维质检**：新增 2D 自动避碰动态板书编译与五维确定性教学质检引擎（`POST /api/whiteboard/motion-compile`、`POST /api/whiteboard/rubric-score`），支持词级卡拉 OK 高亮、镜头关键帧、SVG 描边显现与公式符号双向联动。
+- **暖纸三质感画布、防误触胶囊与一键遮答案**：白板与通用精讲剧场新增「暖羊皮纸 / 细方格本 / 护眼深蓝灰网格」纸面切换、画布内悬浮控制胶囊（缩放重置、居中、`Space+拖拽` 平移与防误触锁定），以及「一键遮答案」主动回忆自测层（同步覆盖公式解剖卡释义、高频易错陷阱与自测反馈）。
+- **零联网三阶离线交互导出**：新增 `POST /api/whiteboard/export-offline-html` 与三阶导出器，支持将互动白板课一键导出为严格 CSP 加固、零外部 CDN 依赖、自带暖纸底纹与答案遮罩开关的单文件离线 HTML 课件（内置 SVG DOM 净化与零内部 ID 泄露防护）。
+
+### 本地时光机零丢稿、桌面差分更新与 12 科扩科基座（Boost #7B）
+- **本地 SQLite 时光机（自动守护最近 7 份快照）**：新增在线热备份滚动快照引擎（`POST /api/settings/backup/time-machine/{snapshot,restore}`），写作与刷题零锁表；每次一键恢复前强制先打 `pre-restore` 应急快照并做 SHA-256 与 `PRAGMA integrity_check` 双重校验，设置页「隐私与数据备份」直观展示守护状态与一键回滚。
+- **桌面端轻量差分更新引擎**：新增 SHA-256 分块增量补丁引擎与符号链接逃逸防护（`stageDeltaRuntimeUpdate`），大幅压缩后续桌面小版本升级下载体积并复用既有租约事务安全回滚。
+- **学术链接一键解析、图文证据卡与 12 科国标雷达**：新增支持 arXiv / DOI / PubMed / Wikipedia 的零 SSRF 学术链接解析接口（`POST /api/scholar/resolve`）、错题导出 A4 重做卷空白草稿区预设；扩展挂接初中生物（`j_bio`）与离散数学（`u_discrete`）图谱元数据，全库 12 科 4,064 知识点通过国标覆盖与图谱健康雷达零孤立/零环检。
+
+### 心流复习体验、零剧透微轮引导与平静省币护航（Boost #7C）
+- **断更零羞耻积压重启与信纸风学习回执**：复习工作台新增 0-API 积压评估与温和重启计划（`POST /api/study-flow/backlog-recovery/{evaluate,plan}`），严格锁死 FSRS-6 记忆稳定性参数不被清零；收尾呈现信纸风学习回执卡（`LetterpressStudyReceiptCard`），并严格保持单视口连续横幅 ≤ 1 条。
+- **Turn 1 零剧透苏格拉底微轮引导与平静省币信誉条**：新增微轮启发规划接口（`POST /api/study-flow/socratic/micro-turn`）与前缀缓存省币估算接口（`POST /api/study-flow/token-savings/estimate`），在白板与精讲顶部提供无焦虑的平静省币信誉胶囊（如「本地 SymPy 零消耗」「前缀缓存命中」）。
+- **图片遮挡复习与全链路手感打磨**：优化图片遮挡卡重试态重置逻辑、内嵌随手草稿板高对比墨色与快速评分无感闭环，同步完成三路独立对抗审计 6 项 P1 修复及实机复验 4 项缺陷闭环（134 条中英双语词条全量对齐，15/15 首屏体积预算全部达标）。
+
+---
+
 ## [v1.3.5] — 2026-12-18
 
 ### 通用互动白板精讲剧场（Boost #6A / #6B / #6C）
