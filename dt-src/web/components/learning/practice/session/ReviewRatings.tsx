@@ -1,17 +1,38 @@
 'use client'
 
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Markdown from '@/components/common/MarkdownRenderer'
 import { sanitizePracticeExplanation } from '@/lib/practice-source-clean'
 import { SubjectiveRubricGradeCard } from '../SubjectiveRubricGradeCard'
-import { CheckCircle2, Loader2, RotateCcw } from 'lucide-react'
+import { CheckCircle2, ChevronLeft, Loader2, PenLine, RotateCcw } from 'lucide-react'
+import { InlineScratchpadDrawer, type ScratchpadDraftPayload } from './InlineScratchpadDrawer'
 import { RATINGS } from './turnStateMachine'
 import { type PracticeTurnState } from './usePracticeTurn'
+
+export interface ReviewRatingsFlowBarProps {
+  onPrevCard?: () => void
+  canGoPrev?: boolean
+  onPrimaryAction?: () => void
+  onDeferCard?: () => void
+  sessionCorrectCount?: number
+  sessionIncorrectCount?: number
+  scratchpadCardId?: string | number
+  defaultScratchpadOpen?: boolean
+  onScratchpadChange?: (payload: ScratchpadDraftPayload) => void
+}
 
 export function ReviewRatings({
   answer,
   busy,
+  canGoPrev,
   conflict,
   correct,
+  defaultScratchpadOpen = false,
+  onDeferCard,
+  onPrevCard,
+  onPrimaryAction,
+  onScratchpadChange,
   optimisticRating = null,
   pending,
   question,
@@ -19,6 +40,9 @@ export function ReviewRatings({
   reference,
   retryWrongAnswer,
   rubricGrade,
+  scratchpadCardId,
+  sessionCorrectCount,
+  sessionIncorrectCount,
   showReference,
   spoilerRevealed = true,
   submission,
@@ -45,7 +69,26 @@ export function ReviewRatings({
       PracticeTurnState,
       'optimisticRating' | 'retryWrongAnswer' | 'spoilerRevealed'
     >
-  >) {
+  > &
+  ReviewRatingsFlowBarProps) {
+  const { i18n } = useTranslation()
+  const isEn = (i18n?.resolvedLanguage ?? i18n?.language ?? 'zh').toLowerCase().startsWith('en')
+  const [scratchpadOpen, setScratchpadOpen] = useState(defaultScratchpadOpen)
+
+  const resolvedCardId = scratchpadCardId ?? question?.entry?.id ?? 'active'
+  const displayCorrectCount =
+    typeof sessionCorrectCount === 'number' && Number.isFinite(sessionCorrectCount)
+      ? Math.max(0, Math.floor(sessionCorrectCount))
+      : correct === true
+        ? 1
+        : 0
+  const displayIncorrectCount =
+    typeof sessionIncorrectCount === 'number' && Number.isFinite(sessionIncorrectCount)
+      ? Math.max(0, Math.floor(sessionIncorrectCount))
+      : correct === false
+        ? 1
+        : 0
+
   const isWrongNonSpoiler = correct === false && !spoilerRevealed && Boolean(retryWrongAnswer)
   const showReferenceBody = Boolean(reference) && (correct !== false || spoilerRevealed)
   const panelToneClass =
@@ -54,6 +97,34 @@ export function ReviewRatings({
       : correct === false
         ? 'border-[var(--warning)] bg-[var(--warning-surface)]'
         : 'border-[var(--border)] bg-muted/50'
+
+  const handleMinimalPrimary = () => {
+    if (onPrimaryAction) {
+      onPrimaryAction()
+      return
+    }
+    if (!showReferenceBody) {
+      void showReference()
+      return
+    }
+    if (correct !== false && transferVerdict !== 'illusion_caught') {
+      void rate('good')
+      return
+    }
+    void rate('again')
+  }
+
+  const handleMinimalDefer = () => {
+    if (onDeferCard) {
+      onDeferCard()
+      return
+    }
+    void rate('again')
+  }
+
+  const isPrevDisabled = busy || !onPrevCard || canGoPrev === false
+  const isPrimaryDisabled = busy || conflict || (!onPrimaryAction && showReferenceBody && Boolean(submission.current))
+  const isDeferDisabled = busy || conflict || (!onDeferCard && Boolean(submission.current))
 
   return (
     <>
@@ -301,6 +372,110 @@ export function ReviewRatings({
           </div>
         </div>
       )}
+      {/* Boost #7C: Collapsible resizable inline calculation scratchpad drawer */}
+      <InlineScratchpadDrawer
+        cardId={resolvedCardId}
+        open={scratchpadOpen}
+        onOpenChange={setScratchpadOpen}
+        onDraftChange={onScratchpadChange}
+      />
+
+      {/* Boost #7C: Minimalist 3-segment footer bar + lightweight ✓/✗ score slot + scratchpad toggle */}
+      <div
+        data-testid="review-minimal-bottom-bar"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-2"
+      >
+        <div
+          role="group"
+          aria-label={t('boost7c.reviewBar.actionsAria', {
+            defaultValue: isEn ? 'Review quick actions' : '复习快捷操作条',
+          })}
+          className="inline-flex flex-wrap items-center gap-1.5"
+        >
+          <button
+            type="button"
+            data-testid="review-bar-prev-btn"
+            disabled={isPrevDisabled}
+            onClick={() => onPrevCard?.()}
+            className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors duration-short hover:bg-muted motion-reduce:transition-none disabled:opacity-45"
+          >
+            <ChevronLeft size={13} aria-hidden="true" />
+            <span>
+              {t('boost7c.reviewBar.prevCard', {
+                defaultValue: isEn ? 'Previous' : '上一张',
+              })}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="review-bar-primary-btn"
+            disabled={isPrimaryDisabled}
+            onClick={handleMinimalPrimary}
+            className="inline-flex min-h-8 items-center rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground transition-opacity duration-short hover:opacity-90 motion-reduce:transition-none disabled:opacity-45"
+          >
+            {!showReferenceBody
+              ? t('boost7c.reviewBar.submitOrFlip', {
+                  defaultValue: isEn ? 'Submit / Flip' : '提交 / 翻面',
+                })
+              : t('boost7c.reviewBar.confirmNext', {
+                  defaultValue: isEn ? 'Submit / Next' : '提交 / 下一张',
+                })}
+          </button>
+
+          <button
+            type="button"
+            data-testid="review-bar-defer-btn"
+            disabled={isDeferDisabled}
+            onClick={handleMinimalDefer}
+            className="inline-flex min-h-8 items-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors duration-short hover:bg-muted hover:text-foreground motion-reduce:transition-none disabled:opacity-45"
+          >
+            {t('boost7c.reviewBar.deferLater', {
+              defaultValue: isEn ? 'Answer later' : '稍后重答',
+            })}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div
+            data-testid="review-score-slot"
+            aria-label={t('boost7c.reviewBar.scoreAria', {
+              correct: displayCorrectCount,
+              incorrect: displayIncorrectCount,
+              defaultValue: isEn
+                ? `Round score: ${displayCorrectCount} right, ${displayIncorrectCount} to retry`
+                : `本轮计分：正确 ${displayCorrectCount}，待重答 ${displayIncorrectCount}`,
+            })}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1 font-mono text-xs tabular-nums"
+          >
+            <span className="text-success-foreground">{`✓ ${displayCorrectCount}`}</span>
+            <span aria-hidden="true" className="text-border">
+              /
+            </span>
+            <span className="text-warning-foreground">{`✗ ${displayIncorrectCount}`}</span>
+          </div>
+
+          <button
+            type="button"
+            data-testid="review-scratchpad-toggle-btn"
+            aria-expanded={scratchpadOpen}
+            onClick={() => setScratchpadOpen((prev) => !prev)}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors duration-short motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+              scratchpadOpen
+                ? 'border-primary bg-accent text-accent-foreground'
+                : 'border-border bg-card text-foreground hover:bg-muted'
+            }`}
+          >
+            <PenLine size={13} aria-hidden="true" />
+            <span>
+              {t('boost7c.reviewBar.scratchpadBtn', {
+                defaultValue: isEn ? 'Scratchpad' : '草稿板',
+              })}
+            </span>
+          </button>
+        </div>
+      </div>
+
       {busy && (
         <p role="status" className="flex items-center gap-2 text-sm">
           <Loader2 size={15} className="animate-spin motion-reduce:animate-none" />
