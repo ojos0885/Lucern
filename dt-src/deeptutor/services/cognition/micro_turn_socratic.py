@@ -33,19 +33,33 @@ DEFAULT_BASELINE_VERBOSE_TOKENS = 860
 
 _HELP_REQUEST_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
-        r"(?:不会|不懂|卡住|求助|直接告诉我|直接说|给答案|看答案|放弃|提示答案|讲一下吧)",
+        r"(?:我不会|实在不会|完全不会|真的不会|还是不会|做不会|做不出来|学不会|"
+        r"看不懂|听不懂|搞不懂|想不通|没思路|毫无头绪|卡住了?|求助|"
+        r"直接告诉我|直接说答案|给答案|看答案|告诉我答案|放弃|提示答案|讲一下吧)",
         re.IGNORECASE,
     ),
+    re.compile(r"^\s*(?:不会|不懂|不知道)[啊呀吧啦呢。！!？?]*\s*$"),
     re.compile(
-        r"\b(?:give up|don't know|dont know|no idea|stuck|help me|show answer|tell me the answer|just tell me|reveal)\b",
+        r"\b(?:give up|don't know|dont know|no idea|stuck|help me|show (?:me )?(?:the )?answer|tell me the answer|just tell me|reveal)\b",
         re.IGNORECASE,
     ),
 )
 
 _SPOILER_LEAD_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"(?:正确|最终)?答案(?:是|为|[:：])\s*[^。！？!?.\n]+", re.IGNORECASE),
-    re.compile(r"(?:the\s+)?(?:final\s+)?answer\s*(?:is|:)\s*[^.!?\n]+", re.IGNORECASE),
+    re.compile(
+        r"(?:正确|最终)?(?:答案|结论|结果)(?:就是|是|为|[:：])\s*(?:[^。！？!?\n.]|\.(?=\d))+[。！？!?.\s]*",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:the\s+)?(?:final\s+|correct\s+)?answer\s*(?:is|=|:)\s*(?:[^.!?\n]|\.(?=\d))+[.!?\s]*",
+        re.IGNORECASE,
+    ),
 )
+
+_EMPTY_MATH_DELIM_RE = re.compile(r"\$\s*\$|\\\(\s*\\\)|\\\[\s*\\\]")
+_MEANINGFUL_TEXT_RE = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]")
+_LEADING_PUNCT = " 。.，,！!？?;；:：、-—"
+_TRAILING_CLAUSE_PUNCT = " ,;，；、:-—。.!！…"
 
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[。！？!?])|(?<=\.)(?=\s|$)")
 
@@ -144,7 +158,9 @@ def advance_micro_turn_stage(
     safe_max_nudges = max(1, min(10, int(max_nudge_turns or DEFAULT_MAX_NUDGE_TURNS)))
     response = (student_response or "").strip()
 
-    if current_stage is None or (safe_turn <= 1 and current_stage == "diagnostic" and not response):
+    # Hard Turn-1 no-spoiler invariant: Turn 1 always lands on diagnostic even if
+    # the learner opens with "I don't know" or pastes problem text containing keywords.
+    if current_stage is None or (safe_turn <= 1 and current_stage == "diagnostic"):
         return "diagnostic"
 
     if current_stage == "unlock":
@@ -152,10 +168,6 @@ def advance_micro_turn_stage(
 
     explicit_help = bool(student_requested_help) or detect_help_request(response)
     hit_key_step = matches_key_step(response, key_step_keywords)
-
-    # First-turn no-spoiler guard: even if turn_index == 1 with initial problem text, stay in diagnostic
-    if safe_turn <= 1 and current_stage == "diagnostic" and not explicit_help and not hit_key_step:
-        return "diagnostic"
 
     if current_stage == "diagnostic":
         if explicit_help or hit_key_step:
@@ -191,7 +203,7 @@ def _trim_to_char_budget(text: str, max_chars: int, *, prefer_question_end: bool
 
     # Try trimming at a clean clause boundary first
     slice_budget = max_chars - 1
-    candidate = clean[:slice_budget].rstrip(" ,;，；、:-")
+    candidate = clean[:slice_budget].rstrip(" ,;，；、:-—")
     for sep in ("？", "?", "。", "！", "!", "；", ";", "，", ","):
         pos = candidate.rfind(sep)
         if pos >= max(12, slice_budget // 2):
@@ -200,9 +212,9 @@ def _trim_to_char_budget(text: str, max_chars: int, *, prefer_question_end: bool
 
     if prefer_question_end and not candidate.endswith(("？", "?")):
         end_mark = "？" if re.search(r"[\u4e00-\u9fff]", candidate) else "?"
-        candidate = candidate.rstrip("。.!！…") + end_mark
+        candidate = candidate.rstrip(_TRAILING_CLAUSE_PUNCT) + end_mark
     elif not candidate.endswith(("。", "？", "！", ".", "?", "!")):
-        candidate = candidate[: max_chars - 1].rstrip() + "…"
+        candidate = candidate[: max_chars - 1].rstrip(_TRAILING_CLAUSE_PUNCT) + "…"
 
     return candidate[:max_chars]
 
@@ -273,6 +285,29 @@ def _default_fallback_reply(
     return _trim_to_char_budget(base, MAX_UNLOCK_CHARS, prefer_question_end=False)
 
 
+def _build_reference_answer_pattern(reference_answer: str) -> re.Pattern[str] | None:
+    """Build a whitespace-flexible spoiler matcher for a reference answer."""
+    ref_clean = (reference_answer or "").strip()
+    if not ref_clean:
+        return None
+    compact_ref = re.sub(r"\s+", "", ref_clean)
+    if not compact_ref:
+        return None
+    if len(compact_ref) == 1:
+        # Guard single-char answers (e.g. "A", "0") only in explicit answer-giving contexts
+        return re.compile(
+            rf"(?:答案(?:就是|是|为|[:：])?|应该选|应选|选|等于|=)\s*\$?{re.escape(compact_ref)}\$?(?![A-Za-z0-9_])",
+            re.IGNORECASE,
+        )
+    tokens = re.findall(r"[A-Za-z0-9_]+(?:\.[0-9]+)?|[\u4e00-\u9fff]+|[^\s]", ref_clean)
+    if not tokens:
+        return None
+    body = r"\s*".join(re.escape(tok) for tok in tokens)
+    prefix = r"(?<![A-Za-z0-9_])" if re.match(r"[A-Za-z0-9_]", tokens[0]) else ""
+    suffix = r"(?![A-Za-z0-9_])" if re.search(r"[A-Za-z0-9_]$", tokens[-1]) else ""
+    return re.compile(f"{prefix}{body}{suffix}", re.IGNORECASE)
+
+
 def enforce_micro_turn_constraints(
     candidate_reply: str,
     *,
@@ -304,18 +339,24 @@ def enforce_micro_turn_constraints(
         )
 
     if stage in ("diagnostic", "nudge"):
-        # 1. Strip explicit spoiler leads & verbatim reference answers
+        # 1. Strip explicit spoiler leads & whitespace-normalized reference answers
         for pattern in _SPOILER_LEAD_PATTERNS:
             if pattern.search(text):
-                text = pattern.sub("", text).strip(" ，,;；:：")
+                text = pattern.sub("", text)
                 spoiler_redacted = True
 
-        ref_clean = (reference_answer or "").strip()
-        if ref_clean and len(ref_clean) >= 2 and ref_clean.lower() in text.lower():
-            text = re.sub(re.escape(ref_clean), "", text, flags=re.IGNORECASE).strip(" ，,;；:：")
+        ref_pattern = _build_reference_answer_pattern(reference_answer)
+        if ref_pattern is not None and ref_pattern.search(text):
+            text = ref_pattern.sub("", text)
             spoiler_redacted = True
 
-        if not text or len(text) < 4:
+        if spoiler_redacted:
+            text = _EMPTY_MATH_DELIM_RE.sub("", text)
+            text = re.sub(r"\s+", " ", text).lstrip(_LEADING_PUNCT).rstrip(" ,;，；:：-—")
+
+        # Filter out punctuation-only or degenerate fragments after redaction
+        meaningful_chars = len(_MEANINGFUL_TEXT_RE.findall(text))
+        if not text or meaningful_chars < 4:
             return (
                 _default_fallback_reply(
                     stage,
@@ -330,10 +371,28 @@ def enforce_micro_turn_constraints(
 
         # 2. Enforce <= 2 sentences (1 sentence preferred in diagnostic, <= 2 max)
         max_sent = 1 if stage == "diagnostic" else MAX_MICRO_TURN_SENTENCES
-        sentences = _split_sentences(text)
+        sentences = [
+            s.lstrip(_LEADING_PUNCT).strip()
+            for s in _split_sentences(text)
+            if len(_MEANINGFUL_TEXT_RE.findall(s)) >= 2
+        ]
+        if not sentences:
+            return (
+                _default_fallback_reply(
+                    stage,
+                    topic=topic,
+                    reference_answer=reference_answer,
+                    key_step_hint=key_step_hint,
+                    language=language,
+                ),
+                spoiler_redacted,
+                False,
+            )
         if len(sentences) > max_sent:
             text = " ".join(sentences[:max_sent]).strip()
             truncated = True
+        else:
+            text = " ".join(sentences).strip()
 
         # 3. Enforce <= 90 chars hard ceiling
         if len(text) > MAX_MICRO_TURN_CHARS:
@@ -521,9 +580,14 @@ def run_micro_turn_step(
         key_step_hint=key_step_hint,
         language=language,
     )
-    next_stage: MicroTurnStage = (
-        "nudge" if stage == "diagnostic" else ("unlock" if stage == "unlock" else "nudge")
-    )
+    safe_turn = max(1, int(turn_index or 1))
+    safe_max_nudges = max(1, min(10, int(max_nudge_turns or DEFAULT_MAX_NUDGE_TURNS)))
+    if stage == "diagnostic":
+        next_stage: MicroTurnStage = "nudge"
+    elif stage == "unlock":
+        next_stage = "unlock"
+    else:
+        next_stage = "unlock" if safe_turn >= (1 + safe_max_nudges) else "nudge"
 
     if local_zero_token and total_prompt_tokens == 0 and completion_tokens == 0:
         savings = compute_token_savings_summary(

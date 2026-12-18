@@ -67,6 +67,18 @@ def _coerce_optional_float(value: Any) -> float | None:
     return num if math.isfinite(num) else None
 
 
+def _safe_resolve_stability(stability_raw: Any, interval_raw: Any) -> float:
+    """Safely resolve positive finite FSRS-6 stability without crashing on bad card fields."""
+    clean_s = _coerce_optional_float(stability_raw)
+    clean_ivl = _coerce_optional_float(interval_raw)
+    return _resolve_stability(
+        {
+            "stability": clean_s if (clean_s is not None and clean_s > 0.0) else None,
+            "interval_days": clean_ivl if (clean_ivl is not None and clean_ivl > 0.0) else None,
+        }
+    )
+
+
 def _extract_stability_value(card: Mapping[str, Any]) -> Any:
     if "stability" in card:
         return card["stability"]
@@ -97,28 +109,30 @@ def _estimate_card_retrievability(card: Mapping[str, Any], now_ts: float) -> flo
         return round(max(0.0, min(1.0, explicit_r)), 4)
 
     stability_raw = _extract_stability_value(card)
-    resolved_s = _resolve_stability(
-        {
-            "stability": stability_raw,
-            "interval_days": card.get("interval_days"),
-        }
-    )
+    resolved_s = _safe_resolve_stability(stability_raw, card.get("interval_days"))
+    clean_ivl = _coerce_optional_float(card.get("interval_days"))
+    interval_days = clean_ivl if (clean_ivl is not None and clean_ivl > 0.0) else resolved_s
 
     last_review = _coerce_optional_float(card.get("last_review_at"))
+    effective_anchor = _coerce_optional_float(card.get("effective_anchor_at"))
     review_count_raw = card.get("review_count")
-    if last_review is not None:
+    review_count = (
+        _clamp_int(review_count_raw, 1, 0, 1_000_000)
+        if review_count_raw is not None and not isinstance(review_count_raw, bool)
+        else 1
+    )
+    if last_review is not None and last_review > 0.0 and review_count > 0:
         state_proxy = {
             "stability": resolved_s,
-            "interval_days": card.get("interval_days") or resolved_s,
+            "interval_days": interval_days,
             "last_review_at": last_review,
-            "effective_anchor_at": card.get("effective_anchor_at"),
-            "review_count": int(review_count_raw) if review_count_raw is not None else 1,
+            "effective_anchor_at": effective_anchor if (effective_anchor is not None and effective_anchor > 0.0) else None,
+            "review_count": review_count,
         }
         return compute_card_retrievability(state_proxy, now_ts)
 
     overdue_days = _coerce_optional_float(card.get("overdue_days"))
     due_at = _coerce_optional_float(card.get("due_at"))
-    interval_days = _coerce_optional_float(card.get("interval_days")) or resolved_s
     if overdue_days is None and due_at is not None:
         overdue_days = max(0.0, (now_ts - due_at) / DAY)
     if overdue_days is not None:
@@ -166,13 +180,16 @@ def evaluate_backlog_trigger(
                 f"the remaining {deferred_count} are smoothly spread across the next {spread} days "
                 f"without altering FSRS stability."
             )
-        else:
+        elif today_cards_count > 0:
             message_zh = (
                 f"欢迎回来！今日仅为你安排 {today_cards_count} 张核心复习，按自己的节奏慢慢找回手感。"
             )
             message_en = (
                 f"Welcome back! {today_cards_count} core review(s) are queued today so you can ease back in calmly."
             )
+        else:
+            message_zh = "欢迎回来！目前暂无积压到期卡，按自己的节奏轻松重新开始即可。"
+            message_en = "Welcome back! You have no overdue backlog right now—ease back in at your own pace."
     else:
         message_zh = "当前复习节奏平稳，无需启动护肝归队。"
         message_en = "Your review pace is steady; no backlog recovery is needed."
@@ -299,10 +316,12 @@ def build_gentle_recovery_plan(
         for day_offset in range(1, spread + 1):
             bucket_size = base_chunk + (1 if day_offset <= remainder else 0)
             bucket_due_at = today_anchor + day_offset * DAY
+            # Keep every card inside its assigned day's 12-hour daytime window [09:00, 21:00)
+            step_seconds = min(60.0, (12 * 3600.0) / max(1, bucket_size))
             for offset_in_day, item in enumerate(remaining[cursor : cursor + bucket_size]):
                 planned_later = dict(item)
                 planned_later["day_offset"] = day_offset
-                planned_later["planned_due_at"] = bucket_due_at + offset_in_day * 60
+                planned_later["planned_due_at"] = round(bucket_due_at + offset_in_day * step_seconds, 3)
                 planned_later["due_at"] = planned_later["planned_due_at"]
                 deferred_schedule[day_offset].append(planned_later)
             cursor += bucket_size
@@ -386,17 +405,20 @@ def apply_pause_new_cards_preference(
     timezone_name: str = "UTC",
 ) -> dict[str, Any]:
     """Persist pre-exam new-card pause state via scheduler's study target storage."""
-    current = load_study_target(timezone=timezone_name or "UTC")
-    current_new = int(current.get("new_cards_per_day") or 0)
+    tz = timezone_name or "UTC"
+    current = load_study_target(timezone=tz)
+    current_new = _clamp_int(current.get("new_cards_per_day"), 0, 0, 100)
     remembered = current_new if current_new > 0 else restore_new_cards_per_day
+    current_dr = _coerce_optional_float(current.get("desired_retention"))
     config = build_pause_new_cards_config(
         paused,
         previous_new_cards_per_day=remembered,
-        desired_retention=float(current.get("desired_retention") or DEFAULT_DESIRED_RETENTION),
+        desired_retention=current_dr if current_dr is not None else DEFAULT_DESIRED_RETENTION,
     )
     save_study_target(
         new_cards_per_day=config["new_cards_per_day"],
         desired_retention=config["desired_retention"],
+        timezone=tz,
     )
     return config
 
@@ -427,20 +449,26 @@ def nudge_card_interval(
     if math.isnan(requested):
         raise ValueError("target_interval_days cannot be NaN.")
 
+    min_val = _coerce_optional_float(min_days)
+    max_val = _coerce_optional_float(max_days)
+    scale_val = _coerce_optional_float(max_scale_up)
+    if min_val is None or max_val is None or scale_val is None:
+        raise ValueError("min_days, max_days, and max_scale_up must be finite numbers.")
+    if min_val > max_val:
+        raise ValueError("min_days cannot exceed max_days.")
+
     now_ts = validate_review_time(now) if now is not None else datetime.now().timestamp()
 
     original_s = _extract_stability_value(card)
     original_d = _extract_difficulty_value(card)
     current_interval = _coerce_optional_float(card.get("interval_days"))
     if current_interval is None or current_interval <= 0:
-        current_interval = _resolve_stability(
-            {"stability": original_s, "interval_days": card.get("interval_days")}
-        )
+        current_interval = _safe_resolve_stability(original_s, card.get("interval_days"))
     current_interval = round(max(MIN_SAFE_INTERVAL_DAYS, current_interval), 2)
 
-    safe_min = round(max(MIN_SAFE_INTERVAL_DAYS, float(min_days)), 2)
-    abs_max = min(MAX_SAFE_INTERVAL_DAYS, max(safe_min, float(max_days)))
-    scale = max(1.0, float(max_scale_up))
+    safe_min = round(max(MIN_SAFE_INTERVAL_DAYS, min_val), 2)
+    abs_max = min(MAX_SAFE_INTERVAL_DAYS, max(safe_min, max_val))
+    scale = max(1.0, scale_val)
     relative_cap = max(MIN_UPWARD_FLOOR_DAYS, round(current_interval * scale, 2))
     safe_max = round(max(safe_min, min(abs_max, relative_cap)), 2)
 

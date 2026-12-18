@@ -262,20 +262,31 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(sepiaMark).toBeTruthy();
     expect(sepiaMark?.className).toContain("mix-blend-multiply");
 
-    // Auto theme also preserves mix-blend-multiply in light mode and adapts under dark mode
+    // Auto theme also preserves mix-blend-multiply in light mode and dark white-paper PDFs,
+    // switching to soft normal blend only under adaptive dark-ink PDF mode
     rerender(<AnnotationLayer annotations={sampleAnnotations} readerTheme="auto" />);
     const autoMark = container.querySelector<HTMLElement>('[data-highlight-blend="multiply"]');
     expect(autoMark).toBeTruthy();
     expect(autoMark?.className).toContain("mix-blend-multiply");
-    expect(autoMark?.className).toContain("mix-blend-normal");
+    expect(autoMark?.className).toContain("[[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:mix-blend-normal");
+    expect(autoMark?.className).not.toContain("[[data-theme-mode=dark]_&]:mix-blend-normal");
 
     // Night theme switches cleanly to soft normal blend (zero milky mix-blend-screen, zero blackout multiply)
-    rerender(<AnnotationLayer annotations={sampleAnnotations} readerTheme="night" />);
+    rerender(
+      <AnnotationLayer
+        annotations={sampleAnnotations}
+        readerTheme="night"
+        flashRects={[[0.1, 0.3, 0.5, 0.35]]}
+        flashColor="yellow"
+      />,
+    );
     const nightMark = container.querySelector<HTMLElement>('[data-highlight-blend="normal-soft"]');
     expect(nightMark).toBeTruthy();
     expect(nightMark?.className).toContain("mix-blend-normal");
     expect(nightMark?.className).not.toContain("mix-blend-multiply");
     expect(nightMark?.className).not.toContain("mix-blend-screen");
+    const nightFlash = container.querySelector<HTMLElement>("[data-dt-flash-mode]");
+    expect(nightFlash?.style.backgroundColor).toContain("0.24");
   });
 
   it("5. InlineScratchpadDrawer & ReviewRatings deliver 3-segment bar, ✓/✗ score slot, resizable drawer, and debounced sessionStorage auto-save with zero manual Save button", () => {
@@ -457,5 +468,230 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(stamp.textContent).toContain("拉格朗日中值定理");
     expect(stamp.textContent).toContain("正交对角化");
     expect(stamp.textContent).toContain("已点亮");
+  });
+
+  it("8. Regression guards: ReviewRatings prev/self-grade, TokenSavings hover+click/NaN, ImageOcclusion dialogs/repeat/controlled-peek, Scratchpad cardId=0, FSRS card switch, Banner rollback, Receipt NaN/zero", async () => {
+    // 8a. ReviewRatings: canGoPrev=false disables prev even when onPrevCard is provided;
+    //     self-graded card (correct=null) rates "good" (not "again") on primary bar button.
+    const onPrev = vi.fn();
+    const rate = vi.fn().mockResolvedValue(undefined);
+    const showReference = vi.fn().mockResolvedValue(undefined);
+    const { rerender: rerenderRatings } = render(
+      <ReviewRatings
+        answer="proof"
+        busy={false}
+        conflict={false}
+        correct={null}
+        pending={{ current: false }}
+        question={{ entry: { id: 1 } } as never}
+        rate={rate}
+        reference={{ correct_answer: "proof", explanation: "" }}
+        rubricGrade={null}
+        showReference={showReference}
+        submission={{ current: null }}
+        t={
+          ((k: string, opts?: Record<string, unknown>) =>
+            typeof opts?.defaultValue === "string" ? opts.defaultValue : k) as unknown as Parameters<
+            typeof ReviewRatings
+          >[0]["t"]
+        }
+        transferVerdict={null}
+        onPrevCard={onPrev}
+        canGoPrev={false}
+      />,
+    );
+    expect(screen.getByTestId("review-bar-prev-btn")).toBeDisabled();
+    fireEvent.click(screen.getByTestId("review-bar-primary-btn"));
+    expect(rate).toHaveBeenCalledWith("good");
+    cleanup();
+    void rerenderRatings;
+
+    // 8b. TokenSavingsTrustPill: click closes even while hovered, outside-click dismisses,
+    //     NaN inputs never render "NaN", compact_turn doesn't show "0%" badge, popover is absolute.
+    render(
+      <TokenSavingsTrustPill
+        mode="compact_turn"
+        cacheHitRatio={Number.NaN}
+        estimatedTokensSaved={640}
+      />,
+    );
+    const pill = screen.getByTestId("token-savings-trust-pill");
+    const trigger = screen.getByTestId("token-savings-trust-trigger");
+    fireEvent.mouseEnter(pill);
+    const hoverDetails = screen.getByTestId("token-savings-trust-details");
+    expect(hoverDetails.className).toContain("absolute");
+    expect(hoverDetails.textContent).not.toContain("NaN");
+    expect(hoverDetails.textContent).not.toContain("0%");
+    // Click once to pin, click again while still hovered -> MUST close immediately
+    fireEvent.click(trigger);
+    fireEvent.click(trigger);
+    expect(screen.queryByTestId("token-savings-trust-details")).toBeNull();
+    // Click to pin, then pointerdown outside -> dismisses cleanly
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("token-savings-trust-details")).toBeVisible();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByTestId("token-savings-trust-details")).toBeNull();
+    cleanup();
+
+    // 8c. ImageOcclusionReviewCard: ignores Alt+T repeat, open role="dialog", contenteditable="",
+    //     and clears prior individual peek masks when controlled reveal hides masks.
+    const occlusion = {
+      image_data_url: "data:image/png;base64,AAA",
+      boxes: [{ id: "m1", x0: 0.1, y0: 0.1, x1: 0.4, y1: 0.4, label: "Alpha" }],
+      active_box_id: "m1",
+      mode: "hide_all_guess_one" as const,
+    };
+    let controlledRevealed = false;
+    const onToggleReveal = vi.fn(() => {
+      controlledRevealed = !controlledRevealed;
+    });
+    const { rerender: rerenderOcc } = render(
+      <div>
+        <div data-testid="ce-empty" contentEditable tabIndex={0} />
+        <div role="dialog" data-testid="open-modal" />
+        <ImageOcclusionReviewCard
+          occlusion={occlusion}
+          revealed={controlledRevealed}
+          onToggleReveal={onToggleReveal}
+        />
+      </div>,
+    );
+    // Open dialog blocks Alt+T
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", altKey: true });
+    expect(onToggleReveal).not.toHaveBeenCalled();
+
+    // Remove modal, check contenteditable="" exemption and event.repeat exemption
+    rerenderOcc(
+      <div>
+        <div data-testid="ce-empty" contentEditable tabIndex={0} />
+        <ImageOcclusionReviewCard
+          occlusion={occlusion}
+          revealed={controlledRevealed}
+          onToggleReveal={onToggleReveal}
+        />
+      </div>,
+    );
+    const ce = screen.getByTestId("ce-empty");
+    ce.focus();
+    fireEvent.keyDown(ce, { key: "t", code: "KeyT", altKey: true });
+    expect(onToggleReveal).not.toHaveBeenCalled();
+    ce.blur();
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", altKey: true, repeat: true });
+    expect(onToggleReveal).not.toHaveBeenCalled();
+
+    // Peek m1, then Alt+T reveal -> Alt+T hide -> m1 MUST be covered again (no ghost peek)
+    fireEvent.click(screen.getByTestId("occlusion-mask-m1"));
+    expect(screen.getByTestId("occlusion-mask-m1")).toHaveAttribute("data-uncovered", "true");
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", altKey: true });
+    rerenderOcc(
+      <ImageOcclusionReviewCard
+        occlusion={occlusion}
+        revealed={controlledRevealed}
+        onToggleReveal={onToggleReveal}
+      />,
+    );
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", altKey: true });
+    rerenderOcc(
+      <ImageOcclusionReviewCard
+        occlusion={occlusion}
+        revealed={controlledRevealed}
+        onToggleReveal={onToggleReveal}
+      />,
+    );
+    expect(screen.getByTestId("occlusion-mask-m1")).toHaveAttribute("data-uncovered", "false");
+    cleanup();
+
+    // 8d. InlineScratchpadDrawer: cardId=0 isolates to key ...0 (not ...active) and clear removes storage
+    vi.useFakeTimers();
+    try {
+      render(<InlineScratchpadDrawer cardId={0} open={true} debounceMs={50} />);
+      fireEvent.change(screen.getByTestId("scratchpad-textarea"), { target: { value: "zero-id" } });
+      act(() => {
+        vi.advanceTimersByTime(60);
+      });
+      expect(window.sessionStorage.getItem(`${SCRATCHPAD_STORAGE_PREFIX}0`)).toContain("zero-id");
+      expect(window.sessionStorage.getItem(`${SCRATCHPAD_STORAGE_PREFIX}active`)).toBeNull();
+      fireEvent.click(screen.getByTestId("scratchpad-clear-btn"));
+      act(() => {
+        vi.advanceTimersByTime(60);
+      });
+      expect(window.sessionStorage.getItem(`${SCRATCHPAD_STORAGE_PREFIX}0`)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+    cleanup();
+
+    // 8e. GentleBacklogRecoveryBanner rolls back uncontrolled state when onToggleRecovery rejects
+    const failingToggle = vi.fn().mockRejectedValue(new Error("network"));
+    render(
+      <GentleBacklogRecoveryBanner
+        overdueCount={50}
+        daysSinceLastReview={4}
+        onToggleRecovery={failingToggle}
+      />,
+    );
+    const bannerBtn = screen.getByTestId("gentle-recovery-toggle-btn");
+    fireEvent.click(bannerBtn);
+    await waitFor(() => expect(failingToggle).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(bannerBtn).toHaveAttribute("aria-pressed", "false"));
+    cleanup();
+
+    // 8f. FsrsAdvancedSchedulingPanel resets nudge input when activeCardId changes & handles Infinity/fractional
+    expect(clampSafeIntervalDays(Number.POSITIVE_INFINITY, 10)).toMatchObject({
+      appliedDays: 30,
+      clamped: true,
+      clampReason: "above_safe_max",
+    });
+    expect(clampSafeIntervalDays(16.5, 5.5)).toMatchObject({
+      appliedDays: 16.5,
+      safeMaxDays: 16.5,
+      clamped: false,
+    });
+    const { rerender: rerenderFsrs } = render(
+      <FsrsAdvancedSchedulingPanel
+        profile={null}
+        activeCardId={101}
+        activeCardIntervalDays={10}
+      />,
+    );
+    const fsrsDrawer = screen.getByTestId("fsrs-advanced-scheduling-drawer") as HTMLDetailsElement;
+    fsrsDrawer.open = true;
+    fireEvent(fsrsDrawer, new Event("toggle"));
+    const inputEl = (await screen.findByTestId("fsrs-interval-nudge-input")) as HTMLInputElement;
+    fireEvent.change(inputEl, { target: { value: "" } });
+    expect(inputEl.value).toBe("");
+    expect(screen.getByTestId("fsrs-interval-nudge-apply-btn")).toBeDisabled();
+    fireEvent.change(inputEl, { target: { value: "25" } });
+    rerenderFsrs(
+      <FsrsAdvancedSchedulingPanel
+        profile={null}
+        activeCardId={202}
+        activeCardIntervalDays={4}
+      />,
+    );
+    expect((screen.getByTestId("fsrs-interval-nudge-input") as HTMLInputElement).value).toBe("4");
+    cleanup();
+
+    // 8g. LetterpressStudyReceiptCard: NaN distribution & 0-value bar & blank stamps & 2-metric grid
+    render(
+      <LetterpressStudyReceiptCard
+        dateLabel="2026-12-18"
+        metrics={[
+          { id: "m1", label: "今日复习", value: "12" },
+          { id: "m2", label: "稳固率", value: "90%" },
+        ]}
+        distribution={[
+          { id: "ok", label: "稳固", value: 10, tone: "sage" },
+          { id: "zero", label: "待回看", value: 0, tone: "terracotta" },
+          { id: "bad", label: "异常值", value: Number.NaN, tone: "ochre" },
+        ]}
+        litKnowledgePoints={["   ", ""]}
+      />,
+    );
+    const receipt = screen.getByTestId("letterpress-study-receipt-card");
+    expect(receipt.textContent).not.toContain("NaN");
+    expect(screen.getByTestId("letterpress-key-metrics").className).toContain("grid-cols-2");
+    expect(screen.getByTestId("letterpress-bar-zero").style.width).toBe("0%");
+    expect(screen.getByTestId("letterpress-kp-stamp").textContent).toContain("拉格朗日中值定理");
   });
 });

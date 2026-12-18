@@ -18,7 +18,7 @@ import asyncio
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from deeptutor.services.cognition.micro_turn_socratic import (
     DEFAULT_BASELINE_VERBOSE_TOKENS,
@@ -76,6 +76,12 @@ class NudgeCardIntervalRequest(BaseModel):
     max_days: float = Field(default=MAX_SAFE_INTERVAL_DAYS, ge=1.0, le=365.0)
     now: float | None = Field(default=None, gt=0)
 
+    @model_validator(mode="after")
+    def _validate_bounds(self) -> NudgeCardIntervalRequest:
+        if self.min_days > self.max_days:
+            raise ValueError("min_days cannot exceed max_days.")
+        return self
+
 
 class MicroTurnSocraticRequest(BaseModel):
     current_stage: MicroTurnStage | None = None
@@ -124,15 +130,18 @@ async def evaluate_backlog_recovery_endpoint(payload: BacklogEvaluateRequest) ->
 @router.post("/backlog-recovery/plan")
 async def build_backlog_recovery_plan_endpoint(payload: BacklogRecoveryPlanRequest) -> dict[str, Any]:
     """Generate a soft-restart FSRS-6 backlog recovery plan preserving S and D 100%."""
-    plan = await asyncio.to_thread(
-        build_gentle_recovery_plan,
-        payload.cards,
-        payload.daily_cap,
-        payload.spread_days,
-        days_since_last_review=payload.days_since_last_review,
-        now=payload.now,
-        timezone_name=payload.timezone_name,
-    )
+    try:
+        plan = await asyncio.to_thread(
+            build_gentle_recovery_plan,
+            payload.cards,
+            payload.daily_cap,
+            payload.spread_days,
+            days_since_last_review=payload.days_since_last_review,
+            now=payload.now,
+            timezone_name=payload.timezone_name,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     savings = compute_token_savings_summary(
         mode="local_zero_token",
         local_engine_name="FSRS-6",
@@ -143,19 +152,22 @@ async def build_backlog_recovery_plan_endpoint(payload: BacklogRecoveryPlanReque
 @router.post("/backlog-recovery/pause-new-cards")
 async def pause_new_cards_endpoint(payload: PauseNewCardsRequest) -> dict[str, Any]:
     """Toggle pre-exam stop-bleeding new-card pause mode."""
-    if payload.persist:
-        config = await asyncio.to_thread(
-            apply_pause_new_cards_preference,
-            payload.paused,
-            restore_new_cards_per_day=payload.previous_new_cards_per_day,
-            timezone_name=payload.timezone_name,
-        )
-    else:
-        config = build_pause_new_cards_config(
-            payload.paused,
-            previous_new_cards_per_day=payload.previous_new_cards_per_day,
-            desired_retention=payload.desired_retention,
-        )
+    try:
+        if payload.persist:
+            config = await asyncio.to_thread(
+                apply_pause_new_cards_preference,
+                payload.paused,
+                restore_new_cards_per_day=payload.previous_new_cards_per_day,
+                timezone_name=payload.timezone_name,
+            )
+        else:
+            config = build_pause_new_cards_config(
+                payload.paused,
+                previous_new_cards_per_day=payload.previous_new_cards_per_day,
+                desired_retention=payload.desired_retention,
+            )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     savings = compute_token_savings_summary(
         mode="local_zero_token",
         local_engine_name="FSRS-6",

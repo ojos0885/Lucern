@@ -83,12 +83,15 @@ export function GentleBacklogRecoveryBanner({
 
   async function handleToggle() {
     if (busy || pending) return;
-    const next = !isActive;
+    const prev = isActive;
+    const next = !prev;
     if (!isControlled) setInternalActive(next);
     if (!onToggleRecovery) return;
     setPending(true);
     try {
       await onToggleRecovery(next);
+    } catch {
+      if (!isControlled) setInternalActive(prev);
     } finally {
       setPending(false);
     }

@@ -34,7 +34,23 @@ export interface InlineScratchpadDrawerProps {
 }
 
 function scratchpadKey(cardId: string | number): string {
-  return `${SCRATCHPAD_STORAGE_PREFIX}${String(cardId || "active")}`;
+  const normalized =
+    cardId === null || cardId === undefined || cardId === ""
+      ? "active"
+      : String(cardId);
+  return `${SCRATCHPAD_STORAGE_PREFIX}${normalized}`;
+}
+
+function roundCoord(value: number): number {
+  return Math.round(Math.max(0, Math.min(1, value)) * 10000) / 10000;
+}
+
+function resolveCanvasInkColor(canvas: HTMLCanvasElement): string {
+  if (typeof window !== "undefined") {
+    const color = getComputedStyle(canvas).color;
+    if (color && color !== "currentColor") return color;
+  }
+  return "#2f2b27";
 }
 
 function readStoredDraft(cardId: string | number): ScratchpadDraftPayload {
@@ -85,13 +101,17 @@ function InlineScratchpadDrawerBody({
 
   const [mode, setMode] = useState<"text" | "sketch">("text");
   const [height, setHeight] = useState<number>(() => clampHeight(initialHeight));
-  const [text, setText] = useState<string>(() => readStoredDraft(cardId).text);
-  const [strokes, setStrokes] = useState<ScratchpadStroke[]>(() => readStoredDraft(cardId).strokes);
+  const [canvasWidth, setCanvasWidth] = useState<number>(720);
+  const [initialDraft] = useState<ScratchpadDraftPayload>(() => readStoredDraft(cardId));
+  const [text, setText] = useState<string>(() => initialDraft.text);
+  const [strokes, setStrokes] = useState<ScratchpadStroke[]>(() => initialDraft.strokes);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
 
+  const workspaceRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const activeStrokeRef = useRef<ScratchpadStroke | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDraftRef = useRef<{ text: string; strokes: ScratchpadStroke[] } | null>(null);
   const onDraftChangeRef = useRef(onDraftChange);
@@ -100,19 +120,30 @@ function InlineScratchpadDrawerBody({
     onDraftChangeRef.current = onDraftChange;
   }, [onDraftChange]);
 
-  const flushPersist = useCallback(
+  const writeDraftToStorage = useCallback(
     (nextText: string, nextStrokes: ScratchpadStroke[]) => {
-      pendingDraftRef.current = null;
       const payload: ScratchpadDraftPayload = {
         text: nextText,
         strokes: nextStrokes,
         updatedAt: Date.now(),
       };
-      browserStorage.writeRaw("session", scratchpadKey(cardId), JSON.stringify(payload));
+      if (!nextText && nextStrokes.length === 0) {
+        browserStorage.removeRaw("session", scratchpadKey(cardId));
+      } else {
+        browserStorage.writeRaw("session", scratchpadKey(cardId), JSON.stringify(payload));
+      }
       onDraftChangeRef.current?.(payload);
-      setSaveState("saved");
     },
     [cardId],
+  );
+
+  const flushPersist = useCallback(
+    (nextText: string, nextStrokes: ScratchpadStroke[]) => {
+      pendingDraftRef.current = null;
+      writeDraftToStorage(nextText, nextStrokes);
+      setSaveState("saved");
+    },
+    [writeDraftToStorage],
   );
 
   const schedulePersist = useCallback(
@@ -130,9 +161,11 @@ function InlineScratchpadDrawerBody({
     [debounceMs, flushPersist],
   );
 
-  // Flush any pending debounced draft on drawer close or card switch so no keystrokes are lost
+  // Flush any pending debounced draft and clean up active resize drag listeners on unmount/card-switch
   useEffect(() => {
     return () => {
+      dragCleanupRef.current?.();
+      dragCleanupRef.current = null;
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
         debounceTimerRef.current = null;
@@ -140,18 +173,28 @@ function InlineScratchpadDrawerBody({
       if (pendingDraftRef.current) {
         const pending = pendingDraftRef.current;
         pendingDraftRef.current = null;
-        const payload: ScratchpadDraftPayload = {
-          text: pending.text,
-          strokes: pending.strokes,
-          updatedAt: Date.now(),
-        };
-        browserStorage.writeRaw("session", scratchpadKey(cardId), JSON.stringify(payload));
-        onDraftChangeRef.current?.(payload);
+        writeDraftToStorage(pending.text, pending.strokes);
       }
     };
-  }, [cardId]);
+  }, [writeDraftToStorage]);
 
-  // Redraw canvas strokes cleanly whenever sketch mode is visible
+  // Keep canvas internal bitmap width matched to container width so horizontal resizes stay crisp
+  useEffect(() => {
+    if (mode !== "sketch") return;
+    const host = workspaceRef.current;
+    if (!host) return;
+    const syncWidth = () => {
+      const nextWidth = Math.max(240, Math.round(host.clientWidth || 720));
+      setCanvasWidth((prev) => (Math.abs(prev - nextWidth) >= 2 ? nextWidth : prev));
+    };
+    syncWidth();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [mode]);
+
+  // Redraw canvas strokes cleanly whenever sketch mode or dimensions change
   useEffect(() => {
     if (mode !== "sketch") return;
     const canvas = canvasRef.current;
@@ -170,14 +213,18 @@ function InlineScratchpadDrawerBody({
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.lineWidth = 2;
-    const computedColor =
-      typeof window !== "undefined"
-        ? getComputedStyle(canvas).color || "currentColor"
-        : "currentColor";
-    ctx.strokeStyle = computedColor;
+    const inkColor = resolveCanvasInkColor(canvas);
+    ctx.strokeStyle = inkColor;
+    ctx.fillStyle = inkColor;
 
     for (const stroke of strokes) {
       if (stroke.length === 0) continue;
+      if (stroke.length === 1) {
+        ctx.beginPath();
+        ctx.arc(stroke[0].x * width, stroke[0].y * canvasHeight, 1.25, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
       ctx.beginPath();
       ctx.moveTo(stroke[0].x * width, stroke[0].y * canvasHeight);
       for (let i = 1; i < stroke.length; i += 1) {
@@ -185,7 +232,7 @@ function InlineScratchpadDrawerBody({
       }
       ctx.stroke();
     }
-  }, [mode, strokes, height]);
+  }, [mode, strokes, height, canvasWidth]);
 
   function handleTextChange(nextValue: string) {
     setText(nextValue);
@@ -197,8 +244,8 @@ function InlineScratchpadDrawerBody({
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
     return {
-      x: Math.max(0, Math.min(1, (e.clientX - rect.left) / w)),
-      y: Math.max(0, Math.min(1, (e.clientY - rect.top) / h)),
+      x: roundCoord((e.clientX - rect.left) / w),
+      y: roundCoord((e.clientY - rect.top) / h),
     };
   }
 
@@ -206,6 +253,19 @@ function InlineScratchpadDrawerBody({
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const pt = relativeCanvasPoint(e);
     activeStrokeRef.current = [pt];
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch {
+      ctx = null;
+    }
+    if (!ctx) return;
+    ctx.fillStyle = resolveCanvasInkColor(canvas);
+    ctx.beginPath();
+    ctx.arc(pt.x * canvas.width, pt.y * canvas.height, 1.25, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function handleCanvasPointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
@@ -227,8 +287,7 @@ function InlineScratchpadDrawerBody({
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.lineWidth = 2;
-      ctx.strokeStyle =
-        typeof window !== "undefined" ? getComputedStyle(canvas).color || "currentColor" : "currentColor";
+      ctx.strokeStyle = resolveCanvasInkColor(canvas);
       ctx.beginPath();
       ctx.moveTo(prev.x * canvas.width, prev.y * canvas.height);
       ctx.lineTo(pt.x * canvas.width, pt.y * canvas.height);
@@ -261,19 +320,26 @@ function InlineScratchpadDrawerBody({
 
   function handleResizePointerDown(e: React.PointerEvent<HTMLButtonElement>) {
     e.preventDefault();
+    dragCleanupRef.current?.();
     dragStartRef.current = { y: e.clientY, height };
     const onMove = (ev: PointerEvent) => {
       if (!dragStartRef.current) return;
       const delta = dragStartRef.current.y - ev.clientY;
       setHeight(clampHeight(dragStartRef.current.height + delta));
     };
-    const onUp = () => {
+    const cleanup = () => {
       dragStartRef.current = null;
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      if (dragCleanupRef.current === cleanup) {
+        dragCleanupRef.current = null;
+      }
     };
+    dragCleanupRef.current = cleanup;
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
   }
 
   function handleResizeKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
@@ -437,6 +503,7 @@ function InlineScratchpadDrawerBody({
 
       {/* Body: warm grid-ruled workspace */}
       <div
+        ref={workspaceRef}
         data-testid="scratchpad-workspace"
         style={{
           height: `${height}px`,
@@ -468,7 +535,7 @@ function InlineScratchpadDrawerBody({
           <canvas
             ref={canvasRef}
             data-testid="scratchpad-canvas"
-            width={720}
+            width={canvasWidth}
             height={Math.max(140, height)}
             aria-label={t("boost7c.scratchpad.canvasAria", {
               defaultValue: isEn ? "Freehand calculation sketchpad" : "手绘演算画布",

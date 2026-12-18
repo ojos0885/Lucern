@@ -43,6 +43,18 @@ const TONE_CYCLE: Array<NonNullable<ReceiptDistributionBar["tone"]>> = [
   "sage",
 ];
 
+function formatLocalIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function safeBarValue(value: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
 /**
  * Warm editorial "Lucern Letterpress Study Receipt" recap card (Lucern v1.4.0 Boost #7C).
  *
@@ -65,9 +77,7 @@ export function LetterpressStudyReceiptCard({
   const { t, i18n } = useTranslation();
   const isEn = (i18n?.resolvedLanguage ?? i18n?.language ?? "zh").toLowerCase().startsWith("en");
 
-  const resolvedDate =
-    dateLabel ||
-    new Date().toISOString().slice(0, 10);
+  const resolvedDate = dateLabel || formatLocalIsoDate();
 
   const defaultMetrics: ReceiptKeyMetric[] = [
     {
@@ -128,13 +138,22 @@ export function LetterpressStudyReceiptCard({
 
   // Hard editorial budget: strictly <= 3 key metrics, 1 compact distribution group
   const visibleMetrics = (metrics && metrics.length > 0 ? metrics : defaultMetrics).slice(0, 3);
+  const metricsGridColsClass =
+    visibleMetrics.length === 1
+      ? "grid-cols-1"
+      : visibleMetrics.length === 2
+        ? "grid-cols-2"
+        : "grid-cols-3";
   const visibleBars = (distribution && distribution.length > 0 ? distribution : defaultDistribution).slice(0, 6);
-  const maxBarValue = Math.max(1, ...visibleBars.map((b) => Math.max(0, b.value)));
-  const totalBarValue = visibleBars.reduce((acc, b) => acc + Math.max(0, b.value), 0);
+  const maxBarValue = Math.max(1, ...visibleBars.map((b) => safeBarValue(b.value)));
+  const totalBarValue = visibleBars.reduce((acc, b) => acc + safeBarValue(b.value), 0);
 
+  const cleanedKnowledgePoints = (litKnowledgePoints ?? [])
+    .map((kp) => kp.trim())
+    .filter(Boolean);
   const stamps =
-    litKnowledgePoints && litKnowledgePoints.length > 0
-      ? litKnowledgePoints.slice(0, 3)
+    cleanedKnowledgePoints.length > 0
+      ? cleanedKnowledgePoints.slice(0, 3)
       : [
           t("boost7c.receipt.defaultStampKp", {
             defaultValue: isEn ? "Mean Value Theorem" : "拉格朗日中值定理",
@@ -184,10 +203,10 @@ export function LetterpressStudyReceiptCard({
       </div>
 
       <div className="space-y-4 px-5 py-4">
-        {/* 1. Exactly 3 key metrics */}
+        {/* 1. Up to 3 key metrics */}
         <dl
           data-testid="letterpress-key-metrics"
-          className="grid grid-cols-3 gap-2 border-b border-dashed border-border pb-4"
+          className={`grid ${metricsGridColsClass} gap-2 border-b border-dashed border-border pb-4`}
         >
           {visibleMetrics.map((item) => (
             <div
@@ -221,8 +240,8 @@ export function LetterpressStudyReceiptCard({
           </div>
           <ul className="space-y-2" role="list">
             {visibleBars.map((bar, idx) => {
-              const safeVal = Math.max(0, bar.value);
-              const widthPct = Math.max(6, Math.round((safeVal / maxBarValue) * 100));
+              const safeVal = safeBarValue(bar.value);
+              const widthPct = safeVal > 0 ? Math.max(6, Math.round((safeVal / maxBarValue) * 100)) : 0;
               const sharePct = totalBarValue > 0 ? Math.round((safeVal / totalBarValue) * 100) : 0;
               const tone = bar.tone ?? TONE_CYCLE[idx % TONE_CYCLE.length];
               return (

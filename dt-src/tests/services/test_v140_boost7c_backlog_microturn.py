@@ -30,6 +30,7 @@ from deeptutor.services.cognition.micro_turn_socratic import (
     run_micro_turn_step,
 )
 from deeptutor.services.practice.backlog_recovery import (
+    apply_pause_new_cards_preference,
     build_gentle_recovery_plan,
     build_pause_new_cards_config,
     evaluate_backlog_trigger,
@@ -90,6 +91,12 @@ class TestBacklogRecovery:
         assert both["should_trigger"] is True
         assert both["reasons"] == ["streak_gap", "overdue_pileup"]
         assert "15" in both["message_zh"]
+
+        # Streak gap >= 3 with 0 overdue -> natural copy without awkward "0 张"
+        zero_due = evaluate_backlog_trigger(days_since_last_review=4, overdue_count=0)
+        assert zero_due["should_trigger"] is True
+        assert zero_due["today_target_count"] == 0
+        assert "0 张" not in zero_due["message_zh"]
 
     def test_gentle_recovery_plan_caps_today_at_15_spreads_evenly_and_preserves_fsrs_sd(self):
         now_ts = 1_770_000_000.0
@@ -233,6 +240,53 @@ class TestBacklogRecovery:
         with pytest.raises(ValueError):
             nudge_card_interval(card, math.nan, now=now_ts)
 
+        # Inverted min/max bounds rejected cleanly
+        with pytest.raises(ValueError):
+            nudge_card_interval(card, 10.0, now=now_ts, min_days=50.0, max_days=20.0)
+
+        # Malformed card interval_days falls back gracefully without crashing
+        malformed_res = nudge_card_interval({"id": "bad", "interval_days": "oops"}, 10.0, now=now_ts)
+        assert malformed_res["applied_interval_days"] == 10.0
+        assert malformed_res["fsrs_parameters_preserved"] is True
+
+    def test_large_backlog_day_window_and_pause_preference_persistence(self, monkeypatch):
+        now_ts = 1_770_000_000.0
+        huge_cards = [
+            {"id": f"c_{i}", "due_at": now_ts - (i % 20 + 1) * DAY, "interval_days": "bad" if i == 0 else 4.0}
+            for i in range(1500)
+        ]
+        plan = build_gentle_recovery_plan(huge_cards, daily_cap=15, spread_days=1, now=now_ts)
+        day1 = plan["deferred_schedule"][1]
+        assert len(day1) == 1485
+        # All deferred Day-1 cards must remain strictly within Day 1's 12h daytime window
+        span_seconds = day1[-1]["planned_due_at"] - day1[0]["planned_due_at"]
+        assert 0 <= span_seconds <= 12 * 3600
+
+        # Persistence round-trip via scheduler target hooks (isolated monkeypatch)
+        saved_calls: list[dict] = []
+
+        def fake_load(*, timezone: str = "UTC", **_kwargs):
+            assert timezone == "Asia/Shanghai"
+            return {"new_cards_per_day": 22, "desired_retention": 0.94}
+
+        def fake_save(**kwargs):
+            saved_calls.append(kwargs)
+            return kwargs
+
+        import deeptutor.services.practice.backlog_recovery as br_mod
+
+        monkeypatch.setattr(br_mod, "load_study_target", fake_load)
+        monkeypatch.setattr(br_mod, "save_study_target", fake_save)
+
+        res = apply_pause_new_cards_preference(True, timezone_name="Asia/Shanghai")
+        assert res["pause_new_cards"] is True
+        assert res["new_cards_per_day"] == 0
+        assert res["restore_new_cards_per_day"] == 22
+        assert res["desired_retention"] == 0.90
+        assert saved_calls == [
+            {"new_cards_per_day": 0, "desired_retention": 0.90, "timezone": "Asia/Shanghai"}
+        ]
+
 
 class TestMicroTurnSocraticAndTokenSavings:
     def test_three_stage_flow_no_first_turn_spoiler_and_strict_length_caps(self):
@@ -253,6 +307,8 @@ class TestMicroTurnSocraticAndTokenSavings:
         assert step1.allow_answer_reveal is False
         assert step1.spoiler_redacted is True
         assert "f'(xi)" not in step1.reply
+        assert len(step1.reply) >= 6
+        assert step1.reply.strip(" 。.!?！？") != ""
         assert step1.char_count <= MAX_MICRO_TURN_CHARS
         assert step1.sentence_count <= MAX_MICRO_TURN_SENTENCES
 
@@ -324,6 +380,69 @@ class TestMicroTurnSocraticAndTokenSavings:
 
         fallback, _, _ = enforce_micro_turn_constraints("", stage="diagnostic", language="en")
         assert 5 < len(fallback) <= MAX_MICRO_TURN_CHARS
+
+    def test_socratic_regression_turn1_guard_decimal_spoilers_whitespace_and_chinese_modal(self):
+        # 1. Turn-1 hard no-spoiler invariant even if learner opens with "我不会"
+        t1_help = run_micro_turn_step(
+            current_stage="diagnostic",
+            turn_index=1,
+            student_response="这道题我不会，帮帮我",
+            reference_answer="42",
+        )
+        assert t1_help.stage == "diagnostic"
+        assert t1_help.allow_answer_reveal is False
+        assert "42" not in t1_help.reply
+
+        # 2. Normal Chinese reasoning using modal "不会" MUST NOT trigger false-positive unlock
+        t2_modal = run_micro_turn_step(
+            current_stage="diagnostic",
+            turn_index=2,
+            student_response="这里分母不会等于零，所以导数不会变号",
+            reference_answer="42",
+        )
+        assert t2_modal.stage == "nudge"
+        assert t2_modal.allow_answer_reveal is False
+
+        # 3. Decimal spoiler lead must not leave broken ".14." fragment
+        dec_reply, dec_redacted, _ = enforce_micro_turn_constraints(
+            "The answer is 3.14. What relates circumference to diameter?",
+            stage="diagnostic",
+            reference_answer="3.14",
+            language="en",
+        )
+        assert dec_redacted is True
+        assert "3.14" not in dec_reply
+        assert ".14" not in dec_reply
+        assert dec_reply.startswith("What relates")
+
+        # 4. Whitespace-normalized formula spoiler & single-char choice spoiler are redacted
+        space_reply, space_redacted, _ = enforce_micro_turn_constraints(
+            "由公式 F=ma 可知，合力为零时加速度是多少？",
+            stage="nudge",
+            reference_answer="F = ma",
+            language="zh",
+        )
+        assert space_redacted is True
+        assert "F=ma" not in space_reply
+
+        single_reply, single_redacted, _ = enforce_micro_turn_constraints(
+            "所以这道题应该选 B，再想想单调性？",
+            stage="nudge",
+            reference_answer="B",
+            language="zh",
+        )
+        assert single_redacted is True
+        assert "选 B" not in single_reply
+
+        # 5. Final nudge turn reports next_stage == "unlock"
+        final_nudge = run_micro_turn_step(
+            current_stage="nudge",
+            turn_index=4,
+            max_nudge_turns=3,
+            student_response="还是不太确定",
+        )
+        assert final_nudge.stage == "nudge"
+        assert final_nudge.next_stage == "unlock"
 
     def test_token_savings_summary_modes_and_zero_anxiety_copy(self):
         # 1. local_zero_token
@@ -451,3 +570,27 @@ class TestStudyFlowRouter:
         )
         assert r_est.status_code == 200
         assert r_est.json()["mode"] == "local_zero_token"
+
+        # 7. Validation & malformed inputs return clean 200/422 instead of 500
+        r_bad_card = client.post(
+            "/api/study-flow/backlog-recovery/plan",
+            json={"cards": [{"id": "bad", "interval_days": "oops", "review_count": "bad"}]},
+        )
+        assert r_bad_card.status_code == 200
+
+        r_bad_now = client.post(
+            "/api/study-flow/backlog-recovery/plan",
+            json={"cards": [], "now": 1e18},
+        )
+        assert r_bad_now.status_code == 422
+
+        r_inverted = client.post(
+            "/api/study-flow/backlog-recovery/nudge-interval",
+            json={
+                "card": {"id": "c1"},
+                "target_interval_days": 10.0,
+                "min_days": 100.0,
+                "max_days": 10.0,
+            },
+        )
+        assert r_inverted.status_code == 422

@@ -62,11 +62,13 @@ export function AnnotationLayer({
 }: AnnotationLayerProps) {
   const { t } = useTranslation();
   const isNightTheme = readerTheme === "night";
-  // Light & warm-paper sepia force mix-blend-multiply; night/dark themes use gentle low-opacity normal blend
+  // Light & warm-paper sepia (and default white-paper PDFs in auto theme) enforce mix-blend-multiply
+  // so highlights sit beneath dark ink without washing out text; night theme & adaptive dark-ink PDFs
+  // automatically switch to soft low-opacity normal blend to keep light text crisp.
   const blendClass = isNightTheme
     ? "mix-blend-normal forced-colors:mix-blend-normal"
     : readerTheme === "auto"
-      ? "mix-blend-multiply [[data-theme-mode=dark]_&]:mix-blend-normal [[data-theme-mode=dark]_&]:opacity-65 [.dark_&]:mix-blend-normal [.dark_&]:opacity-65 forced-colors:mix-blend-normal"
+      ? "mix-blend-multiply [[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:mix-blend-normal [[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:opacity-60 [[data-pdf-ink=adaptive].dark_&]:mix-blend-normal [[data-pdf-ink=adaptive].dark_&]:opacity-60 forced-colors:mix-blend-normal"
       : "mix-blend-multiply forced-colors:mix-blend-normal";
   const highlightAlpha = (isFocused: boolean) =>
     isNightTheme
@@ -226,8 +228,8 @@ export function AnnotationLayer({
               ...(semanticRgb
                 ? ({
                     "--dt-semantic-rgb": semanticRgb,
-                    backgroundColor: `rgb(${semanticRgb} / 0.44)`,
-                    border: `1.5px solid rgb(${semanticRgb} / 0.92)`,
+                    backgroundColor: `rgb(${semanticRgb} / ${isNightTheme ? 0.24 : 0.44})`,
+                    border: `1.5px solid rgb(${semanticRgb} / ${isNightTheme ? 0.72 : 0.92})`,
                   } as React.CSSProperties)
                 : {}),
             }}

@@ -48,19 +48,31 @@ export function clampSafeIntervalDays(
   currentIntervalDays: number,
 ): SafeIntervalNudgeResult {
   const safeCurrent =
-    Number.isFinite(currentIntervalDays) && currentIntervalDays >= SAFE_INTERVAL_MIN_DAYS
-      ? Math.round(currentIntervalDays * 100) / 100
+    Number.isFinite(currentIntervalDays) && currentIntervalDays > 0
+      ? Math.round(Math.max(SAFE_INTERVAL_MIN_DAYS, currentIntervalDays) * 100) / 100
       : 10;
   const safeMinDays = SAFE_INTERVAL_MIN_DAYS;
-  const safeMaxDays = Math.min(
-    SAFE_INTERVAL_ABS_MAX_DAYS,
-    Math.max(SAFE_INTERVAL_UPWARD_FLOOR_DAYS, Math.round(safeCurrent * SAFE_INTERVAL_SCALE_UP)),
+  const relativeCap = Math.max(
+    SAFE_INTERVAL_UPWARD_FLOOR_DAYS,
+    Math.round(safeCurrent * SAFE_INTERVAL_SCALE_UP * 100) / 100,
   );
-  const raw = Number.isFinite(requestedDays) ? requestedDays : safeCurrent;
+  const safeMaxDays = Math.min(SAFE_INTERVAL_ABS_MAX_DAYS, relativeCap);
+  if (Number.isNaN(requestedDays)) {
+    return {
+      previousDays: safeCurrent,
+      requestedDays: safeCurrent,
+      appliedDays: safeCurrent,
+      safeMinDays,
+      safeMaxDays,
+      clamped: false,
+      clampReason: null,
+    };
+  }
+  const raw = requestedDays;
   if (raw < safeMinDays) {
     return {
       previousDays: safeCurrent,
-      requestedDays: raw,
+      requestedDays: Number.isFinite(raw) ? raw : safeMinDays,
       appliedDays: safeMinDays,
       safeMinDays,
       safeMaxDays,
@@ -71,7 +83,7 @@ export function clampSafeIntervalDays(
   if (raw > safeMaxDays) {
     return {
       previousDays: safeCurrent,
-      requestedDays: raw,
+      requestedDays: Number.isFinite(raw) ? raw : safeMaxDays,
       appliedDays: safeMaxDays,
       safeMinDays,
       safeMaxDays,
@@ -201,11 +213,28 @@ export function FsrsAdvancedSchedulingPanel({
   const [recoveryStatus, setRecoveryStatus] = useState("");
   const [recoveryError, setRecoveryError] = useState("");
 
-  const [nudgeTargetDays, setNudgeTargetDays] = useState<number>(() =>
+  const cardNudgeScopeKey = `${activeCardId ?? ""}:${activeCardIntervalDays}`;
+  const defaultNudgeText = String(
     Math.max(SAFE_INTERVAL_MIN_DAYS, Math.round(activeCardIntervalDays || 10)),
   );
-  const [nudgeStatus, setNudgeStatus] = useState("");
-  const [nudgeError, setNudgeError] = useState("");
+  const [nudgeDraftState, setNudgeDraftState] = useState<{
+    scope: string;
+    text: string;
+    status: string;
+    error: string;
+  }>(() => ({
+    scope: cardNudgeScopeKey,
+    text: defaultNudgeText,
+    status: "",
+    error: "",
+  }));
+
+  const nudgeInputText =
+    nudgeDraftState.scope === cardNudgeScopeKey ? nudgeDraftState.text : defaultNudgeText;
+  const nudgeStatus =
+    nudgeDraftState.scope === cardNudgeScopeKey ? nudgeDraftState.status : "";
+  const nudgeError =
+    nudgeDraftState.scope === cardNudgeScopeKey ? nudgeDraftState.error : "";
 
   useEffect(() => {
     setWeights(parseWeekdayWeights(profile));
@@ -488,39 +517,55 @@ export function FsrsAdvancedSchedulingPanel({
     }
   }
 
-  const nudgePreview = clampSafeIntervalDays(nudgeTargetDays, activeCardIntervalDays);
+  const parsedNudgeInput =
+    nudgeInputText.trim() === "" ? Number.NaN : Number(nudgeInputText);
+  const nudgeInputValid = nudgeInputText.trim() !== "" && !Number.isNaN(parsedNudgeInput);
+  const nudgePreview = clampSafeIntervalDays(parsedNudgeInput, activeCardIntervalDays);
 
   async function applySingleCardIntervalNudge() {
-    if (busyAction) return;
+    if (busyAction || !nudgeInputValid) return;
     setBusyAction("interval-nudge");
-    setNudgeError("");
+    setNudgeDraftState({
+      scope: cardNudgeScopeKey,
+      text: nudgeInputText,
+      status: "",
+      error: "",
+    });
     try {
       const result: SafeIntervalNudgeResult = {
         ...nudgePreview,
         cardId: activeCardId,
       };
       await onNudgeCardInterval?.(result);
-      setNudgeTargetDays(result.appliedDays);
-      setNudgeStatus(
-        result.clamped
-          ? t("boost7c.fsrs.nudgeClampedNotice", {
-              applied: result.appliedDays,
-              min: result.safeMinDays,
-              max: result.safeMaxDays,
-              defaultValue: isEn
-                ? `Clamped safely to ${result.appliedDays}d (safe range ${result.safeMinDays}–${result.safeMaxDays}d); FSRS S/D unchanged.`
-                : `已防手滑安全夹紧至 ${result.appliedDays} 天（安全区间 ${result.safeMinDays}–${result.safeMaxDays} 天），原有 FSRS 稳定性 S 与难度 D 保持不变。`,
-            })
-          : t("boost7c.fsrs.nudgeAppliedNotice", {
-              applied: result.appliedDays,
-              defaultValue: isEn
-                ? `Next review nudged to ${result.appliedDays}d; underlying FSRS S/D unchanged.`
-                : `下次复习间隔已微调至 ${result.appliedDays} 天；卡片原有 FSRS 稳定性 S 与难度 D 保持不变。`,
-            }),
-      );
+      const nextNotice = result.clamped
+        ? t("boost7c.fsrs.nudgeClampedNotice", {
+            applied: result.appliedDays,
+            min: result.safeMinDays,
+            max: result.safeMaxDays,
+            defaultValue: isEn
+              ? `Clamped safely to ${result.appliedDays}d (safe range ${result.safeMinDays}–${result.safeMaxDays}d); FSRS S/D unchanged.`
+              : `已防手滑安全夹紧至 ${result.appliedDays} 天（安全区间 ${result.safeMinDays}–${result.safeMaxDays} 天），原有 FSRS 稳定性 S 与难度 D 保持不变。`,
+          })
+        : t("boost7c.fsrs.nudgeAppliedNotice", {
+            applied: result.appliedDays,
+            defaultValue: isEn
+              ? `Next review nudged to ${result.appliedDays}d; underlying FSRS S/D unchanged.`
+              : `下次复习间隔已微调至 ${result.appliedDays} 天；卡片原有 FSRS 稳定性 S 与难度 D 保持不变。`,
+          });
+      setNudgeDraftState({
+        scope: cardNudgeScopeKey,
+        text: String(result.appliedDays),
+        status: nextNotice,
+        error: "",
+      });
       onProfileChanged?.();
     } catch (err) {
-      setNudgeError(err instanceof Error ? err.message : t("fsrsAdvanced.actionFailed"));
+      setNudgeDraftState({
+        scope: cardNudgeScopeKey,
+        text: nudgeInputText,
+        status: "",
+        error: err instanceof Error ? err.message : t("fsrsAdvanced.actionFailed"),
+      });
     } finally {
       setBusyAction(null);
     }
@@ -537,6 +582,7 @@ export function FsrsAdvancedSchedulingPanel({
           workspaceId,
         );
         setTargetRetentionState({ workspace: scopeKey, value: 0.75 });
+        setNewCardsPaused(true);
         setMaintenanceStatus(t("closedLoop.lowMaintenanceEnabledNotice"));
       } else {
         await updatePracticeStudyTarget(
@@ -544,6 +590,7 @@ export function FsrsAdvancedSchedulingPanel({
           workspaceId,
         );
         setTargetRetentionState({ workspace: scopeKey, value: 0.9 });
+        setNewCardsPaused(false);
         setMaintenanceStatus(t("closedLoop.lowMaintenanceRestoredNotice"));
       }
       onProfileChanged?.();
@@ -916,6 +963,9 @@ export function FsrsAdvancedSchedulingPanel({
           {/* 7. Gentle Anti-Backlog Soft Recovery Controls */}
           <div
             data-testid="fsrs-gentle-recovery-section"
+            data-recovery-suggested={
+              overdueCount > 40 || (daysSinceLastReview ?? 0) >= 3 ? "true" : "false"
+            }
             className="space-y-2 rounded-lg border border-border bg-background p-3"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -927,10 +977,9 @@ export function FsrsAdvancedSchedulingPanel({
                 })}
               </span>
               <span className="text-muted-foreground">
-                {overdueCount > 0 || (daysSinceLastReview ?? 0) >= 3
+                {overdueCount > 0
                   ? t("boost7c.fsrs.recoveryPressureHint", {
                       overdue: overdueCount,
-                      gap: daysSinceLastReview ?? 0,
                       defaultValue: isEn
                         ? `Queue ${overdueCount} overdue · keeps FSRS S/D untouched`
                         : `当前到期 ${overdueCount} 张 · 仅顺延排期，不损 FSRS S/D`,
@@ -1058,10 +1107,14 @@ export function FsrsAdvancedSchedulingPanel({
                 <input
                   type="number"
                   data-testid="fsrs-interval-nudge-input"
-                  value={nudgeTargetDays}
+                  value={nudgeInputText}
                   onChange={e => {
-                    setNudgeTargetDays(Number(e.target.value));
-                    setNudgeStatus("");
+                    setNudgeDraftState({
+                      scope: cardNudgeScopeKey,
+                      text: e.target.value,
+                      status: "",
+                      error: "",
+                    });
                   }}
                   className="h-8 w-20 rounded-md border border-border bg-card px-2 text-xs tabular-nums text-foreground"
                 />
@@ -1069,7 +1122,7 @@ export function FsrsAdvancedSchedulingPanel({
               <button
                 type="button"
                 data-testid="fsrs-interval-nudge-apply-btn"
-                disabled={busyAction !== null}
+                disabled={busyAction !== null || !nudgeInputValid}
                 onClick={() => void applySingleCardIntervalNudge()}
                 className="rounded-lg bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 disabled:opacity-50"
               >

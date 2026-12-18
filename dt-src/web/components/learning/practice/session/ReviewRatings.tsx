@@ -99,7 +99,7 @@ export function ReviewRatings({
       void showReference()
       return
     }
-    if (correct === true && transferVerdict !== 'illusion_caught') {
+    if (correct !== false && transferVerdict !== 'illusion_caught') {
       void rate('good')
       return
     }
@@ -113,6 +113,10 @@ export function ReviewRatings({
     }
     void rate('again')
   }
+
+  const isPrevDisabled = busy || !onPrevCard || canGoPrev === false
+  const isPrimaryDisabled = busy || conflict || (!onPrimaryAction && showReferenceBody && Boolean(submission.current))
+  const isDeferDisabled = busy || conflict || (!onDeferCard && Boolean(submission.current))
 
   return (
     <>
@@ -383,7 +387,7 @@ export function ReviewRatings({
           <button
             type="button"
             data-testid="review-bar-prev-btn"
-            disabled={busy || (!onPrevCard && !canGoPrev)}
+            disabled={isPrevDisabled}
             onClick={() => onPrevCard?.()}
             className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors duration-short hover:bg-muted motion-reduce:transition-none disabled:opacity-45"
           >
@@ -398,7 +402,7 @@ export function ReviewRatings({
           <button
             type="button"
             data-testid="review-bar-primary-btn"
-            disabled={busy || conflict}
+            disabled={isPrimaryDisabled}
             onClick={handleMinimalPrimary}
             className="inline-flex min-h-8 items-center rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground transition-opacity duration-short hover:opacity-90 motion-reduce:transition-none disabled:opacity-45"
           >
@@ -414,7 +418,7 @@ export function ReviewRatings({
           <button
             type="button"
             data-testid="review-bar-defer-btn"
-            disabled={busy || conflict}
+            disabled={isDeferDisabled}
             onClick={handleMinimalDefer}
             className="inline-flex min-h-8 items-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors duration-short hover:bg-muted hover:text-foreground motion-reduce:transition-none disabled:opacity-45"
           >

@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ImageOcclusionData } from "@/lib/r82-batch1-api";
+import { isTopLayerOverlayActive } from "@/lib/practice-keyboard";
 import { scopedUrl } from "@/lib/workspace-scope";
 
 export interface ImageOcclusionReviewCardProps {
@@ -28,18 +29,23 @@ export function extractImageOcclusion(
 }
 
 function isEditableKeyboardTarget(node: EventTarget | null): boolean {
-  if (!node || typeof HTMLElement === "undefined" || !(node instanceof HTMLElement)) {
+  if (!node || typeof Element === "undefined" || !(node instanceof Element)) {
     return false;
   }
-  const tag = node.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+  const tag = node.tagName.toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "MATH-FIELD") {
     return true;
   }
-  if (node.isContentEditable) return true;
-  if (node.getAttribute("contenteditable") === "true") return true;
+  if (node instanceof HTMLElement && node.isContentEditable) return true;
+  const ce = node.getAttribute("contenteditable");
+  if (ce !== null && ce.toLowerCase() !== "false") return true;
   const role = node.getAttribute("role");
   if (role === "textbox" || role === "combobox" || role === "searchbox") return true;
-  return Boolean(node.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]'));
+  return Boolean(
+    node.closest(
+      'input, textarea, select, math-field, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="searchbox"]',
+    ),
+  );
 }
 
 function washiTapeStyle(variant: "target" | "context" | "uncovered"): CSSProperties {
@@ -88,6 +94,7 @@ export function ImageOcclusionReviewCard({
 }: ImageOcclusionReviewCardProps) {
   const { t, i18n } = useTranslation();
   const isEn = (i18n?.resolvedLanguage ?? i18n?.language ?? "zh").toLowerCase().startsWith("en");
+  const cardRef = useRef<HTMLDivElement | null>(null);
 
   const [peekState, setPeekState] = useState<{
     occlusion: ImageOcclusionData;
@@ -111,26 +118,25 @@ export function ImageOcclusionReviewCard({
         : revealed;
 
   const toggleAllMasks = useCallback(() => {
+    const nextRevealed = !effectiveRevealed;
+    if (!nextRevealed) {
+      setPeekState({ occlusion, ids: new Set() });
+    }
     if (onToggleReveal) {
       onToggleReveal();
       return;
     }
-    setLocalRevealState((prev) => {
-      const current = prev.occlusion === occlusion && prev.override !== null ? prev.override : revealed;
-      const next = !current;
-      if (!next) {
-        setPeekState({ occlusion, ids: new Set() });
-      }
-      return { occlusion, override: next };
-    });
-  }, [occlusion, onToggleReveal, revealed]);
+    setLocalRevealState({ occlusion, override: nextRevealed });
+  }, [effectiveRevealed, occlusion, onToggleReveal]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing) return;
-      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.isComposing || event.repeat) return;
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.getModifierState?.("AltGraph")) return;
       const isTKey = event.key.toLowerCase() === "t" || event.code === "KeyT";
       if (!isTKey) return;
+      if (isTopLayerOverlayActive(event.target, cardRef.current)) return;
       if (
         isEditableKeyboardTarget(event.target) ||
         isEditableKeyboardTarget(document.activeElement)
@@ -145,6 +151,7 @@ export function ImageOcclusionReviewCard({
   }, [toggleAllMasks]);
 
   const toggleMask = (id: string) => {
+    if (effectiveRevealed) return;
     setPeekState((prev) => {
       const next = new Set(prev.occlusion === occlusion ? prev.ids : []);
       if (next.has(id)) next.delete(id);
@@ -166,6 +173,7 @@ export function ImageOcclusionReviewCard({
 
   return (
     <div
+      ref={cardRef}
       data-testid="image-occlusion-review-card"
       data-occlusion-revealed={effectiveRevealed ? "true" : "false"}
       className="my-3 rounded-xl border border-border bg-background p-3"
@@ -239,8 +247,8 @@ export function ImageOcclusionReviewCard({
               style={{
                 left: `${box.x0 * 100}%`,
                 top: `${box.y0 * 100}%`,
-                width: `${(box.x1 - box.x0) * 100}%`,
-                height: `${(box.y1 - box.y0) * 100}%`,
+                width: `${Math.max(0, box.x1 - box.x0) * 100}%`,
+                height: `${Math.max(0, box.y1 - box.y0) * 100}%`,
                 ...washiTapeStyle(tapeVariant),
               }}
               className={`absolute flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-sm border-2 transition-[background-color,border-color,opacity] duration-short motion-reduce:transition-none before:absolute before:-inset-1.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
