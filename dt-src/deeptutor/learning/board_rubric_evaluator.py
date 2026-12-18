@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 import logging
+import math
 import re
 from typing import Any, Literal, Protocol, runtime_checkable
 
@@ -70,12 +71,44 @@ _RAW_TEX_CMD_RE = re.compile(
     r"\\(?:frac|sqrt|sum|int|lim|prod|alpha|beta|gamma|delta|theta|lambda|sigma|omega|xi|vec|cdot|times|leq|geq|neq|approx|infty)\b"
 )
 _DISPLAY_MATH_RE = re.compile(r"(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$")
-_INLINE_MATH_RE = re.compile(r"(?<!\\)\$(?!\$)(?:\\.|[^$\n])+?(?<!\\)\$")
+_BRACKET_MATH_RE = re.compile(r"(?<!\\)\\\[[\s\S]*?(?<!\\)\\\]")
+_INLINE_MATH_RE = re.compile(r"(?<!\\)(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?(?<!\\)\$")
+_PAREN_MATH_RE = re.compile(r"(?<!\\)\\\([\s\S]*?(?<!\\)\\\)")
 _CODE_FENCE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]+`")
+_ENV_TOKEN_RE = re.compile(r"\\(begin|end)\{([A-Za-z*]+)\}")
+
+_RAW_ENUM_REPLACEMENTS_ZH: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bOUT OF CANVAS\b", re.IGNORECASE), "超出画布边界"),
+    (re.compile(r"\bLINE CROSSES\b", re.IGNORECASE), "连线穿字"),
+    (re.compile(r"\bOVERLAP\b", re.IGNORECASE), "元素重叠"),
+    (re.compile(r"\bp1_hook\b"), "直觉引入幕"),
+    (re.compile(r"\bp2_build\b"), "核心推导幕"),
+    (re.compile(r"\bp3_l0_demo\b"), "示范巩固幕"),
+    (re.compile(r"\bboard_markdown\b"), "板书正文卡"),
+    (re.compile(r"\bdiagram_svg\b"), "矢量图解"),
+    (re.compile(r"\bmicro_chart\b"), "公式与微图卡"),
+    (re.compile(r"\bkit_lab\b"), "交互实验"),
+    (re.compile(r"\bconcept_heading\b"), "概念标题"),
+    (re.compile(r"\bquick_check_anchor\b"), "随堂快检"),
+    (re.compile(r"\bspatial_breathing\b"), "空间呼吸感"),
+    (re.compile(r"\bformula_clarity\b"), "符号与公式清晰度"),
+    (re.compile(r"\bzero_conflict_2d\b"), "二维零冲突得分"),
+    (re.compile(r"\bpedagogical_pacing\b"), "教学分步梯度"),
+    (re.compile(r"\bvisual_anchor_coverage\b"), "可视化锚点覆盖"),
+)
+
+
+def _sanitize_zh_feedback(raw: str) -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    for pattern, zh in _RAW_ENUM_REPLACEMENTS_ZH:
+        text = pattern.sub(zh, text)
+    return text
 
 
 class StrictRubricModel(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="forbid", populate_by_name=True, allow_inf_nan=False)
 
 
 class RubricDimensionScore(StrictRubricModel):
@@ -306,10 +339,24 @@ def _evaluate_spatial_breathing(
     )
 
 
+def _count_unmatched_latex_envs(expr: str) -> int:
+    stack: list[str] = []
+    errors = 0
+    for m in _ENV_TOKEN_RE.finditer(expr):
+        kind, env_name = m.group(1), m.group(2)
+        if kind == "begin":
+            stack.append(env_name)
+        elif stack and stack[-1] == env_name:
+            stack.pop()
+        else:
+            errors += 1
+    return errors + len(stack)
+
+
 def _check_latex_hygiene(text: str) -> tuple[int, int, int, int]:
-    """Return ``(unclosed_dollar_count, unbalanced_brace_count, raw_tex_count, dense_stack_count)``."""
+    """Return ``(unclosed_delim_count, unbalanced_brace_count, raw_tex_count, dense_stack_count)``."""
     stripped = _CODE_FENCE_RE.sub(" ", text or "")
-    unclosed_dollars = 0
+    unclosed_delims = 0
     unbalanced_braces = 0
     raw_tex = 0
     dense_stack = 0
@@ -317,18 +364,37 @@ def _check_latex_hygiene(text: str) -> tuple[int, int, int, int]:
     # Check display $$ parity first
     display_delims = re.findall(r"(?<!\\)\$\$", stripped)
     if len(display_delims) % 2 != 0:
-        unclosed_dollars += 1
+        unclosed_delims += 1
     after_display = _DISPLAY_MATH_RE.sub(" @@MATH@@ ", stripped)
 
-    # Check single $ parity per paragraph/line
-    for line in after_display.splitlines():
-        singles = re.findall(r"(?<!\\)\$(?!\$)", line)
-        if len(singles) % 2 != 0:
-            unclosed_dollars += 1
+    # Check \[ ... \] and \( ... \) parity
+    open_brackets = len(re.findall(r"(?<!\\)\\\[", after_display))
+    close_brackets = len(re.findall(r"(?<!\\)\\\]", after_display))
+    if open_brackets != close_brackets:
+        unclosed_delims += abs(open_brackets - close_brackets)
+    after_bracket = _BRACKET_MATH_RE.sub(" @@MATH@@ ", after_display)
 
-    # Check balanced braces & \left/\right inside math segments
-    for m in re.finditer(r"(?<!\\)\$\$([\s\S]+?)(?<!\\)\$\$|(?<!\\)\$(?!\$)((?:\\.|[^$\n])+?)(?<!\\)\$", stripped):
-        expr = m.group(1) or m.group(2) or ""
+    open_parens = len(re.findall(r"(?<!\\)\\\(", after_bracket))
+    close_parens = len(re.findall(r"(?<!\\)\\\)", after_bracket))
+    if open_parens != close_parens:
+        unclosed_delims += abs(open_parens - close_parens)
+    after_paren = _PAREN_MATH_RE.sub(" @@MATH@@ ", after_bracket)
+
+    # Check single $ parity per line (without double-matching leftover $$)
+    for line in after_paren.splitlines():
+        singles = re.findall(r"(?<!\\)(?<!\$)\$(?!\$)", line)
+        if len(singles) % 2 != 0:
+            unclosed_delims += 1
+
+    # Check balanced braces, \left/\right, and \begin/\end inside all math segments
+    math_pattern = (
+        r"(?<!\\)\$\$([\s\S]+?)(?<!\\)\$\$"
+        r"|(?<!\\)\\\[([\s\S]+?)(?<!\\)\\\]"
+        r"|(?<!\\)\\\(([\s\S]+?)(?<!\\)\\\)"
+        r"|(?<!\\)(?<!\$)\$(?!\$)((?:\\.|[^$\n])+?)(?<!\\)\$"
+    )
+    for m in re.finditer(math_pattern, stripped):
+        expr = m.group(1) or m.group(2) or m.group(3) or m.group(4) or ""
         depth = 0
         i = 0
         while i < len(expr):
@@ -349,25 +415,27 @@ def _check_latex_hygiene(text: str) -> tuple[int, int, int, int]:
         rights = len(re.findall(r"\\right\b", expr))
         if lefts != rights:
             unbalanced_braces += 1
+        unbalanced_braces += _count_unmatched_latex_envs(expr)
         if len(expr.strip()) > 130:
             dense_stack += 1
 
-    # Check unwrapped raw LaTeX commands outside math delimiters
-    outside_math = _INLINE_MATH_RE.sub(" ", after_display)
+    # Check unwrapped raw LaTeX commands outside all math delimiters
+    outside_math = _INLINE_MATH_RE.sub(" ", after_paren)
     raw_tex = len(_RAW_TEX_CMD_RE.findall(outside_math))
+    unbalanced_braces += _count_unmatched_latex_envs(outside_math)
 
     # Check consecutive display math lines without prose separation
     consecutive_math_lines = 0
     for line in stripped.splitlines():
         s = line.strip()
-        if s.startswith("$$") or (s.startswith("$") and s.endswith("$") and len(s) > 4):
+        if s.startswith("$$") or s.startswith(r"\[") or (s.startswith("$") and s.endswith("$") and len(s) > 4):
             consecutive_math_lines += 1
             if consecutive_math_lines >= 4:
                 dense_stack += 1
         elif s:
             consecutive_math_lines = 0
 
-    return unclosed_dollars, unbalanced_braces, raw_tex, dense_stack
+    return unclosed_delims, unbalanced_braces, raw_tex, dense_stack
 
 
 def _evaluate_formula_clarity(
@@ -410,13 +478,22 @@ def _evaluate_formula_clarity(
             ):
                 spec = block.normalized_spec
                 if spec.hero_formula_latex:
-                    wrapped = f"${spec.hero_formula_latex.strip('$')}$"
-                    _, b, _, d = _check_latex_hygiene(wrapped)
+                    raw_hero = spec.hero_formula_latex.strip()
+                    if "$" in raw_hero:
+                        u, b, _, d = _check_latex_hygiene(raw_hero)
+                        frame_unclosed += u
+                    else:
+                        _, b, _, d = _check_latex_hygiene(f"${raw_hero}$")
                     frame_unbalanced += b
                     frame_dense += d
                 for sym in spec.symbol_breakdowns:
                     if sym.symbol_latex:
-                        _, b, _, _ = _check_latex_hygiene(f"${sym.symbol_latex.strip('$')}$")
+                        raw_sym = sym.symbol_latex.strip()
+                        if "$" in raw_sym:
+                            u, b, _, _ = _check_latex_hygiene(raw_sym)
+                            frame_unclosed += u
+                        else:
+                            _, b, _, _ = _check_latex_hygiene(f"${raw_sym}$")
                         frame_unbalanced += b
 
         total_unclosed += frame_unclosed
@@ -526,8 +603,11 @@ def _evaluate_zero_conflict_2d(
 
         for block in frame.blocks:
             if isinstance(block, DiagramSvgBlock) and (block.svg or "").strip():
-                svg_report = detect_svg_layout_conflicts(block.svg, language="zh")
-                for c in svg_report.conflicts:
+                try:
+                    svg_report = detect_svg_layout_conflicts(block.svg, language="zh")
+                except Exception:  # noqa: BLE001
+                    svg_report = None
+                for c in (svg_report.conflicts if svg_report is not None else ()):
                     total_conflicts += 1
                     if c.kind == "overlap":
                         penalty += 24.0
@@ -770,6 +850,10 @@ def evaluate_board_rubric(
         if canvas_height is not None
         else (deck.canvas_height if isinstance(deck, MotionSceneDeck) else DEFAULT_CANVAS_HEIGHT)
     )
+    if not math.isfinite(eff_w) or eff_w <= 0:
+        raise ValueError("canvas_width must be a finite positive number")
+    if not math.isfinite(eff_h) or eff_h <= 0:
+        raise ValueError("canvas_height must be a finite positive number")
 
     elements_by_frame: dict[str, list[dict[str, Any]]] = {}
     for frame in deck.frames:
@@ -851,9 +935,17 @@ async def evaluate_board_rubric_async(
 
     updated_dims: list[RubricDimensionScore] = []
     for dim in baseline.dimensions:
-        delta = adj.dimension_deltas.get(dim.dimension_key, 0.0)
-        # Bound VLM delta to [-15, +10] so deterministic geometry ground truth cannot be overridden
-        bounded_delta = max(-15.0, min(10.0, float(delta)))
+        raw_delta = adj.dimension_deltas.get(dim.dimension_key, 0.0)
+        delta_val = (
+            float(raw_delta)
+            if isinstance(raw_delta, (int, float))
+            and not isinstance(raw_delta, bool)
+            and math.isfinite(raw_delta)
+            else 0.0
+        )
+        # Bound VLM delta to [-15, +10]; never allow VLM to inflate 2D collision ground truth upward when conflicts exist
+        upper_cap = 0.0 if (dim.dimension_key == "zero_conflict_2d" and baseline.conflict_count > 0) else 10.0
+        bounded_delta = max(-15.0, min(upper_cap, delta_val))
         new_score = _clamp_score(dim.score + bounded_delta)
         updated_dims.append(
             dim.model_copy(
@@ -865,8 +957,10 @@ async def evaluate_board_rubric_async(
         )
 
     total_score = _clamp_score(sum(d.score * d.weight for d in updated_dims))
+    clean_vlm_notes = _dedup_keep_order([_sanitize_zh_feedback(n) for n in adj.notes_zh])
+    clean_vlm_suggestions = _dedup_keep_order([_sanitize_zh_feedback(s) for s in adj.suggestions_zh])
     merged_suggestions = _dedup_keep_order(
-        list(baseline.actionable_suggestions_zh) + list(adj.suggestions_zh)
+        list(baseline.actionable_suggestions_zh) + clean_vlm_suggestions
     )
     return baseline.model_copy(
         update={
@@ -876,7 +970,7 @@ async def evaluate_board_rubric_async(
             "dimensions": updated_dims,
             "actionable_suggestions_zh": merged_suggestions,
             "vlm_critic_used": True,
-            "vlm_critic_notes_zh": _dedup_keep_order(adj.notes_zh),
+            "vlm_critic_notes_zh": clean_vlm_notes,
         }
     )
 

@@ -86,16 +86,13 @@ function isEditableElement(target: EventTarget | null): boolean {
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
   return Boolean(
     target.closest(
-      "input, textarea, select, [contenteditable='true'], [contenteditable=''], [role='textbox'], [role='searchbox'], [role='combobox']",
+      "input, textarea, select, [contenteditable='true'], [contenteditable=''], [contenteditable='plaintext-only'], [role='textbox'], [role='searchbox'], [role='combobox']",
     ),
   );
 }
 
 function isNativeSpaceControl(target: EventTarget | null): boolean {
   if (!target || !(target instanceof HTMLElement)) return false;
-  if (typeof document !== "undefined" && document.activeElement !== target) {
-    return false;
-  }
   return Boolean(
     target.closest(
       "button, a[href], summary, [role='button'], [role='tab'], [role='slider'], [role='checkbox'], [role='switch'], [role='radio']",
@@ -124,6 +121,18 @@ export function useWhiteboardViewport({
   const [isSpacePressed, setIsSpacePressed] = useState<boolean>(false);
 
   const locked = controlledLocked !== undefined ? controlledLocked : internalLocked;
+
+  // Reset transient Space/panning state immediately when controlled `locked` transitions to true
+  const [prevLocked, setPrevLocked] = useState<boolean>(locked);
+  if (prevLocked !== locked) {
+    setPrevLocked(locked);
+    if (locked) {
+      if (isSpacePressed) setIsSpacePressed(false);
+      if (viewport.isPanning) {
+        setViewport((prev) => (prev.isPanning ? { ...prev, isPanning: false } : prev));
+      }
+    }
+  }
 
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const panOriginRef = useRef<{
@@ -250,8 +259,15 @@ export function useWhiteboardViewport({
       if (event.code !== "Space" && event.key !== " ") return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (lockedRef.current) return;
-      if (isEditableElement(event.target) || isNativeSpaceControl(event.target)) return;
-      if (typeof document !== "undefined" && isEditableElement(document.activeElement)) return;
+      const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+      if (
+        isEditableElement(event.target) ||
+        isEditableElement(activeEl) ||
+        isNativeSpaceControl(event.target) ||
+        isNativeSpaceControl(activeEl)
+      ) {
+        return;
+      }
       event.preventDefault();
       if (!spacePressedRef.current) {
         spacePressedRef.current = true;
@@ -387,9 +403,9 @@ export function useWhiteboardViewport({
     const container = containerRef.current;
     if (!container) return;
     const onWheel = (event: WheelEvent) => {
-      if (lockedRef.current) return;
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
+      if (lockedRef.current) return;
       const delta = event.deltaY < 0 ? 0.1 : -0.1;
       zoomAt(viewportRef.current.zoom + delta, event.clientX, event.clientY);
     };

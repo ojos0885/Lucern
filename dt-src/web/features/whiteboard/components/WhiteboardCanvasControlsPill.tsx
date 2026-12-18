@@ -183,9 +183,11 @@ export function WhiteboardCanvasControlsPill({
 
   const zoomPercent = `${Math.round((Number.isFinite(zoom) ? zoom : 1) * 100)}%`;
 
+  const hasFloatingPos = floatingPos !== null;
+
   // Re-clamp dragged pill position whenever the viewport resizes
   useEffect(() => {
-    if (!draggable || !floatingPos || typeof window === "undefined") return;
+    if (!draggable || !hasFloatingPos || typeof window === "undefined") return;
     const onResize = () => {
       const el = pillRef.current;
       if (!el) return;
@@ -203,7 +205,7 @@ export function WhiteboardCanvasControlsPill({
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [draggable, floatingPos, viewportMargin]);
+  }, [draggable, hasFloatingPos, viewportMargin]);
 
   const handleDragPointerDown = useCallback(
     (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -275,12 +277,35 @@ export function WhiteboardCanvasControlsPill({
       }
     : undefined;
 
+  const handlePaperKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+      let nextIdx: number | null = null;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        nextIdx = (idx + 1) % WHITEBOARD_PAPER_SURFACES.length;
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        nextIdx =
+          (idx - 1 + WHITEBOARD_PAPER_SURFACES.length) %
+          WHITEBOARD_PAPER_SURFACES.length;
+      }
+      if (nextIdx === null) return;
+      event.preventDefault();
+      const nextSurface = WHITEBOARD_PAPER_SURFACES[nextIdx];
+      onPaperSurfaceChange(nextSurface);
+      const nextBtn = pillRef.current?.querySelector<HTMLButtonElement>(
+        `[data-testid="wb-pill-paper-${nextSurface}"]`,
+      );
+      nextBtn?.focus();
+    },
+    [onPaperSurfaceChange],
+  );
+
   return (
     <div
       ref={pillRef}
       role="toolbar"
       data-testid="wb-canvas-controls-pill"
       data-wb-interactive="true"
+      data-wb-lock-exempt="true"
       data-paper-surface={paperSurface}
       data-answers-hidden={answersHidden ? "true" : "false"}
       data-canvas-locked={locked ? "true" : "false"}
@@ -360,7 +385,7 @@ export function WhiteboardCanvasControlsPill({
         aria-label={tr("whiteboard.canvas.paperGroupAria")}
         className="inline-flex items-center gap-1"
       >
-        {WHITEBOARD_PAPER_SURFACES.map((surface) => {
+        {WHITEBOARD_PAPER_SURFACES.map((surface, idx) => {
           const active = paperSurface === surface;
           const label = tr(PAPER_I18N_KEY[surface]);
           return (
@@ -368,10 +393,12 @@ export function WhiteboardCanvasControlsPill({
               key={surface}
               type="button"
               role="radio"
+              tabIndex={active ? 0 : -1}
               aria-checked={active}
               aria-label={label}
               data-testid={`wb-pill-paper-${surface}`}
               onClick={() => onPaperSurfaceChange(surface)}
+              onKeyDown={(ev) => handlePaperKeyDown(ev, idx)}
               className="wb-canvas-pill-btn"
             >
               <span

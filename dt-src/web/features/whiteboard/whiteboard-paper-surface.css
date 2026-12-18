@@ -51,23 +51,46 @@
 
 /* 3) Dark Study Grid — eye-care deep slate-charcoal grid */
 .wb-paper-surface[data-paper-surface="dark-study-grid"] {
-  --wb-surface-card: color-mix(
+  --background: var(--dt-color-reader-night-paper);
+  --card: color-mix(
     in srgb,
     var(--dt-color-reader-night-paper) 88%,
     var(--dt-color-reader-night-ink)
   );
-  --wb-surface-border: color-mix(
+  --foreground: var(--dt-color-reader-night-ink);
+  --foreground-secondary: color-mix(
     in srgb,
-    var(--dt-color-reader-night-ink) 16%,
+    var(--dt-color-reader-night-ink) 82%,
     var(--dt-color-reader-night-paper)
   );
-  --wb-surface-muted: color-mix(
+  --muted-foreground: color-mix(
     in srgb,
-    var(--dt-color-reader-night-ink) 68%,
+    var(--dt-color-reader-night-ink) 64%,
     var(--dt-color-reader-night-paper)
   );
-  color: var(--dt-color-reader-night-ink);
-  background-color: var(--dt-color-reader-night-paper);
+  --muted: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 12%,
+    var(--dt-color-reader-night-paper)
+  );
+  --secondary: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 10%,
+    var(--dt-color-reader-night-paper)
+  );
+  --border: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 18%,
+    var(--dt-color-reader-night-paper)
+  );
+  --accent: color-mix(
+    in srgb,
+    var(--primary) 22%,
+    var(--dt-color-reader-night-paper)
+  );
+  --accent-foreground: var(--dt-color-reader-night-ink);
+  color: var(--foreground);
+  background-color: var(--background);
   background-image:
     linear-gradient(
       to right,
@@ -183,6 +206,12 @@
   filter: blur(7px);
   opacity: 0.42;
   user-select: none;
+}
+
+[data-answers-hidden="true"] [data-local-reveal="true"] .wb-answer-layer {
+  filter: none;
+  opacity: 1;
+  user-select: auto;
 }
 
 /* Card-internal 1px dashed natural divider + corner eye toggle for derivation area */

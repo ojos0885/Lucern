@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 import math
 import re
 from typing import Any, Literal, Union
+from xml.etree import ElementTree as StdET
 
 import defusedxml.ElementTree as ET
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -69,7 +70,7 @@ _GREEK_SPOKEN_ALIASES: dict[str, tuple[str, ...]] = {
 
 
 class StrictMotionModel(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="forbid", populate_by_name=True, allow_inf_nan=False)
 
 
 class WordTimingSpan(StrictMotionModel):
@@ -529,10 +530,19 @@ def _resolve_frame_layout(
         default_w, default_h, label = _estimate_block_dimensions(block, canvas_width, canvas_height)
         override = frame_overrides.get(block.id) if frame_overrides else None
         if override:
-            left = float(override.get("left", override.get("x", margin_x)))
-            top = float(override.get("top", override.get("y", margin_y)))
-            width = max(40.0, float(override.get("width", override.get("w", default_w))))
-            height = max(32.0, float(override.get("height", override.get("h", default_h))))
+            def _finite_override(keys: tuple[str, ...], fallback: float, min_val: float | None = None) -> float:
+                for k in keys:
+                    if k in override:
+                        raw_v = override.get(k)
+                        if isinstance(raw_v, (int, float)) and not isinstance(raw_v, bool) and math.isfinite(raw_v):
+                            v = float(raw_v)
+                            return max(min_val, v) if min_val is not None else v
+                return max(min_val, fallback) if min_val is not None else fallback
+
+            left = _finite_override(("left", "x"), margin_x)
+            top = _finite_override(("top", "y"), margin_y)
+            width = _finite_override(("width", "w"), default_w, min_val=40.0)
+            height = _finite_override(("height", "h"), default_h, min_val=32.0)
         elif block.kind == "concept_heading":
             left = margin_x
             top = heading_bottom
@@ -596,17 +606,22 @@ def _resolve_frame_layout(
         # If canvas was saturated by oversized blocks, perform a deterministic grid reflow
         if final_report.has_conflicts:
             n = len(resolved_elements)
-            cols = 1 if n == 1 else (2 if n <= 4 else 3)
-            rows = int(math.ceil(n / cols))
-            pad = 12.0
-            cell_w = max(80.0, (canvas_width - pad * (cols + 1)) / cols)
-            cell_h = max(48.0, (canvas_height - pad * (rows + 1)) / rows)
+            aspect = max(0.5, canvas_width / max(1.0, canvas_height))
+            cols = max(1, min(n, int(math.ceil(math.sqrt(n * aspect)))))
+            rows = max(1, int(math.ceil(n / cols)))
+            pad = min(
+                12.0,
+                max(2.0, canvas_width / max(4.0, (cols + 1) * 8.0)),
+                max(2.0, canvas_height / max(4.0, (rows + 1) * 8.0)),
+            )
+            cell_w = max(8.0, (canvas_width - pad * (cols + 1)) / cols)
+            cell_h = max(8.0, (canvas_height - pad * (rows + 1)) / rows)
             grid_elements: list[dict[str, Any]] = []
             for idx, el in enumerate(resolved_elements):
                 r = idx // cols
                 c = idx % cols
-                gw = round(min(float(el["width"]), cell_w), 2)
-                gh = round(min(float(el["height"]), cell_h), 2)
+                gw = round(max(8.0, min(float(el["width"]), cell_w)), 2)
+                gh = round(max(8.0, min(float(el["height"]), cell_h)), 2)
                 grid_elements.append(
                     {
                         **el,
@@ -621,7 +636,7 @@ def _resolve_frame_layout(
                 canvas_width=canvas_width,
                 canvas_height=canvas_height,
                 overlap_threshold=DEFAULT_OVERLAP_THRESHOLD,
-                padding=8.0,
+                padding=min(8.0, pad),
                 max_passes=6,
                 language="zh",
             )
@@ -631,8 +646,11 @@ def _resolve_frame_layout(
     svg_conflict_count = 0
     for block in frame.blocks:
         if isinstance(block, DiagramSvgBlock) and block.svg:
-            svg_report = detect_svg_layout_conflicts(block.svg, language="zh")
-            if svg_report.has_conflicts:
+            try:
+                svg_report = detect_svg_layout_conflicts(block.svg, language="zh")
+            except Exception:  # noqa: BLE001
+                svg_report = None
+            if svg_report is not None and svg_report.has_conflicts:
                 svg_conflict_count += len(svg_report.conflicts)
                 svg_conflict_messages.extend(c.message for c in svg_report.conflicts)
 
@@ -797,7 +815,7 @@ def _build_svg_stroke_reveals(
     blocks: Sequence[WhiteboardBlock],
     cues: Sequence[NarrationCue],
     frame_duration_ms: int,
-) -> list[SvgStrokeReveal]:
+) -> tuple[list[SvgStrokeReveal], list[WhiteboardBlock]]:
     cue_windows: dict[str, tuple[int, int]] = {}
     for cue in cues:
         bid = (cue.block_id or "").strip()
@@ -810,22 +828,26 @@ def _build_svg_stroke_reveals(
             cue_windows[bid] = (min(prev_s, cue.start_ms), max(prev_e, cue.end_ms))
 
     reveals: list[SvgStrokeReveal] = []
+    updated_blocks: list[WhiteboardBlock] = []
     drawable_tags = {"path", "line", "polyline", "polygon", "circle", "ellipse", "rect"}
     skip_tags = {"defs", "clippath", "mask", "marker", "pattern", "symbol"}
 
     for block in blocks:
         if not isinstance(block, DiagramSvgBlock) or not (block.svg or "").strip():
+            updated_blocks.append(block)
             continue
         try:
             root = ET.fromstring(block.svg.strip())
-        except ET.ParseError:
+        except Exception:  # noqa: BLE001 — catches ParseError and DefusedXmlException
+            updated_blocks.append(block)
             continue
 
         shapes: list[tuple[str, float]] = []
         seq = 0
+        stamped_any_id = False
 
         def _walk(node: Any) -> None:
-            nonlocal seq
+            nonlocal seq, stamped_any_id
             tag = node.tag.split("}", 1)[-1].lower() if isinstance(node.tag, str) else ""
             if tag in skip_tags:
                 return
@@ -839,13 +861,26 @@ def _build_svg_stroke_reveals(
                     if w >= 600 and h >= 350 and stroke in ("", "none") and fill not in ("", "none"):
                         return
                 seq += 1
-                el_id = str(node.attrib.get("id") or f"{block.id}_stroke_{seq}").strip()
+                existing_id = str(node.attrib.get("id") or "").strip()
+                if existing_id:
+                    el_id = existing_id
+                else:
+                    el_id = f"{block.id}_stroke_{seq}"
+                    node.set("id", el_id)
+                    stamped_any_id = True
                 length_hint = _estimate_svg_path_length(node, tag)
                 shapes.append((el_id, length_hint))
             for child in list(node):
                 _walk(child)
 
         _walk(root)
+        if stamped_any_id:
+            StdET.register_namespace("", "http://www.w3.org/2000/svg")
+            updated_svg = StdET.tostring(root, encoding="unicode")
+            updated_blocks.append(block.model_copy(update={"svg": updated_svg}))
+        else:
+            updated_blocks.append(block)
+
         if not shapes:
             continue
 
@@ -867,7 +902,7 @@ def _build_svg_stroke_reveals(
                     easing="ease_out",
                 )
             )
-    return reveals
+    return reveals, updated_blocks
 
 
 def _build_kit_param_interpolations(
@@ -950,25 +985,76 @@ def _build_kit_param_interpolations(
     return interpolations
 
 
+def _coerce_input_to_lesson_deck(
+    deck: WhiteboardLessonDeck | MotionSceneDeck | Mapping[str, Any],
+) -> WhiteboardLessonDeck:
+    if isinstance(deck, WhiteboardLessonDeck):
+        return deck
+    if isinstance(deck, MotionSceneDeck):
+        return WhiteboardLessonDeck(
+            schema_version=1,
+            deck_id=deck.deck_id,
+            familiar_progress=deck.familiar_progress,
+            last_frame_id=deck.last_frame_id,
+            path_id=deck.path_id,
+            kp_id=deck.kp_id,
+            topic_id=deck.topic_id,
+            subject_id=deck.subject_id,
+            source_mode=deck.source_mode,
+            total_frames=deck.total_frames,
+            estimated_minutes=deck.estimated_minutes,
+            persistent_visual=deck.persistent_visual,
+            pinned_lab=deck.pinned_lab,
+            feynman_intuition_zh=deck.feynman_intuition_zh,
+            suggested_questions_zh=list(deck.suggested_questions_zh),
+            frames=[
+                WhiteboardLessonFrame(
+                    frame_id=f.frame_id,
+                    frame_index=f.frame_index,
+                    lesson_phase=f.lesson_phase,
+                    keypoint_zh=f.keypoint_zh,
+                    blocks=list(f.blocks),
+                    narration=f.narration,
+                    quick_check=f.quick_check,
+                )
+                for f in deck.frames
+            ],
+        )
+    if isinstance(deck, Mapping) and deck.get("schema_version") == 2:
+        return _coerce_input_to_lesson_deck(MotionSceneDeck.model_validate(deck))
+    return WhiteboardLessonDeck.model_validate(deck)
+
+
 def compile_motion_scene(
-    deck: WhiteboardLessonDeck | Mapping[str, Any],
+    deck: WhiteboardLessonDeck | MotionSceneDeck | Mapping[str, Any],
     cue_timings: Mapping[str, Any] | Sequence[Mapping[str, Any]] | None = None,
     *,
     layout_overrides: Mapping[str, Mapping[str, Any]] | None = None,
     canvas_width: float = DEFAULT_CANVAS_WIDTH,
     canvas_height: float = DEFAULT_CANVAS_HEIGHT,
 ) -> MotionSceneDeck:
-    """Compile a ``WhiteboardLessonDeck`` into a 2D-deconflicted ``MotionSceneDeck`` (v2).
+    """Compile a ``WhiteboardLessonDeck`` (or re-compile a ``MotionSceneDeck``) into a 2D-deconflicted ``MotionSceneDeck`` (v2).
 
     Deterministically reconciles word-level karaoke spans, smooth camera push/pull
     keyframes, SVG stroke reveals, SandboxedKitFrame parameter interpolations,
     and automatic 2D layout conflict resolution via ``whiteboard_conflicts.py``.
     """
-    validated_deck = (
-        deck
-        if isinstance(deck, WhiteboardLessonDeck)
-        else WhiteboardLessonDeck.model_validate(deck)
-    )
+    if (
+        not isinstance(canvas_width, (int, float))
+        or isinstance(canvas_width, bool)
+        or not math.isfinite(canvas_width)
+        or canvas_width <= 0
+    ):
+        raise ValueError("canvas_width must be a finite positive number")
+    if (
+        not isinstance(canvas_height, (int, float))
+        or isinstance(canvas_height, bool)
+        or not math.isfinite(canvas_height)
+        or canvas_height <= 0
+    ):
+        raise ValueError("canvas_height must be a finite positive number")
+
+    validated_deck = _coerce_input_to_lesson_deck(deck)
     normalized_timings = _normalize_cue_timings(cue_timings)
 
     motion_frames: list[MotionSceneFrame] = []
@@ -1016,7 +1102,7 @@ def compile_motion_scene(
             canvas_width,
             canvas_height,
         )
-        svg_reveals = _build_svg_stroke_reveals(frame.blocks, cues, frame_dur_ms)
+        svg_reveals, stamped_blocks = _build_svg_stroke_reveals(frame.blocks, cues, frame_dur_ms)
         kit_interps = _build_kit_param_interpolations(frame, validated_deck, frame_dur_ms)
 
         total_duration_ms += frame_dur_ms
@@ -1033,7 +1119,7 @@ def compile_motion_scene(
                 frame_index=frame.frame_index,
                 lesson_phase=frame.lesson_phase,
                 keypoint_zh=frame.keypoint_zh,
-                blocks=list(frame.blocks),
+                blocks=stamped_blocks,
                 narration=reconciled_narration,
                 quick_check=frame.quick_check,
                 duration_ms=frame_dur_ms,

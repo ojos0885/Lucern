@@ -171,7 +171,7 @@ export function interpolateCameraState(
   const sorted = [...keyframes].sort((a, b) => a.at_ms - b.at_ms);
   const safeMs = Math.max(0, Number.isFinite(currentMs) ? currentMs : 0);
 
-  if (safeMs <= sorted[0].at_ms) {
+  if (safeMs < sorted[0].at_ms) {
     const first = sorted[0];
     return {
       zoom: first.zoom,
@@ -190,22 +190,33 @@ export function interpolateCameraState(
     };
   }
 
-  for (let i = 0; i < sorted.length - 1; i += 1) {
-    const a = sorted[i];
-    const b = sorted[i + 1];
-    if (safeMs >= a.at_ms && safeMs <= b.at_ms) {
-      const span = Math.max(1, b.at_ms - a.at_ms);
-      const t = applyMotionEasing((safeMs - a.at_ms) / span, b.easing ?? "ease_in_out");
-      return {
-        zoom: Math.round((a.zoom + (b.zoom - a.zoom) * t) * 1000) / 1000,
-        tx: Math.round((a.tx + (b.tx - a.tx) * t) * 100) / 100,
-        ty: Math.round((a.ty + (b.ty - a.ty) * t) * 100) / 100,
-        focusBlockId: (t >= 0.5 ? b.focus_block_id : a.focus_block_id) ?? null,
-      };
+  // Find the last keyframe with at_ms <= safeMs so duplicate timestamps step cleanly
+  let leftIdx = 0;
+  for (let i = 0; i < sorted.length; i += 1) {
+    if (sorted[i].at_ms <= safeMs) {
+      leftIdx = i;
+    } else {
+      break;
     }
   }
-
-  return { zoom: 1, tx: 0, ty: 0, focusBlockId: null };
+  const a = sorted[leftIdx];
+  const b = sorted[leftIdx + 1];
+  if (!b || safeMs === a.at_ms || b.at_ms <= a.at_ms) {
+    return {
+      zoom: a.zoom,
+      tx: a.tx,
+      ty: a.ty,
+      focusBlockId: a.focus_block_id ?? null,
+    };
+  }
+  const span = b.at_ms - a.at_ms;
+  const t = applyMotionEasing((safeMs - a.at_ms) / span, b.easing ?? "ease_in_out");
+  return {
+    zoom: Math.round((a.zoom + (b.zoom - a.zoom) * t) * 1000) / 1000,
+    tx: Math.round((a.tx + (b.tx - a.tx) * t) * 100) / 100,
+    ty: Math.round((a.ty + (b.ty - a.ty) * t) * 100) / 100,
+    focusBlockId: (t >= 0.5 ? b.focus_block_id : a.focus_block_id) ?? null,
+  };
 }
 
 export function evaluateKitParamInterpolations(
@@ -251,6 +262,10 @@ function usePrefersReducedMotion(override?: boolean): boolean {
     if (typeof mql.addEventListener === "function") {
       mql.addEventListener("change", update);
       return () => mql.removeEventListener("change", update);
+    }
+    if (typeof mql.addListener === "function") {
+      mql.addListener(update);
+      return () => mql.removeListener(update);
     }
     return undefined;
   }, [override]);
@@ -370,6 +385,7 @@ export function MotionKaraokeRenderer({
     if (!rawSvg.trim()) return "";
     return sanitizeSvg(rawSvg);
   }, [rawSvg]);
+  const svgInnerHtml = useMemo(() => ({ __html: sanitizedSvg }), [sanitizedSvg]);
 
   const activeWordIdx = useMemo(
     () => findActiveWordSpanIndex(wordTimings, currentMs),
@@ -396,28 +412,82 @@ export function MotionKaraokeRenderer({
     [kitParamInterpolations, currentMs, reducedMotion],
   );
 
-  useEffect(() => {
-    onActiveFormulaTokenChange?.(activeFormulaTokenId);
-  }, [activeFormulaTokenId, onActiveFormulaTokenChange]);
+  const onFormulaCbRef = useRef(onActiveFormulaTokenChange);
+  const onKitCbRef = useRef(onKitParamsChange);
+  const lastEmittedFormulaRef = useRef<string | null | undefined>(undefined);
+  const lastEmittedKitJsonRef = useRef<string>("");
 
   useEffect(() => {
-    if (Object.keys(kitParams).length > 0) {
-      onKitParamsChange?.(kitParams);
-    }
-  }, [kitParams, onKitParamsChange]);
+    onFormulaCbRef.current = onActiveFormulaTokenChange;
+  }, [onActiveFormulaTokenChange]);
+
+  useEffect(() => {
+    onKitCbRef.current = onKitParamsChange;
+  }, [onKitParamsChange]);
+
+  useEffect(() => {
+    if (lastEmittedFormulaRef.current === activeFormulaTokenId) return;
+    lastEmittedFormulaRef.current = activeFormulaTokenId;
+    onFormulaCbRef.current?.(activeFormulaTokenId);
+  }, [activeFormulaTokenId]);
+
+  useEffect(() => {
+    if (Object.keys(kitParams).length === 0) return;
+    const serialized = JSON.stringify(kitParams);
+    if (lastEmittedKitJsonRef.current === serialized) return;
+    lastEmittedKitJsonRef.current = serialized;
+    onKitCbRef.current?.(kitParams);
+  }, [kitParams]);
 
   // Apply computed stroke-dasharray & stroke-dashoffset onto matching sanitized SVG elements
   useEffect(() => {
     const host = svgHostRef.current;
-    if (!host || strokeStates.length === 0) return;
+    if (!host) return;
+    if (strokeStates.length === 0) {
+      for (const prev of host.querySelectorAll<SVGElement>("[data-stroke-id]")) {
+        prev.removeAttribute("stroke-dasharray");
+        prev.removeAttribute("stroke-dashoffset");
+        prev.removeAttribute("data-stroke-id");
+        prev.removeAttribute("data-stroke-progress");
+      }
+      return;
+    }
     const idNodes = Array.from(host.querySelectorAll<SVGElement>("[id]"));
+    const drawableNodes = Array.from(
+      host.querySelectorAll<SVGElement>(
+        "path, line, polyline, polygon, circle, ellipse, rect",
+      ),
+    );
     for (const st of strokeStates) {
-      const target = idNodes.find((el) =>
+      let target = idNodes.find((el) =>
         matchesScopedSvgId(el.getAttribute("id"), st.elementId),
       );
+      if (!target) {
+        const idxMatch = /_stroke_(\d+)$/.exec(st.elementId);
+        if (idxMatch) {
+          const pos = Number(idxMatch[1]) - 1;
+          if (pos >= 0 && pos < drawableNodes.length) {
+            target = drawableNodes[pos];
+          }
+        }
+      }
       if (!target) continue;
-      target.setAttribute("stroke-dasharray", String(st.dashArray));
-      target.setAttribute("stroke-dashoffset", String(st.dashOffset));
+      let effectiveLen = st.dashArray;
+      const geom = target as unknown as { getTotalLength?: () => number };
+      if (typeof geom.getTotalLength === "function") {
+        try {
+          const measured = geom.getTotalLength();
+          if (Number.isFinite(measured) && measured > 0) {
+            effectiveLen = Math.round(measured * 100) / 100;
+          }
+        } catch {
+          /* fallback to path_length_hint */
+        }
+      }
+      const effectiveOffset =
+        Math.round(effectiveLen * (1 - st.progress) * 100) / 100;
+      target.setAttribute("stroke-dasharray", String(effectiveLen));
+      target.setAttribute("stroke-dashoffset", String(effectiveOffset));
       target.setAttribute("data-stroke-id", st.elementId);
       target.setAttribute("data-stroke-progress", String(st.progress));
     }
@@ -451,7 +521,7 @@ export function MotionKaraokeRenderer({
               aria-label={tr("whiteboard.motion.svgTraceAria")}
               data-testid="wb-karaoke-svg-host"
               className="flex justify-center"
-              dangerouslySetInnerHTML={{ __html: sanitizedSvg }}
+              dangerouslySetInnerHTML={svgInnerHtml}
             />
           ) : strokeStates.length > 0 ? (
             <svg

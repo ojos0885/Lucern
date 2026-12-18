@@ -175,22 +175,29 @@ export interface LectureExportResult {
   fallbackReason?: string;
 }
 
-const EXTERNAL_URL_RE = /https?:\/\/[^\s"'<>()]+/gi;
+const EXTERNAL_URL_RE =
+  /(?:https?|wss?):\/\/[^\s"'<>()]+|(?<![A-Za-z0-9_:/])\/\/[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?::\d+)?(?:\/[^\s"'<>()]*)?/gi;
 const LOOPBACK_PROBE_RE =
   /(?:https?:\/\/|ws:\/\/|wss:\/\/)?(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])(?::\d+)?(?:\/[^\s"'<>()]*)?/gi;
 const WINDOWS_PATH_RE =
   /(?<![A-Za-z0-9_])[A-Za-z]:\\(?:[^\s"'<>|*?]+\\)*[^\s"'<>|*?]+/g;
 const POSIX_LOCAL_PATH_RE =
-  /(?<![A-Za-z0-9_:/])(?:\/(?:Users|home|var|tmp|private|etc|opt|mnt)\/[^\s"'<>()]+|file:\/\/\/[^\s"'<>()]+)/g;
+  /(?<![A-Za-z0-9_:/])(?:\/(?:Users|home|var|tmp|private|etc|opt|mnt)\/[^\s"'<>()]+|file:\/\/[^\s"'<>()]+)/gi;
 const SCRIPT_TAG_RE =
   /<\s*script\b[^>]*>[\s\S]*?<\s*\/\s*script\s*>|<\s*\/?\s*script\b[^>]*>/gi;
 const FILENAME_SAFE_RE = /[^a-zA-Z0-9_-]+/g;
 
+const SVG_NS_URI = "http://www.w3.org/2000/svg";
+const SVG_NS_TOKEN = "__LUCERN_SVG_NS_2000__";
 const SVG_STRIP_DANGEROUS_BLOCKS_RE =
-  /<\s*(?:script|foreignObject|iframe|object|embed)\b[^>]*>[\s\S]*?<\s*\/\s*(?:script|foreignObject|iframe|object|embed)\s*>|<\s*(?:script|foreignObject|iframe|object|embed)\b[^>]*\/?>/gi;
-const SVG_EVENT_ATTR_RE = /\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+  /<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*>[\s\S]*?<\s*\/\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\s*>|<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*\/?>/gi;
+const SVG_EVENT_ATTR_RE =
+  /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
 const SVG_UNSAFE_HREF_RE =
-  /\s+(?:xlink:)?href\s*=\s*(?:"\s*(?:javascript:|vbscript:|https?:|\/\/)[^"]*"|'\s*(?:javascript:|vbscript:|https?:|\/\/)[^']*')/gi;
+  /[\s/]+(?:xlink:)?href\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:|https?:|wss?:|\/\/)[^"]*"|'\s*(?:javascript:|vbscript:|data:|https?:|wss?:|\/\/)[^']*'|[^\s>]+)/gi;
+const SVG_UNSAFE_URL_FUNC_RE =
+  /url\(\s*['"]?(?!#[\w.:-]+['"]?\s*\))[^)]*\)/gi;
+const SVG_JS_SCHEME_RE = /(?:javascript|vbscript)\s*:/gi;
 
 function scrubSensitiveText(raw: unknown): string {
   const text = String(raw ?? "");
@@ -223,14 +230,27 @@ function safeJsonForInlineScript(payload: unknown): string {
 
 function sanitizeSvgOffline(rawSvg: string): string {
   const trimmed = String(rawSvg ?? "").trim();
-  if (!trimmed || !/<svg\b/i.test(trimmed)) return "";
-  const cleaned = trimmed
+  if (!trimmed || !/<svg[\s/>]/i.test(trimmed)) return "";
+  // Preserve the canonical W3C SVG XML namespace while scrubbing all external URLs & scripts
+  let cleaned = trimmed
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
     .replace(SVG_STRIP_DANGEROUS_BLOCKS_RE, "")
-    .replace(SVG_EVENT_ATTR_RE, "")
-    .replace(SVG_UNSAFE_HREF_RE, "")
+    .replace(/xmlns\s*=\s*"http:\/\/www\.w3\.org\/2000\/svg"/gi, `xmlns="${SVG_NS_TOKEN}"`)
+    .replace(/xmlns\s*=\s*'http:\/\/www\.w3\.org\/2000\/svg'/gi, `xmlns="${SVG_NS_TOKEN}"`)
+    .replace(SVG_EVENT_ATTR_RE, " ")
+    .replace(SVG_UNSAFE_HREF_RE, " ")
+    .replace(SVG_UNSAFE_URL_FUNC_RE, "none")
+    .replace(SVG_JS_SCHEME_RE, "")
     .replace(LOOPBACK_PROBE_RE, "")
-    .replace(EXTERNAL_URL_RE, "");
-  return /<svg\b/i.test(cleaned) ? cleaned : "";
+    .replace(EXTERNAL_URL_RE, "")
+    .replace(WINDOWS_PATH_RE, "")
+    .replace(POSIX_LOCAL_PATH_RE, "")
+    .replaceAll(SVG_NS_TOKEN, SVG_NS_URI);
+  if (!/<svg[\s/>]/i.test(cleaned)) return "";
+  if (!/<svg\b[^>]*\bxmlns\s*=/i.test(cleaned)) {
+    cleaned = cleaned.replace(/<svg(?=[\s/>])/i, `<svg xmlns="${SVG_NS_URI}"`);
+  }
+  return cleaned;
 }
 
 function isMotionSceneDeck(
@@ -377,6 +397,7 @@ interface OfflineBlockExport {
   }>;
   trap_zh?: string;
   prompt?: string;
+  params?: Record<string, string | number | boolean | null>;
 }
 
 function serializeBlockForOfflineHtml(block: WhiteboardBlock): OfflineBlockExport {
@@ -438,10 +459,25 @@ function serializeBlockForOfflineHtml(block: WhiteboardBlock): OfflineBlockExpor
       prompt: scrubSensitiveText(block.prompt),
     };
   }
+  if (block.kind === "kit_lab") {
+    const cleanParams: Record<string, string | number | boolean | null> = {};
+    for (const [k, v] of Object.entries(block.params || {})) {
+      const safeKey = scrubSensitiveText(k);
+      if (!safeKey) continue;
+      cleanParams[safeKey] = typeof v === "string" ? scrubSensitiveText(v) : v;
+    }
+    return {
+      id: scrubSensitiveText(block.id),
+      kind: "kit_lab",
+      title: scrubSensitiveText(block.title || block.template_id || ""),
+      params: cleanParams,
+    };
+  }
+  const fallbackBlock = block as { id?: string; kind?: string; title?: string };
   return {
-    id: scrubSensitiveText(block.id),
-    kind: block.kind,
-    title: scrubSensitiveText(block.title || ""),
+    id: scrubSensitiveText(fallbackBlock.id || ""),
+    kind: fallbackBlock.kind || "unknown",
+    title: scrubSensitiveText(fallbackBlock.title || ""),
   };
 }
 
@@ -580,9 +616,12 @@ body[data-paper="dark-study-grid"] {
 .formula-tokens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .formula-pill { border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 13px; background: var(--card); }
 .formula-pill[data-active="true"] { background: var(--ochre-wash); border-color: var(--ochre); box-shadow: inset 0 -2px 0 var(--ochre); }
+.svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.kit-params { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.kit-param-chip { font-family: var(--font-mono); font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--ochre-wash); }
 .pitfall { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 10px; padding: 10px 14px; }
 .divider { border-top: 1px dashed var(--border); margin-top: 12px; padding-top: 10px; }
-body[data-answers-hidden="true"] .answer-body { filter: blur(7px); opacity: 0.42; user-select: none; }
+body[data-answers-hidden="true"] .answer-body:not([data-local-reveal="true"]) { filter: blur(7px); opacity: 0.42; user-select: none; }
 .karaoke { margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
 .words { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; line-height: 1.8; }
 .k-word { padding: 1px 4px; border-radius: 4px; }
@@ -592,6 +631,9 @@ body[data-answers-hidden="true"] .answer-body { filter: blur(7px); opacity: 0.42
 button { font: inherit; font-size: 12.5px; color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; min-height: 28px; cursor: pointer; }
 button[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); background: var(--ochre-wash); font-weight: 600; }
 input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
+@media (prefers-reduced-motion: reduce) {
+  body, .answer-body { transition: none; }
+}
 </style>
 </head>
 <body data-paper="${escapeHtml(paperSurface)}" data-answers-hidden="false">
@@ -663,13 +705,29 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
     stage.querySelectorAll(".formula-pill").forEach(function(p) {
       p.setAttribute("data-active", activeFormula && p.getAttribute("data-token-id") === activeFormula ? "true" : "false");
     });
+    var idNodes = Array.from(stage.querySelectorAll("svg [id]"));
+    var drawableShapes = Array.from(stage.querySelectorAll("svg path, svg line, svg polyline, svg polygon, svg circle, svg ellipse, svg rect"));
     (f.svg_stroke_reveals || []).forEach(function(rev) {
-      var target = stage.querySelector('[id="' + String(rev.element_id).replace(/"/g, "") + '"]');
+      var targetId = String(rev.element_id || "");
+      var target = idNodes.find(function(n) { return n.getAttribute("id") === targetId; });
+      if (!target) {
+        var m = /_stroke_(\d+)$/.exec(targetId);
+        if (m) {
+          var idx = Number(m[1]) - 1;
+          if (idx >= 0 && idx < drawableShapes.length) target = drawableShapes[idx];
+        }
+      }
       if (!target) return;
       var len = Number(rev.path_length_hint || 320);
+      if (typeof target.getTotalLength === "function") {
+        try {
+          var measured = target.getTotalLength();
+          if (Number.isFinite(measured) && measured > 0) len = measured;
+        } catch (e) {}
+      }
       var ratio = reduced ? 1 : Math.max(0, Math.min(1, (currentMs - rev.start_ms) / Math.max(1, rev.duration_ms)));
-      target.setAttribute("stroke-dasharray", String(len));
-      target.setAttribute("stroke-dashoffset", String(Math.round(len * (1 - ratio))));
+      target.setAttribute("stroke-dasharray", String(Math.round(len * 100) / 100));
+      target.setAttribute("stroke-dashoffset", String(Math.round(len * (1 - ratio) * 100) / 100));
     });
   }
   function render() {
@@ -687,10 +745,12 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
         if (b.tone === "pitfall") { card.className = "pitfall"; var st = document.createElement("strong"); st.textContent = labels.pitfallLabel; card.appendChild(st); }
         var p = document.createElement("p"); p.textContent = b.markdown || ""; card.appendChild(p);
       } else if (b.kind === "diagram_svg" && b.svg) {
+        var wrap = document.createElement("div"); wrap.className = "svg-wrap";
         var doc = new DOMParser().parseFromString(b.svg, "image/svg+xml");
         if (doc.documentElement && doc.documentElement.nodeName.toLowerCase() === "svg") {
-          card.appendChild(document.importNode(doc.documentElement, true));
+          wrap.appendChild(document.importNode(doc.documentElement, true));
         }
+        card.appendChild(wrap);
         if (b.caption) { var cap = document.createElement("p"); cap.textContent = b.caption; cap.style.color = "var(--muted)"; card.appendChild(cap); }
       } else if (b.kind === "micro_chart") {
         var mh = document.createElement("h2"); mh.textContent = b.title || ""; card.appendChild(mh);
@@ -704,6 +764,21 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
             row.appendChild(pill);
           });
           card.appendChild(row);
+        }
+        if (b.trap_zh) {
+          var tp = document.createElement("div"); tp.className = "pitfall divider"; tp.textContent = b.trap_zh; card.appendChild(tp);
+        }
+      } else if (b.kind === "kit_lab") {
+        var kh = document.createElement("h2"); kh.textContent = b.title || "Interactive Lab"; card.appendChild(kh);
+        var entries = b.params ? Object.entries(b.params) : [];
+        if (entries.length) {
+          var prow = document.createElement("div"); prow.className = "kit-params";
+          entries.forEach(function(pair) {
+            var chip = document.createElement("span"); chip.className = "kit-param-chip";
+            chip.textContent = pair[0] + " = " + String(pair[1]);
+            prow.appendChild(chip);
+          });
+          card.appendChild(prow);
         }
       } else if (b.kind === "quick_check_anchor") {
         var qp = document.createElement("p"); qp.textContent = b.prompt || ""; card.appendChild(qp);
@@ -732,11 +807,13 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
   btnPlay.addEventListener("click", function() {
     if (playing) { stopPlay(); return; }
     var f = frames[frameIdx]; if (!f) return;
+    var dur = Math.max(1, f.duration_ms || 1000);
+    if (currentMs >= dur) { currentMs = 0; sync(); }
     playing = true; btnPlay.setAttribute("aria-pressed", "true"); btnPlay.textContent = labels.pause; lastTick = Date.now();
     timer = setInterval(function() {
       var now = Date.now(); currentMs += (now - lastTick); lastTick = now;
-      var dur = Math.max(1, f.duration_ms || 1000);
-      if (currentMs >= dur) { currentMs = dur; sync(); stopPlay(); } else { sync(); }
+      var frameDur = Math.max(1, f.duration_ms || 1000);
+      if (currentMs >= frameDur) { currentMs = frameDur; sync(); stopPlay(); } else { sync(); }
     }, 80);
   });
   if (btnEye) {
@@ -751,6 +828,8 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
     b.addEventListener("click", function() { setPaper(b.getAttribute("data-paper-btn") || "warm-parchment"); });
   });
   window.addEventListener("keydown", function(ev) {
+    var active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
     if (ev.key === "ArrowLeft") { stopPlay(); if (frameIdx > 0) { frameIdx -= 1; render(); } }
     if (ev.key === "ArrowRight") { stopPlay(); if (frameIdx < frames.length - 1) { frameIdx += 1; render(); } }
   });
@@ -868,6 +947,10 @@ export class IsoBmffAvcMp4Muxer {
       return;
     }
     this.avccPayload = new Uint8Array(new Uint8Array(description));
+  }
+
+  get sampleCount(): number {
+    return this.samples.length;
   }
 
   addSample(data: Uint8Array, durationUs: number, isKey: boolean): void {
@@ -1009,14 +1092,21 @@ export class IsoBmffAvcMp4Muxer {
     }
     const stts = mp4FullBox("stts", 0, 0, ...sttsParts);
 
-    // stss (keyframe indices, 1-based)
+    // stss (keyframe indices, 1-based; omit per ISO 14496-12 if empty)
     const keyIndices: number[] = [];
     this.samples.forEach((s, idx) => {
       if (s.isKey) keyIndices.push(idx + 1);
     });
-    const stssParts: Uint8Array[] = [u32be(keyIndices.length)];
-    for (const k of keyIndices) stssParts.push(u32be(k));
-    const stss = mp4FullBox("stss", 0, 0, ...stssParts);
+    const stss =
+      keyIndices.length > 0
+        ? mp4FullBox(
+            "stss",
+            0,
+            0,
+            u32be(keyIndices.length),
+            ...keyIndices.map((k) => u32be(k)),
+          )
+        : null;
 
     // stsc (1 chunk holding all samples)
     const stsc =
@@ -1043,7 +1133,10 @@ export class IsoBmffAvcMp4Muxer {
         ? mp4FullBox("stco", 0, 0, u32be(1), u32be(mdatDataOffset))
         : mp4FullBox("stco", 0, 0, u32be(0));
 
-    const stbl = mp4Box("stbl", stsd, stts, stss, stsc, stsz, stco);
+    const stblChildren: Uint8Array[] = stss
+      ? [stsd, stts, stss, stsc, stsz, stco]
+      : [stsd, stts, stsc, stsz, stco];
+    const stbl = mp4Box("stbl", ...stblChildren);
     const minf = mp4Box("minf", vmhd, dinf, stbl);
     const mdia = mp4Box("mdia", mdhd, hdlr, minf);
     const trak = mp4Box("trak", tkhd, mdia);
@@ -1216,6 +1309,12 @@ function drawMotionSceneFrame(
           : block.subtitle_zh || "";
     } else if (block.kind === "diagram_svg") {
       line1 = block.caption || "Diagram";
+    } else if (block.kind === "kit_lab") {
+      line1 = block.title || block.template_id || "Interactive Lab";
+      const paramPairs = Object.entries(block.params || {})
+        .slice(0, 4)
+        .map(([k, v]) => `${k}=${String(v)}`);
+      line2 = paramPairs.join("  ·  ");
     } else if (block.kind === "quick_check_anchor") {
       line1 = block.prompt;
     }
@@ -1362,8 +1461,9 @@ export async function exportLectureToMp4(
   options: ExportLectureMp4Options = {},
 ): Promise<LectureExportResult> {
   const scene = normalizeDeckToMotionScene(sceneDeck);
-  const width = Math.max(320, Math.round(options.width ?? 1920));
-  const height = Math.max(180, Math.round(options.height ?? 1080));
+  // H.264/AVC requires even frame dimensions
+  const width = Math.max(320, Math.round(options.width ?? 1920)) & ~1;
+  const height = Math.max(180, Math.round(options.height ?? 1080)) & ~1;
   const fps = Math.max(1, Math.min(60, Math.round(options.fps ?? 30)));
   const bitrate = Math.max(500_000, Math.round(options.bitrate ?? 4_500_000));
   const paperSurface: OfflinePaperSurface =
@@ -1446,7 +1546,15 @@ export async function exportLectureToMp4(
 
   // Tier 1: Native WebCodecs H.264/AVC -> pure-TS ISO-BMFF MP4
   if (hasWebCodecs && g.VideoEncoder && g.VideoFrame) {
-    const candidateCodecs = ["avc1.640028", "avc1.42E028", "avc1.42001f"];
+    // Prefer Constrained Baseline (zero B-frames guaranteed) with realtime latencyMode
+    // so decode order === presentation order across all hardware/software encoders.
+    const candidateCodecs = [
+      "avc1.42E028",
+      "avc1.420028",
+      "avc1.4d0028",
+      "avc1.640028",
+      "avc1.42001f",
+    ];
     let supportedConfig: VideoEncoderConfig | null = null;
 
     for (const codec of candidateCodecs) {
@@ -1456,6 +1564,7 @@ export async function exportLectureToMp4(
         height,
         bitrate,
         framerate: fps,
+        latencyMode: "realtime",
         avc: { format: "avc" },
       };
       try {
@@ -1537,6 +1646,27 @@ export async function exportLectureToMp4(
           if (encoderError) {
             throw encoderError;
           }
+          // Backpressure guard so large 1080p exports never spike GPU/RAM queue
+          while (
+            typeof encoder.encodeQueueSize === "number" &&
+            encoder.encodeQueueSize > 8 &&
+            !options.signal?.aborted &&
+            !encoderError
+          ) {
+            await yieldToMainThread();
+          }
+          if (options.signal?.aborted) {
+            try {
+              encoder.close();
+            } catch {
+              /* ignore */
+            }
+            return abortResult(i, totalVideoFrames);
+          }
+          if (encoderError) {
+            throw encoderError;
+          }
+
           const item = schedule[i];
           drawMotionSceneFrame(
             detached.ctx,
@@ -1593,9 +1723,21 @@ export async function exportLectureToMp4(
         });
 
         await encoder.flush();
+        if (options.signal?.aborted) {
+          try {
+            encoder.close();
+          } catch {
+            /* ignore */
+          }
+          return abortResult(totalVideoFrames, totalVideoFrames);
+        }
         if (encoderError) throw encoderError;
         encoder.close();
         encoder = null;
+
+        if (muxer.sampleCount === 0) {
+          throw new Error("VideoEncoder emitted zero samples");
+        }
 
         const mp4Bytes = muxer.finalize();
         const blob = new Blob([mp4Bytes as BlobPart], { type: "video/mp4" });
@@ -1638,26 +1780,56 @@ export async function exportLectureToMp4(
     }
   }
 
-  // Tier 2: MediaRecorder WebM fallback (when captureStream is available on HTMLCanvasElement)
-  const htmlCanvas =
+  // Tier 2: MediaRecorder WebM fallback (create detached HTMLCanvasElement when OffscreenCanvas was used)
+  let recCanvas: HTMLCanvasElement | null = null;
+  let recCtx: CanvasRenderingContext2D | null = null;
+  if (
     typeof HTMLCanvasElement !== "undefined" &&
     detached.canvas instanceof HTMLCanvasElement
-      ? detached.canvas
-      : null;
-  if (
-    htmlCanvas &&
-    typeof htmlCanvas.captureStream === "function" &&
-    typeof g.MediaRecorder === "function"
+  ) {
+    recCanvas = detached.canvas;
+    recCtx = detached.ctx as CanvasRenderingContext2D;
+  } else if (
+    typeof document !== "undefined" &&
+    typeof document.createElement === "function"
   ) {
     try {
-      const mimeCandidate =
-        typeof g.MediaRecorder.isTypeSupported === "function" &&
-        g.MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-          ? "video/webm;codecs=vp9"
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = height;
+      const ctx2d = c.getContext("2d");
+      if (ctx2d) {
+        recCanvas = c;
+        recCtx = ctx2d;
+      }
+    } catch {
+      recCanvas = null;
+      recCtx = null;
+    }
+  }
+
+  if (
+    recCanvas &&
+    recCtx &&
+    typeof recCanvas.captureStream === "function" &&
+    typeof g.MediaRecorder === "function"
+  ) {
+    let stream: MediaStream | null = null;
+    try {
+      const mimeCandidates = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm",
+      ];
+      const supportedMime =
+        typeof g.MediaRecorder.isTypeSupported === "function"
+          ? mimeCandidates.find((m) => g.MediaRecorder!.isTypeSupported(m))
           : "video/webm";
-      const stream = htmlCanvas.captureStream(fps);
+      stream = recCanvas.captureStream(fps);
       const chunks: Blob[] = [];
-      const recorder = new g.MediaRecorder(stream, { mimeType: mimeCandidate });
+      const recorder = supportedMime
+        ? new g.MediaRecorder(stream, { mimeType: supportedMime })
+        : new g.MediaRecorder(stream);
       const stopped = new Promise<void>((resolve) => {
         recorder.addEventListener("stop", () => resolve(), { once: true });
       });
@@ -1667,11 +1839,12 @@ export async function exportLectureToMp4(
       recorder.start();
       for (let idx = 0; idx < scene.frames.length; idx += 1) {
         if (options.signal?.aborted) {
-          recorder.stop();
+          if (recorder.state !== "inactive") recorder.stop();
+          await stopped;
           return abortResult(idx, scene.frames.length);
         }
         drawMotionSceneFrame(
-          detached.ctx,
+          recCtx,
           scene.frames[idx],
           idx,
           scene.frames.length,
@@ -1690,9 +1863,13 @@ export async function exportLectureToMp4(
         });
         await yieldToMainThread();
       }
-      recorder.stop();
+      if (recorder.state !== "inactive") recorder.stop();
       await stopped;
-      const webmBlob = new Blob(chunks, { type: "video/webm" });
+      if (options.signal?.aborted) {
+        return abortResult(scene.frames.length, scene.frames.length);
+      }
+      const outMime = supportedMime?.split(";")[0] || "video/webm";
+      const webmBlob = new Blob(chunks, { type: outMime });
       if (webmBlob.size > 0) {
         const bytes = new Uint8Array(await webmBlob.arrayBuffer());
         options.onProgress?.({
@@ -1708,7 +1885,7 @@ export async function exportLectureToMp4(
           aborted: false,
           degraded: true,
           mode: "mediarecorder_webm",
-          mimeType: "video/webm",
+          mimeType: outMime,
           filename: makeFilename(scene.deck_id, "webm"),
           blob: webmBlob,
           bytes,
@@ -1716,11 +1893,23 @@ export async function exportLectureToMp4(
           height,
           fps,
           totalVideoFrames: scene.frames.length,
-          fallbackReason: "webcodecs_unavailable",
+          fallbackReason: hasWebCodecs
+            ? "webcodecs_config_unsupported"
+            : "webcodecs_unavailable",
         };
       }
     } catch {
       /* fall through to Tier 3 */
+    } finally {
+      if (stream) {
+        for (const track of stream.getTracks()) {
+          try {
+            track.stop();
+          } catch {
+            /* ignore */
+          }
+        }
+      }
     }
   }
 

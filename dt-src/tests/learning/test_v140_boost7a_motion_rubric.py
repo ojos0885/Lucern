@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 
 from fastapi import FastAPI
@@ -430,6 +431,128 @@ class TestMotionSceneDslV2:
         assert scene.frames[0].duration_ms == 5000
         assert scene.frames[0].word_timings[-1].end_ms == 5000
 
+    def test_recompile_v2_scene_xxe_svg_nan_overrides_and_synthetic_svg_ids(self) -> None:
+        # 1) Re-compiling an already-compiled v2 MotionSceneDeck works cleanly
+        deck = _make_clean_three_frame_deck()
+        first = compile_motion_scene(deck)
+        second = compile_motion_scene(first)
+        third = compile_motion_scene(first.model_dump(mode="json"))
+        assert second.schema_version == 2
+        assert third.total_duration_ms == first.total_duration_ms
+
+        # 2) Malicious DTD/XXE SVG does not crash compiler or rubric
+        xxe_svg = (
+            '<?xml version="1.0"?>'
+            '<!DOCTYPE svg [<!ENTITY xxe "boom">]>'
+            '<svg viewBox="0 0 100 100"><text x="10" y="20">&xxe;</text></svg>'
+        )
+        xxe_deck = WhiteboardLessonDeck(
+            deck_id="deck_xxe",
+            path_id="p_xxe",
+            kp_id="kp_xxe",
+            source_mode="offline_compiled",
+            total_frames=1,
+            estimated_minutes=1.0,
+            frames=[
+                WhiteboardLessonFrame(
+                    frame_id="fx",
+                    frame_index=1,
+                    lesson_phase="p1_hook",
+                    keypoint_zh="安全矢量图测试",
+                    blocks=[DiagramSvgBlock(id="sx", svg=xxe_svg, caption="c")],
+                    narration=WhiteboardNarration(
+                        spoken_narration_zh="安全测试讲解内容。", duration_ms=1000, captions=[]
+                    ),
+                )
+            ],
+        )
+        xxe_scene = compile_motion_scene(xxe_deck)
+        assert xxe_scene.frames[0].svg_stroke_reveals == []
+        assert evaluate_board_rubric(xxe_deck).total_score >= 0.0
+
+        # 3) NaN / Inf overrides fall back safely and strictly serialize to JSON
+        nan_scene = compile_motion_scene(
+            deck,
+            layout_overrides={
+                "f1": {"f1_head": {"left": float("nan"), "top": float("inf"), "width": 300, "height": 80}}
+            },
+        )
+        serialized = json.dumps(nan_scene.model_dump(mode="json"), allow_nan=False)
+        assert "NaN" not in serialized
+
+        with pytest.raises(ValueError):
+            compile_motion_scene(deck, canvas_width=0.0)
+
+        # 4) Compact canvas with 20 stacked blocks reflows cleanly to zero conflicts
+        dense_blocks = [
+            BoardMarkdownBlock(id=f"d_{i}", markdown=f"步骤 {i}: $x_{i}$")
+            for i in range(20)
+        ]
+        dense_deck = WhiteboardLessonDeck(
+            deck_id="deck_dense20",
+            path_id="p_dense",
+            kp_id="kp_dense",
+            source_mode="offline_compiled",
+            total_frames=1,
+            estimated_minutes=1.0,
+            frames=[
+                WhiteboardLessonFrame(
+                    frame_id="fd",
+                    frame_index=1,
+                    lesson_phase="p2_build",
+                    keypoint_zh="高密度重排",
+                    blocks=dense_blocks,
+                    narration=WhiteboardNarration(
+                        spoken_narration_zh="高密度板书自动解冲突。", duration_ms=1500, captions=[]
+                    ),
+                )
+            ],
+        )
+        dense_scene = compile_motion_scene(
+            dense_deck,
+            layout_overrides={
+                "fd": {f"d_{i}": {"left": 10, "top": 10, "width": 380, "height": 140} for i in range(20)}
+            },
+            canvas_width=1000.0,
+            canvas_height=360.0,
+        )
+        assert dense_scene.frames[0].conflict_report.resolved_conflict_count == 0
+
+        # 5) SVG shapes without explicit IDs get deterministic IDs stamped onto compiled block SVG
+        no_id_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">'
+            '<path d="M 10 10 L 180 100" stroke="#000" fill="none"/>'
+            '<circle cx="100" cy="60" r="30" stroke="#a84b18" fill="none"/>'
+            "</svg>"
+        )
+        noid_deck = WhiteboardLessonDeck(
+            deck_id="deck_noid",
+            path_id="p_noid",
+            kp_id="kp_noid",
+            source_mode="offline_compiled",
+            total_frames=1,
+            estimated_minutes=1.0,
+            frames=[
+                WhiteboardLessonFrame(
+                    frame_id="fn",
+                    frame_index=1,
+                    lesson_phase="p1_hook",
+                    keypoint_zh="无显式标识矢量图",
+                    blocks=[DiagramSvgBlock(id="svg1", svg=no_id_svg, caption="图")],
+                    narration=WhiteboardNarration(
+                        spoken_narration_zh="观察笔迹渐显。", duration_ms=2000, captions=[]
+                    ),
+                )
+            ],
+        )
+        noid_scene = compile_motion_scene(noid_deck)
+        rev_ids = [r.element_id for r in noid_scene.frames[0].svg_stroke_reveals]
+        assert rev_ids == ["svg1_stroke_1", "svg1_stroke_2"]
+        compiled_svg = noid_scene.frames[0].blocks[0]
+        assert isinstance(compiled_svg, DiagramSvgBlock)
+        assert 'id="svg1_stroke_1"' in compiled_svg.svg
+        assert 'id="svg1_stroke_2"' in compiled_svg.svg
+
 
 class TestOpenMaicBoardRubricEvaluator:
     def test_clean_stepped_deck_scores_high_and_has_zero_raw_english_enums(self) -> None:
@@ -551,6 +674,111 @@ class TestOpenMaicBoardRubricEvaluator:
         assert fallback.vlm_critic_used is False
         assert fallback.total_score >= 85.0
 
+    @pytest.mark.asyncio
+    async def test_latex_delimiters_env_parity_and_vlm_ground_truth_guardrails(self) -> None:
+        # 1) Valid \( ... \) and \[ ... \] delimiters must NOT trigger false-positive raw_tex penalties
+        valid_delim_deck = WhiteboardLessonDeck(
+            deck_id="deck_delim",
+            path_id="p",
+            kp_id="kp",
+            source_mode="offline_compiled",
+            total_frames=1,
+            estimated_minutes=1.0,
+            frames=[
+                WhiteboardLessonFrame(
+                    frame_id="ft",
+                    frame_index=1,
+                    lesson_phase="p2_build",
+                    keypoint_zh="标准定界符",
+                    blocks=[
+                        BoardMarkdownBlock(
+                            id="bt",
+                            markdown=r"用标准定界符 \( \frac{1}{2} + \sqrt{x} \) 和 \[ \sum_{i=1}^{n} \alpha_i \] 表示。",
+                        )
+                    ],
+                    narration=WhiteboardNarration(
+                        spoken_narration_zh="标准公式定界符讲解。", duration_ms=1000, captions=[]
+                    ),
+                )
+            ],
+        )
+        valid_rep = evaluate_board_rubric(valid_delim_deck)
+        fc_valid = {d.dimension_key: d for d in valid_rep.dimensions}["formula_clarity"]
+        assert fc_valid.score == 100.0
+
+        # 2) Unclosed \begin{cases} and unclosed $ in FormulaAnatomyCardSpec MUST be penalized
+        broken_env_deck = WhiteboardLessonDeck(
+            deck_id="deck_env",
+            path_id="p",
+            kp_id="kp",
+            source_mode="offline_compiled",
+            total_frames=1,
+            estimated_minutes=1.0,
+            frames=[
+                WhiteboardLessonFrame(
+                    frame_id="fe",
+                    frame_index=1,
+                    lesson_phase="p2_build",
+                    keypoint_zh="未闭合环境",
+                    blocks=[
+                        BoardMarkdownBlock(
+                            id="be",
+                            markdown=r"分段函数：$\begin{cases} x & x>0 \\ -x & x\le 0$",
+                        ),
+                        MicroChartBlock(
+                            id="mc_bad",
+                            chart_type="formula_anatomy_card",
+                            title_zh="公式卡",
+                            subtitle_zh="测试",
+                            normalized_spec=FormulaAnatomyCardSpec(
+                                title_zh="公式卡",
+                                intuition_one_liner_zh="直觉",
+                                hero_formula_latex=r"\alpha + $x",
+                                symbol_breakdowns=[],
+                            ),
+                        ),
+                    ],
+                    narration=WhiteboardNarration(
+                        spoken_narration_zh="未闭合公式环境检验。", duration_ms=1000, captions=[]
+                    ),
+                )
+            ],
+        )
+        env_rep = evaluate_board_rubric(broken_env_deck)
+        fc_env = {d.dimension_key: d for d in env_rep.dimensions}["formula_clarity"]
+        assert fc_env.score < 60.0
+
+        # 3) VLM Critic cannot inflate zero_conflict_2d upward when conflicts exist or leak English enums
+        overlapping_boxes = {
+            "ft": [
+                {"id": "a", "type": "text", "left": 10, "top": 10, "width": 450, "height": 260},
+                {"id": "b", "type": "text", "left": 20, "top": 20, "width": 450, "height": 260},
+            ]
+        }
+        base_rep = evaluate_board_rubric(valid_delim_deck, layout_elements_by_frame=overlapping_boxes)
+        base_z = {d.dimension_key: d for d in base_rep.dimensions}["zero_conflict_2d"].score
+
+        class _AdversarialCritic:
+            async def critique(
+                self, target: MotionSceneDeck | WhiteboardLessonDeck, baseline: BoardRubricReport
+            ) -> dict[str, object]:
+                return {
+                    "dimension_deltas": {"zero_conflict_2d": 10.0, "spatial_breathing": -3.0},
+                    "notes_zh": ["发现 OVERLAP 位于 p2_build"],
+                    "suggestions_zh": ["请修复 board_markdown 的 OUT OF CANVAS 问题"],
+                }
+
+        guarded = await evaluate_board_rubric_async(
+            valid_delim_deck,
+            vlm_critic=_AdversarialCritic(),
+            layout_elements_by_frame=overlapping_boxes,
+        )
+        guarded_z = {d.dimension_key: d for d in guarded.dimensions}["zero_conflict_2d"].score
+        assert guarded_z <= base_z
+        combined_zh = " ".join(guarded.vlm_critic_notes_zh + guarded.actionable_suggestions_zh)
+        for raw_enum in ("OVERLAP", "OUT OF CANVAS", "p2_build", "board_markdown"):
+            assert raw_enum not in combined_zh
+
 
 class TestWhiteboardMotionRouter:
     def _make_client(self) -> TestClient:
@@ -665,3 +893,21 @@ class TestWhiteboardMotionRouter:
         assert '<html lang="en">' in html_doc
         assert 'data-paper="dark-study-grid"' in html_doc
         assert "Hide Answers" in html_doc
+
+    def test_offline_html_css_selector_valid_answer_mask_toggle_and_deep_url_scrubbing(self) -> None:
+        deck = _make_clean_three_frame_deck()
+        deck.frames[0].blocks.append(
+            BoardMarkdownBlock(
+                id="http://127.0.0.1:9999/secret_blk",
+                markdown="CDN //cdn.evil.example/lib.js socket ws://evil.example/ws local file://server/share/a.txt",
+            )
+        )
+        html_disabled = build_offline_interactive_html(deck, include_answer_mask=False)
+        assert 'id="btn-eye"' not in html_disabled
+        assert 'data-local-reveal!="true"' not in html_disabled
+        assert ':not([data-local-reveal="true"])' in html_disabled
+        assert "127.0.0.1" not in html_disabled
+        assert "//cdn.evil.example" not in html_disabled
+        assert "ws://evil.example" not in html_disabled
+        assert "file://server/share" not in html_disabled
+        assert 'b.kind === "kit_lab"' in html_disabled

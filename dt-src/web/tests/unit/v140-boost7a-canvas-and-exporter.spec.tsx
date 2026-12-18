@@ -301,6 +301,57 @@ describe("v1.4.0 Boost #7A: Viewport Space+Drag, Lock, and Clamp", () => {
     expect(onBtn).toHaveBeenCalledTimes(1);
   });
 
+  it("resets transient Space/panning state when controlled locked toggles true -> false and prevents pinch zoom when locked", () => {
+    function ControlledLockHarness({ locked }: { locked: boolean }) {
+      const { containerRef, bindContainerProps, panCursor, isSpacePressed, viewport } =
+        useWhiteboardViewport({ locked, requireSpaceToPan: true });
+      return (
+        <div
+          ref={containerRef}
+          data-testid="ctrl-container"
+          data-cursor={panCursor}
+          data-space={String(isSpacePressed)}
+          data-panning={String(viewport.isPanning)}
+          {...bindContainerProps}
+        >
+          <button type="button" data-testid="nested-focus-btn">
+            <span data-testid="nested-btn-label">Play</span>
+          </button>
+        </div>
+      );
+    }
+
+    const { rerender } = render(<ControlledLockHarness locked={false} />);
+    const container = screen.getByTestId("ctrl-container");
+
+    // Focused native button ignores Space even when target is a child span
+    const btn = screen.getByTestId("nested-focus-btn");
+    btn.focus();
+    fireEvent.keyDown(screen.getByTestId("nested-btn-label"), { key: " ", code: "Space" });
+    expect(container.getAttribute("data-space")).toBe("false");
+    btn.blur();
+
+    // Hold Space + start panning, then parent switches locked=true and later locked=false
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    fireEvent.pointerDown(container, { pointerId: 7, button: 0, pointerType: "mouse", clientX: 50, clientY: 50 });
+    expect(container.getAttribute("data-panning")).toBe("true");
+
+    rerender(<ControlledLockHarness locked={true} />);
+    expect(container.getAttribute("data-space")).toBe("false");
+    expect(container.getAttribute("data-panning")).toBe("false");
+
+    // Ctrl+wheel while locked still calls preventDefault so accidental trackpad pinch cannot zoom the page
+    const wheelEv = new WheelEvent("wheel", { ctrlKey: true, deltaY: -120, cancelable: true, bubbles: true });
+    container.dispatchEvent(wheelEv);
+    expect(wheelEv.defaultPrevented).toBe(true);
+
+    // Unlocking afterwards must NOT resurrect stale Space/panning state
+    rerender(<ControlledLockHarness locked={false} />);
+    expect(container.getAttribute("data-space")).toBe("false");
+    expect(container.getAttribute("data-panning")).toBe("false");
+    expect(container.getAttribute("data-cursor")).toBe("default");
+  });
+
   it("clamps floating positions strictly across all 4 viewport boundaries and tiny/NaN edge cases", () => {
     const panel = { width: 320, height: 48 };
     const viewport = { width: 1280, height: 720 };
@@ -434,6 +485,13 @@ describe("v1.4.0 Boost #7A: Warm Paper Controls Pill, Answer Eye & Stationery Mi
     expect(darkBtn.getAttribute("aria-checked")).toBe("true");
 
     fireEvent.click(parchmentBtn);
+    expect(stage.getAttribute("data-paper-surface")).toBe("warm-parchment");
+
+    // Radiogroup keyboard ArrowRight / ArrowLeft cycling
+    parchmentBtn.focus();
+    fireEvent.keyDown(parchmentBtn, { key: "ArrowRight" });
+    expect(stage.getAttribute("data-paper-surface")).toBe("warm-grid");
+    fireEvent.keyDown(gridBtn, { key: "ArrowLeft" });
     expect(stage.getAttribute("data-paper-surface")).toBe("warm-parchment");
 
     // 4) Lock toggle
@@ -585,6 +643,67 @@ describe("v1.4.0 Boost #7A: MotionKaraokeRenderer & prefers-reduced-motion", () 
     expect(screen.getByTestId("wb-karaoke-formula-sym_alpha").getAttribute("data-formula-active")).toBe("true");
     expect(screen.getByTestId("wb-karaoke-reduced-motion-note")).toBeInTheDocument();
   });
+
+  it("handles inline callbacks without redundant firing, duplicate-timestamp keyframes, and positional *_stroke_N fallback", () => {
+    const formulaCalls: Array<string | null> = [];
+    const kitCalls: Array<Record<string, Record<string, number>>> = [];
+    const frame = makeSampleMotionFrame();
+    // SVG shapes without explicit IDs matched via *_stroke_N positional fallback
+    frame.blocks[1] = {
+      id: "b_svg",
+      kind: "diagram_svg",
+      caption: "无标识图",
+      downloadable: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><path d="M 10 10 L 180 90" stroke="#000" fill="none"/></svg>',
+    };
+    frame.svg_stroke_reveals = [
+      { element_id: "b_svg_stroke_1", start_ms: 0, duration_ms: 1000, path_length_hint: 200, easing: "linear" },
+    ];
+    frame.camera_keyframes = [
+      { at_ms: 0, focus_block_id: "a", zoom: 1.0, tx: 0, ty: 0, easing: "linear" },
+      { at_ms: 0, focus_block_id: "b", zoom: 1.25, tx: 10, ty: -5, easing: "linear" },
+    ];
+
+    const { rerender } = render(
+      <MotionKaraokeRenderer
+        frame={frame}
+        currentMs={500}
+        reducedMotion={false}
+        onActiveFormulaTokenChange={(id) => formulaCalls.push(id)}
+        onKitParamsChange={(p) => kitCalls.push(p)}
+      />,
+    );
+    // Re-render at same currentMs with fresh inline callback references -> must NOT double-fire
+    rerender(
+      <MotionKaraokeRenderer
+        frame={frame}
+        currentMs={500}
+        reducedMotion={false}
+        onActiveFormulaTokenChange={(id) => formulaCalls.push(id)}
+        onKitParamsChange={(p) => kitCalls.push(p)}
+      />,
+    );
+    expect(formulaCalls).toHaveLength(1);
+    expect(kitCalls).toHaveLength(1);
+
+    const svgHost = screen.getByTestId("wb-karaoke-svg-host");
+    const pathEl = svgHost.querySelector("path");
+    expect(pathEl?.getAttribute("data-stroke-id")).toBe("b_svg_stroke_1");
+    expect(Number(pathEl?.getAttribute("stroke-dashoffset"))).toBeCloseTo(100, 1);
+
+    const camCut = interpolateCameraState(frame.camera_keyframes, 0, false);
+    expect(camCut.zoom).toBe(1.25);
+    const camDup = interpolateCameraState(
+      [
+        { at_ms: 500, focus_block_id: "a", zoom: 1.0, tx: 0, ty: 0, easing: "linear" },
+        { at_ms: 500, focus_block_id: "b", zoom: 1.3, tx: 12, ty: 4, easing: "linear" },
+        { at_ms: 1000, focus_block_id: "c", zoom: 1.0, tx: 0, ty: 0, easing: "linear" },
+      ],
+      500,
+      false,
+    );
+    expect(camDup.zoom).toBe(1.3);
+  });
 });
 
 describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4 Exporter", () => {
@@ -614,6 +733,32 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     expect(html).not.toContain("127.0.0.1");
     expect(html).not.toContain("C:\\Users\\admin");
     expect(html).not.toContain("<script>alert(1)");
+    // Preserves canonical SVG XML namespace so diagrams render visibly in browsers
+    expect(html).toContain("http://www.w3.org/2000/svg");
+
+    // Scrubs slash-delimited SVG event handlers, SMIL <animate>, protocol-relative CDN, ws://, file://
+    const xssDeck = makeSampleMotionDeck();
+    xssDeck.frames[0].blocks.push(
+      {
+        id: "b_svg_xss",
+        kind: "diagram_svg",
+        caption: "xss svg",
+        downloadable: true,
+        svg: '<svg/onload="alert(1)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><animate attributeName="href" to="javascript:alert(2)"/><circle cx="50" cy="50" r="20"/></svg>',
+      },
+      {
+        id: "b_proto_leak",
+        kind: "board_markdown",
+        markdown: "CDN //cdn.evil.test/x.js socket ws://evil.test/s file://host/secret.txt",
+      },
+    );
+    const xssHtml = buildOfflineInteractiveHtml(xssDeck);
+    expect(xssHtml).not.toContain("onload=");
+    expect(xssHtml).not.toContain("javascript:");
+    expect(xssHtml).not.toContain("<animate");
+    expect(xssHtml).not.toContain("//cdn.evil.test");
+    expect(xssHtml).not.toContain("ws://evil.test");
+    expect(xssHtml).not.toContain("file://host/secret");
   });
 
   it("gracefully degrades exportLectureToMp4 without throwing when WebCodecs is unavailable", async () => {
@@ -805,5 +950,134 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     const res = await exportLectureToMp4(v1Deck);
     expect(res.ok).toBe(true);
     expect(res.mode).toBe("offline_html_fallback");
+  });
+
+  it("handles mid-flush AbortSignal, enforces even H.264 dimensions + realtime latency, and reaches Tier-2 MediaRecorder even when OffscreenCanvas exists", async () => {
+    const fakeCtx = {
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillRect: vi.fn(),
+      strokeRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn(),
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      globalAlpha: 1,
+      font: "",
+    };
+    class MockOffscreenCanvas {
+      width: number;
+      height: number;
+      constructor(w: number, h: number) {
+        this.width = w;
+        this.height = h;
+      }
+      getContext() {
+        return fakeCtx;
+      }
+    }
+    class MockVideoFrame {
+      timestamp: number;
+      duration: number;
+      constructor(_s: unknown, init: { timestamp: number; duration: number }) {
+        this.timestamp = init.timestamp;
+        this.duration = init.duration;
+      }
+      close() {}
+    }
+
+    // 1) Mid-flush AbortSignal cancels cleanly and configures even dimensions + realtime latencyMode
+    let configuredCfg: VideoEncoderConfig | null = null;
+    const controller = new AbortController();
+    class AbortDuringFlushEncoder {
+      static async isConfigSupported() {
+        return { supported: true };
+      }
+      closed = false;
+      configure(cfg: VideoEncoderConfig) {
+        configuredCfg = cfg;
+      }
+      encode() {}
+      async flush() {
+        controller.abort();
+      }
+      close() {
+        this.closed = true;
+      }
+    }
+    vi.stubGlobal("OffscreenCanvas", MockOffscreenCanvas);
+    vi.stubGlobal("VideoFrame", MockVideoFrame);
+    vi.stubGlobal("VideoEncoder", AbortDuringFlushEncoder);
+
+    const deck = makeSampleMotionDeck();
+    deck.frames[0].duration_ms = 200;
+    const abortedRes = await exportLectureToMp4(deck, {
+      width: 1281,
+      height: 721,
+      fps: 10,
+      signal: controller.signal,
+    });
+    expect(abortedRes.aborted).toBe(true);
+    expect(abortedRes.ok).toBe(false);
+    expect(configuredCfg).not.toBeNull();
+    expect(configuredCfg!.width).toBe(1280);
+    expect(configuredCfg!.height).toBe(720);
+    expect(configuredCfg!.latencyMode).toBe("realtime");
+    expect(configuredCfg!.codec).toBe("avc1.42E028");
+
+    // 2) Tier-2 MediaRecorder WebM fallback works even when OffscreenCanvas exists, and stops tracks
+    vi.unstubAllGlobals();
+    vi.stubGlobal("OffscreenCanvas", MockOffscreenCanvas);
+    const trackStop = vi.fn();
+    const fakeStream = { getTracks: () => [{ stop: trackStop }] } as unknown as MediaStream;
+    const origCreateElement = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tagName: string) => {
+      const el = origCreateElement(tagName);
+      if (tagName.toLowerCase() === "canvas") {
+        (el as HTMLCanvasElement).getContext = vi.fn(() => fakeCtx) as unknown as HTMLCanvasElement["getContext"];
+        (el as HTMLCanvasElement).captureStream = vi.fn(() => fakeStream);
+      }
+      return el;
+    }) as typeof document.createElement);
+
+    class MockMediaRecorder {
+      static isTypeSupported(mime: string) {
+        return mime === "video/webm;codecs=vp9";
+      }
+      state: "inactive" | "recording" = "inactive";
+      private listeners = new Map<string, Array<(ev: unknown) => void>>();
+      addEventListener(type: string, cb: (ev: unknown) => void) {
+        const list = this.listeners.get(type) ?? [];
+        list.push(cb);
+        this.listeners.set(type, list);
+      }
+      start() {
+        this.state = "recording";
+      }
+      stop() {
+        this.state = "inactive";
+        const dataBlob = new Blob([new Uint8Array([0x1a, 0x45, 0xdf, 0xa3])], { type: "video/webm" });
+        for (const cb of this.listeners.get("dataavailable") ?? []) {
+          cb({ data: dataBlob });
+        }
+        for (const cb of this.listeners.get("stop") ?? []) {
+          cb({});
+        }
+      }
+    }
+    vi.stubGlobal("MediaRecorder", MockMediaRecorder);
+
+    const tier2Res = await exportLectureToMp4(deck, { width: 1280, height: 720, fps: 10 });
+    expect(tier2Res.ok).toBe(true);
+    expect(tier2Res.degraded).toBe(true);
+    expect(tier2Res.mode).toBe("mediarecorder_webm");
+    expect(tier2Res.mimeType).toBe("video/webm");
+    expect(tier2Res.filename.endsWith(".webm")).toBe(true);
+    expect(tier2Res.bytes && tier2Res.bytes.byteLength).toBeGreaterThan(0);
+    expect(trackStop).toHaveBeenCalledTimes(1);
   });
 });

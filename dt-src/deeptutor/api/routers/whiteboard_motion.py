@@ -55,14 +55,18 @@ PaperSurfaceLiteral = Literal["warm-parchment", "warm-grid", "dark-study-grid"]
 motion_router = APIRouter()
 router = APIRouter(tags=["whiteboard-motion"])
 
-_EXTERNAL_URL_RE = re.compile(r"https?://[^\s\"'<>()]+", re.IGNORECASE)
+_EXTERNAL_URL_RE = re.compile(
+    r"(?:https?|wss?)://[^\s\"'<>()]+|(?<![A-Za-z0-9_:/])//[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?::\d+)?(?:/[^\s\"'<>()]*)?",
+    re.IGNORECASE,
+)
 _LOOPBACK_PROBE_RE = re.compile(
     r"(?:https?://|ws://|wss://)?(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])(?::\d+)?(?:/[^\s\"'<>()]*)?",
     re.IGNORECASE,
 )
 _WINDOWS_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:\\(?:[^\s\"'<>|*?]+\\)*[^\s\"'<>|*?]*")
 _POSIX_LOCAL_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_:/])(?:/(?:Users|home|var|tmp|private|etc|opt|mnt)/[^\s\"'<>()]+|file:///[^\s\"'<>()]+)"
+    r"(?<![A-Za-z0-9_:/])(?:/(?:Users|home|var|tmp|private|etc|opt|mnt)/[^\s\"'<>()]+|file://[^\s\"'<>()]+)",
+    re.IGNORECASE,
 )
 _SCRIPT_TAG_RE = re.compile(r"<\s*script\b[^>]*>[\s\S]*?<\s*/\s*script\s*>|<\s*/?\s*script\b[^>]*>", re.IGNORECASE)
 _FILENAME_SAFE_RE = re.compile(r"[^a-zA-Z0-9_-]+")
@@ -148,7 +152,7 @@ _SVG_SAFE_ATTRS = frozenset(
 class MotionCompileRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    deck: WhiteboardLessonDeck
+    deck: MotionSceneDeck | WhiteboardLessonDeck
     cue_timings: dict[str, Any] | list[dict[str, Any]] | None = None
     layout_overrides: dict[str, dict[str, Any]] | None = None
     canvas_width: float = Field(default=DEFAULT_CANVAS_WIDTH, gt=200.0, le=3840.0)
@@ -257,23 +261,24 @@ def _safe_json_for_script_tag(payload: Any) -> str:
 
 
 def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
+    safe_id = _scrub_sensitive_text(getattr(block, "id", "blk"))
     if isinstance(block, ConceptHeadingBlock):
         return {
-            "id": block.id,
+            "id": safe_id,
             "kind": "concept_heading",
             "title": _scrub_sensitive_text(block.title),
             "subtitle": _scrub_sensitive_text(block.subtitle),
         }
     if isinstance(block, BoardMarkdownBlock):
         return {
-            "id": block.id,
+            "id": safe_id,
             "kind": "board_markdown",
             "tone": block.tone,
             "markdown": _scrub_sensitive_text(block.markdown),
         }
     if isinstance(block, DiagramSvgBlock):
         return {
-            "id": block.id,
+            "id": safe_id,
             "kind": "diagram_svg",
             "caption": _scrub_sensitive_text(block.caption),
             "svg": _sanitize_svg_for_offline_html(block.svg),
@@ -288,7 +293,9 @@ def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
             for idx, item in enumerate(spec.symbol_breakdowns):
                 formula_items.append(
                     {
-                        "token_id": item.byrne_ref.strip() or f"{block.id}:sym:{idx}",
+                        "token_id": _scrub_sensitive_text(
+                            item.byrne_ref.strip() or f"{safe_id}:sym:{idx}"
+                        ),
                         "symbol": _scrub_sensitive_text(item.symbol_latex),
                         "role": _scrub_sensitive_text(item.role_label_zh),
                         "explanation": _scrub_sensitive_text(item.explanation_zh),
@@ -297,7 +304,7 @@ def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
             if spec.top_trap:
                 trap_zh = _scrub_sensitive_text(spec.top_trap.trap_zh)
         return {
-            "id": block.id,
+            "id": safe_id,
             "kind": "micro_chart",
             "title": _scrub_sensitive_text(block.title_zh),
             "subtitle": _scrub_sensitive_text(block.subtitle_zh),
@@ -307,21 +314,21 @@ def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
         }
     if isinstance(block, KitLabBlock):
         return {
-            "id": block.id,
+            "id": safe_id,
             "kind": "kit_lab",
             "title": _scrub_sensitive_text(block.title or block.template_id),
             "params": {
-                str(k): _scrub_sensitive_text(v) if isinstance(v, str) else v
+                _scrub_sensitive_text(str(k)): _scrub_sensitive_text(v) if isinstance(v, str) else v
                 for k, v in (block.params or {}).items()
             },
         }
     if isinstance(block, QuickCheckAnchorBlock):
         return {
-            "id": block.id,
+            "id": safe_id,
             "kind": "quick_check_anchor",
             "prompt": _scrub_sensitive_text(block.prompt),
         }
-    return {"id": getattr(block, "id", "blk"), "kind": "unknown"}
+    return {"id": safe_id, "kind": "unknown"}
 
 
 def build_offline_interactive_html(
@@ -376,7 +383,7 @@ def build_offline_interactive_html(
                         "word": _scrub_sensitive_text(w.word),
                         "start_ms": w.start_ms,
                         "end_ms": w.end_ms,
-                        "formula_token_id": w.formula_token_id,
+                        "formula_token_id": _scrub_sensitive_text(w.formula_token_id) if w.formula_token_id else None,
                     }
                     for w in frame.word_timings
                 ],
@@ -420,6 +427,11 @@ def build_offline_interactive_html(
     }
     labels_json = _safe_json_for_script_tag(labels)
     lang_attr = "en" if is_en else "zh-CN"
+    eye_btn_html = (
+        f'  <button type="button" id="btn-eye" aria-pressed="false">{html.escape(labels["eye_hide"])}</button>\n'
+        if include_answer_mask
+        else ""
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="{lang_attr}">
@@ -500,7 +512,9 @@ body[data-paper="dark-study-grid"] {{
 .pitfall {{ background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 10px; padding: 10px 14px; }}
 .divider {{ border-top: 1px dashed var(--border); margin-top: 12px; padding-top: 10px; }}
 .answer-body {{ transition: filter 160ms ease, opacity 160ms ease; }}
-body[data-answers-hidden="true"] .answer-body[data-local-reveal!="true"] {{ filter: blur(7px); user-select: none; opacity: 0.42; }}
+body[data-answers-hidden="true"] .answer-body:not([data-local-reveal="true"]) {{ filter: blur(7px); user-select: none; opacity: 0.42; }}
+.kit-params {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }}
+.kit-param-chip {{ font-family: var(--font-mono); font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--ochre-wash); }}
 .karaoke-bar {{ margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }}
 .karaoke-words {{ display: flex; flex-wrap: wrap; gap: 4px; line-height: 1.8; font-size: 14px; margin-bottom: 10px; }}
 .k-word {{ padding: 1px 4px; border-radius: 4px; }}
@@ -535,8 +549,7 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
   </section>
 </main>
 <aside class="pill" role="toolbar" aria-label="Canvas Controls">
-  <button type="button" id="btn-eye" aria-pressed="false">{html.escape(labels["eye_hide"])}</button>
-  <button type="button" data-paper-btn="warm-parchment">{html.escape(labels["parchment"])}</button>
+{eye_btn_html}  <button type="button" data-paper-btn="warm-parchment">{html.escape(labels["parchment"])}</button>
   <button type="button" data-paper-btn="warm-grid">{html.escape(labels["grid"])}</button>
   <button type="button" data-paper-btn="dark-study-grid">{html.escape(labels["dark"])}</button>
 </aside>
@@ -597,13 +610,29 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
     stage.querySelectorAll(".formula-pill").forEach(function(pill) {{
       pill.setAttribute("data-active", activeFormulaId && pill.getAttribute("data-token-id") === activeFormulaId ? "true" : "false");
     }});
+    var idNodes = Array.from(stage.querySelectorAll("svg [id]"));
+    var drawableShapes = Array.from(stage.querySelectorAll("svg path, svg line, svg polyline, svg polygon, svg circle, svg ellipse, svg rect"));
     (f.svg_stroke_reveals || []).forEach(function(rev) {{
-      var el = stage.querySelector('[id="' + String(rev.element_id).replace(/"/g, "") + '"]');
+      var targetId = String(rev.element_id || "");
+      var el = idNodes.find(function(n) {{ return n.getAttribute("id") === targetId; }});
+      if (!el) {{
+        var m = /_stroke_(\d+)$/.exec(targetId);
+        if (m) {{
+          var idx = Number(m[1]) - 1;
+          if (idx >= 0 && idx < drawableShapes.length) el = drawableShapes[idx];
+        }}
+      }}
       if (!el) return;
       var len = Number(rev.path_length_hint || 320);
+      if (typeof el.getTotalLength === "function") {{
+        try {{
+          var measured = el.getTotalLength();
+          if (Number.isFinite(measured) && measured > 0) len = measured;
+        }} catch (e) {{}}
+      }}
       var p = reducedMotion ? 1 : Math.max(0, Math.min(1, (currentMs - rev.start_ms) / Math.max(1, rev.duration_ms)));
-      el.setAttribute("stroke-dasharray", String(len));
-      el.setAttribute("stroke-dashoffset", String(Math.round(len * (1 - p))));
+      el.setAttribute("stroke-dasharray", String(Math.round(len * 100) / 100));
+      el.setAttribute("stroke-dashoffset", String(Math.round(len * (1 - p) * 100) / 100));
     }});
   }}
   function renderFrame() {{
@@ -678,6 +707,22 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
           tp.textContent = b.trap_zh;
           card.appendChild(tp);
         }}
+      }} else if (b.kind === "kit_lab") {{
+        var kh = document.createElement("h2");
+        kh.textContent = b.title || "Interactive Lab";
+        card.appendChild(kh);
+        var entries = b.params ? Object.entries(b.params) : [];
+        if (entries.length) {{
+          var prow = document.createElement("div");
+          prow.className = "kit-params";
+          entries.forEach(function(pair) {{
+            var chip = document.createElement("span");
+            chip.className = "kit-param-chip";
+            chip.textContent = pair[0] + " = " + String(pair[1]);
+            prow.appendChild(chip);
+          }});
+          card.appendChild(prow);
+        }}
       }} else if (b.kind === "quick_check_anchor") {{
         var qp = document.createElement("p");
         qp.textContent = b.prompt || "";
@@ -731,6 +776,11 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
     if (playing) {{ stopPlay(); return; }}
     var f = frames[frameIdx];
     if (!f) return;
+    var dur = Math.max(1, f.duration_ms || 1000);
+    if (currentMs >= dur) {{
+      currentMs = 0;
+      syncTimeline();
+    }}
     playing = true;
     btnPlay.setAttribute("aria-pressed", "true");
     btnPlay.textContent = labels.pause;
@@ -747,9 +797,9 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
       var now = Date.now();
       currentMs += (now - lastTick);
       lastTick = now;
-      var dur = Math.max(1, f.duration_ms || 1000);
-      if (currentMs >= dur) {{
-        currentMs = dur;
+      var frameDur = Math.max(1, f.duration_ms || 1000);
+      if (currentMs >= frameDur) {{
+        currentMs = frameDur;
         syncTimeline();
         stopPlay();
       }} else {{
@@ -761,19 +811,23 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
     voiceEnabled = !voiceEnabled;
     btnVoice.setAttribute("aria-pressed", voiceEnabled ? "true" : "false");
   }});
-  btnEye.addEventListener("click", function() {{
-    var hidden = document.body.getAttribute("data-answers-hidden") === "true";
-    var next = !hidden;
-    document.body.setAttribute("data-answers-hidden", next ? "true" : "false");
-    btnEye.setAttribute("aria-pressed", next ? "true" : "false");
-    btnEye.textContent = next ? labels.eye_show : labels.eye_hide;
-  }});
+  if (btnEye) {{
+    btnEye.addEventListener("click", function() {{
+      var hidden = document.body.getAttribute("data-answers-hidden") === "true";
+      var next = !hidden;
+      document.body.setAttribute("data-answers-hidden", next ? "true" : "false");
+      btnEye.setAttribute("aria-pressed", next ? "true" : "false");
+      btnEye.textContent = next ? labels.eye_show : labels.eye_hide;
+    }});
+  }}
   document.querySelectorAll("[data-paper-btn]").forEach(function(btn) {{
     btn.addEventListener("click", function() {{
       setPaper(btn.getAttribute("data-paper-btn") || "warm-parchment");
     }});
   }});
   window.addEventListener("keydown", function(ev) {{
+    var active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
     if (ev.key === "ArrowLeft") {{ stopPlay(); if (frameIdx > 0) {{ frameIdx -= 1; renderFrame(); }} }}
     if (ev.key === "ArrowRight") {{ stopPlay(); if (frameIdx < frames.length - 1) {{ frameIdx += 1; renderFrame(); }} }}
   }});
