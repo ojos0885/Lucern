@@ -349,26 +349,39 @@ class RollingTimeMachine:
         if not clean or not _SAFE_ID_RE.fullmatch(clean) or ".." in clean:
             raise SnapshotIntegrityError(f"Invalid snapshot_id: {snapshot_id!r}")
         for base_dir in (self.vault_dir, self.emergency_dir):
+            resolved_base = base_dir.resolve()
             for ext in (".sqlite3", ".db.bak"):
-                candidate = (base_dir / f"{clean}{ext}").resolve()
-                if candidate.parent != base_dir or candidate.is_symlink():
+                raw_candidate = base_dir / f"{clean}{ext}"
+                if raw_candidate.is_symlink():
                     continue
-                if candidate.is_file():
-                    return candidate, self._meta_path_for(candidate)
+                candidate = raw_candidate.resolve()
+                if candidate.parent != resolved_base or not candidate.is_file():
+                    continue
+                raw_meta = self._meta_path_for(raw_candidate)
+                if raw_meta.is_symlink():
+                    continue
+                meta_resolved = raw_meta.resolve()
+                if meta_resolved.parent != resolved_base:
+                    continue
+                return candidate, meta_resolved
         raise SnapshotNotFoundError(f"Snapshot {clean!r} not found in vault")
 
     def _read_records_in_dir(self, directory: Path, *, is_emergency: bool) -> list[SnapshotRecord]:
         if not directory.is_dir():
             return []
         records: list[SnapshotRecord] = []
+        resolved_dir = directory.resolve()
         for meta_file in directory.glob("*.meta.json"):
             if meta_file.is_symlink():
                 continue
             try:
                 raw = json.loads(meta_file.read_text(encoding="utf-8"))
                 snap_name = str(raw.get("filename") or "")
-                snap_path = (directory / snap_name).resolve()
-                if snap_path.parent != directory or not snap_path.is_file() or snap_path.is_symlink():
+                raw_snap = directory / snap_name
+                if raw_snap.is_symlink():
+                    continue
+                snap_path = raw_snap.resolve()
+                if snap_path.parent != resolved_dir or not snap_path.is_file():
                     continue
                 raw["is_emergency"] = is_emergency
                 records.append(SnapshotRecord.from_meta(raw, snap_path))

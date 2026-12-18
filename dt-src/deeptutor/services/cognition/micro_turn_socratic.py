@@ -598,8 +598,16 @@ def compute_token_savings_summary(
         estimated_tokens_saved=saved,
         human_label_zh=label_zh,
         human_label_en=label_en,
-        detail_zh=f"本轮采用微回合短追问结构，相比长篇讲义约节省 {saved} Token。",
-        detail_en=f"Concise micro-turn structure saved roughly {saved} tokens compared with a long-form turn.",
+        detail_zh=(
+            f"本轮采用微回合短追问结构，相比长篇讲义约节省 {saved} Token。"
+            if saved > 0
+            else "本轮采用微回合短追问结构，保持简洁专注的引导节奏。"
+        ),
+        detail_en=(
+            f"Concise micro-turn structure saved roughly {saved} tokens compared with a long-form turn."
+            if saved > 0
+            else "Concise micro-turn structure keeps each prompt focused and lightweight."
+        ),
     )
 
 

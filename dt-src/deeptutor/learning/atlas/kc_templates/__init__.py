@@ -142,10 +142,23 @@ def make_checkpoint_fn(fn_name: str, spec_fn: KcSpecFn) -> Callable[..., dict[st
     return _fn
 
 
-from . import h_bio, h_chem, h_math, h_phys, j_chem, j_math, j_phys, u_calc, u_linalg, u_prob  # noqa: E402
+from . import (  # noqa: E402
+    h_bio,
+    h_chem,
+    h_math,
+    h_phys,
+    j_bio,
+    j_chem,
+    j_math,
+    j_phys,
+    u_calc,
+    u_discrete,
+    u_linalg,
+    u_prob,
+)
 
 KC_TEMPLATE_REGISTRY: dict[str, KcSpecFn] = {}
-for _mod in (j_math, j_phys, j_chem, h_math, h_phys, h_chem, h_bio, u_calc, u_linalg, u_prob):
+for _mod in (j_math, j_phys, j_chem, j_bio, h_math, h_phys, h_chem, h_bio, u_calc, u_linalg, u_prob, u_discrete):
     KC_TEMPLATE_REGISTRY.update(_mod.TEMPLATES)
 
 __all__ = [

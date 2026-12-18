@@ -2655,7 +2655,7 @@ export interface Paths {
             readonly [name: string]: unknown;
           };
           content: {
-            readonly "application/json": components["schemas"]["WhiteboardLessonDeck"];
+            readonly "application/json": components["schemas"]["WhiteboardLessonDeck-Output"];
           };
         };
         /** @description Validation Error */
@@ -4629,7 +4629,7 @@ export interface Paths {
             readonly [name: string]: unknown;
           };
           content: {
-            readonly "application/json": components["schemas"]["WhiteboardLessonDeck"];
+            readonly "application/json": components["schemas"]["WhiteboardLessonDeck-Output"];
           };
         };
         /** @description Validation Error */

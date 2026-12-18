@@ -859,6 +859,8 @@ class ScholarUrlImporter:
                 xml_root = _safe_parse_xml(efetch_resp.text, allow_external_doctype=True)
                 parts = ["".join(el.itertext()).strip() for el in xml_root.findall(".//AbstractText")]
                 abstract_text = " ".join(p for p in parts if p)
+            except ScholarSSRFBlockedError:
+                raise
             except ScholarImportError:
                 abstract_text = ""
             meta = (

@@ -89,6 +89,11 @@
     var(--dt-color-reader-night-paper)
   );
   --accent-foreground: var(--dt-color-reader-night-ink);
+  --dt-bridge-ochre-wash: color-mix(
+    in srgb,
+    var(--dt-bridge-ochre) 28%,
+    var(--dt-color-reader-night-paper)
+  );
   color: var(--foreground);
   background-color: var(--background);
   background-image:

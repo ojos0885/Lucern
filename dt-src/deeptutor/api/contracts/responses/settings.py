@@ -1584,6 +1584,7 @@ SavePlanResponse = GetForecastResponsePolicy
 
 class ListBackupsResponse(ResponsePayload):
     directory: str
+    time_machine: dict[str, Any] | None = None
 
 
 class ExportBackupResponseCountsDatabasesUserSettingsBetaFunnelTelemetrySqlite3(ResponsePayload):

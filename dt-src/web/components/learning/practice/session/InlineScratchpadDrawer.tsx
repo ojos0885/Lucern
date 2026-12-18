@@ -50,7 +50,7 @@ function resolveCanvasInkColor(canvas: HTMLCanvasElement): string {
     const color = getComputedStyle(canvas).color;
     if (color && color !== "currentColor") return color;
   }
-  return "#2f2b27";
+  return "CanvasText";
 }
 
 function readStoredDraft(cardId: string | number): ScratchpadDraftPayload {

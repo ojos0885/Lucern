@@ -191,9 +191,9 @@ _SVG_SAFE_ATTRS = frozenset(
         "class",
         "role",
         "aria-label",
-        "xmlns",
     }
 )
+_SVG_NS_URI = "http://www.w3.org/2000/svg"
 _XLINK_NS_URI = "http://www.w3.org/1999/xlink"
 _SVG_LOCAL_HREF_RE = re.compile(r"^#[\w.:-]+$")
 
@@ -269,8 +269,15 @@ def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
         else:
             return None
         for attr_name, attr_val in node.attrib.items():
-            is_xlink_ns = attr_name.startswith(f"{{{_XLINK_NS_URI}}}")
-            low_attr = attr_name.split("}", 1)[-1].lower()
+            if attr_name.startswith("{"):
+                attr_ns, raw_local = attr_name[1:].split("}", 1)
+                if attr_ns not in {_SVG_NS_URI, _XLINK_NS_URI}:
+                    continue
+                is_xlink_ns = attr_ns == _XLINK_NS_URI
+                low_attr = raw_local.lower()
+            else:
+                is_xlink_ns = False
+                low_attr = attr_name.lower()
             if low_attr.startswith("on") or low_attr not in _SVG_SAFE_ATTRS:
                 continue
             if tag == "a" and low_attr == "href":
@@ -426,8 +433,7 @@ def build_offline_interactive_html(
     raw_title = (
         title
         or (scene.frames[0].keypoint_zh if scene.frames else "")
-        or scene.kp_id
-        or "Lucern Offline Whiteboard"
+        or ("Lucern Offline Whiteboard" if is_en else "Lucern 离线白板精讲")
     )
     safe_title = _scrub_sensitive_text(raw_title).strip() or "Lucern Whiteboard"
     safe_title_html = html.escape(safe_title)

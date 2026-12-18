@@ -517,7 +517,7 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(screen.getByTestId("review-score-slot").textContent).not.toContain("NaN");
     expect(screen.getByTestId("review-score-slot").textContent).toContain("✓ 0");
     fireEvent.click(screen.getByTestId("review-bar-primary-btn"));
-    expect(rate).toHaveBeenCalledWith("good");
+    expect(rate).toHaveBeenCalledWith("good", false, true);
     cleanup();
     void rerenderRatings;
 

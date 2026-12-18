@@ -8,7 +8,7 @@
  */
 
 import { createHash, randomUUID, verify } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { createReadStream, realpathSync } from 'node:fs';
 import {
   copyFile,
   mkdir,
@@ -71,8 +71,27 @@ function isUInt32(value) {
   return isNonNegativeSafeInt(value) && value <= UINT32_MAX;
 }
 
+function resolveRealPathWithAncestors(filePath) {
+  const abs = path.resolve(filePath);
+  const tail = [];
+  let cursor = abs;
+  while (true) {
+    try {
+      const realBase = realpathSync(cursor);
+      return tail.length ? path.join(realBase, ...tail.reverse()) : realBase;
+    } catch {
+      const parent = path.dirname(cursor);
+      if (parent === cursor) {
+        return abs;
+      }
+      tail.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
 function normalizePathForCompare(filePath) {
-  const resolved = path.resolve(filePath);
+  const resolved = resolveRealPathWithAncestors(filePath);
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
 }
 

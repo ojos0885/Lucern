@@ -55,7 +55,7 @@ def _clamp_int(value: Any, default: int, low: int, high: int) -> int:
     else:
         try:
             parsed = int(value)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             parsed = default
     return max(low, min(high, parsed))
 
@@ -154,11 +154,11 @@ def evaluate_backlog_trigger(
 ) -> dict[str, Any]:
     """Check whether gentle comeback recovery should be suggested (0-Token, non-punitive)."""
     gap_days = (
-        max(0, int(days_since_last_review))
+        _clamp_int(days_since_last_review, 0, 0, 10_000)
         if days_since_last_review is not None
         else 0
     )
-    overdue = max(0, int(overdue_count or 0))
+    overdue = _clamp_int(overdue_count or 0, 0, 0, 1_000_000)
     cap = _clamp_int(daily_cap, DEFAULT_DAILY_CAP, MIN_DAILY_CAP, MAX_DAILY_CAP)
     spread = _clamp_int(spread_days, DEFAULT_SPREAD_DAYS, MIN_SPREAD_DAYS, MAX_SPREAD_DAYS)
 
@@ -469,7 +469,7 @@ def nudge_card_interval(
         current_interval = _safe_resolve_stability(original_s, card.get("interval_days"))
     current_interval = round(max(MIN_SAFE_INTERVAL_DAYS, current_interval), 2)
 
-    safe_min = round(max(MIN_SAFE_INTERVAL_DAYS, min_val), 2)
+    safe_min = round(min(MAX_SAFE_INTERVAL_DAYS, max(MIN_SAFE_INTERVAL_DAYS, min_val)), 2)
     abs_max = min(MAX_SAFE_INTERVAL_DAYS, max(safe_min, max_val))
     scale = max(1.0, scale_val)
     relative_cap = max(MIN_UPWARD_FLOOR_DAYS, round(current_interval * scale, 2))

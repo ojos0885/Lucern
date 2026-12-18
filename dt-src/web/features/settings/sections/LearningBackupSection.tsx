@@ -336,7 +336,12 @@ export default function LearningBackupSection({
           setPendingRestore(null)
           return
         }
-        const value = await post<RestoreResult>('/restore', { file: target.filename })
+        const isTimeMachineSqlite = Boolean(
+          target.snapshot_id && !target.filename.toLowerCase().endsWith('.zip')
+        )
+        const value = isTimeMachineSqlite
+          ? await post<RestoreResult>('/time-machine/restore', { snapshot_id: target.snapshot_id })
+          : await post<RestoreResult>('/restore', { file: target.filename })
         setRestored(value)
         setPendingRestore(null)
       },

@@ -84,7 +84,17 @@ import {
 } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
 import { dispatchOpenFormulaAnatomy } from "@/features/formula-anatomy/model/events";
 import { extractPrimaryDisplayFormula } from "@/features/formula-anatomy/model/formula-detect";
+import { TokenSavingsTrustPill } from "@/shared/ui/TokenSavingsTrustPill";
+import type { WhiteboardPaperSurface } from "./WhiteboardCanvasControlsPill";
 import "../whiteboard.css";
+
+const LazyWhiteboardCanvasControlsPill = dynamic(
+  () =>
+    import("./WhiteboardCanvasControlsPill").then(
+      (m) => m.WhiteboardCanvasControlsPill,
+    ),
+  { ssr: false },
+);
 
 function MicroCardSkeleton() {
   return (
@@ -614,14 +624,22 @@ function WhiteboardLesson({
   const { t } = useTranslation();
   const {
     containerRef,
+    canvasRef,
     viewport,
+    locked,
+    setLocked,
     zoomIn,
     zoomOut,
     resetViewport,
     centerOnElement,
+    containerStyle,
     canvasStyle,
     bindContainerProps,
   } = useWhiteboardViewport();
+
+  const [paperSurface, setPaperSurface] = useState<WhiteboardPaperSurface>("warm-parchment");
+  const [answersHidden, setAnswersHidden] = useState(false);
+  const [offlineExporting, setOfflineExporting] = useState(false);
 
   const [deck, setDeck] = useState<WhiteboardLessonDeck | null>(null);
   const [loading, setLoading] = useState(true);
@@ -2002,7 +2020,7 @@ function WhiteboardLesson({
         {qcResult ? (
           <div
             data-testid="wb-quick-check-feedback"
-            className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[var(--dt-radius-md)] border px-3.5 py-2 text-[13.5px] ${
+            className={`wb-answer-layer mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[var(--dt-radius-md)] border px-3.5 py-2 text-[13.5px] ${
               qcResult.verdict === "correct"
                 ? "border-[var(--success)] bg-[var(--success-surface)] text-[var(--foreground)]"
                 : "border-[var(--warning)] bg-[var(--warning-surface)] text-[var(--foreground)]"
@@ -2107,6 +2125,15 @@ function WhiteboardLesson({
             </span>
           </span>
 
+          {isOfflineSource ? (
+            <TokenSavingsTrustPill
+              mode="local_zero_token"
+              engineLabel="SymPy"
+              align="left"
+              className="hidden sm:inline-flex"
+            />
+          ) : null}
+
           {isOfflineSource && !internationalMode ? (
             <button
               type="button"
@@ -2130,6 +2157,45 @@ function WhiteboardLesson({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="wb-export-offline-html-btn"
+            disabled={offlineExporting}
+            onClick={() => {
+              if (!deck || offlineExporting) return;
+              setOfflineExporting(true);
+              void import("../lib/offline-lecture-exporter")
+                .then(({ buildOfflineInteractiveHtml }) => {
+                  const html = buildOfflineInteractiveHtml(deck, {
+                    title: kpTitle || currentFrame.keypoint_zh || undefined,
+                    paperSurface,
+                    includeAnswerMask: true,
+                    language: language === "en" ? "en" : "zh",
+                  });
+                  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `lucern-whiteboard-${(kpId || "lesson").replace(/[^a-zA-Z0-9_-]+/g, "_")}.html`;
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  URL.revokeObjectURL(url);
+                  notify(t("whiteboard.exportDoneNotice"), { tone: "success" });
+                })
+                .catch(() => {})
+                .finally(() => setOfflineExporting(false));
+            }}
+            className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)] disabled:opacity-55"
+          >
+            <Download size={13} className="text-[var(--primary)]" aria-hidden="true" />
+            <span>
+              {offlineExporting
+                ? t("whiteboard.exportingOffline")
+                : t("whiteboard.exportOfflineHtmlBtn")}
+            </span>
+          </button>
+
           <button
             type="button"
             data-testid="wb-pin-frame-btn"
@@ -2279,7 +2345,10 @@ function WhiteboardLesson({
           <div
             ref={containerRef}
             {...bindContainerProps}
-            className={`wb-dot-grid relative min-h-0 flex-1 overflow-y-auto overflow-x-auto overscroll-contain p-3 sm:p-4 ${
+            data-paper-surface={paperSurface}
+            data-answers-hidden={answersHidden ? "true" : "false"}
+            style={containerStyle}
+            className={`wb-dot-grid wb-paper-surface relative min-h-0 flex-1 overflow-y-auto overflow-x-auto overscroll-contain p-3 sm:p-4 ${
               pinnedLabActive
                 ? isLightPinnedFrame
                   ? "lg:col-span-4"
@@ -2288,6 +2357,7 @@ function WhiteboardLesson({
             }`}
           >
             <div
+              ref={canvasRef}
               data-panning={viewport.isPanning ? "true" : undefined}
               style={canvasStyle}
               className={`wb-viewport-canvas mx-auto ${
@@ -2418,6 +2488,22 @@ function WhiteboardLesson({
                   />
                 </div>
               ) : null}
+            </div>
+            <div className="pointer-events-none sticky bottom-3 z-10 mt-3 flex justify-end pr-1">
+              <div className="pointer-events-auto">
+                <LazyWhiteboardCanvasControlsPill
+                  zoom={viewport.zoom}
+                  onResetZoom={resetViewport}
+                  onCenter={() => centerOnElement(canvasRef.current)}
+                  answersHidden={answersHidden}
+                  onToggleAnswersHidden={setAnswersHidden}
+                  paperSurface={paperSurface}
+                  onPaperSurfaceChange={setPaperSurface}
+                  locked={locked}
+                  onToggleLocked={setLocked}
+                  draggable
+                />
+              </div>
             </div>
           </div>
 

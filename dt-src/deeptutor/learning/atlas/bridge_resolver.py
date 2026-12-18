@@ -35,7 +35,7 @@ CANONICAL_TEN_SUBJECTS: tuple[str, ...] = (
 )
 
 HIGH_SCHOOL_SUBJECTS: frozenset[str] = frozenset({"h_math", "h_phys", "h_chem", "h_bio"})
-UNIVERSITY_SUBJECTS: frozenset[str] = frozenset({"u_calc", "u_linalg", "u_prob"})
+UNIVERSITY_SUBJECTS: frozenset[str] = frozenset({"u_calc", "u_linalg", "u_prob", "u_discrete"})
 
 _H_PHYS_SEMESTER_TO_HS_TERM: dict[int, int] = {
     1: 1,

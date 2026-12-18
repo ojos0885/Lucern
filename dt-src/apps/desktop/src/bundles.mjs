@@ -1,4 +1,5 @@
 import { createHash, randomUUID, verify } from 'node:crypto';
+import { applyDeltaUpdateWithFallback } from './delta-update-engine.mjs';
 import { createReadStream } from 'node:fs';
 import { readFile, mkdir, rename, rm, open, lstat, mkdtemp, copyFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -241,6 +242,23 @@ export const STAGING_RUNTIME_FILE = 'staging-runtime.json';
 
 export function stageRuntimeUpdate(options) {
   return withRuntimeLease(options.userRoot, () => stageCandidate(options));
+}
+
+export function stageDeltaRuntimeUpdate(options) {
+  return withRuntimeLease(options.userRoot, () =>
+    applyDeltaUpdateWithFallback({
+      manifest: options.deltaManifest,
+      baseFilePath: options.baseArchivePath,
+      currentRuntimeDir: options.currentRuntimeDir,
+      targetFilePath: options.targetArchivePath,
+      stageDir: options.stageDir,
+      patchProvider: options.patchProvider,
+      fullPackageProvider: options.fullPackageProvider,
+      publicKey: options.publicKey ?? null,
+      maxOutputBytes: options.maxOutputBytes,
+      maxPatchBytes: options.maxPatchBytes,
+    })
+  );
 }
 
 async function stageCandidate({

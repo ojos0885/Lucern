@@ -96,26 +96,20 @@ export function ImageOcclusionReviewCard({
   const isEn = (i18n?.resolvedLanguage ?? i18n?.language ?? "zh").toLowerCase().startsWith("en");
   const cardRef = useRef<HTMLDivElement | null>(null);
 
-  const [peekState, setPeekState] = useState<{
+  const [prevSync, setPrevSync] = useState<{
     occlusion: ImageOcclusionData;
-    baseRevealed: boolean;
-    ids: Set<string>;
-  }>(() => ({ occlusion, baseRevealed: revealed, ids: new Set() }));
+    revealed: boolean;
+  }>(() => ({ occlusion, revealed }));
 
-  const [localRevealState, setLocalRevealState] = useState<{
-    occlusion: ImageOcclusionData;
-    baseRevealed: boolean;
-    override: boolean | null;
-  }>(() => ({ occlusion, baseRevealed: revealed, override: null }));
+  const [peekIds, setPeekIds] = useState<Set<string>>(() => new Set());
+  const [localRevealOverride, setLocalRevealOverride] = useState<boolean | null>(null);
 
-  const peekIds =
-    peekState.occlusion === occlusion && peekState.baseRevealed === revealed
-      ? peekState.ids
-      : new Set<string>();
-  const localRevealOverride =
-    localRevealState.occlusion === occlusion && localRevealState.baseRevealed === revealed
-      ? localRevealState.override
-      : null;
+  if (prevSync.occlusion !== occlusion || prevSync.revealed !== revealed) {
+    setPrevSync({ occlusion, revealed });
+    if (peekIds.size > 0) setPeekIds(new Set());
+    if (localRevealOverride !== null) setLocalRevealOverride(null);
+  }
+
   const effectiveRevealed =
     onToggleReveal !== undefined
       ? revealed
@@ -126,14 +120,14 @@ export function ImageOcclusionReviewCard({
   const toggleAllMasks = useCallback(() => {
     const nextRevealed = !effectiveRevealed;
     if (!nextRevealed) {
-      setPeekState({ occlusion, baseRevealed: revealed, ids: new Set() });
+      setPeekIds(new Set());
     }
     if (onToggleReveal) {
       onToggleReveal();
       return;
     }
-    setLocalRevealState({ occlusion, baseRevealed: revealed, override: nextRevealed });
-  }, [effectiveRevealed, occlusion, onToggleReveal, revealed]);
+    setLocalRevealOverride(nextRevealed);
+  }, [effectiveRevealed, onToggleReveal]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -158,13 +152,11 @@ export function ImageOcclusionReviewCard({
 
   const toggleMask = (id: string) => {
     if (effectiveRevealed) return;
-    setPeekState((prev) => {
-      const next = new Set(
-        prev.occlusion === occlusion && prev.baseRevealed === revealed ? prev.ids : [],
-      );
+    setPeekIds((prev) => {
+      const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      return { occlusion, baseRevealed: revealed, ids: next };
+      return next;
     });
   };
 

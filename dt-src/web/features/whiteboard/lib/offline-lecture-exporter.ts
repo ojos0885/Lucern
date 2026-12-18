@@ -188,9 +188,7 @@ const SCRIPT_TAG_RE =
 const FILENAME_SAFE_RE = /[^a-zA-Z0-9_-]+/g;
 
 const SVG_NS_URI = "http://www.w3.org/2000/svg";
-const SVG_NS_TOKEN = "__LUCERN_SVG_NS_2000__";
 const SVG_XLINK_NS_URI = "http://www.w3.org/1999/xlink";
-const SVG_XLINK_NS_TOKEN = "__LUCERN_XLINK_NS_1999__";
 const SVG_LOCAL_HREF_RE = /^#[\w.:-]+$/;
 const SVG_LOCAL_URL_FUNC_RE = /^url\(\s*['"]?#[\w.:-]+['"]?\s*\)$/i;
 const SVG_ALLOWED_TAGS = new Set([
@@ -304,17 +302,6 @@ const SVG_SAFE_ATTRS = new Set([
   "role",
   "aria-label",
 ]);
-const SVG_STRIP_DANGEROUS_BLOCKS_RE =
-  /<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*>[\s\S]*?<\s*\/\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\s*>|<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*\/?>/gi;
-const SVG_XMLNS_ATTR_RE =
-  /([\s/]+)xmlns(?::([A-Za-z_][\w.-]*))?\s*=\s*(?:"([^"]*)"|'([^']*)'|((?:[^\s<>/]|\/(?!>))+))/gi;
-const SVG_EVENT_ATTR_RE =
-  /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|(?:[^\s<>/]|\/(?!>))+)/gi;
-const SVG_UNSAFE_HREF_RE =
-  /[\s/]+(?:xlink:)?href\s*=\s*(?:"(?!\s*#[\w.:-]+\s*")[^"]*"|'(?!\s*#[\w.:-]+\s*')[^']*'|(?!(?:["']|#[\w.:-]+(?:[\s/>]|$)))(?:[^\s<>/]|\/(?!>))+)/gi;
-const SVG_UNSAFE_URL_FUNC_RE =
-  /url\(\s*['"]?(?!#[\w.:-]+['"]?\s*\))[^)]*\)/gi;
-const SVG_JS_SCHEME_RE = /(?:javascript|vbscript)\s*:/gi;
 
 function scrubSensitiveText(raw: unknown): string {
   const text = String(raw ?? "");
@@ -343,10 +330,6 @@ function safeJsonForInlineScript(payload: unknown): string {
     .replace(/&/g, "\\u0026")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
-}
-
-function escapeRegExp(literal: string): string {
-  return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function escapeXmlText(raw: string): string {
@@ -472,109 +455,14 @@ function sanitizeSvgWithDomParser(withoutDoctype: string): string | null {
   return serializeElement(root, true);
 }
 
-function sanitizeSvgTagScopedFallback(withoutDoctype: string): string {
-  // Non-DOM fallback: restrict attribute rewrites strictly to `<...>` tag bodies so
-  // text nodes (e.g. `<text>one=1 and href=2</text>`) can never be corrupted.
-  const removedPrefixes = new Set<string>();
-  const rewriteTags = (input: string, fn: (tag: string) => string): string =>
-    input.replace(/<[^>]+>/g, (tag) => (tag.startsWith("</") ? tag : fn(tag)));
-
-  let cleaned = withoutDoctype.replace(SVG_STRIP_DANGEROUS_BLOCKS_RE, "");
-  cleaned = rewriteTags(cleaned, (tag) =>
-    tag.replace(
-      SVG_XMLNS_ATTR_RE,
-      (
-        _match,
-        lead: string,
-        rawPrefix: string | undefined,
-        dqVal: string | undefined,
-        sqVal: string | undefined,
-        uqVal: string | undefined,
-      ) => {
-        const prefix = (rawPrefix ?? "").trim();
-        const uri = (dqVal ?? sqVal ?? uqVal ?? "").trim().toLowerCase();
-        const sep = lead.includes("/") ? " " : lead;
-        if (!prefix && uri === SVG_NS_URI) {
-          return `${sep}xmlns="${SVG_NS_TOKEN}"`;
-        }
-        if (prefix === "xlink" && uri === SVG_XLINK_NS_URI) {
-          return `${sep}xmlns:xlink="${SVG_XLINK_NS_TOKEN}"`;
-        }
-        if (prefix && prefix.toLowerCase() !== "xml") {
-          removedPrefixes.add(prefix);
-        }
-        return " ";
-      },
-    ),
-  );
-
-  for (const prefix of removedPrefixes) {
-    const escaped = escapeRegExp(prefix);
-    const selfClosingRe = new RegExp(
-      `<\\s*${escaped}:[A-Za-z_][\\w.-]*\\b[^>]*\\/>`,
-      "g",
-    );
-    const pairedRe = new RegExp(
-      `<\\s*${escaped}:([A-Za-z_][\\w.-]*)\\b[^>]*>[\\s\\S]*?<\\s*\\/\\s*${escaped}:\\1\\s*>`,
-      "g",
-    );
-    const strayTagRe = new RegExp(
-      `<\\s*\\/?\\s*${escaped}:[A-Za-z_][\\w.-]*\\b[^>]*>`,
-      "g",
-    );
-    const attrRe = new RegExp(
-      `[\\s/]+${escaped}:[A-Za-z_][\\w.-]*\\s*=\\s*(?:"[^"]*"|'[^']*'|(?:[^\\s<>/]|\\/(?!>))+)`,
-      "g",
-    );
-    cleaned = cleaned.replace(selfClosingRe, "");
-    for (let pass = 0; pass < 8; pass += 1) {
-      const next = cleaned.replace(pairedRe, "");
-      if (next === cleaned) break;
-      cleaned = next;
-    }
-    cleaned = cleaned.replace(strayTagRe, "");
-    cleaned = rewriteTags(cleaned, (tag) => tag.replace(attrRe, " "));
-  }
-
-  cleaned = rewriteTags(cleaned, (tag) =>
-    tag
-      .replace(SVG_EVENT_ATTR_RE, " ")
-      .replace(SVG_UNSAFE_HREF_RE, " ")
-      .replace(SVG_UNSAFE_URL_FUNC_RE, "none")
-      .replace(SVG_JS_SCHEME_RE, ""),
-  )
-    .replace(LOOPBACK_PROBE_RE, "")
-    .replace(EXTERNAL_URL_RE, "")
-    .replace(WINDOWS_PATH_RE, "")
-    .replace(POSIX_LOCAL_PATH_RE, "")
-    .replaceAll(SVG_NS_TOKEN, SVG_NS_URI)
-    .replaceAll(SVG_XLINK_NS_TOKEN, SVG_XLINK_NS_URI);
-
-  if (!/<svg[\s/>]/i.test(cleaned)) return "";
-  if (!/<svg\b[^>]*\bxmlns\s*=/i.test(cleaned)) {
-    cleaned = cleaned.replace(/<svg(?=[\s/>])/i, `<svg xmlns="${SVG_NS_URI}"`);
-  }
-  if (
-    /\bxlink:[A-Za-z_]/.test(cleaned) &&
-    !/<svg\b[^>]*\bxmlns:xlink\s*=/i.test(cleaned)
-  ) {
-    cleaned = cleaned.replace(
-      /<svg(?=[\s/>])/i,
-      `<svg xmlns:xlink="${SVG_XLINK_NS_URI}"`,
-    );
-  }
-  return cleaned;
-}
-
 function sanitizeSvgOffline(rawSvg: string): string {
   const trimmed = String(rawSvg ?? "").trim();
   if (!trimmed || !/<svg[\s/>]/i.test(trimmed)) return "";
   const withoutDoctype = trimmed.replace(/<!DOCTYPE[\s\S]*?>/gi, "");
+  // Fail closed when DOMParser is unavailable (matches svg-sanitize.ts) to prevent
+  // regex-based XSS bypasses in non-DOM runtimes.
   const domResult = sanitizeSvgWithDomParser(withoutDoctype);
-  if (domResult !== null) {
-    return domResult;
-  }
-  return sanitizeSvgTagScopedFallback(withoutDoctype);
+  return domResult ?? "";
 }
 
 function isMotionSceneDeck(
@@ -825,8 +713,7 @@ export function buildOfflineInteractiveHtml(
   const rawTitle =
     options.title ||
     scene.frames[0]?.keypoint_zh ||
-    scene.kp_id ||
-    "Lucern Offline Whiteboard";
+    (isEn ? "Lucern Offline Whiteboard" : "Lucern 离线白板精讲");
   const safeTitle = scrubSensitiveText(rawTitle).trim() || "Lucern Whiteboard";
 
   const exportedFrames = scene.frames.map((frame) => {
@@ -2557,6 +2444,10 @@ export async function exportLectureToMp4(
         }
       }
     }
+  }
+
+  if (options.signal?.aborted) {
+    return abortResult(0, 0);
   }
 
   // Tier 3: Guaranteed zero-error offline interactive HTML fallback

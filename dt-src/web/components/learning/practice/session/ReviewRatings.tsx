@@ -108,10 +108,10 @@ export function ReviewRatings({
       return
     }
     if (correct !== false && transferVerdict !== 'illusion_caught') {
-      void rate('good')
+      void rate('good', false, correct === null)
       return
     }
-    void rate('again')
+    void rate('again', false, correct === null)
   }
 
   const handleMinimalDefer = () => {

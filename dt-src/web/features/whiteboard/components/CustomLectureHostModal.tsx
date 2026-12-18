@@ -19,6 +19,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Download,
   HelpCircle,
   Info,
   Loader2,
@@ -59,7 +60,16 @@ import {
   type PdfPageExcerptLoader,
   type PdfReferenceJumpTarget,
 } from "./WhiteboardPdfReferenceRail";
+import type { WhiteboardPaperSurface } from "./WhiteboardCanvasControlsPill";
 import "../whiteboard.css";
+
+const LazyCustomCanvasControlsPill = dynamic(
+  () =>
+    import("./WhiteboardCanvasControlsPill").then(
+      (m) => m.WhiteboardCanvasControlsPill,
+    ),
+  { ssr: false },
+);
 
 interface CustomChartErrorBoundaryProps {
   fallbackMessage: string;
@@ -895,6 +905,10 @@ export function CustomLectureHostModal({
       initialLecture?.custom_meta.pdf_anchor ?? request?.pdf_context?.material_id ?? request?.pdf_context?.excerpt_text,
     ),
   );
+  const [customPaperSurface, setCustomPaperSurface] =
+    useState<WhiteboardPaperSurface>("warm-parchment");
+  const [customAnswersHidden, setCustomAnswersHidden] = useState(false);
+  const [customCanvasLocked, setCustomCanvasLocked] = useState(false);
 
   // Sync external initialLecture updates without wiping user state needlessly
   const prevInitialIdRef = useRef<string | null>(initialLecture?.deck_id ?? null);
@@ -1511,6 +1525,38 @@ export function CustomLectureHostModal({
             </button>
           ) : null}
 
+          {committedLecture ? (
+            <button
+              type="button"
+              data-testid="custom-lecture-export-html-btn"
+              onClick={() => {
+                void import("../lib/offline-lecture-exporter")
+                  .then(({ buildOfflineInteractiveHtml }) => {
+                    const html = buildOfflineInteractiveHtml(committedLecture, {
+                      title: committedLecture.frames[0]?.keypoint_zh || undefined,
+                      paperSurface: customPaperSurface,
+                      includeAnswerMask: true,
+                      language: effectiveLanguage === "en" ? "en" : "zh",
+                    });
+                    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "lucern-custom-lecture.html";
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                  })
+                  .catch(() => {});
+              }}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-xs font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <Download size={13} aria-hidden="true" />
+              <span>{t("whiteboard.exportOfflineHtmlBtn")}</span>
+            </button>
+          ) : null}
+
           {activePdfAnchor ? (
             <button
               type="button"
@@ -1606,7 +1652,11 @@ export function CustomLectureHostModal({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
         {pdfRailSide === "left" ? pdfRailElement : null}
 
-        <div className="wb-dot-grid flex min-h-[240px] min-w-0 flex-1 flex-col overflow-hidden md:min-h-0">
+        <div
+          data-paper-surface={customPaperSurface}
+          data-answers-hidden={customAnswersHidden ? "true" : "false"}
+          className="wb-dot-grid wb-paper-surface relative flex min-h-[240px] min-w-0 flex-1 flex-col overflow-hidden md:min-h-0"
+        >
           {displayFrames.length === 0 ? (
             <div
               data-testid="custom-lecture-empty-state"
@@ -1813,6 +1863,21 @@ export function CustomLectureHostModal({
                   )}
                 </div>
               ) : null}
+              <div className="pointer-events-none sticky bottom-3 z-10 flex justify-end px-4 pb-2">
+                <div className="pointer-events-auto">
+                  <LazyCustomCanvasControlsPill
+                    zoom={1}
+                    onResetZoom={() => {}}
+                    onCenter={() => {}}
+                    answersHidden={customAnswersHidden}
+                    onToggleAnswersHidden={setCustomAnswersHidden}
+                    paperSurface={customPaperSurface}
+                    onPaperSurfaceChange={setCustomPaperSurface}
+                    locked={customCanvasLocked}
+                    onToggleLocked={setCustomCanvasLocked}
+                  />
+                </div>
+              </div>
             </>
           )}
         </div>

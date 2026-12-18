@@ -111,6 +111,20 @@ const AmbientAutopilotStrip = dynamic(
     ),
   },
 );
+const LazyGentleBacklogRecoveryBanner = dynamic(
+  () =>
+    import("@/components/learning/practice/GentleBacklogRecoveryBanner").then(
+      (m) => m.GentleBacklogRecoveryBanner,
+    ),
+  { ssr: false },
+);
+const LazyLetterpressStudyReceiptCard = dynamic(
+  () =>
+    import("./LetterpressStudyReceiptCard").then(
+      (m) => m.LetterpressStudyReceiptCard,
+    ),
+  { ssr: false },
+);
 
 export interface TodayReviewTabProps {
   scope: string;
@@ -628,6 +642,20 @@ export function TodayReviewTab({
             </SemanticCallout>
           )}
         </div>
+      )}
+
+      {topBannerKind === null && summary && (summary.overdue ?? 0) > 40 && (
+        <LazyGentleBacklogRecoveryBanner
+          overdueCount={summary.overdue}
+          dailyCap={15}
+          spreadDays={5}
+          busy={smoothingOverdueDays !== null}
+          onToggleRecovery={async (nextActive) => {
+            if (nextActive) {
+              await handleSmoothOverdueFromTop(5);
+            }
+          }}
+        />
       )}
 
       <section
@@ -1256,6 +1284,51 @@ export function TodayReviewTab({
           if (ids.length) onStartIds(ids, false);
         }}
       />
+
+      {summary && summary.reviewed_today > 0 ? (
+        <LazyLetterpressStudyReceiptCard
+          dateLabel={new Date().toISOString().slice(0, 10)}
+          metrics={[
+            {
+              id: "reviewed",
+              label: t("boost7c.receipt.metricReviewed"),
+              value: String(summary.reviewed_today),
+              unit: t("boost7c.receipt.unitCards"),
+            },
+            {
+              id: "retention",
+              label: t("boost7c.receipt.metricRetention"),
+              value: `${Math.round((summary.avg_retrievability ?? 0.9) * 100)}%`,
+            },
+            {
+              id: "due",
+              label: t("boost7c.receipt.barRevisit"),
+              value: String(Math.max(0, summary.due)),
+              unit: t("boost7c.receipt.unitCards"),
+            },
+          ]}
+          distribution={[
+            {
+              id: "steady",
+              label: t("boost7c.receipt.barSteady"),
+              value: Math.max(0, summary.total - summary.due),
+              tone: "sage",
+            },
+            {
+              id: "growing",
+              label: t("boost7c.receipt.barGrowing"),
+              value: summary.reviewed_today,
+              tone: "ochre",
+            },
+            {
+              id: "revisit",
+              label: t("boost7c.receipt.barRevisit"),
+              value: Math.max(0, summary.due),
+              tone: "terracotta",
+            },
+          ]}
+        />
+      ) : null}
 
       <details
         data-testid="review-planning-health-drawer"

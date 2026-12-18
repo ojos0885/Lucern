@@ -130,12 +130,13 @@ describe("v1.4.0 Boost #7B: LearningBackupSection 7-Snapshot Rolling Time Machin
       }
       if (url.endsWith("/restore")) {
         const parsed = JSON.parse(String(init?.body || "{}"));
+        const targetId = parsed.snapshot_id ?? parsed.file;
         return makeJsonResponse({
           ok: true,
-          file: parsed.file,
+          file: targetId,
           problems: [],
           lines: [],
-          restored_to: `/tmp/restore-drill/${parsed.file}`,
+          restored_to: `/tmp/restore-drill/${targetId}`,
           verification: {
             verified_files: 12,
             verified_databases: 3,
@@ -176,17 +177,17 @@ describe("v1.4.0 Boost #7B: LearningBackupSection 7-Snapshot Rolling Time Machin
     expect(screen.queryByTestId("time-machine-restore-confirm")).toBeNull();
     expect(apiMocks.apiFetch).toHaveBeenCalledTimes(1);
 
-    // Open again and Confirm -> posts target filename to /restore
+    // Open again and Confirm -> posts target snapshot_id to /time-machine/restore
     fireEvent.click(restoreBtn1);
     fireEvent.click(screen.getByTestId("time-machine-confirm-restore-btn"));
 
     await waitFor(() => {
       const postCalls = apiMocks.apiFetch.mock.calls.filter(([u]) =>
-        String(u).endsWith("/restore"),
+        String(u).endsWith("/time-machine/restore"),
       );
       expect(postCalls).toHaveLength(1);
       expect(JSON.parse(String(postCalls[0][1]?.body))).toEqual({
-        file: "snap-20261218-0008.sqlite3",
+        snapshot_id: "snap-20261218-0008",
       });
     });
 

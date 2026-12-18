@@ -216,7 +216,7 @@ export function TokenSavingsTrustPill({
           aria-label={t("boost7c.tokenPill.detailsAria", {
             defaultValue: isEn ? "Token savings details" : "静默省流明细",
           })}
-          className={`absolute top-full z-20 mt-1.5 w-64 max-w-[85vw] rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground before:absolute before:-top-2 before:inset-x-0 before:h-2 before:content-[''] ${
+          className={`absolute top-full z-popover mt-1.5 w-64 max-w-[85vw] rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground before:absolute before:-top-2 before:inset-x-0 before:h-2 before:content-[''] ${
             align === "right" ? "right-0" : "left-0"
           }`}
           style={{ boxShadow: "var(--shadow-raised)" }}
