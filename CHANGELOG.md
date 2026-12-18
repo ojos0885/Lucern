@@ -4,6 +4,23 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.3.5] — 2026-12-18
+
+### 通用互动白板精讲剧场（Boost #6A / #6B / #6C）
+- **零漂移语音同步、3 档教学节奏与 5 档倍速播放（#6A）**：新增分句级低延迟 TTS（`POST /api/voice/tts/cue`）与批量时间轴实测对表（`POST /api/voice/tts/cues/timeline`），以 MP3 帧长实测消除字幕漂移（实测 `max_drift_ms = 0.0`），并完整暴露跨域 `X-Lucern-*` 响应头；剧场底栏集成 5 档倍速（`0.85x / 1.0x / 1.25x / 1.5x / 2.0x`）、可拖拽分句章节进度条（`ChapterScrubberBar`）与真人音色/Web Speech/静默优雅降级。
+- **任意题目的 SymPy 先算后讲编排与三入口直达（#6B）**：新增通用白板编译器 `CustomLectureCompiler` 与 SSE 流式接口（`POST /api/whiteboard/custom-lecture/stream`），先在隔离子进程完成 SymPy 符号验算再交由大模型编排 3–5 帧互动板书，并支持 `45秒速通 / 标准推导 / 苏格拉底引导` 实时切换；全栈打通聊天助手操作栏、题库/错题评卷、PDF 阅读器划词三大入口与左右分栏原书 PDF 对照侧栏（`WhiteboardPdfReferenceRail`）。
+- **SymPy 数值函数曲线通道、FSRS-6 片尾闭环与十科确定性验算徽章（#6C）**：新增安全表达式曲线采样与精确极值/零点/定积分接口（`POST /api/lab/numeric-curve`）、片尾「收进错题本 + 做 1 道同构变式」闭环（`POST /api/whiteboard/lecture-closure`，严格不计虚假掌握并支持含分母/括号的一元一次方程微扰变式），以及可展开查看 KaTeX 关键量与验算步骤的十科确定性验算徽章（`DeterministicVerificationBadge`）。
+
+### K12 真实试卷拆解加固、Windows 便携包修复与内容更新
+- **K12 真实试卷链路 Track A P0 加固**：强化手写/扫描试卷 OCR 与 DOCX 上下标（`vertAlign`）/ 矢量图（WMF）防护，补齐多图拍照合成 PDF 上传与 `/btw` 追问截断自救。
+- **彻底根除 Windows 便携包解压 `0x80004005` 错误**：改用非流式标准 ZIP 打包、`Lucern/` 顶层目录收敛、运行时瘦身与 `zipimport` SDK 打包，并新增 CI 90 字符深路径 `Expand-Archive` 冒烟门禁。
+- **初高中化学全量校准包与主界面快捷反馈入口**：合入校准版高中化学与初中化学离线包（0/2,415 工单）并恢复主工作区顶栏一键反馈直达按钮。
+
+### 真 API 实机验收与 9 项缺陷闭环
+- 完成硅基流动 `DeepSeek-V4.1-Flash` + `CosyVoice2-0.5B` 真 API 接口与 3 入口浏览器走查，闭环修复推理模型 `max_tokens` 预算截断（7/7 编排场景 0 降级）、Unicode 上标整式拆裂、分数一元一次方程变式回落、PDF 对照侧栏 `< 1024px` 视口压盖白板、字幕栏帧号 +1 偏移、顶/底栏重复节奏控件脱节、板书 Markdown 表格与分镜标签页公式渲染、验算徽章展开区公式溢出及 PDF 划词页码传值等 9 项实机缺陷。
+
+---
+
 ## [v1.3.2] — 2026-12-17
 
 ### Windows 桌面端操作系统级融合与微软商店分发

@@ -6,6 +6,6 @@ before publishing to PyPI; the web sidebar badge and CLI banner read from this
 file directly.
 """
 
-__version__ = "1.3.2"
+__version__ = "1.3.5"
 
 __all__ = ("__version__",)
