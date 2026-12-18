@@ -63,7 +63,14 @@ _LOOPBACK_PROBE_RE = re.compile(
     r"(?:https?://|ws://|wss://)?(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])(?::\d+)?(?:/[^\s\"'<>()]*)?",
     re.IGNORECASE,
 )
-_WINDOWS_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:\\(?:[^\s\"'<>|*?]+\\)*[^\s\"'<>|*?]*")
+_WINDOWS_PATH_RE = re.compile(
+    r"(?<![A-Za-z0-9_])[A-Za-z]:\\(?:"
+    r"(?:[^\s\"'<>|*?$}{^\\]+\\)+[^\s\"'<>|*?$}{^\\]*"
+    r"|[^\s\"'<>|*?$}{^\\]+\.[A-Za-z0-9]{1,8}(?![A-Za-z0-9_])"
+    r"|(?:Users|Windows|ProgramData|AppData|Temp|PerfLogs)(?![A-Za-z0-9_])"
+    r")",
+    re.IGNORECASE,
+)
 _POSIX_LOCAL_PATH_RE = re.compile(
     r"(?<![A-Za-z0-9_:/])(?:/(?:Users|home|var|tmp|private|etc|opt|mnt)/[^\s\"'<>()]+|file://[^\s\"'<>()]+)",
     re.IGNORECASE,
@@ -84,7 +91,9 @@ _SVG_ALLOWED_TAGS = frozenset(
         "ellipse",
         "text",
         "tspan",
+        "textpath",
         "defs",
+        "clippath",
         "marker",
         "lineargradient",
         "radialgradient",
@@ -96,6 +105,8 @@ _SVG_ALLOWED_TAGS = frozenset(
 _SVG_CANONICAL_TAGS: dict[str, str] = {
     "lineargradient": "linearGradient",
     "radialgradient": "radialGradient",
+    "clippath": "clipPath",
+    "textpath": "textPath",
 }
 _SVG_CANONICAL_ATTRS: dict[str, str] = {
     "viewbox": "viewBox",
@@ -108,6 +119,9 @@ _SVG_CANONICAL_ATTRS: dict[str, str] = {
     "gradientunits": "gradientUnits",
     "gradienttransform": "gradientTransform",
     "spreadmethod": "spreadMethod",
+    "clippathunits": "clipPathUnits",
+    "startoffset": "startOffset",
+    "textlength": "textLength",
 }
 _SVG_SAFE_ATTRS = frozenset(
     {
@@ -143,12 +157,16 @@ _SVG_SAFE_ATTRS = frozenset(
         "stroke-linejoin",
         "stroke-dasharray",
         "stroke-dashoffset",
+        "stroke-miterlimit",
         "opacity",
         "font-size",
         "font-weight",
         "font-family",
+        "letter-spacing",
         "text-anchor",
         "dominant-baseline",
+        "startoffset",
+        "textlength",
         "dx",
         "dy",
         "offset",
@@ -157,6 +175,10 @@ _SVG_SAFE_ATTRS = frozenset(
         "gradientunits",
         "gradienttransform",
         "spreadmethod",
+        "clip-path",
+        "clip-rule",
+        "clippathunits",
+        "href",
         "markerwidth",
         "markerheight",
         "markerunits",
@@ -172,6 +194,8 @@ _SVG_SAFE_ATTRS = frozenset(
         "xmlns",
     }
 )
+_XLINK_NS_URI = "http://www.w3.org/1999/xlink"
+_SVG_LOCAL_HREF_RE = re.compile(r"^#[\w.:-]+$")
 
 
 class MotionCompileRequest(BaseModel):
@@ -232,22 +256,47 @@ def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
     if _local(root.tag) != "svg":
         return ""
 
+    uses_xlink = False
+
     def _rebuild(node: Any) -> StdET.Element | None:
+        nonlocal uses_xlink
         tag = _local(node.tag)
-        if tag not in _SVG_ALLOWED_TAGS:
+        if tag == "a":
+            # Unwrap <a> into neutral <g> so safe nested geometry survives while links are stripped
+            safe_el = StdET.Element("g")
+        elif tag in _SVG_ALLOWED_TAGS:
+            safe_el = StdET.Element(_SVG_CANONICAL_TAGS.get(tag, tag))
+        else:
             return None
-        safe_el = StdET.Element(_SVG_CANONICAL_TAGS.get(tag, tag))
         for attr_name, attr_val in node.attrib.items():
+            is_xlink_ns = attr_name.startswith(f"{{{_XLINK_NS_URI}}}")
             low_attr = attr_name.split("}", 1)[-1].lower()
             if low_attr.startswith("on") or low_attr not in _SVG_SAFE_ATTRS:
                 continue
+            if tag == "a" and low_attr == "href":
+                continue
             val_str = _scrub_sensitive_text(str(attr_val or "")).strip()
             low_val = val_str.lower()
-            if "javascript:" in low_val or "vbscript:" in low_val or "http://" in low_val or "https://" in low_val:
+            if (
+                "javascript:" in low_val
+                or "vbscript:" in low_val
+                or "data:" in low_val
+                or "http://" in low_val
+                or "https://" in low_val
+            ):
+                continue
+            if low_attr == "href":
+                if not _SVG_LOCAL_HREF_RE.fullmatch(val_str):
+                    continue
+                if is_xlink_ns:
+                    uses_xlink = True
+                    safe_el.set("xlink:href", val_str)
+                else:
+                    safe_el.set("href", val_str)
                 continue
             if "url(" in low_val and not re.fullmatch(r"url\(\s*['\"]?#[\w.:-]+['\"]?\s*\)", val_str, re.IGNORECASE):
                 continue
-            # Restore canonical camelCase for viewBox/marker/gradient attributes
+            # Restore canonical camelCase for viewBox/marker/gradient/clipPath attributes
             canon_attr = _SVG_CANONICAL_ATTRS.get(low_attr, low_attr)
             safe_el.set(canon_attr, val_str)
         if node.text:
@@ -265,6 +314,8 @@ def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
         return ""
     if "xmlns" not in safe_root.attrib:
         safe_root.set("xmlns", "http://www.w3.org/2000/svg")
+    if uses_xlink and "xmlns:xlink" not in safe_root.attrib:
+        safe_root.set("xmlns:xlink", _XLINK_NS_URI)
     return StdET.tostring(safe_root, encoding="unicode")
 
 
@@ -336,6 +387,8 @@ def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
             "id": safe_id,
             "kind": "kit_lab",
             "title": _scrub_sensitive_text(block.title or block.template_id),
+            "scene_id": _scrub_sensitive_text(block.scene_id),
+            "template_id": _scrub_sensitive_text(block.template_id),
             "params": {
                 _scrub_sensitive_text(str(k)): _scrub_sensitive_text(v) if isinstance(v, str) else v
                 for k, v in (block.params or {}).items()
@@ -414,6 +467,19 @@ def build_offline_interactive_html(
                         "path_length_hint": s.path_length_hint,
                     }
                     for s in frame.svg_stroke_reveals
+                ],
+                "kit_param_interpolations": [
+                    {
+                        "kit_id": _scrub_sensitive_text(k.kit_id),
+                        "param_name": _scrub_sensitive_text(k.param_name),
+                        "from_value": k.from_value,
+                        "to_value": k.to_value,
+                        "start_ms": k.start_ms,
+                        "end_ms": k.end_ms,
+                        "easing": k.easing,
+                        "block_id": _scrub_sensitive_text(k.block_id) if k.block_id else None,
+                    }
+                    for k in frame.kit_param_interpolations
                 ],
                 "quick_check": qc_payload,
             }
@@ -609,6 +675,12 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
     btnPlay.textContent = labels.play;
     if (window.speechSynthesis) {{ try {{ window.speechSynthesis.cancel(); }} catch (e) {{}} }}
   }}
+  function easeKit(t, mode) {{
+    var c = Math.max(0, Math.min(1, t));
+    if (mode === "linear") return c;
+    if (mode === "ease_out") return 1 - Math.pow(1 - c, 3);
+    return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+  }}
   function syncTimeline() {{
     var f = frames[frameIdx];
     if (!f) return;
@@ -617,10 +689,26 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
     scrubber.value = String(Math.min(dur, Math.round(currentMs)));
     timeReadout.textContent = (currentMs / 1000).toFixed(1) + "s / " + (dur / 1000).toFixed(1) + "s";
     var activeFormulaId = null;
-    wordsEl.querySelectorAll(".k-word").forEach(function(node) {{
-      var s = Number(node.getAttribute("data-start") || 0);
-      var e = Number(node.getAttribute("data-end") || 0);
-      var active = currentMs >= s && currentMs <= e;
+    var wordNodes = Array.from(wordsEl.querySelectorAll(".k-word"));
+    var activeIdx = -1;
+    for (var wi = 0; wi < wordNodes.length; wi += 1) {{
+      var ws = Number(wordNodes[wi].getAttribute("data-start") || 0);
+      var we = Number(wordNodes[wi].getAttribute("data-end") || 0);
+      var isLast = wi === wordNodes.length - 1;
+      if ((isLast && currentMs >= ws && currentMs <= we) || (!isLast && currentMs >= ws && currentMs < we)) {{
+        activeIdx = wi;
+        break;
+      }}
+    }}
+    if (activeIdx < 0) {{
+      for (var wj = 0; wj < wordNodes.length; wj += 1) {{
+        var s2 = Number(wordNodes[wj].getAttribute("data-start") || 0);
+        var e2 = Number(wordNodes[wj].getAttribute("data-end") || 0);
+        if (currentMs >= s2 && currentMs <= e2) {{ activeIdx = wj; break; }}
+      }}
+    }}
+    wordNodes.forEach(function(node, idx) {{
+      var active = idx === activeIdx;
       node.setAttribute("data-active", active ? "true" : "false");
       if (active && node.getAttribute("data-formula")) {{
         activeFormulaId = node.getAttribute("data-formula");
@@ -629,13 +717,67 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
     stage.querySelectorAll(".formula-pill").forEach(function(pill) {{
       pill.setAttribute("data-active", activeFormulaId && pill.getAttribute("data-token-id") === activeFormulaId ? "true" : "false");
     }});
+    var kitInterps = f.kit_param_interpolations || [];
+    if (kitInterps.length) {{
+      stage.querySelectorAll(".kit-params").forEach(function(prow) {{
+        var bid = prow.getAttribute("data-block-id") || "";
+        var sid = prow.getAttribute("data-scene-id") || "";
+        var tid = prow.getAttribute("data-template-id") || "";
+        var matching = kitInterps.filter(function(it) {{
+          return it.block_id ? it.block_id === bid : (it.kit_id === sid || it.kit_id === tid || it.kit_id === bid);
+        }});
+        if (!matching.length) return;
+        var byParam = {{}};
+        matching.forEach(function(it) {{
+          if (!byParam[it.param_name]) byParam[it.param_name] = [];
+          byParam[it.param_name].push(it);
+        }});
+        Object.keys(byParam).forEach(function(pName) {{
+          var segs = byParam[pName].slice().sort(function(a, b) {{ return (a.start_ms - b.start_ms) || (a.end_ms - b.end_ms); }});
+          var first = segs[0], last = segs[segs.length - 1], val;
+          if (reducedMotion || currentMs >= last.end_ms) {{
+            val = last.to_value;
+          }} else if (currentMs <= first.start_ms) {{
+            val = first.from_value;
+          }} else {{
+            var activeSeg = first;
+            for (var si = 0; si < segs.length; si += 1) {{
+              if (segs[si].start_ms <= currentMs) activeSeg = segs[si]; else break;
+            }}
+            if (currentMs >= activeSeg.end_ms || activeSeg.end_ms <= activeSeg.start_ms) {{
+              val = activeSeg.to_value;
+            }} else {{
+              var r = (currentMs - activeSeg.start_ms) / Math.max(1, activeSeg.end_ms - activeSeg.start_ms);
+              val = activeSeg.from_value + (activeSeg.to_value - activeSeg.from_value) * easeKit(r, activeSeg.easing);
+            }}
+          }}
+          var rounded = Math.round(val * 100) / 100;
+          var found = false;
+          prow.querySelectorAll(".kit-param-chip").forEach(function(chip) {{
+            if (chip.getAttribute("data-param-name") === pName) {{
+              chip.textContent = pName + " = " + String(rounded);
+              found = true;
+            }}
+          }});
+          if (!found) {{
+            var newChip = document.createElement("span");
+            newChip.className = "kit-param-chip";
+            newChip.setAttribute("data-param-name", pName);
+            newChip.textContent = pName + " = " + String(rounded);
+            prow.appendChild(newChip);
+          }}
+        }});
+      }});
+    }}
     var idNodes = Array.from(stage.querySelectorAll("svg [id]"));
-    var drawableShapes = Array.from(stage.querySelectorAll("svg path, svg line, svg polyline, svg polygon, svg circle, svg ellipse, svg rect"));
+    var drawableShapes = Array.from(stage.querySelectorAll("svg path, svg line, svg polyline, svg polygon, svg circle, svg ellipse, svg rect")).filter(function(el) {{
+      return !el.closest("defs, clipPath, mask, marker, pattern, symbol");
+    }});
     (f.svg_stroke_reveals || []).forEach(function(rev) {{
       var targetId = String(rev.element_id || "");
       var el = idNodes.find(function(n) {{ return n.getAttribute("id") === targetId; }});
       if (!el) {{
-        var m = /_stroke_(\d+)$/.exec(targetId);
+        var m = /_stroke_(\\d+)$/.exec(targetId);
         if (m) {{
           var idx = Number(m[1]) - 1;
           if (idx >= 0 && idx < drawableShapes.length) el = drawableShapes[idx];
@@ -731,12 +873,19 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
         kh.textContent = b.title || "Interactive Lab";
         card.appendChild(kh);
         var entries = b.params ? Object.entries(b.params) : [];
-        if (entries.length) {{
+        var hasInterp = (f.kit_param_interpolations || []).some(function(it) {{
+          return it.block_id ? it.block_id === (b.id || "") : (it.kit_id === (b.scene_id || "") || it.kit_id === (b.template_id || "") || it.kit_id === (b.id || ""));
+        }});
+        if (entries.length || hasInterp) {{
           var prow = document.createElement("div");
           prow.className = "kit-params";
+          prow.setAttribute("data-block-id", b.id || "");
+          prow.setAttribute("data-scene-id", b.scene_id || "");
+          prow.setAttribute("data-template-id", b.template_id || "");
           entries.forEach(function(pair) {{
             var chip = document.createElement("span");
             chip.className = "kit-param-chip";
+            chip.setAttribute("data-param-name", pair[0]);
             chip.textContent = pair[0] + " = " + String(pair[1]);
             prow.appendChild(chip);
           }});

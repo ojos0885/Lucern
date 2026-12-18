@@ -70,13 +70,8 @@ _PHASE_ORDER: dict[str, int] = {
 _RAW_TEX_CMD_RE = re.compile(
     r"\\(?:frac|sqrt|sum|int|lim|prod|alpha|beta|gamma|delta|theta|lambda|sigma|omega|xi|vec|cdot|times|leq|geq|neq|approx|infty)\b"
 )
-_DISPLAY_MATH_RE = re.compile(r"(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$")
-_BRACKET_MATH_RE = re.compile(r"(?<!\\)\\\[[\s\S]*?(?<!\\)\\\]")
-_INLINE_MATH_RE = re.compile(r"(?<!\\)(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?(?<!\\)\$")
-_PAREN_MATH_RE = re.compile(r"(?<!\\)\\\([\s\S]*?(?<!\\)\\\)")
 _CODE_FENCE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]+`")
 _ENV_TOKEN_RE = re.compile(r"\\(begin|end)\{([A-Za-z*]+)\}")
-_EXPLICIT_MATH_DELIM_RE = re.compile(r"(?<!\\)(?:\$|\\\(|\\\)|\\\[|\\\])")
 
 _RAW_ENUM_REPLACEMENTS_ZH: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bOUT OF CANVAS\b", re.IGNORECASE), "超出画布边界"),
@@ -354,6 +349,135 @@ def _count_unmatched_latex_envs(expr: str) -> int:
     return errors + len(stack)
 
 
+def _is_escaped(text: str, pos: int) -> bool:
+    """Return True iff the character at ``pos`` is preceded by an odd number of backslashes."""
+    backslashes = 0
+    idx = pos - 1
+    while idx >= 0 and text[idx] == "\\":
+        backslashes += 1
+        idx -= 1
+    return (backslashes % 2) == 1
+
+
+def _has_explicit_math_delim(text: str) -> bool:
+    """Return True iff ``text`` contains any unescaped ``$``, ``\\(``, ``\\)``, ``\\[``, or ``\\]``."""
+    n = len(text)
+    i = 0
+    while i < n:
+        ch = text[i]
+        if ch == "$" and not _is_escaped(text, i):
+            return True
+        if ch == "\\" and i + 1 < n and text[i + 1] in ("(", ")", "[", "]") and not _is_escaped(text, i):
+            return True
+        i += 1
+    return False
+
+
+def _extract_paired_delim(
+    text: str,
+    open_tok: str,
+    close_tok: str,
+) -> tuple[str, list[str], int]:
+    """Scan ``open_tok`` / ``close_tok`` in strict left-to-right order, respecting backslash parity.
+
+    Returns ``(masked_text, extracted_segments, unclosed_or_stray_count)``.
+    """
+    segments: list[str] = []
+    out_parts: list[str] = []
+    unclosed = 0
+    n = len(text)
+    o_len = len(open_tok)
+    c_len = len(close_tok)
+    i = 0
+    last_copy = 0
+    open_pos: int | None = None
+
+    while i < n:
+        if open_tok == close_tok:
+            if text.startswith(open_tok, i) and not _is_escaped(text, i):
+                if open_pos is None:
+                    out_parts.append(text[last_copy:i])
+                    open_pos = i + o_len
+                else:
+                    segments.append(text[open_pos:i])
+                    out_parts.append(" @@MATH@@ ")
+                    last_copy = i + c_len
+                    open_pos = None
+                i += o_len
+                continue
+        else:
+            if text.startswith(open_tok, i) and not _is_escaped(text, i):
+                if open_pos is None:
+                    out_parts.append(text[last_copy:i])
+                    open_pos = i + o_len
+                else:
+                    # Nested/unclosed open delimiter
+                    unclosed += 1
+                i += o_len
+                continue
+            if text.startswith(close_tok, i) and not _is_escaped(text, i):
+                if open_pos is not None:
+                    segments.append(text[open_pos:i])
+                    out_parts.append(" @@MATH@@ ")
+                    last_copy = i + c_len
+                    open_pos = None
+                else:
+                    # Stray/reversed closing delimiter without matching open
+                    unclosed += 1
+                i += c_len
+                continue
+        i += 1
+
+    if open_pos is not None:
+        unclosed += 1
+        out_parts.append(text[open_pos - o_len :])
+    else:
+        out_parts.append(text[last_copy:])
+
+    return "".join(out_parts), segments, unclosed
+
+
+def _extract_inline_single_dollar(text: str) -> tuple[str, list[str], int]:
+    """Scan single ``$...$`` segments per line, ignoring escaped ``\\$`` and ``$$``."""
+    segments: list[str] = []
+    masked_lines: list[str] = []
+    unclosed = 0
+
+    for line in text.splitlines():
+        n = len(line)
+        i = 0
+        last_copy = 0
+        open_pos: int | None = None
+        parts: list[str] = []
+        while i < n:
+            if (
+                line[i] == "$"
+                and not _is_escaped(line, i)
+                and not (i + 1 < n and line[i + 1] == "$")
+                and not (i > 0 and line[i - 1] == "$" and not _is_escaped(line, i - 1))
+            ):
+                if open_pos is None:
+                    parts.append(line[last_copy:i])
+                    open_pos = i + 1
+                else:
+                    segments.append(line[open_pos:i])
+                    parts.append(" @@MATH@@ ")
+                    last_copy = i + 1
+                    open_pos = None
+                i += 1
+                continue
+            i += 1
+
+        if open_pos is not None:
+            unclosed += 1
+            parts.append(line[open_pos - 1 :])
+        else:
+            parts.append(line[last_copy:])
+        masked_lines.append("".join(parts))
+
+    return "\n".join(masked_lines), segments, unclosed
+
+
 def _check_latex_hygiene(text: str) -> tuple[int, int, int, int]:
     """Return ``(unclosed_delim_count, unbalanced_brace_count, raw_tex_count, dense_stack_count)``."""
     stripped = _CODE_FENCE_RE.sub(" ", text or "")
@@ -361,41 +485,30 @@ def _check_latex_hygiene(text: str) -> tuple[int, int, int, int]:
     unbalanced_braces = 0
     raw_tex = 0
     dense_stack = 0
+    math_segments: list[str] = []
 
-    # Check display $$ parity first
-    display_delims = re.findall(r"(?<!\\)\$\$", stripped)
-    if len(display_delims) % 2 != 0:
-        unclosed_delims += 1
-    after_display = _DISPLAY_MATH_RE.sub(" @@MATH@@ ", stripped)
+    # 1) Display $$ ... $$
+    after_display, segs_display, u_display = _extract_paired_delim(stripped, "$$", "$$")
+    unclosed_delims += u_display
+    math_segments.extend(segs_display)
 
-    # Check \[ ... \] and \( ... \) parity
-    open_brackets = len(re.findall(r"(?<!\\)\\\[", after_display))
-    close_brackets = len(re.findall(r"(?<!\\)\\\]", after_display))
-    if open_brackets != close_brackets:
-        unclosed_delims += abs(open_brackets - close_brackets)
-    after_bracket = _BRACKET_MATH_RE.sub(" @@MATH@@ ", after_display)
+    # 2) Display \[ ... \] (strict order-aware, respects backslash parity e.g. \\[6pt] vs \\\] )
+    after_bracket, segs_bracket, u_bracket = _extract_paired_delim(after_display, r"\[", r"\]")
+    unclosed_delims += u_bracket
+    math_segments.extend(segs_bracket)
 
-    open_parens = len(re.findall(r"(?<!\\)\\\(", after_bracket))
-    close_parens = len(re.findall(r"(?<!\\)\\\)", after_bracket))
-    if open_parens != close_parens:
-        unclosed_delims += abs(open_parens - close_parens)
-    after_paren = _PAREN_MATH_RE.sub(" @@MATH@@ ", after_bracket)
+    # 3) Inline \( ... \) (strict order-aware)
+    after_paren, segs_paren, u_paren = _extract_paired_delim(after_bracket, r"\(", r"\)")
+    unclosed_delims += u_paren
+    math_segments.extend(segs_paren)
 
-    # Check single $ parity per line (without double-matching leftover $$)
-    for line in after_paren.splitlines():
-        singles = re.findall(r"(?<!\\)(?<!\$)\$(?!\$)", line)
-        if len(singles) % 2 != 0:
-            unclosed_delims += 1
+    # 4) Inline single $ ... $ per line
+    outside_math, segs_inline, u_inline = _extract_inline_single_dollar(after_paren)
+    unclosed_delims += u_inline
+    math_segments.extend(segs_inline)
 
-    # Check balanced braces, \left/\right, and \begin/\end inside all math segments
-    math_pattern = (
-        r"(?<!\\)\$\$([\s\S]+?)(?<!\\)\$\$"
-        r"|(?<!\\)\\\[([\s\S]+?)(?<!\\)\\\]"
-        r"|(?<!\\)\\\(([\s\S]+?)(?<!\\)\\\)"
-        r"|(?<!\\)(?<!\$)\$(?!\$)((?:\\.|[^$\n])+?)(?<!\\)\$"
-    )
-    for m in re.finditer(math_pattern, stripped):
-        expr = m.group(1) or m.group(2) or m.group(3) or m.group(4) or ""
+    # Check balanced braces, \left/\right, and \begin/\end inside all matched math segments
+    for expr in math_segments:
         depth = 0
         i = 0
         while i < len(expr):
@@ -421,7 +534,6 @@ def _check_latex_hygiene(text: str) -> tuple[int, int, int, int]:
             dense_stack += 1
 
     # Check unwrapped raw LaTeX commands outside all math delimiters
-    outside_math = _INLINE_MATH_RE.sub(" ", after_paren)
     raw_tex = len(_RAW_TEX_CMD_RE.findall(outside_math))
     unbalanced_braces += _count_unmatched_latex_envs(outside_math)
 
@@ -444,11 +556,11 @@ def _check_formula_anatomy_latex(raw_latex: str, *, check_dense: bool) -> tuple[
     cleaned = raw_latex.strip()
     if not cleaned:
         return 0, 0, 0
-    if _EXPLICIT_MATH_DELIM_RE.search(cleaned):
+    if _has_explicit_math_delim(cleaned):
         u, b, _, d = _check_latex_hygiene(cleaned)
         return u, b, (d if check_dense else 0)
     # Wrap bare LaTeX in display math delimiters so multi-line environments
-    # (e.g. \begin{cases}...\n...\end{cases}) match and are audited in full.
+    # (e.g. \begin{cases}...\n...\end{cases} or \begin{aligned}...\end{aligned}) are audited in full.
     u, b, _, d = _check_latex_hygiene(f"$$\n{cleaned}\n$$")
     return u, b, (d if check_dense else 0)
 

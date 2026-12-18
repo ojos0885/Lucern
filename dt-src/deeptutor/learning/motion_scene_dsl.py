@@ -425,7 +425,7 @@ def _match_formula_token_id(
         if token_id.endswith(":hero"):
             continue
         for term in terms:
-            if len(term) >= 2 and (term in low or low in term):
+            if len(term) >= 2 and (term in low or (len(low) >= 2 and low in term)):
                 return token_id
     # Pass 3: math expression fallback against hero formula
     if "$" in token or "\\" in token or any(ch in token for ch in "=+-*/^_"):
@@ -876,6 +876,7 @@ def _build_svg_stroke_reveals(
         _walk(root)
         if stamped_any_id:
             StdET.register_namespace("", "http://www.w3.org/2000/svg")
+            StdET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
             updated_svg = StdET.tostring(root, encoding="unicode")
             updated_blocks.append(block.model_copy(update={"svg": updated_svg}))
         else:

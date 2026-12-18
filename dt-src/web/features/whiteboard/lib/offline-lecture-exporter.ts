@@ -180,7 +180,7 @@ const EXTERNAL_URL_RE =
 const LOOPBACK_PROBE_RE =
   /(?:https?:\/\/|ws:\/\/|wss:\/\/)?(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])(?::\d+)?(?:\/[^\s"'<>()]*)?/gi;
 const WINDOWS_PATH_RE =
-  /(?<![A-Za-z0-9_])[A-Za-z]:\\(?:[^\s"'<>|*?]+\\)*[^\s"'<>|*?]+/g;
+  /(?<![A-Za-z0-9_])[A-Za-z]:\\(?:(?:[^\s"'<>|*?$}{^\\]+\\)+[^\s"'<>|*?$}{^\\]*|[^\s"'<>|*?$}{^\\]+\.[A-Za-z0-9]{1,8}(?![A-Za-z0-9_])|(?:Users|Windows|ProgramData|AppData|Temp|PerfLogs)(?![A-Za-z0-9_]))/gi;
 const POSIX_LOCAL_PATH_RE =
   /(?<![A-Za-z0-9_:/])(?:\/(?:Users|home|var|tmp|private|etc|opt|mnt)\/[^\s"'<>()]+|file:\/\/[^\s"'<>()]+)/gi;
 const SCRIPT_TAG_RE =
@@ -191,14 +191,127 @@ const SVG_NS_URI = "http://www.w3.org/2000/svg";
 const SVG_NS_TOKEN = "__LUCERN_SVG_NS_2000__";
 const SVG_XLINK_NS_URI = "http://www.w3.org/1999/xlink";
 const SVG_XLINK_NS_TOKEN = "__LUCERN_XLINK_NS_1999__";
+const SVG_LOCAL_HREF_RE = /^#[\w.:-]+$/;
+const SVG_LOCAL_URL_FUNC_RE = /^url\(\s*['"]?#[\w.:-]+['"]?\s*\)$/i;
+const SVG_ALLOWED_TAGS = new Set([
+  "svg",
+  "g",
+  "path",
+  "line",
+  "polyline",
+  "polygon",
+  "rect",
+  "circle",
+  "ellipse",
+  "text",
+  "tspan",
+  "textpath",
+  "defs",
+  "clippath",
+  "marker",
+  "lineargradient",
+  "radialgradient",
+  "stop",
+  "title",
+  "desc",
+]);
+const SVG_CANONICAL_TAGS: Record<string, string> = {
+  lineargradient: "linearGradient",
+  radialgradient: "radialGradient",
+  clippath: "clipPath",
+  textpath: "textPath",
+};
+const SVG_CANONICAL_ATTRS: Record<string, string> = {
+  viewbox: "viewBox",
+  preserveaspectratio: "preserveAspectRatio",
+  markerwidth: "markerWidth",
+  markerheight: "markerHeight",
+  markerunits: "markerUnits",
+  refx: "refX",
+  refy: "refY",
+  gradientunits: "gradientUnits",
+  gradienttransform: "gradientTransform",
+  spreadmethod: "spreadMethod",
+  clippathunits: "clipPathUnits",
+  startoffset: "startOffset",
+  textlength: "textLength",
+};
+const SVG_SAFE_ATTRS = new Set([
+  "id",
+  "viewbox",
+  "preserveaspectratio",
+  "width",
+  "height",
+  "x",
+  "y",
+  "x1",
+  "y1",
+  "x2",
+  "y2",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "fx",
+  "fy",
+  "fr",
+  "d",
+  "points",
+  "transform",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "stroke",
+  "stroke-width",
+  "stroke-opacity",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-miterlimit",
+  "opacity",
+  "font-size",
+  "font-weight",
+  "font-family",
+  "letter-spacing",
+  "text-anchor",
+  "dominant-baseline",
+  "startoffset",
+  "textlength",
+  "dx",
+  "dy",
+  "offset",
+  "stop-color",
+  "stop-opacity",
+  "gradientunits",
+  "gradienttransform",
+  "spreadmethod",
+  "clip-path",
+  "clip-rule",
+  "clippathunits",
+  "href",
+  "markerwidth",
+  "markerheight",
+  "markerunits",
+  "refx",
+  "refy",
+  "orient",
+  "marker-end",
+  "marker-mid",
+  "marker-start",
+  "class",
+  "role",
+  "aria-label",
+]);
 const SVG_STRIP_DANGEROUS_BLOCKS_RE =
   /<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*>[\s\S]*?<\s*\/\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\s*>|<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*\/?>/gi;
 const SVG_XMLNS_ATTR_RE =
-  /([\s/]+)xmlns(?::([A-Za-z_][\w.-]*))?\s*=\s*(?:"([^"]*)"|'([^']*)'|((?:[^\s/>]|\/(?!>))+))/gi;
+  /([\s/]+)xmlns(?::([A-Za-z_][\w.-]*))?\s*=\s*(?:"([^"]*)"|'([^']*)'|((?:[^\s<>/]|\/(?!>))+))/gi;
 const SVG_EVENT_ATTR_RE =
-  /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|(?:[^\s/>]|\/(?!>))+)/gi;
+  /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|(?:[^\s<>/]|\/(?!>))+)/gi;
 const SVG_UNSAFE_HREF_RE =
-  /[\s/]+(?:xlink:)?href\s*=\s*(?:"(?!\s*#[\w.:-]+\s*")[^"]*"|'(?!\s*#[\w.:-]+\s*')[^']*'|(?!(?:["']|#[\w.:-]+(?:[\s/>]|$)))(?:[^\s/>]|\/(?!>))+)/gi;
+  /[\s/]+(?:xlink:)?href\s*=\s*(?:"(?!\s*#[\w.:-]+\s*")[^"]*"|'(?!\s*#[\w.:-]+\s*')[^']*'|(?!(?:["']|#[\w.:-]+(?:[\s/>]|$)))(?:[^\s<>/]|\/(?!>))+)/gi;
 const SVG_UNSAFE_URL_FUNC_RE =
   /url\(\s*['"]?(?!#[\w.:-]+['"]?\s*\))[^)]*\)/gi;
 const SVG_JS_SCHEME_RE = /(?:javascript|vbscript)\s*:/gi;
@@ -236,16 +349,139 @@ function escapeRegExp(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function sanitizeSvgOffline(rawSvg: string): string {
-  const trimmed = String(rawSvg ?? "").trim();
-  if (!trimmed || !/<svg[\s/>]/i.test(trimmed)) return "";
-  // Preserve canonical W3C SVG & XLink namespaces while removing non-W3C xmlns:* bindings
-  // so URL scrubbing never leaves illegal XML 1.0 empty-prefix declarations (`xmlns:foo=""`).
+function escapeXmlText(raw: string): string {
+  return raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function escapeXmlAttr(raw: string): string {
+  return escapeXmlText(raw).replace(/"/g, "&quot;");
+}
+
+function sanitizeSvgWithDomParser(withoutDoctype: string): string | null {
+  if (typeof DOMParser !== "function") return null;
+  let doc: Document;
+  try {
+    doc = new DOMParser().parseFromString(withoutDoctype, "image/svg+xml");
+  } catch {
+    return "";
+  }
+  if (!doc || doc.querySelector("parsererror")) {
+    return "";
+  }
+  const root = doc.documentElement;
+  if (!root || (root.localName || root.nodeName).toLowerCase() !== "svg") {
+    return "";
+  }
+
+  let usesXlink = false;
+
+  const serializeElement = (el: Element, isRoot: boolean): string => {
+    if (el.namespaceURI && el.namespaceURI !== SVG_NS_URI) {
+      return "";
+    }
+    const rawTag = (el.localName || el.nodeName.split(":").pop() || "").toLowerCase();
+    let outTag: string;
+    if (rawTag === "a") {
+      // Unwrap <a> into neutral <g> so safe nested geometry survives while links are stripped
+      outTag = "g";
+    } else if (SVG_ALLOWED_TAGS.has(rawTag)) {
+      outTag = SVG_CANONICAL_TAGS[rawTag] ?? rawTag;
+    } else {
+      return "";
+    }
+
+    const attrs: Array<[string, string]> = [];
+    for (const attr of Array.from(el.attributes)) {
+      const nameLower = attr.name.toLowerCase();
+      if (nameLower === "xmlns" || nameLower.startsWith("xmlns:")) {
+        continue;
+      }
+      if (
+        attr.namespaceURI &&
+        attr.namespaceURI !== SVG_XLINK_NS_URI &&
+        attr.namespaceURI !== SVG_NS_URI
+      ) {
+        continue;
+      }
+      const isXlinkAttr =
+        attr.namespaceURI === SVG_XLINK_NS_URI || nameLower.startsWith("xlink:");
+      const localAttr = (
+        attr.localName ||
+        attr.name.split(":").pop() ||
+        ""
+      ).toLowerCase();
+      if (localAttr.startsWith("on") || !SVG_SAFE_ATTRS.has(localAttr)) {
+        continue;
+      }
+      if (rawTag === "a" && localAttr === "href") {
+        continue;
+      }
+      const valStr = scrubSensitiveText(attr.value).trim();
+      const lowVal = valStr.toLowerCase();
+      if (
+        lowVal.includes("javascript:") ||
+        lowVal.includes("vbscript:") ||
+        lowVal.includes("data:") ||
+        lowVal.includes("http://") ||
+        lowVal.includes("https://")
+      ) {
+        continue;
+      }
+      if (localAttr === "href") {
+        if (!SVG_LOCAL_HREF_RE.test(valStr)) continue;
+        if (isXlinkAttr) {
+          usesXlink = true;
+          attrs.push(["xlink:href", valStr]);
+        } else {
+          attrs.push(["href", valStr]);
+        }
+        continue;
+      }
+      if (lowVal.includes("url(") && !SVG_LOCAL_URL_FUNC_RE.test(valStr)) {
+        continue;
+      }
+      const canonAttr = SVG_CANONICAL_ATTRS[localAttr] ?? localAttr;
+      attrs.push([canonAttr, valStr]);
+    }
+
+    let inner = "";
+    for (const child of Array.from(el.childNodes)) {
+      if (child.nodeType === 1) {
+        inner += serializeElement(child as Element, false);
+      } else if (child.nodeType === 3) {
+        const text = scrubSensitiveText(child.nodeValue ?? "");
+        if (text) inner += escapeXmlText(text);
+      }
+    }
+
+    const finalAttrs: Array<[string, string]> = isRoot
+      ? [
+          ["xmlns", SVG_NS_URI],
+          ...(usesXlink
+            ? ([["xmlns:xlink", SVG_XLINK_NS_URI]] as Array<[string, string]>)
+            : []),
+          ...attrs,
+        ]
+      : attrs;
+    const attrString = finalAttrs
+      .map(([k, v]) => ` ${k}="${escapeXmlAttr(v)}"`)
+      .join("");
+    return inner ? `<${outTag}${attrString}>${inner}</${outTag}>` : `<${outTag}${attrString}/>`;
+  };
+
+  return serializeElement(root, true);
+}
+
+function sanitizeSvgTagScopedFallback(withoutDoctype: string): string {
+  // Non-DOM fallback: restrict attribute rewrites strictly to `<...>` tag bodies so
+  // text nodes (e.g. `<text>one=1 and href=2</text>`) can never be corrupted.
   const removedPrefixes = new Set<string>();
-  let cleaned = trimmed
-    .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
-    .replace(SVG_STRIP_DANGEROUS_BLOCKS_RE, "")
-    .replace(
+  const rewriteTags = (input: string, fn: (tag: string) => string): string =>
+    input.replace(/<[^>]+>/g, (tag) => (tag.startsWith("</") ? tag : fn(tag)));
+
+  let cleaned = withoutDoctype.replace(SVG_STRIP_DANGEROUS_BLOCKS_RE, "");
+  cleaned = rewriteTags(cleaned, (tag) =>
+    tag.replace(
       SVG_XMLNS_ATTR_RE,
       (
         _match,
@@ -269,7 +505,8 @@ function sanitizeSvgOffline(rawSvg: string): string {
         }
         return " ";
       },
-    );
+    ),
+  );
 
   for (const prefix of removedPrefixes) {
     const escaped = escapeRegExp(prefix);
@@ -286,7 +523,7 @@ function sanitizeSvgOffline(rawSvg: string): string {
       "g",
     );
     const attrRe = new RegExp(
-      `[\\s/]+${escaped}:[A-Za-z_][\\w.-]*\\s*=\\s*(?:"[^"]*"|'[^']*'|(?:[^\\s/>]|\\/(?!>))+)`,
+      `[\\s/]+${escaped}:[A-Za-z_][\\w.-]*\\s*=\\s*(?:"[^"]*"|'[^']*'|(?:[^\\s<>/]|\\/(?!>))+)`,
       "g",
     );
     cleaned = cleaned.replace(selfClosingRe, "");
@@ -295,20 +532,24 @@ function sanitizeSvgOffline(rawSvg: string): string {
       if (next === cleaned) break;
       cleaned = next;
     }
-    cleaned = cleaned.replace(strayTagRe, "").replace(attrRe, " ");
+    cleaned = cleaned.replace(strayTagRe, "");
+    cleaned = rewriteTags(cleaned, (tag) => tag.replace(attrRe, " "));
   }
 
-  cleaned = cleaned
-    .replace(SVG_EVENT_ATTR_RE, " ")
-    .replace(SVG_UNSAFE_HREF_RE, " ")
-    .replace(SVG_UNSAFE_URL_FUNC_RE, "none")
-    .replace(SVG_JS_SCHEME_RE, "")
+  cleaned = rewriteTags(cleaned, (tag) =>
+    tag
+      .replace(SVG_EVENT_ATTR_RE, " ")
+      .replace(SVG_UNSAFE_HREF_RE, " ")
+      .replace(SVG_UNSAFE_URL_FUNC_RE, "none")
+      .replace(SVG_JS_SCHEME_RE, ""),
+  )
     .replace(LOOPBACK_PROBE_RE, "")
     .replace(EXTERNAL_URL_RE, "")
     .replace(WINDOWS_PATH_RE, "")
     .replace(POSIX_LOCAL_PATH_RE, "")
     .replaceAll(SVG_NS_TOKEN, SVG_NS_URI)
     .replaceAll(SVG_XLINK_NS_TOKEN, SVG_XLINK_NS_URI);
+
   if (!/<svg[\s/>]/i.test(cleaned)) return "";
   if (!/<svg\b[^>]*\bxmlns\s*=/i.test(cleaned)) {
     cleaned = cleaned.replace(/<svg(?=[\s/>])/i, `<svg xmlns="${SVG_NS_URI}"`);
@@ -323,6 +564,17 @@ function sanitizeSvgOffline(rawSvg: string): string {
     );
   }
   return cleaned;
+}
+
+function sanitizeSvgOffline(rawSvg: string): string {
+  const trimmed = String(rawSvg ?? "").trim();
+  if (!trimmed || !/<svg[\s/>]/i.test(trimmed)) return "";
+  const withoutDoctype = trimmed.replace(/<!DOCTYPE[\s\S]*?>/gi, "");
+  const domResult = sanitizeSvgWithDomParser(withoutDoctype);
+  if (domResult !== null) {
+    return domResult;
+  }
+  return sanitizeSvgTagScopedFallback(withoutDoctype);
 }
 
 function isMotionSceneDeck(
@@ -469,6 +721,8 @@ interface OfflineBlockExport {
   }>;
   trap_zh?: string;
   prompt?: string;
+  scene_id?: string;
+  template_id?: string;
   params?: Record<string, string | number | boolean | null>;
 }
 
@@ -542,6 +796,8 @@ function serializeBlockForOfflineHtml(block: WhiteboardBlock): OfflineBlockExpor
       id: scrubSensitiveText(block.id),
       kind: "kit_lab",
       title: scrubSensitiveText(block.title || block.template_id || ""),
+      scene_id: scrubSensitiveText(block.scene_id || ""),
+      template_id: scrubSensitiveText(block.template_id || ""),
       params: cleanParams,
     };
   }
@@ -595,6 +851,16 @@ export function buildOfflineInteractiveHtml(
         start_ms: s.start_ms,
         duration_ms: s.duration_ms,
         path_length_hint: s.path_length_hint,
+      })),
+      kit_param_interpolations: (frame.kit_param_interpolations || []).map((k) => ({
+        kit_id: scrubSensitiveText(k.kit_id),
+        param_name: scrubSensitiveText(k.param_name),
+        from_value: k.from_value,
+        to_value: k.to_value,
+        start_ms: k.start_ms,
+        end_ms: k.end_ms,
+        easing: k.easing ?? "ease_in_out",
+        block_id: k.block_id ? scrubSensitiveText(k.block_id) : null,
       })),
       quick_check: qc
         ? {
@@ -760,6 +1026,12 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
     btnPlay.setAttribute("aria-pressed", "false");
     btnPlay.textContent = labels.play;
   }
+  function easeKit(t, mode) {
+    var c = Math.max(0, Math.min(1, t));
+    if (mode === "linear") return c;
+    if (mode === "ease_out") return 1 - Math.pow(1 - c, 3);
+    return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+  }
   function sync() {
     var f = frames[frameIdx]; if (!f) return;
     var dur = Math.max(1, f.duration_ms || 1000);
@@ -767,18 +1039,88 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
     scrubber.value = String(Math.min(dur, Math.round(currentMs)));
     timeEl.textContent = (currentMs / 1000).toFixed(1) + "s / " + (dur / 1000).toFixed(1) + "s";
     var activeFormula = null;
-    wordsEl.querySelectorAll(".k-word").forEach(function(el) {
-      var s = Number(el.getAttribute("data-start") || 0);
-      var e = Number(el.getAttribute("data-end") || 0);
-      var on = currentMs >= s && currentMs <= e;
+    var wordNodes = Array.from(wordsEl.querySelectorAll(".k-word"));
+    var activeIdx = -1;
+    for (var wi = 0; wi < wordNodes.length; wi += 1) {
+      var ws = Number(wordNodes[wi].getAttribute("data-start") || 0);
+      var we = Number(wordNodes[wi].getAttribute("data-end") || 0);
+      var isLast = wi === wordNodes.length - 1;
+      if ((isLast && currentMs >= ws && currentMs <= we) || (!isLast && currentMs >= ws && currentMs < we)) {
+        activeIdx = wi;
+        break;
+      }
+    }
+    if (activeIdx < 0) {
+      for (var wj = 0; wj < wordNodes.length; wj += 1) {
+        var s2 = Number(wordNodes[wj].getAttribute("data-start") || 0);
+        var e2 = Number(wordNodes[wj].getAttribute("data-end") || 0);
+        if (currentMs >= s2 && currentMs <= e2) { activeIdx = wj; break; }
+      }
+    }
+    wordNodes.forEach(function(el, idx) {
+      var on = idx === activeIdx;
       el.setAttribute("data-active", on ? "true" : "false");
       if (on && el.getAttribute("data-formula")) activeFormula = el.getAttribute("data-formula");
     });
     stage.querySelectorAll(".formula-pill").forEach(function(p) {
       p.setAttribute("data-active", activeFormula && p.getAttribute("data-token-id") === activeFormula ? "true" : "false");
     });
+    var kitInterps = f.kit_param_interpolations || [];
+    if (kitInterps.length) {
+      stage.querySelectorAll(".kit-params").forEach(function(prow) {
+        var bid = prow.getAttribute("data-block-id") || "";
+        var sid = prow.getAttribute("data-scene-id") || "";
+        var tid = prow.getAttribute("data-template-id") || "";
+        var matching = kitInterps.filter(function(it) {
+          return it.block_id ? it.block_id === bid : (it.kit_id === sid || it.kit_id === tid || it.kit_id === bid);
+        });
+        if (!matching.length) return;
+        var byParam = {};
+        matching.forEach(function(it) {
+          if (!byParam[it.param_name]) byParam[it.param_name] = [];
+          byParam[it.param_name].push(it);
+        });
+        Object.keys(byParam).forEach(function(pName) {
+          var segs = byParam[pName].slice().sort(function(a, b) { return (a.start_ms - b.start_ms) || (a.end_ms - b.end_ms); });
+          var first = segs[0], last = segs[segs.length - 1], val;
+          if (reduced || currentMs >= last.end_ms) {
+            val = last.to_value;
+          } else if (currentMs <= first.start_ms) {
+            val = first.from_value;
+          } else {
+            var activeSeg = first;
+            for (var si = 0; si < segs.length; si += 1) {
+              if (segs[si].start_ms <= currentMs) activeSeg = segs[si]; else break;
+            }
+            if (currentMs >= activeSeg.end_ms || activeSeg.end_ms <= activeSeg.start_ms) {
+              val = activeSeg.to_value;
+            } else {
+              var r = (currentMs - activeSeg.start_ms) / Math.max(1, activeSeg.end_ms - activeSeg.start_ms);
+              val = activeSeg.from_value + (activeSeg.to_value - activeSeg.from_value) * easeKit(r, activeSeg.easing);
+            }
+          }
+          var rounded = Math.round(val * 100) / 100;
+          var found = false;
+          prow.querySelectorAll(".kit-param-chip").forEach(function(chip) {
+            if (chip.getAttribute("data-param-name") === pName) {
+              chip.textContent = pName + " = " + String(rounded);
+              found = true;
+            }
+          });
+          if (!found) {
+            var newChip = document.createElement("span");
+            newChip.className = "kit-param-chip";
+            newChip.setAttribute("data-param-name", pName);
+            newChip.textContent = pName + " = " + String(rounded);
+            prow.appendChild(newChip);
+          }
+        });
+      });
+    }
     var idNodes = Array.from(stage.querySelectorAll("svg [id]"));
-    var drawableShapes = Array.from(stage.querySelectorAll("svg path, svg line, svg polyline, svg polygon, svg circle, svg ellipse, svg rect"));
+    var drawableShapes = Array.from(stage.querySelectorAll("svg path, svg line, svg polyline, svg polygon, svg circle, svg ellipse, svg rect")).filter(function(el) {
+      return !el.closest("defs, clipPath, mask, marker, pattern, symbol");
+    });
     (f.svg_stroke_reveals || []).forEach(function(rev) {
       var targetId = String(rev.element_id || "");
       var target = idNodes.find(function(n) { return n.getAttribute("id") === targetId; });
@@ -843,10 +1185,17 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
       } else if (b.kind === "kit_lab") {
         var kh = document.createElement("h2"); kh.textContent = b.title || "Interactive Lab"; card.appendChild(kh);
         var entries = b.params ? Object.entries(b.params) : [];
-        if (entries.length) {
+        var hasInterp = (f.kit_param_interpolations || []).some(function(it) {
+          return it.block_id ? it.block_id === (b.id || "") : (it.kit_id === (b.scene_id || "") || it.kit_id === (b.template_id || "") || it.kit_id === (b.id || ""));
+        });
+        if (entries.length || hasInterp) {
           var prow = document.createElement("div"); prow.className = "kit-params";
+          prow.setAttribute("data-block-id", b.id || "");
+          prow.setAttribute("data-scene-id", b.scene_id || "");
+          prow.setAttribute("data-template-id", b.template_id || "");
           entries.forEach(function(pair) {
             var chip = document.createElement("span"); chip.className = "kit-param-chip";
+            chip.setAttribute("data-param-name", pair[0]);
             chip.textContent = pair[0] + " = " + String(pair[1]);
             prow.appendChild(chip);
           });
@@ -1508,9 +1857,19 @@ function drawMotionSceneFrame(
   ctx.fillRect(padX, footerY, cardW, footerH);
   ctx.strokeRect(padX, footerY, cardW, footerH);
 
-  const activeWord = (frame.word_timings || []).find(
-    (w) => localMs >= w.start_ms && localMs <= w.end_ms,
-  );
+  const timings = frame.word_timings || [];
+  let activeWord: WordTimingSpan | undefined;
+  for (let i = 0; i < timings.length; i += 1) {
+    const w = timings[i];
+    const isLast = i === timings.length - 1;
+    if (isLast ? localMs >= w.start_ms && localMs <= w.end_ms : localMs >= w.start_ms && localMs < w.end_ms) {
+      activeWord = w;
+      break;
+    }
+  }
+  if (!activeWord) {
+    activeWord = timings.find((w) => localMs >= w.start_ms && localMs <= w.end_ms);
+  }
   const subtitleLine = scrubSensitiveText(
     activeWord?.word ||
       frame.narration?.subtitle_zh ||
@@ -1552,6 +1911,22 @@ function drawMotionSceneFrame(
 function yieldToMainThread(): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, 0);
+  });
+}
+
+function waitCaptureSlice(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      if (signal) signal.removeEventListener("abort", onAbort);
+      resolve();
+    };
+    const onAbort = () => {
+      clearTimeout(timer);
+      done();
+    };
+    const timer = setTimeout(done, Math.max(0, ms));
+    if (signal) signal.addEventListener("abort", onAbort, { once: true });
   });
 }
 
@@ -1710,13 +2085,26 @@ export async function exportLectureToMp4(
   if (hasWebCodecs && g.VideoEncoder && g.VideoFrame) {
     // Prefer Constrained Baseline (zero B-frames guaranteed) with realtime latencyMode
     // so decode order === presentation order across all hardware/software encoders.
-    const candidateCodecs = [
-      "avc1.42E028",
-      "avc1.420028",
-      "avc1.4d0028",
-      "avc1.640028",
-      "avc1.42001f",
-    ];
+    // Promote Level 4.2 profiles ahead of Level 4.0 when fps > 30 or resolution > 1080p.
+    const needsLevel42 = fps > 30 || width * height > 1920 * 1080;
+    const candidateCodecs = needsLevel42
+      ? [
+          "avc1.42E02A",
+          "avc1.64002A",
+          "avc1.42E028",
+          "avc1.420028",
+          "avc1.4d0028",
+          "avc1.640028",
+          "avc1.42001f",
+        ]
+      : [
+          "avc1.42E028",
+          "avc1.420028",
+          "avc1.4d0028",
+          "avc1.640028",
+          "avc1.42E02A",
+          "avc1.42001f",
+        ];
     let supportedConfig: VideoEncoderConfig | null = null;
 
     for (const codec of candidateCodecs) {
@@ -2017,11 +2405,32 @@ export async function exportLectureToMp4(
       const onDataAvailable = (ev: BlobEvent) => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data);
       };
+      const onSignalAbort = () => {
+        if (!recorderSettled && recorder.state !== "inactive") {
+          try {
+            recorder.stop();
+          } catch {
+            settleRecorder();
+          }
+        }
+      };
       recorder.addEventListener("stop", onStop, { once: true });
       recorder.addEventListener("error", onError, { once: true });
       recorder.addEventListener("dataavailable", onDataAvailable);
+      if (options.signal) {
+        options.signal.addEventListener("abort", onSignalAbort, { once: true });
+      }
 
       try {
+        const videoTrack =
+          typeof stream.getVideoTracks === "function"
+            ? (stream.getVideoTracks()[0] as
+                | (MediaStreamTrack & { requestFrame?: () => void })
+                | undefined)
+            : undefined;
+        // Hold briefly per frame so real MediaRecorder encoders capture actual VP8/VP9 clusters
+        // rather than emitting an empty/truncated EBML header before the first frame arrives.
+        const sliceMs = Math.max(50, Math.min(180, Math.round(1000 / Math.max(1, fps))));
         recorder.start();
         for (let idx = 0; idx < scene.frames.length; idx += 1) {
           if (recorderError) throw recorderError;
@@ -2036,16 +2445,42 @@ export async function exportLectureToMp4(
             }
             return abortResult(idx, scene.frames.length);
           }
-          drawMotionSceneFrame(
-            recCtx,
-            scene.frames[idx],
-            idx,
-            scene.frames.length,
-            0,
-            width,
-            height,
-            paperSurface,
-          );
+          const sf = scene.frames[idx];
+          const sampleTimes =
+            sf.kit_param_interpolations.length > 0 || scene.frames.length === 1
+              ? [0, Math.max(0, sf.duration_ms)]
+              : [0];
+          for (const sampleMs of sampleTimes) {
+            if (recorderError) throw recorderError;
+            if (options.signal?.aborted) break;
+            drawMotionSceneFrame(
+              recCtx,
+              sf,
+              idx,
+              scene.frames.length,
+              sampleMs,
+              width,
+              height,
+              paperSurface,
+            );
+            try {
+              videoTrack?.requestFrame?.();
+            } catch {
+              /* ignore */
+            }
+            await waitCaptureSlice(sliceMs, options.signal);
+          }
+          if (options.signal?.aborted) {
+            if (!recorderSettled && recorder.state !== "inactive") {
+              try {
+                recorder.stop();
+              } catch {
+                settleRecorder();
+              }
+              await stoppedOrErrored;
+            }
+            return abortResult(idx, scene.frames.length);
+          }
           options.onProgress?.({
             phase: "rendering",
             progress: Number((0.1 + ((idx + 1) / scene.frames.length) * 0.8).toFixed(4)),
@@ -2054,7 +2489,6 @@ export async function exportLectureToMp4(
             encodedVideoFrames: idx + 1,
             totalVideoFrames: scene.frames.length,
           });
-          await yieldToMainThread();
           if (recorderError) throw recorderError;
         }
         if (recorderError) throw recorderError;
@@ -2101,6 +2535,9 @@ export async function exportLectureToMp4(
           };
         }
       } finally {
+        if (options.signal) {
+          options.signal.removeEventListener("abort", onSignalAbort);
+        }
         if (typeof recorder.removeEventListener === "function") {
           recorder.removeEventListener("stop", onStop);
           recorder.removeEventListener("error", onError);

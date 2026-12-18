@@ -225,20 +225,55 @@ export function evaluateKitParamInterpolations(
   reducedMotion: boolean,
 ): Record<string, Record<string, number>> {
   const out: Record<string, Record<string, number>> = {};
+  if (!interpolations.length) return out;
   const safeMs = Math.max(0, Number.isFinite(currentMs) ? currentMs : 0);
+
+  // Group multi-segment timelines by (kit_id, param_name) so later segments never clobber earlier active segments
+  const grouped = new Map<string, Map<string, KitParamInterpolation[]>>();
   for (const item of interpolations) {
-    let val: number;
-    if (reducedMotion || safeMs >= item.end_ms || item.end_ms <= item.start_ms) {
-      val = item.to_value;
-    } else if (safeMs <= item.start_ms) {
-      val = item.from_value;
-    } else {
-      const raw = (safeMs - item.start_ms) / Math.max(1, item.end_ms - item.start_ms);
-      const eased = applyMotionEasing(raw, item.easing ?? "ease_in_out");
-      val = item.from_value + (item.to_value - item.from_value) * eased;
+    let byParam = grouped.get(item.kit_id);
+    if (!byParam) {
+      byParam = new Map<string, KitParamInterpolation[]>();
+      grouped.set(item.kit_id, byParam);
     }
-    if (!out[item.kit_id]) out[item.kit_id] = {};
-    out[item.kit_id][item.param_name] = Math.round(val * 1000) / 1000;
+    const list = byParam.get(item.param_name) ?? [];
+    list.push(item);
+    byParam.set(item.param_name, list);
+  }
+
+  for (const [kitId, byParam] of grouped.entries()) {
+    out[kitId] = {};
+    for (const [paramName, segs] of byParam.entries()) {
+      const ordered = [...segs].sort(
+        (a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms,
+      );
+      const first = ordered[0];
+      const last = ordered[ordered.length - 1];
+      let val: number;
+      if (reducedMotion || safeMs >= last.end_ms) {
+        val = last.to_value;
+      } else if (safeMs <= first.start_ms) {
+        val = first.from_value;
+      } else {
+        let active = first;
+        for (const seg of ordered) {
+          if (seg.start_ms <= safeMs) {
+            active = seg;
+          } else {
+            break;
+          }
+        }
+        if (safeMs >= active.end_ms || active.end_ms <= active.start_ms) {
+          val = active.to_value;
+        } else {
+          const raw =
+            (safeMs - active.start_ms) / Math.max(1, active.end_ms - active.start_ms);
+          const eased = applyMotionEasing(raw, active.easing ?? "ease_in_out");
+          val = active.from_value + (active.to_value - active.from_value) * eased;
+        }
+      }
+      out[kitId][paramName] = Math.round(val * 1000) / 1000;
+    }
   }
   return out;
 }
@@ -457,7 +492,10 @@ export function MotionKaraokeRenderer({
       host.querySelectorAll<SVGElement>(
         "path, line, polyline, polygon, circle, ellipse, rect",
       ),
+    ).filter(
+      (el) => !el.closest("defs, clipPath, mask, marker, pattern, symbol"),
     );
+    const applied = new Set<SVGElement>();
     for (const st of strokeStates) {
       let target = idNodes.find((el) =>
         matchesScopedSvgId(el.getAttribute("id"), st.elementId),
@@ -472,6 +510,7 @@ export function MotionKaraokeRenderer({
         }
       }
       if (!target) continue;
+      applied.add(target);
       let effectiveLen = st.dashArray;
       const geom = target as unknown as { getTotalLength?: () => number };
       if (typeof geom.getTotalLength === "function") {
@@ -490,6 +529,14 @@ export function MotionKaraokeRenderer({
       target.setAttribute("stroke-dashoffset", String(effectiveOffset));
       target.setAttribute("data-stroke-id", st.elementId);
       target.setAttribute("data-stroke-progress", String(st.progress));
+    }
+    for (const prev of host.querySelectorAll<SVGElement>("[data-stroke-id]")) {
+      if (!applied.has(prev)) {
+        prev.removeAttribute("stroke-dasharray");
+        prev.removeAttribute("stroke-dashoffset");
+        prev.removeAttribute("data-stroke-id");
+        prev.removeAttribute("data-stroke-progress");
+      }
     }
   }, [sanitizedSvg, strokeStates]);
 

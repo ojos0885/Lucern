@@ -553,6 +553,49 @@ class TestMotionSceneDslV2:
         assert 'id="svg1_stroke_1"' in compiled_svg.svg
         assert 'id="svg1_stroke_2"' in compiled_svg.svg
 
+        # 6) Stamping IDs on SVG with xmlns:xlink preserves xlink prefix (no ns0/ns1 mangling)
+        xlink_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 100">'
+            '<defs><linearGradient id="g1"><stop offset="0%" stop-color="#a84b18"/></linearGradient>'
+            '<linearGradient id="g2" xlink:href="#g1"/></defs>'
+            '<path d="M 10 10 L 180 90" fill="url(#g2)" stroke="#000"/>'
+            "</svg>"
+        )
+        xlink_deck = WhiteboardLessonDeck(
+            deck_id="deck_xlink",
+            path_id="p_xl",
+            kp_id="kp_xl",
+            source_mode="offline_compiled",
+            total_frames=1,
+            estimated_minutes=1.0,
+            frames=[
+                WhiteboardLessonFrame(
+                    frame_id="fxl",
+                    frame_index=1,
+                    lesson_phase="p1_hook",
+                    keypoint_zh="命名空间保持",
+                    blocks=[DiagramSvgBlock(id="svgxl", svg=xlink_svg, caption="图")],
+                    narration=WhiteboardNarration(
+                        spoken_narration_zh="a circle with angle", duration_ms=1500, captions=[]
+                    ),
+                )
+            ],
+        )
+        xlink_scene = compile_motion_scene(xlink_deck)
+        compiled_xlink_svg = xlink_scene.frames[0].blocks[0]
+        assert isinstance(compiled_xlink_svg, DiagramSvgBlock)
+        assert 'xmlns:xlink="http://www.w3.org/1999/xlink"' in compiled_xlink_svg.svg
+        assert 'xlink:href="#g1"' in compiled_xlink_svg.svg
+        assert "ns0:" not in compiled_xlink_svg.svg
+        assert "ns1:" not in compiled_xlink_svg.svg
+
+        # 7) Single-char narration word 'a' must NOT falsely match sym_alpha ('alpha')
+        from deeptutor.learning.motion_scene_dsl import _match_formula_token_id
+
+        anchors = [("sym_alpha", {"alpha", r"\alpha", "阿尔法", "α"})]
+        assert _match_formula_token_id("a", anchors) is None
+        assert _match_formula_token_id("α", anchors) == "sym_alpha"
+
 
 class TestOpenMaicBoardRubricEvaluator:
     def test_clean_stepped_deck_scores_high_and_has_zero_raw_english_enums(self) -> None:
@@ -864,6 +907,16 @@ class TestOpenMaicBoardRubricEvaluator:
         assert _clarity_score(_single_formula_deck(r"\alpha = \theta", bad_sym_paren)) <= 74.0
         assert _clarity_score(_single_formula_deck(r"\alpha = \theta", bad_sym_bracket)) <= 74.0
 
+        # 6) Valid line-break \\ immediately before closing $$ or \] and \\[6pt] spacing must score 100
+        assert _clarity_score(_single_formula_deck(r"$$a = 1 \\$$")) == 100.0
+        assert _clarity_score(_single_formula_deck(r"\[ a = 1 \\\]")) == 100.0
+        aligned_spacing = "\\begin{aligned}\na &= 1 \\\\[6pt]\nb &= 2\n\\end{aligned}"
+        assert _clarity_score(_single_formula_deck(aligned_spacing)) == 100.0
+
+        # 7) Reversed/unclosed \) x \( and \] x \[ MUST be penalized (even though open == close count)
+        assert _clarity_score(_single_formula_deck(r"\) \alpha \(")) <= 60.0
+        assert _clarity_score(_single_formula_deck(r"\] \theta \[")) <= 60.0
+
 
 class TestWhiteboardMotionRouter:
     def _make_client(self) -> TestClient:
@@ -1051,3 +1104,62 @@ class TestWhiteboardMotionRouter:
         local_tags = [el.tag.split("}", 1)[-1] for el in parsed.iter()]
         assert "linearGradient" in local_tags
         assert "radialGradient" in local_tags
+
+    def test_offline_html_preserves_latex_colons_xlink_clippath_and_live_kit_interpolations(self) -> None:
+        from xml.etree import ElementTree as StdET
+
+        svg_with_xlink_and_clip = (
+            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 120">'
+            "<defs>"
+            '<linearGradient id="g1"><stop offset="0%" stop-color="#a84b18" /></linearGradient>'
+            '<linearGradient id="g2" xlink:href="#g1" />'
+            '<clipPath id="cp1"><rect x="0" y="0" width="200" height="100" /></clipPath>'
+            "</defs>"
+            '<a xlink:href="javascript:alert(1)">'
+            '<circle id="c_keep" cx="60" cy="50" r="24" fill="url(#g2)" clip-path="url(#cp1)" />'
+            "</a>"
+            '<text x="20" y="95">one=1 and href=2</text>'
+            "</svg>"
+        )
+        deck = _make_clean_three_frame_deck()
+        deck.frames[0].blocks[1] = BoardMarkdownBlock(
+            id="f1_md",
+            markdown=(
+                r"函数映射 $f:\mathbb{R}\to\mathbb{R}$ 且比值 $x:\frac{1}{2}$ "
+                r"并过滤 C:\Users\secret\notes.pdf 与 D:\leak.txt 与 C:\Users"
+            ),
+        )
+        deck.frames[0].blocks[2] = DiagramSvgBlock(
+            id="f1_svg",
+            svg=svg_with_xlink_and_clip,
+            caption="命名空间与裁剪图解",
+        )
+        html_doc = build_offline_interactive_html(deck)
+        match = re.search(
+            r'<script type="application/json" id="lucern-scene-data">(.*?)</script>',
+            html_doc,
+            re.DOTALL,
+        )
+        assert match is not None
+        payload = json.loads(match.group(1))
+        md_out = payload["frames"][0]["blocks"][1]["markdown"]
+        assert r"$f:\mathbb{R}\to\mathbb{R}$" in md_out
+        assert r"$x:\frac{1}{2}$" in md_out
+        assert "secret\\notes.pdf" not in md_out
+        assert "leak.txt" not in md_out
+        assert "C:\\Users" not in md_out
+
+        svg_out = payload["frames"][0]["blocks"][2]["svg"]
+        assert 'xmlns:xlink="http://www.w3.org/1999/xlink"' in svg_out
+        assert 'xlink:href="#g1"' in svg_out
+        assert "<clipPath" in svg_out
+        assert 'clip-path="url(#cp1)"' in svg_out
+        assert 'id="c_keep"' in svg_out
+        assert "one=1 and href=2" in svg_out
+        assert "javascript:" not in svg_out
+        StdET.fromstring(svg_out)
+
+        # Kit interpolations are exported for live timeline scrubbing in offline HTML
+        assert len(payload["frames"][1]["kit_param_interpolations"]) == 1
+        assert payload["frames"][1]["kit_param_interpolations"][0]["param_name"] == "theta"
+        assert "defs, clipPath, mask, marker, pattern, symbol" in html_doc

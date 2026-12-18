@@ -79,14 +79,15 @@ export function clampFloatingPosition(
   };
 }
 
+function toElement(target: EventTarget | null): Element | null {
+  if (!target) return null;
+  if (target instanceof Element) return target;
+  if (target instanceof Node) return target.parentElement;
+  return null;
+}
+
 function isEditableElement(target: EventTarget | null): boolean {
-  if (!target) return false;
-  const el =
-    target instanceof Element
-      ? target
-      : target instanceof Node
-        ? target.parentElement
-        : null;
+  const el = toElement(target);
   if (!el) return false;
   if (el instanceof HTMLElement && el.isContentEditable) return true;
   const tag = el.tagName.toUpperCase();
@@ -111,13 +112,7 @@ function isEditableElement(target: EventTarget | null): boolean {
 }
 
 function isNativeSpaceControl(target: EventTarget | null): boolean {
-  if (!target) return false;
-  const el =
-    target instanceof Element
-      ? target
-      : target instanceof Node
-        ? target.parentElement
-        : null;
+  const el = toElement(target);
   if (!el) return false;
   return Boolean(
     el.closest(
@@ -310,13 +305,24 @@ export function useWhiteboardViewport({
       if (event.code !== "Space" && event.key !== " ") return;
       releaseSpace();
     };
+    const onVisibilityChange = () => {
+      if (typeof document !== "undefined" && document.hidden) {
+        releaseSpace();
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", releaseSpace);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", releaseSpace);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
     };
   }, []);
 
@@ -328,22 +334,19 @@ export function useWhiteboardViewport({
       const spaceMode = spacePressedRef.current;
       if (requireSpaceToPan && !spaceMode) return;
 
-      const target = event.target as Element | null;
+      const targetEl = toElement(event.target);
       if (spaceMode) {
         if (
-          isEditableElement(target) ||
-          (target &&
-            typeof target.closest === "function" &&
-            target.closest("[data-wb-lock-exempt='true']"))
+          isEditableElement(targetEl) ||
+          (targetEl && targetEl.closest("[data-wb-lock-exempt='true']"))
         ) {
           return;
         }
         event.preventDefault();
       } else if (
-        isEditableElement(target) ||
-        (target &&
-          typeof target.closest === "function" &&
-          target.closest(
+        isEditableElement(targetEl) ||
+        (targetEl &&
+          targetEl.closest(
             "button, a, [role='button'], [role='tab'], [data-wb-interactive='true']",
           ))
       ) {
@@ -415,12 +418,10 @@ export function useWhiteboardViewport({
   const handleDoubleClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       if (lockedRef.current) return;
-      const target = event.target as Element | null;
+      const targetEl = toElement(event.target);
       if (
-        isEditableElement(target) ||
-        (target &&
-          typeof target.closest === "function" &&
-          target.closest("button, a, [data-wb-interactive='true']"))
+        isEditableElement(targetEl) ||
+        (targetEl && targetEl.closest("button, a, [data-wb-interactive='true']"))
       ) {
         return;
       }

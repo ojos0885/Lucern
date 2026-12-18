@@ -196,7 +196,10 @@ export function WhiteboardCanvasControlsPill({
         prev
           ? clampFloatingPosition(
               prev,
-              { width: rect.width, height: rect.height },
+              {
+                width: rect.width > 0 ? rect.width : 320,
+                height: rect.height > 0 ? rect.height : 44,
+              },
               { width: window.innerWidth, height: window.innerHeight },
               viewportMargin,
             )
@@ -210,6 +213,7 @@ export function WhiteboardCanvasControlsPill({
   const handleDragPointerDown = useCallback(
     (event: React.PointerEvent<HTMLButtonElement>) => {
       if (!draggable || typeof window === "undefined") return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
       const el = pillRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -242,7 +246,10 @@ export function WhiteboardCanvasControlsPill({
           x: origin.origX + (event.clientX - origin.startX),
           y: origin.origY + (event.clientY - origin.startY),
         },
-        { width: rect?.width ?? 320, height: rect?.height ?? 44 },
+        {
+          width: rect && rect.width > 0 ? rect.width : 320,
+          height: rect && rect.height > 0 ? rect.height : 44,
+        },
         { width: window.innerWidth, height: window.innerHeight },
         viewportMargin,
       );

@@ -470,6 +470,18 @@ describe("v1.4.0 Boost #7A: Viewport Space+Drag, Lock, and Clamp", () => {
     expect(bad.x).toBeGreaterThanOrEqual(margin);
     expect(bad.y).toBe(720 - 48 - 16);
   });
+
+  it("releases Space-pan state on tab visibilitychange hidden", () => {
+    render(<ViewportHarness requireSpaceToPan />);
+    const container = screen.getByTestId("vp-container");
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(container.getAttribute("data-wb-space-pan")).toBe("true");
+
+    Object.defineProperty(document, "hidden", { value: true, configurable: true });
+    fireEvent(document, new Event("visibilitychange"));
+    expect(container.getAttribute("data-wb-space-pan")).toBe("false");
+    Object.defineProperty(document, "hidden", { value: false, configurable: true });
+  });
 });
 
 describe("v1.4.0 Boost #7A: Warm Paper Controls Pill, Answer Eye & Stationery Micro-components", () => {
@@ -781,6 +793,50 @@ describe("v1.4.0 Boost #7A: MotionKaraokeRenderer & prefers-reduced-motion", () 
     );
     expect(camDup.zoom).toBe(1.3);
   });
+
+  it("evaluates multi-segment kit interpolations without clobbering earlier segments and skips <defs> markers in positional stroke fallback", () => {
+    const multiSegs = [
+      { kit_id: "k1", param_name: "theta", from_value: 0, to_value: 100, start_ms: 0, end_ms: 1000, easing: "linear" as const },
+      { kit_id: "k1", param_name: "theta", from_value: 100, to_value: 200, start_ms: 1000, end_ms: 2000, easing: "linear" as const },
+    ];
+    expect(evaluateKitParamInterpolations(multiSegs, 500, false).k1.theta).toBe(50);
+    expect(evaluateKitParamInterpolations(multiSegs, 1500, false).k1.theta).toBe(150);
+    expect(evaluateKitParamInterpolations(multiSegs, 500, true).k1.theta).toBe(200);
+
+    // SVG with <defs><marker><path/></marker></defs> followed by visible <path>
+    const svgWithMarker =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">' +
+      '<defs><marker id="arr"><path d="M 0 0 L 6 3 L 0 6 Z" /></marker></defs>' +
+      '<path d="M 10 50 L 180 50" stroke="#a84b18" fill="none" />' +
+      "</svg>";
+    const { rerender } = render(
+      <MotionKaraokeRenderer
+        currentMs={500}
+        reducedMotion={false}
+        svgMarkup={svgWithMarker}
+        svgStrokeReveals={[
+          { element_id: "svg_marker_stroke_1", start_ms: 0, duration_ms: 1000, path_length_hint: 200, easing: "linear" },
+        ]}
+      />,
+    );
+    const svgHost = screen.getByTestId("wb-karaoke-svg-host");
+    const markerPath = svgHost.querySelector("defs marker path");
+    const visiblePath = svgHost.querySelector("svg > path");
+    expect(markerPath?.getAttribute("data-stroke-id")).toBeNull();
+    expect(visiblePath?.getAttribute("data-stroke-id")).toBe("svg_marker_stroke_1");
+    expect(Number(visiblePath?.getAttribute("stroke-dashoffset"))).toBeCloseTo(100, 1);
+
+    // Switching to empty reveals cleans up previously applied stroke attributes
+    rerender(
+      <MotionKaraokeRenderer
+        currentMs={500}
+        reducedMotion={false}
+        svgMarkup={svgWithMarker}
+        svgStrokeReveals={[]}
+      />,
+    );
+    expect(visiblePath?.getAttribute("data-stroke-id")).toBeNull();
+  });
 });
 
 describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4 Exporter", () => {
@@ -876,6 +932,55 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     expect(parsedDoc.documentElement.nodeName.toLowerCase()).toBe("svg");
     expect(parsedDoc.querySelector("parsererror")).toBeNull();
     expect(parsedDoc.querySelector("#arc_circle")).not.toBeNull();
+
+    // Preserves SVG text containing `one=1 and href=2`, <clipPath>, valid LaTeX `$f:\mathbb{R}\to\mathbb{R}$`,
+    // and exports kit_param_interpolations for live offline scrubbing
+    const mathAndTextDeck = makeSampleMotionDeck();
+    mathAndTextDeck.frames[0].blocks.push({
+      id: "b_latex_colon",
+      kind: "board_markdown",
+      markdown: "设 $f:\\mathbb{R}\\to\\mathbb{R}$ 且 $x:\\frac{1}{2}$ 并清除 D:\\secret.txt 与 C:\\Users",
+    });
+    mathAndTextDeck.frames[0].blocks[1] = {
+      id: "b_svg",
+      kind: "diagram_svg",
+      caption: "Text & ClipPath SVG",
+      downloadable: true,
+      svg:
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 120">' +
+        '<defs><linearGradient id="g1"><stop offset="0%" stop-color="#a84b18"/></linearGradient>' +
+        '<linearGradient id="g2" xlink:href="#g1"/>' +
+        '<clipPath id="cp1"><rect x="0" y="0" width="240" height="120"/></clipPath></defs>' +
+        '<rect x="10" y="10" width="100" height="60" fill="url(#g2)" clip-path="url(#cp1)"/>' +
+        '<text x="20" y="95">one=1 and href=2</text>' +
+        "</svg>",
+    };
+    const mathHtml = buildOfflineInteractiveHtml(mathAndTextDeck);
+    const mathJsonMatch = mathHtml.match(
+      /<script type="application\/json" id="lucern-offline-scene">([\s\S]*?)<\/script>/,
+    );
+    expect(mathJsonMatch).not.toBeNull();
+    const mathScene = JSON.parse(mathJsonMatch![1]) as {
+      frames: Array<{
+        blocks: Array<{ markdown?: string; svg?: string }>;
+        kit_param_interpolations: Array<{ param_name: string }>;
+      }>;
+    };
+    const mdStr = mathScene.frames[0].blocks[3].markdown ?? "";
+    expect(mdStr).toContain("$f:\\mathbb{R}\\to\\mathbb{R}$");
+    expect(mdStr).toContain("$x:\\frac{1}{2}$");
+    expect(mdStr).not.toContain("D:\\secret.txt");
+    expect(mdStr).not.toContain("C:\\Users");
+
+    const textSvg = mathScene.frames[0].blocks[1].svg ?? "";
+    expect(textSvg).toContain("one=1 and href=2");
+    expect(textSvg).toContain("<clipPath");
+    expect(textSvg).toContain('clip-path="url(#cp1)"');
+    const textDoc = new DOMParser().parseFromString(textSvg, "image/svg+xml");
+    expect(textDoc.querySelector("parsererror")).toBeNull();
+    expect(textDoc.querySelector("text")?.textContent).toBe("one=1 and href=2");
+    expect(mathScene.frames[0].kit_param_interpolations).toHaveLength(1);
+    expect(mathScene.frames[0].kit_param_interpolations[0].param_name).toBe("theta");
   });
 
   it("gracefully degrades exportLectureToMp4 without throwing when WebCodecs is unavailable", async () => {
@@ -1150,7 +1255,11 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     vi.unstubAllGlobals();
     vi.stubGlobal("OffscreenCanvas", MockOffscreenCanvas);
     const trackStop = vi.fn();
-    const fakeStream = { getTracks: () => [{ stop: trackStop }] } as unknown as MediaStream;
+    const requestFrame = vi.fn();
+    const fakeStream = {
+      getTracks: () => [{ stop: trackStop }],
+      getVideoTracks: () => [{ stop: trackStop, requestFrame }],
+    } as unknown as MediaStream;
     const origCreateElement = document.createElement.bind(document);
     vi.spyOn(document, "createElement").mockImplementation(((tagName: string) => {
       const el = origCreateElement(tagName);
@@ -1196,6 +1305,7 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     expect(tier2Res.filename.endsWith(".webm")).toBe(true);
     expect(tier2Res.bytes && tier2Res.bytes.byteLength).toBeGreaterThan(0);
     expect(trackStop).toHaveBeenCalledTimes(1);
+    expect(requestFrame).toHaveBeenCalled();
   });
 
   it("does not hang when Tier-2 MediaRecorder emits error without stop, and renders interpolated kit_lab params per localMs", async () => {
@@ -1233,7 +1343,11 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     // 1) Tier-2 MediaRecorder fires "error" WITHOUT firing "stop" -> must settle & fall back to Tier 3 HTML
     vi.stubGlobal("OffscreenCanvas", MockOffscreenCanvas);
     const trackStop = vi.fn();
-    const fakeStream = { getTracks: () => [{ stop: trackStop }] } as unknown as MediaStream;
+    const requestFrame = vi.fn();
+    const fakeStream = {
+      getTracks: () => [{ stop: trackStop }],
+      getVideoTracks: () => [{ stop: trackStop, requestFrame }],
+    } as unknown as MediaStream;
     const origCreateElement = document.createElement.bind(document);
     vi.spyOn(document, "createElement").mockImplementation(((tagName: string) => {
       const el = origCreateElement(tagName);
@@ -1303,7 +1417,9 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
       constructor(init: { output: (chunk: unknown, meta?: unknown) => void }) {
         this.outputCb = init.output;
       }
-      configure() {}
+      configure(_cfg?: VideoEncoderConfig) {
+        void _cfg;
+      }
       encode(frame: MockVideoFrame) {
         this.pending.push(frame.duration);
       }
@@ -1365,5 +1481,30 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     expect(paramLines.some((t) => t.includes("theta=70"))).toBe(true);
     expect(paramLines.some((t) => t.includes("theta=30"))).toBe(false);
     expect(paramLines.every((t) => t.includes("radius=5"))).toBe(true);
+
+    // 3) 60fps 1080p promotes Level 4.2 codec (`avc1.42E02A`) and exact word boundary localMs=100 picks WORD_B (not WORD_A)
+    let seenCodec60 = "";
+    class CodecCaptureEncoder extends MockVideoEncoder {
+      override configure(cfg?: VideoEncoderConfig) {
+        seenCodec60 = cfg?.codec ?? "";
+      }
+    }
+    vi.stubGlobal("VideoEncoder", CodecCaptureEncoder);
+    const boundaryDeck = makeSampleMotionDeck();
+    boundaryDeck.frames[0].duration_ms = 200;
+    boundaryDeck.frames[0].word_timings = [
+      { word: "WORD_A", start_ms: 0, end_ms: 100, formula_token_id: null },
+      { word: "WORD_B", start_ms: 100, end_ms: 200, formula_token_id: null },
+    ];
+    const mp460 = await exportLectureToMp4(boundaryDeck, { width: 1920, height: 1080, fps: 60 });
+    expect(mp460.ok).toBe(true);
+    expect(seenCodec60).toBe("avc1.42E02A");
+
+    fillTextCalls.length = 0;
+    const mp4Boundary = await exportLectureToMp4(boundaryDeck, { width: 1280, height: 720, fps: 10 });
+    expect(mp4Boundary.ok).toBe(true);
+    // At fps=10 over 200ms -> 2 frames: localMs=0 (WORD_A) and localMs=100 (exact boundary -> WORD_B)
+    const renderedWords = fillTextCalls.filter((t) => t === "WORD_A" || t === "WORD_B");
+    expect(renderedWords).toEqual(["WORD_A", "WORD_B"]);
   });
 });
