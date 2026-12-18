@@ -2501,6 +2501,7 @@ function WhiteboardLesson({
                   onPaperSurfaceChange={setPaperSurface}
                   locked={locked}
                   onToggleLocked={setLocked}
+                  positioning="inline"
                   draggable
                 />
               </div>

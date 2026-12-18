@@ -435,7 +435,10 @@ async def create_time_machine_snapshot(
                 detail="尚未生成本地学习数据库，请先开始学习后再创建快照。",
             )
         try:
-            rec = tm.create_snapshot(label=(payload.label if payload else "manual"))
+            rec = tm.create_snapshot(
+                trigger="manual",
+                note=(payload.label if payload else ""),
+            )
         except TimeMachineError as exc:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
         return {
@@ -466,7 +469,7 @@ async def restore_time_machine_snapshot(payload: TimeMachineRestoreRequest) -> d
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
         return {
             "ok": report.ok,
-            "file": report.snapshot_id,
+            "file": report.restored_from.snapshot_id,
             "problems": [],
             "report": report.to_dict(),
             "time_machine": tm.get_status(),

@@ -1875,6 +1875,7 @@ export function CustomLectureHostModal({
                     onPaperSurfaceChange={setCustomPaperSurface}
                     locked={customCanvasLocked}
                     onToggleLocked={setCustomCanvasLocked}
+                    positioning="inline"
                   />
                 </div>
               </div>

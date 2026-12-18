@@ -152,6 +152,8 @@ export interface WhiteboardCanvasControlsPillProps {
   onToggleLocked: (nextLocked: boolean) => void;
   /** Optional draggable repositioning clamped cleanly inside the viewport. */
   draggable?: boolean;
+  /** Default "fixed" pins to viewport bottom-right; "inline" sits inside a sticky canvas footer without overlapping sibling audio bars. */
+  positioning?: "fixed" | "inline";
   viewportMargin?: number;
   className?: string;
 }
@@ -167,6 +169,7 @@ export function WhiteboardCanvasControlsPill({
   locked,
   onToggleLocked,
   draggable = false,
+  positioning = "fixed",
   viewportMargin = 12,
   className = "",
 }: WhiteboardCanvasControlsPillProps) {
@@ -319,7 +322,11 @@ export function WhiteboardCanvasControlsPill({
       aria-label={tr("whiteboard.canvas.controlsToolbarAria")}
       style={positionStyle}
       className={`wb-canvas-controls-pill ${
-        floatingPos ? "z-30" : "fixed right-4 bottom-4 z-30"
+        floatingPos
+          ? "z-30"
+          : positioning === "inline"
+            ? "relative z-10"
+            : "fixed right-4 bottom-4 z-30"
       } ${className}`.trim()}
     >
       {draggable ? (

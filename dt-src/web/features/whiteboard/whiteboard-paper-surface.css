@@ -51,10 +51,24 @@
 
 /* 3) Dark Study Grid — eye-care deep slate-charcoal grid */
 .wb-paper-surface[data-paper-surface="dark-study-grid"] {
+  color-scheme: dark;
   --background: var(--dt-color-reader-night-paper);
   --card: color-mix(
     in srgb,
     var(--dt-color-reader-night-paper) 88%,
+    var(--dt-color-reader-night-ink)
+  );
+  --card-foreground: var(--dt-color-reader-night-ink);
+  --popover: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-paper) 86%,
+    var(--dt-color-reader-night-ink)
+  );
+  --popover-foreground: var(--dt-color-reader-night-ink);
+  --surface-solid: var(--card);
+  --surface-raised: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-paper) 80%,
     var(--dt-color-reader-night-ink)
   );
   --foreground: var(--dt-color-reader-night-ink);
@@ -78,17 +92,78 @@
     var(--dt-color-reader-night-ink) 10%,
     var(--dt-color-reader-night-paper)
   );
+  --secondary-foreground: var(--dt-color-reader-night-ink);
   --border: color-mix(
     in srgb,
     var(--dt-color-reader-night-ink) 18%,
     var(--dt-color-reader-night-paper)
   );
+  --input: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 24%,
+    var(--dt-color-reader-night-paper)
+  );
   --accent: color-mix(
     in srgb,
-    var(--primary) 22%,
+    var(--dt-subj-h-phys) 24%,
     var(--dt-color-reader-night-paper)
   );
   --accent-foreground: var(--dt-color-reader-night-ink);
+  --info-surface: color-mix(
+    in srgb,
+    var(--dt-state-familiar) 24%,
+    var(--dt-color-reader-night-paper)
+  );
+  --info-foreground: color-mix(
+    in srgb,
+    var(--dt-state-familiar) 22%,
+    var(--dt-color-reader-night-ink)
+  );
+  --success-surface: color-mix(
+    in srgb,
+    var(--dt-state-verified) 24%,
+    var(--dt-color-reader-night-paper)
+  );
+  --success-foreground: color-mix(
+    in srgb,
+    var(--dt-state-verified) 22%,
+    var(--dt-color-reader-night-ink)
+  );
+  --warning-surface: color-mix(
+    in srgb,
+    var(--dt-state-practicing) 26%,
+    var(--dt-color-reader-night-paper)
+  );
+  --warning-foreground: color-mix(
+    in srgb,
+    var(--dt-state-practicing) 22%,
+    var(--dt-color-reader-night-ink)
+  );
+  --dt-state-unseen-wash: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 12%,
+    var(--dt-color-reader-night-paper)
+  );
+  --dt-state-familiar-wash: color-mix(
+    in srgb,
+    var(--dt-state-familiar) 24%,
+    var(--dt-color-reader-night-paper)
+  );
+  --dt-state-practicing-wash: color-mix(
+    in srgb,
+    var(--dt-state-practicing) 26%,
+    var(--dt-color-reader-night-paper)
+  );
+  --dt-state-verified-wash: color-mix(
+    in srgb,
+    var(--dt-state-verified) 24%,
+    var(--dt-color-reader-night-paper)
+  );
+  --dt-state-decaying-wash: color-mix(
+    in srgb,
+    var(--dt-state-decaying) 26%,
+    var(--dt-color-reader-night-paper)
+  );
   --dt-bridge-ochre-wash: color-mix(
     in srgb,
     var(--dt-bridge-ochre) 28%,
@@ -110,10 +185,48 @@
   background-size: 24px 24px;
 }
 
+/* When the host app is in Light theme, lift dark-mode semantic inks inside
+ * dark-study-grid so formula symbol badges, traps, and bridges maintain AA+ contrast. */
+:root:not(.dark) .wb-paper-surface[data-paper-surface="dark-study-grid"] {
+  --primary: color-mix(
+    in srgb,
+    var(--dt-subj-h-phys) 56%,
+    var(--dt-color-reader-night-ink)
+  );
+  --primary-foreground: var(--dt-color-reader-night-paper);
+  --info: color-mix(
+    in srgb,
+    var(--dt-state-familiar) 44%,
+    var(--dt-color-reader-night-ink)
+  );
+  --success: color-mix(
+    in srgb,
+    var(--dt-state-verified) 46%,
+    var(--dt-color-reader-night-ink)
+  );
+  --warning: color-mix(
+    in srgb,
+    var(--dt-state-practicing) 50%,
+    var(--dt-color-reader-night-ink)
+  );
+  --destructive: color-mix(
+    in srgb,
+    var(--dt-state-decaying) 52%,
+    var(--dt-color-reader-night-ink)
+  );
+  --danger-text: color-mix(
+    in srgb,
+    var(--dt-state-decaying) 50%,
+    var(--dt-color-reader-night-ink)
+  );
+}
+
 /* Floating bottom-right frosted low-saturation micro-capsule */
 .wb-canvas-controls-pill {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  max-width: 100%;
   gap: var(--dt-space-xs);
   padding: var(--dt-space-xs) var(--dt-space-sm);
   border-radius: var(--dt-radius-full);
