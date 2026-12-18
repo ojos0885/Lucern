@@ -1,0 +1,373 @@
+{
+  "unit_id": "u_discrete.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_discrete.u04.t01.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t01",
+      "name_zh": "加法分类与乘法分步原理及无重复排列组合计数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u02.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "up_indep_vs_mut_excl",
+        "up_sampling_replace_mix",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t01.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t01",
+      "name_zh": "可重复组合（隔板法）求解不定方程非负整数解个数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "up_sampling_replace_mix",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": true,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t01.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t01",
+      "name_zh": "多重集全排列公式与二项式系数帕斯卡恒等式应用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "up_sampling_replace_mix",
+        "coefficient_dropped",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "telescope",
+          "n": 6,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t02.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t02",
+      "name_zh": "容斥原理多集合并集计数与整除约束计数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "sign_inversion",
+        "up_indep_vs_mut_excl",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_bayes_rect_v1",
+        "default_params": {
+          "preset": "spam_filter",
+          "prior": 30.0,
+          "tpr": 80.0,
+          "fpr": 15.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t02.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t02",
+      "name_zh": "广义鸽巢原理存在性下界 ⌈N/k⌉ 构造与最坏情形分析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "induction",
+          "n": 6,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t02.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t02",
+      "name_zh": "n 元素错排数 Dn 容斥推导与递推关系 Dn=(n-1)(Dn-1+Dn-2)",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "sign_inversion",
+        "formula_misapplied",
+        "hm_seq_n1_not_checked"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 5,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t03.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t03",
+      "name_zh": "常系数二阶线性齐次递推方程特征方程求单根通解与初值定系",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t01.s1", "u_discrete.u03.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "sign_inversion",
+        "hm_seq_n1_not_checked",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 6,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t03.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t03",
+      "name_zh": "线性齐次递推重特征根通解形式 (A + Bn)r^n 与初值校验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "formula_misapplied",
+        "hm_seq_n1_not_checked",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 7,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u04.t03.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u04",
+      "topic_id": "u_discrete.u04.t03",
+      "name_zh": "普通生成函数（母函数）表示组合约束与简单递推封闭解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u04.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-04"],
+      "misconception_codes": [
+        "formula_misapplied",
+        "sign_inversion",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "telescope",
+          "n": 8,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "unit_id": "j_bio.u03",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_bio.u03.t01.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t01",
+      "name_zh": "淀粉、蛋白质与脂肪的初始消化部位及最终吸收产物",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u01.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "hb_water_salt_func_mix",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "mode": "enzyme_curve",
+          "temp_c": 37,
+          "ph": 7.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t01.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t01",
+      "name_zh": "小肠皱襞与绒毛壁仅一层上皮细胞的结构功能适应观",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u03.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach",
+        "hb_water_salt_func_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "mode": "transport",
+          "conc": 65
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t01.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t01",
+      "name_zh": "唾液淀粉酶37℃水浴对照实验设计与胆汁乳化无酶辨析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u03.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "hb_blank_vs_mutual_control_err",
+        "hb_control_var_multi_change",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "mode": "enzyme_curve",
+          "temp_c": 37,
+          "ph": 7.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t02.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t02",
+      "name_zh": "动脉、静脉与毛细血管结构特点及血流方向判定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u03.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "converse_confusion",
+        "hb_concept_wording_causal_gap",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "tab": "water_salt",
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t02.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t02",
+      "name_zh": "心脏四腔（左心室最厚）、房室瓣单向防倒流与体/肺循环路径",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u03.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "converse_confusion",
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "tab": "water_salt",
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t02.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t02",
+      "name_zh": "肺动脉流静脉血、肺静脉流动脉血及静脉注射药物抵达患处路径追踪",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u03.t02.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "converse_confusion",
+        "hb_concept_wording_causal_gap",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "tab": "water_salt",
+          "perturb": "dehydrate"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t03.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t03",
+      "name_zh": "反射弧五个基本组成环节与简单（非条件）/复杂（条件）反射辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u01.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "converse_confusion",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "tab": "thyroid",
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t03.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t03",
+      "name_zh": "生长激素、甲状腺激素与胰岛素的功能及分泌异常对应病症",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u03.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "hb_water_salt_func_mix",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "tab": "glucose",
+          "perturb": "high_sugar"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u03.t03.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u03",
+      "topic_id": "j_bio.u03.t03",
+      "name_zh": "反射弧不同环节受损时“感觉”与“反应”有无的综合定位诊断",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u03.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-03"],
+      "misconception_codes": [
+        "converse_confusion",
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "tab": "thyroid",
+          "perturb": "no_pituitary"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}
