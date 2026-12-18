@@ -27,15 +27,16 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from deeptutor.api.routers.scholar_import import get_scholar_importer, router as scholar_router
+from deeptutor.api.routers.scholar_import import get_scholar_importer
+from deeptutor.api.routers.scholar_import import router as scholar_router
 from deeptutor.learning.atlas.curriculum_standards_radar import (
     build_curriculum_standards_radar,
     run_edugraph_health_check,
     run_full_curriculum_audit,
 )
 from deeptutor.learning.atlas.html_templates import TEMPLATE_BUILDERS, render_visualizer_template
-from deeptutor.learning.atlas.kc_templates import render_checkpoint_mcq
 from deeptutor.learning.atlas.kc_templates import j_bio as j_bio_templates
+from deeptutor.learning.atlas.kc_templates import render_checkpoint_mcq
 from deeptutor.learning.atlas.kc_templates import u_discrete as u_discrete_templates
 from deeptutor.learning.atlas.kit_v2.param_schemas import validate_params_strict
 from deeptutor.learning.atlas.validator import validate_misconception_metadata, validate_v2_atlas
@@ -315,10 +316,24 @@ def test_doc_layout_ast_adversarial_markdown_edge_cases() -> None:
     table_blk = next(b for b in ast.blocks if b.block_type == "table")
     assert table_blk.table_rows == (("Expr", "Meaning"), ("$|x|$", "absolute value"))
 
-    # Empty document roundtrips with page_count == 0 intact
+    # Empty documents (pages & content_blocks) roundtrip with page_count == 0 intact
     empty_ast = parse_pages_to_ast([])
     assert empty_ast.page_count == 0
     assert DocumentAst.from_dict(empty_ast.to_dict()).page_count == 0
+
+    empty_blocks_ast = parse_content_blocks_to_ast([])
+    assert empty_blocks_ast.page_count == 0
+    assert empty_blocks_ast.blocks == []
+    assert DocumentAst.from_dict(empty_blocks_ast.to_dict()).page_count == 0
+
+    blank_blocks_ast = parse_content_blocks_to_ast([{"type": "text", "text": "   ", "page_idx": 2}])
+    assert blank_blocks_ast.page_count == 0
+    assert blank_blocks_ast.blocks == []
+    assert DocumentAst.from_dict(blank_blocks_ast.to_dict()).page_count == 0
+
+    null_page_idx_ast = parse_content_blocks_to_ast([{"type": "text", "text": "Null page idx", "page_idx": None}])
+    assert null_page_idx_ast.page_count == 1
+    assert null_page_idx_ast.blocks[0].page_no == 1
 
 
 # ---------------------------------------------------------------------------

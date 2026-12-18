@@ -822,7 +822,7 @@ class DocLayoutAstParser:
         all_blocks: list[LayoutBlock] = []
         sec_counter = 0
         blk_counter = 0
-        max_page = 1
+        max_page = 0
 
         def _ensure_front_section(page_no: int) -> DocumentSection:
             if sections:
@@ -844,7 +844,7 @@ class DocLayoutAstParser:
             page_no = (
                 max(1, int(item["page_no"]))
                 if item.get("page_no") is not None
-                else max(1, int(item.get("page_idx", 0)) + 1)
+                else max(1, (int(item["page_idx"]) if item.get("page_idx") is not None else 0) + 1)
             )
             max_page = max(max_page, page_no)
             text = str(item.get("text") or item.get("content") or item.get("table_body") or "").strip()
@@ -988,7 +988,7 @@ class DocLayoutAstParser:
             toc_tree=toc_roots,
             sections=sections,
             blocks=all_blocks,
-            page_count=max_page,
+            page_count=max_page if all_blocks else 0,
             subject_id=subject_id,
             material_id=material_id,
             metadata=dict(metadata or {}),
