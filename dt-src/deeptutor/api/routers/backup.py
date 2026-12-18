@@ -59,6 +59,37 @@ class RestoreRequest(BaseModel):
     apply: bool = False
 
 
+class TimeMachineSnapshotRequest(BaseModel):
+    label: str = "manual"
+
+
+class TimeMachineRestoreRequest(BaseModel):
+    snapshot_id: str
+    dry_run: bool = False
+
+
+def _resolve_primary_learning_db(home: Path) -> Path:
+    user_dir = home / "data" / "user"
+    for candidate in (
+        user_dir / "question_notebook.sqlite3",
+        user_dir / "question_notebook.db",
+        user_dir / "chat_history.db",
+        home / "data" / "chat_history.db",
+    ):
+        if candidate.is_file():
+            return candidate
+    return user_dir / "question_notebook.sqlite3"
+
+
+def _time_machine(home: Path):
+    from deeptutor.services.backup.rolling_time_machine import RollingTimeMachine
+
+    return RollingTimeMachine(
+        db_path=_resolve_primary_learning_db(home),
+        vault_dir=_backups_dir(home) / "time_machine",
+    )
+
+
 def _home() -> Path:
     return get_runtime_home()
 
@@ -259,11 +290,17 @@ async def list_backups() -> dict[str, Any]:
         directory = _backups_dir(home)
         rows = _recent_backups(directory)
         finished = next((row["file"] for row in rows if row["state"] == "ready"), None)
+        tm_status: dict[str, Any] | None = None
+        try:
+            tm_status = _time_machine(home).get_status()
+        except Exception:  # noqa: BLE001
+            tm_status = None
         return {
             "backups": rows,
             "directory": str(directory),
             # What "verify / drill" will actually read when no file is named.
             "verify_target": finished,
+            **({"time_machine": tm_status} if tm_status is not None else {}),
         }
 
     return await asyncio.to_thread(work)
@@ -377,6 +414,65 @@ async def restore_backup(payload: RestoreRequest) -> dict[str, Any]:
             "verification": verification,
             "lines": lines[-8:],
             **({} if process.returncode == 0 else {"detail": _error_detail(process)}),
+        }
+
+    return await asyncio.to_thread(work)
+
+
+@router.post("/time-machine/snapshot")
+async def create_time_machine_snapshot(
+    payload: TimeMachineSnapshotRequest | None = None,
+) -> dict[str, Any]:
+    """Capture an online SQLite rolling snapshot (retaining latest 7)."""
+
+    def work() -> dict[str, Any]:
+        from deeptutor.services.backup.rolling_time_machine import TimeMachineError
+
+        tm = _time_machine(_home())
+        if not tm.db_path.is_file():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="尚未生成本地学习数据库，请先开始学习后再创建快照。",
+            )
+        try:
+            rec = tm.create_snapshot(
+                trigger="manual",
+                note=(payload.label if payload else ""),
+            )
+        except TimeMachineError as exc:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+        return {
+            "ok": True,
+            "snapshot": rec.to_dict(),
+            "time_machine": tm.get_status(),
+        }
+
+    return await asyncio.to_thread(work)
+
+
+@router.post("/time-machine/restore")
+async def restore_time_machine_snapshot(payload: TimeMachineRestoreRequest) -> dict[str, Any]:
+    """Safely restore a rolling SQLite snapshot (always takes a pre-restore emergency snapshot first)."""
+
+    def work() -> dict[str, Any]:
+        from deeptutor.services.backup.rolling_time_machine import (
+            SnapshotNotFoundError,
+            TimeMachineError,
+        )
+
+        tm = _time_machine(_home())
+        try:
+            report = tm.restore_snapshot(payload.snapshot_id, dry_run=payload.dry_run)
+        except SnapshotNotFoundError as exc:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        except TimeMachineError as exc:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+        return {
+            "ok": report.ok,
+            "file": report.restored_from.snapshot_id,
+            "problems": [],
+            "report": report.to_dict(),
+            "time_machine": tm.get_status(),
         }
 
     return await asyncio.to_thread(work)

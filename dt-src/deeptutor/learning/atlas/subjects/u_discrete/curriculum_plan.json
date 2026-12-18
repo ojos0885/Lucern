@@ -1,0 +1,544 @@
+{
+  "schema_version": "curriculum_plan_v1",
+  "subject_id": "u_discrete",
+  "discipline_family": "math",
+  "grade_band": "university",
+  "name_zh": "大学离散数学",
+  "name_en": "University Discrete Mathematics",
+  "symbol_preset": "univ_discrete",
+  "default_verifier_plugin": "math_school",
+  "official_standard_ref": {
+    "document": "高等学校计算机类专业教学质量国家标准（离散数学核心课程要求）",
+    "issuing_authority": "教育部高等学校计算机类专业教学指导委员会",
+    "year": 2020,
+    "band": "大学本科（计算机与数学基础）"
+  },
+  "edition_aliases": [
+    "屈婉玲《离散数学》(第2/3版)",
+    "Kenneth H. Rosen Discrete Mathematics and Its Applications (8th Ed.)",
+    "左孝凌《离散数学》"
+  ],
+  "curriculum_spine_zh": "命题与谓词逻辑形式化推理 → 集合幂集与二元关系（等价划分与偏序哈斯图） → 图论握手定理、欧拉/哈密顿通路、平面图与生成树/霍夫曼树 → 排列组合、容斥错排、鸽巢原理与线性常系数递推方程",
+  "semesters": [
+    {
+      "semester_id": "sem_1",
+      "order": 1,
+      "name_zh": "离散数学核心学期（逻辑、集合关系、图论与组合）"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "u_discrete.u01",
+      "module_id": "u_discrete.u01",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 1,
+      "name_zh": "命题逻辑与谓词逻辑",
+      "standard_items": [
+        "MOE-UDISCRETE-2020-01"
+      ],
+      "core_literacy_goals_zh": [
+        "熟练掌握命题联结词真值表（尤其是蕴含 p → q 的“前假恒真”规则）与德摩根律、蕴含等值式演算。",
+        "能求命题公式的主析取/主合取范式，并正确处理一阶谓词逻辑量词否定规则与自然推理。"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "u_discrete.u02",
+        "u_discrete.u03",
+        "u_discrete.u04"
+      ],
+      "core_problem_models_zh": [
+        "① 蕴含联结词 $p \\to q \\equiv \\neg p \\lor q$ 与逆命题、否命题、逆否命题等价性辨析。",
+        "② 由真值表或等值演算求主析取范式（极小项下标）与主合取范式（极大项补集下标）。",
+        "③ 量词否定分配律 $\\neg(\\forall x\\, P(x)) \\equiv \\exists x\\, \\neg P(x)$ 与自然语言形式化翻译。"
+      ],
+      "misconception_alerts": [
+        "converse_confusion",
+        "sign_inversion",
+        "domain_boundary_omitted"
+      ],
+      "mandatory_experiments": [
+        "构建三变量布尔公式真值表并自动输出主析取范式与主合取范式。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_discrete.u01.t01.s1",
+          "u_discrete.u01.t01.s2",
+          "u_discrete.u01.t02.s1",
+          "u_discrete.u01.t02.s2",
+          "u_discrete.u01.t03.s1",
+          "u_discrete.u01.t03.s2"
+        ],
+        "B": [
+          "u_discrete.u01.t01.s3",
+          "u_discrete.u01.t02.s3"
+        ],
+        "C": [
+          "u_discrete.u01.t03.s3"
+        ]
+      },
+      "recommended_hours": 3.0,
+      "lesson_splits": [
+        {
+          "topic_id": "u_discrete.u01.t01",
+          "title_zh": "命题联结词、蕴含真值表与等值演算（德摩根律）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u01.t02",
+          "title_zh": "主析取范式、主合取范式与完备联结词集",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u01.t03",
+          "title_zh": "一阶谓词量词否定、辖域变换与自然推理系统",
+          "est_minutes": 26,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_discrete.u01.t01",
+          "unit_id": "u_discrete.u01",
+          "title_zh": "命题联结词、蕴含真值表与等值演算（德摩根律）",
+          "textbook_section": "屈婉玲 §1.1-2.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u01.t01.s1",
+            "u_discrete.u01.t01.s2",
+            "u_discrete.u01.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u01.t02",
+          "unit_id": "u_discrete.u01",
+          "title_zh": "主析取范式、主合取范式与完备联结词集",
+          "textbook_section": "屈婉玲 §2.2-2.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u01.t02.s1",
+            "u_discrete.u01.t02.s2",
+            "u_discrete.u01.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u01.t03",
+          "unit_id": "u_discrete.u01",
+          "title_zh": "一阶谓词量词否定、辖域变换与自然推理系统",
+          "textbook_section": "屈婉玲 §4.1-5.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u01.t03.s1",
+            "u_discrete.u01.t03.s2",
+            "u_discrete.u01.t03.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_discrete.u02",
+      "module_id": "u_discrete.u02",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 2,
+      "name_zh": "集合、二元关系与偏序函数",
+      "standard_items": [
+        "MOE-UDISCRETE-2020-02"
+      ],
+      "core_literacy_goals_zh": [
+        "精确计算有限集幂集基数、笛卡尔积及二元关系总数，掌握空集与元素归属的严格边界。",
+        "判定二元关系的自反、反自反、对称、反对称与传递性，区分等价关系（商集划分）与偏序关系（哈斯图、极值元）以及单射/满射/双射。"
+      ],
+      "prereq_units": [
+        "u_discrete.u01"
+      ],
+      "successor_units": [
+        "u_discrete.u03",
+        "u_discrete.u04"
+      ],
+      "core_problem_models_zh": [
+        "① $|A|=n \\implies |\\mathcal{P}(A)|=2^n$，且 $A$ 上二元关系总数为 $2^{n^2}$。",
+        "② 关系矩阵与有向图判别五性质及 Warshall 传递闭包构造。",
+        "③ 等价类与集合划分的一一对应；偏序集哈斯图读出极大/极小/最大/最小元与上下确界。"
+      ],
+      "misconception_alerts": [
+        "hm_empty_set_omitted",
+        "converse_confusion",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "mandatory_experiments": [
+        "用布尔矩阵乘法与 Warshall 算法构造给定有向图的传递闭包并画出偏序哈斯图。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_discrete.u02.t01.s1",
+          "u_discrete.u02.t01.s2",
+          "u_discrete.u02.t02.s1",
+          "u_discrete.u02.t02.s2",
+          "u_discrete.u02.t03.s1",
+          "u_discrete.u02.t03.s2"
+        ],
+        "B": [
+          "u_discrete.u02.t01.s3",
+          "u_discrete.u02.t02.s3"
+        ],
+        "C": [
+          "u_discrete.u02.t03.s3"
+        ]
+      },
+      "recommended_hours": 3.2,
+      "lesson_splits": [
+        {
+          "topic_id": "u_discrete.u02.t01",
+          "title_zh": "集合运算、幂集基数与笛卡尔积二元关系计数",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u02.t02",
+          "title_zh": "二元关系性质判定、关系闭包与等价关系商集划分",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u02.t03",
+          "title_zh": "偏序关系、哈斯图特征元与单射/满射/双射函数",
+          "est_minutes": 26,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_discrete.u02.t01",
+          "unit_id": "u_discrete.u02",
+          "title_zh": "集合运算、幂集基数与笛卡尔积二元关系计数",
+          "textbook_section": "屈婉玲 §6.1-7.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u02.t01.s1",
+            "u_discrete.u02.t01.s2",
+            "u_discrete.u02.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u02.t02",
+          "unit_id": "u_discrete.u02",
+          "title_zh": "二元关系性质判定、关系闭包与等价关系商集划分",
+          "textbook_section": "屈婉玲 §7.3-7.5",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u02.t02.s1",
+            "u_discrete.u02.t02.s2",
+            "u_discrete.u02.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u02.t03",
+          "unit_id": "u_discrete.u02",
+          "title_zh": "偏序关系、哈斯图特征元与单射/满射/双射函数",
+          "textbook_section": "屈婉玲 §7.6-8.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u02.t03.s1",
+            "u_discrete.u02.t03.s2",
+            "u_discrete.u02.t03.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_discrete.u03",
+      "module_id": "u_discrete.u03",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 3,
+      "name_zh": "图论基础与树结构",
+      "standard_items": [
+        "MOE-UDISCRETE-2020-03"
+      ],
+      "core_literacy_goals_zh": [
+        "运用握手定理与度数序列判别图的存在性与奇度顶点偶数性质，判定欧拉回路与哈密顿图。",
+        "应用平面图欧拉公式 $n-m+r=2$、树的等价刻画（$m=n-1$）及霍夫曼最优前缀编码树构造。"
+      ],
+      "prereq_units": [
+        "u_discrete.u02"
+      ],
+      "successor_units": [
+        "u_discrete.u04"
+      ],
+      "core_problem_models_zh": [
+        "① 握手定理 $\\sum_{v\\in V}\\deg(v)=2|E|$ 与奇度顶点数必为偶数。",
+        "② 连通无向图含欧拉回路当且仅当所有顶点度数为偶数；含欧拉通路当且仅当奇度顶点数为 0 或 2。",
+        "③ 连通平面图欧拉公式 $V - E + F = 2$ 及非平面图判据（$K_5, K_{3,3}$）。",
+        "④ 树与森林边数公式（$E = V - k$）、$m$ 叉正则树叶结点计数与霍夫曼树带权路径长度 WPL。"
+      ],
+      "misconception_alerts": [
+        "coefficient_dropped",
+        "formula_misapplied",
+        "converse_confusion",
+        "domain_boundary_omitted"
+      ],
+      "mandatory_experiments": [
+        "基于给定权值序列构造霍夫曼树并计算最小带权路径长度 WPL 与无前缀编码。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_discrete.u03.t01.s1",
+          "u_discrete.u03.t01.s2",
+          "u_discrete.u03.t02.s1",
+          "u_discrete.u03.t02.s2",
+          "u_discrete.u03.t03.s1",
+          "u_discrete.u03.t03.s2"
+        ],
+        "B": [
+          "u_discrete.u03.t01.s3",
+          "u_discrete.u03.t02.s3"
+        ],
+        "C": [
+          "u_discrete.u03.t03.s3"
+        ]
+      },
+      "recommended_hours": 3.4,
+      "lesson_splits": [
+        {
+          "topic_id": "u_discrete.u03.t01",
+          "title_zh": "图的基本概念、握手定理与连通性/同构不变量",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u03.t02",
+          "title_zh": "欧拉图、哈密顿图与平面图欧拉公式",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u03.t03",
+          "title_zh": "无向树等价性质、最小生成树与霍夫曼最优二叉树",
+          "est_minutes": 26,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_discrete.u03.t01",
+          "unit_id": "u_discrete.u03",
+          "title_zh": "图的基本概念、握手定理与连通性/同构不变量",
+          "textbook_section": "屈婉玲 §14.1-14.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u03.t01.s1",
+            "u_discrete.u03.t01.s2",
+            "u_discrete.u03.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u03.t02",
+          "unit_id": "u_discrete.u03",
+          "title_zh": "欧拉图、哈密顿图与平面图欧拉公式",
+          "textbook_section": "屈婉玲 §15.1-17.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u03.t02.s1",
+            "u_discrete.u03.t02.s2",
+            "u_discrete.u03.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u03.t03",
+          "unit_id": "u_discrete.u03",
+          "title_zh": "无向树等价性质、最小生成树与霍夫曼最优二叉树",
+          "textbook_section": "屈婉玲 §16.1-16.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u03.t03.s1",
+            "u_discrete.u03.t03.s2",
+            "u_discrete.u03.t03.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_discrete.u04",
+      "module_id": "u_discrete.u04",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 4,
+      "name_zh": "组合计数与递推关系",
+      "standard_items": [
+        "MOE-UDISCRETE-2020-04"
+      ],
+      "core_literacy_goals_zh": [
+        "灵活运用加法/乘法原理、可重复组合（隔板法）、容斥原理与错排公式解决离散计数问题。",
+        "掌握广义鸽巢原理存在性构造，并能用特征方程法求解二阶常系数线性齐次递推方程。"
+      ],
+      "prereq_units": [
+        "u_discrete.u02",
+        "u_discrete.u03"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① 不定方程非负整数解计数 $x_1+\\dots+x_k=n \\implies \\binom{n+k-1}{k-1}$。",
+        "② 容斥原理交并交替加减符号与 $n$ 元素错排数 $D_n$。",
+        "③ 广义鸽巢原理：将 $N$ 个物体放入 $k$ 个抽屉，至少有一个抽屉含 $\\lceil N/k \\rceil$ 个物体。",
+        "④ 二阶常系数线性齐次递推 $a_n = c_1 a_{n-1} + c_2 a_{n-2}$ 特征根通解（单根与重根）。"
+      ],
+      "misconception_alerts": [
+        "up_indep_vs_mut_excl",
+        "up_sampling_replace_mix",
+        "sign_inversion",
+        "hm_seq_n1_not_checked"
+      ],
+      "mandatory_experiments": [
+        "对比容斥计数与递推特征根通解在不同边界初值下的精确一致性。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_discrete.u04.t01.s1",
+          "u_discrete.u04.t01.s2",
+          "u_discrete.u04.t02.s1",
+          "u_discrete.u04.t02.s2",
+          "u_discrete.u04.t03.s1",
+          "u_discrete.u04.t03.s2"
+        ],
+        "B": [
+          "u_discrete.u04.t01.s3",
+          "u_discrete.u04.t02.s3"
+        ],
+        "C": [
+          "u_discrete.u04.t03.s3"
+        ]
+      },
+      "recommended_hours": 3.2,
+      "lesson_splits": [
+        {
+          "topic_id": "u_discrete.u04.t01",
+          "title_zh": "加乘原理、排列组合与可重复组合（隔板法）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u04.t02",
+          "title_zh": "容斥原理、错排计数与广义鸽巢原理",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_discrete.u04.t03",
+          "title_zh": "常系数线性齐次递推特征方程与母函数初步",
+          "est_minutes": 26,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_discrete.u04.t01",
+          "unit_id": "u_discrete.u04",
+          "title_zh": "加乘原理、排列组合与可重复组合（隔板法）",
+          "textbook_section": "屈婉玲 §11.1-11.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u04.t01.s1",
+            "u_discrete.u04.t01.s2",
+            "u_discrete.u04.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u04.t02",
+          "unit_id": "u_discrete.u04",
+          "title_zh": "容斥原理、错排计数与广义鸽巢原理",
+          "textbook_section": "屈婉玲 §11.4-12.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u04.t02.s1",
+            "u_discrete.u04.t02.s2",
+            "u_discrete.u04.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_discrete.u04.t03",
+          "unit_id": "u_discrete.u04",
+          "title_zh": "常系数线性齐次递推特征方程与母函数初步",
+          "textbook_section": "屈婉玲 §12.2-13.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": ["UG", "ENG"],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_discrete.u04.t03.s1",
+            "u_discrete.u04.t03.s2",
+            "u_discrete.u04.t03.s3"
+          ]
+        }
+      ]
+    }
+  ]
+}

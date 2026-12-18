@@ -4468,6 +4468,106 @@
         "title": "AutoMaskBoxesRequest",
         "type": "object"
       },
+      "BacklogEvaluateRequest": {
+        "properties": {
+          "daily_cap": {
+            "default": 15,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Daily Cap",
+            "type": "integer"
+          },
+          "days_since_last_review": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since Last Review"
+          },
+          "overdue_count": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Overdue Count",
+            "type": "integer"
+          },
+          "spread_days": {
+            "default": 5,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Spread Days",
+            "type": "integer"
+          }
+        },
+        "title": "BacklogEvaluateRequest",
+        "type": "object"
+      },
+      "BacklogRecoveryPlanRequest": {
+        "properties": {
+          "cards": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 5000,
+            "title": "Cards",
+            "type": "array"
+          },
+          "daily_cap": {
+            "default": 15,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Daily Cap",
+            "type": "integer"
+          },
+          "days_since_last_review": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since Last Review"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now"
+          },
+          "spread_days": {
+            "default": 5,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Spread Days",
+            "type": "integer"
+          },
+          "timezone_name": {
+            "default": "UTC",
+            "maxLength": 64,
+            "title": "Timezone Name",
+            "type": "string"
+          }
+        },
+        "title": "BacklogRecoveryPlanRequest",
+        "type": "object"
+      },
       "BacklogSmoothRequest": {
         "properties": {
           "all_workspaces": {
@@ -5228,10 +5328,78 @@
         "title": "BoardMarkdownBlock",
         "type": "object"
       },
+      "BoardRubricReport": {
+        "additionalProperties": false,
+        "description": "Structured OpenMAIC 5-dimension whiteboard quality evaluation report.",
+        "properties": {
+          "actionable_suggestions_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actionable Suggestions Zh",
+            "type": "array"
+          },
+          "conflict_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Conflict Count",
+            "type": "integer"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/RubricDimensionScore"
+            },
+            "maxItems": 5,
+            "minItems": 5,
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "frame_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Frame Count",
+            "type": "integer"
+          },
+          "grade_zh": {
+            "title": "Grade Zh",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "total_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Total Score",
+            "type": "number"
+          },
+          "vlm_critic_notes_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Vlm Critic Notes Zh",
+            "type": "array"
+          },
+          "vlm_critic_used": {
+            "default": false,
+            "title": "Vlm Critic Used",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "total_score",
+          "grade_zh",
+          "passed",
+          "dimensions"
+        ],
+        "title": "BoardRubricReport",
+        "type": "object"
+      },
       "Body_admin_import_users_api_auth_users_import_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -5249,7 +5417,7 @@
             "type": "integer"
           },
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5282,7 +5450,7 @@
           "files": {
             "default": [],
             "items": {
-              "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Files",
@@ -5340,7 +5508,7 @@
       "Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5367,7 +5535,7 @@
             "type": "string"
           },
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5390,7 +5558,7 @@
       "Body_ingest_book_api_books_ingest_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5437,8 +5605,8 @@
       "Body_library_add": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
             "description": "Raw file bytes",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5463,7 +5631,7 @@
       "Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -5477,7 +5645,7 @@
       "Body_preview_office_upload_api_file_preview_pdf_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -5512,7 +5680,7 @@
       "Body_speech_to_text_api_voice_stt_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5542,7 +5710,7 @@
       "Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5576,7 +5744,7 @@
       "Body_upload_avatar_api_auth_profile_avatar_put": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -5595,7 +5763,7 @@
           },
           "files": {
             "items": {
-              "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Files",
@@ -5642,7 +5810,7 @@
           "file": {
             "anyOf": [
               {
-                "contentMediaType": "application/octet-stream",
+                "format": "binary",
                 "type": "string"
               },
               {
@@ -5655,7 +5823,7 @@
             "anyOf": [
               {
                 "items": {
-                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
                   "type": "string"
                 },
                 "type": "array"
@@ -5666,7 +5834,7 @@
             ],
             "title": "Files"
           },
-          "material_kind": {
+          "material_kind_form": {
             "anyOf": [
               {
                 "enum": [
@@ -5681,7 +5849,7 @@
                 "type": "null"
               }
             ],
-            "title": "Material Kind"
+            "title": "Material Kind Form"
           }
         },
         "title": "Body_upload_material_api_reading_materials_post",
@@ -5690,7 +5858,7 @@
       "Body_upload_reading_audio_chunk": {
         "properties": {
           "audio_chunk": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "Audio Chunk",
             "type": "string"
           },
@@ -5753,7 +5921,7 @@
       "Body_upload_sync_blob_api_sync_blobs_post": {
         "properties": {
           "file": {
-            "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -9316,6 +9484,61 @@
         "title": "CalcWeaknessRadarResponse",
         "type": "object"
       },
+      "CameraKeyframe": {
+        "additionalProperties": false,
+        "description": "Smooth 2D camera push/pull keyframe anchored to an optional board block.",
+        "properties": {
+          "at_ms": {
+            "minimum": 0.0,
+            "title": "At Ms",
+            "type": "integer"
+          },
+          "easing": {
+            "default": "ease_in_out",
+            "enum": [
+              "linear",
+              "ease_in_out",
+              "ease_out",
+              "spring"
+            ],
+            "title": "Easing",
+            "type": "string"
+          },
+          "focus_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Block Id"
+          },
+          "tx": {
+            "default": 0.0,
+            "title": "Tx",
+            "type": "number"
+          },
+          "ty": {
+            "default": 0.0,
+            "title": "Ty",
+            "type": "number"
+          },
+          "zoom": {
+            "default": 1.0,
+            "maximum": 2.5,
+            "minimum": 0.5,
+            "title": "Zoom",
+            "type": "number"
+          }
+        },
+        "required": [
+          "at_ms"
+        ],
+        "title": "CameraKeyframe",
+        "type": "object"
+      },
       "CancelIndexingRunResponse": {
         "additionalProperties": true,
         "properties": {
@@ -12375,6 +12598,56 @@
           "goal"
         ],
         "title": "ConfirmTopicRequest",
+        "type": "object"
+      },
+      "ConflictResolutionSummary": {
+        "additionalProperties": false,
+        "description": "Summary of 2D geometric conflict scan and automatic deconfliction.",
+        "properties": {
+          "auto_rearranged": {
+            "default": false,
+            "title": "Auto Rearranged",
+            "type": "boolean"
+          },
+          "canvas_height": {
+            "default": 563.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Canvas Height",
+            "type": "number"
+          },
+          "canvas_width": {
+            "default": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Canvas Width",
+            "type": "number"
+          },
+          "initial_conflict_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Initial Conflict Count",
+            "type": "integer"
+          },
+          "messages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "resolved_conflict_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Resolved Conflict Count",
+            "type": "integer"
+          },
+          "svg_conflict_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Svg Conflict Count",
+            "type": "integer"
+          }
+        },
+        "title": "ConflictResolutionSummary",
         "type": "object"
       },
       "ConnectFolderRequest": {
@@ -16765,7 +17038,7 @@
           },
           "frames": {
             "items": {
-              "$ref": "#/components/schemas/WhiteboardLessonFrame"
+              "$ref": "#/components/schemas/WhiteboardLessonFrame-Output"
             },
             "title": "Frames",
             "type": "array"
@@ -16798,7 +17071,7 @@
                 "$ref": "#/components/schemas/DiagramSvgBlock"
               },
               {
-                "$ref": "#/components/schemas/MicroChartBlock"
+                "$ref": "#/components/schemas/MicroChartBlock-Output"
               },
               {
                 "type": "null"
@@ -24438,6 +24711,62 @@
         "title": "ExportMaterialConceptMapResponse",
         "type": "object"
       },
+      "ExportOfflineHtmlRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "deck": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MotionSceneDeck-Input"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteboardLessonDeck-Input"
+              }
+            ],
+            "title": "Deck"
+          },
+          "include_answer_mask": {
+            "default": true,
+            "title": "Include Answer Mask",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "paper_theme": {
+            "default": "warm-parchment",
+            "enum": [
+              "warm-parchment",
+              "warm-grid",
+              "dark-study-grid"
+            ],
+            "title": "Paper Theme",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "deck"
+        ],
+        "title": "ExportOfflineHtmlRequest",
+        "type": "object"
+      },
       "ExportPracticeCardsEndpointResponse": {
         "additionalProperties": true,
         "properties": {
@@ -27238,7 +27567,146 @@
         "title": "FsrsOperationResponse",
         "type": "object"
       },
-      "FunctionMicroElementSpec": {
+      "FunctionAnnotationItem-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "text"
+        ],
+        "title": "FunctionAnnotationItem",
+        "type": "object"
+      },
+      "FunctionCurveItem-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "tone": {
+            "default": "focal",
+            "enum": [
+              "focal",
+              "info",
+              "ok",
+              "risk"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "FunctionCurveItem",
+        "type": "object"
+      },
+      "FunctionMicroElementSpec-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/FunctionAnnotationItem-Input"
+            },
+            "title": "Annotations",
+            "type": "array"
+          },
+          "curves": {
+            "items": {
+              "$ref": "#/components/schemas/FunctionCurveItem-Input"
+            },
+            "title": "Curves",
+            "type": "array"
+          },
+          "kind": {
+            "const": "function_micro_element",
+            "default": "function_micro_element",
+            "title": "Kind",
+            "type": "string"
+          },
+          "process_steps": {
+            "items": {
+              "$ref": "#/components/schemas/FunctionProcessStepItem"
+            },
+            "title": "Process Steps",
+            "type": "array"
+          },
+          "shaded_area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FunctionShadedArea-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_zh": {
+            "title": "Title Zh",
+            "type": "string"
+          },
+          "x_label": {
+            "default": "",
+            "title": "X Label",
+            "type": "string"
+          },
+          "x_range": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X Range",
+            "type": "array"
+          },
+          "y_label": {
+            "default": "",
+            "title": "Y Label",
+            "type": "string"
+          },
+          "y_range": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y Range",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title_zh"
+        ],
+        "title": "FunctionMicroElementSpec",
+        "type": "object"
+      },
+      "FunctionMicroElementSpec-Output": {
         "additionalProperties": false,
         "properties": {
           "annotations": {
@@ -27330,6 +27798,35 @@
           "description"
         ],
         "title": "FunctionProcessStepItem",
+        "type": "object"
+      },
+      "FunctionShadedArea-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "curve_id": {
+            "title": "Curve Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "curve_id",
+          "x0",
+          "x1"
+        ],
+        "title": "FunctionShadedArea",
         "type": "object"
       },
       "GatewayChange": {
@@ -45063,6 +45560,71 @@
         "title": "KitLabBlock",
         "type": "object"
       },
+      "KitParamInterpolation": {
+        "additionalProperties": false,
+        "description": "Continuous numeric parameter interpolation for SandboxedKitFrame scenes.",
+        "properties": {
+          "block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Id"
+          },
+          "easing": {
+            "default": "ease_in_out",
+            "enum": [
+              "linear",
+              "ease_in_out",
+              "ease_out"
+            ],
+            "title": "Easing",
+            "type": "string"
+          },
+          "end_ms": {
+            "minimum": 0.0,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "from_value": {
+            "title": "From Value",
+            "type": "number"
+          },
+          "kit_id": {
+            "minLength": 1,
+            "title": "Kit Id",
+            "type": "string"
+          },
+          "param_name": {
+            "minLength": 1,
+            "title": "Param Name",
+            "type": "string"
+          },
+          "start_ms": {
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "to_value": {
+            "title": "To Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kit_id",
+          "param_name",
+          "from_value",
+          "to_value",
+          "start_ms",
+          "end_ms"
+        ],
+        "title": "KitParamInterpolation",
+        "type": "object"
+      },
       "KnowledgeBaseInfo": {
         "properties": {
           "assigned": {
@@ -46790,6 +47352,55 @@
           "href"
         ],
         "title": "LaunchPrereqDetourResponse",
+        "type": "object"
+      },
+      "LayoutElementBox": {
+        "additionalProperties": false,
+        "description": "Deterministic 2D bounding box for a board block on the canonical canvas.",
+        "properties": {
+          "block_id": {
+            "minLength": 1,
+            "title": "Block Id",
+            "type": "string"
+          },
+          "height": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height",
+            "type": "number"
+          },
+          "kind": {
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "left": {
+            "title": "Left",
+            "type": "number"
+          },
+          "top": {
+            "title": "Top",
+            "type": "number"
+          },
+          "width": {
+            "exclusiveMinimum": 0.0,
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "block_id",
+          "kind",
+          "left",
+          "top",
+          "width",
+          "height"
+        ],
+        "title": "LayoutElementBox",
         "type": "object"
       },
       "LearnerIntakeRequest": {
@@ -56557,7 +57168,7 @@
         "title": "MediaUsage",
         "type": "object"
       },
-      "MicroChartBlock": {
+      "MicroChartBlock-Input": {
         "additionalProperties": false,
         "properties": {
           "chart_type": {
@@ -56595,7 +57206,7 @@
                 "causal_dependency_tree": "#/components/schemas/CausalDependencyTreeSpec",
                 "contrast_pair_card": "#/components/schemas/ContrastPairCardSpec",
                 "formula_anatomy_card": "#/components/schemas/FormulaAnatomyCardSpec",
-                "function_micro_element": "#/components/schemas/FunctionMicroElementSpec",
+                "function_micro_element": "#/components/schemas/FunctionMicroElementSpec-Input",
                 "kpi_comparison_bar": "#/components/schemas/KpiComparisonBarSpec",
                 "matrix_grid_transform": "#/components/schemas/MatrixGridTransformSpec",
                 "vector_force_diagram": "#/components/schemas/VectorForceDiagramSpec"
@@ -56613,7 +57224,102 @@
                 "$ref": "#/components/schemas/CausalDependencyTreeSpec"
               },
               {
-                "$ref": "#/components/schemas/FunctionMicroElementSpec"
+                "$ref": "#/components/schemas/FunctionMicroElementSpec-Input"
+              },
+              {
+                "$ref": "#/components/schemas/VectorForceDiagramSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MatrixGridTransformSpec"
+              },
+              {
+                "$ref": "#/components/schemas/ContrastPairCardSpec"
+              }
+            ],
+            "title": "Normalized Spec"
+          },
+          "pinnable": {
+            "const": true,
+            "default": true,
+            "title": "Pinnable",
+            "type": "boolean"
+          },
+          "subtitle_zh": {
+            "default": "",
+            "title": "Subtitle Zh",
+            "type": "string"
+          },
+          "title_zh": {
+            "title": "Title Zh",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "chart_type",
+          "title_zh",
+          "normalized_spec"
+        ],
+        "title": "MicroChartBlock",
+        "type": "object"
+      },
+      "MicroChartBlock-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "chart_type": {
+            "enum": [
+              "formula_anatomy_card",
+              "kpi_comparison_bar",
+              "causal_dependency_tree",
+              "function_micro_element",
+              "vector_force_diagram",
+              "matrix_grid_transform",
+              "contrast_pair_card"
+            ],
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "downloadable": {
+            "const": true,
+            "default": true,
+            "title": "Downloadable",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "micro_chart",
+            "default": "micro_chart",
+            "title": "Kind",
+            "type": "string"
+          },
+          "normalized_spec": {
+            "discriminator": {
+              "mapping": {
+                "causal_dependency_tree": "#/components/schemas/CausalDependencyTreeSpec",
+                "contrast_pair_card": "#/components/schemas/ContrastPairCardSpec",
+                "formula_anatomy_card": "#/components/schemas/FormulaAnatomyCardSpec",
+                "function_micro_element": "#/components/schemas/FunctionMicroElementSpec-Output",
+                "kpi_comparison_bar": "#/components/schemas/KpiComparisonBarSpec",
+                "matrix_grid_transform": "#/components/schemas/MatrixGridTransformSpec",
+                "vector_force_diagram": "#/components/schemas/VectorForceDiagramSpec"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FormulaAnatomyCardSpec"
+              },
+              {
+                "$ref": "#/components/schemas/KpiComparisonBarSpec"
+              },
+              {
+                "$ref": "#/components/schemas/CausalDependencyTreeSpec"
+              },
+              {
+                "$ref": "#/components/schemas/FunctionMicroElementSpec-Output"
               },
               {
                 "$ref": "#/components/schemas/VectorForceDiagramSpec"
@@ -56959,6 +57665,262 @@
           }
         },
         "title": "MicroRemediatePayload",
+        "type": "object"
+      },
+      "MicroTurnPromptBundle": {
+        "description": "Cache-aligned system prompt pieces for micro-turn Socratic mode.",
+        "properties": {
+          "allow_answer_reveal": {
+            "title": "Allow Answer Reveal",
+            "type": "boolean"
+          },
+          "cacheable_system_prefix": {
+            "title": "Cacheable System Prefix",
+            "type": "string"
+          },
+          "full_system_prompt": {
+            "title": "Full System Prompt",
+            "type": "string"
+          },
+          "max_chars": {
+            "title": "Max Chars",
+            "type": "integer"
+          },
+          "max_sentences": {
+            "title": "Max Sentences",
+            "type": "integer"
+          },
+          "stage": {
+            "enum": [
+              "diagnostic",
+              "nudge",
+              "unlock"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_directive": {
+            "title": "Stage Directive",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "cacheable_system_prefix",
+          "stage_directive",
+          "full_system_prompt",
+          "allow_answer_reveal",
+          "max_sentences",
+          "max_chars"
+        ],
+        "title": "MicroTurnPromptBundle",
+        "type": "object"
+      },
+      "MicroTurnSocraticRequest": {
+        "properties": {
+          "cached_prompt_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Cached Prompt Tokens",
+            "type": "integer"
+          },
+          "candidate_reply": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Reply"
+          },
+          "completion_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Completion Tokens",
+            "type": "integer"
+          },
+          "current_stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "diagnostic",
+                  "nudge",
+                  "unlock"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Stage"
+          },
+          "key_step_hint": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Key Step Hint",
+            "type": "string"
+          },
+          "key_step_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Key Step Keywords",
+            "type": "array"
+          },
+          "language": {
+            "default": "zh",
+            "maxLength": 16,
+            "title": "Language",
+            "type": "string"
+          },
+          "local_engine_name": {
+            "default": "SymPy",
+            "maxLength": 48,
+            "title": "Local Engine Name",
+            "type": "string"
+          },
+          "local_zero_token": {
+            "default": true,
+            "title": "Local Zero Token",
+            "type": "boolean"
+          },
+          "max_nudge_turns": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Max Nudge Turns",
+            "type": "integer"
+          },
+          "reference_answer": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Reference Answer",
+            "type": "string"
+          },
+          "student_requested_help": {
+            "default": false,
+            "title": "Student Requested Help",
+            "type": "boolean"
+          },
+          "student_response": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Student Response",
+            "type": "string"
+          },
+          "topic": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Topic",
+            "type": "string"
+          },
+          "total_prompt_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Prompt Tokens",
+            "type": "integer"
+          },
+          "turn_index": {
+            "default": 1,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Turn Index",
+            "type": "integer"
+          }
+        },
+        "title": "MicroTurnSocraticRequest",
+        "type": "object"
+      },
+      "MicroTurnStepResult": {
+        "description": "Deterministic output of one micro-turn Socratic state transition.",
+        "properties": {
+          "allow_answer_reveal": {
+            "title": "Allow Answer Reveal",
+            "type": "boolean"
+          },
+          "char_count": {
+            "minimum": 0.0,
+            "title": "Char Count",
+            "type": "integer"
+          },
+          "max_chars": {
+            "minimum": 1.0,
+            "title": "Max Chars",
+            "type": "integer"
+          },
+          "max_sentences": {
+            "minimum": 1.0,
+            "title": "Max Sentences",
+            "type": "integer"
+          },
+          "next_stage": {
+            "enum": [
+              "diagnostic",
+              "nudge",
+              "unlock"
+            ],
+            "title": "Next Stage",
+            "type": "string"
+          },
+          "prompt_bundle": {
+            "$ref": "#/components/schemas/MicroTurnPromptBundle"
+          },
+          "reply": {
+            "title": "Reply",
+            "type": "string"
+          },
+          "sentence_count": {
+            "minimum": 0.0,
+            "title": "Sentence Count",
+            "type": "integer"
+          },
+          "spoiler_redacted": {
+            "default": false,
+            "title": "Spoiler Redacted",
+            "type": "boolean"
+          },
+          "stage": {
+            "enum": [
+              "diagnostic",
+              "nudge",
+              "unlock"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "token_savings": {
+            "$ref": "#/components/schemas/TokenSavingsSummary"
+          },
+          "truncated_to_budget": {
+            "default": false,
+            "title": "Truncated To Budget",
+            "type": "boolean"
+          },
+          "turn_index": {
+            "minimum": 1.0,
+            "title": "Turn Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "next_stage",
+          "turn_index",
+          "allow_answer_reveal",
+          "reply",
+          "sentence_count",
+          "char_count",
+          "max_sentences",
+          "max_chars",
+          "prompt_bundle",
+          "token_savings"
+        ],
+        "title": "MicroTurnStepResult",
         "type": "object"
       },
       "MigrateRegisteredWorkspaceResponse": {
@@ -58322,6 +59284,699 @@
         "title": "MotherQuestionSummary",
         "type": "object"
       },
+      "MotionCompileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "canvas_height": {
+            "default": 563.0,
+            "exclusiveMinimum": 200.0,
+            "maximum": 2160.0,
+            "title": "Canvas Height",
+            "type": "number"
+          },
+          "canvas_width": {
+            "default": 1000.0,
+            "exclusiveMinimum": 200.0,
+            "maximum": 3840.0,
+            "title": "Canvas Width",
+            "type": "number"
+          },
+          "cue_timings": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cue Timings"
+          },
+          "deck": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MotionSceneDeck-Input"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteboardLessonDeck-Input"
+              }
+            ],
+            "title": "Deck"
+          },
+          "layout_overrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout Overrides"
+          }
+        },
+        "required": [
+          "deck"
+        ],
+        "title": "MotionCompileRequest",
+        "type": "object"
+      },
+      "MotionSceneDeck-Input": {
+        "additionalProperties": false,
+        "description": "Motion Scene DSL v2 deck backward-compatible with WhiteboardLessonDeck.",
+        "properties": {
+          "auto_deconflicted": {
+            "default": false,
+            "title": "Auto Deconflicted",
+            "type": "boolean"
+          },
+          "base_schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Base Schema Version",
+            "type": "integer"
+          },
+          "canvas_height": {
+            "default": 563.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Canvas Height",
+            "type": "number"
+          },
+          "canvas_width": {
+            "default": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Canvas Width",
+            "type": "number"
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "minimum": 0.5,
+            "title": "Estimated Minutes",
+            "type": "number"
+          },
+          "familiar_progress": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Familiar Progress",
+            "type": "number"
+          },
+          "feynman_intuition_zh": {
+            "default": "",
+            "title": "Feynman Intuition Zh",
+            "type": "string"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/MotionSceneFrame-Input"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "kp_id": {
+            "title": "Kp Id",
+            "type": "string"
+          },
+          "last_frame_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Frame Id"
+          },
+          "path_id": {
+            "title": "Path Id",
+            "type": "string"
+          },
+          "persistent_visual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "$ref": "#/components/schemas/DiagramSvgBlock"
+              },
+              {
+                "$ref": "#/components/schemas/MicroChartBlock-Input"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistent Visual"
+          },
+          "pinned_lab": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_mode": {
+            "enum": [
+              "offline_s2d_a3",
+              "offline_compiled",
+              "local_tutor_stream",
+              "cloud_llm_stream"
+            ],
+            "title": "Source Mode",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "suggested_questions_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Questions Zh",
+            "type": "array"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "total_duration_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Duration Ms",
+            "type": "integer"
+          },
+          "total_frames": {
+            "minimum": 1.0,
+            "title": "Total Frames",
+            "type": "integer"
+          },
+          "total_initial_conflicts": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Initial Conflicts",
+            "type": "integer"
+          },
+          "total_remaining_conflicts": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Remaining Conflicts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deck_id",
+          "path_id",
+          "kp_id",
+          "source_mode",
+          "total_frames",
+          "estimated_minutes"
+        ],
+        "title": "MotionSceneDeck",
+        "type": "object"
+      },
+      "MotionSceneDeck-Output": {
+        "additionalProperties": false,
+        "description": "Motion Scene DSL v2 deck backward-compatible with WhiteboardLessonDeck.",
+        "properties": {
+          "auto_deconflicted": {
+            "default": false,
+            "title": "Auto Deconflicted",
+            "type": "boolean"
+          },
+          "base_schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Base Schema Version",
+            "type": "integer"
+          },
+          "canvas_height": {
+            "default": 563.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Canvas Height",
+            "type": "number"
+          },
+          "canvas_width": {
+            "default": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Canvas Width",
+            "type": "number"
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "minimum": 0.5,
+            "title": "Estimated Minutes",
+            "type": "number"
+          },
+          "familiar_progress": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Familiar Progress",
+            "type": "number"
+          },
+          "feynman_intuition_zh": {
+            "default": "",
+            "title": "Feynman Intuition Zh",
+            "type": "string"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/MotionSceneFrame-Output"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "kp_id": {
+            "title": "Kp Id",
+            "type": "string"
+          },
+          "last_frame_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Frame Id"
+          },
+          "path_id": {
+            "title": "Path Id",
+            "type": "string"
+          },
+          "persistent_visual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "$ref": "#/components/schemas/DiagramSvgBlock"
+              },
+              {
+                "$ref": "#/components/schemas/MicroChartBlock-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistent Visual"
+          },
+          "pinned_lab": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_mode": {
+            "enum": [
+              "offline_s2d_a3",
+              "offline_compiled",
+              "local_tutor_stream",
+              "cloud_llm_stream"
+            ],
+            "title": "Source Mode",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "suggested_questions_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Questions Zh",
+            "type": "array"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "total_duration_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Duration Ms",
+            "type": "integer"
+          },
+          "total_frames": {
+            "minimum": 1.0,
+            "title": "Total Frames",
+            "type": "integer"
+          },
+          "total_initial_conflicts": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Initial Conflicts",
+            "type": "integer"
+          },
+          "total_remaining_conflicts": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Remaining Conflicts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deck_id",
+          "path_id",
+          "kp_id",
+          "source_mode",
+          "total_frames",
+          "estimated_minutes"
+        ],
+        "title": "MotionSceneDeck",
+        "type": "object"
+      },
+      "MotionSceneFrame-Input": {
+        "additionalProperties": false,
+        "description": "Motion Scene DSL v2 frame backward-compatible with WhiteboardLessonFrame.",
+        "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "board_markdown": "#/components/schemas/BoardMarkdownBlock",
+                  "concept_heading": "#/components/schemas/ConceptHeadingBlock",
+                  "diagram_svg": "#/components/schemas/DiagramSvgBlock",
+                  "kit_lab": "#/components/schemas/KitLabBlock",
+                  "micro_chart": "#/components/schemas/MicroChartBlock-Input",
+                  "quick_check_anchor": "#/components/schemas/QuickCheckAnchorBlock"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ConceptHeadingBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/BoardMarkdownBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/DiagramSvgBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/KitLabBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/MicroChartBlock-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/QuickCheckAnchorBlock"
+                }
+              ]
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "camera_keyframes": {
+            "items": {
+              "$ref": "#/components/schemas/CameraKeyframe"
+            },
+            "title": "Camera Keyframes",
+            "type": "array"
+          },
+          "conflict_report": {
+            "$ref": "#/components/schemas/ConflictResolutionSummary"
+          },
+          "duration_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "frame_id": {
+            "title": "Frame Id",
+            "type": "string"
+          },
+          "frame_index": {
+            "minimum": 1.0,
+            "title": "Frame Index",
+            "type": "integer"
+          },
+          "keypoint_zh": {
+            "title": "Keypoint Zh",
+            "type": "string"
+          },
+          "kit_param_interpolations": {
+            "items": {
+              "$ref": "#/components/schemas/KitParamInterpolation"
+            },
+            "title": "Kit Param Interpolations",
+            "type": "array"
+          },
+          "layout_boxes": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutElementBox"
+            },
+            "title": "Layout Boxes",
+            "type": "array"
+          },
+          "lesson_phase": {
+            "enum": [
+              "p1_hook",
+              "p2_build",
+              "p3_l0_demo"
+            ],
+            "title": "Lesson Phase",
+            "type": "string"
+          },
+          "narration": {
+            "$ref": "#/components/schemas/WhiteboardNarration"
+          },
+          "quick_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhiteboardQuickCheckSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "svg_stroke_reveals": {
+            "items": {
+              "$ref": "#/components/schemas/SvgStrokeReveal"
+            },
+            "title": "Svg Stroke Reveals",
+            "type": "array"
+          },
+          "word_timings": {
+            "items": {
+              "$ref": "#/components/schemas/WordTimingSpan"
+            },
+            "title": "Word Timings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "frame_id",
+          "frame_index",
+          "lesson_phase",
+          "keypoint_zh",
+          "narration"
+        ],
+        "title": "MotionSceneFrame",
+        "type": "object"
+      },
+      "MotionSceneFrame-Output": {
+        "additionalProperties": false,
+        "description": "Motion Scene DSL v2 frame backward-compatible with WhiteboardLessonFrame.",
+        "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "board_markdown": "#/components/schemas/BoardMarkdownBlock",
+                  "concept_heading": "#/components/schemas/ConceptHeadingBlock",
+                  "diagram_svg": "#/components/schemas/DiagramSvgBlock",
+                  "kit_lab": "#/components/schemas/KitLabBlock",
+                  "micro_chart": "#/components/schemas/MicroChartBlock-Output",
+                  "quick_check_anchor": "#/components/schemas/QuickCheckAnchorBlock"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ConceptHeadingBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/BoardMarkdownBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/DiagramSvgBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/KitLabBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/MicroChartBlock-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/QuickCheckAnchorBlock"
+                }
+              ]
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "camera_keyframes": {
+            "items": {
+              "$ref": "#/components/schemas/CameraKeyframe"
+            },
+            "title": "Camera Keyframes",
+            "type": "array"
+          },
+          "conflict_report": {
+            "$ref": "#/components/schemas/ConflictResolutionSummary"
+          },
+          "duration_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "frame_id": {
+            "title": "Frame Id",
+            "type": "string"
+          },
+          "frame_index": {
+            "minimum": 1.0,
+            "title": "Frame Index",
+            "type": "integer"
+          },
+          "keypoint_zh": {
+            "title": "Keypoint Zh",
+            "type": "string"
+          },
+          "kit_param_interpolations": {
+            "items": {
+              "$ref": "#/components/schemas/KitParamInterpolation"
+            },
+            "title": "Kit Param Interpolations",
+            "type": "array"
+          },
+          "layout_boxes": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutElementBox"
+            },
+            "title": "Layout Boxes",
+            "type": "array"
+          },
+          "lesson_phase": {
+            "enum": [
+              "p1_hook",
+              "p2_build",
+              "p3_l0_demo"
+            ],
+            "title": "Lesson Phase",
+            "type": "string"
+          },
+          "narration": {
+            "$ref": "#/components/schemas/WhiteboardNarration"
+          },
+          "quick_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhiteboardQuickCheckSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "svg_stroke_reveals": {
+            "items": {
+              "$ref": "#/components/schemas/SvgStrokeReveal"
+            },
+            "title": "Svg Stroke Reveals",
+            "type": "array"
+          },
+          "word_timings": {
+            "items": {
+              "$ref": "#/components/schemas/WordTimingSpan"
+            },
+            "title": "Word Timings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "frame_id",
+          "frame_index",
+          "lesson_phase",
+          "keypoint_zh",
+          "narration"
+        ],
+        "title": "MotionSceneFrame",
+        "type": "object"
+      },
       "MoveFilePayload": {
         "properties": {
           "dest_folder": {
@@ -59098,6 +60753,50 @@
           "notebook_id"
         ],
         "title": "NotebookReference",
+        "type": "object"
+      },
+      "NudgeCardIntervalRequest": {
+        "properties": {
+          "card": {
+            "additionalProperties": true,
+            "title": "Card",
+            "type": "object"
+          },
+          "max_days": {
+            "default": 365.0,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Max Days",
+            "type": "number"
+          },
+          "min_days": {
+            "default": 1.0,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Min Days",
+            "type": "number"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now"
+          },
+          "target_interval_days": {
+            "title": "Target Interval Days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "target_interval_days"
+        ],
+        "title": "NudgeCardIntervalRequest",
         "type": "object"
       },
       "NumericCurveRequest": {
@@ -63076,6 +64775,42 @@
           }
         },
         "title": "PathReviewStrategyRequest",
+        "type": "object"
+      },
+      "PauseNewCardsRequest": {
+        "properties": {
+          "desired_retention": {
+            "default": 0.9,
+            "maximum": 0.97,
+            "minimum": 0.75,
+            "title": "Desired Retention",
+            "type": "number"
+          },
+          "paused": {
+            "default": true,
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "persist": {
+            "default": false,
+            "title": "Persist",
+            "type": "boolean"
+          },
+          "previous_new_cards_per_day": {
+            "default": 15,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Previous New Cards Per Day",
+            "type": "integer"
+          },
+          "timezone_name": {
+            "default": "UTC",
+            "maxLength": 64,
+            "title": "Timezone Name",
+            "type": "string"
+          }
+        },
+        "title": "PauseNewCardsRequest",
         "type": "object"
       },
       "PauseRequest": {
@@ -75550,6 +77285,119 @@
         "title": "RoundRecapRequest",
         "type": "object"
       },
+      "RubricDimensionScore": {
+        "additionalProperties": false,
+        "description": "Score and actionable Chinese feedback for one OpenMAIC rubric dimension.",
+        "properties": {
+          "dimension_key": {
+            "enum": [
+              "spatial_breathing",
+              "formula_clarity",
+              "zero_conflict_2d",
+              "pedagogical_pacing",
+              "visual_anchor_coverage"
+            ],
+            "title": "Dimension Key",
+            "type": "string"
+          },
+          "findings_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Findings Zh",
+            "type": "array"
+          },
+          "grade_zh": {
+            "title": "Grade Zh",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "suggestions_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions Zh",
+            "type": "array"
+          },
+          "title_zh": {
+            "title": "Title Zh",
+            "type": "string"
+          },
+          "weight": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "dimension_key",
+          "title_zh",
+          "score",
+          "weight",
+          "grade_zh"
+        ],
+        "title": "RubricDimensionScore",
+        "type": "object"
+      },
+      "RubricScoreRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "canvas_height": {
+            "default": 563.0,
+            "exclusiveMinimum": 200.0,
+            "maximum": 2160.0,
+            "title": "Canvas Height",
+            "type": "number"
+          },
+          "canvas_width": {
+            "default": 1000.0,
+            "exclusiveMinimum": 200.0,
+            "maximum": 3840.0,
+            "title": "Canvas Width",
+            "type": "number"
+          },
+          "deck": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MotionSceneDeck-Input"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteboardLessonDeck-Input"
+              }
+            ],
+            "title": "Deck"
+          },
+          "layout_elements_by_frame": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout Elements By Frame"
+          }
+        },
+        "required": [
+          "deck"
+        ],
+        "title": "RubricScoreRequest",
+        "type": "object"
+      },
       "RunBatchVisionOcrResponse": {
         "additionalProperties": true,
         "properties": {
@@ -77140,6 +78988,80 @@
           }
         },
         "title": "SchedulerCalibrationMetrics",
+        "type": "object"
+      },
+      "ScholarImportRequest": {
+        "properties": {
+          "fetch_metadata": {
+            "default": true,
+            "title": "Fetch Metadata",
+            "type": "boolean"
+          },
+          "stream": {
+            "default": false,
+            "description": "When true, stream SSE stage progress events",
+            "title": "Stream",
+            "type": "boolean"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Target single-subject workspace scope",
+            "title": "Subject Id"
+          },
+          "url": {
+            "description": "arXiv, OpenReview, DOI, or PubMed URL/ID",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Id"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ScholarImportRequest",
+        "type": "object"
+      },
+      "ScholarResolveRequest": {
+        "properties": {
+          "fetch_metadata": {
+            "default": true,
+            "description": "Whether to fetch upstream bibliographic metadata",
+            "title": "Fetch Metadata",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "arXiv, OpenReview, DOI, or PubMed URL/ID",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ScholarResolveRequest",
         "type": "object"
       },
       "SearchSessionsResponse": {
@@ -86055,6 +87977,61 @@
         "title": "SuspendCardPayload",
         "type": "object"
       },
+      "SvgStrokeReveal": {
+        "additionalProperties": false,
+        "description": "Handwriting-style SVG stroke-dashoffset reveal schedule.",
+        "properties": {
+          "block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Id"
+          },
+          "duration_ms": {
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "easing": {
+            "default": "ease_out",
+            "enum": [
+              "linear",
+              "ease_out",
+              "ease_in_out"
+            ],
+            "title": "Easing",
+            "type": "string"
+          },
+          "element_id": {
+            "minLength": 1,
+            "title": "Element Id",
+            "type": "string"
+          },
+          "path_length_hint": {
+            "default": 320.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Path Length Hint",
+            "type": "number"
+          },
+          "start_ms": {
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "element_id",
+          "start_ms",
+          "duration_ms"
+        ],
+        "title": "SvgStrokeReveal",
+        "type": "object"
+      },
       "SyllabusUnitRequest": {
         "properties": {
           "covered": {
@@ -87595,6 +89572,35 @@
         "title": "TikaRemoteTest",
         "type": "object"
       },
+      "TimeMachineRestoreRequest": {
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "TimeMachineRestoreRequest",
+        "type": "object"
+      },
+      "TimeMachineSnapshotRequest": {
+        "properties": {
+          "label": {
+            "default": "manual",
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "title": "TimeMachineSnapshotRequest",
+        "type": "object"
+      },
       "TimedMediaViewport": {
         "additionalProperties": false,
         "properties": {
@@ -87757,6 +89763,110 @@
           "checked"
         ],
         "title": "ToggleStopLineCriterionRequest",
+        "type": "object"
+      },
+      "TokenSavingsEstimateRequest": {
+        "properties": {
+          "baseline_tokens": {
+            "default": 860,
+            "minimum": 0.0,
+            "title": "Baseline Tokens",
+            "type": "integer"
+          },
+          "cached_prompt_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Cached Prompt Tokens",
+            "type": "integer"
+          },
+          "completion_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Completion Tokens",
+            "type": "integer"
+          },
+          "local_engine_name": {
+            "default": "SymPy",
+            "maxLength": 48,
+            "title": "Local Engine Name",
+            "type": "string"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "local_zero_token",
+                  "cache_hit",
+                  "compact_turn"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "total_prompt_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Prompt Tokens",
+            "type": "integer"
+          }
+        },
+        "title": "TokenSavingsEstimateRequest",
+        "type": "object"
+      },
+      "TokenSavingsSummary": {
+        "description": "Calm, non-anxious token efficiency telemetry for UI trust pills.",
+        "properties": {
+          "cache_hit_ratio": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cache Hit Ratio",
+            "type": "number"
+          },
+          "detail_en": {
+            "title": "Detail En",
+            "type": "string"
+          },
+          "detail_zh": {
+            "title": "Detail Zh",
+            "type": "string"
+          },
+          "estimated_tokens_saved": {
+            "minimum": 0.0,
+            "title": "Estimated Tokens Saved",
+            "type": "integer"
+          },
+          "human_label_en": {
+            "title": "Human Label En",
+            "type": "string"
+          },
+          "human_label_zh": {
+            "title": "Human Label Zh",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "local_zero_token",
+              "cache_hit",
+              "compact_turn"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "cache_hit_ratio",
+          "estimated_tokens_saved",
+          "human_label_zh",
+          "human_label_en",
+          "detail_zh",
+          "detail_en"
+        ],
+        "title": "TokenSavingsSummary",
         "type": "object"
       },
       "ToolAliasPayload": {
@@ -94530,13 +96640,6 @@
       },
       "ValidationError": {
         "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
           "loc": {
             "items": {
               "anyOf": [
@@ -96718,7 +98821,7 @@
         "title": "WeeklyPacingPlanResponse",
         "type": "object"
       },
-      "WhiteboardLessonDeck": {
+      "WhiteboardLessonDeck-Input": {
         "additionalProperties": false,
         "properties": {
           "deck_id": {
@@ -96744,7 +98847,7 @@
           },
           "frames": {
             "items": {
-              "$ref": "#/components/schemas/WhiteboardLessonFrame"
+              "$ref": "#/components/schemas/WhiteboardLessonFrame-Input"
             },
             "title": "Frames",
             "type": "array"
@@ -96777,7 +98880,7 @@
                 "$ref": "#/components/schemas/DiagramSvgBlock"
               },
               {
-                "$ref": "#/components/schemas/MicroChartBlock"
+                "$ref": "#/components/schemas/MicroChartBlock-Input"
               },
               {
                 "type": "null"
@@ -96857,7 +98960,146 @@
         "title": "WhiteboardLessonDeck",
         "type": "object"
       },
-      "WhiteboardLessonFrame": {
+      "WhiteboardLessonDeck-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "minimum": 0.5,
+            "title": "Estimated Minutes",
+            "type": "number"
+          },
+          "familiar_progress": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Familiar Progress",
+            "type": "number"
+          },
+          "feynman_intuition_zh": {
+            "default": "",
+            "title": "Feynman Intuition Zh",
+            "type": "string"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/WhiteboardLessonFrame-Output"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "kp_id": {
+            "title": "Kp Id",
+            "type": "string"
+          },
+          "last_frame_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Frame Id"
+          },
+          "path_id": {
+            "title": "Path Id",
+            "type": "string"
+          },
+          "persistent_visual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "$ref": "#/components/schemas/DiagramSvgBlock"
+              },
+              {
+                "$ref": "#/components/schemas/MicroChartBlock-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistent Visual"
+          },
+          "pinned_lab": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitLabBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_mode": {
+            "enum": [
+              "offline_s2d_a3",
+              "offline_compiled",
+              "local_tutor_stream",
+              "cloud_llm_stream"
+            ],
+            "title": "Source Mode",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "suggested_questions_zh": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Questions Zh",
+            "type": "array"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "total_frames": {
+            "minimum": 1.0,
+            "title": "Total Frames",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deck_id",
+          "path_id",
+          "kp_id",
+          "source_mode",
+          "total_frames",
+          "estimated_minutes"
+        ],
+        "title": "WhiteboardLessonDeck",
+        "type": "object"
+      },
+      "WhiteboardLessonFrame-Input": {
         "additionalProperties": false,
         "properties": {
           "blocks": {
@@ -96868,7 +99110,7 @@
                   "concept_heading": "#/components/schemas/ConceptHeadingBlock",
                   "diagram_svg": "#/components/schemas/DiagramSvgBlock",
                   "kit_lab": "#/components/schemas/KitLabBlock",
-                  "micro_chart": "#/components/schemas/MicroChartBlock",
+                  "micro_chart": "#/components/schemas/MicroChartBlock-Input",
                   "quick_check_anchor": "#/components/schemas/QuickCheckAnchorBlock"
                 },
                 "propertyName": "kind"
@@ -96887,7 +99129,93 @@
                   "$ref": "#/components/schemas/KitLabBlock"
                 },
                 {
-                  "$ref": "#/components/schemas/MicroChartBlock"
+                  "$ref": "#/components/schemas/MicroChartBlock-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/QuickCheckAnchorBlock"
+                }
+              ]
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "frame_id": {
+            "title": "Frame Id",
+            "type": "string"
+          },
+          "frame_index": {
+            "minimum": 1.0,
+            "title": "Frame Index",
+            "type": "integer"
+          },
+          "keypoint_zh": {
+            "title": "Keypoint Zh",
+            "type": "string"
+          },
+          "lesson_phase": {
+            "enum": [
+              "p1_hook",
+              "p2_build",
+              "p3_l0_demo"
+            ],
+            "title": "Lesson Phase",
+            "type": "string"
+          },
+          "narration": {
+            "$ref": "#/components/schemas/WhiteboardNarration"
+          },
+          "quick_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhiteboardQuickCheckSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "frame_id",
+          "frame_index",
+          "lesson_phase",
+          "keypoint_zh",
+          "narration"
+        ],
+        "title": "WhiteboardLessonFrame",
+        "type": "object"
+      },
+      "WhiteboardLessonFrame-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "board_markdown": "#/components/schemas/BoardMarkdownBlock",
+                  "concept_heading": "#/components/schemas/ConceptHeadingBlock",
+                  "diagram_svg": "#/components/schemas/DiagramSvgBlock",
+                  "kit_lab": "#/components/schemas/KitLabBlock",
+                  "micro_chart": "#/components/schemas/MicroChartBlock-Output",
+                  "quick_check_anchor": "#/components/schemas/QuickCheckAnchorBlock"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ConceptHeadingBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/BoardMarkdownBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/DiagramSvgBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/KitLabBlock"
+                },
+                {
+                  "$ref": "#/components/schemas/MicroChartBlock-Output"
                 },
                 {
                   "$ref": "#/components/schemas/QuickCheckAnchorBlock"
@@ -98826,6 +101154,67 @@
         "title": "WithdrawCourseReviewPlan",
         "type": "object"
       },
+      "WordTimingSpan": {
+        "additionalProperties": false,
+        "description": "Word- or phrase-level karaoke timing span with optional formula symbol anchor.",
+        "properties": {
+          "block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Id"
+          },
+          "cue_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cue Id"
+          },
+          "end_ms": {
+            "minimum": 0.0,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "formula_token_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Token Id"
+          },
+          "start_ms": {
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "word": {
+            "minLength": 1,
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "start_ms",
+          "end_ms"
+        ],
+        "title": "WordTimingSpan",
+        "type": "object"
+      },
       "WorkedExampleStepView": {
         "additionalProperties": false,
         "properties": {
@@ -99637,6 +102026,18 @@
           "directory": {
             "title": "Directory",
             "type": "string"
+          },
+          "time_machine": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Machine"
           }
         },
         "required": [
@@ -118550,7 +120951,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WhiteboardLessonDeck"
+                  "$ref": "#/components/schemas/WhiteboardLessonDeck-Output"
                 }
               }
             },
@@ -123512,7 +125913,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WhiteboardLessonDeck"
+                  "$ref": "#/components/schemas/WhiteboardLessonDeck-Output"
                 }
               }
             },
@@ -162099,6 +164500,162 @@
         "x-contract-surface": "admin"
       }
     },
+    "/api/scholar/import": {
+      "post": {
+        "description": "Import an academic paper by URL with deterministic staged status or SSE streaming.",
+        "operationId": "import_scholar_paper_api_scholar_import_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScholarImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Scholar Paper",
+        "tags": [
+          "scholar",
+          "scholar"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/scholar/resolve": {
+      "post": {
+        "description": "Validate SSRF safety, recognize provider, and extract structured paper metadata.",
+        "operationId": "resolve_scholar_url_api_scholar_resolve_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScholarResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resolve Scholar Url Api Scholar Resolve Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Scholar Url",
+        "tags": [
+          "scholar",
+          "scholar"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/sessions": {
       "get": {
         "operationId": "list_sessions_api_sessions_get",
@@ -164906,6 +167463,171 @@
           "backup"
         ],
         "x-contract-surface": "admin"
+      }
+    },
+    "/api/settings/backup/time-machine/restore": {
+      "post": {
+        "description": "Safely restore a rolling SQLite snapshot (always takes a pre-restore emergency snapshot first).",
+        "operationId": "restore_time_machine_snapshot_api_settings_backup_time_machine_restore_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeMachineRestoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Restore Time Machine Snapshot Api Settings Backup Time Machine Restore Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Time Machine Snapshot",
+        "tags": [
+          "backup"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/settings/backup/time-machine/snapshot": {
+      "post": {
+        "description": "Capture an online SQLite rolling snapshot (retaining latest 7).",
+        "operationId": "create_time_machine_snapshot_api_settings_backup_time_machine_snapshot_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TimeMachineSnapshotRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Time Machine Snapshot Api Settings Backup Time Machine Snapshot Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Time Machine Snapshot",
+        "tags": [
+          "backup"
+        ],
+        "x-contract-surface": "internal"
       }
     },
     "/api/settings/backup/verify": {
@@ -174869,6 +177591,476 @@
         "x-contract-surface": "internal"
       }
     },
+    "/api/study-flow/backlog-recovery/evaluate": {
+      "post": {
+        "description": "Evaluate gentle comeback trigger without scary red-badge pressure (0-Token).",
+        "operationId": "evaluate_backlog_recovery_endpoint_api_study_flow_backlog_recovery_evaluate_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacklogEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Evaluate Backlog Recovery Endpoint Api Study Flow Backlog Recovery Evaluate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate Backlog Recovery Endpoint",
+        "tags": [
+          "study-flow"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/study-flow/backlog-recovery/nudge-interval": {
+      "post": {
+        "description": "Transparently adjust a single card's next-review interval with safety clamping.",
+        "operationId": "nudge_card_interval_endpoint_api_study_flow_backlog_recovery_nudge_interval_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NudgeCardIntervalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Nudge Card Interval Endpoint Api Study Flow Backlog Recovery Nudge Interval Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nudge Card Interval Endpoint",
+        "tags": [
+          "study-flow"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/study-flow/backlog-recovery/pause-new-cards": {
+      "post": {
+        "description": "Toggle pre-exam stop-bleeding new-card pause mode.",
+        "operationId": "pause_new_cards_endpoint_api_study_flow_backlog_recovery_pause_new_cards_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PauseNewCardsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Pause New Cards Endpoint Api Study Flow Backlog Recovery Pause New Cards Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pause New Cards Endpoint",
+        "tags": [
+          "study-flow"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/study-flow/backlog-recovery/plan": {
+      "post": {
+        "description": "Generate a soft-restart FSRS-6 backlog recovery plan preserving S and D 100%.",
+        "operationId": "build_backlog_recovery_plan_endpoint_api_study_flow_backlog_recovery_plan_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacklogRecoveryPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Build Backlog Recovery Plan Endpoint Api Study Flow Backlog Recovery Plan Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Build Backlog Recovery Plan Endpoint",
+        "tags": [
+          "study-flow"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/study-flow/socratic/micro-turn": {
+      "post": {
+        "description": "Advance the 3-stage Micro-Turn Socratic engine and return guarded reply + token savings.",
+        "operationId": "socratic_micro_turn_endpoint_api_study_flow_socratic_micro_turn_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MicroTurnSocraticRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MicroTurnStepResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Socratic Micro Turn Endpoint",
+        "tags": [
+          "study-flow"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/study-flow/token-savings/estimate": {
+      "post": {
+        "description": "Calculate deterministic, calm TokenSavingsSummary metadata.",
+        "operationId": "estimate_token_savings_endpoint_api_study_flow_token_savings_estimate_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenSavingsEstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenSavingsSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Estimate Token Savings Endpoint",
+        "tags": [
+          "study-flow"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/sync/blobs": {
       "post": {
         "operationId": "upload_sync_blob_api_sync_blobs_post",
@@ -180268,6 +183460,83 @@
         "x-contract-surface": "internal"
       }
     },
+    "/api/whiteboard/export-offline-html": {
+      "post": {
+        "description": "Return a sanitized offline-capable single-file HTML lecture with inline styles and zero external CDN.",
+        "operationId": "export_whiteboard_offline_html",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportOfflineHtmlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export a self-contained zero-network interactive HTML whiteboard lecture",
+        "tags": [
+          "whiteboard"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/whiteboard/lecture-closure": {
       "post": {
         "description": "Capture a lecture wrong question into Question Notebook (FSRS-6) and return 1 isomorphic variant.",
@@ -180339,6 +183608,160 @@
           }
         },
         "summary": "Whiteboard Lecture Closure Endpoint",
+        "tags": [
+          "whiteboard"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/whiteboard/motion-compile": {
+      "post": {
+        "description": "Compile a whiteboard lesson deck with karaoke spans, camera keyframes, and 2D auto-deconfliction.",
+        "operationId": "compile_whiteboard_motion_scene",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotionCompileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotionSceneDeck-Output"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compile a WhiteboardLessonDeck into a 2D-deconflicted MotionSceneDeck (v2)",
+        "tags": [
+          "whiteboard"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/whiteboard/rubric-score": {
+      "post": {
+        "description": "Return a 0-100 OpenMAIC 5-dimension rubric report with actionable Chinese feedback.",
+        "operationId": "score_whiteboard_openmaic_rubric",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RubricScoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardRubricReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate a whiteboard deck across the OpenMAIC 5-dimension quality rubric",
         "tags": [
           "whiteboard"
         ],

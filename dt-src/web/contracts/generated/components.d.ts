@@ -2106,6 +2106,52 @@ export interface components {
        */
       readonly use_vlm?: boolean;
     };
+    /** BacklogEvaluateRequest */
+    readonly BacklogEvaluateRequest: {
+      /**
+       * Daily Cap
+       * @default 15
+       */
+      readonly daily_cap?: number;
+      /** Days Since Last Review */
+      readonly days_since_last_review?: number | null;
+      /**
+       * Overdue Count
+       * @default 0
+       */
+      readonly overdue_count?: number;
+      /**
+       * Spread Days
+       * @default 5
+       */
+      readonly spread_days?: number;
+    };
+    /** BacklogRecoveryPlanRequest */
+    readonly BacklogRecoveryPlanRequest: {
+      /** Cards */
+      readonly cards?: readonly {
+        readonly [key: string]: unknown;
+      }[];
+      /**
+       * Daily Cap
+       * @default 15
+       */
+      readonly daily_cap?: number;
+      /** Days Since Last Review */
+      readonly days_since_last_review?: number | null;
+      /** Now */
+      readonly now?: number | null;
+      /**
+       * Spread Days
+       * @default 5
+       */
+      readonly spread_days?: number;
+      /**
+       * Timezone Name
+       * @default UTC
+       */
+      readonly timezone_name?: string;
+    };
     /** BacklogSmoothRequest */
     readonly BacklogSmoothRequest: {
       /**
@@ -2525,16 +2571,55 @@ export interface components {
        */
       readonly tone?: "neutral" | "analogy" | "pitfall";
     };
+    /**
+     * BoardRubricReport
+     * @description Structured OpenMAIC 5-dimension whiteboard quality evaluation report.
+     */
+    readonly BoardRubricReport: {
+      /** Actionable Suggestions Zh */
+      readonly actionable_suggestions_zh?: readonly string[];
+      /**
+       * Conflict Count
+       * @default 0
+       */
+      readonly conflict_count?: number;
+      /** Dimensions */
+      readonly dimensions: readonly components["schemas"]["RubricDimensionScore"][];
+      /**
+       * Frame Count
+       * @default 0
+       */
+      readonly frame_count?: number;
+      /** Grade Zh */
+      readonly grade_zh: string;
+      /** Passed */
+      readonly passed: boolean;
+      /** Total Score */
+      readonly total_score: number;
+      /** Vlm Critic Notes Zh */
+      readonly vlm_critic_notes_zh?: readonly string[];
+      /**
+       * Vlm Critic Used
+       * @default false
+       */
+      readonly vlm_critic_used?: boolean;
+    };
     /** Body_admin_import_users_api_auth_users_import_post */
     readonly Body_admin_import_users_api_auth_users_import_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_cloud_transcribe_material_api_reading_materials__material_id__cloud_transcribe_post */
     readonly Body_cloud_transcribe_material_api_reading_materials__material_id__cloud_transcribe_post: {
       /** Base Revision */
       readonly base_revision: number;
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /** Language */
       readonly language?: string | null;
@@ -2580,7 +2665,10 @@ export interface components {
     };
     /** Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post */
     readonly Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /** Passphrase */
       readonly passphrase: string;
@@ -2592,7 +2680,10 @@ export interface components {
        * @default
        */
       readonly course_id?: string;
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /**
        * Target
@@ -2603,7 +2694,10 @@ export interface components {
     };
     /** Body_ingest_book_api_books_ingest_post */
     readonly Body_ingest_book_api_books_ingest_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /** Kb Name */
       readonly kb_name?: string | null;
@@ -2616,6 +2710,7 @@ export interface components {
     readonly Body_library_add: {
       /**
        * File
+       * Format: binary
        * @description Raw file bytes
        */
       readonly file: string;
@@ -2632,12 +2727,18 @@ export interface components {
     };
     /** Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post */
     readonly Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_preview_office_upload_api_file_preview_pdf_post */
     readonly Body_preview_office_upload_api_file_preview_pdf_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_reindex_knowledge_base_api_knowledge_bases__kb_name__reindex_post */
@@ -2660,7 +2761,10 @@ export interface components {
     };
     /** Body_speech_to_text_api_voice_stt_post */
     readonly Body_speech_to_text_api_voice_stt_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /**
        * Include Cues
@@ -2672,7 +2776,10 @@ export interface components {
     };
     /** Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post */
     readonly Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /**
        * Language
@@ -2697,7 +2804,10 @@ export interface components {
     };
     /** Body_upload_avatar_api_auth_profile_avatar_put */
     readonly Body_upload_avatar_api_auth_profile_avatar_put: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_upload_files_api_knowledge_bases__kb_name__upload_post */
@@ -2728,13 +2838,16 @@ export interface components {
       readonly file?: string | null;
       /** Files */
       readonly files?: readonly string[] | null;
-      /** Material Kind */
-      readonly material_kind?:
+      /** Material Kind Form */
+      readonly material_kind_form?:
         ("auto" | "general" | "paper" | "textbook") | null;
     };
     /** Body_upload_reading_audio_chunk */
     readonly Body_upload_reading_audio_chunk: {
-      /** Audio Chunk */
+      /**
+       * Audio Chunk
+       * Format: binary
+       */
       readonly audio_chunk: string;
       /**
        * Channels
@@ -2773,7 +2886,10 @@ export interface components {
     };
     /** Body_upload_sync_blob_api_sync_blobs_post */
     readonly Body_upload_sync_blob_api_sync_blobs_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** BookmarkInfo */
@@ -4359,6 +4475,37 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /**
+     * CameraKeyframe
+     * @description Smooth 2D camera push/pull keyframe anchored to an optional board block.
+     */
+    readonly CameraKeyframe: {
+      /** At Ms */
+      readonly at_ms: number;
+      /**
+       * Easing
+       * @default ease_in_out
+       * @enum {string}
+       */
+      readonly easing?: "linear" | "ease_in_out" | "ease_out" | "spring";
+      /** Focus Block Id */
+      readonly focus_block_id?: string | null;
+      /**
+       * Tx
+       * @default 0
+       */
+      readonly tx?: number;
+      /**
+       * Ty
+       * @default 0
+       */
+      readonly ty?: number;
+      /**
+       * Zoom
+       * @default 1
+       */
+      readonly zoom?: number;
+    };
     /** CancelIndexingRunResponse */
     readonly CancelIndexingRunResponse: {
       /** Cancel Requested */
@@ -5805,6 +5952,44 @@ export interface components {
        * @default
        */
       readonly sprint_deliverable?: string;
+    };
+    /**
+     * ConflictResolutionSummary
+     * @description Summary of 2D geometric conflict scan and automatic deconfliction.
+     */
+    readonly ConflictResolutionSummary: {
+      /**
+       * Auto Rearranged
+       * @default false
+       */
+      readonly auto_rearranged?: boolean;
+      /**
+       * Canvas Height
+       * @default 563
+       */
+      readonly canvas_height?: number;
+      /**
+       * Canvas Width
+       * @default 1000
+       */
+      readonly canvas_width?: number;
+      /**
+       * Initial Conflict Count
+       * @default 0
+       */
+      readonly initial_conflict_count?: number;
+      /** Messages */
+      readonly messages?: readonly string[];
+      /**
+       * Resolved Conflict Count
+       * @default 0
+       */
+      readonly resolved_conflict_count?: number;
+      /**
+       * Svg Conflict Count
+       * @default 0
+       */
+      readonly svg_conflict_count?: number;
     };
     /** ConnectFolderRequest */
     readonly ConnectFolderRequest: {
@@ -7564,7 +7749,7 @@ export interface components {
        */
       readonly feynman_intuition_zh?: string;
       /** Frames */
-      readonly frames?: readonly components["schemas"]["WhiteboardLessonFrame"][];
+      readonly frames?: readonly components["schemas"]["WhiteboardLessonFrame-Output"][];
       /** Kp Id */
       readonly kp_id: string;
       /** Last Frame Id */
@@ -7575,7 +7760,7 @@ export interface components {
       readonly persistent_visual?:
         | components["schemas"]["KitLabBlock"]
         | components["schemas"]["DiagramSvgBlock"]
-        | components["schemas"]["MicroChartBlock"]
+        | components["schemas"]["MicroChartBlock-Output"]
         | null;
       readonly pinned_lab?: components["schemas"]["KitLabBlock"] | null;
       /**
@@ -8063,6 +8248,10 @@ export interface components {
     readonly deeptutor__api__contracts__responses__settings__ListBackupsResponse: {
       /** Directory */
       readonly directory: string;
+      /** Time Machine */
+      readonly time_machine?: {
+        readonly [key: string]: unknown;
+      } | null;
     } & {
       readonly [key: string]: unknown;
     };
@@ -11313,6 +11502,32 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** ExportOfflineHtmlRequest */
+    readonly ExportOfflineHtmlRequest: {
+      /** Deck */
+      readonly deck:
+        | components["schemas"]["MotionSceneDeck-Input"]
+        | components["schemas"]["WhiteboardLessonDeck-Input"];
+      /**
+       * Include Answer Mask
+       * @default true
+       */
+      readonly include_answer_mask?: boolean;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Paper Theme
+       * @default warm-parchment
+       * @enum {string}
+       */
+      readonly paper_theme?: "warm-parchment" | "warm-grid" | "dark-study-grid";
+      /** Title */
+      readonly title?: string | null;
+    };
     /** ExportPracticeCardsEndpointResponse */
     readonly ExportPracticeCardsEndpointResponse: {
       /** Items */
@@ -12531,8 +12746,64 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** FunctionAnnotationItem */
+    readonly "FunctionAnnotationItem-Input": {
+      /** Text */
+      readonly text: string;
+      /** X */
+      readonly x: number;
+      /** Y */
+      readonly y: number;
+    };
+    /** FunctionCurveItem */
+    readonly "FunctionCurveItem-Input": {
+      /** Id */
+      readonly id: string;
+      /** Label */
+      readonly label: string;
+      /** Points */
+      readonly points?: readonly (readonly number[])[];
+      /**
+       * Tone
+       * @default focal
+       * @enum {string}
+       */
+      readonly tone?: "focal" | "info" | "ok" | "risk";
+    };
     /** FunctionMicroElementSpec */
-    readonly FunctionMicroElementSpec: {
+    readonly "FunctionMicroElementSpec-Input": {
+      /** Annotations */
+      readonly annotations?: readonly components["schemas"]["FunctionAnnotationItem-Input"][];
+      /** Curves */
+      readonly curves?: readonly components["schemas"]["FunctionCurveItem-Input"][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      readonly kind: "function_micro_element";
+      /** Process Steps */
+      readonly process_steps?: readonly components["schemas"]["FunctionProcessStepItem"][];
+      readonly shaded_area?:
+        components["schemas"]["FunctionShadedArea-Input"] | null;
+      /** Title Zh */
+      readonly title_zh: string;
+      /**
+       * X Label
+       * @default
+       */
+      readonly x_label?: string;
+      /** X Range */
+      readonly x_range?: readonly number[];
+      /**
+       * Y Label
+       * @default
+       */
+      readonly y_label?: string;
+      /** Y Range */
+      readonly y_range?: readonly number[];
+    };
+    /** FunctionMicroElementSpec */
+    readonly "FunctionMicroElementSpec-Output": {
       /** Annotations */
       readonly annotations?: readonly components["schemas"]["deeptutor__learning__whiteboard_compiler__FunctionAnnotationItem"][];
       /** Curves */
@@ -12570,6 +12841,20 @@ export interface components {
       readonly description: string;
       /** Label */
       readonly label: string;
+    };
+    /** FunctionShadedArea */
+    readonly "FunctionShadedArea-Input": {
+      /** Curve Id */
+      readonly curve_id: string;
+      /**
+       * Label
+       * @default
+       */
+      readonly label?: string;
+      /** X0 */
+      readonly x0: number;
+      /** X1 */
+      readonly x1: number;
     };
     /** GatewayChange */
     readonly GatewayChange: {
@@ -19308,6 +19593,32 @@ export interface components {
        */
       readonly title?: string;
     };
+    /**
+     * KitParamInterpolation
+     * @description Continuous numeric parameter interpolation for SandboxedKitFrame scenes.
+     */
+    readonly KitParamInterpolation: {
+      /** Block Id */
+      readonly block_id?: string | null;
+      /**
+       * Easing
+       * @default ease_in_out
+       * @enum {string}
+       */
+      readonly easing?: "linear" | "ease_in_out" | "ease_out";
+      /** End Ms */
+      readonly end_ms: number;
+      /** From Value */
+      readonly from_value: number;
+      /** Kit Id */
+      readonly kit_id: string;
+      /** Param Name */
+      readonly param_name: string;
+      /** Start Ms */
+      readonly start_ms: number;
+      /** To Value */
+      readonly to_value: number;
+    };
     /** KnowledgeBaseInfo */
     readonly KnowledgeBaseInfo: {
       /**
@@ -20004,6 +20315,29 @@ export interface components {
        * @default
        */
       readonly target_name_zh?: string;
+    };
+    /**
+     * LayoutElementBox
+     * @description Deterministic 2D bounding box for a board block on the canonical canvas.
+     */
+    readonly LayoutElementBox: {
+      /** Block Id */
+      readonly block_id: string;
+      /** Height */
+      readonly height: number;
+      /** Kind */
+      readonly kind: string;
+      /**
+       * Label
+       * @default
+       */
+      readonly label?: string;
+      /** Left */
+      readonly left: number;
+      /** Top */
+      readonly top: number;
+      /** Width */
+      readonly width: number;
     };
     /** LearnerIntakeRequest */
     readonly LearnerIntakeRequest: {
@@ -24249,7 +24583,7 @@ export interface components {
         "characters" | "bytes" | "images" | "videos" | "documents" | "items";
     };
     /** MicroChartBlock */
-    readonly MicroChartBlock: {
+    readonly "MicroChartBlock-Input": {
       /**
        * Chart Type
        * @enum {string}
@@ -24280,7 +24614,57 @@ export interface components {
         | components["schemas"]["FormulaAnatomyCardSpec"]
         | components["schemas"]["KpiComparisonBarSpec"]
         | components["schemas"]["CausalDependencyTreeSpec"]
-        | components["schemas"]["FunctionMicroElementSpec"]
+        | components["schemas"]["FunctionMicroElementSpec-Input"]
+        | components["schemas"]["VectorForceDiagramSpec"]
+        | components["schemas"]["MatrixGridTransformSpec"]
+        | components["schemas"]["ContrastPairCardSpec"];
+      /**
+       * Pinnable
+       * @default true
+       * @constant
+       */
+      readonly pinnable?: true;
+      /**
+       * Subtitle Zh
+       * @default
+       */
+      readonly subtitle_zh?: string;
+      /** Title Zh */
+      readonly title_zh: string;
+    };
+    /** MicroChartBlock */
+    readonly "MicroChartBlock-Output": {
+      /**
+       * Chart Type
+       * @enum {string}
+       */
+      readonly chart_type:
+        | "formula_anatomy_card"
+        | "kpi_comparison_bar"
+        | "causal_dependency_tree"
+        | "function_micro_element"
+        | "vector_force_diagram"
+        | "matrix_grid_transform"
+        | "contrast_pair_card";
+      /**
+       * Downloadable
+       * @default true
+       * @constant
+       */
+      readonly downloadable?: true;
+      /** Id */
+      readonly id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      readonly kind: "micro_chart";
+      /** Normalized Spec */
+      readonly normalized_spec:
+        | components["schemas"]["FormulaAnatomyCardSpec"]
+        | components["schemas"]["KpiComparisonBarSpec"]
+        | components["schemas"]["CausalDependencyTreeSpec"]
+        | components["schemas"]["FunctionMicroElementSpec-Output"]
         | components["schemas"]["VectorForceDiagramSpec"]
         | components["schemas"]["MatrixGridTransformSpec"]
         | components["schemas"]["ContrastPairCardSpec"];
@@ -24449,6 +24833,145 @@ export interface components {
        * @default
        */
       readonly wrong_answer?: string;
+    };
+    /**
+     * MicroTurnPromptBundle
+     * @description Cache-aligned system prompt pieces for micro-turn Socratic mode.
+     */
+    readonly MicroTurnPromptBundle: {
+      /** Allow Answer Reveal */
+      readonly allow_answer_reveal: boolean;
+      /** Cacheable System Prefix */
+      readonly cacheable_system_prefix: string;
+      /** Full System Prompt */
+      readonly full_system_prompt: string;
+      /** Max Chars */
+      readonly max_chars: number;
+      /** Max Sentences */
+      readonly max_sentences: number;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      readonly stage: "diagnostic" | "nudge" | "unlock";
+      /** Stage Directive */
+      readonly stage_directive: string;
+    };
+    /** MicroTurnSocraticRequest */
+    readonly MicroTurnSocraticRequest: {
+      /**
+       * Cached Prompt Tokens
+       * @default 0
+       */
+      readonly cached_prompt_tokens?: number;
+      /** Candidate Reply */
+      readonly candidate_reply?: string | null;
+      /**
+       * Completion Tokens
+       * @default 0
+       */
+      readonly completion_tokens?: number;
+      /** Current Stage */
+      readonly current_stage?: ("diagnostic" | "nudge" | "unlock") | null;
+      /**
+       * Key Step Hint
+       * @default
+       */
+      readonly key_step_hint?: string;
+      /** Key Step Keywords */
+      readonly key_step_keywords?: readonly string[];
+      /**
+       * Language
+       * @default zh
+       */
+      readonly language?: string;
+      /**
+       * Local Engine Name
+       * @default SymPy
+       */
+      readonly local_engine_name?: string;
+      /**
+       * Local Zero Token
+       * @default true
+       */
+      readonly local_zero_token?: boolean;
+      /**
+       * Max Nudge Turns
+       * @default 3
+       */
+      readonly max_nudge_turns?: number;
+      /**
+       * Reference Answer
+       * @default
+       */
+      readonly reference_answer?: string;
+      /**
+       * Student Requested Help
+       * @default false
+       */
+      readonly student_requested_help?: boolean;
+      /**
+       * Student Response
+       * @default
+       */
+      readonly student_response?: string;
+      /**
+       * Topic
+       * @default
+       */
+      readonly topic?: string;
+      /**
+       * Total Prompt Tokens
+       * @default 0
+       */
+      readonly total_prompt_tokens?: number;
+      /**
+       * Turn Index
+       * @default 1
+       */
+      readonly turn_index?: number;
+    };
+    /**
+     * MicroTurnStepResult
+     * @description Deterministic output of one micro-turn Socratic state transition.
+     */
+    readonly MicroTurnStepResult: {
+      /** Allow Answer Reveal */
+      readonly allow_answer_reveal: boolean;
+      /** Char Count */
+      readonly char_count: number;
+      /** Max Chars */
+      readonly max_chars: number;
+      /** Max Sentences */
+      readonly max_sentences: number;
+      /**
+       * Next Stage
+       * @enum {string}
+       */
+      readonly next_stage: "diagnostic" | "nudge" | "unlock";
+      readonly prompt_bundle: components["schemas"]["MicroTurnPromptBundle"];
+      /** Reply */
+      readonly reply: string;
+      /** Sentence Count */
+      readonly sentence_count: number;
+      /**
+       * Spoiler Redacted
+       * @default false
+       */
+      readonly spoiler_redacted?: boolean;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      readonly stage: "diagnostic" | "nudge" | "unlock";
+      readonly token_savings: components["schemas"]["TokenSavingsSummary"];
+      /**
+       * Truncated To Budget
+       * @default false
+       */
+      readonly truncated_to_budget?: boolean;
+      /** Turn Index */
+      readonly turn_index: number;
     };
     /** MigrateRegisteredWorkspaceResponse */
     readonly MigrateRegisteredWorkspaceResponse: {
@@ -25221,6 +25744,316 @@ export interface components {
       /** Year */
       readonly year?: number | null;
     };
+    /** MotionCompileRequest */
+    readonly MotionCompileRequest: {
+      /**
+       * Canvas Height
+       * @default 563
+       */
+      readonly canvas_height?: number;
+      /**
+       * Canvas Width
+       * @default 1000
+       */
+      readonly canvas_width?: number;
+      /** Cue Timings */
+      readonly cue_timings?:
+        | {
+            readonly [key: string]: unknown;
+          }
+        | readonly {
+            readonly [key: string]: unknown;
+          }[]
+        | null;
+      /** Deck */
+      readonly deck:
+        | components["schemas"]["MotionSceneDeck-Input"]
+        | components["schemas"]["WhiteboardLessonDeck-Input"];
+      /** Layout Overrides */
+      readonly layout_overrides?: {
+        readonly [key: string]: {
+          readonly [key: string]: unknown;
+        };
+      } | null;
+    };
+    /**
+     * MotionSceneDeck
+     * @description Motion Scene DSL v2 deck backward-compatible with WhiteboardLessonDeck.
+     */
+    readonly "MotionSceneDeck-Input": {
+      /**
+       * Auto Deconflicted
+       * @default false
+       */
+      readonly auto_deconflicted?: boolean;
+      /**
+       * Base Schema Version
+       * @default 1
+       * @constant
+       */
+      readonly base_schema_version?: 1;
+      /**
+       * Canvas Height
+       * @default 563
+       */
+      readonly canvas_height?: number;
+      /**
+       * Canvas Width
+       * @default 1000
+       */
+      readonly canvas_width?: number;
+      /** Deck Id */
+      readonly deck_id: string;
+      /** Estimated Minutes */
+      readonly estimated_minutes: number;
+      /**
+       * Familiar Progress
+       * @default 0
+       */
+      readonly familiar_progress?: number;
+      /**
+       * Feynman Intuition Zh
+       * @default
+       */
+      readonly feynman_intuition_zh?: string;
+      /** Frames */
+      readonly frames?: readonly components["schemas"]["MotionSceneFrame-Input"][];
+      /** Kp Id */
+      readonly kp_id: string;
+      /** Last Frame Id */
+      readonly last_frame_id?: string | null;
+      /** Path Id */
+      readonly path_id: string;
+      /** Persistent Visual */
+      readonly persistent_visual?:
+        | components["schemas"]["KitLabBlock"]
+        | components["schemas"]["DiagramSvgBlock"]
+        | components["schemas"]["MicroChartBlock-Input"]
+        | null;
+      readonly pinned_lab?: components["schemas"]["KitLabBlock"] | null;
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      readonly schema_version?: 2;
+      /**
+       * Source Mode
+       * @enum {string}
+       */
+      readonly source_mode:
+        | "offline_s2d_a3"
+        | "offline_compiled"
+        | "local_tutor_stream"
+        | "cloud_llm_stream";
+      /** Subject Id */
+      readonly subject_id?: string | null;
+      /** Suggested Questions Zh */
+      readonly suggested_questions_zh?: readonly string[];
+      /** Topic Id */
+      readonly topic_id?: string | null;
+      /**
+       * Total Duration Ms
+       * @default 0
+       */
+      readonly total_duration_ms?: number;
+      /** Total Frames */
+      readonly total_frames: number;
+      /**
+       * Total Initial Conflicts
+       * @default 0
+       */
+      readonly total_initial_conflicts?: number;
+      /**
+       * Total Remaining Conflicts
+       * @default 0
+       */
+      readonly total_remaining_conflicts?: number;
+    };
+    /**
+     * MotionSceneDeck
+     * @description Motion Scene DSL v2 deck backward-compatible with WhiteboardLessonDeck.
+     */
+    readonly "MotionSceneDeck-Output": {
+      /**
+       * Auto Deconflicted
+       * @default false
+       */
+      readonly auto_deconflicted?: boolean;
+      /**
+       * Base Schema Version
+       * @default 1
+       * @constant
+       */
+      readonly base_schema_version?: 1;
+      /**
+       * Canvas Height
+       * @default 563
+       */
+      readonly canvas_height?: number;
+      /**
+       * Canvas Width
+       * @default 1000
+       */
+      readonly canvas_width?: number;
+      /** Deck Id */
+      readonly deck_id: string;
+      /** Estimated Minutes */
+      readonly estimated_minutes: number;
+      /**
+       * Familiar Progress
+       * @default 0
+       */
+      readonly familiar_progress?: number;
+      /**
+       * Feynman Intuition Zh
+       * @default
+       */
+      readonly feynman_intuition_zh?: string;
+      /** Frames */
+      readonly frames?: readonly components["schemas"]["MotionSceneFrame-Output"][];
+      /** Kp Id */
+      readonly kp_id: string;
+      /** Last Frame Id */
+      readonly last_frame_id?: string | null;
+      /** Path Id */
+      readonly path_id: string;
+      /** Persistent Visual */
+      readonly persistent_visual?:
+        | components["schemas"]["KitLabBlock"]
+        | components["schemas"]["DiagramSvgBlock"]
+        | components["schemas"]["MicroChartBlock-Output"]
+        | null;
+      readonly pinned_lab?: components["schemas"]["KitLabBlock"] | null;
+      /**
+       * Schema Version
+       * @default 2
+       * @constant
+       */
+      readonly schema_version?: 2;
+      /**
+       * Source Mode
+       * @enum {string}
+       */
+      readonly source_mode:
+        | "offline_s2d_a3"
+        | "offline_compiled"
+        | "local_tutor_stream"
+        | "cloud_llm_stream";
+      /** Subject Id */
+      readonly subject_id?: string | null;
+      /** Suggested Questions Zh */
+      readonly suggested_questions_zh?: readonly string[];
+      /** Topic Id */
+      readonly topic_id?: string | null;
+      /**
+       * Total Duration Ms
+       * @default 0
+       */
+      readonly total_duration_ms?: number;
+      /** Total Frames */
+      readonly total_frames: number;
+      /**
+       * Total Initial Conflicts
+       * @default 0
+       */
+      readonly total_initial_conflicts?: number;
+      /**
+       * Total Remaining Conflicts
+       * @default 0
+       */
+      readonly total_remaining_conflicts?: number;
+    };
+    /**
+     * MotionSceneFrame
+     * @description Motion Scene DSL v2 frame backward-compatible with WhiteboardLessonFrame.
+     */
+    readonly "MotionSceneFrame-Input": {
+      /** Blocks */
+      readonly blocks?: readonly (
+        | components["schemas"]["ConceptHeadingBlock"]
+        | components["schemas"]["BoardMarkdownBlock"]
+        | components["schemas"]["DiagramSvgBlock"]
+        | components["schemas"]["KitLabBlock"]
+        | components["schemas"]["MicroChartBlock-Input"]
+        | components["schemas"]["QuickCheckAnchorBlock"]
+      )[];
+      /** Camera Keyframes */
+      readonly camera_keyframes?: readonly components["schemas"]["CameraKeyframe"][];
+      readonly conflict_report?: components["schemas"]["ConflictResolutionSummary"];
+      /**
+       * Duration Ms
+       * @default 0
+       */
+      readonly duration_ms?: number;
+      /** Frame Id */
+      readonly frame_id: string;
+      /** Frame Index */
+      readonly frame_index: number;
+      /** Keypoint Zh */
+      readonly keypoint_zh: string;
+      /** Kit Param Interpolations */
+      readonly kit_param_interpolations?: readonly components["schemas"]["KitParamInterpolation"][];
+      /** Layout Boxes */
+      readonly layout_boxes?: readonly components["schemas"]["LayoutElementBox"][];
+      /**
+       * Lesson Phase
+       * @enum {string}
+       */
+      readonly lesson_phase: "p1_hook" | "p2_build" | "p3_l0_demo";
+      readonly narration: components["schemas"]["WhiteboardNarration"];
+      readonly quick_check?:
+        components["schemas"]["WhiteboardQuickCheckSpec"] | null;
+      /** Svg Stroke Reveals */
+      readonly svg_stroke_reveals?: readonly components["schemas"]["SvgStrokeReveal"][];
+      /** Word Timings */
+      readonly word_timings?: readonly components["schemas"]["WordTimingSpan"][];
+    };
+    /**
+     * MotionSceneFrame
+     * @description Motion Scene DSL v2 frame backward-compatible with WhiteboardLessonFrame.
+     */
+    readonly "MotionSceneFrame-Output": {
+      /** Blocks */
+      readonly blocks?: readonly (
+        | components["schemas"]["ConceptHeadingBlock"]
+        | components["schemas"]["BoardMarkdownBlock"]
+        | components["schemas"]["DiagramSvgBlock"]
+        | components["schemas"]["KitLabBlock"]
+        | components["schemas"]["MicroChartBlock-Output"]
+        | components["schemas"]["QuickCheckAnchorBlock"]
+      )[];
+      /** Camera Keyframes */
+      readonly camera_keyframes?: readonly components["schemas"]["CameraKeyframe"][];
+      readonly conflict_report?: components["schemas"]["ConflictResolutionSummary"];
+      /**
+       * Duration Ms
+       * @default 0
+       */
+      readonly duration_ms?: number;
+      /** Frame Id */
+      readonly frame_id: string;
+      /** Frame Index */
+      readonly frame_index: number;
+      /** Keypoint Zh */
+      readonly keypoint_zh: string;
+      /** Kit Param Interpolations */
+      readonly kit_param_interpolations?: readonly components["schemas"]["KitParamInterpolation"][];
+      /** Layout Boxes */
+      readonly layout_boxes?: readonly components["schemas"]["LayoutElementBox"][];
+      /**
+       * Lesson Phase
+       * @enum {string}
+       */
+      readonly lesson_phase: "p1_hook" | "p2_build" | "p3_l0_demo";
+      readonly narration: components["schemas"]["WhiteboardNarration"];
+      readonly quick_check?:
+        components["schemas"]["WhiteboardQuickCheckSpec"] | null;
+      /** Svg Stroke Reveals */
+      readonly svg_stroke_reveals?: readonly components["schemas"]["SvgStrokeReveal"][];
+      /** Word Timings */
+      readonly word_timings?: readonly components["schemas"]["WordTimingSpan"][];
+    };
     /** MoveFilePayload */
     readonly MoveFilePayload: {
       /**
@@ -25610,6 +26443,27 @@ export interface components {
        * @default
        */
       readonly kind?: string;
+    };
+    /** NudgeCardIntervalRequest */
+    readonly NudgeCardIntervalRequest: {
+      /** Card */
+      readonly card?: {
+        readonly [key: string]: unknown;
+      };
+      /**
+       * Max Days
+       * @default 365
+       */
+      readonly max_days?: number;
+      /**
+       * Min Days
+       * @default 1
+       */
+      readonly min_days?: number;
+      /** Now */
+      readonly now?: number | null;
+      /** Target Interval Days */
+      readonly target_interval_days: number;
     };
     /** NumericCurveRequest */
     readonly NumericCurveRequest: {
@@ -27330,6 +28184,34 @@ export interface components {
        * @default
        */
       readonly template_id?: string;
+    };
+    /** PauseNewCardsRequest */
+    readonly PauseNewCardsRequest: {
+      /**
+       * Desired Retention
+       * @default 0.9
+       */
+      readonly desired_retention?: number;
+      /**
+       * Paused
+       * @default true
+       */
+      readonly paused?: boolean;
+      /**
+       * Persist
+       * @default false
+       */
+      readonly persist?: boolean;
+      /**
+       * Previous New Cards Per Day
+       * @default 15
+       */
+      readonly previous_new_cards_per_day?: number;
+      /**
+       * Timezone Name
+       * @default UTC
+       */
+      readonly timezone_name?: string;
     };
     /** PauseRequest */
     readonly PauseRequest: {
@@ -32767,6 +33649,57 @@ export interface components {
        */
       readonly session_run_id?: string;
     };
+    /**
+     * RubricDimensionScore
+     * @description Score and actionable Chinese feedback for one OpenMAIC rubric dimension.
+     */
+    readonly RubricDimensionScore: {
+      /**
+       * Dimension Key
+       * @enum {string}
+       */
+      readonly dimension_key:
+        | "spatial_breathing"
+        | "formula_clarity"
+        | "zero_conflict_2d"
+        | "pedagogical_pacing"
+        | "visual_anchor_coverage";
+      /** Findings Zh */
+      readonly findings_zh?: readonly string[];
+      /** Grade Zh */
+      readonly grade_zh: string;
+      /** Score */
+      readonly score: number;
+      /** Suggestions Zh */
+      readonly suggestions_zh?: readonly string[];
+      /** Title Zh */
+      readonly title_zh: string;
+      /** Weight */
+      readonly weight: number;
+    };
+    /** RubricScoreRequest */
+    readonly RubricScoreRequest: {
+      /**
+       * Canvas Height
+       * @default 563
+       */
+      readonly canvas_height?: number;
+      /**
+       * Canvas Width
+       * @default 1000
+       */
+      readonly canvas_width?: number;
+      /** Deck */
+      readonly deck:
+        | components["schemas"]["MotionSceneDeck-Input"]
+        | components["schemas"]["WhiteboardLessonDeck-Input"];
+      /** Layout Elements By Frame */
+      readonly layout_elements_by_frame?: {
+        readonly [key: string]: readonly {
+          readonly [key: string]: unknown;
+        }[];
+      } | null;
+    };
     /** RunBatchVisionOcrResponse */
     readonly RunBatchVisionOcrResponse: {
       /** Cache Hits */
@@ -33435,6 +34368,46 @@ export interface components {
        * @default false
        */
       readonly sufficient_samples?: boolean;
+    };
+    /** ScholarImportRequest */
+    readonly ScholarImportRequest: {
+      /**
+       * Fetch Metadata
+       * @default true
+       */
+      readonly fetch_metadata?: boolean;
+      /**
+       * Stream
+       * @description When true, stream SSE stage progress events
+       * @default false
+       */
+      readonly stream?: boolean;
+      /**
+       * Subject Id
+       * @description Target single-subject workspace scope
+       */
+      readonly subject_id?: string | null;
+      /**
+       * Url
+       * @description arXiv, OpenReview, DOI, or PubMed URL/ID
+       */
+      readonly url: string;
+      /** Workspace Id */
+      readonly workspace_id?: string | null;
+    };
+    /** ScholarResolveRequest */
+    readonly ScholarResolveRequest: {
+      /**
+       * Fetch Metadata
+       * @description Whether to fetch upstream bibliographic metadata
+       * @default true
+       */
+      readonly fetch_metadata?: boolean;
+      /**
+       * Url
+       * @description arXiv, OpenReview, DOI, or PubMed URL/ID
+       */
+      readonly url: string;
     };
     /** SearchSessionsResponse */
     readonly SearchSessionsResponse: {
@@ -37139,6 +38112,31 @@ export interface components {
        */
       readonly suspended?: boolean;
     };
+    /**
+     * SvgStrokeReveal
+     * @description Handwriting-style SVG stroke-dashoffset reveal schedule.
+     */
+    readonly SvgStrokeReveal: {
+      /** Block Id */
+      readonly block_id?: string | null;
+      /** Duration Ms */
+      readonly duration_ms: number;
+      /**
+       * Easing
+       * @default ease_out
+       * @enum {string}
+       */
+      readonly easing?: "linear" | "ease_out" | "ease_in_out";
+      /** Element Id */
+      readonly element_id: string;
+      /**
+       * Path Length Hint
+       * @default 320
+       */
+      readonly path_length_hint?: number;
+      /** Start Ms */
+      readonly start_ms: number;
+    };
     /** SyllabusUnitRequest */
     readonly SyllabusUnitRequest: {
       /**
@@ -37887,6 +38885,24 @@ export interface components {
       /** Text */
       readonly text: string;
     };
+    /** TimeMachineRestoreRequest */
+    readonly TimeMachineRestoreRequest: {
+      /**
+       * Dry Run
+       * @default false
+       */
+      readonly dry_run?: boolean;
+      /** Snapshot Id */
+      readonly snapshot_id: string;
+    };
+    /** TimeMachineSnapshotRequest */
+    readonly TimeMachineSnapshotRequest: {
+      /**
+       * Label
+       * @default manual
+       */
+      readonly label?: string;
+    };
     /**
      * TodayGroup
      * @description One "what is due" group in the daily review card.
@@ -37944,6 +38960,60 @@ export interface components {
       readonly checked: boolean;
       /** Criterion Id */
       readonly criterion_id: string;
+    };
+    /** TokenSavingsEstimateRequest */
+    readonly TokenSavingsEstimateRequest: {
+      /**
+       * Baseline Tokens
+       * @default 860
+       */
+      readonly baseline_tokens?: number;
+      /**
+       * Cached Prompt Tokens
+       * @default 0
+       */
+      readonly cached_prompt_tokens?: number;
+      /**
+       * Completion Tokens
+       * @default 0
+       */
+      readonly completion_tokens?: number;
+      /**
+       * Local Engine Name
+       * @default SymPy
+       */
+      readonly local_engine_name?: string;
+      /** Mode */
+      readonly mode?:
+        ("local_zero_token" | "cache_hit" | "compact_turn") | null;
+      /**
+       * Total Prompt Tokens
+       * @default 0
+       */
+      readonly total_prompt_tokens?: number;
+    };
+    /**
+     * TokenSavingsSummary
+     * @description Calm, non-anxious token efficiency telemetry for UI trust pills.
+     */
+    readonly TokenSavingsSummary: {
+      /** Cache Hit Ratio */
+      readonly cache_hit_ratio: number;
+      /** Detail En */
+      readonly detail_en: string;
+      /** Detail Zh */
+      readonly detail_zh: string;
+      /** Estimated Tokens Saved */
+      readonly estimated_tokens_saved: number;
+      /** Human Label En */
+      readonly human_label_en: string;
+      /** Human Label Zh */
+      readonly human_label_zh: string;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      readonly mode: "local_zero_token" | "cache_hit" | "compact_turn";
     };
     /** ToolAliasPayload */
     readonly ToolAliasPayload: {
@@ -40935,10 +42005,6 @@ export interface components {
     };
     /** ValidationError */
     readonly ValidationError: {
-      /** Context */
-      readonly ctx?: Record<string, never>;
-      /** Input */
-      readonly input?: unknown;
       /** Location */
       readonly loc: readonly (string | number)[];
       /** Message */
@@ -41896,7 +42962,7 @@ export interface components {
       readonly weekly_minutes_budget: number;
     };
     /** WhiteboardLessonDeck */
-    readonly WhiteboardLessonDeck: {
+    readonly "WhiteboardLessonDeck-Input": {
       /** Deck Id */
       readonly deck_id: string;
       /** Estimated Minutes */
@@ -41912,7 +42978,7 @@ export interface components {
        */
       readonly feynman_intuition_zh?: string;
       /** Frames */
-      readonly frames?: readonly components["schemas"]["WhiteboardLessonFrame"][];
+      readonly frames?: readonly components["schemas"]["WhiteboardLessonFrame-Input"][];
       /** Kp Id */
       readonly kp_id: string;
       /** Last Frame Id */
@@ -41923,7 +42989,62 @@ export interface components {
       readonly persistent_visual?:
         | components["schemas"]["KitLabBlock"]
         | components["schemas"]["DiagramSvgBlock"]
-        | components["schemas"]["MicroChartBlock"]
+        | components["schemas"]["MicroChartBlock-Input"]
+        | null;
+      readonly pinned_lab?: components["schemas"]["KitLabBlock"] | null;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      readonly schema_version?: 1;
+      /**
+       * Source Mode
+       * @enum {string}
+       */
+      readonly source_mode:
+        | "offline_s2d_a3"
+        | "offline_compiled"
+        | "local_tutor_stream"
+        | "cloud_llm_stream";
+      /** Subject Id */
+      readonly subject_id?: string | null;
+      /** Suggested Questions Zh */
+      readonly suggested_questions_zh?: readonly string[];
+      /** Topic Id */
+      readonly topic_id?: string | null;
+      /** Total Frames */
+      readonly total_frames: number;
+    };
+    /** WhiteboardLessonDeck */
+    readonly "WhiteboardLessonDeck-Output": {
+      /** Deck Id */
+      readonly deck_id: string;
+      /** Estimated Minutes */
+      readonly estimated_minutes: number;
+      /**
+       * Familiar Progress
+       * @default 0
+       */
+      readonly familiar_progress?: number;
+      /**
+       * Feynman Intuition Zh
+       * @default
+       */
+      readonly feynman_intuition_zh?: string;
+      /** Frames */
+      readonly frames?: readonly components["schemas"]["WhiteboardLessonFrame-Output"][];
+      /** Kp Id */
+      readonly kp_id: string;
+      /** Last Frame Id */
+      readonly last_frame_id?: string | null;
+      /** Path Id */
+      readonly path_id: string;
+      /** Persistent Visual */
+      readonly persistent_visual?:
+        | components["schemas"]["KitLabBlock"]
+        | components["schemas"]["DiagramSvgBlock"]
+        | components["schemas"]["MicroChartBlock-Output"]
         | null;
       readonly pinned_lab?: components["schemas"]["KitLabBlock"] | null;
       /**
@@ -41951,14 +43072,40 @@ export interface components {
       readonly total_frames: number;
     };
     /** WhiteboardLessonFrame */
-    readonly WhiteboardLessonFrame: {
+    readonly "WhiteboardLessonFrame-Input": {
       /** Blocks */
       readonly blocks?: readonly (
         | components["schemas"]["ConceptHeadingBlock"]
         | components["schemas"]["BoardMarkdownBlock"]
         | components["schemas"]["DiagramSvgBlock"]
         | components["schemas"]["KitLabBlock"]
-        | components["schemas"]["MicroChartBlock"]
+        | components["schemas"]["MicroChartBlock-Input"]
+        | components["schemas"]["QuickCheckAnchorBlock"]
+      )[];
+      /** Frame Id */
+      readonly frame_id: string;
+      /** Frame Index */
+      readonly frame_index: number;
+      /** Keypoint Zh */
+      readonly keypoint_zh: string;
+      /**
+       * Lesson Phase
+       * @enum {string}
+       */
+      readonly lesson_phase: "p1_hook" | "p2_build" | "p3_l0_demo";
+      readonly narration: components["schemas"]["WhiteboardNarration"];
+      readonly quick_check?:
+        components["schemas"]["WhiteboardQuickCheckSpec"] | null;
+    };
+    /** WhiteboardLessonFrame */
+    readonly "WhiteboardLessonFrame-Output": {
+      /** Blocks */
+      readonly blocks?: readonly (
+        | components["schemas"]["ConceptHeadingBlock"]
+        | components["schemas"]["BoardMarkdownBlock"]
+        | components["schemas"]["DiagramSvgBlock"]
+        | components["schemas"]["KitLabBlock"]
+        | components["schemas"]["MicroChartBlock-Output"]
         | components["schemas"]["QuickCheckAnchorBlock"]
       )[];
       /** Frame Id */
@@ -43060,6 +44207,24 @@ export interface components {
       /** Request Id */
       readonly request_id: string;
     };
+    /**
+     * WordTimingSpan
+     * @description Word- or phrase-level karaoke timing span with optional formula symbol anchor.
+     */
+    readonly WordTimingSpan: {
+      /** Block Id */
+      readonly block_id?: string | null;
+      /** Cue Id */
+      readonly cue_id?: string | null;
+      /** End Ms */
+      readonly end_ms: number;
+      /** Formula Token Id */
+      readonly formula_token_id?: string | null;
+      /** Start Ms */
+      readonly start_ms: number;
+      /** Word */
+      readonly word: string;
+    };
     /** WorkedExampleStepView */
     readonly WorkedExampleStepView: {
       /** Derivation Markdown */
@@ -43564,6 +44729,12 @@ export type SchemaAutoDetectProviderForKeyResponse =
 export type SchemaAutoMaskBoxesRequest =
   components["schemas"]["AutoMaskBoxesRequest"];
 
+export type SchemaBacklogEvaluateRequest =
+  components["schemas"]["BacklogEvaluateRequest"];
+
+export type SchemaBacklogRecoveryPlanRequest =
+  components["schemas"]["BacklogRecoveryPlanRequest"];
+
 export type SchemaBacklogSmoothRequest =
   components["schemas"]["BacklogSmoothRequest"];
 
@@ -43611,6 +44782,9 @@ export type SchemaBlindspotTagRequest =
 
 export type SchemaBoardMarkdownBlock =
   components["schemas"]["BoardMarkdownBlock"];
+
+export type SchemaBoardRubricReport =
+  components["schemas"]["BoardRubricReport"];
 
 export type SchemaBodyAdminImportUsersApiAuthUsersImportPost =
   components["schemas"]["Body_admin_import_users_api_auth_users_import_post"];
@@ -43833,6 +45007,8 @@ export type SchemaCalcSlipSummary = components["schemas"]["CalcSlipSummary"];
 export type SchemaCalcWeaknessRadarResponse =
   components["schemas"]["CalcWeaknessRadarResponse"];
 
+export type SchemaCameraKeyframe = components["schemas"]["CameraKeyframe"];
+
 export type SchemaCancelIndexingRunResponse =
   components["schemas"]["CancelIndexingRunResponse"];
 
@@ -44043,6 +45219,9 @@ export type SchemaConfirmStudyOutline =
 
 export type SchemaConfirmTopicRequest =
   components["schemas"]["ConfirmTopicRequest"];
+
+export type SchemaConflictResolutionSummary =
+  components["schemas"]["ConflictResolutionSummary"];
 
 export type SchemaConnectFolderRequest =
   components["schemas"]["ConnectFolderRequest"];
@@ -44824,6 +46003,9 @@ export type SchemaExportBetaTelemetryHealthResponseRetentionSummary =
 export type SchemaExportMaterialConceptMapResponse =
   components["schemas"]["ExportMaterialConceptMapResponse"];
 
+export type SchemaExportOfflineHtmlRequest =
+  components["schemas"]["ExportOfflineHtmlRequest"];
+
 export type SchemaExportPracticeCardsEndpointResponse =
   components["schemas"]["ExportPracticeCardsEndpointResponse"];
 
@@ -44979,11 +46161,23 @@ export type SchemaFreeDailyRequestObservation =
 export type SchemaFsrsOperationResponse =
   components["schemas"]["FsrsOperationResponse"];
 
-export type SchemaFunctionMicroElementSpec =
-  components["schemas"]["FunctionMicroElementSpec"];
+export type SchemaFunctionAnnotationItemInput =
+  components["schemas"]["FunctionAnnotationItem-Input"];
+
+export type SchemaFunctionCurveItemInput =
+  components["schemas"]["FunctionCurveItem-Input"];
+
+export type SchemaFunctionMicroElementSpecInput =
+  components["schemas"]["FunctionMicroElementSpec-Input"];
+
+export type SchemaFunctionMicroElementSpecOutput =
+  components["schemas"]["FunctionMicroElementSpec-Output"];
 
 export type SchemaFunctionProcessStepItem =
   components["schemas"]["FunctionProcessStepItem"];
+
+export type SchemaFunctionShadedAreaInput =
+  components["schemas"]["FunctionShadedArea-Input"];
 
 export type SchemaGatewayChange = components["schemas"]["GatewayChange"];
 
@@ -46146,6 +47340,9 @@ export type SchemaKeyframePatchRequest =
 
 export type SchemaKitLabBlock = components["schemas"]["KitLabBlock"];
 
+export type SchemaKitParamInterpolation =
+  components["schemas"]["KitParamInterpolation"];
+
 export type SchemaKnowledgeBaseInfo =
   components["schemas"]["KnowledgeBaseInfo"];
 
@@ -46225,6 +47422,8 @@ export type SchemaLaunchPrereqDetourRequest =
 
 export type SchemaLaunchPrereqDetourResponse =
   components["schemas"]["LaunchPrereqDetourResponse"];
+
+export type SchemaLayoutElementBox = components["schemas"]["LayoutElementBox"];
 
 export type SchemaLearnerIntakeRequest =
   components["schemas"]["LearnerIntakeRequest"];
@@ -46796,7 +47995,11 @@ export type SchemaMediaTranscriptCueItem =
 
 export type SchemaMediaUsage = components["schemas"]["MediaUsage"];
 
-export type SchemaMicroChartBlock = components["schemas"]["MicroChartBlock"];
+export type SchemaMicroChartBlockInput =
+  components["schemas"]["MicroChartBlock-Input"];
+
+export type SchemaMicroChartBlockOutput =
+  components["schemas"]["MicroChartBlock-Output"];
 
 export type SchemaMicroCheckCommitPayload =
   components["schemas"]["MicroCheckCommitPayload"];
@@ -46815,6 +48018,15 @@ export type SchemaMicroCheckGenerateResponseExtractiveClozeOption1Option2 =
 
 export type SchemaMicroRemediatePayload =
   components["schemas"]["MicroRemediatePayload"];
+
+export type SchemaMicroTurnPromptBundle =
+  components["schemas"]["MicroTurnPromptBundle"];
+
+export type SchemaMicroTurnSocraticRequest =
+  components["schemas"]["MicroTurnSocraticRequest"];
+
+export type SchemaMicroTurnStepResult =
+  components["schemas"]["MicroTurnStepResult"];
 
 export type SchemaMigrateRegisteredWorkspaceResponse =
   components["schemas"]["MigrateRegisteredWorkspaceResponse"];
@@ -46890,6 +48102,21 @@ export type SchemaModuleOverviewNode =
 export type SchemaMotherQuestionSummary =
   components["schemas"]["MotherQuestionSummary"];
 
+export type SchemaMotionCompileRequest =
+  components["schemas"]["MotionCompileRequest"];
+
+export type SchemaMotionSceneDeckInput =
+  components["schemas"]["MotionSceneDeck-Input"];
+
+export type SchemaMotionSceneDeckOutput =
+  components["schemas"]["MotionSceneDeck-Output"];
+
+export type SchemaMotionSceneFrameInput =
+  components["schemas"]["MotionSceneFrame-Input"];
+
+export type SchemaMotionSceneFrameOutput =
+  components["schemas"]["MotionSceneFrame-Output"];
+
 export type SchemaMoveFilePayload = components["schemas"]["MoveFilePayload"];
 
 export type SchemaMoveKbFileResponse =
@@ -46927,6 +48154,9 @@ export type SchemaNotebookReference =
   components["schemas"]["NotebookReference"];
 
 export type SchemaNoteGeneration = components["schemas"]["NoteGeneration"];
+
+export type SchemaNudgeCardIntervalRequest =
+  components["schemas"]["NudgeCardIntervalRequest"];
 
 export type SchemaNumericCurveRequest =
   components["schemas"]["NumericCurveRequest"];
@@ -47136,6 +48366,9 @@ export type SchemaPatchOverridesRequest =
 
 export type SchemaPathReviewStrategyRequest =
   components["schemas"]["PathReviewStrategyRequest"];
+
+export type SchemaPauseNewCardsRequest =
+  components["schemas"]["PauseNewCardsRequest"];
 
 export type SchemaPauseRequest = components["schemas"]["PauseRequest"];
 
@@ -47816,6 +49049,12 @@ export type SchemaRootResponse = components["schemas"]["RootResponse"];
 export type SchemaRoundRecapRequest =
   components["schemas"]["RoundRecapRequest"];
 
+export type SchemaRubricDimensionScore =
+  components["schemas"]["RubricDimensionScore"];
+
+export type SchemaRubricScoreRequest =
+  components["schemas"]["RubricScoreRequest"];
+
 export type SchemaRunBatchVisionOcrResponse =
   components["schemas"]["RunBatchVisionOcrResponse"];
 
@@ -47894,6 +49133,12 @@ export type SchemaSchedulerCalibrationBin =
 
 export type SchemaSchedulerCalibrationMetrics =
   components["schemas"]["SchedulerCalibrationMetrics"];
+
+export type SchemaScholarImportRequest =
+  components["schemas"]["ScholarImportRequest"];
+
+export type SchemaScholarResolveRequest =
+  components["schemas"]["ScholarResolveRequest"];
 
 export type SchemaSearchSessionsResponse =
   components["schemas"]["SearchSessionsResponse"];
@@ -48368,6 +49613,8 @@ export type SchemaSupportedFormats = components["schemas"]["SupportedFormats"];
 export type SchemaSuspendCardPayload =
   components["schemas"]["SuspendCardPayload"];
 
+export type SchemaSvgStrokeReveal = components["schemas"]["SvgStrokeReveal"];
+
 export type SchemaSyllabusUnitRequest =
   components["schemas"]["SyllabusUnitRequest"];
 
@@ -48484,12 +49731,24 @@ export type SchemaTimedMediaViewport =
 export type SchemaTimedSubtitleRequest =
   components["schemas"]["TimedSubtitleRequest"];
 
+export type SchemaTimeMachineRestoreRequest =
+  components["schemas"]["TimeMachineRestoreRequest"];
+
+export type SchemaTimeMachineSnapshotRequest =
+  components["schemas"]["TimeMachineSnapshotRequest"];
+
 export type SchemaTodayGroup = components["schemas"]["TodayGroup"];
 
 export type SchemaTodaySummary = components["schemas"]["TodaySummary"];
 
 export type SchemaToggleStopLineCriterionRequest =
   components["schemas"]["ToggleStopLineCriterionRequest"];
+
+export type SchemaTokenSavingsEstimateRequest =
+  components["schemas"]["TokenSavingsEstimateRequest"];
+
+export type SchemaTokenSavingsSummary =
+  components["schemas"]["TokenSavingsSummary"];
 
 export type SchemaToolAliasPayload = components["schemas"]["ToolAliasPayload"];
 
@@ -48962,11 +50221,17 @@ export type SchemaWebSourceSyncJobInfo =
 export type SchemaWeeklyPacingPlanResponse =
   components["schemas"]["WeeklyPacingPlanResponse"];
 
-export type SchemaWhiteboardLessonDeck =
-  components["schemas"]["WhiteboardLessonDeck"];
+export type SchemaWhiteboardLessonDeckInput =
+  components["schemas"]["WhiteboardLessonDeck-Input"];
 
-export type SchemaWhiteboardLessonFrame =
-  components["schemas"]["WhiteboardLessonFrame"];
+export type SchemaWhiteboardLessonDeckOutput =
+  components["schemas"]["WhiteboardLessonDeck-Output"];
+
+export type SchemaWhiteboardLessonFrameInput =
+  components["schemas"]["WhiteboardLessonFrame-Input"];
+
+export type SchemaWhiteboardLessonFrameOutput =
+  components["schemas"]["WhiteboardLessonFrame-Output"];
 
 export type SchemaWhiteboardNarration =
   components["schemas"]["WhiteboardNarration"];
@@ -49072,6 +50337,8 @@ export type SchemaWikiWebAiRelayPromptResponse =
 
 export type SchemaWithdrawCourseReviewPlan =
   components["schemas"]["WithdrawCourseReviewPlan"];
+
+export type SchemaWordTimingSpan = components["schemas"]["WordTimingSpan"];
 
 export type SchemaWorkedExampleStepView =
   components["schemas"]["WorkedExampleStepView"];

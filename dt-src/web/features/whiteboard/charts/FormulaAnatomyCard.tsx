@@ -254,7 +254,7 @@ export function FormulaAnatomyCard({
                     <InlineMathText text={normalizeChemProseAndMath(item.role_label_zh)} inlineDisplayMath />
                   </span>
                 ) : null}
-                <span className="min-w-0 flex-1 text-[13.5px] leading-[20px] text-[var(--foreground-secondary)]">
+                <span className="wb-answer-layer min-w-0 flex-1 text-[13.5px] leading-[20px] text-[var(--foreground-secondary)]">
                   <InlineMathText text={normalizeChemProseAndMath(item.explanation_zh)} inlineDisplayMath />
                 </span>
               </div>
@@ -276,17 +276,19 @@ export function FormulaAnatomyCard({
                 <div className="text-[12.5px] font-semibold text-[var(--destructive)]">
                   {t("whiteboard.formulaTrapTitle", { defaultValue: "Common Trap" })}
                 </div>
-                <p className="mt-0.5">
-                  <InlineMathText text={normalizeChemProseAndMath(spec.top_trap.trap_zh)} inlineDisplayMath />
-                </p>
-                {spec.top_trap.counterexample_zh ? (
-                  <p className="mt-1 text-[12.5px] text-[var(--foreground-secondary)]">
-                    <InlineMathText
-                      text={spec.top_trap.counterexample_zh}
-                      inlineDisplayMath
-                    />
+                <div className="wb-answer-layer">
+                  <p className="mt-0.5">
+                    <InlineMathText text={normalizeChemProseAndMath(spec.top_trap.trap_zh)} inlineDisplayMath />
                   </p>
-                ) : null}
+                  {spec.top_trap.counterexample_zh ? (
+                    <p className="mt-1 text-[12.5px] text-[var(--foreground-secondary)]">
+                      <InlineMathText
+                        text={spec.top_trap.counterexample_zh}
+                        inlineDisplayMath
+                      />
+                    </p>
+                  ) : null}
+                </div>
               </div>
             </div>
           ) : null}

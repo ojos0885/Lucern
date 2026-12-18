@@ -23,7 +23,7 @@ from .loader import AtlasKcSpec, AtlasRegistry
 MAX_ATLAS_BYTES = 500 * 1024  # 512,000 bytes ceiling for v1 JSON
 ALLOWED_KNOWLEDGE_TYPES = frozenset({"memory", "concept", "procedure", "design"})
 ALLOWED_KAOYAN_TRACKS: frozenset[str] = frozenset({"M1", "M2", "M3", "UG", "ENG"})
-MATH_SUBJECTS = frozenset({"j_math", "h_math", "u_calc", "u_linalg", "u_prob"})
+MATH_SUBJECTS = frozenset({"j_math", "h_math", "u_calc", "u_linalg", "u_prob", "u_discrete"})
 GRADE_BAND_ORDER: dict[str, int] = {"junior_high": 1, "high_school": 2, "university": 3}
 MAX_MISCONCEPTION_REUSE = 9  # v1 backward-compatible fixed ceiling
 

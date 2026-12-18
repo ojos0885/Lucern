@@ -91,6 +91,13 @@ _SUBJECT_META_DEFAULTS: dict[str, dict[str, str]] = {
         "symbol_preset": "chem_basic",
         "default_verifier_plugin": "chemistry",
     },
+    "j_bio": {
+        "grade_band": "junior_high",
+        "name_zh": "初中生物",
+        "name_en": "Junior High Biology",
+        "symbol_preset": "bio_basic",
+        "default_verifier_plugin": "biology",
+    },
     "h_math": {
         "grade_band": "high_school",
         "name_zh": "高中数学",
@@ -139,6 +146,13 @@ _SUBJECT_META_DEFAULTS: dict[str, dict[str, str]] = {
         "name_en": "University Probability & Statistics",
         "symbol_preset": "univ_prob",
         "default_verifier_plugin": "u_prob",
+    },
+    "u_discrete": {
+        "grade_band": "university",
+        "name_zh": "大学离散数学",
+        "name_en": "University Discrete Mathematics",
+        "symbol_preset": "univ_discrete",
+        "default_verifier_plugin": "math_school",
     },
 }
 

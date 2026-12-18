@@ -1,12 +1,23 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, CheckCircle2, Download, Loader2, ShieldCheck } from 'lucide-react'
+import {
+  AlertTriangle,
+  Archive,
+  CheckCircle2,
+  Clock,
+  Download,
+  History,
+  Loader2,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react'
 import { desktopBackup } from '@/lib/desktop-picker'
 import { apiFetch, apiUrl } from '@/lib/api'
 
 const endpoint = '/api/settings/backup'
+const MAX_TIME_MACHINE_SLOTS = 7
 
 /**
  * `state` is the server's cheap readability probe, not a full verify:
@@ -26,6 +37,44 @@ type BackupRow = {
   readable?: boolean
   has_manifest?: boolean
   problem?: string | null
+  record_counts?: Record<string, number>
+  total_records?: number
+}
+
+export type TimeMachineSnapshot = {
+  snapshot_id: string
+  filename: string
+  created_at: number
+  created_at_iso?: string
+  size_bytes: number
+  total_records?: number
+  record_counts?: Record<string, number>
+  entries?: number
+  trigger?: string
+  state: 'ready' | 'incomplete' | 'unreadable'
+  verified?: boolean
+}
+
+type TimeMachinePayload = {
+  max_snapshots?: number
+  last_protected_at?: number | null
+  snapshots?: Array<{
+    snapshot_id?: string
+    filename?: string
+    file?: string
+    created_at?: number
+    created_at_iso?: string
+    size_bytes?: number
+    total_records?: number
+    record_counts?: Record<string, number>
+    trigger?: string
+    integrity_ok?: boolean
+  }>
+}
+
+type BackupListResponse = {
+  backups?: BackupRow[]
+  time_machine?: TimeMachinePayload | null
 }
 
 type ExportSummary = {
@@ -48,11 +97,23 @@ type VerifyResult = {
   detail?: string
 }
 
-type RestoreResult = VerifyResult & { restored_to: string | null; verification?: {
-  verified_files: number; verified_databases: number; source_version?: string
-} | null }
+type RestoreResult = VerifyResult & {
+  restored_to: string | null
+  verification?: {
+    verified_files: number
+    verified_databases: number
+    source_version?: string
+  } | null
+}
 
 type Phase = 'idle' | 'exporting' | 'verifying' | 'restoring'
+
+export type LearningBackupSectionProps = {
+  /** Optional pre-seeded Time Machine snapshots (primarily for tests or desktop hydration). */
+  initialSnapshots?: TimeMachineSnapshot[]
+  /** Optional custom handler invoked when confirming a Time Machine snapshot restore. */
+  onConfirmSnapshotRestore?: (snapshot: TimeMachineSnapshot) => Promise<RestoreResult | void>
+}
 
 async function post<T>(path: string, body?: object): Promise<T> {
   const response = await apiFetch(apiUrl(`${endpoint}${path}`), {
@@ -60,21 +121,110 @@ async function post<T>(path: string, body?: object): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body ?? {}),
   })
-  const value = await response.json()
-  if (!response.ok) throw new Error(value.detail || `Request failed (${response.status})`)
-  return value as T
+  let value: Record<string, unknown> | null = null
+  try {
+    value = (await response.json()) as Record<string, unknown>
+  } catch {
+    value = null
+  }
+  if (!response.ok) {
+    const detail = typeof value?.detail === 'string' && value.detail ? value.detail : ''
+    throw new Error(detail || `Request failed (${response.status})`)
+  }
+  return (value ?? {}) as T
 }
 
 function megabytes(bytes: number): string {
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(0.1, bytes / 1024).toFixed(0)} KB`
+  }
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-export default function LearningBackupSection() {
+function formatSnapshotTime(epochSeconds: number, zh: boolean): string {
+  if (!Number.isFinite(epochSeconds) || epochSeconds <= 0) return '--'
+  const date = new Date(epochSeconds * 1000)
+  try {
+    return new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date)
+  } catch {
+    return date.toISOString().slice(0, 16).replace('T', ' ')
+  }
+}
+
+function interpolateFallback(template: string, params?: Record<string, string | number>): string {
+  if (!params) return template
+  let out = template
+  for (const [k, v] of Object.entries(params)) {
+    out = out.replaceAll(`{{${k}}}`, String(v))
+  }
+  return out
+}
+
+function normalizeTimeMachineSnapshots(
+  payload: TimeMachinePayload | null | undefined,
+  backups: BackupRow[],
+  maxSlots: number
+): TimeMachineSnapshot[] {
+  if (payload?.snapshots?.length) {
+    return payload.snapshots.slice(0, maxSlots).map((item, idx) => {
+      const filename = item.filename || item.file || `snapshot-${idx + 1}.sqlite3`
+      return {
+        snapshot_id: item.snapshot_id || filename,
+        filename,
+        created_at: Number(item.created_at ?? 0),
+        created_at_iso: item.created_at_iso,
+        size_bytes: Number(item.size_bytes ?? 0),
+        total_records: item.total_records,
+        record_counts: item.record_counts,
+        trigger: item.trigger || 'auto',
+        state: item.integrity_ok === false ? 'unreadable' : 'ready',
+        verified: item.integrity_ok !== false,
+      }
+    })
+  }
+  return backups.slice(0, maxSlots).map(row => ({
+    snapshot_id: row.file,
+    filename: row.file,
+    created_at: row.modified_at,
+    size_bytes: row.size_bytes,
+    total_records: row.total_records,
+    record_counts: row.record_counts,
+    entries: row.entries,
+    trigger: 'auto',
+    state: row.state ?? 'ready',
+    verified: (row.state ?? 'ready') === 'ready',
+  }))
+}
+
+export default function LearningBackupSection({
+  initialSnapshots,
+  onConfirmSnapshotRestore,
+}: LearningBackupSectionProps = {}) {
   const { t, i18n } = useTranslation()
   const zh = i18n.language.startsWith('zh')
   const text = (en: string, cn: string) => (zh ? cn : en)
+  const tr = (
+    key: string,
+    en: string,
+    cn: string,
+    params?: Record<string, string | number>
+  ): string => {
+    const fallback = interpolateFallback(zh ? cn : en, params)
+    if (typeof i18n.exists === 'function' && i18n.exists(key)) {
+      return t(key, { ...params, defaultValue: fallback })
+    }
+    return fallback
+  }
+
   const [phase, setPhase] = useState<Phase>('idle')
   const [backups, setBackups] = useState<BackupRow[]>([])
+  const [timeMachineMeta, setTimeMachineMeta] = useState<TimeMachinePayload | null>(null)
+  const [pendingRestore, setPendingRestore] = useState<TimeMachineSnapshot | null>(null)
   const [exported, setExported] = useState<ExportSummary | null>(null)
   const [verified, setVerified] = useState<VerifyResult | null>(null)
   const [restored, setRestored] = useState<RestoreResult | null>(null)
@@ -87,8 +237,10 @@ export default function LearningBackupSection() {
     let alive = true
     void apiFetch(apiUrl(`${endpoint}/list`))
       .then(response => response.json())
-      .then(value => {
-        if (alive) setBackups(value.backups ?? [])
+      .then((value: BackupListResponse) => {
+        if (!alive) return
+        setBackups(value.backups ?? [])
+        setTimeMachineMeta(value.time_machine ?? null)
       })
       .catch(() => {
         // The list is a convenience; export/verify still work without it.
@@ -98,15 +250,23 @@ export default function LearningBackupSection() {
     }
   }, [])
 
-  async function run(next: Exclude<Phase, 'idle'>, work: () => Promise<void>) {
+  async function run(
+    next: Exclude<Phase, 'idle'>,
+    work: () => Promise<void>,
+    options?: { keepConfirmOpen?: boolean }
+  ) {
+    if (!options?.keepConfirmOpen) {
+      setPendingRestore(null)
+    }
     setPhase(next)
     setError('')
     try {
       await work()
       const response = await apiFetch(apiUrl(`${endpoint}/list`))
       if (response.ok) {
-        const value = await response.json()
+        const value = (await response.json()) as BackupListResponse
         setBackups(value.backups ?? [])
+        setTimeMachineMeta(value.time_machine ?? null)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -115,6 +275,47 @@ export default function LearningBackupSection() {
     }
   }
 
+  const maxSlots = Math.max(
+    1,
+    Number(timeMachineMeta?.max_snapshots ?? MAX_TIME_MACHINE_SLOTS) || MAX_TIME_MACHINE_SLOTS
+  )
+  const rollingSnapshots = useMemo(() => {
+    if (timeMachineMeta?.snapshots?.length || backups.length) {
+      return normalizeTimeMachineSnapshots(timeMachineMeta, backups, maxSlots)
+    }
+    return (initialSnapshots ?? []).slice(0, maxSlots)
+  }, [backups, initialSnapshots, maxSlots, timeMachineMeta])
+
+  const latestProtectedEpoch = useMemo(() => {
+    if (timeMachineMeta?.last_protected_at) return timeMachineMeta.last_protected_at
+    const readySnap = rollingSnapshots.find(item => item.state === 'ready')
+    return readySnap?.created_at ?? null
+  }, [rollingSnapshots, timeMachineMeta])
+
+  const readySnapshotCount = useMemo(
+    () => rollingSnapshots.filter(item => item.state === 'ready').length,
+    [rollingSnapshots]
+  )
+
+  const readySnapshot = rollingSnapshots.find(item => item.state === 'ready')
+  const latestSnapshotSummary = readySnapshot
+    ? typeof readySnapshot.total_records === 'number'
+      ? tr(
+          'learningBackup.timeMachine.recordSummary',
+          '{{count}} records protected',
+          '已守护 {{count}} 条学习记录',
+          { count: readySnapshot.total_records }
+        )
+      : typeof readySnapshot.entries === 'number' && readySnapshot.entries > 0
+        ? tr(
+            'learningBackup.timeMachine.entriesSummary',
+            '{{count}} archive entries',
+            '含 {{count}} 项归档条目',
+            { count: readySnapshot.entries }
+          )
+        : null
+    : null
+
   const counts = exported?.learning_counts ?? {}
   // Same rule the server applies when no file is named: the newest archive it
   // can actually read. `state` is absent on builds without the probe, and an
@@ -122,6 +323,31 @@ export default function LearningBackupSection() {
   const stateOf = (row: BackupRow) => row.state ?? 'ready'
   const verifyTarget = backups.find(row => stateOf(row) === 'ready') ?? backups[0]
   const nothingReadable = backups.length > 0 && !backups.some(row => stateOf(row) === 'ready')
+
+  async function handleConfirmTimeMachineRestore() {
+    if (!pendingRestore) return
+    const target = pendingRestore
+    await run(
+      'restoring',
+      async () => {
+        if (onConfirmSnapshotRestore) {
+          const result = await onConfirmSnapshotRestore(target)
+          if (result) setRestored(result)
+          setPendingRestore(null)
+          return
+        }
+        const isTimeMachineSqlite = Boolean(
+          target.snapshot_id && !target.filename.toLowerCase().endsWith('.zip')
+        )
+        const value = isTimeMachineSqlite
+          ? await post<RestoreResult>('/time-machine/restore', { snapshot_id: target.snapshot_id })
+          : await post<RestoreResult>('/restore', { file: target.filename })
+        setRestored(value)
+        setPendingRestore(null)
+      },
+      { keepConfirmOpen: true }
+    )
+  }
 
   return (
     <section className="space-y-4" data-learning-backup="true">
@@ -138,6 +364,233 @@ export default function LearningBackupSection() {
         )}
       </p>
 
+      {/* Local Rolling 7-Snapshot Time Machine Panel */}
+      <div
+        data-testid="time-machine-panel"
+        className="space-y-3 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] bg-[var(--card)] p-4"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <History
+                size={16}
+                className="shrink-0 text-[var(--dt-color-primary)]"
+                aria-hidden="true"
+              />
+              <h4 className="text-sm font-semibold text-[var(--dt-color-ink)]">
+                {tr(
+                  'learningBackup.timeMachine.title',
+                  'Local Time Machine (auto-guards latest {{max}} snapshots)',
+                  '本地时光机（自动守护最近 {{max}} 份快照）',
+                  { max: maxSlots }
+                )}
+              </h4>
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+              {tr(
+                'learningBackup.timeMachine.subtitle',
+                'SQLite online hot snapshots rotate automatically without locking your notes; every rollback captures an emergency pre-restore backup first.',
+                '基于 SQLite 在线热备份自动滚动保留快照，写作与刷题零锁表；每次回滚前都会先打一份应急快照，杜绝丢稿。'
+              )}
+            </p>
+          </div>
+          <span
+            data-testid="time-machine-count"
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--dt-color-line)] px-2.5 py-1 text-xs font-medium ${
+              readySnapshotCount > 0
+                ? 'text-[color:var(--dt-color-success)]'
+                : 'text-[color:var(--dt-color-warning)]'
+            }`}
+          >
+            <ShieldCheck size={13} aria-hidden="true" />
+            {tr(
+              'learningBackup.timeMachine.slotCount',
+              '{{count}} / {{max}} snapshots',
+              '{{count}} / {{max}} 份快照',
+              { count: rollingSnapshots.length, max: maxSlots }
+            )}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+          <span
+            data-testid="time-machine-last-protected"
+            className="inline-flex items-center gap-1.5"
+          >
+            <Clock size={13} aria-hidden="true" />
+            {latestProtectedEpoch
+              ? tr(
+                  'learningBackup.timeMachine.lastProtected',
+                  'Last auto-protected: {{time}}',
+                  '上次自动保护：{{time}}',
+                  { time: formatSnapshotTime(latestProtectedEpoch, zh) }
+                )
+              : tr(
+                  'learningBackup.timeMachine.neverProtected',
+                  'Last auto-protected: awaiting first snapshot',
+                  '上次自动保护：等待生成首份快照'
+                )}
+          </span>
+          {latestSnapshotSummary ? (
+            <span
+              data-testid="time-machine-summary"
+              className="font-medium text-[var(--dt-color-ink-2)]"
+            >
+              {latestSnapshotSummary}
+            </span>
+          ) : null}
+        </div>
+
+        {rollingSnapshots.length > 0 ? (
+          <ul
+            data-testid="time-machine-snapshot-list"
+            className="divide-y divide-[var(--dt-color-line)] rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] bg-[var(--background)]"
+          >
+            {rollingSnapshots.map((snap, index) => {
+              const ready = snap.state === 'ready'
+              const restoreLabel = tr(
+                'learningBackup.timeMachine.restoreAction',
+                'Restore',
+                '一键恢复'
+              )
+              const recordSummary =
+                typeof snap.total_records === 'number'
+                  ? tr(
+                      'learningBackup.timeMachine.rowRecords',
+                      '{{count}} records',
+                      '{{count}} 条记录',
+                      { count: snap.total_records }
+                    )
+                  : typeof snap.entries === 'number' && snap.entries > 0
+                    ? tr(
+                        'learningBackup.timeMachine.rowEntries',
+                        '{{count}} entries',
+                        '{{count}} 项条目',
+                        { count: snap.entries }
+                      )
+                    : null
+              return (
+                <li
+                  key={snap.snapshot_id}
+                  data-testid={`time-machine-row-${index}`}
+                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                >
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span
+                        data-snapshot-state={snap.state}
+                        className={`shrink-0 font-medium ${
+                          ready
+                            ? 'text-[color:var(--dt-color-success)]'
+                            : 'text-[color:var(--dt-color-warning)]'
+                        }`}
+                      >
+                        {ready
+                          ? tr('learningBackup.timeMachine.badgeVerified', 'Verified', '已校验')
+                          : snap.state === 'incomplete'
+                            ? text('Packing', '写入中')
+                            : text('Unreadable', '已损坏')}
+                      </span>
+                      <span className="truncate font-medium text-[var(--foreground)]">
+                        {snap.filename}
+                      </span>
+                      {index === 0 ? (
+                        <span className="text-[var(--muted-foreground)]">
+                          · {text('latest', '最新')}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-2 text-[var(--muted-foreground)]">
+                      <span>{formatSnapshotTime(snap.created_at, zh)}</span>
+                      <span>· {megabytes(snap.size_bytes)}</span>
+                      {recordSummary ? <span>· {recordSummary}</span> : null}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid={`time-machine-restore-btn-${index}`}
+                    disabled={busy || !ready}
+                    aria-label={`${restoreLabel} ${snap.filename}`}
+                    onClick={() => setPendingRestore(snap)}
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] px-2.5 text-xs font-medium text-[var(--dt-color-ink)] transition-colors duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:opacity-50"
+                  >
+                    <RotateCcw size={13} aria-hidden="true" />
+                    {restoreLabel}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="text-xs text-[var(--muted-foreground)]">
+            {tr(
+              'learningBackup.timeMachine.emptyHint',
+              'No rolling snapshots captured yet. Export once or wait for the automatic protection schedule.',
+              '尚未生成滚动快照。可先点击下方“导出学习记录”，或等待自动定时守护生成首份快照。'
+            )}
+          </p>
+        )}
+
+        {pendingRestore ? (
+          <div
+            role="group"
+            aria-live="polite"
+            data-testid="time-machine-restore-confirm"
+            className="space-y-2.5 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-warning)] bg-[var(--background)] p-3.5 text-xs"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle
+                size={15}
+                className="mt-0.5 shrink-0 text-[color:var(--dt-color-warning)]"
+                aria-hidden="true"
+              />
+              <div className="space-y-1">
+                <p className="font-semibold text-[var(--dt-color-ink)]">
+                  {tr(
+                    'learningBackup.timeMachine.confirmTitle',
+                    'Confirm snapshot restore: {{name}}',
+                    '确认恢复至快照：{{name}}',
+                    { name: pendingRestore.filename }
+                  )}
+                </p>
+                <p className="leading-relaxed text-[var(--muted-foreground)]">
+                  {tr(
+                    'learningBackup.timeMachine.confirmSafetyNote',
+                    'Before restoring, Lucern automatically captures a pre-restore emergency snapshot of your current data so you can always undo without data loss.',
+                    '恢复执行前将自动为当前数据库打一份 pre-restore 应急快照，支持随时撤销，绝不造成二次丢稿。'
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="time-machine-confirm-restore-btn"
+                disabled={busy}
+                onClick={() => void handleConfirmTimeMachineRestore()}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--dt-color-primary)] px-3 text-xs font-semibold text-[var(--dt-color-on-primary)] transition-colors duration-[var(--dt-duration-short)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:opacity-50"
+              >
+                {phase === 'restoring' ? (
+                  <Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                ) : (
+                  <RotateCcw size={13} aria-hidden="true" />
+                )}
+                {tr('learningBackup.timeMachine.confirmProceed', 'Confirm & restore', '确认安全恢复')}
+              </button>
+              <button
+                type="button"
+                data-testid="time-machine-cancel-restore-btn"
+                disabled={busy}
+                onClick={() => setPendingRestore(null)}
+                className="inline-flex min-h-9 items-center rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] px-3 text-xs font-medium text-[var(--dt-color-ink)] transition-colors duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)]"
+              >
+                {tr('learningBackup.timeMachine.confirmCancel', 'Cancel', '取消')}
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
       <label className="grid gap-1 text-sm">
         {t('Backup contents')}
         <select value={profile} disabled={busy} onChange={event => setProfile(event.target.value as typeof profile)}>
@@ -146,10 +599,18 @@ export default function LearningBackupSection() {
         </select>
       </label>
       {nativeBackup && (
-        <button type="button" disabled={busy} onClick={() => void run('restoring', async () => {
-          const { ticket } = await post<{ticket: string}>('/desktop-ticket', {action:'restore'})
-          await nativeBackup('restore', ticket)
-        })}>{t('Restore an archive on this desktop')}</button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            void run('restoring', async () => {
+              const { ticket } = await post<{ ticket: string }>('/desktop-ticket', { action: 'restore' })
+              await nativeBackup('restore', ticket)
+            })
+          }
+        >
+          {t('Restore an archive on this desktop')}
+        </button>
       )}
       <div className="flex flex-wrap items-center gap-2" aria-busy={busy || undefined}>
         <button
@@ -158,7 +619,7 @@ export default function LearningBackupSection() {
           onClick={() =>
             void run('exporting', async () => {
               if (nativeBackup) {
-                const { ticket } = await post<{ticket: string}>('/desktop-ticket', {action:'export'})
+                const { ticket } = await post<{ ticket: string }>('/desktop-ticket', { action: 'export' })
                 await nativeBackup('export', ticket, profile)
               } else {
                 const value = await post<ExportSummary>('/export?profile=' + profile)
@@ -171,7 +632,7 @@ export default function LearningBackupSection() {
           className="inline-flex min-h-11 items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--dt-color-primary)] px-3 text-[length:var(--dt-text-body-sm)] font-semibold text-[var(--dt-color-on-primary)] transition-colors duration-[var(--dt-duration-short)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:opacity-50"
         >
           {phase === 'exporting' ? (
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
           ) : (
             <Download size={14} aria-hidden="true" />
           )}
@@ -188,7 +649,7 @@ export default function LearningBackupSection() {
           className="inline-flex min-h-11 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] px-3 text-[length:var(--dt-text-body-sm)] font-medium text-[var(--dt-color-ink)] transition-colors duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:text-[var(--dt-color-ink-3)]"
         >
           {phase === 'verifying' ? (
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
           ) : (
             <ShieldCheck size={14} aria-hidden="true" />
           )}
@@ -205,7 +666,7 @@ export default function LearningBackupSection() {
           className="inline-flex min-h-11 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] px-3 text-[length:var(--dt-text-body-sm)] font-medium text-[var(--dt-color-ink)] transition-colors duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:text-[var(--dt-color-ink-3)]"
         >
           {phase === 'restoring' ? (
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
           ) : (
             <Archive size={14} aria-hidden="true" />
           )}
@@ -228,7 +689,7 @@ export default function LearningBackupSection() {
               list marks each row's readability instead of trusting the newest
               name. The server picks the same row for verify/drill. */}
           <ul className="space-y-1 text-xs leading-relaxed" data-backup-list="true">
-            {backups.slice(0, 3).map((row, index) => {
+            {backups.slice(0, MAX_TIME_MACHINE_SLOTS).map((row, index) => {
               const state = stateOf(row)
               const ready = state === 'ready'
               return (
@@ -333,9 +794,15 @@ export default function LearningBackupSection() {
               ? text('Restore drill succeeded', '恢复演练通过')
               : text('Restore drill found problems', '恢复演练发现问题')}
           </p>
-          {restored.verification && <p>{text('Verified restored files', '已核对恢复后的文件')} {restored.verification.verified_files}
-            {' · '}{text('Verified databases', '已校验数据库')} {restored.verification.verified_databases}
-            {' · '}{text('Backup version', '备份来源版本')} {restored.verification.source_version}</p>}
+          {restored.verification && (
+            <p>
+              {text('Verified restored files', '已核对恢复后的文件')} {restored.verification.verified_files}
+              {' · '}
+              {text('Verified databases', '已校验数据库')} {restored.verification.verified_databases}
+              {' · '}
+              {text('Backup version', '备份来源版本')} {restored.verification.source_version}
+            </p>
+          )}
           {restored.restored_to ? (
             <p className="break-all text-xs text-[var(--muted-foreground)]">
               {text('Restored into', '已恢复到')}: {restored.restored_to}

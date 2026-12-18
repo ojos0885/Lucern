@@ -1,0 +1,556 @@
+{
+  "schema_version": "curriculum_plan_v1",
+  "subject_id": "j_bio",
+  "discipline_family": "biology",
+  "grade_band": "junior_high",
+  "name_zh": "初中生物",
+  "name_en": "Junior High Biology",
+  "symbol_preset": "bio_basic",
+  "default_verifier_plugin": "biology",
+  "official_standard_ref": {
+    "document": "义务教育生物学课程标准（2022年版）",
+    "issuing_authority": "中华人民共和国教育部",
+    "year": 2022,
+    "band": "第四学段（7-8年级）"
+  },
+  "edition_aliases": [
+    "人教版(PEP 2024)",
+    "人教版(PEP 2012)",
+    "北师大版",
+    "苏科版",
+    "济南版"
+  ],
+  "curriculum_spine_zh": "从显微镜下的动植物细胞结构与分裂分化出发，认识绿色植物的蒸腾、光合与呼吸作用，理解人体消化、循环与神经激素调节机制，最终掌握染色体-DNA-基因的遗传规律与生态系统能量流动。",
+  "semesters": [
+    {
+      "semester_id": "sem_1",
+      "order": 1,
+      "name_zh": "七年级上册（细胞与植物生理）"
+    },
+    {
+      "semester_id": "sem_2",
+      "order": 2,
+      "name_zh": "七年级下册（人体生理与调节）"
+    },
+    {
+      "semester_id": "sem_3",
+      "order": 3,
+      "name_zh": "八年级下册（遗传变异与生态）"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "j_bio.u01",
+      "module_id": "j_bio.u01",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 1,
+      "name_zh": "细胞结构与显微镜观察",
+      "standard_items": [
+        "MOE-JBIO-2022-01"
+      ],
+      "core_literacy_goals_zh": [
+        "规范操作光学显微镜并依据倒立放大成像规律移动玻片与判断视野明暗。",
+        "对比动植物细胞结构异同，说明细胞膜、叶绿体、线粒体和细胞核的功能，并区分细胞分裂与分化。"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "j_bio.u02",
+        "j_bio.u03",
+        "j_bio.u04"
+      ],
+      "core_problem_models_zh": [
+        "① 显微镜总放大倍数 = 目镜倍数 × 物镜倍数，以及低倍镜换高倍镜后的视野亮暗与细胞数目变化。",
+        "② 视野偏离方向与玻片移动方向“偏哪移哪”的倒像判别。",
+        "③ 动植物细胞结构比较（细胞壁、液泡、叶绿体）与能量转换器辨析。",
+        "④ 细胞分裂（染色体复制均分、数目不变）与细胞分化（形成不同组织）的对比。"
+      ],
+      "misconception_alerts": [
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach",
+        "hb_control_var_multi_change",
+        "hb_mitosis_meiosis_count"
+      ],
+      "mandatory_experiments": [
+        "制作并观察洋葱鳞片叶内表皮细胞和人的口腔上皮细胞临时装片。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_bio.u01.t01.s1",
+          "j_bio.u01.t01.s2",
+          "j_bio.u01.t02.s1",
+          "j_bio.u01.t02.s2",
+          "j_bio.u01.t03.s1",
+          "j_bio.u01.t03.s2"
+        ],
+        "B": [
+          "j_bio.u01.t01.s3",
+          "j_bio.u01.t02.s3"
+        ],
+        "C": [
+          "j_bio.u01.t03.s3"
+        ]
+      },
+      "recommended_hours": 2.4,
+      "lesson_splits": [
+        {
+          "topic_id": "j_bio.u01.t01",
+          "title_zh": "光学显微镜结构、放大倍数与成像移动规律",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u01.t02",
+          "title_zh": "动植物细胞结构对比与细胞膜/能量转换器功能",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u01.t03",
+          "title_zh": "细胞分裂染色体均分、细胞分化与生物体结构层次",
+          "est_minutes": 20,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_bio.u01.t01",
+          "unit_id": "j_bio.u01",
+          "title_zh": "光学显微镜结构、放大倍数与成像移动规律",
+          "textbook_section": "人教七上 §1.2.1",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u01.t01.s1",
+            "j_bio.u01.t01.s2",
+            "j_bio.u01.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u01.t02",
+          "unit_id": "j_bio.u01",
+          "title_zh": "动植物细胞结构对比与细胞膜/能量转换器功能",
+          "textbook_section": "人教七上 §1.2.2-1.2.3",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u01.t02.s1",
+            "j_bio.u01.t02.s2",
+            "j_bio.u01.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u01.t03",
+          "unit_id": "j_bio.u01",
+          "title_zh": "细胞分裂染色体均分、细胞分化与生物体结构层次",
+          "textbook_section": "人教七上 §1.3.1-1.3.2",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u01.t03.s1",
+            "j_bio.u01.t03.s2",
+            "j_bio.u01.t03.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_bio.u02",
+      "module_id": "j_bio.u02",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 2,
+      "name_zh": "绿色植物的光合作用与呼吸作用",
+      "standard_items": [
+        "MOE-JBIO-2022-02"
+      ],
+      "core_literacy_goals_zh": [
+        "说明叶片结构、气孔开闭与蒸腾作用对水分运输和降温的意义。",
+        "用对照实验解释光合作用与呼吸作用的原料、产物、场所与条件，并用于分析农作物增产措施。"
+      ],
+      "prereq_units": [
+        "j_bio.u01"
+      ],
+      "successor_units": [
+        "j_bio.u04"
+      ],
+      "core_problem_models_zh": [
+        "① 绿叶在光下制造有机物实验（暗处理耗尽淀粉、遮光对照、酒精水浴脱色、碘液变蓝）。",
+        "② 光合作用与呼吸作用在场所（叶绿体 vs 线粒体）、条件（需光 vs 有光无光均进行）及物质能量转化上的对比。",
+        "③ 密闭大棚昼夜 CO2 / O2 曲线判读（光补偿点、净有机物积累与昼夜温差增产原理）。"
+      ],
+      "misconception_alerts": [
+        "hb_net_vs_gross_photo",
+        "hb_resp_co2_o2_ratio",
+        "hb_blank_vs_mutual_control_err",
+        "hb_graph_axis_unit_misread"
+      ],
+      "mandatory_experiments": [
+        "绿叶在光下制造有机物实验；探究种子呼吸作用释放二氧化碳与消耗氧气。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_bio.u02.t01.s1",
+          "j_bio.u02.t01.s2",
+          "j_bio.u02.t02.s1",
+          "j_bio.u02.t02.s2",
+          "j_bio.u02.t03.s1",
+          "j_bio.u02.t03.s2"
+        ],
+        "B": [
+          "j_bio.u02.t01.s3",
+          "j_bio.u02.t02.s3"
+        ],
+        "C": [
+          "j_bio.u02.t03.s3"
+        ]
+      },
+      "recommended_hours": 2.8,
+      "lesson_splits": [
+        {
+          "topic_id": "j_bio.u02.t01",
+          "title_zh": "叶片结构、气孔与绿色植物的蒸腾作用",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u02.t02",
+          "title_zh": "绿叶在光下制造有机物对照实验与光合作用反应式",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u02.t03",
+          "title_zh": "呼吸作用本质、碳氧平衡与大棚昼夜温差增产应用",
+          "est_minutes": 24,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_bio.u02.t01",
+          "unit_id": "j_bio.u02",
+          "title_zh": "叶片结构、气孔与绿色植物的蒸腾作用",
+          "textbook_section": "人教七上 §3.3",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u02.t01.s1",
+            "j_bio.u02.t01.s2",
+            "j_bio.u02.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u02.t02",
+          "unit_id": "j_bio.u02",
+          "title_zh": "绿叶在光下制造有机物对照实验与光合作用反应式",
+          "textbook_section": "人教七上 §3.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u02.t02.s1",
+            "j_bio.u02.t02.s2",
+            "j_bio.u02.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u02.t03",
+          "unit_id": "j_bio.u02",
+          "title_zh": "呼吸作用本质、碳氧平衡与大棚昼夜温差增产应用",
+          "textbook_section": "人教七上 §3.5",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u02.t03.s1",
+            "j_bio.u02.t03.s2",
+            "j_bio.u02.t03.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_bio.u03",
+      "module_id": "j_bio.u03",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 3,
+      "name_zh": "人体的营养、循环与神经调节",
+      "standard_items": [
+        "MOE-JBIO-2022-03"
+      ],
+      "core_literacy_goals_zh": [
+        "说明淀粉、蛋白质、脂肪的消化终点及小肠适于消化吸收的结构特点。",
+        "追踪体循环与肺循环路径，并能识别反射弧五环节及常见激素分泌异常症。"
+      ],
+      "prereq_units": [
+        "j_bio.u01"
+      ],
+      "successor_units": [
+        "j_bio.u04"
+      ],
+      "core_problem_models_zh": [
+        "① 三大供能有机物在口腔、胃、小肠的化学性消化顺序与消化液酶谱。",
+        "② 心脏四腔与瓣膜单向血流方向，体循环（动脉血→静脉血）与肺循环（静脉血→动脉血）对比。",
+        "③ 反射弧五部分受损症状推理（传入受损无感觉无反应 vs 传出受损有感觉无反应）。"
+      ],
+      "misconception_alerts": [
+        "hb_concept_wording_causal_gap",
+        "hb_water_salt_func_mix",
+        "hb_exp_conclusion_overreach"
+      ],
+      "mandatory_experiments": [
+        "探究馒头在口腔中的变化（唾液淀粉酶对照实验）；观察小鱼尾鳍内血液的流动。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_bio.u03.t01.s1",
+          "j_bio.u03.t01.s2",
+          "j_bio.u03.t02.s1",
+          "j_bio.u03.t02.s2",
+          "j_bio.u03.t03.s1",
+          "j_bio.u03.t03.s2"
+        ],
+        "B": [
+          "j_bio.u03.t01.s3",
+          "j_bio.u03.t02.s3"
+        ],
+        "C": [
+          "j_bio.u03.t03.s3"
+        ]
+      },
+      "recommended_hours": 2.6,
+      "lesson_splits": [
+        {
+          "topic_id": "j_bio.u03.t01",
+          "title_zh": "三大营养物质消化终点与小肠吸收结构适应",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u03.t02",
+          "title_zh": "心脏四腔、血管类型与体循环/肺循环血液变化",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u03.t03",
+          "title_zh": "反射弧结构、简单与复杂反射及主要激素调节",
+          "est_minutes": 22,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_bio.u03.t01",
+          "unit_id": "j_bio.u03",
+          "title_zh": "三大营养物质消化终点与小肠吸收结构适应",
+          "textbook_section": "人教七下 §4.2.2",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u03.t01.s1",
+            "j_bio.u03.t01.s2",
+            "j_bio.u03.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u03.t02",
+          "unit_id": "j_bio.u03",
+          "title_zh": "心脏四腔、血管类型与体循环/肺循环血液变化",
+          "textbook_section": "人教七下 §4.4.2-4.4.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u03.t02.s1",
+            "j_bio.u03.t02.s2",
+            "j_bio.u03.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u03.t03",
+          "unit_id": "j_bio.u03",
+          "title_zh": "反射弧结构、简单与复杂反射及主要激素调节",
+          "textbook_section": "人教七下 §4.6.3-4.6.4",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u03.t03.s1",
+            "j_bio.u03.t03.s2",
+            "j_bio.u03.t03.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_bio.u04",
+      "module_id": "j_bio.u04",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 4,
+      "name_zh": "生物的遗传、变异与生态系统",
+      "standard_items": [
+        "MOE-JBIO-2022-04",
+        "MOE-JBIO-2022-05"
+      ],
+      "core_literacy_goals_zh": [
+        "阐明染色体、DNA 与基因的层级关系，利用显隐性规律推导亲代子代基因组成与性状概率。",
+        "区分可遗传变异与不可遗传变异，并能正确书写食物链、分析生态系统能量单向递减与有害物质富集。"
+      ],
+      "prereq_units": [
+        "j_bio.u01",
+        "j_bio.u02",
+        "j_bio.u03"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① “无中生有为隐性”判别显隐性性状，推导 Aa × Aa 子代显隐比 3:1 与概率计算。",
+        "② 人类体细胞（22对常染色体+XX/XY）与生殖细胞（22条+X或Y）染色体数目减半规律及生男生女 1:1 概率。",
+        "③ 食物链书写规范（起点必须是生产者、终点为最高级消费者、不含分解者和非生物部分）与能量 10%-20% 传递效率。"
+      ],
+      "misconception_alerts": [
+        "hb_selfing_vs_random",
+        "hb_sex_linked_pedigree",
+        "hb_s_curve_k_half_rate",
+        "hb_concept_wording_causal_gap"
+      ],
+      "mandatory_experiments": [
+        "模拟精子与卵细胞随机结合实验（黑白棋子模拟生男生女概率）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_bio.u04.t01.s1",
+          "j_bio.u04.t01.s2",
+          "j_bio.u04.t02.s1",
+          "j_bio.u04.t02.s2",
+          "j_bio.u04.t03.s1",
+          "j_bio.u04.t03.s2"
+        ],
+        "B": [
+          "j_bio.u04.t01.s3",
+          "j_bio.u04.t02.s3"
+        ],
+        "C": [
+          "j_bio.u04.t03.s3"
+        ]
+      },
+      "recommended_hours": 2.8,
+      "lesson_splits": [
+        {
+          "topic_id": "j_bio.u04.t01",
+          "title_zh": "染色体、DNA 与基因层级关系及生殖细胞染色体减半",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u04.t02",
+          "title_zh": "相对性状、显隐性遗传推导与人类性别决定",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_bio.u04.t03",
+          "title_zh": "生态系统组成、食物链书写与能量单向递减流动",
+          "est_minutes": 24,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_bio.u04.t01",
+          "unit_id": "j_bio.u04",
+          "title_zh": "染色体、DNA 与基因层级关系及生殖细胞染色体减半",
+          "textbook_section": "人教八下 §7.2.2",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u04.t01.s1",
+            "j_bio.u04.t01.s2",
+            "j_bio.u04.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u04.t02",
+          "unit_id": "j_bio.u04",
+          "title_zh": "相对性状、显隐性遗传推导与人类性别决定",
+          "textbook_section": "人教八下 §7.2.3-7.2.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u04.t02.s1",
+            "j_bio.u04.t02.s2",
+            "j_bio.u04.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_bio.u04.t03",
+          "unit_id": "j_bio.u04",
+          "title_zh": "生态系统组成、食物链书写与能量单向递减流动",
+          "textbook_section": "人教七上 §1.2.2 / 生态专题",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_bio.u04.t03.s1",
+            "j_bio.u04.t03.s2",
+            "j_bio.u04.t03.s3"
+          ]
+        }
+      ]
+    }
+  ]
+}

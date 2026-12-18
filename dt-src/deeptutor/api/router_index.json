@@ -1,5 +1,5 @@
 {
-  "fingerprint": "2d02fac6f923817996f67d89581fa5d415a5a731d156109f621332e9f4fa5aa0",
+  "fingerprint": "cbec4457292a1ef98ffc93efbf51a6152281131aeae6d94ad7e301ce3d5ecbd1",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -7614,6 +7614,22 @@
         ]
       },
       {
+        "path": "/time-machine/snapshot",
+        "name": "create_time_machine_snapshot",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/time-machine/restore",
+        "name": "restore_time_machine_snapshot",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/download/{filename}",
         "name": "download_backup",
         "kind": "http",
@@ -8372,6 +8388,100 @@
       {
         "path": "/lecture-closure",
         "name": "whiteboard_lecture_closure_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.whiteboard_motion:motion_router": [
+      {
+        "path": "/motion-compile",
+        "name": "compile_whiteboard_motion_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/rubric-score",
+        "name": "score_whiteboard_rubric_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/export-offline-html",
+        "name": "export_whiteboard_offline_html_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.scholar_import:router": [
+      {
+        "path": "/api/scholar/resolve",
+        "name": "resolve_scholar_url",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/api/scholar/import",
+        "name": "import_scholar_paper",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.study_flow:router": [
+      {
+        "path": "/backlog-recovery/evaluate",
+        "name": "evaluate_backlog_recovery_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/backlog-recovery/plan",
+        "name": "build_backlog_recovery_plan_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/backlog-recovery/pause-new-cards",
+        "name": "pause_new_cards_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/backlog-recovery/nudge-interval",
+        "name": "nudge_card_interval_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/socratic/micro-turn",
+        "name": "socratic_micro_turn_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/token-savings/estimate",
+        "name": "estimate_token_savings_endpoint",
         "kind": "http",
         "methods": [
           "POST"

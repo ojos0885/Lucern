@@ -47,7 +47,7 @@ def deferrable_lifespan(router: APIRouter) -> bool:
     while pending:
         context = pending.pop()
         if (
-            type(context).__module__ == "fastapi.routing"
+            type(context).__module__ in {"fastapi.routing", "starlette.routing"}
             and type(context).__name__ == "_DefaultLifespan"
         ):
             continue
