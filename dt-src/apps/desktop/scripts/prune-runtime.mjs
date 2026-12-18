@@ -85,7 +85,13 @@ export async function bundlePurePythonSdks(
     'from pathlib import Path',
     'site_dir = Path(sys.argv[1])',
     'bundle = Path(sys.argv[2])',
-    'pkgs = sys.argv[3:]',
+    'pkgs = sorted(sys.argv[3:])',
+    'FIXED_DT = (2024, 1, 1, 0, 0, 0)',
+    'def write_det(zf, arcname, data):',
+    '    zi = zipfile.ZipInfo(arcname, date_time=FIXED_DT)',
+    '    zi.compress_type = zipfile.ZIP_DEFLATED',
+    '    zi.external_attr = 0o644 << 16',
+    '    zf.writestr(zi, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=5)',
     'with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as zf:',
     '    for pkg in pkgs:',
     '        pkg_dir = site_dir / pkg',
@@ -95,12 +101,12 @@ export async function bundlePurePythonSdks(
     '            py_files = [f for f in files if f.endswith(".py")]',
     '            if py_files and "__init__.py" not in files:',
     '                rel_init = (rpath / "__init__.py").relative_to(site_dir).as_posix()',
-    '                zf.writestr(rel_init, "")',
+    '                write_det(zf, rel_init, b"")',
     '            for fn in sorted(files):',
     '                if fn.endswith(".pyc"):',
     '                    continue',
     '                fp = rpath / fn',
-    '                zf.write(fp, fp.relative_to(site_dir).as_posix())',
+    '                write_det(zf, fp.relative_to(site_dir).as_posix(), fp.read_bytes())',
   ].join('\n');
   execFileSync(pyExe, ['-c', pyCode, siteDir, bundlePath, ...eligible], {
     stdio: 'ignore',
@@ -216,14 +222,18 @@ async function prunePython(pythonDir) {
   const bundledSdks = [];
 
   for (const siteDir of sitePackagesDirs) {
-    // 1. Prune unused LiteLLM Proxy experimental dashboard (~17.5 MB, 867 files, 160-char paths)
-    //    and dead nested test/example directories that inflate Windows Portable.zip paths.
+    // 1. Prune unused LiteLLM Proxy assets (~21 MB) and optional Rust native bridge (~43.5 MB,
+    //    litellm.rust_bridge.loader gracefully falls back to pure Python when absent), plus dead
+    //    nested test/example directories that inflate Windows Portable.zip paths.
     const extraSitePruneTargets = [
       'sympy/testing',
       'sympy/parsing/autolev/test-examples',
       'sympy/physics/mechanics/tests',
       'numpy/f2py/tests',
       'litellm/proxy/_experimental',
+      'litellm/proxy/_lazy_openapi_snapshot.json',
+      'litellm/proxy/swagger',
+      'litellm/proxy/client',
       'youtube_transcript_api/test',
       'dashscope/examples',
       'dashscope/acli/examples',
@@ -233,6 +243,17 @@ async function prunePython(pythonDir) {
       if (await exists(target)) {
         await removePath(target);
         removed += 1;
+      }
+    }
+
+    const litellmRustBridge = path.join(siteDir, 'litellm', 'rust_bridge');
+    if (await exists(litellmRustBridge)) {
+      for (const entry of await readdir(litellmRustBridge, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        if (/^_native.*\.(?:pyd|so|dylib)$/i.test(entry.name)) {
+          await removePath(path.join(litellmRustBridge, entry.name));
+          removed += 1;
+        }
       }
     }
 
@@ -421,6 +442,18 @@ export async function stripAtlasPacksFromRuntime(runtimeDir) {
   return { removed, bytesFreed };
 }
 
+async function pruneCoreDocsAssets(runtimeDir) {
+  let removed = 0;
+  for (const rel of ['core/assets/figs', 'core/assets/README', 'core/assets/releases']) {
+    const target = path.join(runtimeDir, rel);
+    if (await exists(target)) {
+      await removePath(target);
+      removed += 1;
+    }
+  }
+  return { removed };
+}
+
 export async function pruneRuntime({
   runtimeDir,
   electronDir,
@@ -430,6 +463,7 @@ export async function pruneRuntime({
   const summary = {
     nodeRemoved: 0,
     pythonRemoved: 0,
+    coreAssetsRemoved: 0,
     bundledSdks: [],
     localesRemoved: 0,
     banksCompressed: 0,
@@ -443,6 +477,8 @@ export async function pruneRuntime({
     const pythonResult = await prunePython(path.join(resolvedRuntime, 'python'));
     summary.pythonRemoved = pythonResult.removed;
     summary.bundledSdks = pythonResult.bundledSdks ?? [];
+    const coreAssetsResult = await pruneCoreDocsAssets(resolvedRuntime);
+    summary.coreAssetsRemoved = coreAssetsResult.removed;
     if (stripAtlasPacks) {
       const stripResult = await stripAtlasPacksFromRuntime(resolvedRuntime);
       summary.atlasPacksRemoved = stripResult.removed;

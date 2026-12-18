@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile, access } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { sealRuntimeManifest } from './lib/runtime-compatibility.mjs';
+import { buildMsixRuntimeLayers } from './lib/deterministic-tar.mjs';
 import { criticalPaths, sha256 } from '../src/bundles.mjs';
 import { systemTar } from '../src/platform.mjs';
 import { appRoot, loadTarget } from './lib/target.mjs';
@@ -52,4 +53,21 @@ const manifest = sealRuntimeManifest({
   runtimeId, coreVersion, commit, archive, sha256: await sha256(path.join(target.seed, archive)),
 }, privateKey);
 await writeFile(path.join(target.seed, 'runtime.json'), JSON.stringify(manifest, null, 2) + '\n');
+if (target.platform === 'win32') {
+  const msixSeedDir = path.join(target.seed, 'msix');
+  const { layers, stats } = await buildMsixRuntimeLayers({ runtimeDir: target.runtime, outDir: msixSeedDir });
+  const msixManifest = sealRuntimeManifest({
+    formatVersion: 1, protocolVersion: 1, platform: target.platform, arch: target.arch,
+    nodeRuntime: 'electron',
+    criticalFiles: Object.fromEntries(await Promise.all(
+      criticalPaths(target.platform, { nodeRuntime: 'electron' }).map(async name =>
+        [name, await sha256(path.join(target.runtime, name))]),
+    )),
+    runtimeId, coreVersion, commit, layers,
+  }, privateKey);
+  await writeFile(path.join(msixSeedDir, 'runtime.json'), JSON.stringify(msixManifest, null, 2) + '\n');
+  const baseMb = (stats.base.bytes / 1048576).toFixed(1);
+  const appMb = (stats.app.bytes / 1048576).toFixed(1);
+  console.log(`Sealed ${target.id} MSIX layers: runtime-base.dat (${baseMb} MiB), app-payload.dat (${appMb} MiB)`);
+}
 console.log(`Sealed ${target.id} runtime ${runtimeId}`);

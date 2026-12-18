@@ -14,6 +14,7 @@ import {
   bundlePurePythonSdks,
   pruneRuntime,
 } from '../scripts/prune-runtime.mjs';
+import { isRuntimeSource } from '../scripts/lib/distribution.mjs';
 import { systemTar } from '../src/platform.mjs';
 
 test('createWindowsPortableZip emits standard non-streaming Deflate ZIP under Lucern/ and leaves source intact', async t => {
@@ -94,11 +95,29 @@ test('pruneRuntime strips litellm/_experimental + unused botocore/data + bundles
 
   const runtimeDir = path.join(dir, 'runtime');
   const sp = path.join(runtimeDir, 'python', 'Lib', 'site-packages');
-  // 1. Unused litellm/proxy/_experimental + active litellm/proxy/common_utils
+  // 1. Unused litellm/proxy bloat & rust_bridge native binary + active litellm/proxy/common_utils & loader.py
   await mkdir(path.join(sp, 'litellm', 'proxy', '_experimental', 'out'), { recursive: true });
   await writeFile(path.join(sp, 'litellm', 'proxy', '_experimental', 'out', 'dash.txt'), 'x');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'swagger'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'swagger', 'ui.js'), 'swagger');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'client'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'client', 'cli.py'), 'cli');
+  await writeFile(path.join(sp, 'litellm', 'proxy', '_lazy_openapi_snapshot.json'), '{}');
+  await mkdir(path.join(sp, 'litellm', 'rust_bridge'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'rust_bridge', 'loader.py'), 'def load(): return None\n');
+  await writeFile(path.join(sp, 'litellm', 'rust_bridge', '_native.pyd'), 'rust-native');
   await mkdir(path.join(sp, 'litellm', 'proxy', 'common_utils'), { recursive: true });
   await writeFile(path.join(sp, 'litellm', 'proxy', 'common_utils', '__init__.py'), '');
+
+  // 1b. Dead repo README/release media under core/assets (keep core/assets/roster!)
+  await mkdir(path.join(runtimeDir, 'core', 'assets', 'figs'), { recursive: true });
+  await writeFile(path.join(runtimeDir, 'core', 'assets', 'figs', 'banner.png'), 'png');
+  await mkdir(path.join(runtimeDir, 'core', 'assets', 'README'), { recursive: true });
+  await writeFile(path.join(runtimeDir, 'core', 'assets', 'README', 'shot.png'), 'png');
+  await mkdir(path.join(runtimeDir, 'core', 'assets', 'releases'), { recursive: true });
+  await writeFile(path.join(runtimeDir, 'core', 'assets', 'releases', 'v1.png'), 'png');
+  await mkdir(path.join(runtimeDir, 'core', 'assets', 'roster'), { recursive: true });
+  await writeFile(path.join(runtimeDir, 'core', 'assets', 'roster', 'avatar.png'), 'keep');
 
   // 2. botocore/data: keep bedrock & endpoints.json, prune license-manager-linux-subscriptions
   await mkdir(path.join(sp, 'botocore', 'data', 'bedrock', '2023-04-20'), { recursive: true });
@@ -138,7 +157,21 @@ test('pruneRuntime strips litellm/_experimental + unused botocore/data + bundles
   assert.equal(summary.nodeRemoved, 1);
 
   assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', '_experimental')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'swagger')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'client')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', '_lazy_openapi_snapshot.json')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'rust_bridge', '_native.pyd')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'rust_bridge', 'loader.py')), true);
   assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'common_utils', '__init__.py')), true);
+  assert.equal(summary.coreAssetsRemoved, 3);
+  assert.equal(existsSync(path.join(runtimeDir, 'core', 'assets', 'figs')), false);
+  assert.equal(existsSync(path.join(runtimeDir, 'core', 'assets', 'README')), false);
+  assert.equal(existsSync(path.join(runtimeDir, 'core', 'assets', 'releases')), false);
+  assert.equal(existsSync(path.join(runtimeDir, 'core', 'assets', 'roster', 'avatar.png')), true);
+  assert.equal(isRuntimeSource(dir, path.join(dir, 'assets', 'figs', 'banner.png')), false);
+  assert.equal(isRuntimeSource(dir, path.join(dir, 'assets', 'README', 'shot.png')), false);
+  assert.equal(isRuntimeSource(dir, path.join(dir, 'assets', 'releases', 'v1.png')), false);
+  assert.equal(isRuntimeSource(dir, path.join(dir, 'assets', 'roster', 'avatar.png')), true);
   assert.equal(existsSync(path.join(sp, 'botocore', 'data', 'license-manager-linux-subscriptions')), false);
   assert.equal(existsSync(path.join(sp, 'botocore', 'data', 'bedrock', '2023-04-20', 'service-2.json')), true);
   assert.equal(existsSync(path.join(sp, 'botocore', 'data', 'endpoints.json')), true);

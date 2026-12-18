@@ -5,7 +5,7 @@ import { readFile, mkdir, rename, rm, open, lstat, mkdtemp, copyFile, writeFile 
 import path from 'node:path';
 import { runtimeLayout } from './platform.mjs';
 import { privateDirectory, checkedDirectory } from './private-paths.mjs';
-import { inspectArchive } from './runtime-archive.mjs';
+import { inspectArchive, inspectLayeredArchives } from './runtime-archive.mjs';
 
 export function canonicalManifest(manifest) {
   return JSON.stringify(Object.fromEntries(Object.entries(manifest).filter(([key]) => key !== 'signature').sort(([a], [b]) => a.localeCompare(b))));
@@ -28,12 +28,54 @@ function freezeManifest(value) {
   return value;
 }
 
+const LEGACY_ARCHIVE_RE = /^[a-zA-Z0-9][a-zA-Z0-9.+_-]*\.tar\.gz$/;
+const LAYER_UNCOMPRESSED_RE = /^[a-zA-Z0-9][a-zA-Z0-9.+_-]*\.(?:tar|dat)$/;
+const SHA256_RE = /^[a-f0-9]{64}$/;
+
+export function manifestLayers(manifest) {
+  if (Array.isArray(manifest?.layers)) {
+    return manifest.layers.map(layer => ({
+      archive: layer.archive,
+      sha256: layer.sha256,
+      compressed: layer.compression !== 'none',
+    }));
+  }
+  if (manifest?.archive && manifest?.sha256) {
+    return [{ archive: manifest.archive, sha256: manifest.sha256, compressed: true }];
+  }
+  return [];
+}
+
+function hasValidLayers(layers) {
+  if (!Array.isArray(layers) || layers.length === 0 || layers.length > 16) return false;
+  const seen = new Set();
+  for (const layer of layers) {
+    if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return false;
+    if (layer.compression !== 'none' && layer.compression !== 'gzip') return false;
+    const validArchive = layer.compression === 'none'
+      ? LAYER_UNCOMPRESSED_RE.test(layer.archive)
+      : LEGACY_ARCHIVE_RE.test(layer.archive);
+    if (!validArchive || !SHA256_RE.test(layer.sha256)) return false;
+    const key = layer.archive.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+  }
+  return true;
+}
+
 export function verifyManifest(manifest, publicKey, architecture = process.arch, platform = process.platform) {
+  const validNodeRuntime = manifest?.nodeRuntime === undefined
+    || manifest.nodeRuntime === 'bundled'
+    || manifest.nodeRuntime === 'electron';
+  const isLayered = Boolean(manifest && Object.hasOwn(manifest, 'layers'));
+  const validPayload = isLayered
+    ? (manifest.archive === undefined && manifest.sha256 === undefined && hasValidLayers(manifest.layers))
+    : (LEGACY_ARCHIVE_RE.test(manifest?.archive) && SHA256_RE.test(manifest?.sha256));
   if (!manifest || manifest.formatVersion !== 1 || manifest.protocolVersion !== 1
     || manifest.platform !== platform || manifest.arch !== architecture
     || !/^[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,100}$/.test(manifest.runtimeId)
-    || !/^[a-zA-Z0-9][a-zA-Z0-9.+_-]*\.tar\.gz$/.test(manifest.archive)
-    || !/^[a-f0-9]{64}$/.test(manifest.sha256)) throw new Error('This core bundle is not compatible with this app or this computer');
+    || !validNodeRuntime
+    || !validPayload) throw new Error('This core bundle is not compatible with this app or this computer');
   if (!verify(null, Buffer.from(canonicalManifest(manifest)), publicKey, Buffer.from(manifest.signature ?? '', 'base64'))) {
     throw new InvalidRuntimeSignature('The core bundle signature is invalid');
   }
@@ -143,13 +185,16 @@ export async function sha256(filename) {
   return hash.digest('hex');
 }
 
-export function criticalPaths(platform) {
+export function criticalPaths(platform, manifest = null) {
   const { python, node } = runtimeLayout(platform);
-  return [python, node, 'core/deeptutor_cli/main.py', 'web/server.js'];
+  const paths = [python];
+  if (manifest?.nodeRuntime !== 'electron') paths.push(node);
+  paths.push('core/deeptutor_cli/main.py', 'web/server.js');
+  return paths;
 }
 
-export async function verifyRuntimeFiles(root, digests, platform = process.platform) {
-  for (const name of criticalPaths(platform)) {
+export async function verifyRuntimeFiles(root, digests, platform = process.platform, manifest = null) {
+  for (const name of criticalPaths(platform, manifest)) {
     const file = path.join(root, name);
     await checkedDirectory(path.dirname(file));
     if (!(await lstat(file)).isFile() || !digests?.[name] || await sha256(file) !== digests[name]) {
@@ -182,16 +227,22 @@ async function installVerified(manifest, manifestFile, root, progress) {
     }
     if (saved === null) {
       // Corrupted or truncated installed.json cannot prove which core is on disk.
-      // When installing from an external signed archive, quarantine the broken
-      // directory aside under the runtime lease and perform a fresh verified
+      // When installing from an external signed archive (single or layered), quarantine
+      // the broken directory aside under the runtime lease and perform a fresh verified
       // reinstall; otherwise fail closed with a structured error.
       const manifestDir = path.resolve(path.dirname(manifestFile));
       const destResolved = path.resolve(destination);
-      const archivePath = manifest.archive ? path.join(manifestDir, manifest.archive) : '';
-      const hasExternalArchive =
-        manifestDir !== destResolved &&
-        Boolean(archivePath) &&
-        await lstat(archivePath).then(info => info.isFile(), () => false);
+      const layers = manifestLayers(manifest);
+      let hasExternalArchive = manifestDir !== destResolved && layers.length > 0;
+      if (hasExternalArchive) {
+        for (const layer of layers) {
+          const exists = await lstat(path.join(manifestDir, layer.archive)).then(info => info.isFile(), () => false);
+          if (!exists) {
+            hasExternalArchive = false;
+            break;
+          }
+        }
+      }
       if (!hasExternalArchive) {
         const error = new Error('Installed runtime metadata is corrupted; reinstall or use a new runtime ID');
         error.code = 'runtime_corrupted';
@@ -205,12 +256,15 @@ async function installVerified(manifest, manifestFile, root, progress) {
       }
       let digests = manifest.criticalFiles;
       if (!digests) {
+        if (Array.isArray(manifest.layers)) {
+          throw new Error('Runtime entry point failed integrity verification');
+        }
         // Older signed manifests only bind the archive. Never trust a writable hash cache.
         const handle = await open(path.join(destination, '.verified.tar.gz'), 'r');
-        try { digests = await inspectArchive(handle, manifest.sha256, null, criticalPaths()); }
+        try { digests = await inspectArchive(handle, manifest.sha256, null, criticalPaths(process.platform, manifest)); }
         finally { await handle.close(); }
       }
-      await verifyRuntimeFiles(destination, digests);
+      await verifyRuntimeFiles(destination, digests, process.platform, manifest);
       return { manifest, destination };
     }
   }
@@ -222,14 +276,31 @@ async function installVerified(manifest, manifestFile, root, progress) {
     await progress('unpacking', scratch);
     const staging = path.join(scratch, 'runtime');
     await mkdir(staging, { mode: 0o700 });
-    const pinned = path.join(scratch, 'archive');
-    await copyFile(path.join(path.dirname(manifestFile), manifest.archive), pinned);
-    const handle = await open(pinned, 'r');
+    const layers = manifestLayers(manifest);
+    const pinnedPaths = [];
+    for (let i = 0; i < layers.length; i += 1) {
+      const pinned = path.join(scratch, layers.length === 1 ? 'archive' : `layer-${i}`);
+      await copyFile(path.join(path.dirname(manifestFile), layers[i].archive), pinned);
+      pinnedPaths.push(pinned);
+    }
+    const opened = [];
     let digests;
-    try { digests = await inspectArchive(handle, manifest.sha256, staging, criticalPaths(), progress); }
-    finally { await handle.close(); }
-    await verifyRuntimeFiles(staging, manifest.criticalFiles ?? digests);
-    if (!manifest.criticalFiles) await rename(pinned, path.join(staging, '.verified.tar.gz'));
+    try {
+      for (let i = 0; i < layers.length; i += 1) {
+        opened.push({
+          handle: await open(pinnedPaths[i], 'r'),
+          expected: layers[i].sha256,
+          compressed: layers[i].compressed,
+        });
+      }
+      digests = await inspectLayeredArchives(opened, staging, criticalPaths(process.platform, manifest), progress);
+    } finally {
+      for (const item of opened) await item.handle.close();
+    }
+    await verifyRuntimeFiles(staging, manifest.criticalFiles ?? digests, process.platform, manifest);
+    if (!manifest.criticalFiles && !Array.isArray(manifest.layers)) {
+      await rename(pinnedPaths[0], path.join(staging, '.verified.tar.gz'));
+    }
     await writeFile(path.join(staging, 'installed.json'), JSON.stringify(manifest, null, 2), { flag: 'wx', mode: 0o600 });
     await rename(staging, destination);
     return { manifest, destination };
@@ -422,13 +493,15 @@ export function resolveBootSelection({ builtIn, saved, staged, transaction, publ
   return { source: 'legacy', clearStaging };
 }
 
-export function bundleConfig(destination, runtimeHome, runtimeId) {
+export function bundleConfig(destination, runtimeHome, runtimeId, options = {}) {
   const { python, node } = runtimeLayout();
+  const useElectronNode = options?.nodeRuntime === 'electron';
   return {
     schemaVersion: 1, mode: 'bundled', runtimeId,
     sourcePath: path.join(destination, 'core'),
     pythonPath: path.join(destination, python),
-    nodePath: path.join(destination, node),
+    nodePath: useElectronNode ? (options.electronExecPath || process.execPath) : path.join(destination, node),
+    ...(useElectronNode ? { nodeRunAsNode: true } : {}),
     webPath: path.join(destination, 'web'), runtimeHome,
   };
 }

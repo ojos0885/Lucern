@@ -10,6 +10,14 @@ export const evaluationPaths = [
   'tests/scripts/test_flywheel_wave1.py', 'tests/scripts/test_flywheel_wave2.py',
 ];
 
+// Repository README/release media excluded from packaged runtimes (already in .dockerignore).
+// Keeps `assets/roster` intact.
+export const nonRuntimeAssetPaths = [
+  'assets/figs',
+  'assets/README',
+  'assets/releases',
+];
+
 export async function copyLegalFiles(source, destination) {
   for (const name of legalFiles) await cp(path.join(source, name), path.join(destination, name));
 }
@@ -17,7 +25,8 @@ export async function copyLegalFiles(source, destination) {
 export function isRuntimeSource(root, source) {
   const relative = path.relative(root, source).split(path.sep).join('/');
   return !relative.split('/').includes('__pycache__') &&
-    !evaluationPaths.some(item => relative === item || relative.startsWith(item + '/'));
+    !evaluationPaths.some(item => relative === item || relative.startsWith(item + '/')) &&
+    !nonRuntimeAssetPaths.some(item => relative === item || relative.startsWith(item + '/'));
 }
 
 export async function assertNoEvaluationFiles(core) {

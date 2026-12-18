@@ -37,6 +37,9 @@ export function validateConfig(value) {
     result.webPath = path.resolve(value.webPath);
     result.runtimeId = String(value.runtimeId ?? '');
   }
+  if (value.nodeRunAsNode === true) {
+    result.nodeRunAsNode = true;
+  }
   const relative = path.relative(result.sourcePath, result.runtimeHome);
   if (!relative || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))) {
     throw new Error('The desktop data folder must be outside the DeepTutor source folder');

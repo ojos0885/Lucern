@@ -297,7 +297,8 @@ export class SourceRuntime extends EventEmitter {
         ? await stageBundledWeb(config.webPath, cachePath, backendURL, authEnabled)
         : await stageWeb(config.sourcePath, cachePath);
       this.controller.signal.throwIfAborted();
-      if (config.mode === 'source') await this.group.run(config.nodePath, [path.join(webPath, 'scripts/copy-pdfjs-assets.mjs')], { cwd: webPath, env });
+      const nodeEnv = config.nodeRunAsNode ? { ...env, ELECTRON_RUN_AS_NODE: '1' } : env;
+      if (config.mode === 'source') await this.group.run(config.nodePath, [path.join(webPath, 'scripts/copy-pdfjs-assets.mjs')], { cwd: webPath, env: nodeEnv });
       this.update({ step: 'openingSpace' });
       const cacheHook = path.join(config.sourcePath, 'scripts/desktop-node-cache.cjs');
       const managedWeb = config.mode === 'bundled' && await access(cacheHook).then(() => true, () => false);
@@ -309,7 +310,7 @@ export class SourceRuntime extends EventEmitter {
         cwd: webPath,
         entryURL,
         env: {
-          ...env,
+          ...nodeEnv,
           PORT: String(frontendPort),
           HOSTNAME: '127.0.0.1',
           ...(config.mode === 'bundled' ? { NODE_OPTIONS: resolveBundledFrontendNodeOptions(env.NODE_OPTIONS) } : {}),

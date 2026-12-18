@@ -47,7 +47,7 @@ function pax(bytes, overrides) {
   }
 }
 
-async function unpack(chunks, root, critical) {
+async function unpack(chunks, root, critical, state) {
   const source = chunks[Symbol.asyncIterator]();
   let buffer = Buffer.alloc(0);
   async function take(size, consume) {
@@ -66,10 +66,8 @@ async function unpack(chunks, root, critical) {
     }
     if (!consume) return Buffer.concat(parts);
   }
-  const entries = new Map();
-  const links = [];
+  const { entries, links } = state;
   let extra = {};
-  let total = 0;
   while (true) {
     const header = await take(512);
     if (header.every(b => b === 0)) break;
@@ -78,8 +76,8 @@ async function unpack(chunks, root, critical) {
     if (sum !== header.reduce((a, b) => a + b, 0)) invalid();
     const type = String.fromCharCode(header[156] || 48);
     const size = octal(header.subarray(124, 136));
-    total += size;
-    if (total > 32 * 1024 ** 3 || entries.size > 500000) invalid();
+    state.total += size;
+    if (state.total > 32 * 1024 ** 3 || entries.size > 500000) invalid();
     if (['x', 'L', 'K'].includes(type)) {
       if (size > 65536) invalid();
       const payload = await take(size);
@@ -119,7 +117,10 @@ async function unpack(chunks, root, critical) {
   }
   if (buffer.some(Boolean)) invalid();
   for await (const chunk of source) if (chunk.some(Boolean)) invalid();
-  // Create links last, so writes can never follow a link from this archive.
+}
+
+async function finalizeLinks(links, entries, root) {
+  // Create links last across all layers, so writes can never follow a link from any layer.
   for (const { type, name, resolved } of links) {
     const kind = entries.get(resolved);
     if (!kind || kind === 'link' || (type === '1' && kind === 'dir')) invalid();
@@ -129,21 +130,42 @@ async function unpack(chunks, root, critical) {
     if (type === '1') await link(target, file);
     else await symlink(path.relative(path.dirname(file), target), file, kind === 'dir' ? 'dir' : 'file');
   }
-  return Object.fromEntries([...critical].map(name => [name, entries.get(name)]));
 }
 
-// Read the same private descriptor for both passes. Rehash the exact compressed
-// stream consumed by gunzip before allowing any staged tree to become active.
-export async function inspectArchive(handle, expected, root, critical, progress) {
-  const stream = () => handle.createReadStream({ start: 0, autoClose: false, highWaterMark: 256 * 1024 });
-  const hash = createHash('sha256');
-  for await (const chunk of stream()) hash.update(chunk);
-  if (hash.digest('hex') !== expected) throw new Error('The core bundle checksum does not match');
+// Read the same private descriptor(s) for both passes. Rehash the exact archive
+// stream consumed during extraction before allowing any staged tree to become active.
+export async function inspectLayeredArchives(layers, root, critical, progress) {
+  if (!Array.isArray(layers) || layers.length === 0) invalid();
+  const makeStream = handle => handle.createReadStream({ start: 0, autoClose: false, highWaterMark: 256 * 1024 });
+  for (const layer of layers) {
+    const hash = createHash('sha256');
+    for await (const chunk of makeStream(layer.handle)) hash.update(chunk);
+    if (hash.digest('hex') !== layer.expected) throw new Error('The core bundle checksum does not match');
+  }
   progress?.('firstLaunch');
-  const used = createHash('sha256');
-  const digests = await pipeline(stream(), async function* (chunks) {
-    for await (const chunk of chunks) { used.update(chunk); yield chunk; }
-  }, createGunzip({ chunkSize: 256 * 1024 }), chunks => unpack(chunks, root, new Set(critical)));
-  if (used.digest('hex') !== expected) invalid();
-  return digests;
+  const criticalSet = new Set(critical);
+  const state = { entries: new Map(), links: [], total: 0 };
+  for (const layer of layers) {
+    const used = createHash('sha256');
+    const hashed = async function* (chunks) {
+      for await (const chunk of chunks) { used.update(chunk); yield chunk; }
+    };
+    if (layer.compressed === false) {
+      await pipeline(makeStream(layer.handle), hashed, chunks => unpack(chunks, root, criticalSet, state));
+    } else {
+      await pipeline(
+        makeStream(layer.handle),
+        hashed,
+        createGunzip({ chunkSize: 256 * 1024 }),
+        chunks => unpack(chunks, root, criticalSet, state),
+      );
+    }
+    if (used.digest('hex') !== layer.expected) invalid();
+  }
+  await finalizeLinks(state.links, state.entries, root);
+  return Object.fromEntries([...criticalSet].map(name => [name, state.entries.get(name)]));
+}
+
+export async function inspectArchive(handle, expected, root, critical, progress, { compressed = true } = {}) {
+  return inspectLayeredArchives([{ handle, expected, compressed }], root, critical, progress);
 }

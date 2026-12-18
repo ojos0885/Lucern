@@ -273,6 +273,7 @@ try {
 
 async function walkFiles(rootDir, currentDir = rootDir, list = []) {
   const entries = await readdir(currentDir, { withFileTypes: true });
+  entries.sort((a, b) => Buffer.compare(Buffer.from(a.name, 'utf8'), Buffer.from(b.name, 'utf8')));
   for (const entry of entries) {
     const fullPath = path.join(currentDir, entry.name);
     if (entry.isDirectory()) {
@@ -291,10 +292,15 @@ async function walkFiles(rootDir, currentDir = rootDir, list = []) {
  * MSIX uses Open Packaging Conventions (OPC / ECMA-376), which forbids `[` and `]`
  * in package part URIs (Next.js App Router dynamic routes like `[section]` and
  * python-docx `[Content_Types].xml`). Therefore the MSIX ships the Electron shell
- * alongside the official Ed25519-signed `resources/seed/<archive>.tar.gz` +
- * `resources/seed/runtime.json` (excluding pre-expanded `resources/runtime/`),
- * which Lucern's native `installBundle()` verifies and unpacks locally into
- * `%LOCALAPPDATA%\Lucern\runtimes\` on first launch.
+ * alongside the official Ed25519-signed seed payload in `resources/seed/`
+ * (excluding pre-expanded `resources/runtime/`), which Lucern's native
+ * `installBundle()` verifies and unpacks locally into `%LOCALAPPDATA%\Lucern\runtimes\`
+ * on first launch.
+ *
+ * When `msixSeedDir` is supplied, fixed-name uncompressed deterministic tar layers
+ * (`runtime-base.dat`, `app-payload.dat`) and their signed layered `runtime.json` are
+ * mapped into `app\resources\seed\`, allowing MakeAppx to compress independent 64 KiB
+ * Deflate blocks and enabling Microsoft Store block-level differential updates.
  */
 export async function buildMappingFile({
   manifestPath,
@@ -303,6 +309,7 @@ export async function buildMappingFile({
   sourceDir,
   sentinelFile,
   seedArchivePath,
+  msixSeedDir,
   mapFile,
 }) {
   const lines = ['[Files]'];
@@ -315,7 +322,12 @@ export async function buildMappingFile({
     lines.push(`"${fullPath}" "Assets\\${rel.replaceAll('/', '\\')}"`);
   }
   lines.push(`"${sentinelFile}" "app\\resources\\${STORE_SENTINEL_FILE}"`);
-  if (seedArchivePath) {
+  if (msixSeedDir) {
+    const seedFiles = await walkFiles(msixSeedDir);
+    for (const { fullPath, rel } of seedFiles) {
+      lines.push(`"${fullPath}" "app\\resources\\seed\\${rel.replaceAll('/', '\\')}"`);
+    }
+  } else if (seedArchivePath) {
     lines.push(`"${seedArchivePath}" "app\\resources\\seed\\${path.basename(seedArchivePath)}"`);
   }
 
@@ -327,6 +339,7 @@ export async function buildMappingFile({
     if (lower === 'lucern.portable') continue;
     if (lower === `resources\\${STORE_SENTINEL_FILE}`) continue;
     if (lower === 'resources\\runtime' || lower.startsWith('resources\\runtime\\')) continue;
+    if (msixSeedDir && (lower === 'resources\\seed' || lower.startsWith('resources\\seed\\'))) continue;
     if (seedArchivePath && lower === `resources\\seed\\${path.basename(seedArchivePath).toLowerCase()}`) continue;
     lines.push(`"${fullPath}" "app\\${normalized}"`);
   }
@@ -336,11 +349,12 @@ export async function buildMappingFile({
 
 /**
  * Build an unsigned Microsoft Store-ready .msix package from an already-assembled
- * Electron app directory (out/Lucern-win32-x64) and sealed signed runtime archive.
+ * Electron app directory (out/Lucern-win32-x64) and sealed signed runtime seed.
  */
 export async function buildWindowsStoreMsix({
   sourceDir,
   seedArchivePath,
+  msixSeedDir,
   outFile,
   iconPath,
   version,
@@ -351,8 +365,8 @@ export async function buildWindowsStoreMsix({
   if (!makeappx) {
     throw new Error('Windows SDK makeappx.exe not found; cannot build MSIX package.');
   }
-  if (!seedArchivePath) {
-    throw new Error('seedArchivePath is required to pack the signed core archive into MSIX.');
+  if (!msixSeedDir && !seedArchivePath) {
+    throw new Error('Either msixSeedDir or seedArchivePath is required to pack the signed core into MSIX.');
   }
   const makepri = await findWindowsSdkTool('makepri.exe');
 
@@ -398,6 +412,7 @@ export async function buildWindowsStoreMsix({
       sourceDir,
       sentinelFile,
       seedArchivePath,
+      msixSeedDir,
       mapFile,
     });
     await mkdir(path.dirname(outFile), { recursive: true });

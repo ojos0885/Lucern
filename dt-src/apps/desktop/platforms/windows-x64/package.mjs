@@ -1,8 +1,8 @@
 import { packager } from '@electron/packager';
-import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { verifyReleaseManifest } from '../../scripts/lib/runtime-compatibility.mjs';
-import { sha256 } from '../../src/bundles.mjs';
+import { manifestLayers, sha256 } from '../../src/bundles.mjs';
 import { appRoot } from '../../scripts/lib/target.mjs';
 import { PACKAGER, stageApp } from '../../scripts/lib/stage.mjs';
 import { createWindowsPortableZip } from '../../scripts/lib/windows-zip.mjs';
@@ -93,14 +93,39 @@ export default async function packageWindows(target) {
   let msix = null;
   if (process.env.LUCERN_SKIP_MSIX !== '1' && await findWindowsSdkTool('makeappx.exe')) {
     msix = path.join(out, `${stem}-Store.msix`);
-    await buildWindowsStoreMsix({
-      sourceDir: built,
-      seedArchivePath: path.join(target.seed, seedManifest.archive),
-      outFile: msix,
-      iconPath: path.join(appRoot, 'assets/icon.png'),
-      version,
-      arch: target.arch,
-    });
+    const msixSeedDir = path.join(target.seed, 'msix');
+    const msixManifestPath = path.join(msixSeedDir, 'runtime.json');
+    const hasLayeredMsixSeed = await access(msixManifestPath).then(() => true, () => false);
+    if (hasLayeredMsixSeed) {
+      const msixManifest = verifyReleaseManifest(
+        JSON.parse(await readFile(msixManifestPath, 'utf8')),
+        publicKey,
+        target,
+        version,
+      );
+      for (const layer of manifestLayers(msixManifest)) {
+        if (await sha256(path.join(msixSeedDir, layer.archive)) !== layer.sha256) {
+          throw new Error(`Published MSIX layer checksum mismatch: ${layer.archive}`);
+        }
+      }
+      await buildWindowsStoreMsix({
+        sourceDir: built,
+        msixSeedDir,
+        outFile: msix,
+        iconPath: path.join(appRoot, 'assets/icon.png'),
+        version,
+        arch: target.arch,
+      });
+    } else {
+      await buildWindowsStoreMsix({
+        sourceDir: built,
+        seedArchivePath: path.join(target.seed, seedManifest.archive),
+        outFile: msix,
+        iconPath: path.join(appRoot, 'assets/icon.png'),
+        version,
+        arch: target.arch,
+      });
+    }
   }
 
   // 9. Export signed Plan 2 parallel-runtime bundle + manifest for seamless in-app hot-switch updates

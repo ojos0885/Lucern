@@ -75,3 +75,56 @@ def test_compiled_package_keeps_resources_source_provenance_and_normal_fallback(
             archive.stream.close()
         sys.modules.pop("example_desktop_fixture.fresh", None)
         sys.modules.pop("example_desktop_fixture", None)
+
+
+def test_startup_zip_orders_stdlib_before_core_and_excludes_cold_subtrees(tmp_path):
+    import zipfile
+
+    compiler = (
+        Path(__file__).resolve().parents[2] / "apps/desktop/scripts/compile-desktop-bytecode.py"
+    )
+    spec = util.spec_from_file_location("_startup_compiler_det", compiler)
+    module = util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    core, std, site = (tmp_path / item for item in ("core", "stdlib", "site"))
+    (core / "deeptutor" / "api").mkdir(parents=True)
+    (core / "deeptutor" / "eval").mkdir(parents=True)
+    (core / "deeptutor" / "learning" / "atlas" / "kc_templates").mkdir(parents=True)
+    (std / "pydoc_data").mkdir(parents=True)
+    site.mkdir(parents=True)
+
+    (core / "deeptutor" / "__init__.py").write_text("X = 1\n", encoding="utf-8")
+    (core / "deeptutor" / "api" / "hello.py").write_text("MSG = 'v1'\n", encoding="utf-8")
+    (core / "deeptutor" / "eval" / "bench.py").write_text("BENCH = 1\n", encoding="utf-8")
+    (core / "deeptutor" / "learning" / "atlas" / "kc_templates" / "tpl.py").write_text(
+        "TPL = 1\n", encoding="utf-8"
+    )
+    (std / "std_sample.py").write_text("STD = 123\n", encoding="utf-8")
+    (std / "pydoc_data" / "__init__.py").write_text("DOC = 1\n", encoding="utf-8")
+    (std / "turtle.py").write_text("TURTLE = 1\n", encoding="utf-8")
+
+    module.build(core, std, site, archive_timestamps=True)
+    zip_path = core / "deeptutor" / "_desktop_startup.zip"
+    with zipfile.ZipFile(zip_path) as zf:
+        index1 = json.loads(zf.read("startup-index.json"))
+        infos = zf.infolist()
+        assert all(info.date_time == (2024, 1, 1, 0, 0, 0) for info in infos)
+        std_tok = index1["modules"]["std_sample"][5]
+        core_tok = index1["modules"]["deeptutor.api.hello"][5]
+        assert int(std_tok.removeprefix("mod")) < int(core_tok.removeprefix("mod"))
+        assert "pydoc_data" not in index1["modules"]
+        assert "turtle" not in index1["modules"]
+        assert "deeptutor.eval.bench" not in index1["modules"]
+        assert "deeptutor.learning.atlas.kc_templates.tpl" not in index1["modules"]
+        std_bytes_1 = zf.read(std_tok + ".pyc")
+
+    # Mutating app code + shifting stdlib mtime must leave stdlib .pyc bytes bit-identical!
+    (core / "deeptutor" / "api" / "hello.py").write_text("MSG = 'v2-longer-edit'\n", encoding="utf-8")
+    os.utime(std / "std_sample.py", (1_700_000_000, 1_700_000_000))
+    module.build(core, std, site, archive_timestamps=True)
+    with zipfile.ZipFile(zip_path) as zf:
+        index2 = json.loads(zf.read("startup-index.json"))
+        std_tok_2 = index2["modules"]["std_sample"][5]
+        assert std_tok_2 == std_tok
+        assert zf.read(std_tok_2 + ".pyc") == std_bytes_1

@@ -636,6 +636,13 @@ function finishBrandSplash() {
 }
 if (useWin32BrandSplash) app.once('will-quit', finishBrandSplash);
 
+function runtimeBundleConfig(installed) {
+  return bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId, {
+    nodeRuntime: installed.manifest.nodeRuntime,
+    electronExecPath: process.execPath,
+  });
+}
+
 async function launchRuntime(installed, launchOptions = {}, signal) {
   signal?.throwIfAborted();
   const generation = ++launchGeneration;
@@ -644,7 +651,7 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
     if (generation !== launchGeneration || quitting) throw new Error('Desktop launch superseded');
   };
   lastLaunchOptions = { ...(launchOptions || {}), ...(storePackage ? { storeManaged: true } : {}) };
-  const config = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
+  const config = runtimeBundleConfig(installed);
   await abortable(appReadyPromise, signal);
   check();
   const vaultFile = path.join(userRoot, 'vault', 'kek.json');
@@ -667,7 +674,7 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
     execPath: config.nodePath, stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     env: {
       ...withoutVaultEnv(process.env),
-      ELECTRON_RUN_AS_NODE: '',
+      ELECTRON_RUN_AS_NODE: config.nodeRunAsNode ? '1' : '',
       DEEPTUTOR_ELECTRON_PID: String(process.pid),
     },
   });
@@ -748,7 +755,7 @@ async function launchRuntime(installed, launchOptions = {}, signal) {
 
 async function requireIdle(installed) {
   if (unconfirmedStop || worker) throw new Error('Desktop services have not stopped');
-  const config = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
+  const config = runtimeBundleConfig(installed);
   await assertRuntimeIdle(config.pythonPath, runtimeHome);
 }
 
@@ -809,12 +816,12 @@ async function startupManifest(saved, transaction) {
 
 function backupForUpgrade(installed) {
   const { runtimeId } = installed.manifest;
-  const { pythonPath, sourcePath } = bundleConfig(installed.destination, runtimeHome, runtimeId);
+  const { pythonPath, sourcePath } = runtimeBundleConfig(installed);
   return createSafeUpgradeBackup({ runtimeHome, userRoot, runtimeId, pythonPath, sourcePath });
 }
 
 async function runStartupSqlitePreflight(installed) {
-  const { pythonPath, sourcePath } = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
+  const { pythonPath, sourcePath } = runtimeBundleConfig(installed);
   try {
     const { stdout } = await execFileAsync(
       pythonPath,
@@ -840,7 +847,7 @@ async function resolveSafeModePreflight(installed, report) {
   };
   if (report.safe_mode_required && Array.isArray(report.incidents) && report.incidents.length > 0) {
     await appReadyPromise;
-    const { pythonPath, sourcePath } = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
+    const { pythonPath, sourcePath } = runtimeBundleConfig(installed);
     for (const incident of report.incidents) {
       const bestTier = incident.tier1?.ok ? incident.tier1 : (incident.tier2?.ok ? incident.tier2 : null);
       const zh = ui.language === 'zh';
@@ -905,7 +912,7 @@ const desktopBackup = createBackupHost({
   vaultStatus: () => desktopVault?.status(),
   vaultKid: () => desktopVault?.perform(() => desktopVault.publicKid()),
   home:runtimeHome, profileDir:userRoot, dialog, getWindow:() => window, language:() => ui.language,
-  config:() => bundleConfig(active.destination, runtimeHome, active.manifest.runtimeId),
+  config:() => runtimeBundleConfig(active),
   rpc:(op, body, signal) => supervisorRequest(worker, op, body, signal),
   assertIdle: () => requireIdle(active),
   async detach() {
@@ -1036,7 +1043,7 @@ async function boot(confirmedManifest) {
       rollbackManifest = previous ?? null;
     }
     if (active.manifest === builtIn && builtIn.criticalFiles) {
-      await verifyRuntimeFiles(active.destination, builtIn.criticalFiles);
+      await verifyRuntimeFiles(active.destination, builtIn.criticalFiles, process.platform, builtIn);
     }
     if (quitting) return;
     if (existsSync(path.join(userRoot, 'restore-transaction.json'))) await nativeShellReady;

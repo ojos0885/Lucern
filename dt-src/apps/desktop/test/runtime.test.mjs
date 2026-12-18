@@ -2,16 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import http from 'node:http';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, utimes } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { localURL, externalURL, validateConfig } from '../src/config.mjs';
 import {
   STAGING_RUNTIME_FILE,
+  bundleConfig,
   canonicalManifest,
+  criticalPaths,
   installBundle,
   newerRuntime,
   resolveBootSelection,
@@ -21,6 +23,11 @@ import {
   startupRuntime,
   verifyManifest,
 } from '../src/bundles.mjs';
+import {
+  buildMsixRuntimeLayers,
+  createDeterministicTar,
+  msixAppPayloadBucket,
+} from '../scripts/lib/deterministic-tar.mjs';
 import { runtimeLayout, systemTar } from '../src/platform.mjs';
 import { ProcessGroup, availablePort, probe, waitReady } from '../src/processes.mjs';
 import { SourceRuntime, stageBundledWeb } from '../src/runtime.mjs';
@@ -552,4 +559,139 @@ test('corrupted installed.json is isolated without weakening signature verificat
   // 3. Valid JSON with mismatched signature is still rejected (never quarantined away).
   await writeFile(installedJson, JSON.stringify({ ...manifest, signature: 'tampered-sig' }));
   await assert.rejects(installBundle(manifestFile, userRoot, publicKey), /different core/i);
+});
+
+test('layered deterministic MSIX tar bundle unpacks, omits node/, enforces tamper/collision checks, and enables ELECTRON_RUN_AS_NODE', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-layered-msix-'));
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
+
+  const runtimeSrc = path.join(root, 'runtime-src');
+  const seedA = path.join(root, 'seed-a');
+  const seedB = path.join(root, 'seed-b');
+  const userRoot = path.join(root, 'user');
+  const layout = runtimeLayout();
+
+  const longSegment = 'segment_' + 'a'.repeat(55);
+  const longUnicodePath = `core/deeptutor/${longSegment}/${longSegment}/教材说明_长路径.txt`;
+  const files = {
+    [layout.python]: 'fake-python-bin',
+    [layout.node]: 'should-be-omitted-from-msix-layers',
+    'core/deeptutor_cli/main.py': 'print("cli")',
+    'core/deeptutor/_desktop_startup.zip': 'STARTUP_ZIP_PAYLOAD',
+    'core/deeptutor/api/main.py': 'app = True',
+    'core/deeptutor/__version__.py': '__version__ = "1.4.1"\n',
+    'web/public/fonts/font.ttf': 'FONT_BYTES',
+    'web/node_modules/next/index.js': 'module.exports = {}',
+    'web/.next/server/app/chat.html': '<html>chat</html>',
+    'web/server.js': 'console.log("web")',
+    'BUILD_COMMIT': 'abcdef123456\n',
+    [longUnicodePath]: '中文长路径内容',
+  };
+  for (const [rel, body] of Object.entries(files)) {
+    const file = path.join(runtimeSrc, rel);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, body, 'utf8');
+  }
+
+  // 1. Build twice with different file mtimes -> must be bit-for-bit identical!
+  const first = await buildMsixRuntimeLayers({ runtimeDir: runtimeSrc, outDir: seedA });
+  const shifted = new Date(Date.now() - 86_400_000);
+  await utimes(path.join(runtimeSrc, layout.python), shifted, shifted);
+  await utimes(path.join(runtimeSrc, 'web/server.js'), shifted, shifted);
+  const second = await buildMsixRuntimeLayers({ runtimeDir: runtimeSrc, outDir: seedB });
+
+  assert.deepEqual(first.layers, second.layers);
+  assert.equal(first.layers.length, 2);
+  assert.equal(first.layers[0].archive, 'runtime-base.dat');
+  assert.equal(first.layers[1].archive, 'app-payload.dat');
+  assert.equal(first.layers[0].compression, 'none');
+
+  // Verify bucket ordering keeps stable vendor/public -> _desktop_startup.zip -> volatile code -> metadata.
+  assert.ok(msixAppPayloadBucket('web/public/fonts/font.ttf') < msixAppPayloadBucket('core/deeptutor/_desktop_startup.zip'));
+  assert.ok(msixAppPayloadBucket('core/deeptutor/_desktop_startup.zip') < msixAppPayloadBucket('core/deeptutor/api/main.py'));
+  assert.ok(msixAppPayloadBucket('core/deeptutor/api/main.py') < msixAppPayloadBucket('web/.next/server/app/chat.html'));
+  assert.ok(msixAppPayloadBucket('web/.next/server/app/chat.html') < msixAppPayloadBucket('BUILD_COMMIT'));
+  const appTarBytes = await readFile(path.join(seedA, 'app-payload.dat'));
+  assert.ok(appTarBytes.indexOf('FONT_BYTES') < appTarBytes.indexOf('STARTUP_ZIP_PAYLOAD'));
+  assert.ok(appTarBytes.indexOf('STARTUP_ZIP_PAYLOAD') < appTarBytes.indexOf('<html>chat</html>'));
+
+  // 2. Sign layered manifest with nodeRuntime: 'electron' and verify installBundle() round-trip!
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const critList = criticalPaths(process.platform, { nodeRuntime: 'electron' });
+  assert.ok(!critList.includes(layout.node), 'electron nodeRuntime must not require bundled node binary');
+  const criticalFiles = Object.fromEntries(
+    await Promise.all(critList.map(async rel => [rel, await sha256(path.join(runtimeSrc, rel))])),
+  );
+  const manifest = {
+    formatVersion: 1,
+    protocolVersion: 1,
+    platform: process.platform,
+    arch: process.arch,
+    runtimeId: '1.4.1-abcdef123-x64',
+    coreVersion: '1.4.1',
+    nodeRuntime: 'electron',
+    criticalFiles,
+    layers: first.layers,
+  };
+  manifest.signature = sign(null, Buffer.from(canonicalManifest(manifest)), privateKey).toString('base64');
+  const manifestFile = path.join(seedA, 'runtime.json');
+  await writeFile(manifestFile, JSON.stringify(manifest, null, 2));
+
+  assert.equal(verifyManifest(JSON.parse(await readFile(manifestFile, 'utf8')), publicKey).nodeRuntime, 'electron');
+  // Reject malformed layered manifests (mismatched extension/compression, duplicate layers, or mixed legacy fields).
+  assert.throws(() => verifyManifest({
+    ...manifest,
+    layers: [{ archive: 'runtime-base.tar.gz', compression: 'none', sha256: 'a'.repeat(64) }],
+  }, publicKey));
+  assert.throws(() => verifyManifest({
+    ...manifest,
+    archive: 'legacy.tar.gz',
+    sha256: 'a'.repeat(64),
+  }, publicKey));
+
+  const installed = await installBundle(manifestFile, userRoot, publicKey);
+  assert.equal(await readFile(path.join(installed.destination, layout.python), 'utf8'), 'fake-python-bin');
+  assert.equal(await readFile(path.join(installed.destination, longUnicodePath), 'utf8'), '中文长路径内容');
+  assert.equal(existsSync(path.join(installed.destination, layout.node)), false, 'MSIX layered install must omit node/');
+  // Second idempotent call re-verifies criticalFiles without node/.
+  assert.deepEqual((await installBundle(manifestFile, userRoot, publicKey)).manifest, manifest);
+
+  // 3. bundleConfig + validateConfig preserve nodeRunAsNode and route nodePath to Electron executable.
+  const cfg = bundleConfig(installed.destination, path.join(root, 'home'), manifest.runtimeId, {
+    nodeRuntime: manifest.nodeRuntime,
+    electronExecPath: process.execPath,
+  });
+  assert.equal(cfg.nodePath, process.execPath);
+  assert.equal(cfg.nodeRunAsNode, true);
+  assert.equal(validateConfig(cfg).nodeRunAsNode, true);
+  const legacyCfg = bundleConfig(installed.destination, path.join(root, 'home'), manifest.runtimeId);
+  assert.equal(legacyCfg.nodeRunAsNode, undefined);
+  assert.equal(validateConfig(legacyCfg).nodeRunAsNode, undefined);
+
+  // 4. Cross-layer path collision must be rejected cleanly!
+  const dupDir = path.join(root, 'dup');
+  await mkdir(path.join(dupDir, 'python'), { recursive: true });
+  await writeFile(path.join(dupDir, 'python', 'collide.txt'), 'v1');
+  const layer1 = await createDeterministicTar({ sourceDir: dupDir, outFile: path.join(dupDir, 'l1.tar'), includeEntries: ['python'] });
+  const layer2 = await createDeterministicTar({ sourceDir: dupDir, outFile: path.join(dupDir, 'l2.tar'), includeEntries: ['python'] });
+  const dupManifest = {
+    formatVersion: 1, protocolVersion: 1, platform: process.platform, arch: process.arch,
+    runtimeId: '1.4.1-dup-x64', nodeRuntime: 'electron',
+    layers: [
+      { archive: 'l1.tar', compression: 'none', sha256: layer1.sha256 },
+      { archive: 'l2.tar', compression: 'none', sha256: layer2.sha256 },
+    ],
+  };
+  dupManifest.signature = sign(null, Buffer.from(canonicalManifest(dupManifest)), privateKey).toString('base64');
+  const dupManifestFile = path.join(dupDir, 'runtime.json');
+  await writeFile(dupManifestFile, JSON.stringify(dupManifest));
+  await assert.rejects(installBundle(dupManifestFile, userRoot, publicKey), /unsafe|malformed/i);
+
+  // 5. Tampered layer checksum is rejected before extraction.
+  await writeFile(path.join(seedB, 'app-payload.dat'), 'tampered-bytes');
+  await writeFile(path.join(seedB, 'runtime.json'), JSON.stringify({ ...manifest, runtimeId: '1.4.1-tamper-x64' }));
+  const tamperedManifest = { ...manifest, runtimeId: '1.4.1-tamper-x64' };
+  tamperedManifest.signature = sign(null, Buffer.from(canonicalManifest(tamperedManifest)), privateKey).toString('base64');
+  await writeFile(path.join(seedB, 'runtime.json'), JSON.stringify(tamperedManifest));
+  await assert.rejects(installBundle(path.join(seedB, 'runtime.json'), userRoot, publicKey), /checksum/i);
 });

@@ -146,3 +146,49 @@ test('buildMappingFile maps sealed seed archive, injects store sentinel, and exc
   assert.doesNotMatch(text, /resources\\runtime\\/i);
   assert.doesNotMatch(text, /\[section\]/i);
 });
+
+test('buildMappingFile with msixSeedDir maps fixed-name layered tars and excludes single-archive seed', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-msix-layered-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const sourceDir = path.join(dir, 'built');
+  const assetsDir = path.join(dir, 'Assets');
+  const msixSeedDir = path.join(dir, 'seed-msix');
+  await mkdir(path.join(sourceDir, 'resources', 'seed'), { recursive: true });
+  await mkdir(path.join(sourceDir, 'resources', 'runtime', 'python'), { recursive: true });
+  await mkdir(assetsDir, { recursive: true });
+  await mkdir(msixSeedDir, { recursive: true });
+  await writeFile(path.join(sourceDir, 'Lucern.exe'), 'exe');
+  await writeFile(path.join(sourceDir, 'lucern.portable'), '{}');
+  await writeFile(path.join(sourceDir, 'resources', 'seed', 'runtime.json'), '{"archive":"old.tar.gz"}');
+  await writeFile(path.join(sourceDir, 'resources', 'runtime', 'python', 'python.exe'), 'py');
+  await writeFile(path.join(assetsDir, 'StoreLogo.scale-100.png'), 'png');
+  await writeFile(path.join(msixSeedDir, 'runtime.json'), '{"layers":[]}');
+  await writeFile(path.join(msixSeedDir, 'runtime-base.dat'), 'base');
+  await writeFile(path.join(msixSeedDir, 'app-payload.dat'), 'app');
+  const manifestPath = path.join(dir, 'AppxManifest.xml');
+  const priPath = path.join(dir, 'resources.pri');
+  const sentinelFile = path.join(dir, STORE_SENTINEL_FILE);
+  const mapFile = path.join(dir, 'mapping.txt');
+  await writeFile(manifestPath, '<Package/>');
+  await writeFile(priPath, 'pri');
+  await writeFile(sentinelFile, '{"channel":"microsoft-store"}');
+
+  const count = await buildMappingFile({
+    manifestPath,
+    priPath,
+    assetsDir,
+    sourceDir,
+    sentinelFile,
+    msixSeedDir,
+    mapFile,
+  });
+  const text = await readFile(mapFile, 'utf8');
+  assert.equal(count, 8);
+  assert.match(text, /"app\\resources\\seed\\runtime\.json"/);
+  assert.match(text, /"app\\resources\\seed\\runtime-base\.dat"/);
+  assert.match(text, /"app\\resources\\seed\\app-payload\.dat"/);
+  assert.equal((text.match(/"app\\resources\\seed\\runtime\.json"/g) ?? []).length, 1);
+  assert.doesNotMatch(text, /built\\resources\\seed/i);
+  assert.doesNotMatch(text, /resources\\runtime\\/i);
+  assert.doesNotMatch(text, /lucern\.portable/i);
+});
