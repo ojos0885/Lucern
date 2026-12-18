@@ -76,6 +76,7 @@ _INLINE_MATH_RE = re.compile(r"(?<!\\)(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?(?<!\\)\$")
 _PAREN_MATH_RE = re.compile(r"(?<!\\)\\\([\s\S]*?(?<!\\)\\\)")
 _CODE_FENCE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]+`")
 _ENV_TOKEN_RE = re.compile(r"\\(begin|end)\{([A-Za-z*]+)\}")
+_EXPLICIT_MATH_DELIM_RE = re.compile(r"(?<!\\)(?:\$|\\\(|\\\)|\\\[|\\\])")
 
 _RAW_ENUM_REPLACEMENTS_ZH: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bOUT OF CANVAS\b", re.IGNORECASE), "超出画布边界"),
@@ -438,6 +439,20 @@ def _check_latex_hygiene(text: str) -> tuple[int, int, int, int]:
     return unclosed_delims, unbalanced_braces, raw_tex, dense_stack
 
 
+def _check_formula_anatomy_latex(raw_latex: str, *, check_dense: bool) -> tuple[int, int, int]:
+    """Check a FormulaAnatomyCardSpec LaTeX field for unclosed delimiters, unbalanced braces/envs, and density."""
+    cleaned = raw_latex.strip()
+    if not cleaned:
+        return 0, 0, 0
+    if _EXPLICIT_MATH_DELIM_RE.search(cleaned):
+        u, b, _, d = _check_latex_hygiene(cleaned)
+        return u, b, (d if check_dense else 0)
+    # Wrap bare LaTeX in display math delimiters so multi-line environments
+    # (e.g. \begin{cases}...\n...\end{cases}) match and are audited in full.
+    u, b, _, d = _check_latex_hygiene(f"$$\n{cleaned}\n$$")
+    return u, b, (d if check_dense else 0)
+
+
 def _evaluate_formula_clarity(
     frames: Sequence[WhiteboardLessonFrame | MotionSceneFrame],
 ) -> RubricDimensionScore:
@@ -478,22 +493,18 @@ def _evaluate_formula_clarity(
             ):
                 spec = block.normalized_spec
                 if spec.hero_formula_latex:
-                    raw_hero = spec.hero_formula_latex.strip()
-                    if "$" in raw_hero:
-                        u, b, _, d = _check_latex_hygiene(raw_hero)
-                        frame_unclosed += u
-                    else:
-                        _, b, _, d = _check_latex_hygiene(f"${raw_hero}$")
+                    u, b, d = _check_formula_anatomy_latex(
+                        spec.hero_formula_latex, check_dense=True
+                    )
+                    frame_unclosed += u
                     frame_unbalanced += b
                     frame_dense += d
                 for sym in spec.symbol_breakdowns:
                     if sym.symbol_latex:
-                        raw_sym = sym.symbol_latex.strip()
-                        if "$" in raw_sym:
-                            u, b, _, _ = _check_latex_hygiene(raw_sym)
-                            frame_unclosed += u
-                        else:
-                            _, b, _, _ = _check_latex_hygiene(f"${raw_sym}$")
+                        u, b, _ = _check_formula_anatomy_latex(
+                            sym.symbol_latex, check_dense=False
+                        )
+                        frame_unclosed += u
                         frame_unbalanced += b
 
         total_unclosed += frame_unclosed

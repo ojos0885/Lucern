@@ -209,6 +209,30 @@ function ViewportHarness({
             Click Me
           </button>
           <input data-testid="note-input" aria-label="Note input" />
+          <div
+            data-testid="ce-empty"
+            ref={(el) => {
+              el?.setAttribute("contenteditable", "");
+            }}
+          >
+            <span data-testid="ce-empty-child">Editable empty attr</span>
+          </div>
+          <div
+            data-testid="ce-plain"
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+          >
+            Editable plaintext-only
+          </div>
+          <div contentEditable="true" suppressContentEditableWarning>
+            <div
+              data-testid="ce-false-island"
+              contentEditable={false}
+              suppressContentEditableWarning
+            >
+              Non-editable island
+            </div>
+          </div>
         </div>
       </div>
       <button
@@ -257,6 +281,59 @@ describe("v1.4.0 Boost #7A: Viewport Space+Drag, Lock, and Clamp", () => {
     fireEvent.keyUp(window, { key: " ", code: "Space" });
     expect(container.getAttribute("data-wb-space-pan")).toBe("false");
     expect(canvas.getAttribute("data-cursor")).toBe("default");
+  });
+
+  it("excludes contenteditable='' and contenteditable='plaintext-only' consistently in Space-pan pointerDown and normal drag", () => {
+    render(<ViewportHarness />);
+    const container = screen.getByTestId("vp-container");
+    const canvas = screen.getByTestId("vp-canvas");
+    const ceEmpty = screen.getByTestId("ce-empty");
+    const ceEmptyChild = screen.getByTestId("ce-empty-child");
+    const cePlain = screen.getByTestId("ce-plain");
+    const ceFalseIsland = screen.getByTestId("ce-false-island");
+
+    // Verify exact DOM contenteditable attributes rendered by React
+    expect(ceEmpty.getAttribute("contenteditable")).toBe("");
+    expect(cePlain.getAttribute("contenteditable")).toBe("plaintext-only");
+    expect(ceFalseIsland.getAttribute("contenteditable")).toBe("false");
+
+    // Enter Space-pan mode while focus is on document body
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(container.getAttribute("data-wb-space-pan")).toBe("true");
+
+    // Dragging on contenteditable="" (or its child) must NOT pan in Space mode
+    fireEvent.pointerDown(ceEmpty, { pointerId: 10, button: 0, pointerType: "mouse", clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(container, { pointerId: 10, clientX: 180, clientY: 160 });
+    fireEvent.pointerUp(container, { pointerId: 10, clientX: 180, clientY: 160 });
+    expect(canvas.getAttribute("data-tx")).toBe("0");
+    expect(canvas.getAttribute("data-ty")).toBe("0");
+
+    fireEvent.pointerDown(ceEmptyChild, { pointerId: 11, button: 0, pointerType: "mouse", clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(container, { pointerId: 11, clientX: 180, clientY: 160 });
+    fireEvent.pointerUp(container, { pointerId: 11, clientX: 180, clientY: 160 });
+    expect(canvas.getAttribute("data-tx")).toBe("0");
+
+    // Dragging on contenteditable="plaintext-only" must NOT pan in Space mode
+    fireEvent.pointerDown(cePlain, { pointerId: 12, button: 0, pointerType: "mouse", clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(container, { pointerId: 12, clientX: 210, clientY: 175 });
+    fireEvent.pointerUp(container, { pointerId: 12, clientX: 210, clientY: 175 });
+    expect(canvas.getAttribute("data-tx")).toBe("0");
+    expect(canvas.getAttribute("data-ty")).toBe("0");
+
+    // Dragging on a contenteditable="false" island inside contenteditable="true" CAN pan in Space mode
+    fireEvent.pointerDown(ceFalseIsland, { pointerId: 13, button: 0, pointerType: "mouse", clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(container, { pointerId: 13, clientX: 145, clientY: 130 });
+    fireEvent.pointerUp(container, { pointerId: 13, clientX: 145, clientY: 130 });
+    expect(canvas.getAttribute("data-tx")).toBe("45");
+    expect(canvas.getAttribute("data-ty")).toBe("30");
+
+    // Exit Space mode and verify normal drag on contenteditable="" / plaintext-only also does not pan
+    fireEvent.keyUp(window, { key: " ", code: "Space" });
+    fireEvent.pointerDown(cePlain, { pointerId: 14, button: 0, pointerType: "mouse", clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(container, { pointerId: 14, clientX: 250, clientY: 250 });
+    fireEvent.pointerUp(container, { pointerId: 14, clientX: 250, clientY: 250 });
+    expect(canvas.getAttribute("data-tx")).toBe("45");
+    expect(canvas.getAttribute("data-ty")).toBe("30");
   });
 
   it("blocks drag, Space+drag, double-click reset, and Ctrl+wheel zoom when locked while preserving interactive buttons", () => {
@@ -759,6 +836,46 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     expect(xssHtml).not.toContain("//cdn.evil.test");
     expect(xssHtml).not.toContain("ws://evil.test");
     expect(xssHtml).not.toContain("file://host/secret");
+
+    // Preserves canonical xmlns:xlink without emitting illegal XML 1.0 `xmlns:prefix=""`
+    // and strips non-W3C xmlns:* declarations plus prefixed nodes/attributes cleanly.
+    const nsDeck = makeSampleMotionDeck();
+    nsDeck.frames[0].blocks[1] = {
+      id: "b_svg",
+      kind: "diagram_svg",
+      caption: "Namespace SVG",
+      downloadable: true,
+      svg:
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
+        'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" ' +
+        'xmlns:evil="https://cdn.evil.test/ns" inkscape:version="1.3" viewBox="0 0 200 100">' +
+        '<defs><linearGradient id="g1"><stop offset="0%" stop-color="#a84b18"/></linearGradient>' +
+        '<linearGradient id="g2" xlink:href="#g1"/></defs>' +
+        "<evil:payload>steal</evil:payload>" +
+        '<a xlink:href="javascript:alert(1)"><circle id="arc_circle" cx="60" cy="50" r="30" fill="url(#g2)"/></a>' +
+        "</svg>",
+    };
+    const nsHtml = buildOfflineInteractiveHtml(nsDeck);
+    const jsonMatch = nsHtml.match(
+      /<script type="application\/json" id="lucern-offline-scene">([\s\S]*?)<\/script>/,
+    );
+    expect(jsonMatch).not.toBeNull();
+    const parsedScene = JSON.parse(jsonMatch![1]) as {
+      frames: Array<{ blocks: Array<{ svg?: string }> }>;
+    };
+    const sanitizedSvg = parsedScene.frames[0].blocks[1].svg ?? "";
+    expect(sanitizedSvg).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(sanitizedSvg).toContain('xmlns:xlink="http://www.w3.org/1999/xlink"');
+    expect(sanitizedSvg).toContain('xlink:href="#g1"');
+    expect(sanitizedSvg).not.toMatch(/xmlns:[A-Za-z_][\w.-]*\s*=\s*["']\s*["']/);
+    expect(sanitizedSvg).not.toContain("inkscape");
+    expect(sanitizedSvg).not.toContain("cdn.evil.test");
+    expect(sanitizedSvg).not.toContain("evil:payload");
+    expect(sanitizedSvg).not.toContain("javascript:");
+    const parsedDoc = new DOMParser().parseFromString(sanitizedSvg, "image/svg+xml");
+    expect(parsedDoc.documentElement.nodeName.toLowerCase()).toBe("svg");
+    expect(parsedDoc.querySelector("parsererror")).toBeNull();
+    expect(parsedDoc.querySelector("#arc_circle")).not.toBeNull();
   });
 
   it("gracefully degrades exportLectureToMp4 without throwing when WebCodecs is unavailable", async () => {
@@ -1079,5 +1196,174 @@ describe("v1.4.0 Boost #7A: Offline Interactive HTML & Zero-FFmpeg WebCodecs MP4
     expect(tier2Res.filename.endsWith(".webm")).toBe(true);
     expect(tier2Res.bytes && tier2Res.bytes.byteLength).toBeGreaterThan(0);
     expect(trackStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not hang when Tier-2 MediaRecorder emits error without stop, and renders interpolated kit_lab params per localMs", async () => {
+    const fillTextCalls: string[] = [];
+    const fakeCtx = {
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillRect: vi.fn(),
+      strokeRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn((text: string) => {
+        fillTextCalls.push(text);
+      }),
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      globalAlpha: 1,
+      font: "",
+    };
+    class MockOffscreenCanvas {
+      width: number;
+      height: number;
+      constructor(w: number, h: number) {
+        this.width = w;
+        this.height = h;
+      }
+      getContext() {
+        return fakeCtx;
+      }
+    }
+
+    // 1) Tier-2 MediaRecorder fires "error" WITHOUT firing "stop" -> must settle & fall back to Tier 3 HTML
+    vi.stubGlobal("OffscreenCanvas", MockOffscreenCanvas);
+    const trackStop = vi.fn();
+    const fakeStream = { getTracks: () => [{ stop: trackStop }] } as unknown as MediaStream;
+    const origCreateElement = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tagName: string) => {
+      const el = origCreateElement(tagName);
+      if (tagName.toLowerCase() === "canvas") {
+        (el as HTMLCanvasElement).getContext = vi.fn(() => fakeCtx) as unknown as HTMLCanvasElement["getContext"];
+        (el as HTMLCanvasElement).captureStream = vi.fn(() => fakeStream);
+      }
+      return el;
+    }) as typeof document.createElement);
+
+    class ErrorOnlyMediaRecorder {
+      static isTypeSupported() {
+        return true;
+      }
+      state: "inactive" | "recording" = "inactive";
+      private listeners = new Map<string, Array<(ev: unknown) => void>>();
+      addEventListener(type: string, cb: (ev: unknown) => void) {
+        const list = this.listeners.get(type) ?? [];
+        list.push(cb);
+        this.listeners.set(type, list);
+      }
+      removeEventListener(type: string, cb: (ev: unknown) => void) {
+        const list = this.listeners.get(type) ?? [];
+        this.listeners.set(type, list.filter((fn) => fn !== cb));
+      }
+      start() {
+        this.state = "recording";
+      }
+      stop() {
+        // Simulate browser MediaRecorder firing error without ever firing stop
+        setTimeout(() => {
+          this.state = "inactive";
+          for (const cb of this.listeners.get("error") ?? []) {
+            cb({ error: new Error("encoder crash") });
+          }
+        }, 5);
+      }
+    }
+    vi.stubGlobal("MediaRecorder", ErrorOnlyMediaRecorder);
+
+    const deck = makeSampleMotionDeck();
+    const fallbackRes = await exportLectureToMp4(deck, { width: 1280, height: 720, fps: 10 });
+    expect(fallbackRes.ok).toBe(true);
+    expect(fallbackRes.degraded).toBe(true);
+    expect(fallbackRes.mode).toBe("offline_html_fallback");
+    expect(trackStop).toHaveBeenCalledTimes(1);
+
+    // 2) WebCodecs MP4 render reflects interpolated kit_param_interpolations across localMs
+    vi.unstubAllGlobals();
+    fillTextCalls.length = 0;
+
+    class MockVideoFrame {
+      timestamp: number;
+      duration: number;
+      constructor(_s: unknown, init: { timestamp: number; duration: number }) {
+        this.timestamp = init.timestamp;
+        this.duration = init.duration;
+      }
+      close() {}
+    }
+    class MockVideoEncoder {
+      static async isConfigSupported() {
+        return { supported: true };
+      }
+      private outputCb: (chunk: unknown, meta?: unknown) => void;
+      private pending: number[] = [];
+      constructor(init: { output: (chunk: unknown, meta?: unknown) => void }) {
+        this.outputCb = init.output;
+      }
+      configure() {}
+      encode(frame: MockVideoFrame) {
+        this.pending.push(frame.duration);
+      }
+      async flush() {
+        const avcc = new Uint8Array([1, 0x42, 0xe0, 0x28, 0xff, 0xe1, 0x00, 0x04, 0x67, 0x42, 0xe0, 0x28]);
+        this.pending.forEach((dur, idx) => {
+          const nal = new Uint8Array([0, 0, 0, 2, 0x65, idx & 0xff]);
+          this.outputCb(
+            {
+              type: idx === 0 ? "key" : "delta",
+              duration: dur,
+              byteLength: nal.byteLength,
+              copyTo: (dst: Uint8Array) => dst.set(nal),
+            },
+            idx === 0 ? { decoderConfig: { description: avcc } } : undefined,
+          );
+        });
+      }
+      close() {}
+    }
+    vi.stubGlobal("OffscreenCanvas", MockOffscreenCanvas);
+    vi.stubGlobal("VideoFrame", MockVideoFrame);
+    vi.stubGlobal("VideoEncoder", MockVideoEncoder);
+
+    const kitDeck = makeSampleMotionDeck();
+    kitDeck.frames[0].duration_ms = 200;
+    kitDeck.frames[0].blocks = [
+      {
+        id: "k_lab",
+        kind: "kit_lab",
+        template_id: "circle_arc_explorer",
+        scene_id: "circle_arc_01",
+        title: "动点 C 圆弧实验",
+        params: { theta: 30, radius: 5 },
+      },
+    ];
+    kitDeck.frames[0].kit_param_interpolations = [
+      {
+        kit_id: "circle_arc_01",
+        param_name: "theta",
+        from_value: 20,
+        to_value: 120,
+        start_ms: 0,
+        end_ms: 200,
+        easing: "linear",
+        block_id: "k_lab",
+      },
+    ];
+    const mp4Res = await exportLectureToMp4(kitDeck, {
+      width: 1280,
+      height: 720,
+      fps: 10,
+    });
+    expect(mp4Res.ok).toBe(true);
+    expect(mp4Res.mode).toBe("webcodecs_mp4");
+    // At fps=10 over 200ms -> 2 frames: localMs=0 (theta=20) and localMs=100 (theta=70), never static theta=30
+    const paramLines = fillTextCalls.filter((t) => t.includes("theta="));
+    expect(paramLines.some((t) => t.includes("theta=20"))).toBe(true);
+    expect(paramLines.some((t) => t.includes("theta=70"))).toBe(true);
+    expect(paramLines.some((t) => t.includes("theta=30"))).toBe(false);
+    expect(paramLines.every((t) => t.includes("radius=5"))).toBe(true);
   });
 });

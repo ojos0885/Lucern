@@ -80,21 +80,47 @@ export function clampFloatingPosition(
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
-  if (!target || !(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  const tag = target.tagName;
+  if (!target) return false;
+  const el =
+    target instanceof Element
+      ? target
+      : target instanceof Node
+        ? target.parentElement
+        : null;
+  if (!el) return false;
+  if (el instanceof HTMLElement && el.isContentEditable) return true;
+  const tag = el.tagName.toUpperCase();
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  return Boolean(
-    target.closest(
-      "input, textarea, select, [contenteditable='true'], [contenteditable=''], [contenteditable='plaintext-only'], [role='textbox'], [role='searchbox'], [role='combobox']",
-    ),
-  );
+  if (
+    el.closest(
+      "input, textarea, select, [role='textbox'], [role='searchbox'], [role='combobox']",
+    )
+  ) {
+    return true;
+  }
+  let cur: Element | null = el;
+  while (cur) {
+    if (cur.hasAttribute("contenteditable")) {
+      const val = (cur.getAttribute("contenteditable") ?? "").trim().toLowerCase();
+      if (val === "" || val === "true" || val === "plaintext-only") return true;
+      if (val === "false") return false;
+    }
+    cur = cur.parentElement;
+  }
+  return false;
 }
 
 function isNativeSpaceControl(target: EventTarget | null): boolean {
-  if (!target || !(target instanceof HTMLElement)) return false;
+  if (!target) return false;
+  const el =
+    target instanceof Element
+      ? target
+      : target instanceof Node
+        ? target.parentElement
+        : null;
+  if (!el) return false;
   return Boolean(
-    target.closest(
+    el.closest(
       "button, a[href], summary, [role='button'], [role='tab'], [role='slider'], [role='checkbox'], [role='switch'], [role='radio']",
     ),
   );
@@ -302,22 +328,24 @@ export function useWhiteboardViewport({
       const spaceMode = spacePressedRef.current;
       if (requireSpaceToPan && !spaceMode) return;
 
-      const target = event.target as HTMLElement | null;
+      const target = event.target as Element | null;
       if (spaceMode) {
         if (
-          target &&
-          target.closest(
-            "input, textarea, select, [contenteditable='true'], [data-wb-lock-exempt='true']",
-          )
+          isEditableElement(target) ||
+          (target &&
+            typeof target.closest === "function" &&
+            target.closest("[data-wb-lock-exempt='true']"))
         ) {
           return;
         }
         event.preventDefault();
       } else if (
-        target &&
-        target.closest(
-          "button, a, input, textarea, select, [role='button'], [role='tab'], [data-wb-interactive='true']",
-        )
+        isEditableElement(target) ||
+        (target &&
+          typeof target.closest === "function" &&
+          target.closest(
+            "button, a, [role='button'], [role='tab'], [data-wb-interactive='true']",
+          ))
       ) {
         return;
       }
@@ -387,10 +415,12 @@ export function useWhiteboardViewport({
   const handleDoubleClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       if (lockedRef.current) return;
-      const target = event.target as HTMLElement | null;
+      const target = event.target as Element | null;
       if (
-        target &&
-        target.closest("button, a, input, textarea, select, [data-wb-interactive='true']")
+        isEditableElement(target) ||
+        (target &&
+          typeof target.closest === "function" &&
+          target.closest("button, a, [data-wb-interactive='true']"))
       ) {
         return;
       }

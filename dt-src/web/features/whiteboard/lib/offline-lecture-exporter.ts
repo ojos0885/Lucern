@@ -189,12 +189,16 @@ const FILENAME_SAFE_RE = /[^a-zA-Z0-9_-]+/g;
 
 const SVG_NS_URI = "http://www.w3.org/2000/svg";
 const SVG_NS_TOKEN = "__LUCERN_SVG_NS_2000__";
+const SVG_XLINK_NS_URI = "http://www.w3.org/1999/xlink";
+const SVG_XLINK_NS_TOKEN = "__LUCERN_XLINK_NS_1999__";
 const SVG_STRIP_DANGEROUS_BLOCKS_RE =
   /<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*>[\s\S]*?<\s*\/\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\s*>|<\s*(?:script|style|foreignObject|iframe|object|embed|animate|animateMotion|animateTransform|set|feImage|use|image)\b[^>]*\/?>/gi;
+const SVG_XMLNS_ATTR_RE =
+  /([\s/]+)xmlns(?::([A-Za-z_][\w.-]*))?\s*=\s*(?:"([^"]*)"|'([^']*)'|((?:[^\s/>]|\/(?!>))+))/gi;
 const SVG_EVENT_ATTR_RE =
-  /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+  /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|(?:[^\s/>]|\/(?!>))+)/gi;
 const SVG_UNSAFE_HREF_RE =
-  /[\s/]+(?:xlink:)?href\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:|https?:|wss?:|\/\/)[^"]*"|'\s*(?:javascript:|vbscript:|data:|https?:|wss?:|\/\/)[^']*'|[^\s>]+)/gi;
+  /[\s/]+(?:xlink:)?href\s*=\s*(?:"(?!\s*#[\w.:-]+\s*")[^"]*"|'(?!\s*#[\w.:-]+\s*')[^']*'|(?!(?:["']|#[\w.:-]+(?:[\s/>]|$)))(?:[^\s/>]|\/(?!>))+)/gi;
 const SVG_UNSAFE_URL_FUNC_RE =
   /url\(\s*['"]?(?!#[\w.:-]+['"]?\s*\))[^)]*\)/gi;
 const SVG_JS_SCHEME_RE = /(?:javascript|vbscript)\s*:/gi;
@@ -228,15 +232,73 @@ function safeJsonForInlineScript(payload: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+function escapeRegExp(literal: string): string {
+  return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function sanitizeSvgOffline(rawSvg: string): string {
   const trimmed = String(rawSvg ?? "").trim();
   if (!trimmed || !/<svg[\s/>]/i.test(trimmed)) return "";
-  // Preserve the canonical W3C SVG XML namespace while scrubbing all external URLs & scripts
+  // Preserve canonical W3C SVG & XLink namespaces while removing non-W3C xmlns:* bindings
+  // so URL scrubbing never leaves illegal XML 1.0 empty-prefix declarations (`xmlns:foo=""`).
+  const removedPrefixes = new Set<string>();
   let cleaned = trimmed
     .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
     .replace(SVG_STRIP_DANGEROUS_BLOCKS_RE, "")
-    .replace(/xmlns\s*=\s*"http:\/\/www\.w3\.org\/2000\/svg"/gi, `xmlns="${SVG_NS_TOKEN}"`)
-    .replace(/xmlns\s*=\s*'http:\/\/www\.w3\.org\/2000\/svg'/gi, `xmlns="${SVG_NS_TOKEN}"`)
+    .replace(
+      SVG_XMLNS_ATTR_RE,
+      (
+        _match,
+        lead: string,
+        rawPrefix: string | undefined,
+        dqVal: string | undefined,
+        sqVal: string | undefined,
+        uqVal: string | undefined,
+      ) => {
+        const prefix = (rawPrefix ?? "").trim();
+        const uri = (dqVal ?? sqVal ?? uqVal ?? "").trim().toLowerCase();
+        const sep = lead.includes("/") ? " " : lead;
+        if (!prefix && uri === SVG_NS_URI) {
+          return `${sep}xmlns="${SVG_NS_TOKEN}"`;
+        }
+        if (prefix === "xlink" && uri === SVG_XLINK_NS_URI) {
+          return `${sep}xmlns:xlink="${SVG_XLINK_NS_TOKEN}"`;
+        }
+        if (prefix && prefix.toLowerCase() !== "xml") {
+          removedPrefixes.add(prefix);
+        }
+        return " ";
+      },
+    );
+
+  for (const prefix of removedPrefixes) {
+    const escaped = escapeRegExp(prefix);
+    const selfClosingRe = new RegExp(
+      `<\\s*${escaped}:[A-Za-z_][\\w.-]*\\b[^>]*\\/>`,
+      "g",
+    );
+    const pairedRe = new RegExp(
+      `<\\s*${escaped}:([A-Za-z_][\\w.-]*)\\b[^>]*>[\\s\\S]*?<\\s*\\/\\s*${escaped}:\\1\\s*>`,
+      "g",
+    );
+    const strayTagRe = new RegExp(
+      `<\\s*\\/?\\s*${escaped}:[A-Za-z_][\\w.-]*\\b[^>]*>`,
+      "g",
+    );
+    const attrRe = new RegExp(
+      `[\\s/]+${escaped}:[A-Za-z_][\\w.-]*\\s*=\\s*(?:"[^"]*"|'[^']*'|(?:[^\\s/>]|\\/(?!>))+)`,
+      "g",
+    );
+    cleaned = cleaned.replace(selfClosingRe, "");
+    for (let pass = 0; pass < 8; pass += 1) {
+      const next = cleaned.replace(pairedRe, "");
+      if (next === cleaned) break;
+      cleaned = next;
+    }
+    cleaned = cleaned.replace(strayTagRe, "").replace(attrRe, " ");
+  }
+
+  cleaned = cleaned
     .replace(SVG_EVENT_ATTR_RE, " ")
     .replace(SVG_UNSAFE_HREF_RE, " ")
     .replace(SVG_UNSAFE_URL_FUNC_RE, "none")
@@ -245,10 +307,20 @@ function sanitizeSvgOffline(rawSvg: string): string {
     .replace(EXTERNAL_URL_RE, "")
     .replace(WINDOWS_PATH_RE, "")
     .replace(POSIX_LOCAL_PATH_RE, "")
-    .replaceAll(SVG_NS_TOKEN, SVG_NS_URI);
+    .replaceAll(SVG_NS_TOKEN, SVG_NS_URI)
+    .replaceAll(SVG_XLINK_NS_TOKEN, SVG_XLINK_NS_URI);
   if (!/<svg[\s/>]/i.test(cleaned)) return "";
   if (!/<svg\b[^>]*\bxmlns\s*=/i.test(cleaned)) {
     cleaned = cleaned.replace(/<svg(?=[\s/>])/i, `<svg xmlns="${SVG_NS_URI}"`);
+  }
+  if (
+    /\bxlink:[A-Za-z_]/.test(cleaned) &&
+    !/<svg\b[^>]*\bxmlns:xlink\s*=/i.test(cleaned)
+  ) {
+    cleaned = cleaned.replace(
+      /<svg(?=[\s/>])/i,
+      `<svg xmlns:xlink="${SVG_XLINK_NS_URI}"`,
+    );
   }
   return cleaned;
 }
@@ -747,7 +819,7 @@ input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--primary); }
       } else if (b.kind === "diagram_svg" && b.svg) {
         var wrap = document.createElement("div"); wrap.className = "svg-wrap";
         var doc = new DOMParser().parseFromString(b.svg, "image/svg+xml");
-        if (doc.documentElement && doc.documentElement.nodeName.toLowerCase() === "svg") {
+        if (doc.documentElement && doc.documentElement.nodeName.toLowerCase() === "svg" && !doc.querySelector("parsererror")) {
           wrap.appendChild(document.importNode(doc.documentElement, true));
         }
         card.appendChild(wrap);
@@ -1224,6 +1296,91 @@ function createDetachedCanvas(
   return null;
 }
 
+function applyKitEasing(
+  tRaw: number,
+  easing: KitParamInterpolation["easing"] = "ease_in_out",
+): number {
+  const t = Math.min(1, Math.max(0, Number.isFinite(tRaw) ? tRaw : 0));
+  if (easing === "linear") return t;
+  if (easing === "ease_out") return 1 - (1 - t) ** 3;
+  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+}
+
+function resolveKitParamsAtMs(
+  block: WhiteboardKitLabBlock,
+  interpolations: readonly KitParamInterpolation[],
+  localMs: number,
+): Record<string, string | number | boolean | null> {
+  const resolved: Record<string, string | number | boolean | null> = {
+    ...(block.params || {}),
+  };
+  if (!interpolations.length) return resolved;
+
+  const matching = interpolations.filter((item) => {
+    if (item.block_id) {
+      return item.block_id === block.id;
+    }
+    return (
+      item.kit_id === block.scene_id ||
+      item.kit_id === block.template_id ||
+      item.kit_id === block.id
+    );
+  });
+  if (!matching.length) return resolved;
+
+  const safeMs = Math.max(0, Number.isFinite(localMs) ? localMs : 0);
+  const byParam = new Map<string, KitParamInterpolation[]>();
+  for (const item of matching) {
+    const list = byParam.get(item.param_name) ?? [];
+    list.push(item);
+    byParam.set(item.param_name, list);
+  }
+
+  const interpolatedValues = new Map<string, number>();
+  for (const [paramName, segs] of byParam.entries()) {
+    const ordered = [...segs].sort(
+      (a, b) => a.start_ms - b.start_ms || a.end_ms - b.end_ms,
+    );
+    const first = ordered[0];
+    const last = ordered[ordered.length - 1];
+    let val: number;
+    if (safeMs <= first.start_ms) {
+      val = first.from_value;
+    } else if (safeMs >= last.end_ms) {
+      val = last.to_value;
+    } else {
+      let active = first;
+      for (const seg of ordered) {
+        if (seg.start_ms <= safeMs) {
+          active = seg;
+        } else {
+          break;
+        }
+      }
+      if (safeMs >= active.end_ms || active.end_ms <= active.start_ms) {
+        val = active.to_value;
+      } else {
+        const raw =
+          (safeMs - active.start_ms) / Math.max(1, active.end_ms - active.start_ms);
+        const eased = applyKitEasing(raw, active.easing ?? "ease_in_out");
+        val = active.from_value + (active.to_value - active.from_value) * eased;
+      }
+    }
+    interpolatedValues.set(paramName, Math.round(val * 100) / 100);
+  }
+
+  const orderedResolved: Record<string, string | number | boolean | null> = {};
+  for (const [paramName, val] of interpolatedValues.entries()) {
+    orderedResolved[paramName] = val;
+  }
+  for (const [k, v] of Object.entries(resolved)) {
+    if (!(k in orderedResolved)) {
+      orderedResolved[k] = v;
+    }
+  }
+  return orderedResolved;
+}
+
 function drawMotionSceneFrame(
   ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D,
   frame: MotionSceneFrame,
@@ -1311,7 +1468,12 @@ function drawMotionSceneFrame(
       line1 = block.caption || "Diagram";
     } else if (block.kind === "kit_lab") {
       line1 = block.title || block.template_id || "Interactive Lab";
-      const paramPairs = Object.entries(block.params || {})
+      const activeParams = resolveKitParamsAtMs(
+        block,
+        frame.kit_param_interpolations || [],
+        localMs,
+      );
+      const paramPairs = Object.entries(activeParams)
         .slice(0, 4)
         .map(([k, v]) => `${k}=${String(v)}`);
       line2 = paramPairs.join("  ·  ");
@@ -1830,73 +1992,120 @@ export async function exportLectureToMp4(
       const recorder = supportedMime
         ? new g.MediaRecorder(stream, { mimeType: supportedMime })
         : new g.MediaRecorder(stream);
-      const stopped = new Promise<void>((resolve) => {
-        recorder.addEventListener("stop", () => resolve(), { once: true });
+      let recorderError: Error | null = null;
+      let recorderSettled = false;
+      let resolveRecorder: () => void = () => {};
+      const stoppedOrErrored = new Promise<void>((resolve) => {
+        resolveRecorder = resolve;
       });
-      recorder.addEventListener("dataavailable", (ev: BlobEvent) => {
+      const settleRecorder = () => {
+        if (recorderSettled) return;
+        recorderSettled = true;
+        resolveRecorder();
+      };
+      const onStop = () => {
+        settleRecorder();
+      };
+      const onError = (ev: Event) => {
+        const errPayload = (ev as Event & { error?: unknown }).error;
+        recorderError =
+          errPayload instanceof Error
+            ? errPayload
+            : new Error(String(errPayload || "MediaRecorder error"));
+        settleRecorder();
+      };
+      const onDataAvailable = (ev: BlobEvent) => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      });
-      recorder.start();
-      for (let idx = 0; idx < scene.frames.length; idx += 1) {
-        if (options.signal?.aborted) {
-          if (recorder.state !== "inactive") recorder.stop();
-          await stopped;
-          return abortResult(idx, scene.frames.length);
+      };
+      recorder.addEventListener("stop", onStop, { once: true });
+      recorder.addEventListener("error", onError, { once: true });
+      recorder.addEventListener("dataavailable", onDataAvailable);
+
+      try {
+        recorder.start();
+        for (let idx = 0; idx < scene.frames.length; idx += 1) {
+          if (recorderError) throw recorderError;
+          if (options.signal?.aborted) {
+            if (!recorderSettled && recorder.state !== "inactive") {
+              try {
+                recorder.stop();
+              } catch {
+                settleRecorder();
+              }
+              await stoppedOrErrored;
+            }
+            return abortResult(idx, scene.frames.length);
+          }
+          drawMotionSceneFrame(
+            recCtx,
+            scene.frames[idx],
+            idx,
+            scene.frames.length,
+            0,
+            width,
+            height,
+            paperSurface,
+          );
+          options.onProgress?.({
+            phase: "rendering",
+            progress: Number((0.1 + ((idx + 1) / scene.frames.length) * 0.8).toFixed(4)),
+            frameIndex: idx + 1,
+            totalFrames: scene.frames.length,
+            encodedVideoFrames: idx + 1,
+            totalVideoFrames: scene.frames.length,
+          });
+          await yieldToMainThread();
+          if (recorderError) throw recorderError;
         }
-        drawMotionSceneFrame(
-          recCtx,
-          scene.frames[idx],
-          idx,
-          scene.frames.length,
-          0,
-          width,
-          height,
-          paperSurface,
-        );
-        options.onProgress?.({
-          phase: "rendering",
-          progress: Number((0.1 + ((idx + 1) / scene.frames.length) * 0.8).toFixed(4)),
-          frameIndex: idx + 1,
-          totalFrames: scene.frames.length,
-          encodedVideoFrames: idx + 1,
-          totalVideoFrames: scene.frames.length,
-        });
-        await yieldToMainThread();
-      }
-      if (recorder.state !== "inactive") recorder.stop();
-      await stopped;
-      if (options.signal?.aborted) {
-        return abortResult(scene.frames.length, scene.frames.length);
-      }
-      const outMime = supportedMime?.split(";")[0] || "video/webm";
-      const webmBlob = new Blob(chunks, { type: outMime });
-      if (webmBlob.size > 0) {
-        const bytes = new Uint8Array(await webmBlob.arrayBuffer());
-        options.onProgress?.({
-          phase: "done",
-          progress: 1,
-          frameIndex: scene.frames.length,
-          totalFrames: scene.frames.length,
-          encodedVideoFrames: scene.frames.length,
-          totalVideoFrames: scene.frames.length,
-        });
-        return {
-          ok: true,
-          aborted: false,
-          degraded: true,
-          mode: "mediarecorder_webm",
-          mimeType: outMime,
-          filename: makeFilename(scene.deck_id, "webm"),
-          blob: webmBlob,
-          bytes,
-          width,
-          height,
-          fps,
-          totalVideoFrames: scene.frames.length,
-          fallbackReason: hasWebCodecs
-            ? "webcodecs_config_unsupported"
-            : "webcodecs_unavailable",
-        };
+        if (recorderError) throw recorderError;
+        if (!recorderSettled && recorder.state !== "inactive") {
+          try {
+            recorder.stop();
+          } catch {
+            settleRecorder();
+          }
+          await stoppedOrErrored;
+        }
+        if (recorderError) throw recorderError;
+        if (options.signal?.aborted) {
+          return abortResult(scene.frames.length, scene.frames.length);
+        }
+        const outMime = supportedMime?.split(";")[0] || "video/webm";
+        const webmBlob = new Blob(chunks, { type: outMime });
+        if (webmBlob.size > 0) {
+          const bytes = new Uint8Array(await webmBlob.arrayBuffer());
+          options.onProgress?.({
+            phase: "done",
+            progress: 1,
+            frameIndex: scene.frames.length,
+            totalFrames: scene.frames.length,
+            encodedVideoFrames: scene.frames.length,
+            totalVideoFrames: scene.frames.length,
+          });
+          return {
+            ok: true,
+            aborted: false,
+            degraded: true,
+            mode: "mediarecorder_webm",
+            mimeType: outMime,
+            filename: makeFilename(scene.deck_id, "webm"),
+            blob: webmBlob,
+            bytes,
+            width,
+            height,
+            fps,
+            totalVideoFrames: scene.frames.length,
+            fallbackReason: hasWebCodecs
+              ? "webcodecs_config_unsupported"
+              : "webcodecs_unavailable",
+          };
+        }
+      } finally {
+        if (typeof recorder.removeEventListener === "function") {
+          recorder.removeEventListener("stop", onStop);
+          recorder.removeEventListener("error", onError);
+          recorder.removeEventListener("dataavailable", onDataAvailable);
+        }
       }
     } catch {
       /* fall through to Tier 3 */

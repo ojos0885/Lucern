@@ -93,10 +93,27 @@ _SVG_ALLOWED_TAGS = frozenset(
         "desc",
     }
 )
+_SVG_CANONICAL_TAGS: dict[str, str] = {
+    "lineargradient": "linearGradient",
+    "radialgradient": "radialGradient",
+}
+_SVG_CANONICAL_ATTRS: dict[str, str] = {
+    "viewbox": "viewBox",
+    "preserveaspectratio": "preserveAspectRatio",
+    "markerwidth": "markerWidth",
+    "markerheight": "markerHeight",
+    "markerunits": "markerUnits",
+    "refx": "refX",
+    "refy": "refY",
+    "gradientunits": "gradientUnits",
+    "gradienttransform": "gradientTransform",
+    "spreadmethod": "spreadMethod",
+}
 _SVG_SAFE_ATTRS = frozenset(
     {
         "id",
         "viewbox",
+        "preserveaspectratio",
         "width",
         "height",
         "x",
@@ -110,6 +127,9 @@ _SVG_SAFE_ATTRS = frozenset(
         "r",
         "rx",
         "ry",
+        "fx",
+        "fy",
+        "fr",
         "d",
         "points",
         "transform",
@@ -134,12 +154,17 @@ _SVG_SAFE_ATTRS = frozenset(
         "offset",
         "stop-color",
         "stop-opacity",
+        "gradientunits",
+        "gradienttransform",
+        "spreadmethod",
         "markerwidth",
         "markerheight",
+        "markerunits",
         "refx",
         "refy",
         "orient",
         "marker-end",
+        "marker-mid",
         "marker-start",
         "class",
         "role",
@@ -211,7 +236,7 @@ def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
         tag = _local(node.tag)
         if tag not in _SVG_ALLOWED_TAGS:
             return None
-        safe_el = StdET.Element(tag)
+        safe_el = StdET.Element(_SVG_CANONICAL_TAGS.get(tag, tag))
         for attr_name, attr_val in node.attrib.items():
             low_attr = attr_name.split("}", 1)[-1].lower()
             if low_attr.startswith("on") or low_attr not in _SVG_SAFE_ATTRS:
@@ -222,14 +247,8 @@ def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
                 continue
             if "url(" in low_val and not re.fullmatch(r"url\(\s*['\"]?#[\w.:-]+['\"]?\s*\)", val_str, re.IGNORECASE):
                 continue
-            # Restore canonical camelCase for viewBox/marker attributes
-            canon_attr = {
-                "viewbox": "viewBox",
-                "markerwidth": "markerWidth",
-                "markerheight": "markerHeight",
-                "refx": "refX",
-                "refy": "refY",
-            }.get(low_attr, low_attr)
+            # Restore canonical camelCase for viewBox/marker/gradient attributes
+            canon_attr = _SVG_CANONICAL_ATTRS.get(low_attr, low_attr)
             safe_el.set(canon_attr, val_str)
         if node.text:
             safe_el.text = _scrub_sensitive_text(node.text)
@@ -669,7 +688,7 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
         wrap.className = "svg-wrap";
         var parser = new DOMParser();
         var doc = parser.parseFromString(b.svg, "image/svg+xml");
-        if (doc.documentElement && doc.documentElement.nodeName.toLowerCase() === "svg") {{
+        if (doc.documentElement && doc.documentElement.nodeName.toLowerCase() === "svg" && !doc.querySelector("parsererror")) {{
           wrap.appendChild(document.importNode(doc.documentElement, true));
         }}
         card.appendChild(wrap);

@@ -779,6 +779,91 @@ class TestOpenMaicBoardRubricEvaluator:
         for raw_enum in ("OVERLAP", "OUT OF CANVAS", "p2_build", "board_markdown"):
             assert raw_enum not in combined_zh
 
+    def test_formula_anatomy_multiline_latex_and_unclosed_paren_bracket_delimiters(self) -> None:
+        def _single_formula_deck(
+            hero_latex: str,
+            symbols: list[FormulaAnatomySymbolItem] | None = None,
+        ) -> WhiteboardLessonDeck:
+            return WhiteboardLessonDeck(
+                deck_id="deck_formula_edge",
+                path_id="p_fe",
+                kp_id="kp_fe",
+                source_mode="offline_compiled",
+                total_frames=1,
+                estimated_minutes=1.0,
+                frames=[
+                    WhiteboardLessonFrame(
+                        frame_id="ff1",
+                        frame_index=1,
+                        lesson_phase="p2_build",
+                        keypoint_zh="公式清晰度边界检验",
+                        blocks=[
+                            MicroChartBlock(
+                                id="mc1",
+                                chart_type="formula_anatomy_card",
+                                title_zh="分段函数公式卡",
+                                subtitle_zh="边界测试",
+                                normalized_spec=FormulaAnatomyCardSpec(
+                                    title_zh="分段函数公式卡",
+                                    intuition_one_liner_zh="按区间拆解表达式。",
+                                    hero_formula_latex=hero_latex,
+                                    symbol_breakdowns=symbols or [],
+                                ),
+                            )
+                        ],
+                        narration=WhiteboardNarration(
+                            spoken_narration_zh="检验多行公式与定界符闭合情况。",
+                            duration_ms=1500,
+                            captions=[],
+                        ),
+                    )
+                ],
+            )
+
+        def _clarity_score(deck: WhiteboardLessonDeck) -> float:
+            rep = evaluate_board_rubric(deck)
+            return {d.dimension_key: d.score for d in rep.dimensions}["formula_clarity"]
+
+        # 1) Valid bare multi-line \begin{cases}...\n...\end{cases} scores 100
+        valid_multiline = "\\begin{cases}\nx, & x > 0 \\\\\n-x, & x \\le 0\n\\end{cases}"
+        assert _clarity_score(_single_formula_deck(valid_multiline)) == 100.0
+
+        # 2) Valid explicit \[...\] multi-line and \(...\) inline score 100
+        valid_bracket_multiline = "\\[\n\\begin{cases}\nx, & x > 0 \\\\\n-x, & x \\le 0\n\\end{cases}\n\\]"
+        assert _clarity_score(_single_formula_deck(valid_bracket_multiline)) == 100.0
+        assert _clarity_score(_single_formula_deck(r"\( \alpha + \beta \)")) == 100.0
+
+        # 3) Multi-line bare formula with unclosed brace or \left( MUST be detected and penalized
+        broken_brace_multiline = "\\begin{cases}\n\\frac{1}{2, & x > 0 \\\\\n-x, & x \\le 0\n\\end{cases}"
+        assert _clarity_score(_single_formula_deck(broken_brace_multiline)) <= 80.0
+
+        broken_left_multiline = "\\begin{cases}\n\\left(x + 1, & x > 0 \\\\\n-x, & x \\le 0\n\\end{cases}"
+        assert _clarity_score(_single_formula_deck(broken_left_multiline)) <= 80.0
+
+        # 4) Unclosed \( and \[ inside hero_formula_latex MUST be penalized
+        assert _clarity_score(_single_formula_deck(r"\( \alpha + \beta")) <= 74.0
+        assert _clarity_score(_single_formula_deck(r"\[ \frac{1}{2} + x")) <= 74.0
+
+        # 5) Unclosed \( and \[ inside symbol_breakdowns[].symbol_latex MUST be penalized
+        bad_sym_paren = [
+            FormulaAnatomySymbolItem(
+                symbol_latex=r"\( \alpha",
+                role_label_zh="圆周角",
+                explanation_zh="未闭合行内定界符",
+                semantic_tone="focal",
+            )
+        ]
+        bad_sym_bracket = [
+            FormulaAnatomySymbolItem(
+                symbol_latex=r"\[ \theta",
+                role_label_zh="圆心角",
+                explanation_zh="未闭合独立定界符",
+                semantic_tone="info",
+            )
+        ]
+        assert _clarity_score(_single_formula_deck(r"\alpha = \theta", bad_sym_paren)) <= 74.0
+        assert _clarity_score(_single_formula_deck(r"\alpha = \theta", bad_sym_bracket)) <= 74.0
+
 
 class TestWhiteboardMotionRouter:
     def _make_client(self) -> TestClient:
@@ -911,3 +996,58 @@ class TestWhiteboardMotionRouter:
         assert "ws://evil.example" not in html_disabled
         assert "file://server/share" not in html_disabled
         assert 'b.kind === "kit_lab"' in html_disabled
+
+    def test_offline_html_preserves_svg_gradient_camelcase_tags(self) -> None:
+        from xml.etree import ElementTree as StdET
+
+        gradient_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet">'
+            "<defs>"
+            '<linearGradient id="warmGrad" x1="0%" y1="0%" x2="100%" y2="0%" gradientUnits="objectBoundingBox">'
+            '<stop offset="0%" stop-color="#a84b18" />'
+            '<stop offset="100%" stop-color="#e6b450" />'
+            "</linearGradient>"
+            '<radialGradient id="glowGrad" cx="50%" cy="50%" r="50%" fx="35%" fy="35%">'
+            '<stop offset="0%" stop-color="#fbf3e0" />'
+            '<stop offset="100%" stop-color="#a84b18" />'
+            "</radialGradient>"
+            "<script>alert('xss')</script>"
+            "</defs>"
+            '<rect x="10" y="10" width="90" height="80" fill="url(#warmGrad)" onload="alert(2)" />'
+            '<circle cx="170" cy="50" r="32" fill="url(#glowGrad)" />'
+            "</svg>"
+        )
+        deck = _make_clean_three_frame_deck()
+        deck.frames[0].blocks[2] = DiagramSvgBlock(
+            id="f1_svg",
+            svg=gradient_svg,
+            caption="渐变矢量图解",
+        )
+        html_doc = build_offline_interactive_html(deck)
+        match = re.search(
+            r'<script type="application/json" id="lucern-scene-data">(.*?)</script>',
+            html_doc,
+            re.DOTALL,
+        )
+        assert match is not None
+        payload = json.loads(match.group(1))
+        sanitized_svg = payload["frames"][0]["blocks"][2]["svg"]
+
+        assert "<linearGradient" in sanitized_svg
+        assert "</linearGradient>" in sanitized_svg
+        assert "<radialGradient" in sanitized_svg
+        assert "</radialGradient>" in sanitized_svg
+        assert "<lineargradient" not in sanitized_svg
+        assert "<radialgradient" not in sanitized_svg
+        assert 'gradientUnits="objectBoundingBox"' in sanitized_svg
+        assert 'preserveAspectRatio="xMidYMid meet"' in sanitized_svg
+        assert 'fill="url(#warmGrad)"' in sanitized_svg
+        assert 'fill="url(#glowGrad)"' in sanitized_svg
+        assert "onload=" not in sanitized_svg
+        assert "<script" not in sanitized_svg
+
+        # Strictly valid XML 1.0 with case-sensitive gradient tags
+        parsed = StdET.fromstring(sanitized_svg)
+        local_tags = [el.tag.split("}", 1)[-1] for el in parsed.iter()]
+        assert "linearGradient" in local_tags
+        assert "radialGradient" in local_tags
