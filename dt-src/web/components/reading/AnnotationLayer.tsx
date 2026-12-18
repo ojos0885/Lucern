@@ -38,9 +38,10 @@ export interface AnnotationLayerProps {
  * Positioned entirely in percentages from the annotation's normalised rects, so
  * it needs no measurement and stays correct through zoom and pane resizing.
  *
- * `multiply` blending is what makes a highlight look like a highlighter rather
- * than a coloured box on top of the words: the text below stays fully legible
- * instead of being tinted.
+ * Light / warm-paper themes force `mix-blend-mode: multiply` so highlights behave
+ * like translucent ink beneath crisp black text (never washing out letters).
+ * Dark / night themes automatically switch to soft low-opacity `mix-blend-normal`
+ * highlights so light text remains high-contrast and legible.
  *
  * The layer itself is click-through (`pointer-events-none`); only the marks take
  * clicks, so highlighting never blocks text selection on the layer beneath.
@@ -60,14 +61,27 @@ export function AnnotationLayer({
   onAmberAnchorClick,
 }: AnnotationLayerProps) {
   const { t } = useTranslation();
-  const blendClass =
-    readerTheme === "night"
-      ? "mix-blend-screen forced-colors:mix-blend-normal"
-      : readerTheme === "auto"
-        ? "mix-blend-multiply [[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:mix-blend-screen forced-colors:mix-blend-normal"
-        : "mix-blend-multiply forced-colors:mix-blend-normal";
+  const isNightTheme = readerTheme === "night";
+  // Light & warm-paper sepia force mix-blend-multiply; night/dark themes use gentle low-opacity normal blend
+  const blendClass = isNightTheme
+    ? "mix-blend-normal forced-colors:mix-blend-normal"
+    : readerTheme === "auto"
+      ? "mix-blend-multiply [[data-theme-mode=dark]_&]:mix-blend-normal [[data-theme-mode=dark]_&]:opacity-65 [.dark_&]:mix-blend-normal [.dark_&]:opacity-65 forced-colors:mix-blend-normal"
+      : "mix-blend-multiply forced-colors:mix-blend-normal";
+  const highlightAlpha = (isFocused: boolean) =>
+    isNightTheme
+      ? isFocused
+        ? 0.34
+        : 0.22
+      : isFocused
+        ? 0.58
+        : 0.4;
   return (
-    <div className="pointer-events-none absolute inset-0" data-reader-theme={readerTheme}>
+    <div
+      className="pointer-events-none absolute inset-0"
+      data-reader-theme={readerTheme}
+      data-layer-blend={isNightTheme ? "normal-soft" : "multiply"}
+    >
       {annotations.filter((annotation) => !annotation.resolution || annotation.resolution === "resolved").map((annotation) =>
         annotation.rects.map((rect, index) => {
           const [x0, y0, x1, y1] = rect;
@@ -88,6 +102,7 @@ export function AnnotationLayer({
           return (
             <span
               key={`${annotation.annotation_id}-${index}`}
+              data-highlight-blend={isUnderline ? "underline" : isNightTheme ? "normal-soft" : "multiply"}
               className={[
                 "pointer-events-auto absolute cursor-pointer transition-[background-color,box-shadow,border-color] duration-150 [&>span]:h-full [&>span]:w-full [&>span>button]:h-full [&>span>button]:w-full",
                 isUnderline ? "" : blendClass,
@@ -104,7 +119,7 @@ export function AnnotationLayer({
                   ? isFocused
                     ? `rgb(${ink(annotation.color)} / 0.16)`
                     : undefined
-                  : `rgb(${ink(annotation.color)} / ${isFocused ? 0.82 : 0.56})`,
+                  : `rgb(${ink(annotation.color)} / ${highlightAlpha(isFocused)})`,
                 borderBottom: isUnderline
                   ? `${isFocused ? "2.5px" : "2px"} solid ${
                       isFocused ? "var(--primary)" : `rgb(${ink(annotation.color)})`
@@ -163,12 +178,16 @@ export function AnnotationLayer({
                 width: `${Math.max(0, x1 - x0) * 100}%`,
                 height: `${Math.max(0, y1 - y0) * 100}%`,
                 background: isPulsing
-                  ? "color-mix(in srgb, var(--warning) 42%, transparent)"
-                  : "color-mix(in srgb, var(--warning) 24%, transparent)",
+                  ? isNightTheme
+                    ? "color-mix(in oklab, var(--warning) 28%, transparent)"
+                    : "color-mix(in oklab, var(--warning) 42%, transparent)"
+                  : isNightTheme
+                    ? "color-mix(in oklab, var(--warning) 18%, transparent)"
+                    : "color-mix(in oklab, var(--warning) 24%, transparent)",
                 borderBottom:
-                  "1.5px solid color-mix(in srgb, var(--dt-bridge-ochre) 65%, transparent)",
+                  "1.5px solid color-mix(in oklab, var(--dt-bridge-ochre) 65%, transparent)",
                 boxShadow: isPulsing
-                  ? "0 0 0 2px color-mix(in srgb, var(--warning) 55%, transparent)"
+                  ? "0 0 0 2px color-mix(in oklab, var(--warning) 55%, transparent)"
                   : undefined,
               }}
             >
