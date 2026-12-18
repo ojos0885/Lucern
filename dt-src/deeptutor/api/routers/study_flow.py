@@ -122,7 +122,7 @@ async def evaluate_backlog_recovery_endpoint(payload: BacklogEvaluateRequest) ->
     )
     savings = compute_token_savings_summary(
         mode="local_zero_token",
-        local_engine_name="FSRS-6",
+        local_engine_name="",
     )
     return {**result, "token_savings": savings.model_dump()}
 
@@ -144,7 +144,7 @@ async def build_backlog_recovery_plan_endpoint(payload: BacklogRecoveryPlanReque
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     savings = compute_token_savings_summary(
         mode="local_zero_token",
-        local_engine_name="FSRS-6",
+        local_engine_name="",
     )
     return {**plan, "token_savings": savings.model_dump()}
 
@@ -170,7 +170,7 @@ async def pause_new_cards_endpoint(payload: PauseNewCardsRequest) -> dict[str, A
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     savings = compute_token_savings_summary(
         mode="local_zero_token",
-        local_engine_name="FSRS-6",
+        local_engine_name="",
     )
     return {**config, "token_savings": savings.model_dump()}
 
@@ -190,7 +190,7 @@ async def nudge_card_interval_endpoint(payload: NudgeCardIntervalRequest) -> dic
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     savings = compute_token_savings_summary(
         mode="local_zero_token",
-        local_engine_name="FSRS-6",
+        local_engine_name="",
     )
     return {**result, "token_savings": savings.model_dump()}
 

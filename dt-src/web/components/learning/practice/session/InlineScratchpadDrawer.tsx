@@ -250,6 +250,7 @@ function InlineScratchpadDrawerBody({
   }
 
   function handleCanvasPointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const pt = relativeCanvasPoint(e);
     activeStrokeRef.current = [pt];

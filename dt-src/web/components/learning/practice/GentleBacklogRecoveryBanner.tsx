@@ -193,20 +193,22 @@ export function GentleBacklogRecoveryBanner({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
-          data-testid="gentle-recovery-toggle-btn"
-          aria-pressed={isActive}
-          disabled={busy || pending}
-          onClick={() => void handleToggle()}
-          className={`min-h-8 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-short motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50 ${
-            isActive
-              ? "border border-border bg-card text-foreground hover:bg-muted"
-              : "bg-primary text-primary-foreground hover:opacity-90"
-          }`}
-        >
-          {toggleLabel}
-        </button>
+        {!isZeroBacklogComeback || isActive ? (
+          <button
+            type="button"
+            data-testid="gentle-recovery-toggle-btn"
+            aria-pressed={isActive}
+            disabled={busy || pending}
+            onClick={() => void handleToggle()}
+            className={`min-h-8 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-short motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50 ${
+              isActive
+                ? "border border-border bg-card text-foreground hover:bg-muted"
+                : "bg-primary text-primary-foreground hover:opacity-90"
+            }`}
+          >
+            {toggleLabel}
+          </button>
+        ) : null}
         <button
           type="button"
           data-testid="gentle-recovery-dismiss-btn"

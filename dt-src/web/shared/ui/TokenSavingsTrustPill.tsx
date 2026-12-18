@@ -110,12 +110,16 @@ export function TokenSavingsTrustPill({
               ? `Prefix cache hit · ~${pct}% tokens saved`
               : `前缀缓存命中 · 本轮省约 ${pct}% Token`,
           })
-        : t("boost7c.tokenPill.compactLabel", {
-            saved: resolvedSaved,
-            defaultValue: isEn
-              ? `Compact turn · ~${resolvedSaved} tokens saved`
-              : `微回合精简 · 本轮约省 ${resolvedSaved} Token`,
-          }));
+        : resolvedSaved > 0
+          ? t("boost7c.tokenPill.compactLabel", {
+              saved: resolvedSaved,
+              defaultValue: isEn
+                ? `Compact turn · ~${resolvedSaved} tokens saved`
+                : `微回合精简 · 本轮约省 ${resolvedSaved} Token`,
+            })
+          : t("boost7c.tokenPill.modeCompact", {
+              defaultValue: isEn ? "Compact micro-turn" : "微回合精简",
+            }));
 
   const detailCopy =
     (isEn ? summary?.detail_en : summary?.detail_zh) ||
@@ -212,7 +216,7 @@ export function TokenSavingsTrustPill({
           aria-label={t("boost7c.tokenPill.detailsAria", {
             defaultValue: isEn ? "Token savings details" : "静默省流明细",
           })}
-          className={`absolute top-full z-20 mt-1.5 w-64 max-w-[85vw] rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground ${
+          className={`absolute top-full z-20 mt-1.5 w-64 max-w-[85vw] rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground before:absolute before:-top-2 before:inset-x-0 before:h-2 before:content-[''] ${
             align === "right" ? "right-0" : "left-0"
           }`}
           style={{ boxShadow: "var(--shadow-raised)" }}

@@ -50,10 +50,13 @@ MIN_SAFE_DESIRED_RETENTION = 0.75
 
 
 def _clamp_int(value: Any, default: int, low: int, high: int) -> int:
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError):
+    if isinstance(value, bool):
         parsed = default
+    else:
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            parsed = default
     return max(low, min(high, parsed))
 
 
@@ -173,12 +176,12 @@ def evaluate_backlog_trigger(
         if deferred_count > 0:
             message_zh = (
                 f"欢迎回来！今日仅为你安排 {today_cards_count} 张最紧迫复习，"
-                f"其余 {deferred_count} 张平滑顺延至未来 {spread} 天（不损伤 FSRS 稳定度）。"
+                f"其余 {deferred_count} 张平滑顺延至未来 {spread} 天（不损伤原有记忆稳定度）。"
             )
             message_en = (
                 f"Welcome back! Only the {today_cards_count} most urgent reviews are scheduled today; "
                 f"the remaining {deferred_count} are smoothly spread across the next {spread} days "
-                f"without altering FSRS stability."
+                f"without altering your memory stability."
             )
         elif today_cards_count > 0:
             message_zh = (
@@ -491,21 +494,21 @@ def nudge_card_interval(
     if clamped:
         note_zh = (
             f"为防极端手滑，已将下次复习间隔安全夹紧至 {applied:g} 天"
-            f"（安全区间 {safe_min:g}–{safe_max:g} 天）；卡片原有 FSRS 稳定性 S 与难度 D 保持不变。"
+            f"（安全区间 {safe_min:g}–{safe_max:g} 天）；卡片原有记忆稳定度与难度保持不变。"
         )
         note_en = (
             f"Clamped next-review interval safely to {applied:g} days "
             f"(safe range {safe_min:g}–{safe_max:g} days) to guard against accidental slips; "
-            f"underlying FSRS stability S and difficulty D are unchanged."
+            f"underlying memory stability and difficulty are unchanged."
         )
     else:
         note_zh = (
             f"已将下次复习间隔由 {current_interval:g} 天微调至 {applied:g} 天；"
-            f"卡片原有 FSRS 稳定性 S 与难度 D 保持不变。"
+            f"卡片原有记忆稳定度与难度保持不变。"
         )
         note_en = (
             f"Adjusted next-review interval from {current_interval:g} to {applied:g} days; "
-            f"underlying FSRS stability S and difficulty D are unchanged."
+            f"underlying memory stability and difficulty are unchanged."
         )
 
     return {

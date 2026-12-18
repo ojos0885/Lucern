@@ -98,18 +98,24 @@ export function ImageOcclusionReviewCard({
 
   const [peekState, setPeekState] = useState<{
     occlusion: ImageOcclusionData;
+    baseRevealed: boolean;
     ids: Set<string>;
-  }>(() => ({ occlusion, ids: new Set() }));
+  }>(() => ({ occlusion, baseRevealed: revealed, ids: new Set() }));
 
   const [localRevealState, setLocalRevealState] = useState<{
     occlusion: ImageOcclusionData;
+    baseRevealed: boolean;
     override: boolean | null;
-  }>(() => ({ occlusion, override: null }));
+  }>(() => ({ occlusion, baseRevealed: revealed, override: null }));
 
   const peekIds =
-    peekState.occlusion === occlusion ? peekState.ids : new Set<string>();
+    peekState.occlusion === occlusion && peekState.baseRevealed === revealed
+      ? peekState.ids
+      : new Set<string>();
   const localRevealOverride =
-    localRevealState.occlusion === occlusion ? localRevealState.override : null;
+    localRevealState.occlusion === occlusion && localRevealState.baseRevealed === revealed
+      ? localRevealState.override
+      : null;
   const effectiveRevealed =
     onToggleReveal !== undefined
       ? revealed
@@ -120,14 +126,14 @@ export function ImageOcclusionReviewCard({
   const toggleAllMasks = useCallback(() => {
     const nextRevealed = !effectiveRevealed;
     if (!nextRevealed) {
-      setPeekState({ occlusion, ids: new Set() });
+      setPeekState({ occlusion, baseRevealed: revealed, ids: new Set() });
     }
     if (onToggleReveal) {
       onToggleReveal();
       return;
     }
-    setLocalRevealState({ occlusion, override: nextRevealed });
-  }, [effectiveRevealed, occlusion, onToggleReveal]);
+    setLocalRevealState({ occlusion, baseRevealed: revealed, override: nextRevealed });
+  }, [effectiveRevealed, occlusion, onToggleReveal, revealed]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -153,10 +159,12 @@ export function ImageOcclusionReviewCard({
   const toggleMask = (id: string) => {
     if (effectiveRevealed) return;
     setPeekState((prev) => {
-      const next = new Set(prev.occlusion === occlusion ? prev.ids : []);
+      const next = new Set(
+        prev.occlusion === occlusion && prev.baseRevealed === revealed ? prev.ids : [],
+      );
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      return { occlusion, ids: next };
+      return { occlusion, baseRevealed: revealed, ids: next };
     });
   };
 

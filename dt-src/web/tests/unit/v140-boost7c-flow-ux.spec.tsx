@@ -482,7 +482,8 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
 
   it("8. Regression guards: ReviewRatings prev/self-grade, TokenSavings hover+click/NaN, ImageOcclusion dialogs/repeat/controlled-peek, Scratchpad cardId=0, FSRS card switch, Banner rollback, Receipt NaN/zero", async () => {
     // 8a. ReviewRatings: canGoPrev=false disables prev even when onPrevCard is provided;
-    //     self-graded card (correct=null) rates "good" (not "again") on primary bar button.
+    //     self-graded card (correct=null) rates "good" (not "again") on primary bar button;
+    //     NaN session score counts never render "NaN".
     const onPrev = vi.fn();
     const rate = vi.fn().mockResolvedValue(undefined);
     const showReference = vi.fn().mockResolvedValue(undefined);
@@ -508,9 +509,13 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
         transferVerdict={null}
         onPrevCard={onPrev}
         canGoPrev={false}
+        sessionCorrectCount={Number.NaN}
+        sessionIncorrectCount={Number.NaN}
       />,
     );
     expect(screen.getByTestId("review-bar-prev-btn")).toBeDisabled();
+    expect(screen.getByTestId("review-score-slot").textContent).not.toContain("NaN");
+    expect(screen.getByTestId("review-score-slot").textContent).toContain("✓ 0");
     fireEvent.click(screen.getByTestId("review-bar-primary-btn"));
     expect(rate).toHaveBeenCalledWith("good");
     cleanup();
@@ -542,8 +547,14 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     // Click to pin, then pointerdown outside -> dismisses cleanly
     fireEvent.click(trigger);
     expect(screen.getByTestId("token-savings-trust-details")).toBeVisible();
+    expect(screen.getByTestId("token-savings-trust-details").className).toContain("before:-top-2");
     fireEvent.pointerDown(document.body);
     expect(screen.queryByTestId("token-savings-trust-details")).toBeNull();
+    cleanup();
+
+    // compact_turn with 0 saved tokens renders calm label without awkward "0 Token"
+    render(<TokenSavingsTrustPill mode="compact_turn" estimatedTokensSaved={0} />);
+    expect(screen.getByTestId("token-savings-trust-trigger").textContent).not.toContain("0 Token");
     cleanup();
 
     // 8c. ImageOcclusionReviewCard: ignores Alt+T repeat, open role="dialog", contenteditable="",
@@ -614,6 +625,38 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(screen.getByTestId("occlusion-mask-m1")).toHaveAttribute("data-uncovered", "false");
     cleanup();
 
+    // 8c-ii. Uncontrolled ImageOcclusionReviewCard (how WrittenAnswer mounts it) MUST follow
+    //        authoritative parent `revealed` prop transitions even after local Alt+T toggles
+    const { rerender: rerenderUncontrolledOcc } = render(
+      <ImageOcclusionReviewCard occlusion={occlusion} revealed={false} />,
+    );
+    // Toggle local override true -> false via Alt+T
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", altKey: true });
+    expect(screen.getByTestId("image-occlusion-review-card")).toHaveAttribute(
+      "data-occlusion-revealed",
+      "true",
+    );
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", altKey: true });
+    expect(screen.getByTestId("image-occlusion-review-card")).toHaveAttribute(
+      "data-occlusion-revealed",
+      "false",
+    );
+    // Parent submits answer -> revealed transitions false -> true: masks MUST uncover!
+    rerenderUncontrolledOcc(<ImageOcclusionReviewCard occlusion={occlusion} revealed={true} />);
+    expect(screen.getByTestId("image-occlusion-review-card")).toHaveAttribute(
+      "data-occlusion-revealed",
+      "true",
+    );
+    expect(screen.getByTestId("occlusion-mask-m1")).toHaveAttribute("data-uncovered", "true");
+    // Parent retries wrong answer -> revealed transitions true -> false: masks MUST re-cover!
+    rerenderUncontrolledOcc(<ImageOcclusionReviewCard occlusion={occlusion} revealed={false} />);
+    expect(screen.getByTestId("image-occlusion-review-card")).toHaveAttribute(
+      "data-occlusion-revealed",
+      "false",
+    );
+    expect(screen.getByTestId("occlusion-mask-m1")).toHaveAttribute("data-uncovered", "false");
+    cleanup();
+
     // 8d. InlineScratchpadDrawer: cardId=0 isolates to key ...0 (not ...active) and clear removes storage
     vi.useFakeTimers();
     try {
@@ -645,11 +688,14 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(zeroBanner.textContent).not.toContain("15");
     expect(zeroBanner.textContent).not.toContain("0 张");
     expect(zeroBanner.textContent).not.toMatch(/\bFSRS\b/);
+    // Zero-backlog welcome-back notice omits the "Enable gentle recovery" button when inactive
+    expect(screen.queryByTestId("gentle-recovery-toggle-btn")).toBeNull();
 
     rerenderBanner(
       <GentleBacklogRecoveryBanner overdueCount={0} daysSinceLastReview={0} forceVisible />,
     );
     expect(screen.getByTestId("gentle-backlog-recovery-banner").textContent).toContain("15");
+    expect(screen.getByTestId("gentle-recovery-toggle-btn")).toBeVisible();
     cleanup();
 
     const failingToggle = vi.fn().mockRejectedValue(new Error("network"));
@@ -696,10 +742,14 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
       <FsrsAdvancedSchedulingPanel
         profile={null}
         activeCardId={202}
-        activeCardIntervalDays={4}
+        activeCardIntervalDays={5.5}
+        activeCardStability={Number.NaN}
+        activeCardDifficulty={Number.POSITIVE_INFINITY}
       />,
     );
-    expect((screen.getByTestId("fsrs-interval-nudge-input") as HTMLInputElement).value).toBe("4");
+    expect((screen.getByTestId("fsrs-interval-nudge-input") as HTMLInputElement).value).toBe("5.5");
+    expect(fsrsDrawer.textContent).not.toContain("NaN");
+    expect(fsrsDrawer.textContent).not.toContain("Infinity");
     cleanup();
 
     // 8g. LetterpressStudyReceiptCard: NaN distribution & 0-value bar & blank stamps & 2-metric grid

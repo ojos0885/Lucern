@@ -219,6 +219,16 @@ def _trim_to_char_budget(text: str, max_chars: int, *, prefer_question_end: bool
     return candidate[:max_chars]
 
 
+def _sanitize_inline_snippet(text: str) -> str:
+    """Flatten sentence-breaking punctuation inside inline topic/hint snippets."""
+    compact = re.sub(r"\s+", " ", (text or "").strip())
+    if not compact:
+        return ""
+    compact = re.sub(r"[。！？!?]+", " ", compact)
+    compact = re.sub(r"\.(?=\s|$)", "", compact)
+    return re.sub(r"\s+", " ", compact).strip(" ,;，；:：-—")
+
+
 def _default_fallback_reply(
     stage: MicroTurnStage,
     *,
@@ -228,9 +238,22 @@ def _default_fallback_reply(
     language: str = "zh",
 ) -> str:
     en = (language or "zh").lower().startswith("en")
-    clean_topic = (topic or "").strip()
-    clean_hint = (key_step_hint or "").strip()
+    clean_topic = _sanitize_inline_snippet(topic)
+    clean_hint = _sanitize_inline_snippet(key_step_hint)
     clean_ref = (reference_answer or "").strip()
+
+    if stage in ("diagnostic", "nudge"):
+        ref_pattern = _build_reference_answer_pattern(clean_ref)
+        if clean_hint and (
+            (ref_pattern is not None and ref_pattern.search(clean_hint))
+            or any(p.search(clean_hint) for p in _SPOILER_LEAD_PATTERNS)
+        ):
+            clean_hint = ""
+        if clean_topic and (
+            (ref_pattern is not None and ref_pattern.search(clean_topic))
+            or any(p.search(clean_topic) for p in _SPOILER_LEAD_PATTERNS)
+        ):
+            clean_topic = ""
 
     if stage == "diagnostic":
         if en:
@@ -253,7 +276,7 @@ def _default_fallback_reply(
         if en:
             if clean_hint:
                 return _trim_to_char_budget(
-                    f"Close! Try focusing on {clean_hint}. What follows next?",
+                    f"Close! Focus on {clean_hint}—what follows next?",
                     MAX_MICRO_TURN_CHARS,
                     prefer_question_end=True,
                 )
@@ -285,9 +308,19 @@ def _default_fallback_reply(
     return _trim_to_char_budget(base, MAX_UNLOCK_CHARS, prefer_question_end=False)
 
 
+def _strip_outer_math_delimiters(expr: str) -> str:
+    text = (expr or "").strip()
+    for left, right in (("$$", "$$"), ("$", "$"), (r"\(", r"\)"), (r"\[", r"\]")):
+        if len(text) > len(left) + len(right) and text.startswith(left) and text.endswith(right):
+            inner = text[len(left) : len(text) - len(right)].strip()
+            if inner:
+                return inner
+    return text
+
+
 def _build_reference_answer_pattern(reference_answer: str) -> re.Pattern[str] | None:
     """Build a whitespace-flexible spoiler matcher for a reference answer."""
-    ref_clean = (reference_answer or "").strip()
+    ref_clean = _strip_outer_math_delimiters(reference_answer)
     if not ref_clean:
         return None
     compact_ref = re.sub(r"\s+", "", ref_clean)
@@ -296,7 +329,9 @@ def _build_reference_answer_pattern(reference_answer: str) -> re.Pattern[str] | 
     if len(compact_ref) == 1:
         # Guard single-char answers (e.g. "A", "0") only in explicit answer-giving contexts
         return re.compile(
-            rf"(?:答案(?:就是|是|为|[:：])?|应该选|应选|选|等于|=)\s*\$?{re.escape(compact_ref)}\$?(?![A-Za-z0-9_])",
+            rf"(?:答案(?:就是|是|为|[:：])?|应该选|应选|选|等于|=|"
+            rf"(?:the\s+)?(?:final\s+|correct\s+)?(?:answer|choice|option)\s*(?:is|=|:)?|"
+            rf"(?:pick|choose|select)\s+(?:option\s+|choice\s+)?)\s*\$?{re.escape(compact_ref)}\$?(?![A-Za-z0-9_])",
             re.IGNORECASE,
         )
     tokens = re.findall(r"[A-Za-z0-9_]+(?:\.[0-9]+)?|[\u4e00-\u9fff]+|[^\s]", ref_clean)
@@ -389,7 +424,18 @@ def enforce_micro_turn_constraints(
                 False,
             )
         if len(sentences) > max_sent:
-            text = " ".join(sentences[:max_sent]).strip()
+            if (
+                stage == "diagnostic"
+                and not sentences[0].endswith(("？", "?"))
+                and len(_MEANINGFUL_TEXT_RE.findall(sentences[0])) < 6
+            ):
+                question_sent = next(
+                    (s for s in sentences[1:] if s.endswith(("？", "?"))),
+                    sentences[1],
+                )
+                text = question_sent.strip()
+            else:
+                text = " ".join(sentences[:max_sent]).strip()
             truncated = True
         else:
             text = " ".join(sentences).strip()
@@ -476,7 +522,7 @@ def compute_token_savings_summary(
     safe_cached = max(0, min(safe_prompt, int(cached_prompt_tokens or 0)))
     safe_completion = max(0, int(completion_tokens or 0))
     safe_baseline = max(0, int(baseline_tokens or 0))
-    engine = (local_engine_name or "").strip() or "本地引擎"
+    raw_engine = (local_engine_name or "").strip()
 
     billable_tokens = max(0, safe_prompt - safe_cached) + safe_completion
     ratio = round(safe_cached / safe_prompt, 4) if safe_prompt > 0 else 0.0
@@ -493,15 +539,29 @@ def compute_token_savings_summary(
 
     if resolved_mode == "local_zero_token":
         saved = max(0, safe_baseline)
-        en_engine = "Local Engine" if engine == "本地引擎" else engine
+        if not raw_engine or raw_engine == "本地引擎" or raw_engine.lower() == "local engine":
+            label_zh = "本地引擎零消耗"
+            label_en = "Local Engine · Zero tokens"
+            detail_zh = "本轮由本地确定性引擎直接完成，未消耗任何云端模型 Token。"
+            detail_en = "Handled directly by the local deterministic engine with zero cloud LLM tokens."
+        else:
+            zh_prefix = "" if raw_engine.startswith("本地") else "本地 "
+            en_prefix = "" if raw_engine.lower().startswith("local ") else "Local "
+            label_zh = f"{zh_prefix}{raw_engine} 零消耗"
+            label_en = f"{en_prefix}{raw_engine} · Zero tokens"
+            detail_zh = f"本轮由{zh_prefix}{raw_engine} 确定性引擎直接完成，未消耗任何云端模型 Token。"
+            detail_en = (
+                f"Handled directly by the {en_prefix.lower()}{raw_engine} deterministic engine "
+                f"with zero cloud LLM tokens."
+            )
         return TokenSavingsSummary(
             mode="local_zero_token",
             cache_hit_ratio=1.0,
             estimated_tokens_saved=saved,
-            human_label_zh=f"本地 {engine} 零消耗",
-            human_label_en=f"Local {en_engine} · Zero tokens",
-            detail_zh=f"本轮由本地 {engine} 确定性引擎直接完成，未消耗任何云端模型 Token。",
-            detail_en=f"Handled directly by the local {en_engine} deterministic engine with zero cloud LLM tokens.",
+            human_label_zh=label_zh,
+            human_label_en=label_en,
+            detail_zh=detail_zh,
+            detail_en=detail_en,
         )
 
     if resolved_mode == "cache_hit":

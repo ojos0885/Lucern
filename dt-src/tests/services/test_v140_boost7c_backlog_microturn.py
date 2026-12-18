@@ -444,6 +444,76 @@ class TestMicroTurnSocraticAndTokenSavings:
         assert final_nudge.stage == "nudge"
         assert final_nudge.next_stage == "unlock"
 
+        # 6. English nudge fallback with key_step_hint MUST respect <= 2 sentences ceiling
+        en_nudge_fb = run_micro_turn_step(
+            current_stage="diagnostic",
+            turn_index=2,
+            student_response="I am not sure",
+            key_step_hint="chain rule",
+            language="en",
+        )
+        assert en_nudge_fb.stage == "nudge"
+        assert en_nudge_fb.sentence_count <= MAX_MICRO_TURN_SENTENCES
+        assert en_nudge_fb.char_count <= MAX_MICRO_TURN_CHARS
+
+        # 7. Diagnostic fallback with abbreviated topic ("Ch. 3 ...") stays <= 1 sentence
+        en_diag_topic = run_micro_turn_step(
+            current_stage=None,
+            turn_index=1,
+            topic="Ch. 3 Mean Value Theorem",
+            language="en",
+        )
+        assert en_diag_topic.stage == "diagnostic"
+        assert en_diag_topic.sentence_count <= 1
+        assert en_diag_topic.char_count <= MAX_MICRO_TURN_CHARS
+
+        # 8. LaTeX $-wrapped reference_answer catches bare formula leak, English single-char choice,
+        #    short diagnostic filler lead ("OK. What ...?"), and hint re-leak in fallback
+        dollar_reply, dollar_redacted, _ = enforce_micro_turn_constraints(
+            "Notice that f'(x) = 2x here, what is the slope?",
+            stage="nudge",
+            reference_answer="$f'(x) = 2x$",
+            language="en",
+        )
+        assert dollar_redacted is True
+        assert "f'(x) = 2x" not in dollar_reply
+
+        en_choice_reply, en_choice_redacted, _ = enforce_micro_turn_constraints(
+            "You should choose B here, why does it hold?",
+            stage="nudge",
+            reference_answer="B",
+            language="en",
+        )
+        assert en_choice_redacted is True
+        assert "choose B" not in en_choice_reply
+
+        diag_filler, _, _ = enforce_micro_turn_constraints(
+            "OK. What is the first condition you notice for continuity?",
+            stage="diagnostic",
+            language="en",
+        )
+        assert diag_filler.endswith("?")
+        assert "continuity" in diag_filler
+
+        hint_leak = run_micro_turn_step(
+            current_stage="diagnostic",
+            turn_index=2,
+            student_response="hmm",
+            reference_answer="F = ma",
+            key_step_hint="use F = ma",
+            candidate_reply="The answer is F = ma.",
+            language="en",
+        )
+        assert "F = ma" not in hint_leak.reply
+        assert hint_leak.sentence_count <= MAX_MICRO_TURN_SENTENCES
+
+        # 9. Empty local_engine_name must not produce duplicate "本地 本地引擎"
+        empty_engine = compute_token_savings_summary(local_engine_name="")
+        assert empty_engine.human_label_zh == "本地引擎零消耗"
+        assert empty_engine.human_label_en == "Local Engine · Zero tokens"
+        assert "本地 本地" not in empty_engine.human_label_zh
+        assert "本地 本地" not in empty_engine.detail_zh
+
     def test_token_savings_summary_modes_and_zero_anxiety_copy(self):
         # 1. local_zero_token
         local = compute_token_savings_summary(local_engine_name="SymPy")
@@ -493,7 +563,7 @@ class TestStudyFlowRouter:
         client = self._client()
         now_ts = time.time()
 
-        # 1. evaluate
+        # 1. evaluate (zero internal FSRS acronym leak in learner-facing messages or token pill)
         r_eval = client.post(
             "/api/study-flow/backlog-recovery/evaluate",
             json={"days_since_last_review": 4, "overdue_count": 55},
@@ -502,6 +572,10 @@ class TestStudyFlowRouter:
         eval_body = r_eval.json()
         assert eval_body["should_trigger"] is True
         assert eval_body["token_savings"]["mode"] == "local_zero_token"
+        assert "FSRS" not in eval_body["message_zh"]
+        assert "FSRS" not in eval_body["message_en"]
+        assert "FSRS" not in eval_body["token_savings"]["human_label_zh"]
+        assert "FSRS" not in eval_body["token_savings"]["human_label_en"]
 
         # 2. plan
         cards = _make_overdue_cards(45, now_ts)
@@ -538,6 +612,8 @@ class TestStudyFlowRouter:
         assert nudge_body["applied_interval_days"] == 24.0
         assert nudge_body["stability"] == 9.1
         assert nudge_body["difficulty"] == 4.4
+        assert "FSRS" not in nudge_body["transparency_note_zh"]
+        assert "FSRS" not in nudge_body["transparency_note_en"]
 
         # 5. socratic micro-turn
         r_turn = client.post(

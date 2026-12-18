@@ -77,9 +77,17 @@ export function ReviewRatings({
 
   const resolvedCardId = scratchpadCardId ?? question?.entry?.id ?? 'active'
   const displayCorrectCount =
-    typeof sessionCorrectCount === 'number' ? Math.max(0, sessionCorrectCount) : correct === true ? 1 : 0
+    typeof sessionCorrectCount === 'number' && Number.isFinite(sessionCorrectCount)
+      ? Math.max(0, Math.floor(sessionCorrectCount))
+      : correct === true
+        ? 1
+        : 0
   const displayIncorrectCount =
-    typeof sessionIncorrectCount === 'number' ? Math.max(0, sessionIncorrectCount) : correct === false ? 1 : 0
+    typeof sessionIncorrectCount === 'number' && Number.isFinite(sessionIncorrectCount)
+      ? Math.max(0, Math.floor(sessionIncorrectCount))
+      : correct === false
+        ? 1
+        : 0
 
   const isWrongNonSpoiler = correct === false && !spoilerRevealed && Boolean(retryWrongAnswer)
   const showReferenceBody = Boolean(reference) && (correct !== false || spoilerRevealed)

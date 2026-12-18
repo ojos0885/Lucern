@@ -214,9 +214,11 @@ export function FsrsAdvancedSchedulingPanel({
   const [recoveryError, setRecoveryError] = useState("");
 
   const cardNudgeScopeKey = `${activeCardId ?? ""}:${activeCardIntervalDays}`;
-  const defaultNudgeText = String(
-    Math.max(SAFE_INTERVAL_MIN_DAYS, Math.round(activeCardIntervalDays || 10)),
-  );
+  const safeDefaultInterval =
+    Number.isFinite(activeCardIntervalDays) && activeCardIntervalDays > 0
+      ? Math.round(Math.max(SAFE_INTERVAL_MIN_DAYS, activeCardIntervalDays) * 100) / 100
+      : 10;
+  const defaultNudgeText = String(safeDefaultInterval);
   const [nudgeDraftState, setNudgeDraftState] = useState<{
     scope: string;
     text: string;
@@ -493,6 +495,8 @@ export function FsrsAdvancedSchedulingPanel({
         spreadDays: safeSpread,
         active: nextActive,
       });
+      setRecoveryDailyCap(safeCap);
+      setRecoverySpreadDays(safeSpread);
       setRecoveryActive(nextActive);
       setRecoveryStatus(
         nextActive
@@ -1080,20 +1084,21 @@ export function FsrsAdvancedSchedulingPanel({
                 })}
               </span>
             </div>
-            {(typeof activeCardStability === "number" || typeof activeCardDifficulty === "number") && (
+            {((typeof activeCardStability === "number" && Number.isFinite(activeCardStability)) ||
+              (typeof activeCardDifficulty === "number" && Number.isFinite(activeCardDifficulty))) && (
               <p className="font-mono text-xs tabular-nums text-muted-foreground">
                 {t("boost7c.fsrs.nudgeSdPreserved", {
                   stability:
-                    typeof activeCardStability === "number"
+                    typeof activeCardStability === "number" && Number.isFinite(activeCardStability)
                       ? activeCardStability.toFixed(1)
                       : "—",
                   difficulty:
-                    typeof activeCardDifficulty === "number"
+                    typeof activeCardDifficulty === "number" && Number.isFinite(activeCardDifficulty)
                       ? activeCardDifficulty.toFixed(1)
                       : "—",
                   defaultValue: isEn
-                    ? `Memory stability ${typeof activeCardStability === "number" ? activeCardStability.toFixed(1) : "—"} · Difficulty ${typeof activeCardDifficulty === "number" ? activeCardDifficulty.toFixed(1) : "—"} (preserved)`
-                    : `原卡记忆稳定度 ${typeof activeCardStability === "number" ? activeCardStability.toFixed(1) : "—"} · 难度 ${typeof activeCardDifficulty === "number" ? activeCardDifficulty.toFixed(1) : "—"}（保持不变）`,
+                    ? `Memory stability ${typeof activeCardStability === "number" && Number.isFinite(activeCardStability) ? activeCardStability.toFixed(1) : "—"} · Difficulty ${typeof activeCardDifficulty === "number" && Number.isFinite(activeCardDifficulty) ? activeCardDifficulty.toFixed(1) : "—"} (preserved)`
+                    : `原卡记忆稳定度 ${typeof activeCardStability === "number" && Number.isFinite(activeCardStability) ? activeCardStability.toFixed(1) : "—"} · 难度 ${typeof activeCardDifficulty === "number" && Number.isFinite(activeCardDifficulty) ? activeCardDifficulty.toFixed(1) : "—"}（保持不变）`,
                 })}
               </p>
             )}
