@@ -1,0 +1,370 @@
+{
+  "unit_id": "u_discrete.u01",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_discrete.u01.t01.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t01",
+      "name_zh": "命题联结词与蕴含 p→q 真值表（前件为假时恒为真）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "converse_confusion",
+        "domain_boundary_omitted",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": true,
+          "n": 3
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t01.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t01",
+      "name_zh": "命题等值演算：德摩根律、蕴含等值式与逆否命题等价",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "converse_confusion",
+        "sign_inversion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": true,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t01.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t01",
+      "name_zh": "重言式、矛盾式与可满足式的真值表及等值化简判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "converse_confusion",
+        "sign_inversion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t02.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t02",
+      "name_zh": "极小项与主析取范式（DNF）唯一编码及真赋值计数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "sign_inversion",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": true,
+          "n": 3
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t02.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t02",
+      "name_zh": "主析取范式与主合取范式（CNF）下标互补转换",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "sign_inversion",
+        "converse_confusion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": true,
+          "n": 3
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t02.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t02",
+      "name_zh": "极小联结词完备集（{¬,∧}、{¬,→} 与与非门 NAND）判定",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t02.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": true,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t03.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t03",
+      "name_zh": "一阶谓词量词否定等值式 ¬(∀x P(x)) ≡ ∃x ¬P(x) 与特性谓词搭配",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "converse_confusion",
+        "domain_boundary_omitted",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_bayes_rect_v1",
+        "default_params": {
+          "preset": "rare_disease",
+          "prior": 10.0,
+          "tpr": 90.0,
+          "fpr": 5.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t03.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t03",
+      "name_zh": "全称与存在量词嵌套顺序差异（∀x∃y 与 ∃y∀x 不可任意交换）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "converse_confusion",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_bayes_rect_v1",
+        "default_params": {
+          "preset": "spam_filter",
+          "prior": 20.0,
+          "tpr": 95.0,
+          "fpr": 5.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u01.t03.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u01",
+      "topic_id": "u_discrete.u01.t03",
+      "name_zh": "自然推理系统（假言推理、拒取式、全称消去 UI 与存在消去 EI 限制）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u01.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-01"],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "converse_confusion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "induction",
+          "n": 5,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+{
+  "unit_id": "j_bio.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_bio.u02.t01.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t01",
+      "name_zh": "叶片表皮、叶肉与叶脉（导管筛管）结构及气孔开闭机制",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u01.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 60,
+          "resp": 6,
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t01.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t01",
+      "name_zh": "蒸腾作用拉动水分无机盐运输与移栽剪叶遮阴措施解释",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach",
+        "hb_water_salt_func_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 45,
+          "resp": 6,
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t01.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t01",
+      "name_zh": "导管向上输水与筛管向下运输有机物的环割实验分析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "converse_confusion",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 55,
+          "resp": 5,
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t02.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t02",
+      "name_zh": "绿叶在光下制造有机物实验步骤原理（暗处理、水浴脱色、碘液显色）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u01.t02.s2", "j_bio.u02.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_blank_vs_mutual_control_err",
+        "hb_control_var_multi_change",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 80,
+          "resp": 5,
+          "perturb": "light_off"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t02.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t02",
+      "name_zh": "光合作用实质：二氧化碳与水在光和叶绿体下合成有机物并释放氧气",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_net_vs_gross_photo",
+        "hb_half_leaf_dark_light_calc",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 75,
+          "resp": 5,
+          "perturb": "co2_up"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t02.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t02",
+      "name_zh": "合理密植与增施气肥（CO2）提升光合作用效率的原理",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t02.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_half_leaf_dark_light_calc",
+        "hb_control_var_multi_change",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 90,
+          "resp": 6,
+          "perturb": "co2_up"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t03.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t03",
+      "name_zh": "呼吸作用场所（线粒体）、全天候进行特性及释放能量本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t02.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_resp_co2_o2_ratio",
+        "hb_aerobic_resp_stage_loc",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 0,
+          "resp": 10,
+          "perturb": "light_off"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t03.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t03",
+      "name_zh": "生物圈碳-氧平衡及储粮低温干燥、农田松土排水措施分析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_resp_co2_o2_ratio",
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 65,
+          "resp": 8,
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u02.t03.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u02",
+      "topic_id": "j_bio.u02.t03",
+      "name_zh": "昼夜温差与密闭大棚 CO2 浓度曲线判读有机物净积累量",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-02"],
+      "misconception_codes": [
+        "hb_net_vs_gross_photo",
+        "hb_graph_axis_unit_misread",
+        "hb_aerobic_resp_stage_loc"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_photo_resp_v1",
+        "default_params": {
+          "light": 85,
+          "resp": 4,
+          "perturb": "normal"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

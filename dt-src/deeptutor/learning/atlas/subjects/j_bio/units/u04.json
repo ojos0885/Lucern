@@ -1,0 +1,369 @@
+{
+  "unit_id": "j_bio.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_bio.u04.t01.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t01",
+      "name_zh": "细胞核 > 染色体 > DNA > 基因的包含关系与基因控制性状",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u01.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-04"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "domain_boundary_omitted",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "div_type": "meiosis",
+          "stage": 2
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t01.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t01",
+      "name_zh": "生殖细胞染色体数减半（成对变单条）与受精卵恢复体细胞数目",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u04.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-04"],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_count",
+        "formula_misapplied",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "div_type": "meiosis",
+          "stage": 6
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t01.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t01",
+      "name_zh": "可遗传变异（遗传物质改变）与不可遗传变异（仅环境引起）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u04.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-04"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {
+          "mode": "monohybrid",
+          "p1": "Aa",
+          "p2": "Aa"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t02.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t02",
+      "name_zh": "相对性状判别与“无中生有为隐性”显隐性性状推导",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u04.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-04"],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "converse_confusion",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {
+          "mode": "monohybrid",
+          "p1": "Aa",
+          "p2": "Aa"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t02.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t02",
+      "name_zh": "单基因遗传基因组成推导与子代性状概率计算（Aa×Aa 与 Aa×aa）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u04.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-04"],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "formula_misapplied",
+        "hb_sex_linked_pedigree"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {
+          "mode": "monohybrid",
+          "p1": "Aa",
+          "p2": "aa"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t02.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t02",
+      "name_zh": "人类常染色体与性染色体（XX/XY）组成及每次生育生男生女 50% 独立概率",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u04.t02.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-04"],
+      "misconception_codes": [
+        "hb_sex_linked_pedigree",
+        "formula_misapplied",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {
+          "mode": "xlinked",
+          "p1": "XX",
+          "p2": "XY"
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t03.s1",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t03",
+      "name_zh": "生态系统组成（生产者、消费者、分解者与非生物部分）辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u02.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-05"],
+      "misconception_codes": [
+        "hb_concept_wording_causal_gap",
+        "domain_boundary_omitted",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {
+          "mode": "carbon_cycle",
+          "eff_pct": 15
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t03.s2",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t03",
+      "name_zh": "食物链书写规范（从生产者开始、箭头指向捕食者）与有害物质富集",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u04.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-05"],
+      "misconception_codes": [
+        "converse_confusion",
+        "hb_concept_wording_causal_gap",
+        "hb_s_curve_k_half_rate"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {
+          "mode": "energy_pyramid",
+          "eff_pct": 15
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_bio.u04.t03.s3",
+      "subject_id": "j_bio",
+      "unit_id": "j_bio.u04",
+      "topic_id": "j_bio.u04.t03",
+      "name_zh": "能量沿食物链单向流动、逐级递减（10%-20%）与生态系统自动调节限度",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": ["j_bio.u04.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-JBIO-2022-05"],
+      "misconception_codes": [
+        "hb_s_curve_k_half_rate",
+        "formula_misapplied",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {
+          "mode": "energy_pyramid",
+          "eff_pct": 20
+        }
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

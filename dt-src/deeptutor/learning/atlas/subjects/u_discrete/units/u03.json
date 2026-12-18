@@ -1,0 +1,367 @@
+{
+  "unit_id": "u_discrete.u03",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_discrete.u03.t01.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t01",
+      "name_zh": "握手定理 Σdeg(v)=2|E| 与奇度顶点数必为偶数推论",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u02.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "coefficient_dropped",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t01.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t01",
+      "name_zh": "有向图出入度之和相等、完全图 Kn 边数与简单图可图化判别",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "coefficient_dropped",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 5
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t01.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t01",
+      "name_zh": "图同构必要不变量检验与邻接矩阵幂次 A^k 统计长度为 k 的通路数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t01.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "converse_confusion",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 4,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t02.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t02",
+      "name_zh": "欧拉回路与欧拉通路充要条件（连通性与奇度顶点数 0 或 2）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "converse_confusion",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t02.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t02",
+      "name_zh": "连通平面图欧拉公式 V-E+F=2 及简单平面图边数上界 E≤3V-6",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t02.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "sign_inversion",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {
+          "mode": "induction",
+          "n": 6,
+          "q": 2.0
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t02.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t02",
+      "name_zh": "哈密顿图必要条件、Dirac/Ore 充分条件与非平面图库拉托夫斯基判据",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t02.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "converse_confusion",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 5
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t03.s1",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t03",
+      "name_zh": "无向树的等价定义（连通无回路、|E|=|V|-1）及森林边数 |E|=|V|-k",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t01.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "formula_misapplied",
+        "coefficient_dropped",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 4
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t03.s2",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t03",
+      "name_zh": "霍夫曼最优二叉树构造、带权路径长度 WPL 与无前缀编码",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t03.s1"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "formula_misapplied",
+        "coefficient_dropped",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 5
+        }
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_discrete.u03.t03.s3",
+      "subject_id": "u_discrete",
+      "unit_id": "u_discrete.u03",
+      "topic_id": "u_discrete.u03.t03",
+      "name_zh": "最小生成树 Kruskal/Prim 贪心割性质与树叶结点数度数方程求解",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": ["UG", "ENG"],
+      "prerequisite_ids": ["u_discrete.u03.t03.s2"],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "standard_items": ["MOE-UDISCRETE-2020-03"],
+      "misconception_codes": [
+        "coefficient_dropped",
+        "formula_misapplied",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {
+          "with_replacement": false,
+          "n": 6
+        }
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}
