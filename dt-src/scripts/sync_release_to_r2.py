@@ -79,6 +79,8 @@ def _content_type_for(filename: str) -> str:
         return "application/vnd.microsoft.portable-executable"
     if low.endswith(".dmg"):
         return "application/x-apple-diskimage"
+    if low.endswith(".msix"):
+        return "application/msix"
     return "application/octet-stream"
 
 
@@ -112,6 +114,17 @@ def discover_release_files(out_dir: Path) -> tuple[list[Path], list[Path]]:
     if not versioned:
         raise ValueError(f"No release artifacts found in {root}")
     return versioned, latest_files
+
+
+def discover_store_msix_files(out_dir: Path) -> list[Path]:
+    """Return unsigned Microsoft Store submission ``*-Store.msix`` files under ``out_dir``."""
+    root = Path(out_dir)
+    if not root.is_dir():
+        return []
+    return sorted(
+        (p for p in root.iterdir() if p.is_file() and p.name.endswith("-Store.msix")),
+        key=lambda p: p.name,
+    )
 
 
 def build_latest_manifest(
@@ -323,6 +336,21 @@ def sync_release_to_r2(
                 ExtraArgs={
                     "ContentType": _content_type_for(path.name),
                     "CacheControl": "public, max-age=300",
+                },
+            )
+            uploaded_keys.append(key)
+
+        # 2b. Mirror unsigned Store submission MSIX under store-submissions/<tag>/
+        #     (intentionally excluded from end-user latest.json; accelerates developer download).
+        for path in discover_store_msix_files(out_dir):
+            key = f"store-submissions/{tag}/{path.name}"
+            s3_client.upload_file(
+                str(path),
+                bucket,
+                key,
+                ExtraArgs={
+                    "ContentType": _content_type_for(path.name),
+                    "CacheControl": "public, max-age=31536000, immutable",
                 },
             )
             uploaded_keys.append(key)

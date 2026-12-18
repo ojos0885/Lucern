@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +10,9 @@ import {
   extractChangelogSection,
   extractJsonObject,
   formatStoreReleaseNotes,
+  parseSha256Sums,
   patchSubmissionReleaseNotes,
+  prepareManualStoreSubmission,
   publishToMicrosoftStore,
 } from '../scripts/publish-microsoft-store.mjs';
 
@@ -153,5 +158,39 @@ test('desktop-release.yml wires optional Microsoft Store auto-publish job safely
   assert.ok(yml.includes('publish-microsoft-store.mjs'));
   for (const secretName of ['MSSTORE_TENANT_ID', 'MSSTORE_SELLER_ID', 'MSSTORE_CLIENT_ID', 'MSSTORE_CLIENT_SECRET']) {
     assert.ok(yml.includes(secretName), `workflow must wire secret ${secretName}`);
+  }
+});
+
+test('prepareManualStoreSubmission verifies SHA-256 against SHA256SUMS.txt and writes Chinese release notes', async () => {
+  const payload = Buffer.from('PK-fake-v140-msix-bytes');
+  const expectedSha = createHash('sha256').update(payload).digest('hex');
+  assert.equal(parseSha256Sums(`${expectedSha}  Lucern-Windows-v1.4.0-Store.msix\n`, 'Lucern-Windows-v1.4.0-Store.msix'), expectedSha);
+
+  const tmpOut = await mkdtemp(path.join(os.tmpdir(), 'lucern-manual-prep-'));
+  try {
+    const mockExec = (_cmd, args) => {
+      if (args.some(a => a.endsWith('SHA256SUMS.txt'))) {
+        return `${expectedSha}  Lucern-Windows-v1.4.0-Store.msix\n`;
+      }
+      const oIdx = args.indexOf('-o');
+      if (oIdx >= 0) {
+        writeFileSync(args[oIdx + 1], payload);
+      }
+      return '';
+    };
+    const res = await prepareManualStoreSubmission({
+      tag: 'v1.4.0',
+      outDir: tmpOut,
+      changelogPath: path.join(repoRoot, 'CHANGELOG.md'),
+      execRunner: mockExec,
+      log: () => {},
+    });
+    assert.equal(res.sha256, expectedSha);
+    assert.equal(res.verified, true);
+    const notes = await readFile(res.notesFile, 'utf8');
+    assert.ok(notes.includes('Lucern v1.4.0'));
+    assert.ok(notes.length <= 1505);
+  } finally {
+    await rm(tmpOut, { recursive: true, force: true });
   }
 });

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ import { STORE_PACKAGE_IDENTITY } from '../src/store-channel.mjs';
 
 const MAX_RELEASE_NOTES_CHARS = 1500;
 const DEFAULT_UPLOAD_TIMEOUT_SEC = 900;
+const DEFAULT_R2_BASE_URL = 'https://releases.lucern.cc';
 
 const ANSI_ESCAPE_RE = /\u001b\[[0-9;?]*[ -/]*[@-~]/g;
 
@@ -242,6 +244,79 @@ export async function publishToMicrosoftStore({
   return { appId, tag: normalizedTag, committed: Boolean(commit), updatedLocales };
 }
 
+/**
+ * Parse expected lowercase SHA-256 hex digest for *filename* from SHA256SUMS.txt.
+ */
+export function parseSha256Sums(sumsText, filename) {
+  for (const line of String(sumsText || '').replace(/\r\n/g, '\n').split('\n')) {
+    const match = line.trim().match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+    if (match && match[2].trim() === filename) {
+      return match[1].toLowerCase();
+    }
+  }
+  return null;
+}
+
+/**
+ * Fast manual fallback for Individual Partner Center accounts without Entra ID:
+ * fetches the CI-built Store MSIX from Cloudflare R2 (~15s), verifies its SHA-256
+ * against SHA256SUMS.txt, and writes ready-to-paste Chinese release notes.
+ */
+export async function prepareManualStoreSubmission({
+  tag,
+  outDir,
+  changelogPath,
+  r2BaseUrl = DEFAULT_R2_BASE_URL,
+  proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '',
+  execRunner = defaultExec,
+  log = console.log,
+} = {}) {
+  const cleanTag = String(tag || '').trim();
+  const normalizedTag = cleanTag.startsWith('v') ? cleanTag : `v${cleanTag}`;
+  if (!/^v\d+\.\d+/.test(normalizedTag)) {
+    throw new Error(`Invalid release tag for --prepare-manual: ${tag}`);
+  }
+  const targetDir = path.resolve(outDir || `D:\\Lucern-Store-Submission-${normalizedTag}`);
+  await mkdir(targetDir, { recursive: true });
+
+  const msixName = `Lucern-Windows-${normalizedTag}-Store.msix`;
+  const base = String(r2BaseUrl || DEFAULT_R2_BASE_URL).replace(/\/+$/, '');
+  const msixUrl = `${base}/store-submissions/${encodeURIComponent(normalizedTag)}/${msixName}`;
+  const sumsUrl = `${base}/releases/${encodeURIComponent(normalizedTag)}/SHA256SUMS.txt`;
+  const msixOut = path.join(targetDir, msixName);
+
+  const curlBin = process.platform === 'win32' ? 'curl.exe' : 'curl';
+  const proxyArgs = proxyUrl ? ['-x', proxyUrl] : [];
+
+  log(`[msstore] Fetching SHA256SUMS.txt from ${sumsUrl}...`);
+  const sumsText = execRunner(curlBin, ['--http1.1', ...proxyArgs, '-fSL', sumsUrl], { capture: true });
+  const expectedSha = parseSha256Sums(sumsText, msixName);
+
+  log(`[msstore] Downloading ${msixName} from Cloudflare R2 edge...`);
+  execRunner(curlBin, ['--http1.1', ...proxyArgs, '-fSL', '--retry', '3', msixUrl, '-o', msixOut]);
+
+  const actualSha = createHash('sha256').update(await readFile(msixOut)).digest('hex').toLowerCase();
+  if (expectedSha && actualSha !== expectedSha) {
+    await rm(msixOut, { force: true });
+    throw new Error(`SHA-256 mismatch for ${msixName}: expected ${expectedSha}, got ${actualSha}`);
+  }
+
+  let zhNotes = formatStoreReleaseNotes('', normalizedTag);
+  if (changelogPath) {
+    try {
+      const md = await readFile(changelogPath, 'utf8');
+      zhNotes = formatStoreReleaseNotes(extractChangelogSection(md, normalizedTag), normalizedTag);
+    } catch {
+      /* keep default */
+    }
+  }
+  const notesFile = path.join(targetDir, '此版本新增功能.txt');
+  await writeFile(notesFile, `${zhNotes}\n`, 'utf8');
+
+  log(`[msstore] Ready for Partner Center upload:\n  MSIX:  ${msixOut}\n  SHA256: ${actualSha}${expectedSha ? ' (MATCHED CI SHA256SUMS.txt)' : ''}\n  Notes: ${notesFile}`);
+  return { msixPath: msixOut, sha256: actualSha, verified: Boolean(expectedSha), notesFile };
+}
+
 function parseCliArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
@@ -263,16 +338,28 @@ function parseCliArgs(argv) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const cli = parseCliArgs(process.argv.slice(2));
-  const commitFlag = cli.commit === undefined ? true : cli.commit !== 'false';
-  publishToMicrosoftStore({
-    msixPath: cli.msix,
-    tag: cli.tag || process.env.RELEASE_TAG || '',
-    changelogPath: cli.changelog,
-    appId: cli['app-id'] || STORE_PACKAGE_IDENTITY.storeId,
-    commit: commitFlag,
-    uploadTimeout: cli['upload-timeout'] ? Number(cli['upload-timeout']) : DEFAULT_UPLOAD_TIMEOUT_SEC,
-  }).catch(err => {
-    console.error(`[msstore] Publish failed: ${err?.message || err}`);
-    process.exit(1);
-  });
+  if (cli['prepare-manual']) {
+    prepareManualStoreSubmission({
+      tag: cli.tag || cli['prepare-manual'],
+      outDir: cli.out,
+      changelogPath: cli.changelog || 'CHANGELOG.md',
+      proxyUrl: cli.proxy || process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '',
+    }).catch(err => {
+      console.error(`[msstore] Manual prep failed: ${err?.message || err}`);
+      process.exit(1);
+    });
+  } else {
+    const commitFlag = cli.commit === undefined ? true : cli.commit !== 'false';
+    publishToMicrosoftStore({
+      msixPath: cli.msix,
+      tag: cli.tag || process.env.RELEASE_TAG || '',
+      changelogPath: cli.changelog,
+      appId: cli['app-id'] || STORE_PACKAGE_IDENTITY.storeId,
+      commit: commitFlag,
+      uploadTimeout: cli['upload-timeout'] ? Number(cli['upload-timeout']) : DEFAULT_UPLOAD_TIMEOUT_SEC,
+    }).catch(err => {
+      console.error(`[msstore] Publish failed: ${err?.message || err}`);
+      process.exit(1);
+    });
+  }
 }

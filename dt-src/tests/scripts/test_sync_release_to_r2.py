@@ -129,3 +129,23 @@ def test_sync_release_to_r2_uploads_atomically_and_builds_valid_latest_json(
     assert parsed.installer_url == "https://releases.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe"
     assert parsed.checksums_url == "https://releases.lucern.cc/releases/v1.2.5/SHA256SUMS.txt"
     assert result["asset_count"] == len(manifest["assets"])
+
+
+def test_sync_release_to_r2_mirrors_store_msix_without_polluting_latest_json(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_update, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64"))
+    out_dir = tmp_path / "out"
+    _seed_windows_release_out(out_dir, tag="v1.4.1")
+    (out_dir / "Lucern-Windows-v1.4.1-Store.msix").write_bytes(b"PK-msix-store-payload")
+
+    fake_s3 = _FakeR2S3Client()
+    result = sync_mod.sync_release_to_r2(
+        tag="v1.4.1",
+        out_dir=out_dir,
+        commit_sha="a" * 40,
+        s3_client=fake_s3,
+    )
+    assert "store-submissions/v1.4.1/Lucern-Windows-v1.4.1-Store.msix" in result["uploaded_keys"]
+    latest_names = {a["name"] for a in result["latest_manifest"]["assets"]}
+    assert "Lucern-Windows-v1.4.1-Store.msix" not in latest_names
