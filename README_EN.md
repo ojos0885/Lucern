@@ -5,6 +5,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000.svg)](dt-src/web)
 [![Electron](https://img.shields.io/badge/Desktop-Electron%2045-47848F.svg)](dt-src/apps/desktop)
 [![Latest Release](https://img.shields.io/github/v/release/ojos0885/Lucern?color=10B981&label=Release)](https://github.com/ojos0885/Lucern/releases/latest)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9N7ZX955WHC1-0078D4?logo=windows11&logoColor=white)](https://apps.microsoft.com/detail/9N7ZX955WHC1)
 [![Downloads](https://img.shields.io/github/downloads/ojos0885/Lucern/total?color=B45309&label=Downloads)](https://github.com/ojos0885/Lucern/releases/latest)
 
 **English** | [简体中文](README.md)
@@ -13,8 +14,11 @@
 
 ### Download Windows Desktop App (Recommended)
 
+- **Microsoft Store Official Build (Recommended · Microsoft-Signed, Zero SmartScreen Warning)**:
+  - Direct Store Link: [Install Lucern from Microsoft Store](https://apps.microsoft.com/detail/9N7ZX955WHC1) (Store ID: `9N7ZX955WHC1`)
+  - Signed by Microsoft Store's official root certificate (no SmartScreen unknown-publisher prompt), with automatic Store updates and native `.pdf` file association.
 - **Latest Release & Changelog**: [View Releases on GitHub](https://github.com/ojos0885/Lucern/releases/latest) · [Full Changelog (`CHANGELOG.md`)](CHANGELOG.md)
-- **Windows Installer (Recommended)**:
+- **Standalone Windows Installer (Offline / Non-Store Alternative)**:
   - GitHub Releases: [Download `Lucern-Windows-Setup.exe`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Setup.exe)
   - Cloudflare R2 Mirror (CDN Accelerated): [Download `Lucern-Windows-Setup.exe`](https://releases.lucern.cc/latest/Lucern-Windows-Setup.exe)
   - Bundles Python / Next.js / Electron, preserves all local study data across in-place upgrades, and supports SHA-256 + Ed25519 verified in-app updates (**Cloudflare R2 primary with automatic GitHub Releases fallback**).

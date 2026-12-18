@@ -5,6 +5,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000.svg)](dt-src/web)
 [![Electron](https://img.shields.io/badge/Desktop-Electron%2045-47848F.svg)](dt-src/apps/desktop)
 [![Latest Release](https://img.shields.io/github/v/release/ojos0885/Lucern?color=10B981&label=Release)](https://github.com/ojos0885/Lucern/releases/latest)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9N7ZX955WHC1-0078D4?logo=windows11&logoColor=white)](https://apps.microsoft.com/detail/9N7ZX955WHC1)
 [![Downloads](https://img.shields.io/github/downloads/ojos0885/Lucern/total?color=B45309&label=Downloads)](https://github.com/ojos0885/Lucern/releases/latest)
 
 [English](README_EN.md) | **简体中文**
@@ -13,8 +14,11 @@
 
 ### 下载 Windows 桌面客户端（推荐）
 
+- **Microsoft Store 官方商店版（首推 · 微软官方签名免蓝窗）**：
+  - 商店直达：[前往 Microsoft Store 免费安装 Lucern](https://apps.microsoft.com/detail/9N7ZX955WHC1)（Store ID：`9N7ZX955WHC1`）
+  - 由微软官方根证书签名，安装全程无 Windows SmartScreen 蓝屏拦截，支持微软商店统一静默自动更新，并自动注册 `.pdf` 文件关联。
 - **最新正式版与更新日志**：[查看 GitHub Releases](https://github.com/ojos0885/Lucern/releases/latest) · [完整更新日志 (`CHANGELOG.md`)](CHANGELOG.md)
-- **安装向导版（推荐）**：
+- **独立安装向导版（免商店 / 离线部署备选）**：
   - GitHub 官方源：[下载 `Lucern-Windows-Setup.exe`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Setup.exe)
   - Cloudflare R2 镜像（国内加速）：[下载 `Lucern-Windows-Setup.exe`](https://releases.lucern.cc/latest/Lucern-Windows-Setup.exe)
   - 内置完整 Python / Next.js / Electron 运行时，支持无缝覆盖升级并保留本地全部学习记录；应用内支持 **R2 优先、失败自动回退 GitHub** 的 SHA-256 + Ed25519 校验更新。
