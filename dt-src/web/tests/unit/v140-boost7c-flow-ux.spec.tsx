@@ -88,6 +88,7 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(banner).toHaveAttribute("data-tone", "warm-gentle");
     expect(banner.textContent).toContain("欢迎回来");
     expect(banner.textContent).toContain("15");
+    expect(banner.textContent).not.toMatch(/\bFSRS\b/);
     expect(banner.className).not.toMatch(/\b(?:bg-red|text-red|border-red|destructive)\b/);
 
     // 1-click enable & disable
@@ -177,6 +178,8 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
         }),
       ),
     );
+    // Zero internal FSRS acronym leakage in learner-facing UI copy
+    expect(drawer.textContent).not.toMatch(/\bFSRS\b/);
   });
 
   it("3. ImageOcclusionReviewCard renders polka-dot washi tape, toggles all masks on Alt+T, and ignores Alt+T while typing in inputs", () => {
@@ -263,15 +266,16 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(sepiaMark?.className).toContain("mix-blend-multiply");
 
     // Auto theme also preserves mix-blend-multiply in light mode and dark white-paper PDFs,
-    // switching to soft normal blend only under adaptive dark-ink PDF mode
+    // switching to soft low-opacity mix-blend-screen only under adaptive dark-ink PDF mode
     rerender(<AnnotationLayer annotations={sampleAnnotations} readerTheme="auto" />);
     const autoMark = container.querySelector<HTMLElement>('[data-highlight-blend="multiply"]');
     expect(autoMark).toBeTruthy();
     expect(autoMark?.className).toContain("mix-blend-multiply");
-    expect(autoMark?.className).toContain("[[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:mix-blend-normal");
-    expect(autoMark?.className).not.toContain("[[data-theme-mode=dark]_&]:mix-blend-normal");
+    expect(autoMark?.className).toContain("[[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:mix-blend-screen");
+    expect(autoMark?.className).toContain("[[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:opacity-60");
+    expect(autoMark?.className).not.toContain("[[data-theme-mode=dark]_&]:mix-blend-screen");
 
-    // Night theme switches cleanly to soft normal blend (zero milky mix-blend-screen, zero blackout multiply)
+    // Night theme switches cleanly to soft low-opacity mix-blend-screen over inverted dark PDF canvas
     rerender(
       <AnnotationLayer
         annotations={sampleAnnotations}
@@ -280,12 +284,13 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
         flashColor="yellow"
       />,
     );
-    const nightMark = container.querySelector<HTMLElement>('[data-highlight-blend="normal-soft"]');
+    const nightMark = container.querySelector<HTMLElement>('[data-highlight-blend="screen-soft"]');
     expect(nightMark).toBeTruthy();
-    expect(nightMark?.className).toContain("mix-blend-normal");
+    expect(nightMark?.className).toContain("mix-blend-screen");
     expect(nightMark?.className).not.toContain("mix-blend-multiply");
-    expect(nightMark?.className).not.toContain("mix-blend-screen");
+    expect(nightMark?.style.background).toContain("0.22");
     const nightFlash = container.querySelector<HTMLElement>("[data-dt-flash-mode]");
+    expect(nightFlash?.className).toContain("mix-blend-screen");
     expect(nightFlash?.style.backgroundColor).toContain("0.24");
   });
 
@@ -414,16 +419,21 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(fullText).not.toMatch(/余额|充值|倒计时|警告|balance|top up|countdown|expired/i);
     expect(trigger.className).not.toMatch(/\b(?:destructive|danger|red-)\b/);
 
-    // Prefix cache hit mode
+    // Prefix cache hit mode & right-edge viewport anchor
     rerender(
       <TokenSavingsTrustPill
         mode="cache_hit"
         cacheHitRatio={0.88}
         estimatedTokensSaved={740}
         defaultOpen
+        align="right"
       />,
     );
     expect(screen.getByTestId("token-savings-trust-trigger").textContent).toContain("88%");
+    const rightDetails = screen.getByTestId("token-savings-trust-details");
+    expect(rightDetails).toHaveAttribute("data-popover-align", "right");
+    expect(rightDetails.className).toContain("right-0");
+    expect(rightDetails.className).not.toContain("left-0");
   });
 
   it("7. LetterpressStudyReceiptCard renders warm parchment receipt with <=3 metrics, 1 thin-bar chart, lit stamp, and zero neon dark BI styling", () => {
@@ -520,6 +530,9 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     fireEvent.mouseEnter(pill);
     const hoverDetails = screen.getByTestId("token-savings-trust-details");
     expect(hoverDetails.className).toContain("absolute");
+    expect(hoverDetails).toHaveAttribute("data-popover-align", "left");
+    expect(hoverDetails.className).toContain("left-0");
+    expect(hoverDetails.className).not.toContain("right-0");
     expect(hoverDetails.textContent).not.toContain("NaN");
     expect(hoverDetails.textContent).not.toContain("0%");
     // Click once to pin, click again while still hovered -> MUST close immediately
@@ -621,7 +634,24 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     }
     cleanup();
 
-    // 8e. GentleBacklogRecoveryBanner rolls back uncontrolled state when onToggleRecovery rejects
+    // 8e. GentleBacklogRecoveryBanner zero-overdue comeback copy (matching backlog_recovery.py)
+    //     + forceVisible preview + rollback on rejected toggle
+    const { rerender: rerenderBanner } = render(
+      <GentleBacklogRecoveryBanner overdueCount={0} daysSinceLastReview={4} />,
+    );
+    const zeroBanner = screen.getByTestId("gentle-backlog-recovery-banner");
+    expect(zeroBanner.textContent).toContain("欢迎回来");
+    expect(zeroBanner.textContent).toContain("暂无积压到期卡");
+    expect(zeroBanner.textContent).not.toContain("15");
+    expect(zeroBanner.textContent).not.toContain("0 张");
+    expect(zeroBanner.textContent).not.toMatch(/\bFSRS\b/);
+
+    rerenderBanner(
+      <GentleBacklogRecoveryBanner overdueCount={0} daysSinceLastReview={0} forceVisible />,
+    );
+    expect(screen.getByTestId("gentle-backlog-recovery-banner").textContent).toContain("15");
+    cleanup();
+
     const failingToggle = vi.fn().mockRejectedValue(new Error("network"));
     render(
       <GentleBacklogRecoveryBanner

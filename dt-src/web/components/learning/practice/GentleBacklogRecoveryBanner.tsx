@@ -70,7 +70,12 @@ export function GentleBacklogRecoveryBanner({
   const safeOverdue = Number.isFinite(overdueCount) ? Math.max(0, Math.floor(overdueCount)) : 0;
   const safeCap = Math.max(1, Math.min(60, Math.round(dailyCap || DEFAULT_GENTLE_DAILY_CAP)));
   const safeSpread = Math.max(1, Math.min(30, Math.round(spreadDays || DEFAULT_GENTLE_SPREAD_DAYS)));
-  const todayCount = safeOverdue > 0 ? Math.min(safeOverdue, safeCap) : safeCap;
+  const isZeroBacklogComeback = safeOverdue === 0 && !forceVisible;
+  const todayCount = isZeroBacklogComeback
+    ? 0
+    : safeOverdue > 0
+      ? Math.min(safeOverdue, safeCap)
+      : safeCap;
   const deferredCount = Math.max(0, safeOverdue - todayCount);
 
   const shouldRender =
@@ -102,26 +107,32 @@ export function GentleBacklogRecoveryBanner({
     onDismiss?.();
   }
 
-  const headline = deferredCount > 0
-    ? t("boost7c.backlogBanner.messageWithDeferred", {
-        cap: todayCount,
-        deferred: deferredCount,
-        days: safeSpread,
+  const headline = isZeroBacklogComeback
+    ? t("boost7c.backlogBanner.messageNoBacklog", {
         defaultValue: isEn
-          ? `Welcome back! Only the ${todayCount} most urgent reviews are queued today; the remaining ${deferredCount} will spread smoothly over ${safeSpread} days.`
-          : `欢迎回来！今日仅为你安排 ${todayCount} 张最紧迫复习，其余 ${deferredCount} 张平滑顺延至未来 ${safeSpread} 天。`,
+          ? "Welcome back! You have no overdue backlog right now — ease back in at your own pace."
+          : "欢迎回来！目前暂无积压到期卡，按自己的节奏轻松重新开始即可。",
       })
-    : t("boost7c.backlogBanner.messageSimple", {
-        cap: todayCount,
-        defaultValue: isEn
-          ? `Welcome back! Only the ${todayCount} most urgent reviews are scheduled today; the rest smoothly defer.`
-          : `欢迎回来！今日仅为你安排 ${todayCount} 张最紧迫复习，其余平滑顺延。`,
-      });
+    : deferredCount > 0
+      ? t("boost7c.backlogBanner.messageWithDeferred", {
+          cap: todayCount,
+          deferred: deferredCount,
+          days: safeSpread,
+          defaultValue: isEn
+            ? `Welcome back! Only the ${todayCount} most urgent reviews are queued today; the remaining ${deferredCount} will spread smoothly over ${safeSpread} days.`
+            : `欢迎回来！今日仅为你安排 ${todayCount} 张最紧迫复习，其余 ${deferredCount} 张平滑顺延至未来 ${safeSpread} 天。`,
+        })
+      : t("boost7c.backlogBanner.messageSimple", {
+          cap: todayCount,
+          defaultValue: isEn
+            ? `Welcome back! Only the ${todayCount} most urgent reviews are scheduled today; the rest smoothly defer.`
+            : `欢迎回来！今日仅为你安排 ${todayCount} 张最紧迫复习，其余平滑顺延。`,
+        });
 
   const subtext = t("boost7c.backlogBanner.fsrsSafeHint", {
     defaultValue: isEn
-      ? "Original FSRS-6 stability (S) and difficulty (D) stay 100% intact."
-      : "所有卡片原有 FSRS-6 记忆稳定度 S 与难度 D 均保持完整不损。",
+      ? "Your original memory stability and card difficulty stay 100% intact."
+      : "所有卡片原有的记忆稳定度与难度记录均保持完整不损。",
   });
 
   const toggleLabel = isActive

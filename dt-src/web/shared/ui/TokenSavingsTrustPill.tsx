@@ -24,6 +24,8 @@ export interface TokenSavingsTrustPillProps {
   estimatedTokensSaved?: number;
   engineLabel?: string;
   defaultOpen?: boolean;
+  /** Horizontal anchor for the expandable details popover (use `"right"` near right viewport edges). */
+  align?: "left" | "right";
   className?: string;
 }
 
@@ -50,6 +52,7 @@ export function TokenSavingsTrustPill({
   estimatedTokensSaved,
   engineLabel,
   defaultOpen = false,
+  align = "left",
   className = "",
 }: TokenSavingsTrustPillProps) {
   const { t, i18n } = useTranslation();
@@ -205,10 +208,13 @@ export function TokenSavingsTrustPill({
           id={detailsId}
           role="region"
           data-testid="token-savings-trust-details"
+          data-popover-align={align}
           aria-label={t("boost7c.tokenPill.detailsAria", {
             defaultValue: isEn ? "Token savings details" : "静默省流明细",
           })}
-          className="absolute left-0 top-full z-20 mt-1.5 w-64 max-w-[85vw] rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground"
+          className={`absolute top-full z-20 mt-1.5 w-64 max-w-[85vw] rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground ${
+            align === "right" ? "right-0" : "left-0"
+          }`}
           style={{ boxShadow: "var(--shadow-raised)" }}
         >
           <div className="flex items-center justify-between gap-2 border-b border-border pb-1.5">

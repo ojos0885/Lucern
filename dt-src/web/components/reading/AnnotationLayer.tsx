@@ -40,8 +40,9 @@ export interface AnnotationLayerProps {
  *
  * Light / warm-paper themes force `mix-blend-mode: multiply` so highlights behave
  * like translucent ink beneath crisp black text (never washing out letters).
- * Dark / night themes automatically switch to soft low-opacity `mix-blend-normal`
- * highlights so light text remains high-contrast and legible.
+ * Night theme and adaptive dark-ink PDFs automatically switch to soft low-opacity
+ * `mix-blend-screen` highlights so bright text over inverted dark pages stays
+ * high-contrast and legible.
  *
  * The layer itself is click-through (`pointer-events-none`); only the marks take
  * clicks, so highlighting never blocks text selection on the layer beneath.
@@ -64,11 +65,11 @@ export function AnnotationLayer({
   const isNightTheme = readerTheme === "night";
   // Light & warm-paper sepia (and default white-paper PDFs in auto theme) enforce mix-blend-multiply
   // so highlights sit beneath dark ink without washing out text; night theme & adaptive dark-ink PDFs
-  // automatically switch to soft low-opacity normal blend to keep light text crisp.
+  // automatically switch to soft low-opacity mix-blend-screen to keep bright text crisp over dark pages.
   const blendClass = isNightTheme
-    ? "mix-blend-normal forced-colors:mix-blend-normal"
+    ? "mix-blend-screen forced-colors:mix-blend-normal"
     : readerTheme === "auto"
-      ? "mix-blend-multiply [[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:mix-blend-normal [[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:opacity-60 [[data-pdf-ink=adaptive].dark_&]:mix-blend-normal [[data-pdf-ink=adaptive].dark_&]:opacity-60 forced-colors:mix-blend-normal"
+      ? "mix-blend-multiply [[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:mix-blend-screen [[data-pdf-ink=adaptive][data-theme-mode=dark]_&]:opacity-60 [[data-pdf-ink=adaptive].dark_&]:mix-blend-screen [[data-pdf-ink=adaptive].dark_&]:opacity-60 forced-colors:mix-blend-normal"
       : "mix-blend-multiply forced-colors:mix-blend-normal";
   const highlightAlpha = (isFocused: boolean) =>
     isNightTheme
@@ -82,7 +83,7 @@ export function AnnotationLayer({
     <div
       className="pointer-events-none absolute inset-0"
       data-reader-theme={readerTheme}
-      data-layer-blend={isNightTheme ? "normal-soft" : "multiply"}
+      data-layer-blend={isNightTheme ? "screen-soft" : "multiply"}
     >
       {annotations.filter((annotation) => !annotation.resolution || annotation.resolution === "resolved").map((annotation) =>
         annotation.rects.map((rect, index) => {
@@ -104,7 +105,7 @@ export function AnnotationLayer({
           return (
             <span
               key={`${annotation.annotation_id}-${index}`}
-              data-highlight-blend={isUnderline ? "underline" : isNightTheme ? "normal-soft" : "multiply"}
+              data-highlight-blend={isUnderline ? "underline" : isNightTheme ? "screen-soft" : "multiply"}
               className={[
                 "pointer-events-auto absolute cursor-pointer transition-[background-color,box-shadow,border-color] duration-150 [&>span]:h-full [&>span]:w-full [&>span>button]:h-full [&>span>button]:w-full",
                 isUnderline ? "" : blendClass,

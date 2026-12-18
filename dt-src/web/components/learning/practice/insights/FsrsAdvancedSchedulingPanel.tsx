@@ -500,8 +500,8 @@ export function FsrsAdvancedSchedulingPanel({
               cap: safeCap,
               days: safeSpread,
               defaultValue: isEn
-                ? `Gentle recovery active: up to ${safeCap} urgent cards today, rest spread over ${safeSpread} days (FSRS S/D intact).`
-                : `护肝归队已开启：今日上限 ${safeCap} 张核心旧卡，其余平滑顺延至未来 ${safeSpread} 天（原有 FSRS S/D 不变）。`,
+                ? `Gentle recovery active: up to ${safeCap} urgent cards today, rest spread over ${safeSpread} days (memory stability and difficulty stay intact).`
+                : `护肝归队已开启：今日上限 ${safeCap} 张核心旧卡，其余平滑顺延至未来 ${safeSpread} 天（原有记忆稳定度与难度不变）。`,
             })
           : t("boost7c.fsrs.recoveryDisabledNotice", {
               defaultValue: isEn
@@ -543,14 +543,14 @@ export function FsrsAdvancedSchedulingPanel({
             min: result.safeMinDays,
             max: result.safeMaxDays,
             defaultValue: isEn
-              ? `Clamped safely to ${result.appliedDays}d (safe range ${result.safeMinDays}–${result.safeMaxDays}d); FSRS S/D unchanged.`
-              : `已防手滑安全夹紧至 ${result.appliedDays} 天（安全区间 ${result.safeMinDays}–${result.safeMaxDays} 天），原有 FSRS 稳定性 S 与难度 D 保持不变。`,
+              ? `Clamped safely to ${result.appliedDays}d (safe range ${result.safeMinDays}–${result.safeMaxDays}d); memory stability and difficulty stay unchanged.`
+              : `已防手滑安全夹紧至 ${result.appliedDays} 天（安全区间 ${result.safeMinDays}–${result.safeMaxDays} 天），卡片原有记忆稳定度与难度保持不变。`,
           })
         : t("boost7c.fsrs.nudgeAppliedNotice", {
             applied: result.appliedDays,
             defaultValue: isEn
-              ? `Next review nudged to ${result.appliedDays}d; underlying FSRS S/D unchanged.`
-              : `下次复习间隔已微调至 ${result.appliedDays} 天；卡片原有 FSRS 稳定性 S 与难度 D 保持不变。`,
+              ? `Next review nudged to ${result.appliedDays}d; underlying memory stability and difficulty stay unchanged.`
+              : `下次复习间隔已微调至 ${result.appliedDays} 天；卡片原有记忆稳定度与难度保持不变。`,
           });
       setNudgeDraftState({
         scope: cardNudgeScopeKey,
@@ -928,8 +928,8 @@ export function FsrsAdvancedSchedulingPanel({
                 {pauseNewStatus ||
                   t("boost7c.fsrs.pauseNewHint", {
                     defaultValue: isEn
-                      ? "Temporarily sets new cards/day to 0 while keeping your existing FSRS review queue intact."
-                      : "临时将每日新卡设为 0，专注清理到期旧卡，不打乱既有 FSRS 曲线。",
+                      ? "Temporarily sets new cards/day to 0 while keeping your existing spaced-review queue intact."
+                      : "临时将每日新卡设为 0，专注清理到期旧卡，不打乱既有间隔复习节奏。",
                   })}
               </div>
               {pauseNewError && (
@@ -981,13 +981,13 @@ export function FsrsAdvancedSchedulingPanel({
                   ? t("boost7c.fsrs.recoveryPressureHint", {
                       overdue: overdueCount,
                       defaultValue: isEn
-                        ? `Queue ${overdueCount} overdue · keeps FSRS S/D untouched`
-                        : `当前到期 ${overdueCount} 张 · 仅顺延排期，不损 FSRS S/D`,
+                        ? `${overdueCount} overdue · shifts schedule smoothly while keeping memory stability untouched`
+                        : `当前到期 ${overdueCount} 张 · 仅顺延排期，不损记忆稳定度`,
                     })
                   : t("boost7c.fsrs.recoveryHint", {
                       defaultValue: isEn
-                        ? "Caps today's urgent cards and spreads the rest smoothly without altering S/D."
-                        : "按遗忘风险挑出今日上限旧卡，其余平滑顺延，绝不破坏原有 S/D。",
+                        ? "Caps today's urgent cards and spreads the rest smoothly without altering memory stability or difficulty."
+                        : "按遗忘风险挑出今日上限旧卡，其余平滑顺延，绝不破坏原有记忆稳定度与难度。",
                     })}
               </span>
             </div>
@@ -1092,8 +1092,8 @@ export function FsrsAdvancedSchedulingPanel({
                       ? activeCardDifficulty.toFixed(1)
                       : "—",
                   defaultValue: isEn
-                    ? `FSRS S=${typeof activeCardStability === "number" ? activeCardStability.toFixed(1) : "—"} · D=${typeof activeCardDifficulty === "number" ? activeCardDifficulty.toFixed(1) : "—"} (preserved)`
-                    : `原卡 FSRS S=${typeof activeCardStability === "number" ? activeCardStability.toFixed(1) : "—"} · D=${typeof activeCardDifficulty === "number" ? activeCardDifficulty.toFixed(1) : "—"}（保持不变）`,
+                    ? `Memory stability ${typeof activeCardStability === "number" ? activeCardStability.toFixed(1) : "—"} · Difficulty ${typeof activeCardDifficulty === "number" ? activeCardDifficulty.toFixed(1) : "—"} (preserved)`
+                    : `原卡记忆稳定度 ${typeof activeCardStability === "number" ? activeCardStability.toFixed(1) : "—"} · 难度 ${typeof activeCardDifficulty === "number" ? activeCardDifficulty.toFixed(1) : "—"}（保持不变）`,
                 })}
               </p>
             )}
