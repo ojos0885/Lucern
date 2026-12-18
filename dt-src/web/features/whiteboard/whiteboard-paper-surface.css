@@ -1,0 +1,416 @@
+/* Warm Paper tactile notebook surfaces, floating micro-capsule controls,
+ * whole-page answer-layer eye mask, collapsible derivation divider,
+ * washi pitfall sticky note, and Motion Karaoke warm-gold highlight styles.
+ *
+ * Strictly uses semantic design tokens (zero hex literals, zero literal durations,
+ * zero rgba shadows, full light/dark and reduced-motion/transparency support).
+ */
+
+.wb-paper-surface {
+  position: relative;
+  color: var(--foreground);
+  background-color: var(--background);
+  transition:
+    background-color var(--dt-duration-medium) var(--dt-ease-standard),
+    color var(--dt-duration-medium) var(--dt-ease-standard);
+}
+
+/* 1) Warm Parchment — tactile low-contrast paper grain */
+.wb-paper-surface[data-paper-surface="warm-parchment"] {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      circle at 18% 16%,
+      color-mix(in srgb, var(--dt-bridge-ochre-wash) 45%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--muted-foreground) 16%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 22px 22px;
+}
+
+/* 2) Warm Grid — fine square stationery notebook grid */
+.wb-paper-surface[data-paper-surface="warm-grid"] {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 68%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--border) 68%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+/* 3) Dark Study Grid — eye-care deep slate-charcoal grid */
+.wb-paper-surface[data-paper-surface="dark-study-grid"] {
+  --background: var(--dt-color-reader-night-paper);
+  --card: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-paper) 88%,
+    var(--dt-color-reader-night-ink)
+  );
+  --foreground: var(--dt-color-reader-night-ink);
+  --foreground-secondary: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 82%,
+    var(--dt-color-reader-night-paper)
+  );
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 64%,
+    var(--dt-color-reader-night-paper)
+  );
+  --muted: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 12%,
+    var(--dt-color-reader-night-paper)
+  );
+  --secondary: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 10%,
+    var(--dt-color-reader-night-paper)
+  );
+  --border: color-mix(
+    in srgb,
+    var(--dt-color-reader-night-ink) 18%,
+    var(--dt-color-reader-night-paper)
+  );
+  --accent: color-mix(
+    in srgb,
+    var(--primary) 22%,
+    var(--dt-color-reader-night-paper)
+  );
+  --accent-foreground: var(--dt-color-reader-night-ink);
+  color: var(--foreground);
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--dt-color-reader-night-ink) 10%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--dt-color-reader-night-ink) 10%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+/* Floating bottom-right frosted low-saturation micro-capsule */
+.wb-canvas-controls-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-space-xs);
+  padding: var(--dt-space-xs) var(--dt-space-sm);
+  border-radius: var(--dt-radius-full);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 86%, var(--paper-tonal, var(--muted)));
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--dt-font-ui);
+  font-size: var(--dt-text-caption);
+  line-height: var(--dt-leading-caption);
+}
+
+.wb-canvas-controls-sep {
+  width: 1px;
+  height: 16px;
+  background-color: var(--border);
+  flex-shrink: 0;
+}
+
+.wb-canvas-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dt-space-xs);
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  padding: 2px 8px;
+  border-radius: var(--dt-radius-full);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--foreground-secondary);
+  font-size: var(--dt-text-caption);
+  line-height: var(--dt-leading-caption);
+  cursor: pointer;
+  transition:
+    background-color var(--dt-duration-short) var(--dt-ease-standard),
+    border-color var(--dt-duration-short) var(--dt-ease-standard),
+    color var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.wb-canvas-pill-btn:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.wb-canvas-pill-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.wb-canvas-pill-btn[aria-pressed="true"],
+.wb-canvas-pill-btn[aria-checked="true"] {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+
+.wb-paper-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--dt-radius-full);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.wb-paper-swatch-dot[data-swatch="warm-parchment"] {
+  background-color: var(--dt-color-reader-sepia-paper);
+}
+
+.wb-paper-swatch-dot[data-swatch="warm-grid"] {
+  background-color: var(--card);
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+.wb-paper-swatch-dot[data-swatch="dark-study-grid"] {
+  background-color: var(--dt-color-reader-night-paper);
+  border-color: color-mix(in srgb, var(--dt-color-reader-night-ink) 40%, var(--border));
+}
+
+/* Whole-page Answer Layer mask (controlled by parent [data-answers-hidden="true"]) */
+.wb-answer-layer {
+  transition:
+    filter var(--dt-duration-short) var(--dt-ease-standard),
+    opacity var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+[data-answers-hidden="true"] .wb-answer-layer[data-local-reveal="false"],
+[data-answers-hidden="true"] .wb-answer-layer:not([data-local-reveal="true"]) {
+  filter: blur(7px);
+  opacity: 0.42;
+  user-select: none;
+}
+
+[data-answers-hidden="true"] [data-local-reveal="true"] .wb-answer-layer {
+  filter: none;
+  opacity: 1;
+  user-select: auto;
+}
+
+/* Card-internal 1px dashed natural divider + corner eye toggle for derivation area */
+.wb-derivation-section {
+  margin-top: var(--dt-space-md);
+}
+
+.wb-derivation-divider-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--dt-space-sm);
+}
+
+.wb-derivation-dashed-rule {
+  flex: 1;
+  border: 0;
+  border-top: 1px dashed var(--border);
+  margin: 0;
+}
+
+.wb-derivation-eye-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-space-xs);
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 2px 8px;
+  border-radius: var(--dt-radius-full);
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  color: var(--muted-foreground);
+  font-size: var(--dt-text-caption);
+  line-height: var(--dt-leading-caption);
+  cursor: pointer;
+  transition:
+    border-color var(--dt-duration-short) var(--dt-ease-standard),
+    color var(--dt-duration-short) var(--dt-ease-standard),
+    background-color var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.wb-derivation-eye-btn:hover {
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+
+.wb-derivation-eye-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.wb-derivation-body {
+  margin-top: var(--dt-space-sm);
+  padding: var(--dt-space-sm) var(--dt-space-md);
+  border-radius: var(--dt-radius-md);
+  background-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+  border: 1px solid var(--border);
+}
+
+/* Collapsible Warm Paper Washi Pitfall Sticky Note */
+.wb-washi-sticky {
+  position: relative;
+  border-radius: var(--dt-radius-lg);
+  border: 1px solid color-mix(in srgb, var(--warning) 32%, var(--border));
+  background-color: var(--warning-surface);
+  color: var(--warning-foreground);
+  overflow: hidden;
+}
+
+.wb-washi-tape-strip {
+  height: 5px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--warning) 26%, var(--warning-surface)),
+    color-mix(in srgb, var(--warning) 26%, var(--warning-surface)) 8px,
+    color-mix(in srgb, var(--warning) 12%, var(--warning-surface)) 8px,
+    color-mix(in srgb, var(--warning) 12%, var(--warning-surface)) 16px
+  );
+}
+
+.wb-washi-sticky-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dt-space-sm);
+  min-block-size: 36px;
+  padding: var(--dt-space-sm) var(--dt-space-md);
+  background: transparent;
+  border: 0;
+  color: var(--warning-foreground);
+  font-size: var(--dt-text-body-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wb-washi-sticky-trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.wb-washi-sticky-body {
+  padding: 0 var(--dt-space-md) var(--dt-space-md);
+  font-size: var(--dt-text-body-sm);
+  line-height: var(--dt-leading-body-sm);
+  color: var(--warning-foreground);
+}
+
+/* Motion Karaoke warm-gold formula & word highlight + smooth camera viewport */
+.wb-karaoke-stage {
+  transform-origin: 50% 50%;
+  transition: transform var(--dt-duration-medium) var(--dt-ease-standard);
+}
+
+.wb-karaoke-stage[data-reduced-motion="true"] {
+  transition: none;
+}
+
+.wb-karaoke-word {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: var(--dt-radius-xs);
+  color: var(--foreground-secondary);
+  transition:
+    background-color var(--dt-duration-micro) var(--dt-ease-standard),
+    color var(--dt-duration-micro) var(--dt-ease-standard);
+}
+
+.wb-karaoke-word[data-spoken="true"] {
+  color: var(--foreground);
+}
+
+.wb-karaoke-word[data-active="true"] {
+  background-color: var(--dt-bridge-ochre-wash);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--dt-bridge-ochre);
+}
+
+.wb-karaoke-formula-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-space-xs);
+  padding: 4px 10px;
+  border-radius: var(--dt-radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-family: var(--dt-font-mono);
+  font-size: var(--dt-text-body-sm);
+  transition:
+    background-color var(--dt-duration-short) var(--dt-ease-standard),
+    border-color var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.wb-karaoke-formula-pill[data-formula-active="true"] {
+  border-color: var(--dt-bridge-ochre);
+  background-color: var(--dt-bridge-ochre-wash);
+  color: var(--foreground);
+  box-shadow: inset 0 -2px 0 var(--dt-bridge-ochre);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .wb-canvas-controls-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-paper-surface,
+  .wb-canvas-pill-btn,
+  .wb-answer-layer,
+  .wb-derivation-eye-btn,
+  .wb-karaoke-stage,
+  .wb-karaoke-word,
+  .wb-karaoke-formula-pill {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .wb-paper-surface[data-paper-surface="warm-parchment"],
+  .wb-paper-surface[data-paper-surface="warm-grid"],
+  .wb-paper-surface[data-paper-surface="dark-study-grid"] {
+    background-color: Canvas;
+    background-image: none;
+    color: CanvasText;
+  }
+  .wb-canvas-controls-pill {
+    background: Canvas;
+    backdrop-filter: none;
+    border-color: ButtonText;
+  }
+  .wb-karaoke-word[data-active="true"],
+  .wb-karaoke-formula-pill[data-formula-active="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+}
