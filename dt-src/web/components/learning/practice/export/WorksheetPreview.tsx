@@ -65,7 +65,16 @@ function estimateBlankQuestionHeightMm(item: PracticeExportRow): number {
   const choiceEntries = filterChoiceOptionEntries(
     item.options as Record<string, unknown> | undefined,
   );
-  const choiceMm = choiceEntries.length > 0 ? Math.ceil(choiceEntries.length / 2) * 8.5 + 4 : 0;
+  let choiceMm = 0;
+  if (choiceEntries.length > 0) {
+    for (let i = 0; i < choiceEntries.length; i += 2) {
+      const lenA = String(choiceEntries[i]?.[1] ?? "").length;
+      const lenB = String(choiceEntries[i + 1]?.[1] ?? "").length;
+      const rowLines = Math.max(1, Math.ceil(Math.max(lenA, lenB) / 26));
+      choiceMm += rowLines * 5.2 + 3.5;
+    }
+    choiceMm += 4;
+  }
   return Math.round(16 + stemMm + choiceMm + scratchpadMmForType(item.question_type));
 }
 
@@ -94,6 +103,13 @@ export function estimateA4WorksheetPages(rows: PracticeExportRow[]): A4Paginatio
 
   let protectedSplitsCount = 0;
   const oversizedQuestionIds: Array<string | number> = [];
+  const oversizedSeen = new Set<string | number>();
+  const markOversized = (id: string | number) => {
+    if (!oversizedSeen.has(id)) {
+      oversizedSeen.add(id);
+      oversizedQuestionIds.push(id);
+    }
+  };
 
   const blankPages: A4PageSlice[] = [];
   let currentBlankRows: A4IndexedRow[] = [];
@@ -101,9 +117,13 @@ export function estimateA4WorksheetPages(rows: PracticeExportRow[]): A4Paginatio
 
   rows.forEach((item, idx) => {
     const estMm = estimateBlankQuestionHeightMm(item);
-    const oversized = estMm > A4_PRINTABLE_HEIGHT_MM;
+    const firstPageOverflow =
+      blankPages.length === 0 &&
+      currentBlankRows.length === 0 &&
+      currentBlankUsed + estMm > A4_PRINTABLE_HEIGHT_MM;
+    const oversized = estMm > A4_PRINTABLE_HEIGHT_MM || firstPageOverflow;
     if (oversized) {
-      oversizedQuestionIds.push(item.id);
+      markOversized(item.id);
     }
     const entry: A4IndexedRow = {
       item,
@@ -143,11 +163,19 @@ export function estimateA4WorksheetPages(rows: PracticeExportRow[]): A4Paginatio
 
   rows.forEach((item, idx) => {
     const estMm = estimateAnswerRowHeightMm(item);
+    const firstAnsOverflow =
+      answerPages.length === 0 &&
+      currentAnsRows.length === 0 &&
+      currentAnsUsed + estMm > A4_PRINTABLE_HEIGHT_MM;
+    const oversized = estMm > A4_PRINTABLE_HEIGHT_MM || firstAnsOverflow;
+    if (oversized) {
+      markOversized(item.id);
+    }
     const entry: A4IndexedRow = {
       item,
       originalIndex: idx,
       estimatedHeightMm: estMm,
-      oversized: estMm > A4_PRINTABLE_HEIGHT_MM,
+      oversized,
     };
     if (currentAnsRows.length > 0 && currentAnsUsed + estMm > A4_PRINTABLE_HEIGHT_MM) {
       answerPages.push({
@@ -245,7 +273,7 @@ export function WorksheetPreview({
               >
                 <AlertTriangle size={12} aria-hidden="true" />
                 {tr(
-                  "worksheet.a4Preview.oversizedWarning",
+                  "worksheet.a4Preview.oversizedItemWarning",
                   "Long item may span an A4 page",
                   "单题较长，可能超出单页 A4",
                 )}
@@ -276,7 +304,7 @@ export function WorksheetPreview({
   };
 
   const renderAnswerItem = (entry: A4IndexedRow) => {
-    const { item, originalIndex: idx } = entry;
+    const { item, originalIndex: idx, oversized } = entry;
     return (
       <li
         key={`ans-${item.id}`}
@@ -288,9 +316,24 @@ export function WorksheetPreview({
             #{idx + 1} · {t("Answer")}:{" "}
             <InlineMathText text={item.correct_answer || "-"} inlineDisplayMath />
           </span>
-          {item.citation ? (
-            <span className="text-[var(--muted-foreground)]">{item.citation}</span>
-          ) : null}
+          <span className="flex items-center gap-2">
+            {showA4Guides && oversized ? (
+              <span
+                data-testid={`worksheet-answer-oversized-warning-${item.id}`}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--dt-color-warning)] px-2 py-0.5 text-xs font-medium text-[color:var(--dt-color-warning)] print:hidden"
+              >
+                <AlertTriangle size={12} aria-hidden="true" />
+                {tr(
+                  "worksheet.a4Preview.oversizedItemWarning",
+                  "Long item may span an A4 page",
+                  "单题较长，可能超出单页 A4",
+                )}
+              </span>
+            ) : null}
+            {item.citation ? (
+              <span className="text-[var(--muted-foreground)]">{item.citation}</span>
+            ) : null}
+          </span>
         </div>
         {item.user_answer ? (
           <p className="mt-1 text-[var(--muted-foreground)]">
@@ -481,6 +524,9 @@ export function WorksheetPreview({
           )}
 
           {/* Section 2: Answer Key & Textbook Citations (starts on fresh page when printed) */}
+          {showA4Guides && plan.answerPages.length > 0
+            ? renderPageBreakLine(plan.answerPages[0].pageNumber)
+            : null}
           <div
             data-testid="worksheet-answer-key-section"
             style={{ breakBefore: "page" }}

@@ -188,7 +188,7 @@
       "standard_items": ["MOE-JBIO-2022-02"],
       "misconception_codes": [
         "hb_net_vs_gross_photo",
-        "hb_resp_co2_o2_ratio",
+        "hb_half_leaf_dark_light_calc",
         "hb_concept_wording_causal_gap"
       ],
       "verifier_binding": {
@@ -228,7 +228,7 @@
       "legacy_v1_kc_ids": [],
       "standard_items": ["MOE-JBIO-2022-02"],
       "misconception_codes": [
-        "hb_net_vs_gross_photo",
+        "hb_half_leaf_dark_light_calc",
         "hb_control_var_multi_change",
         "hb_exp_conclusion_overreach"
       ],
@@ -270,7 +270,7 @@
       "standard_items": ["MOE-JBIO-2022-02"],
       "misconception_codes": [
         "hb_resp_co2_o2_ratio",
-        "hb_net_vs_gross_photo",
+        "hb_aerobic_resp_stage_loc",
         "hb_concept_wording_causal_gap"
       ],
       "verifier_binding": {
@@ -353,7 +353,7 @@
       "misconception_codes": [
         "hb_net_vs_gross_photo",
         "hb_graph_axis_unit_misread",
-        "hb_resp_co2_o2_ratio"
+        "hb_aerobic_resp_stage_loc"
       ],
       "verifier_binding": {
         "plugin": "biology",

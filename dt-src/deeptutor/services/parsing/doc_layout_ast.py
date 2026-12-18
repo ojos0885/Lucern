@@ -24,13 +24,58 @@ from typing import Any, Literal
 BlockType = Literal["heading", "paragraph", "formula", "table", "caption", "list", "code"]
 
 _MD_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
-_ZH_CHAPTER_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*[篇部章]\s*[:：、.\s-]*(.+)$")
-_ZH_SECTION_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*节\s*[:：、.\s-]*(.+)$")
-_EN_CHAPTER_RE = re.compile(r"^(?:Chapter|Part)\s+[0-9IVXLC]+(?:\.[0-9]+)?\s*[:：.\s-]+(.+)$", re.IGNORECASE)
-_NUM_HEADING_RE = re.compile(r"^(?:§\s*)?([0-9]+(?:\.[0-9]+){1,3})\s+([^\d\s].{1,80})$")
+_ZH_CHAPTER_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*[篇部章](?:\s*[:：、.\s-]*(.+))?$")
+_ZH_SECTION_RE = re.compile(r"^第\s*[零一二三四五六七八九十百千万0-9]+\s*节(?:\s*[:：、.\s-]*(.+))?$")
+_EN_CHAPTER_RE = re.compile(r"^(?:Chapter|Part)\s+[0-9IVXLC]+(?:\.[0-9]+)?(?:\s*[:：.\s-]+(.+))?$", re.IGNORECASE)
+_NUM_HEADING_RE = re.compile(r"^(?P<sec>§\s*)?(?P<num>[0-9]+(?:\.[0-9]+){1,3})\s+(?P<title>\S.{0,80})$")
+_UNIT_TOKEN_RE = re.compile(
+    r"^(?:m/s\^?\d*|m·s|m|cm|mm|km|nm|μm|kg|g|mg|mol|L|mL|Pa|kPa|MPa|Hz|kHz|MHz|GHz|V|mV|A|mA|W|kW|J|kJ|N|K|s|ms|ns|min|h|hr|%|°C|°F|Ω|kΩ|eV|MeV)\b"
+)
 _CAPTION_RE = re.compile(
-    r"^(?:(?P<zh_kind>图|表)\s*[0-9一二三四五六七八九十]+(?:[.\-—][0-9]+)?|(?P<en_kind>Figure|Fig\.|Table|Tab\.)\s*[0-9]+(?:\.[0-9]+)?)\s*[:：.\s-]+\S+",
+    r"^(?:(?P<zh_kind>图|表)\s*[0-9一二三四五六七八九十]+(?:[.\-—][0-9]+)?(?P<zh_sep>\s*[:：.\-—]|\s+)|"
+    r"(?P<en_kind>Figure|Fig\.|Table|Tab\.)\s*[0-9]+(?:\.[0-9]+)?(?P<en_sep>\s*[:：.\-—]|\s+))(?P<rest>\S.*)$",
     re.IGNORECASE,
+)
+_NARRATIVE_CAP_VERBS = frozenset(
+    {
+        "shows",
+        "show",
+        "illustrates",
+        "illustrate",
+        "demonstrates",
+        "demonstrate",
+        "summarizes",
+        "summarize",
+        "presents",
+        "present",
+        "depicts",
+        "depict",
+        "compares",
+        "compare",
+        "indicates",
+        "indicate",
+        "lists",
+        "list",
+        "contains",
+        "contain",
+        "gives",
+        "give",
+        "reports",
+        "report",
+        "is",
+        "are",
+        "was",
+        "were",
+        "can",
+        "will",
+        "has",
+        "have",
+        "in",
+        "and",
+        "to",
+        "of",
+        "from",
+    }
 )
 _LIST_ITEM_RE = re.compile(r"^(?:[-*+]|[0-9]+[.)])\s+.+")
 _PAGE_MARKER_RE = re.compile(
@@ -38,7 +83,6 @@ _PAGE_MARKER_RE = re.compile(
     re.IGNORECASE,
 )
 _TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?$")
-_SINGLE_LINE_FORMULA_RE = re.compile(r"^(?:\$\$(.+?)\$\$|\\\[(.+?)\\\])$")
 _BEGIN_ENV_RE = re.compile(r"^\\begin\{(equation\*?|align\*?|gather\*?|multline\*?)\}")
 _END_ENV_RE = re.compile(r"\\end\{(equation\*?|align\*?|gather\*?|multline\*?)\}\s*$")
 
@@ -259,7 +303,7 @@ class DocumentAst:
             toc_tree=toc_tree,
             sections=sections,
             blocks=blocks,
-            page_count=max(1, int(raw.get("page_count", 1))),
+            page_count=max(0, int(raw.get("page_count", 1))),
             subject_id=str(raw["subject_id"]) if raw.get("subject_id") else None,
             material_id=str(raw["material_id"]) if raw.get("material_id") else None,
             metadata=dict(raw.get("metadata") or {}),
@@ -282,10 +326,21 @@ def _detect_heading(line: str) -> tuple[int, str] | None:
             return 1, stripped
         num = _NUM_HEADING_RE.match(stripped)
         if num:
-            dots = num.group(1).count(".")
-            # Avoid mistaking numbered prose or decimal quantities for headings
-            if dots <= 3 and len(num.group(2).strip()) <= 64:
-                return min(6, dots + 1), stripped
+            dots = num.group("num").count(".")
+            title_part = num.group("title").strip()
+            has_sec_mark = bool(num.group("sec"))
+            # Avoid mistaking decimal quantities ("9.8 m/s^2 is gravity", "3.14 kg of copper") for headings
+            if dots <= 3 and len(title_part) <= 64:
+                if has_sec_mark:
+                    return min(6, dots + 1), stripped
+                if _UNIT_TOKEN_RE.match(title_part):
+                    return None
+                first_ch = title_part[0]
+                is_cjk = "\u4e00" <= first_ch <= "\u9fff"
+                is_upper = first_ch.isupper()
+                is_digit_label = first_ch.isdigit() and bool(re.match(r"^[0-9]+[-A-Z\u4e00-\u9fff]", title_part))
+                if is_cjk or is_upper or is_digit_label:
+                    return min(6, dots + 1), stripped
     return None
 
 
@@ -296,6 +351,13 @@ def _detect_caption(line: str) -> Literal["figure", "table"] | None:
         return None
     zh_kind = m.group("zh_kind")
     en_kind = (m.group("en_kind") or "").lower()
+    if en_kind:
+        sep = (m.group("en_sep") or "").strip()
+        rest = (m.group("rest") or "").strip()
+        first_word = re.split(r"[\s,.;:!?()]+", rest, maxsplit=1)[0].lower()
+        # Reject English narrative prose like "Figure 1 shows that..." when no caption delimiter is present
+        if not sep and first_word in _NARRATIVE_CAP_VERBS:
+            return None
     if zh_kind == "表" or en_kind.startswith("tab"):
         return "table"
     return "figure"
@@ -305,9 +367,56 @@ def _parse_pipe_row(line: str) -> tuple[str, ...]:
     trimmed = line.strip()
     if trimmed.startswith("|"):
         trimmed = trimmed[1:]
-    if trimmed.endswith("|"):
+    if trimmed.endswith("|") and not trimmed.endswith(r"\|"):
         trimmed = trimmed[:-1]
-    return tuple(cell.strip() for cell in trimmed.split("|"))
+    cells: list[str] = []
+    buf: list[str] = []
+    in_math = False
+    idx = 0
+    length = len(trimmed)
+    while idx < length:
+        ch = trimmed[idx]
+        if ch == "\\" and idx + 1 < length and trimmed[idx + 1] in ("|", "$"):
+            buf.append(trimmed[idx + 1])
+            idx += 2
+            continue
+        if ch == "$":
+            in_math = not in_math
+            buf.append(ch)
+            idx += 1
+            continue
+        if ch == "|" and not in_math:
+            cells.append("".join(buf).strip())
+            buf.clear()
+            idx += 1
+            continue
+        buf.append(ch)
+        idx += 1
+    cells.append("".join(buf).strip())
+    return tuple(cells)
+
+
+def _match_single_line_display_formula(stripped: str) -> str | None:
+    if stripped.startswith("$$") and stripped.endswith("$$") and len(stripped) > 4 and stripped.count("$$") == 2:
+        inner = stripped[2:-2].strip()
+        return inner if inner else None
+    if (
+        stripped.startswith(r"\[")
+        and stripped.endswith(r"\]")
+        and len(stripped) > 4
+        and stripped.count(r"\[") == 1
+        and stripped.count(r"\]") == 1
+    ):
+        inner = stripped[2:-2].strip()
+        return inner if inner else None
+    return None
+
+
+def _has_closing_marker(lines: Sequence[str], start_idx: int, end_marker: str) -> bool:
+    for j in range(start_idx, len(lines)):
+        if lines[j].strip().endswith(end_marker):
+            return True
+    return False
 
 
 def _build_section_summary(blocks: Sequence[LayoutBlock], max_chars: int = 220) -> str:
@@ -519,17 +628,21 @@ class DocLayoutAstParser:
                     _append_block("code", "\n".join(code_lines), page_no)
                     continue
 
-                # 2. Single-line display formula: $$...$$ or \[...\]
-                single_math = _SINGLE_LINE_FORMULA_RE.match(stripped)
-                if single_math:
+                # 2. Single-line display formula: $$...$$ or \[...\] (strictly whole-line, not inline prose)
+                single_math = _match_single_line_display_formula(stripped)
+                if single_math is not None:
                     _flush_para()
-                    latex_expr = (single_math.group(1) or single_math.group(2) or "").strip()
-                    _append_block("formula", stripped, page_no, latex=latex_expr)
+                    _append_block("formula", stripped, page_no, latex=single_math)
                     i += 1
                     continue
 
                 # 3. Multi-line display formula: $$ ... $$, \[ ... \], or \begin{equation}...\end{equation}
-                if stripped == "$$" or stripped.startswith("$$"):
+                # Only treat as a multi-line opener when there is NO inline closing delimiter on the same line
+                # and a matching closing delimiter exists later on the page (prevents swallowing following headings).
+                if (
+                    (stripped == "$$" or (stripped.startswith("$$") and "$$" not in stripped[2:]))
+                    and _has_closing_marker(lines, i + 1, "$$")
+                ):
                     _flush_para()
                     formula_lines = [stripped]
                     i += 1
@@ -544,7 +657,10 @@ class DocLayoutAstParser:
                     _append_block("formula", raw_f, page_no, latex=inner)
                     continue
 
-                if stripped == r"\[" or stripped.startswith(r"\["):
+                if (
+                    (stripped == r"\[" or (stripped.startswith(r"\[") and r"\]" not in stripped[2:]))
+                    and _has_closing_marker(lines, i + 1, r"\]")
+                ):
                     _flush_para()
                     formula_lines = [stripped]
                     i += 1
@@ -801,12 +917,30 @@ class DocLayoutAstParser:
 
             block_type: BlockType
             latex: str | None = None
+            table_rows: tuple[tuple[str, ...], ...] | None = None
             caption_target: Literal["figure", "table"] | None = None
             if raw_type in {"equation", "interline_equation", "formula"}:
                 block_type = "formula"
-                latex = text.strip().removeprefix("$$").removesuffix("$$").strip()
+                clean_f = text.strip()
+                if clean_f.startswith("$$") and clean_f.endswith("$$"):
+                    latex = clean_f[2:-2].strip()
+                elif clean_f.startswith(r"\[") and clean_f.endswith(r"\]"):
+                    latex = clean_f[2:-2].strip()
+                else:
+                    latex = clean_f
             elif raw_type == "table":
                 block_type = "table"
+                raw_rows = item.get("table_rows")
+                if isinstance(raw_rows, (list, tuple)) and raw_rows:
+                    table_rows = tuple(tuple(str(c) for c in r) for r in raw_rows)
+                else:
+                    tlines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+                    if len(tlines) >= 2 and "|" in tlines[0] and _TABLE_SEP_RE.match(tlines[1]):
+                        parsed_rows = [_parse_pipe_row(tlines[0])]
+                        for rline in tlines[2:]:
+                            if "|" in rline:
+                                parsed_rows.append(_parse_pipe_row(rline))
+                        table_rows = tuple(parsed_rows)
             elif raw_type in {"caption", "image_caption", "table_caption"}:
                 block_type = "caption"
                 caption_target = "table" if "table" in raw_type else "figure"
@@ -836,6 +970,7 @@ class DocLayoutAstParser:
                 section_id=sec.section_id,
                 bbox=bbox,
                 latex=latex,
+                table_rows=table_rows,
                 caption_target=caption_target,
             )
             sec.blocks.append(blk)

@@ -184,7 +184,7 @@
       "standard_items": ["MOE-JBIO-2022-01"],
       "misconception_codes": [
         "hb_concept_wording_causal_gap",
-        "hb_resp_co2_o2_ratio",
+        "hb_membrane_fluid_vs_select",
         "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {
@@ -344,7 +344,7 @@
       "legacy_v1_kc_ids": [],
       "standard_items": ["MOE-JBIO-2022-01"],
       "misconception_codes": [
-        "hb_mitosis_meiosis_count",
+        "hb_cell_cycle_order_and_g0",
         "formula_misapplied",
         "hb_concept_wording_causal_gap"
       ],

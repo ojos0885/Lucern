@@ -146,6 +146,7 @@ class _IndexedTocEntry:
     section: DocumentSection | None
     subtree_section_ids: tuple[str, ...]
     title_tokens: Counter[str]
+    own_title_tokens: Counter[str]
     summary_tokens: Counter[str]
     combined_tokens: Counter[str]
     token_len: int
@@ -181,6 +182,16 @@ def _norm_scope(value: str | None) -> str | None:
         return None
     cleaned = str(value).strip().lower()
     return cleaned or None
+
+
+def _is_blank_scope(value: str | None) -> bool:
+    return value is not None and not str(value).strip()
+
+
+def _make_doc_key(subject_id: str | None, material_id: str) -> str:
+    if subject_id is None:
+        return f"u::{material_id}"
+    return f"s:{subject_id}::{material_id}"
 
 
 def _bm25_score(
@@ -233,7 +244,7 @@ class TocTreeRetriever:
         if not resolved_material:
             resolved_material = f"doc-{len(self._docs) + 1}"
 
-        doc_key = f"{resolved_subject or '_unscoped'}::{resolved_material}"
+        doc_key = _make_doc_key(resolved_subject, resolved_material)
         section_map = {sec.section_id: sec for sec in doc.sections}
 
         indexed = _IndexedDocument(
@@ -262,27 +273,40 @@ class TocTreeRetriever:
             indexed.blocks_by_section.setdefault(blk.section_id, []).append(iblk)
             indexed.all_blocks.append(iblk)
 
-        # Index TOC tree nodes (including subtree summaries for accurate Stage-1 chapter routing)
+        def _collect_descendants(root_node: TocNode) -> list[TocNode]:
+            out: list[TocNode] = []
+            stack = list(reversed(root_node.children))
+            while stack:
+                cur = stack.pop()
+                out.append(cur)
+                stack.extend(reversed(cur.children))
+            return out
+
+        # Index TOC tree nodes (including all descendant titles/summaries for accurate Stage-1 chapter routing)
+        indexed_section_ids: set[str] = set()
         for node in doc.iter_toc_nodes():
+            indexed_section_ids.add(node.section_id)
             subtree_ids = tuple(doc.get_subtree_section_ids(node.node_id))
             sec = section_map.get(node.section_id)
             title_phrase = " ".join(node.heading_path) if node.heading_path else node.title
-            # Aggregate compact summary across node + immediate descendant titles/summaries
             summary_parts: list[str] = []
             if sec and sec.summary:
                 summary_parts.append(sec.summary)
-            for child in node.children:
-                summary_parts.append(child.title)
-                csec = section_map.get(child.section_id)
-                if csec and csec.summary:
-                    summary_parts.append(csec.summary[:120])
+            for desc in _collect_descendants(node):
+                summary_parts.append(desc.title)
+                dsec = section_map.get(desc.section_id)
+                if dsec and dsec.summary:
+                    summary_parts.append(dsec.summary[:120])
             summary_text = " ".join(summary_parts)
 
             title_toks = Counter(tokenize_lexical(title_phrase))
+            own_title_toks = Counter(tokenize_lexical(node.title))
             summary_toks = Counter(tokenize_lexical(summary_text))
             combined = Counter(title_toks)
-            # Weight title/heading tokens higher than summary tokens for crisp TOC routing
+            # Weight own-title tokens highest, then ancestor path tokens, then summary tokens
             for tok, cnt in title_toks.items():
+                combined[tok] += cnt * 2
+            for tok, cnt in own_title_toks.items():
                 combined[tok] += cnt * 2
             combined.update(summary_toks)
 
@@ -295,6 +319,45 @@ class TocTreeRetriever:
                     section=sec,
                     subtree_section_ids=subtree_ids or (node.section_id,),
                     title_tokens=title_toks,
+                    own_title_tokens=own_title_toks,
+                    summary_tokens=summary_toks,
+                    combined_tokens=combined,
+                    token_len=max(1, sum(combined.values())),
+                    searchable_title_lower=title_phrase.lower(),
+                )
+            )
+
+        # Include front-matter / unheaded sections (e.g. sec-0) as synthetic TOC entries so they are routable
+        for sec in doc.sections:
+            if sec.section_id in indexed_section_ids:
+                continue
+            if not indexed.blocks_by_section.get(sec.section_id):
+                continue
+            synth_node = TocNode(
+                node_id=f"toc-{sec.section_id}",
+                title=sec.title or doc.title,
+                level=sec.level,
+                page_start=sec.page_start,
+                page_end=sec.page_end,
+                heading_path=sec.heading_path,
+                section_id=sec.section_id,
+                block_ids=[b.block_id for b in sec.blocks],
+            )
+            title_phrase = sec.title or doc.title
+            title_toks = Counter(tokenize_lexical(title_phrase))
+            summary_toks = Counter(tokenize_lexical(sec.summary))
+            combined = Counter(title_toks)
+            combined.update(summary_toks)
+            indexed.toc_entries.append(
+                _IndexedTocEntry(
+                    doc_key=doc_key,
+                    subject_id=resolved_subject,
+                    material_id=resolved_material,
+                    node=synth_node,
+                    section=sec,
+                    subtree_section_ids=(sec.section_id,),
+                    title_tokens=title_toks,
+                    own_title_tokens=title_toks,
                     summary_tokens=summary_toks,
                     combined_tokens=combined,
                     token_len=max(1, sum(combined.values())),
@@ -323,6 +386,9 @@ class TocTreeRetriever:
         material_ids: Sequence[str] | None,
         strict_isolation: bool,
     ) -> list[_IndexedDocument]:
+        # Fail-closed: an explicit blank subject_scope ("" / "   ") must NEVER silently become unscoped!
+        if _is_blank_scope(subject_scope):
+            return []
         norm_subject = _norm_scope(subject_scope)
         allowed_materials: set[str] | None = None
         if material_ids is not None:
@@ -352,6 +418,8 @@ class TocTreeRetriever:
         toc_hits: Sequence[TocRouteHit],
         passage_hits: Sequence[PassageHit],
     ) -> None:
+        if _is_blank_scope(subject_scope) and (toc_hits or passage_hits):
+            raise SubjectIsolationViolationError("Blank subject_scope must never return documents")
         norm_subject = _norm_scope(subject_scope)
         allowed_materials = (
             {str(m).strip() for m in material_ids if str(m).strip()}
@@ -386,11 +454,12 @@ class TocTreeRetriever:
     ) -> TocRetrievalResult:
         """Execute two-stage TOC-tree retrieval within the hard subject/material boundary."""
         clean_query = str(query or "").strip()
-        norm_subject = _norm_scope(subject_scope)
+        blank_scope = _is_blank_scope(subject_scope)
+        norm_subject = "" if blank_scope else _norm_scope(subject_scope)
         norm_materials = tuple(str(m).strip() for m in (material_ids or ()) if str(m).strip())
 
         scoped_docs = self._select_scoped_docs(
-            subject_scope=norm_subject,
+            subject_scope=subject_scope,
             material_ids=material_ids,
             strict_isolation=strict_isolation,
         )
@@ -442,11 +511,13 @@ class TocTreeRetriever:
             )
             if base <= 0.0:
                 continue
-            # Boost direct title/heading match and deeper specific subsections slightly
-            title_hits = sum(1 for tok in dict.fromkeys(q_tokens) if tok in entry.title_tokens)
-            title_boost = 1.0 + 0.35 * title_hits
+            # Boost direct matches in the node's own title highest, then full heading breadcrumb
+            own_hits = sum(1 for tok in dict.fromkeys(q_tokens) if tok in entry.own_title_tokens)
+            path_hits = sum(1 for tok in dict.fromkeys(q_tokens) if tok in entry.title_tokens)
+            title_boost = 1.0 + 0.40 * own_hits + 0.20 * path_hits
             phrase_boost = 1.45 if (len(q_lower) >= 2 and q_lower in entry.searchable_title_lower) else 1.0
-            depth_tie = 1.0 + 0.04 * min(entry.node.level, 4)
+            # Only reward deeper subsections when the subsection's OWN title matches the query
+            depth_tie = 1.0 + (0.04 * min(entry.node.level, 4) if own_hits > 0 else 0.0)
             final_toc_score = base * title_boost * phrase_boost * depth_tie
             if final_toc_score >= min_score:
                 scored_toc.append((final_toc_score, entry))
@@ -461,6 +532,17 @@ class TocTreeRetriever:
         for score, entry in scored_toc:
             if len(selected_toc_hits) >= max(1, top_k_sections):
                 break
+            entry_keys = {(entry.doc_key, sid) for sid in entry.subtree_section_ids}
+            # Skip descendant already covered by a higher-ranked parent, or broader parent
+            # whose specific child was already selected (keeps pruning sharp).
+            if entry_keys.issubset(candidate_section_keys):
+                continue
+            if any(
+                (prev_doc_key := _make_doc_key(prev.subject_id, prev.material_id)) == entry.doc_key
+                and prev.section_id in entry.subtree_section_ids
+                for prev in selected_toc_hits
+            ):
+                continue
             hit = TocRouteHit(
                 node_id=entry.node.node_id,
                 section_id=entry.node.section_id,
@@ -474,8 +556,7 @@ class TocTreeRetriever:
                 subtree_section_ids=entry.subtree_section_ids,
             )
             selected_toc_hits.append(hit)
-            for sid in entry.subtree_section_ids:
-                candidate_section_keys.add((entry.doc_key, sid))
+            candidate_section_keys.update(entry_keys)
 
         # Collect candidate blocks strictly from Stage-1 routed chapter subtrees
         candidate_blocks: list[_IndexedBlock] = []
@@ -496,40 +577,75 @@ class TocTreeRetriever:
         content_candidates = [b for b in candidate_blocks if b.block.block_type != "heading"]
         pool = content_candidates if content_candidates else candidate_blocks
 
-        blk_df: Counter[str] = Counter()
-        for iblk in pool:
-            for tok in iblk.tokens:
-                blk_df[tok] += 1
-        avg_blk_len = sum(b.token_len for b in pool) / len(pool) if pool else 1.0
+        # Rare-term recall guard: if Stage-1 subtrees have 0 occurrences of one or more query tokens
+        # that DO exist elsewhere strictly inside `scoped_docs`, include only those matching scoped
+        # blocks (still 100% inside subject_scope/material_ids) so deep-body terms aren't missed.
+        if not used_fallback and q_tokens and pool:
+            unique_q = list(dict.fromkeys(q_tokens))
+            routed_vocab: set[str] = set()
+            for iblk in pool:
+                routed_vocab.update(iblk.tokens.keys())
+            missing_tokens = [tok for tok in unique_q if tok not in routed_vocab]
+            if missing_tokens:
+                seen_keys = {(b.doc_key, b.block.block_id) for b in pool}
+                rescue_blocks: list[_IndexedBlock] = []
+                for doc in scoped_docs:
+                    for iblk in doc.all_blocks:
+                        if iblk.block.block_type == "heading":
+                            continue
+                        if (iblk.doc_key, iblk.block.block_id) in seen_keys:
+                            continue
+                        if any(tok in iblk.tokens for tok in missing_tokens):
+                            rescue_blocks.append(iblk)
+                if rescue_blocks:
+                    used_fallback = True
+                    pool = [*pool, *rescue_blocks]
+                    candidate_blocks = [*candidate_blocks, *rescue_blocks]
 
         # Map routed TOC boost by (doc_key, section_id)
         section_route_boost: dict[tuple[str, str], float] = {}
         for thit in selected_toc_hits:
-            dkey = f"{thit.subject_id or '_unscoped'}::{thit.material_id}"
+            dkey = _make_doc_key(thit.subject_id, thit.material_id)
             for sid in thit.subtree_section_ids:
                 prev = section_route_boost.get((dkey, sid), 0.0)
                 section_route_boost[(dkey, sid)] = max(prev, thit.score)
 
-        scored_passages: list[tuple[float, _IndexedBlock]] = []
-        for iblk in pool:
-            bm25 = _bm25_score(
-                q_tokens,
-                iblk.tokens,
-                iblk.token_len,
-                avg_blk_len,
-                blk_df,
-                len(pool),
-            )
-            heading_overlap = sum(1 for tok in dict.fromkeys(q_tokens) if tok in iblk.heading_tokens)
-            if bm25 <= 0.0 and heading_overlap == 0:
-                continue
-            phrase_bonus = 1.35 if (len(q_lower) >= 2 and q_lower in iblk.searchable_lower) else 1.0
-            type_bonus = 1.12 if iblk.block.block_type in {"formula", "table", "caption"} else 1.0
-            route_prior = 1.0 + min(0.5, section_route_boost.get((iblk.doc_key, iblk.block.section_id), 0.0) * 0.08)
-            heading_bonus = 0.25 * heading_overlap
-            final_score = (bm25 + heading_bonus) * phrase_bonus * type_bonus * route_prior
-            if final_score >= min_score:
-                scored_passages.append((final_score, iblk))
+        def _rank_pool(active_pool: list[_IndexedBlock]) -> list[tuple[float, _IndexedBlock]]:
+            local_df: Counter[str] = Counter()
+            for iblk in active_pool:
+                for tok in iblk.tokens:
+                    local_df[tok] += 1
+            local_avg = sum(b.token_len for b in active_pool) / len(active_pool) if active_pool else 1.0
+            scored: list[tuple[float, _IndexedBlock]] = []
+            for iblk in active_pool:
+                bm25 = _bm25_score(
+                    q_tokens,
+                    iblk.tokens,
+                    iblk.token_len,
+                    local_avg,
+                    local_df,
+                    len(active_pool),
+                )
+                heading_overlap = sum(1 for tok in dict.fromkeys(q_tokens) if tok in iblk.heading_tokens)
+                if bm25 <= 0.0 and heading_overlap == 0:
+                    continue
+                phrase_bonus = 1.35 if (len(q_lower) >= 2 and q_lower in iblk.searchable_lower) else 1.0
+                type_bonus = 1.12 if iblk.block.block_type in {"formula", "table", "caption"} else 1.0
+                route_prior = 1.0 + min(0.5, section_route_boost.get((iblk.doc_key, iblk.block.section_id), 0.0) * 0.08)
+                heading_bonus = 0.25 * heading_overlap
+                final_score = (bm25 + heading_bonus) * phrase_bonus * type_bonus * route_prior
+                if final_score >= min_score:
+                    scored.append((final_score, iblk))
+            return scored
+
+        scored_passages = _rank_pool(pool)
+        if not scored_passages and not used_fallback:
+            # Stage-1 routed sections yielded zero matching passages -> bounded scoped fallback
+            used_fallback = True
+            fallback_blocks = [b for doc in scoped_docs for b in doc.all_blocks]
+            fallback_content = [b for b in fallback_blocks if b.block.block_type != "heading"]
+            candidate_blocks = fallback_blocks
+            scored_passages = _rank_pool(fallback_content if fallback_content else fallback_blocks)
 
         scored_passages.sort(
             key=lambda pair: (-pair[0], pair[1].block.page_no, pair[1].block.block_id)
@@ -554,7 +670,7 @@ class TocTreeRetriever:
 
         # Defensive hard-isolation invariant check before returning any context
         self._assert_isolation(
-            subject_scope=norm_subject,
+            subject_scope=subject_scope,
             material_ids=material_ids,
             strict_isolation=strict_isolation,
             toc_hits=toc_hits_tuple,

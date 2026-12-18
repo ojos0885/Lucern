@@ -151,8 +151,8 @@ async def import_scholar_paper(
     try:
         pre_ref = normalize_scholar_input(
             body.url,
-            resolve_dns=importer._resolve_dns,
-            fail_closed_dns=importer._resolve_dns,
+            resolve_dns=importer.resolve_dns,
+            fail_closed_dns=importer.resolve_dns,
         )
     except ScholarSSRFBlockedError as exc:
         raise HTTPException(
@@ -222,6 +222,19 @@ async def import_scholar_paper(
                     ),
                 )
                 return
+            except Exception as exc:
+                yield _sse_line(
+                    "error",
+                    _stage_event(
+                        "failed",
+                        "failed",
+                        100,
+                        f"Unexpected import error: {exc}",
+                        import_id=import_id,
+                        error_code="internal_import_error",
+                    ),
+                )
+                return
 
             yield _sse_line(
                 "stage",
@@ -270,6 +283,11 @@ async def import_scholar_paper(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error_code": exc.code, "stage": "ssrf_blocked", "message": str(exc)},
+        ) from exc
+    except ScholarUnsupportedUrlError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"error_code": exc.code, "stage": "validation_failed", "message": str(exc)},
         ) from exc
     except ScholarImportError as exc:
         raise HTTPException(

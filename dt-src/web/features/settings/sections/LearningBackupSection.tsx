@@ -121,9 +121,17 @@ async function post<T>(path: string, body?: object): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body ?? {}),
   })
-  const value = await response.json()
-  if (!response.ok) throw new Error(value.detail || `Request failed (${response.status})`)
-  return value as T
+  let value: Record<string, unknown> | null = null
+  try {
+    value = (await response.json()) as Record<string, unknown>
+  } catch {
+    value = null
+  }
+  if (!response.ok) {
+    const detail = typeof value?.detail === 'string' && value.detail ? value.detail : ''
+    throw new Error(detail || `Request failed (${response.status})`)
+  }
+  return (value ?? {}) as T
 }
 
 function megabytes(bytes: number): string {
@@ -242,7 +250,14 @@ export default function LearningBackupSection({
     }
   }, [])
 
-  async function run(next: Exclude<Phase, 'idle'>, work: () => Promise<void>) {
+  async function run(
+    next: Exclude<Phase, 'idle'>,
+    work: () => Promise<void>,
+    options?: { keepConfirmOpen?: boolean }
+  ) {
+    if (!options?.keepConfirmOpen) {
+      setPendingRestore(null)
+    }
     setPhase(next)
     setError('')
     try {
@@ -260,7 +275,10 @@ export default function LearningBackupSection({
     }
   }
 
-  const maxSlots = timeMachineMeta?.max_snapshots ?? MAX_TIME_MACHINE_SLOTS
+  const maxSlots = Math.max(
+    1,
+    Number(timeMachineMeta?.max_snapshots ?? MAX_TIME_MACHINE_SLOTS) || MAX_TIME_MACHINE_SLOTS
+  )
   const rollingSnapshots = useMemo(() => {
     if (timeMachineMeta?.snapshots?.length || backups.length) {
       return normalizeTimeMachineSnapshots(timeMachineMeta, backups, maxSlots)
@@ -309,16 +327,21 @@ export default function LearningBackupSection({
   async function handleConfirmTimeMachineRestore() {
     if (!pendingRestore) return
     const target = pendingRestore
-    setPendingRestore(null)
-    await run('restoring', async () => {
-      if (onConfirmSnapshotRestore) {
-        const result = await onConfirmSnapshotRestore(target)
-        if (result) setRestored(result)
-        return
-      }
-      const value = await post<RestoreResult>('/restore', { file: target.filename })
-      setRestored(value)
-    })
+    await run(
+      'restoring',
+      async () => {
+        if (onConfirmSnapshotRestore) {
+          const result = await onConfirmSnapshotRestore(target)
+          if (result) setRestored(result)
+          setPendingRestore(null)
+          return
+        }
+        const value = await post<RestoreResult>('/restore', { file: target.filename })
+        setRestored(value)
+        setPendingRestore(null)
+      },
+      { keepConfirmOpen: true }
+    )
   }
 
   return (
@@ -428,14 +451,14 @@ export default function LearningBackupSection({
               const recordSummary =
                 typeof snap.total_records === 'number'
                   ? tr(
-                      'learningBackup.timeMachine.recordSummary',
-                      '{{count}} records protected',
+                      'learningBackup.timeMachine.rowRecords',
+                      '{{count}} records',
                       '{{count}} 条记录',
                       { count: snap.total_records }
                     )
                   : typeof snap.entries === 'number' && snap.entries > 0
                     ? tr(
-                        'learningBackup.timeMachine.entriesSummary',
+                        'learningBackup.timeMachine.rowEntries',
                         '{{count}} entries',
                         '{{count}} 项条目',
                         { count: snap.entries }

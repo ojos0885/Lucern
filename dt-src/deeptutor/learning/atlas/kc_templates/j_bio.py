@@ -20,12 +20,13 @@ def _q(
     choices: Sequence[str | _Pair],
     why: _Pair,
     codes: tuple[str, str, str],
-    steps: tuple[str, ...] = (),
+    steps: tuple[str, ...] | str = (),
     *,
     answer: int = 0,
 ) -> KcTemplateSpec:
     pairs = [(x, x) if isinstance(x, str) else x for x in choices]
     zh, en = pairs.pop(answer)
+    normalized_steps = (steps,) if isinstance(steps, str) else tuple(steps)
     return kc_spec(
         stem_zh=stem[0],
         stem_en=stem[1],
@@ -36,7 +37,7 @@ def _q(
         explanation_zh=why[0],
         explanation_en=why[1],
         misc_codes=codes,
-        steps_zh=steps,
+        steps_zh=normalized_steps,
     )
 
 
@@ -312,7 +313,7 @@ def _jb_u02_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Respiration runs continuously day and night in all living cells (chiefly mitochondria), oxidizing organic matter to release usable energy.",
         ),
         ("hb_resp_co2_o2_ratio", "hb_net_vs_gross_photo", "hb_concept_wording_causal_gap"),
-        ("辨析光合（需光、叶绿体、储能）与呼吸（全天候、线粒体、释能）。"),
+        ("辨析光合（需光、叶绿体、储能）与呼吸（全天候、线粒体、释能）。",),
     )
 
 
@@ -339,7 +340,7 @@ def _jb_u03_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"{item[1]} begins chemical digestion in the {item[3]} and is completely broken down into {item[5]} in the small intestine.",
         ),
         ("hb_concept_wording_causal_gap", "hb_water_salt_func_mix", "domain_boundary_omitted"),
-        ("淀粉：口腔→葡萄糖；蛋白质：胃→氨基酸；脂肪：小肠→甘油+脂肪酸。"),
+        ("淀粉：口腔→葡萄糖；蛋白质：胃→氨基酸；脂肪：小肠→甘油+脂肪酸。",),
     )
 
 
@@ -379,7 +380,7 @@ def _jb_u03_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "The left ventricle pumps blood into the aorta across the entire systemic circulation, so its muscular wall is thickest.",
         ),
         ("converse_confusion", "hb_concept_wording_causal_gap", "hb_exp_conclusion_overreach"),
-        ("结构与功能相适应：输送距离越远，心室肌壁越厚。"),
+        ("结构与功能相适应：输送距离越远，心室肌壁越厚。",),
     )
 
 
@@ -419,7 +420,7 @@ def _jb_u03_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Impulses travel strictly from receptor → afferent nerve → nerve center → efferent nerve → effector.",
         ),
         ("converse_confusion", "hb_concept_wording_causal_gap", "hb_exp_conclusion_overreach"),
-        ("抓住起止两端：感受器接刺激，效应器做反应。"),
+        ("抓住起止两端：感受器接刺激，效应器做反应。",),
     )
 
 
@@ -440,7 +441,7 @@ def _jb_u04_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Chromosomes reside in the nucleus and are composed of DNA and proteins; genes are functional segments along DNA.",
         ),
         ("hb_concept_wording_causal_gap", "domain_boundary_omitted", "hb_exp_conclusion_overreach"),
-        ("染色体由 DNA 与蛋白质构成，基因是 DNA 上的片段。"),
+        ("染色体由 DNA 与蛋白质构成，基因是 DNA 上的片段。",),
     )
 
 
@@ -545,7 +546,7 @@ def _jb_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "Persistent toxins biomagnify up the food chain, reaching their highest concentration in top consumers (the fox).",
             ),
             ("converse_confusion", "hb_concept_wording_causal_gap", "hb_s_curve_k_half_rate"),
-            ("能量沿食物链逐级递减，而难分解有毒物质沿食物链逐级富集递增。"),
+            ("能量沿食物链逐级递减，而难分解有毒物质沿食物链逐级富集递增。",),
         )
     return _q(
         (
@@ -563,7 +564,7 @@ def _jb_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "A food chain must start with a producer, point from prey to predator, and exclude abiotic factors (sunlight) and decomposers (bacteria).",
         ),
         ("converse_confusion", "hb_concept_wording_causal_gap", "hb_s_curve_k_half_rate"),
-        ("四检查：起点是生产者、无阳光、无分解者、箭头指向捕食者。"),
+        ("四检查：起点是生产者、无阳光、无分解者、箭头指向捕食者。",),
     )
 
 

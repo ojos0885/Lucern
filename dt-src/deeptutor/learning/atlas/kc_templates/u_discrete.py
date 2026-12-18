@@ -20,12 +20,13 @@ def _q(
     choices: Sequence[str | _Pair],
     why: _Pair,
     codes: tuple[str, str, str],
-    steps: tuple[str, ...] = (),
+    steps: tuple[str, ...] | str = (),
     *,
     answer: int = 0,
 ) -> KcTemplateSpec:
     pairs = [(x, x) if isinstance(x, str) else x for x in choices]
     zh, en = pairs.pop(answer)
+    normalized_steps = (steps,) if isinstance(steps, str) else tuple(steps)
     return kc_spec(
         stem_zh=stem[0],
         stem_en=stem[1],
@@ -36,7 +37,7 @@ def _q(
         explanation_zh=why[0],
         explanation_en=why[1],
         misc_codes=codes,
-        steps_zh=steps,
+        steps_zh=normalized_steps,
     )
 
 
@@ -106,17 +107,17 @@ def _ud_u01_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Which proposition is logically equivalent to the implication $p \\to q$?",
         ),
         [
-            "逆否命题 $\\neg q \\to \\neg p$",
-            "逆命题 $q \\to p$",
-            "否命题 $\\neg p \\to \\neg q$",
-            "合取式 $p \\land q$",
+            ("逆否命题 $\\neg q \\to \\neg p$", "Contrapositive $\\neg q \\to \\neg p$"),
+            ("逆命题 $q \\to p$", "Converse $q \\to p$"),
+            ("否命题 $\\neg p \\to \\neg q$", "Inverse $\\neg p \\to \\neg q$"),
+            ("合取式 $p \\land q$", "Conjunction $p \\land q$"),
         ],
         (
             "原命题与逆否命题恒等值：$\\neg q \\to \\neg p \\equiv q \\lor \\neg p \\equiv p \\to q$；逆命题与否命题互为逆否但不等价于原命题。",
             "An implication is logically equivalent to its contrapositive $\\neg q \\to \\neg p$, not its converse or inverse.",
         ),
         ("converse_confusion", "sign_inversion", "formula_misapplied"),
-        ("检验 $p=0, q=1$ 时原命题为真而逆命题 $q\\to p$ 为假。"),
+        ("检验 $p=0, q=1$ 时原命题为真而逆命题 $q\\to p$ 为假。",),
     )
 
 
@@ -181,7 +182,7 @@ def _ud_u01_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Negation flips $\\forall$ to $\\exists$ (and vice versa); $\\forall$ does not distribute over disjunction.",
         ),
         ("converse_confusion", "domain_boundary_omitted", "sign_inversion"),
-        ("“不是所有都满足”等价于“至少存在一个不满足”。"),
+        ("“不是所有都满足”等价于“至少存在一个不满足”。",),
     )
 
 
@@ -248,7 +249,7 @@ def _ud_u02_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 f"All ${n}$ diagonal entries are fixed to $1$, leaving $n^2 - n = {n * n - n}$ free binary entries: $2^{{{n * n - n}}} = {refl_rel}$.",
             ),
             ("formula_misapplied", "hm_empty_set_omitted", "coefficient_dropped"),
-            ("用 $n\\times n$ 关系矩阵计数：主对角线 $n$ 位固定为 $1$。"),
+            ("用 $n\\times n$ 关系矩阵计数：主对角线 $n$ 位固定为 $1$。",),
         )
     n = rng.choice([2, 3])
     total_rel = 2 ** (n * n)
@@ -268,7 +269,7 @@ def _ud_u02_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"$|A \\times A| = {n}^2 = {n * n}$, so there are $2^{{{n * n}}} = {total_rel}$ subsets (binary relations).",
         ),
         ("formula_misapplied", "hm_empty_set_omitted", "coefficient_dropped"),
-        (f"先求 $|A\\times A| = {n * n}$，再取幂集基数 $2^{{{n * n}}} = {total_rel}$。"),
+        (f"先求 $|A\\times A| = {n * n}$，再取幂集基数 $2^{{{n * n}}} = {total_rel}$。",),
     )
 
 
@@ -289,7 +290,7 @@ def _ud_u02_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "$R$ contains all $(x,x)$ (reflexive) and no opposing distinct pairs (antisymmetric), but $(1,2),(2,3)\\in R$ while $(1,3)\\notin R$ breaks transitivity.",
         ),
         ("converse_confusion", "domain_boundary_omitted", "hm_empty_set_omitted"),
-        ("逐项检查：自反看对角线、反对称看双向边、传递看长度 2 的路径是否闭合。"),
+        ("逐项检查：自反看对角线、反对称看双向边、传递看长度 2 的路径是否闭合。",),
     )
 
 
@@ -304,14 +305,14 @@ def _ud_u02_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"${m}$",
             f"${m - 1}$",
             f"${m + 1}$",
-            "无穷多个",
+            ("无穷多个", "Infinitely many"),
         ],
         (
             f"任意整数除以 ${m}$ 的余数只能取 $0, 1, \\dots, {m - 1}$ 共 ${m}$ 种，对应 ${m}$ 个互不相交的等价类构成 $\\mathbb{{Z}}$ 的一个划分。",
             f"Remainders modulo ${m}$ are $0, 1, \\dots, {m - 1}$, partitioning $\\mathbb{{Z}}$ into exactly ${m}$ equivalence classes.",
         ),
         ("domain_boundary_omitted", "converse_confusion", "hm_empty_set_omitted"),
-        ("等价关系的商集即对应所有可能余数构成的集合划分。"),
+        ("等价关系的商集即对应所有可能余数构成的集合划分。",),
     )
 
 
@@ -332,7 +333,7 @@ def _ud_u02_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Neither $2$ nor $3$ is divisible by another element of $A$ (both minimal), and since $2 \\nmid 3$, no single least element exists.",
         ),
         ("domain_boundary_omitted", "converse_confusion", "formula_misapplied"),
-        ("极小元可以有多个；最小元若存在则必唯一且必须与所有元素可比。"),
+        ("极小元可以有多个；最小元若存在则必唯一且必须与所有元素可比。",),
     )
 
 
@@ -355,7 +356,7 @@ def _ud_u02_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"Each of the ${a}$ inputs in $A$ independently picks any of ${b}$ outputs in $B$, giving $|B|^{{|A|}} = {b}^{{{a}}} = {total_fn}$.",
         ),
         ("converse_confusion", "formula_misapplied", "up_sampling_replace_mix"),
-        ("切记底数是陪域 $|B|$，指数是定义域 $|A|$：$|B|^{|A|}$。"),
+        ("切记底数是陪域 $|B|$，指数是定义域 $|A|$：$|B|^{|A|}$。",),
     )
 
 
@@ -379,7 +380,7 @@ def _ud_u03_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "By the Handshaking Lemma, the sum of all degrees must be even; $(3,3,2,2,2,2,1)$ sums to $15$ (odd), which is impossible.",
             ),
             ("coefficient_dropped", "formula_misapplied", "domain_boundary_omitted"),
-            ("计算每个序列的总度数，或数奇数度顶点的个数。"),
+            ("计算每个序列的总度数，或数奇数度顶点的个数。",),
         )
     return _q(
         (
@@ -397,7 +398,7 @@ def _ud_u03_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"Each edge contributes $2$ to the total degree sum: $\\sum \\deg(v) = 2|E| = {deg_sum}$.",
         ),
         ("coefficient_dropped", "formula_misapplied", "domain_boundary_omitted"),
-        (f"直接套用握手定理 $\\sum \\deg(v) = 2|E| = {deg_sum}$。"),
+        (f"直接套用握手定理 $\\sum \\deg(v) = 2|E| = {deg_sum}$。",),
     )
 
 
@@ -418,7 +419,7 @@ def _ud_u03_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "Euler's theorem states a connected graph has an Euler circuit iff every vertex has even degree (0 odd-degree vertices).",
         ),
         ("converse_confusion", "domain_boundary_omitted", "formula_misapplied"),
-        ("区分欧拉回路（0 个奇度顶点）与非闭合欧拉通路（2 个奇度顶点）。"),
+        ("区分欧拉回路（0 个奇度顶点）与非闭合欧拉通路（2 个奇度顶点）。",),
     )
 
 
@@ -442,7 +443,7 @@ def _ud_u03_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"From $V - E + F = 2$, we get $F = 2 - {v} + {e} = {faces}$ (counting the unbounded exterior face).",
         ),
         ("sign_inversion", "formula_misapplied", "domain_boundary_omitted"),
-        ("牢记欧拉公式符号：$V - E + F = 2$（不是 $V+E-F=2$）。"),
+        ("牢记欧拉公式符号：$V - E + F = 2$（不是 $V+E-F=2$）。",),
     )
 
 
@@ -467,7 +468,7 @@ def _ud_u03_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 f"Summing $E_i = V_i - 1$ across $k = {k}$ trees yields $|E| = V - k = {n} - {k} = {edges}$.",
             ),
             ("formula_misapplied", "domain_boundary_omitted", "coefficient_dropped"),
-            ("森林边数公式 $|E| = |V| - k$（单棵树是 $k=1$ 的特例）。"),
+            ("森林边数公式 $|E| = |V| - k$（单棵树是 $k=1$ 的特例）。",),
         )
     return _q(
         (
@@ -485,7 +486,7 @@ def _ud_u03_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"Every tree on $n$ vertices has exactly $n - 1 = {n - 1}$ edges.",
         ),
         ("formula_misapplied", "coefficient_dropped", "domain_boundary_omitted"),
-        (f"树边数公式 $|E| = |V| - 1 = {n - 1}$。"),
+        (f"树边数公式 $|E| = |V| - 1 = {n - 1}$。",),
     )
 
 
@@ -539,7 +540,7 @@ def _ud_u04_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"Order does not matter, so use combinations: $\\binom{{{n}}}{{{r}}} = {comb}$ (not permutation $P({n},{r}) = {perm}$).",
         ),
         ("up_sampling_replace_mix", "up_indep_vs_mut_excl", "formula_misapplied"),
-        ("先判断选取结果是否与顺序有关：无顺序用组合 $C(n,r)$。"),
+        ("先判断选取结果是否与顺序有关：无顺序用组合 $C(n,r)$。",),
     )
 
 
@@ -563,7 +564,7 @@ def _ud_u04_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"By stars-and-bars, non-negative integer solutions number $\\binom{{n+k-1}}{{k-1}} = \\binom{{{n + k - 1}}}{{{k - 1}}} = {ans}$.",
         ),
         ("up_sampling_replace_mix", "domain_boundary_omitted", "formula_misapplied"),
-        ("区分非负整数解 $\\binom{n+k-1}{k-1}$ 与正整数解 $\\binom{n-1}{k-1}$。"),
+        ("区分非负整数解 $\\binom{n+k-1}{k-1}$ 与正整数解 $\\binom{n-1}{k-1}$。",),
     )
 
 
@@ -613,7 +614,7 @@ def _ud_u04_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"Worst case draws ${m - 1}$ of each of the ${k}$ colors ($={k * (m - 1)}$); one additional sock guarantees ${m}$ of one color, so ${ans}$.",
         ),
         ("domain_boundary_omitted", "formula_misapplied", "sign_inversion"),
-        ("按广义鸽巢原理构造最坏情形：$k(m-1) + 1$。"),
+        ("按广义鸽巢原理构造最坏情形：$k(m-1) + 1$。",),
     )
 
 
@@ -621,17 +622,28 @@ def _ud_u04_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     # a_n = (r1 + r2) a_{n-1} - (r1 * r2) a_{n-2} with distinct integer roots r1, r2
     r1, r2 = rng.choice([(1, 2), (1, 3), (2, 3)])
     c1 = r1 + r2
-    c2 = -(r1 * r2)
     return _q(
         (
             f"二阶常系数线性齐次递推方程 $a_n = {c1} a_{{n-1}} - {r1 * r2} a_{{n-2}}$ 的特征方程与一般通解形式为：",
             f"What are the characteristic roots and general solution of the linear recurrence $a_n = {c1} a_{{n-1}} - {r1 * r2} a_{{n-2}}$?",
         ),
         [
-            f"$r_1 = {r1},\\; r_2 = {r2}$；$a_n = C_1\\cdot {r1}^n + C_2\\cdot {r2}^n$",
-            f"$r_1 = {-r1},\\; r_2 = {-r2}$；$a_n = C_1({-r1})^n + C_2({-r2})^n$",
-            f"$r_1 = {r1},\\; r_2 = {r2}$；$a_n = (C_1 + C_2 n){r2}^n$",
-            f"$r_1 = {c1},\\; r_2 = {r1 * r2}$；$a_n = C_1\\cdot {c1}^n + C_2\\cdot {r1 * r2}^n$",
+            (
+                f"$r_1 = {r1},\\; r_2 = {r2}$；$a_n = C_1\\cdot {r1}^n + C_2\\cdot {r2}^n$",
+                f"$r_1 = {r1},\\; r_2 = {r2}$; $a_n = C_1\\cdot {r1}^n + C_2\\cdot {r2}^n$",
+            ),
+            (
+                f"$r_1 = {-r1},\\; r_2 = {-r2}$；$a_n = C_1({-r1})^n + C_2({-r2})^n$",
+                f"$r_1 = {-r1},\\; r_2 = {-r2}$; $a_n = C_1({-r1})^n + C_2({-r2})^n$",
+            ),
+            (
+                f"$r_1 = {r1},\\; r_2 = {r2}$；$a_n = (C_1 + C_2 n){r2}^n$",
+                f"$r_1 = {r1},\\; r_2 = {r2}$; $a_n = (C_1 + C_2 n){r2}^n$",
+            ),
+            (
+                f"$r_1 = {c1},\\; r_2 = {r1 * r2}$；$a_n = C_1\\cdot {c1}^n + C_2\\cdot {r1 * r2}^n$",
+                f"$r_1 = {c1},\\; r_2 = {r1 * r2}$; $a_n = C_1\\cdot {c1}^n + C_2\\cdot {r1 * r2}^n$",
+            ),
         ],
         (
             f"移项得 $a_n - {c1} a_{{n-1}} + {r1 * r2} a_{{n-2}} = 0$，特征方程 $r^2 - {c1}r + {r1 * r2} = (r-{r1})(r-{r2}) = 0$，两相异实根对应 $a_n = C_1\\cdot {r1}^n + C_2\\cdot {r2}^n$。",

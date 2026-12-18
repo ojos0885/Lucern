@@ -28,6 +28,7 @@ import uuid
 
 DEFAULT_MAX_SNAPSHOTS = 7
 DEFAULT_MAX_EMERGENCY_SNAPSHOTS = 5
+DEFAULT_LOCK_TIMEOUT_SECONDS = 5.0
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _SQLITE_MAGIC = b"SQLite format 3\x00"
 
@@ -219,22 +220,52 @@ def _inspect_sqlite_db(db_path: Path, *, read_only: bool = True) -> tuple[bool, 
     return len(problems) == 0, problems, counts
 
 
-def _sqlite_online_backup(src_path: Path, dst_path: Path, *, pages: int = 256, sleep: float = 0.005) -> None:
-    """Perform a non-blocking hot copy using ``sqlite3.Connection.backup()`` and seal WAL."""
+def _sqlite_online_backup(
+    src_path: Path,
+    dst_path: Path,
+    *,
+    pages: int = 256,
+    sleep: float = 0.005,
+    timeout: float = DEFAULT_LOCK_TIMEOUT_SECONDS,
+    seal_delete_journal: bool = True,
+) -> None:
+    """Perform a non-blocking hot copy using ``sqlite3.Connection.backup()`` with a bounded lock deadline."""
     dst_path.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(str(src_path), timeout=10.0)) as src_conn:
-        with closing(sqlite3.connect(str(dst_path), timeout=10.0)) as dst_conn:
-            src_conn.backup(dst_conn, pages=pages, sleep=sleep)
-            dst_conn.commit()
-            try:
-                dst_conn.execute("PRAGMA journal_mode=DELETE")
-            except sqlite3.Error:
-                pass
-    # Clean any transient sidecar files on destination snapshot so snapshot is self-contained.
-    for suffix in ("-wal", "-shm"):
-        sidecar = Path(f"{dst_path}{suffix}")
-        if sidecar.exists():
-            sidecar.unlink(missing_ok=True)
+    bounded_timeout = max(0.05, float(timeout))
+    deadline = time.monotonic() + bounded_timeout
+
+    def _progress(_status: int, _remaining: int, _total: int) -> None:
+        if time.monotonic() > deadline:
+            raise TimeMachineError(
+                f"SQLite backup timed out after {bounded_timeout:.2f}s waiting for database lock"
+            )
+
+    try:
+        with closing(sqlite3.connect(str(src_path), timeout=bounded_timeout)) as src_conn:
+            with closing(sqlite3.connect(str(dst_path), timeout=bounded_timeout)) as dst_conn:
+                src_conn.backup(dst_conn, pages=pages, progress=_progress, sleep=sleep)
+                dst_conn.commit()
+                if seal_delete_journal:
+                    try:
+                        dst_conn.execute("PRAGMA journal_mode=DELETE")
+                    except sqlite3.Error:
+                        pass
+                else:
+                    try:
+                        dst_conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                    except sqlite3.Error:
+                        pass
+    except TimeMachineError:
+        raise
+    except sqlite3.Error as exc:
+        raise TimeMachineError(f"SQLite online backup failed: {exc}") from exc
+
+    if seal_delete_journal:
+        # Clean any transient sidecar files on destination snapshot so snapshot is self-contained.
+        for suffix in ("-wal", "-shm"):
+            sidecar = Path(f"{dst_path}{suffix}")
+            if sidecar.exists():
+                sidecar.unlink(missing_ok=True)
 
 
 class RollingTimeMachine:
@@ -247,28 +278,34 @@ class RollingTimeMachine:
         *,
         max_snapshots: int = DEFAULT_MAX_SNAPSHOTS,
         max_emergency_snapshots: int = DEFAULT_MAX_EMERGENCY_SNAPSHOTS,
+        lock_timeout: float = DEFAULT_LOCK_TIMEOUT_SECONDS,
     ) -> None:
         if max_snapshots < 1:
             raise ValueError("max_snapshots must be >= 1")
         if max_emergency_snapshots < 1:
             raise ValueError("max_emergency_snapshots must be >= 1")
+        if lock_timeout <= 0:
+            raise ValueError("lock_timeout must be > 0")
         self.db_path = Path(db_path).resolve()
         self.vault_dir = Path(vault_dir).resolve()
         self.emergency_dir = self.vault_dir / "emergency"
         self.max_snapshots = int(max_snapshots)
         self.max_emergency_snapshots = int(max_emergency_snapshots)
+        self.lock_timeout = float(lock_timeout)
         self._lock = threading.RLock()
         self._seq = 0
+        self._last_ns = 0
         self.vault_dir.mkdir(parents=True, exist_ok=True)
         self.emergency_dir.mkdir(parents=True, exist_ok=True)
 
     def _next_snapshot_id(self, prefix: str) -> tuple[str, float, int, str]:
-        now_ns = time.time_ns()
+        now_ns = max(time.time_ns(), self._last_ns + 1)
+        self._last_ns = now_ns
         now_s = now_ns / 1_000_000_000.0
         self._seq += 1
         dt = datetime.fromtimestamp(now_s, tz=timezone.utc)
         stamp = dt.strftime("%Y%m%dT%H%M%SZ")
-        sid = f"{prefix}-{stamp}-{self._seq:04d}-{uuid.uuid4().hex[:6]}"
+        sid = f"{prefix}-{stamp}-{self._seq:06d}-{uuid.uuid4().hex[:6]}"
         return sid, now_s, now_ns, dt.isoformat()
 
     def _meta_path_for(self, snapshot_path: Path) -> Path:
@@ -322,6 +359,8 @@ class RollingTimeMachine:
             meta_path = self._meta_path_for(rec.path)
             rec.path.unlink(missing_ok=True)
             meta_path.unlink(missing_ok=True)
+            for suffix in ("-wal", "-shm"):
+                Path(f"{rec.path}{suffix}").unlink(missing_ok=True)
             pruned.append(rec.snapshot_id)
         return pruned
 
@@ -344,6 +383,7 @@ class RollingTimeMachine:
         trigger: str = "auto",
         note: str = "",
         protected_ids: set[str] | None = None,
+        lock_timeout: float | None = None,
     ) -> SnapshotRecord:
         """Create a verified hot snapshot via ``sqlite3.Connection.backup()`` and enforce 7-slot rolling retention."""
         with self._lock:
@@ -356,9 +396,10 @@ class RollingTimeMachine:
             sid, created_at, created_at_ns, created_iso = self._next_snapshot_id(prefix)
             final_path = target_dir / f"{sid}.sqlite3"
             tmp_path = target_dir / f".{sid}.{uuid.uuid4().hex[:6]}.tmp"
+            effective_timeout = self.lock_timeout if lock_timeout is None else float(lock_timeout)
 
             try:
-                _sqlite_online_backup(self.db_path, tmp_path)
+                _sqlite_online_backup(self.db_path, tmp_path, timeout=effective_timeout)
                 integrity_ok, problems, counts = _inspect_sqlite_db(tmp_path, read_only=True)
                 if not integrity_ok:
                     raise SnapshotIntegrityError(
@@ -418,6 +459,14 @@ class RollingTimeMachine:
             digest = _sha256_file(tmp_path)
             size_bytes = tmp_path.stat().st_size
             os.replace(tmp_path, final_path)
+            # Preserve any WAL/SHM sidecars forensically before rollback removes them.
+            for suffix in ("-wal", "-shm"):
+                src_sidecar = Path(f"{self.db_path}{suffix}")
+                if src_sidecar.is_file():
+                    try:
+                        shutil.copy2(src_sidecar, Path(f"{final_path}{suffix}"))
+                    except OSError:
+                        pass
         finally:
             if tmp_path.exists():
                 tmp_path.unlink(missing_ok=True)
@@ -492,9 +541,16 @@ class RollingTimeMachine:
                 total_records=sum(counts.values()),
             )
 
-    def restore_snapshot(self, snapshot_id: str, *, dry_run: bool = False) -> RestoreReport:
+    def restore_snapshot(
+        self,
+        snapshot_id: str,
+        *,
+        dry_run: bool = False,
+        lock_timeout: float | None = None,
+    ) -> RestoreReport:
         """Verify snapshot integrity, capture ``pre-restore`` emergency backup, then safely roll back."""
         with self._lock:
+            effective_timeout = self.lock_timeout if lock_timeout is None else float(lock_timeout)
             verification = self.verify_snapshot(snapshot_id)
             if not verification.ok:
                 raise SnapshotIntegrityError(
@@ -508,7 +564,7 @@ class RollingTimeMachine:
             if dry_run:
                 with tempfile.TemporaryDirectory(prefix="lucern-tm-drill-") as tmpdir:
                     drill_db = Path(tmpdir) / self.db_path.name
-                    _sqlite_online_backup(snap_path, drill_db)
+                    _sqlite_online_backup(snap_path, drill_db, timeout=effective_timeout)
                     ok, problems, counts = _inspect_sqlite_db(drill_db, read_only=True)
                     if not ok:
                         raise SnapshotIntegrityError(
@@ -535,6 +591,7 @@ class RollingTimeMachine:
                         trigger="pre-restore",
                         note=f"Automatic emergency backup before restoring {snapshot_id}",
                         protected_ids={snapshot_id},
+                        lock_timeout=effective_timeout,
                     )
                 else:
                     recovered_from_corrupt = True
@@ -542,29 +599,32 @@ class RollingTimeMachine:
                         note=f"Forensic backup of corrupted live DB before restoring {snapshot_id}"
                     )
 
-            # Step 2: Restore verified snapshot cleanly.
+            # Step 2: Restore verified snapshot cleanly with bounded lock timeout.
             if recovered_from_corrupt or not self.db_path.is_file():
                 tmp_restore = self.db_path.with_name(f".{self.db_path.name}.restore-{uuid.uuid4().hex[:6]}.tmp")
                 try:
-                    _sqlite_online_backup(snap_path, tmp_restore)
+                    _sqlite_online_backup(snap_path, tmp_restore, timeout=effective_timeout)
                     for suffix in ("-wal", "-shm"):
                         sidecar = Path(f"{self.db_path}{suffix}")
                         if sidecar.exists():
                             sidecar.unlink(missing_ok=True)
-                    os.replace(tmp_restore, self.db_path)
+                    try:
+                        os.replace(tmp_restore, self.db_path)
+                    except OSError as exc:
+                        raise TimeMachineError(
+                            f"Failed replacing corrupted database file {self.db_path}: {exc}"
+                        ) from exc
                 finally:
                     if tmp_restore.exists():
                         tmp_restore.unlink(missing_ok=True)
             else:
-                # Online hot restore via SQLite backup API directly into active DB.
-                with closing(sqlite3.connect(str(snap_path), timeout=10.0)) as src_conn:
-                    with closing(sqlite3.connect(str(self.db_path), timeout=10.0)) as dst_conn:
-                        src_conn.backup(dst_conn, pages=256, sleep=0.005)
-                        dst_conn.commit()
-                        try:
-                            dst_conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-                        except sqlite3.Error:
-                            pass
+                # Online hot restore via SQLite backup API directly into active DB with hard deadline.
+                _sqlite_online_backup(
+                    snap_path,
+                    self.db_path,
+                    timeout=effective_timeout,
+                    seal_delete_journal=False,
+                )
 
             # Step 3: Post-restore integrity verification.
             post_ok, post_problems, post_counts = _inspect_sqlite_db(self.db_path, read_only=True)
@@ -613,6 +673,7 @@ class RollingTimeMachine:
 
 
 __all__ = [
+    "DEFAULT_LOCK_TIMEOUT_SECONDS",
     "DEFAULT_MAX_EMERGENCY_SNAPSHOTS",
     "DEFAULT_MAX_SNAPSHOTS",
     "RestoreReport",

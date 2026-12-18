@@ -229,7 +229,7 @@
       "misconception_codes": [
         "sign_inversion",
         "formula_misapplied",
-        "hm_seq_n1_not_checked"
+        "up_indep_vs_mut_excl"
       ],
       "verifier_binding": {
         "plugin": "math_school",

@@ -15,8 +15,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import random
+import shutil
+import socket
 import sqlite3
+import time
 from typing import Any
+from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -29,16 +33,17 @@ from deeptutor.learning.atlas.curriculum_standards_radar import (
     run_edugraph_health_check,
     run_full_curriculum_audit,
 )
-from deeptutor.learning.atlas.html_templates import TEMPLATE_BUILDERS
+from deeptutor.learning.atlas.html_templates import TEMPLATE_BUILDERS, render_visualizer_template
 from deeptutor.learning.atlas.kc_templates import render_checkpoint_mcq
 from deeptutor.learning.atlas.kc_templates import j_bio as j_bio_templates
 from deeptutor.learning.atlas.kc_templates import u_discrete as u_discrete_templates
 from deeptutor.learning.atlas.kit_v2.param_schemas import validate_params_strict
-from deeptutor.learning.atlas.validator import validate_misconception_metadata
+from deeptutor.learning.atlas.validator import validate_misconception_metadata, validate_v2_atlas
 from deeptutor.learning.models import AtlasSubKcV2, CurriculumPlanV2
 from deeptutor.services.backup.rolling_time_machine import (
     RollingTimeMachine,
     SnapshotIntegrityError,
+    TimeMachineError,
 )
 from deeptutor.services.parsing.doc_layout_ast import (
     DocumentAst,
@@ -48,6 +53,8 @@ from deeptutor.services.parsing.doc_layout_ast import (
 )
 from deeptutor.services.rag.toc_tree_retriever import TocTreeRetriever
 from deeptutor.services.web_source.scholar_url_importer import (
+    MAX_RESPONSE_BYTES,
+    ScholarImportError,
     ScholarSSRFBlockedError,
     ScholarUnsupportedUrlError,
     ScholarUrlImporter,
@@ -165,14 +172,41 @@ def test_rolling_time_machine_pre_restore_emergency_snapshot_and_corrupt_recover
     with pytest.raises(SnapshotIntegrityError):
         tm.verify_snapshot("../learning")
 
-    # Disaster recovery: corrupt live DB completely with junk bytes, then restore snap_v5
+    # Disaster recovery: corrupt live DB completely with junk bytes (with WAL sidecar), then restore snap_v5
+    wal_sidecar = Path(f"{db_path}-wal")
+    wal_sidecar.write_bytes(b"FORENSIC_WAL_BYTES_12345")
     db_path.write_bytes(b"NOT_A_SQLITE_DATABASE_AT_ALL_000000")
     recovery = tm.restore_snapshot(snap_v5.snapshot_id)
     assert recovery.ok is True
     assert recovery.recovered_from_corrupt_live_db is True
     assert recovery.pre_restore_snapshot is not None
     assert recovery.pre_restore_snapshot.path.is_file()
+    assert Path(f"{recovery.pre_restore_snapshot.path}-wal").is_file()
     assert _read_note_count(db_path) == 5
+
+
+def test_rolling_time_machine_bounded_lock_timeout_no_deadlock(tmp_path: Path) -> None:
+    db_path = tmp_path / "locked.sqlite3"
+    vault_dir = tmp_path / "vault"
+    _seed_learning_db(db_path, 3)
+
+    tm = RollingTimeMachine(db_path, vault_dir, lock_timeout=0.35)
+    snap = tm.create_snapshot(trigger="manual", note="before-lock")
+
+    # Another connection holds an exclusive BEGIN IMMEDIATE write lock on the live DB
+    locker = sqlite3.connect(str(db_path))
+    try:
+        locker.execute("BEGIN IMMEDIATE")
+        locker.execute("INSERT INTO notes (body) VALUES ('held-lock')")
+        t0 = time.monotonic()
+        with pytest.raises(TimeMachineError, match="timed out"):
+            tm.restore_snapshot(snap.snapshot_id, lock_timeout=0.35)
+        elapsed = time.monotonic() - t0
+        # Must fail fast within bounded timeout instead of hanging indefinitely
+        assert elapsed < 3.0
+    finally:
+        locker.rollback()
+        locker.close()
 
 
 # ---------------------------------------------------------------------------
@@ -247,13 +281,44 @@ def test_doc_layout_ast_extracts_toc_tree_blocks_provenance_and_roundtrips() -> 
         [
             {"type": "text", "text_level": 1, "text": "Chapter 1 Logic", "page_idx": 0},
             {"type": "interline_equation", "text": "$$p \\to q \\equiv \\neg p \\lor q$$", "page_idx": 1},
+            {"type": "table", "text": "| A | B |\n| --- | --- |\n| $|x|$ | 1 |", "page_idx": 1},
             {"type": "image_caption", "text": "Figure 1: Truth table", "page_idx": 1},
         ],
         title="Discrete Notes",
     )
     assert blocks_ast.toc_tree[0].title == "Chapter 1 Logic"
-    assert [b.block_type for b in blocks_ast.blocks] == ["heading", "formula", "caption"]
+    assert [b.block_type for b in blocks_ast.blocks] == ["heading", "formula", "table", "caption"]
     assert blocks_ast.blocks[1].page_no == 2
+    assert blocks_ast.blocks[2].table_rows == (("A", "B"), ("$|x|$", "1"))
+
+
+def test_doc_layout_ast_adversarial_markdown_edge_cases() -> None:
+    page = (
+        "$$E = mc^2$$ is Einstein's equation.\n\n"
+        "# Chapter 2 Real Heading\n\n"
+        "9.8 m/s^2 is gravitational acceleration.\n\n"
+        "Figure 1 shows that light intensity boosts yield.\n\n"
+        "$$a = 1$$ and $$b = 2$$\n\n"
+        "| Expr | Meaning |\n"
+        "| --- | --- |\n"
+        "| $|x|$ | absolute value |\n"
+    )
+    ast = parse_pages_to_ast([(1, page)], title="Edge Cases")
+    # Chapter 2 MUST NOT be swallowed by the inline $$E = mc^2$$ paragraph!
+    assert [n.title for n in ast.toc_tree] == ["Chapter 2 Real Heading"]
+    types_by_prefix = [(b.block_type, b.text[:16]) for b in ast.blocks]
+    assert ("paragraph", "$$E = mc^2$$ is ") in types_by_prefix
+    assert ("heading", "Chapter 2 Real H") in types_by_prefix
+    assert ("paragraph", "9.8 m/s^2 is gra") in types_by_prefix
+    assert ("paragraph", "Figure 1 shows t") in types_by_prefix
+    assert ("paragraph", "$$a = 1$$ and $$") in types_by_prefix
+    table_blk = next(b for b in ast.blocks if b.block_type == "table")
+    assert table_blk.table_rows == (("Expr", "Meaning"), ("$|x|$", "absolute value"))
+
+    # Empty document roundtrips with page_count == 0 intact
+    empty_ast = parse_pages_to_ast([])
+    assert empty_ast.page_count == 0
+    assert DocumentAst.from_dict(empty_ast.to_dict()).page_count == 0
 
 
 # ---------------------------------------------------------------------------
@@ -349,6 +414,31 @@ def test_toc_tree_retriever_long_textbook_pruning_and_zero_cross_subject_leakage
     empty_res = retriever.retrieve("光合作用", subject_scope="j_bio", material_ids=[], strict_isolation=True)
     assert len(empty_res.hits) == 0
 
+    # Blank/whitespace subject_scope MUST fail closed (0 leakage across subjects)
+    blank_scope_res = retriever.retrieve("光合作用", subject_scope="   ", strict_isolation=True)
+    assert len(blank_scope_res.hits) == 0
+    assert blank_scope_res.stats.scoped_docs == 0
+
+    # Rare deep-body term rescue inside scope (never leaking outside subject_scope)
+    linalg_ast = parse_pages_to_ast(
+        [
+            (1, "# Chapter 1 Matrix Basics\n\n## 1.1 Matrix Addition\n\nAdding matrices elementwise.\n"),
+            (
+                2,
+                "# Chapter 2 Eigenvalues\n\n## 2.1 Spectral Decomposition\n\n"
+                + ("General linear operator background context. " * 20)
+                + "\n\nThe Sylvester matrix equation AX + XB = C has a unique solution.\n",
+            ),
+        ],
+        title="Linear Algebra",
+        subject_id="u_linalg",
+        material_id="mat_la_1",
+    )
+    retriever.register_document(linalg_ast)
+    deep_res = retriever.retrieve("Sylvester matrix equation", subject_scope="u_linalg", top_k_sections=1, top_k_passages=3)
+    assert any("Sylvester" in hit.text for hit in deep_res.hits)
+    assert all(hit.subject_id == "u_linalg" for hit in deep_res.hits)
+
 
 # ---------------------------------------------------------------------------
 # 4. Scholar URL Importer + SSRF Guard + Standalone FastAPI Router
@@ -365,6 +455,9 @@ def test_toc_tree_retriever_long_textbook_pruning_and_zero_cross_subject_leakage
         ("https://openreview.net/forum?id=AbCdEf1234", "openreview", "AbCdEf1234"),
         ("https://openreview.net/pdf?id=XyZ_9876", "openreview", "XyZ_9876"),
         ("https://doi.org/10.1038/s41586-021-03819-2", "doi", "10.1038/s41586-021-03819-2"),
+        ("https://doi.org/10.1000%2F182", "doi", "10.1000/182"),
+        ("10.1016/S0140-6736(20)30183-5", "doi", "10.1016/S0140-6736(20)30183-5"),
+        ("10.1000/foo(bar)", "doi", "10.1000/foo(bar)"),
         ("doi:10.48550/arXiv.1706.03762", "doi", "10.48550/arXiv.1706.03762"),
         ("https://pubmed.ncbi.nlm.nih.gov/31452104/", "pubmed", "31452104"),
         ("PMID:31452104", "pubmed", "31452104"),
@@ -398,6 +491,9 @@ def test_scholar_url_normalization_four_providers(raw: str, expected_provider: s
         "https://user:pass@arxiv.org/abs/2401.12345",
         "https://arxiv.org.internal/abs/2401.12345",
         "127.0.0.1/abs/2401.12345",
+        "[::1]:8000/abs/2401.12345",
+        "::1/abs/2401.12345",
+        "0x7f000001/abs/2401.12345",
     ],
 )
 def test_scholar_ssrf_attacks_100_percent_blocked(attack_url: str) -> None:
@@ -477,7 +573,12 @@ def _build_mock_scholar_transport() -> httpx.MockTransport:
                 },
             )
         if "efetch.fcgi" in url:
-            xml = "<PubmedArticleSet><Abstract><AbstractText>Gene editing summary text.</AbstractText></Abstract></PubmedArticleSet>"
+            xml = (
+                '<?xml version="1.0" ?>\n'
+                '<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2024//EN" '
+                '"https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_240101.dtd">\n'
+                "<PubmedArticleSet><Abstract><AbstractText>Gene editing summary text.</AbstractText></Abstract></PubmedArticleSet>"
+            )
             return httpx.Response(200, text=xml, headers={"content-type": "application/xml"})
         return httpx.Response(404)
 
@@ -518,6 +619,101 @@ async def test_scholar_importer_extracts_metadata_and_blocks_ssrf_redirects() ->
 
     with pytest.raises(ScholarUnsupportedUrlError):
         await importer.resolve("https://example.com/not-a-paper")
+
+
+@pytest.mark.asyncio
+async def test_scholar_openreview_v1_fallback_dns_rebind_pdf_and_malformed_upstream() -> None:
+    def _handler(request: httpx.Request) -> httpx.Response:
+        u = str(request.url)
+        if "api2.openreview.net/notes" in u:
+            return httpx.Response(200, json={"notes": []})
+        if "api.openreview.net/notes" in u:
+            if "MISSING_BOTH" in u:
+                return httpx.Response(200, json={"notes": []})
+            return httpx.Response(
+                200,
+                json={
+                    "notes": [
+                        {
+                            "cdate": 1609459200000,
+                            "content": {
+                                "title": "Legacy ICLR V1 Paper",
+                                "authors": ["Grace Hopper"],
+                                "abstract": "Recovered cleanly from OpenReview API v1.",
+                                "venue": "ICLR 2021",
+                            },
+                        }
+                    ]
+                },
+            )
+        if "api.crossref.org/works/" in u:
+            if "BADJSON" in u:
+                return httpx.Response(200, text="<html><body>Gateway Error</body></html>")
+            if "TOOBIG" in u:
+                return httpx.Response(200, content=b"x" * (MAX_RESPONSE_BYTES + 1024))
+            return httpx.Response(
+                200,
+                json={
+                    "message": {
+                        "title": ["DNS Rebinding PDF Probe"],
+                        "link": [
+                            {"URL": "https://rebind-pdf.example/secret.pdf", "content-type": "application/pdf"}
+                        ],
+                    }
+                },
+            )
+        if "export.arxiv.org/api/query" in u:
+            return httpx.Response(
+                200,
+                text='<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/api/errors#incorrect_id</id><title>Error</title><summary>incorrect id format</summary></entry></feed>',
+            )
+        return httpx.Response(404)
+
+    imp = ScholarUrlImporter(transport=httpx.MockTransport(_handler), resolve_dns=False)
+    # 1. OpenReview v2 empty -> falls back to API v1
+    _, meta_v1 = await imp.resolve("https://openreview.net/forum?id=LEGACY_V1_ID")
+    assert meta_v1.title == "Legacy ICLR V1 Paper"
+    assert meta_v1.year == 2021
+    assert "API v1" in meta_v1.abstract
+
+    # 2. Both OpenReview v2 and v1 empty -> metadata_not_found (no fake stub)
+    with pytest.raises(ScholarImportError) as exc_missing:
+        await imp.resolve("https://openreview.net/forum?id=MISSING_BOTH")
+    assert exc_missing.value.code == "metadata_not_found"
+
+    # 3. arXiv API error entry -> metadata_not_found
+    with pytest.raises(ScholarImportError) as exc_ax:
+        await imp.resolve("2401.99999")
+    assert exc_ax.value.code == "metadata_not_found"
+
+    # 4. Oversized streaming response rejected at MAX_RESPONSE_BYTES
+    with pytest.raises(ScholarImportError) as exc_big:
+        await imp.resolve("10.1000/TOOBIG")
+    assert exc_big.value.code == "response_too_large"
+
+    # 5. DNS-rebinding discovered pdf_url resolving to IMDS 169.254.169.254 is stripped when resolve_dns=True
+    def _fake_getaddrinfo(host: str, *args: Any, **kwargs: Any):
+        if host == "rebind-pdf.example":
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("169.254.169.254", 443))]
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
+
+    imp_dns = ScholarUrlImporter(transport=httpx.MockTransport(_handler), resolve_dns=True)
+    with patch("deeptutor.utils.net_guard.socket.getaddrinfo", side_effect=_fake_getaddrinfo):
+        _, meta_rebind = await imp_dns.resolve("10.1038/rebind")
+        assert meta_rebind.pdf_url is None
+
+    # 6. Malformed HTML-200 JSON response maps cleanly to HTTP 502 and SSE event: error (no 500 crash)
+    app = FastAPI()
+    app.include_router(scholar_router)
+    app.dependency_overrides[get_scholar_importer] = lambda: imp
+    tc = TestClient(app, raise_server_exceptions=False)
+    r_bad = tc.post("/api/scholar/resolve", json={"url": "10.1000/BADJSON"})
+    assert r_bad.status_code == 502
+    assert r_bad.json()["detail"]["error_code"] == "metadata_parse_error"
+    r_sse = tc.post("/api/scholar/import", json={"url": "10.1000/BADJSON", "stream": True})
+    assert r_sse.status_code == 200
+    assert "event: error" in r_sse.text
+    assert "metadata_parse_error" in r_sse.text
 
 
 def test_scholar_import_standalone_fastapi_router() -> None:
@@ -711,10 +907,14 @@ def test_new_subject_skeletons_strict_schema_and_templates(subject_id: str, temp
             assert len(kc.misconception_codes) >= 2
             for mc in kc.misconception_codes:
                 validate_misconception_metadata(mc, context_id=kc.sub_kc_id)
-            # Verify visualizer binding exists & params satisfy strict schema
+            # Verify visualizer binding exists, params satisfy strict schema, and template renders cleanly
             tid = kc.visualizer_binding.get("template_id")
             assert tid in TEMPLATE_BUILDERS, f"Unknown visualizer template {tid!r} on {kc.sub_kc_id}"
-            validate_params_strict(tid, kc.visualizer_binding.get("default_params") or {})
+            dp = kc.visualizer_binding.get("default_params") or {}
+            param_errors = validate_params_strict(tid, dp)
+            assert not param_errors, f"Invalid default_params on {kc.sub_kc_id}: {param_errors}"
+            rendered = render_visualizer_template(tid, dp, kc_id=kc.sub_kc_id)
+            assert "$" not in rendered and "\\text{" not in rendered
 
     # Verify zero A/B -> C tier-folding deadlock
     for kc in all_kcs.values():
@@ -723,21 +923,44 @@ def test_new_subject_skeletons_strict_schema_and_templates(subject_id: str, temp
             if kc.tier in {"A", "B"}:
                 assert prereq.tier != "C", f"Tier-folding deadlock: {kc.sub_kc_id} -> {pid}"
 
-    # Verify every deterministic template generates valid bilingual 4-option MCQs across 25 seeds
+    # Verify every deterministic template generates valid bilingual 4-option MCQs across 25 seeds,
+    # with valid non-exploded steps_zh and zero Chinese text leaking into English renders.
     assert len(template_module.TEMPLATES) >= 16
     for kc_id, fn in template_module.TEMPLATES.items():
         assert kc_id in all_kcs
         for seed in range(25):
             for unseen in (False, True):
+                spec = fn(random.Random(seed), unseen=unseen)
+                assert all(len(step) > 2 for step in spec.steps_zh), f"Exploded steps_zh on {kc_id}: {spec.steps_zh}"
+                en_fields = [spec.stem_en, spec.correct_en, spec.explanation_en, *(d[1] for d in spec.distractors)]
+                for en_text in en_fields:
+                    assert not any("\u4e00" <= ch <= "\u9fff" or ch in "；，。？！" for ch in en_text), (
+                        f"Chinese text leaked into English render on {kc_id}: {en_text!r}"
+                    )
                 for zh in (True, False):
                     mcq = render_checkpoint_mcq(
                         random.Random(seed),
                         kc_id=kc_id,
                         kc_name=all_kcs[kc_id].name_zh,
-                        spec=fn(random.Random(seed), unseen=unseen),
+                        spec=spec,
                         unseen_transfer=unseen,
                         zh=zh,
                     )
                     assert set(mcq["options"].keys()) == {"A", "B", "C", "D"}
                     assert mcq["expected_answer"] in {"A", "B", "C", "D"}
                     assert len(set(mcq["options"].values())) == 4
+
+
+def test_new_subject_skeletons_pass_real_validate_v2_atlas(tmp_path: Path) -> None:
+    """Validate j_bio and u_discrete directly with Lucern's real validate_v2_atlas() (including 5% misconception ceiling)."""
+    src_subjects = Path(__file__).resolve().parents[2] / "deeptutor" / "learning" / "atlas" / "subjects"
+    dst_subjects = tmp_path / "subjects"
+    dst_subjects.mkdir()
+    for sid in ("j_bio", "u_discrete"):
+        shutil.copytree(src_subjects / sid, dst_subjects / sid)
+
+    summary = validate_v2_atlas(tmp_path, check_bridges=False)
+    assert summary["subjects"] == 2
+    assert summary["kcs"] == 72
+    assert summary["per_subject_ceilings"]["j_bio"] == 2
+    assert summary["per_subject_ceilings"]["u_discrete"] == 2

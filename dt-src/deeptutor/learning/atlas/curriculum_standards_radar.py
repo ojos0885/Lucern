@@ -156,6 +156,7 @@ class SubjectHealthSummary:
     empty_question_bank_anchors: tuple[str, ...]
     template_coverage_ratio: float
     health_score: float
+    empty_question_bank_kc_count: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -171,6 +172,7 @@ class SubjectHealthSummary:
             "plan_unit_mismatches": list(self.plan_unit_mismatches),
             "template_covered_kcs": self.template_covered_kcs,
             "empty_question_bank_anchors": list(self.empty_question_bank_anchors),
+            "empty_question_bank_kc_count": self.empty_question_bank_kc_count,
             "template_coverage_ratio": round(self.template_coverage_ratio, 4),
             "health_score": round(self.health_score, 4),
         }
@@ -420,10 +422,10 @@ def run_edugraph_health_check(
     global_in_degree: dict[str, int] = defaultdict(int)
     for snap in loaded.values():
         for kid, kc in snap.kcs.items():
-            prereqs = [str(p).strip() for p in (kc.get("prerequisite_ids") or []) if str(p).strip()]
+            prereqs = list(dict.fromkeys(str(p).strip() for p in (kc.get("prerequisite_ids") or []) if str(p).strip()))
             global_adj[kid] = prereqs
             for pid in prereqs:
-                if pid in all_kc_ids:
+                if pid in all_kc_ids and pid != kid:
                     global_in_degree[pid] += 1
 
     global_cycles = tuple(_detect_cycles(global_adj))
@@ -444,14 +446,15 @@ def run_edugraph_health_check(
         template_covered = 0
 
         for kid, kc in sorted(snap.kcs.items()):
-            prereqs = [str(p).strip() for p in (kc.get("prerequisite_ids") or []) if str(p).strip()]
+            prereqs = list(dict.fromkeys(str(p).strip() for p in (kc.get("prerequisite_ids") or []) if str(p).strip()))
             intra_prereqs: list[str] = []
             valid_out_edges = 0
             for pid in prereqs:
                 p_subj = pid.split(".", 1)[0] if "." in pid else sid
                 if pid in snap.kcs:
                     intra_prereqs.append(pid)
-                    valid_out_edges += 1
+                    if pid != kid:
+                        valid_out_edges += 1
                 elif pid in all_kc_ids:
                     valid_out_edges += 1
                 elif p_subj == sid:
@@ -503,6 +506,7 @@ def run_edugraph_health_check(
             plan_unit_mismatches=tuple(mismatches),
             template_covered_kcs=template_covered,
             empty_question_bank_anchors=tuple(empty_anchors),
+            empty_question_bank_kc_count=max(0, kc_total - template_covered),
             template_coverage_ratio=tmpl_ratio,
             health_score=health_score,
         )

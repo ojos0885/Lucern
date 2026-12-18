@@ -11,12 +11,19 @@ import type { PracticeExportRow } from "@/lib/practice-export-api";
 const apiMocks = vi.hoisted(() => ({
   apiFetch: vi.fn(),
   desktopBackup: vi.fn(() => null),
+  translations: null as Record<string, string> | null,
 }));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
-      let value = typeof opts?.defaultValue === "string" ? opts.defaultValue : key;
+      const fromMap = apiMocks.translations?.[key];
+      let value =
+        typeof fromMap === "string"
+          ? fromMap
+          : typeof opts?.defaultValue === "string"
+            ? opts.defaultValue
+            : key;
       if (opts) {
         for (const [k, v] of Object.entries(opts)) {
           if (k === "defaultValue") continue;
@@ -27,7 +34,7 @@ vi.mock("react-i18next", () => ({
     },
     i18n: {
       language: "zh-CN",
-      exists: () => false,
+      exists: (key: string) => Boolean(apiMocks.translations && key in apiMocks.translations),
     },
   }),
 }));
@@ -83,6 +90,7 @@ describe("v1.4.0 Boost #7B: LearningBackupSection 7-Snapshot Rolling Time Machin
   beforeEach(() => {
     vi.clearAllMocks();
     apiMocks.desktopBackup.mockReturnValue(null);
+    apiMocks.translations = null;
   });
 
   afterEach(() => {
@@ -186,9 +194,66 @@ describe("v1.4.0 Boost #7B: LearningBackupSection 7-Snapshot Rolling Time Machin
       expect(screen.getByRole("status").textContent).toContain("恢复演练通过");
     });
   });
+
+  it("handles non-JSON restore errors gracefully without SyntaxError and uses distinct row vs summary i18n keys", async () => {
+    apiMocks.translations = {
+      "learningBackup.timeMachine.recordSummary": "已守护 {{count}} 条学习记录",
+      "learningBackup.timeMachine.rowRecords": "{{count}} 条记录",
+    };
+    apiMocks.apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/list")) {
+        return makeJsonResponse({
+          backups: [],
+          time_machine: {
+            max_snapshots: 7,
+            last_protected_at: 1_765_000_000,
+            snapshots: [
+              {
+                snapshot_id: "snap-1",
+                filename: "snap-1.sqlite3",
+                created_at: 1_765_000_000,
+                size_bytes: 1024 * 64,
+                total_records: 88,
+                integrity_ok: true,
+              },
+            ],
+          },
+        });
+      }
+      if (url.endsWith("/restore")) {
+        return {
+          ok: false,
+          status: 502,
+          json: async () => {
+            throw new SyntaxError("Unexpected token <");
+          },
+        };
+      }
+      return makeJsonResponse({});
+    });
+
+    render(<LearningBackupSection />);
+    await waitFor(() => {
+      expect(screen.getByTestId("time-machine-row-0")).toBeTruthy();
+    });
+    expect(screen.getByTestId("time-machine-summary").textContent).toBe("已守护 88 条学习记录");
+    expect(screen.getByTestId("time-machine-row-0").textContent).toContain("88 条记录");
+    expect(screen.getByTestId("time-machine-row-0").textContent).not.toContain("已守护 88 条学习记录");
+
+    fireEvent.click(screen.getByTestId("time-machine-restore-btn-0"));
+    fireEvent.click(screen.getByTestId("time-machine-confirm-restore-btn"));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain("Request failed (502)");
+    });
+  });
 });
 
 describe("v1.4.0 Boost #7B: WorksheetPreview A4 Visual Pagination Dashed Guides", () => {
+  beforeEach(() => {
+    apiMocks.translations = null;
+  });
+
   afterEach(() => {
     cleanup();
   });
@@ -278,5 +343,35 @@ describe("v1.4.0 Boost #7B: WorksheetPreview A4 Visual Pagination Dashed Guides"
 
     expect(screen.getByTestId("worksheet-oversized-warning-777")).toBeTruthy();
     expect(screen.getByTestId("worksheet-page-split-guard-badge").textContent).toContain("预警");
+  });
+
+  it("uses distinct i18n keys for per-item vs summary oversized warnings and detects oversized answer explanations", () => {
+    apiMocks.translations = {
+      "worksheet.a4Preview.oversizedWarning": "预警：{{count}} 道超长题可能跨页溢出",
+      "worksheet.a4Preview.oversizedItemWarning": "单题较长，可能超出单页 A4",
+    };
+    const hugeRow: PracticeExportRow = {
+      ...buildRows(1, "short_answer")[0],
+      id: 888,
+      question: "超长综合题干。\n".repeat(42),
+      explanation: "超长标准解析推导步骤，含多阶段分析。".repeat(120),
+    };
+
+    const plan = estimateA4WorksheetPages([hugeRow]);
+    expect(plan.oversizedQuestionIds).toEqual([888]);
+
+    render(
+      <WorksheetPreview
+        deckName="i18n 键分离测试卷"
+        worksheetRows={[hugeRow]}
+        triggerIsolatedPrint={() => {}}
+      />,
+    );
+
+    const itemBadge = screen.getByTestId("worksheet-oversized-warning-888");
+    expect(itemBadge.textContent).toContain("单题较长，可能超出单页 A4");
+    expect(itemBadge.textContent).not.toContain("{{count}}");
+    expect(screen.getByTestId("worksheet-answer-oversized-warning-888")).toBeTruthy();
+    expect(screen.getByTestId("worksheet-page-split-guard-badge").textContent).toContain("预警：1 道超长题可能跨页溢出");
   });
 });

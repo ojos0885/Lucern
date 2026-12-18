@@ -28,11 +28,13 @@ export const OP_COPY = 0x01;
 export const OP_INSERT = 0x02;
 
 const HEX64_RE = /^[a-f0-9]{64}$/;
+const UINT32_MAX = 0xffffffff;
 const DEFAULT_BLOCK_SIZE = 48;
 const DEFAULT_MIN_MATCH = 20;
 const DEFAULT_MAX_CHAIN = 16;
 const DEFAULT_MAX_OUTPUT_BYTES = 256 * 1024 * 1024;
 const DEFAULT_MAX_PATCH_BYTES = 128 * 1024 * 1024;
+const DEFAULT_MAX_OPS = 2_000_000;
 
 export class DeltaUpdateError extends Error {
   constructor(code, message, cause) {
@@ -63,6 +65,23 @@ function isNonNegativeSafeInt(value) {
 
 function isPositiveSafeInt(value) {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 && Number.isSafeInteger(value);
+}
+
+function isUInt32(value) {
+  return isNonNegativeSafeInt(value) && value <= UINT32_MAX;
+}
+
+function normalizePathForCompare(filePath) {
+  const resolved = path.resolve(filePath);
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
+function isPathInsideOrEqual(candidatePath, protectedDir) {
+  const normCandidate = normalizePathForCompare(candidatePath);
+  const normDir = normalizePathForCompare(protectedDir);
+  if (normCandidate === normDir) return true;
+  const rel = path.relative(normDir, normCandidate);
+  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
 }
 
 function assertHex64(value, fieldName) {
@@ -108,11 +127,24 @@ export class DeltaReleaseManifest {
   }
 }
 
+function canonicalizeValue(value) {
+  if (Array.isArray(value)) {
+    return value.map(item => canonicalizeValue(item));
+  }
+  if (value && typeof value === 'object') {
+    const sortedEntries = Object.entries(value)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([k, v]) => [k, canonicalizeValue(v)]);
+    return Object.fromEntries(sortedEntries);
+  }
+  return value;
+}
+
 export function canonicalDeltaManifest(manifest) {
-  const entries = Object.entries(manifest)
-    .filter(([key]) => key !== 'signature')
-    .sort(([a], [b]) => a.localeCompare(b));
-  return JSON.stringify(Object.fromEntries(entries));
+  const plain = typeof manifest?.toJSON === 'function' ? manifest.toJSON() : { ...manifest };
+  delete plain.signature;
+  return JSON.stringify(canonicalizeValue(plain));
 }
 
 export function validateDeltaManifest(raw) {
@@ -135,15 +167,17 @@ export function validateDeltaManifest(raw) {
   }
   const baseSha256 = assertHex64(raw.baseSha256, 'baseSha256');
   const targetSha256 = assertHex64(raw.targetSha256, 'targetSha256');
-  if (!isNonNegativeSafeInt(raw.baseSize)) {
-    throw new DeltaUpdateError('manifest_invalid', 'baseSize must be a non-negative integer');
+  if (!isUInt32(raw.baseSize)) {
+    throw new DeltaUpdateError('manifest_invalid', 'baseSize must be a uint32 non-negative integer');
   }
-  if (!isNonNegativeSafeInt(raw.targetSize)) {
-    throw new DeltaUpdateError('manifest_invalid', 'targetSize must be a non-negative integer');
+  if (!isUInt32(raw.targetSize)) {
+    throw new DeltaUpdateError('manifest_invalid', 'targetSize must be a uint32 non-negative integer');
   }
   if (!Array.isArray(raw.patches) || raw.patches.length === 0) {
     throw new DeltaUpdateError('manifest_invalid', 'patches must be a non-empty array');
   }
+  const seenIndices = new Set();
+  let declaredEncoding = null;
   const patches = raw.patches.map((chunk, idx) => {
     if (!chunk || typeof chunk !== 'object') {
       throw new DeltaUpdateError('manifest_invalid', `Patch entry #${idx} must be an object`);
@@ -152,15 +186,28 @@ export function validateDeltaManifest(raw) {
     if (encoding !== 'gzip' && encoding !== 'raw') {
       throw new DeltaUpdateError('manifest_invalid', `Unsupported patch encoding: ${encoding}`);
     }
+    if (declaredEncoding === null) {
+      declaredEncoding = encoding;
+    } else if (declaredEncoding !== encoding) {
+      throw new DeltaUpdateError('manifest_invalid', `Mixed patch encodings are not supported (${declaredEncoding} vs ${encoding})`);
+    }
     if (!isPositiveSafeInt(chunk.compressedSize)) {
       throw new DeltaUpdateError('manifest_invalid', `Patch #${idx} compressedSize must be positive`);
     }
     if (chunk.uncompressedSize !== undefined && !isNonNegativeSafeInt(chunk.uncompressedSize)) {
       throw new DeltaUpdateError('manifest_invalid', `Patch #${idx} uncompressedSize must be non-negative`);
     }
+    const chunkIndex = chunk.index !== undefined ? chunk.index : idx;
+    if (!isNonNegativeSafeInt(chunkIndex)) {
+      throw new DeltaUpdateError('manifest_invalid', `Patch #${idx} index must be a non-negative integer`);
+    }
+    if (seenIndices.has(chunkIndex)) {
+      throw new DeltaUpdateError('manifest_invalid', `Duplicate patch chunk index: ${chunkIndex}`);
+    }
+    seenIndices.add(chunkIndex);
     return {
       id: typeof chunk.id === 'string' && chunk.id.trim() ? chunk.id.trim() : `chunk-${idx}`,
-      index: isNonNegativeSafeInt(chunk.index) ? chunk.index : idx,
+      index: chunkIndex,
       sha256: assertHex64(chunk.sha256, `patches[${idx}].sha256`),
       compressedSize: chunk.compressedSize,
       uncompressedSize: chunk.uncompressedSize ?? chunk.compressedSize,
@@ -316,8 +363,11 @@ export function serializeDeltaPatch(ops, { baseSize, targetSize }) {
   if (!Array.isArray(ops)) {
     throw new DeltaUpdateError('patch_corrupt', 'ops must be an array');
   }
-  if (!isNonNegativeSafeInt(baseSize) || !isNonNegativeSafeInt(targetSize)) {
-    throw new DeltaUpdateError('patch_corrupt', 'baseSize and targetSize must be non-negative integers');
+  if (!isUInt32(baseSize) || !isUInt32(targetSize)) {
+    throw new DeltaUpdateError('patch_corrupt', 'baseSize and targetSize must be uint32 non-negative integers');
+  }
+  if (ops.length > UINT32_MAX) {
+    throw new DeltaUpdateError('patch_corrupt', 'Too many delta ops to encode in LDLT01');
   }
 
   const parts = [];
@@ -330,7 +380,7 @@ export function serializeDeltaPatch(ops, { baseSize, targetSize }) {
 
   for (const item of ops) {
     if (item.op === 'copy') {
-      if (!isNonNegativeSafeInt(item.offset) || !isPositiveSafeInt(item.length)) {
+      if (!isUInt32(item.offset) || !isPositiveSafeInt(item.length) || item.length > UINT32_MAX) {
         throw new DeltaUpdateError('patch_corrupt', 'Invalid copy operation bounds');
       }
       const rec = Buffer.alloc(9);
@@ -340,6 +390,9 @@ export function serializeDeltaPatch(ops, { baseSize, targetSize }) {
       parts.push(rec);
     } else if (item.op === 'insert') {
       const data = Buffer.isBuffer(item.data) ? item.data : Buffer.from(item.data ?? []);
+      if (data.length === 0 || data.length > UINT32_MAX) {
+        throw new DeltaUpdateError('patch_corrupt', 'Insert operation must have non-empty uint32 data');
+      }
       const rec = Buffer.alloc(5);
       rec.writeUInt8(OP_INSERT, 0);
       rec.writeUInt32BE(data.length, 1);
@@ -355,7 +408,10 @@ export function serializeDeltaPatch(ops, { baseSize, targetSize }) {
 /**
  * Decode a raw or gzip-compressed LDLT01 patch buffer with strict bounds checks.
  */
-export function deserializeDeltaPatch(patchBuffer, { maxPatchBytes = DEFAULT_MAX_PATCH_BYTES } = {}) {
+export function deserializeDeltaPatch(
+  patchBuffer,
+  { maxPatchBytes = DEFAULT_MAX_PATCH_BYTES, maxOps = DEFAULT_MAX_OPS, expectedEncoding = null } = {},
+) {
   if (!Buffer.isBuffer(patchBuffer) && !(patchBuffer instanceof Uint8Array)) {
     throw new DeltaUpdateError('patch_corrupt', 'Patch payload must be a Buffer or Uint8Array');
   }
@@ -364,8 +420,16 @@ export function deserializeDeltaPatch(patchBuffer, { maxPatchBytes = DEFAULT_MAX
     throw new DeltaUpdateError('patch_corrupt', 'Patch payload is empty');
   }
 
+  const isGzipMagic = raw.length >= 2 && raw[0] === 0x1f && raw[1] === 0x8b;
+  if (expectedEncoding === 'gzip' && !isGzipMagic) {
+    throw new DeltaUpdateError('patch_corrupt', 'Expected gzip-encoded delta patch');
+  }
+  if (expectedEncoding === 'raw' && isGzipMagic) {
+    throw new DeltaUpdateError('patch_corrupt', 'Unexpected gzip header for raw-encoded delta patch');
+  }
+
   // Detect gzip magic (0x1f 0x8b) and decompress with hard upper cap against zip bombs.
-  if (raw.length >= 2 && raw[0] === 0x1f && raw[1] === 0x8b) {
+  if (isGzipMagic) {
     try {
       raw = gunzipSync(raw, { maxOutputLength: maxPatchBytes });
     } catch (error) {
@@ -387,6 +451,13 @@ export function deserializeDeltaPatch(patchBuffer, { maxPatchBytes = DEFAULT_MAX
   const baseSize = raw.readUInt32BE(6);
   const targetSize = raw.readUInt32BE(10);
   const opCount = raw.readUInt32BE(14);
+  const maxPossibleOps = Math.floor((raw.length - headerLen) / 6);
+  if (opCount > maxOps || opCount > maxPossibleOps) {
+    throw new DeltaUpdateError(
+      'patch_corrupt',
+      `Declared opCount (${opCount}) exceeds safe bounds (maxOps=${maxOps}, payloadMax=${maxPossibleOps})`,
+    );
+  }
   const ops = [];
   let cursor = headerLen;
 
@@ -413,6 +484,9 @@ export function deserializeDeltaPatch(patchBuffer, { maxPatchBytes = DEFAULT_MAX
       }
       const length = raw.readUInt32BE(cursor);
       cursor += 4;
+      if (length === 0) {
+        throw new DeltaUpdateError('patch_corrupt', `Zero-length insert op at op #${i}`);
+      }
       if (cursor + length > raw.length) {
         throw new DeltaUpdateError('patch_corrupt', `Truncated insert data at op #${i}`);
       }
@@ -431,19 +505,22 @@ export function deserializeDeltaPatch(patchBuffer, { maxPatchBytes = DEFAULT_MAX
   return { baseSize, targetSize, ops };
 }
 
+function safeIntOption(value, fallback, min, max) {
+  const num = typeof value === 'number' && Number.isFinite(value) ? Math.trunc(value) : fallback;
+  return Math.max(min, Math.min(max, num));
+}
+
 /**
  * Deterministically generate a copy/insert binary delta patch from baseBuffer -> targetBuffer.
  */
 export function createDeltaPatch(baseInput, targetInput, options = {}) {
   const base = Buffer.isBuffer(baseInput) ? baseInput : Buffer.from(baseInput);
   const target = Buffer.isBuffer(targetInput) ? targetInput : Buffer.from(targetInput);
-  const keyWidth = Math.max(8, Math.min(32, options.keyWidth ?? 16));
-  const minMatch = Math.max(keyWidth, options.minMatch ?? DEFAULT_MIN_MATCH);
-  const blockStep = Math.max(
-    8,
-    options.blockSize ?? (base.length > 4 * 1024 * 1024 ? 128 : DEFAULT_BLOCK_SIZE),
-  );
-  const maxChain = options.maxChain ?? DEFAULT_MAX_CHAIN;
+  const keyWidth = safeIntOption(options.keyWidth, 16, 8, 32);
+  const minMatch = safeIntOption(options.minMatch, DEFAULT_MIN_MATCH, keyWidth, 1024);
+  const defaultBlock = base.length > 4 * 1024 * 1024 ? 128 : DEFAULT_BLOCK_SIZE;
+  const blockStep = safeIntOption(options.blockSize, defaultBlock, 8, 65536);
+  const maxChain = safeIntOption(options.maxChain, DEFAULT_MAX_CHAIN, 1, 256);
 
   const index = buildBaseIndex(base, keyWidth, blockStep, maxChain);
   const ops = [];
@@ -570,6 +647,8 @@ export function applyDeltaPatch(baseInput, patchOrOps, options = {}) {
   if (Buffer.isBuffer(patchOrOps) || patchOrOps instanceof Uint8Array) {
     const parsed = deserializeDeltaPatch(patchOrOps, {
       maxPatchBytes: options.maxPatchBytes ?? DEFAULT_MAX_PATCH_BYTES,
+      maxOps: options.maxOps ?? DEFAULT_MAX_OPS,
+      expectedEncoding: options.expectedEncoding ?? null,
     });
     ops = parsed.ops;
     declaredBaseSize = parsed.baseSize;
@@ -673,9 +752,14 @@ async function atomicPublishFile(stagedFile, targetFilePath) {
   } catch (error) {
     if (error.code === 'EXDEV') {
       const siblingTmp = `${targetFilePath}.staging-${randomUUID()}`;
-      await copyFile(stagedFile, siblingTmp);
-      await rename(siblingTmp, targetFilePath);
-      await rm(stagedFile, { force: true });
+      try {
+        await copyFile(stagedFile, siblingTmp);
+        await rename(siblingTmp, targetFilePath);
+      } catch (copyError) {
+        await rm(siblingTmp, { force: true }).catch(() => {});
+        throw copyError;
+      }
+      await rm(stagedFile, { force: true }).catch(() => {});
       return;
     }
     throw error;
@@ -703,20 +787,30 @@ export async function applyDeltaUpdateWithFallback({
   fullPackageProvider,
   publicKey = null,
   maxOutputBytes = DEFAULT_MAX_OUTPUT_BYTES,
+  maxPatchBytes = DEFAULT_MAX_PATCH_BYTES,
 }) {
   if (!targetFilePath || typeof targetFilePath !== 'string') {
     throw new DeltaUpdateError('invalid_arguments', 'targetFilePath is required');
   }
   if (currentRuntimeDir) {
-    const resolvedCurrent = path.resolve(currentRuntimeDir);
-    const resolvedTarget = path.resolve(targetFilePath);
-    if (
-      resolvedTarget === resolvedCurrent
-      || resolvedTarget.startsWith(`${resolvedCurrent}${path.sep}`)
-    ) {
+    if (isPathInsideOrEqual(targetFilePath, currentRuntimeDir)) {
       throw new DeltaUpdateError(
         'runtime_protection_violation',
         'targetFilePath must not overwrite files inside the active currentRuntimeDir',
+      );
+    }
+    if (stageDir && isPathInsideOrEqual(stageDir, currentRuntimeDir)) {
+      throw new DeltaUpdateError(
+        'runtime_protection_violation',
+        'stageDir must not be placed inside the active currentRuntimeDir',
+      );
+    }
+  }
+  if (baseFilePath && typeof baseFilePath === 'string') {
+    if (normalizePathForCompare(targetFilePath) === normalizePathForCompare(baseFilePath)) {
+      throw new DeltaUpdateError(
+        'runtime_protection_violation',
+        'targetFilePath must not overwrite baseFilePath in place',
       );
     }
   }
@@ -765,7 +859,15 @@ export async function applyDeltaUpdateWithFallback({
       }
 
       const sortedPatches = [...manifest.patches].sort((a, b) => a.index - b.index);
+      const declaredTotalCompressed = sortedPatches.reduce((acc, c) => acc + c.compressedSize, 0);
+      if (declaredTotalCompressed > maxPatchBytes) {
+        throw new DeltaUpdateError(
+          'patch_size_mismatch',
+          `Declared patch chunks total (${declaredTotalCompressed}) exceeds maxPatchBytes (${maxPatchBytes})`,
+        );
+      }
       const chunkBuffers = [];
+      let totalReceivedBytes = 0;
       for (let idx = 0; idx < sortedPatches.length; idx += 1) {
         const chunkMeta = sortedPatches[idx];
         const rawChunk = await patchProvider(chunkMeta, idx);
@@ -778,6 +880,13 @@ export async function applyDeltaUpdateWithFallback({
               : null;
         if (!chunkBuf) {
           throw new DeltaUpdateError('patch_corrupt', `Patch chunk ${chunkMeta.id} returned invalid payload`);
+        }
+        totalReceivedBytes += chunkBuf.length;
+        if (totalReceivedBytes > maxPatchBytes) {
+          throw new DeltaUpdateError(
+            'patch_size_mismatch',
+            `Received patch bytes (${totalReceivedBytes}) exceeds maxPatchBytes (${maxPatchBytes})`,
+          );
         }
         const chunkSha = sha256Buffer(chunkBuf);
         if (chunkSha !== chunkMeta.sha256) {
@@ -800,6 +909,8 @@ export async function applyDeltaUpdateWithFallback({
         expectedBaseSha256: manifest.baseSha256,
         expectedTargetSha256: manifest.targetSha256,
         maxOutputBytes,
+        maxPatchBytes,
+        expectedEncoding: sortedPatches[0]?.encoding ?? null,
       });
 
       if (reconstructed.length !== manifest.targetSize) {
@@ -864,6 +975,12 @@ export async function applyDeltaUpdateWithFallback({
         );
       }
       const fullInfo = await stat(stagedFull);
+      if (fullInfo.size > maxOutputBytes) {
+        throw new DeltaUpdateError(
+          'full_package_size_mismatch',
+          `Full package size (${fullInfo.size}) exceeds maxOutputBytes (${maxOutputBytes})`,
+        );
+      }
       if (manifest.fullPackage.size !== undefined && fullInfo.size !== manifest.fullPackage.size) {
         throw new DeltaUpdateError(
           'full_package_size_mismatch',

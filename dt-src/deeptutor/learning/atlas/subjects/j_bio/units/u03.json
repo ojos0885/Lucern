@@ -66,7 +66,7 @@
       "misconception_codes": [
         "hb_concept_wording_causal_gap",
         "hb_exp_conclusion_overreach",
-        "hb_water_salt_func_mix"
+        "hb_enzyme_temp_ph_denat"
       ],
       "verifier_binding": {
         "plugin": "biology",
@@ -306,7 +306,7 @@
       "standard_items": ["MOE-JBIO-2022-03"],
       "misconception_codes": [
         "hb_concept_wording_causal_gap",
-        "hb_water_salt_func_mix",
+        "hb_hormone_feedback_err",
         "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {

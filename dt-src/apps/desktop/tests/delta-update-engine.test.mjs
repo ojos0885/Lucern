@@ -307,3 +307,135 @@ test('serializeDeltaPatch + applyDeltaPatch handles empty buffers cleanly', () =
   const parsed = deserializeDeltaPatch(raw);
   assert.deepEqual(parsed, { baseSize: 0, targetSize: 0, ops: [] });
 });
+
+test('security hardening: case-insensitive runtime protection, nested canonical signatures, zip-bomb & manifest checks', async () => {
+  const { gzipSync } = await import('node:zlib');
+  const { verifyDeltaManifestSignature } = await import('../src/delta-update-engine.mjs');
+  const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-delta-sec-'));
+  try {
+    const rtDir = path.join(tempRoot, 'ActiveRuntime');
+    await import('node:fs/promises').then(fs => fs.mkdir(rtDir, { recursive: true }));
+    const baseFile = path.join(rtDir, 'core.bundle');
+    const base = makeDeterministicPayload(16 * 1024, 55);
+    const target = Buffer.concat([base.subarray(0, 8192), Buffer.from('SEC-PATCH'), base.subarray(8201)]);
+    await writeFile(baseFile, base);
+
+    // 1. NaN / invalid options in createDeltaPatch must sanitize cleanly without hanging
+    const patch = createDeltaPatch(base, target, { blockSize: Number.NaN, keyWidth: Number.NaN, maxChain: -5 });
+    assert.ok(applyDeltaPatch(base, patch.compressed).equals(target));
+
+    const manifest = createDeltaManifest({
+      baseVersion: '1.3.5',
+      targetVersion: '1.4.0',
+      patchResult: patch,
+      fullPackageUrl: 'https://releases.lucern.cc/1.4.0/core.bundle',
+    });
+
+    // 2. Recursive canonical signature stays valid even when nested keys are reordered
+    const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+    const sig = sign(null, Buffer.from(canonicalDeltaManifest(manifest)), privateKey).toString('base64');
+    const reordered = {
+      ...manifest.toJSON(),
+      fullPackage: {
+        url: manifest.fullPackage.url,
+        size: manifest.fullPackage.size,
+        sha256: manifest.fullPackage.sha256,
+      },
+      signature: sig,
+    };
+    assert.equal(verifyDeltaManifestSignature(reordered, publicKey), true);
+
+    // 3. Duplicate patch indices and mixed encodings rejected
+    assert.throws(
+      () =>
+        validateDeltaManifest({
+          ...manifest.toJSON(),
+          patches: [manifest.patches[0], { ...manifest.patches[0], id: 'dup' }],
+        }),
+      err => err.code === 'manifest_invalid',
+    );
+    assert.throws(
+      () =>
+        validateDeltaManifest({
+          ...manifest.toJSON(),
+          patches: [
+            { ...manifest.patches[0], index: 0, encoding: 'gzip' },
+            { ...manifest.patches[0], id: 'p1', index: 1, encoding: 'raw' },
+          ],
+        }),
+      err => err.code === 'manifest_invalid',
+    );
+
+    // 4. Zero-length OP_INSERT bomb and forged opCount=0xFFFFFFFF rejected immediately
+    const bombOps = 50000;
+    const bombRaw = Buffer.alloc(18 + bombOps * 5);
+    Buffer.from('LDLT01', 'ascii').copy(bombRaw, 0);
+    bombRaw.writeUInt32BE(0, 6);
+    bombRaw.writeUInt32BE(0, 10);
+    bombRaw.writeUInt32BE(bombOps, 14);
+    for (let i = 0; i < bombOps; i += 1) {
+      bombRaw.writeUInt8(0x02, 18 + i * 5);
+      bombRaw.writeUInt32BE(0, 18 + i * 5 + 1);
+    }
+    assert.throws(
+      () => deserializeDeltaPatch(gzipSync(bombRaw)),
+      err => err.code === 'patch_corrupt',
+    );
+
+    const forgedHeader = Buffer.alloc(24);
+    Buffer.from('LDLT01', 'ascii').copy(forgedHeader, 0);
+    forgedHeader.writeUInt32BE(0, 6);
+    forgedHeader.writeUInt32BE(0, 10);
+    forgedHeader.writeUInt32BE(0xffffffff, 14);
+    assert.throws(
+      () => deserializeDeltaPatch(forgedHeader),
+      err => err.code === 'patch_corrupt',
+    );
+
+    // 5. Case-variant runtime dir overwrite (Windows), baseFilePath in-place overwrite, and stageDir inside runtime dir
+    const targetCaseVariant =
+      process.platform === 'win32'
+        ? path.join(rtDir.toLowerCase(), 'core.bundle')
+        : path.join(rtDir, 'core.bundle');
+    await assert.rejects(
+      () =>
+        applyDeltaUpdateWithFallback({
+          manifest,
+          baseFilePath: baseFile,
+          currentRuntimeDir: rtDir,
+          targetFilePath: targetCaseVariant,
+          patchProvider: async () => patch.compressed,
+          fullPackageProvider: async () => target,
+        }),
+      err => err.code === 'runtime_protection_violation',
+    );
+
+    await assert.rejects(
+      () =>
+        applyDeltaUpdateWithFallback({
+          manifest,
+          baseFilePath: baseFile,
+          targetFilePath: baseFile,
+          patchProvider: async () => patch.compressed,
+          fullPackageProvider: async () => target,
+        }),
+      err => err.code === 'runtime_protection_violation',
+    );
+
+    await assert.rejects(
+      () =>
+        applyDeltaUpdateWithFallback({
+          manifest,
+          baseFilePath: baseFile,
+          currentRuntimeDir: rtDir,
+          stageDir: path.join(rtDir, 'staging-inside-runtime'),
+          targetFilePath: path.join(tempRoot, 'next', 'core.bundle'),
+          patchProvider: async () => patch.compressed,
+          fullPackageProvider: async () => target,
+        }),
+      err => err.code === 'runtime_protection_violation',
+    );
+  } finally {
+    await rm(tempRoot, { recursive: true, force: true });
+  }
+});
