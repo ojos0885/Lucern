@@ -45,8 +45,8 @@ function countAppRouterPages(dir: string): number {
 }
 
 describe("v1.2.9 P0 hemostasis & global architecture guards", () => {
-  it("enforces the 5+2 navigation lock and <= 50 App Router pages ceiling", () => {
-    expect(PRIMARY_NAV).toHaveLength(5);
+  it("enforces the 6+2 unified navigation lock and <= 50 App Router pages ceiling", () => {
+    expect(PRIMARY_NAV).toHaveLength(6);
     expect(SECONDARY_NAV).toHaveLength(2);
     const appDir = path.resolve(process.cwd(), "app");
     const pageCount = countAppRouterPages(appDir);

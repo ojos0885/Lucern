@@ -42,11 +42,13 @@ export default function ContinueLearning({
   compact = false,
   actionSlot = null,
   resumeOnly = false,
+  hideDuplicatePicker = false,
 }: {
   hideNetworkWelcome?: boolean;
   compact?: boolean;
   resumeOnly?: boolean;
   actionSlot?: ReactNode;
+  hideDuplicatePicker?: boolean;
 } = {}) {
   const owner = useSyncExternalStore(subscribeOwner, recoveryPrincipal, noOwner);
   return (
@@ -57,6 +59,7 @@ export default function ContinueLearning({
       compact={compact}
       resumeOnly={resumeOnly}
       actionSlot={actionSlot}
+      hideDuplicatePicker={hideDuplicatePicker}
     />
   );
 }
@@ -67,12 +70,14 @@ function ContinueLearningForOwner({
   compact,
   resumeOnly,
   actionSlot,
+  hideDuplicatePicker,
 }: {
   owner: string | null;
   hideNetworkWelcome: boolean;
   compact: boolean;
   resumeOnly: boolean;
   actionSlot?: ReactNode;
+  hideDuplicatePicker: boolean;
 }) {
   const { t } = useTranslation();
   const { preferredName } = useScholarIdentity();
@@ -139,7 +144,7 @@ function ContinueLearningForOwner({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 id="learning-start-title" className="font-serif text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--foreground)]">{startHeadline}</h1>
           <div className="flex flex-wrap items-center gap-1 text-[var(--muted-foreground)]">
-            {actionSlot}
+            {!hideDuplicatePicker ? actionSlot : null}
             <Link
               data-testid="continue-learning-review-link"
               href="/learning/practice"
@@ -148,9 +153,11 @@ function ContinueLearningForOwner({
               <RotateCcw size={14} aria-hidden="true" />
               {t("Today's review")}
             </Link>
-            <Link data-liquid-control="button" href="/learning/reading/materials" className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
-              <BookOpen size={15} aria-hidden="true" />{t("Choose a textbook")}
-            </Link>
+            {!hideDuplicatePicker ? (
+              <Link data-liquid-control="button" href="/learning/reading/materials" className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
+                <BookOpen size={15} aria-hidden="true" />{t("Choose a textbook")}
+              </Link>
+            ) : null}
           </div>
         </div>
         {owner && <StudyResume />}
@@ -196,7 +203,7 @@ function ContinueLearningForOwner({
         <h1 id="learning-start-title" className="font-serif text-[clamp(28px,3.2vw,36px)] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--foreground)]">{startHeadline}</h1>
         <p className="mt-2 max-w-[46ch] text-sm leading-6 text-[var(--muted-foreground)]">{t("Continue a saved lesson, open a textbook, or ask below.")}</p>
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1 text-[var(--muted-foreground)]">
-          {actionSlot}
+          {!hideDuplicatePicker ? actionSlot : null}
           <Link
             data-testid="continue-learning-review-link"
             href="/learning/practice"
@@ -205,9 +212,11 @@ function ContinueLearningForOwner({
             <RotateCcw size={15} aria-hidden="true" />
             {t("Today's review")}
           </Link>
-          <Link data-liquid-control="button" href="/learning/reading/materials" className={`${quietClass} ${hasResume ? "hover:text-[var(--foreground)]" : "text-[var(--primary)]"}`}>
-            <BookOpen size={16} aria-hidden="true" />{t("Choose a textbook")}
-          </Link>
+          {!hideDuplicatePicker ? (
+            <Link data-liquid-control="button" href="/learning/reading/materials" className={`${quietClass} ${hasResume ? "hover:text-[var(--foreground)]" : "text-[var(--primary)]"}`}>
+              <BookOpen size={16} aria-hidden="true" />{t("Choose a textbook")}
+            </Link>
+          ) : null}
         </div>
       </div>
       {showCognitiveStrip ? (

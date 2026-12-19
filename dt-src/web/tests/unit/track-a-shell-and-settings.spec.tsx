@@ -337,6 +337,7 @@ describe("Track A — Shell / Sidebar / Breadcrumbs / Settings / Language Hydrat
       "Courses",
       "Review",
       "Library",
+      "Lab",
       "Notes",
     ]);
 
@@ -357,7 +358,7 @@ describe("Track A — Shell / Sidebar / Breadcrumbs / Settings / Language Hydrat
         .getAllByRole("link")
         .map((link) => link.querySelector(".dt-studio-rail-label")?.textContent),
     );
-    expect(railLabels).toEqual(["Home", "Courses", "Review", "Library", "Notes"]);
+    expect(railLabels).toEqual(["Home", "Courses", "Review", "Library", "Lab", "Notes"]);
     expect(screen.getByRole("link", { name: "Settings" })).toHaveTextContent("Settings");
 
     const toggleBtn = screen.getByRole("button", { name: /sidebar/i });

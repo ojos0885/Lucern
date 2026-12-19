@@ -276,23 +276,52 @@ export function FreeTierHubPanel({
     (r) => r.reachable,
   );
 
+  const allFreeProviders = [...domesticProviders, ...internationalProviders];
+  const repeatedDisclaimer = (() => {
+    const policyPatterns = [
+      /体验额度按厂商现行政策向符合条件的账号发放[。.]?\s*请在控制台确认可用余额[、,]?到期时间与后续计费[。.]?/g,
+      /Introductory credits are subject to each provider['’]s current policy\.?\s*Check the provider console for balance,?\s*expiry,?\s*and billing\.?/gi,
+    ];
+    const rawSummaries = allFreeProviders.map((item) =>
+      (lang === "zh"
+        ? item.quota_summary_zh || item.cost_hint_zh
+        : item.quota_summary_en || item.cost_hint_en
+      ).trim(),
+    );
+    for (const text of rawSummaries) {
+      for (const re of policyPatterns) {
+        const hit = text.match(re);
+        if (hit && hit[0]) return hit[0].trim();
+      }
+    }
+    const counts = new Map<string, number>();
+    for (const text of rawSummaries) {
+      if (text.length >= 24) counts.set(text, (counts.get(text) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).find(([, n]) => n >= 2)?.[0] ?? null;
+  })();
+
   const renderProviderCard = (item: FreeTierCatalogItem) => {
     const title = lang === "zh" ? item.name_zh : item.name_en;
     const badge =
       lang === "zh"
         ? item.badge_zh || item.cost_hint_zh
         : item.badge_en || item.cost_hint_en;
-    const quota =
+    const rawQuota = (
       lang === "zh"
         ? item.quota_summary_zh || item.cost_hint_zh
-        : item.quota_summary_en || item.cost_hint_en;
+        : item.quota_summary_en || item.cost_hint_en
+    ).trim();
+    const quota = repeatedDisclaimer
+      ? rawQuota.replace(repeatedDisclaimer, "").trim()
+      : rawQuota;
     const docsHref = item.pricing_url || item.model_url || item.portal_url;
 
     return (
       <article
         key={item.id}
         data-testid={`free-hub-card-${item.id}`}
-        className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+        className="flex flex-col justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--card)] p-4"
       >
         <div className="space-y-2">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -327,9 +356,11 @@ export function FreeTierHubPanel({
             </span>
           </div>
 
-          <p className="text-[13px] leading-relaxed text-[var(--muted-foreground)]">
-            {quota}
-          </p>
+          {quota ? (
+            <p className="text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+              {quota}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -396,9 +427,9 @@ export function FreeTierHubPanel({
     <section
       data-testid="free-tier-hub-panel"
       aria-label={t("v1_1_p2.freeHubTitle", {
-        defaultValue: "零门槛免费模型中心",
+        defaultValue: "免费模型渠道",
       })}
-      className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5"
+      className="space-y-5 border-t border-[var(--border)] pt-5"
     >
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -703,6 +734,15 @@ export function FreeTierHubPanel({
           </div>
         </div>
       )}
+
+      {repeatedDisclaimer ? (
+        <p
+          data-testid="free-hub-quota-footnote"
+          className="text-xs leading-relaxed text-[var(--muted-foreground)]"
+        >
+          {repeatedDisclaimer}
+        </p>
+      ) : null}
     </section>
   );
 }

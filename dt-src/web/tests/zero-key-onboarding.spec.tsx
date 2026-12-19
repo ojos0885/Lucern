@@ -165,6 +165,7 @@ describe("4-Lane Zero-Threshold First-Run Onboarding", () => {
   it("opens an exam workbook without a key, then shows local hardware advice and the download link", async () => {
     render(<FirstRunModelWizard onReady={vi.fn()} />);
 
+    fireEvent.click(screen.getByTestId("onboarding-try-sample-btn"));
     expect(await screen.findByTestId("wizard-sample-panel")).toBeVisible();
     expect(screen.getAllByTestId(/^wizard-sample-install-/)).toHaveLength(3);
     fireEvent.click(screen.getByTestId("wizard-sample-install-exam-cert"));
@@ -175,6 +176,7 @@ describe("4-Lane Zero-Threshold First-Run Onboarding", () => {
       expect.stringContaining("/learning/reading/sample?material=sample-exam-cert"),
     ));
 
+    fireEvent.click(screen.getByTestId("wizard-tab-apikey"));
     fireEvent.click(screen.getByTestId("wizard-tab-local"));
     expect(await screen.findByText("16GB 内存推荐 qwen2.5:7b，零费用离线运行")).toBeVisible();
     expect(screen.getByRole("link", { name: "onboarding.zeroKey.downloadOllama" })).toHaveAttribute(

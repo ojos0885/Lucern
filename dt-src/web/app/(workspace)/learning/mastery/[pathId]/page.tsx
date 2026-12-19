@@ -24,6 +24,7 @@ import {
   CalendarDays,
   Compass,
   FileText,
+  Flame,
   GitBranch,
   LayoutGrid,
   List,
@@ -36,6 +37,7 @@ import {
   UserRound,
   Zap,
 } from "lucide-react";
+import { AnchoredMenu } from "@/shared/ui/AnchoredMenu";
 
 import {
   MASTERY_OPENING_SCOPE,
@@ -379,6 +381,10 @@ export default function MasteryTopicPage() {
   const [selectedTreeUnitId, setSelectedTreeUnitId] = useState<string | null>(
     null,
   );
+  const [moreToolsOpen, setMoreToolsOpen] = useState(false);
+  const moreToolsAnchorRef = useRef<HTMLButtonElement | null>(null);
+  const [heatmapEnabled, setHeatmapEnabled] = useState(false);
+  const [m0DrawerOpen, setM0DrawerOpen] = useState(false);
   const [knowledgeMap, setKnowledgeMap] = useState<KnowledgeMapResponse | null>(
     null,
   );
@@ -1205,131 +1211,353 @@ export default function MasteryTopicPage() {
           id={pathId}
           label={<InlineMathText text={displayName} />}
         />
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            href={scopedUrl(MASTERY_HOME)}
-            className="dt-section-back inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {t("Learning topics")}
-          </Link>
-          {/* The goal's own actions go up to the page bar, top right. */}
-          <PageBarSlot name="actions" className="ml-auto flex items-center gap-1">
-            <button
-              type="button"
-              onClick={(event) => openEditor(event.currentTarget)}
-              className="dt-quiet-button"
-            >
-              <PencilRuler className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t("Edit modules")}</span>
-            </button>
-            <details className="relative">
-              <summary className="dt-quiet-button is-icon cursor-pointer list-none">
-                <MoreHorizontal className="h-4 w-4" />
-                <span className="sr-only">{t("More actions")}</span>
-              </summary>
-              <div className="absolute right-0 z-20 mt-2 w-44 rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-xs shadow-xl">
-                <button
-                  type="button"
-                  onClick={(event) =>
-                    openConfirmation("reset", event.currentTarget)
-                  }
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--accent)]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" /> {t("Reset progress")}
-                </button>
-                <button
-                  type="button"
-                  onClick={(event) =>
-                    openConfirmation("delete", event.currentTarget)
-                  }
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[var(--danger-text)] hover:bg-destructive/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> {t("Delete topic")}
-                </button>
-              </div>
-            </details>
-          </PageBarSlot>
-        </div>
 
-        <header className="dt-page-header mt-1 mb-3 flex flex-col gap-2.5">
-          <div className="min-w-0">
-            <div className="flex items-center gap-3">
+        {/* Layer 1: Unified Header (Title + Progress + View Tabs + More Tools Menu) */}
+        <header className="dt-page-header mt-1 mb-3 flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <Link
+                href={scopedUrl(MASTERY_HOME)}
+                aria-label={t("Learning topics")}
+                className="dt-section-back inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t("b2b.nav.courses", { defaultValue: "课程" })}</span>
+              </Link>
               <div className="min-w-0">
                 <PathTitle
                   displayName={displayName}
                   storedName={topic.name}
                   onRename={handleRename}
                 />
-                <p className={PAGE_DESCRIPTION_CLASS}>
-                  <InlineMathText
-                    text={topic.metadata.description || topic.metadata.goal}
+              </div>
+              <div className="flex shrink-0 items-center gap-2 text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+                <span>
+                  {headerMastered}/{headerTotal} {t("knowledge points")}
+                </span>
+                <div className="h-1 w-20 overflow-hidden rounded-full bg-[var(--muted)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-300"
+                    style={{ width: `${progress}%` }}
                   />
-                </p>
+                </div>
+                <span className="font-medium text-[var(--foreground)]">
+                  {progress}%
+                </span>
               </div>
             </div>
-            {sourceLabels.length > 0 && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                {sourceLabels.map((source) => (
-                  <span
-                    key={source.id}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--muted)] px-2.5 py-1 text-[10px] text-[var(--muted-foreground)]"
-                  >
-                    <BookOpen className="h-3 w-3" /> {source.label}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="flex flex-wrap shrink-0 items-center gap-3">
-            <span className="text-[13px] tabular-nums text-[var(--muted-foreground)]">
-              {headerMastered}/{headerTotal}{" "}
-              {t("knowledge points")}
-            </span>
-            <span className="h-3 w-px bg-[var(--border)]" aria-hidden="true" />
-            <div className="flex items-center gap-2">
-              <div className="h-1 w-24 overflow-hidden rounded-full bg-[var(--muted)]">
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {!needsRouteRepair ? (
                 <div
-                  className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-500"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <span className="text-[13px] font-medium tabular-nums text-[var(--foreground)]">
-                {progress}%
-              </span>
+                  role="radiogroup"
+                  aria-label={t("Learning path view switch", {
+                    defaultValue: "课程视图切换",
+                  })}
+                  className="lk-seg"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    data-testid="path-tab-map"
+                    aria-checked={mainTab === "map"}
+                    onClick={() => setMainTab("map")}
+                  >
+                    <GitBranch size={13} aria-hidden="true" />
+                    <span>
+                      {t("Knowledge Map", {
+                        defaultValue: "先修地图",
+                      })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    data-testid="path-tab-schedule"
+                    aria-checked={mainTab === "schedule"}
+                    onClick={() => setMainTab("schedule")}
+                  >
+                    <CalendarDays size={13} aria-hidden="true" />
+                    <span>
+                      {t("Study Plan", {
+                        defaultValue: "学习计划",
+                      })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    data-testid="path-tab-outline"
+                    aria-checked={mainTab === "outline"}
+                    onClick={() => setMainTab("outline")}
+                  >
+                    <List size={13} aria-hidden="true" />
+                    <span>
+                      {t("Chapter Outline", {
+                        defaultValue: "章节大纲",
+                      })}
+                    </span>
+                  </button>
+                </div>
+              ) : null}
+
+              <PageBarSlot name="actions" className="flex items-center gap-1.5">
+                {!needsRouteRepair && mainTab !== "outline" && atlasSubjectId && editionError && availableEditions.length === 0 ? (
+                  <button
+                    type="button"
+                    data-testid="mastery-edition-toolbar-retry"
+                    onClick={() => setEditionReloadNonce((n) => n + 1)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)]"
+                  >
+                    <BookOpen size={14} aria-hidden="true" />
+                    <span>{t("Try again")}</span>
+                  </button>
+                ) : null}
+                <button
+                  ref={moreToolsAnchorRef}
+                  type="button"
+                  data-testid="mastery-more-tools-btn"
+                  aria-haspopup="menu"
+                  aria-expanded={moreToolsOpen}
+                  onClick={() => setMoreToolsOpen((prev) => !prev)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                >
+                  <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                  <span>{t("mastery.moreTools", { defaultValue: "更多工具" })}</span>
+                </button>
+              </PageBarSlot>
             </div>
-            {!needsRouteRepair && headerMastered < headerTotal && (
+          </div>
+
+          {moreToolsOpen ? (
+            <AnchoredMenu
+              anchor={moreToolsAnchorRef}
+              setOpen={setMoreToolsOpen}
+              label={t("mastery.moreTools", { defaultValue: "更多工具" })}
+              testId="mastery-more-tools-menu"
+              side="bottom"
+              align="end"
+              className="min-w-[230px]"
+            >
+              {!needsRouteRepair && headerMastered < headerTotal ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="mastery-fast-track-btn"
+                  disabled={!hydrated}
+                  onClick={() => {
+                    setMoreToolsOpen(false);
+                    setPlacementOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)] disabled:opacity-50"
+                >
+                  <Zap className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                  <span>{t("closedLoop.placementBtn")}</span>
+                </button>
+              ) : null}
               <button
                 type="button"
-                data-testid="mastery-fast-track-btn"
-                disabled={!hydrated}
-                onClick={() => setPlacementOpen(true)}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-[var(--primary)] transition-colors hover:bg-primary/15 disabled:opacity-50"
+                role="menuitem"
+                data-testid="path-open-cheatsheet-btn"
+                onClick={() => {
+                  setMoreToolsOpen(false);
+                  setCheatsheetOpen(true);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
               >
-                {!hydrated ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : (
-                  <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{t("closedLoop.placementBtn")}</span>
+                <FileText className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                <span>{t("closedLoop.cheatsheetBtn")}</span>
               </button>
-            )}
-            <button
-              type="button"
-              data-testid="open-learner-profile-btn"
-              onClick={() => setProfileDialogOpen(true)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-            >
-              <UserRound className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-              <span>
-                {t("pedagogy.map.openLearnerProfile", {
-                  defaultValue: "学习档案与目标",
-                })}
-              </span>
-            </button>
-          </div>
+              {!needsRouteRepair && topic.next.knowledge_point_name ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="mastery-ladder-trigger"
+                  onClick={() => {
+                    setMoreToolsOpen(false);
+                    setLadderOpen((v) => !v);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                  <span>{t("closedLoop.ladderTriggerBtn")}</span>
+                </button>
+              ) : null}
+              <button
+                type="button"
+                role="menuitem"
+                data-testid="open-learner-profile-btn"
+                onClick={() => {
+                  setMoreToolsOpen(false);
+                  setProfileDialogOpen(true);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+              >
+                <UserRound className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                <span>
+                  {t("pedagogy.map.openLearnerProfile", {
+                    defaultValue: "学习档案与目标",
+                  })}
+                </span>
+              </button>
+              {!needsRouteRepair && mainTab === "map" ? (
+                <>
+                  <div className="my-1 border-t border-[var(--border)]" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid={
+                      mapSubView === "tree"
+                        ? "knowledge-map-view-starmap"
+                        : "knowledge-map-view-tree"
+                    }
+                    onClick={() => {
+                      setMoreToolsOpen(false);
+                      setMapSubView((prev) => (prev === "tree" ? "starmap" : "tree"));
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+                  >
+                    <Compass className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                    <span>
+                      {mapSubView === "tree"
+                        ? t("Star Map", { defaultValue: "掌握星图" })
+                        : t("Prerequisite Tree", { defaultValue: "先修树" })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="exam-heatmap-toggle-btn"
+                    aria-pressed={heatmapEnabled}
+                    onClick={() => {
+                      setMoreToolsOpen(false);
+                      setHeatmapEnabled((prev) => !prev);
+                    }}
+                    className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Flame className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                      <span>{t("examHeatmap.toggle.label", { defaultValue: "考情热力图" })}</span>
+                    </span>
+                    {heatmapEnabled ? (
+                      <span className="text-xs font-medium text-[var(--primary)]">
+                        {t("On", { defaultValue: "已开" })}
+                      </span>
+                    ) : null}
+                  </button>
+                  {atlasSubjectId === "u_calc" ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="exam-heatmap-m0-btn"
+                      onClick={() => {
+                        setMoreToolsOpen(false);
+                        setM0DrawerOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                      <span>{t("examHeatmap.m0.quickBtn", { defaultValue: "基础补漏" })}</span>
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
+              {!needsRouteRepair && availableEditions.length > 0 && mainTab !== "outline" ? (
+                <>
+                  <div className="my-1 border-t border-[var(--border)]" />
+                  <div className="px-2.5 py-1.5">
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="mastery-more-edition-select"
+                        className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--muted-foreground)]"
+                      >
+                        <BookOpen className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                        <span>{t("Choose textbook")}</span>
+                      </label>
+                      <button
+                        type="button"
+                        data-testid="mastery-edition-open-btn"
+                        aria-label={t("Textbook")}
+                        onClick={() => {
+                          setMainTab("outline");
+                          setTopicView("edition");
+                          setMoreToolsOpen(false);
+                        }}
+                        className="text-[11.5px] font-medium text-[var(--primary)] hover:underline"
+                      >
+                        {t("Chapter Outline", { defaultValue: "章节大纲" })}
+                      </button>
+                    </div>
+                    <select
+                      id="mastery-more-edition-select"
+                      data-testid="mastery-edition-switcher"
+                      aria-label={t("Choose textbook")}
+                      value={selectedEditionId || availableEditions[0]?.edition_id || ""}
+                      onChange={(event) => {
+                        handleSelectEdition(event.target.value, {
+                          openOutline: true,
+                        });
+                        setMoreToolsOpen(false);
+                      }}
+                      className="h-8 w-full cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 text-[12.5px] font-medium text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
+                    >
+                      {availableEditions.map((ed) => (
+                        <option
+                          key={ed.edition_id}
+                          value={ed.edition_id}
+                          className="bg-[var(--popover)] text-[var(--popover-foreground)]"
+                        >
+                          {zh
+                            ? ed.edition_name_zh
+                            : ed.edition_name_en || ed.edition_name_zh}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              ) : null}
+              <div className="my-1 border-t border-[var(--border)]" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(event) => {
+                  setMoreToolsOpen(false);
+                  openEditor(event.currentTarget);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+              >
+                <PencilRuler className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t("Edit modules")}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(event) => {
+                  setMoreToolsOpen(false);
+                  openConfirmation("reset", event.currentTarget);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t("Reset progress")}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(event) => {
+                  setMoreToolsOpen(false);
+                  openConfirmation("delete", event.currentTarget);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--danger-text)] transition-colors hover:bg-destructive/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t("Delete topic")}</span>
+              </button>
+            </AnchoredMenu>
+          ) : null}
         </header>
 
+        {/* Layer 2: Single Authoritative Continue Learning Bar */}
         <section className="dt-next-up mt-1">
           <div className="flex min-w-0 items-baseline gap-3">
             <span className="shrink-0 text-[12px] text-[var(--muted-foreground)]">
@@ -1365,58 +1593,44 @@ export default function MasteryTopicPage() {
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {topic.next.knowledge_point_name && (
-                <button
-                  type="button"
-                  data-testid="mastery-ladder-trigger"
-                  aria-expanded={ladderOpen}
-                  onClick={() => setLadderOpen((v) => !v)}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-primary/[0.06] px-3 text-[12.5px] font-medium text-[var(--primary)] transition hover:bg-primary/12"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {t("closedLoop.ladderTriggerBtn")}
-                </button>
-              )}
-              <Link
-                onClick={() => {
-                  if (topic.next.action === "review") {
-                    setPendingPrompt(
-                      masteryOpeningMessage("review", t as Translate, {
-                        dueTitles: topic.next.knowledge_point_name
-                          ? [topic.next.knowledge_point_name]
-                          : [],
-                      }),
-                      MASTERY_OPENING_SCOPE,
-                    );
-                  }
-                }}
-                href={
-                  continuationSessionId
-                    ? existingMasterySessionRoute(
-                        pathId,
-                        continuationSessionId,
+            <Link
+              onClick={() => {
+                if (topic.next.action === "review") {
+                  setPendingPrompt(
+                    masteryOpeningMessage("review", t as Translate, {
+                      dueTitles: topic.next.knowledge_point_name
+                        ? [topic.next.knowledge_point_name]
+                        : [],
+                    }),
+                    MASTERY_OPENING_SCOPE,
+                  );
+                }
+              }}
+              href={
+                continuationSessionId
+                  ? existingMasterySessionRoute(
+                      pathId,
+                      continuationSessionId,
+                      topicWorkspaceId,
+                    )
+                  : topic.next.action === "review"
+                    ? scopedUrl(
+                        masterySessionRoute(pathId, "review"),
                         topicWorkspaceId,
                       )
-                    : topic.next.action === "review"
-                      ? scopedUrl(
-                          masterySessionRoute(pathId, "review"),
-                          topicWorkspaceId,
-                        )
-                      : masterySessionsRoute(pathId, undefined, topicWorkspaceId)
-                }
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 text-[13px] font-medium text-[var(--primary-foreground)] transition hover:opacity-90"
-              >
-                {nextCta
-                  ? zh
-                    ? nextCta.zh
-                    : t(nextCta.en)
-                  : topic.session_count > 0
-                    ? t("Continue learning")
-                    : t("Begin first waypoint")}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+                    : masterySessionsRoute(pathId, undefined, topicWorkspaceId)
+              }
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 text-[13px] font-medium text-[var(--primary-foreground)] transition hover:opacity-90"
+            >
+              {nextCta
+                ? zh
+                  ? nextCta.zh
+                  : t(nextCta.en)
+                : topic.session_count > 0
+                  ? t("Continue learning")
+                  : t("Begin first waypoint")}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           )}
         </section>
 
@@ -1444,73 +1658,21 @@ export default function MasteryTopicPage() {
           </div>
         )}
 
-        {!needsRouteRepair ? (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
-            <div
-              role="radiogroup"
-              aria-label={t("Learning path view switch", {
-                defaultValue: "课程视图切换",
-              })}
-              className="lk-seg"
-            >
-              <button
-                type="button"
-                role="radio"
-                data-testid="path-tab-map"
-                aria-checked={mainTab === "map"}
-                onClick={() => setMainTab("map")}
-              >
-                <GitBranch size={13} aria-hidden="true" />
-                <span>
-                  {t("Knowledge Map", {
-                    defaultValue: "先修地图",
-                  })}
-                </span>
-              </button>
-              <button
-                type="button"
-                role="radio"
-                data-testid="path-tab-schedule"
-                aria-checked={mainTab === "schedule"}
-                onClick={() => setMainTab("schedule")}
-              >
-                <CalendarDays size={13} aria-hidden="true" />
-                <span>
-                  {t("Study Plan", {
-                    defaultValue: "学习计划",
-                  })}
-                </span>
-              </button>
-              <button
-                type="button"
-                role="radio"
-                data-testid="path-tab-outline"
-                aria-checked={mainTab === "outline"}
-                onClick={() => setMainTab("outline")}
-              >
-                <List size={13} aria-hidden="true" />
-                <span>
-                  {t("Chapter Outline", {
-                    defaultValue: "章节大纲",
-                  })}
-                </span>
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {availableEditions.length > 0 ? (() => {
-                const activeEditionId =
-                  selectedEditionId || availableEditions[0]?.edition_id || "";
-                const activeEdition = availableEditions.find(
-                  (ed) => ed.edition_id === activeEditionId,
-                );
-                const activeEditionTitle = activeEdition
-                  ? zh
-                    ? activeEdition.edition_name_zh
-                    : activeEdition.edition_name_en || activeEdition.edition_name_zh
-                  : undefined;
-                return (
-                <div className="inline-flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] pl-2 pr-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
+        {!needsRouteRepair && mainTab === "outline" && (availableEditions.length > 0 || (atlasSubjectId && editionError)) ? (
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+            {availableEditions.length > 0 ? (() => {
+              const activeEditionId =
+                selectedEditionId || availableEditions[0]?.edition_id || "";
+              const activeEdition = availableEditions.find(
+                (ed) => ed.edition_id === activeEditionId,
+              );
+              const activeEditionTitle = activeEdition
+                ? zh
+                  ? activeEdition.edition_name_zh
+                  : activeEdition.edition_name_en || activeEdition.edition_name_zh
+                : undefined;
+              return (
+                <div className="inline-flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] pl-2 pr-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
                   <button
                     type="button"
                     data-testid="mastery-edition-open-btn"
@@ -1548,29 +1710,18 @@ export default function MasteryTopicPage() {
                     ))}
                   </select>
                 </div>
-                );
-              })() : atlasSubjectId && editionError ? (
-                <button
-                  type="button"
-                  data-testid="mastery-edition-toolbar-retry"
-                  onClick={() => setEditionReloadNonce((n) => n + 1)}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)]"
-                >
-                  <BookOpen size={14} aria-hidden="true" />
-                  <span>{t("Try again")}</span>
-                </button>
-              ) : null}
-
+              );
+            })() : (
               <button
                 type="button"
-                data-testid="path-open-cheatsheet-btn"
-                onClick={() => setCheatsheetOpen(true)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                data-testid="mastery-edition-toolbar-retry"
+                onClick={() => setEditionReloadNonce((n) => n + 1)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)]"
               >
-                <FileText size={14} aria-hidden="true" />
-                <span>{t("closedLoop.cheatsheetBtn")}</span>
+                <BookOpen size={14} aria-hidden="true" />
+                <span>{t("Try again")}</span>
               </button>
-            </div>
+            )}
           </div>
         ) : null}
 
@@ -1603,6 +1754,11 @@ export default function MasteryTopicPage() {
                     activeView={mapSubView}
                     onViewChange={setMapSubView}
                     initialUnitId={selectedTreeUnitId}
+                    embeddedInDetailHeader
+                    heatmapEnabled={heatmapEnabled}
+                    onHeatmapToggle={setHeatmapEnabled}
+                    m0DrawerOpen={m0DrawerOpen}
+                    onM0DrawerOpenChange={setM0DrawerOpen}
                   />
                 );
               })()

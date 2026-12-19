@@ -252,7 +252,11 @@ export function HomeWarmHero({
                       {title}
                     </span>
                     <span className="mt-0.5 text-[12px] tabular-nums text-[var(--muted-foreground)]">
-                      {subject.moduleCount} · {subject.kcCount}
+                      {t("b2b.hero.subjectMeta", {
+                        modules: subject.moduleCount,
+                        kcs: subject.kcCount,
+                        defaultValue: "{{modules}} 章 · {{kcs}} 考点",
+                      })}
                     </span>
                   </div>
                 </Link>

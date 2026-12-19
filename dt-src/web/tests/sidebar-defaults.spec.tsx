@@ -24,6 +24,7 @@ it("new profiles lead with learning and keep optional tools under More", () => {
     "/learning/mastery",
     "/learning/practice",
     "/learning/reading/materials",
+    "/learning/lab",
     "/notebooks",
   ]);
   expect(resolved.collapsed).toEqual([]);

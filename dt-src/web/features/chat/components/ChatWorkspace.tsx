@@ -264,23 +264,6 @@ const QueuedMessages = dynamic(
   },
 );
 import { ChatWelcomeStage } from "@/features/chat/components/ChatWelcomeStage";
-const HomeWarmHero = dynamic(
-  () =>
-    import("@/components/learning/HomeWarmHero").then(
-      (m) => m.HomeWarmHero,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        aria-hidden="true"
-        className="mx-auto w-full max-w-[960px] px-6 pb-3 pt-4"
-      >
-        <div className="h-[348px] w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5" />
-      </div>
-    ),
-  },
-);
 import {
   getGuidancePolicy,
   type GuidancePolicyMode,
@@ -487,7 +470,6 @@ export default function ChatWorkspace() {
   const strictAnswerReview = useStrictAnswerReview();
   const dataSaverMode = useDataSaverMode();
   const [guidancePolicy, setGuidancePolicy] = useState<GuidancePolicySettings | null>(null);
-  const [heroGuidanceMode, setHeroGuidanceMode] = useState<GuidancePolicyMode | null>(null);
   useEffect(() => {
     let alive = true;
     void getGuidancePolicy()
@@ -649,7 +631,6 @@ export default function ChatWorkspace() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const preload = () => {
-      void import("@/components/learning/HomeWarmHero");
       void import("@/components/chat/home/ContinueLearning");
       void import("@/features/chat/components/ChatConversationPane");
       void import("@/features/chat/components/ChatCompanionDock");
@@ -2669,7 +2650,7 @@ export default function ChatWorkspace() {
       const resolvedGuidancePolicy: GuidancePolicyMode | undefined =
         guidancePolicy?.strict_lock_enabled
           ? "strict_lock"
-          : (heroGuidanceMode ?? guidancePolicy?.chat_default_mode);
+          : guidancePolicy?.chat_default_mode;
       config = { ...(config ?? {}), _course_id: courseId,
         _resource_reuse: resourceReuse.policy,
         _persistent_knowledge_bases: retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy),
@@ -2835,7 +2816,6 @@ export default function ChatWorkspace() {
       strictAnswerReview,
       dataSaverMode,
       guidancePolicy,
-      heroGuidanceMode,
       memoryReferencesPayload,
       notebookReferencesPayload,
       openBtw,
@@ -3731,27 +3711,12 @@ export default function ChatWorkspace() {
                 draftSignal={composerDraftSignal}
               />
               )}
-              {!hasMessages && !sessionLoading && !sessionLoadFailed ? (
-                <>
-                  {!wizardActive && needsModelSetup ? (
-                    !returningStudent && <HomeWarmHero
-                      mode={
-                        heroGuidanceMode ??
-                        (guidancePolicy?.chat_default_mode === "guided_flexible"
-                          ? "guided_flexible"
-                          : "direct_walkthrough")
-                      }
-                      onModeChange={setHeroGuidanceMode}
-                    />
-                  ) : null}
-                  {!needsModelSetup ? (
-                    <StarterSuggestions
-                      workspaceId={state.workspaceId || ""}
-                      onPick={handlePrefillComposer}
-                      disabled={state.isStreaming}
-                    />
-                  ) : null}
-                </>
+              {!hasMessages && !sessionLoading && !sessionLoadFailed && !needsModelSetup ? (
+                <StarterSuggestions
+                  workspaceId={state.workspaceId || ""}
+                  onPick={handlePrefillComposer}
+                  disabled={state.isStreaming}
+                />
               ) : null}
             </div>
             <ChatCompanionDock

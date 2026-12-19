@@ -60,7 +60,7 @@ export default function LlmSettingsPage() {
       {showQuickConnect && (
         <div
           data-testid="llm-quick-connect-panel"
-          className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5"
+          className="border-b border-[var(--border)] pb-5"
         >
           <EmbeddedFirstRunModelWizard
             embedded

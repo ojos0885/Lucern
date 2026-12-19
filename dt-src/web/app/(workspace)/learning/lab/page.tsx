@@ -298,9 +298,9 @@ function LabPageContent() {
     <LearningShell
       back={false}
       title={t("studio.learningLab")}
-      subtitle={t("studio.learningLabSubtitle")}
+      subtitle={null}
       icon={FlaskConical}
-      className="dt-lab-page [&_[data-page-container]]:py-3 [&_[data-page-container]]:lg:py-4 [&_[data-testid='learning-workspace-subbar']]:mb-2.5 [&_[data-page-header]>div]:flex [&_[data-page-header]>div]:flex-wrap [&_[data-page-header]>div]:items-baseline [&_[data-page-header]>div]:gap-x-3 [&_[data-page-header]>div]:gap-y-0.5 [&_.dt-page-title]:text-[20px] [&_.dt-page-title]:leading-tight [&_.dt-page-description]:mt-0 [&_.dt-page-description]:text-[13px]"
+      className="dt-lab-page [&_[data-page-container]]:py-3 [&_[data-page-container]]:lg:py-4 [&_[data-page-header]]:mb-3 [&_.dt-page-title]:text-[20px] [&_.dt-page-title]:leading-tight"
     >
       <div
         data-testid="interactive-math-lab-page"

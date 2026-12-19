@@ -324,7 +324,7 @@ describe("Phase 1 — IA De-duplication, 60s First-Run Wizard, and Minimalist Co
     mocks.apiFetch.mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
 
     render(<FirstRunModelWizard onReady={vi.fn()} />);
-    fireEvent.click(screen.getByTestId("wizard-tab-sample"));
+    fireEvent.click(screen.getByTestId("onboarding-try-sample-btn"));
     expect(screen.getByTestId("wizard-sample-panel")).toBeVisible();
     fireEvent.click(screen.getByTestId("wizard-sample-install-humanities"));
 

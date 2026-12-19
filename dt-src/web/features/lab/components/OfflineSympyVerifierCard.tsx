@@ -262,7 +262,7 @@ export function OfflineSympyVerifierCard({
               data-testid="lab-sympy-verify-eq-btn"
               disabled={busy || !exprA.trim() || !exprB.trim()}
               onClick={() => void runEqCheck()}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
             >
               <CheckCircle2 size={13} aria-hidden="true" />
               <span>{t("lab.sympy.verifyEqBtn")}</span>
@@ -398,7 +398,7 @@ export function OfflineSympyVerifierCard({
               data-testid="lab-sympy-verify-steps-btn"
               disabled={busy || !stepsText.trim()}
               onClick={() => void runStepsCheck()}
-              className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
+              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
             >
               <CheckCircle2 size={13} aria-hidden="true" />
               <span>{t("lab.sympy.verifyStepsBtn")}</span>

@@ -148,6 +148,11 @@ export interface ThreeColPrerequisiteTreeProps {
   onViewChange?: (view: "tree" | "starmap") => void;
   initialUnitId?: string | null;
   onSelectKc?: (kc: KnowledgeMapSubKcNode) => void;
+  embeddedInDetailHeader?: boolean;
+  heatmapEnabled?: boolean;
+  onHeatmapToggle?: (enabled: boolean) => void;
+  m0DrawerOpen?: boolean;
+  onM0DrawerOpenChange?: (open: boolean) => void;
 }
 
 const RAW_STATE_STYLES: Record<
@@ -214,8 +219,9 @@ function stripInternalTreeMeta(raw: string): string {
 }
 
 function dedupeCrossSubjectBridges(
-  bridges: KnowledgeMapCrossBridge[],
+  bridges: KnowledgeMapCrossBridge[] | undefined | null,
 ): KnowledgeMapCrossBridge[] {
+  if (!Array.isArray(bridges) || bridges.length === 0) return [];
   const seen = new Set<string>();
   const out: KnowledgeMapCrossBridge[] = [];
   for (const bridge of bridges) {
@@ -272,6 +278,11 @@ export function ThreeColPrerequisiteTree({
   onViewChange,
   initialUnitId = null,
   onSelectKc,
+  embeddedInDetailHeader = false,
+  heatmapEnabled: controlledHeatmapEnabled,
+  onHeatmapToggle,
+  m0DrawerOpen: controlledM0DrawerOpen,
+  onM0DrawerOpenChange,
 }: ThreeColPrerequisiteTreeProps) {
   const { t } = useTranslation();
   const focus = data.current_focus;
@@ -328,7 +339,15 @@ export function ThreeColPrerequisiteTree({
       }
     },
   });
-  const [heatmapEnabled, setHeatmapEnabled] = useState(false);
+  const [uncontrolledHeatmapEnabled, setUncontrolledHeatmapEnabled] = useState(false);
+  const heatmapEnabled =
+    typeof controlledHeatmapEnabled === "boolean"
+      ? controlledHeatmapEnabled
+      : uncontrolledHeatmapEnabled;
+  const setHeatmapEnabled = (next: boolean) => {
+    setUncontrolledHeatmapEnabled(next);
+    onHeatmapToggle?.(next);
+  };
   const [heatmapMode, setHeatmapMode] = useState<ExamOverlayMode>("blended");
   const [heatmapTrack, setHeatmapTrack] = useState<KaoyanTrack>("M1");
   const [heatmapSetId, setHeatmapSetId] = useState<string | null>(null);
@@ -340,7 +359,15 @@ export function ThreeColPrerequisiteTree({
     kcName: string;
     kcHeat: ExamKcHeatSummary;
   } | null>(null);
-  const [m0DrawerOpen, setM0DrawerOpen] = useState(false);
+  const [uncontrolledM0DrawerOpen, setUncontrolledM0DrawerOpen] = useState(false);
+  const m0DrawerOpen =
+    typeof controlledM0DrawerOpen === "boolean"
+      ? controlledM0DrawerOpen
+      : uncontrolledM0DrawerOpen;
+  const setM0DrawerOpen = (next: boolean) => {
+    setUncontrolledM0DrawerOpen(next);
+    onM0DrawerOpenChange?.(next);
+  };
   const [inboxModalState, setInboxModalState] = useState<{
     setId: string;
     setName?: string;
@@ -670,17 +697,48 @@ export function ThreeColPrerequisiteTree({
       aria-label={t("Three-column horizontal prerequisite tree", {
         defaultValue: "三列先修知识地图",
       })}
-      className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 pb-10 sm:p-5 sm:pb-10"
+      className="flex flex-col pb-10"
     >
-      {/* Top Control & 4-Bucket Summary Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] pb-3">
+      <div className="flex flex-col overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--card)]">
+      {embeddedInDetailHeader ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2 text-[12px] text-[var(--muted-foreground)]">
+          <div
+            data-testid="knowledge-map-status-strip"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums"
+          >
+            <span style={{ color: "var(--dt-state-verified)" }}>
+              {t("Mastered {{count}}", { count: summary.verified, defaultValue: "已掌握 {{count}}" })}
+            </span>
+            <span style={{ color: "var(--dt-state-practicing)" }}>
+              {t("Learning {{count}}", { count: summary.learning, defaultValue: "学习中 {{count}}" })}
+            </span>
+            <span style={{ color: "var(--dt-state-decaying)" }}>
+              {t("Review Due {{count}}", { count: summary.review_due, defaultValue: "待复习 {{count}}" })}
+            </span>
+            <span>
+              {t("Upcoming {{count}}", { count: summary.unseen, defaultValue: "未开始 {{count}}" })}
+            </span>
+          </div>
+          <button
+            type="button"
+            data-testid="tree-locate-current-btn"
+            onClick={handleLocateCurrent}
+            className="inline-flex min-h-7 items-center gap-1 rounded-lg px-2 py-0.5 text-[12px] font-medium text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
+          >
+            <Target size={13} aria-hidden="true" />
+            <span>{t("Locate Current", { defaultValue: "定位当前学习" })}</span>
+          </button>
+        </div>
+      ) : (
+      /* Standalone Top Control & 4-Bucket Summary Strip */
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2.5">
             <ProgressRing value={pct / 100} size={40} stroke={2.25} />
             <div>
               <div className="text-[12.5px] font-medium text-[var(--muted-foreground)]">
                 {t("Verified Mastery", {
-                  defaultValue: "诚实掌握度",
+                  defaultValue: "已掌握",
                 })}
               </div>
               <div className="font-serif text-[15px] font-semibold tabular-nums text-[var(--foreground)]">
@@ -749,7 +807,7 @@ export function ThreeColPrerequisiteTree({
             type="button"
             data-testid="tree-locate-current-btn"
             onClick={handleLocateCurrent}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)]"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)]"
           >
             <Target size={14} aria-hidden="true" />
             <span>
@@ -820,11 +878,41 @@ export function ThreeColPrerequisiteTree({
           />
         </div>
       </div>
+      )}
 
-      {showFocusReason && focus?.reason_zh ? (
+      {embeddedInDetailHeader && heatmapEnabled ? (
+        <div className="border-b border-[var(--border)] px-4 py-2.5">
+          <LazyExamHeatmapToggle
+            controlsOnly
+            enabled={heatmapEnabled}
+            onToggle={setHeatmapEnabled}
+            mode={heatmapMode}
+            onModeChange={setHeatmapMode}
+            track={heatmapTrack}
+            onTrackChange={setHeatmapTrack}
+            subjectId={data.subject_id || pathId}
+            workspaceId={workspaceId}
+            selectedSetId={heatmapSetId}
+            onSetChange={setHeatmapSetId}
+            overlay={heatmapOverlay}
+            loading={heatmapLoading}
+            onOpenM0Drawer={
+              data.subject_id === "u_calc"
+                ? () => setM0DrawerOpen(true)
+                : undefined
+            }
+            onOpenInbox={(setId, setName) =>
+              setInboxModalState({ setId, setName })
+            }
+            onOpenSetManager={() => setSetManagerOpen(true)}
+          />
+        </div>
+      ) : null}
+
+      {!embeddedInDetailHeader && showFocusReason && focus?.reason_zh ? (
         <div
           data-testid="tree-focus-reason-banner"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2 text-[12.5px] text-[var(--foreground-secondary)]"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--background)]/60 px-4 py-2 text-[12.5px] text-[var(--foreground-secondary)]"
         >
           <span className="inline-flex items-center gap-1.5">
             <Sparkles
@@ -847,9 +935,9 @@ export function ThreeColPrerequisiteTree({
         activeUnitEnrichment.source_slice_refs.length > 0) ? (
         <div
           data-testid="tree-unit-enrichment-strip"
-          className="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2"
+          className="flex flex-col gap-2 border-b border-[var(--border)] bg-[var(--background)]/40 px-4 py-2"
         >
-          <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+          <div className="flex flex-wrap items-center gap-3 text-[12px]">
             {activeUnitEnrichment.boss_count > 0 ? (
               <button
                 type="button"
@@ -862,13 +950,13 @@ export function ThreeColPrerequisiteTree({
                       : { unitKey: activeUnitKey, panel: "boss" },
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-0.5 font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)]"
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--foreground-secondary)] transition-colors hover:text-[var(--primary)]"
               >
                 <Trophy size={12} className="text-[var(--primary)]" aria-hidden="true" />
                 <span>
                   {t("pedagogy.tree.unitBossCount", {
                     count: activeUnitEnrichment.boss_count,
-                    defaultValue: "Boss capstones: {{count}}",
+                    defaultValue: "综合题 {{count}}",
                   })}
                 </span>
                 <ChevronDown
@@ -890,13 +978,13 @@ export function ThreeColPrerequisiteTree({
                       : { unitKey: activeUnitKey, panel: "slices" },
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-0.5 font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)]"
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--foreground-secondary)] transition-colors hover:text-[var(--primary)]"
               >
                 <BookOpen size={12} className="text-[var(--primary)]" aria-hidden="true" />
                 <span>
                   {t("pedagogy.tree.unitSlicesCount", {
                     count: activeUnitEnrichment.source_slice_refs.length,
-                    defaultValue: "Textbook refs: {{count}}",
+                    defaultValue: "参考教材 {{count}}",
                   })}
                 </span>
                 <ChevronDown
@@ -1117,30 +1205,30 @@ export function ThreeColPrerequisiteTree({
         </div>
       ) : null}
 
-      {/* 3-Column Horizontal Collapsible Prerequisite Tree (switches to 2 columns when < 900px) */}
+      {/* 3-Column Hairline-Divided Prerequisite Tree (zero nested box borders) */}
       <div
         data-testid="tree-columns-grid"
         data-tree-columns={isNarrowTree ? "2" : "3"}
         className={
           isNarrowTree
-            ? "grid grid-cols-1 gap-4 md:grid-cols-2"
-            : "grid grid-cols-1 gap-4 md:grid-cols-2 min-[900px]:grid-cols-[minmax(240px,1.05fr)_minmax(280px,1.25fr)_minmax(320px,1.45fr)]"
+            ? "grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-2 md:divide-x md:divide-y-0"
+            : "grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-2 min-[900px]:grid-cols-[minmax(240px,1.05fr)_minmax(280px,1.25fr)_minmax(320px,1.45fr)] min-[900px]:divide-x min-[900px]:divide-y-0"
         }
       >
-        {/* Column 1: Units (Single-path accordion) */}
+        {/* Column 1: Chapters */}
         <div
           data-testid="tree-col-units"
-          className="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"
+          className="flex flex-col gap-1.5 p-3.5"
         >
-          <div className="flex items-center justify-between px-1 pb-1">
+          <div className="flex items-center justify-between px-1 pb-1.5">
             <h3 className="text-[12.5px] font-semibold text-[var(--foreground)]">
-              {t("Course Units", { defaultValue: "单元 (Units)" })}
+              {t("Course Units", { defaultValue: "章节" })}
             </h3>
-            <span className="text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+            <span className="text-[12px] tabular-nums text-[var(--muted-foreground)]">
               {data.units.length}
             </span>
           </div>
-          <div className="flex max-h-[min(60vh,560px)] flex-col gap-1.5 overflow-y-auto pb-4 pr-0.5 pt-0.5">
+          <div className="flex max-h-[min(60vh,560px)] flex-col gap-1 overflow-y-auto pb-4 pr-0.5 pt-0.5">
             {visibleUnits.map((unit) => {
               const isSelected = unit.unit_id === activeUnit?.unit_id;
               const counts = unit.segment_counts || {
@@ -1167,10 +1255,10 @@ export function ThreeColPrerequisiteTree({
                   data-testid={`tree-unit-${unit.unit_id}`}
                   aria-expanded={isSelected}
                   onClick={() => handleSelectUnit(unit)}
-                  className={`flex flex-col gap-1.5 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                  className={`flex flex-col gap-1.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
                     isSelected
-                      ? "border-[var(--primary)] bg-[var(--card)]"
-                      : "border-transparent bg-transparent hover:border-[var(--border)] hover:bg-[var(--card)]"
+                      ? "bg-[var(--accent)] text-[var(--foreground)]"
+                      : "bg-transparent hover:bg-[var(--secondary)]/70"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -1267,22 +1355,22 @@ export function ThreeColPrerequisiteTree({
           </div>
         </div>
 
-        {/* Column 2: Topics (with soft Bezier prerequisite lines) */}
+        {/* Column 2: Sections (with soft Bezier prerequisite lines) */}
         <div
           data-testid="tree-col-topics"
-          className="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"
+          className="flex flex-col gap-1.5 p-3.5"
         >
-          <div className="flex items-center justify-between px-1 pb-1">
+          <div className="flex items-center justify-between px-1 pb-1.5">
             <h3 className="text-[12.5px] font-semibold text-[var(--foreground)]">
               {t("Topic Modules", {
-                defaultValue: "课题 (Topics · 先修序)",
+                defaultValue: "小节",
               })}
             </h3>
-            <span className="text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+            <span className="text-[12px] tabular-nums text-[var(--muted-foreground)]">
               {activeTopics.length}
             </span>
           </div>
-          <div className="relative flex max-h-[min(60vh,560px)] flex-col gap-2 overflow-y-auto pb-4 pr-0.5 pt-0.5">
+          <div className="relative flex max-h-[min(60vh,560px)] flex-col gap-1.5 overflow-y-auto pb-4 pr-0.5 pt-0.5">
             {activeTopics.length > 1 && topicBezierEdges.length > 0 ? (
               <svg
                 aria-hidden="true"
@@ -1321,10 +1409,10 @@ export function ThreeColPrerequisiteTree({
                   data-testid={`tree-topic-${topic.topic_id}`}
                   aria-current={isSelected ? "true" : undefined}
                   onClick={() => handleSelectTopic(topic)}
-                  className={`relative ml-4 flex flex-col gap-1.5 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                  className={`relative ml-4 flex flex-col gap-1 rounded-lg px-2.5 py-2 text-left transition-colors ${
                     isSelected
-                      ? "border-[var(--primary)] bg-[var(--card)]"
-                      : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]"
+                      ? "bg-[var(--accent)] text-[var(--foreground)]"
+                      : "bg-transparent hover:bg-[var(--secondary)]/70"
                   }`}
                 >
                   <div
@@ -1374,25 +1462,25 @@ export function ThreeColPrerequisiteTree({
           </div>
         </div>
 
-        {/* Column 3: Atomic Sub-KCs (Capsules + Action Reveal) */}
+        {/* Column 3: Section Knowledge Points */}
         <div
           data-testid="tree-col-subkcs"
-          className={`flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 ${
+          className={`flex flex-col gap-1.5 p-3.5 ${
             isNarrowTree ? "md:col-span-2" : "md:col-span-2 min-[900px]:col-span-1"
           }`}
         >
-          <div className="flex items-center justify-between px-1 pb-1">
+          <div className="flex items-center justify-between px-1 pb-1.5">
             <h3 className="text-[12.5px] font-semibold text-[var(--foreground)]">
               {t("Sub-Knowledge Capsules", {
-                defaultValue: "原子技能胶囊 (Atomic Sub-KCs)",
+                defaultValue: "本节知识点",
               })}
             </h3>
-            <span className="text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+            <span className="text-[12px] tabular-nums text-[var(--muted-foreground)]">
               {activeSubKcs.length}
             </span>
           </div>
 
-          <div className="flex max-h-[min(60vh,560px)] flex-col gap-2.5 overflow-y-auto pb-4 pr-0.5 pt-0.5">
+          <div className="flex max-h-[min(60vh,560px)] flex-col divide-y divide-[var(--border)]/60 overflow-y-auto pb-4 pr-0.5 pt-0.5">
             {activeSubKcs.map((kc) => {
               const stateStyle =
                 RAW_STATE_STYLES[kc.raw_state] ?? RAW_STATE_STYLES.unseen;
@@ -1410,12 +1498,12 @@ export function ThreeColPrerequisiteTree({
                   data-testid={`tree-subkc-${kc.sub_kc_id}`}
                   data-raw-state={kc.raw_state}
                   data-located={locatePulseId === kc.sub_kc_id ? "true" : undefined}
-                  className={`rounded-xl border bg-[var(--card)] p-3 transition-[border-color,box-shadow,background-color] duration-200 motion-reduce:transition-none ${
+                  className={`rounded-lg px-3 py-2.5 transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none ${
                     locatePulseId === kc.sub_kc_id
-                      ? "border-[var(--primary)] bg-[var(--accent)] ring-2 ring-[var(--primary)]"
+                      ? "bg-[var(--accent)] ring-2 ring-[var(--primary)]"
                       : isSelected
-                        ? "border-[var(--primary)]"
-                        : "border-[var(--border)] hover:border-[var(--primary)]"
+                        ? "bg-[var(--secondary)]/85"
+                        : "bg-transparent hover:bg-[var(--secondary)]/55"
                   }`}
                 >
                   <button
@@ -1517,7 +1605,7 @@ export function ThreeColPrerequisiteTree({
                         >
                           {t("Bridge · {{subject}}", {
                             subject: dedupedBridges[0].target_subject_name_zh,
-                            defaultValue: "↗ 跨科桥: {{subject}}",
+                            defaultValue: "关联 · {{subject}}",
                           })}
                         </button>
                       ) : null}
@@ -1682,6 +1770,7 @@ export function ThreeColPrerequisiteTree({
             ) : null}
           </div>
         </div>
+      </div>
       </div>
 
       {provenanceTarget ? (

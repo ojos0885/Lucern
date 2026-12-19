@@ -373,7 +373,8 @@ describe("Track B: Home / First-Run Wizard / PDF Reading / Help", () => {
       await new Promise((resolve) => setTimeout(resolve, 30));
     });
     expect(screen.getAllByTestId("wizard-close-btn")).toHaveLength(1);
-    expect(screen.getByTestId("cognitive-band-onboarding-strip")).toHaveAttribute("data-hide-skip", "true");
+    // Wave 1 Minimal Desk omits first-screen cognitive band form & background prefetch strip
+    expect(screen.queryByTestId("cognitive-band-onboarding-strip")).toBeNull();
     cleanup();
 
     render(

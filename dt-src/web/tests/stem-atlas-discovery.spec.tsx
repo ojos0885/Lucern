@@ -189,42 +189,14 @@ describe("10-subject STEM Atlas discovery & inline Learning sub-bar", () => {
     ).toHaveAttribute("href", "/learning/mastery/stem_u_calc_existing?dt_workspace=");
   });
 
-  it("renders visible inline workspace sub-bar inside LearningShell instead of hidden dropdown", () => {
+  it("omits the retired duplicate horizontal sub-bar inside LearningShell (unified into primary sidebar)", () => {
     render(
       <LearningShell title="Practice" subtitle="Daily review">
         <div>Content</div>
       </LearningShell>,
     );
 
-    const subbar = screen.getByTestId("learning-workspace-subbar");
-    expect(subbar).toBeInTheDocument();
-    expect(screen.getByTestId("learning-subbar-overview")).toHaveAttribute(
-      "href",
-      "/learning?dt_workspace=",
-    );
-    expect(screen.getByTestId("learning-subbar-reading")).toHaveAttribute(
-      "href",
-      "/learning/reading/materials?dt_workspace=",
-    );
-    expect(screen.getByTestId("learning-subbar-mastery")).toHaveAttribute(
-      "href",
-      "/learning/mastery?dt_workspace=",
-    );
-    expect(screen.getByTestId("learning-subbar-practice")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByTestId("learning-subbar-watching")).toHaveAttribute(
-      "href",
-      "/learning/watching?dt_workspace=",
-    );
-    expect(screen.getByTestId("learning-subbar-lab")).toHaveAttribute(
-      "href",
-      "/learning/lab?dt_workspace=",
-    );
-    expect(screen.getByTestId("learning-subbar-new")).toHaveAttribute(
-      "href",
-      "/learning/new?dt_workspace=",
-    );
+    expect(screen.queryByTestId("learning-workspace-subbar")).toBeNull();
+    expect(screen.getByText("Content")).toBeInTheDocument();
   });
 });

@@ -40,6 +40,7 @@ export interface ExamHeatmapToggleProps {
   onOpenM0Drawer?: () => void;
   onOpenInbox?: (setId: string, setName?: string) => void;
   onOpenSetManager?: () => void;
+  controlsOnly?: boolean;
 }
 
 export function heatLevelStyle(level: number): {
@@ -106,6 +107,7 @@ export function ExamHeatmapToggle({
   onOpenM0Drawer,
   onOpenInbox,
   onOpenSetManager,
+  controlsOnly = false,
 }: ExamHeatmapToggleProps) {
   const { t } = useTranslation();
   const [sets, setSets] = useState<ExamPaperSetSummary[]>([]);
@@ -180,11 +182,16 @@ export function ExamHeatmapToggle({
     }
   };
 
+  if (controlsOnly && !enabled) {
+    return null;
+  }
+
   return (
     <div
       data-testid="exam-heatmap-toggle-bar"
       className="flex flex-col gap-2"
     >
+      {!controlsOnly ? (
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -227,12 +234,13 @@ export function ExamHeatmapToggle({
             />
             <span>
               {t("examHeatmap.m0.quickBtn", {
-                defaultValue: "M0 Bridge Pack",
+                defaultValue: "基础补漏",
               })}
             </span>
           </button>
         ) : null}
       </div>
+      ) : null}
 
       {enabled ? (
         <div

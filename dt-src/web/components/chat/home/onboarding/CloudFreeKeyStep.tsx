@@ -43,6 +43,54 @@ interface Props {
   embedded?: boolean
 }
 
+const SHARED_DISCLAIMER_PATTERNS = [
+  /体验额度按厂商现行政策向符合条件的账号发放[。.]?\s*请在控制台确认可用余额[、,]?到期时间与后续计费[。.]?/g,
+  /Introductory credits are subject to each provider['’]s current policy\.?\s*Check the provider console for balance,?\s*expiry,?\s*and billing\.?/gi,
+]
+
+function extractSharedVendorDisclaimer(rawHints: readonly string[]): {
+  sharedNote: string | null
+  stripHint: (raw: string) => string
+} {
+  let detectedPolicyNote: string | null = null
+  for (const raw of rawHints) {
+    for (const pattern of SHARED_DISCLAIMER_PATTERNS) {
+      const m = raw.match(pattern)
+      if (m && m[0]) {
+        detectedPolicyNote = m[0].trim()
+        break
+      }
+    }
+    if (detectedPolicyNote) break
+  }
+
+  const counts = new Map<string, number>()
+  for (const raw of rawHints) {
+    const trimmed = raw.trim()
+    if (trimmed.length >= 24) {
+      counts.set(trimmed, (counts.get(trimmed) ?? 0) + 1)
+    }
+  }
+  const repeatedExact = Array.from(counts.entries()).find(([, n]) => n >= 2)?.[0] ?? null
+  const sharedNote = detectedPolicyNote ?? repeatedExact
+
+  const stripHint = (raw: string): string => {
+    let cleaned = raw.trim()
+    if (!cleaned) return ''
+    if (detectedPolicyNote) {
+      for (const pattern of SHARED_DISCLAIMER_PATTERNS) {
+        cleaned = cleaned.replace(pattern, '').trim()
+      }
+    }
+    if (repeatedExact && cleaned === repeatedExact) {
+      return ''
+    }
+    return cleaned
+  }
+
+  return { sharedNote, stripHint }
+}
+
 export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllowed, onReady, onSelectLocal, onSelectSample, embedded = false }: Props) {
   const { t, i18n } = useTranslation()
   const access = useModelSetupAccess()
@@ -565,32 +613,55 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
           )}
         </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(showAllProviders ? gridPresets : gridPresets.slice(0, 4)).map(preset => (
-            <li key={preset.id}>
-              <a
-                className="flex min-h-[44px] flex-col justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
-                href={preset.keyUrl}
-                data-testid={'wizard-claim-key-' + preset.id}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => openIssuer(preset)}
-              >
-                <span className="text-xs font-medium leading-snug text-[var(--foreground)]">
-                  {t('wizard.claimIssuerKey', { provider: preset.label })}
-                </span>
-                {preset.pricing && (
-                  <span className="mt-0.5 text-xs leading-snug text-[var(--muted-foreground)]">
-                    {lang === 'zh' ? preset.pricing.cost_hint_zh : preset.pricing.cost_hint_en}
-                  </span>
-                )}
-              </a>
-            </li>
-          ))}
+          {(() => {
+            const visiblePresets = showAllProviders ? gridPresets : gridPresets.slice(0, 4)
+            const rawHints = visiblePresets.map(p =>
+              p.pricing ? (lang === 'zh' ? p.pricing.cost_hint_zh : p.pricing.cost_hint_en) : ''
+            )
+            const { stripHint } = extractSharedVendorDisclaimer(rawHints)
+            return visiblePresets.map(preset => {
+              const rawHint = preset.pricing
+                ? lang === 'zh'
+                  ? preset.pricing.cost_hint_zh
+                  : preset.pricing.cost_hint_en
+                : ''
+              const cleanedHint = stripHint(rawHint)
+              return (
+                <li key={preset.id}>
+                  <a
+                    className="flex min-h-[44px] flex-col justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                    href={preset.keyUrl}
+                    data-testid={'wizard-claim-key-' + preset.id}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => openIssuer(preset)}
+                  >
+                    <span className="text-xs font-medium leading-snug text-[var(--foreground)]">
+                      {t('wizard.claimIssuerKey', { provider: preset.label })}
+                    </span>
+                    {cleanedHint && (
+                      <span className="mt-0.5 text-xs leading-snug text-[var(--muted-foreground)]">
+                        {cleanedHint}
+                      </span>
+                    )}
+                  </a>
+                </li>
+              )
+            })
+          })()}
         </ul>
         <p className="text-xs leading-relaxed text-[var(--muted-foreground)]" data-testid="wizard-claim-grid-footnote">
-          {t('wizard.claimGridFootnote', {
-            defaultValue: 'Supports official free-tier keys and OpenAI/Anthropic-compatible custom relays.',
-          })}
+          {(() => {
+            const visiblePresets = showAllProviders ? gridPresets : gridPresets.slice(0, 4)
+            const rawHints = visiblePresets.map(p =>
+              p.pricing ? (lang === 'zh' ? p.pricing.cost_hint_zh : p.pricing.cost_hint_en) : ''
+            )
+            const { sharedNote } = extractSharedVendorDisclaimer(rawHints)
+            const base = t('wizard.claimGridFootnote', {
+              defaultValue: 'Supports official free-tier keys and OpenAI/Anthropic-compatible custom relays.',
+            })
+            return sharedNote ? `${base} ${sharedNote}` : base
+          })()}
         </p>
       </div>
       {parentModalOpen && (
