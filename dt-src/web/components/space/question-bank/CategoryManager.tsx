@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { NotebookCategory } from "@/lib/notebook-api";
 import Tooltip from "@/shared/ui/Tooltip";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface CategoryManagerProps {
   categories: NotebookCategory[];
@@ -27,6 +28,7 @@ export default function CategoryManager({
   onDelete,
 }: CategoryManagerProps) {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const [newName, setNewName] = useState("");
   const [renaming, setRenaming] = useState<{ id: number; name: string } | null>(
     null,
@@ -126,17 +128,19 @@ export default function CategoryManager({
                       // Deleting a category unfiles its questions; it never
                       // deletes them. Say so — the wording is the whole point
                       // of the prompt.
-                      if (
-                        window.confirm(
-                          t(
-                            "Delete this tag? The questions themselves stay in your bank.",
-                          ),
-                        )
-                      )
-                        void run(() => onDelete(category.id));
+                      void confirmAction({
+                        title: t("Delete tag"),
+                        description: t(
+                          "Delete this tag? The questions themselves stay in your bank.",
+                        ),
+                        confirmLabel: t("Delete"),
+                        tone: "danger",
+                      }).then((ok) => {
+                        if (ok) void run(() => onDelete(category.id));
+                      });
                     }}
                     aria-label={t("Delete")}
-                    className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-40 dark:hover:bg-red-950/30"
+                    className="rounded-md p-1 text-[var(--muted-foreground)] transition-colors hover:bg-destructive/15 hover:text-destructive disabled:opacity-40"
                   >
                     <Trash2 size={13} />
                   </button>
@@ -181,6 +185,7 @@ export default function CategoryManager({
           <Plus size={13} />
         </button>
       </div>
+      {confirmDialog}
     </div>
   );
 }

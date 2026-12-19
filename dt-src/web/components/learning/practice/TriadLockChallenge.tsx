@@ -80,7 +80,7 @@ export function TriadLockChallengeCard({
         onClick={() => void toggleChallenge()}
         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
           isDone
-            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+            ? 'border-success/40 bg-success/10 text-success-foreground'
             : 'border-border bg-card text-foreground hover:bg-muted'
         }`}
       >
@@ -108,9 +108,9 @@ export function TriadLockChallengeCard({
                     key={item.id}
                     className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                       ok
-                        ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-success/50 bg-success/10 text-success-foreground'
                         : answered
-                          ? 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                          ? 'border-warning/50 bg-warning/10 text-warning-foreground'
                           : 'border-border bg-muted/30 text-muted-foreground'
                     }`}
                   >
@@ -132,15 +132,15 @@ export function TriadLockChallengeCard({
                   key={item.id}
                   className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-colors ${
                     itemCorrect
-                      ? 'border-emerald-500/40 bg-emerald-500/5'
+                      ? 'border-success/40 bg-success/5'
                       : hasChoice
-                        ? 'border-amber-500/40 bg-amber-500/5'
+                        ? 'border-warning/40 bg-warning/5'
                         : 'border-border/70 bg-muted/20'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <span className="mr-1.5 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                      {itemCorrect && <Check className="size-2.5 text-emerald-600" />}
+                      {itemCorrect && <Check className="size-2.5 text-success" />}
                       {item.tag}
                     </span>
                     <span className="leading-relaxed text-foreground">
@@ -181,8 +181,8 @@ export function TriadLockChallengeCard({
             <p
               className={`mt-3 flex items-center gap-1.5 rounded-xl border px-3 py-2 font-medium ${
                 allMatched
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                  ? 'border-success/35 bg-success/10 text-success-foreground'
+                  : 'border-warning/35 bg-warning/10 text-warning-foreground'
               }`}
             >
               <ShieldCheck className="size-3.5 shrink-0" />

@@ -260,7 +260,7 @@ export function formatBytes(n: number): string {
 
 export interface DocIconSpec {
   Icon: LucideIcon;
-  tint: string; // tailwind class, e.g. "text-red-500/80"
+  tint: string; // tailwind class, e.g. "text-destructive/80"
   label: string; // e.g. "PDF"
 }
 
@@ -383,41 +383,41 @@ export function docIconFor(filename: string): DocIconSpec {
   // Office first — keep the original distinctive colors
   switch (ext) {
     case ".pdf":
-      return { Icon: FileType2, tint: "text-red-500/80", label: "PDF" };
+      return { Icon: FileType2, tint: "text-destructive/80", label: "PDF" };
     case ".docx":
-      return { Icon: FileText, tint: "text-blue-500/80", label: "DOCX" };
+      return { Icon: FileText, tint: "text-info/80", label: "DOCX" };
     case ".xlsx":
       return {
         Icon: FileSpreadsheet,
-        tint: "text-emerald-500/80",
+        tint: "text-success/80",
         label: "XLSX",
       };
     case ".pptx":
-      return { Icon: Presentation, tint: "text-orange-500/80", label: "PPTX" };
+      return { Icon: Presentation, tint: "text-warning/80", label: "PPTX" };
     case ".svg":
-      return { Icon: FileImage, tint: "text-teal-500/80", label: "SVG" };
+      return { Icon: FileImage, tint: "text-success/80", label: "SVG" };
   }
   const label = ext ? ext.slice(1).toUpperCase() : "FILE";
   if (CODE_EXTS.has(ext)) {
     return { Icon: FileCode2, tint: "text-[var(--primary)]", label };
   }
   if (SHELL_EXTS.has(ext)) {
-    return { Icon: SquareTerminal, tint: "text-slate-500/80", label };
+    return { Icon: SquareTerminal, tint: "text-muted-foreground/80", label };
   }
   if (JSON_EXTS.has(ext)) {
-    return { Icon: FileJson, tint: "text-amber-500/80", label };
+    return { Icon: FileJson, tint: "text-warning/80", label };
   }
   if (CONFIG_EXTS.has(ext)) {
-    return { Icon: Settings2, tint: "text-slate-500/80", label };
+    return { Icon: Settings2, tint: "text-muted-foreground/80", label };
   }
   if (STYLE_EXTS.has(ext)) {
-    return { Icon: Palette, tint: "text-pink-500/80", label };
+    return { Icon: Palette, tint: "text-primary/80", label };
   }
   if (DATA_EXTS.has(ext)) {
-    return { Icon: FileSpreadsheet, tint: "text-emerald-400/80", label };
+    return { Icon: FileSpreadsheet, tint: "text-success/80", label };
   }
   if (MARKUP_EXTS.has(ext)) {
-    return { Icon: Braces, tint: "text-sky-500/80", label };
+    return { Icon: Braces, tint: "text-info/80", label };
   }
   if (PLAIN_EXTS.has(ext)) {
     return { Icon: FileText, tint: "text-[var(--muted-foreground)]", label };

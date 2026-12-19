@@ -245,7 +245,7 @@ export default function FilePreviewDrawer({
               <div className="truncate text-[13px] font-medium text-[var(--foreground)]">
                 {filename}
               </div>
-              <div className="truncate text-[10px] uppercase tracking-wide text-[var(--muted-foreground)]">
+              <div className="truncate text-xs text-[var(--muted-foreground)]">
                 {sizeLabel ? `${spec.label} · ${sizeLabel}` : spec.label}
               </div>
             </div>
@@ -293,7 +293,7 @@ export default function FilePreviewDrawer({
                     <Check
                       size={14}
                       strokeWidth={1.7}
-                      className="text-emerald-500"
+                      className="text-success"
                     />
                   ) : (
                     <Copy size={14} strokeWidth={1.7} />

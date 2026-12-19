@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Cpu, FileUp, KeyRound, Sparkles } from "lucide-react";
+import { ArrowLeft, Cpu, KeyRound } from "lucide-react";
 import { Button, InlineAlert } from "@/shared/ui";
 import { useModelSetupAccess } from "@/hooks/useModelSetupAccess";
 import { useCapabilityAccess } from "@/components/access/CapabilityAccessContext";
@@ -18,19 +18,7 @@ import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile
 import type { LearningProfileSummary } from "@/features/pedagogy/model/types";
 import { SampleWalkthroughPicker } from "./SampleWalkthroughPicker";
 import { QuickPdfDropEntry } from "./QuickPdfDropEntry";
-import {
-  PdfDropMiniPreview,
-  SampleLessonMiniPreview,
-} from "./OnboardingMiniPreviews";
 import { bindLocalModels, probeLocalRuntime, type LocalRuntimeProbeResponse } from "./local-runtime";
-
-const CognitiveBandOnboardingStrip = dynamic(
-  () =>
-    import("@/features/pedagogy/components/CognitiveBandOnboardingStrip").then(
-      (m) => m.CognitiveBandOnboardingStrip,
-    ),
-  { ssr: false },
-);
 
 const CloudFreeKeyStep = dynamic(() => import("./CloudFreeKeyStep").then(m => m.CloudFreeKeyStep));
 const LocalModelAdvisorStep = dynamic(() => import("./LocalModelAdvisorStep").then(m => m.LocalModelAdvisorStep));
@@ -73,6 +61,7 @@ function LaunchpadContent({
       ? (initialTab && initialTab !== "sample" ? initialTab : "apikey")
       : null,
   );
+  const [sampleMode, setSampleMode] = useState(false);
   const [samplePreviewOpen, setSamplePreviewOpen] = useState(false);
   const [hasOwnPdf, setHasOwnPdf] = useState(false);
   const handleSamplePreviewChange = useCallback((open: boolean) => {
@@ -81,6 +70,7 @@ function LaunchpadContent({
     // listReadingLibraryMaterials() response never abruptly yanks them into Step 2.
     if (open) {
       setChoice((prev) => prev ?? "sample");
+      setSampleMode(true);
     }
   }, []);
   const [readiness, setReadiness] = useState<ZeroKeyReadinessResponse | null>(null);
@@ -99,6 +89,7 @@ function LaunchpadContent({
     setPrevInitialTab(initialTab);
     if (reopenSignal > 0) {
       setChoice(initialTab && initialTab !== "sample" ? initialTab : "apikey");
+      setSampleMode(false);
       setSamplePreviewOpen(false);
       setError("");
     }
@@ -107,12 +98,13 @@ function LaunchpadContent({
     if (initialTab !== undefined) {
       setChoice(initialTab);
       if (initialTab !== "sample") {
+        setSampleMode(false);
         setSamplePreviewOpen(false);
       }
       setError("");
     }
   }
-  const fallback: Tab = embedded || (hasOwnPdf && !samplePreviewOpen) ? "apikey" : "sample";
+  const fallback: Tab = embedded || (hasOwnPdf && !sampleMode && !samplePreviewOpen) ? "apikey" : "sample";
   const requested = choice ?? initialTab ?? fallback;
   const tab: Tab = embedded
     ? (requested === "local" && admin ? "local" : "apikey")
@@ -162,7 +154,10 @@ function LaunchpadContent({
   }, [embedded, tab]);
   function navigate(next: Tab) {
     setChoice(next);
-    if (next !== "sample") setSamplePreviewOpen(false);
+    if (next !== "sample") {
+      setSampleMode(false);
+      setSamplePreviewOpen(false);
+    }
     setError("");
   }
   async function ready() { await Promise.allSettled([refresh()]); onReady(); }
@@ -185,19 +180,32 @@ function LaunchpadContent({
     } finally { activation.current = null; if (!controller.signal.aborted) setBusy(false); }
   }
   const isStepTwo = embedded || tab !== "sample";
+  const inSampleStage = !isStepTwo && (sampleMode || samplePreviewOpen);
   return (
     <div
       data-testid={embedded ? undefined : "first-run-onboarding-screen"}
       data-onboarding-step={isStepTwo ? "2" : "1"}
-      className={embedded ? "w-full min-w-0" : "mx-auto w-full max-w-4xl px-3 py-2.5 sm:px-5 sm:py-3.5"}
+      className={
+        embedded
+          ? "w-full min-w-0"
+          : inSampleStage || isStepTwo
+            ? "mx-auto w-full max-w-4xl px-4 py-4 sm:px-6 sm:py-6"
+            : "mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12"
+      }
     >
       <section
         data-testid="first-run-model-wizard"
         aria-label={t("onboarding.launchpadTitle")}
-        className="grid min-w-0 gap-2.5 sm:gap-3"
+        className="grid min-w-0 gap-4 sm:gap-5"
       >
-        <header className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-0.5">
+        <header
+          className={
+            !isStepTwo && !inSampleStage
+              ? "relative flex flex-col items-center text-center"
+              : "flex items-start justify-between gap-3"
+          }
+        >
+          <div className="min-w-0 space-y-1">
             {!embedded && isStepTwo ? (
               <div className="mb-1">
                 <Button
@@ -212,31 +220,55 @@ function LaunchpadContent({
                   {t("onboarding.backToStart")}
                 </Button>
               </div>
+            ) : !embedded && inSampleStage && !samplePreviewOpen ? (
+              <div className="mb-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  data-testid="onboarding-sample-back-btn"
+                  onClick={() => {
+                    setSampleMode(false);
+                    setSamplePreviewOpen(false);
+                  }}
+                  icon={<ArrowLeft size={14} />}
+                >
+                  {t("onboarding.backToStart")}
+                </Button>
+              </div>
             ) : null}
-            <h1 className="font-serif text-xl leading-tight text-foreground sm:text-2xl">
-              {!isStepTwo ? t("onboarding.launchpadTitle") : t("wizard.title")}
+            <h1 className="font-serif text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
+              {!isStepTwo
+                ? inSampleStage
+                  ? t("onboarding.intentSampleTitle")
+                  : t("onboarding.launchpadTitle")
+                : t("wizard.title")}
             </h1>
-            {!embedded ? (
+            {!embedded && isStepTwo ? (
               <p className="text-[13px] leading-5 text-[var(--muted-foreground)]">
-                {!isStepTwo
-                  ? t("onboarding.step1Subtitle")
-                  : t("onboarding.step2Subtitle")}
+                {t("onboarding.step2Subtitle")}
               </p>
             ) : null}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {!embedded && !isStepTwo ? (
-              <button
-                type="button"
-                data-testid="wizard-tab-sample"
-                aria-pressed={true}
+          <div
+            className={
+              !isStepTwo && !inSampleStage
+                ? "absolute right-0 top-0"
+                : "flex shrink-0 items-center gap-1.5"
+            }
+          >
+            {inSampleStage && admin ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                data-testid="wizard-tab-apikey"
+                aria-pressed={false}
                 disabled={!hydrated}
-                onClick={() => navigate("sample")}
-                className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-[var(--secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--foreground-secondary)]"
+                onClick={() => navigate("apikey")}
               >
-                <Sparkles size={12} aria-hidden="true" className="text-[var(--primary)]" />
-                <span>{t("onboarding.step1Pill")}</span>
-              </button>
+                {t("onboarding.deskConfigureModel", {
+                  defaultValue: "配置 AI 模型",
+                })}
+              </Button>
             ) : null}
             {onDismiss ? (
               <Button
@@ -253,7 +285,7 @@ function LaunchpadContent({
           </div>
         </header>
 
-        {admin && probe?.recommended?.chat_model && tab !== "local" ? (
+        {admin && probe?.recommended?.chat_model && tab !== "local" && isStepTwo ? (
           <InlineAlert
             tone="success"
             data-testid="wizard-oneclick-local-banner"
@@ -276,111 +308,83 @@ function LaunchpadContent({
         ) : null}
 
         {!isStepTwo ? (
-          <>
-            <CognitiveBandOnboardingStrip hideSkip lightweight />
-
+          inSampleStage ? (
             <div
-              data-testid="onboarding-intent-grid"
+              data-testid="onboarding-intent-sample"
               data-sample-preview-open={samplePreviewOpen ? "true" : undefined}
-              className="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-start"
+              className="flex min-w-0 flex-col gap-3"
             >
-              {!samplePreviewOpen ? (
-                <article
-                  data-testid="onboarding-intent-pdf"
-                  className="flex min-w-0 flex-col gap-2.5 rounded-[var(--dt-radius-2xl)] border border-[var(--border)] bg-[var(--card)] p-3.5"
-                >
-                  <div className="space-y-2">
-                    <div className="min-w-0 space-y-0.5">
-                      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--foreground)]">
-                        <FileUp size={16} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
-                        <span className="min-w-0 break-words">{t("onboarding.intentPdfTitle")}</span>
-                      </h2>
-                      <p className="text-xs leading-5 text-[var(--muted-foreground)]">
-                        {t("onboarding.intentPdfDesc")}
-                      </p>
-                    </div>
-                    <PdfDropMiniPreview />
-                  </div>
-                  <QuickPdfDropEntry surface="chat" variant="card" />
-                </article>
-              ) : null}
-
-              <article
-                data-testid="onboarding-intent-sample"
-                className={`flex min-w-0 flex-col gap-2.5 rounded-[var(--dt-radius-2xl)] border border-[var(--border)] bg-[var(--card)] p-3.5 ${
-                  samplePreviewOpen ? "md:col-span-2" : ""
-                }`}
-              >
-                {!samplePreviewOpen ? (
-                  <div className="space-y-2">
-                    <div className="min-w-0 space-y-0.5">
-                      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--foreground)]">
-                        <Sparkles size={16} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
-                        <span className="min-w-0 break-words">{t("onboarding.intentSampleTitle")}</span>
-                      </h2>
-                      <p className="text-xs leading-5 text-[var(--muted-foreground)]">
-                        {t("onboarding.intentSampleDesc")}
-                      </p>
-                    </div>
-                    <SampleLessonMiniPreview />
-                  </div>
-                ) : null}
-                <SampleWalkthroughPicker
-                  language={language}
-                  cognitiveBand={effectiveBand}
-                  samplePacksOrder={readiness?.sample_packs}
-                  layout="stack"
-                  onPreviewChange={handleSamplePreviewChange}
-                  onOpen={(href) => router.push(scopedUrl(href))}
-                />
-              </article>
+              <SampleWalkthroughPicker
+                language={language}
+                cognitiveBand={effectiveBand}
+                samplePacksOrder={readiness?.sample_packs}
+                layout="grid"
+                onPreviewChange={handleSamplePreviewChange}
+                onOpen={(href) => router.push(scopedUrl(href))}
+              />
             </div>
+          ) : (
+            <div data-testid="onboarding-minimal-desk" className="flex min-w-0 flex-col gap-5">
+              <div data-testid="onboarding-intent-pdf" className="min-w-0">
+                <QuickPdfDropEntry surface="chat" variant="desk" />
+              </div>
 
-            {admin ? (
               <footer
                 data-testid="onboarding-connect-model-strip"
-                className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] pt-2.5 text-[13px]"
+                className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-[var(--muted-foreground)]"
               >
-                <span className="text-[var(--muted-foreground)]">
-                  {t("onboarding.step1ModelFooterPrompt")}
+                <span>
+                  {t("onboarding.deskNoMaterialPrefix", {
+                    defaultValue: "手头没资料？",
+                  })}
                 </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    data-testid="wizard-tab-apikey"
-                    aria-pressed={false}
-                    variant="secondary"
-                    size="sm"
-                    disabled={!hydrated}
-                    onClick={() => navigate("apikey")}
-                    icon={<KeyRound size={14} />}
-                  >
-                    {t("onboarding.cloudKeyEntry")}
-                  </Button>
-                  <Button
-                    data-testid="wizard-tab-local"
-                    aria-pressed={false}
-                    variant="ghost"
-                    size="sm"
-                    disabled={!hydrated}
-                    onClick={() => navigate("local")}
-                    icon={<Cpu size={14} />}
-                  >
-                    {t("r89.wizard.tabLocal")}
-                  </Button>
-                  {readiness?.hosted_trial?.available ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      loading={!hydrated || busy}
-                      onClick={() => void connect(true)}
+                <button
+                  type="button"
+                  data-testid="onboarding-try-sample-btn"
+                  disabled={!hydrated}
+                  onClick={() => {
+                    setChoice("sample");
+                    setSampleMode(true);
+                  }}
+                  className="inline-flex min-h-8 items-center font-medium text-[var(--primary)] underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
+                >
+                  {t("onboarding.deskTrySample", {
+                    defaultValue: "试一节互动课",
+                  })}
+                </button>
+                {admin ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      data-testid="wizard-tab-apikey"
+                      aria-pressed={false}
+                      disabled={!hydrated}
+                      onClick={() => navigate("apikey")}
+                      className="inline-flex min-h-8 items-center font-medium text-[var(--foreground)] underline-offset-4 transition-colors hover:text-[var(--primary)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
                     >
-                      {t("wizard.hostedTrialStartBtn")}
-                    </Button>
-                  ) : null}
-                </div>
+                      {t("onboarding.deskConfigureModel", {
+                        defaultValue: "配置 AI 模型",
+                      })}
+                    </button>
+                    {readiness?.hosted_trial?.available ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <button
+                          type="button"
+                          disabled={!hydrated || busy}
+                          onClick={() => void connect(true)}
+                          className="inline-flex min-h-8 items-center font-medium text-[var(--muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
+                        >
+                          {t("wizard.hostedTrialStartBtn")}
+                        </button>
+                      </>
+                    ) : null}
+                  </>
+                ) : null}
               </footer>
-            ) : null}
-          </>
+            </div>
+          )
         ) : (
           <>
             {admin ? (

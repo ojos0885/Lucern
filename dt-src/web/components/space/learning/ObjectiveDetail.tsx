@@ -83,9 +83,9 @@ export function ObjectiveDetail({
                 className="flex gap-2 text-xs"
               >
                 {attempt.is_correct ? (
-                  <Check className="mt-0.5 h-3 w-3 shrink-0 text-green-500" />
+                  <Check className="mt-0.5 h-3 w-3 shrink-0 text-success" />
                 ) : (
-                  <X className="mt-0.5 h-3 w-3 shrink-0 text-red-500" />
+                  <X className="mt-0.5 h-3 w-3 shrink-0 text-destructive" />
                 )}
                 <div className="min-w-0">
                   <div className="text-[var(--foreground)]">
@@ -204,7 +204,7 @@ function GateBar({ report }: { report: ObjectiveReport }) {
         <span
           className={
             report.mastered
-              ? "text-green-500"
+              ? "text-success"
               : "text-[var(--muted-foreground)]"
           }
         >

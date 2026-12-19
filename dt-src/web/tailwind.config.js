@@ -24,6 +24,9 @@ module.exports = {
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './lib/reading-age-presentation.ts',
     './lib/growth-api.ts',
+    './lib/doc-attachments.ts',
+    './lib/notebook-selection-types.ts',
+    './lib/question-bank-answers.ts',
   ],
   theme: {
     extend: {
@@ -129,6 +132,7 @@ module.exports = {
       // 圆角 / 间距 / 动效也映射成工具类（rounded-dt-xl、p-dt-md、
       // duration-short、ease-standard），新代码用它们，避免再写 12px / 200ms。
       borderRadius: {
+        '2xl': 'var(--dt-radius-2xl)',
         'dt-xs': 'var(--dt-radius-xs)',
         'dt-sm': 'var(--dt-radius-sm)',
         'dt-md': 'var(--dt-radius-md)',
@@ -154,7 +158,6 @@ module.exports = {
       },
       transitionTimingFunction: {
         standard: 'var(--dt-ease-standard)',
-        spring: 'var(--dt-ease-spring)',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',

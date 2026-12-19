@@ -186,7 +186,7 @@ export function AnnotationList({
             </span>
           </button>
           {batchStatus && (
-            <p role="status" className="mt-1.5 flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
+            <p role="status" className="mt-1.5 flex items-center gap-1 text-[11px] text-success">
               <CheckCircle2 size={11} className="shrink-0" aria-hidden="true" />
               <span>{batchStatus}</span>
             </p>
@@ -282,7 +282,7 @@ export function AnnotationList({
         <div className="dt-reader-scroll min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
           {groups.map(([locator, rows]) => (
             <section key={locator} className="mb-3 last:mb-1">
-              <h4 className="sticky top-0 z-10 mb-1 bg-[var(--background)] px-1 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted-foreground)]">
+              <h4 className="sticky top-0 z-10 mb-1 bg-[var(--background)] px-1 py-1 font-mono text-xs text-[var(--muted-foreground)]">
                 {t(unitLabel(unit))} {locator}
               </h4>
               <ul className="space-y-1">

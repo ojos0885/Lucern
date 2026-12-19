@@ -222,6 +222,18 @@ const nextConfig = {
       config.cache = false;
     }
     const path = require("path");
+    // `lib/pdfjs-loader.ts` references `pdf.worker.min.mjs` via `new URL(..., import.meta.url)`.
+    // PDF.js only executes in the browser, so suppress server-side asset emission to avoid
+    // shipping a duplicate ~2.34 MiB worker copy under `.next/server/chunks/`.
+    if (isServer) {
+      config.module.rules.push({
+        test: /pdf\.worker\.min\.mjs$/,
+        type: "asset/resource",
+        generator: {
+          emit: false,
+        },
+      });
+    }
     config.module.rules.push({
       test: /locales[/\\]en[/\\]app\.json$/,
       type: "javascript/auto",

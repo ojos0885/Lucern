@@ -439,7 +439,7 @@ describe("M1 Voice Recorder & 3-Element Structurer", () => {
       latestRec?.onerror?.({ error: "network" });
     });
     expect(result.current.errorCode).toBe("stt_network");
-    expect(result.current.error).toContain("语音服务");
+    expect(result.current.error).toContain("语音");
   });
 
   it("reports stt_not_configured when neither server STT nor SpeechRecognition is available", async () => {
@@ -455,7 +455,7 @@ describe("M1 Voice Recorder & 3-Element Structurer", () => {
       await result.current.start();
     });
     expect(result.current.errorCode).toBe("stt_not_configured");
-    expect(result.current.error).toContain("STT");
+    expect(result.current.error).toContain("语音识别");
   });
 
   it("renders VoiceStructurePopover for >=18 ZH chars, formats 3 elements, and undoes to raw transcript", async () => {

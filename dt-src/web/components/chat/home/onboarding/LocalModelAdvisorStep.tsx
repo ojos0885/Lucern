@@ -259,33 +259,12 @@ export function LocalModelAdvisorStep({ probe, hardware, refresh, onReady }: {
   return <section data-testid="wizard-local-panel" className="grid gap-3">
     <h2 className="font-serif text-lg text-foreground">{t("wizard.localPageTitle")}</h2>
 
-    <div data-testid="wizard-builtin-llama-card" className="grid gap-2.5 rounded-xl border border-border bg-card p-4">
+    <div data-testid="wizard-builtin-llama-card" className="grid gap-2.5 rounded-[12px] border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium text-foreground">{t("onboarding.localLlama.title")}</span>
-        {hwTier !== undefined && (
-          <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
-            {t("onboarding.localLlama.tierLabel", { tier: hwTier })}
-          </span>
-        )}
       </div>
-      {llamaHw && (
-        <p className="text-xs text-muted-foreground">
-          {t("onboarding.localLlama.hwSummary", {
-            ram: llamaHw.ram_gb ?? 0,
-            vram: llamaHw.vram_gb ?? 0,
-          })}
-        </p>
-      )}
       {hwTier !== undefined && hwTier >= 0 && hwTier <= 2 && (
         <p className="text-sm text-muted-foreground">{t(`onboarding.localLlama.tier${hwTier}Hint`)}</p>
-      )}
-      {supervisorStatusKey && (
-        <p role="status" className="text-xs font-medium text-foreground">
-          {t(supervisorStatusKey, {
-            port: supervisor?.port ?? "",
-            ctx: supervisor?.active_ctx ?? "",
-          })}
-        </p>
       )}
       {hwTier !== 0 && (
         <div className="flex flex-wrap gap-2">
@@ -335,26 +314,30 @@ export function LocalModelAdvisorStep({ probe, hardware, refresh, onReady }: {
     </div>
 
     {hardware && <p className="text-sm text-muted-foreground">{isZh ? hardware.summary_zh : hardware.summary_en}</p>}
-    {state && <p role="status">{t("onboarding.runtime." + state)}</p>}
+    {state && <p role="status" className="text-sm text-muted-foreground">{t("onboarding.runtime." + state)}</p>}
     {state === "not_installed" && <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer"
       className="text-sm font-medium text-primary underline">{t("onboarding.zeroKey.downloadOllama")}</a>}
     {state === "installed_stopped" && <p className="text-sm">{t("onboarding.startOllama")}</p>}
-    <Button data-testid="wizard-probe-local-btn" variant="secondary" size="sm" className="min-h-[44px]" disabled={busy !== null}
-      onClick={() => {
-        void fetchLlamaStatus();
-        void refresh().catch(() => setError(t("r89.wizard.localProbeError")));
-      }}>{t("r89.wizard.probeLocalBtn")}</Button>
-    {current?.chat_model && <fieldset disabled={busy !== null} className="grid gap-2">
-      {selectors.map(([slot,label,id]) => <div key={slot}>
-        <span className="mb-1 block text-sm text-muted-foreground">{t(label)}</span>
-        <WarmSelect value={selected[slot]} onChange={name => setSelected(values => ({...values, [slot]:name}))}
-          testId={"wizard-local-" + id + "-select"} ariaLabel={t(label)}
-          options={[...(slot === "chat" ? [] : [{value:"",label:t("r89.wizard.slotNone")}]),
-            ...models.filter(model => model.slots.includes(slot)).map(model => ({value:model.name,label:model.name}))]} />
-      </div>)}
-      <Button data-testid="wizard-apply-local-btn" className="min-h-[44px]" disabled={!selected.chat}
-        onClick={() => void run("binding")}>{t("r89.wizard.bindLocalBtn")}</Button>
-    </fieldset>}
+
+    <div className="flex flex-wrap items-center gap-2">
+      {current?.chat_model && (
+        <Button data-testid="wizard-apply-local-btn" className="min-h-[44px]" disabled={busy !== null || !selected.chat}
+          onClick={() => void run("binding")}>{t("r89.wizard.bindLocalBtn")}</Button>
+      )}
+      {pullRecommended && (state === "running_empty" || state === "running_ready") && (
+        <Button className="min-h-[44px]" variant={current?.chat_model ? "secondary" : "primary"} disabled={!canDownload || busy !== null} onClick={() => void run("pulling")}>
+          {t("onboarding.pullLocalModel", { model: pullRecommended })}</Button>
+      )}
+      <Button data-testid="wizard-probe-local-btn" variant="secondary" size="sm" className="min-h-[44px]" disabled={busy !== null}
+        onClick={() => {
+          void fetchLlamaStatus();
+          void refresh().catch(() => setError(t("r89.wizard.localProbeError")));
+        }}>{t("r89.wizard.probeLocalBtn")}</Button>
+    </div>
+
+    {pullRecommended && (state === "running_empty" || state === "running_ready") && hardware?.disk_sufficient === false && (
+      <InlineAlert tone="warning">{t("onboarding.localDiskInsufficient")}</InlineAlert>
+    )}
     {lowContext && !selectedVerified && <InlineAlert tone="warning" data-testid="wizard-local-low-ctx-warning">
       <p>{t("r89.wizard.lowCtxTitle", { ctx: lowContext.effective_num_ctx })}</p>
       <p>{t("r89.wizard.lowCtxDesc")}</p>
@@ -365,13 +348,65 @@ export function LocalModelAdvisorStep({ probe, hardware, refresh, onReady }: {
       </div>}
     </InlineAlert>}
     {selectedVerified || verified ? <InlineAlert tone="success" data-testid="local-16k-verified">{t("onboarding.verified16k")}</InlineAlert> : null}
-    {pullRecommended && (state === "running_empty" || state === "running_ready") && <div className="grid gap-2">
-      <Button className="min-h-[44px]" disabled={!canDownload || busy !== null} onClick={() => void run("pulling")}>
-        {t("onboarding.pullLocalModel", { model: pullRecommended })}</Button>
-      {hardware?.disk_sufficient === false && <InlineAlert tone="warning">{t("onboarding.localDiskInsufficient")}</InlineAlert>}
-    </div>}
     {busy === "pulling" && <div role="status">{progress}<Button size="sm" variant="ghost" className="min-h-[44px]" onClick={() => active.current?.abort()}>{t("Cancel")}</Button></div>}
     {error && <InlineAlert tone="danger">{error}</InlineAlert>}
-    <ManualLocalConnection onReady={onReady} />
+
+    <details
+      data-testid="wizard-local-advanced-details"
+      className="rounded-lg border border-border px-3.5 py-2.5"
+    >
+      <summary className="cursor-pointer text-[13px] font-medium text-muted-foreground hover:text-foreground">
+        {t("onboarding.localAdvancedSummary", { defaultValue: "高级设置（硬件信息、模型分配与手动连接）" })}
+      </summary>
+      <div className="mt-3 grid gap-3 border-t border-border pt-3">
+        {(hwTier !== undefined || llamaHw || supervisorStatusKey) && (
+          <div className="grid gap-1 text-xs text-muted-foreground">
+            {hwTier !== undefined && (
+              <span className="w-fit rounded-md border border-border bg-muted px-2 py-0.5 font-medium text-foreground">
+                {t("onboarding.localLlama.tierLabel", { tier: hwTier })}
+              </span>
+            )}
+            {llamaHw && (
+              <p>
+                {t("onboarding.localLlama.hwSummary", {
+                  ram: llamaHw.ram_gb ?? 0,
+                  vram: llamaHw.vram_gb ?? 0,
+                })}
+              </p>
+            )}
+            {supervisorStatusKey && (
+              <p role="status" className="font-medium text-foreground">
+                {t(supervisorStatusKey, {
+                  port: supervisor?.port ?? "",
+                  ctx: supervisor?.active_ctx ?? "",
+                })}
+              </p>
+            )}
+          </div>
+        )}
+        {current?.chat_model && (
+          <fieldset disabled={busy !== null} className="grid gap-2">
+            {selectors.map(([slot, label, id]) => (
+              <div key={slot}>
+                <span className="mb-1 block text-xs text-muted-foreground">{t(label)}</span>
+                <WarmSelect
+                  value={selected[slot]}
+                  onChange={(name) => setSelected((values) => ({ ...values, [slot]: name }))}
+                  testId={"wizard-local-" + id + "-select"}
+                  ariaLabel={t(label)}
+                  options={[
+                    ...(slot === "chat" ? [] : [{ value: "", label: t("r89.wizard.slotNone") }]),
+                    ...models
+                      .filter((model) => model.slots.includes(slot))
+                      .map((model) => ({ value: model.name, label: model.name })),
+                  ]}
+                />
+              </div>
+            ))}
+          </fieldset>
+        )}
+        <ManualLocalConnection onReady={onReady} />
+      </div>
+    </details>
   </section>;
 }

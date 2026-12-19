@@ -9,6 +9,7 @@ import {
   type KnowledgeBase,
 } from "@/lib/knowledge-helpers";
 import { moveKnowledgeBase, resourceUsage } from "@/lib/workspaces-api";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { apiFetch, apiUrl } from "@/lib/api";
 import type { EmbeddingModelSelection } from "@/features/knowledge/model/types";
 import {
@@ -61,6 +62,7 @@ const CreateKbModal = dynamic(() => import("./CreateKbModal"), {
 
 export default function KnowledgePage() {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const routeParams = useParams<{ kbName?: string }>();
   const searchParams = useSearchParams();
@@ -486,15 +488,15 @@ export default function KnowledgePage() {
     async (name: string) => {
       try {
         const workspaces = await resourceUsage("knowledge_bases", name);
-        const impact = workspaces.length
-          ? "\n\n" +
-            t("Used by workspaces: {{names}}", { names: workspaces.join(", ") })
-          : "";
-        if (
-          !window.confirm(
-            t('Delete knowledge base "{{name}}"?', { name }) + impact,
-          )
-        ) {
+        const ok = await confirmAction({
+          title: t('Delete knowledge base "{{name}}"?', { name }),
+          description: workspaces.length
+            ? t("Used by workspaces: {{names}}", { names: workspaces.join(", ") })
+            : undefined,
+          confirmLabel: t("Delete"),
+          tone: "danger",
+        });
+        if (!ok) {
           return;
         }
         await deleteKb(name);
@@ -506,7 +508,7 @@ export default function KnowledgePage() {
         setError(err instanceof Error ? err.message : String(err));
       }
     },
-    [deleteKb, explicitSelection, setError, t],
+    [confirmAction, deleteKb, explicitSelection, setError, t],
   );
 
   const handleUpload = useCallback(
@@ -773,6 +775,7 @@ export default function KnowledgePage() {
           }}
         />
       ) : null}
+      {confirmDialog}
     </div>
   );
 }

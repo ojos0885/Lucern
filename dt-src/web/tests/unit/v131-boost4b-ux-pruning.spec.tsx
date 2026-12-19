@@ -168,8 +168,8 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
     cleanup();
   });
 
-  it("enforces iron navigation locks (5 primary, 2 secondary) and strictly shrinks page.tsx count below 50", () => {
-    expect(PRIMARY_NAV).toHaveLength(5);
+  it("enforces iron navigation locks (6 unified primary, 2 secondary) and strictly shrinks page.tsx count below 50", () => {
+    expect(PRIMARY_NAV).toHaveLength(6);
     expect(SECONDARY_NAV).toHaveLength(2);
 
     const pageCount = countAppPages(path.join(WEB_ROOT, "app"));

@@ -105,7 +105,7 @@ export function OutputFileActions({ url, kind }: { url: string; kind: 'render' |
         <div className="mt-2 space-y-2 rounded-lg border border-[var(--border)] p-3">
           {busy && !storage ? <p role="status">{t('Loading file storage…')}</p> : null}
           {error ? (
-            <p role="alert" className="text-red-600">
+            <p role="alert" className="text-destructive">
               {error}
             </p>
           ) : null}

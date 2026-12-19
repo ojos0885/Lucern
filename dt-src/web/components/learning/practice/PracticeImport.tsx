@@ -468,7 +468,7 @@ export function PracticeImport({
         {smartPreview && smartPreview.vision_required && (
           <div
             data-testid="smart-import-vision-required"
-            className="mt-4 space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 text-xs text-foreground"
+            className="mt-4 space-y-2 rounded-xl border border-warning/30 bg-warning/5 p-3.5 text-xs text-foreground"
           >
             <p className="font-semibold">
               {t("snip_vision_required_title", {
@@ -641,12 +641,12 @@ export function PracticeImport({
                                 </span>
                               </span>
                               {item.verified_by_solver ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
                                   <CheckCircle2 size={11} aria-hidden="true" />
                                   {t("closedLoop.smartImportVerifiedBadge")}
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning-foreground">
                                   {t("closedLoop.smartImportUnverifiedBadge")}
                                 </span>
                               )}

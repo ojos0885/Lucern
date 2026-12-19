@@ -1,7 +1,8 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Loader2, Sigma, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { recordBetaEvent } from '@/lib/beta-telemetry'
 import { readingCollectionRoute } from '@/lib/learning-routes'
@@ -12,7 +13,31 @@ import { activeWorkspaceId, scopedUrl } from '@/lib/workspace-scope'
 import { Button } from '@/shared/ui/Button'
 import { IntuitionHookMicroCard } from '@/components/learning/IntuitionHookMicroCard'
 import type { CognitiveBand } from '@/features/pedagogy/model/types'
-import { SamplePackThumbnail } from './OnboardingMiniPreviews'
+
+const CognitiveBandOnboardingStrip = dynamic(
+  () =>
+    import('@/features/pedagogy/components/CognitiveBandOnboardingStrip').then(
+      (m) => m.CognitiveBandOnboardingStrip
+    ),
+  { ssr: false }
+)
+
+function SamplePackIcon({ packId }: { packId: WalkthroughPackId }) {
+  const Icon =
+    packId === 'stem_math'
+      ? Sigma
+      : packId === 'humanities_reading'
+        ? BookOpen
+        : GraduationCap
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary)] text-[var(--primary)]"
+    >
+      <Icon size={17} strokeWidth={1.75} />
+    </span>
+  )
+}
 
 type WalkthroughPackId = keyof typeof workbooks
 const ids = Object.keys(workbooks) as WalkthroughPackId[]
@@ -95,6 +120,8 @@ export function SampleWalkthroughPicker({
   const [selection, setSelection] = useState<Selection | null>(null)
   const [launchingPack, setLaunchingPack] = useState<WalkthroughPackId | null>(null)
   const [directLaunchError, setDirectLaunchError] = useState<WalkthroughPackId | null>(null)
+  const [profilePromptOpen, setProfilePromptOpen] = useState(false)
+  const [profilePromptDone, setProfilePromptDone] = useState(false)
   const pending = useRef<symbol | null>(null)
   const mountedRef = useRef(true)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -202,7 +229,7 @@ export function SampleWalkthroughPicker({
               layout === 'stack' ? 'min-h-[48px] px-2.5 py-1.5' : 'min-h-[60px] p-2.5'
             }`}
           >
-            <SamplePackThumbnail packId={pack} />
+            <SamplePackIcon packId={pack} />
             <span className="min-w-0 flex-1 space-y-0.5">
               <span className="block text-[13px] font-semibold leading-4 text-[var(--foreground)]">
                 {workbooks[pack][lang].title}
@@ -269,7 +296,7 @@ export function SampleWalkthroughPicker({
       <article
         lang={lang}
         aria-labelledby={headingId}
-        className="prose max-h-[30vh] max-w-none overflow-y-auto rounded-lg border border-border bg-card px-4 py-3.5 text-foreground sm:px-6"
+        className="prose max-h-[52vh] max-w-none overflow-y-auto rounded-[12px] border border-border bg-card px-5 py-4 text-foreground sm:px-7 sm:py-5"
       >
         <p className="mb-2 text-xs text-muted-foreground">
           {page.title} · {t('samplePreview.firstPage')}
@@ -309,6 +336,53 @@ export function SampleWalkthroughPicker({
         enableHotkeys
         testId={`${testIdPrefix}-intuition-hook`}
       />
+      {(chosen.href || chosen.practiceHref) && testIdPrefix === 'wizard-sample' && !profilePromptDone ? (
+        <div
+          data-testid="sample-progressive-profile-prompt"
+          className="rounded-[12px] border border-[var(--border)] bg-secondary/60 px-3.5 py-2.5"
+        >
+          {profilePromptOpen ? (
+            <CognitiveBandOnboardingStrip
+              compact
+              collapseOnComplete
+              onComplete={() => {
+                setProfilePromptDone(true)
+                setProfilePromptOpen(false)
+              }}
+            />
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--muted-foreground)]">
+                {t('onboarding.sampleProfilePrompt', {
+                  defaultValue: '想让后续讲解更贴合你的基础？可按需调整学习深度与类比风格。',
+                })}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  data-testid="sample-progressive-profile-open"
+                  icon={<SlidersHorizontal size={13} />}
+                  onClick={() => setProfilePromptOpen(true)}
+                >
+                  {t('onboarding.sampleProfileTrigger', {
+                    defaultValue: '定制学习偏好',
+                  })}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setProfilePromptDone(true)}
+                >
+                  {t('Skip')}
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : null}
       <div
         aria-live="polite"
         data-testid={chosen.href || chosen.practiceHref ? `${testIdPrefix}-ready-bar` : undefined}

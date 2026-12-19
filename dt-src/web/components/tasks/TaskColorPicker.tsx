@@ -211,7 +211,7 @@ function ColorPanel({
                 if (/^#[0-9a-f]{6}$/i.test(value))
                   setDraft(current => ({ ...current, [status]: value }))
               }}
-              className="w-[76px] rounded bg-transparent py-1 text-right font-mono text-xs uppercase tracking-wide outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-[invalid=true]:text-destructive"
+              className="w-[76px] rounded bg-transparent py-1 text-right font-mono text-xs uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-[invalid=true]:text-destructive"
             />
           </span>
         </div>

@@ -401,13 +401,13 @@ describe("Track 3 B4a2: Whiteboard, FormulaAnatomyCard, PdfPage OCR, Minimal /ch
     rerender(<ChatWelcomeStage needsModelSetup={false} />);
     expect(screen.getByTestId("continue-learning-stub")).toBeInTheDocument();
 
-    // ChatWorkspace hides HomeWarmHero when configured and preserves pet={composerPetEnabled}
+    // ChatWorkspace removes HomeWarmHero from Chat Home and preserves pet={composerPetEnabled}
     const workspaceSrc = fs.readFileSync(
       path.join(process.cwd(), "features", "chat", "components", "ChatWorkspace.tsx"),
       "utf8",
     );
     expect(workspaceSrc).toContain("minimalHome={!needsModelSetup}");
-    expect(workspaceSrc).toContain("{!wizardActive && needsModelSetup ? (");
+    expect(workspaceSrc).not.toContain("<HomeWarmHero");
     expect(workspaceSrc).toContain("pet={composerPetEnabled}");
     expect(workspaceSrc).toContain("llmOptionsLoading &&");
     expect(workspaceSrc).toContain("llmOptions.length === 0");

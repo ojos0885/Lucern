@@ -147,7 +147,7 @@ export default function NotebookRecordActions({
               <button
                 type="button"
                 onClick={() => setPanel("root")}
-                className="mb-0.5 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)] transition-colors hover:bg-muted/60 hover:text-[var(--foreground)]"
+                className="mb-0.5 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-muted/60 hover:text-[var(--foreground)]"
               >
                 <ArrowLeft size={12} />
                 {panel === "move" ? t("Move to") : t("Copy to")}

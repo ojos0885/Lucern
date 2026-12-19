@@ -323,10 +323,10 @@ export default function QuestionBankPicker({
                             <span
                               className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase ${
                                 entry.difficulty === "hard"
-                                  ? "bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400"
+                                  ? "bg-destructive/10 text-destructive"
                                   : entry.difficulty === "medium"
-                                    ? "bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400"
-                                    : "bg-green-50 text-green-600 dark:bg-green-950/30 dark:text-green-400"
+                                    ? "bg-warning-surface text-warning"
+                                    : "bg-success-surface text-success"
                               }`}
                             >
                               {entry.difficulty}

@@ -893,13 +893,13 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
     expect(dialog.textContent).not.toContain("$A \\subseteq B$");
   });
 
-  it("B4a: LearningShell respects hideSubbar and ReviewScopeTree/TaxonomyKcPicker sanitize math in attributes & options", () => {
+  it("B4a: LearningShell omits retired duplicate subbar and ReviewScopeTree/TaxonomyKcPicker sanitize math in attributes & options", () => {
     const { rerender } = render(
       <LearningShell title="Review" subtitle="Sub">
         <div>Body</div>
       </LearningShell>,
     );
-    expect(screen.getByTestId("learning-workspace-subbar")).toBeInTheDocument();
+    expect(screen.queryByTestId("learning-workspace-subbar")).toBeNull();
 
     rerender(
       <LearningShell hideSubbar title="Review" subtitle="Sub">

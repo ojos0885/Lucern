@@ -611,7 +611,7 @@ const InteractiveAskUserCard = memo(function InteractiveAskUserCard({
                 onClick={() => setActiveIdx(idx)}
                 disabled={locked}
                 className={
-                  "flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11.5px] font-medium transition-all " +
+                  "flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11.5px] font-medium transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out " +
                   (isActive
                     ? "border-foreground/35 bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] text-[var(--foreground)]"
                     : "border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:border-foreground/25 hover:text-[var(--foreground)]") +

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, ClipboardList, Inbox, Loader2, Search } from "lucide-react";
 import SpaceSectionHeader from "@/components/space/SpaceSectionHeader";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { listCourses, type StudyCourse } from "@/lib/courses-api";
 import BankScopeRail from "./BankScopeRail";
 import BankSelectionBar from "./BankSelectionBar";
@@ -94,6 +95,7 @@ export default function QuestionBankSection({
   onInspectEntry?: (entryId: number) => void;
 }) {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   // Four-state evidence rides along with the page: one batch request, then the
   // filter/sort/badge all read the same map (no per-row fetch storm).
@@ -599,11 +601,16 @@ export default function QuestionBankSection({
                   });
                 }}
                 onDelete={() => {
-                  if (window.confirm(t("Delete this entry?"))) {
-                    void bank.removeEntry(entry).then((ok) => {
-                      if (ok) onChangedRef.current?.();
+                  void confirmAction({
+                    title: t("Delete this entry?"),
+                    confirmLabel: t("Delete"),
+                    tone: "danger",
+                  }).then((ok) => {
+                    if (!ok) return;
+                    void bank.removeEntry(entry).then((removed) => {
+                      if (removed) onChangedRef.current?.();
                     });
-                  }
+                  });
                 }}
                 onFile={async (categoryId) => {
                   const ok = await bank.fileEntries([entry.id], categoryId);
@@ -705,6 +712,7 @@ export default function QuestionBankSection({
           defaultScope={mistakesOnly ? "mistakes" : "all"}
         />
       )}
+      {confirmDialog}
     </div>
   );
 }

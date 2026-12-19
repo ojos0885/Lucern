@@ -505,7 +505,7 @@ function SourceSection({
   return (
     <section>
       {title && (
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.13em] text-[var(--muted-foreground)]">
+        <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--muted-foreground)]">
           <Icon className="h-3.5 w-3.5" /> {title}
         </div>
       )}

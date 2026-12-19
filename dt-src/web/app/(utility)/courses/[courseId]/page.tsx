@@ -25,7 +25,7 @@ import CourseProgress from "@/components/courses/CourseProgress";
 import CourseResources from "@/components/courses/CourseResources";
 import CourseSyllabus from "@/components/courses/CourseSyllabus";
 import OrganizedSessionList from "@/components/courses/OrganizedSessionList";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ConfirmDialog, useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   attachCourseResource,
   deleteCourse,
@@ -52,6 +52,7 @@ const ShelfProgress = dynamic(() => import("@/features/course-study/ShelfProgres
 
 export default function CourseDetailPage() {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const params = useParams<{ courseId: string }>();
   const courseId = String(params.courseId || "");
@@ -195,11 +196,17 @@ export default function CourseDetailPage() {
 
   const removeSession = useCallback(
     async (sessionId: string) => {
-      if (!window.confirm(t("Permanently delete this chat and its tutor threads? This cannot be undone."))) return;
+      const ok = await confirmAction({
+        title: t("Delete chat"),
+        description: t("Permanently delete this chat and its tutor threads? This cannot be undone."),
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       await deleteSession(sessionId);
       await load();
     },
-    [load, t],
+    [confirmAction, load, t],
   );
 
   const confirmDelete = useCallback(async () => {
@@ -485,6 +492,7 @@ export default function CourseDetailPage() {
           </p>
         ) : null}
       </ConfirmDialog>
+      {confirmDialog}
     </div>
   );
 }

@@ -438,7 +438,7 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
                             style={{ height: bin.samples > 0 ? `${predH}px` : "3px" }}
                           />
                           <div
-                            className="w-2 rounded-t bg-emerald-500/80"
+                            className="w-2 rounded-t bg-success/80"
                             style={{ height: bin.samples > 0 ? `${actH}px` : "3px" }}
                           />
                         </div>
@@ -494,7 +494,7 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
                 {data.north_star.tutor_guard.consistency_mismatches > 0 && (
                   <span
                     data-testid="ns-consistency-mismatches"
-                    className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11.5px] font-medium text-amber-800 dark:text-amber-200"
+                    className="rounded-lg border border-warning/40 bg-warning/10 px-2.5 py-1 text-[11.5px] font-medium text-warning-foreground"
                   >
                     {t("closedLoop.nsConsistencyMismatchCount", {
                       count: data.north_star.tutor_guard.consistency_mismatches,
@@ -590,7 +590,7 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
                         {canShowPosterior ? (
                           <div
                             data-testid={`ab-bayesian-verdict-${exp.experiment_id}`}
-                            className="tabular-nums text-[10.5px] font-medium text-emerald-700 dark:text-emerald-300"
+                            className="tabular-nums text-[10.5px] font-medium text-success-foreground"
                           >
                             {t("closedLoop.localAbBayesianVerdict", {
                               prob: Math.round(exp.posterior_prob_treatment_better_pct ?? 50),
@@ -755,7 +755,7 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
               <h3 className="text-xs font-semibold text-foreground">
                 {t("closedLoop.cardQualityAuditTitle")}
               </h3>
-              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-medium tabular-nums text-amber-800 dark:text-amber-200">
+              <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10.5px] font-medium tabular-nums text-warning-foreground">
                 {t("closedLoop.cardQualityFlaggedBadge", {
                   flagged: qualityAudit.flagged_count,
                   suspended: qualityAudit.suspended_count,
@@ -777,7 +777,7 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
                     item.suspended
                       ? "border-border/60 bg-muted/30 opacity-70"
                       : item.severity === "high"
-                        ? "border-amber-500/35 bg-amber-500/[0.04]"
+                        ? "border-warning/35 bg-warning/[0.04]"
                         : "border-border bg-card"
                   }`}
                 >
@@ -832,7 +832,7 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
                       {item.issues.map(code => (
                         <span
                           key={code}
-                          className="rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-800 dark:text-amber-200"
+                          className="rounded-full bg-warning/15 px-2 py-0.5 font-medium text-warning-foreground"
                         >
                           {t(CQ_ISSUE_KEYS[code] || code)}
                         </span>
@@ -868,7 +868,7 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
                     className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition disabled:opacity-45 ${
                       item.suspended
                         ? "border-border bg-background text-foreground hover:bg-muted"
-                        : "border-amber-500/45 bg-amber-500/10 text-amber-900 hover:bg-amber-500/20 dark:text-amber-100"
+                        : "border-warning/45 bg-warning/10 text-warning-foreground hover:bg-warning/20"
                     }`}
                   >
                     {item.suspended

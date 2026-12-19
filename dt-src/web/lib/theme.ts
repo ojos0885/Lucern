@@ -25,6 +25,32 @@ const themeListeners = new Set<ThemeChangeListener>();
 let systemMedia: MediaQueryList | null = null;
 let systemMediaHandler: ((event: MediaQueryListEvent) => void) | null = null;
 let revealVersion = 0;
+let switchingClearRaf = 0;
+
+function beginThemeSwitching(html: HTMLElement): void {
+  if (switchingClearRaf && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+    window.cancelAnimationFrame(switchingClearRaf);
+    switchingClearRaf = 0;
+  }
+  html.setAttribute("data-theme-switching", "true");
+}
+
+function endThemeSwitching(html: HTMLElement): void {
+  html.removeAttribute("data-theme-switching");
+}
+
+function scheduleEndThemeSwitching(html: HTMLElement, version: number): void {
+  if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+    endThemeSwitching(html);
+    return;
+  }
+  switchingClearRaf = window.requestAnimationFrame(() => {
+    switchingClearRaf = 0;
+    if (version === revealVersion) {
+      endThemeSwitching(html);
+    }
+  });
+}
 
 function isExplicitTheme(value: string | null): value is Theme {
   return value !== null && EXPLICIT_THEMES.has(value);
@@ -285,7 +311,10 @@ function applyThemeWithReveal(resolved: Theme, origin?: RevealOrigin): void {
   const desktopShell = html.getAttribute("data-desktop-shell") === "true";
   if (!doc.startViewTransition || reduced || hidden || desktopShell) {
     html.style.removeProperty("--dt-theme-anim");
+    beginThemeSwitching(html);
     applyThemeToDocument(resolved);
+    void html.offsetHeight;
+    scheduleEndThemeSwitching(html, version);
     return;
   }
   const x = origin?.x ?? Math.round(window.innerWidth / 2);
@@ -294,20 +323,28 @@ function applyThemeWithReveal(resolved: Theme, origin?: RevealOrigin): void {
   html.style.setProperty("--dt-reveal-y", `${y}px`);
   html.style.setProperty("--dt-theme-anim", "dt-theme-reveal");
   let applied = false;
+  let cleared = false;
   const ensureApplied = () => {
     if (version === revealVersion && !applied) {
       applied = true;
+      beginThemeSwitching(html);
       applyThemeToDocument(resolved);
+      // Force synchronous style computation while transition: none is active so
+      // ::view-transition-new(root) captures final dark/light colors cleanly.
+      void html.offsetHeight;
     }
   };
   const clear = () => {
-    if (version !== revealVersion) return;
+    if (cleared || version !== revealVersion) return;
+    cleared = true;
     ensureApplied();
     html.style.removeProperty("--dt-theme-anim");
+    endThemeSwitching(html);
   };
   try {
     const transition = doc.startViewTransition(ensureApplied);
     const failsafe = window.setTimeout(ensureApplied, 120);
+    const finishFailsafe = window.setTimeout(clear, 600);
     transition.updateCallbackDone?.then(
       () => window.clearTimeout(failsafe),
       () => {
@@ -317,9 +354,16 @@ function applyThemeWithReveal(resolved: Theme, origin?: RevealOrigin): void {
     );
     transition.ready?.catch(() => {});
     if (transition.finished) {
-      transition.finished.then(clear, clear);
-    } else {
-      window.setTimeout(clear, 600);
+      transition.finished.then(
+        () => {
+          window.clearTimeout(finishFailsafe);
+          clear();
+        },
+        () => {
+          window.clearTimeout(finishFailsafe);
+          clear();
+        },
+      );
     }
   } catch {
     clear();

@@ -20,7 +20,7 @@ export const registryButton =
   `${registryButtonBase} border-[var(--border)] hover:border-[color-mix(in_srgb,var(--foreground)_20%,var(--border))] hover:bg-[var(--accent)] disabled:hover:border-[var(--border)] disabled:hover:bg-transparent`;
 /** Destructive action: reads as neutral until you reach for it. */
 export const registryDanger =
-  `${registryButtonBase} liquid-danger border-[var(--border)] text-[var(--muted-foreground)] hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:hover:border-[var(--border)] disabled:hover:bg-transparent disabled:hover:text-[var(--muted-foreground)] dark:hover:border-red-900 dark:hover:bg-red-950 dark:hover:text-red-400`;
+  `${registryButtonBase} liquid-danger border-[var(--border)] text-[var(--muted-foreground)] hover:border-destructive/45 hover:bg-destructive/15 hover:text-destructive disabled:hover:border-[var(--border)] disabled:hover:bg-transparent disabled:hover:text-[var(--muted-foreground)] `;
 export const registryPrimary =
   "liquid-primary inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--foreground)] px-4 text-[13px] font-medium text-[var(--background)] outline-none transition-[background-color,box-shadow,transform] duration-150 hover:bg-[color-mix(in_srgb,var(--foreground)_86%,var(--background))] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:opacity-40 disabled:hover:bg-[var(--foreground)] disabled:active:scale-100";
 
@@ -312,7 +312,7 @@ function ProbeForm({
       {result && (
         <div
           role="status"
-          className={`text-[13px] leading-relaxed ${result.status === "connected" ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--muted-foreground)]"}`}
+          className={`text-[13px] leading-relaxed ${result.status === "connected" ? "text-success-foreground " : "text-[var(--muted-foreground)]"}`}
         >
           {result.status === "connected" && input.service !== "search"
             ? t("settings.providerServices.catalogListed")
@@ -602,7 +602,7 @@ export function RegistryModelIdField({
         )}
       </div>
       {invalid && (
-        <p id={`${id}-error`} role="alert" className="text-[13px] text-red-600">
+        <p id={`${id}-error`} role="alert" className="text-[13px] text-destructive">
           {t("Model ID is required.")}
         </p>
       )}

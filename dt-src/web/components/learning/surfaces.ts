@@ -40,7 +40,7 @@ export const LEARNING_SURFACES: readonly LearningSurface[] = [
     ],
     unit: '{{count}} collections',
     icon: BookText,
-    accent: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+    accent: 'bg-info/10 text-info',
     stepBadge: '01',
   },
   {
@@ -57,7 +57,7 @@ export const LEARNING_SURFACES: readonly LearningSurface[] = [
     ],
     unit: '{{count}} paths',
     icon: Route,
-    accent: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+    accent: 'bg-success/10 text-success',
     stepBadge: '02',
   },
   {

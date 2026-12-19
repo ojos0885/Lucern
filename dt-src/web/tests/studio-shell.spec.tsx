@@ -104,9 +104,9 @@ afterEach(() => {
 it("renders 1-click primary left rail workspaces and exposes Labs & Extensions in Layer 2 when enabled", () => {
   const { rerender } = render(<ClassicSidebarShell showSessions={false} />);
 
-  // Layer 1 primary left rail exposes strictly the 5 unified workspaces in 1 click
+  // Layer 1 primary left rail exposes strictly the 6 unified workspaces in 1 click
   const railNav = within(screen.getByRole("navigation", { name: "navigation.categories" }));
-  expect(railNav.getAllByRole("link")).toHaveLength(5);
+  expect(railNav.getAllByRole("link")).toHaveLength(6);
   expect(railNav.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/chat");
   expect(railNav.getByTestId("sidebar-rail-mastery-link")).toHaveAttribute(
     "href",
@@ -120,11 +120,14 @@ it("renders 1-click primary left rail workspaces and exposes Labs & Extensions i
     "href",
     "/learning/reading/materials",
   );
+  expect(railNav.getByRole("link", { name: "studio.learningLab" })).toHaveAttribute(
+    "href",
+    "/learning/lab",
+  );
   expect(railNav.getByRole("link", { name: "Notebooks" })).toHaveAttribute(
     "href",
     "/notebooks",
   );
-  expect(railNav.queryByTestId("sidebar-rail-lab-link")).toBeNull();
 
   // Bottom utility cluster exposes Search (⌘K), Settings, Help, Account
   expect(screen.getByRole("button", { name: "navigation.search" })).toBeInTheDocument();
@@ -315,5 +318,8 @@ it("toggles data-scrolled on .dt-studio-header and renders single-line liveSessi
   const liveRow = screen.getByTestId("sidebar-live-tasks-row");
   expect(liveRow).toHaveTextContent("Wave 1 Paper Review");
   fireEvent.click(liveRow);
-  expect(onSelectSession).toHaveBeenCalledWith("sess-live-1");
+  expect(onSelectSession).toHaveBeenCalledWith(
+    "sess-live-1",
+    expect.objectContaining({ session_id: "sess-live-1" }),
+  );
 });

@@ -2,6 +2,7 @@
 
 import { pageGridClass } from '@/components/layout/FeaturePage'
 import Tooltip from "@/shared/ui/Tooltip";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { personaDisplay } from '@/lib/persona-display';
@@ -63,6 +64,7 @@ function stripFrontmatter(md: string): string {
 
 export default function PersonasSection() {
   const { t, i18n } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
 
   const [personas, setPersonas] = useState<PersonaInfo[]>([]);
   const [loading, setLoading] = useState(false);
@@ -220,7 +222,12 @@ export default function PersonasSection() {
 
   const handleDelete = useCallback(
     async (name: string) => {
-      if (!window.confirm(t('Delete persona "{{name}}"?', { name }))) return;
+      const ok = await confirmAction({
+        title: t('Delete persona "{{name}}"?', { name }),
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       setDeleting(name);
       try {
         await deletePersona(name);
@@ -231,7 +238,7 @@ export default function PersonasSection() {
         setDeleting(null);
       }
     },
-    [load, t],
+    [confirmAction, load, t],
   );
 
   // ── render ────────────────────────────────────────────────────────
@@ -264,7 +271,7 @@ export default function PersonasSection() {
       />
 
       {errorMsg && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
           {errorMsg}
         </div>
       )}
@@ -312,7 +319,7 @@ export default function PersonasSection() {
                       void openView(persona);
                     }
                   }}
-                  className="group relative flex h-full cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition-all hover:border-foreground/30 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="group relative flex h-full cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out hover:border-foreground/30 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5">
@@ -325,7 +332,7 @@ export default function PersonasSection() {
                             {personaDisplay(persona,i18n.language).name}
                           </span>
                           {persona.source === "admin" ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                               {readOnly ? <Lock size={9} /> : null}
                               {t("Preset")}
                             </span>
@@ -367,7 +374,7 @@ export default function PersonasSection() {
                               void handleDelete(persona.name);
                             }}
                             disabled={deleting === persona.name}
-                            className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/30"
+                            className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-destructive/15 hover:text-destructive disabled:opacity-50"
                             aria-label={t("Delete")}
                           >
                             {deleting === persona.name ? (
@@ -409,7 +416,7 @@ export default function PersonasSection() {
                   {personaDisplay(viewer,i18n.language).name}
                 </h3>
                 {viewer.readOnly ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                     <Lock size={9} />
                     {t("Preset")}
                   </span>
@@ -450,7 +457,7 @@ export default function PersonasSection() {
                   <Loader2 size={18} className="animate-spin" />
                 </div>
               ) : viewer.error ? (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12.5px] text-destructive">
                   {viewer.error}
                 </div>
               ) : (
@@ -493,7 +500,7 @@ export default function PersonasSection() {
 
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
-                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <label className="mb-1 block text-[11px] font-medium text-[var(--muted-foreground)]">
                   {t("Name")}
                 </label>
                 <input
@@ -507,14 +514,14 @@ export default function PersonasSection() {
                   placeholder={t("e.g. patient-tutor")}
                   className={`w-full rounded-lg border bg-[var(--background)] px-3 py-2 text-[13px] outline-none transition-colors focus:border-foreground/25 ${
                     editorNameInvalid
-                      ? "border-red-400 dark:border-red-600"
+                      ? "border-destructive"
                       : "border-[var(--border)]"
                   }`}
                 />
                 <p
                   className={`mt-1 text-[11px] transition-colors ${
                     editorNameInvalid
-                      ? "text-red-500 dark:text-red-400"
+                      ? "text-destructive"
                       : "text-muted-foreground/70"
                   }`}
                 >
@@ -523,7 +530,7 @@ export default function PersonasSection() {
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <label className="mb-1 block text-[11px] font-medium text-[var(--muted-foreground)]">
                   {t("Description")}
                 </label>
                 <input
@@ -537,7 +544,7 @@ export default function PersonasSection() {
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <label className="mb-1 block text-[11px] font-medium text-[var(--muted-foreground)]">
                   {t("Markdown body")}
                 </label>
                 <textarea
@@ -557,7 +564,7 @@ export default function PersonasSection() {
               </div>
 
               {editor.error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
                   {editor.error}
                 </div>
               )}
@@ -584,6 +591,7 @@ export default function PersonasSection() {
           </div>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

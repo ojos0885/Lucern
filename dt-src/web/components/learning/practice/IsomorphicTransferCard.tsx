@@ -160,7 +160,7 @@ export function IsomorphicTransferCard({
       className={`space-y-3 rounded-2xl border p-4 transition-colors ${
         wasCorrect
           ? "border-primary/25 bg-primary/5"
-          : "border-amber-500/35 bg-amber-500/6"
+          : "border-warning/35 bg-warning/6"
       }`}
     >
       {/* Top Toolbar: Mode Switch + Anti-Rote Badge + Step Slicer Toggle */}
@@ -169,7 +169,7 @@ export function IsomorphicTransferCard({
           {isRepeatMistake && wasCorrect && (
             <span
               data-testid="anti-rote-gate-badge"
-              className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200"
+              className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/15 px-2.5 py-0.5 text-[11px] font-semibold text-warning-foreground"
             >
               <ShieldCheck size={12} aria-hidden="true" />
               <span>{t("closedLoop.antiRoteGateBadge")}</span>
@@ -250,10 +250,10 @@ export function IsomorphicTransferCard({
           {stepDiag && (
             <div
               data-testid="step-slicer-result"
-              className="space-y-2 rounded-lg border border-amber-500/35 bg-amber-500/8 p-3"
+              className="space-y-2 rounded-lg border border-warning/35 bg-warning/8 p-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-warning-foreground">
                   <AlertTriangle size={13.5} aria-hidden="true" />
                   <span>{t("closedLoop.stepSlicerBrokenAt", { step: stepDiag.broken_step_number })}</span>
                   <span>· <InlineMathText text={stepDiag.bug_tag} inlineDisplayMath /></span>
@@ -294,7 +294,7 @@ export function IsomorphicTransferCard({
               ) : (
                 <Microscope
                   size={15}
-                  className="shrink-0 text-amber-600 dark:text-amber-400"
+                  className="shrink-0 text-warning"
                   aria-hidden="true"
                 />
               )}
@@ -337,7 +337,7 @@ export function IsomorphicTransferCard({
           {/* Root-Cause Diagnosis Slice */}
           <div className="rounded-xl border border-border/70 bg-card/90 px-3 py-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              <span className="rounded-md bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning-foreground">
                 {t("closedLoop.transferDiagnosisLabel")} ·{" "}
                 <InlineMathText text={challenge.diagnosis_tag} inlineDisplayMath />
               </span>
@@ -392,7 +392,7 @@ export function IsomorphicTransferCard({
                 const isRight = result?.correct_answer === letter;
                 const optStyle = result
                   ? isRight
-                    ? "border-emerald-500/55 bg-emerald-500/12 text-[var(--foreground)]"
+                    ? "border-success/55 bg-success/12 text-[var(--foreground)]"
                     : isChosen
                       ? "border-destructive/55 bg-destructive/10 text-[var(--foreground)]"
                       : "border-border/60 bg-card/50 opacity-65"
@@ -426,8 +426,8 @@ export function IsomorphicTransferCard({
               data-testid="transfer-verdict-banner"
               className={`rounded-xl border p-3 text-xs leading-relaxed ${
                 result.passed
-                  ? "border-emerald-500/35 bg-emerald-500/10"
-                  : "border-amber-500/40 bg-amber-500/12"
+                  ? "border-success/35 bg-success/10"
+                  : "border-warning/40 bg-warning/12"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
@@ -435,13 +435,13 @@ export function IsomorphicTransferCard({
                   {result.passed ? (
                     <Award
                       size={15}
-                      className="shrink-0 text-emerald-600 dark:text-emerald-400"
+                      className="shrink-0 text-success"
                       aria-hidden="true"
                     />
                   ) : (
                     <AlertTriangle
                       size={15}
-                      className="shrink-0 text-amber-600 dark:text-amber-400"
+                      className="shrink-0 text-warning"
                       aria-hidden="true"
                     />
                   )}

@@ -775,7 +775,7 @@ export default function LearningBrowserPage({
                 doctorTone === "error"
                   ? "border-destructive/40 bg-destructive/10 text-[var(--destructive)] hover:bg-destructive/15"
                   : doctorTone === "warn"
-                    ? "border-amber-500/35 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-300"
+                    ? "border-warning/35 bg-warning/10 text-warning-foreground hover:bg-warning/15"
                     : doctorOpen
                       ? "border-primary/40 bg-primary/12 text-[var(--primary)]"
                       : "border-[var(--border)] bg-secondary/45 text-[var(--foreground)] hover:bg-[var(--muted)]"
@@ -787,8 +787,8 @@ export default function LearningBrowserPage({
                   doctorTone === "error"
                     ? "animate-pulse bg-[var(--destructive)]"
                     : doctorTone === "warn"
-                      ? "bg-amber-500"
-                      : "bg-emerald-500"
+                      ? "bg-warning"
+                      : "bg-success"
                 }`}
               />
               <Activity size={13.5} className="hidden sm:block" aria-hidden="true" />
@@ -835,7 +835,7 @@ export default function LearningBrowserPage({
                 type="button"
                 disabled={!available}
                 onClick={() => void open(platform.url)}
-                className="shrink-0 whitespace-nowrap rounded-md border border-emerald-500/30 bg-emerald-500/8 px-2 py-0.5 text-[11px] font-medium text-emerald-700 transition-colors hover:bg-emerald-500/14 disabled:opacity-40 dark:text-emerald-300"
+                className="shrink-0 whitespace-nowrap rounded-md border border-success/30 bg-success/8 px-2 py-0.5 text-[11px] font-medium text-success-foreground transition-colors hover:bg-success/14 disabled:opacity-40"
               >
                 {platform.label}
               </button>
@@ -1193,7 +1193,7 @@ export default function LearningBrowserPage({
                         ))}
                       </div>
                     </div>
-                    <div className="rounded-2xl border border-emerald-500/25 bg-[var(--card)] p-4">
+                    <div className="rounded-2xl border border-success/25 bg-[var(--card)] p-4">
                       <p className="text-sm font-semibold text-[var(--foreground)]">
                         {t("MOOC & Cloud Drive Courses")}
                       </p>
@@ -1207,7 +1207,7 @@ export default function LearningBrowserPage({
                             type="button"
                             data-testid={`launchpad-platform-${platform.id}`}
                             onClick={() => void open(platform.url)}
-                            className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
+                            className="rounded-lg border border-success/30 bg-success/10 px-2.5 py-1 text-xs font-medium text-success-foreground hover:bg-success/15"
                           >
                             {platform.label}
                           </button>

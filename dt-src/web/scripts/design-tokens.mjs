@@ -215,7 +215,9 @@ for (const [role, value] of Object.entries(doc.spacing)) vars[`--dt-space-${role
 for (const [role, value] of Object.entries(doc.readingLayout || {})) vars[`--dt-reading-${role}`] = value;
 for (const key of ["micro", "short", "medium", "long"]) vars[`--dt-duration-${key}`] = doc.motion[key];
 vars["--dt-ease-standard"] = `cubic-bezier(${doc.motion.ease.join(", ")})`;
-vars["--dt-ease-spring"] = `cubic-bezier(${doc.motion["ease-spring"].join(", ")})`;
+if (Array.isArray(doc.motion["ease-spring"])) {
+  vars["--dt-ease-spring"] = `cubic-bezier(${doc.motion["ease-spring"].join(", ")})`;
+}
 const declarations = (object) => Object.entries(object).map(([key, value]) => `    ${key}: ${value};`).join("\n");
 // Electron loads file:// styles independently of the Next.js bundle. Export
 // the same motion and caption values into the packaged desktop directory.

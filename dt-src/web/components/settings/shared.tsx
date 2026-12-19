@@ -55,8 +55,8 @@ export function stringifyExtraHeaders(
 }
 
 export function statusDotClass(configured: boolean, hasError: boolean): string {
-  if (hasError) return "bg-red-400";
-  if (configured) return "bg-emerald-500";
+  if (hasError) return "bg-destructive";
+  if (configured) return "bg-success";
   return "bg-[var(--border)]";
 }
 
@@ -119,21 +119,16 @@ export function activeModelDetail(
   return model?.model || model?.name || t("No model selected");
 }
 
-// Category-label typography. English looks good with uppercase + wide tracking;
-// CJK glyphs are already square blocks so we drop both and bump size a hair.
+// Category-label typography: clean medium weight without decorative
+// all-caps wide tracking so CJK and Latin labels share one calm scale.
 export function labelClass(
   size: "sm" | "md" | "lg",
   language: AppLanguage,
 ): string {
-  if (language === "zh") {
-    if (size === "sm") return "text-[10.5px] font-medium";
-    if (size === "lg") return "text-[12px] font-medium";
-    return "text-[11px] font-medium";
-  }
-  if (size === "sm")
-    return "text-[9.5px] font-semibold uppercase tracking-[0.16em]";
-  if (size === "lg") return "text-[11px] uppercase tracking-[0.16em]";
-  return "text-[10px] font-semibold uppercase tracking-[0.16em]";
+  void language;
+  if (size === "sm") return "text-[11px] font-medium";
+  if (size === "lg") return "text-xs font-medium";
+  return "text-xs font-medium";
 }
 
 // One-row settings group used on simple pages (Appearance, Status etc.).

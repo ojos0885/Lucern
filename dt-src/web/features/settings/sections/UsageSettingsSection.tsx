@@ -12,6 +12,11 @@ import LearningBilling from '@/components/settings/LearningBilling'
 import StudyDuration from '@/components/settings/StudyDuration'
 import { resolveCacheDisplay } from '@/features/chat/messages/usage-summary'
 import { useDataSaverMode, writeDataSaverMode } from '@/shared/storage/data-saver'
+import {
+  readTokenTelemetryPreference,
+  TokenSavingsTrustPill,
+  writeTokenTelemetryPreference,
+} from '@/shared/ui/TokenSavingsTrustPill'
 
 type UsageMetricsExt = {
   reasoning_tokens?: number | null
@@ -25,6 +30,9 @@ export default function UsageSettingsSection() {
   const search = useSearchParams()
   const currentYear = new Date().getFullYear()
   const dataSaverMode = useDataSaverMode()
+  const [showLearningTokenPill, setShowLearningTokenPill] = useState(() =>
+    readTokenTelemetryPreference(),
+  )
   const year = usageYear(search.get('year'), currentYear)
   const [snapshot, setSnapshot] = useState<{
     key: string
@@ -165,6 +173,48 @@ export default function UsageSettingsSection() {
           }`}
         >
           {dataSaverMode ? t('dataSaver.enabledState') : t('dataSaver.disabledState')}
+        </button>
+      </div>
+      <div
+        data-testid="usage-token-pill-setting"
+        className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3"
+      >
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm font-medium text-[var(--foreground)]">
+              {t('usage.learningTokenPillTitle', {
+                defaultValue: '在学习区显示省流提示',
+              })}
+            </p>
+            <TokenSavingsTrustPill
+              surface="settings"
+              mode="local_zero_token"
+              engineLabel="SymPy"
+            />
+          </div>
+          <p className="text-xs text-[var(--muted-foreground)]">
+            {t('usage.learningTokenPillDesc', {
+              defaultValue: '默认在白板与对话中隐藏技术统计，仅在此处或开启后可见。',
+            })}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showLearningTokenPill}
+          data-testid="usage-token-pill-toggle"
+          onClick={() => {
+            const next = !showLearningTokenPill
+            setShowLearningTokenPill(next)
+            writeTokenTelemetryPreference(next)
+          }}
+          className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            showLearningTokenPill
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-background text-foreground hover:bg-muted'
+          }`}
+        >
+          {showLearningTokenPill ? t('dataSaver.enabledState') : t('dataSaver.disabledState')}
         </button>
       </div>
       {error && (

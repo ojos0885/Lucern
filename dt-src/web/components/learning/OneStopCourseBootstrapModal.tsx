@@ -203,8 +203,8 @@ export function OneStopCourseBootstrapModal({
           </div>
         ) : (
           <div data-testid="bootstrap-done-panel" className="mt-4 space-y-4">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+            <div className="rounded-xl border border-success/30 bg-success/[0.06] p-4">
+              <p className="flex items-center gap-2 text-sm font-semibold text-success-foreground">
                 <CheckCircle2 size={16} aria-hidden="true" />
                 <span>
                   {t("closedLoop.bootstrapDoneTitle", {
@@ -222,7 +222,7 @@ export function OneStopCourseBootstrapModal({
               {typeof result.total_pages === "number" && result.total_pages > 0 && result.toc_source && (
                 <p
                   data-testid="bootstrap-toc-spine-badge"
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-200 tabular-nums"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-success/35 bg-success/10 px-2.5 py-0.5 text-[11px] font-medium text-success-foreground tabular-nums"
                 >
                   <BookOpen size={11.5} aria-hidden="true" />
                   <span>

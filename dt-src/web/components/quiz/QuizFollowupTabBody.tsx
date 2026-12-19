@@ -306,7 +306,7 @@ export default function QuizFollowupTabBody({
               })
             )}
             {thread.error && (
-              <div role="alert" className="rounded-lg bg-red-50 px-2.5 py-1.5 text-[12px] text-red-700 dark:bg-red-950/20 dark:text-red-300">
+              <div role="alert" className="rounded-lg bg-destructive/10 px-2.5 py-1.5 text-[12px] text-destructive">
                 {thread.error}
               </div>
             )}

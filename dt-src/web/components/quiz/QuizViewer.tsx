@@ -503,7 +503,7 @@ function QuizViewerSession({
         });
       })
       .catch((error) => {
-        console.error("Failed to record quiz results:", error);
+        console.error("Failed to record quiz results: ", error);
         if (lastReportedSignatureRef.current === signature) {
           lastReportedSignatureRef.current = "";
         }
@@ -889,13 +889,13 @@ function QuizViewerSession({
                   : "incorrect"
                 : null;
             const baseChip =
-              "flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold transition-all";
+              "flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out";
             const chipClass = isCurrent
               ? `${baseChip} bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm`
               : correctness === "correct"
-                ? `${baseChip} bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/40 dark:text-green-300`
+                ? `${baseChip} bg-success-surface text-success-foreground hover:bg-success/15`
                 : correctness === "incorrect"
-                  ? `${baseChip} bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/40 dark:text-red-300`
+                  ? `${baseChip} bg-destructive/10 text-destructive hover:bg-destructive/15`
                   : done
                     ? `${baseChip} bg-primary/15 text-[var(--primary)]`
                     : `${baseChip} bg-[var(--muted)] text-[var(--muted-foreground)] hover:bg-[var(--border)]`;
@@ -946,7 +946,7 @@ function QuizViewerSession({
       </div>
       <div className="h-0.5 bg-[var(--muted)]">
         <div
-          className="h-full bg-[var(--primary)] transition-all duration-300"
+          className="h-full bg-[var(--primary)] transition-[width] duration-300 ease-out"
           style={{ width: `${navigationProgress}%` }}
         />
       </div>
@@ -961,10 +961,10 @@ function QuizViewerSession({
               <span
                 className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase ${
                   q.difficulty === "hard"
-                    ? "bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400"
+                    ? "bg-destructive/10 text-destructive"
                     : q.difficulty === "medium"
-                      ? "bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400"
-                      : "bg-green-50 text-green-600 dark:bg-green-950/30 dark:text-green-400"
+                      ? "bg-warning-surface text-warning"
+                      : "bg-success-surface text-success"
                 }`}
               >
                 {q.difficulty}
@@ -983,10 +983,10 @@ function QuizViewerSession({
                   onClick={handleToggleBookmark}
                   disabled={!currentEntryId}
                   aria-label={currentBookmarked ? t("Unmark question") : t("Mark question")}
-                  className={`rounded-lg p-1.5 transition-all disabled:opacity-30 ${
+                  className={`rounded-lg p-1.5 transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out disabled:opacity-30 ${
                     currentBookmarked
-                      ? "scale-110 text-amber-500 dark:text-amber-400"
-                      : "text-[var(--muted-foreground)] hover:text-amber-500 dark:hover:text-amber-400"
+                      ? "scale-110 text-warning"
+                      : "text-[var(--muted-foreground)] hover:text-warning"
                   }`}
                 >
                   <Bookmark
@@ -1052,10 +1052,10 @@ function QuizViewerSession({
                   "border-[var(--primary)] bg-primary/[0.06] text-[var(--foreground)] ring-1 ring-primary/20";
               } else if (showFeedback && isSelected && isCorrectOption) {
                 optionClass =
-                  "border-green-500 bg-green-50 text-green-800 dark:bg-green-950/20 dark:text-green-300 dark:border-green-700";
+                  "border-success bg-success-surface text-success-foreground";
               } else if (showFeedback && isSelected && !isCorrectOption) {
                 optionClass =
-                  "border-red-400 bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-300 dark:border-red-700";
+                  "border-destructive bg-destructive/10 text-destructive";
               }
 
               return (
@@ -1063,16 +1063,16 @@ function QuizViewerSession({
                   key={key}
                   disabled={ans.submitted || savingAnswers[idx]}
                   onClick={() => updateAnswer({ selected: key })}
-                  className={`flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-[13px] transition-all ${optionClass}`}
+                  className={`flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-[13px] transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out ${optionClass}`}
                 >
                   <span
                     className={`mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${
                       isSelected && !showFeedback
                         ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                         : showFeedback && isSelected && isCorrectOption
-                          ? "border-green-500 bg-green-500 text-white"
+                          ? "border-success bg-success text-primary-foreground"
                           : showFeedback && isSelected && !isCorrectOption
-                            ? "border-red-400 bg-red-400 text-white"
+                            ? "border-destructive bg-destructive text-destructive-foreground"
                             : "border-[var(--border)] text-[var(--muted-foreground)]"
                     }`}
                   >
@@ -1108,10 +1108,10 @@ function QuizViewerSession({
                   "border-[var(--primary)] bg-primary/[0.08] text-[var(--foreground)] ring-1 ring-primary/25";
               } else if (showFeedback && isCorrect) {
                 cls =
-                  "border-green-500 bg-green-50 text-green-800 dark:bg-green-950/20 dark:text-green-300 dark:border-green-700";
+                  "border-success bg-success-surface text-success-foreground";
               } else if (showFeedback && isSelected && !isCorrect) {
                 cls =
-                  "border-red-400 bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-300 dark:border-red-700";
+                  "border-destructive bg-destructive/10 text-destructive";
               }
               return (
                 <button
@@ -1119,7 +1119,7 @@ function QuizViewerSession({
                   type="button"
                   disabled={ans.submitted || savingAnswers[idx]}
                   onClick={() => updateAnswer({ selected: key })}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-3 text-[14px] font-semibold transition-all ${cls}`}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-3 text-[14px] font-semibold transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out ${cls}`}
                 >
                   {label}
                 </button>
@@ -1138,7 +1138,7 @@ function QuizViewerSession({
           // learner sees in the rendered question above; this is just
           // where they type the missing word/phrase.
           <div>
-            <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <div className="mb-1 text-xs font-semibold text-muted-foreground/70">
               {t("Fill in the Blank")}
             </div>
             <input
@@ -1299,8 +1299,8 @@ function QuizViewerSession({
                   <span
                     className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                       isCorrect
-                        ? "bg-green-100 text-green-700 dark:bg-green-950/30 dark:text-green-400"
-                        : "bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400"
+                        ? "bg-success-surface text-success-foreground"
+                        : "bg-destructive/10 text-destructive"
                     }`}
                   >
                     {isCorrect ? t("Correct") : t("Incorrect")}
@@ -1415,7 +1415,7 @@ function QuizViewerSession({
                     onClick={toggleCollapsed}
                     className="flex w-full items-center gap-1 pb-1.5 text-left"
                   >
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <span className="text-xs font-semibold text-[var(--muted-foreground)]">
                       {hasJudgment ? t("AI Judgment") : t("Reference Answer")}
                     </span>
                     <ChevronDown
@@ -1430,7 +1430,7 @@ function QuizViewerSession({
                 {collapsed ? null : hasJudgment && view === "judgment" ? (
                   <div>
                     {!judgment.isStreaming ? <OperationUsageDetails receipt={judgment.receipt} /> : null}
-                    <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-[var(--muted-foreground)]">
                       <Sparkles size={10} />
                       {t("AI Judgment")}
                       {judgment.isStreaming && (
@@ -1441,7 +1441,7 @@ function QuizViewerSession({
                       )}
                     </div>
                     {judgment.error ? (
-                      <div className="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-[12px] text-red-700 dark:border-red-950/50 dark:bg-red-950/20 dark:text-red-300">
+                      <div className="rounded-md border border-destructive/30 bg-destructive/10 px-2 py-1 text-[12px] text-destructive">
                         {judgment.error}
                       </div>
                     ) : visibleJudgeText(judgment.text) ? (
@@ -1514,7 +1514,7 @@ function QuizViewerSession({
                   <QuizReferenceGate key={`${workspaceScope}:${currentEntryId ?? questionKey}`} entryId={currentEntryId} workspaceId={workspaceScope}>
                     {showReferenceAnswer && (
                       <div>
-                        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                        <div className="mb-1 text-xs font-semibold text-[var(--muted-foreground)]">
                           {t("Reference Answer")}
                         </div>
                         <div className="text-[13px] leading-relaxed text-[var(--foreground)]">
@@ -1533,7 +1533,7 @@ function QuizViewerSession({
                     )}
                     {q.explanation && (
                       <div>
-                        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                        <div className="mb-1 text-xs font-semibold text-[var(--muted-foreground)]">
                           {t("Explanation")}
                         </div>
                         <div className="text-[13px] leading-relaxed text-[var(--muted-foreground)]">

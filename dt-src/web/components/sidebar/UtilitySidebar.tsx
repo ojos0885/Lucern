@@ -6,6 +6,7 @@ import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { LayoutSidebarShell } from "@/features/ui-layout/slots";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { AdminLink } from "@/components/auth/AdminLink";
 import { useAppShell } from "@/context/AppShellContext";
@@ -22,6 +23,7 @@ import { useSidebarSessions } from "./useSidebarSessions";
 
 export default function UtilitySidebar() {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const { activeSessionId, setActiveSessionId } = useAppShell();
   const {
@@ -76,7 +78,13 @@ export default function UtilitySidebar() {
     async (sessionId: string) => {
       const deleted = sessionForAction(sessionId);
       if (!deleted) return;
-      if (!window.confirm(t("Permanently delete this chat and its tutor threads? This cannot be undone."))) return;
+      const ok = await confirmAction({
+        title: t("Delete chat"),
+        description: t("Permanently delete this chat and its tutor threads? This cannot be undone."),
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       await deleteSession(sessionId, sessionWorkspaceId(deleted));
       setSessions((prev) =>
         prev.filter((session) => session.session_id !== sessionId),
@@ -85,7 +93,7 @@ export default function UtilitySidebar() {
         setActiveSessionId(null);
       }
     },
-    [activeSessionId, setActiveSessionId, t, sessionForAction, setSessions],
+    [activeSessionId, confirmAction, setActiveSessionId, t, sessionForAction, setSessions],
   );
 
   const handleOrganizeSession = useCallback(
@@ -110,8 +118,9 @@ export default function UtilitySidebar() {
   );
 
   return (
-    <LayoutSidebarShell
-      showSessions
+    <>
+      <LayoutSidebarShell
+        showSessions
       sessions={sessions}
       masteryTopics={masteryTopics}
       readingCollections={readingCollections}
@@ -131,5 +140,7 @@ export default function UtilitySidebar() {
         </>
       )}
     />
+    {confirmDialog}
+    </>
   );
 }

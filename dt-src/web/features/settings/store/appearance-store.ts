@@ -412,7 +412,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
   ]);
   const [unsavedText, setUnsavedText] = useState<StudyField[]>([]);
   const persistUiImmediatePatch = useCallback(
-    async (patch: Partial<UiSettings>) => {
+    async (patch: Partial<UiSettings>, options?: { themeAlreadyApplied?: boolean }) => {
       const sanitized: Partial<UiSettings> = { ...patch };
       // Guard against persisting an unconfirmed theme placeholder if initial load failed.
       if ("theme" in sanitized && !serverThemeLoadedRef.current) {
@@ -421,7 +421,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
       if (Object.keys(sanitized).length === 0) return;
 
       // Apply minimal delta optimistically so appearance/language/typography take effect immediately.
-      if (sanitized.theme !== undefined) {
+      if (sanitized.theme !== undefined && !options?.themeAlreadyApplied) {
         const origin = pendingThemeOriginRef.current;
         pendingThemeOriginRef.current = undefined;
         setTheme(sanitized.theme);
@@ -543,10 +543,18 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
   stageUiRef.current = persistUiImmediatePatch;
   const updateTheme = useCallback(
     async (theme: UiSettings["theme"], origin?: RevealOrigin) => {
-      pendingThemeOriginRef.current = origin;
-      return persistUiImmediatePatch({ theme });
+      if (!serverThemeLoadedRef.current) {
+        return;
+      }
+      pendingThemeOriginRef.current = undefined;
+      // Apply DOM palette & React state synchronously before queueing persistence
+      // so clicking Dark/Warm Paper responds on the current frame (<16ms).
+      setTheme(theme);
+      if (origin) applyThemePreference(theme, origin);
+      else applyThemePreference(theme);
+      return persistUiImmediatePatch({ theme }, { themeAlreadyApplied: true });
     },
-    [pendingThemeOriginRef, persistUiImmediatePatch],
+    [pendingThemeOriginRef, persistUiImmediatePatch, serverThemeLoadedRef, setTheme],
   );
   const updateSystemLightTheme = useCallback(
     async (system_light_theme: Theme) => persistUiImmediatePatch({ system_light_theme }),

@@ -124,7 +124,8 @@ describe("v1.3.0 Main Controller UI Closures", () => {
     const systematic = screen.getByTestId("home-hero-track-systematic");
     const cram = screen.getByTestId("home-hero-track-cram");
     expect(systematic.getAttribute("href")).toContain("/learning/mastery");
-    expect(cram.getAttribute("href")).toContain("/learning/study");
+    expect(cram.getAttribute("href")).toContain("/learning/mastery?view=courses");
+    expect(cram.getAttribute("href")).not.toBe("/learning/study");
   });
 
   it("mounts collapsed ExamVariantPreviewCard inside ReviewFeedback on genuine pass with inferred physics discipline", () => {

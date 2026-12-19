@@ -10,7 +10,7 @@ beforeEach(() => vi.mocked(fetchAuthStatus).mockReset());
 it.each([
   [["reading"], ["/learning/mastery", "/learning/reading/materials", "/notebooks"]],
   [["books"], ["/learning/mastery"]],
-  [["chat"], ["/chat", "/learning/mastery", "/learning/practice", "/notebooks"]],
+  [["chat"], ["/chat", "/learning/mastery", "/learning/practice", "/learning/lab", "/notebooks"]],
   [[], []],
 ] as [string[], string[]][])("filters the actual nav entries for %j", (allowed, expected) => {
   expect(PRIMARY_NAV_HREFS.filter((href) => navVisibleUnderPolicy(href, allowed))).toEqual(expected);

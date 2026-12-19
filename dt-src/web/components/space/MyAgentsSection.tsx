@@ -2,6 +2,7 @@
 
 import { pageActionClass, pageGridClass } from '@/components/layout/FeaturePage'
 import Tooltip from "@/shared/ui/Tooltip";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { isImeComposing } from "@/lib/ime";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -58,7 +59,7 @@ import {
  * refresh, or delete an agent without re-picking the folder.
  */
 
-const UNGROUPED_PREFIX = "ungrouped:";
+const UNGROUPED_PREFIX = "ungrouped: ";
 
 type CardView =
   | {
@@ -89,6 +90,7 @@ function scopeSummary(
 
 export default function MyAgentsSection() {
   const { t, i18n } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const { activeSessionId, setActiveSessionId } = useAppShell();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
@@ -194,14 +196,20 @@ export default function MyAgentsSection() {
 
   const handleDeleteSession = useCallback(
     async (sessionId: string) => {
-      if (!window.confirm(t("Permanently delete this chat and its tutor threads? This cannot be undone."))) return;
+      const ok = await confirmAction({
+        title: t("Delete chat"),
+        description: t("Permanently delete this chat and its tutor threads? This cannot be undone."),
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       await deleteSession(sessionId);
       if (activeSessionId === sessionId) setActiveSessionId(null);
       setSessions((prev) =>
         prev.filter((session) => session.session_id !== sessionId),
       );
     },
-    [activeSessionId, setActiveSessionId, t],
+    [activeSessionId, confirmAction, setActiveSessionId, t],
   );
 
   const refreshAgent = useCallback(
@@ -259,14 +267,20 @@ export default function MyAgentsSection() {
             { name: agent.name, count: owned.length },
           )
         : t("Delete “{{name}}”?", { name: agent.name });
-      if (!window.confirm(message)) return;
+      const ok = await confirmAction({
+        title: t("Delete “{{name}}”?", { name: agent.name }),
+        description: owned.length ? message : undefined,
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       await deleteAgent(agent.id);
       await Promise.allSettled(
         owned.map((s) => deleteSession(s.session_id || s.id)),
       );
       await load(true);
     },
-    [byCard, load, t],
+    [byCard, confirmAction, load, t],
   );
 
   const isEmpty = !loading && cards.length === 0;
@@ -330,7 +344,7 @@ export default function MyAgentsSection() {
           </div>
 
           {note && (
-            <p className="text-[11.5px] text-[var(--muted-foreground)]">
+            <p className="text-xs text-[var(--muted-foreground)]">
               {note}
             </p>
           )}
@@ -382,6 +396,7 @@ export default function MyAgentsSection() {
           }}
         />
       )}
+      {confirmDialog}
     </div>
   );
 }
@@ -445,7 +460,7 @@ function AgentCard({
           onSelect();
         }
       }}
-      className={`group relative flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all ${
+      className={`group relative flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out ${
         active
           ? "border-foreground/25 bg-[var(--card)] shadow-sm"
           : "border-[var(--border)] bg-card/50 hover:border-[var(--border)] hover:bg-[var(--card)]"
@@ -466,7 +481,7 @@ function AgentCard({
             {agent.name}
           </div>
         )}
-        <div className="mt-0.5 truncate text-[11.5px] text-[var(--muted-foreground)]">
+        <div className="mt-0.5 truncate text-xs text-[var(--muted-foreground)]">
           {SOURCE_LABEL[agent.source]} · {scopeSummary(agent.scope, t)} ·{" "}
           {t("{{count}} conversations", { count })}
         </div>
@@ -601,7 +616,7 @@ function MenuItem({
       onClick={onClick}
       className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-colors ${
         destructive
-          ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+          ? "text-destructive hover:bg-destructive/15"
           : "text-[var(--foreground)] hover:bg-muted/60"
       }`}
     >
@@ -637,7 +652,7 @@ function UngroupedCard({
           onSelect();
         }
       }}
-      className={`group flex items-center gap-3 rounded-2xl border border-dashed px-4 py-3 text-left transition-all ${
+      className={`group flex items-center gap-3 rounded-2xl border border-dashed px-4 py-3 text-left transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out ${
         active
           ? "border-foreground/25 bg-[var(--card)] shadow-sm"
           : "border-[var(--border)] bg-card/40 hover:bg-[var(--card)]"
@@ -650,7 +665,7 @@ function UngroupedCard({
         <div className="truncate text-[13.5px] font-semibold tracking-tight text-[var(--foreground)]">
           {SOURCE_LABEL[source]}
         </div>
-        <div className="mt-0.5 truncate text-[11.5px] text-[var(--muted-foreground)]">
+        <div className="mt-0.5 truncate text-xs text-[var(--muted-foreground)]">
           {t("Ungrouped")} · {t("{{count}} conversations", { count })}
         </div>
       </div>

@@ -423,7 +423,7 @@ export function ReviewTrail({
       {strategyError && (
         <div
           role="alert"
-          className="flex items-center gap-2 px-4 pt-1 text-[11px] text-red-600 dark:text-red-400"
+          className="flex items-center gap-2 px-4 pt-1 text-[11px] text-destructive"
         >
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{strategyError}</span>
@@ -478,7 +478,7 @@ export function ReviewTrail({
           {formError && (
             <p
               role="alert"
-              className="mt-2 text-[11px] text-red-600 dark:text-red-400"
+              className="mt-2 text-[11px] text-destructive"
             >
               {formError}
             </p>
@@ -522,7 +522,7 @@ export function ReviewTrail({
                     )
                   }
                   disabled={strategyBusy}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-600 hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:opacity-60 dark:border-red-900"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 >
                   <Trash2 className="h-3 w-3" aria-hidden="true" />
                 </button>
@@ -534,7 +534,7 @@ export function ReviewTrail({
       {retentionError && (
         <p
           role="alert"
-          className="shrink-0 px-4 pt-1 text-[11px] text-red-600 dark:text-red-400"
+          className="shrink-0 px-4 pt-1 text-[11px] text-destructive"
         >
           {retentionError}
         </p>
@@ -574,7 +574,7 @@ export function ReviewTrail({
                     })}
                   </span>
                   {review.recent_failure && (
-                    <span className="ml-2 text-red-600 dark:text-red-400">
+                    <span className="ml-2 text-destructive">
                       {t("recent failure")}
                     </span>
                   )}

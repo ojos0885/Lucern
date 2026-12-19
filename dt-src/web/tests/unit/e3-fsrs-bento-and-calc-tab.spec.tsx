@@ -546,15 +546,15 @@ describe("E3 T4: Review Workbench calc300 tab, 2x2 Memory Bento & 6-month heatma
     expect(screen.getByTestId("bento-retention-12w")).toBeInTheDocument();
     expect(screen.getByTestId("bento-hourly-accuracy")).toBeInTheDocument();
 
-    // 30-day forecast stacked bars (#1e6f43 mature vs #a84b18 consolidating)
+    // 30-day forecast stacked bars (theme-adaptive semantic vars: --success mature vs --primary consolidating)
     const firstForecastDate = sample.forecast_30d[0].date;
     expect(screen.getByTestId(`forecast-mature-${firstForecastDate}`)).toHaveAttribute(
       "fill",
-      "#1e6f43",
+      "var(--success)",
     );
     expect(
       screen.getByTestId(`forecast-consolidating-${firstForecastDate}`),
-    ).toHaveAttribute("fill", "#a84b18");
+    ).toHaveAttribute("fill", "var(--primary)");
 
     // 5-tier stability bars
     for (const tier of ["new", "learning", "young", "mature", "mastered"]) {
@@ -564,7 +564,7 @@ describe("E3 T4: Review Workbench calc300 tab, 2x2 Memory Bento & 6-month heatma
     // 12-week recall: dashed target line + blank null weeks (2026-09-28 and 2026-10-19)
     expect(screen.getByTestId("retention-target-line")).toHaveAttribute(
       "stroke",
-      "#9a5700",
+      "var(--warning)",
     );
     expect(screen.getByTestId("retention-point-2026-09-21")).toBeInTheDocument();
     expect(screen.queryByTestId("retention-point-2026-09-28")).toBeNull();
@@ -573,7 +573,7 @@ describe("E3 T4: Review Workbench calc300 tab, 2x2 Memory Bento & 6-month heatma
     // 24-hour accuracy: peak_hour = 20 highlighted
     expect(screen.getByTestId("hourly-peak-badge").textContent).toContain("20:00");
     expect(screen.getByTestId("hourly-bar-20")).toHaveAttribute("data-peak", "true");
-    expect(screen.getByTestId("hourly-bar-20")).toHaveAttribute("fill", "#1e6f43");
+    expect(screen.getByTestId("hourly-bar-20")).toHaveAttribute("fill", "var(--success)");
     expect(screen.getByTestId("hourly-bar-9")).toHaveAttribute("data-peak", "false");
 
     // Zero internal jargon in student-facing DOM text

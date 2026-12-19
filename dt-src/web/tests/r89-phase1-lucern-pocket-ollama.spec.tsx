@@ -218,6 +218,7 @@ describe("Phase 1 (R89): Lucern Brand, Unified 3-Tab Pocket PWA, Settings 6-Grou
 
     const onReady = vi.fn();
     render(<FirstRunModelWizard onReady={onReady} />);
+    fireEvent.click(screen.getByTestId("wizard-tab-apikey"));
     fireEvent.click(screen.getByTestId("wizard-tab-local"));
 
     await waitFor(() => {

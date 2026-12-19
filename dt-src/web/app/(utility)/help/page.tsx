@@ -242,7 +242,7 @@ function HelpContent() {
             {groupedGuides.length ? (
               groupedGuides.map(({ group, items }) => (
                 <div key={group.id} className="space-y-1">
-                  <p className="px-2 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  <p className="px-2 text-xs font-semibold text-[var(--muted-foreground)]">
                     {guideText(group.label)}
                   </p>
                   <div className="flex flex-col gap-0.5">

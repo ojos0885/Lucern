@@ -180,7 +180,7 @@ it("validates the link modal and confirms unlinking", async () => {
   fixture.list.mockResolvedValue([folder]);
   const onLinkFolder = vi.fn().mockResolvedValue(undefined);
   const onUnlinkFolder = vi.fn().mockResolvedValue(undefined);
-  const confirm = vi.spyOn(window, "confirm");
+  const nativeConfirm = vi.spyOn(window, "confirm");
 
   render(
     <KbLinkedFoldersSection
@@ -201,12 +201,15 @@ it("validates the link modal and confirms unlinking", async () => {
   );
 
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
-  confirm.mockReturnValueOnce(false);
   fireEvent.click(screen.getByRole("button", { name: "Unlink /notes" }));
+  const cancelDialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(cancelDialog).getByRole("button", { name: "Cancel" }));
   expect(onUnlinkFolder).not.toHaveBeenCalled();
 
-  confirm.mockReturnValueOnce(true);
   fireEvent.click(screen.getByRole("button", { name: "Unlink /notes" }));
+  const confirmDialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(confirmDialog).getByRole("button", { name: "Unlink folder" }));
+  expect(nativeConfirm).not.toHaveBeenCalled();
   await waitFor(() => expect(onUnlinkFolder).toHaveBeenCalledWith("folder-1"));
   expect(screen.queryByText("/notes")).not.toBeInTheDocument();
 });

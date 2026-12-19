@@ -24,14 +24,14 @@ import { ObjectiveDetail } from "./ObjectiveDetail";
 import { formatRelative, knowledgeTypeLabel } from "./format";
 
 const STATUS_BORDER: Record<ObjectiveStatus, string> = {
-  mastered: "border-green-500/50",
-  learning: "border-yellow-500/50",
+  mastered: "border-success/50",
+  learning: "border-warning/50",
   new: "border-[var(--border)]",
 };
 
 const STATUS_ICON: Record<ObjectiveStatus, React.ReactNode> = {
-  mastered: <CircleCheck className="h-3.5 w-3.5 text-green-500" />,
-  learning: <CircleDot className="h-3.5 w-3.5 text-yellow-500" />,
+  mastered: <CircleCheck className="h-3.5 w-3.5 text-success" />,
+  learning: <CircleDot className="h-3.5 w-3.5 text-warning" />,
   new: <Circle className="h-3.5 w-3.5 text-[var(--muted-foreground)]" />,
 };
 
@@ -167,14 +167,14 @@ export function LearningBoard({
                       {card.retention_state === "pending_confirmation" ? (
                         <div
                           data-testid="board-kp-pending-badge"
-                          className="mt-1.5 inline-flex items-center rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300"
+                          className="mt-1.5 inline-flex items-center rounded-full border border-warning/35 bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning-foreground"
                         >
                           {t("closedLoop.kpPendingConfirmationShort")}
                         </div>
                       ) : card.retention_state === "decaying" ? (
                         <div
                           data-testid="board-kp-decaying-badge"
-                          className="mt-1.5 inline-flex items-center rounded-full border border-orange-500/35 bg-orange-500/10 px-2 py-0.5 text-[10px] font-medium text-orange-700 dark:text-orange-300"
+                          className="mt-1.5 inline-flex items-center rounded-full border border-warning/35 bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning-foreground"
                         >
                           {t("closedLoop.kpDecayingShort")}
                         </div>

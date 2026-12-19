@@ -489,7 +489,7 @@ export function SourceNavigator({
                  the one they came here for — scrolling past 74 outline rows to
                  reach three saved places would defeat the point. */
               <div className="mb-2 pb-1">
-                <p className="flex items-center gap-1.5 px-2 py-1 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+                <p className="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-[var(--muted-foreground)]">
                   <BookmarkCheck size={11} className="text-[var(--primary)]" />
                   {t("Bookmarks")}
                   <span className="tabular-nums opacity-70">
@@ -690,7 +690,7 @@ export function SourceNavigator({
                                   {effectiveUncalibratedCount > 0 ? (
                                     <div
                                       data-testid="reader-smart-toc-calibration-banner"
-                                      className="space-y-2 rounded-lg border border-amber-500/35 bg-[var(--warning-surface,var(--accent))] p-2.5 text-[11.5px] leading-[1.45]"
+                                      className="space-y-2 rounded-lg border border-warning/35 bg-[var(--warning-surface,var(--accent))] p-2.5 text-[11.5px] leading-[1.45]"
                                     >
                                       <p className="font-medium text-[var(--foreground)]">
                                         {effectiveCalibrationError === "offset_calibration_timeout"

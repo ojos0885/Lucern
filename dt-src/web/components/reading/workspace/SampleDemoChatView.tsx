@@ -361,7 +361,7 @@ export function SampleDemoChatView({
                             }
                             className={`flex w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[11.5px] transition ${
                               answered && isCorrect
-                                ? "border-emerald-500/50 bg-emerald-500/10 font-medium text-emerald-900 dark:text-emerald-200"
+                                ? "border-success/50 bg-success/10 font-medium text-success-foreground"
                                 : answered && isPicked && !isCorrect
                                   ? "border-destructive/45 bg-destructive/10 text-[var(--destructive)]"
                                   : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-primary/45"
@@ -403,7 +403,7 @@ export function SampleDemoChatView({
                         onClick={() => void handleSaveDemoCard(turn)}
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10.5px] font-medium transition ${
                           cardSaved
-                            ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-success/12 text-success-foreground"
                             : "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-primary/45 hover:text-[var(--primary)]"
                         }`}
                       >

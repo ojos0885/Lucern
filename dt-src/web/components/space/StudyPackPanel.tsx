@@ -233,7 +233,7 @@ export function StudyPackPanel() {
                   <span>{pack.domain}</span>
                 </span>
                 {pack.installed && (
-                  <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700 dark:text-emerald-300">
+                  <span className="rounded-full bg-success/12 px-2 py-0.5 text-[10.5px] font-medium text-success-foreground">
                     {t("study_pack_installed_tag", { defaultValue: "已安装" })}
                   </span>
                 )}

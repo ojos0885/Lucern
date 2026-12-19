@@ -504,7 +504,7 @@ export default function InteractiveMathLab({
               integratedHeader={embeddedInShell && !compact}
               onSvgMount={handleSvgMount}
               onInteractionStart={stop}
-              dragHint={compact || embeddedInShell ? undefined : copy.dragHint}
+              dragHint={undefined}
               topRightAction={embeddedInShell ? sweepButton : undefined}
             />
           </div>

@@ -548,7 +548,7 @@ export function StudioWorkspaceHeader() {
 
         <Tooltip
           label={t("feedback.triggerTooltip", {
-            defaultValue: "快捷反馈（支持上传截图，自动归档至仓库 feedback 分支）",
+            defaultValue: "反馈问题（可附截图）",
           })}
           side="bottom"
         >

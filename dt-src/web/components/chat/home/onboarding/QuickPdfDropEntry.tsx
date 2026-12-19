@@ -24,7 +24,7 @@ export function QuickPdfDropEntry({
     file: File; title: string; subject: MaterialSubject; disabled: boolean;
     onBusy: (busy: boolean) => void;
   };
-  variant?: "dropzone" | "button" | "quiet" | "card";
+  variant?: "dropzone" | "button" | "quiet" | "card" | "desk";
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -177,6 +177,92 @@ export function QuickPdfDropEntry({
             {t("Retry")}
           </Button>
         )}
+      </div>
+    );
+  }
+
+  if (variant === "desk") {
+    return (
+      <div
+        data-testid="quick-pdf-card-dropzone"
+        data-dragging={dragging ? "true" : undefined}
+        className={`flex flex-col items-center justify-center gap-3.5 rounded-[12px] border border-dashed px-6 py-10 text-center transition-[border-color,background-color] duration-150 ease-out motion-reduce:transition-none sm:px-10 sm:py-12 ${
+          dragging
+            ? "border-[var(--primary)] bg-[var(--accent)]"
+            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--ring)]"
+        }`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!dragging) setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setDragging(false);
+          }
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          void openFile(event.dataTransfer.files[0]);
+        }}
+      >
+        {fileInput}
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--secondary)] text-[var(--primary)]">
+          <Upload size={20} aria-hidden="true" />
+        </div>
+        <div className="space-y-1">
+          <p className="text-[15px] font-medium text-[var(--foreground)]">
+            {t("onboarding.deskDropTitle", {
+              defaultValue: "拖入 PDF 教材、论文或讲义直接开始",
+            })}
+          </p>
+          <p role="status" className="text-[13px] text-[var(--muted-foreground)]">
+            {progress === null
+              ? t("onboarding.dropPdfHere")
+              : progress >= 100
+                ? t("onboarding.openingPdf")
+                : t("onboarding.pdfUploadProgress", { percent: progress })}
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="md"
+          variant="primary"
+          icon={<Upload size={15} />}
+          disabled={progress !== null}
+          onClick={() => input.current?.click()}
+        >
+          {progress === null
+            ? t("Upload PDF")
+            : progress >= 100
+              ? t("onboarding.openingPdf")
+              : t("onboarding.pdfUploadProgress", { percent: progress })}
+        </Button>
+        {progress !== null ? (
+          <div className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-[var(--muted)]">
+            <div
+              className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-medium ease-standard motion-reduce:transition-none"
+              style={{ width: `${Math.max(8, Math.min(100, progress))}%` }}
+            />
+          </div>
+        ) : null}
+        {error ? (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span role="alert" className="text-xs text-[var(--danger-text)]">
+              {error}
+            </span>
+            {uploaded.current ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => void openFile(uploaded.current?.file)}
+              >
+                {t("Retry")}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     );
   }

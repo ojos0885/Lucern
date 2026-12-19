@@ -470,7 +470,7 @@ export function TurnNavigator({
 
               {bigPicture.goalTitle ? (
                 <div className="mt-2 rounded-xl border border-border/80 bg-secondary/60 px-2.5 py-2">
-                  <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--muted-foreground)]">
+                  <div className="text-xs font-medium text-[var(--muted-foreground)]">
                     {bigCopy.goalLabel}
                   </div>
                   <div
@@ -588,7 +588,7 @@ export function TurnNavigator({
               style={{ top: cardY ?? "50%" }}
               className="pointer-events-none absolute left-full z-10 ml-2 w-[290px] -translate-y-1/2 rounded-2xl border border-[var(--border)] bg-[var(--popover)] px-3.5 py-3 text-[var(--popover-foreground)] shadow-[0_16px_44px_-18px_var(--overlay)]"
             >
-              <div className="flex items-baseline gap-2 text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--muted-foreground)]">
+              <div className="flex items-baseline gap-2 text-xs font-medium text-[var(--muted-foreground)]">
                 <span className="tabular-nums">
                   {hovered.ordinal}/{entries.length}
                 </span>

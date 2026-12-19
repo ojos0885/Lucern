@@ -78,7 +78,7 @@ export function ImageDescriptionModelSetting({
         }
       />
       {failed && (
-        <p role="alert" className="pb-3 text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="pb-3 text-xs text-destructive">
           {t('Failed to load image description models.')}
         </p>
       )}

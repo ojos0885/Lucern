@@ -79,7 +79,7 @@ export function StepAuditChallengeCard({
         onClick={() => void openAudit()}
         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
           isDone
-            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+            ? 'border-success/40 bg-success/10 text-success-foreground'
             : 'border-border bg-card text-foreground hover:bg-muted'
         }`}
       >
@@ -143,7 +143,7 @@ export function StepAuditChallengeCard({
               onClick={() => castStamp('green')}
               className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 verdict === 'green'
-                  ? 'border-emerald-600 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  ? 'border-success bg-success/15 text-success-foreground'
                   : 'border-border hover:bg-muted'
               }`}
             >
@@ -156,7 +156,7 @@ export function StepAuditChallengeCard({
               onClick={() => castStamp('red')}
               className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 verdict === 'red'
-                  ? 'border-rose-600 bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                  ? 'border-destructive bg-destructive/15 text-destructive'
                   : 'border-border hover:bg-muted'
               }`}
             >
@@ -179,8 +179,8 @@ export function StepAuditChallengeCard({
             <div
               className={`mt-3 rounded-xl border p-3 text-xs leading-relaxed ${
                 isCorrect
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
-                  : 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+                  ? 'border-success/35 bg-success/10 text-success-foreground'
+                  : 'border-warning/35 bg-warning/10 text-warning-foreground'
               }`}
             >
               <p className="flex items-center gap-1.5 font-semibold">

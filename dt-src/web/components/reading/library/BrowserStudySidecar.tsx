@@ -1528,7 +1528,7 @@ function BoundSidecar({
             aria-label={t("Live tab-audio transcription")}
             className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium transition disabled:opacity-40 ${
               liveAsr
-                ? "border-rose-500/40 bg-rose-500/12 text-rose-600 dark:text-rose-300"
+                ? "border-destructive/40 bg-destructive/12 text-destructive"
                 : "border-border bg-secondary/45 text-[var(--foreground)] hover:bg-[var(--muted)]"
             }`}
           >
@@ -1656,7 +1656,7 @@ function BoundSidecar({
         <div
           role="status"
           data-testid="sidecar-status-banner"
-          className="border-b border-emerald-500/20 bg-emerald-500/8 px-3 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300"
+          className="border-b border-success/20 bg-success/8 px-3 py-1.5 text-[11px] text-success-foreground"
         >
           {statusBanner}
         </div>
@@ -1823,7 +1823,7 @@ function BoundSidecar({
                   data-testid="sidecar-save-library-btn"
                   disabled={libraryBusy}
                   onClick={() => void handleSaveToLibrary()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-500/15 disabled:opacity-45 dark:text-emerald-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-success/30 bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success-foreground hover:bg-success/15 disabled:opacity-45"
                 >
                   {libraryBusy ? (
                     <Loader2 size={11} className="animate-spin" />
@@ -1859,7 +1859,7 @@ function BoundSidecar({
                   {savedLibraryHref && (
                     <Link
                       href={savedLibraryHref}
-                      className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+                      className="inline-flex items-center gap-1 font-medium text-success-foreground hover:underline"
                     >
                       <BookMarked size={11} />
                       <span>{t("Open in Reading Library")}</span>

@@ -31,6 +31,34 @@ function literalNavigationTargets(file: string): string[] {
   return targets;
 }
 
+function scopedNavigationTargets(file: string): string[] {
+  const source = readFileSync(file, "utf8");
+  const targets: string[] = [];
+  const patterns = [
+    /\bhref\s*=\s*\{\s*scopedUrl\(\s*["'`]([^"'`]+)["'`]\s*(?:,|\))/g,
+    /\b(?:router\.(?:push|replace)|redirect|permanentRedirect)\(\s*scopedUrl\(\s*["'`]([^"'`]+)["'`]\s*(?:,|\))/g,
+  ];
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) {
+      const target = match[1];
+      if (target.startsWith("/") && !target.includes("${")) targets.push(target);
+    }
+  }
+  return targets;
+}
+
+function proxyRedirectPaths(): Set<string> {
+  const proxySource = readFileSync(path.join(ROOT, "proxy.ts"), "utf8");
+  const exactBlock = proxySource.match(/const PROXY_EXACT_REDIRECTS[^=]*=\s*\{([\s\S]*?)\n\};/);
+  const routes = new Set<string>();
+  if (exactBlock) {
+    for (const match of exactBlock[1].matchAll(/^\s*"(\/[^"]+)":/gm)) {
+      routes.add(match[1]);
+    }
+  }
+  return routes;
+}
+
 test("literal frontend navigation targets resolve to real pages", () => {
   const failures: string[] = [];
   for (const root of SOURCE_ROOTS) {
@@ -54,6 +82,36 @@ test("literal frontend navigation targets resolve to real pages", () => {
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test("scopedUrl navigation targets resolve to real pages or proxy redirects", () => {
+  const redirects = proxyRedirectPaths();
+  const failures: string[] = [];
+  for (const root of SOURCE_ROOTS) {
+    for (const file of walk(path.join(ROOT, root))) {
+      if (!/\.(?:ts|tsx|js|jsx)$/.test(file) || file.includes(`${path.sep}generated${path.sep}`)) {
+        continue;
+      }
+      for (const target of scopedNavigationTargets(file)) {
+        if (
+          target.startsWith("/api/") ||
+          target.startsWith("/ws/") ||
+          target.startsWith("/files/") ||
+          /\.(?:png|jpe?g|gif|svg|ico|webp|woff2?)(?:[?#]|$)/i.test(target)
+        ) {
+          continue;
+        }
+        const pathname = target.split(/[?#]/, 1)[0] || "/";
+        if (!isPagePath(target) && !isPublicDocument(target) && !redirects.has(pathname)) {
+          failures.push(`${path.relative(ROOT, file)} -> ${target}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+  assert.equal(redirects.has("/learning/study"), true);
+  const heroSource = readFileSync(path.join(ROOT, "components", "learning", "HomeWarmHero.tsx"), "utf8");
+  assert.doesNotMatch(heroSource, /scopedUrl\(\s*["'`]\/learning\/study["'`]\s*\)/);
 });
 
 test("public document links must point to a real bundled file", () => {

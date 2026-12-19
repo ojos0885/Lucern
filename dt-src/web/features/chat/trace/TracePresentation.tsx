@@ -815,7 +815,7 @@ function TraceRowBody({
           {(role === "retrieve" || kind === "math_render_output") &&
             rawProgressEvents.length > 0 && (
               <div className="space-y-0.5">
-                <div className="not-italic text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--muted-foreground)]">
+                <div className="not-italic text-xs font-medium text-[var(--muted-foreground)]">
                   {t("Raw logs")}
                 </div>
                 <div className="max-h-[200px] overflow-y-auto rounded-md border border-[var(--border)] bg-[#292524] px-3 py-2 font-mono text-[10px] leading-[1.55] text-[#D6D3D1] shadow-inner">
@@ -874,7 +874,7 @@ function TraceRowBody({
       {errorEvents.length > 0 && (
         <div className="mt-1 space-y-0.5">
           {errorEvents.map((event, idx) => (
-            <div key={`${callId}-error-${idx}`} className="text-red-400/80">
+            <div key={`${callId}-error-${idx}`} className="text-destructive/80">
               ✗ {event.content}
             </div>
           ))}

@@ -277,7 +277,7 @@ export default function ToolsSettingsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-500/5 px-4 py-3 text-[12px] text-red-500">
+        <div className="rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-[12px] text-destructive">
           {t("Failed to load tools")}: {error}
         </div>
       )}
@@ -380,14 +380,14 @@ export default function ToolsSettingsPage() {
                                   </span>
                                 )}
                                 {isComingSoon && (
-                                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-muted/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-muted/40 px-2 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                                     {language === "zh"
                                       ? "敬请期待"
                                       : t("Coming soon")}
                                   </span>
                                 )}
                                 {availability && !isComingSoon && (
-                                  <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                                  <span className="inline-flex items-center rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning-foreground">
                                     {availability.badge}
                                   </span>
                                 )}
@@ -402,7 +402,7 @@ export default function ToolsSettingsPage() {
                                 {hints.short_description || tool.description}
                               </p>
                               {availability && !isComingSoon && (
-                                <p className="mt-1 text-[11.5px] leading-relaxed text-amber-700 dark:text-amber-300">
+                                <p className="mt-1 text-[11.5px] leading-relaxed text-warning-foreground">
                                   {availability.detail}{" "}
                                   {availability.href && (
                                     <Link
@@ -498,7 +498,7 @@ export default function ToolsSettingsPage() {
                             )}
                             {tool.parameters.length > 0 && (
                               <div>
-                                <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+                                <div className="mb-1 text-xs font-semibold text-muted-foreground/80">
                                   {t("Parameters")}
                                 </div>
                                 <ul className="space-y-1.5">
@@ -586,7 +586,7 @@ function Field({
 }) {
   return (
     <div>
-      <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+      <div className="mb-1 text-xs font-semibold text-muted-foreground/80">
         {label}
       </div>
       <p

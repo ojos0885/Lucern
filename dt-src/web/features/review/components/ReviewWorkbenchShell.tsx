@@ -60,7 +60,7 @@ import { useCreateRequest } from "@/components/learning/create-request";
 import { PracticeSession } from "@/components/learning/practice/PracticeSession";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
 import Tooltip from "@/shared/ui/Tooltip";
-import { useMenuPopover } from "@/shared/ui/useMenuPopover";
+import { AnchoredMenu } from "@/shared/ui/AnchoredMenu";
 import { ReviewScopeTree } from "./ReviewScopeTree";
 import { TodayReviewTab } from "./TodayReviewTab";
 import {
@@ -368,10 +368,7 @@ export function ReviewWorkbenchShell() {
   );
   const [scrolledHeader, setScrolledHeader] = useState(false);
 
-  const moreToolsRef = useMenuPopover<HTMLDivElement>(
-    moreToolsOpen,
-    setMoreToolsOpen,
-  );
+  const moreToolsBtnRef = useRef<HTMLButtonElement>(null);
   useCreateRequest(() => setImporting(true));
   const [notice, setNotice] = useState("");
   const sequence = useRef(0);
@@ -1150,12 +1147,13 @@ export function ReviewWorkbenchShell() {
               <FileUp size={14} />
               <span>{t("Import questions")}</span>
             </button>
-            <div ref={moreToolsRef} className="relative">
+            <div className="relative">
               <Tooltip
                 label={t("More tools", { defaultValue: "更多工具" })}
                 suppressed={moreToolsOpen}
               >
                 <button
+                  ref={moreToolsBtnRef}
                   type="button"
                   data-testid="review-more-tools-btn"
                   aria-label={t("More tools", { defaultValue: "更多工具" })}
@@ -1168,10 +1166,14 @@ export function ReviewWorkbenchShell() {
                 </button>
               </Tooltip>
               {moreToolsOpen && (
-                <div
-                  role="menu"
-                  data-testid="review-more-tools-menu"
-                  className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[13.5rem] w-max max-w-[18rem] rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[12.5px] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+                <AnchoredMenu
+                  anchor={moreToolsBtnRef}
+                  setOpen={setMoreToolsOpen}
+                  label={t("More tools", { defaultValue: "更多工具" })}
+                  testId="review-more-tools-menu"
+                  side="bottom"
+                  align="end"
+                  className="min-w-[13.5rem] w-max max-w-[18rem] text-[12.5px]"
                 >
                   <button
                     type="button"
@@ -1204,7 +1206,7 @@ export function ReviewWorkbenchShell() {
                     <Headphones size={14} className="shrink-0 text-[var(--primary)]" />
                     <span>{t("r83.audio.toolbarBtn")}</span>
                   </button>
-                </div>
+                </AnchoredMenu>
               )}
             </div>
           </div>

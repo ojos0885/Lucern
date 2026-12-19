@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { LayoutSidebarShell } from "@/features/ui-layout/slots";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   clearLiveRuntimeTaskIds,
   getBackgroundTask,
@@ -37,6 +38,7 @@ import { useSidebarSessions } from "./useSidebarSessions";
 
 export default function WorkspaceSidebar() {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const {
     newSession,
@@ -267,7 +269,13 @@ export default function WorkspaceSidebar() {
     async (sessionId: string) => {
       const deleted = sessionForAction(sessionId);
       if (!deleted) return;
-      if (!window.confirm(t("Permanently delete this chat and its tutor threads? This cannot be undone."))) return;
+      const ok = await confirmAction({
+        title: t("Delete chat"),
+        description: t("Permanently delete this chat and its tutor threads? This cannot be undone."),
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       await deleteSession(sessionId, sessionWorkspaceId(deleted));
       setSessions((prev) =>
         prev.filter((session) => session.session_id !== sessionId),
@@ -286,7 +294,7 @@ export default function WorkspaceSidebar() {
         );
       }
     },
-    [cancelStreamingTurn, newSession, router, selectedSessionId, t, sessionForAction, setSessions],
+    [cancelStreamingTurn, confirmAction, newSession, router, selectedSessionId, t, sessionForAction, setSessions],
   );
 
   const handleBatchDelete = useCallback(
@@ -308,7 +316,7 @@ export default function WorkspaceSidebar() {
       await refreshSessions();
       return result;
     },
-    [cancelStreamingTurn, newSession, refreshSessions, router, selectedSessionId, sessions],
+    [cancelStreamingTurn, newSession, refreshSessions, router, selectedSessionId, sessions, setSessions],
   );
 
   const handleOrganizeSession = useCallback(
@@ -340,8 +348,9 @@ export default function WorkspaceSidebar() {
   );
 
   return (
-    <LayoutSidebarShell
-      showSessions
+    <>
+      <LayoutSidebarShell
+        showSessions
       sessions={liveSessions}
       liveSessionIds={liveSessionIds}
       masteryTopics={masteryTopics}
@@ -363,5 +372,7 @@ export default function WorkspaceSidebar() {
         </>
       )}
     />
+    {confirmDialog}
+    </>
   );
 }

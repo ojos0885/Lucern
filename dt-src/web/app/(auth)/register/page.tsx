@@ -69,7 +69,7 @@ export default function RegisterPage() {
 
       {/* First-user notice */}
       {!checkingFirst && isFirst && (
-        <div className="mb-4 rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-600 dark:text-blue-400">
+        <div className="mb-4 rounded-lg border border-info/30 bg-info/10 px-4 py-3 text-sm text-info">
           <strong>{t("First user:")}</strong>{" "}
           {t(
             "You will be granted admin privileges and can manage other users from the admin dashboard.",
@@ -157,7 +157,7 @@ export default function RegisterPage() {
 
           {/* Error message */}
           {error && (
-            <p className="text-sm text-red-500 bg-red-500/10 rounded-lg px-3 py-2">
+            <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-3 py-2">
               {error}
             </p>
           )}

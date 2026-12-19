@@ -9,13 +9,13 @@ export function questionResultBadge(entry: { result?: string; is_correct: boolea
 } {
   switch (questionResult(entry)) {
     case "partial":
-      return { label: "Partially Correct", className: "bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400" };
+      return { label: "Partially Correct", className: "bg-warning-surface text-warning-foreground" };
     case "ungraded":
       return { label: "Not Graded", className: "bg-[var(--muted)] text-[var(--muted-foreground)]" };
     case "correct":
-      return { label: "Correct", className: "bg-green-100 text-green-700 dark:bg-green-950/30 dark:text-green-400" };
+      return { label: "Correct", className: "bg-success-surface text-success-foreground" };
     default:
-      return { label: "Incorrect", className: "bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400" };
+      return { label: "Incorrect", className: "bg-destructive/10 text-destructive" };
   }
 }
 

@@ -154,7 +154,7 @@ const CHAT_CHILDREN: SettingsLeaf[] = [
       en: "Native YouTube and local Invidious playback providers.",
     },
     icon: Clapperboard,
-    tile: "bg-red-500/10 text-red-600 dark:text-red-400",
+    tile: "bg-destructive/10 text-destructive",
     adminOnly: true,
   },
   {
@@ -166,7 +166,7 @@ const CHAT_CHILDREN: SettingsLeaf[] = [
       en: "Built-in tools the chat agent can invoke.",
     },
     icon: Wrench,
-    tile: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+    tile: "bg-warning/10 text-warning",
   },
   {
     key: "capabilities",
@@ -177,7 +177,7 @@ const CHAT_CHILDREN: SettingsLeaf[] = [
       en: "Per-capability LLM parameters and runtime knobs.",
     },
     icon: SlidersHorizontal,
-    tile: "bg-lime-500/10 text-lime-600 dark:text-lime-400",
+    tile: "bg-success/10 text-success",
   },
   {
     key: "starters",
@@ -199,7 +199,7 @@ const CHAT_CHILDREN: SettingsLeaf[] = [
       en: "Upload caps and extraction budgets for chat attachments.",
     },
     icon: Paperclip,
-    tile: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
+    tile: "bg-success/10 text-success",
     adminOnly: true,
   },
 ];

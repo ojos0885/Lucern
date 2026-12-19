@@ -454,7 +454,7 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     expect(visibleText).toContain("原书选段");
     expect(visibleText).toContain("45秒速通");
     expect(visibleText).toContain("标准推导");
-    expect(visibleText).toContain("苏格拉底引导");
+    expect(visibleText).toContain("启发引导");
     expect(visibleText).toContain("SymPy 已验算");
   });
 

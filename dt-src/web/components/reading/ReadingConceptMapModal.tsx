@@ -414,7 +414,7 @@ export function ReadingConceptMapModal({
               onClick={() => setOnlyAtRisk((prev) => !prev)}
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
                 onlyAtRisk
-                  ? "border-rose-500/50 bg-rose-500/12 text-rose-700 dark:text-rose-300"
+                  ? "border-destructive/50 bg-destructive/12 text-destructive"
                   : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
@@ -449,7 +449,7 @@ export function ReadingConceptMapModal({
                 type="button"
                 data-testid="concept-map-cram-audio-btn"
                 onClick={() => setCramAudioOpen(true)}
-                className="inline-flex items-center gap-1 rounded-full border border-amber-500/45 bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-500/20 dark:text-amber-200"
+                className="inline-flex items-center gap-1 rounded-full border border-warning/45 bg-warning/12 px-2.5 py-0.5 text-[11px] font-semibold text-warning-foreground transition hover:bg-warning/20"
               >
                 <Headphones size={11} aria-hidden="true" />
                 <span>{t("concept_map_cram_audio_cta", { defaultValue: "3 分钟冲刺音频" })}</span>
@@ -526,22 +526,22 @@ export function ReadingConceptMapModal({
           >
             {data?.heatmap_summary ? (
               <div className="flex flex-wrap items-center gap-2.5 tabular-nums">
-                <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-300">
-                  <span className="size-2 rounded-full bg-rose-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-destructive">
+                  <span className="size-2 rounded-full bg-destructive" aria-hidden="true" />
                   {t("concept_map_heat_critical", {
                     count: data.heatmap_summary.critical_nodes,
                     defaultValue: `高危 ${data.heatmap_summary.critical_nodes}`,
                   })}
                 </span>
-                <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
-                  <span className="size-2 rounded-full bg-amber-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-warning-foreground">
+                  <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
                   {t("concept_map_heat_warning", {
                     count: data.heatmap_summary.warning_nodes,
                     defaultValue: `待巩固 ${data.heatmap_summary.warning_nodes}`,
                   })}
                 </span>
-                <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
-                  <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-success-foreground">
+                  <span className="size-2 rounded-full bg-success" aria-hidden="true" />
                   {t("concept_map_heat_mastered", {
                     count: data.heatmap_summary.mastered_nodes,
                     defaultValue: `稳固 ${data.heatmap_summary.mastered_nodes}`,
@@ -559,7 +559,7 @@ export function ReadingConceptMapModal({
                 {data.exam_risk_summary && typeof data.exam_days_left === "number" && (
                   <span
                     data-testid="concept-map-exam-summary"
-                    className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-800 dark:text-amber-200"
+                    className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 font-semibold text-warning-foreground"
                   >
                     <CalendarClock size={11} aria-hidden="true" />
                     {t("concept_map_exam_days_badge", {
@@ -574,7 +574,7 @@ export function ReadingConceptMapModal({
               <span />
             )}
             {exportNote && (
-              <span className="font-medium text-emerald-700 dark:text-emerald-300">
+              <span className="font-medium text-success-foreground">
                 {exportNote}
               </span>
             )}
@@ -783,11 +783,11 @@ function ConceptNodeCard({
   const semanticAccent = semanticColorAccentStyle(semanticColor);
   const heatClass =
     node.heat_tier === "critical"
-      ? "border-rose-500/45 bg-rose-500/[0.05]"
+      ? "border-destructive/45 bg-destructive/[0.05]"
       : node.heat_tier === "warning"
-        ? "border-amber-500/45 bg-amber-500/[0.05]"
+        ? "border-warning/45 bg-warning/[0.05]"
         : node.heat_tier === "mastered"
-          ? "border-emerald-500/35 bg-emerald-500/[0.04]"
+          ? "border-success/35 bg-success/[0.04]"
           : isCurrentPage
             ? "border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_8%,var(--card))]"
             : "border-[var(--border)] bg-[var(--card)] hover:border-[color-mix(in_srgb,var(--primary)_45%,var(--border))]";
@@ -835,10 +835,10 @@ function ConceptNodeCard({
                 data-testid={`concept-node-exam-ret-${node.id}`}
                 className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums ${
                   node.exam_retrievability < 0.78
-                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                    ? "bg-destructive/15 text-destructive"
                     : node.exam_retrievability < 0.88
-                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      ? "bg-warning/15 text-warning-foreground"
+                      : "bg-success/15 text-success-foreground"
                 }`}
               >
                 {t("concept_map_exam_ret_badge", {
@@ -851,10 +851,10 @@ function ConceptNodeCard({
                 data-testid={`concept-node-ret-${node.id}`}
                 className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums ${
                   node.avg_retrievability < 0.7
-                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                    ? "bg-destructive/15 text-destructive"
                     : node.avg_retrievability < 0.85
-                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      ? "bg-warning/15 text-warning-foreground"
+                      : "bg-success/15 text-success-foreground"
                 }`}
               >
                 {`R=${Math.round(node.avg_retrievability * 100)}%`}
@@ -887,7 +887,7 @@ function ConceptNodeCard({
               {node.misconception_tags.slice(0, 3).map((tag) => (
                 <span
                   key={tag}
-                  className="rounded bg-rose-500/12 px-1.5 py-0.5 text-[10px] font-medium text-rose-700 dark:text-rose-300"
+                  className="rounded bg-destructive/12 px-1.5 py-0.5 text-[10px] font-medium text-destructive"
                 >
                   <InlineMathText text={tag} inlineDisplayMath />
                 </span>
@@ -926,7 +926,7 @@ function ConceptNodeCard({
               data-testid={`concept-node-card-${node.id}`}
               disabled={cardBusy || cardStaged}
               onClick={() => onMakeCard(node)}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/[0.06] px-2 py-1 text-[11px] font-medium text-emerald-700 transition hover:bg-emerald-500/15 disabled:opacity-60 dark:text-emerald-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-success/35 bg-success/[0.06] px-2 py-1 text-[11px] font-medium text-success-foreground transition hover:bg-success/15 disabled:opacity-60"
             >
               {cardBusy ? (
                 <Loader2 size={11} className="animate-spin" aria-hidden="true" />

@@ -43,11 +43,11 @@ import "@/features/lab/lab.css";
 
 const LAB_COPY = {
   zh: {
-    defaultTitle: "响应式 STEM 实验台",
+    defaultTitle: "交互实验台",
     dagBadge: (count: number) => `参数实时联动（${count} 单元 · 离线即时重算）`,
     resetBtn: "重置参数",
     askBtn: "带实验结果追问",
-    invalidConfig: "无效的响应式 STEM 实验台配置。",
+    invalidConfig: "无效的交互实验台配置。",
     cycleWarning: (chain: string) => `检测到循环依赖（${chain}），请调整公式以解除环路。`,
     addCell: "添加单元",
     runPyCell: "运行 Python 单元",

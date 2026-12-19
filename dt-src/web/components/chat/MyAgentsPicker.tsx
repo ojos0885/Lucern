@@ -43,7 +43,7 @@ interface MyAgentsPickerProps {
   onApply: (sessions: SelectedHistorySession[]) => void;
 }
 
-const UNGROUPED_PREFIX = "ungrouped:";
+const UNGROUPED_PREFIX = "ungrouped: ";
 const ALL = "__all__";
 
 interface PickerRow {
@@ -468,7 +468,7 @@ export default function MyAgentsPicker({
                                   className="flex min-w-0 flex-1 items-start gap-3 py-3 pl-10 pr-2 text-left"
                                 >
                                   <div
-                                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${
+                                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-[color,background-color,border-color,transform] duration-150 ease-out ${
                                       selected
                                         ? "scale-105 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                                         : "border-[var(--border)] text-transparent"
@@ -500,7 +500,7 @@ export default function MyAgentsPicker({
                                     type="button"
                                     onClick={() => void openPreview(row)}
                                     aria-label={t("Preview")}
-                                    className="mr-3 mt-3 shrink-0 rounded-lg border border-transparent p-1.5 text-[var(--muted-foreground)] opacity-0 transition-all hover:border-[var(--border)] hover:text-[var(--foreground)] focus:opacity-100 group-hover/row:opacity-100"
+                                    className="mr-3 mt-3 shrink-0 rounded-lg border border-transparent p-1.5 text-[var(--muted-foreground)] opacity-0 transition-[color,background-color,border-color,opacity] duration-150 ease-out hover:border-[var(--border)] hover:text-[var(--foreground)] focus:opacity-100 group-hover/row:opacity-100"
                                   >
                                     <Eye size={15} />
                                   </button>
@@ -631,7 +631,7 @@ function PreviewPane({
         <div className="space-y-3 px-4 py-4">
           {visible.map((m) => (
             <div key={m.id}>
-              <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">
+              <div className="mb-1 text-xs font-semibold text-[var(--muted-foreground)]">
                 {m.role === "user" ? t("You") : t("Assistant")}
               </div>
               <div className="break-words rounded-xl border border-border/60 bg-background/40 px-3 py-2 text-[12.5px] leading-relaxed text-[var(--foreground)]">

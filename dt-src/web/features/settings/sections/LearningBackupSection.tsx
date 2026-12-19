@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Archive,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Download,
   History,
@@ -13,8 +14,10 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react'
+import { selectClass, selectOptionClass } from '@/components/settings/shared'
 import { desktopBackup } from '@/lib/desktop-picker'
 import { apiFetch, apiUrl } from '@/lib/api'
+import { getLocale } from '@/lib/datetime'
 
 const endpoint = '/api/settings/backup'
 const MAX_TIME_MACHINE_SLOTS = 7
@@ -145,7 +148,7 @@ function formatSnapshotTime(epochSeconds: number, zh: boolean): string {
   if (!Number.isFinite(epochSeconds) || epochSeconds <= 0) return '--'
   const date = new Date(epochSeconds * 1000)
   try {
-    return new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', {
+    return new Intl.DateTimeFormat(getLocale(zh ? 'zh' : 'en'), {
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
@@ -389,8 +392,8 @@ export default function LearningBackupSection({
             <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
               {tr(
                 'learningBackup.timeMachine.subtitle',
-                'SQLite online hot snapshots rotate automatically without locking your notes; every rollback captures an emergency pre-restore backup first.',
-                '基于 SQLite 在线热备份自动滚动保留快照，写作与刷题零锁表；每次回滚前都会先打一份应急快照，杜绝丢稿。'
+                'Snapshots rotate automatically in the background without interrupting your study; every restore captures a safety backup first.',
+                '系统会在后台自动滚动保留快照，不影响写作与刷题；每次恢复前都会先自动备份当前记录，避免丢失。'
               )}
             </p>
           </div>
@@ -591,27 +594,19 @@ export default function LearningBackupSection({
         ) : null}
       </div>
 
-      <label className="grid gap-1 text-sm">
-        {t('Backup contents')}
-        <select value={profile} disabled={busy} onChange={event => setProfile(event.target.value as typeof profile)}>
-          <option value="full">{t('Full learning archive')}</option>
-          <option value="compact-learning">{t('Compact learning archive')}</option>
+      <label className="grid max-w-sm gap-1.5 text-sm font-medium text-[var(--foreground)]">
+        <span>{t('Backup contents')}</span>
+        <select
+          data-testid="backup-profile-select"
+          value={profile}
+          disabled={busy}
+          onChange={event => setProfile(event.target.value as typeof profile)}
+          className={selectClass}
+        >
+          <option value="full" className={selectOptionClass}>{t('Full learning archive')}</option>
+          <option value="compact-learning" className={selectOptionClass}>{t('Compact learning archive')}</option>
         </select>
       </label>
-      {nativeBackup && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            void run('restoring', async () => {
-              const { ticket } = await post<{ ticket: string }>('/desktop-ticket', { action: 'restore' })
-              await nativeBackup('restore', ticket)
-            })
-          }
-        >
-          {t('Restore an archive on this desktop')}
-        </button>
-      )}
       <div className="flex flex-wrap items-center gap-2" aria-busy={busy || undefined}>
         <button
           type="button"
@@ -629,7 +624,7 @@ export default function LearningBackupSection({
               setRestored(null)
             })
           }
-          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--dt-color-primary)] px-3 text-[length:var(--dt-text-body-sm)] font-semibold text-[var(--dt-color-on-primary)] transition-colors duration-[var(--dt-duration-short)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:opacity-50"
+          className="inline-flex min-h-10 items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--dt-color-primary)] px-3.5 text-[length:var(--dt-text-body-sm)] font-semibold text-[var(--dt-color-on-primary)] transition-[background-color,opacity,transform] duration-[var(--dt-duration-short)] hover:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:opacity-50"
         >
           {phase === 'exporting' ? (
             <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -638,6 +633,23 @@ export default function LearningBackupSection({
           )}
           {text('Export learning record', '导出学习记录')}
         </button>
+        {nativeBackup && (
+          <button
+            type="button"
+            data-testid="desktop-restore-archive-btn"
+            disabled={busy}
+            onClick={() =>
+              void run('restoring', async () => {
+                const { ticket } = await post<{ ticket: string }>('/desktop-ticket', { action: 'restore' })
+                await nativeBackup('restore', ticket)
+              })
+            }
+            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] bg-[var(--background)] px-3.5 text-[length:var(--dt-text-body-sm)] font-medium text-[var(--dt-color-ink)] transition-[background-color,border-color,transform] duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:opacity-50"
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            {t('Restore an archive on this desktop')}
+          </button>
+        )}
         <button
           type="button"
           disabled={busy || !backups.length}
@@ -646,42 +658,61 @@ export default function LearningBackupSection({
               setVerified(await post<VerifyResult>('/verify', {}))
             })
           }
-          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] px-3 text-[length:var(--dt-text-body-sm)] font-medium text-[var(--dt-color-ink)] transition-colors duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:text-[var(--dt-color-ink-3)]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] bg-[var(--background)] px-3.5 text-[length:var(--dt-text-body-sm)] font-medium text-[var(--dt-color-ink)] transition-[background-color,border-color,transform] duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:text-[var(--dt-color-ink-3)]"
         >
           {phase === 'verifying' ? (
             <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
           ) : (
             <ShieldCheck size={14} aria-hidden="true" />
           )}
-          {text('Verify the latest readable backup', '校验最近可读取的备份')}
-        </button>
-        <button
-          type="button"
-          disabled={busy || !backups.length}
-          onClick={() =>
-            void run('restoring', async () => {
-              setRestored(await post<RestoreResult>('/restore', {}))
-            })
-          }
-          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] px-3 text-[length:var(--dt-text-body-sm)] font-medium text-[var(--dt-color-ink)] transition-colors duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:text-[var(--dt-color-ink-3)]"
-        >
-          {phase === 'restoring' ? (
-            <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-          ) : (
-            <Archive size={14} aria-hidden="true" />
-          )}
-          {text('Run a restore drill (no data changes)', '恢复演练（不改动现有数据）')}
+          {text('Verify the latest readable backup', '校验最近备份')}
         </button>
       </div>
-      {/* The API refuses an in-place overwrite with 409 on purpose (a live DB
-          copy is not safe), so the button must not look like "restore now".
-          Saying it up front is cheaper than an error toast after the click. */}
-      <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-        {text(
-          'This page never overwrites live data: restore runs into an isolated folder. Replacing the real records needs the app closed and the CLI command below.',
-          '本页不会覆盖现有数据：「恢复」只在隔离目录里演练。真正覆盖需要先关闭应用，再执行下方命令行。'
-        )}
-      </p>
+
+      <details
+        data-testid="backup-advanced-troubleshooting"
+        className="dt-reveal-accordion group rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] bg-[var(--background)] px-3.5 py-2.5"
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          <span>
+            {tr(
+              'learningBackup.advancedTroubleshooting.summary',
+              'Advanced troubleshooting & isolated restore drill',
+              '高级故障排查与离线演练'
+            )}
+          </span>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className="shrink-0 transition-transform duration-150 group-open:rotate-180"
+          />
+        </summary>
+        <div className="mt-3 space-y-2.5 border-t border-[var(--dt-color-line)] pt-3">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+            {text(
+              'Restore drills unpack the latest archive into an isolated folder without modifying live records. For full manual CLI replacement outside the desktop app, close Lucern first.',
+              '隔离演练只会在临时目录校验备份文件，不改动现有数据；如需脱离客户端手动用命令行覆盖数据库，请先关闭 Lucern。'
+            )}
+          </p>
+          <button
+            type="button"
+            disabled={busy || !backups.length}
+            onClick={() =>
+              void run('restoring', async () => {
+                setRestored(await post<RestoreResult>('/restore', {}))
+              })
+            }
+            className="inline-flex min-h-9 items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] px-3 text-xs font-medium text-[var(--dt-color-ink)] transition-[background-color,border-color,transform] duration-[var(--dt-duration-short)] hover:bg-[color-mix(in_srgb,var(--dt-color-ink)_6%,transparent)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dt-color-primary)] disabled:text-[var(--dt-color-ink-3)]"
+          >
+            {phase === 'restoring' ? (
+              <Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ) : (
+              <Archive size={13} aria-hidden="true" />
+            )}
+            {text('Run isolated restore drill (no data changes)', '隔离目录恢复演练（不改动数据）')}
+          </button>
+        </div>
+      </details>
 
       {backups.length ? (
         <div className="space-y-1">

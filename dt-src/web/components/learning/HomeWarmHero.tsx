@@ -190,7 +190,7 @@ export function HomeWarmHero({
           </Link>
 
           <Link
-            href={scopedUrl("/learning/study")}
+            href={scopedUrl("/learning/mastery?view=courses")}
             data-testid="home-hero-track-cram"
             className="group flex items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 transition-colors hover:border-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
           >
@@ -252,7 +252,11 @@ export function HomeWarmHero({
                       {title}
                     </span>
                     <span className="mt-0.5 text-[12px] tabular-nums text-[var(--muted-foreground)]">
-                      {subject.moduleCount} · {subject.kcCount}
+                      {t("b2b.hero.subjectMeta", {
+                        modules: subject.moduleCount,
+                        kcs: subject.kcCount,
+                        defaultValue: "{{modules}} 章 · {{kcs}} 考点",
+                      })}
                     </span>
                   </div>
                 </Link>

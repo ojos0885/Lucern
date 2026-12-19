@@ -259,19 +259,23 @@ afterEach(() => {
 });
 
 describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math Scaffold", () => {
-  it("1) renders 2-step breathing onboarding with mini previews, sample teasers, and clean Step 1 <-> Step 2 switch", async () => {
+  it("1) renders Minimal Desk onboarding without fake wireframes, full-screen sample lesson, and clean Step 1 <-> Step 2 switch", async () => {
     render(<OnboardingLaunchpad onReady={vi.fn()} />);
 
     const screenRoot = screen.getByTestId("first-run-onboarding-screen");
     expect(screenRoot).toHaveAttribute("data-onboarding-step", "1");
+    expect(screen.getByTestId("onboarding-minimal-desk")).toBeVisible();
     expect(screen.getByTestId("onboarding-intent-pdf")).toBeVisible();
-    expect(screen.getByTestId("onboarding-intent-sample")).toBeVisible();
-    expect(screen.getByTestId("onboarding-preview-pdf")).toBeInTheDocument();
-    expect(screen.getByTestId("onboarding-preview-sample")).toBeInTheDocument();
-    expect(screen.getByTestId("wizard-sample-teaser-stem")).toBeVisible();
+    expect(screen.queryByTestId("onboarding-preview-pdf")).toBeNull();
+    expect(screen.queryByTestId("onboarding-preview-sample")).toBeNull();
+    expect(screen.queryByTestId("cognitive-band-onboarding-strip")).toBeNull();
     expect(screen.getByTestId("onboarding-connect-model-strip")).toBeVisible();
 
-    // Clicking a sample opens full-width interactive first-page preview with 5s intuition hook immediately
+    // Entering the full-screen sample lesson stage reveals sample packs and opens interactive preview
+    fireEvent.click(screen.getByTestId("onboarding-try-sample-btn"));
+    expect(screen.getByTestId("onboarding-intent-sample")).toBeVisible();
+    expect(screen.getByTestId("wizard-sample-teaser-stem")).toBeVisible();
+
     mocks.installSamplePack.mockResolvedValueOnce({
       pack_id: "stem_math",
       title: "概率直觉与贝叶斯推断",
@@ -282,17 +286,12 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       practice_href: "/learning/practice",
     });
     fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
-    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
-      "data-sample-preview-open",
-      "true",
-    );
     expect(screen.queryByTestId("onboarding-intent-pdf")).toBeNull();
-    expect(screen.getByTestId("onboarding-intent-sample").className).toContain("md:col-span-2");
     expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
     const continueLink = await screen.findByTestId("wizard-sample-open-reader");
     expect(continueLink).toHaveAttribute("data-tactile", "commit");
 
-    // Step 2: clicking Cloud Key transitions cleanly to 2-choice model cards
+    // Step 2: clicking Configure AI Model transitions cleanly to 2-choice model cards
     fireEvent.click(screen.getByTestId("wizard-tab-apikey"));
     expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
       "data-onboarding-step",
@@ -302,13 +301,13 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     expect(screen.getByTestId("wizard-tab-apikey")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByTestId("wizard-tab-local")).toHaveAttribute("aria-pressed", "false");
 
-    // Returning to Step 1 restores the 2 hero intent cards
+    // Returning to Step 1 restores the Minimal Desk
     fireEvent.click(screen.getByTestId("wizard-tab-sample"));
     expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
       "data-onboarding-step",
       "1",
     );
-    expect(screen.getByTestId("onboarding-intent-grid")).toBeVisible();
+    expect(screen.getByTestId("onboarding-minimal-desk")).toBeVisible();
   });
 
   it("2) passes resolved data-side on AnchoredMenu, flips away from viewport/Submit collisions, and ships tactile CSS rules", () => {
@@ -933,11 +932,10 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     expect(rectsOverlap(nudgedRect, submitImmediate)).toBe(false);
     expect(rectsOverlap(nudgedRect, tightAnchor)).toBe(false);
 
-    // Compact layout guard on OnboardingLaunchpad 2-card hero grid
+    // Compact layout guard on OnboardingLaunchpad Minimal Desk
     render(<OnboardingLaunchpad onReady={vi.fn()} />);
-    expect(screen.getByTestId("onboarding-intent-grid").className).toContain("md:grid-cols-2");
+    expect(screen.getByTestId("onboarding-minimal-desk").className).toContain("min-w-0");
     expect(screen.getByTestId("onboarding-intent-pdf").className).toContain("min-w-0");
-    expect(screen.getByTestId("onboarding-intent-sample").className).toContain("min-w-0");
     cleanup();
 
     // Compact layout guard on FastTrackPlacementModal footer & equal-width Skip/Submit
@@ -1232,11 +1230,8 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     );
 
     // Open sample preview on Step 1
+    fireEvent.click(screen.getByTestId("onboarding-try-sample-btn"));
     fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
-    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
-      "data-sample-preview-open",
-      "true",
-    );
     expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
 
     // First model-requiring action increments wizardReopenSignal (0 -> 1) -> MUST jump to Step 2 and close sample preview
@@ -1255,17 +1250,12 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       "1",
     );
     expect(screen.getByTestId("onboarding-intent-pdf")).toBeVisible();
-    expect(screen.getByTestId("onboarding-intent-grid")).not.toHaveAttribute(
-      "data-sample-preview-open",
-      "true",
-    );
+    expect(screen.queryByTestId("onboarding-intent-sample")).toBeNull();
 
     // Open sample preview again, then trigger a SECOND wizardReopenSignal increment (1 -> 2)
+    fireEvent.click(screen.getByTestId("onboarding-try-sample-btn"));
     fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
-    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
-      "data-sample-preview-open",
-      "true",
-    );
+    expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
     rerender(<ChatWelcomeStage needsModelSetup wizardReopenSignal={2} />);
     expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
       "data-onboarding-step",
@@ -1565,11 +1555,8 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     );
 
     // User immediately enters sample preview BEFORE listReadingLibraryMaterials resolves
+    fireEvent.click(screen.getByTestId("onboarding-try-sample-btn"));
     fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
-    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
-      "data-sample-preview-open",
-      "true",
-    );
     expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
 
     // Now async library fetch resolves reporting a user-owned PDF -> MUST NOT jump to Step 2 or unmount preview!

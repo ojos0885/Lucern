@@ -151,7 +151,7 @@ export function ModuleOutline({
                 {effPretest !== null && effPost !== null && effGain !== null ? (
                   <span
                     data-testid="chapter-gain-delta-badge"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums text-emerald-700 dark:text-emerald-300"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums text-success-foreground"
                   >
                     <span>
                       {t("closedLoop.chapterGainBadge", {
@@ -188,7 +188,7 @@ export function ModuleOutline({
                 {isBossPassed && (
                   <span
                     data-testid="chapter-boss-gold-badge"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:text-amber-200"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-warning/45 bg-warning/15 px-2 py-0.5 text-[10.5px] font-semibold text-warning-foreground"
                   >
                     <Award className="h-3 w-3" aria-hidden="true" />
                     <span>{t("closedLoop.bossGoldBadge")}</span>
@@ -495,7 +495,7 @@ function ObjectiveDrawer({
                   {t("I already know this — advance")}
                 </button>
               )}
-              {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+              {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
             </div>
           )}
         </>

@@ -844,7 +844,7 @@ body[data-paper="dark-study-grid"] {
 .svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 .kit-params { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .kit-param-chip { font-family: var(--font-mono); font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--ochre-wash); }
-.pitfall { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 10px; padding: 10px 14px; }
+.pitfall { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
 .divider { border-top: 1px dashed var(--border); margin-top: 12px; padding-top: 10px; }
 body[data-answers-hidden="true"] .answer-body:not([data-local-reveal="true"]) { filter: blur(7px); opacity: 0.42; user-select: none; }
 .karaoke { margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }

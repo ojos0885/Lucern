@@ -972,7 +972,7 @@ export function CustomLectureHostModal({
         return t("whiteboard.customLecture.errorEmpty429", {
           defaultValue: isEn
             ? "Service is currently busy. Please wait a moment and retry."
-            : "当前请求人数较多，请稍候片刻后点击重试。",
+            : "当前请求人数较多，请稍后再试。",
         });
       }
       if (kind === "timeout") {
@@ -1344,7 +1344,7 @@ export function CustomLectureHostModal({
         });
       case "socratic":
         return t("whiteboard.customLecture.paceSocratic", {
-          defaultValue: isEn ? "Socratic" : "苏格拉底引导",
+          defaultValue: isEn ? "Guided" : "启发引导",
         });
       case "standard":
       default:

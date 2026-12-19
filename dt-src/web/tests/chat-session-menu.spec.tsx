@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import ChatSessionMenu from "@/features/chat/components/ChatSessionMenu";
@@ -94,19 +94,22 @@ it("acts on the open conversation like its sidebar row, plus save and export", a
 
 it("asks before deleting, then leaves the conversation", async () => {
   api.deleteSession.mockResolvedValue(undefined);
-  const confirm = vi.spyOn(window, "confirm");
+  const nativeConfirm = vi.spyOn(window, "confirm");
   const props = show();
 
-  confirm.mockReturnValueOnce(false);
   fireEvent.click(trigger());
   fireEvent.click(screen.getByRole("menuitem", { name: "Delete chat" }));
+  const firstDialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(firstDialog).getByRole("button", { name: "Cancel" }));
   expect(api.deleteSession).not.toHaveBeenCalled();
 
-  confirm.mockReturnValueOnce(true);
   fireEvent.click(trigger());
+  fireEvent.click(screen.getByRole("menuitem", { name: "Delete chat" }));
+  const confirmDialog = await screen.findByRole("alertdialog");
   await act(async () => {
-    fireEvent.click(screen.getByRole("menuitem", { name: "Delete chat" }));
+    fireEvent.click(within(confirmDialog).getByRole("button", { name: "Delete" }));
   });
+  expect(nativeConfirm).not.toHaveBeenCalled();
   expect(api.deleteSession).toHaveBeenCalledWith("chat-1", "algebra");
   expect(props.onDeleted).toHaveBeenCalled();
 });

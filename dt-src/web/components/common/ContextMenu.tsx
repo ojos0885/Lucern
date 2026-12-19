@@ -91,7 +91,7 @@ export function ContextMenu({
       style={{ left, top }}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <div className="px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-[var(--dt-color-ink-3)]">
+      <div className="px-3 py-1 text-xs font-medium text-[var(--dt-color-ink-3)]">
         {label}
       </div>
       {items.map((item) => {

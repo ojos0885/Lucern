@@ -122,7 +122,7 @@ export default function DocumentParsingSettingsPage() {
       )}
 
       {!loading && error && (
-        <div role="alert" className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13px] text-red-600 dark:text-red-300">
+        <div role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive">
           {error}
         </div>
       )}
@@ -131,9 +131,9 @@ export default function DocumentParsingSettingsPage() {
         <>
           <div
             data-testid="parsing-builtin-reassurance"
-            className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/8 px-4 py-3 text-[12.5px] leading-relaxed text-[var(--foreground)]"
+            className="mb-6 rounded-xl border border-success/30 bg-success/8 px-4 py-3 text-[12.5px] leading-relaxed text-[var(--foreground)]"
           >
-            <p className="font-medium text-emerald-700 dark:text-emerald-300">
+            <p className="font-medium text-success-foreground">
               {t("parsing_builtin_ready_title", {
                 defaultValue: "日常学习开箱即用：内置 PDF 提取 + 视觉模型已覆盖绝大多数教材与扫描卷",
               })}
@@ -221,7 +221,7 @@ export default function DocumentParsingSettingsPage() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                           installedMatch
-                            ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-success/12 text-success-foreground"
                             : "border border-[var(--border)] text-[var(--muted-foreground)]"
                         }`}
                       >
@@ -250,8 +250,8 @@ export default function DocumentParsingSettingsPage() {
                 }
                 className={`mt-3 rounded-xl border px-3.5 py-2.5 text-[12px] leading-relaxed ${
                   scenarioNotice.tone === "uninstalled"
-                    ? "border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200"
-                    : "border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                    ? "border-warning/35 bg-warning/10 text-warning-foreground"
+                    : "border-success/35 bg-success/10 text-success-foreground"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">

@@ -417,6 +417,12 @@ describe("MasteryTopicPage textbook edition integration & race hardening", () =>
 
     render(<MasteryTopicPage />);
 
+    // Open More Tools menu to inspect textbook edition switcher while on default Knowledge Map tab
+    await waitFor(() => {
+      expect(screen.getByTestId("mastery-more-tools-btn")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId("mastery-more-tools-btn"));
+
     // Topic finishes BEFORE auth status resolves -> initially fetches default (pep_a_2019)
     await waitFor(() => {
       expect(
@@ -496,9 +502,10 @@ describe("MasteryTopicPage textbook edition integration & race hardening", () =>
       }),
     ).toBe("bnu_2019");
 
-    // Switching back to Knowledge Map and clicking mastery-edition-open-btn re-opens Textbook view directly
+    // Switching back to Knowledge Map and opening More Tools -> clicking mastery-edition-open-btn re-opens Textbook view directly
     fireEvent.click(screen.getByTestId("path-tab-map"));
     expect(screen.getByTestId("mock-prereq-tree")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("mastery-more-tools-btn"));
     fireEvent.click(screen.getByTestId("mastery-edition-open-btn"));
     await waitFor(() => {
       expect(
@@ -545,8 +552,12 @@ describe("MasteryTopicPage textbook edition integration & race hardening", () =>
       ).toBeInTheDocument();
     });
 
-    // Clicking retry recovers and shows the switcher
+    // Clicking retry recovers and shows the switcher inside More Tools
     fireEvent.click(screen.getByTestId("mastery-edition-toolbar-retry"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("mastery-edition-toolbar-retry")).toBeNull();
+    });
+    fireEvent.click(screen.getByTestId("mastery-more-tools-btn"));
     await waitFor(() => {
       expect(
         screen.getByTestId("mastery-edition-switcher"),

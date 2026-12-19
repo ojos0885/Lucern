@@ -23,6 +23,7 @@ import {
   SessionMenuItem,
 } from "@/components/sessions/SessionActionsMenu";
 import HeaderActionButton from "@/features/chat/components/HeaderActionButton";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { placeMenuBelow, type FloatingMenuPosition } from "@/lib/floating-menu";
 import { notify } from "@/lib/notifications";
 import {
@@ -77,6 +78,7 @@ export default function ChatSessionMenu({
 }: ChatSessionMenuProps) {
   const router = useRouter();
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const { board: taskBoard } = useTaskBoard();
   const anchorRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -164,20 +166,21 @@ export default function ChatSessionMenu({
 
   const remove = () => {
     if (!sessionId) return;
-    if (
-      !window.confirm(
-        t("Permanently delete this chat and its tutor threads? This cannot be undone."),
-      )
-    ) {
-      return;
-    }
-    void deleteSession(sessionId, workspaceId)
-      .then(onDeleted)
-      .catch((error: unknown) =>
-        notify(error instanceof Error ? error.message : t("Couldn't delete this chat"), {
-          tone: "error",
-        }),
-      );
+    void confirmAction({
+      title: t("Delete chat"),
+      description: t("Permanently delete this chat and its tutor threads? This cannot be undone."),
+      confirmLabel: t("Delete"),
+      tone: "danger",
+    }).then((ok) => {
+      if (!ok) return;
+      void deleteSession(sessionId, workspaceId)
+        .then(onDeleted)
+        .catch((error: unknown) =>
+          notify(error instanceof Error ? error.message : t("Couldn't delete this chat"), {
+            tone: "error",
+          }),
+        );
+    });
   };
 
   const session: SessionOrganization | null = sessionId
@@ -281,6 +284,7 @@ export default function ChatSessionMenu({
             document.body,
           )
         : null}
+      {confirmDialog}
     </>
   );
 }

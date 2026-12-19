@@ -29,8 +29,8 @@ export function SubjectiveRubricGradeCard({
       data-testid="subjective-rubric-grade-card"
       className={`rounded-2xl border p-4 text-xs ${
         result.passed
-          ? "border-emerald-500/35 bg-emerald-500/[0.04]"
-          : "border-amber-500/35 bg-amber-500/[0.04]"
+          ? "border-success/35 bg-success/[0.04]"
+          : "border-warning/35 bg-warning/[0.04]"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -38,8 +38,8 @@ export function SubjectiveRubricGradeCard({
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
               result.passed
-                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                : "bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                ? "bg-success/15 text-success-foreground"
+                : "bg-warning/15 text-warning-foreground"
             }`}
           >
             {result.passed ? (
@@ -105,7 +105,7 @@ export function SubjectiveRubricGradeCard({
             </div>
             <div>
               <span className="text-muted-foreground">{t("closedLoop.codeCounterexampleExpected")}: </span>
-              <span className="text-emerald-700 dark:text-emerald-300">
+              <span className="text-success-foreground">
                 {result.code_counterexample.expected}
               </span>
             </div>
@@ -137,14 +137,14 @@ export function SubjectiveRubricGradeCard({
                     isErr
                       ? "border-destructive/35 bg-destructive/10 text-destructive"
                       : isValid
-                        ? "border-emerald-500/25 bg-emerald-500/[0.04] text-foreground"
+                        ? "border-success/25 bg-success/[0.04] text-foreground"
                         : "border-border/60 bg-muted/30 text-muted-foreground"
                   }`}
                 >
                   {isValid ? (
                     <CheckCircle2
                       size={13.5}
-                      className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      className="mt-0.5 shrink-0 text-success"
                       aria-hidden="true"
                     />
                   ) : isErr ? (
@@ -256,7 +256,7 @@ export function SubjectiveRubricGradeCard({
                 {item.hit ? (
                   <CheckCircle2
                     size={14}
-                    className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    className="mt-0.5 shrink-0 text-success"
                     aria-hidden="true"
                   />
                 ) : (

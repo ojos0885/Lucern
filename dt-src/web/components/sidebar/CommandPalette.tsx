@@ -709,7 +709,37 @@ export function CommandPalette({
     el?.scrollIntoView?.({ block: 'nearest' })
   }, [current])
 
-  if (!open || typeof document === 'undefined') return null
+  const [prevPaletteOpen, setPrevPaletteOpen] = useState(open)
+  const [paletteExiting, setPaletteExiting] = useState(false)
+
+  if (open !== prevPaletteOpen) {
+    setPrevPaletteOpen(open)
+    if (open) {
+      setPaletteExiting(false)
+      setQuery('')
+      setQuickFilter('all')
+      setActiveIndex(0)
+      setDeepHits({ sessions: [], reading: [], questions: [] })
+    } else {
+      const reduced =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!reduced) {
+        setPaletteExiting(true)
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!paletteExiting) return
+    const timer = window.setTimeout(() => setPaletteExiting(false), 100)
+    return () => window.clearTimeout(timer)
+  }, [paletteExiting])
+
+  const paletteClosing = !open && paletteExiting
+
+  if ((!open && !paletteExiting) || typeof document === 'undefined') return null
 
   const run = (item: PaletteItem | undefined) => {
     if (!item) return
@@ -763,11 +793,17 @@ export function CommandPalette({
   )
 
   return createPortal(
-    <div className="dt-palette-backdrop" onPointerDown={event => event.target === event.currentTarget && onClose()}>
+    <div
+      className="dt-palette-backdrop"
+      data-state={paletteClosing ? 'closing' : 'open'}
+      aria-hidden={paletteClosing || undefined}
+      onPointerDown={paletteClosing ? undefined : event => event.target === event.currentTarget && onClose()}
+    >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('navigation.searchEverything')}
+        role={paletteClosing ? undefined : 'dialog'}
+        aria-modal={paletteClosing ? undefined : 'true'}
+        aria-label={paletteClosing ? undefined : t('navigation.searchEverything')}
+        data-state={paletteClosing ? 'closing' : 'open'}
         className="dt-palette"
         onKeyDown={event => {
           if (event.nativeEvent.isComposing || event.keyCode === 229) return

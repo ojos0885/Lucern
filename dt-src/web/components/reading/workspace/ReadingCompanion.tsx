@@ -1158,7 +1158,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               <div className="fixed inset-0" onClick={closeTurns} />
               <div ref={turnsRef} role="menu" aria-label={t("Jump to a question")}
                 className="absolute right-2 top-2 w-60 max-w-full rounded-xl border border-border bg-popover p-1.5 text-xs">
-                <p className="flex w-full items-center gap-1.5 px-2.5 py-2 text-xs font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <p className="flex w-full items-center gap-1.5 px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)]">
                   <ListOrdered size={11} />
                   {t("Jump to a question")}
                 </p>

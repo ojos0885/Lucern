@@ -269,7 +269,7 @@ export default function PersonaSelector({
                         {personaDisplay(persona,i18n.language).name}
                       </span>
                       {persona.source === "admin" && (
-                        <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+                        <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-px text-xs font-semibold text-[var(--muted-foreground)]">
                           {t("Preset")}
                         </span>
                       )}

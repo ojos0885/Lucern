@@ -48,10 +48,10 @@ function StatusIcon({ status }: { status: "ok" | "warn" | "error" | "loading" })
     );
   }
   if (status === "ok") {
-    return <CheckCircle2 size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />;
+    return <CheckCircle2 size={15} className="shrink-0 text-success" aria-hidden="true" />;
   }
   if (status === "warn") {
-    return <AlertTriangle size={15} className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />;
+    return <AlertTriangle size={15} className="shrink-0 text-warning" aria-hidden="true" />;
   }
   return <XCircle size={15} className="shrink-0 text-[var(--destructive)]" aria-hidden="true" />;
 }
@@ -202,9 +202,9 @@ export function BrowserDoctorPanel({
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
                   diagnostics.overall === "healthy"
-                    ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                    ? "bg-success/12 text-success-foreground"
                     : diagnostics.overall === "degraded"
-                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                      ? "bg-warning/15 text-warning-foreground"
                       : "bg-destructive/12 text-[var(--destructive)]"
                 }`}
               >
@@ -244,9 +244,9 @@ export function BrowserDoctorPanel({
           role="status"
           className={`mt-3 rounded-xl border px-3 py-2 text-xs leading-5 ${
             repairBanner.tone === "ok"
-              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+              ? "border-success/30 bg-success/10 text-success-foreground"
               : repairBanner.tone === "warn"
-                ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200"
+                ? "border-warning/30 bg-warning/10 text-warning-foreground"
                 : "border-destructive/30 bg-destructive/10 text-[var(--destructive)]"
           }`}
         >

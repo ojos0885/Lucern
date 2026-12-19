@@ -1,6 +1,7 @@
-import { MASTERY_HOME, PRACTICE_HOME, READING_MATERIALS } from '@/lib/learning-routes'
+import { LEARNING_HUB, MASTERY_HOME, PRACTICE_HOME, READING_MATERIALS } from '@/lib/learning-routes'
 import {
   BookOpen,
+  FlaskConical,
   GraduationCap,
   House,
   NotebookPen,
@@ -35,12 +36,13 @@ export interface NavEntry {
 }
 
 /**
- * Single source of truth for the 5 primary workspace navigation entries:
+ * Single source of truth for the 6 primary workspace navigation entries:
  *   1. Home (/chat)
- *   2. My Courses (/learning/mastery)
- *   3. Today's Review (/learning/practice)
+ *   2. Courses (/learning/mastery)
+ *   3. Review (/learning/practice)
  *   4. Library (/learning/reading/materials)
- *   5. Notebooks & Cheatsheets (/notebooks)
+ *   5. Lab (/learning/lab)
+ *   6. Notes (/notebooks)
  */
 export const PRIMARY_NAV: NavEntry[] = [
   {
@@ -87,6 +89,16 @@ export const PRIMARY_NAV: NavEntry[] = [
     icon: BookOpen,
     domain: 'reading',
     surfaces: ['reading'],
+  },
+  {
+    href: `${LEARNING_HUB}/lab`,
+    label: 'Lab',
+    fullLabel: 'Interactive Lab',
+    labelKey: 'b2b.nav.lab',
+    ariaLabelKey: 'studio.learningLab',
+    icon: FlaskConical,
+    domain: 'practice',
+    surfaces: ['chat'],
   },
   {
     href: '/notebooks',

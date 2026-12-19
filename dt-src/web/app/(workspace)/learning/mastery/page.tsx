@@ -1020,7 +1020,7 @@ function MasteryPathRoute() {
                 defaultValue: "尚未建立课程，导入教材或选择 10 科标准体系立即开启",
               })}
               description={t(
-                "Tell DeepTutor what you want to learn, mix in your books, notes, and knowledge bases, and it will draft the first outline.",
+                "Tell Lucern what you want to learn, mix in your books, notes, and knowledge bases, and it will draft the first outline.",
               )}
               action={
                 <button

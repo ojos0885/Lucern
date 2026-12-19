@@ -2071,7 +2071,7 @@ export function MediaReadingStage({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 bg-[var(--card)] px-3 py-1.5">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="dt-caption font-semibold uppercase tracking-[0.12em] text-[var(--primary)]">
+                <span className="dt-caption font-semibold text-[var(--primary)]">
                   {t("Current passage")}
                 </span>
                 <span className="truncate dt-caption font-medium tabular-nums text-[var(--foreground)]">
@@ -2142,7 +2142,7 @@ export function MediaReadingStage({
             <div className="overflow-hidden rounded-xl border border-border/65 bg-[var(--card)]">
               {noteEditorOpen && (
                 <div className="bg-muted/35 p-2.5">
-                  <label className="block dt-caption font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                  <label className="block dt-caption font-semibold text-[var(--muted-foreground)]">
                     {editingNoteId ? t("Edit note") : t("New note")}
                   </label>
                   <textarea
