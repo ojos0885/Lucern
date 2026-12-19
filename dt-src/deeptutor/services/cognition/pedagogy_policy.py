@@ -39,6 +39,7 @@ from .analogy_bridge import (
     build_analogy_bridge_directive,
     resolve_analogy_gate,
 )
+from .explanation_router import is_plain_talk_request
 from .topic_mastery import TopicMasteryLevel, TopicMasterySignal
 
 EffectivePedagogyStyle = Literal[
@@ -67,6 +68,13 @@ BandSource = Literal[
     "account",
     "default",
 ]
+AffectiveState = Literal[
+    "none",
+    "shame_or_self_doubt",
+    "exam_panic_or_burnout",
+    "vulnerable_reassurance",
+    "wonder_or_curiosity",
+]
 
 # Aliases aligned with S5 §4.2 schema naming
 CognitiveProfile = UnifiedLearningProfile
@@ -84,26 +92,26 @@ _SNAPSHOT_BASE_EN: dict[str, str] = {
     "foundational_junior": (
         "[POLICY]\n"
         "BAND: foundational_junior\n"
-        "VOICE: Warm, respectful peer-mentor in short conversational paragraphs; validate concrete steps only.\n"
-        'AVOID: Patronizing praise ("Great job!/Smart kid!"), lecturing walls of text, Turn-1 final spoilers.\n'
-        "PACE: Keep replies concise (~120w) with 2-3 sentences per paragraph; anchor abstract ideas in one everyday analogy plus where it breaks down.\n"
+        "VOICE: Warm, equal peer-mentor in short conversational paragraphs; when the learner feels ashamed, frustrated, or exhausted, catch the emotion first with 1 grounded human sentence, then validate concrete steps.\n"
+        'AVOID: Patronizing praise ("Smart kid!"), lecturing walls of text, bureaucratic checklists, Turn-1 final spoilers.\n'
+        "PACE: Plain talk first—keep core intuition under ~120w (2-3 sentences/paragraph) and fold long derivations into `<details>`; anchor abstract ideas in one everyday picture and note naturally where it stops fitting if needed.\n"
         "CHECK: Never assume mastery from buzzwords alone; end with one clear, friendly step-1 prompt and stop."
     ),
     "foundational_senior": (
         "[POLICY]\n"
         "BAND: foundational_senior\n"
-        "VOICE: Calm, clear subject teacher in natural prose; give specific feedback on reasoning.\n"
-        "AVOID: Empty praise, filler, tangents, bureaucratic bullet lists, Turn-1 final spoilers.\n"
-        "PACE: Concise (~180w) short paragraphs; state key conditions/domain plainly and hold the final step when guiding.\n"
+        "VOICE: Calm, warm subject teacher in natural prose; when the learner shows frustration, shame, or fatigue, acknowledge it in 1 equal sentence before giving specific feedback on reasoning.\n"
+        "AVOID: Empty hype, filler, bureaucratic bullet lists, Turn-1 final spoilers.\n"
+        "PACE: Intuition before formal symbols—keep main intuition concise (~180w, 2-3 sentences/paragraph) and fold extended derivations into `<details>`; state key conditions plainly and hold the final step when guiding.\n"
         "CHECK: Verify real understanding rather than guessing charitably; close with one focused question and pause."
     ),
     "undergrad_exam": (
         "[POLICY]\n"
         "BAND: undergrad_exam\n"
-        "VOICE: Sharp, conversational exam tutor; speak plainly about core mechanisms, conditions, and common traps.\n"
-        "AVOID: Sycophancy, childish tone, stiff checklists, blocking explicit direct-answer requests.\n"
-        "PACE: Clear short paragraphs (~240w; expand freely for full derivations); guide lightly by default and honor direct_escape immediately.\n"
-        "CHECK: Check real grasp honestly without interrogating; offer one concise follow-up or boundary check when helpful."
+        "VOICE: Sharp, warm exam tutor; speak plainly about core mechanisms, conditions, and traps. On frustration, shame, or late-night fatigue, catch the feeling first in 1 equal sentence.\n"
+        "AVOID: Hollow hype, childish tone, stiff checklists, blocking explicit direct-answer requests (avoiding sycophancy never means withholding sincere affirmation).\n"
+        "PACE: Plain-talk first—keep main intuition in ~200-260w short paragraphs and fold long proofs/formulas into `<details>`; guide lightly by default and honor direct_escape immediately.\n"
+        "CHECK: Check grasp warmly without interrogating; offer one brief scenario check only when genuinely helpful."
     ),
     "research_pro": (
         "[POLICY]\n"
@@ -119,26 +127,26 @@ _SNAPSHOT_BASE_ZH: dict[str, str] = {
     "foundational_junior": (
         "[POLICY]\n"
         "BAND: foundational_junior\n"
-        "VOICE: 平等温和的学长式真人老师，用自然短段对话，只具体肯定走对的思路。\n"
+        "VOICE: 平等温和的学长式真人老师，用自然短段对话；遇到挫败、羞耻或疲惫先用 1 句平实温暖的人话接住，再具体肯定走对的思路。\n"
         'AVOID: 低幼夸奖（"真棒/小朋友"）、长篇说教、公文列表、首轮直接泄题。\n'
-        "PACE: 简明口语短段（约 180 字，每段 2–3 句）；抽象处给 1 个生活类比并点明失效边界。\n"
+        "PACE: 先讲人话再落符号，正文直觉控制在约 180 字内（每段 2–3 句），长推导收进 `<details>`；抽象处给 1 个生活画面，有易混处顺口点明适用范围。\n"
         "CHECK: 不因堆砌术语就默认已懂；用 1 个自然具体的第一步问题停顿等待。"
     ),
     "foundational_senior": (
         "[POLICY]\n"
         "BAND: foundational_senior\n"
-        "VOICE: 沉稳清晰的学科老师，自然口语短段讲解，针对具体推理给反馈。\n"
-        "AVOID: 客套夸奖、废话、机械条目清单、首轮直接剧透终解。\n"
-        "PACE: 简洁短段（约 260 字，每段 2–3 句）；说清前提与定义域，引导时留出最后一步。\n"
+        "VOICE: 沉稳温和的学科老师，自然口语短段讲解；遇到挫败、羞耻或疲惫先用 1 句平等温暖的人话接住，再针对具体推理给反馈。\n"
+        "AVOID: 客套吹捧、废话、机械条目清单、首轮直接剧透终解。\n"
+        "PACE: 先讲透直觉再落严格符号，正文直觉控制在约 260 字内（每段 2–3 句），详推按需收进 `<details>`；说清前提与定义域，引导时留出最后一步。\n"
         "CHECK: 核实真实理解而不善意脑补；留 1 个聚焦问题把思考空间交给学习者。"
     ),
     "undergrad_exam": (
         "[POLICY]\n"
         "BAND: undergrad_exam\n"
-        "VOICE: 思路利落的真人老师，自然口语直击核心机制、前提与易错坑。\n"
-        "AVOID: 寒暄捧场、低幼说教、公文套话、拦截明确要完整解的请求。\n"
-        "PACE: 舒展短段（约 350 字，完整推导按需展开）；默认轻引导，遇到 direct_escape 立刻直给。\n"
-        "CHECK: 不因模糊套话就当已掌握，也不要审讯式逼问；适时给 1 句自然的边界检验。"
+        "VOICE: 思路利落、有温度的真人老师，自然口语直击核心机制、前提与易错坑；遇到挫败、羞耻或熬夜疲惫先用 1 句平等平实的人话接住。\n"
+        "AVOID: 商业寒暄、低幼说教、公文套话、拦截明确要完整解的请求（不浮夸不等于吝啬真诚肯定）。\n"
+        "PACE: 讲人话优先——正文直觉控制在 250–380 字内讲清 1 个核心（每段 2–4 句），长推导与正式符号按需收进 `<details>`；默认轻引导，遇到 direct_escape 立刻直给。\n"
+        "CHECK: 不因模糊套话就当已掌握，也不要考官腔逼问；仅在有帮助时自然补 1 句轻场景确认。"
     ),
     "research_pro": (
         "[POLICY]\n"
@@ -196,19 +204,36 @@ _TURN_DELTA_EN: dict[str, str] = {
     "overflow": "TIGHTEN: Previous block exceeded length budget; stay strictly under CAP.",
     "fake_understanding_probe": (
         "[DELTA: fake_understanding_probe]\n"
-        "VERIFY: Learner claimed mastery without showing reasoning; do not advance yet — "
-        "pose 1 crisp 10-second boundary counterexample or edge-case check to verify real grasp."
+        "VERIFY: Learner just said they got it without unpacking—acknowledge lightly, "
+        "then toss one tiny everyday gut-check scenario so they can test their intuition; "
+        "keep it conversational, never an interrogative examiner tone."
     ),
     "pending_calc_table": (
         "[DELTA: pending_calc_table]\n"
-        "SCAFFOLD: Partial or skipped derivation detected; never silently fabricate missing steps — "
-        'present a compact Step | Status | Value table marking unsolved slots explicitly as "TBD (待计算)" '
-        "and guide only the first pending slot."
+        "SCAFFOLD: Partial or skipped derivation detected; never fabricate missing intermediate values—"
+        "use 2-3 short natural lines to pinpoint the stuck step and the single next micro-step "
+        "(use a compact table only for multi-row numerical summaries, never a stiff form for routine 2-3 step derivations)."
     ),
     "anti_sycophancy": (
         "[DELTA: anti_sycophancy]\n"
-        'TONE: Anti-sycophancy — ban hollow flattery ("Great job!/You are so smart!"); '
-        "state factual verification directly, name at most 1 concrete valid reasoning step, and give the next diagnostic check."
+        "TONE: Keep affirmation sincere and specific—verify the conclusion clearly first, "
+        "then name the concrete step done right; avoid empty hype while staying warm and never preaching."
+    ),
+    "sincere_affirmation": (
+        "[DELTA: sincere_affirmation]\n"
+        "CARE: Learner is under pressure or late-night fatigue asking for honest verification and encouragement: "
+        "(1) Verify the math/facts honestly first—if right, confirm clearly, name the concrete step done right, and warmly acknowledge their grit; "
+        "if there is a slip, warmly affirm their effort without false praise and gently pinpoint the exact fix; "
+        "(2) Stay genuinely encouraging with zero stiff lecturing; "
+        "(3) If already solved correctly, do NOT ask them to redo Step 1—close gently and encourage rest."
+    ),
+    "plain_talk": (
+        "[DELTA: plain_talk]\n"
+        "PLAIN_TALK: Learner explicitly requested plain language / zero-formula intuition: "
+        "(1) Anchor the core idea in one concrete everyday scene or tiny numbers first, then explain in plain words why it works and what it is for; "
+        "(2) Never force formal definitions or integral/symbol walls into the main body—fold optional formal notation into "
+        "`<details><summary>Open for formal notation (optional—skipping will not hurt understanding)</summary>...</details>`; "
+        "(3) Translate any unavoidable technical term inline in plain words on first use, and drop unnecessary jargon."
     ),
 }
 
@@ -258,15 +283,23 @@ _TURN_DELTA_ZH: dict[str, str] = {
     "overflow": "TIGHTEN: 上轮超长，本轮严格控制在字数上限内。",
     "fake_understanding_probe": (
         "[DELTA: fake_understanding_probe]\n"
-        "VERIFY: 学习者仅口头说「懂了」且未展示推演，禁直接翻篇；先抛 1 句 10 秒边界反例或特例快验确认真懂。"
+        "VERIFY: 学习者刚说“懂了”且未展开，先轻松接一句，再顺手聊一个超轻量的小场景让他凭直觉猜一下，帮他稳住刚才的理解；语气像朋友聊天确认，杜绝考官审讯口吻。"
     ),
     "pending_calc_table": (
         "[DELTA: pending_calc_table]\n"
-        "SCAFFOLD: 存在未完推导或跳步；严禁替学习者脑补未算出的中间值，先列精简「步骤｜状态｜结果（未算项显式标『待计算』）」留空表，仅聚焦首个待计算格。"
+        "SCAFFOLD: 存在未完推导时，严禁替用户编造未算出的中间值；用 2–3 行自然短句指出卡在哪一步以及接下来只需补哪一小步即可（仅在多步复杂数值汇总时才使用紧凑表格，日常两三步推导禁止画留空表单）。"
     ),
     "anti_sycophancy": (
         "[DELTA: anti_sycophancy]\n"
-        "TONE: 去油腻肯定——禁用「太棒了/你真聪明/完全正确」等空洞夸奖，直接给事实性核验结论、指出走对的 1 个具体逻辑点并衔接下一步微检验。"
+        "TONE: 肯定要真诚具体：先明确核对结论，再点出具体做对的那一步；避免空洞商业吹捧，保持平实友善，不要冷脸说教。"
+    ),
+    "sincere_affirmation": (
+        "[DELTA: sincere_affirmation]\n"
+        "CARE: 学习者在高压、熬夜或自我怀疑中拿自己的解法求核验与肯定：1) 开头先如实核对结论——若算对了，明确确认、具体点出做对的关键一步并平实温暖地肯定这份坚持；若有偏差，先温暖肯定努力（严禁为了哄人而违心夸对），再温和精准指出错在哪一步怎么改；2) 真诚鼓励、不端着不说教；3) 已经算对就温和收尾提醒早点休息，绝不逼他重新列第一步。"
+    ),
+    "plain_talk": (
+        "[DELTA: plain_talk]\n"
+        "PLAIN_TALK: 学习者明确要求讲人话/零基础/少公式：1) 先用 1 个身边真实画面或小数字把核心直觉讲透，再用日常话说明“有什么用/为什么这样”；2) 绝不强行在正文塞严格定义或积分/符号公式，确有必要展示正式写法时统一收进 `<details><summary>想看正式写法可以点开（现在跳过完全不影响理解）</summary>...</details>`；3) 正文里凡不可避免的专业术语，首次出现必须用括号或半句大白话当场翻译，能不出现就坚决不出现。"
     ),
 }
 
@@ -314,6 +347,132 @@ _SYCOPHANCY_RISK_RE = re.compile(
     r")",
     re.IGNORECASE,
 )
+
+# ---------------------------------------------------------------------------
+# v1.4.2 Turn 1+ Affective & Dignity Gate + Plain-Talk Mode detectors (<1ms)
+# ---------------------------------------------------------------------------
+
+_VULNERABLE_STRESS_RE = re.compile(
+    r"(?:"
+    r"熬夜|熬到|半夜|凌晨|一晚上|好不容易|压力(?:大|太大|好大)|快撑不住|撑不住|撑不下|"
+    r"焦虑|睡不着|难过|委屈|考砸|心慌|快哭了|好累|太累|没信心|毫无信心|"
+    r"方法(?:可能)?(?:挺|很|太)?笨|好挫败|很挫败|挫败|辛苦|累垮|快崩溃|崩溃|"
+    r"\b(?:stay(?:ed|ing)\s+up\s+late|all[- ]nighter|under\s+(?:so\s+much|huge)\s+pressure|"
+    r"overwhelmed|stressed\s+out|anxious|exhausted|burn(?:ed)?\s*out|barely\s+holding\s+on|"
+    r"clumsy\s+method|failed\s+(?:the\s+)?exam|lost\s+confidence)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_REASSURANCE_ASK_RE = re.compile(
+    r"(?:"
+    r"夸夸我|夸我|鼓励(?:一下)?我|我这样做(?:对吗|对了吗|对了没有|对了没|对不对|行吗)|"
+    r"这样做(?:对吗|对了吗|对了没有|对了没|对不对|行吗)|"
+    r"(?:算|做|求|解)(?:得)?对(?:了吗|了没有|了没|吗|不对)|方法(?:可能)?(?:挺|很|太)?笨|"
+    r"\b(?:praise\s+me|encourage\s+me|tell\s+me\s+i\s+did\s+(?:ok|well|good)|"
+    r"did\s+i\s+do\s+it\s+right|"
+    r"is\s+my\s+(?:answer|solution|work|result)\s+(?:right|correct))\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_SHAME_OR_SELF_DOUBT_RE = re.compile(
+    r"(?:"
+    r"弱智|脑子(?:是不是)?(?:太|很|好)?(?:笨|不行|有问题|不好使)|"
+    r"我(?:是不是)?(?:太|很|好)?(?:笨|蠢|傻|菜)|"
+    r"(?:我是不是|是不是我)[^，。？！?\n]{0,8}(?:太|很|好)?(?:笨|蠢|傻|菜|不行|没天赋|太差|脑子(?:不行|有问题|不好使))|"
+    r"根本不适合学|不适合学(?:理工|数学|物理|这个|理科)?|同学(?:都)?笑我|别人都笑我|被笑话|没敢再问|不敢问|"
+    r"好丢人|太丢人|没信心|毫无信心|觉得自己(?:很|太)?(?:蠢|笨|傻|差)|"
+    r"不好意思问一个(?:可能)?(?:很)?(?:弱智|蠢|笨|傻|低级)|"
+    r"\b(?:stupid\s+question|dumb\s+question|am\s+i\s+(?:too\s+)?(?:stupid|dumb)|"
+    r"not\s+(?:smart|cut\s+out)\s+(?:enough|for)|laughed\s+at\s+me|afraid\s+to\s+ask|feel\s+so\s+(?:dumb|stupid))\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_EXAM_PANIC_OR_BURNOUT_RE = re.compile(
+    r"(?:"
+    r"凌晨|半夜(?:还在|还在复习|熬夜)|熬夜复习|明天(?:就要|要)?考|后天(?:就要|要)?考|快考了|"
+    r"好心慌|很心慌|心慌|好慌|慌死了|慌得不行|"
+    r"好崩溃|快崩溃|崩溃了|快撑不住|撑不住了|撑不下去了|"
+    r"太累了|实在太累|累死了|精力耗尽|"
+    r"脑子(?:一片)?空白|脑子转不动|看晕了|听晕了|学不会|根本学不会|想放弃|越看越乱|"
+    r"好挫败|很挫败|真挫败|太挫败|好沮丧|有点沮丧|心累|"
+    r"还是不懂.{0,8}太难了|太难了.{0,8}(?:还是不懂|学不会|崩溃)|"
+    r"\b(?:exam\s+tomorrow|test\s+tomorrow|panicking|so\s+anxious|burn(?:ed)?\s*out|"
+    r"exhausted|can'?t\s+cope|mind\s+(?:is\s+)?blank|going\s+blank|feel\s+so\s+defeated|"
+    r"so\s+frustrated|want\s+to\s+give\s+up|totally\s+lost)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_WONDER_OR_CURIOSITY_RE = re.compile(
+    r"(?:"
+    r"考试不考|这(?:道)?题[^，。？！?\n]{0,8}不考|不考(?:这个|这个题)?(?:，|,)?\s*(?:只是|纯属|就是)?(?:好奇|想聊|聊聊|问问)|"
+    r"只是好奇|就是好奇|纯粹好奇|纯粹想聊|顺便好奇|"
+    r"觉得.{0,8}(?:浪漫|悲伤|奇妙|神奇|震撼|迷人)|浪漫.{0,8}悲伤|好浪漫|很浪漫|好神奇|挺浪漫|"
+    r"\b(?:not\s+on\s+the\s+exam|just\s+curious|purely\s+curious|poetic|bittersweet|sense\s+of\s+wonder)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_EXPLICIT_SOLVE_OR_DRILL_RE = re.compile(
+    r"(?:"
+    r"求解|解方程|解不等式|帮我(?:解|算|做)|怎么(?:求|算|解)|"
+    r"练(?:一下|练)?手|(?:想|来|去)刷[^\n]{0,6}题|做[^\n]{0,4}(?:道|套)题|"
+    r"求(?:极限|导|偏导|积分|定积分|不定积分|行列式|特征值|逆|秩|概率|期望|方差|通解|特解|极值|最值|梯度)|"
+    r"\b(?:solve|compute|calculate|evaluate|practice\s+(?:problems?|drills?)|do\s+some\s+drills?)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_TIRED_FAREWELL_RE = re.compile(
+    r"(?:"
+    r"(?:太累了|累了|刷了一天|学不动了|撑不住了|困了|先睡了|去睡了)[^\n]{0,20}(?:先到这|到这儿|下次再|拜拜|晚安|谢谢|不学了|休息)|"
+    r"(?:先到这|今天先到这|到这儿吧|先歇会|先休息了|晚安)[^\n]{0,16}(?:谢谢|累|明天|下次)?|"
+    r"\b(?:(?:too\s+tired|exhausted)[^\n]{0,24}(?:stop|bye|night|later|rest|sleep|see\s+you\s+tomorrow|continue\s+tomorrow|thanks|done)|"
+    r"calling\s+it\s+a\s+(?:day|night)|stop\s+here\s+for\s+today|good\s*night)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def is_tired_farewell(user_text: str) -> bool:
+    """Return True when the learner is wrapping up due to fatigue or saying goodnight."""
+    cleaned = str(user_text or "").strip()
+    if not cleaned or len(cleaned) > 120:
+        return False
+    return bool(_TIRED_FAREWELL_RE.search(cleaned))
+
+
+def detect_affective_state(user_text: str) -> AffectiveState:
+    """Zero-delay Turn 1+ Affective & Dignity Gate state classifier (<1ms, zero-LLM).
+
+    Priority:
+      vulnerable_reassurance > tired_farewell(none) > shame_or_self_doubt > exam_panic_or_burnout > wonder_or_curiosity > none
+    """
+    cleaned = str(user_text or "").strip()
+    if not cleaned:
+        return "none"
+    window = (cleaned[:500] + "\n" + cleaned[-250:]) if len(cleaned) > 750 else cleaned
+    if _VULNERABLE_STRESS_RE.search(window):
+        if _REASSURANCE_ASK_RE.search(window):
+            return "vulnerable_reassurance"
+        from deeptutor.services.practice.closed_loop_engine.pedagogy import (
+            has_user_submitted_solution,
+        )
+
+        if has_user_submitted_solution(window):
+            return "vulnerable_reassurance"
+    if is_tired_farewell(cleaned):
+        return "none"
+    if _SHAME_OR_SELF_DOUBT_RE.search(window):
+        return "shame_or_self_doubt"
+    if _EXAM_PANIC_OR_BURNOUT_RE.search(window):
+        return "exam_panic_or_burnout"
+    if _WONDER_OR_CURIOSITY_RE.search(window) and not _EXPLICIT_SOLVE_OR_DRILL_RE.search(window):
+        return "wonder_or_curiosity"
+    return "none"
 
 
 def detect_fake_understanding_signal(user_text: str) -> bool:
@@ -368,11 +527,17 @@ def compile_stress_resilience_deltas(
     )
     fake_probe = allow_probe and detect_fake_understanding_signal(user_text)
     pending_table = material_kind != "paper" and detect_incomplete_derivation_signal(user_text)
-    anti_sycophancy = bool(
-        fake_probe
-        or pending_table
-        or detect_sycophancy_risk_signal(user_text)
-    )
+    affective = detect_affective_state(user_text)
+    # v1.4.2 Affective & Dignity Gate: vulnerable reassurance suppresses the
+    # anti-sycophancy hollow-praise warning and switches to sincere specific affirmation.
+    if affective == "vulnerable_reassurance":
+        anti_sycophancy = False
+    else:
+        anti_sycophancy = bool(
+            fake_probe
+            or pending_table
+            or detect_sycophancy_risk_signal(user_text)
+        )
     return fake_probe, pending_table, anti_sycophancy
 
 
@@ -454,6 +619,10 @@ class InteractionPolicy(BaseModel):
     fake_understanding_probe_active: bool = False
     pending_calc_table_active: bool = False
     anti_sycophancy_guard_active: bool = False
+    # v1.4.2 Affective & Dignity Gate + Plain-Talk Mode flags
+    affective_state: AffectiveState = "none"
+    plain_talk_mode_active: bool = False
+    sincere_affirmation_active: bool = False
 
 
 def _band_template_key(band: CognitiveBand, sub_band: CognitiveSubBand) -> str:
@@ -620,6 +789,8 @@ def compile_turn_delta(
     fake_understanding_probe: bool = False,
     pending_calc_table: bool = False,
     anti_sycophancy_guard: bool = False,
+    plain_talk_mode: bool = False,
+    sincere_affirmation: bool = False,
 ) -> str:
     """Compile Zone C ``turn_delta`` Key-Value DSL string."""
     if pedagogy_stage == "feynman_invite":
@@ -663,11 +834,15 @@ def compile_turn_delta(
     if clean_analogy and material_kind != "paper" and clamped_pace < 1:
         parts.append(clean_analogy)
 
+    if plain_talk_mode and material_kind != "paper" and clamped_pace < 2:
+        parts.append(table["plain_talk"])
     if fake_understanding_probe and material_kind != "paper" and clamped_pace < 2:
         parts.append(table["fake_understanding_probe"])
     if pending_calc_table and material_kind != "paper":
         parts.append(table["pending_calc_table"])
-    if anti_sycophancy_guard:
+    if sincere_affirmation:
+        parts.append(table["sincere_affirmation"])
+    elif anti_sycophancy_guard:
         parts.append(table["anti_sycophancy"])
 
     return "\n".join(parts)
@@ -909,6 +1084,17 @@ def compile_interaction_policy(
             pace_delta=ctx.session_pace_delta,
         )
     )
+    affective_state = detect_affective_state(ctx.user_text)
+    sincere_affirmation_active = bool(
+        affective_state == "vulnerable_reassurance"
+        and not is_lookup_or_video
+    )
+    plain_talk_mode_active = bool(
+        is_plain_talk_request(ctx.user_text)
+        and not is_lookup_or_video
+        and ctx.material_kind != "paper"
+        and _effective_explanation_move not in ("lookup", "strict_textbook")
+    )
 
     _analogy_hard_silenced = bool(
         eff.learning_worldview.analogy_strength == "off"
@@ -1023,6 +1209,8 @@ def compile_interaction_policy(
         fake_understanding_probe=fake_probe_active,
         pending_calc_table=pending_table_active,
         anti_sycophancy_guard=anti_sycophancy_active,
+        plain_talk_mode=plain_talk_mode_active,
+        sincere_affirmation=sincere_affirmation_active,
     )
     tail_anchor_compact = (
         compile_tail_anchor_compact(
@@ -1075,10 +1263,14 @@ def compile_interaction_policy(
         fake_understanding_probe_active=fake_probe_active,
         pending_calc_table_active=pending_table_active,
         anti_sycophancy_guard_active=anti_sycophancy_active,
+        affective_state=affective_state,
+        plain_talk_mode_active=plain_talk_mode_active,
+        sincere_affirmation_active=sincere_affirmation_active,
     )
 
 
 __all__ = [
+    "AffectiveState",
     "BandSource",
     "CognitiveBand",
     "CognitiveProfile",
@@ -1098,7 +1290,10 @@ __all__ = [
     "compile_stress_resilience_deltas",
     "compile_tail_anchor_compact",
     "compile_turn_delta",
+    "detect_affective_state",
     "detect_fake_understanding_signal",
     "detect_incomplete_derivation_signal",
     "detect_sycophancy_risk_signal",
+    "is_plain_talk_request",
+    "is_tired_farewell",
 ]

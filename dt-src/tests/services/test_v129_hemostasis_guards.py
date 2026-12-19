@@ -104,9 +104,9 @@ def test_turn4_empathy_deescalation_covers_exam_panic_and_anti_pressure_ladder()
     assert _needs_turn4_empathy_deescalation("算了别绕弯子", [], 0) is False
 
     zh_dir = _build_turn4_empathy_directive("zh")
-    assert "三步" in zh_dir and "受助过关" in zh_dir
+    assert "共情降温" in zh_dir and "受助过关" not in zh_dir and "记账" not in zh_dir
     en_dir = _build_turn4_empathy_directive("en")
-    assert "3 calm steps" in en_dir and "assisted pass" in en_dir
+    assert "Calm Empathy De-escalation" in en_dir and "assisted pass" not in en_dir
 
 
 def test_desktop_smoke_installer_and_backup_host_isolation_contracts() -> None:

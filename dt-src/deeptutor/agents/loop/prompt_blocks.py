@@ -14,6 +14,7 @@ thing the model reads rather than as an addendum to chat's.
 from __future__ import annotations
 
 from datetime import datetime
+import re
 from typing import Any
 
 from deeptutor.capabilities.protocol import PromptBlock
@@ -31,6 +32,7 @@ RUNTIME_BLOCK_NAMES = frozenset(
         "sidebar_tutor_context",
         "pedagogy_policy_base",
         "teaching_microcards",
+        "persona_style",
         "learner_preferences",
         "learner_profile",
         "course_conventions",
@@ -89,7 +91,6 @@ _BLOCK_TO_ZONE: dict[str, str] = {
     **{name: "core_protocol" for name in _STANDING_CORE_BLOCK_NAMES},
     "runtime_snapshot_policy": "core_protocol",
     "evidence_reasoning_policy": "evidence_reasoning_policy",
-    "persona_style": "capability_and_voice",
     "partner_turn_policy": "capability_and_voice",
     "learner_profile": "learner_and_pedagogy",
     "learner_preferences": "learner_and_pedagogy",
@@ -98,6 +99,7 @@ _BLOCK_TO_ZONE: dict[str, str] = {
     "course_conventions": "learner_and_pedagogy",
     "pedagogy_policy_base": "learner_and_pedagogy",
     "teaching_microcards": "learner_and_pedagogy",
+    "persona_style": "learner_and_pedagogy",
     "sidebar_tutor_context": "learner_and_pedagogy",
     "runtime_context": "workspace_context",
     "setup": "workspace_context",
@@ -144,6 +146,11 @@ def consolidate_prompt_blocks(blocks: list[PromptBlock]) -> list[PromptBlock]:
         else:
             result.append(PromptBlock(zone, "\n\n".join(f"## {n}\n{b}" for n, b in entries)))
     return result
+
+
+_PEER_PERSONA_HEADING_RE = re.compile(
+    r"^###\s+persona:\s*peer\s*$", re.IGNORECASE | re.MULTILINE
+)
 
 
 class LoopPromptAssembler:
@@ -276,11 +283,6 @@ class LoopPromptAssembler:
         # Capability playbooks sit high so they frame the whole turn when active;
         # empty blocks are omitted by ``system_prompt``'s join.
         blocks.extend(capability_blocks or [])
-        # Active persona voice sits ahead of runtime pedagogy defaults so natural
-        # teacher/peer personas actually own the voice rather than being drowned
-        # out by generic layout blocks (never overriding safety or grounding).
-        if context.persona_context:
-            blocks.append(PromptBlock("persona_style", context.persona_context))
         workspace = context.runtime.workspace
         if workspace is not None and workspace.instructions.strip():
             policy = self._t("workspace_instructions_policy")
@@ -303,8 +305,11 @@ class LoopPromptAssembler:
         learner_profile = str((context.metadata or {}).get("learner_profile_prompt") or "")
         if learner_profile:
             blocks.append(PromptBlock("learner_profile", learner_profile))
+        is_peer_persona = self._is_peer_persona_active(context)
         pedagogy_policy_base = str((context.metadata or {}).get("pedagogy_policy_base") or "")
         if pedagogy_policy_base:
+            if is_peer_persona:
+                pedagogy_policy_base = self._adapt_policy_base_for_peer(pedagogy_policy_base)
             blocks.append(PromptBlock("pedagogy_policy_base", pedagogy_policy_base))
         teaching_microcards = (
             ""
@@ -312,10 +317,17 @@ class LoopPromptAssembler:
             else str((context.metadata or {}).get("teaching_microcards_prompt") or "")
         )
         if teaching_microcards:
+            if is_peer_persona:
+                teaching_microcards = self._adapt_policy_base_for_peer(teaching_microcards)
             blocks.append(PromptBlock("teaching_microcards", teaching_microcards))
         partner_policy = "" if is_companion_life else self._partner_turn_policy(context)
         if partner_policy:
             blocks.append(PromptBlock("partner_turn_policy", partner_policy))
+        # v1.4.2 P1-2: Active persona voice sits AFTER pedagogy_policy_base and
+        # teaching_microcards (and inside RUNTIME_BLOCK_NAMES) so recency priority
+        # truly honors "outranks any tone above" without drowning peer/teacher voice.
+        if context.persona_context:
+            blocks.append(PromptBlock("persona_style", context.persona_context))
         if context.memory_context:
             name = (
                 "learner_preferences"
@@ -373,6 +385,36 @@ class LoopPromptAssembler:
             PromptBlock("loop", self._t("loop.system")),
         ]
 
+    @staticmethod
+    def _is_peer_persona_active(context: UnifiedContext) -> bool:
+        meta = context.metadata if isinstance(context.metadata, dict) else {}
+        active = str(meta.get("active_persona") or "").strip().lower()
+        if active:
+            return active == "peer"
+        pctx = str(context.persona_context or "")
+        return bool(_PEER_PERSONA_HEADING_RE.search(pctx))
+
+    @staticmethod
+    def _adapt_policy_base_for_peer(policy_base: str) -> str:
+        """Remove default '真人老师 / tutor' role labels when peer persona is active."""
+        out = policy_base
+        for old, new in (
+            ("学长式真人老师", "同龄学友"),
+            ("真人学科老师", "同龄学友"),
+            ("学科老师", "同龄学友"),
+            ("真人老师", "同龄学友"),
+            ("真人朋友/好老师", "同龄学友"),
+            ("好老师", "同龄学友"),
+            ("像坐在旁边的老师一样", "像坐在旁边的学友一样"),
+            ("peer-mentor", "equal study partner"),
+            ("subject teacher", "equal study partner"),
+            ("exam tutor", "equal study partner"),
+            ("human tutor", "equal study partner"),
+            ("like a real teacher", "like an equal study partner"),
+        ):
+            out = out.replace(old, new)
+        return out
+
     def _general_block(self, context: UnifiedContext) -> str:
         """Product identity, or the partner identity when one is present.
 
@@ -386,7 +428,10 @@ class LoopPromptAssembler:
         if isinstance(identity, dict):
             name = str(identity.get("name") or "").strip()
         if not name:
-            return self._t("general")
+            general = self._t("general")
+            if self._is_peer_persona_active(context):
+                general = self._adapt_policy_base_for_peer(general)
+            return general
         content = self._t(
             "general_partner",
             default='You are Lucern, coaching under the learner-configured tutor profile "{name}".',

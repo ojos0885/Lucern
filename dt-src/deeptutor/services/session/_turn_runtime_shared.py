@@ -2001,6 +2001,204 @@ _PACE_META_STANDALONE_RE = re.compile(
 )
 _PACE_META_START_RE = re.compile(r"<<\s*pace-meta\b", re.IGNORECASE)
 
+# v1.4.2 P1-1: Strip bare hallucinated `<div ...>...</div>` HTML leaks (e.g. P02
+# `<div style="...">no</div>`) outside fenced/inline code blocks while preserving
+# `<details>`, `<summary>`, math inequalities (`<`, `<<`), and HTML code tutorials.
+# Linear-time quoted-attribute matcher (zero nested quantifiers) so quoted `>` in
+# `<div data-x="a>b">` never leaks attribute fragments.
+_DIV_ATTR_BODY = r"""[^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*"""
+_LEAKED_DIV_PAIR_RE = re.compile(
+    rf"<div(?:\s{_DIV_ATTR_BODY})?>([^<]*(?:<(?!/?div\b)[^<]*)*)</div\s*>",
+    re.DOTALL | re.IGNORECASE,
+)
+_LEAKED_DIV_OPEN_RE = re.compile(
+    rf"<div(?:\s{_DIV_ATTR_BODY})?/?>",
+    re.DOTALL | re.IGNORECASE,
+)
+_LEAKED_DIV_CLOSE_RE = re.compile(r"</div\s*>", re.IGNORECASE)
+_LEAKED_DIV_JUNK_INNER_RE = re.compile(
+    r"^\s*(?:no|yes|ok|null|none|undefined|true|false|n/a)?\s*$",
+    re.IGNORECASE,
+)
+_LEAKED_DIV_UNCLOSED_OPEN_RE = re.compile(
+    rf"<div(?:\s{_DIV_ATTR_BODY}(?:\"[^\"]*|'[^']*)?)?$",
+    re.DOTALL | re.IGNORECASE,
+)
+_LEAKED_DIV_UNCLOSED_CLOSE_RE = re.compile(r"</div(?:\s*)?$", re.IGNORECASE)
+_LEAKED_DIV_MAX_ATTR_CHARS = 256
+_LEAKED_DIV_JUNK_WAIT_CHARS = 32
+
+
+def _is_leaked_div_prefix(tail: str) -> bool:
+    if not tail.startswith("<"):
+        return False
+    low = tail.lower()
+    if "<div".startswith(low) or "</div".startswith(low):
+        return True
+    if len(low) <= _LEAKED_DIV_MAX_ATTR_CHARS and (
+        _LEAKED_DIV_UNCLOSED_OPEN_RE.match(tail) is not None
+        or _LEAKED_DIV_UNCLOSED_CLOSE_RE.match(tail) is not None
+    ):
+        return True
+    return False
+
+
+def _could_still_be_junk_div_body(after: str) -> bool:
+    """Return True if text right after `<div ...>` could still end as short junk + `</div>`."""
+    if len(after) > _LEAKED_DIV_JUNK_WAIT_CHARS:
+        return False
+    if after.count("\n") > 2:
+        return False
+    lt_pos = after.find("<")
+    if lt_pos == -1:
+        # Pure candidate text before closing tag — keep holding only if short ASCII junk prefix
+        return bool(re.fullmatch(r"\s*[a-zA-Z/]{0,10}\s*", after))
+    prefix = after[:lt_pos]
+    rest = after[lt_pos:]
+    if not re.fullmatch(r"\s*[a-zA-Z/]{0,10}\s*", prefix):
+        return False
+    low_rest = rest.lower()
+    return "</div".startswith(low_rest) or _LEAKED_DIV_UNCLOSED_CLOSE_RE.match(rest) is not None
+
+
+def _scan_code_state(
+    text: str,
+    *,
+    in_fenced_code: bool,
+    fence_char: str,
+    fence_len: int,
+    inline_ticks: int,
+    at_line_start: bool,
+) -> tuple[list[bool], bool, str, int, int, bool]:
+    """Return per-character code-context mask and updated CommonMark-safe scanner state."""
+    n = len(text)
+    mask = [False] * n
+    i = 0
+    while i < n:
+        ch = text[i]
+        if at_line_start and inline_ticks == 0:
+            # Allow up to 3 leading spaces before a Markdown code fence.
+            j = i
+            spaces = 0
+            while j < n and text[j] == " " and spaces < 3:
+                j += 1
+                spaces += 1
+            if j < n and text[j] in ("`", "~"):
+                marker = text[j]
+                run_end = j
+                while run_end < n and text[run_end] == marker:
+                    run_end += 1
+                run_len = run_end - j
+                if run_len >= 3:
+                    line_end = text.find("\n", run_end)
+                    has_nl = line_end != -1
+                    if line_end == -1:
+                        line_end = n
+                    rest_of_line = text[run_end:line_end]
+                    if not in_fenced_code:
+                        # CommonMark: backtick fence info string cannot contain backticks
+                        # (e.g., ```code``` on one line is an inline code span, not a fence).
+                        if not (marker == "`" and "`" in rest_of_line):
+                            in_fenced_code = True
+                            fence_char = marker
+                            fence_len = run_len
+                            end_idx = line_end + 1 if has_nl else line_end
+                            for k in range(i, end_idx):
+                                mask[k] = True
+                            at_line_start = has_nl
+                            i = end_idx
+                            continue
+                    elif (
+                        marker == fence_char
+                        and run_len >= fence_len
+                        and not rest_of_line.strip(" \t\r")
+                    ):
+                        # CommonMark: closing fence requires >= opening fence_len and no info string.
+                        end_idx = line_end + 1 if has_nl else line_end
+                        for k in range(i, end_idx):
+                            mask[k] = True
+                        in_fenced_code = False
+                        fence_char = ""
+                        fence_len = 0
+                        at_line_start = has_nl
+                        i = end_idx
+                        continue
+        if in_fenced_code:
+            mask[i] = True
+            at_line_start = ch == "\n"
+            i += 1
+            continue
+        if ch == "`":
+            k = i
+            while k < n and text[k] == "`":
+                mask[k] = True
+                k += 1
+            run_len = k - i
+            if inline_ticks == 0:
+                inline_ticks = run_len
+            elif run_len == inline_ticks:
+                inline_ticks = 0
+            at_line_start = False
+            i = k
+            continue
+        if inline_ticks > 0:
+            mask[i] = True
+            if ch == "\n":
+                # Single-line inline code safety reset on blank line (including across chunks).
+                if at_line_start or (i + 1 < n and text[i + 1] == "\n"):
+                    inline_ticks = 0
+                at_line_start = True
+            elif ch != "\r":
+                at_line_start = False
+            i += 1
+            continue
+        at_line_start = ch == "\n"
+        i += 1
+    return mask, in_fenced_code, fence_char, fence_len, inline_ticks, at_line_start
+
+
+def _trailing_fence_hold_pos(
+    text: str,
+    *,
+    in_fenced_code: bool,
+    at_line_start: bool,
+    inline_ticks: int,
+) -> int | None:
+    """Hold incomplete opening/closing fence lines or trailing backtick runs across chunks."""
+    if not text:
+        return None
+    if inline_ticks == 0:
+        last_nl = text.rfind("\n")
+        if last_nl == -1:
+            line_start = 0 if at_line_start else -1
+        else:
+            line_start = last_nl + 1
+        if line_start >= 0:
+            tail = text[line_start:]
+            if len(tail) <= 64:
+                if re.fullmatch(r" {1,3}", tail):
+                    return line_start
+                if re.fullmatch(r" {0,3}(?:`+|~+)[ \t\r]*", tail):
+                    return line_start
+                if not in_fenced_code and re.match(r" {0,3}~{3,}[^\n]*$", tail):
+                    return line_start
+            # Hold unclosed backtick opening fence line (or one ending in trailing
+            # backticks) up to 512 chars so long single-line inline spans like
+            # ```...70+ chars...``` split across chunks cannot lock fenced state.
+            if not in_fenced_code and len(tail) <= 512:
+                if re.match(r" {0,3}`{3,}[^\n`]*$", tail):
+                    return line_start
+                if tail.endswith("`") and re.match(r" {0,3}`{3,}[^\n]*$", tail):
+                    return line_start
+    # Hold trailing backtick run outside fenced code so multi-backtick inline spans
+    # (e.g. ``<div>``) cannot be misread when split across streaming chunks.
+    if not in_fenced_code and text.endswith("`"):
+        k = len(text) - 1
+        while k > 0 and text[k - 1] == "`":
+            k -= 1
+        return k
+    return None
+
 
 def _try_parse_pace_meta_payload(*candidates: str) -> dict[str, Any] | None:
     for raw in candidates:
@@ -2034,9 +2232,10 @@ def _is_pace_meta_prefix(tail: str) -> bool:
 
 
 class PaceMetaStreamFilter:
-    """160-char ring-buffer stream filter stripping ``<<pace-meta ...>>`` tags.
+    """160-char ring-buffer stream filter stripping ``<<pace-meta ...>>`` and leaked ``<div ...>`` tags.
 
     Supports both ``<<pace-meta {...}>>`` and ``<<pace-meta>>...<</pace-meta>>``
+    plus bare hallucinated ``<div style="...">...</div>`` wrappers outside code blocks
     even when tags are split across arbitrary streaming chunk boundaries, and
     parses any valid JSON payload safely without raising.
     """
@@ -2045,12 +2244,50 @@ class PaceMetaStreamFilter:
         self,
         hold_chars: int = PACE_META_RING_BUFFER_CHARS,
         max_paired_chars: int = PACE_META_MAX_PAIRED_CHARS,
+        initial_text: str = "",
     ) -> None:
         self.hold_chars = max(32, int(hold_chars))
         self.max_paired_chars = max(self.hold_chars, int(max_paired_chars))
         self._buffer = ""
         self._ring_buffer: deque[str] = deque(maxlen=self.hold_chars)
         self.parsed_meta: dict[str, Any] | None = None
+        self._in_fenced_code = False
+        self._fence_char = ""
+        self._fence_len = 0
+        self._inline_ticks = 0
+        self._at_line_start = True
+        if initial_text:
+            self._advance_code_state(initial_text)
+
+    def _code_mask(self, text: str) -> list[bool]:
+        mask, _, _, _, _, _ = _scan_code_state(
+            text,
+            in_fenced_code=self._in_fenced_code,
+            fence_char=self._fence_char,
+            fence_len=self._fence_len,
+            inline_ticks=self._inline_ticks,
+            at_line_start=self._at_line_start,
+        )
+        return mask
+
+    def _advance_code_state(self, emitted: str) -> None:
+        if not emitted:
+            return
+        (
+            _,
+            self._in_fenced_code,
+            self._fence_char,
+            self._fence_len,
+            self._inline_ticks,
+            self._at_line_start,
+        ) = _scan_code_state(
+            emitted,
+            in_fenced_code=self._in_fenced_code,
+            fence_char=self._fence_char,
+            fence_len=self._fence_len,
+            inline_ticks=self._inline_ticks,
+            at_line_start=self._at_line_start,
+        )
 
     def _consume_complete_tags(self, *, final: bool = False) -> None:
         while True:
@@ -2086,11 +2323,77 @@ class PaceMetaStreamFilter:
                         + self._buffer[standalone.end() :]
                     )
                     continue
+
+            # Bare hallucinated <div>...</div> sanitizer (strictly outside code blocks)
+            if "<" in self._buffer:
+                in_code = self._code_mask(self._buffer)
+                mutated = False
+
+                for div_pair in _LEAKED_DIV_PAIR_RE.finditer(self._buffer):
+                    if in_code[div_pair.start()] or in_code[div_pair.end() - 1]:
+                        continue
+                    inner = div_pair.group(1)
+                    replacement = "" if _LEAKED_DIV_JUNK_INNER_RE.match(inner) else inner
+                    self._buffer = (
+                        self._buffer[: div_pair.start()]
+                        + replacement
+                        + self._buffer[div_pair.end() :]
+                    )
+                    mutated = True
+                    break
+                if mutated:
+                    continue
+
+                for div_open in _LEAKED_DIV_OPEN_RE.finditer(self._buffer):
+                    if in_code[div_open.start()] or in_code[div_open.end() - 1]:
+                        continue
+                    after = self._buffer[div_open.end() :]
+                    if not final and _could_still_be_junk_div_body(after):
+                        continue
+                    self._buffer = (
+                        self._buffer[: div_open.start()] + self._buffer[div_open.end() :]
+                    )
+                    mutated = True
+                    break
+                if mutated:
+                    continue
+
+                for div_close in _LEAKED_DIV_CLOSE_RE.finditer(self._buffer):
+                    if in_code[div_close.start()] or in_code[div_close.end() - 1]:
+                        continue
+                    self._buffer = (
+                        self._buffer[: div_close.start()] + self._buffer[div_close.end() :]
+                    )
+                    mutated = True
+                    break
+                if mutated:
+                    continue
             break
+
+    def _could_end_with_leading_fence_spaces(self, chunk: str) -> bool:
+        if not chunk.endswith(" "):
+            return False
+        last_nl = chunk.rfind("\n")
+        if last_nl != -1:
+            tail = chunk[last_nl + 1 :]
+            return 1 <= len(tail) <= 3 and tail == " " * len(tail)
+        return self._at_line_start and 1 <= len(chunk) <= 3 and chunk == " " * len(chunk)
 
     def feed(self, chunk: str) -> str:
         if not chunk:
             return ""
+        if (
+            not self._buffer
+            and not self._in_fenced_code
+            and self._inline_ticks == 0
+            and "<" not in chunk
+            and "`" not in chunk
+            and "~" not in chunk
+            and not self._could_end_with_leading_fence_spaces(chunk)
+        ):
+            self._at_line_start = chunk.endswith("\n")
+            self._ring_buffer.extend(chunk[-self.hold_chars :])
+            return chunk
         self._buffer += chunk
         self._consume_complete_tags(final=False)
 
@@ -2111,9 +2414,37 @@ class PaceMetaStreamFilter:
                     break
                 idx = pos + 1
 
+        # Hold any partial or waiting bare <div> tag outside code spans.
+        if "<" in self._buffer:
+            in_code = self._code_mask(self._buffer)
+            for div_open in _LEAKED_DIV_OPEN_RE.finditer(self._buffer):
+                if not in_code[div_open.start()]:
+                    emit_upto = min(emit_upto, div_open.start())
+                    break
+            div_scan_from = max(0, len(self._buffer) - (_LEAKED_DIV_MAX_ATTR_CHARS + 8))
+            idx = div_scan_from
+            while idx < emit_upto:
+                pos = self._buffer.find("<", idx, emit_upto)
+                if pos == -1:
+                    break
+                if not in_code[pos] and _is_leaked_div_prefix(self._buffer[pos:emit_upto]):
+                    emit_upto = min(emit_upto, pos)
+                    break
+                idx = pos + 1
+
+        fence_hold = _trailing_fence_hold_pos(
+            self._buffer[:emit_upto],
+            in_fenced_code=self._in_fenced_code,
+            at_line_start=self._at_line_start,
+            inline_ticks=self._inline_ticks,
+        )
+        if fence_hold is not None:
+            emit_upto = min(emit_upto, fence_hold)
+
         if emit_upto <= 0:
             return ""
         out = self._buffer[:emit_upto]
+        self._advance_code_state(out)
         self._ring_buffer.extend(out)
         self._buffer = self._buffer[emit_upto:]
         return out
@@ -2129,10 +2460,30 @@ class PaceMetaStreamFilter:
             if parsed is not None:
                 self.parsed_meta = parsed
             self._buffer = self._buffer[: open_m.start()]
+        # Drop any truncated unclosed trailing <div ... or </div at EOF outside code blocks.
+        if "<" in self._buffer:
+            in_code = self._code_mask(self._buffer)
+            for pat in (_LEAKED_DIV_UNCLOSED_OPEN_RE, _LEAKED_DIV_UNCLOSED_CLOSE_RE):
+                unclosed_m = pat.search(self._buffer)
+                if unclosed_m is not None and not in_code[unclosed_m.start()]:
+                    self._buffer = self._buffer[: unclosed_m.start()]
+                    break
         out = self._buffer
+        self._advance_code_state(out)
         self._ring_buffer.extend(out)
         self._buffer = ""
         return out
+
+
+def strip_leaked_html_tags(text: str) -> str:
+    """Strip hallucinated bare ``<div ...>...</div>`` HTML tags outside code blocks.
+
+    Preserves ``<details>``, ``<summary>``, math ``<``/``<<``, and fenced/inline code.
+    """
+    if not text or "<" not in text:
+        return text or ""
+    cleaned, _ = strip_pace_meta_tags(text)
+    return cleaned
 
 
 def strip_pace_meta_tags(text: str) -> tuple[str, dict[str, Any] | None]:

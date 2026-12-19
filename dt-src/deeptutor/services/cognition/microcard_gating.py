@@ -92,6 +92,11 @@ _EXPLICIT_QUICK_CHECK_RE = re.compile(
 )
 
 
+_PERSONA_HEADING_RE = re.compile(
+    r"^###\s+persona:\s*([^\r\n]+?)\s*$", re.IGNORECASE | re.MULTILINE
+)
+
+
 def has_explicit_quick_check_request(text: str) -> bool:
     """Return True when the learner explicitly asks for a quick-check / quiz question."""
     cleaned = str(text or "").strip()
@@ -354,6 +359,53 @@ def resolve_microcards_gate(
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_lookup")
     if not explicit_quiz and is_smalltalk_or_plain_fact(effective_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_smalltalk_or_fact")
+
+    # v1.4.2 P1-1: Suppress 606-char microcard schema injection during active
+    # peer/teacher personas, emotional/affective support, tired farewells, and
+    # poetic/curiosity chats (unless the learner explicitly requested a quiz).
+    if not explicit_quiz:
+        active_persona = str(meta.get("active_persona") or "").strip().lower()
+        if not active_persona and context.persona_context:
+            m_persona = _PERSONA_HEADING_RE.search(context.persona_context)
+            if m_persona:
+                active_persona = m_persona.group(1).strip().lower()
+        if active_persona in ("peer", "teacher"):
+            return MicrocardGateDecision(
+                enabled=False,
+                tier=tier,
+                reason=f"disabled_persona_{active_persona}",
+            )
+
+        from deeptutor.services.cognition.pedagogy_policy import (
+            detect_affective_state,
+            is_tired_farewell,
+        )
+
+        if is_tired_farewell(user_text):
+            return MicrocardGateDecision(
+                enabled=False,
+                tier=tier,
+                reason="disabled_tired_farewell",
+            )
+        affective_state = str(meta.get("affective_state") or "").strip()
+        if not affective_state or affective_state == "none":
+            affective_state = detect_affective_state(effective_text)
+        if affective_state == "wonder_or_curiosity":
+            return MicrocardGateDecision(
+                enabled=False,
+                tier=tier,
+                reason="disabled_curiosity_chat",
+            )
+        if affective_state in (
+            "shame_or_self_doubt",
+            "exam_panic_or_burnout",
+            "vulnerable_reassurance",
+        ):
+            return MicrocardGateDecision(
+                enabled=False,
+                tier=tier,
+                reason="disabled_affective_support",
+            )
 
     suggested: MicrocardKind | None = None
     if explicit_quiz:

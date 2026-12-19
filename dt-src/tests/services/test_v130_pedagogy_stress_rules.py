@@ -83,7 +83,7 @@ def test_compile_interaction_policy_wires_all_three_stress_rules_into_zone_c_onl
     assert base_policy.pending_calc_table_active is False
     assert base_policy.anti_sycophancy_guard_active is False
 
-    # Turn 1-3 fake understanding -> emits 10s boundary counterexample + anti-sycophancy
+    # Turn 1-3 fake understanding -> emits warm conversational micro-check + sincere anti-sycophancy
     fake_policy = compile_interaction_policy(
         profile=profile,
         topic_mastery=TopicMasterySignal(level="novice"),
@@ -93,12 +93,13 @@ def test_compile_interaction_policy_wires_all_three_stress_rules_into_zone_c_onl
     assert fake_policy.fake_understanding_probe_active is True
     assert fake_policy.anti_sycophancy_guard_active is True
     assert "[DELTA: fake_understanding_probe]" in fake_policy.prompt_block.turn_delta
-    assert "10 秒边界反例" in fake_policy.prompt_block.turn_delta
+    assert "小场景" in fake_policy.prompt_block.turn_delta
+    assert "10 秒边界反例" not in fake_policy.prompt_block.turn_delta
     assert "[DELTA: anti_sycophancy]" in fake_policy.prompt_block.turn_delta
     # Zone A/B snapshot_base stays byte-for-byte cache invariant!
     assert fake_policy.prompt_block.snapshot_base == base_policy.prompt_block.snapshot_base
 
-    # Incomplete multi-step derivation -> emits 待计算 blank slot table rule
+    # Incomplete multi-step derivation -> forbids fabricating missing steps without forcing routine blank table
     pending_policy = compile_interaction_policy(
         profile=profile,
         topic_mastery=TopicMasterySignal(level="intermediate"),
@@ -108,7 +109,8 @@ def test_compile_interaction_policy_wires_all_three_stress_rules_into_zone_c_onl
     assert pending_policy.pending_calc_table_active is True
     assert pending_policy.anti_sycophancy_guard_active is True
     assert "[DELTA: pending_calc_table]" in pending_policy.prompt_block.turn_delta
-    assert "待计算" in pending_policy.prompt_block.turn_delta
+    assert "严禁替用户编造未算出的中间值" in pending_policy.prompt_block.turn_delta
+    assert "步骤｜状态｜结果" not in pending_policy.prompt_block.turn_delta
 
     # Research pro / page_lookup / paper stay strictly clean
     silent_policy = compile_interaction_policy(
