@@ -1,5 +1,6 @@
 import { createHash, randomUUID, verify } from 'node:crypto';
-import { applyDeltaUpdateWithFallback } from './delta-update-engine.mjs';
+import { applyDeltaUpdateWithFallback, downloadFileWithRange } from './delta-update-engine.mjs';
+export { downloadFileWithRange as downloadRuntimeUpdateWithRange };
 import { createReadStream } from 'node:fs';
 import { readFile, mkdir, rename, rm, open, lstat, mkdtemp, copyFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -325,6 +326,7 @@ export function stageDeltaRuntimeUpdate(options) {
       stageDir: options.stageDir,
       patchProvider: options.patchProvider,
       fullPackageProvider: options.fullPackageProvider,
+      downloadOptions: options.downloadOptions ?? null,
       publicKey: options.publicKey ?? null,
       maxOutputBytes: options.maxOutputBytes,
       maxPatchBytes: options.maxPatchBytes,

@@ -274,7 +274,9 @@ for (const name of ['deeptutor', 'deeptutor_cli', 'shared', 'assets', 'scripts',
 await copyLegalFiles(build, path.join(runtime, 'core'));
 await assertNoEvaluationFiles(path.join(runtime, 'core'));
 await cp(pythonDirectory, path.join(runtime, 'python'), { recursive: true, verbatimSymlinks: true });
-await cp(path.join(target.local, 'node'), path.join(runtime, 'node'), { recursive: true, verbatimSymlinks: true });
+// All desktop channels (Setup.exe, Portable.zip, Store.msix, and in-app hot-update core archives)
+// execute Node via Electron's embedded runtime (ELECTRON_RUN_AS_NODE=1); keep target.local/node
+// strictly as a build-time toolchain instead of bundling an ~83 MiB duplicate node binary.
 if (WINDOWS) {
   // NumPy Windows wheels built with delvewheel hard-link their hashed `msvcp140-*.dll`
   // in PE import tables; deleting it breaks `import numpy` unless a custom wheelhouse
@@ -326,14 +328,16 @@ await writeFile(path.join(runtime, 'core/deeptutor/_build_source.json'), JSON.st
   revision: buildCommit,
   dirty: false,
 }, null, 2));
-const freeze = execFileSync('uv', ['pip', 'freeze', '--python', python], { encoding: 'utf8' });
+const runtimePython = path.join(runtime, target.layout.python);
+const freeze = execFileSync('uv', ['pip', 'freeze', '--python', runtimePython], { encoding: 'utf8' });
 await writeFile(path.join(runtime, 'PYTHON_DEPENDENCIES.txt'), freeze);
 await writeFile(path.join(runtime, 'BUILD_INFO.json'), JSON.stringify({
   target: target.id, coreCommit: buildCommit,
-  python: target.python.version, node: target.node.version, platform: target.platform, arch: target.arch,
+  python: target.python.version, node: target.node.version, nodeRuntime: 'electron',
+  platform: target.platform, arch: target.arch,
   bundleProfile: bundleProfile.name, includedLocalAsr: bundleProfile.includeLocalAsr,
 }, null, 2));
-run(path.join(runtime, target.layout.python), [path.join(runtime, 'core/scripts/check_licenses.py'),
+run(runtimePython, [path.join(runtime, 'core/scripts/check_licenses.py'),
   '--runtime', runtime, '--target', target.id, ...(isRelease ? ['--release'] : []),
   '--report', path.join(target.local, 'license-report.json'),
   '--sbom-dir', path.join(target.local, 'sbom'), '--source-root', build]);

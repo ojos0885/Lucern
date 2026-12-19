@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { signWindowsArtifact } from '../../../scripts/sign-windows.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PAYLOAD_MAGIC = Buffer.from('LUCSFX01', 'ascii');
+const PAYLOAD_MAGIC_ZIP = Buffer.from('LUCSFX01', 'ascii');
+const PAYLOAD_MAGIC_LZMA2 = Buffer.from('LUCSFX02', 'ascii');
 
 /** Locate built-in .NET Framework 4.x x64 compiler (present on Windows 10/11 and windows-2025 CI runners). */
 export async function findDotNetFrameworkDir() {
@@ -151,6 +152,62 @@ class ZipPacker {
   });
 }
 
+function resolvePythonWithLzma(sourceDir) {
+  const candidates = [
+    path.join(sourceDir, 'resources', 'runtime', 'python', 'python.exe'),
+    process.env.PYTHON,
+    'python3',
+    'python',
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    try {
+      execFileSync(candidate, ['-c', 'import lzma'], { stdio: 'ignore', windowsHide: true });
+      return candidate;
+    } catch {
+      /* try next */
+    }
+  }
+  return null;
+}
+
+async function createLzma2Payload({
+  sourceDir,
+  extraRootFiles,
+  outPath,
+  tmpDir,
+  preset = 6,
+  dictSize = null,
+  blockSize = null,
+  workers = null,
+}) {
+  const pyExe = resolvePythonWithLzma(sourceDir);
+  if (!pyExe) {
+    throw new Error('Could not locate a Python 3 runtime with stdlib lzma to build LUCSFX02 solid LZMA2 payload');
+  }
+  const metaPath = path.join(tmpDir, 'lzma2-meta.json');
+  const cliArgs = [
+    path.join(__dirname, 'pack-lzma2-payload.py'),
+    '--source-dir', sourceDir,
+    '--out-file', outPath,
+    '--meta-out', metaPath,
+    '--preset', String(preset),
+  ];
+  if (Number.isInteger(dictSize) && dictSize > 0) {
+    cliArgs.push('--dict-size', String(dictSize));
+  }
+  if (Number.isInteger(blockSize) && blockSize > 0) {
+    cliArgs.push('--block-size', String(blockSize));
+  }
+  if (Number.isInteger(workers) && workers > 0) {
+    cliArgs.push('--workers', String(workers));
+  }
+  for (const [entryName, filePath] of extraRootFiles) {
+    cliArgs.push('--extra', entryName, filePath);
+  }
+  execFileSync(pyExe, cliArgs, { stdio: 'inherit', windowsHide: true });
+  return JSON.parse(await readFile(metaPath, 'utf8'));
+}
+
 async function computeSha256Buffer(filePath) {
   const hash = createHash('sha256');
   for await (const chunk of createReadStream(filePath)) {
@@ -159,20 +216,25 @@ async function computeSha256Buffer(filePath) {
   return hash.digest();
 }
 
-async function assembleSfx(stubPath, zipPath, outFile) {
+async function assembleSfx(stubPath, payloadPath, outFile, { format = 'zip', dictSize = 0, uncompressedSize = 0 } = {}) {
   const stubBuf = await readFile(stubPath);
   const payloadOffset = computePePayloadOffset(stubBuf);
   if (stubBuf.length > payloadOffset) {
     throw new Error(`PE stub length (${stubBuf.length}) exceeds aligned section end (${payloadOffset}); cannot place Authenticode-safe overlay.`);
   }
-  const zipStats = await stat(zipPath);
-  const zipSha = await computeSha256Buffer(zipPath);
+  const payloadStats = await stat(payloadPath);
+  const payloadSha = await computeSha256Buffer(payloadPath);
 
   const padBuf = Buffer.alloc(payloadOffset - stubBuf.length, 0);
   const header = Buffer.alloc(64, 0);
-  PAYLOAD_MAGIC.copy(header, 0);
-  header.writeBigUInt64LE(BigInt(zipStats.size), 8);
-  zipSha.copy(header, 16);
+  const magic = format === 'lzma2' ? PAYLOAD_MAGIC_LZMA2 : PAYLOAD_MAGIC_ZIP;
+  magic.copy(header, 0);
+  header.writeBigUInt64LE(BigInt(payloadStats.size), 8);
+  payloadSha.copy(header, 16);
+  if (format === 'lzma2') {
+    header.writeUInt32LE(dictSize >>> 0, 48);
+    header.writeBigUInt64LE(BigInt(uncompressedSize), 52);
+  }
 
   await mkdir(path.dirname(outFile), { recursive: true });
   await new Promise((resolve, reject) => {
@@ -182,7 +244,7 @@ async function assembleSfx(stubPath, zipPath, outFile) {
     out.write(stubBuf);
     if (padBuf.length > 0) out.write(padBuf);
     out.write(header);
-    const rs = createReadStream(zipPath);
+    const rs = createReadStream(payloadPath);
     rs.on('error', reject);
     rs.pipe(out);
   });
@@ -203,6 +265,11 @@ export async function buildPlanBInstaller({
   prebuiltUninstallerPath = null,
   exportUninstallerPath = null,
   keepArtifactsDir = null,
+  compression = (process.env.LUCERN_SETUP_COMPRESSION || 'lzma2').toLowerCase(),
+  lzma2Preset = Number(process.env.LUCERN_SETUP_LZMA2_PRESET || 6),
+  lzma2DictSize = null,
+  lzma2BlockSize = null,
+  lzma2Workers = null,
 }) {
   const fxDir = await findDotNetFrameworkDir();
   const wpfDir = path.join(fxDir, 'WPF');
@@ -301,21 +368,61 @@ export async function buildPlanBInstaller({
       setupAsm,
     ]);
 
-    // 3. Emit exact top-level payload manifest JSON & pack ZIP payload directly from sourceDir + signed uninstaller
+    // 3. Emit exact top-level payload manifest JSON & pack solid LZMA2 (default) or ZIP payload
     const payloadManifestPath = path.join(tmpDir, '.lucern-payload-manifest.json');
     const manifestEntries = [...topLevelNames, 'Uninstall Lucern.exe', '.lucern-payload-manifest.json'];
     await writeFile(payloadManifestPath, JSON.stringify({ version, entries: manifestEntries }, null, 2) + '\n', 'utf8');
 
-    const payloadZip = path.join(tmpDir, 'payload.zip');
-    await createZipPayload(fxDir, tmpDir, sourceDir, [
+    const extraRootFiles = [
       ['Uninstall Lucern.exe', uninstExe],
       ['.lucern-payload-manifest.json', payloadManifestPath],
-    ], payloadZip);
+    ];
+    let payloadFile;
+    let payloadFormat = 'zip';
+    let payloadMeta = null;
+
+    if (compression === 'lzma2') {
+      payloadFile = path.join(tmpDir, 'payload.lzma2');
+      payloadFormat = 'lzma2';
+      payloadMeta = await createLzma2Payload({
+        sourceDir,
+        extraRootFiles,
+        outPath: payloadFile,
+        tmpDir,
+        preset: Number.isInteger(lzma2Preset) ? lzma2Preset : 6,
+        dictSize: lzma2DictSize,
+        blockSize: lzma2BlockSize,
+        workers: lzma2Workers,
+      });
+      const rawMib = (payloadMeta.uncompressedSize / 1048576).toFixed(2);
+      const cmpMib = (payloadMeta.compressedSize / 1048576).toFixed(2);
+      const dictMib = (payloadMeta.dictSize / 1048576).toFixed(2);
+      console.log(
+        `[build-installer] Solid LZMA2 payload (LUCSFX02): ${rawMib} MiB -> ${cmpMib} MiB ` +
+        `(dict=${dictMib} MiB, preset=${payloadMeta.preset}, blocks=${payloadMeta.blocks ?? 1}, workers=${payloadMeta.workers ?? 1}, files=${payloadMeta.fileCount})`,
+      );
+    } else if (compression === 'zip') {
+      payloadFile = path.join(tmpDir, 'payload.zip');
+      await createZipPayload(fxDir, tmpDir, sourceDir, extraRootFiles, payloadFile);
+    } else {
+      throw new Error(`Unsupported Setup.exe compression mode: ${compression}`);
+    }
 
     // 4. Assemble single-process Authenticode-safe PE-aligned Setup.exe
-    await assembleSfx(stubExe, payloadZip, outFile);
+    await assembleSfx(stubExe, payloadFile, outFile, {
+      format: payloadFormat,
+      dictSize: payloadMeta?.dictSize ?? 0,
+      uncompressedSize: payloadMeta?.uncompressedSize ?? 0,
+    });
 
-    return { outFile, uninstallerPath: uninstExe, stubPath: stubExe, entries: manifestEntries };
+    return {
+      outFile,
+      uninstallerPath: uninstExe,
+      stubPath: stubExe,
+      entries: manifestEntries,
+      compression: payloadFormat,
+      payloadMeta,
+    };
   } finally {
     if (!keepArtifactsDir) {
       await rm(tmpDir, { recursive: true, force: true });

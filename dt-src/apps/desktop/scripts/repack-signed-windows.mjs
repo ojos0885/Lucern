@@ -164,6 +164,8 @@ export async function promoteSignedWindowsInstaller({
           || lower.endsWith('-portable.zip')
           || lower.endsWith('.tar.gz')
           || lower.endsWith('.manifest.json')
+          || lower.endsWith('.delta')
+          || lower.endsWith('.delta.json')
         );
       })
       .map(e => e.name)

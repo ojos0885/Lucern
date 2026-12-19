@@ -28,6 +28,11 @@ import {
   createDeterministicTar,
   msixAppPayloadBucket,
 } from '../scripts/lib/deterministic-tar.mjs';
+import {
+  ELECTRON_NODE_MIN_SHELL_VERSION,
+  sealRuntimeManifest,
+  verifyReleaseManifest,
+} from '../scripts/lib/runtime-compatibility.mjs';
 import { runtimeLayout, systemTar } from '../src/platform.mjs';
 import { ProcessGroup, availablePort, probe, waitReady } from '../src/processes.mjs';
 import { SourceRuntime, stageBundledWeb } from '../src/runtime.mjs';
@@ -694,4 +699,63 @@ test('layered deterministic MSIX tar bundle unpacks, omits node/, enforces tampe
   tamperedManifest.signature = sign(null, Buffer.from(canonicalManifest(tamperedManifest)), privateKey).toString('base64');
   await writeFile(path.join(seedB, 'runtime.json'), JSON.stringify(tamperedManifest));
   await assert.rejects(installBundle(path.join(seedB, 'runtime.json'), userRoot, publicKey), /checksum/i);
+});
+
+test('all-channel single-archive nodeRuntime=electron omits node/ and enforces >= 1.4.1 minShellVersion', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-electron-node-all-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const runtimeSrc = path.join(root, 'runtime');
+  const seedDir = path.join(root, 'seed');
+  const userRoot = path.join(root, 'user');
+  const layout = runtimeLayout(process.platform);
+
+  for (const rel of [layout.python, 'core/deeptutor_cli/main.py', 'web/server.js']) {
+    const full = path.join(runtimeSrc, rel);
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, `payload:${rel}`, 'utf8');
+  }
+  await mkdir(seedDir, { recursive: true });
+  const archive = 'open-deeptutor-core-1.4.2-abc123456-x64.tar.gz';
+  execFileSync(systemTar(), ['-czf', path.join(seedDir, archive), '-C', runtimeSrc, '.']);
+
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const critList = criticalPaths(process.platform, { nodeRuntime: 'electron' });
+  const criticalFiles = Object.fromEntries(
+    await Promise.all(critList.map(async rel => [rel, await sha256(path.join(runtimeSrc, rel))])),
+  );
+  const manifest = sealRuntimeManifest({
+    formatVersion: 1,
+    protocolVersion: 1,
+    platform: process.platform,
+    arch: process.arch,
+    nodeRuntime: 'electron',
+    criticalFiles,
+    runtimeId: '1.4.2-abc123456-x64',
+    coreVersion: '1.4.2',
+    commit: 'abc1234567890',
+    archive,
+    sha256: await sha256(path.join(seedDir, archive)),
+  }, privateKey);
+
+  assert.equal(manifest.minShellVersion, ELECTRON_NODE_MIN_SHELL_VERSION);
+  const verified = verifyReleaseManifest(
+    manifest,
+    publicKey,
+    { platform: process.platform, arch: process.arch },
+    '1.4.2',
+  );
+  assert.equal(verified.nodeRuntime, 'electron');
+
+  const manifestFile = path.join(seedDir, 'runtime.json');
+  await writeFile(manifestFile, JSON.stringify(manifest, null, 2));
+  const installed = await installBundle(manifestFile, userRoot, publicKey);
+  assert.equal(existsSync(path.join(installed.destination, layout.node)), false);
+  assert.equal(existsSync(path.join(installed.destination, layout.python)), true);
+
+  const cfg = bundleConfig(installed.destination, path.join(root, 'home'), manifest.runtimeId, {
+    nodeRuntime: installed.manifest.nodeRuntime,
+    electronExecPath: process.execPath,
+  });
+  assert.equal(cfg.nodeRunAsNode, true);
+  assert.equal(cfg.nodePath, process.execPath);
 });

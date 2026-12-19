@@ -353,6 +353,85 @@ jobs:
         if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
         run: node scripts/repack-signed-windows.mjs --promote-setup --signed-dir out/signed --out-dir out --meta out/signpath-inner/repack-meta.json
 
+      - name: Generate binary .delta update patch from previous official release
+        if: runner.os == 'Windows' && env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPEN_DEEPTUTOR_SIGNING_KEY: ${{ secrets.DESKTOP_RUNTIME_SIGNING_KEY }}
+          TARGET_ID: ${{ matrix.target }}
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          target_archives=(out/open-deeptutor-core-*-x64.tar.gz)
+          if [ ${#target_archives[@]} -ne 1 ]; then
+            echo "::warning::Skipping .delta patch generation: expected 1 runtime archive in out/, found ${#target_archives[@]}."
+            exit 0
+          fi
+          target_archive="${target_archives[0]}"
+          delta_work="$RUNNER_TEMP/delta-base"
+          rm -rf "$delta_work"
+          mkdir -p "$delta_work"
+
+          releases_json="$delta_work/releases.json"
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases?per_page=25" > "$releases_json" 2>/dev/null; then
+            echo "::warning::Could not query previous GitHub releases; skipping .delta patch generation (full runtime still ships)."
+            rm -rf "$delta_work"
+            exit 0
+          fi
+
+          selected_json="$(node scripts/build-delta-patch.mjs --select-previous-from "$releases_json" --current-tag "$RELEASE_TAG" --target-id "$TARGET_ID" 2>/dev/null || true)"
+          if [ -z "$selected_json" ]; then
+            echo "::notice::No previous official release with open-deeptutor-core-* ($TARGET_ID) found before $RELEASE_TAG; skipping .delta patch generation."
+            rm -rf "$delta_work"
+            exit 0
+          fi
+
+          prev_tag="$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.tag || '');" "$selected_json" | tr -d '\r')"
+          prev_asset="$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.assetName || '');" "$selected_json" | tr -d '\r')"
+          if [ -z "$prev_tag" ] || [ -z "$prev_asset" ]; then
+            echo "::warning::Failed to parse previous release selection; skipping .delta patch generation."
+            rm -rf "$delta_work"
+            exit 0
+          fi
+          echo "Discovered previous official runtime baseline: $prev_tag ($prev_asset)"
+
+          if ! gh release download "$prev_tag" --repo "$GITHUB_REPOSITORY" --pattern "$prev_asset" --dir "$delta_work" --clobber; then
+            echo "::warning::Failed to download previous runtime archive $prev_asset from $prev_tag; skipping .delta patch generation."
+            rm -rf "$delta_work"
+            exit 0
+          fi
+
+          base_archive="$delta_work/$prev_asset"
+          if [ ! -s "$base_archive" ]; then
+            echo "::warning::Downloaded previous runtime archive is missing or empty; skipping .delta patch generation."
+            rm -rf "$delta_work"
+            exit 0
+          fi
+
+          if [ "${HAS_R2_RELEASES:-false}" = "true" ]; then
+            patch_base_url="https://releases.lucern.cc/releases/$RELEASE_TAG"
+          else
+            patch_base_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
+          fi
+
+          if ! node scripts/build-delta-patch.mjs \
+            --base-archive "$base_archive" \
+            --base-version "${prev_tag#v}" \
+            --target-archive "$target_archive" \
+            --target-version "${RELEASE_TAG#v}" \
+            --target-id "$TARGET_ID" \
+            --out-dir out \
+            --patch-base-url "$patch_base_url" \
+            --allow-missing-base \
+            --refresh-sha256sums; then
+            echo "::warning::Delta patch generation failed; cleaning partial delta artifacts so full release continues safely."
+            rm -f out/*.delta out/*.delta.json
+            if [ -f out/SHA256SUMS.txt ]; then
+              node -e "import('./scripts/build-delta-patch.mjs').then(m => m.refreshSha256SumsInOutDir('out'))" || true
+            fi
+          fi
+          rm -rf "$delta_work"
+
       - name: Attest the shipped desktop SBOM (attempt 1)
         id: attest_sbom_1
         if: env.PUBLISH == 'true'
@@ -473,7 +552,7 @@ jobs:
             done
           fi
           extra=()
-          for rt in out/*.tar.gz out/*.manifest.json; do
+          for rt in out/*.tar.gz out/*.manifest.json out/*.delta out/*.delta.json; do
             extra+=("$rt")
           done
           [ -f out/SHA256SUMS.txt ] && extra+=(out/SHA256SUMS.txt)
@@ -491,7 +570,7 @@ jobs:
         run: |
           set -euo pipefail
           meta_file="$RUNNER_TEMP/release-meta.json"
-          gh release view "$RELEASE_TAG" --json name,body,publishedAt > "$meta_file" || echo '{}' > "$meta_file"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json name,body,publishedAt > "$meta_file" || echo '{}' > "$meta_file"
           uv run --no-project --with boto3 --with httpx python ../../scripts/sync_release_to_r2.py \
             --tag "$RELEASE_TAG" \
             --out-dir out \

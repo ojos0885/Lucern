@@ -136,6 +136,596 @@ namespace Lucern.Setup
         public override void Write(byte[] buffer, int offset, int count) { throw new NotSupportedException(); }
     }
 
+    // Pure-C# 5.0 streaming raw LZMA2 decoder (zero external runtime dependencies).
+    // Decodes raw LZMA2 streams produced by Python stdlib lzma (FORMAT_RAW + FILTER_LZMA2).
+    internal sealed class Lzma2DecoderStream : Stream
+    {
+        private const uint TopValue = 1u << 24;
+        private const int BitModelTotal = 2048;
+        private const int NumMoveBits = 5;
+        private const int NumStates = 12;
+        private const int NumPosStatesMax = 16;
+
+        private readonly Stream _inner;
+        private readonly byte[] _window;
+        private readonly int _windowSize;
+        private int _windowPos;
+        private bool _windowFull;
+        private ulong _totalPos;
+
+        private bool _dicResetNeeded = true;
+        private bool _stateResetNeeded = true;
+        private bool _propsSet;
+        private bool _eof;
+
+        private int _lc;
+        private int _lp;
+        private int _pb;
+        private ulong _lpMask;
+        private ulong _pbMask;
+
+        private int _state;
+        private uint _rep0;
+        private uint _rep1;
+        private uint _rep2;
+        private uint _rep3;
+
+        private readonly ushort[] _isMatch = new ushort[NumStates << 4];
+        private readonly ushort[] _isRep = new ushort[NumStates];
+        private readonly ushort[] _isRepG0 = new ushort[NumStates];
+        private readonly ushort[] _isRepG1 = new ushort[NumStates];
+        private readonly ushort[] _isRepG2 = new ushort[NumStates];
+        private readonly ushort[] _isRep0Long = new ushort[NumStates << 4];
+        private readonly ushort[] _posSlotProbs = new ushort[4 << 6];
+        private readonly ushort[] _posDecoders = new ushort[114];
+        private readonly ushort[] _posAlignProbs = new ushort[16];
+
+        private ushort _lenChoice;
+        private ushort _lenChoice2;
+        private readonly ushort[] _lenLow = new ushort[NumPosStatesMax << 3];
+        private readonly ushort[] _lenMid = new ushort[NumPosStatesMax << 3];
+        private readonly ushort[] _lenHigh = new ushort[256];
+
+        private ushort _repLenChoice;
+        private ushort _repLenChoice2;
+        private readonly ushort[] _repLenLow = new ushort[NumPosStatesMax << 3];
+        private readonly ushort[] _repLenMid = new ushort[NumPosStatesMax << 3];
+        private readonly ushort[] _repLenHigh = new ushort[256];
+
+        private ushort[] _litProbs = new ushort[0];
+
+        private readonly byte[] _compBuf = new byte[65536];
+        private int _rcPos;
+        private int _rcLimit;
+        private uint _rcRange;
+        private uint _rcCode;
+
+        private byte[] _outChunkBuf = new byte[65536];
+        private int _outChunkPos;
+        private int _outChunkLen;
+
+        public Lzma2DecoderStream(Stream inner, int dictSize)
+        {
+            if (inner == null) throw new ArgumentNullException("inner");
+            if (dictSize < 4096 || dictSize > 128 * 1024 * 1024)
+                throw new InvalidDataException("Invalid LZMA2 dictionary size: " + dictSize);
+            _inner = inner;
+            _windowSize = dictSize;
+            _window = new byte[dictSize];
+        }
+
+        public override bool CanRead { get { return true; } }
+        public override bool CanSeek { get { return false; } }
+        public override bool CanWrite { get { return false; } }
+        public override long Length { get { throw new NotSupportedException(); } }
+        public override long Position
+        {
+            get { throw new NotSupportedException(); }
+            set { throw new NotSupportedException(); }
+        }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) { throw new NotSupportedException(); }
+        public override void SetLength(long value) { throw new NotSupportedException(); }
+        public override void Write(byte[] buffer, int offset, int count) { throw new NotSupportedException(); }
+
+        private static void FillProbs(ushort[] arr)
+        {
+            for (int i = 0; i < arr.Length; i++) arr[i] = 1024;
+        }
+
+        private void ResetState()
+        {
+            _state = 0;
+            _rep0 = 0;
+            _rep1 = 0;
+            _rep2 = 0;
+            _rep3 = 0;
+            FillProbs(_isMatch);
+            FillProbs(_isRep);
+            FillProbs(_isRepG0);
+            FillProbs(_isRepG1);
+            FillProbs(_isRepG2);
+            FillProbs(_isRep0Long);
+            FillProbs(_posSlotProbs);
+            FillProbs(_posDecoders);
+            FillProbs(_posAlignProbs);
+            _lenChoice = 1024;
+            _lenChoice2 = 1024;
+            FillProbs(_lenLow);
+            FillProbs(_lenMid);
+            FillProbs(_lenHigh);
+            _repLenChoice = 1024;
+            _repLenChoice2 = 1024;
+            FillProbs(_repLenLow);
+            FillProbs(_repLenMid);
+            FillProbs(_repLenHigh);
+            FillProbs(_litProbs);
+            _stateResetNeeded = false;
+        }
+
+        private void ReadExact(byte[] dst, int offset, int count)
+        {
+            int done = 0;
+            while (done < count)
+            {
+                int n = _inner.Read(dst, offset + done, count - done);
+                if (n <= 0) throw new EndOfStreamException("Unexpected EOF in LZMA2 stream");
+                done += n;
+            }
+        }
+
+        private byte GetWindowByte(uint dist)
+        {
+            int idx = _windowPos - (int)dist - 1;
+            if (idx < 0) idx += _windowSize;
+            return _window[idx];
+        }
+
+        private uint DecodeBit(ushort[] probs, int index)
+        {
+            uint prob = probs[index];
+            uint bound = (_rcRange >> 11) * prob;
+            if (_rcCode < bound)
+            {
+                _rcRange = bound;
+                probs[index] = (ushort)(prob + ((uint)(BitModelTotal - prob) >> NumMoveBits));
+                if (_rcRange < TopValue)
+                {
+                    if (_rcPos >= _rcLimit) throw new InvalidDataException("Truncated LZMA range stream");
+                    _rcRange <<= 8;
+                    _rcCode = (_rcCode << 8) | _compBuf[_rcPos++];
+                }
+                return 0u;
+            }
+            else
+            {
+                _rcRange -= bound;
+                _rcCode -= bound;
+                probs[index] = (ushort)(prob - (prob >> NumMoveBits));
+                if (_rcRange < TopValue)
+                {
+                    if (_rcPos >= _rcLimit) throw new InvalidDataException("Truncated LZMA range stream");
+                    _rcRange <<= 8;
+                    _rcCode = (_rcCode << 8) | _compBuf[_rcPos++];
+                }
+                return 1u;
+            }
+        }
+
+        private uint DecodeSingleBit(ref ushort probRef)
+        {
+            uint prob = probRef;
+            uint bound = (_rcRange >> 11) * prob;
+            if (_rcCode < bound)
+            {
+                _rcRange = bound;
+                probRef = (ushort)(prob + ((uint)(BitModelTotal - prob) >> NumMoveBits));
+                if (_rcRange < TopValue)
+                {
+                    if (_rcPos >= _rcLimit) throw new InvalidDataException("Truncated LZMA range stream");
+                    _rcRange <<= 8;
+                    _rcCode = (_rcCode << 8) | _compBuf[_rcPos++];
+                }
+                return 0u;
+            }
+            else
+            {
+                _rcRange -= bound;
+                _rcCode -= bound;
+                probRef = (ushort)(prob - (prob >> NumMoveBits));
+                if (_rcRange < TopValue)
+                {
+                    if (_rcPos >= _rcLimit) throw new InvalidDataException("Truncated LZMA range stream");
+                    _rcRange <<= 8;
+                    _rcCode = (_rcCode << 8) | _compBuf[_rcPos++];
+                }
+                return 1u;
+            }
+        }
+
+        private uint DecodeDirectBits(int numBits)
+        {
+            uint res = 0u;
+            for (int i = numBits; i > 0; i--)
+            {
+                _rcRange >>= 1;
+                uint t = (_rcCode - _rcRange) >> 31;
+                _rcCode -= _rcRange & (t - 1u);
+                res = (res << 1) | (1u - t);
+                if (_rcRange < TopValue)
+                {
+                    if (_rcPos >= _rcLimit) throw new InvalidDataException("Truncated LZMA range stream");
+                    _rcRange <<= 8;
+                    _rcCode = (_rcCode << 8) | _compBuf[_rcPos++];
+                }
+            }
+            return res;
+        }
+
+        private int BitTreeDecode(ushort[] probs, int baseIdx, int numBits)
+        {
+            int m = 1;
+            for (int i = 0; i < numBits; i++)
+                m = (m << 1) | (int)DecodeBit(probs, baseIdx + m);
+            return m - (1 << numBits);
+        }
+
+        private uint ReverseBitTreeDecode(ushort[] probs, int baseIdx, int numBits)
+        {
+            int m = 1;
+            uint symbol = 0u;
+            for (int i = 0; i < numBits; i++)
+            {
+                uint bit = DecodeBit(probs, baseIdx + m);
+                m = (m << 1) | (int)bit;
+                symbol |= bit << i;
+            }
+            return symbol;
+        }
+
+        private int DecodeLen(ref ushort choice, ref ushort choice2, ushort[] low, ushort[] mid, ushort[] high, int posState)
+        {
+            if (DecodeSingleBit(ref choice) == 0u)
+                return BitTreeDecode(low, posState << 3, 3);
+            if (DecodeSingleBit(ref choice2) == 0u)
+                return 8 + BitTreeDecode(mid, posState << 3, 3);
+            return 16 + BitTreeDecode(high, 0, 8);
+        }
+
+        private void EnsureOutChunkCapacity(int needed)
+        {
+            if (_outChunkBuf.Length < needed)
+                _outChunkBuf = new byte[needed];
+        }
+
+        private void DecodeNextChunk()
+        {
+            _outChunkPos = 0;
+            _outChunkLen = 0;
+            if (_eof) return;
+
+            int control = _inner.ReadByte();
+            if (control < 0) throw new EndOfStreamException("Unexpected EOF reading LZMA2 control byte");
+            if (control == 0x00)
+            {
+                _eof = true;
+                return;
+            }
+
+            if (control == 0x01 || control == 0x02)
+            {
+                if (control == 0x01)
+                {
+                    _windowPos = 0;
+                    _windowFull = false;
+                    _totalPos = 0;
+                    _dicResetNeeded = false;
+                    _stateResetNeeded = true;
+                }
+                else if (_dicResetNeeded)
+                {
+                    throw new InvalidDataException("LZMA2 uncompressed chunk before dictionary reset");
+                }
+                byte[] szBuf = new byte[2];
+                ReadExact(szBuf, 0, 2);
+                int rawLen = ((szBuf[0] << 8) | szBuf[1]) + 1;
+                EnsureOutChunkCapacity(rawLen);
+                ReadExact(_outChunkBuf, 0, rawLen);
+                int first = Math.Min(rawLen, _windowSize - _windowPos);
+                Buffer.BlockCopy(_outChunkBuf, 0, _window, _windowPos, first);
+                _windowPos += first;
+                if (_windowPos == _windowSize)
+                {
+                    _windowPos = 0;
+                    _windowFull = true;
+                }
+                int remRaw = rawLen - first;
+                int srcOff = first;
+                while (remRaw > 0)
+                {
+                    int take = remRaw < _windowSize ? remRaw : _windowSize;
+                    Buffer.BlockCopy(_outChunkBuf, srcOff, _window, 0, take);
+                    srcOff += take;
+                    remRaw -= take;
+                    if (take == _windowSize)
+                    {
+                        _windowPos = 0;
+                        _windowFull = true;
+                    }
+                    else
+                    {
+                        _windowPos = take;
+                    }
+                }
+                _totalPos += (ulong)rawLen;
+                _outChunkLen = rawLen;
+                return;
+            }
+
+            if (control < 0x80)
+                throw new InvalidDataException("Invalid LZMA2 control byte: 0x" + control.ToString("X2"));
+
+            int resetMode = (control >> 5) & 3;
+            byte[] hdr = new byte[4];
+            ReadExact(hdr, 0, 4);
+            int uncompSize = (((control & 0x1F) << 16) | (hdr[0] << 8) | hdr[1]) + 1;
+            int compSize = ((hdr[2] << 8) | hdr[3]) + 1;
+
+            if (resetMode == 3)
+            {
+                _windowPos = 0;
+                _windowFull = false;
+                _totalPos = 0;
+                _dicResetNeeded = false;
+            }
+            else if (_dicResetNeeded)
+            {
+                throw new InvalidDataException("LZMA2 LZMA chunk before dictionary reset");
+            }
+
+            if (resetMode >= 2)
+            {
+                int prop = _inner.ReadByte();
+                if (prop < 0 || prop >= 225)
+                    throw new InvalidDataException("Invalid LZMA2 properties byte");
+                int lc = prop % 9;
+                int rem = prop / 9;
+                int lp = rem % 5;
+                int pb = rem / 5;
+                if (lc + lp > 4)
+                    throw new InvalidDataException("Invalid LZMA2 lc+lp properties");
+                _lc = lc;
+                _lp = lp;
+                _pb = pb;
+                _lpMask = (1UL << lp) - 1UL;
+                _pbMask = (1UL << pb) - 1UL;
+                int litSize = 0x300 << (lc + lp);
+                if (_litProbs.Length != litSize)
+                    _litProbs = new ushort[litSize];
+                _propsSet = true;
+            }
+            else if (!_propsSet)
+            {
+                throw new InvalidDataException("LZMA2 properties not initialized");
+            }
+
+            if (resetMode >= 1)
+                ResetState();
+            else if (_stateResetNeeded)
+                throw new InvalidDataException("LZMA2 state not initialized");
+
+            if (compSize < 5)
+                throw new InvalidDataException("LZMA2 compressed chunk too short");
+            ReadExact(_compBuf, 0, compSize);
+            if (_compBuf[0] != 0)
+                throw new InvalidDataException("Invalid LZMA range coder leading byte");
+
+            _rcRange = 0xFFFFFFFFu;
+            _rcCode = ((uint)_compBuf[1] << 24) | ((uint)_compBuf[2] << 16) | ((uint)_compBuf[3] << 8) | _compBuf[4];
+            _rcPos = 5;
+            _rcLimit = compSize;
+
+            EnsureOutChunkCapacity(uncompSize);
+            int outIdx = 0;
+
+            while (outIdx < uncompSize)
+            {
+                int posState = (int)(_totalPos & _pbMask);
+                if (DecodeBit(_isMatch, (_state << 4) + posState) == 0u)
+                {
+                    byte prevByte = (_windowPos == 0 && !_windowFull) ? (byte)0 : GetWindowByte(0u);
+                    int litSubIdx = ((int)(_totalPos & _lpMask) << _lc) + (prevByte >> (8 - _lc));
+                    int litBase = litSubIdx * 0x300;
+                    uint symbol = 1u;
+                    if (_state >= 7)
+                    {
+                        if (_rep0 >= (uint)_windowSize || (!_windowFull && _rep0 >= (uint)_windowPos))
+                            throw new InvalidDataException("Invalid LZMA literal match distance");
+                        byte matchByte = GetWindowByte(_rep0);
+                        do
+                        {
+                            uint matchBit = (uint)((matchByte >> 7) & 1);
+                            matchByte <<= 1;
+                            uint bit = DecodeBit(_litProbs, litBase + (int)(((1u + matchBit) << 8) + symbol));
+                            symbol = (symbol << 1) | bit;
+                            if (matchBit != bit)
+                            {
+                                while (symbol < 0x100u)
+                                    symbol = (symbol << 1) | DecodeBit(_litProbs, litBase + (int)symbol);
+                                break;
+                            }
+                        } while (symbol < 0x100u);
+                    }
+                    else
+                    {
+                        while (symbol < 0x100u)
+                            symbol = (symbol << 1) | DecodeBit(_litProbs, litBase + (int)symbol);
+                    }
+                    byte lit = (byte)symbol;
+                    _window[_windowPos] = lit;
+                    _windowPos++;
+                    if (_windowPos == _windowSize)
+                    {
+                        _windowPos = 0;
+                        _windowFull = true;
+                    }
+                    _outChunkBuf[outIdx++] = lit;
+                    _totalPos++;
+                    if (_state < 4) _state = 0;
+                    else if (_state < 10) _state -= 3;
+                    else _state -= 6;
+                }
+                else
+                {
+                    int matchLen;
+                    if (DecodeBit(_isRep, _state) != 0u)
+                    {
+                        if (DecodeBit(_isRepG0, _state) == 0u)
+                        {
+                            if (DecodeBit(_isRep0Long, (_state << 4) + posState) == 0u)
+                            {
+                                _state = _state < 7 ? 9 : 11;
+                                if (_rep0 >= (uint)_windowSize || (!_windowFull && _rep0 >= (uint)_windowPos))
+                                    throw new InvalidDataException("Invalid LZMA short-rep distance");
+                                byte b = GetWindowByte(_rep0);
+                                _window[_windowPos] = b;
+                                _windowPos++;
+                                if (_windowPos == _windowSize)
+                                {
+                                    _windowPos = 0;
+                                    _windowFull = true;
+                                }
+                                _outChunkBuf[outIdx++] = b;
+                                _totalPos++;
+                                continue;
+                            }
+                        }
+                        else
+                        {
+                            uint dist;
+                            if (DecodeBit(_isRepG1, _state) == 0u)
+                            {
+                                dist = _rep1;
+                            }
+                            else
+                            {
+                                if (DecodeBit(_isRepG2, _state) == 0u)
+                                {
+                                    dist = _rep2;
+                                }
+                                else
+                                {
+                                    dist = _rep3;
+                                    _rep3 = _rep2;
+                                }
+                                _rep2 = _rep1;
+                            }
+                            _rep1 = _rep0;
+                            _rep0 = dist;
+                        }
+                        matchLen = DecodeLen(ref _repLenChoice, ref _repLenChoice2, _repLenLow, _repLenMid, _repLenHigh, posState) + 2;
+                        _state = _state < 7 ? 8 : 11;
+                    }
+                    else
+                    {
+                        _rep3 = _rep2;
+                        _rep2 = _rep1;
+                        _rep1 = _rep0;
+                        int len = DecodeLen(ref _lenChoice, ref _lenChoice2, _lenLow, _lenMid, _lenHigh, posState);
+                        matchLen = len + 2;
+                        _state = _state < 7 ? 7 : 10;
+                        int lenToPosState = len < 4 ? len : 3;
+                        uint posSlot = (uint)BitTreeDecode(_posSlotProbs, lenToPosState << 6, 6);
+                        if (posSlot < 4u)
+                        {
+                            _rep0 = posSlot;
+                        }
+                        else
+                        {
+                            int numDirectBits = (int)(posSlot >> 1) - 1;
+                            uint dist = (2u | (posSlot & 1u)) << numDirectBits;
+                            if (posSlot < 14u)
+                            {
+                                dist += ReverseBitTreeDecode(_posDecoders, (int)(dist - posSlot) - 1, numDirectBits);
+                            }
+                            else
+                            {
+                                dist += DecodeDirectBits(numDirectBits - 4) << 4;
+                                dist += ReverseBitTreeDecode(_posAlignProbs, 0, 4);
+                            }
+                            _rep0 = dist;
+                        }
+                    }
+
+                    if (_rep0 >= (uint)_windowSize || (!_windowFull && _rep0 >= (uint)_windowPos))
+                        throw new InvalidDataException("Invalid LZMA match distance");
+                    if (outIdx + matchLen > uncompSize)
+                        throw new InvalidDataException("LZMA match exceeds chunk boundary");
+
+                    int src = _windowPos - (int)_rep0 - 1;
+                    if (src < 0) src += _windowSize;
+                    bool disjoint = src < _windowPos ? (src + matchLen <= _windowPos) : (_windowPos + matchLen <= src);
+                    if (disjoint && src + matchLen <= _windowSize && _windowPos + matchLen <= _windowSize)
+                    {
+                        Buffer.BlockCopy(_window, src, _window, _windowPos, matchLen);
+                        Buffer.BlockCopy(_window, _windowPos, _outChunkBuf, outIdx, matchLen);
+                        _windowPos += matchLen;
+                        if (_windowPos == _windowSize)
+                        {
+                            _windowPos = 0;
+                            _windowFull = true;
+                        }
+                        outIdx += matchLen;
+                    }
+                    else
+                    {
+                        for (int k = 0; k < matchLen; k++)
+                        {
+                            byte b = _window[src];
+                            src++;
+                            if (src == _windowSize) src = 0;
+                            _window[_windowPos] = b;
+                            _windowPos++;
+                            if (_windowPos == _windowSize)
+                            {
+                                _windowPos = 0;
+                                _windowFull = true;
+                            }
+                            _outChunkBuf[outIdx++] = b;
+                        }
+                    }
+                    _totalPos += (ulong)matchLen;
+                }
+            }
+
+            if (_rcCode != 0u || _rcPos != _rcLimit)
+                throw new InvalidDataException("LZMA2 chunk range decoder did not terminate cleanly");
+
+            _outChunkLen = uncompSize;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (count <= 0) return 0;
+            int totalRead = 0;
+            while (totalRead < count)
+            {
+                if (_outChunkPos >= _outChunkLen)
+                {
+                    DecodeNextChunk();
+                    if (_outChunkLen == 0) break;
+                }
+                int avail = _outChunkLen - _outChunkPos;
+                int take = count - totalRead;
+                if (take > avail) take = avail;
+                Buffer.BlockCopy(_outChunkBuf, _outChunkPos, buffer, offset + totalRead, take);
+                _outChunkPos += take;
+                totalRead += take;
+            }
+            return totalRead;
+        }
+    }
+
     internal sealed class InstallOptions
     {
         public bool Silent;
@@ -164,6 +754,9 @@ namespace Lucern.Setup
         public const string RegApplicationsExe = @"Software\Classes\Applications\Lucern.exe";
         public const string MutexName = @"Local\Lucern-Install";
         public const string PayloadMagic = "LUCSFX01";
+        public const string PayloadMagicLzma2 = "LUCSFX02";
+        public const string SolidArchiveMagic = "LUCSAR01";
+        public const string SolidArchiveTrailer = "LEND";
 
         public static string LongPath(string p)
         {
@@ -618,6 +1211,126 @@ namespace Lucern.Setup
             return Path.GetFullPath(raw.Length == 0 ? "." : raw).TrimEnd('\\');
         }
 
+        private static void ReadStreamExact(Stream s, byte[] buf, int offset, int count)
+        {
+            int done = 0;
+            while (done < count)
+            {
+                int n = s.Read(buf, offset + done, count - done);
+                if (n <= 0) throw new EndOfStreamException("Truncated solid installer payload");
+                done += n;
+            }
+        }
+
+        private static void ExtractSolidArchive(
+            Stream archiveStream,
+            string stageDir,
+            string stageRootFull,
+            long expectedUncompressedBytes,
+            Action<int, string> report)
+        {
+            byte[] magicBuf = new byte[12];
+            ReadStreamExact(archiveStream, magicBuf, 0, 12);
+            if (Encoding.ASCII.GetString(magicBuf, 0, 8) != SolidArchiveMagic)
+                throw new InvalidDataException("Invalid LUCSAR01 solid archive header");
+            uint entryCount = BitConverter.ToUInt32(magicBuf, 8);
+            if (entryCount == 0 || entryCount > 500000u)
+                throw new InvalidDataException("Invalid solid archive entry count: " + entryCount);
+
+            byte[] entryHdr = new byte[3];
+            byte[] sizeBuf = new byte[8];
+            byte[] copyBuf = new byte[65536];
+            long bytesDone = 12;
+            int lastPct = 10;
+
+            for (uint i = 0; i < entryCount; i++)
+            {
+                ReadStreamExact(archiveStream, entryHdr, 0, 3);
+                byte flags = entryHdr[0];
+                if (flags != 0 && flags != 1)
+                    throw new InvalidDataException("Invalid solid archive entry flag: " + flags);
+                int pathLen = BitConverter.ToUInt16(entryHdr, 1);
+                if (pathLen <= 0 || pathLen > 4096)
+                    throw new InvalidDataException("Invalid solid archive entry path length");
+
+                byte[] pathBytes = new byte[pathLen];
+                ReadStreamExact(archiveStream, pathBytes, 0, pathLen);
+                ReadStreamExact(archiveStream, sizeBuf, 0, 8);
+                long fileSize = BitConverter.ToInt64(sizeBuf, 0);
+                if (fileSize < 0 || (flags == 1 && fileSize != 0))
+                    throw new InvalidDataException("Invalid solid archive entry size");
+
+                string rawName = Encoding.UTF8.GetString(pathBytes);
+                if (rawName.StartsWith("/") || rawName.StartsWith("\\") || rawName.IndexOf(':') >= 0)
+                    throw new InvalidDataException("Solid archive path rejected: " + rawName);
+                string rel = rawName.Replace('/', '\\').TrimStart('\\');
+                if (string.IsNullOrEmpty(rel))
+                    throw new InvalidDataException("Empty solid archive entry path");
+                string destPath = Path.GetFullPath(Path.Combine(stageDir, rel));
+                if (!destPath.StartsWith(stageRootFull, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Zip-slip entry rejected: " + rawName);
+
+                if (flags == 1)
+                {
+                    Directory.CreateDirectory(LongPath(destPath));
+                }
+                else
+                {
+                    string parent = Path.GetDirectoryName(destPath);
+                    if (!string.IsNullOrEmpty(parent))
+                        Directory.CreateDirectory(LongPath(parent));
+                    using (FileStream os = new FileStream(LongPath(destPath), FileMode.Create, FileAccess.Write, FileShare.None))
+                    {
+                        long rem = fileSize;
+                        while (rem > 0)
+                        {
+                            int want = rem > copyBuf.Length ? copyBuf.Length : (int)rem;
+                            int n = archiveStream.Read(copyBuf, 0, want);
+                            if (n <= 0) throw new EndOfStreamException("Truncated file entry: " + rawName);
+                            os.Write(copyBuf, 0, n);
+                            rem -= n;
+                            bytesDone += n;
+                            if (report != null && expectedUncompressedBytes > 0)
+                            {
+                                int pct = 10 + (int)((Math.Min(bytesDone, expectedUncompressedBytes) * 68L) / expectedUncompressedBytes);
+                                if (pct > lastPct)
+                                {
+                                    lastPct = pct;
+                                    string stageMsg = pct < 48
+                                        ? "正在部署本地隔离 Python 3.12 与 SymPy 验算引擎..."
+                                        : "正在部署原版开源教材与 79 套离线实验台...";
+                                    report(pct, stageMsg);
+                                }
+                            }
+                        }
+                    }
+                }
+                bytesDone += 3 + pathLen + 8;
+
+                if (report != null)
+                {
+                    int pct;
+                    if (expectedUncompressedBytes > 0)
+                        pct = 10 + (int)((Math.Min(bytesDone, expectedUncompressedBytes) * 68L) / expectedUncompressedBytes);
+                    else
+                        pct = 10 + (int)(((long)(i + 1) * 68L) / entryCount);
+                    if (pct > lastPct || i + 1 == entryCount)
+                    {
+                        lastPct = pct;
+                        string stageMsg = pct < 48
+                            ? "正在部署本地隔离 Python 3.12 与 SymPy 验算引擎..."
+                            : "正在部署原版开源教材与 79 套离线实验台...";
+                        report(pct, stageMsg);
+                    }
+                }
+            }
+
+            byte[] trailer = new byte[4];
+            ReadStreamExact(archiveStream, trailer, 0, 4);
+            if (Encoding.ASCII.GetString(trailer, 0, 4) != SolidArchiveTrailer)
+                throw new InvalidDataException("Missing LUCSAR01 end trailer");
+        }
+
         public static bool RunInstall(InstallOptions opts, Action<int, string> report, out string userError)
         {
             userError = null;
@@ -659,7 +1372,7 @@ namespace Lucern.Setup
                 Directory.CreateDirectory(LongPath(stageDir));
                 Directory.CreateDirectory(LongPath(backupDir));
 
-                // Verify and extract embedded PE-aligned ZIP payload
+                // Verify and extract embedded PE-aligned payload (LUCSFX02 solid LZMA2 or LUCSFX01 ZIP)
                 failStep = "verify_payload";
                 if (report != null) report(6, "正在校验安装包数字摘要与完整性...");
                 string selfPath = Assembly.GetExecutingAssembly().Location;
@@ -671,21 +1384,24 @@ namespace Lucern.Setup
                     fs.Seek(payloadOffset, SeekOrigin.Begin);
                     byte[] header = new byte[64];
                     int hr = fs.Read(header, 0, 64);
-                    if (hr != 64 || Encoding.ASCII.GetString(header, 0, 8) != PayloadMagic)
-                        throw new InvalidDataException("Invalid LUCSFX01 header magic");
+                    string magic = hr == 64 ? Encoding.ASCII.GetString(header, 0, 8) : "";
+                    bool isLzma2 = magic == PayloadMagicLzma2;
+                    bool isZip = magic == PayloadMagic;
+                    if (!isLzma2 && !isZip)
+                        throw new InvalidDataException("Invalid LUCSFX01/LUCSFX02 header magic");
 
-                    long zipLength = BitConverter.ToInt64(header, 8);
-                    if (zipLength <= 0 || payloadOffset + 64 + zipLength > fs.Length)
-                        throw new InvalidDataException("Truncated SFX ZIP payload");
+                    long payloadLength = BitConverter.ToInt64(header, 8);
+                    if (payloadLength <= 0 || payloadOffset + 64 + payloadLength > fs.Length)
+                        throw new InvalidDataException("Truncated SFX payload");
 
                     byte[] expectedSha = new byte[32];
                     Buffer.BlockCopy(header, 16, expectedSha, 0, 32);
 
-                    // Stream SHA-256 verification
+                    // Stream SHA-256 verification before any decompression or disk writes
                     using (SHA256 sha = SHA256.Create())
                     {
                         byte[] buf = new byte[1024 * 128];
-                        long rem = zipLength;
+                        long rem = payloadLength;
                         fs.Seek(payloadOffset + 64, SeekOrigin.Begin);
                         while (rem > 0)
                         {
@@ -704,48 +1420,61 @@ namespace Lucern.Setup
                     string stageRootFull = Path.GetFullPath(stageDir);
                     if (!stageRootFull.EndsWith("\\")) stageRootFull += "\\";
 
-                    using (SubStream sub = new SubStream(fs, payloadOffset + 64, zipLength))
-                    using (ZipArchive zip = new ZipArchive(sub, ZipArchiveMode.Read, true))
+                    if (isLzma2)
                     {
-                        int total = zip.Entries.Count;
-                        if (total <= 0) throw new InvalidDataException("Empty payload archive");
-                        int done = 0;
-                        byte[] copyBuf = new byte[65536];
-
-                        foreach (ZipArchiveEntry entry in zip.Entries)
+                        uint dictSize = BitConverter.ToUInt32(header, 48);
+                        long uncompressedSize = BitConverter.ToInt64(header, 52);
+                        using (SubStream sub = new SubStream(fs, payloadOffset + 64, payloadLength))
+                        using (Lzma2DecoderStream lzma = new Lzma2DecoderStream(sub, (int)dictSize))
                         {
-                            string rel = entry.FullName.Replace('/', '\\').TrimStart('\\');
-                            if (string.IsNullOrEmpty(rel)) { done++; continue; }
-                            string destPath = Path.GetFullPath(Path.Combine(stageDir, rel));
-                            if (!destPath.StartsWith(stageRootFull, StringComparison.OrdinalIgnoreCase))
-                                throw new InvalidDataException("Zip-slip entry rejected: " + entry.FullName);
+                            ExtractSolidArchive(lzma, stageDir, stageRootFull, uncompressedSize, report);
+                        }
+                    }
+                    else
+                    {
+                        using (SubStream sub = new SubStream(fs, payloadOffset + 64, payloadLength))
+                        using (ZipArchive zip = new ZipArchive(sub, ZipArchiveMode.Read, true))
+                        {
+                            int total = zip.Entries.Count;
+                            if (total <= 0) throw new InvalidDataException("Empty payload archive");
+                            int done = 0;
+                            byte[] copyBuf = new byte[65536];
 
-                            if (entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\"))
+                            foreach (ZipArchiveEntry entry in zip.Entries)
                             {
-                                Directory.CreateDirectory(LongPath(destPath));
-                            }
-                            else
-                            {
-                                string parent = Path.GetDirectoryName(destPath);
-                                if (!string.IsNullOrEmpty(parent))
-                                    Directory.CreateDirectory(LongPath(parent));
-                                using (Stream es = entry.Open())
-                                using (FileStream os = new FileStream(LongPath(destPath), FileMode.Create, FileAccess.Write, FileShare.None))
+                                string rel = entry.FullName.Replace('/', '\\').TrimStart('\\');
+                                if (string.IsNullOrEmpty(rel)) { done++; continue; }
+                                string destPath = Path.GetFullPath(Path.Combine(stageDir, rel));
+                                if (!destPath.StartsWith(stageRootFull, StringComparison.OrdinalIgnoreCase))
+                                    throw new InvalidDataException("Zip-slip entry rejected: " + entry.FullName);
+
+                                if (entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\"))
                                 {
-                                    int n;
-                                    while ((n = es.Read(copyBuf, 0, copyBuf.Length)) > 0)
-                                        os.Write(copyBuf, 0, n);
+                                    Directory.CreateDirectory(LongPath(destPath));
                                 }
-                            }
+                                else
+                                {
+                                    string parent = Path.GetDirectoryName(destPath);
+                                    if (!string.IsNullOrEmpty(parent))
+                                        Directory.CreateDirectory(LongPath(parent));
+                                    using (Stream es = entry.Open())
+                                    using (FileStream os = new FileStream(LongPath(destPath), FileMode.Create, FileAccess.Write, FileShare.None))
+                                    {
+                                        int n;
+                                        while ((n = es.Read(copyBuf, 0, copyBuf.Length)) > 0)
+                                            os.Write(copyBuf, 0, n);
+                                    }
+                                }
 
-                            done++;
-                            if (report != null && (done == total || (done % 45) == 0))
-                            {
-                                int pct = 10 + (int)((done * 68L) / total);
-                                string stageMsg = pct < 48
-                                    ? "正在部署本地隔离 Python 3.12 与 SymPy 验算引擎..."
-                                    : "正在部署原版开源教材与 79 套离线实验台...";
-                                report(pct, stageMsg);
+                                done++;
+                                if (report != null && (done == total || (done % 45) == 0))
+                                {
+                                    int pct = 10 + (int)((done * 68L) / total);
+                                    string stageMsg = pct < 48
+                                        ? "正在部署本地隔离 Python 3.12 与 SymPy 验算引擎..."
+                                        : "正在部署原版开源教材与 79 套离线实验台...";
+                                    report(pct, stageMsg);
+                                }
                             }
                         }
                     }

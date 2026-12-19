@@ -22,14 +22,17 @@ import {
   STAGING_RUNTIME_FILE,
   withRuntimeLease,
   bundleConfig,
+  downloadRuntimeUpdateWithRange,
   installBundle,
   resolveBootSelection,
   stagingErrorCode,
+  stageDeltaRuntimeUpdate,
   verifyRuntimeFiles,
   stageRuntimeUpdate,
   startupRuntime,
   verifyManifest,
 } from './bundles.mjs';
+import { RangeDownloadError } from './range-downloader.mjs';
 import { afterDesktopContentPaint } from './content-ready.mjs';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
@@ -943,6 +946,15 @@ const desktopBackup = createBackupHost({
   },
 });
 
+const TRUSTED_UPDATE_DOWNLOAD_HOSTS = Object.freeze([
+  'github.com',
+  'github-releases.githubusercontent.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+  'releases.lucern.cc',
+]);
+const SAFE_UPDATE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,160}$/;
+
 function resolveTrustedUpdateDownloadPath(rawPath) {
   if (typeof rawPath !== 'string' || !rawPath.trim()) {
     throw new Error('Missing update artifact path.');
@@ -1830,6 +1842,114 @@ if (singleInstanceAction === 'exit-immediately') {
       lastUpdate: updateOutcome(await readJSON(transactionFile)),
       storeManaged: storePackage,
     });
+  });
+  ipcMain.handle('desktop:download-update-artifact', async (event, input) => {
+    pathPicker.assertTrustedContent(event);
+    if (storePackage) return { ok: false, code: 'store_managed' };
+    if (quitting || busy || restartReserved) return { ok: false, code: 'busy' };
+    try {
+      const fileName = String(input?.fileName || '').trim();
+      if (!SAFE_UPDATE_FILENAME_RE.test(fileName)) {
+        return { ok: false, code: 'invalid_arguments', error: 'Invalid update fileName' };
+      }
+      const downloadsDir = path.resolve(runtimeHome, 'data', 'user', 'update', 'downloads');
+      await mkdir(downloadsDir, { recursive: true, mode: 0o700 });
+      const destPath = resolveTrustedUpdateDownloadPath(path.join(downloadsDir, fileName));
+      const requestedThreads = Number(input?.concurrency);
+      const concurrency = Number.isFinite(requestedThreads)
+        ? Math.max(1, Math.min(6, Math.trunc(requestedThreads)))
+        : 6;
+      const result = await downloadRuntimeUpdateWithRange({
+        url: input?.url,
+        destPath,
+        expectedSha256: typeof input?.expectedSha256 === 'string' ? input.expectedSha256 : '',
+        expectedSize: typeof input?.expectedSize === 'number' && Number.isSafeInteger(input.expectedSize)
+          ? input.expectedSize
+          : null,
+        concurrency,
+        resume: input?.resume !== false,
+        allowHttp: false,
+        allowedHosts: TRUSTED_UPDATE_DOWNLOAD_HOSTS,
+        onProgress: progress => {
+          if (!event.sender.isDestroyed()) {
+            event.sender.send('desktop:update-download-progress', {
+              ...progress,
+              operationId: typeof input?.operationId === 'string' ? input.operationId : '',
+              fileName,
+            });
+          }
+        },
+      });
+      return {
+        ok: true,
+        filePath: result.destPath,
+        sha256: result.sha256,
+        totalBytes: result.totalBytes,
+        mode: result.mode,
+        concurrencyUsed: result.concurrencyUsed,
+        resumedBytes: result.resumedBytes,
+        fallbackReason: result.fallbackReason,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        code: error instanceof RangeDownloadError ? error.code : 'download_failed',
+        error: error.message,
+      };
+    }
+  });
+  ipcMain.handle('desktop:stage-delta-update', async (event, input) => {
+    pathPicker.assertTrustedContent(event);
+    if (storePackage) return { ok: false, code: 'store_managed' };
+    if (quitting || busy || restartReserved) return { ok: false, code: 'busy' };
+    try {
+      const downloadsDir = path.resolve(runtimeHome, 'data', 'user', 'update', 'downloads');
+      await mkdir(downloadsDir, { recursive: true, mode: 0o700 });
+      const deltaManifestPath = resolveTrustedUpdateDownloadPath(input?.deltaManifestPath);
+      if (!deltaManifestPath.toLowerCase().endsWith('.json')) {
+        return { ok: false, code: 'manifest_invalid', error: 'Invalid delta manifest path' };
+      }
+      const targetFileName = String(input?.targetFileName || '').trim();
+      if (!SAFE_UPDATE_FILENAME_RE.test(targetFileName) || !targetFileName.toLowerCase().endsWith('.tar.gz')) {
+        return { ok: false, code: 'invalid_arguments', error: 'Invalid target archive filename' };
+      }
+      const rawBasePath = typeof input?.baseArchivePath === 'string' ? input.baseArchivePath.trim() : '';
+      const baseArchivePath = rawBasePath ? resolveTrustedUpdateDownloadPath(rawBasePath) : '';
+      const targetArchivePath = resolveTrustedUpdateDownloadPath(path.join(downloadsDir, targetFileName));
+      const deltaManifest = JSON.parse(await readFile(deltaManifestPath, 'utf8'));
+      const requestedThreads = Number(input?.concurrency);
+      const concurrency = Number.isFinite(requestedThreads)
+        ? Math.max(1, Math.min(6, Math.trunc(requestedThreads)))
+        : 6;
+      const result = await stageDeltaRuntimeUpdate({
+        userRoot,
+        deltaManifest,
+        baseArchivePath,
+        currentRuntimeDir: active?.destination || '',
+        targetArchivePath,
+        stageDir: path.join(userRoot, 'delta-staging'),
+        publicKey,
+        downloadOptions: {
+          concurrency,
+          resume: input?.resume !== false,
+          resumeDir: path.join(downloadsDir, '.delta-resume'),
+          allowHttp: false,
+          allowedHosts: TRUSTED_UPDATE_DOWNLOAD_HOSTS,
+          onProgress: progress => {
+            if (!event.sender.isDestroyed()) {
+              event.sender.send('desktop:update-download-progress', {
+                ...progress,
+                operationId: typeof input?.operationId === 'string' ? input.operationId : '',
+                fileName: targetFileName,
+              });
+            }
+          },
+        },
+      });
+      return result;
+    } catch (error) {
+      return { ok: false, mode: 'failed', code: error.code || 'delta_stage_failed', error: error.message };
+    }
   });
   ipcMain.handle('desktop:stage-runtime-update', async (event, input) => {
     pathPicker.assertTrustedContent(event);

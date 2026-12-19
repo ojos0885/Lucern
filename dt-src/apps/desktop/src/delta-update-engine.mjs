@@ -15,11 +15,27 @@ import {
   readFile,
   rename,
   rm,
+  rmdir,
   stat,
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import {
+  DEFAULT_RANGE_CONCURRENCY,
+  RangeDownloadError,
+  downloadFileWithRange,
+  planRangeChunks,
+  probeRangeSupport,
+} from './range-downloader.mjs';
+
+export {
+  DEFAULT_RANGE_CONCURRENCY,
+  RangeDownloadError,
+  downloadFileWithRange,
+  planRangeChunks,
+  probeRangeSupport,
+};
 
 export const DELTA_FORMAT_VERSION = 1;
 export const DELTA_ALGORITHM = 'lucern-delta-v1';
@@ -32,9 +48,10 @@ const UINT32_MAX = 0xffffffff;
 const DEFAULT_BLOCK_SIZE = 48;
 const DEFAULT_MIN_MATCH = 20;
 const DEFAULT_MAX_CHAIN = 16;
-const DEFAULT_MAX_OUTPUT_BYTES = 256 * 1024 * 1024;
-const DEFAULT_MAX_PATCH_BYTES = 128 * 1024 * 1024;
+const DEFAULT_MAX_OUTPUT_BYTES = 512 * 1024 * 1024;
+const DEFAULT_MAX_PATCH_BYTES = 256 * 1024 * 1024;
 const DEFAULT_MAX_OPS = 2_000_000;
+const PREFIX_FILTER_MASK = (1 << 20) - 1;
 
 export class DeltaUpdateError extends Error {
   constructor(code, message, cause) {
@@ -379,10 +396,17 @@ function fingerprintKey(buf, offset, width) {
   return buf.subarray(offset, offset + w).toString('latin1');
 }
 
+function prefixHash4(buf, offset) {
+  return (Math.imul(buf.readUInt32BE(offset), 2654435761) >>> 12) & PREFIX_FILTER_MASK;
+}
+
 function buildBaseIndex(base, keyWidth, step, maxChain) {
   const index = new Map();
-  if (base.length < keyWidth) return index;
+  const usePrefixFilter = base.length > 4 * 1024 * 1024 && keyWidth >= 4;
+  const prefixFilter = usePrefixFilter ? new Uint8Array(PREFIX_FILTER_MASK + 1) : null;
+  if (base.length < keyWidth) return { index, prefixFilter };
   for (let off = 0; off + keyWidth <= base.length; off += step) {
+    if (prefixFilter) prefixFilter[prefixHash4(base, off)] = 1;
     const key = fingerprintKey(base, off, keyWidth);
     let bucket = index.get(key);
     if (!bucket) {
@@ -392,7 +416,7 @@ function buildBaseIndex(base, keyWidth, step, maxChain) {
       bucket.push(off);
     }
   }
-  return index;
+  return { index, prefixFilter };
 }
 
 /**
@@ -557,11 +581,16 @@ export function createDeltaPatch(baseInput, targetInput, options = {}) {
   const target = Buffer.isBuffer(targetInput) ? targetInput : Buffer.from(targetInput);
   const keyWidth = safeIntOption(options.keyWidth, 16, 8, 32);
   const minMatch = safeIntOption(options.minMatch, DEFAULT_MIN_MATCH, keyWidth, 1024);
-  const defaultBlock = base.length > 4 * 1024 * 1024 ? 128 : DEFAULT_BLOCK_SIZE;
+  const defaultBlock =
+    base.length > 32 * 1024 * 1024
+      ? 512
+      : base.length > 4 * 1024 * 1024
+        ? 128
+        : DEFAULT_BLOCK_SIZE;
   const blockStep = safeIntOption(options.blockSize, defaultBlock, 8, 65536);
   const maxChain = safeIntOption(options.maxChain, DEFAULT_MAX_CHAIN, 1, 256);
 
-  const index = buildBaseIndex(base, keyWidth, blockStep, maxChain);
+  const { index, prefixFilter } = buildBaseIndex(base, keyWidth, blockStep, maxChain);
   const ops = [];
   let pendingStart = 0;
   let pos = 0;
@@ -586,6 +615,10 @@ export function createDeltaPatch(baseInput, targetInput, options = {}) {
   };
 
   while (pos + keyWidth <= target.length) {
+    if (prefixFilter && prefixFilter[prefixHash4(target, pos)] === 0) {
+      pos += 1;
+      continue;
+    }
     const key = fingerprintKey(target, pos, keyWidth);
     const candidates = index.get(key);
     let bestBaseOff = -1;
@@ -638,7 +671,9 @@ export function createDeltaPatch(baseInput, targetInput, options = {}) {
     baseSize: base.length,
     targetSize: target.length,
   });
-  const compressed = gzipSync(serialized, { level: 9 });
+  const defaultLevel = serialized.length > 1024 * 1024 ? 6 : 9;
+  const compressionLevel = safeIntOption(options.compressionLevel, defaultLevel, 1, 9);
+  const compressed = gzipSync(serialized, { level: compressionLevel });
   const copyBytes = ops.reduce((sum, op) => sum + (op.op === 'copy' ? op.length : 0), 0);
   const insertBytes = ops.reduce((sum, op) => sum + (op.op === 'insert' ? op.data.length : 0), 0);
 
@@ -806,6 +841,162 @@ async function atomicPublishFile(stagedFile, targetFilePath) {
 }
 
 /**
+ * Create a `patchProvider` backed by 4–6 thread HTTP Range concurrent download with
+ * persistent on-disk chunk resume and SHA-256 verification.
+ */
+export function createRangePatchProvider(options = {}) {
+  const {
+    workDir,
+    resumeDir = '',
+    concurrency = DEFAULT_RANGE_CONCURRENCY,
+    minChunkBytes,
+    maxChunkBytes,
+    minRangeFileSize,
+    resume = true,
+    fallbackToSingleStream = true,
+    headers,
+    timeoutMs,
+    maxRedirects,
+    maxChunkRetries,
+    maxSingleRetries,
+    retryDelayMs,
+    allowedHosts,
+    allowHttp = true,
+    signal,
+    onProgress,
+  } = options;
+
+  return async (chunkMeta, idx) => {
+    if (!chunkMeta?.url) {
+      throw new DeltaUpdateError('patch_unavailable', `Patch chunk #${idx} has no download URL`);
+    }
+    const cleanResumeDir = typeof resumeDir === 'string' ? resumeDir.trim() : '';
+    const baseDir = cleanResumeDir || workDir;
+    if (!baseDir) {
+      throw new DeltaUpdateError('invalid_arguments', 'workDir or resumeDir is required for createRangePatchProvider');
+    }
+    await mkdir(baseDir, { recursive: true });
+    const safeId = String(chunkMeta.id || `chunk-${chunkMeta.index ?? idx}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const destPath = path.join(baseDir, `${safeId}.delta`);
+    try {
+      const result = await downloadFileWithRange({
+        url: chunkMeta.url,
+        destPath,
+        expectedSha256: chunkMeta.sha256,
+        expectedSize: chunkMeta.compressedSize,
+        concurrency,
+        minChunkBytes,
+        maxChunkBytes,
+        minRangeFileSize,
+        resume,
+        fallbackToSingleStream,
+        headers,
+        timeoutMs,
+        maxRedirects,
+        maxChunkRetries,
+        maxSingleRetries,
+        retryDelayMs,
+        allowedHosts,
+        allowHttp,
+        signal,
+        onProgress: onProgress
+          ? progress => onProgress({ ...progress, phase: 'patch', chunkId: chunkMeta.id, chunkIndex: chunkMeta.index ?? idx })
+          : null,
+      });
+      return result.destPath;
+    } catch (error) {
+      if (error instanceof RangeDownloadError) {
+        if (error.code === 'sha256_mismatch') {
+          throw new DeltaUpdateError('patch_sha256_mismatch', error.message, error);
+        }
+        if (error.code === 'size_mismatch') {
+          throw new DeltaUpdateError('patch_size_mismatch', error.message, error);
+        }
+      }
+      throw error;
+    }
+  };
+}
+
+/**
+ * Create a `fullPackageProvider` backed by 4–6 thread HTTP Range concurrent download
+ * with persistent on-disk resume and SHA-256 verification.
+ */
+export function createRangeFullPackageProvider(options = {}) {
+  const {
+    workDir,
+    resumeDir = '',
+    concurrency = DEFAULT_RANGE_CONCURRENCY,
+    minChunkBytes,
+    maxChunkBytes,
+    minRangeFileSize,
+    resume = true,
+    fallbackToSingleStream = true,
+    headers,
+    timeoutMs,
+    maxRedirects,
+    maxChunkRetries,
+    maxSingleRetries,
+    retryDelayMs,
+    allowedHosts,
+    allowHttp = true,
+    signal,
+    onProgress,
+  } = options;
+
+  return async fullPackageMeta => {
+    if (!fullPackageMeta?.url) {
+      throw new DeltaUpdateError('full_package_invalid', 'fullPackage.url is required for Range download');
+    }
+    const cleanResumeDir = typeof resumeDir === 'string' ? resumeDir.trim() : '';
+    const baseDir = cleanResumeDir || workDir;
+    if (!baseDir) {
+      throw new DeltaUpdateError('invalid_arguments', 'workDir or resumeDir is required for createRangeFullPackageProvider');
+    }
+    await mkdir(baseDir, { recursive: true });
+    const safeName = String(fullPackageMeta.filename || 'full-package.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const destPath = path.join(baseDir, safeName);
+    try {
+      const result = await downloadFileWithRange({
+        url: fullPackageMeta.url,
+        destPath,
+        expectedSha256: fullPackageMeta.sha256,
+        expectedSize: fullPackageMeta.size,
+        concurrency,
+        minChunkBytes,
+        maxChunkBytes,
+        minRangeFileSize,
+        resume,
+        fallbackToSingleStream,
+        headers,
+        timeoutMs,
+        maxRedirects,
+        maxChunkRetries,
+        maxSingleRetries,
+        retryDelayMs,
+        allowedHosts,
+        allowHttp,
+        signal,
+        onProgress: onProgress
+          ? progress => onProgress({ ...progress, phase: 'full_package' })
+          : null,
+      });
+      return result.destPath;
+    } catch (error) {
+      if (error instanceof RangeDownloadError) {
+        if (error.code === 'sha256_mismatch') {
+          throw new DeltaUpdateError('full_package_sha256_mismatch', error.message, error);
+        }
+        if (error.code === 'size_mismatch') {
+          throw new DeltaUpdateError('full_package_size_mismatch', error.message, error);
+        }
+      }
+      throw error;
+    }
+  };
+}
+
+/**
  * Atomic verify-before-switch delta updater with automatic full-package fallback.
  *
  * Guarantees:
@@ -824,6 +1015,7 @@ export async function applyDeltaUpdateWithFallback({
   stageDir,
   patchProvider,
   fullPackageProvider,
+  downloadOptions = null,
   publicKey = null,
   maxOutputBytes = DEFAULT_MAX_OUTPUT_BYTES,
   maxPatchBytes = DEFAULT_MAX_PATCH_BYTES,
@@ -859,6 +1051,17 @@ export async function applyDeltaUpdateWithFallback({
     : path.join(path.dirname(targetFilePath), `.delta-stage-${randomUUID()}`);
   await mkdir(stagingRoot, { recursive: true });
 
+  const internalCompletedFiles = new Set();
+  const internalStateDirsToCleanOnPublish = new Set();
+  const internalResumeDir =
+    downloadOptions && typeof downloadOptions.resumeDir === 'string' && downloadOptions.resumeDir.trim()
+      ? path.resolve(downloadOptions.resumeDir.trim())
+      : '';
+  const usesInternalPatchProvider = typeof patchProvider !== 'function' && Boolean(downloadOptions);
+  const usesInternalFullProvider = typeof fullPackageProvider !== 'function' && Boolean(downloadOptions);
+  let internalResumeDirTouched = false;
+  let published = false;
+
   let manifest = null;
   let fallbackReason = '';
   let deltaErrorDetail = '';
@@ -883,12 +1086,78 @@ export async function applyDeltaUpdateWithFallback({
       };
     }
 
+    const patchWorkDir = path.join(stagingRoot, 'patch-downloads');
+    const fullWorkDir = path.join(stagingRoot, 'full-downloads');
+    if (usesInternalPatchProvider) {
+      const patchBaseDir = internalResumeDir || patchWorkDir;
+      for (let idx = 0; idx < manifest.patches.length; idx += 1) {
+        const chunkMeta = manifest.patches[idx];
+        const safeId = String(chunkMeta?.id || `chunk-${chunkMeta?.index ?? idx}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+        internalStateDirsToCleanOnPublish.add(`${path.resolve(path.join(patchBaseDir, `${safeId}.delta`))}.dlparts`);
+      }
+    }
+    if (usesInternalFullProvider && manifest.fullPackage) {
+      const fullBaseDir = internalResumeDir || fullWorkDir;
+      const safeName = String(manifest.fullPackage.filename || 'full-package.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
+      internalStateDirsToCleanOnPublish.add(`${path.resolve(path.join(fullBaseDir, safeName))}.dlparts`);
+    }
+
+    const resolvedPatchProvider = usesInternalPatchProvider
+      ? (() => {
+          const inner = createRangePatchProvider({
+            ...downloadOptions,
+            resumeDir: internalResumeDir,
+            workDir: patchWorkDir,
+          });
+          return async (chunkMeta, idx) => {
+            if (internalResumeDir) internalResumeDirTouched = true;
+            const downloadedPath = await inner(chunkMeta, idx);
+            if (typeof downloadedPath === 'string' && downloadedPath) {
+              internalCompletedFiles.add(downloadedPath);
+            }
+            return downloadedPath;
+          };
+        })()
+      : typeof patchProvider === 'function'
+        ? patchProvider
+        : null;
+    const resolvedFullProvider = usesInternalFullProvider
+      ? (() => {
+          const inner = createRangeFullPackageProvider({
+            ...downloadOptions,
+            resumeDir: internalResumeDir,
+            workDir: fullWorkDir,
+          });
+          return async (fullPackageMeta, manifestObj, reason) => {
+            if (internalResumeDir) internalResumeDirTouched = true;
+            const downloadedPath = await inner(fullPackageMeta, manifestObj, reason);
+            if (typeof downloadedPath === 'string' && downloadedPath) {
+              internalCompletedFiles.add(downloadedPath);
+            }
+            return downloadedPath;
+          };
+        })()
+      : typeof fullPackageProvider === 'function'
+        ? fullPackageProvider
+        : null;
+
     // 2. Attempt delta path inside isolated staging directory.
     try {
-      if (typeof patchProvider !== 'function') {
+      if (typeof resolvedPatchProvider !== 'function') {
         throw new DeltaUpdateError('patch_unavailable', 'patchProvider is not configured');
       }
-      const baseBuffer = await readFile(baseFilePath);
+      if (!baseFilePath || typeof baseFilePath !== 'string') {
+        throw new DeltaUpdateError('base_archive_missing', 'No local base archive path was provided for delta update');
+      }
+      let baseBuffer;
+      try {
+        baseBuffer = await readFile(baseFilePath);
+      } catch (error) {
+        if (error?.code === 'ENOENT' || error?.code === 'ENOTDIR') {
+          throw new DeltaUpdateError('base_archive_missing', `Base archive not found at ${baseFilePath}`, error);
+        }
+        throw error;
+      }
       const actualBaseSha = sha256Buffer(baseBuffer);
       if (actualBaseSha !== manifest.baseSha256) {
         throw new DeltaUpdateError(
@@ -909,7 +1178,7 @@ export async function applyDeltaUpdateWithFallback({
       let totalReceivedBytes = 0;
       for (let idx = 0; idx < sortedPatches.length; idx += 1) {
         const chunkMeta = sortedPatches[idx];
-        const rawChunk = await patchProvider(chunkMeta, idx);
+        const rawChunk = await resolvedPatchProvider(chunkMeta, idx);
         const chunkBuf = Buffer.isBuffer(rawChunk)
           ? rawChunk
           : rawChunk instanceof Uint8Array
@@ -972,6 +1241,7 @@ export async function applyDeltaUpdateWithFallback({
       }
 
       await atomicPublishFile(stagedTarget, targetFilePath);
+      published = true;
       return {
         ok: true,
         mode: 'delta',
@@ -989,7 +1259,7 @@ export async function applyDeltaUpdateWithFallback({
     }
 
     // 3. Automatic fallback to full package — strictly verified before atomic publish.
-    if (typeof fullPackageProvider !== 'function') {
+    if (typeof resolvedFullProvider !== 'function') {
       return {
         ok: false,
         mode: 'failed',
@@ -1003,7 +1273,7 @@ export async function applyDeltaUpdateWithFallback({
 
     try {
       const stagedFull = path.join(stagingRoot, 'full-fallback.bin');
-      const fullPayload = await fullPackageProvider(manifest.fullPackage, manifest, fallbackReason);
+      const fullPayload = await resolvedFullProvider(manifest.fullPackage, manifest, fallbackReason);
       await materializeToFile(fullPayload, stagedFull);
 
       const fullSha = await sha256File(stagedFull);
@@ -1028,6 +1298,7 @@ export async function applyDeltaUpdateWithFallback({
       }
 
       await atomicPublishFile(stagedFull, targetFilePath);
+      published = true;
       return {
         ok: true,
         mode: 'full_fallback',
@@ -1051,6 +1322,33 @@ export async function applyDeltaUpdateWithFallback({
       };
     }
   } finally {
+    const protectedPaths = new Set([normalizePathForCompare(targetFilePath)]);
+    if (baseFilePath && typeof baseFilePath === 'string') {
+      protectedPaths.add(normalizePathForCompare(baseFilePath));
+    }
+    for (const filePath of internalCompletedFiles) {
+      const norm = normalizePathForCompare(filePath);
+      if (
+        !protectedPaths.has(norm) &&
+        (!currentRuntimeDir || !isPathInsideOrEqual(filePath, currentRuntimeDir))
+      ) {
+        await rm(filePath, { force: true }).catch(() => {});
+      }
+    }
+    if (published) {
+      for (const stateDirPath of internalStateDirsToCleanOnPublish) {
+        if (!currentRuntimeDir || !isPathInsideOrEqual(stateDirPath, currentRuntimeDir)) {
+          await rm(stateDirPath, { recursive: true, force: true }).catch(() => {});
+        }
+      }
+    }
     await rm(stagingRoot, { recursive: true, force: true }).catch(() => {});
+    if (
+      internalResumeDirTouched &&
+      internalResumeDir &&
+      (!currentRuntimeDir || !isPathInsideOrEqual(internalResumeDir, currentRuntimeDir))
+    ) {
+      await rmdir(internalResumeDir).catch(() => {});
+    }
   }
 }
