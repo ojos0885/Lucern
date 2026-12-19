@@ -256,11 +256,54 @@ _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE = re.compile(
 )
 _FRUSTRATION_CUE_RE = re.compile(
     r"(?:还是不懂|还是不明白|完全看不懂|太难了|搞不懂|听晕了|看晕了|好崩溃|崩溃了|想放弃|学不会|头大|越看越乱|"
-    r"算了别绕弯子|别绕弯子|明天要考|明天考|直接给我抄|别问了直接|"
+    r"脑子(?:太|很|好)?笨|弱智|笑我|没敢再问|不适合学|心慌|撑不住|好挫败|太累了|脑子(?:一片)?空白|"
+    r"明天要考|明天考|"
     r"\b(?:still\s+(?:confused|don'?t\s+(?:get|understand))|totally\s+lost|makes\s+no\s+sense|"
-    r"too\s+hard|give\s+up|so\s+frustrated|i'?m\s+stuck|just\s+let\s+me\s+copy|exam\s+tomorrow)\b)",
+    r"too\s+hard|give\s+up|so\s+frustrated|i'?m\s+stuck|exam\s+tomorrow|panicking|burn(?:ed)?\s*out)\b)",
     re.IGNORECASE,
 )
+_MULTI_TURN_IMPATIENCE_RE = re.compile(
+    r"(?:算了别绕弯子|别绕弯子|直接给我抄|别问了直接|\bjust\s+let\s+me\s+copy\b)",
+    re.IGNORECASE,
+)
+
+
+def _resolve_turn_affective_state(
+    raw_user_content: str,
+    conversation_history: Any = (),
+    consecutive_pace_clicks: int = 0,
+) -> str:
+    """Zero-delay Turn 1+ Affective & Dignity Gate resolver (<1ms, zero-LLM).
+
+    Returns one of: ``'none'``, ``'shame_or_self_doubt'``,
+    ``'exam_panic_or_burnout'``, ``'vulnerable_reassurance'``, ``'wonder_or_curiosity'``.
+    """
+    from deeptutor.services.cognition.pedagogy_policy import (
+        detect_affective_state,
+        is_tired_farewell,
+    )
+
+    text = (raw_user_content or "").strip()
+    detected = detect_affective_state(text)
+    if detected != "none":
+        return detected
+    if is_tired_farewell(text):
+        return "none"
+    if consecutive_pace_clicks <= -2:
+        return "exam_panic_or_burnout"
+    if not text:
+        return "none"
+    if _FRUSTRATION_CUE_RE.search(text):
+        return "exam_panic_or_burnout"
+    if _MULTI_TURN_IMPATIENCE_RE.search(text):
+        prior_user_turns = sum(
+            1
+            for msg in (conversation_history or ())
+            if isinstance(msg, dict) and msg.get("role") == "user"
+        )
+        if prior_user_turns >= 3:
+            return "exam_panic_or_burnout"
+    return "none"
 
 
 def _needs_turn4_empathy_deescalation(
@@ -268,34 +311,118 @@ def _needs_turn4_empathy_deescalation(
     conversation_history: Any,
     consecutive_pace_clicks: int,
 ) -> bool:
-    """Trigger grounded calm empathy de-escalation on Turn 4+ frustration, exam-panic escape, or repeated slow-downs."""
-    if consecutive_pace_clicks <= -2:
-        return True
-    text = (raw_user_content or "").strip()
-    if not text or not _FRUSTRATION_CUE_RE.search(text):
-        return False
-    prior_user_turns = sum(
-        1
-        for msg in (conversation_history or ())
-        if isinstance(msg, dict) and msg.get("role") == "user"
+    """Trigger Turn 1+ zero-delay Affective & Dignity Gate empathy de-escalation."""
+    return (
+        _resolve_turn_affective_state(
+            raw_user_content,
+            conversation_history=conversation_history,
+            consecutive_pace_clicks=consecutive_pace_clicks,
+        )
+        != "none"
     )
-    return prior_user_turns >= 3
 
 
-def _build_turn4_empathy_directive(language: str) -> str:
-    if (language or "").lower().startswith("zh"):
+def _build_turn4_empathy_directive(
+    language: str,
+    affective_state: str = "exam_panic_or_burnout",
+    *,
+    strict_lock: bool = False,
+) -> str:
+    zh = (language or "").lower().startswith("zh")
+    if affective_state == "wonder_or_curiosity":
+        if zh:
+            return (
+                "【好奇与审美共鸣】学习者正带着纯粹的好奇或审美感来聊这个概念（非功利刷题）："
+                "1) 开头先真诚接住并共鸣那份浪漫、惊叹或好奇，绝不要泼冷水或生硬割裂情绪与结论；"
+                "2) 再用清晰温润的日常语言讲透背后的科学直觉与适用边界，凡出现专业术语当场用白话解释；"
+                "3) 严禁强行留计算作业或测验题，保持平等愉快的对话感。"
+            )
         return (
-            "【温和降温共情与三步抗压梯级】学习者已连续多轮卡在难点并流露焦躁/挫败（含考前急着抄答案诉求）。"
-            "请严格按三步回应：1) 开篇先用 1 句简短、真实、不居高临下也不谄媚的平实人话接住情绪"
-            "（例如「临考前卡在这一步确实让人烦躁，别急，我们只花 30 秒把最后这一关拆掉」）；"
-            "2) 优先给出只留最后 1 个极小空位的极短脚手架让学习者低门槛接住，不冷冰冰拒答也别长篇说教；"
-            "3) 若学习者明确执意直接看完整解，可清晰给出解法，但用 1 句平和提醒：这次先按「受助过关」记账，稍后换一道平行小变式自己写通才算真正稳住。"
+            "[Wonder & Curiosity Resonance] The learner is sharing genuine curiosity or aesthetic wonder rather than doing exam drills: "
+            "(1) Warmly resonate with that sense of wonder first—never dismiss emotions to lecture; "
+            "(2) Explain the underlying scientific intuition and scope in clear everyday words, translating any unavoidable technical term on first use; "
+            "(3) Do NOT assign homework exercises or unasked quizzes."
+        )
+    if affective_state == "vulnerable_reassurance":
+        if strict_lock:
+            if zh:
+                return (
+                    "【脆弱求肯定 · 专注护栏保持】学习者在高压或自我怀疑中寻求核验与鼓励，同时当前开启了专注/家长防泄题锁："
+                    "1) 先用 1 句平等温暖、不端着的话接住并肯定这份努力；"
+                    "2) 若他已提交解法，如实核对对错并具体肯定走对的思路；若尚未算出或有偏差，严守防泄题护栏，绝不直接剧透最终结果或完整推导，只温和精准指出下一步极简修正方向。"
+                )
+            return (
+                "[Vulnerable Reassurance · Strict Lock Active] The learner is under pressure asking for verification and encouragement while strict spoiler lock is active: "
+                "(1) Open with ONE warm, equal sentence affirming their effort without lecturing; "
+                "(2) If they submitted work, verify honestly and credit concrete right steps; if incomplete or off track, honor the strict spoiler lock—never spoil the final answer or full derivation, and gently point to the next tiny fix."
+            )
+        if zh:
+            return (
+                "【脆弱求肯定 · 真诚具体回应】学习者在熬夜高压或自我怀疑中拿自己的解法求核验与肯定："
+                "1) 开头先如实给出核对结论——若算对了，明确确认、具体点出做对的关键一步，并像真人朋友/好老师一样平实温暖地肯定这份坚持（温和真诚，不要居高临下说教）；"
+                "若有错漏，先肯定努力（绝不违心夸对），再温和精准指出哪一步需要改以及怎么改；"
+                "2) 若他已经算对，直接确认并温和收尾提醒早点休息，绝不逼他重新列第一步。"
+            )
+        return (
+            "[Vulnerable Reassurance · Sincere Specific Affirmation] The learner is under pressure asking for both verification and encouragement: "
+            "(1) Verify the math/facts honestly first—if right, confirm clearly, name the concrete step they got right, and warmly acknowledge their persistence without lecturing; "
+            "if there is a slip, warmly affirm their effort without false praise and gently pinpoint the exact fix; "
+            "(2) If their solution is already correct, confirm cleanly and close gently without forcing them to redo Step 1."
+        )
+    if affective_state == "shame_or_self_doubt":
+        if strict_lock:
+            if zh:
+                return (
+                    "【情绪与尊严守护 · 专注护栏保持】学习者正流露自我怀疑或羞耻感，同时当前开启了专注/家长防泄题锁："
+                    "1) 开头立刻用 1 句平等、真诚、不端着的话稳住他的心理安全，告诉他卡在这里非常正常；"
+                    "2) 严守防泄题护栏——本轮绝不给出最终结果或完整推导，只把认知负担压到最轻，给一个生活化、零压力的第一步小抓手；"
+                    "3) 结尾自然留一个轻松出口，绝不贴任何考核或评分标签。"
+                )
+            return (
+                "[Affective & Dignity Gate · Strict Lock Active] The learner is expressing self-doubt or shame while strict spoiler lock is active: "
+                "(1) Open with ONE equal, warm, grounded sentence protecting their dignity and normalizing the confusion; "
+                "(2) Honor the strict spoiler lock—NEVER give the final result or full derivation; cut cognitive load in half and offer only a gentle, zero-pressure Step-1 foothold; "
+                "(3) Close warmly with zero grading labels."
+            )
+        if zh:
+            return (
+                "【情绪与尊严守护】学习者正流露自我怀疑或羞耻感（担心问题丢人、被嘲笑或怀疑自己太笨）："
+                "1) 开头立刻用 1 句平等、真诚、不端着的话稳住他的心理安全（认真接住这个好问题，告诉他卡在这里非常正常，绝不居高临下说教或敷衍）；"
+                "2) 绝不反问施压或架上去先答，直接用最轻、最通俗、生活化的小例子把困惑讲透，把字数压到平常的一半以内以减轻心理负担；"
+                "3) 结尾自然留一个零压力的小出口，让他感到随时可以放心追问。"
+            )
+        return (
+            "[Affective & Dignity Gate] The learner is expressing self-doubt or shame (worrying their question is 'dumb' or feeling inadequate): "
+            "(1) Open with ONE equal, warm, grounded sentence protecting their dignity and normalizing the confusion—never preach or brush it off; "
+            "(2) Do NOT put them on the spot with a warm-up quiz—explain the core idea directly with one light everyday example in roughly half the usual length; "
+            "(3) Close with a low-pressure invitation to ask anything next."
+        )
+    if strict_lock:
+        if zh:
+            return (
+                "【共情降温 · 专注护栏保持】学习者正处于挫败或考前高压中，同时当前开启了专注/家长防泄题锁："
+                "1) 开头先用 1 句平等、温暖、平实的自然话接住情绪（温和真诚，不居高临下说教）；"
+                "2) 严格遵守防泄题护栏——本轮绝不给出最终数值、最终化简结果或完整推导，只把步子缩到最轻，给出一个极简、能稳住心态的第一步抓手；"
+                "3) 严禁贴任何系统评分或考核标签。"
+            )
+        return (
+            "[Calm Empathy De-escalation · Strict Lock Active] The learner is experiencing frustration, burnout, or exam panic while strict spoiler lock is enabled: "
+            "(1) Open with ONE brief, equal, genuinely warm sentence acknowledging the strain—no lecturing; "
+            "(2) Respect the strict spoiler lock—NEVER give the final result or complete derivation; shrink cognitive load and offer only the gentlest Step-1 foothold; "
+            "(3) Never attach grading or bookkeeping labels."
+        )
+    if zh:
+        return (
+            "【共情降温】学习者正处于挫败、羞耻或考前高压中："
+            "1) 开头先用 1 句像真人朋友/好老师一样平等、平实的自然话接住情绪（温和真诚，不居高临下说教）；"
+            "2) 立刻给出最轻、最清晰、能直接看懂的解答或只差临门一脚的抓手，把字数压到平常的一半以减轻认知压力；"
+            "3) 若直接给了完整解，结尾只用轻松邀请带一句“缓过来后换道同款小题自己走一遍就彻底稳了”，严禁贴任何系统评分或考核标签。"
         )
     return (
-        "[Calm Empathy De-escalation · 3-Step Anti-Pressure Ladder] The learner shows multi-turn frustration or exam panic. "
-        "Respond in 3 calm steps: (1) Open with ONE brief, genuine, non-sycophantic sentence acknowledging the friction; "
-        "(2) First offer a 30-second minimal scaffold with only the final blank left to fill (no lecturing or cold refusal); "
-        "(3) If they firmly insist on the full answer, provide it cleanly while calmly noting it counts as an assisted pass until confirmed on one quick parallel variant."
+        "[Calm Empathy De-escalation] The learner is experiencing frustration, burnout, or exam panic: "
+        "(1) Open with ONE brief, equal, genuinely warm sentence acknowledging the strain—no lecturing; "
+        "(2) Immediately give the lightest, clearest explanation or final-step foothold in roughly half the usual length to lower cognitive load; "
+        "(3) If giving the full solution directly, close only with a relaxed invitation like 'Once you catch your breath, try one quick parallel problem on your own to lock it in'—never attach grading or bookkeeping labels."
     )
 
 
@@ -378,11 +505,17 @@ def _resolve_turn_pedagogy_and_guard_controls(
     material_kind: str,
     is_page_lookup_stage1: bool,
     recent_pedagogy_metas: Any,
+    conversation_history: Any = (),
 ) -> dict[str, Any]:
     """Resolve effective_pedagogy, InteractionPolicy, FSM stage, and guard eligibility."""
-    from deeptutor.services.cognition.pedagogy_policy import compile_interaction_policy
+    from deeptutor.services.cognition.pedagogy_policy import (
+        compile_interaction_policy,
+        is_plain_talk_request,
+        is_tired_farewell,
+    )
     from deeptutor.services.practice.closed_loop_engine.pedagogy import (
         decide_feynman_one_bite_stage,
+        has_user_submitted_solution,
     )
 
     strict_lock_problem_guard = _is_strict_lock_problem_guard(
@@ -391,6 +524,15 @@ def _resolve_turn_pedagogy_and_guard_controls(
         turn_intent=turn_intent,
         mm_mode=mm_mode,
     )
+    affective_state = _resolve_turn_affective_state(
+        raw_user_content,
+        conversation_history=conversation_history,
+        consecutive_pace_clicks=consecutive_pace_clicks,
+    )
+    has_user_solution = has_user_submitted_solution(raw_user_content)
+    plain_talk_mode = is_plain_talk_request(raw_user_content)
+    tired_farewell = is_tired_farewell(raw_user_content)
+
     resolved_pedagogy = effective_pedagogy
     resolved_ctx_sig = context_override_sig
     if not is_mastery_cap:
@@ -409,6 +551,16 @@ def _resolve_turn_pedagogy_and_guard_controls(
             if resolved_ctx_sig.explicit_pedagogy_mode == "direct":
                 resolved_ctx_sig = resolved_ctx_sig.model_copy(
                     update={"explicit_pedagogy_mode": "coach"}
+                )
+        # v1.4.2 Affective & Dignity Gate + Turn-1 complete-solution verification + tired farewell:
+        # penetrate worked_example / try_first / coach cleanly unless strict guardian lock holds.
+        if not strict_lock_problem_guard and (
+            affective_state != "none" or has_user_solution or tired_farewell
+        ):
+            resolved_pedagogy = "direct"
+            if resolved_ctx_sig.explicit_pedagogy_mode != "direct":
+                resolved_ctx_sig = resolved_ctx_sig.model_copy(
+                    update={"explicit_pedagogy_mode": "direct"}
                 )
 
     interaction_policy = compile_interaction_policy(
@@ -507,6 +659,10 @@ def _resolve_turn_pedagogy_and_guard_controls(
         "effective_pedagogy_for_guard": effective_pedagogy_for_guard,
         "should_run_reference": should_run_reference,
         "is_problem_turn": is_problem_turn,
+        "affective_state": affective_state,
+        "plain_talk_mode": plain_talk_mode,
+        "has_user_solution": has_user_solution,
+        "tired_farewell": tired_farewell,
     }
 
 
@@ -2138,6 +2294,9 @@ class TurnExecutor:
                 )
 
             _pedagogy_stage = "direct"
+            _affective_state = "none"
+            _plain_talk_mode = False
+            _is_tired_farewell = False
             _strict_lock_problem_guard = False
             _skip_answer_review = bool(is_page_lookup_stage1)
             _turn_pedagogy_meta = TurnPedagogyMeta(
@@ -2310,6 +2469,7 @@ class TurnExecutor:
                     material_kind=material_kind,
                     is_page_lookup_stage1=is_page_lookup_stage1,
                     recent_pedagogy_metas=recent_pedagogy_metas,
+                    conversation_history=history_result.conversation_history,
                 )
                 _strict_lock_problem_guard = bool(_guard_controls["strict_lock_problem_guard"])
                 effective_pedagogy = str(_guard_controls["effective_pedagogy"])
@@ -2318,6 +2478,9 @@ class TurnExecutor:
                 pedagogy_policy_base = interaction_policy.prompt_block.snapshot_base
                 fsm_decision = _guard_controls["fsm_decision"]
                 _pedagogy_stage = fsm_decision.stage
+                _affective_state = str(_guard_controls.get("affective_state") or "none")
+                _plain_talk_mode = bool(_guard_controls.get("plain_talk_mode"))
+                _is_tired_farewell = bool(_guard_controls.get("tired_farewell"))
                 _skip_answer_review = bool(
                     _skip_answer_review or fsm_decision.skip_answer_review
                 )
@@ -2502,7 +2665,8 @@ class TurnExecutor:
                     and (
                         explanation_move is not None
                         or (
-                            cognitive_lens is None
+                            not _is_tired_farewell
+                            and cognitive_lens is None
                             and material_kind != "paper"
                             and video_study_task == ""
                             and not (
@@ -2564,13 +2728,20 @@ class TurnExecutor:
                     )
                 if (
                     fsm_decision.stage != "feynman_invite"
-                    and _needs_turn4_empathy_deescalation(
-                        raw_user_content,
-                        history_result.conversation_history,
-                        consecutive_pace_clicks,
+                    and _affective_state != "none"
+                    and not (
+                        _affective_state == "vulnerable_reassurance"
+                        and interaction_policy.sincere_affirmation_active
+                        and bool(interaction_policy.prompt_block.turn_delta)
                     )
                 ):
-                    turn_pedagogy_parts.append(_build_turn4_empathy_directive(turn_lang))
+                    turn_pedagogy_parts.append(
+                        _build_turn4_empathy_directive(
+                            turn_lang,
+                            affective_state=_affective_state,
+                            strict_lock=_strict_lock_problem_guard,
+                        )
+                    )
                 if fsm_decision.stage != "feynman_invite":
                     stem_guardrail = build_stem_accuracy_guardrail(anchored_user_query, turn_lang)
                     if stem_guardrail:
@@ -2709,6 +2880,7 @@ class TurnExecutor:
                     and not followup_question_context
                     and not side_chat_context
                 )
+                or _affective_state != "none"
                 or has_explicit_quick_check_request(raw_user_content)
                 or has_explicit_quick_check_request(anchored_user_query)
             )
@@ -2949,6 +3121,8 @@ class TurnExecutor:
                     ),
                     "effective_pedagogy": _effective_pedagogy_for_guard,
                     "pedagogy_stage": _pedagogy_stage,
+                    "affective_state": _affective_state,
+                    "plain_talk_mode": _plain_talk_mode,
                     **(
                         {"feynman_origin_question": feynman_origin_question}
                         if feynman_origin_question

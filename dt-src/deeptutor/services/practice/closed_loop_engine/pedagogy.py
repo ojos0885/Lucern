@@ -115,13 +115,72 @@ _TEXTBOOK_EXPLAIN_SIGNAL_RE = re.compile(
     re.IGNORECASE,
 )
 _REAL_PROBLEM_SIGNAL_RE = re.compile(
-    r"(?:这道题|这题|帮我做|帮我解|求解|解方程|解不等式|习题\s*\d|练习\s*\d|"
+    r"(?:这道题|这题|帮我做|帮我解|帮我算|求解|解方程|解不等式|习题\s*\d|练习\s*\d|"
+    r"练(?:一下|练)?手|(?:想|来|去)刷[^\n]{0,6}题|"
     r"求[^\n]{0,20}的值|错在哪|"
     r"计算\s*(?:\$|\\|[0-9a-zA-Z]|定积分|极限|导数|特征值)|"
     r"求(?:极限|导|偏导|积分|定积分|不定积分|行列式|特征值|逆|秩|概率|期望|方差|通解|特解|极值|最值|梯度)|"
     r"\bhomework\b|\bsolve\b|\bfind\s+the\b|\bcompute\b|\bevaluate\b)",
     re.IGNORECASE,
 )
+_REAL_PROBLEM_SIGNAL_NO_DEMO_RE = re.compile(
+    r"(?:帮我做|帮我解|帮我算|求解|解方程|解不等式|习题\s*\d|练习\s*\d|"
+    r"练(?:一下|练)?手|(?:想|来|去)刷[^\n]{0,6}题|"
+    r"求[^\n]{0,20}的值|错在哪|"
+    r"计算\s*(?:\$|\\|[0-9a-zA-Z]|定积分|极限|导数|特征值)|"
+    r"求(?:极限|导|偏导|积分|定积分|不定积分|行列式|特征值|逆|秩|概率|期望|方差|通解|特解|极值|最值|梯度)|"
+    r"\bhomework\b|\bsolve\b|\bfind\s+the\b|\bcompute\b|\bevaluate\b)",
+    re.IGNORECASE,
+)
+_EXPLICIT_COMPUTE_ASK_RE = re.compile(
+    r"(?:怎么(?:求|算|解|做)|帮我(?:算|解|做)|练(?:一下|练)?手|(?:想|来|去)刷[^\n]{0,6}题)",
+    re.IGNORECASE,
+)
+_NON_EXAM_PROBLEM_MENTION_RE = re.compile(
+    r"(?:这(?:道)?题[^，。？！?\n]{0,8}(?:考试不考|不考|只是(?:好奇|想聊|聊聊|顺便|问问|看看)|顺便问|不是作业|不是做题)|"
+    r"考试不考|只是好奇|纯粹好奇|纯粹想聊|顺便问(?:一下|一嘴|一句|问)?|"
+    r"\b(?:not\s+on\s+the\s+exam|not\s+homework|just\s+curious)\b)",
+    re.IGNORECASE,
+)
+_INCOMPLETE_ATTEMPT_GUARD_RE = re.compile(
+    r"(?:没算出来|没算完|还没算完|算不出来|卡住|卡在|没思路|不会做|只算到|待计算|"
+    r"中间(?:步骤)?(?:不会|省略|跳过|空着)|后面不会|"
+    r"\b(?:stuck|haven'?t\s+finished|partial|couldn'?t\s+solve|no\s+idea|tbd)\b)",
+    re.IGNORECASE,
+)
+_USER_SOLUTION_CLAIM_RE = re.compile(
+    r"(?:(?:我|自己)[^。？！?\n]{0,48}(?:算出|算出来|算得|求得|求出|解得|解出|得到|推出|写出来?)|"
+    r"(?:最后|最终|勉强|已经)(?:算出|算出来|算得|求得|求出|解得|解出)|"
+    r"(?:我的|我算的)(?:导数|积分|极限|结果|答案|解|值)(?:是|为|=)|"
+    r"(?:导数|积分|极限|结果|答案|解|值)(?:是|为|=)\s*[^\s，,。？！?]{0,16}[0-9=+\-*/^$√π∞\\]|"
+    r"\b(?:i\s+(?:got|found|calculated|computed|solved|obtained|derived)\b|"
+    r"my\s+(?:answer|result|solution|derivative|integral)\s+(?:is|=)\b))",
+    re.IGNORECASE,
+)
+_USER_SOLUTION_VERIFY_RE = re.compile(
+    r"(?:我这样做(?:对吗|对了吗|对了没有|对了没|对不对|行吗|正确吗)|"
+    r"这样做(?:对吗|对了吗|对了没有|对了没|对不对|行吗|正确吗)|"
+    r"(?:算|做|求|解)(?:得)?对(?:了吗|了没有|了没|吗|不对)|"
+    r"(?:对了吗|对了没有|对了没|对吗|对不对|正确吗|行不行|没错吧)[？?]?|"
+    r"帮我(?:核对|核验|对一下|检查(?:一下)?|看(?:一下|下)?(?:对不对|对吗|对了吗|对了没有|对了没))|"
+    r"看看(?:对不对|对吗|对了吗|对了没有|对了没)|"
+    r"\b(?:is\s+(?:this|that|it|my\s+(?:answer|solution|result|method))\s+(?:right|correct)|"
+    r"did\s+i\s+(?:do|get)\s+(?:it|this)\s+right|am\s+i\s+(?:right|correct)|check\s+my\s+(?:answer|solution|work))\b)",
+    re.IGNORECASE,
+)
+
+
+def has_user_submitted_solution(user_text: str) -> bool:
+    """Return True when Turn 1 already includes the learner's completed result asking for verification.
+
+    Excludes unfinished/stuck partial attempts so ProcessBench/pending-calc coaching still works.
+    """
+    raw = (user_text or "").strip()
+    if not raw:
+        return False
+    if _INCOMPLETE_ATTEMPT_GUARD_RE.search(raw):
+        return False
+    return bool(_USER_SOLUTION_CLAIM_RE.search(raw) and _USER_SOLUTION_VERIFY_RE.search(raw))
 
 
 def classify_learning_intent(
@@ -201,13 +260,22 @@ def classify_learning_intent(
     if any(phrase in lowered for phrase in factual_cues):
         return "factual_lookup"
 
+    # v1.4.2 Fix 1 (P10): "这道题/这题" followed by "考试不考/不考/只是好奇" is NOT a problem_solving drill.
+    is_non_exam_mention = bool(_NON_EXAM_PROBLEM_MENTION_RE.search(raw))
+    real_problem_re = _REAL_PROBLEM_SIGNAL_NO_DEMO_RE if is_non_exam_mention else _REAL_PROBLEM_SIGNAL_RE
+    has_math_expr = bool(
+        re.search(r"(\\int|\\lim|\\frac|\\sum|\\det|∫|∑|lim_|d/dx|\bdet\s*\(|\b[a-z]\^2\b|\s=\s)", raw)
+    )
+    has_explicit_compute_ask = bool(_EXPLICIT_COMPUTE_ASK_RE.search(raw))
+
     # Textbook concept / formula-derivation explanations (with no concrete homework/problem
     # solving cues and no submitted scratchpad image) must NOT be misrouted into Try-First
     # problem_solving (which would otherwise attach StreamingSpoilerGate & reference solver).
     if (
         not has_scratchpad_image
         and _TEXTBOOK_EXPLAIN_SIGNAL_RE.search(raw)
-        and not _REAL_PROBLEM_SIGNAL_RE.search(raw)
+        and not real_problem_re.search(raw)
+        and not (has_math_expr and has_explicit_compute_ask)
     ):
         return "concept_explain"
 
@@ -240,6 +308,9 @@ def classify_learning_intent(
         "这题",
         "帮我做",
         "帮我解",
+        "帮我算",
+        "练一下手",
+        "练练手",
         "怎么解",
         "怎么做",
         "错在哪",
@@ -259,11 +330,19 @@ def classify_learning_intent(
         "homework",
         "what is wrong with my solution",
     )
-    has_math_expr = bool(
-        re.search(r"(\\int|\\lim|\\frac|\\sum|\\det|∫|∑|lim_|d/dx|\bdet\s*\(|\b[a-z]\^2\b|\s=\s)", raw)
+    effective_problem_cues = (
+        tuple(p for p in problem_cues if p not in ("这道题", "这题"))
+        if is_non_exam_mention
+        else problem_cues
     )
-    if any(phrase in lowered for phrase in problem_cues) or has_math_expr:
+    if (
+        any(phrase in lowered for phrase in effective_problem_cues)
+        or (has_math_expr and (not is_non_exam_mention or has_explicit_compute_ask))
+        or bool(re.search(r"(?:想|来|去)刷[^\n]{0,6}题", raw))
+    ):
         return "problem_solving"
+    if is_non_exam_mention:
+        return "concept_explain"
 
     concept_cues = (
         "为什么",
@@ -282,6 +361,29 @@ def classify_learning_intent(
         "含义",
         "讲讲",
         "介绍一下",
+        "干嘛的",
+        "干嘛用的",
+        "干什么用的",
+        "干啥的",
+        "干啥用的",
+        "有什么用",
+        "是啥",
+        "啥意思",
+        "什么意思",
+        "怎么回事",
+        "差在哪",
+        "有什么不同",
+        "说人话",
+        "讲人话",
+        "大白话",
+        "通俗",
+        "零基础",
+        "零高数",
+        "看不懂",
+        "听不懂",
+        "还是不懂",
+        "越看越懵",
+        "越看越晕",
         "why does",
         "why is",
         "explain ",
@@ -294,7 +396,7 @@ def classify_learning_intent(
         "define ",
         "concept of ",
     )
-    if any(phrase in lowered for phrase in concept_cues):
+    if any(phrase in lowered for phrase in concept_cues) or is_non_exam_mention:
         return "concept_explain"
 
     return "factual_lookup"
@@ -406,13 +508,29 @@ def resolve_effective_pedagogy_mode(
         - control: `direct`.
       * `concept_explain` -> `concept_probe` (clear explanation + 1 generative check).
     """
+    from deeptutor.services.cognition.pedagogy_policy import (
+        detect_affective_state,
+        is_tired_farewell,
+    )
+
     configured = get_pedagogy_mode()
     intent = classify_learning_intent(user_text)
+    has_user_solution = has_user_submitted_solution(user_text)
+    affective_state = detect_affective_state(user_text)
+    tired_farewell = is_tired_farewell(user_text)
 
     if intent == "direct_escape":
         return "direct"
     if configured == "direct":
         return "direct"
+    if not focus_spoiler_lock:
+        # v1.4.2 Fix 2 (P04): Turn-1 complete user solution asking for verification
+        # routes directly to verification feedback (never worked_example / try_first).
+        if has_user_solution:
+            return "direct"
+        # v1.4.2 P0-1: Affective & Dignity Gate and tired goodnight farewells bypass worked_example / try_first.
+        if affective_state != "none" or tired_farewell:
+            return "direct"
     if configured == "coach":
         if intent == "factual_lookup":
             return "direct"
@@ -484,7 +602,14 @@ _FEYNMAN_SKIP_EN_RE = re.compile(
 )
 _ONE_BITE_CONTINUE_ZH_RE = re.compile(r"(?:继续|下一步|继续下一块)")
 _ONE_BITE_CONTINUE_EN_RE = re.compile(r"\b(?:continue|next bite|next step|next)\b", re.I)
-_INTUITION_ZH_RE = re.compile(r"(?:我觉得|我理解|是不是|意思就是|我的理解|大概是)")
+_SELF_DOUBT_RHETORICAL_ZH_RE = re.compile(
+    r"(?:(?:我?是不是|是不是我)[^，。？！?\n]{0,12}(?:笨|蠢|傻|菜|不适合|没天赋|太差|弱智|脑子(?:不行|有问题|不好使))|"
+    r"(?:难道)?不是吗|是不是太笨|是不是很蠢|是不是很弱智)"
+)
+_INTUITION_ZH_RE = re.compile(
+    r"(?:我觉得|我理解|意思就是|我的理解|大概是|"
+    r"是不是(?:因为|指|意味着|说明|等于|就是|可以理解成|表示|相当于))"
+)
 _INTUITION_EN_RE = re.compile(
     r"\b(?:i think|my understanding|is it because|does it mean)\b", re.I
 )
@@ -625,6 +750,12 @@ def decide_feynman_one_bite_stage(
             session_skip_count=session_skip_count,
         )
 
+    from deeptutor.services.cognition.pedagogy_policy import (
+        detect_affective_state,
+        is_plain_talk_request,
+        is_tired_farewell,
+    )
+
     matched_skip_phrase = is_zh_en and bool(
         (_FEYNMAN_SKIP_ZH_RE.search(user_text) if lang_family == "zh" else _FEYNMAN_SKIP_EN_RE.search(user_text))
     )
@@ -636,8 +767,14 @@ def decide_feynman_one_bite_stage(
         )
     )
     matched_intuition = is_zh_en and bool(
-        (_INTUITION_ZH_RE.search(user_text) if lang_family == "zh" else _INTUITION_EN_RE.search(user_text))
+        (
+            _INTUITION_ZH_RE.search(user_text) and not _SELF_DOUBT_RHETORICAL_ZH_RE.search(user_text)
+            if lang_family == "zh"
+            else _INTUITION_EN_RE.search(user_text)
+        )
     )
+    affective_state = detect_affective_state(user_text)
+    plain_talk_requested = is_plain_talk_request(user_text)
 
     # Direct mode / page_lookup bypass
     if configured_mode == "direct" or is_page_lookup:
@@ -667,6 +804,66 @@ def decide_feynman_one_bite_stage(
             gate_reason="gate3_skip_or_expand",
             cooldown_active=cooldown_active,
             session_skip_count=session_skip_count + (1 if skipped else 0),
+        )
+
+    # v1.4.2 P0-1 Affective & Dignity Gate: shame/self-doubt, exam panic/burnout,
+    # vulnerable reassurance, and poetic wonder ALWAYS penetrate feynman_invite,
+    # feynman_diagnose, and worked_example straight to direct warm support.
+    if affective_state != "none" and feynman_action != "submit_intuition":
+        return FeynmanOneBiteDecision(
+            stage="direct",
+            feynman_skippable=False,
+            feynman_skipped=False,
+            suppress_micro_check_bar=True,
+            skip_answer_review=False,
+            gate_reason=f"affective_dignity_gate:{affective_state}",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
+        )
+
+    # Tired farewell / goodnight wrap-up routes straight to direct warm closure.
+    if is_tired_farewell(user_text) and feynman_action != "submit_intuition":
+        return FeynmanOneBiteDecision(
+            stage="direct",
+            feynman_skippable=False,
+            feynman_skipped=False,
+            suppress_micro_check_bar=True,
+            skip_answer_review=False,
+            gate_reason="tired_farewell_direct",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
+        )
+
+    # v1.4.2 Fix 2 (P04): Turn-1 complete user solution asking for verification
+    # routes straight to direct verification feedback instead of worked_example/coach.
+    if has_user_submitted_solution(user_text) and feynman_action != "submit_intuition":
+        return FeynmanOneBiteDecision(
+            stage="direct",
+            feynman_skippable=False,
+            feynman_skipped=False,
+            suppress_micro_check_bar=False,
+            skip_answer_review=False,
+            gate_reason="user_submitted_solution_direct",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
+        )
+
+    # v1.4.2 Fix 4 (P16 & P13): explicit plain-talk / zero-formula requests bypass
+    # feynman_invite warm-ups straight to direct plain-talk explanation.
+    if (
+        resolved_intent == "concept_explain"
+        and plain_talk_requested
+        and feynman_action != "submit_intuition"
+    ):
+        return FeynmanOneBiteDecision(
+            stage="direct",
+            feynman_skippable=False,
+            feynman_skipped=False,
+            suppress_micro_check_bar=False,
+            skip_answer_review=False,
+            gate_reason="plain_talk_direct",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
         )
 
     # Continuation from feynman_invite -> feynman_diagnose (runs before factual_lookup)

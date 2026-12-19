@@ -247,7 +247,8 @@ def test_fsrs7_second_precision_review_log_columns_and_turn4_empathy(tmp_path: P
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", iso)
     assert ACTIVE_SCHEDULER_VERSION == "fsrs-6"
 
-    # Turn 4 frustration triggers empathy; Turn 1 does not
+    # v1.4.2 Turn 1+ Affective & Dignity Gate: genuine frustration triggers immediately
+    # without waiting for Turn 4, while terse non-emotional skip phrases on Turn 1 do not.
     hist_3 = [
         {"role": "user", "content": "q1"},
         {"role": "assistant", "content": "a1"},
@@ -257,9 +258,11 @@ def test_fsrs7_second_precision_review_log_columns_and_turn4_empathy(tmp_path: P
         {"role": "assistant", "content": "a3"},
     ]
     assert _needs_turn4_empathy_deescalation("还是不懂，太难了", hist_3, 0) is True
-    assert _needs_turn4_empathy_deescalation("还是不懂，太难了", hist_3[:2], 0) is False
+    assert _needs_turn4_empathy_deescalation("还是不懂，太难了", hist_3[:2], 0) is True
+    assert _needs_turn4_empathy_deescalation("算了别绕弯子", hist_3[:2], 0) is False
     assert _needs_turn4_empathy_deescalation("再讲慢一点", hist_3[:2], -2) is True
-    assert "温和降温共情" in _build_turn4_empathy_directive("zh")
+    assert "共情降温" in _build_turn4_empathy_directive("zh")
+    assert "受助过关" not in _build_turn4_empathy_directive("zh")
     assert "Calm Empathy De-escalation" in _build_turn4_empathy_directive("en")
 
 
