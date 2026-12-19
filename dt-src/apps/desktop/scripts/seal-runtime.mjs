@@ -1,11 +1,9 @@
 import { createPrivateKey, generateKeyPairSync } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile, access } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { sealRuntimeManifest } from './lib/runtime-compatibility.mjs';
-import { buildMsixRuntimeLayers } from './lib/deterministic-tar.mjs';
+import { buildMsixRuntimeLayers, createDeterministicTarGz } from './lib/deterministic-tar.mjs';
 import { criticalPaths, sha256 } from '../src/bundles.mjs';
-import { systemTar } from '../src/platform.mjs';
 import { appRoot, loadTarget } from './lib/target.mjs';
 import { assertSigningKey } from './lib/signing.mjs';
 import { signMacRuntime } from './lib/macos-runtime-signing.mjs';
@@ -45,7 +43,15 @@ if (target.platform === 'darwin') {
   await signMacRuntime(target.runtime, process.env.APPLE_SIGNING_IDENTITY,
     path.join(appRoot, 'assets/entitlements.runtime.mac.plist'));
 }
-execFileSync(systemTar(), ['-czf', path.join(target.seed, archive), '-C', target.runtime, '.'], { stdio: 'inherit', env: { ...process.env, COPYFILE_DISABLE: '1' } });
+const archivePath = path.join(target.seed, archive);
+const archiveStats = await createDeterministicTarGz({
+  sourceDir: target.runtime,
+  outFile: archivePath,
+});
+const archiveSha = await sha256(archivePath);
+if (archiveSha !== archiveStats.sha256) {
+  throw new Error('Runtime archive checksum changed immediately after sealing');
+}
 const manifest = sealRuntimeManifest({
   formatVersion: 1, protocolVersion: 1, platform: target.platform, arch: target.arch,
   nodeRuntime: 'electron',
@@ -53,7 +59,7 @@ const manifest = sealRuntimeManifest({
     criticalPaths(target.platform, { nodeRuntime: 'electron' }).map(async name =>
       [name, await sha256(path.join(target.runtime, name))]),
   )),
-  runtimeId, coreVersion, commit, archive, sha256: await sha256(path.join(target.seed, archive)),
+  runtimeId, coreVersion, commit, archive, sha256: archiveSha,
 }, privateKey);
 await writeFile(path.join(target.seed, 'runtime.json'), JSON.stringify(manifest, null, 2) + '\n');
 if (target.platform === 'win32') {

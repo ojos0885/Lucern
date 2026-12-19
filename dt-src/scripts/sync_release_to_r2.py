@@ -44,6 +44,8 @@ _VERSIONED_SUFFIXES: tuple[str, ...] = (
     ".dmg",
     ".tar.gz",
     ".manifest.json",
+    ".delta",
+    ".delta.json",
     ".cdx.json",
 )
 _STABLE_LATEST_SUFFIXES: tuple[str, ...] = (

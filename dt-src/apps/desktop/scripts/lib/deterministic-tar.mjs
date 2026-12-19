@@ -2,6 +2,12 @@ import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { lstat, mkdir, readdir, readlink } from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
+
+const gzipAsync = promisify(gzip);
+const DEFAULT_GZIP_MEMBER_BYTES = 512 * 1024;
+const DEFAULT_GZIP_LEVEL = 6;
 
 const BLOCK_SIZE = 512;
 const ZERO_BLOCK = Buffer.alloc(BLOCK_SIZE);
@@ -198,13 +204,27 @@ export function msixAppPayloadBucket(relPath) {
 }
 
 /**
+ * Assign deterministic stability buckets (0 = most stable -> 5 = changes every release)
+ * for full runtime `.tar.gz` archives so independent multi-member RFC 1952 gzip blocks
+ * stay bit-for-bit aligned across releases, enabling ~15–20 MiB binary `.delta` patches.
+ */
+export function runtimeArchiveBucket(relPath) {
+  if (relPath === 'python' || relPath.startsWith('python/')) {
+    return 0;
+  }
+  return msixAppPayloadBucket(relPath) + 1;
+}
+
+/**
  * Order items deterministically by stability bucket, then lexicographically by UTF-8 path.
  * Each directory receives the minimum bucket of itself and all its descendants so every
  * directory is emitted once before its children without disturbing stable prefix offsets.
  */
-function orderEntries(items, priorityFor) {
+function orderEntriesWithBuckets(items, priorityFor) {
   if (!priorityFor) {
-    return [...items].sort((a, b) => utf8Compare(a.relPath, b.relPath));
+    return [...items]
+      .sort((a, b) => utf8Compare(a.relPath, b.relPath))
+      .map(item => ({ item, bucket: 0 }));
   }
   const dirMinBucket = new Map();
   const rawBucket = new Map();
@@ -222,18 +242,124 @@ function orderEntries(items, priorityFor) {
       parent = path.posix.dirname(parent);
     }
   }
-  return [...items].sort((a, b) => {
-    const ba = a.kind === 'dir' ? (dirMinBucket.get(a.relPath) ?? rawBucket.get(a.relPath)) : rawBucket.get(a.relPath);
-    const bb = b.kind === 'dir' ? (dirMinBucket.get(b.relPath) ?? rawBucket.get(b.relPath)) : rawBucket.get(b.relPath);
-    if (ba !== bb) return ba - bb;
-    return utf8Compare(a.relPath, b.relPath);
-  });
+  const effectiveBucket = item => (
+    item.kind === 'dir'
+      ? (dirMinBucket.get(item.relPath) ?? rawBucket.get(item.relPath))
+      : rawBucket.get(item.relPath)
+  );
+  return [...items]
+    .sort((a, b) => {
+      const ba = effectiveBucket(a);
+      const bb = effectiveBucket(b);
+      if (ba !== bb) return ba - bb;
+      return utf8Compare(a.relPath, b.relPath);
+    })
+    .map(item => ({ item, bucket: effectiveBucket(item) }));
+}
+
+async function emitTarEntries(orderedWithBuckets, writeTracked, onBeforeItem = null) {
+  for (const { item, bucket } of orderedWithBuckets) {
+    if (onBeforeItem) await onBeforeItem(bucket, item);
+    if (item.kind === 'dir') {
+      await writePaxIfNeeded(writeTracked, item.relPath);
+      const header = buildUstarHeader({
+        name: asciiFallback(item.relPath, 100),
+        mode: item.mode,
+        size: 0,
+        typeflag: '5',
+      });
+      await writeTracked(header);
+    } else if (item.kind === 'symlink') {
+      await writePaxIfNeeded(writeTracked, item.relPath, item.linkTarget);
+      const header = buildUstarHeader({
+        name: asciiFallback(item.relPath, 100),
+        mode: item.mode,
+        size: 0,
+        typeflag: '2',
+        linkname: asciiFallback(item.linkTarget, 100),
+      });
+      await writeTracked(header);
+    } else {
+      await writePaxIfNeeded(writeTracked, item.relPath);
+      const header = buildUstarHeader({
+        name: asciiFallback(item.relPath, 100),
+        mode: item.mode,
+        size: item.size,
+        typeflag: '0',
+      });
+      await writeTracked(header);
+      if (item.size > 0) {
+        let written = 0;
+        for await (const chunk of createReadStream(item.absPath, { highWaterMark: CHUNK_SIZE })) {
+          written += chunk.length;
+          await writeTracked(chunk);
+        }
+        if (written !== item.size) {
+          throw new Error(`File size changed while archiving ${item.relPath}`);
+        }
+        const pad = (BLOCK_SIZE - (item.size % BLOCK_SIZE)) % BLOCK_SIZE;
+        if (pad) await writeTracked(ZERO_BLOCK.subarray(0, pad));
+      }
+    }
+  }
+  await writeTracked(EOF_TRAILER);
 }
 
 /**
  * Create an uncompressed, deterministic POSIX ustar/PAX `.tar` archive fully compatible
  * with `runtime-archive.mjs` (`mtime=0`, `uid=0`, `gid=0`, sorted UTF-8 entries).
  */
+function endWriteStream(stream) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const done = err => {
+      if (settled) return;
+      settled = true;
+      stream.off('error', onError);
+      stream.off('close', onClose);
+      if (err) reject(err);
+      else resolve();
+    };
+    const onError = err => done(err);
+    const onClose = () => done(null);
+    stream.once('error', onError);
+    stream.once('close', onClose);
+    stream.end();
+  });
+}
+
+/**
+ * Deterministic gzip-member subgroup key so edits inside one subpackage or web chunk
+ * only invalidate that subgroup's RFC 1952 gzip member(s) instead of cascading a byte-offset
+ * shift across all subsequent 512 KiB members in `core/` or `web/`.
+ */
+function gzipMemberGroupKey(bucket, item) {
+  const rel = item.relPath;
+  const parts = rel.split('/');
+  if (rel.startsWith('python/Lib/site-packages/') && parts.length >= 4) {
+    return `${bucket}:pypkg:${parts[3]}`;
+  }
+  if (rel.startsWith('python/lib/') && parts.length >= 5 && parts[2] === 'site-packages') {
+    return `${bucket}:pypkg:${parts[3]}`;
+  }
+  if (rel.startsWith('web/node_modules/') && parts.length >= 3) {
+    const pkg = parts[2].startsWith('@') && parts.length >= 4 ? `${parts[2]}/${parts[3]}` : parts[2];
+    return `${bucket}:npm:${pkg}`;
+  }
+  if (rel.startsWith('core/deeptutor/')) {
+    if (parts.length >= 4) return `${bucket}:core:${parts[2]}/${parts[3]}`;
+    if (parts.length >= 3) return `${bucket}:core:${parts[2]}`;
+  }
+  if (rel.startsWith('web/.next/')) {
+    if (parts.length >= 4) return `${bucket}:next:${parts[2]}/${parts[3]}`;
+    if (parts.length >= 3) return `${bucket}:next:${parts[2]}`;
+  }
+  if (parts.length >= 2) {
+    return `${bucket}:${parts[0]}/${parts[1]}`;
+  }
+  return `${bucket}:${parts[0]}`;
+}
+
 export async function createDeterministicTar({
   sourceDir,
   outFile,
@@ -248,7 +374,7 @@ export async function createDeterministicTar({
     );
   }
   const collected = await collectSubtree(resolvedSource, topEntries);
-  const ordered = orderEntries(collected, priorityFor);
+  const ordered = orderEntriesWithBuckets(collected, priorityFor);
 
   await mkdir(path.dirname(outFile), { recursive: true });
   const hash = createHash('sha256');
@@ -260,54 +386,8 @@ export async function createDeterministicTar({
   };
 
   try {
-    for (const item of ordered) {
-      if (item.kind === 'dir') {
-        await writePaxIfNeeded(writeTracked, item.relPath);
-        const header = buildUstarHeader({
-          name: asciiFallback(item.relPath, 100),
-          mode: item.mode,
-          size: 0,
-          typeflag: '5',
-        });
-        await writeTracked(header);
-      } else if (item.kind === 'symlink') {
-        await writePaxIfNeeded(writeTracked, item.relPath, item.linkTarget);
-        const header = buildUstarHeader({
-          name: asciiFallback(item.relPath, 100),
-          mode: item.mode,
-          size: 0,
-          typeflag: '2',
-          linkname: asciiFallback(item.linkTarget, 100),
-        });
-        await writeTracked(header);
-      } else {
-        await writePaxIfNeeded(writeTracked, item.relPath);
-        const header = buildUstarHeader({
-          name: asciiFallback(item.relPath, 100),
-          mode: item.mode,
-          size: item.size,
-          typeflag: '0',
-        });
-        await writeTracked(header);
-        if (item.size > 0) {
-          let written = 0;
-          for await (const chunk of createReadStream(item.absPath, { highWaterMark: CHUNK_SIZE })) {
-            written += chunk.length;
-            await writeTracked(chunk);
-          }
-          if (written !== item.size) {
-            throw new Error(`File size changed while archiving ${item.relPath}`);
-          }
-          const pad = (BLOCK_SIZE - (item.size % BLOCK_SIZE)) % BLOCK_SIZE;
-          if (pad) await writeTracked(ZERO_BLOCK.subarray(0, pad));
-        }
-      }
-    }
-    await writeTracked(EOF_TRAILER);
-    await new Promise((resolve, reject) => {
-      out.once('error', reject);
-      out.end(resolve);
-    });
+    await emitTarEntries(ordered, writeTracked);
+    await endWriteStream(out);
   } catch (error) {
     out.destroy();
     throw error;
@@ -317,6 +397,111 @@ export async function createDeterministicTar({
     outFile,
     entries: ordered.length,
     bytes,
+    sha256: hash.digest('hex'),
+  };
+}
+
+/**
+ * Create a deterministic multi-member RFC 1952 `.tar.gz` archive ordered by stability
+ * buckets with independent 512 KiB gzip members (zeroed MTIME, fixed Unix OS byte).
+ *
+ * Fully standard `.tar.gz` (accepted by `zlib.createGunzip`, `runtime-archive.mjs`,
+ * GNU tar, and Windows bsdtar), while keeping unchanged `python/` and vendor/public
+ * layers bit-for-bit identical across releases so binary `.delta` patches stay tiny.
+ */
+export async function createDeterministicTarGz({
+  sourceDir,
+  outFile,
+  includeEntries = null,
+  priorityFor = runtimeArchiveBucket,
+  memberBytes = DEFAULT_GZIP_MEMBER_BYTES,
+  compressionLevel = DEFAULT_GZIP_LEVEL,
+}) {
+  const resolvedSource = path.resolve(sourceDir);
+  const safeMemberBytes = Math.max(64 * 1024, Math.trunc(Number(memberBytes) || DEFAULT_GZIP_MEMBER_BYTES));
+  const safeLevel = Math.max(1, Math.min(9, Math.trunc(Number(compressionLevel) || DEFAULT_GZIP_LEVEL)));
+  let topEntries = includeEntries;
+  if (!topEntries) {
+    topEntries = (await readdir(resolvedSource)).filter(
+      name => name !== 'installed.json' && name !== '.verified.tar.gz',
+    );
+  }
+  const collected = await collectSubtree(resolvedSource, topEntries);
+  const ordered = orderEntriesWithBuckets(collected, priorityFor);
+
+  await mkdir(path.dirname(outFile), { recursive: true });
+  const hash = createHash('sha256');
+  const out = createWriteStream(outFile, { highWaterMark: CHUNK_SIZE });
+
+  let pendingParts = [];
+  let pendingLen = 0;
+  let currentGroup = null;
+  let uncompressedBytes = 0;
+  let compressedBytes = 0;
+  let members = 0;
+  const isolateFileBytes = Math.min(safeMemberBytes, 128 * 1024);
+
+  const writeMember = async rawMember => {
+    if (rawMember.length === 0) return;
+    const gz = await gzipAsync(rawMember, { level: safeLevel });
+    // Normalize RFC 1952 header MTIME=0 and OS=0x03 (Unix) for cross-platform determinism.
+    if (gz.length >= 10) {
+      gz[4] = 0;
+      gz[5] = 0;
+      gz[6] = 0;
+      gz[7] = 0;
+      gz[9] = 0x03;
+    }
+    compressedBytes += gz.length;
+    members += 1;
+    await writeBuf(out, hash, gz);
+  };
+
+  const flushPending = async () => {
+    if (pendingLen === 0) return;
+    const combined = pendingParts.length === 1 ? pendingParts[0] : Buffer.concat(pendingParts, pendingLen);
+    pendingParts = [];
+    pendingLen = 0;
+    await writeMember(combined);
+  };
+
+  const writeTracked = async buf => {
+    if (buf.length === 0) return;
+    uncompressedBytes += buf.length;
+    pendingParts.push(buf);
+    pendingLen += buf.length;
+    while (pendingLen >= safeMemberBytes) {
+      const combined = pendingParts.length === 1 ? pendingParts[0] : Buffer.concat(pendingParts, pendingLen);
+      const slice = combined.subarray(0, safeMemberBytes);
+      const remainder = combined.subarray(safeMemberBytes);
+      pendingParts = remainder.length > 0 ? [remainder] : [];
+      pendingLen = remainder.length;
+      await writeMember(slice);
+    }
+  };
+
+  try {
+    await emitTarEntries(ordered, writeTracked, async (bucket, item) => {
+      const group = gzipMemberGroupKey(bucket, item);
+      const isLargeVolatileFile = bucket >= 2 && item.kind === 'file' && item.size >= isolateFileBytes;
+      if (currentGroup !== null && (group !== currentGroup || isLargeVolatileFile)) {
+        await flushPending();
+      }
+      currentGroup = isLargeVolatileFile ? `${group}#file:${item.relPath}` : group;
+    });
+    await flushPending();
+    await endWriteStream(out);
+  } catch (error) {
+    out.destroy();
+    throw error;
+  }
+
+  return {
+    outFile,
+    entries: ordered.length,
+    uncompressedBytes,
+    bytes: compressedBytes,
+    members,
     sha256: hash.digest('hex'),
   };
 }

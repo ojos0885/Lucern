@@ -62,6 +62,8 @@ export function resolveUpdateCapabilities({
     runtimeHotSwitch: !managed,
     silentInstaller: platform === 'win32' && !managed,
     canDiscardUpdate: !managed,
+    rangeDownload: !managed,
+    deltaPatch: !managed,
     storeManaged: managed,
     lastUpdate,
   };
