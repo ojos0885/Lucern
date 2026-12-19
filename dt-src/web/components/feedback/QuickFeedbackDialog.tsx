@@ -373,7 +373,7 @@ export function QuickFeedbackDialog({
       title={t("feedback.dialogTitle", { defaultValue: "快捷反馈" })}
       description={t("feedback.dialogDesc", {
         defaultValue:
-          "提交遇到的问题、截图与建议，统一归档至仓库 feedback 分支用于迭代整改。",
+          "提交遇到的问题、截图或建议，帮助我们持续改进。",
       })}
       footer={
         result ? (
@@ -441,7 +441,7 @@ export function QuickFeedbackDialog({
               <div className="font-medium">
                 {result.delivered === "remote_branch"
                   ? t("feedback.deliveredRemoteTitle", {
-                      defaultValue: "反馈已直达仓库 feedback 分支",
+                      defaultValue: "反馈已提交",
                     })
                   : t("feedback.localArchive")}
               </div>
@@ -519,7 +519,7 @@ export function QuickFeedbackDialog({
                 <ExternalLink size={13.5} aria-hidden="true" />
                 <span>
                   {t("feedback.viewFeedbackBranchBtn", {
-                    defaultValue: "查看 feedback 分支",
+                    defaultValue: "查看提交记录",
                   })}
                 </span>
               </button>

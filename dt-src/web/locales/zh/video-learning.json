@@ -189,7 +189,7 @@
   "cue_conflict_keep_draft": "保留我的草稿并基于新版保存",
   "cue_conflict_use_saved": "采用现存文本",
   "cue_conflict_transcribing": "本机转录仍在运行，暂无法保存单句校对。你的草稿已保留，请在转录完成后点击「刷新此句」再手动保存。",
-  "cue_conflict_busy": "资料正在写入中，当前修订号暂不可用。你的草稿已保留，请稍候点击「刷新此句」确认后再保存。",
+  "cue_conflict_busy": "资料正在写入中，当前修订号暂不可用。你的草稿已保留，请稍后点击「刷新此句」确认后再保存。",
   "cue_refresh": "刷新此句",
   "cue_history_current": "当前内容",
   "cue_history_previous": "修改前记录（第 {{revision}} 版 · {{source}}）",

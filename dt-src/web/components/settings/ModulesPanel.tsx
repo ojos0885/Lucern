@@ -27,7 +27,7 @@ export default function ModulesPanel() {
       <div className="mt-4 border-t border-border/60 pt-3">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-[var(--muted-foreground)]">
-            {t("Close TARN before changing modules. Disabling a module keeps your saved data.")}
+            {t("Close Lucern before changing modules. Disabling a module keeps your saved data.")}
           </p>
           {error && (
             <button

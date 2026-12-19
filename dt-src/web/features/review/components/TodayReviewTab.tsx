@@ -608,7 +608,7 @@ export function TodayReviewTab({
                 </div>
               }
             >
-              <p className="text-[12.5px] text-[var(--muted-foreground)]">
+              <p className="text-[12.5px] text-[var(--warning-foreground)]">
                 {t("r79.backlogAlertSubtitle")}
               </p>
             </SemanticCallout>
@@ -636,7 +636,7 @@ export function TodayReviewTab({
                 </button>
               }
             >
-              <p className="text-[12.5px] text-[var(--muted-foreground)]">
+              <p className="text-[12.5px] text-[var(--info-foreground)]">
                 {t("closedLoop.lowMaintenanceBannerBody")}
               </p>
             </SemanticCallout>

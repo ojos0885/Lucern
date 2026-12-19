@@ -10,7 +10,7 @@ export function SegmentedChoice<T extends string>({
   value?: T | null;
   iconsOnly?: boolean;
   options: readonly { value: T; label: string; icon?: LucideIcon }[];
-  onChange: (value: T) => void;
+  onChange: (value: T, origin?: { x: number; y: number }) => void;
 }) {
   const selected = Math.max(0, options.findIndex(option => option.value === value));
   function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -20,8 +20,13 @@ export function SegmentedChoice<T extends string>({
       Home: 0, End: last }[event.key];
     if (target === undefined) return;
     event.preventDefault();
-    event.currentTarget.closest('[role="radiogroup"]')?.querySelectorAll("button")[target]?.focus();
-    onChange(options[target].value);
+    const targetBtn = event.currentTarget.closest('[role="radiogroup"]')?.querySelectorAll("button")[target];
+    targetBtn?.focus();
+    const rect = targetBtn?.getBoundingClientRect();
+    onChange(
+      options[target].value,
+      rect ? { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) } : undefined,
+    );
   }
   return (
     <div className={iconsOnly ? "lk-seg dt-layout-options" : "lk-seg max-w-full flex-wrap"} role="radiogroup" aria-label={label}>
@@ -29,7 +34,14 @@ export function SegmentedChoice<T extends string>({
         const Icon = iconsOnly && option.icon;
         const control = <button key={option.value} type="button" role="radio" aria-checked={value === option.value}
           tabIndex={index === selected ? 0 : -1} onKeyDown={event => move(event, index)}
-          onClick={() => onChange(option.value)}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const pointerHit = event.clientX > 0 || event.clientY > 0;
+            onChange(option.value, {
+              x: pointerHit ? event.clientX : Math.round(rect.left + rect.width / 2),
+              y: pointerHit ? event.clientY : Math.round(rect.top + rect.height / 2),
+            });
+          }}
           className="text-xs focus-visible:outline-2 focus-visible:outline-ring">
           {Icon ? <><Icon size={16} aria-hidden /><span className="sr-only">{option.label}</span></> : option.label}
         </button>;

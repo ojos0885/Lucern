@@ -1766,6 +1766,7 @@ function ChatComposer({
       ref={composerRef}
       data-reader-input={readingDock || undefined}
       data-composer-pet-host={showPet ? "" : undefined}
+      data-composer-pet-clearance={showPet && !docked && !hasMessages ? "true" : undefined}
       style={{ contain: "style" }}
       className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-[61]" : "z-20"} mx-auto w-full shrink-0 ${
         // Docked in a pane: the pane is the frame, so the composer keeps a
@@ -1773,8 +1774,14 @@ function ChatComposer({
         docked
           ? `px-3 pb-3 pt-1 ${readingDock ? styles.readerDock : ""}`
           : compact
-            ? "px-4 pb-3 pt-1 max-w-[780px]"
-            : `px-6 pb-5 max-w-[960px] ${hasMessages ? "pt-1" : "pt-[var(--dt-space-sm)]"}`
+            ? `px-4 pb-3 max-w-[780px] ${showPet && !hasMessages ? "pt-1 lg:pt-[72px]" : "pt-1"}`
+            : `px-6 pb-5 max-w-[960px] ${
+                hasMessages
+                  ? "pt-1"
+                  : showPet
+                    ? "pt-[var(--dt-space-sm)] lg:pt-[72px]"
+                    : "pt-[var(--dt-space-sm)]"
+              }`
       }`}
 
     >

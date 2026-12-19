@@ -82,6 +82,7 @@ const PROXY_EXACT_REDIRECTS: Record<string, ProxyRedirectRule> = {
   "/learning/video-browser": { destination: "/learning/reading/materials", status: 307, searchParams: { view: "video", tab: "browser" } },
   "/knowledge-bases": { destination: "/learning/reading/materials", status: 307, searchParams: { view: "packs" } },
   "/courses": { destination: "/learning/mastery", status: 307, searchParams: { view: "courses" } },
+  "/learning/study": { destination: "/learning/mastery", status: 307, searchParams: { view: "courses" } },
   "/learning/books": { destination: "/learning/reading/materials", status: 307 },
   "/partners": { destination: "/chat", status: 307 },
   "/calendar": { destination: "/learning/practice", status: 307 },

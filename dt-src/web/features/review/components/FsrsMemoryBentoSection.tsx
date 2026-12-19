@@ -27,16 +27,16 @@ const MATURITY_ORDER: readonly string[] = [
 function maturityBarColor(tier: MaturityTierKey): string {
   switch (tier) {
     case "new":
-      return "#6e665d";
+      return "var(--muted-foreground)";
     case "learning":
-      return "#9a5700";
+      return "var(--warning)";
     case "young":
-      return "#a84b18";
+      return "var(--primary)";
     case "mature":
     case "mastered":
-      return "#1e6f43";
+      return "var(--success)";
     default:
-      return "#a84b18";
+      return "var(--primary)";
   }
 }
 
@@ -432,7 +432,7 @@ export function FsrsMemoryBentoSection({
                 <span
                   aria-hidden="true"
                   className="inline-block h-2.5 w-2.5 rounded-[2px]"
-                  style={{ backgroundColor: "#1e6f43" }}
+                  style={{ backgroundColor: "var(--success)" }}
                 />
                 {t("reviewBento.forecast.matureLegend", {
                   defaultValue: "Steady (21d+)",
@@ -442,7 +442,7 @@ export function FsrsMemoryBentoSection({
                 <span
                   aria-hidden="true"
                   className="inline-block h-2.5 w-2.5 rounded-[2px]"
-                  style={{ backgroundColor: "#a84b18" }}
+                  style={{ backgroundColor: "var(--primary)" }}
                 />
                 {t("reviewBento.forecast.consolidatingLegend", {
                   defaultValue: "Consolidating (<21d)",
@@ -485,7 +485,7 @@ export function FsrsMemoryBentoSection({
               y={forecastModel.top + 4}
               textAnchor="end"
               fontSize={12}
-              fill="#6e665d"
+              fill="var(--muted-foreground)"
             >
               {forecastModel.maxTotal}
             </text>
@@ -494,7 +494,7 @@ export function FsrsMemoryBentoSection({
               y={forecastModel.bottom + 3}
               textAnchor="end"
               fontSize={12}
-              fill="#6e665d"
+              fill="var(--muted-foreground)"
             >
               0
             </text>
@@ -521,7 +521,7 @@ export function FsrsMemoryBentoSection({
                     width={bar.barWidth}
                     height={bar.matureH}
                     rx={1.5}
-                    fill="#1e6f43"
+                    fill="var(--success)"
                   />
                 ) : null}
                 {bar.consolidatingH > 0 ? (
@@ -532,7 +532,7 @@ export function FsrsMemoryBentoSection({
                     width={bar.barWidth}
                     height={bar.consolidatingH}
                     rx={1.5}
-                    fill="#a84b18"
+                    fill="var(--primary)"
                   />
                 ) : null}
               </g>
@@ -545,7 +545,7 @@ export function FsrsMemoryBentoSection({
                   y={131}
                   textAnchor="start"
                   fontSize={12}
-                  fill="#6e665d"
+                  fill="var(--muted-foreground)"
                 >
                   {formatShortMonthDay(forecastModel.bars[0].date)}
                 </text>
@@ -554,7 +554,7 @@ export function FsrsMemoryBentoSection({
                   y={131}
                   textAnchor="middle"
                   fontSize={12}
-                  fill="#6e665d"
+                  fill="var(--muted-foreground)"
                 >
                   {formatShortMonthDay(
                     forecastModel.bars[Math.floor(forecastModel.bars.length / 2)].date,
@@ -565,7 +565,7 @@ export function FsrsMemoryBentoSection({
                   y={131}
                   textAnchor="end"
                   fontSize={12}
-                  fill="#6e665d"
+                  fill="var(--muted-foreground)"
                 >
                   {formatShortMonthDay(
                     forecastModel.bars[forecastModel.bars.length - 1].date,
@@ -669,7 +669,7 @@ export function FsrsMemoryBentoSection({
 
             <span
               data-testid="retention-target-badge"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#9a5700]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--warning)]"
             >
               {t("reviewBento.retention.targetLabel", {
                 defaultValue: "Target {{pct}}%",
@@ -710,7 +710,7 @@ export function FsrsMemoryBentoSection({
                     y={y + 4}
                     textAnchor="end"
                     fontSize={12}
-                    fill="#6e665d"
+                    fill="var(--muted-foreground)"
                   >
                     {`${pct}%`}
                   </text>
@@ -724,7 +724,7 @@ export function FsrsMemoryBentoSection({
               x2={retentionModel.right}
               y1={retentionModel.targetY}
               y2={retentionModel.targetY}
-              stroke="#9a5700"
+              stroke="var(--warning)"
               strokeWidth={1.5}
               strokeDasharray="5 4"
             />
@@ -735,7 +735,7 @@ export function FsrsMemoryBentoSection({
                 data-testid="retention-line-segment"
                 d={d}
                 fill="none"
-                stroke="#a84b18"
+                stroke="var(--primary)"
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -751,8 +751,8 @@ export function FsrsMemoryBentoSection({
                   cx={pt.x}
                   cy={pt.y}
                   r={hoveredWeek === pt.week_start ? 4.5 : 3.2}
-                  fill={hoveredWeek === pt.week_start ? "#a84b18" : "var(--card)"}
-                  stroke="#a84b18"
+                  fill={hoveredWeek === pt.week_start ? "var(--primary)" : "var(--card)"}
+                  stroke="var(--primary)"
                   strokeWidth={2}
                   onMouseEnter={() => setHoveredWeek(pt.week_start)}
                   onMouseLeave={() => setHoveredWeek(null)}
@@ -777,7 +777,7 @@ export function FsrsMemoryBentoSection({
                   y={131}
                   textAnchor="start"
                   fontSize={12}
-                  fill="#6e665d"
+                  fill="var(--muted-foreground)"
                 >
                   {formatShortMonthDay(retentionModel.coords[0].week_start)}
                 </text>
@@ -786,7 +786,7 @@ export function FsrsMemoryBentoSection({
                   y={131}
                   textAnchor="end"
                   fontSize={12}
-                  fill="#6e665d"
+                  fill="var(--muted-foreground)"
                 >
                   {formatShortMonthDay(
                     retentionModel.coords[retentionModel.coords.length - 1].week_start,
@@ -830,7 +830,7 @@ export function FsrsMemoryBentoSection({
             {data.peak_hour !== null ? (
               <span
                 data-testid="hourly-peak-badge"
-                className="inline-flex shrink-0 items-center rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#1e6f43]"
+                className="inline-flex shrink-0 items-center rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--success)]"
               >
                 {t("reviewBento.hourly.peakBadge", {
                   defaultValue: "Best hour {{hour}}",
@@ -872,7 +872,7 @@ export function FsrsMemoryBentoSection({
                     y={y + 4}
                     textAnchor="end"
                     fontSize={12}
-                    fill="#6e665d"
+                    fill="var(--muted-foreground)"
                   >
                     {`${pct}%`}
                   </text>
@@ -907,7 +907,7 @@ export function FsrsMemoryBentoSection({
                     width={bar.barWidth}
                     height={bar.h}
                     rx={1.5}
-                    fill={bar.isPeak ? "#1e6f43" : "#a84b18"}
+                    fill={bar.isPeak ? "var(--success)" : "var(--primary)"}
                   />
                 ) : (
                   <rect
@@ -934,7 +934,7 @@ export function FsrsMemoryBentoSection({
                   y={131}
                   textAnchor={hour === 0 ? "start" : hour === 23 ? "end" : "middle"}
                   fontSize={12}
-                  fill="#6e665d"
+                  fill="var(--muted-foreground)"
                 >
                   {`${String(hour).padStart(2, "0")}:00`}
                 </text>

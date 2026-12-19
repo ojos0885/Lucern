@@ -254,7 +254,7 @@ export default function SettingsOverview() {
                 label={t("Theme")}
                 value={theme}
                 options={themeChoices.map(option => ({ value: option.value, label: t(option.label) }))}
-                onChange={next => void updateTheme(next)}
+                onChange={(next, origin) => void updateTheme(next, origin)}
               />
             }
           />

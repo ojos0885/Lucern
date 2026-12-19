@@ -864,7 +864,13 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 0.35s ease-out forwards;
+  animation: fade-in var(--dt-duration-medium, 200ms) var(--dt-ease-standard, ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
+  }
 }
 
 /* Picker chrome: a soft scrim fade + a small spring-in for the card, so
@@ -1266,6 +1272,11 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
   }
   [data-composer-pet="on"][data-has-messages="true"] [data-chat-scroll-end="true"] {
     height: 76px;
+  }
+}
+@media (min-width: 1024px) {
+  [data-composer-pet="on"] [data-submission-error="true"] {
+    padding-bottom: 68px;
   }
 }
 @media (max-width: 639.98px) {
@@ -1796,7 +1807,7 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
 }
 ::view-transition-new(root) {
   animation-name: var(--dt-theme-anim, none);
-  animation-duration: 460ms;
+  animation-duration: 300ms;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
   mix-blend-mode: normal;
 }

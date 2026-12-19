@@ -1,3 +1,13 @@
+/* Pause CSS transitions during atomic theme flips so ViewTransition snapshots
+   never freeze mid-transition light/dark colors across interactive controls. */
+html[data-theme-switching="true"],
+html[data-theme-switching="true"] *,
+html[data-theme-switching="true"] *::before,
+html[data-theme-switching="true"] *::after {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+}
+
 :is([data-liquid-control], .dt-studio-header-btn, .liquid-field, .liquid-button, .liquid-primary) {
   -webkit-tap-highlight-color: transparent;
   transition-property: background-color, border-color, box-shadow, color, opacity, scale, translate;
