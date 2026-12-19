@@ -10,10 +10,12 @@ import hashlib
 import hmac
 import importlib.metadata
 import json
+import math
 import os
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess  # nosec B404 - every launched argv is generated internally
 import sys
 import time
@@ -499,6 +501,16 @@ _SAFE_RUNTIME_ARCHIVE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]*\.tar\.gz$
 _SHA256_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
 _COMMIT_SHA_HEX = re.compile(r"^[0-9a-f]{40}$")
 _MAX_INSTALLER_BYTES = 1_500_000_000
+_RANGE_CONCURRENCY = 6
+_RANGE_MIN_FILE_BYTES = 4 * 1024 * 1024
+_RANGE_CHUNK_BYTES = 4 * 1024 * 1024
+_RANGE_MAX_CHUNKS = 128
+_RANGE_MAX_CHUNK_RETRIES = 2
+_CONTENT_RANGE_RE = re.compile(r"^bytes\s+(\d+)-(\d+)/(\d+)$", re.IGNORECASE)
+
+
+class _RangeNotSupported(Exception):
+    """Signal that the origin does not honor HTTP byte-range requests cleanly."""
 
 
 def _current_desktop_target() -> tuple[str, str, str]:
@@ -1227,6 +1239,7 @@ class DesktopInstallerUpdater:
             return self._client_factory()
         return httpx.AsyncClient(
             timeout=httpx.Timeout(connect=15.0, read=self._timeout, write=15.0, pool=15.0),
+            limits=httpx.Limits(max_connections=16, max_keepalive_connections=8),
             follow_redirects=False,
         )
 
@@ -1253,6 +1266,230 @@ class DesktopInstallerUpdater:
         raw = await self._fetch_bytes_checked(client, url, max_bytes=max_bytes)
         return raw.decode("utf-8", errors="strict")
 
+    async def _probe_range_support(
+        self,
+        client: httpx.AsyncClient,
+        url: str,
+    ) -> tuple[str, int] | None:
+        """Probe whether ``url`` supports byte-range requests and meets the parallel threshold."""
+        current = url
+        headers = {
+            "User-Agent": "Lucern-Desktop-Updater",
+            "Accept-Encoding": "identity",
+        }
+        try:
+            for _ in range(6):
+                if not _trusted_redirect_target(current):
+                    raise UpdateRequestError("privateUpdates.untrustedDownload")
+                response = await client.head(current, headers=headers, follow_redirects=False)
+                if response.is_redirect:
+                    loc = response.headers.get("location", "").strip()
+                    if not loc:
+                        return None
+                    current = urljoin(current, loc)
+                    continue
+                if response.status_code != 200:
+                    return None
+                accept_ranges = (response.headers.get("accept-ranges") or "").lower()
+                if "bytes" not in accept_ranges:
+                    return None
+                raw_len = (response.headers.get("content-length") or "").strip()
+                if not raw_len.isdigit():
+                    return None
+                total = int(raw_len)
+                if total < _RANGE_MIN_FILE_BYTES or total > _MAX_INSTALLER_BYTES:
+                    return None
+                return current, total
+        except UpdateRequestError:
+            raise
+        except httpx.HTTPError:
+            return None
+        return None
+
+    async def _download_range_chunks_checked(
+        self,
+        client: httpx.AsyncClient,
+        resolved_url: str,
+        part_path: Path,
+        total: int,
+    ) -> str:
+        """Download ``resolved_url`` via 4-6 concurrent HTTP Range workers with disk chunk resume."""
+        chunk_size = max(_RANGE_CHUNK_BYTES, math.ceil(total / _RANGE_MAX_CHUNKS))
+        spans: list[tuple[int, int, int]] = []
+        offset = 0
+        idx = 0
+        while offset < total:
+            end = min(total - 1, offset + chunk_size - 1)
+            spans.append((idx, offset, end))
+            offset = end + 1
+            idx += 1
+
+        chunks_dir = part_path.parent / f"{part_path.name}.chunks"
+        meta_path = chunks_dir / "meta.json"
+        expected_meta = {
+            "url": resolved_url,
+            "total": total,
+            "chunk_size": chunk_size,
+            "count": len(spans),
+        }
+        reusable = False
+        if meta_path.is_file():
+            try:
+                existing_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                reusable = existing_meta == expected_meta
+            except (OSError, ValueError):
+                reusable = False
+        if not reusable:
+            shutil.rmtree(chunks_dir, ignore_errors=True)
+            chunks_dir.mkdir(parents=True, exist_ok=True)
+            atomic_write_json(meta_path, expected_meta)
+
+        completed_chunks: set[int] = set()
+        downloaded = 0
+        for chunk_idx, start, end in spans:
+            chunk_path = chunks_dir / f"chunk-{chunk_idx:04d}.bin"
+            expected_len = end - start + 1
+            try:
+                if chunk_path.is_file() and chunk_path.stat().st_size == expected_len:
+                    completed_chunks.add(chunk_idx)
+                    downloaded += expected_len
+            except OSError:
+                continue
+
+        last_pct = -1
+
+        def _report_progress() -> None:
+            nonlocal last_pct
+            pct = int(min(99, round((downloaded / total) * 100))) if total > 0 else 0
+            if pct != last_pct or downloaded >= total:
+                last_pct = pct
+                self._set_state(
+                    status="downloading",
+                    downloaded_bytes=min(downloaded, total),
+                    total_bytes=total,
+                    percent=pct,
+                )
+
+        if downloaded > 0:
+            _report_progress()
+
+        sem = asyncio.Semaphore(max(1, min(_RANGE_CONCURRENCY, len(spans))))
+
+        async def _fetch_chunk(chunk_idx: int, start: int, end: int) -> None:
+            nonlocal downloaded
+            if chunk_idx in completed_chunks:
+                return
+            expected_len = end - start + 1
+            chunk_path = chunks_dir / f"chunk-{chunk_idx:04d}.bin"
+            tmp_path = chunks_dir / f"chunk-{chunk_idx:04d}.bin.tmp"
+            range_headers = {
+                "User-Agent": "Lucern-Desktop-Updater",
+                "Accept-Encoding": "identity",
+                "Range": f"bytes={start}-{end}",
+            }
+            last_exc: Exception | None = None
+            for attempt in range(_RANGE_MAX_CHUNK_RETRIES + 1):
+                chunk_written = 0
+                try:
+                    current = resolved_url
+                    for _ in range(6):
+                        if not _trusted_redirect_target(current):
+                            raise UpdateRequestError("privateUpdates.untrustedDownload")
+                        async with client.stream(
+                            "GET",
+                            current,
+                            headers=range_headers,
+                            follow_redirects=False,
+                        ) as response:
+                            if response.is_redirect:
+                                loc = response.headers.get("location", "").strip()
+                                if not loc:
+                                    raise UpdateRequestError("privateUpdates.downloadFailed")
+                                current = urljoin(current, loc)
+                                continue
+                            if response.status_code == 200:
+                                raise _RangeNotSupported("origin ignored Range header")
+                            response.raise_for_status()
+                            if response.status_code != 206:
+                                raise _RangeNotSupported(f"unexpected status {response.status_code}")
+                            cr_raw = (response.headers.get("content-range") or "").strip()
+                            match = _CONTENT_RANGE_RE.fullmatch(cr_raw)
+                            if match is None:
+                                raise _RangeNotSupported("missing Content-Range header")
+                            cr_start, cr_end, cr_total = (
+                                int(match.group(1)),
+                                int(match.group(2)),
+                                int(match.group(3)),
+                            )
+                            if (cr_start, cr_end, cr_total) != (start, end, total):
+                                raise _RangeNotSupported("Content-Range bounds mismatch")
+                            with tmp_path.open("wb") as fh:
+                                async for piece in response.aiter_bytes(chunk_size=128 * 1024):
+                                    if not piece:
+                                        continue
+                                    chunk_written += len(piece)
+                                    if chunk_written > expected_len:
+                                        raise _RangeNotSupported("chunk exceeded expected byte range")
+                                    fh.write(piece)
+                                    downloaded += len(piece)
+                                    _report_progress()
+                            break
+                    else:
+                        raise UpdateRequestError("privateUpdates.downloadFailed")
+                    if chunk_written != expected_len:
+                        raise httpx.ReadError(
+                            f"truncated range chunk {chunk_idx}: {chunk_written}/{expected_len}"
+                        )
+                    os.replace(tmp_path, chunk_path)
+                    return
+                except (UpdateRequestError, _RangeNotSupported):
+                    if chunk_written:
+                        downloaded = max(0, downloaded - chunk_written)
+                    tmp_path.unlink(missing_ok=True)
+                    raise
+                except httpx.HTTPError as exc:
+                    if chunk_written:
+                        downloaded = max(0, downloaded - chunk_written)
+                    tmp_path.unlink(missing_ok=True)
+                    last_exc = exc
+                    if attempt < _RANGE_MAX_CHUNK_RETRIES:
+                        await asyncio.sleep(0.25 * (attempt + 1))
+                        continue
+                    raise
+            if last_exc is not None:
+                raise last_exc
+
+        async def _guarded(chunk_idx: int, start: int, end: int) -> None:
+            async with sem:
+                await _fetch_chunk(chunk_idx, start, end)
+
+        await asyncio.gather(*(_guarded(i, s, e) for i, s, e in spans))
+
+        # Assemble chunks in order while computing streaming SHA-256.
+        def _assemble_and_hash() -> str:
+            hasher = hashlib.sha256()
+            written_total = 0
+            part_path.parent.mkdir(parents=True, exist_ok=True)
+            with part_path.open("wb") as out_fh:
+                for chunk_idx, start, end in spans:
+                    expected_len = end - start + 1
+                    chunk_path = chunks_dir / f"chunk-{chunk_idx:04d}.bin"
+                    chunk_bytes = 0
+                    with chunk_path.open("rb") as in_fh:
+                        while buf := in_fh.read(256 * 1024):
+                            out_fh.write(buf)
+                            hasher.update(buf)
+                            chunk_bytes += len(buf)
+                    if chunk_bytes != expected_len:
+                        raise UpdateRequestError("privateUpdates.downloadFailed")
+                    written_total += chunk_bytes
+            if written_total != total:
+                raise UpdateRequestError("privateUpdates.downloadFailed")
+            shutil.rmtree(chunks_dir, ignore_errors=True)
+            return hasher.hexdigest().lower()
+
+        return await asyncio.to_thread(_assemble_and_hash)
+
     async def _stream_to_file_checked(
         self,
         client: httpx.AsyncClient,
@@ -1260,6 +1497,20 @@ class DesktopInstallerUpdater:
         part_path: Path,
         expected_total: int,
     ) -> str:
+        probe = await self._probe_range_support(client, url)
+        if probe is not None:
+            resolved_url, total = probe
+            try:
+                return await self._download_range_chunks_checked(
+                    client,
+                    resolved_url,
+                    part_path,
+                    total,
+                )
+            except _RangeNotSupported:
+                shutil.rmtree(part_path.parent / f"{part_path.name}.chunks", ignore_errors=True)
+                self._set_state(status="downloading", downloaded_bytes=0, percent=0)
+
         current = url
         headers = {"User-Agent": "Lucern-Desktop-Updater"}
         for _ in range(6):
@@ -1400,6 +1651,7 @@ class DesktopInstallerUpdater:
             self._set_state(status="verifying", percent=100)
             if hmac.compare_digest(actual_sha, expected_sha):
                 return actual_sha
+            shutil.rmtree(part_path.parent / f"{part_path.name}.chunks", ignore_errors=True)
             checksum_failed = True
         if checksum_failed:
             raise UpdateRequestError("privateUpdates.checksumMismatch")

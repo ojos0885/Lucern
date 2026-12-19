@@ -1548,3 +1548,16 @@ def test_why_invent_plain_talk_no_contradiction_and_fast_path_280_budget() -> No
             samples.append((time.perf_counter() - t0) * 1000.0)
         samples.sort()
         assert samples[int(0.95 * len(samples))] < 1.0, (lang, samples[-5:])
+
+
+def test_late_night_word_problem_does_not_falsely_trigger_exam_panic() -> None:
+    """Coordinator red-team regression: neutral word problems mentioning '凌晨'
+    (e.g. weather/clock problems) must not falsely trip exam_panic_or_burnout."""
+    neutral = "某城市凌晨2点气温为-3℃，中午12点上升了8℃，此时气温是多少？"
+    assert detect_affective_state(neutral) == "none"
+    assert detect_affective_state("凌晨两点的航班准点率怎么算概率？") == "none"
+    # Genuine late-night study/exam panic still triggers immediately on Turn 1.
+    assert detect_affective_state("凌晨两点还在复习线性代数，明天要考矩阵对角化我好心慌……") == "exam_panic_or_burnout"
+    assert detect_affective_state("现在凌晨三点了，怎么还是背不下来公式") == "exam_panic_or_burnout"
+    assert detect_affective_state("凌晨还在刷题，头都昏了") == "exam_panic_or_burnout"
+

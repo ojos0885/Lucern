@@ -433,3 +433,163 @@ def test_trusted_release_asset_urls_and_r2_mirror_ordering() -> None:
     ):
         assert app_update._trusted_release_asset_url(bad_url) == ""
         assert app_update._release_asset_mirror_candidates(bad_url) == ()
+
+
+@pytest.mark.asyncio
+async def test_desktop_updater_parallel_range_download_and_resume(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Verify 6-worker HTTP Range chunked download, exact SHA-256 assembly,
+    and cross-interruption chunk resume without re-fetching completed chunks."""
+    import hashlib
+    import re
+
+    monkeypatch.setattr(app_update, "__version__", "1.4.1")
+    monkeypatch.setattr(app_update, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64"))
+    monkeypatch.setattr(app_update, "_RANGE_MIN_FILE_BYTES", 4096)
+    monkeypatch.setattr(app_update, "_RANGE_CHUNK_BYTES", 4096)
+    monkeypatch.setattr(app_update, "_RANGE_MAX_CHUNK_RETRIES", 0)
+
+    payload = bytes((i * 37 + 11) % 251 for i in range(22_000))  # 6 chunks (5x4096 + 1520)
+    expected_sha = hashlib.sha256(payload).hexdigest()
+    setup_name = "Lucern-Windows-v1.4.2-Setup.exe"
+    r2_setup = f"https://releases.lucern.cc/releases/v1.4.2/{setup_name}"
+    r2_sums = "https://releases.lucern.cc/releases/v1.4.2/SHA256SUMS.txt"
+
+    release = app_update.ReleaseInfo(
+        version="1.4.2",
+        name="Lucern v1.4.2",
+        published_at="2026-12-19T00:00:00Z",
+        url="https://github.com/ojos0885/Lucern/releases/tag/v1.4.2",
+        excerpt="",
+        migration_warning=False,
+        installer_url=r2_setup,
+        installer_name=setup_name,
+        installer_size=len(payload),
+        checksums_url=r2_sums,
+    )
+
+    fail_chunk_2_once = True
+    seen_ranges_phase1: list[str] = []
+    seen_ranges_phase2: list[str] = []
+    phase = 1
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal fail_chunk_2_once
+        if request.url.path.endswith("SHA256SUMS.txt"):
+            return httpx.Response(200, text=f"{expected_sha}  {setup_name}\n")
+        # Only serve from R2 during this test; GitHub fails in phase 1 so resume runs on phase 2.
+        if request.url.host != app_update.R2_RELEASES_HOST:
+            raise httpx.ConnectError("mirror offline", request=request)
+        if request.method == "HEAD":
+            return httpx.Response(
+                200,
+                headers={"Accept-Ranges": "bytes", "Content-Length": str(len(payload))},
+            )
+        rng = request.headers.get("range", "")
+        match = re.fullmatch(r"bytes=(\d+)-(\d+)", rng)
+        assert match is not None, f"expected Range header, got {rng!r}"
+        start, end = int(match.group(1)), int(match.group(2))
+        (seen_ranges_phase1 if phase == 1 else seen_ranges_phase2).append(rng)
+        if phase == 1 and start == 8192 and fail_chunk_2_once:
+            fail_chunk_2_once = False
+            raise httpx.ReadError("synthetic disconnect on chunk 2", request=request)
+        body = payload[start : end + 1]
+        return httpx.Response(
+            206,
+            content=body,
+            headers={
+                "Content-Range": f"bytes {start}-{end}/{len(payload)}",
+                "Content-Length": str(len(body)),
+            },
+        )
+
+    updater = app_update.DesktopInstallerUpdater(
+        download_dir=tmp_path,
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+
+    # Phase 1: chunk 2 drops, other chunks finish and stay persisted in .chunks/.
+    first = await updater.run(release, prefer_runtime=False)
+    assert first.status == "failed"
+    chunks_dir = tmp_path / f"{setup_name}.part.chunks"
+    assert chunks_dir.is_dir()
+    assert len(seen_ranges_phase1) == 6
+
+    # Phase 2: retry resumes and ONLY fetches the missing chunk(s), then assembles & cleans .chunks/.
+    phase = 2
+    second = await updater.run(release, prefer_runtime=False)
+    assert second.status == "ready_to_restart"
+    assert second.installer_sha256 == expected_sha
+    assert seen_ranges_phase2 == ["bytes=8192-12287"]
+    assert (tmp_path / setup_name).read_bytes() == payload
+    assert not chunks_dir.exists()
+
+
+@pytest.mark.asyncio
+async def test_desktop_updater_range_falls_back_to_single_stream_on_200_and_blocks_untrusted_head(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    monkeypatch.setattr(app_update, "__version__", "1.4.1")
+    monkeypatch.setattr(app_update, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64"))
+    monkeypatch.setattr(app_update, "_RANGE_MIN_FILE_BYTES", 1024)
+    monkeypatch.setattr(app_update, "_RANGE_CHUNK_BYTES", 1024)
+
+    payload = b"fallback-payload-" * 200
+    expected_sha = hashlib.sha256(payload).hexdigest()
+    setup_name = "Lucern-Windows-v1.4.2-Setup.exe"
+    r2_setup = f"https://releases.lucern.cc/releases/v1.4.2/{setup_name}"
+    r2_sums = "https://releases.lucern.cc/releases/v1.4.2/SHA256SUMS.txt"
+    release = app_update.ReleaseInfo(
+        version="1.4.2",
+        name="Lucern v1.4.2",
+        published_at="2026-12-19T00:00:00Z",
+        url="https://github.com/ojos0885/Lucern/releases/tag/v1.4.2",
+        excerpt="",
+        migration_warning=False,
+        installer_url=r2_setup,
+        installer_name=setup_name,
+        installer_size=len(payload),
+        checksums_url=r2_sums,
+    )
+
+    # Case 1: Origin advertises Accept-Ranges on HEAD, then ignores Range and returns 200.
+    def ignore_range_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("SHA256SUMS.txt"):
+            return httpx.Response(200, text=f"{expected_sha}  {setup_name}\n")
+        if request.method == "HEAD":
+            return httpx.Response(
+                200,
+                headers={"Accept-Ranges": "bytes", "Content-Length": str(len(payload))},
+            )
+        return httpx.Response(200, content=payload, headers={"Content-Length": str(len(payload))})
+
+    u1 = app_update.DesktopInstallerUpdater(
+        download_dir=tmp_path / "case1",
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(ignore_range_handler)),
+    )
+    res1 = await u1.run(release, prefer_runtime=False)
+    assert res1.status == "ready_to_restart"
+    assert (tmp_path / "case1" / setup_name).read_bytes() == payload
+    assert not (tmp_path / "case1" / f"{setup_name}.part.chunks").exists()
+
+    # Case 2: Untrusted redirect during HEAD probe MUST fail immediately with untrustedDownload.
+    def evil_redirect_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("SHA256SUMS.txt"):
+            return httpx.Response(200, text=f"{expected_sha}  {setup_name}\n")
+        if request.method == "HEAD":
+            return httpx.Response(302, headers={"location": "https://evil.example/payload.exe"})
+        raise AssertionError("Should never issue GET after untrusted HEAD redirect")
+
+    u2 = app_update.DesktopInstallerUpdater(
+        download_dir=tmp_path / "case2",
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(evil_redirect_handler)),
+    )
+    res2 = await u2.run(release, prefer_runtime=False)
+    assert res2.status == "failed"
+    assert res2.error == "privateUpdates.untrustedDownload"
+
