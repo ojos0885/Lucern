@@ -48,8 +48,11 @@ if (target.platform === 'darwin') {
 execFileSync(systemTar(), ['-czf', path.join(target.seed, archive), '-C', target.runtime, '.'], { stdio: 'inherit', env: { ...process.env, COPYFILE_DISABLE: '1' } });
 const manifest = sealRuntimeManifest({
   formatVersion: 1, protocolVersion: 1, platform: target.platform, arch: target.arch,
-  criticalFiles: Object.fromEntries(await Promise.all(criticalPaths(target.platform).map(async name =>
-    [name, await sha256(path.join(target.runtime, name))]))),
+  nodeRuntime: 'electron',
+  criticalFiles: Object.fromEntries(await Promise.all(
+    criticalPaths(target.platform, { nodeRuntime: 'electron' }).map(async name =>
+      [name, await sha256(path.join(target.runtime, name))]),
+  )),
   runtimeId, coreVersion, commit, archive, sha256: await sha256(path.join(target.seed, archive)),
 }, privateKey);
 await writeFile(path.join(target.seed, 'runtime.json'), JSON.stringify(manifest, null, 2) + '\n');

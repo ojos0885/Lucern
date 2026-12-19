@@ -17,6 +17,89 @@ export const KEEP_BOTOCORE_SERVICES = Object.freeze([
   'sts',
 ]);
 
+export const LITELLM_PROXY_KEEP_DIRS = Object.freeze([
+  'common_utils',
+  'auth',
+  'hooks',
+  'types_utils',
+]);
+
+// Runtime-verified allowlist of files under `litellm/proxy/` that are imported by
+// non-proxy `litellm` core (`import litellm`, `Router`, `completion`, `acompletion`,
+// `token_counter`, `get_llm_provider`, `pageindex`, and `agents.extensions.models.litellm_model`).
+// Everything else under `litellm/proxy/` (UI/Swagger/DB/Prisma/management/enterprise/
+// endpoints/_experimental/out) is stripped, saving ~10.7+ MiB on v1.4.1 / ~60+ MiB on fresh pip.
+export const LITELLM_PROXY_KEEP_FILES = Object.freeze([
+  '__init__.py',
+  '_types.py',
+  'utils.py',
+  'common_request_processing.py',
+  'litellm_pre_call_utils.py',
+  'spend_tracking/savings.py',
+  'spend_tracking/cold_storage_handler.py',
+  'spend_tracking/budget_reservation.py',
+  'spend_tracking/key_metadata_recovery.py',
+  'spend_tracking/spend_tracking_utils.py',
+  'pass_through_endpoints/streaming_handler.py',
+  'pass_through_endpoints/success_handler.py',
+  'pass_through_endpoints/llm_passthrough_endpoints.py',
+  'pass_through_endpoints/jsonpath_extractor.py',
+  'pass_through_endpoints/passthrough_guardrails.py',
+  'pass_through_endpoints/llm_provider_handlers/typesafe_passthrough_logging_handler.py',
+  'pass_through_endpoints/llm_provider_handlers/anthropic_passthrough_logging_handler.py',
+  'pass_through_endpoints/llm_provider_handlers/openai_passthrough_logging_handler.py',
+  'openai_files_endpoints/common_utils.py',
+  'guardrails/anthropic_sse.py',
+  'guardrails/auto_router_compression.py',
+  'guardrails/exception_utils.py',
+  'policy_engine/pipeline_executor.py',
+  'roi_calculator/analytics.py',
+  '_experimental/__init__.py',
+  '_experimental/mcp_server/__init__.py',
+  '_experimental/mcp_server/stdio_gate.py',
+]);
+
+async function pruneLitellmProxy(siteDir) {
+  const proxyDir = path.join(siteDir, 'litellm', 'proxy');
+  if (!(await exists(proxyDir))) return 0;
+
+  const keepDirs = new Set(LITELLM_PROXY_KEEP_DIRS);
+  const keepFiles = new Set(LITELLM_PROXY_KEEP_FILES);
+  let removed = 0;
+
+  async function walk(absDir, relPrefix) {
+    const entries = await readdir(absDir, { withFileTypes: true });
+    let remaining = 0;
+    for (const entry of entries) {
+      const full = path.join(absDir, entry.name);
+      const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      const topSegment = rel.split('/', 1)[0];
+      if (keepDirs.has(topSegment)) {
+        remaining += 1;
+        continue;
+      }
+      if (entry.isDirectory()) {
+        const childRemaining = await walk(full, rel);
+        if (childRemaining === 0) {
+          await removePath(full);
+          removed += 1;
+        } else {
+          remaining += 1;
+        }
+      } else if (keepFiles.has(rel)) {
+        remaining += 1;
+      } else {
+        await removePath(full);
+        removed += 1;
+      }
+    }
+    return remaining;
+  }
+
+  await walk(proxyDir, '');
+  return removed;
+}
+
 export const ZIPIMPORT_PURE_PYTHON_SDKS = Object.freeze(['openai', 'anthropic']);
 const NATIVE_EXT_RE = /\.(?:pyd|dll|so|dylib|exe)$/i;
 
@@ -221,19 +304,39 @@ async function prunePython(pythonDir) {
   const keepBotocore = new Set(KEEP_BOTOCORE_SERVICES);
   const bundledSdks = [];
 
+  // Strip unused pip CLI launcher wrappers (Windows Scripts/pip*.exe & POSIX bin/pip*)
+  // alongside site-packages/pip below; desktop uses the frozen runtime and never invokes pip.
+  for (const scriptSub of ['Scripts', 'bin']) {
+    const scriptsDir = path.join(pythonDir, scriptSub);
+    if (await exists(scriptsDir)) {
+      for (const entry of await readdir(scriptsDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        if (/^pip(?:\d+(?:\.\d+)?)?(?:\.exe)?$/i.test(entry.name)) {
+          await removePath(path.join(scriptsDir, entry.name));
+          removed += 1;
+        }
+      }
+    }
+  }
+
   for (const siteDir of sitePackagesDirs) {
-    // 1. Prune unused LiteLLM Proxy assets (~21 MB) and optional Rust native bridge (~43.5 MB,
-    //    litellm.rust_bridge.loader gracefully falls back to pure Python when absent), plus dead
-    //    nested test/example directories that inflate Windows Portable.zip paths.
+    // 1. Prune unused frozen-runtime bloat:
+    //    - `pip` + `pip-*.dist-info` (~5.3 MiB): frozen desktop runtime never runs pip installs.
+    //    - Unused `litellm/proxy` server/UI/endpoint/DB/enterprise/_experimental/out files (~10.7+ MiB
+    //      on v1.4.1 / ~60+ MiB on fresh pip), using a runtime-verified allowlist (`pruneLitellmProxy`)
+    //      that preserves every module imported by litellm core, Router, completion, and pageindex.
+    //    - Optional `litellm/rust_bridge/_native.*` (~43.5 MiB, graceful pure-Python fallback).
+    //    - Unused `PIL/_avif.*` (~7.5 MiB): Lucern uses PNG/JPEG/WebP/TIFF only; Pillow's
+    //      AvifImagePlugin catches ImportError cleanly when `_avif` is absent.
+    //    - Note on `primp` (`primp.pyd`, ~14.55 MiB): INTENTIONALLY RETAINED because `ddgs==9.16.1`
+    //      depends on `primp` at runtime for Lucern's default DuckDuckGo fallback web search
+    //      (`deeptutor/services/search/providers/duckduckgo.py`).
     const extraSitePruneTargets = [
+      'pip',
       'sympy/testing',
       'sympy/parsing/autolev/test-examples',
       'sympy/physics/mechanics/tests',
       'numpy/f2py/tests',
-      'litellm/proxy/_experimental',
-      'litellm/proxy/_lazy_openapi_snapshot.json',
-      'litellm/proxy/swagger',
-      'litellm/proxy/client',
       'youtube_transcript_api/test',
       'dashscope/examples',
       'dashscope/acli/examples',
@@ -246,12 +349,33 @@ async function prunePython(pythonDir) {
       }
     }
 
+    removed += await pruneLitellmProxy(siteDir);
+
+    // Remove matching `pip-*.dist-info` so importlib.metadata & check_licenses.py stay consistent.
+    for (const entry of await readdir(siteDir, { withFileTypes: true })) {
+      if (entry.isDirectory() && /^pip-\d.*\.dist-info$/i.test(entry.name)) {
+        await removePath(path.join(siteDir, entry.name));
+        removed += 1;
+      }
+    }
+
     const litellmRustBridge = path.join(siteDir, 'litellm', 'rust_bridge');
     if (await exists(litellmRustBridge)) {
       for (const entry of await readdir(litellmRustBridge, { withFileTypes: true })) {
         if (!entry.isFile()) continue;
         if (/^_native.*\.(?:pyd|so|dylib)$/i.test(entry.name)) {
           await removePath(path.join(litellmRustBridge, entry.name));
+          removed += 1;
+        }
+      }
+    }
+
+    const pilDir = path.join(siteDir, 'PIL');
+    if (await exists(pilDir)) {
+      for (const entry of await readdir(pilDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        if (/^_avif.*\.(?:pyd|so|dylib)$/i.test(entry.name)) {
+          await removePath(path.join(pilDir, entry.name));
           removed += 1;
         }
       }

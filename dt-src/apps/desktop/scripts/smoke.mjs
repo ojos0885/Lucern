@@ -27,7 +27,13 @@ try {
   const installed = await installBundle(path.join(target.seed, 'runtime.json'), home, publicKey, console.log);
   // Deliberately hide developer toolchains. Only bundled Python/Node are used.
   process.env.PATH = systemPath();
-  await runtime.start(bundleConfig(installed.destination, path.join(home, 'workspace'), installed.manifest.runtimeId), path.join(home, 'cache'));
+  await runtime.start(
+    bundleConfig(installed.destination, path.join(home, 'workspace'), installed.manifest.runtimeId, {
+      nodeRuntime: installed.manifest.nodeRuntime,
+      electronExecPath: process.execPath,
+    }),
+    path.join(home, 'cache'),
+  );
   assert.equal(runtime.state.phase, 'ready', runtime.state.message);
   const { url, backendURL } = runtime.state;
   assert.equal(await probe(`${backendURL}/health/ready`), true);

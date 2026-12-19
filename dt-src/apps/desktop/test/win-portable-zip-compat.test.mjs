@@ -236,3 +236,102 @@ test('Windows Shell.Application (zipfldr.dll) extracts a 158-char Portable.zip e
   assert.equal(existsSync(extractedMax), true, `Shell.Application failed to extract ${extractedMax} (len=${extractedMax.length})`);
   assert.equal((await readFile(extractedMax, 'utf8')).trim(), 'SHELL_ZIPFLDR_MAX_PATH_OK');
 });
+
+test('pruneRuntime strips pip, PIL/_avif, and deep litellm/proxy bloat while preserving litellm core imports, PIL/Image, and primp.pyd', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-prune-boost8b-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+
+  const runtimeDir = path.join(dir, 'runtime');
+  const pyDir = path.join(runtimeDir, 'python');
+  const sp = path.join(pyDir, 'Lib', 'site-packages');
+
+  // 1. pip + pip dist-info + Scripts/pip.exe wrappers
+  await mkdir(path.join(sp, 'pip', '_internal'), { recursive: true });
+  await writeFile(path.join(sp, 'pip', '_internal', 'main.py'), 'pip');
+  await mkdir(path.join(sp, 'pip-24.3.1.dist-info'), { recursive: true });
+  await writeFile(path.join(sp, 'pip-24.3.1.dist-info', 'METADATA'), 'Name: pip\n');
+  await mkdir(path.join(pyDir, 'Scripts'), { recursive: true });
+  await writeFile(path.join(pyDir, 'Scripts', 'pip.exe'), 'exe');
+  await writeFile(path.join(pyDir, 'Scripts', 'pip3.12.exe'), 'exe');
+  await writeFile(path.join(pyDir, 'Scripts', 'uvicorn.exe'), 'keep');
+
+  // 2. PIL/_avif.pyd pruned while PIL/Image.py + _imaging.pyd kept
+  await mkdir(path.join(sp, 'PIL'), { recursive: true });
+  await writeFile(path.join(sp, 'PIL', 'Image.py'), 'keep');
+  await writeFile(path.join(sp, 'PIL', '_imaging.cp312-win_amd64.pyd'), 'keep');
+  await writeFile(path.join(sp, 'PIL', '_avif.cp312-win_amd64.pyd'), 'avif-bloat');
+
+  // 3. Deep litellm/proxy server/endpoint/UI/DB bloat pruned while every real litellm==1.106.4
+  //    core-imported helper (spend_tracking/savings, cold_storage_handler, typesafe_passthrough_logging_handler,
+  //    openai_files_endpoints/common_utils, types_utils, _experimental/mcp_server/stdio_gate) is preserved.
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'management_endpoints'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'management_endpoints', 'key_management.py'), 'bloat');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'db'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'db', 'prisma.py'), 'db-bloat');
+  await mkdir(path.join(sp, 'litellm', 'proxy', '_experimental', 'out'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', '_experimental', 'out', 'dashboard.js'), 'ui-bloat');
+  await mkdir(path.join(sp, 'litellm', 'proxy', '_experimental', 'mcp_server'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', '_experimental', '__init__.py'), '');
+  await writeFile(path.join(sp, 'litellm', 'proxy', '_experimental', 'mcp_server', '__init__.py'), '');
+  await writeFile(path.join(sp, 'litellm', 'proxy', '_experimental', 'mcp_server', 'stdio_gate.py'), 'keep');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'spend_tracking'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'spend_tracking', 'savings.py'), 'keep');
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'spend_tracking', 'cold_storage_handler.py'), 'keep');
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'spend_tracking', 'spend_management_endpoints.py'), 'bloat');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'pass_through_endpoints', 'llm_provider_handlers'), { recursive: true });
+  await writeFile(
+    path.join(sp, 'litellm', 'proxy', 'pass_through_endpoints', 'llm_provider_handlers', 'typesafe_passthrough_logging_handler.py'),
+    'keep',
+  );
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'pass_through_endpoints', 'unused_handler.py'), 'bloat');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'openai_files_endpoints'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'openai_files_endpoints', 'common_utils.py'), 'keep');
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'openai_files_endpoints', 'files_endpoints.py'), 'bloat');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'guardrails', 'guardrail_hooks'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'guardrails', 'guardrail_hooks', 'big_provider.py'), 'bloat');
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'guardrails', 'anthropic_sse.py'), 'keep');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'types_utils'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'types_utils', 'utils.py'), 'keep');
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'proxy_server.py'), 'server-bloat');
+  await writeFile(path.join(sp, 'litellm', 'proxy', '__init__.py'), '');
+  await writeFile(path.join(sp, 'litellm', 'proxy', '_types.py'), 'types');
+  await mkdir(path.join(sp, 'litellm', 'proxy', 'common_utils'), { recursive: true });
+  await writeFile(path.join(sp, 'litellm', 'proxy', 'common_utils', '__init__.py'), '');
+
+  // 4. primp.pyd MUST be retained (ddgs==9.16.1 runtime dependency for DuckDuckGo fallback search)
+  await mkdir(path.join(sp, 'primp'), { recursive: true });
+  await writeFile(path.join(sp, 'primp', 'primp.pyd'), 'required-by-ddgs');
+
+  await pruneRuntime({ runtimeDir });
+
+  assert.equal(existsSync(path.join(sp, 'pip')), false);
+  assert.equal(existsSync(path.join(sp, 'pip-24.3.1.dist-info')), false);
+  assert.equal(existsSync(path.join(pyDir, 'Scripts', 'pip.exe')), false);
+  assert.equal(existsSync(path.join(pyDir, 'Scripts', 'pip3.12.exe')), false);
+  assert.equal(existsSync(path.join(pyDir, 'Scripts', 'uvicorn.exe')), true);
+  assert.equal(existsSync(path.join(sp, 'PIL', '_avif.cp312-win_amd64.pyd')), false);
+  assert.equal(existsSync(path.join(sp, 'PIL', 'Image.py')), true);
+  assert.equal(existsSync(path.join(sp, 'PIL', '_imaging.cp312-win_amd64.pyd')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'management_endpoints')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'db')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', '_experimental', 'out')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', '_experimental', 'mcp_server', 'stdio_gate.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'spend_tracking', 'savings.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'spend_tracking', 'cold_storage_handler.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'spend_tracking', 'spend_management_endpoints.py')), false);
+  assert.equal(
+    existsSync(path.join(sp, 'litellm', 'proxy', 'pass_through_endpoints', 'llm_provider_handlers', 'typesafe_passthrough_logging_handler.py')),
+    true,
+  );
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'pass_through_endpoints', 'unused_handler.py')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'openai_files_endpoints', 'common_utils.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'openai_files_endpoints', 'files_endpoints.py')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'guardrails', 'guardrail_hooks')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'guardrails', 'anthropic_sse.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'types_utils', 'utils.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'proxy_server.py')), false);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', '__init__.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', '_types.py')), true);
+  assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'common_utils', '__init__.py')), true);
+  assert.equal(existsSync(path.join(sp, 'primp', 'primp.pyd')), true);
+});

@@ -7,8 +7,14 @@ export const PORTABLE_ZIP_LIMITS = Object.freeze({
   maxEntryPathLen: 160,
   allowedMethods: Object.freeze([0, 8]), // STORE (0) and DEFLATE (8) for Windows zipfldr.dll
   forbiddenSubstrings: Object.freeze([
-    'litellm/proxy/_experimental/',
+    'resources/runtime/node/',
+    'site-packages/pip/',
+    'pil/_avif',
+    'litellm/proxy/_experimental/out/',
     'litellm/proxy/swagger/',
+    'litellm/proxy/db/',
+    'litellm/proxy/management_endpoints/',
+    'litellm/proxy/proxy_server.py',
     'litellm/rust_bridge/_native.pyd',
     'core/assets/figs/',
     'botocore/data/license-manager-linux-subscriptions/',

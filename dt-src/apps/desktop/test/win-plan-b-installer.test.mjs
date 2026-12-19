@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { access, appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { access, appendFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { buildPlanBInstaller } from '../platforms/windows-x64/setup-ui/build-installer.mjs';
+import { buildPlanBInstaller, computePePayloadOffset } from '../platforms/windows-x64/setup-ui/build-installer.mjs';
 
 const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const setupUiDir = path.join(desktopRoot, 'platforms/windows-x64/setup-ui');
@@ -35,7 +36,10 @@ test('Plan B WPF installer & uninstaller enforce ADR-A2 safety invariants and cl
   assert.match(setupSrc, /Local\\Lucern-Install/);
   assert.match(setupSrc, /IsProtectedWorkspacePath/);
   assert.match(setupSrc, /LUCSFX01/);
+  assert.match(setupSrc, /LUCSFX02/);
   assert.match(setupSrc, /ComputePePayloadOffset/);
+  assert.match(setupSrc, /Invalid LZMA literal match distance/);
+  assert.match(setupSrc, /if \(control == 0x01\)[\s\S]{0,260}_stateResetNeeded = true;/);
   assert.match(setupSrc, /lucern-install-error\.txt/);
   assert.match(setupSrc, /staging-runtime\.json/);
 
@@ -252,6 +256,231 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     if (prevRegApp) {
       try {
         execFileSync('reg.exe', ['add', 'HKCU\\Software\\RegisteredApplications', '/v', 'Lucern', '/t', 'REG_SZ', '/d', prevRegApp, '/f'], { stdio: 'ignore' });
+      } catch { /* ignore */ }
+    }
+  }
+});
+
+test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompressible chunks, RLE, empty files, tamper rejection, and beats LUCSFX01 ZIP', {
+  skip: process.platform !== 'win32',
+}, async () => {
+  const regRead = (key, val) => {
+    try {
+      const out = execFileSync('reg.exe', val === '' ? ['query', key, '/ve'] : ['query', key, '/v', val], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      const m = out.match(/REG_\w+\s+([^\r\n]+)/);
+      return m ? m[1].trim() : null;
+    } catch {
+      return null;
+    }
+  };
+  const prevInstallDir = regRead('HKCU\\Software\\Lucern', 'InstallDir');
+  const prevSchemeCmd = regRead('HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '');
+  const desktopLnk = path.join(os.homedir(), 'Desktop', 'Lucern.lnk');
+  const startMenuLnk = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Lucern.lnk');
+  const prevDesktopLnk = (await pathExists(desktopLnk)) ? await readFile(desktopLnk) : null;
+  const prevStartMenuLnk = (await pathExists(startMenuLnk)) ? await readFile(startMenuLnk) : null;
+
+  const workRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-lzma2-stress-'));
+  const fakeBuilt = path.join(workRoot, 'built');
+  const fakeLocalAppData = path.join(workRoot, 'fake_localappdata');
+  const installLzma2 = path.join(workRoot, 'install-lzma2');
+  const installLzma2Parallel = path.join(workRoot, 'install-lzma2-parallel');
+  const installZip = path.join(workRoot, 'install-zip');
+  const installTampered = path.join(workRoot, 'install-tampered');
+  const outLzma2 = path.join(workRoot, 'Lucern-LZMA2-Setup.exe');
+  const outLzma2Parallel = path.join(workRoot, 'Lucern-LZMA2-Parallel-Setup.exe');
+  const outZip = path.join(workRoot, 'Lucern-ZIP-Setup.exe');
+  const outTampered = path.join(workRoot, 'Lucern-Tampered-Setup.exe');
+  const testEnv = { ...process.env, LOCALAPPDATA: fakeLocalAppData };
+
+  const sha = buf => createHash('sha256').update(buf).digest('hex');
+
+  try {
+    await mkdir(path.join(fakeBuilt, 'resources', 'seed'), { recursive: true });
+    await mkdir(path.join(fakeBuilt, 'resources', 'runtime', 'empty_dir'), { recursive: true });
+    await mkdir(path.join(fakeBuilt, 'locales'), { recursive: true });
+
+    // Build ~2.4 MiB diverse corpus exercising:
+    //  - 35+ dictionary wraparounds under a 64 KiB dictionary
+    //  - Cross-file repetitive code & binary patterns (solid LZMA2 beats per-file ZIP)
+    //  - Pure cryptographic random data (forces LZMA2 uncompressed 0x01/0x02 chunks)
+    //  - Zero-filled RLE overlapping matches (dist == 0)
+    //  - 0-byte empty file, 1-byte file, and UTF-8 Chinese filename
+    const expectedHashes = new Map();
+    const put = async (rel, data) => {
+      const full = path.join(fakeBuilt, rel);
+      await mkdir(path.dirname(full), { recursive: true });
+      const buf = Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8');
+      await writeFile(full, buf);
+      expectedHashes.set(rel, sha(buf));
+    };
+
+    await put('Lucern.exe', Buffer.concat([Buffer.from('SYNTHETIC-LUCERN-EXE-V2-'), Buffer.alloc(64 * 1024, 0x41)]));
+    await put('resources/seed/runtime.json', '{"version":"1.4.2","nodeRuntime":"electron"}\n');
+    await put('locales/zh-CN.pak', 'zh-CN-pak-data');
+
+    // 1. Repetitive multi-file Python & JS corpus (~1.8 MiB across 12 similar files)
+    const pyTemplate = 'def compute_gradient(weights, bias, lr=0.001):\n    return [w - lr * (w * 0.5 + bias) for w in weights]\n'.repeat(1400);
+    for (let i = 0; i < 12; i += 1) {
+      await put(`resources/runtime/mod_${String(i).padStart(2, '0')}.py`, `# module ${i}\n` + pyTemplate + `# tail ${i}\n`);
+    }
+
+    // 2. Pure random incompressible data (260 KiB -> forces LZMA2 uncompressed chunks 0x01/0x02!)
+    await put('resources/runtime/random_incompressible.bin', randomBytes(260 * 1024));
+
+    // 3. Post-random compressible file (verifies state/dict continuity after uncompressed chunks!)
+    await put('resources/runtime/after_random_中文模块.py', '# 中文注释\n' + pyTemplate);
+
+    // 4. RLE zero-filled buffer (150 KiB) + 0-byte file + 1-byte file
+    await put('resources/runtime/zeros_rle.dat', Buffer.alloc(150 * 1024, 0));
+    await put('resources/runtime/empty.txt', Buffer.alloc(0));
+    await put('resources/runtime/one_byte.txt', Buffer.from([0x7a]));
+
+    // Build LUCSFX02 (solid LZMA2 with 64 KiB dict to force heavy ring-buffer wraparound)
+    const lzmaRes = await buildPlanBInstaller({
+      sourceDir: fakeBuilt,
+      outFile: outLzma2,
+      iconPath: path.join(desktopRoot, 'assets/icon.ico'),
+      markPath: path.join(desktopRoot, 'assets/mark.png'),
+      version: '1.4.2',
+      fileVersion: '1.4.2.0',
+      signUninstaller: false,
+      compression: 'lzma2',
+      lzma2DictSize: 65536,
+      lzma2Workers: 1,
+    });
+    assert.equal(lzmaRes.compression, 'lzma2');
+    assert.equal(lzmaRes.payloadMeta.blocks, 1);
+
+    // Build parallel multi-block LUCSFX02 (exercises cross-block LZMA2 reset boundaries + uncompressed chunks)
+    const lzmaParallelRes = await buildPlanBInstaller({
+      sourceDir: fakeBuilt,
+      outFile: outLzma2Parallel,
+      iconPath: path.join(desktopRoot, 'assets/icon.ico'),
+      markPath: path.join(desktopRoot, 'assets/mark.png'),
+      version: '1.4.2',
+      fileVersion: '1.4.2.0',
+      signUninstaller: false,
+      compression: 'lzma2',
+      lzma2DictSize: 65536,
+      lzma2BlockSize: 512 * 1024,
+      lzma2Workers: 2,
+    });
+    assert.equal(lzmaParallelRes.compression, 'lzma2');
+    assert.ok(lzmaParallelRes.payloadMeta.blocks >= 4, `Expected >= 4 parallel blocks, got ${lzmaParallelRes.payloadMeta.blocks}`);
+
+    // Build LUCSFX01 (ZIP) from identical sourceDir for size & backward-compat comparison
+    const zipRes = await buildPlanBInstaller({
+      sourceDir: fakeBuilt,
+      outFile: outZip,
+      iconPath: path.join(desktopRoot, 'assets/icon.ico'),
+      markPath: path.join(desktopRoot, 'assets/mark.png'),
+      version: '1.4.2',
+      fileVersion: '1.4.2.0',
+      signUninstaller: false,
+      compression: 'zip',
+    });
+    assert.equal(zipRes.compression, 'zip');
+
+    // Verify LUCSFX02 magic at PE payload offset and that solid LZMA2 is strictly smaller than ZIP
+    const lzmaExeBuf = await readFile(outLzma2);
+    const payloadOff = computePePayloadOffset(lzmaExeBuf);
+    assert.equal(lzmaExeBuf.subarray(payloadOff, payloadOff + 8).toString('ascii'), 'LUCSFX02');
+    const lzmaStat = await stat(outLzma2);
+    const zipStat = await stat(outZip);
+    assert.ok(
+      lzmaStat.size < zipStat.size,
+      `Expected solid LZMA2 (${lzmaStat.size}) to be smaller than ZIP (${zipStat.size})`,
+    );
+
+    // Append simulated Authenticode tail bytes and run real silent install of LUCSFX02
+    await appendFile(outLzma2, Buffer.alloc(2048, 0x30));
+    execFileSync(outLzma2, ['/S', '/NOPDF', `/D=${installLzma2}`], { stdio: 'inherit', env: testEnv });
+
+    // Verify EVERY single extracted file matches its original SHA-256 byte-for-byte!
+    for (const [rel, expectedDigest] of expectedHashes.entries()) {
+      const actualBuf = await readFile(path.join(installLzma2, rel));
+      assert.equal(sha(actualBuf), expectedDigest, `SHA-256 mismatch for extracted file: ${rel}`);
+    }
+    assert.equal(await pathExists(path.join(installLzma2, 'resources', 'runtime', 'empty_dir')), true);
+    assert.equal(await pathExists(path.join(installLzma2, 'Uninstall Lucern.exe')), true);
+    execFileSync(path.join(installLzma2, 'Uninstall Lucern.exe'), ['/S'], { stdio: 'inherit', env: testEnv });
+
+    // Verify parallel multi-block LUCSFX02 also installs byte-for-byte identically
+    await appendFile(outLzma2Parallel, Buffer.alloc(1024, 0x30));
+    execFileSync(outLzma2Parallel, ['/S', '/NOPDF', `/D=${installLzma2Parallel}`], { stdio: 'inherit', env: testEnv });
+    for (const [rel, expectedDigest] of expectedHashes.entries()) {
+      const actualBuf = await readFile(path.join(installLzma2Parallel, rel));
+      assert.equal(sha(actualBuf), expectedDigest, `Parallel LUCSFX02 SHA-256 mismatch for: ${rel}`);
+    }
+    execFileSync(path.join(installLzma2Parallel, 'Uninstall Lucern.exe'), ['/S'], { stdio: 'inherit', env: testEnv });
+
+    // Verify LUCSFX01 ZIP backward compatibility still installs cleanly
+    execFileSync(outZip, ['/S', '/NOPDF', `/D=${installZip}`], { stdio: 'inherit', env: testEnv });
+    assert.equal(
+      sha(await readFile(path.join(installZip, 'resources/runtime/random_incompressible.bin'))),
+      expectedHashes.get('resources/runtime/random_incompressible.bin'),
+    );
+    execFileSync(path.join(installZip, 'Uninstall Lucern.exe'), ['/S'], { stdio: 'inherit', env: testEnv });
+
+    // Verify 1-bit tamper inside LUCSFX02 payload is rejected at verify_payload before extraction
+    const tamperedBuf = Buffer.from(lzmaExeBuf);
+    tamperedBuf[payloadOff + 64 + 32] ^= 0x01;
+    await writeFile(outTampered, tamperedBuf);
+    let tamperCode = 0;
+    try {
+      execFileSync(outTampered, ['/S', '/NOPDF', `/D=${installTampered}`], { stdio: 'pipe', env: testEnv });
+    } catch (err) {
+      tamperCode = err.status;
+    }
+    assert.equal(tamperCode, 2);
+    const diag = await readFile(path.join(os.tmpdir(), 'lucern-install-error.txt'), 'utf8');
+    assert.match(diag, /^verify_payload\|/);
+    assert.equal(await pathExists(path.join(installTampered, 'Lucern.exe')), false);
+
+    // Verify LZMA2 spec compliance: control 0x01 (uncompressed chunk with dict reset)
+    // invalidates LZMA state so a subsequent resetMode==0 chunk (0x80) is rejected cleanly.
+    const outInvalidReset = path.join(workRoot, 'Lucern-InvalidLzma2Reset-Setup.exe');
+    const installInvalidReset = path.join(workRoot, 'install-invalid-reset');
+    const stubPrefix = lzmaExeBuf.subarray(0, payloadOff);
+    // Valid 0xE0 LZMA2 chunk (8 bytes of 'A', dict=64KiB, lc=3/lp=0/pb=2) sets _propsSet=true
+    // and _stateResetNeeded=false; then 0x01 emits 1 raw byte with dict reset (must set
+    // _stateResetNeeded=true); then 0x80 (resetMode=0) must fail with "LZMA2 state not initialized".
+    const invalidLzma2Stream = Buffer.concat([
+      Buffer.from('e0000700065d0020ea7c000000', 'hex'), // control 0xE0 (resetMode 3), 8 bytes 'AAAAAAAA'
+      Buffer.from([0x01, 0x00, 0x00, 0x41]), // control 0x01, 1 raw byte (dict reset -> state reset required)
+      Buffer.from([0x80, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]), // control 0x80 (resetMode 0)
+    ]);
+    const invalidHdr = Buffer.alloc(64, 0);
+    Buffer.from('LUCSFX02', 'ascii').copy(invalidHdr, 0);
+    invalidHdr.writeBigUInt64LE(BigInt(invalidLzma2Stream.length), 8);
+    createHash('sha256').update(invalidLzma2Stream).digest().copy(invalidHdr, 16);
+    invalidHdr.writeUInt32LE(65536, 48);
+    invalidHdr.writeBigUInt64LE(12n, 52);
+    await writeFile(outInvalidReset, Buffer.concat([stubPrefix, invalidHdr, invalidLzma2Stream]));
+    let invalidResetCode = 0;
+    try {
+      execFileSync(outInvalidReset, ['/S', '/NOPDF', `/D=${installInvalidReset}`], { stdio: 'pipe', env: testEnv });
+    } catch (err) {
+      invalidResetCode = err.status;
+    }
+    assert.equal(invalidResetCode, 2);
+    const resetDiag = await readFile(path.join(os.tmpdir(), 'lucern-install-error.txt'), 'utf8');
+    assert.match(resetDiag, /^extract_files\|.*LZMA2 state not initialized/);
+    assert.equal(await pathExists(path.join(installInvalidReset, 'Lucern.exe')), false);
+  } finally {
+    await new Promise(r => setTimeout(r, 1500));
+    await rm(workRoot, { recursive: true, force: true }).catch(() => {});
+    if (prevDesktopLnk) await writeFile(desktopLnk, prevDesktopLnk).catch(() => {});
+    if (prevStartMenuLnk) await writeFile(startMenuLnk, prevStartMenuLnk).catch(() => {});
+    if (prevInstallDir) {
+      try {
+        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Lucern', '/v', 'InstallDir', '/t', 'REG_SZ', '/d', prevInstallDir, '/f'], { stdio: 'ignore' });
+      } catch { /* ignore */ }
+    }
+    if (prevSchemeCmd) {
+      try {
+        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '/ve', '/t', 'REG_SZ', '/d', prevSchemeCmd, '/f'], { stdio: 'ignore' });
       } catch { /* ignore */ }
     }
   }

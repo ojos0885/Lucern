@@ -38,7 +38,11 @@ HOT_DISTRIBUTIONS = (
 FIXED_ZIP_DATE_TIME = (2024, 1, 1, 0, 0, 0)
 
 # Cold non-startup modules remain intact as .py source on disk, but are omitted
-# from the startup bytecode ZIP to keep the archive lean and diff-friendly.
+# from the startup bytecode ZIP so _desktop_startup.zip strictly precompiles the
+# 3-second desktop cold-start hot path (server bootstrap, auth/settings/workspace
+# init, and core ASGI/Pydantic deps). This cuts ~30+ MiB raw (~16-20 MiB compressed)
+# across all channels and minimizes MSIX 64 KiB cross-version deltas without
+# regressing first-frame startup latency.
 COLD_STDLIB_EXCLUDES = frozenset(
     {
         "site-packages",
@@ -50,17 +54,154 @@ COLD_STDLIB_EXCLUDES = frozenset(
         "ensurepip",
         "pydoc_data",
         "turtle.py",
+        "_pyrepl",
+        "_pydecimal.py",
+        "unittest",
+        "doctest.py",
+        "pdb.py",
+        "pydoc.py",
+        "mailbox.py",
+        "tarfile.py",
+        "xmlrpc",
+        "ftplib.py",
+        "imaplib.py",
+        "poplib.py",
+        "smtplib.py",
+        "telnetlib.py",
+        "nntplib.py",
+        "wave.py",
+        "sunau.py",
+        "aifc.py",
+        "chunk.py",
+        "sndhdr.py",
+        "imghdr.py",
+        "cProfile.py",
+        "profile.py",
+        "pstats.py",
+        "trace.py",
+        "timeit.py",
+        "tabnanny.py",
+        "pyclbr.py",
+        "modulefinder.py",
+        "venv",
+        "dbm",
+        "shelve.py",
+        "curses",
+        "msilib",
+        "webbrowser.py",
+        "antigravity.py",
+        "this.py",
+        "bdb.py",
+        "cmd.py",
+        "code.py",
+        "codeop.py",
+        "compileall.py",
+        "filecmp.py",
+        "fileinput.py",
+        "getopt.py",
+        "netrc.py",
+        "plistlib.py",
+        "rlcompleter.py",
+        "sched.py",
+        "smtpd.py",
+        "symtable.py",
+        "tty.py",
+        "pty.py",
+        "xdrlib.py",
+        "zipapp.py",
+        "xml",
+        "lib2to3",
+        "distutils",
+        "wsgiref",
     }
 )
 
+# Top-level and nested deeptutor feature subtrees that are strictly lazy-loaded
+# after cold start (DEEPTUTOR_DESKTOP_LAZY_ROUTERS=1) and never executed in the
+# 3-second startup critical path.
 COLD_CORE_PREFIXES = (
     ("deeptutor", "eval"),
-    ("deeptutor", "learning", "atlas", "kc_templates"),
+    ("deeptutor", "agents"),
+    ("deeptutor", "capabilities"),
+    ("deeptutor", "learning"),
+    ("deeptutor", "reading"),
+    ("deeptutor", "video_learning"),
+    ("deeptutor", "visualizers"),
+    ("deeptutor", "tools"),
+    ("deeptutor", "knowledge"),
+    ("deeptutor", "notes"),
+    ("deeptutor", "quality"),
+    ("deeptutor", "tarn_core"),
+    ("deeptutor", "textbook_struct"),
+    ("deeptutor", "runtime", "agentic"),
+    ("deeptutor", "utils", "latex"),
+)
+
+# Specific lightweight contract/practice modules eagerly imported during cold start
+# (`deeptutor.api.main` -> `family_proxy` / `workspace` response schemas).
+HOT_EXPLICIT_CORE_PATHS = frozenset(
+    {
+        ("deeptutor", "api", "contracts", "__init__.py"),
+        ("deeptutor", "api", "contracts", "turn_protocol.py"),
+        ("deeptutor", "api", "contracts", "responses", "__init__.py"),
+        ("deeptutor", "api", "contracts", "responses", "workspace.py"),
+        ("deeptutor", "services", "practice", "__init__.py"),
+        ("deeptutor", "services", "practice", "family_proxy_server.py"),
+    }
+)
+
+# Within deeptutor/api/routers/ (lazy-loaded on desktop), precompile only routers
+# needed for initial bootstrap, auth, settings/UI paint, onboarding, family proxy, and workspace gate.
+HOT_API_ROUTERS = frozenset(
+    {
+        "__init__.py",
+        "auth.py",
+        "family_proxy.py",
+        "settings.py",
+        "settings_domains",
+        "workspace.py",
+        "system.py",
+        "onboarding.py",
+        "modules.py",
+        "dashboard.py",
+        "warmup.py",
+    }
+)
+
+# Within deeptutor/services/, precompile only cold-start infrastructure services
+# (config, setup, diagnostics, settings, storage, workspace, backup, auth, net,
+# lan_pairing.py, and lightweight top-level helpers like path_service.py / file_io.py).
+HOT_SERVICES_ENTRIES = frozenset(
+    {
+        "__init__.py",
+        "path_service.py",
+        "file_io.py",
+        "lan_pairing.py",
+        "config",
+        "setup",
+        "diagnostics",
+        "settings",
+        "storage",
+        "workspace",
+        "backup",
+        "auth",
+        "net",
+    }
 )
 
 
 def _is_excluded_core(parts):
-    return any(parts[: len(prefix)] == prefix for prefix in COLD_CORE_PREFIXES)
+    if parts in HOT_EXPLICIT_CORE_PATHS:
+        return False
+    if len(parts) >= 3 and parts[:3] == ("deeptutor", "api", "contracts"):
+        return True
+    if any(parts[: len(prefix)] == prefix for prefix in COLD_CORE_PREFIXES):
+        return True
+    if len(parts) >= 4 and parts[:3] == ("deeptutor", "api", "routers"):
+        return parts[3] not in HOT_API_ROUTERS
+    if len(parts) >= 3 and parts[:2] == ("deeptutor", "services"):
+        return parts[2] not in HOT_SERVICES_ENTRIES
+    return False
 
 
 def _write_deterministic_stored(archive, arcname, data):
