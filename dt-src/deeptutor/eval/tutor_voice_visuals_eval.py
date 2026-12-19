@@ -398,10 +398,12 @@ def run_before_after_evaluation(
         include_tool_manifest=False,
     )
     block_names = [b.name for b in assembled]
-    persona_before_pedagogy = (
+    # v1.4.2 Decision #11: persona_style sits AFTER pedagogy_policy_base so recency
+    # priority lets active persona voice genuinely outrank default tutor tone.
+    persona_outranks_pedagogy = (
         "persona_style" in block_names
         and "pedagogy_policy_base" in block_names
-        and block_names.index("persona_style") < block_names.index("pedagogy_policy_base")
+        and block_names.index("persona_style") > block_names.index("pedagogy_policy_base")
     )
 
     # 3) Direct-Escape vs Try-First Contradiction Check (Before vs After)
@@ -629,7 +631,7 @@ def run_before_after_evaluation(
                 "after": after_try_first_contradiction,
             },
             "guardian_strict_lock_preserved": strict_lock_still_enforced,
-            "persona_elevated_above_pedagogy": persona_before_pedagogy,
+            "persona_elevated_above_pedagogy": persona_outranks_pedagogy,
             "voice_preserving_review_prompts": voice_review_checks,
             "citation_and_security_invariants_retained": safety_checks,
             "visual_worthy_chat_coverage": {

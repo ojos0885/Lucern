@@ -1056,12 +1056,16 @@ def build_pedagogy_prompt_block(
         if zh:
             return (
                 "学习者对这个知识点还在起步阶段，请用自然温和的真人老师口吻带他上手，不要冷冰冰反问。"
-                "先换一组更简单的数字或函数，用 3–4 行顺畅演示一遍核心做法和前提（不直接替他算出原题）；"
+                "先换一道严格更简单的同类例题（难度守恒：演示题绝不可比原题系数更复杂、阶数更高或更难算，如原题是 $\\int x e^x dx$ 绝不可换成 $\\int x e^{2x} dx$；若原题本身已是教材最简原型，直接用原题拆解第一步，不要生造更难的替代题），"
+                "用 3–4 行顺畅演示一遍核心做法和前提（不直接替他算出原题终解）；"
                 "接着顺势请他照着写出原题的第一步列式。语气放松，不用编号清单，也提醒他随时可以直接要完整解。"
             )
         return (
             "The learner is still building fluency on this topic, so guide warmly like a human tutor instead of quizzing cold. "
-            "Walk through one quick 3–4 line analogous example with simpler numbers showing the method and key condition without solving their original problem, "
+            "Walk through one quick 3–4 line analogous example that is STRICTLY simpler than their problem "
+            "(difficulty conservation: never pick harder coefficients, higher order, or extra chain-rule factors—e.g. never replace $\\int x e^x dx$ with $\\int x e^{2x} dx$; "
+            "if the original problem is already the simplest textbook prototype, walk through Step 1 directly on the original problem instead of inventing a harder substitute), "
+            "showing the method and key condition without solving their original problem completely, "
             "then invite them to try Step 1 on their own problem. Keep it conversational and remind them they can ask for the full solution anytime."
         )
     if style == "try_first":

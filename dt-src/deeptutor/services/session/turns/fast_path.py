@@ -15,8 +15,6 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-import contextlib
-import json
 import logging
 import re
 import time
@@ -29,6 +27,7 @@ from deeptutor.services.llm.exceptions import LLMConfigError
 from deeptutor.services.llm.local_concurrency import local_foreground_scope
 from deeptutor.services.session._turn_runtime_shared import (
     _VIEWPORT_VISUAL_QUERY_RE,
+    PaceMetaStreamFilter,
     _clip_text,
     _repair_chinese_emphasis_for_persistence,
     strip_pace_meta_tags,
@@ -252,7 +251,7 @@ def build_fast_path_messages(
     cognition = f"[Learner] band={effective_band}; mastery={topic_mastery_level}"[:120]
     tail_parts.append(cognition)
     if explanation_prompt_block:
-        tail_parts.append(_clip_text(explanation_prompt_block.strip(), limit=220))
+        tail_parts.append(_clip_text(explanation_prompt_block.strip(), limit=280))
 
     if followup_question_context:
         q_stem = _clip_text(str(followup_question_context.get("question") or "").strip(), limit=500)
@@ -707,22 +706,26 @@ async def try_run_teaching_fast_path(
     first_visible_at: float | None = None
     raw_chunks: list[str] = []
     think_filter = InlineThinkFilter(orphan_close_holdback=0) if spoiler_gate is None else None
+    pace_filter = PaceMetaStreamFilter(hold_chars=160)
 
-    async def _emit_visible(text_chunk: str) -> None:
+    async def _emit_visible(text_chunk: str, *, bypass_filter: bool = False) -> None:
         nonlocal user_message_id, visible_emitted, first_visible_at
         if not text_chunk:
+            return
+        cleaned_chunk = text_chunk if bypass_filter else pace_filter.feed(text_chunk)
+        if not cleaned_chunk:
             return
         if not visible_emitted:
             visible_emitted = True
             if user_message_id is None:
                 user_message_id = await persist_user_fn()
-        if first_visible_at is None and text_chunk.strip():
+        if first_visible_at is None and cleaned_chunk.strip():
             first_visible_at = time.perf_counter()
         await publish_event(
             execution,
             StreamEvent(
                 type=StreamEventType.CONTENT,
-                content=text_chunk,
+                content=cleaned_chunk,
                 source=capability_name or "chat",
                 metadata={"call_kind": "llm_final_response", "fast_path": "direct_stream"},
             ),
@@ -817,6 +820,9 @@ async def try_run_teaching_fast_path(
         for seg_kind, seg_text in think_filter.flush():
             if seg_kind == "content" and seg_text:
                 await _emit_visible(seg_text)
+    pace_tail = pace_filter.flush()
+    if pace_tail:
+        await _emit_visible(pace_tail, bypass_filter=True)
 
     full_raw = "".join(raw_chunks)
     spoiler_tripped = bool(spoiler_gate is not None and spoiler_gate.tripped)
@@ -907,7 +913,9 @@ async def try_run_teaching_fast_path(
         if isinstance(final_trust_meta, dict):
             final_trust_meta["tutor_consistency"] = turn_guard_meta["tutor_consistency"]
         if not visible_emitted and followup_q:
-            await _emit_visible(followup_q)
+            clean_followup, _ = strip_pace_meta_tags(followup_q)
+            if clean_followup:
+                await _emit_visible(clean_followup, bypass_filter=True)
         persisted_raw = f"{safe_prefix}\n\n{followup_q}".strip() if safe_prefix else followup_q
 
     await _finalize_fast_path_turn(

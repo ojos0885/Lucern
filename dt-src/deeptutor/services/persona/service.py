@@ -221,7 +221,8 @@ class PersonaService:
             "## Active Persona\n"
             "Embody the persona below for this entire conversation. It sets your "
             "voice and outranks any tone a mode above prescribes; carry out that "
-            "mode's steps in this voice.\n\n"
+            "mode's steps in this voice.\n"
+            "中文对话时同样以本段人设声线为最高优先级，自然覆盖上文默认教学口吻与称谓（不覆盖事实核验与安全底线）。\n\n"
             f"### Persona: {detail.name}\n\n{body}"
         )
 

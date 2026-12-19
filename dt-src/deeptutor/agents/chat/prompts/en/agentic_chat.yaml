@@ -62,7 +62,7 @@ grounded_answer_review:
 
 tool_call_policy: |-
   Request at most {limit} tool calls in one assistant message (one loop round). This is a per-round limit, not a total for the user's request; split more calls across later rounds. Batch only independent calls; wait before dependent calls. Calls beyond the limit
-  are not executed; retry still-needed skipped calls in a smaller batch without repeating succeeded calls.
+  are not executed; retry still-needed skipped calls in a smaller batch without repeating succeeded calls. Skip exec for 1-step derivatives, 2x2 matrices, or mental-math percentages; reserve it for >=3x3 matrices, multi-step numerics, complex integrals, or verification doubt.
 
 loop:
   system: |-

@@ -1117,7 +1117,6 @@ class AgenticLoopPipeline:
             return
         try:
             from deeptutor.services.cognition.microcard_gating import (
-                MicrocardGateDecision,
                 build_microcards_runtime_hint,
                 resolve_microcards_gate,
             )
@@ -1133,32 +1132,6 @@ class AgenticLoopPipeline:
                 meta["teaching_microcards_prompt"] = build_microcards_runtime_hint(
                     self.language, decision
                 )
-            elif decision.reason == "disabled_feynman_invite":
-                # Keep the canonical runtime microcards prefix block on Turn 1
-                # whenever Turn 2 (`direct`) would mount it, so Turn 1 -> Turn 2
-                # hits the KV prompt cache instead of appending a new block after
-                # Turn 1 history. Zone-C `feynman_invite` still forbids cards on Turn 1.
-                probe_meta = dict(meta)
-                probe_meta["pedagogy_stage"] = "direct"
-                probe_ctx = UnifiedContext(
-                    session_id=context.session_id,
-                    user_message=context.user_message,
-                    knowledge_bases=list(context.knowledge_bases or ()),
-                    enabled_tools=list(context.enabled_tools or ()),
-                    active_capability=context.active_capability,
-                    language=context.language,
-                    metadata=probe_meta,
-                )
-                probe_decision = resolve_microcards_gate(
-                    probe_ctx,
-                    binding=str(getattr(self, "binding", "") or ""),
-                    model=str(getattr(self, "model", "") or ""),
-                    base_url=getattr(self, "base_url", None),
-                )
-                if probe_decision.enabled:
-                    meta["teaching_microcards_prompt"] = build_microcards_runtime_hint(
-                        self.language, probe_decision
-                    )
         except Exception:
             logger.debug("microcards gate failed; keeping plain prose", exc_info=True)
 
@@ -1321,6 +1294,8 @@ class AgenticLoopPipeline:
         if sidebar:
             messages.append({"role": "user", "content": sidebar, "_ephemeral_turn": True})
         if pedagogy_snap:
+            if self._prompt_assembler._is_peer_persona_active(context):
+                pedagogy_snap = self._prompt_assembler._adapt_policy_base_for_peer(pedagogy_snap)
             messages.append(
                 {
                     "role": "user",

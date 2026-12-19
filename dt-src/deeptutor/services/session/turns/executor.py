@@ -2881,6 +2881,7 @@ class TurnExecutor:
                     and not side_chat_context
                 )
                 or _affective_state != "none"
+                or bool(active_persona)
                 or has_explicit_quick_check_request(raw_user_content)
                 or has_explicit_quick_check_request(anchored_user_query)
             )
@@ -3225,11 +3226,7 @@ class TurnExecutor:
             _turn_latency_ext["prep_ms"] = _prep_ms
 
             pending_done_event: StreamEvent | None = None
-            _pace_meta_filter = (
-                PaceMetaStreamFilter(hold_chars=160)
-                if _pedagogy_stage in {"one_bite_step", "feynman_diagnose"}
-                else None
-            )
+            _pace_meta_filter = PaceMetaStreamFilter(hold_chars=160)
             _turn_stream_started_at = time.perf_counter()
             _turn_first_token_at: float | None = None
             _turn_first_visible_token_at: float | None = None
@@ -3273,13 +3270,7 @@ class TurnExecutor:
                         # effective_pedagogy to "direct" after pre_loop(): bypass spoiler gate.
                         _flushed_held = _spoiler_gate._buffer.getvalue()[_spoiler_gate.emitted_len :]
                         if _flushed_held:
-                            if _pace_meta_filter is None and "<" in _flushed_held:
-                                _pace_meta_filter = PaceMetaStreamFilter(hold_chars=160)
-                            _clean_held = (
-                                _pace_meta_filter.feed(_flushed_held)
-                                if _pace_meta_filter is not None
-                                else _flushed_held
-                            )
+                            _clean_held = _pace_meta_filter.feed(_flushed_held)
                             if _clean_held:
                                 _held_ev = StreamEvent(
                                     type=StreamEventType.CONTENT,
@@ -3378,13 +3369,7 @@ class TurnExecutor:
                                     seen_artifact_urls.add(attachment["url"])
                                     generated_attachments.append(attachment)
                             continue
-                        if _pace_meta_filter is None and "<" in _safe_chunk:
-                            _pace_meta_filter = PaceMetaStreamFilter(hold_chars=160)
-                        _clean_chunk = (
-                            _pace_meta_filter.feed(_safe_chunk)
-                            if _pace_meta_filter is not None
-                            else _safe_chunk
-                        )
+                        _clean_chunk = _pace_meta_filter.feed(_safe_chunk)
                         if not _clean_chunk:
                             content_segments.append(
                                 (str(_raw_ev_call_id) if _raw_ev_call_id else None, _raw_ev_content)
@@ -3404,13 +3389,7 @@ class TurnExecutor:
                         _last_content_meta = dict(event.metadata or {})
                         _last_content_source = str(event.source or capability_name or "")
                         _raw_text_ev = str(_raw_ev_content or "")
-                        if _pace_meta_filter is None and "<" in _raw_text_ev:
-                            _pace_meta_filter = PaceMetaStreamFilter(hold_chars=160)
-                        _clean_chunk = (
-                            _pace_meta_filter.feed(_raw_text_ev)
-                            if _pace_meta_filter is not None
-                            else _raw_text_ev
-                        )
+                        _clean_chunk = _pace_meta_filter.feed(_raw_text_ev)
                         if not _clean_chunk:
                             content_segments.append(
                                 (str(_raw_ev_call_id) if _raw_ev_call_id else None, _raw_ev_content)
@@ -3459,15 +3438,10 @@ class TurnExecutor:
                 ):
                     _live_exp_end = str((reference_task.result() or {}).get("final_answer") or "") or _local_sympy_final_answer
                 _spoiler_tail_chunk = _spoiler_gate.flush(expected_answer=_live_exp_end)
-            if _pace_meta_filter is None and _spoiler_tail_chunk and "<" in _spoiler_tail_chunk:
-                _pace_meta_filter = PaceMetaStreamFilter(hold_chars=160)
-            if _pace_meta_filter is not None:
-                _pace_tail_chunk = (
-                    (_pace_meta_filter.feed(_spoiler_tail_chunk) if _spoiler_tail_chunk else "")
-                    + _pace_meta_filter.flush()
-                )
-            else:
-                _pace_tail_chunk = _spoiler_tail_chunk
+            _pace_tail_chunk = (
+                (_pace_meta_filter.feed(_spoiler_tail_chunk) if _spoiler_tail_chunk else "")
+                + _pace_meta_filter.flush()
+            )
             if _pace_tail_chunk:
                 _tail_ev = StreamEvent(
                     type=StreamEventType.CONTENT,
