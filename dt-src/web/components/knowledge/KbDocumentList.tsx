@@ -501,22 +501,23 @@ export default function KbDocumentList({
           } ${dragPath === node.path ? "opacity-50" : ""}`}
         >
           <div className="min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={() => onSelect(file)}
-              aria-label={node.path}
-              title={node.name}
-              className="flex w-full min-w-0 items-center gap-1.5 text-left"
-            >
-              <Icon
-                size={13}
-                strokeWidth={1.6}
-                className={`shrink-0 ${spec.tint}`}
-              />
-              <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--foreground)]">
-                {node.name}
-              </span>
-            </button>
+            <Tooltip label={node.name}>
+              <button
+                type="button"
+                onClick={() => onSelect(file)}
+                aria-label={node.path}
+                className="flex w-full min-w-0 items-center gap-1.5 text-left"
+              >
+                <Icon
+                  size={13}
+                  strokeWidth={1.6}
+                  className={`shrink-0 ${spec.tint}`}
+                />
+                <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--foreground)]">
+                  {node.name}
+                </span>
+              </button>
+            </Tooltip>
             <div className="mt-0.5 flex items-center gap-1.5 pl-5">
               <span className="min-w-0 truncate text-[10px] text-[var(--muted-foreground)]">
                 {file.size ? formatBytes(file.size) : ""}

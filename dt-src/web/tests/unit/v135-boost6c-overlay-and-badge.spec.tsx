@@ -220,7 +220,8 @@ describe("Boost #6C: LectureQuickCheckOverlay (10s QuickCheck & End-of-Lecture C
       expect(screen.getByTestId("lecture-closure-variant-panel")).toBeInTheDocument();
     });
     expect(onCollect).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("lecture-closure-fsrs-badge").textContent).toContain("FSRS-6");
+    expect(screen.getByTestId("lecture-closure-fsrs-badge").textContent).toContain("已安排复习");
+    expect(screen.getByTestId("lecture-closure-fsrs-badge").textContent).not.toContain("FSRS-6");
     expect(screen.getByTestId("lecture-closure-variant-panel").textContent).toContain("#42");
 
     // Toggle hint

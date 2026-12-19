@@ -253,6 +253,7 @@ export default function SettingsOverview() {
               <SegmentedChoice
                 label={t("Theme")}
                 value={theme}
+                includeOrigin
                 options={themeChoices.map(option => ({ value: option.value, label: t(option.label) }))}
                 onChange={(next, origin) => void updateTheme(next, origin)}
               />
