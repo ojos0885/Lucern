@@ -108,9 +108,9 @@ rounded:
   xs: 3px
   sm: 6px
   md: 8px
-  lg: 10px
+  lg: 8px
   xl: 12px
-  2xl: 16px
+  2xl: 12px
   full: 9999px
 spacing:
   2xs: 2px
@@ -143,7 +143,7 @@ components:
   field-input:
     backgroundColor: '{colors.surface}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.sm}'
+    rounded: '{rounded.md}'
     padding: 8px
   secondary-text:
     backgroundColor: '{colors.background}'
@@ -337,11 +337,6 @@ motion:
   - 1
   - 0.36
   - 1
-  ease-spring:
-  - 0.2
-  - 0.9
-  - 0.3
-  - 1.3
 ---
 
 ## Overview
@@ -387,7 +382,7 @@ readingLayout 是本项目的排版扩展字段，由 design-tokens.mjs 生成 -
 
 ## Shapes
 
-沿用已有 xs/sm/md/lg/xl/2xl/full 圆角；内层半径不大于外层。
+克制学术出版风圆角收敛：外层容器统一 `12px`（`xl`/`2xl`），按钮与表单等交互控件统一 `8px`（`md`/`lg`，对齐 Tailwind `rounded-lg`），徽章胶囊使用 `full`；内层半径不大于外层，全站最多保留 1 层可见描边容器。
 
 ## Components
 

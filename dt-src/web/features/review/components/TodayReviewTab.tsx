@@ -760,7 +760,7 @@ export function TodayReviewTab({
             {isOverviewNoDebt && suppressedDueCount > 0 && (
               <div
                 data-testid="review-l0-zero-debt-banner"
-                className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-muted/40 px-3 py-1.5 text-[12.5px] text-[var(--muted-foreground)]"
+                className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-md)] bg-muted/50 px-3 py-1.5 text-[12.5px] text-[var(--muted-foreground)]"
               >
                 <span>{t("goalPlan.l0ZeroDebtPausedCount", { count: suppressedDueCount })}</span>
                 <button
@@ -781,8 +781,8 @@ export function TodayReviewTab({
                   data-fire-saved={String(fireSavedCount)}
                   className={
                     fireSavedCount > 0
-                      ? "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-success/30 bg-success-surface px-2.5 py-1.5 text-[12.5px] text-[var(--success-foreground)]"
-                      : "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1.5 text-[12.5px] text-[var(--muted-foreground)]"
+                      ? "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-success-surface px-2.5 py-1.5 text-[12.5px] text-[var(--success-foreground)]"
+                      : "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--muted)] px-2.5 py-1.5 text-[12.5px] text-[var(--muted-foreground)]"
                   }
                 >
                   <Sparkles
@@ -806,7 +806,7 @@ export function TodayReviewTab({
                 {summary.due > 0 && typeof summary.avg_retrievability === "number" && (
                   <div
                     data-testid="review-fsrs-forecast"
-                    className="inline-flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-md)] border border-primary/25 bg-primary/10 px-3 py-1.5 text-[12.5px] text-[var(--foreground)]"
+                    className="inline-flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-md)] bg-primary/10 px-3 py-1.5 text-[12.5px] text-[var(--foreground)]"
                   >
                     <span className="font-semibold text-[var(--primary)]">
                       {t("closedLoop.fsrsForecastLabel")}
@@ -825,7 +825,7 @@ export function TodayReviewTab({
                 {!isVacationPaused && unseenBankTotal > 0 && (
                   <div
                     data-testid="review-new-quota-pill"
-                    className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-success/30 bg-success-surface px-2.5 py-1.5 text-[12.5px] text-[var(--success-foreground)]"
+                    className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-success-surface px-2.5 py-1.5 text-[12.5px] text-[var(--success-foreground)]"
                   >
                     <span className="font-medium tabular-nums">
                       {newThrottledByReviews
@@ -855,7 +855,7 @@ export function TodayReviewTab({
             {!isFocusedStudySurface && reminderOpen && (
               <div
                 data-testid="review-reminder-editor"
-                className="mt-2.5 flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-muted/30 p-3 text-[12.5px]"
+                className="mt-2.5 flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-md)] bg-muted/45 p-3 text-[12.5px]"
               >
                 <input
                   type="time"
@@ -895,7 +895,7 @@ export function TodayReviewTab({
             {!isFocusedStudySurface && targetOpen && (
               <div
                 data-testid="study-target-editor"
-                className="mt-2.5 flex flex-wrap items-end gap-3 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-muted/30 p-3 text-[12.5px]"
+                className="mt-2.5 flex flex-wrap items-end gap-3 rounded-[var(--dt-radius-md)] bg-muted/45 p-3 text-[12.5px]"
               >
                 <label className="flex flex-col gap-1">
                   <span className="font-medium text-[var(--muted-foreground)]">

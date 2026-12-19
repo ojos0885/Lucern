@@ -77,11 +77,11 @@ describe("WP-08 /chat Purification & 6-Core Settings Consolidation", () => {
     expect(screen.queryByTestId("continue-learning-stub")).toBeNull();
     expect(screen.queryByTestId("quickstart-sample-pack-stub")).toBeNull();
 
-    // Dismissing the wizard reveals the fallback strip + ContinueLearning + SamplePack.
+    // Dismissing the wizard reveals the single fallback strip + ContinueLearning (no extra SamplePack clutter).
     fireEvent.click(screen.getByRole("button", { name: "Dismiss wizard" }));
     expect(screen.getByTestId("dismissed-model-setup-strip")).toBeInTheDocument();
     expect(screen.getByTestId("continue-learning-stub")).toBeInTheDocument();
-    expect(await screen.findByTestId("quickstart-sample-pack-stub")).toBeInTheDocument();
+    expect(screen.queryByTestId("quickstart-sample-pack-stub")).toBeNull();
 
     // Once models are configured, ready state shows ONLY ContinueLearning (no extra SamplePack).
     rerender(<ChatWelcomeStage needsModelSetup={false} />);

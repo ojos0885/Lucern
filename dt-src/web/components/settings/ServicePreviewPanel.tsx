@@ -285,7 +285,7 @@ function Preview({ service, profile, model }: Props) {
         <p
           role="status"
           aria-live="polite"
-          className={`text-xs leading-relaxed ${['failed', 'timeout', 'invalidAudio'].includes(state) ? 'text-red-600 dark:text-red-400' : 'text-[var(--muted-foreground)]'}`}
+          className={`text-xs leading-relaxed ${['failed', 'timeout', 'invalidAudio'].includes(state) ? 'text-destructive ' : 'text-[var(--muted-foreground)]'}`}
         >
           {t(`settings.servicePreview.status.${message}`)}
         </p>

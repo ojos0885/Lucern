@@ -68,7 +68,7 @@ function grantFingerprint(grant: GrantPayload): string {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+    <h3 className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">
       {children}
     </h3>
   );
@@ -431,9 +431,9 @@ export function GrantEditor({
 
   const statusTone =
     saveState === "error"
-      ? "text-red-600 dark:text-red-400"
+      ? "text-destructive"
       : saveState === "saved" && !dirty
-        ? "text-emerald-700 dark:text-emerald-300"
+        ? "text-success-foreground"
         : "text-[var(--muted-foreground)]";
 
   const toolsSummary =

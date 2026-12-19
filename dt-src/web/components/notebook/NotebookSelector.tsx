@@ -176,7 +176,7 @@ export default function NotebookSelector({
                                       notebook.name,
                                     );
                                   }}
-                                  className={`cursor-pointer rounded-lg border p-2.5 transition-all ${
+                                  className={`cursor-pointer rounded-lg border p-2.5 transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out ${
                                     isSelected
                                       ? "border-primary/40 bg-primary/8"
                                       : "border-transparent hover:border-[var(--border)] hover:bg-muted/40"

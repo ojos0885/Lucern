@@ -5,6 +5,7 @@ import { AlertTriangle, Loader2, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Modal from "@/components/common/Modal";
 import Button from "@/components/ui/Button";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import ScopePicker from "@/components/space/ScopePicker";
 import { deleteSession, type SessionSummary } from "@/lib/session-api";
 import { importChatHistory } from "@/lib/imports-api";
@@ -53,6 +54,7 @@ export default function ScopeEditorModal({
   onSaved,
 }: ScopeEditorModalProps) {
   const { t, i18n } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const [phase, setPhase] = useState<Phase>("loading");
   const [groups, setGroups] = useState<SelectGroup[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -122,12 +124,15 @@ export default function ScopeEditorModal({
         return !keySet.has(sessionUnitKey(agent.source, meta, s.created_at));
       });
       if (orphaned.length > 0) {
-        const ok = window.confirm(
-          t(
+        const ok = await confirmAction({
+          title: t("Delete chats"),
+          description: t(
             "{{count}} conversations are no longer in scope. Permanently delete their imported copies? This cannot be undone.",
             { count: orphaned.length },
           ),
-        );
+          confirmLabel: t("Delete"),
+          tone: "danger",
+        });
         if (ok) {
           await Promise.allSettled(
             orphaned.map((s) => deleteSession(s.session_id || s.id)),
@@ -140,7 +145,7 @@ export default function ScopeEditorModal({
     } catch {
       setPhase("error");
     }
-  }, [agent, selected, selectedRefs, unit, ownedSessions, t, onSaved]);
+  }, [agent, confirmAction, selected, selectedRefs, unit, ownedSessions, t, onSaved]);
 
   return (
     <Modal
@@ -183,7 +188,7 @@ export default function ScopeEditorModal({
         {phase === "error" && (
           <CenteredStatus
             icon={
-              <AlertTriangle className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+              <AlertTriangle className="h-6 w-6 text-warning"/>
             }
             title={t("Couldn't read this folder")}
             subtitle={t("Refresh failed — try re-adding the agent.")}
@@ -201,6 +206,7 @@ export default function ScopeEditorModal({
           />
         )}
       </div>
+      {confirmDialog}
     </Modal>
   );
 }

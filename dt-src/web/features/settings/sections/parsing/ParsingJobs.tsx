@@ -125,10 +125,10 @@ function JobLog({
       <div
         className={`mb-2 inline-flex items-center gap-1.5 text-[12px] ${
           job.state === "done"
-            ? "text-emerald-600 dark:text-emerald-400"
+            ? "text-success"
             : job.state === "running"
               ? "text-[var(--muted-foreground)]"
-              : "text-red-600 dark:text-red-400"
+              : "text-destructive"
         }`}
       >
         {job.state === "running" ? (

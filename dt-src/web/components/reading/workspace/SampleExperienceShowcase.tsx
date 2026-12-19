@@ -302,7 +302,7 @@ export function SampleExperienceShowcase({
 
           {snipDemo?.imageDataUrl ? (
             <div className="overflow-hidden rounded-lg border border-border/80 bg-[var(--background)] p-2.5">
-              <div className="mb-1.5 flex items-center gap-1 text-[10.5px] font-medium text-emerald-700 dark:text-emerald-300">
+              <div className="mb-1.5 flex items-center gap-1 text-[10.5px] font-medium text-success-foreground">
                 <CheckCircle2 size={11} aria-hidden="true" />
                 <span>{t("sampleShowcase.snippedPageLabel", { page: snipDemo.locator })}</span>
               </div>
@@ -457,7 +457,7 @@ export function SampleExperienceShowcase({
                       <span
                         className={`font-mono font-semibold ${
                           simTicketPrice >= 50
-                            ? "text-emerald-700 dark:text-emerald-300"
+                            ? "text-success-foreground"
                             : "text-[var(--destructive)]"
                         }`}
                       >

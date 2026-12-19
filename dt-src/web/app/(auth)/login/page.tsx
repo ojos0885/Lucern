@@ -98,7 +98,7 @@ function LoginPageContent() {
 
       {/* Registered success notice */}
       {registered && (
-        <div className="mb-4 rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-600 dark:text-green-400">
+        <div className="mb-4 rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
           {t("Account created! Sign in to continue.")}
         </div>
       )}
@@ -156,7 +156,7 @@ function LoginPageContent() {
 
           {/* Error message */}
           {error && (
-            <p className="text-sm text-red-500 bg-red-500/10 rounded-lg px-3 py-2">
+            <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-3 py-2">
               {error}
             </p>
           )}

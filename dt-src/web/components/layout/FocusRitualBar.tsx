@@ -236,7 +236,7 @@ export function QuickFocusRitualPopover({ onClose }: { onClose: () => void }) {
 
           <div className="space-y-1.5">
             <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-              <Lightbulb size={12} className="text-amber-500" />
+              <Lightbulb size={12} className="text-warning" />
               <span>{copy.distractionLabel}</span>
             </label>
             <div className="flex gap-1.5">
@@ -274,7 +274,7 @@ export function QuickFocusRitualPopover({ onClose }: { onClose: () => void }) {
                       }}
                       className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                         d.resolved
-                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-600"
+                          ? "border-success bg-success/15 text-success"
                           : "border-border"
                       }`}
                     >
@@ -294,7 +294,7 @@ export function QuickFocusRitualPopover({ onClose }: { onClose: () => void }) {
             data-testid="focus-ritual-finish-btn"
             data-liquid-control="button"
             onClick={handleFinish}
-            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/12 text-xs font-semibold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
+            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-warning/40 bg-warning/12 text-xs font-semibold text-warning-foreground transition hover:bg-warning/20"
           >
             <Square size={12} />
             <span>{copy.finishBtn}</span>
@@ -306,9 +306,9 @@ export function QuickFocusRitualPopover({ onClose }: { onClose: () => void }) {
         <div className="mt-3 space-y-3">
           <div
             data-testid="focus-ritual-shutdown-card"
-            className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-center"
+            className="rounded-xl border border-success/35 bg-success/10 p-3 text-center"
           >
-            <Sparkles size={18} className="mx-auto text-emerald-600 dark:text-emerald-400" />
+            <Sparkles size={18} className="mx-auto text-success" />
             <p className="mt-1 text-xs font-semibold text-foreground">{copy.shutdownTitle}</p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {copy.shutdownSummary(

@@ -1426,9 +1426,9 @@ export default function MasteryTopicPage() {
                   </button>
                   <button
                     type="button"
-                    role="menuitem"
+                    role="menuitemcheckbox"
                     data-testid="exam-heatmap-toggle-btn"
-                    aria-pressed={heatmapEnabled}
+                    aria-checked={heatmapEnabled}
                     onClick={() => {
                       setMoreToolsOpen(false);
                       setHeatmapEnabled((prev) => !prev);

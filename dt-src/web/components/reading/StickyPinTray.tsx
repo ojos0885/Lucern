@@ -87,7 +87,7 @@ export function StickyPinTray({ onJumpToLocator }: StickyPinTrayProps) {
               <div
                 key={pin.id}
                 data-testid={`sticky-pin-card-${pin.locator}`}
-                className={`pointer-events-auto overflow-hidden rounded-2xl border border-[var(--border)] bg-card/95 shadow-xl backdrop-blur-md transition-all ${
+                className={`pointer-events-auto overflow-hidden rounded-2xl border border-[var(--border)] bg-card/95 shadow-xl backdrop-blur-md transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out ${
                   expanded ? "w-[min(420px,calc(100%-1.5rem))]" : "w-[270px]"
                 }`}
               >

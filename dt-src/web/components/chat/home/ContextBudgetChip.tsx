@@ -240,7 +240,7 @@ export default function ContextBudgetChip({
           open
             ? "bg-[var(--muted)] text-[var(--foreground)]"
             : nearFull
-              ? "text-amber-500 hover:bg-amber-500/10"
+              ? "text-warning hover:bg-warning/10"
               : "text-[var(--muted-foreground)] hover:bg-muted/55 hover:text-[var(--foreground)]"
         }`}
       >
@@ -257,7 +257,7 @@ export default function ContextBudgetChip({
         >
           <div className="px-3 pb-2.5 pt-2.5">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="shrink-0 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+              <span className="shrink-0 text-xs font-semibold text-[var(--muted-foreground)]">
                 {t("contextBudget.title")}
               </span>
               {budget.model ? (
@@ -275,7 +275,7 @@ export default function ContextBudgetChip({
                 })}
               </span>
               {estimatedWindow ? (
-                <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+                <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-px text-xs font-semibold text-[var(--muted-foreground)]">
                   {t("contextBudget.estimated")}
                 </span>
               ) : null}

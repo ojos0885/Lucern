@@ -76,7 +76,7 @@ export function SessionMenuDivider() {
 
 export function SessionMenuCaption({ children }: { children: ReactNode }) {
   return (
-    <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground/65">
+    <div className="px-2 py-1 text-xs font-medium text-muted-foreground/65">
       {children}
     </div>
   );

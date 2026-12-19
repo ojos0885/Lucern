@@ -142,7 +142,7 @@ export const CreationDraftCard = memo(function CreationDraftCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+              <div className="text-xs font-semibold text-[var(--muted-foreground)]">
                 {t(def.draftHeaderKey)}
               </div>
               {!editingFields ? (
@@ -260,7 +260,7 @@ export const CreationDraftCard = memo(function CreationDraftCard({
           ) : null}
 
           {error ? (
-            <p className="mt-3 text-[11px] text-red-500">{error}</p>
+            <p className="mt-3 text-[11px] text-destructive">{error}</p>
           ) : null}
 
           <div className="mt-3 flex flex-wrap items-center gap-2">

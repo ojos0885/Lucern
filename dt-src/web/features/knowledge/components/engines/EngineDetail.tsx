@@ -77,7 +77,7 @@ function StatusBadge({ status }: { status: ProviderConnectionStatus }) {
   const { t } = useTranslation();
   if (status === "ready") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[10.5px] font-medium text-success-foreground">
         <Check className="h-3 w-3" />
         {t("Ready")}
       </span>
@@ -85,14 +85,14 @@ function StatusBadge({ status }: { status: ProviderConnectionStatus }) {
   }
   if (status === "needs_key") {
     return (
-      <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-medium text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
+      <span className="inline-flex items-center rounded-full bg-warning-surface px-2 py-0.5 text-[10.5px] font-medium text-warning-foreground">
         {t("Needs key")}
       </span>
     );
   }
   if (status === "needs_setup") {
     return (
-      <span className="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-[10.5px] font-medium text-sky-700 dark:bg-sky-950/30 dark:text-sky-300">
+      <span className="inline-flex items-center rounded-full bg-info-surface px-2 py-0.5 text-[10.5px] font-medium text-info-foreground">
         {t("Needs setup")}
       </span>
     );
@@ -115,7 +115,7 @@ function Section({
 }) {
   return (
     <section className="mt-7">
-      <h2 className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+      <h2 className="mb-3 flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)]">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </h2>
@@ -490,7 +490,7 @@ export function LlamaIndexForm({
             <div
               role="status"
               data-testid="llamaindex-rerank-degraded-banner"
-              className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/60 bg-amber-50/80 px-3 py-2 text-[11.5px] text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200"
+              className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/60 bg-warning/80 px-3 py-2 text-[11.5px] text-warning-foreground"
             >
               <span>
                 {t(
@@ -579,7 +579,7 @@ export function LlamaIndexForm({
                 <div className="flex items-center gap-2">
                   <span
                     data-testid="llamaindex-reranker-api-key-saved"
-                    className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+                    className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success-foreground"
                   >
                     {t("Key saved")}
                   </span>
@@ -643,8 +643,8 @@ export function LlamaIndexForm({
               data-testid="llamaindex-rerank-test-status"
               className={`inline-flex items-center gap-1.5 text-[11.5px] ${
                 rerankTestResult.ok
-                  ? "text-emerald-700 dark:text-emerald-300"
-                  : "text-red-600 dark:text-red-400"
+                  ? "text-success-foreground"
+                  : "text-destructive"
               }`}
             >
               {rerankTestResult.ok ? (
@@ -998,10 +998,10 @@ function CheckRow({
   const { t } = useTranslation();
   const Icon = ok ? CheckCircle2 : optional ? CircleSlash : XCircle;
   const tone = ok
-    ? "text-emerald-600 dark:text-emerald-400"
+    ? "text-success"
     : optional
       ? "text-[var(--muted-foreground)]"
-      : "text-red-600 dark:text-red-400";
+      : "text-destructive";
   return (
     <li className="flex items-start gap-2">
       <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${tone}`} />
@@ -1056,7 +1056,7 @@ function EnvRequirements({
         className="flex w-full items-center justify-between rounded-lg py-1 text-left"
         aria-expanded={open}
       >
-        <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+        <span className="flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)]">
           <ShieldCheck className="h-3.5 w-3.5" />
           {t("Requirements & environment")}
         </span>
@@ -1091,8 +1091,8 @@ function EnvRequirements({
               <span
                 className={`inline-flex items-center gap-1 text-[11.5px] font-medium ${
                   report.ok
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-amber-600 dark:text-amber-400"
+                    ? "text-success"
+                    : "text-warning"
                 }`}
               >
                 {report.ok ? t("Ready to use") : t("Not ready")}
@@ -1216,7 +1216,7 @@ export default function EngineDetail({
                       <span
                         className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
                           ready
-                            ? "bg-emerald-500"
+                            ? "bg-success"
                             : "bg-[var(--muted-foreground)]"
                         }`}
                       />

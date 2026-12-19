@@ -307,7 +307,7 @@ export default function KbFilePreview({
               </nav>
             );
           })()}
-          <div className="truncate text-xs uppercase tracking-wide text-[var(--muted-foreground)]">
+          <div className="truncate text-xs text-[var(--muted-foreground)]">
             {sizeLabel ? `${spec.label} · ${sizeLabel}` : spec.label}
           </div>
         </div>
@@ -360,7 +360,7 @@ export default function KbFilePreview({
                   <Check
                     size={13}
                     strokeWidth={1.7}
-                    className="text-emerald-500"
+                    className="text-success"
                   />
                 ) : (
                   <Copy size={13} strokeWidth={1.7} />

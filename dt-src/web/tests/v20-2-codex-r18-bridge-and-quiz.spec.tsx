@@ -62,9 +62,11 @@ describe("first-run cloud, local, and sample setup paths", () => {
     cleanup();
   });
 
-  it("offers all three workbooks immediately and keeps the cloud entry reachable", async () => {
+  it("offers minimal desk first, reveals all three workbooks on sample entry, and keeps cloud setup reachable", async () => {
     const user = userEvent.setup();
     render(<FirstRunModelWizard onReady={vi.fn()} />);
+    expect(await screen.findByTestId("onboarding-minimal-desk")).toBeVisible();
+    await user.click(screen.getByTestId("onboarding-try-sample-btn"));
     expect(await screen.findByTestId("wizard-sample-panel")).toBeVisible();
     expect(screen.getAllByTestId(/^wizard-sample-install-/)).toHaveLength(3);
     expect(screen.queryByTestId("wizard-apikey-input")).toBeNull();
@@ -75,7 +77,7 @@ describe("first-run cloud, local, and sample setup paths", () => {
     expect(screen.queryByTestId("wizard-banner-bridge-btn")).toBeNull();
 
     await user.click(screen.getByTestId("wizard-tab-sample"));
-    expect(screen.getByTestId("wizard-sample-panel")).toBeVisible();
+    expect(screen.getByTestId("onboarding-minimal-desk")).toBeVisible();
     expect(screen.queryByTestId("wizard-apikey-input")).toBeNull();
     await user.click(screen.getByTestId("wizard-tab-apikey"));
     expect(await screen.findByTestId("wizard-apikey-input")).toBeVisible();

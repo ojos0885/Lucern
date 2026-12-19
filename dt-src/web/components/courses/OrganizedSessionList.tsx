@@ -667,7 +667,7 @@ export default function OrganizedSessionList({
                 {courses.length > 0 ? (
                   <>
                     <div className="my-1 border-t border-[var(--dt-color-line)]" />
-                    <div className="px-2 py-1 text-[length:var(--dt-text-micro)] font-medium uppercase tracking-wide text-[var(--dt-color-ink-3)]">
+                    <div className="px-2 py-1 text-[length:var(--dt-text-micro)] font-medium text-[var(--dt-color-ink-3)]">
                       {t("Move to course")}
                     </div>
                     <MenuButton
@@ -705,7 +705,7 @@ export default function OrganizedSessionList({
                 {(sessionWorkspaceId(session) || workspaces.some((workspace) => workspace.kind === "workspace" && !workspace.archived)) ? (
                   <>
                     <div className="my-1 border-t border-[var(--dt-color-line)]" />
-                    <div className="px-2 py-1 text-[length:var(--dt-text-micro)] font-medium uppercase tracking-wide text-[var(--dt-color-ink-3)]">
+                    <div className="px-2 py-1 text-[length:var(--dt-text-micro)] font-medium text-[var(--dt-color-ink-3)]">
                       {t("Move to workspace")}
                     </div>
                     <MenuButton
@@ -994,7 +994,7 @@ export default function OrganizedSessionList({
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2 px-1">
-              <span className="truncate text-[length:var(--dt-text-caption)] uppercase tracking-wide text-[var(--dt-color-ink-3)]">
+              <span className="truncate text-[length:var(--dt-text-caption)] text-[var(--dt-color-ink-3)]">
                 {t("Conversations")}
               </span>
               <button

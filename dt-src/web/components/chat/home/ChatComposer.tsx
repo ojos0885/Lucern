@@ -2278,6 +2278,8 @@ function ChatComposer({
                       role="dialog"
                       aria-label={t("Study & mode options")}
                       data-testid="composer-tuning-popover"
+                      data-side="top"
+                      data-align="end"
                       className="dt-popup-up absolute bottom-full right-0 z-popover mb-1.5 w-[332px] max-w-[calc(100vw-2rem)] space-y-3 rounded-xl border border-[var(--border)] bg-[var(--popover)] p-3 text-xs shadow-lg"
                     >
                       <div className="space-y-1.5">

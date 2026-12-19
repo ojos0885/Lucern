@@ -265,7 +265,7 @@ export function createMarkdownComponents({
                   >
                     {prefix ? (
                       <>
-                        <span className="text-[0.85em] font-semibold uppercase tracking-wide">
+                        <span className="text-[0.85em] font-semibold">
                           {prefix}
                         </span>
                         {num}

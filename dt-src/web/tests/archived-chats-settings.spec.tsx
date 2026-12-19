@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import ArchivedChatsSettingsSection from "@/features/settings/sections/ArchivedChatsSettingsSection";
 import type { SessionSummary } from "@/lib/session-api";
@@ -88,7 +88,7 @@ it("searches archived chats and restores one without touching active conversatio
 });
 
 it("requires confirmation and bulk deletion still means all archives when searching", async () => {
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const nativeConfirm = vi.spyOn(window, "confirm");
   render(<ArchivedChatsSettingsSection />);
   await screen.findByText("Archived algebra");
   fireEvent.change(
@@ -96,12 +96,19 @@ it("requires confirmation and bulk deletion still means all archives when search
     { target: { value: "algebra" } },
   );
   fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
+  const firstDialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(firstDialog).getByRole("button", { name: "Cancel" }));
   expect(fixture.remove).not.toHaveBeenCalled();
-  confirm.mockReturnValue(true);
+
   fireEvent.click(
     screen.getByRole("button", { name: "Delete all archived chats" }),
   );
+  const bulkDialog = await screen.findByRole("alertdialog");
+  fireEvent.click(
+    within(bulkDialog).getByRole("button", { name: "Delete all archived chats" }),
+  );
   await screen.findByText("Nothing is archived yet.");
+  expect(nativeConfirm).not.toHaveBeenCalled();
   expect(fixture.remove.mock.calls.map(([id]) => id).sort()).toEqual([
     "archive-a",
     "archive-b",
@@ -110,7 +117,6 @@ it("requires confirmation and bulk deletion still means all archives when search
 });
 
 it("keeps failed deletions visible and reports partial failure", async () => {
-  vi.spyOn(window, "confirm").mockReturnValue(true);
   fixture.remove.mockImplementation(async (id: string) => {
     if (id === "archive-b") throw new Error("offline");
     fixture.sessions = fixture.sessions.filter((row) => row.session_id !== id);
@@ -119,6 +125,10 @@ it("keeps failed deletions visible and reports partial failure", async () => {
   await screen.findByText("Archived algebra");
   fireEvent.click(
     screen.getByRole("button", { name: "Delete all archived chats" }),
+  );
+  const bulkDialog = await screen.findByRole("alertdialog");
+  fireEvent.click(
+    within(bulkDialog).getByRole("button", { name: "Delete all archived chats" }),
   );
   await screen.findByRole("alert");
   await waitFor(() =>

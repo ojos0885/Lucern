@@ -376,7 +376,8 @@ export function QuickstartSamplePackCard({
                 defaultValue: "线性代数（第 1–3 章）",
               });
               const metaText = t("m9Flow.samples.textbookMeta", {
-                defaultValue: `${pack.license_spdx || "CC-BY-4.0"} · ${pack.page_count} 页 · 含 KaTeX 公式`,
+                pages: pack.page_count,
+                defaultValue: `共 ${pack.page_count} 页`,
               });
               return (
                 <div

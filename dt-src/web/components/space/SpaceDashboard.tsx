@@ -241,7 +241,7 @@ function DashboardCard({
         event.preventDefault();
         onNavigate(item.href);
       } : undefined}
-      className="group relative flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_6px_20px_-12px_rgba(0,0,0,0.25)]"
+      className="group relative flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_6px_20px_-12px_rgba(0,0,0,0.25)]"
     >
       <div className="flex items-start gap-3">
         <span

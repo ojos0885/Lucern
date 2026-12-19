@@ -2,6 +2,7 @@
 
 import QuietLoading from '@/components/common/QuietLoading';
 import Tooltip from "@/shared/ui/Tooltip";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { navigateTask } from "@/lib/workspace-scope";
 import { sessionWorkspaceId } from "@/lib/session-api";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -36,6 +37,7 @@ import { sessionRoute } from "@/lib/mastery-session";
 
 export default function ArchivedChatsSettingsSection() {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const { activeSessionId, setActiveSessionId } = useAppShell();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
@@ -131,32 +133,34 @@ export default function ArchivedChatsSettingsSection() {
           type="button"
           disabled={loading || !!busy || !count}
           onClick={() => {
-            if (
-              !window.confirm(
-                t(
-                  "Permanently delete all {{count}} archived chats and their tutor threads? This cannot be undone.",
-                  { count },
-                ),
-              )
-            )
-              return;
-            const ids = Object.values(buckets)
-              .flat()
-              .map(({ session }) => session.session_id);
-            void mutate("all", async () => {
-              let failed = false;
-              for (let start = 0; start < ids.length; start += 4) {
-                const results = await Promise.allSettled(
-                  ids.slice(start, start + 4).map(remove),
-                );
-                failed ||= results.some(
-                  (result) => result.status === "rejected",
-                );
-              }
-              if (failed) throw new Error("Partial deletion");
+            void confirmAction({
+              title: t("Delete all archived chats"),
+              description: t(
+                "Permanently delete all {{count}} archived chats and their tutor threads? This cannot be undone.",
+                { count },
+              ),
+              confirmLabel: t("Delete all archived chats"),
+              tone: "danger",
+            }).then((ok) => {
+              if (!ok) return;
+              const ids = Object.values(buckets)
+                .flat()
+                .map(({ session }) => session.session_id);
+              void mutate("all", async () => {
+                let failed = false;
+                for (let start = 0; start < ids.length; start += 4) {
+                  const results = await Promise.allSettled(
+                    ids.slice(start, start + 4).map(remove),
+                  );
+                  failed ||= results.some(
+                    (result) => result.status === "rejected",
+                  );
+                }
+                if (failed) throw new Error("Partial deletion");
+              });
             });
           }}
-          className="mb-6 inline-flex items-center gap-2 rounded-lg bg-red-500/10 px-3 py-2 text-[13px] font-medium text-red-600 hover:bg-red-500/15 disabled:opacity-40 dark:text-red-400"
+          className="mb-6 inline-flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-[13px] font-medium text-destructive hover:bg-destructive/15 disabled:opacity-40"
         >
           {busy === "all" ? (
             <Loader2 size={15} className="animate-spin" />
@@ -206,7 +210,7 @@ export default function ArchivedChatsSettingsSection() {
         </Tooltip>
       </div>
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">
+        <p role="alert"className="mb-4 text-sm text-destructive">
           {error}
         </p>
       )}
@@ -235,18 +239,21 @@ export default function ArchivedChatsSettingsSection() {
             })
           }
           onDelete={(id) => {
-            if (
-              !window.confirm(
-                t(
-                  "Permanently delete this chat and its tutor threads? This cannot be undone.",
-                ),
-              )
-            )
-              return;
-            void mutate(`delete:${id}`, () => remove(id));
+            void confirmAction({
+              title: t("Delete chat"),
+              description: t(
+                "Permanently delete this chat and its tutor threads? This cannot be undone.",
+              ),
+              confirmLabel: t("Delete"),
+              tone: "danger",
+            }).then((ok) => {
+              if (!ok) return;
+              void mutate(`delete:${id}`, () => remove(id));
+            });
           }}
         />
       ) : null}
+      {confirmDialog}
     </div>
   );
 }

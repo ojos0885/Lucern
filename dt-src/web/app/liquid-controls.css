@@ -8,6 +8,30 @@ html[data-theme-switching="true"] *::after {
   transition-duration: 0s !important;
 }
 
+/* Universal restrained press scale across 100% of interactive buttons (0 specificity
+   via :where so [data-tactile="commit"] 2px lip press, switches, pet perch, and
+   explicit active:scale-* never double-scale). */
+:where(button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-tactile="commit"]):not([data-composer-send]):not([data-composer-pet-perch]):not([data-liquid-control="switch"]):not(.dt-new-conversation):not([data-no-press-scale]):not([class*="active:scale-"])) {
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, color, opacity, scale;
+  transition-duration: var(--dt-duration-short);
+  transition-timing-function: var(--dt-ease-standard);
+}
+
+/* Tailwind's .transition-colors / .transition-opacity (0,1,0) would otherwise strip `scale`
+   from transition-property and snap the press scale in 0ms; specificity (0,1,1) restores
+   smooth 140ms ease-out scale while staying strictly below [data-tactile="commit"] (0,2,0). */
+button.transition-colors:where(:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-tactile="commit"]):not([data-composer-send]):not([data-composer-pet-perch]):not([data-liquid-control="switch"]):not(.dt-new-conversation):not([data-no-press-scale]):not([class*="active:scale-"])),
+button.transition-opacity:where(:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-tactile="commit"]):not([data-composer-send]):not([data-composer-pet-perch]):not([data-liquid-control="switch"]):not(.dt-new-conversation):not([data-no-press-scale]):not([class*="active:scale-"])) {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, scale;
+  transition-duration: var(--dt-duration-short);
+  transition-timing-function: var(--dt-ease-standard);
+}
+
+:where(button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-tactile="commit"]):not([data-composer-send]):not([data-composer-pet-perch]):not([data-liquid-control="switch"]):not(.dt-new-conversation):not([data-no-press-scale]):not([class*="active:scale-"])):active {
+  scale: 0.97;
+}
+
 :is([data-liquid-control], .dt-studio-header-btn, .liquid-field, .liquid-button, .liquid-primary) {
   -webkit-tap-highlight-color: transparent;
   transition-property: background-color, border-color, box-shadow, color, opacity, scale, translate;
@@ -25,7 +49,7 @@ html[data-theme-switching="true"] *::after {
   .liquid-button,
   .liquid-primary
 ):not([data-composer-send]):not([data-tactile="commit"]):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:active, [data-key-pressed="true"]) {
-  scale: 0.975;
+  scale: 0.97;
   translate: 0 0.5px;
   transition-duration: var(--dt-duration-short);
 }
@@ -94,6 +118,8 @@ kbd[data-key-pressed="true"],
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :where(button),
+  :where(button):active,
   :is([data-liquid-control], .dt-studio-header-btn, .liquid-field, .liquid-button, .liquid-primary),
   [data-tactile="commit"],
   [data-liquid-control="switch"] > span,

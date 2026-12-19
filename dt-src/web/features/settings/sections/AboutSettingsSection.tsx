@@ -80,9 +80,9 @@ function desktopFailureMessage(state: DesktopUpdateState) {
 }
 
 function jobTone(status: UpdateJobStatus) {
-  if (status === "failed") return "text-red-600 dark:text-red-400";
-  if (status === "succeeded") return "text-emerald-700 dark:text-emerald-400";
-  return "text-sky-700 dark:text-sky-400";
+  if (status === "failed") return "text-destructive";
+  if (status === "succeeded") return "text-success-foreground";
+  return "text-info-foreground";
 }
 
 export default function AboutSettingsPage() {
@@ -537,7 +537,7 @@ export default function AboutSettingsPage() {
         />
 
         {status?.release?.migration_warning && (
-          <div className="flex items-start gap-2 border-t border-border/50 py-3.5 text-[12.5px] leading-relaxed text-amber-700 dark:text-amber-400">
+          <div className="flex items-start gap-2 border-t border-border/50 py-3.5 text-[12.5px] leading-relaxed text-warning-foreground">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             {t(
               "This release mentions migrations or breaking changes. Read the release notes before updating.",
@@ -547,7 +547,7 @@ export default function AboutSettingsPage() {
 
         {status?.release?.excerpt && (
           <div className="border-t border-border/50 py-4">
-            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
+            <div className="mb-2 text-xs font-medium text-[var(--muted-foreground)]">
               {status.release.name || t("What changed")}
             </div>
             <p className="max-w-2xl whitespace-pre-line text-[12.5px] leading-6 text-[var(--muted-foreground)]">
@@ -676,7 +676,7 @@ export default function AboutSettingsPage() {
               {t(`updateJob.${job.status}`)}
             </div>
             {job.error && (
-              <p className="mt-2 text-[12px] text-red-600 dark:text-red-400">
+              <p className="mt-2 text-[12px] text-destructive">
                 {t(job.error)}
               </p>
             )}

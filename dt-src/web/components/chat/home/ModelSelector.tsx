@@ -105,7 +105,7 @@ function ModelOptionRow({
         {modelLabel}
       </span>
       {option.is_active_default && (
-        <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+        <span className="shrink-0 rounded-full bg-[var(--muted)] px-1.5 py-px text-xs font-semibold text-[var(--muted-foreground)]">
           {t("Default")}
         </span>
       )}

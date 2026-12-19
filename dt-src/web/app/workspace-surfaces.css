@@ -217,6 +217,17 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
 :where(.dt-popover) {
   top: calc(100% + 4px); left: 0; transform-origin: top left;
 }
+.dt-popover[data-align="end"],
+.dt-popover.right-0 {
+  transform-origin: top right;
+}
+.dt-popover[data-side="top"] {
+  transform-origin: bottom left;
+}
+.dt-popover[data-side="top"][data-align="end"],
+.dt-popover[data-side="top"].right-0 {
+  transform-origin: bottom right;
+}
 .dt-popover {
   position: absolute; z-index: 60;
   padding: 6px; border-radius: var(--dt-radius-lg); background: var(--popover); color: var(--popover-foreground);
@@ -251,10 +262,14 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
 
 /* ---- ⌘K command palette --------------------------------------------- */
 .dt-palette-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: var(--overlay); animation: dt-fade-in var(--dt-duration-short) var(--dt-ease-standard); }
+.dt-palette-backdrop[data-state="closing"] { pointer-events: none; animation: dt-fade-out calc(var(--dt-duration-medium) * 0.5) var(--dt-ease-standard) forwards; }
 .dt-palette {
   display: flex; flex-direction: column; width: min(640px, 100%); max-height: min(560px, 76vh); overflow: hidden;
-  border-radius: 14px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--dt-shadow-md);
+  border-radius: var(--dt-radius-xl); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--dt-shadow-md);
   animation: dt-workspace-pop-in var(--dt-duration-short) var(--dt-ease-standard);
+}
+.dt-palette[data-state="closing"] {
+  animation: dt-palette-pop-out calc(var(--dt-duration-medium) * 0.5) var(--dt-ease-standard) forwards;
 }
 .dt-palette-field { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; transition: border-color var(--dt-duration-short) var(--dt-ease-standard); }
 .dt-palette-field:focus-within { border-bottom-color: color-mix(in srgb, var(--foreground) 22%, var(--border)); }
@@ -271,7 +286,9 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
 .dt-palette-hints { display: flex; gap: 16px; height: 36px; align-items: center; padding: 0 16px; border-top: 1px solid var(--border); font-size: var(--dt-text-caption); line-height: var(--dt-leading-caption); color: var(--muted-foreground); flex-shrink: 0; }
 .dt-palette-hints kbd { display: inline-flex; min-width: 18px; height: 18px; align-items: center; justify-content: center; margin-right: 2px; padding: 0 4px; border-radius: 4px; background: var(--muted); font-family: inherit; font-size: var(--dt-text-caption); line-height: var(--dt-leading-caption); }
 @keyframes dt-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .dt-palette, .dt-palette-backdrop, .dt-popover { animation: none; } }
+@keyframes dt-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes dt-palette-pop-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .dt-palette, .dt-palette[data-state="closing"], .dt-palette-backdrop, .dt-palette-backdrop[data-state="closing"], .dt-popover { animation: none; } }
 
 /* What this message uses, written at its start: blue words the text runs
    on after, the way a command reads. Each turns into a remove mark on hover;
@@ -520,13 +537,18 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
 .dt-starter-card {
   position: fixed; z-index: 70; top: 0; left: 0; width: min(600px, calc(100vw - 24px));
   overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6px;
-  padding: 6px; border-radius: 16px; background: var(--popover); color: var(--popover-foreground);
+  padding: 6px; border-radius: var(--dt-radius-xl); background: var(--popover); color: var(--popover-foreground);
   box-shadow: var(--shadow-raised);
   transform-origin: 50% 0; animation: dt-starter-drop var(--dt-duration-short) var(--dt-ease-standard);
+}
+.dt-starter-card[data-side="top"] {
+  transform-origin: 50% 100%;
+  animation-name: dt-starter-rise;
 }
 .dt-starter-card:not([data-side]) { visibility: hidden; }
 .dt-starter-card-body { animation: dt-starter-swap var(--dt-duration-short) var(--dt-ease-standard); }
 @keyframes dt-starter-drop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes dt-starter-rise { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
 @keyframes dt-starter-swap { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dt-starter-card, .dt-starter-card-body { animation: none; } }
 .dt-starter-row {

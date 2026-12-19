@@ -1344,7 +1344,7 @@ export function CustomLectureHostModal({
         });
       case "socratic":
         return t("whiteboard.customLecture.paceSocratic", {
-          defaultValue: isEn ? "Socratic" : "苏格拉底引导",
+          defaultValue: isEn ? "Guided" : "启发引导",
         });
       case "standard":
       default:

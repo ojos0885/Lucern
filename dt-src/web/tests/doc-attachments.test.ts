@@ -65,7 +65,7 @@ test("isSvgFilename: case-insensitive extension check", () => {
 
 test("docIconFor: SVG gets its own label", () => {
   assert.equal(docIconFor("logo.svg").label, "SVG");
-  assert.ok(docIconFor("logo.svg").tint.includes("teal"));
+  assert.ok(docIconFor("logo.svg").tint.includes("success"));
 });
 
 test("classifyFile: rejects unsupported", () => {
@@ -96,7 +96,7 @@ test("formatBytes: negative / NaN returns empty string", () => {
 
 test("docIconFor: office labels & tints", () => {
   assert.equal(docIconFor("report.pdf").label, "PDF");
-  assert.ok(docIconFor("report.pdf").tint.includes("red"));
+  assert.ok(docIconFor("report.pdf").tint.includes("destructive"));
   assert.equal(docIconFor("report.docx").label, "DOCX");
   assert.equal(docIconFor("report.xlsx").label, "XLSX");
   assert.equal(docIconFor("report.pptx").label, "PPTX");
@@ -109,12 +109,12 @@ test("docIconFor: code files share a code icon", () => {
 });
 
 test("docIconFor: json/config/data/markup categories", () => {
-  assert.ok(docIconFor("data.json").tint.includes("amber"));
-  assert.ok(docIconFor("config.yaml").tint.includes("slate"));
-  assert.ok(docIconFor("run.sh").tint.includes("slate"));
-  assert.ok(docIconFor("table.csv").tint.includes("emerald"));
-  assert.ok(docIconFor("doc.md").tint.includes("sky"));
-  assert.ok(docIconFor("style.css").tint.includes("pink"));
+  assert.ok(docIconFor("data.json").tint.includes("warning"));
+  assert.ok(docIconFor("config.yaml").tint.includes("muted-foreground"));
+  assert.ok(docIconFor("run.sh").tint.includes("muted-foreground"));
+  assert.ok(docIconFor("table.csv").tint.includes("success"));
+  assert.ok(docIconFor("doc.md").tint.includes("info"));
+  assert.ok(docIconFor("style.css").tint.includes("primary"));
 });
 
 test("docIconFor: fallback for unknown extension", () => {

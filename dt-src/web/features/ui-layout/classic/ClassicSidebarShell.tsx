@@ -223,6 +223,10 @@ export function ClassicSidebarShell({
   const [readingExpandedPath, setReadingExpandedPath] = useState<string | null>(null);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteLoaded, setPaletteLoaded] = useState(false);
+  if (paletteOpen && !paletteLoaded) {
+    setPaletteLoaded(true);
+  }
   const [trackedPath, setTrackedPath] = useState(pathname);
   const [domainSelection, setDomainSelection] = useState<StudioDomainId>(() =>
     studioDomainForPath(pathname),
@@ -611,9 +615,9 @@ export function ClassicSidebarShell({
   const resize = useSidebarResize(collapsed || isMobile, 240);
 
   const palette =
-    !bodySlot && paletteOpen ? (
+    !bodySlot && (paletteOpen || paletteLoaded) ? (
       <CommandPalette
-        open
+        open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         allowedSurfaces={learningPolicy?.allowedSurfaces ?? null}
         sessions={sessions}

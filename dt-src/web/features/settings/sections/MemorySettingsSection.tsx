@@ -110,7 +110,7 @@ export default function MemorySettingsPage() {
 
   if (error)
     return (
-      <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+      <p role="alert"className="text-sm text-destructive">
         {t("Failed to load settings.")} {error}
       </p>
     );
@@ -427,7 +427,7 @@ function SelectRow({ label, help, value, options, onChange }: SelectRowProps) {
               type="button"
               onClick={() => onChange(o.value)}
               className={
-                "rounded-md px-2.5 py-1 text-[12px] transition-all " +
+                "rounded-md px-2.5 py-1 text-[12px] transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out " +
                 (value === o.value
                   ? "bg-[var(--card)] font-medium text-[var(--foreground)] shadow-sm"
                   : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]")

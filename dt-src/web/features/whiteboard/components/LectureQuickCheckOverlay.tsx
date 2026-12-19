@@ -732,8 +732,8 @@ export function LectureQuickCheckOverlay({
             <span>
               {t("boost6c.closure.fsrsConfirmed", {
                 defaultValue: isEn
-                  ? "Queued in FSRS-6 Review"
-                  : "已入 FSRS-6 复习队列",
+                  ? "Added to review queue"
+                  : "已安排复习",
               })}
             </span>
           </span>

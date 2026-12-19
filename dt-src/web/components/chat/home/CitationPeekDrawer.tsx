@@ -374,7 +374,7 @@ export default function CitationPeekDrawer({
                 {stagingCard ? (
                   <Loader2 size={12} className="animate-spin" aria-hidden="true" />
                 ) : stagedCardDone ? (
-                  <Check size={12} className="text-emerald-600" aria-hidden="true" />
+                  <Check size={12} className="text-success" aria-hidden="true" />
                 ) : (
                   <BookmarkPlus size={12} aria-hidden="true" />
                 )}
@@ -498,7 +498,7 @@ export default function CitationPeekDrawer({
                   <div
                     data-testid="citation-peek-bbox"
                     aria-hidden="true"
-                    className="pointer-events-none absolute rounded-sm border-2 border-amber-500 bg-amber-400/20"
+                    className="pointer-events-none absolute rounded-sm border-2 border-warning bg-warning/20"
                     style={{
                       left: `${overlayBox.left}%`,
                       top: `${overlayBox.top}%`,

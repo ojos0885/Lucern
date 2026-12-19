@@ -356,7 +356,7 @@ export function LocalModelAdvisorStep({ probe, hardware, refresh, onReady }: {
       className="rounded-lg border border-border px-3.5 py-2.5"
     >
       <summary className="cursor-pointer text-[13px] font-medium text-muted-foreground hover:text-foreground">
-        {t("onboarding.localAdvancedSummary", { defaultValue: "高级设置（硬件参数、模型槽位与手动连接）" })}
+        {t("onboarding.localAdvancedSummary", { defaultValue: "高级设置（硬件信息、模型分配与手动连接）" })}
       </summary>
       <div className="mt-3 grid gap-3 border-t border-border pt-3">
         {(hwTier !== undefined || llamaHw || supervisorStatusKey) && (

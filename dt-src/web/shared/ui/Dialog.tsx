@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  useContext, useEffect, useLayoutEffect, useSyncExternalStore,
+  useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore,
   useId,
   useRef,
   type KeyboardEvent,
@@ -52,6 +52,16 @@ const widths = {
   xl: "max-w-4xl",
 };
 
+const DIALOG_EXIT_MS = 100;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 export function Dialog({
   open,
   title,
@@ -94,7 +104,27 @@ export function Dialog({
     };
   }, [open, ready, depth]);
 
-  if (!open || !ready) return null;
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [exiting, setExiting] = useState(false);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setExiting(false);
+    } else if (!prefersReducedMotion()) {
+      setExiting(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!exiting) return;
+    const timer = window.setTimeout(() => setExiting(false), DIALOG_EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [exiting]);
+
+  const closing = !open && exiting;
+
+  if (!ready || (!open && !exiting)) return null;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab" || !isTopOverlay(dialogRef.current)) return;
@@ -124,20 +154,27 @@ export function Dialog({
   return createPortal(
     <OverlayDepth.Provider value={depth}>
     <div data-dialog-layer=""
-      className={cn(depth > 1 ? "z-confirm" : "z-modal", "fixed inset-0 flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-[2px]")}
-      onMouseDown={handleBackdrop}
+      data-state={closing ? "closing" : "open"}
+      aria-hidden={closing || undefined}
+      className={cn(
+        depth > 1 ? "z-confirm" : "z-modal",
+        "fixed inset-0 flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-[2px]",
+        closing && "pointer-events-none",
+      )}
+      onMouseDown={closing ? undefined : handleBackdrop}
     >
       <div
         ref={dialogRef}
-        role={alert ? "alertdialog" : "dialog"}
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
+        data-state={closing ? "closing" : "open"}
+        role={closing ? undefined : alert ? "alertdialog" : "dialog"}
+        aria-modal={closing ? undefined : "true"}
+        aria-labelledby={closing ? undefined : titleId}
+        aria-describedby={!closing && description ? descriptionId : undefined}
         aria-busy={busy || undefined}
         tabIndex={-1}
-        onKeyDown={handleKeyDown}
+        onKeyDown={closing ? undefined : handleKeyDown}
         className={cn(
-          "surface-raised dt-dialog-panel flex max-h-[min(90vh,52rem)] w-full flex-col overflow-hidden rounded-2xl border border-border text-foreground",
+          "surface-raised dt-dialog-panel flex max-h-[min(90vh,52rem)] w-full flex-col overflow-hidden rounded-xl border border-border text-foreground",
           widths[size],
           className,
         )}

@@ -283,7 +283,7 @@ export function ImageOcclusionModal({
                     width: `${(box.x1 - box.x0) * 100}%`,
                     height: `${(box.y1 - box.y0) * 100}%`,
                   }}
-                  className="absolute flex items-center justify-center rounded border-2 border-amber-500 bg-amber-400/75 text-[10px] font-bold text-amber-950 shadow-sm"
+                  className="absolute flex items-center justify-center rounded border-2 border-warning bg-warning/75 text-[10px] font-bold text-warning-foreground shadow-sm"
                 >
                   <span className="truncate px-1">#{idx + 1}</span>
                 </div>
@@ -351,7 +351,7 @@ export function ImageOcclusionModal({
                   <button
                     type="button"
                     onClick={() => setBoxes([])}
-                    className="text-[11px] text-rose-500 hover:underline"
+                    className="text-[11px] text-destructive hover:underline"
                   >
                     {t("r82.occlusion.clearAll")}
                   </button>
@@ -364,7 +364,7 @@ export function ImageOcclusionModal({
               ) : (
                 boxes.map((box, idx) => (
                   <div key={box.id} className="flex items-center gap-1.5">
-                    <span className="inline-flex h-5 w-6 shrink-0 items-center justify-center rounded bg-amber-400/25 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                    <span className="inline-flex h-5 w-6 shrink-0 items-center justify-center rounded bg-warning/25 text-[10px] font-bold text-warning-foreground">
                       #{idx + 1}
                     </span>
                     <input
@@ -383,7 +383,7 @@ export function ImageOcclusionModal({
                       type="button"
                       aria-label={t("Remove")}
                       onClick={() => setBoxes((prev) => prev.filter((item) => item.id !== box.id))}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-rose-500"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-destructive"
                     >
                       <Trash2 size={12} />
                     </button>

@@ -105,7 +105,7 @@ function SubagentLine({ channel, text }: { channel: string; text: string }) {
       // put to the agent.
       return (
         <div className="mt-1 border-t border-border/60 pt-2.5 first:mt-0 first:border-t-0 first:pt-0">
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--primary)]">
+          <div className="mb-1 text-xs font-semibold text-[var(--primary)]">
             {channel === "user_question" ? t("You ask") : t("DeepTutor asks")}
           </div>
           <div className="whitespace-pre-wrap break-words leading-[1.6] text-[var(--foreground)]">
@@ -122,7 +122,7 @@ function SubagentLine({ channel, text }: { channel: string; text: string }) {
       );
     case "tool":
       return (
-        <BulletLine bulletClass="text-amber-500">
+        <BulletLine bulletClass="text-warning">
           <span className="break-all">{text}</span>
         </BulletLine>
       );
@@ -136,7 +136,7 @@ function SubagentLine({ channel, text }: { channel: string; text: string }) {
       return <ToolResultBlock text={text} />;
     case "error":
       return (
-        <div className="whitespace-pre-wrap break-words pl-4 leading-[1.55] text-red-600 dark:text-red-400">
+        <div className="whitespace-pre-wrap break-words pl-4 leading-[1.55] text-destructive">
           {text}
         </div>
       );

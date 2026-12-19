@@ -41,7 +41,7 @@ function PhaseIcon({ phase }: { phase: AttachmentProcessingPhase }) {
     return (
       <CheckCircle2
         data-phase-icon="completed"
-        className="h-3.5 w-3.5 text-green-600"
+        className="h-3.5 w-3.5 text-success"
       />
     );
   }
@@ -57,7 +57,7 @@ function PhaseIcon({ phase }: { phase: AttachmentProcessingPhase }) {
     return (
       <TriangleAlert
         data-phase-icon="failed"
-        className="h-3.5 w-3.5 text-amber-600"
+        className="h-3.5 w-3.5 text-warning"
       />
     );
   }

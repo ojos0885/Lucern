@@ -231,7 +231,7 @@ export function LargeFileHandoffBanner({
         </button>
       </div>
       {error && (
-        <p className="mt-1.5 text-[11px] text-red-600 dark:text-red-400">
+        <p className="mt-1.5 text-[11px] text-destructive">
           {error}
         </p>
       )}

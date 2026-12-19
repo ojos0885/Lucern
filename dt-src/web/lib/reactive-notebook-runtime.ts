@@ -463,9 +463,9 @@ export function evaluateReactiveNotebook(
 
 const PROMPT_LABELS = {
   zh: {
-    defaultTitle: "响应式 STEM 实验",
+    defaultTitle: "交互实验",
     build: (title: string, paramsSummary: string, outputsSummary: string) =>
-      `我在「${title}」实验台将参数调到 (${paramsSummary})，得到响应式推导结果 (${outputsSummary})。请结合这些数值变化，帮我剖析背后的关键机理与极限趋势。`,
+      `我在「${title}」实验台将参数调到 (${paramsSummary})，得到实时推导结果 (${outputsSummary})。请结合这些数值变化，帮我剖析背后的关键机理与极限趋势。`,
   },
   en: {
     defaultTitle: "Reactive STEM Lab",

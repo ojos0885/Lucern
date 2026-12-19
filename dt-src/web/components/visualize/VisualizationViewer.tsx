@@ -125,11 +125,11 @@ function ChartJsRenderer({ config }: { config: string }) {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900/60 dark:bg-red-950/30">
-        <p className="text-sm font-medium text-red-600 dark:text-red-400">
+      <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4">
+        <p className="text-sm font-medium text-destructive">
           {t("Chart rendering error")}
         </p>
-        <pre className="mt-2 whitespace-pre-wrap text-xs text-red-500">
+        <pre className="mt-2 whitespace-pre-wrap text-xs text-destructive">
           {error}
         </pre>
       </div>
@@ -664,7 +664,7 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
 
   if (!entryUrl) {
     return (
-      <div className="p-4 text-sm text-red-600">
+      <div className="p-4 text-sm text-destructive">
         {t("Visualizer renderer is unavailable")}
       </div>
     );
@@ -811,11 +811,11 @@ function SvgFigure({ svg, visualId }: { svg: string; visualId?: string }) {
 
   if (!effectiveSvg) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900/60 dark:bg-red-950/30">
-        <p className="text-sm font-medium text-red-600 dark:text-red-400">
+      <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4">
+        <p className="text-sm font-medium text-destructive">
           {t("SVG rendering error")}
         </p>
-        <pre className="mt-2 whitespace-pre-wrap text-xs text-red-500">
+        <pre className="mt-2 whitespace-pre-wrap text-xs text-destructive">
           {looksSvg
             ? t("SVG could not be safely rendered")
             : t("Invalid SVG: does not start with <svg")}
@@ -1138,7 +1138,7 @@ function CanvasVisualization({
     );
   }
   return (
-    <div className="p-4 text-sm text-red-600">
+    <div className="p-4 text-sm text-destructive">
       {t("No native renderer is registered for {{renderer}}.", {
         renderer: renderer || result.render_type,
       })}
@@ -1350,7 +1350,7 @@ export default function VisualizationViewer({
           </button>
         )}
 
-        <span className="ml-auto text-[10px] uppercase tracking-wider text-muted-foreground/50">
+        <span className="ml-auto text-xs text-muted-foreground/50">
           {visualizationLabel(result)}
         </span>
       </div>
@@ -1361,7 +1361,7 @@ export default function VisualizationViewer({
           looks identical to a fenced code block in the assistant response. */}
       {showCode && (
         <div className="md-code-block overflow-hidden rounded-xl border border-[var(--border)] bg-[#1f2937]">
-          <div className="border-b border-white/10 px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]">
+          <div className="border-b border-white/10 px-3 py-2 text-xs font-medium text-[#9ca3af]">
             {result.code.language}
           </div>
           <pre className="max-h-80 overflow-auto p-4 text-[13px] leading-relaxed text-[#e5e7eb]">
@@ -1389,7 +1389,7 @@ export default function VisualizationViewer({
             onClick={() => setFullscreen(false)}
           >
             <div className="mb-2 flex shrink-0 items-center justify-between text-white">
-              <div className="text-xs uppercase tracking-wider opacity-80">
+              <div className="text-xs opacity-80">
                 {visualizationLabel(result)}
               </div>
               <button

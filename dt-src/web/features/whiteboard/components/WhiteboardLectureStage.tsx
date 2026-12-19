@@ -2127,6 +2127,7 @@ function WhiteboardLesson({
 
           {isOfflineSource ? (
             <TokenSavingsTrustPill
+              surface="learning"
               mode="local_zero_token"
               engineLabel="SymPy"
               align="left"

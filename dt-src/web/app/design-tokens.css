@@ -295,9 +295,9 @@
     --dt-radius-xs: 3px;
     --dt-radius-sm: 6px;
     --dt-radius-md: 8px;
-    --dt-radius-lg: 10px;
+    --dt-radius-lg: 8px;
     --dt-radius-xl: 12px;
-    --dt-radius-2xl: 16px;
+    --dt-radius-2xl: 12px;
     --dt-radius-full: 9999px;
     --dt-space-2xs: 2px;
     --dt-space-xs: 4px;
@@ -318,5 +318,4 @@
     --dt-duration-medium: 200ms;
     --dt-duration-long: 280ms;
     --dt-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
-    --dt-ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.3);
   }

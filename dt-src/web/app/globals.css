@@ -864,11 +864,13 @@
 }
 
 .animate-fade-in {
-  animation: fade-in var(--dt-duration-medium, 200ms) var(--dt-ease-standard, ease-out) forwards;
+  animation: fade-in var(--dt-duration-medium) var(--dt-ease-standard) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in {
+  .animate-fade-in,
+  .animate-overlay-in,
+  .animate-pop-in {
     animation: none;
   }
 }
@@ -967,6 +969,12 @@
   [data-math-floating][data-side="right"] {
     transform-origin: left center;
   }
+  .dt-dialog-panel[data-state="closing"] {
+    animation: dt-overlay-surface-out calc(var(--dt-duration-medium) * 0.5) var(--dt-ease-standard) forwards;
+  }
+  [data-dialog-layer][data-state="closing"] {
+    animation: dt-overlay-fade-out calc(var(--dt-duration-medium) * 0.5) var(--dt-ease-standard) forwards;
+  }
   [role="tooltip"].fixed:not([data-instant]) {
     --dt-overlay-start-scale: .98;
   }
@@ -974,6 +982,14 @@
 @keyframes dt-overlay-surface-in {
   from { opacity: 0; transform: scale(var(--dt-overlay-start-scale, .96)); }
   to { opacity: 1; transform: scale(1); }
+}
+@keyframes dt-overlay-surface-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.98); }
+}
+@keyframes dt-overlay-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 /* Streaming "breathing" label — used above the trace panel to surface that
@@ -1142,6 +1158,17 @@ body[data-picker-open] .dt-breathing-text {
 .dt-popup-up {
   animation: dt-popup-up var(--dt-duration-medium) var(--dt-ease-standard) forwards;
   transform-origin: bottom left;
+}
+.dt-popup-up[data-align="end"],
+.dt-popup-up.right-0 {
+  transform-origin: bottom right;
+}
+.dt-popup-up[data-side="bottom"] {
+  transform-origin: top left;
+}
+.dt-popup-up[data-side="bottom"][data-align="end"],
+.dt-popup-up[data-side="bottom"].right-0 {
+  transform-origin: top right;
 }
 
 /* Composer rail — the resource group's chips folding into and out of their

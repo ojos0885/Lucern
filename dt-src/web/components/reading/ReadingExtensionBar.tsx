@@ -604,8 +604,8 @@ function QuizQuestions({
                 role="status"
                 className={`mt-1 font-medium ${
                   verdicts[key]
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-amber-600 dark:text-amber-400"
+                    ? "text-success"
+                    : "text-warning"
                 }`}
               >
                 {verdicts[key] ? t("Correct") : t("Incorrect")}

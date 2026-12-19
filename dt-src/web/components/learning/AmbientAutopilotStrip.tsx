@@ -92,9 +92,9 @@ export function AmbientAutopilotStrip({
       {showClosedBookInline && (
         <div
           data-testid="closed-book-retests-panel"
-          className="space-y-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-3.5 text-xs"
+          className="space-y-2.5 rounded-xl border border-warning/30 bg-warning/[0.06] p-3.5 text-xs"
         >
-          <div className="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 font-semibold text-warning-foreground">
             <ShieldAlert size={15} aria-hidden="true" />
             <span>{t("synergy.closedBook.panelTitle", { count: retests.length })}</span>
           </div>
@@ -164,8 +164,8 @@ export function AmbientAutopilotStrip({
                     <p
                       className={`text-[11px] font-medium ${
                         fb.ok
-                          ? "text-emerald-700 dark:text-emerald-300"
-                          : "text-amber-700 dark:text-amber-300"
+                          ? "text-success-foreground"
+                          : "text-warning-foreground"
                       }`}
                     >
                       <InlineMathText text={fb.text} inlineDisplayMath />

@@ -2,6 +2,7 @@
 
 import { pageGridClass } from '@/components/layout/FeaturePage'
 import Tooltip from "@/shared/ui/Tooltip";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { isImeComposing } from "@/lib/ime";
 import { resourceUsage } from "@/lib/workspaces-api";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -76,6 +77,7 @@ function stripFrontmatter(md: string): string {
 
 export default function SkillsSection() {
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
 
   const [skills, setSkills] = useState<SkillInfo[]>([]);
   const [tagVocab, setTagVocab] = useState<string[]>([]);
@@ -283,8 +285,15 @@ export default function SkillsSection() {
       try {
         const scope = new URLSearchParams(window.location.search).get("skill_workspace") ?? "";
         const workspaces = await resourceUsage("skills", name, scope);
-        const impact = workspaces.length ? "\n\n" + t("Used by workspaces: {{names}}", { names: workspaces.join(", ") }) : "";
-        if (!window.confirm(t('Delete skill "{{name}}"?', { name }) + impact)) return;
+        const ok = await confirmAction({
+          title: t('Delete skill "{{name}}"?', { name }),
+          description: workspaces.length
+            ? t("Used by workspaces: {{names}}", { names: workspaces.join(", ") })
+            : undefined,
+          confirmLabel: t("Delete"),
+          tone: "danger",
+        });
+        if (!ok) return;
         await deleteSkill(name);
         await load();
       } catch (err) {
@@ -293,7 +302,7 @@ export default function SkillsSection() {
         setDeleting(null);
       }
     },
-    [load, t],
+    [confirmAction, load, t],
   );
 
   const toggleEditorTag = useCallback((tag: string) => {
@@ -370,7 +379,12 @@ export default function SkillsSection() {
 
   const handleDeleteTag = useCallback(
     async (tag: string) => {
-      if (!window.confirm(t('Delete tag "{{name}}"?', { name: tag }))) return;
+      const ok = await confirmAction({
+        title: t('Delete tag "{{name}}"?', { name: tag }),
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       try {
         await deleteSkillTag(tag);
         if (filterTag === tag) setFilterTag("all");
@@ -379,7 +393,7 @@ export default function SkillsSection() {
         setErrorMsg(err instanceof Error ? err.message : String(err));
       }
     },
-    [filterTag, load, t],
+    [confirmAction, filterTag, load, t],
   );
 
   // ── render ────────────────────────────────────────────────────────
@@ -453,7 +467,7 @@ export default function SkillsSection() {
 
         {tagManagerOpen && (
           <div className="border-t border-border/70 px-4 pb-4 pt-3">
-            <p className="mb-3 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+            <p className="mb-3 text-xs leading-relaxed text-[var(--muted-foreground)]">
               {t(
                 "Tags help you group skills by purpose. Renaming a tag updates every skill using it.",
               )}
@@ -506,7 +520,7 @@ export default function SkillsSection() {
                     <Tooltip label={t("Delete")} side="top">
                       <button
                         onClick={() => void handleDeleteTag(tag)}
-                        className="rounded p-1 text-[var(--muted-foreground)] transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30"
+                        className="rounded p-1 text-[var(--muted-foreground)] transition-colors hover:bg-destructive/15 hover:text-destructive"
                         aria-label={t("Delete")}
                       >
                         <Trash2 size={12} />
@@ -574,7 +588,7 @@ export default function SkillsSection() {
       </div>
 
       {errorMsg && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
           {errorMsg}
         </div>
       )}
@@ -632,7 +646,7 @@ export default function SkillsSection() {
                       void openView(skill);
                     }
                   }}
-                  className="group relative flex h-full cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition-all hover:border-foreground/30 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="group relative flex h-full cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out hover:border-foreground/30 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5">
@@ -645,7 +659,7 @@ export default function SkillsSection() {
                             {skill.name}
                           </span>
                           {sourceBadge ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                               {readOnly ? <Lock size={9} /> : null}
                               {sourceBadge}
                             </span>
@@ -687,7 +701,7 @@ export default function SkillsSection() {
                               void handleDelete(skill.name);
                             }}
                             disabled={deleting === skill.name}
-                            className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/30"
+                            className="rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-destructive/15 hover:text-destructive disabled:opacity-50"
                             aria-label={t("Delete")}
                           >
                             {deleting === skill.name ? (
@@ -754,7 +768,7 @@ export default function SkillsSection() {
                   {viewer.name}
                 </h3>
                 {viewer.readOnly ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--muted)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                     <Lock size={9} />
                     {viewer.source === "admin" ? t("Preset") : t("Built-in")}
                   </span>
@@ -795,7 +809,7 @@ export default function SkillsSection() {
                   <Loader2 size={18} className="animate-spin" />
                 </div>
               ) : viewer.error ? (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12.5px] text-destructive">
                   {viewer.error}
                 </div>
               ) : (
@@ -833,7 +847,7 @@ export default function SkillsSection() {
 
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
-                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <label className="mb-1 block text-[11px] font-medium text-[var(--muted-foreground)]">
                   {t("Name")}
                 </label>
                 <input
@@ -847,14 +861,14 @@ export default function SkillsSection() {
                   placeholder={t("e.g. socratic-math-mentor")}
                   className={`w-full rounded-lg border bg-[var(--background)] px-3 py-2 text-[13px] outline-none transition-colors focus:border-foreground/25 ${
                     editorNameInvalid
-                      ? "border-red-400 dark:border-red-600"
+                      ? "border-destructive"
                       : "border-[var(--border)]"
                   }`}
                 />
                 <p
                   className={`mt-1 text-[11px] transition-colors ${
                     editorNameInvalid
-                      ? "text-red-500 dark:text-red-400"
+                      ? "text-destructive"
                       : "text-muted-foreground/70"
                   }`}
                 >
@@ -863,7 +877,7 @@ export default function SkillsSection() {
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <label className="mb-1 block text-[11px] font-medium text-[var(--muted-foreground)]">
                   {t("Description")}
                 </label>
                 <input
@@ -877,7 +891,7 @@ export default function SkillsSection() {
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <label className="mb-1 block text-[11px] font-medium text-[var(--muted-foreground)]">
                   {t("Tags")}
                 </label>
                 <div className="flex flex-wrap gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2">
@@ -893,7 +907,7 @@ export default function SkillsSection() {
                         key={tag}
                         type="button"
                         onClick={() => toggleEditorTag(tag)}
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] transition-colors ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs transition-colors ${
                           active
                             ? "bg-[var(--foreground)] text-[var(--background)]"
                             : "border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-foreground/30 hover:text-[var(--foreground)]"
@@ -936,7 +950,7 @@ export default function SkillsSection() {
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <label className="mb-1 block text-[11px] font-medium text-[var(--muted-foreground)]">
                   {t("Markdown body")}
                 </label>
                 <textarea
@@ -956,7 +970,7 @@ export default function SkillsSection() {
               </div>
 
               {editor.error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
                   {editor.error}
                 </div>
               )}
@@ -984,6 +998,7 @@ export default function SkillsSection() {
         </div>
       )}
 
+      {confirmDialog}
     </div>
   );
 }

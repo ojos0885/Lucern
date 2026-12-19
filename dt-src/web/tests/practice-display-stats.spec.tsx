@@ -374,8 +374,9 @@ it("renders Personalized FSRS-5 Log-Loss strip + 1-click reset & statistically h
 
   render(<PracticeInsights revision={0} />);
   const strip = await screen.findByTestId("personalized-fsrs-strip");
-  expect(strip).toHaveTextContent("0.5812");
-  expect(strip).toHaveTextContent("0.4491");
+  expect(strip).toHaveTextContent("Review pace tailored to your memory");
+  expect(strip).toHaveTextContent("425");
+  expect(strip.textContent ?? "").not.toMatch(/log[- ]?loss/i);
 
   const bayesian = screen.getByTestId("ab-bayesian-verdict-exp_fire_credit");
   expect(bayesian).toHaveTextContent("99%");

@@ -912,7 +912,7 @@ export function ThreeColPrerequisiteTree({
       {!embeddedInDetailHeader && showFocusReason && focus?.reason_zh ? (
         <div
           data-testid="tree-focus-reason-banner"
-          className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--background)]/60 px-4 py-2 text-[12.5px] text-[var(--foreground-secondary)]"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-background/60 px-4 py-2 text-[12.5px] text-[var(--foreground-secondary)]"
         >
           <span className="inline-flex items-center gap-1.5">
             <Sparkles
@@ -935,7 +935,7 @@ export function ThreeColPrerequisiteTree({
         activeUnitEnrichment.source_slice_refs.length > 0) ? (
         <div
           data-testid="tree-unit-enrichment-strip"
-          className="flex flex-col gap-2 border-b border-[var(--border)] bg-[var(--background)]/40 px-4 py-2"
+          className="flex flex-col gap-2 border-b border-[var(--border)] bg-background/40 px-4 py-2"
         >
           <div className="flex flex-wrap items-center gap-3 text-[12px]">
             {activeUnitEnrichment.boss_count > 0 ? (
@@ -1258,7 +1258,7 @@ export function ThreeColPrerequisiteTree({
                   className={`flex flex-col gap-1.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
                     isSelected
                       ? "bg-[var(--accent)] text-[var(--foreground)]"
-                      : "bg-transparent hover:bg-[var(--secondary)]/70"
+                      : "bg-transparent hover:bg-secondary/70"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -1412,7 +1412,7 @@ export function ThreeColPrerequisiteTree({
                   className={`relative ml-4 flex flex-col gap-1 rounded-lg px-2.5 py-2 text-left transition-colors ${
                     isSelected
                       ? "bg-[var(--accent)] text-[var(--foreground)]"
-                      : "bg-transparent hover:bg-[var(--secondary)]/70"
+                      : "bg-transparent hover:bg-secondary/70"
                   }`}
                 >
                   <div
@@ -1480,7 +1480,7 @@ export function ThreeColPrerequisiteTree({
             </span>
           </div>
 
-          <div className="flex max-h-[min(60vh,560px)] flex-col divide-y divide-[var(--border)]/60 overflow-y-auto pb-4 pr-0.5 pt-0.5">
+          <div className="flex max-h-[min(60vh,560px)] flex-col divide-y divide-border/60 overflow-y-auto pb-4 pr-0.5 pt-0.5">
             {activeSubKcs.map((kc) => {
               const stateStyle =
                 RAW_STATE_STYLES[kc.raw_state] ?? RAW_STATE_STYLES.unseen;
@@ -1502,8 +1502,8 @@ export function ThreeColPrerequisiteTree({
                     locatePulseId === kc.sub_kc_id
                       ? "bg-[var(--accent)] ring-2 ring-[var(--primary)]"
                       : isSelected
-                        ? "bg-[var(--secondary)]/85"
-                        : "bg-transparent hover:bg-[var(--secondary)]/55"
+                        ? "bg-secondary/85"
+                        : "bg-transparent hover:bg-secondary/55"
                   }`}
                 >
                   <button

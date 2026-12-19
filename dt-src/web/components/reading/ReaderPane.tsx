@@ -3188,7 +3188,7 @@ export function ReaderPane({
                 }}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                   snipMode || sampleSnipTried
-                    ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                    ? "bg-success text-primary-foreground hover:bg-success/90"
                     : "border border-primary/35 bg-[var(--card)] text-[var(--primary)] hover:bg-primary/10"
                 }`}
               >
@@ -3664,9 +3664,9 @@ export function ReaderPane({
           {flashcardBanner.status === "saving" ? (
             <Loader2 size={14} className="shrink-0 animate-spin text-[var(--primary)]" />
           ) : flashcardBanner.status === "saved" ? (
-            <Check size={14} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <Check size={14} className="shrink-0 text-success" />
           ) : (
-            <Sparkles size={14} className="shrink-0 text-red-600 dark:text-red-400" />
+            <Sparkles size={14} className="shrink-0 text-destructive" />
           )}
           <div className="min-w-0 flex-1">
             {flashcardBanner.status === "saving" ? (
@@ -3677,7 +3677,7 @@ export function ReaderPane({
               </span>
             ) : flashcardBanner.status === "saved" ? (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                <span className="font-medium text-success-foreground">
                   {t("Added to spaced review (p.{{page}})", {
                     page: flashcardBanner.locator,
                   })}
@@ -3694,7 +3694,7 @@ export function ReaderPane({
                 )}
               </div>
             ) : (
-              <span className="text-red-600 dark:text-red-400">
+              <span className="text-destructive">
                 {flashcardBanner.error || t("Failed to generate flashcard.")}
               </span>
             )}

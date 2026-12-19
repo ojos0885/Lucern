@@ -50,12 +50,12 @@ const TYPE_ACCENT: Record<
   NormalizedQuizQuestionType,
   { fill: string; dot: string }
 > = {
-  choice: { fill: "bg-orange-500", dot: "bg-orange-500" },
-  concept: { fill: "bg-emerald-500", dot: "bg-emerald-500" },
-  fill_in_blank: { fill: "bg-sky-500", dot: "bg-sky-500" },
+  choice: { fill: "bg-warning", dot: "bg-warning" },
+  concept: { fill: "bg-success", dot: "bg-success" },
+  fill_in_blank: { fill: "bg-info", dot: "bg-info" },
   short_answer: { fill: "bg-[var(--primary)]", dot: "bg-[var(--primary)]" },
-  written: { fill: "bg-rose-500", dot: "bg-rose-500" },
-  coding: { fill: "bg-slate-500", dot: "bg-slate-500" },
+  written: { fill: "bg-destructive", dot: "bg-destructive" },
+  coding: { fill: "bg-muted-foreground", dot: "bg-muted-foreground" },
 };
 
 /**
@@ -173,7 +173,7 @@ export default memo(function QuizConfigPanel({
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={`flex h-[26px] items-center justify-center rounded-md text-[11px] font-medium transition-all ${
+            className={`flex h-[26px] items-center justify-center rounded-md text-[11px] font-medium transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out ${
               value.mode === m
                 ? "bg-[var(--muted)] text-[var(--foreground)] shadow-sm"
                 : "text-muted-foreground/50 hover:text-[var(--muted-foreground)]"

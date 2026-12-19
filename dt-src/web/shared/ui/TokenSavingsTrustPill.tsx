@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Cpu, Feather, Layers } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { browserStorage } from "@/shared/storage";
 
 export type TokenSavingsMode = "local_zero_token" | "cache_hit" | "compact_turn";
 
@@ -17,6 +18,37 @@ export interface TokenSavingsSummaryData {
   engine_label?: string;
 }
 
+export const TOKEN_TELEMETRY_PREF_KEY = "lucern.show_token_telemetry";
+
+export function readTokenTelemetryPreference(): boolean {
+  if (typeof window === "undefined") return false;
+  return browserStorage.readRaw("local", TOKEN_TELEMETRY_PREF_KEY) === "1";
+}
+
+export function writeTokenTelemetryPreference(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  browserStorage.writeRaw("local", TOKEN_TELEMETRY_PREF_KEY, enabled ? "1" : "0");
+  try {
+    window.dispatchEvent(new CustomEvent("lucern:token-telemetry-changed", { detail: enabled }));
+  } catch {
+    // Ignore event dispatch failures
+  }
+}
+
+function subscribeTokenTelemetry(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("lucern:token-telemetry-changed", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("lucern:token-telemetry-changed", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getServerTokenTelemetry(): boolean {
+  return false;
+}
+
 export interface TokenSavingsTrustPillProps {
   summary?: TokenSavingsSummaryData | null;
   mode?: TokenSavingsMode;
@@ -26,6 +58,8 @@ export interface TokenSavingsTrustPillProps {
   defaultOpen?: boolean;
   /** Horizontal anchor for the expandable details popover (use `"right"` near right viewport edges). */
   align?: "left" | "right";
+  /** Hide by default in regular learning areas unless opted in via Settings -> Usage. */
+  surface?: "learning" | "settings";
   className?: string;
 }
 
@@ -53,12 +87,19 @@ export function TokenSavingsTrustPill({
   engineLabel,
   defaultOpen = false,
   align = "left",
+  surface = "settings",
   className = "",
 }: TokenSavingsTrustPillProps) {
   const { t, i18n } = useTranslation();
   const isEn = (i18n?.resolvedLanguage ?? i18n?.language ?? "zh").toLowerCase().startsWith("en");
   const detailsId = useId();
 
+  const prefEnabled = useSyncExternalStore(
+    subscribeTokenTelemetry,
+    readTokenTelemetryPreference,
+    getServerTokenTelemetry,
+  );
+  const telemetryEnabled = surface === "settings" ? true : prefEnabled;
   const [pinnedOpen, setPinnedOpen] = useState(defaultOpen);
   const [hovered, setHovered] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -101,24 +142,24 @@ export function TokenSavingsTrustPill({
     (resolvedMode === "local_zero_token"
       ? t("boost7c.tokenPill.localLabel", {
           engine,
-          defaultValue: isEn ? `Local ${engine} · Zero tokens` : `本地 ${engine} 零消耗`,
+          defaultValue: isEn ? `Local ${engine} · Zero tokens` : `本机计算 · 不消耗额度`,
         })
       : resolvedMode === "cache_hit"
         ? t("boost7c.tokenPill.cacheLabel", {
             pct,
             defaultValue: isEn
-              ? `Prefix cache hit · ~${pct}% tokens saved`
-              : `前缀缓存命中 · 本轮省约 ${pct}% Token`,
+              ? `Saved ~${pct}% quota`
+              : `本次省下约 ${pct}% 额度`,
           })
         : resolvedSaved > 0
           ? t("boost7c.tokenPill.compactLabel", {
               saved: resolvedSaved,
               defaultValue: isEn
-                ? `Compact turn · ~${resolvedSaved} tokens saved`
-                : `微回合精简 · 本轮约省 ${resolvedSaved} Token`,
+                ? `Saved ~${resolvedSaved} tokens`
+                : `本次约省 ${resolvedSaved} 额度`,
             })
           : t("boost7c.tokenPill.modeCompact", {
-              defaultValue: isEn ? "Compact micro-turn" : "微回合精简",
+              defaultValue: isEn ? "Compact reply" : "精简对话",
             }));
 
   const detailCopy =
@@ -127,35 +168,35 @@ export function TokenSavingsTrustPill({
       ? t("boost7c.tokenPill.localDetail", {
           engine,
           defaultValue: isEn
-            ? `Computed deterministically by local ${engine} with zero cloud token spend.`
-            : `由本地 ${engine} 确定性引擎直接完成，本轮零云端 Token 消耗。`,
+            ? `Computed locally with ${engine} — no cloud quota used.`
+            : `本机直接算完，不消耗额度。`,
         })
       : resolvedMode === "cache_hit"
         ? t("boost7c.tokenPill.cacheDetail", {
             pct,
             saved: resolvedSaved,
             defaultValue: isEn
-              ? `Stable prompt prefix reused (${pct}% cache hit), quietly saving about ${resolvedSaved} tokens.`
-              : `稳定系统前缀已复用（命中率 ${pct}%），本轮静默节省约 ${resolvedSaved} Token。`,
+              ? `Reused recent context (${pct}%), saving about ${resolvedSaved} tokens.`
+              : `已复用上下文（${pct}%），本次约省 ${resolvedSaved} Token。`,
           })
         : t("boost7c.tokenPill.compactDetail", {
             saved: resolvedSaved,
             defaultValue: isEn
-              ? `Short micro-turn framing quietly saved roughly ${resolvedSaved} tokens.`
-              : `微回合短追问结构本轮静默节省约 ${resolvedSaved} Token。`,
+              ? `Short follow-up saved roughly ${resolvedSaved} tokens.`
+              : `简短追问本次约省 ${resolvedSaved} Token。`,
           }));
 
   const modeTitle =
     resolvedMode === "local_zero_token"
       ? t("boost7c.tokenPill.modeLocal", {
-          defaultValue: isEn ? "Local deterministic compute" : "本地算力零消耗",
+          defaultValue: isEn ? "Local compute" : "本机计算",
         })
       : resolvedMode === "cache_hit"
         ? t("boost7c.tokenPill.modeCache", {
-            defaultValue: isEn ? "Prefix cache reuse" : "前缀缓存命中",
+            defaultValue: isEn ? "Context reuse" : "上下文复用",
           })
         : t("boost7c.tokenPill.modeCompact", {
-            defaultValue: isEn ? "Compact micro-turn" : "微回合精简",
+            defaultValue: isEn ? "Compact reply" : "精简对话",
           });
 
   const isExpanded = pinnedOpen || hovered;
@@ -177,6 +218,10 @@ export function TokenSavingsTrustPill({
     } else {
       setPinnedOpen(true);
     }
+  }
+
+  if (surface === "learning" && !telemetryEnabled) {
+    return null;
   }
 
   return (
@@ -242,13 +287,6 @@ export function TokenSavingsTrustPill({
               </span>
             </div>
           ) : null}
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t("boost7c.tokenPill.calmFooter", {
-              defaultValue: isEn
-                ? "Quiet efficiency optimization — stay focused on learning."
-                : "静默省流运行中，安心专注思考本身。",
-            })}
-          </p>
         </div>
       ) : null}
     </div>

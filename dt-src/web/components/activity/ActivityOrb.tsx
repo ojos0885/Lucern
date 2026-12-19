@@ -102,7 +102,7 @@ export function ActivityOrb({
       aria-hidden
       className={`shrink-0 ${
         tone === "live"
-          ? "text-blue-600 dark:text-blue-400"
+          ? "text-info"
           : "text-[var(--primary)]"
       } ${className}`}
     />

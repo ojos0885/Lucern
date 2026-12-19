@@ -131,6 +131,8 @@ describe("WP-05 Brand Unification & First-Run Zero-Crash UX", () => {
     const onReady = vi.fn();
     render(<FirstRunModelWizard onReady={onReady} />);
 
+    // Step 1 renders the minimal desk; clicking "Configure AI model" enters Step 2 where local runtime banner lives.
+    fireEvent.click(await screen.findByTestId("wizard-tab-apikey"));
     expect(await screen.findByTestId("wizard-oneclick-local-banner")).toBeVisible();
     fireEvent.click(screen.getByTestId("wizard-tab-local"));
     fireEvent.click(await screen.findByTestId("wizard-apply-local-btn"));

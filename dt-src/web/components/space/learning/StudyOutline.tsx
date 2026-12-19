@@ -215,7 +215,7 @@ export function StudyOutline({
       >
         <ChevronsRight className="h-4 w-4" />
         <span
-          className="text-[10px] font-medium uppercase tracking-[0.16em]"
+          className="text-xs font-medium"
           style={{ writingMode: "vertical-rl" }}
         >
           {t("Outline")}
@@ -227,7 +227,7 @@ export function StudyOutline({
   return (
     <nav aria-label={t("Outline")} className="pb-10">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
+        <span className="text-xs font-medium text-[var(--muted-foreground)]">
           {t("Outline")}
         </span>
         <div className="flex items-center gap-2">

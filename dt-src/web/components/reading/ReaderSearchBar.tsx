@@ -197,7 +197,7 @@ export function ReaderSearchBar({
         </div>
       )}
       {error && (
-        <p className="text-[11px] text-red-600 dark:text-red-400">{error}</p>
+        <p className="text-[11px] text-destructive">{error}</p>
       )}
       {!loading &&
         result &&
@@ -206,7 +206,7 @@ export function ReaderSearchBar({
         query.trim().length > 0 && (
           <p
             data-testid="pdf-search-scan-notice"
-            className="text-[11px] text-amber-700 dark:text-amber-300"
+            className="text-[11px] text-warning-foreground"
           >
             {t(
               "{{count}} pages in this document have no text layer yet. Run page OCR to search scanned pages.",

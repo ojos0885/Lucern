@@ -449,13 +449,13 @@ export function cardThemeSurfaceStyle(themeId: string): {
     case 'celestial-orbit':
       return {
         wrapperClass: 'dt-passport-celestial',
-        accentTextClass: 'text-sky-300',
+        accentTextClass: 'text-info',
         isDarkSurface: true,
       }
     case 'deep-cosmos':
       return {
         wrapperClass: 'dt-passport-cosmos',
-        accentTextClass: 'text-cyan-300',
+        accentTextClass: 'text-info',
         isDarkSurface: true,
       }
     default:

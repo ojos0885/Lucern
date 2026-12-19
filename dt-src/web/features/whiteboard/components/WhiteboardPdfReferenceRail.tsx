@@ -490,7 +490,7 @@ export function WhiteboardPdfReferenceRail({
               className="rounded-[var(--dt-radius-lg)] border-l-2 border-[var(--primary)] bg-[var(--dt-citation-paper)] px-3 py-2.5 text-sm leading-relaxed text-[var(--dt-citation-ink)]"
             >
               <mark
-                className="rounded-sm bg-[var(--dt-color-citation-mark-wash)] px-1 py-0.5 text-[var(--dt-citation-ink)]"
+                className="dt-reader-flash rounded-sm px-1 py-0.5 text-[var(--dt-citation-ink)]"
               >
                 <InlineMathText text={excerptText} />
               </mark>

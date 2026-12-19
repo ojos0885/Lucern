@@ -339,7 +339,7 @@ export function SampleWalkthroughPicker({
       {(chosen.href || chosen.practiceHref) && testIdPrefix === 'wizard-sample' && !profilePromptDone ? (
         <div
           data-testid="sample-progressive-profile-prompt"
-          className="rounded-[12px] border border-[var(--border)] bg-[var(--secondary)]/60 px-3.5 py-2.5"
+          className="rounded-[12px] border border-[var(--border)] bg-secondary/60 px-3.5 py-2.5"
         >
           {profilePromptOpen ? (
             <CognitiveBandOnboardingStrip

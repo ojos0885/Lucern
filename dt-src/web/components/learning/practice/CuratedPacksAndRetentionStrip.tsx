@@ -239,7 +239,7 @@ export function CuratedPacksAndRetentionStrip({
         <div
           role="status"
           data-testid="r79-retention-status"
-          className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-300"
+          className="rounded-xl border border-success/25 bg-success/[0.06] px-4 py-2.5 text-xs text-success-foreground"
         >
           {banner}
         </div>
@@ -249,10 +249,10 @@ export function CuratedPacksAndRetentionStrip({
       {!hideBacklogRescue && contract && (contract.backlog_alert || contract.comeback_gap_detected) && (
         <section
           data-testid="r79-backlog-rescue-card"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/[0.06] px-5 py-3.5 text-xs"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/35 bg-warning/[0.06] px-5 py-3.5 text-xs"
         >
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
-            <Wind size={16} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <Wind size={16} className="mt-0.5 shrink-0 text-warning" />
             <div className="min-w-0">
               <p className="font-semibold text-foreground">
                 {contract.comeback_gap_detected && !contract.backlog_alert
@@ -287,7 +287,7 @@ export function CuratedPacksAndRetentionStrip({
               data-testid="r79-smooth-3d-btn"
               disabled={smoothing !== null}
               onClick={() => void handleSmoothBacklog(3)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-45"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-warning px-3 text-xs font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-45"
             >
               {smoothing === 3 ? <Loader2 size={12} className="animate-spin" /> : null}
               <span>{t("r79.smooth3DaysBtn")}</span>
@@ -297,7 +297,7 @@ export function CuratedPacksAndRetentionStrip({
               data-testid="r79-smooth-5d-btn"
               disabled={smoothing !== null}
               onClick={() => void handleSmoothBacklog(5)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-amber-600/40 bg-background px-3 text-xs font-medium text-amber-700 hover:bg-amber-500/10 disabled:opacity-45 dark:text-amber-300"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-warning/40 bg-background px-3 text-xs font-medium text-warning-foreground hover:bg-warning/10 disabled:opacity-45"
             >
               {smoothing === 5 ? <Loader2 size={12} className="animate-spin" /> : null}
               <span>{t("r79.smooth5DaysBtn")}</span>
@@ -424,7 +424,7 @@ export function CuratedPacksAndRetentionStrip({
                     <div className="flex items-center justify-end gap-2 pt-1">
                       {pack.installed ? (
                         <>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
                             <CheckCircle2 size={12} />
                             {t("r79.curatedInstalledLabel")}
                           </span>

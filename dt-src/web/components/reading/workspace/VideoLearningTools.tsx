@@ -191,7 +191,7 @@ export function VideoLearningTools({ materialId, revision, transcript, unavailab
         </p>
       )}
       {cloudHint === 'done' && (
-        <p role="status" className="text-xs text-emerald-700 dark:text-emerald-300">
+        <p role="status" className="text-xs text-success-foreground">
           {text('cloud_fast_stt_done')}
         </p>
       )}

@@ -28,7 +28,7 @@ function ReadinessBadge({ readiness }: { readiness?: Readiness }) {
   return (
     <span
       className={`inline-flex items-center gap-1 text-[12px] ${
-        readiness.ready ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
+        readiness.ready ? "text-success" : "text-warning"
       }`}
     >
       {readiness.ready ? (
@@ -50,7 +50,7 @@ export function ReadinessNotice({ readiness }: { readiness?: Readiness }) {
   if (!readiness) return null;
   if (readiness.ready) {
     return (
-      <div className="flex items-center gap-1.5 py-3.5 text-[12px] text-emerald-600 dark:text-emerald-400">
+      <div className="flex items-center gap-1.5 py-3.5 text-[12px] text-success">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
         {t("Ready to parse.")}
       </div>
@@ -58,7 +58,7 @@ export function ReadinessNotice({ readiness }: { readiness?: Readiness }) {
   }
   return (
     <div className="py-3.5">
-      <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-[12px] leading-relaxed text-amber-700 dark:text-amber-300">
+      <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2.5 text-[12px] leading-relaxed text-warning-foreground">
         <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span className="min-w-0">{t(readiness.message)}</span>
       </div>

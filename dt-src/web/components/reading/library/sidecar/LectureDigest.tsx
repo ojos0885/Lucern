@@ -58,7 +58,7 @@ export function LectureDigest({ digest, onSeek }: {
 
       {/* Clickable Chapters */}
       <div className="space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+        <p className="text-xs font-semibold text-[var(--muted-foreground)]">
           {t("Time-Anchored Chapters ({{count}})", { count: digest.chapters.length })}
         </p>
         {digest.chapters.map((ch) => (

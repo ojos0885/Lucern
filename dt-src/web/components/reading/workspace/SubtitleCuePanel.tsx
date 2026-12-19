@@ -371,7 +371,7 @@ export function SubtitleCuePanel({
             <div
               role="alert"
               data-testid="cue-conflict-box"
-              className="space-y-2.5 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3"
+              className="space-y-2.5 rounded-lg border border-warning/40 bg-warning/5 p-3"
             >
               <p className="font-medium text-[var(--foreground)]">
                 {conflict.currentRevision !== null
@@ -453,7 +453,7 @@ export function SubtitleCuePanel({
               <div
                 role="alert"
                 data-testid="cue-conflict-busy"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3"
               >
                 <p className="min-w-0 flex-1 leading-relaxed text-[var(--foreground)]">
                   {videoText(

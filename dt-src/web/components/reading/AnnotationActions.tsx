@@ -103,7 +103,7 @@ export function AnnotationActions({
           onClick={() => void handleConvertToCard()}
           className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 font-medium transition-colors disabled:opacity-70 ${
             isConverted
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              ? "border-success/40 bg-success/10 text-success"
               : "border-primary/35 bg-primary/10 text-[var(--primary)] hover:bg-primary/15"
           }`}
         >

@@ -87,7 +87,7 @@ export default function QuizBlock({
 
   return (
     <section className="rounded-2xl border border-border/80 bg-card/75 p-4 shadow-2xs sm:p-5">
-      <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">
+      <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[var(--primary)]">
         <span className="h-px flex-1 bg-primary/20" />
         {t("Quick Check")}
         <span className="h-px flex-1 bg-primary/20" />
@@ -219,7 +219,7 @@ function QuizQuestionCard({
           </div>
         </div>
         {question.difficulty && (
-          <span className="rounded-full bg-[var(--muted)] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
+          <span className="rounded-full bg-[var(--muted)] px-2 py-0.5 text-xs text-[var(--muted-foreground)]">
             {question.difficulty}
           </span>
         )}
@@ -296,7 +296,7 @@ function QuizQuestionCard({
 
       {revealed && correct && !isChoice && (
         <div className="mt-2 rounded-lg bg-[rgb(var(--dt-ink,55_53_47)/0.035)] p-2">
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
+          <div className="mb-1 text-xs font-semibold text-[var(--muted-foreground)]">
             {t("Answer")}
           </div>
           <MarkdownRenderer

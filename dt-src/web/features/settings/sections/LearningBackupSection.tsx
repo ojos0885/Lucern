@@ -17,6 +17,7 @@ import {
 import { selectClass, selectOptionClass } from '@/components/settings/shared'
 import { desktopBackup } from '@/lib/desktop-picker'
 import { apiFetch, apiUrl } from '@/lib/api'
+import { getLocale } from '@/lib/datetime'
 
 const endpoint = '/api/settings/backup'
 const MAX_TIME_MACHINE_SLOTS = 7
@@ -147,7 +148,7 @@ function formatSnapshotTime(epochSeconds: number, zh: boolean): string {
   if (!Number.isFinite(epochSeconds) || epochSeconds <= 0) return '--'
   const date = new Date(epochSeconds * 1000)
   try {
-    return new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', {
+    return new Intl.DateTimeFormat(getLocale(zh ? 'zh' : 'en'), {
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
@@ -391,8 +392,8 @@ export default function LearningBackupSection({
             <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
               {tr(
                 'learningBackup.timeMachine.subtitle',
-                'SQLite online hot snapshots rotate automatically without locking your notes; every rollback captures an emergency pre-restore backup first.',
-                '基于 SQLite 在线热备份自动滚动保留快照，写作与刷题零锁表；每次回滚前都会先打一份应急快照，杜绝丢稿。'
+                'Snapshots rotate automatically in the background without interrupting your study; every restore captures a safety backup first.',
+                '系统会在后台自动滚动保留快照，不影响写作与刷题；每次恢复前都会先自动备份当前记录，避免丢失。'
               )}
             </p>
           </div>

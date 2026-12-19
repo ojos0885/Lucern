@@ -114,6 +114,7 @@ function ContinueLearningForOwner({
   const hasResume = Boolean(resume && !hidden);
   const showCognitiveStrip = Boolean(
     !compact &&
+      !hideDuplicatePicker &&
       payload?.cognitive_profile &&
       payload.cognitive_profile.initialized === false &&
       !bandStripDismissed,

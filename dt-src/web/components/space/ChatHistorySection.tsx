@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import OrganizedSessionList from "@/components/sessions/OrganizedSessionList";
 import ArchivedConversations from "@/components/space/ArchivedConversations";
 import SpaceSectionHeader from "@/components/space/SpaceSectionHeader";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useAppShell } from "@/context/AppShellContext";
 import {
   fetchMasteryTopicIndex,
@@ -60,6 +61,7 @@ export default function ChatHistorySection({
 }: ChatHistorySectionProps = {}) {
   const basePath = "/chat";
   const { t } = useTranslation();
+  const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const { activeSessionId, setActiveSessionId } = useAppShell();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
@@ -205,7 +207,13 @@ export default function ChatHistorySection({
 
   const handleDelete = useCallback(
     async (sessionId: string) => {
-      if (!window.confirm(t("Permanently delete this chat and its tutor threads? This cannot be undone."))) return;
+      const ok = await confirmAction({
+        title: t("Delete chat"),
+        description: t("Permanently delete this chat and its tutor threads? This cannot be undone."),
+        confirmLabel: t("Delete"),
+        tone: "danger",
+      });
+      if (!ok) return;
       await deleteSession(
         sessionId,
         sessionWorkspaceId(
@@ -221,7 +229,7 @@ export default function ChatHistorySection({
       );
       setSearchVersion((version) => version + 1);
     },
-    [activeSessionId, filteredSessions, setActiveSessionId, t],
+    [activeSessionId, confirmAction, filteredSessions, setActiveSessionId, t],
   );
 
   // The archived view is built from the same filtered set as the list, so the
@@ -396,6 +404,7 @@ export default function ChatHistorySection({
           )}
         </div>
       </section>
+      {confirmDialog}
     </div>
   );
 }

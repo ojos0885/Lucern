@@ -308,7 +308,7 @@ export function OfflineSympyVerifierCard({
               spellCheck={false}
               aria-label={t("lab.sympy.stepsPlaceholder")}
               placeholder={t("lab.sympy.stepsPlaceholder")}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 font-mono text-xs leading-relaxed text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 font-mono text-xs leading-relaxed text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
             />
             <MathTextareaBar
               textareaRef={stepsTextareaRef}
@@ -317,7 +317,7 @@ export function OfflineSympyVerifierCard({
               palettePlacement="above"
             />
             {stepPreviewLines.length > 0 && (
-              <ol className="space-y-1 rounded-xl border border-border/80 bg-secondary/45 px-2.5 py-2 text-xs text-[var(--foreground)]">
+              <ol className="space-y-1 rounded-lg bg-secondary/45 px-2.5 py-2 text-xs text-[var(--foreground)]">
                 {stepPreviewLines.map((line, i) => {
                   const rowStatus =
                     verdict === "unverified"

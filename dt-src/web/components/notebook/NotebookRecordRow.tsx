@@ -49,7 +49,7 @@ const BADGES: Record<
 > = {
   chat: {
     labelKey: "Chat",
-    className: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
+    className: "bg-info-surface text-info-foreground",
     icon: MessageSquare,
   },
   tutorbot: {
@@ -60,18 +60,18 @@ const BADGES: Record<
   research: {
     labelKey: "Research",
     className:
-      "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+      "bg-success-surface text-success-foreground",
     icon: Search,
   },
   co_writer: {
     labelKey: "Co-Writer",
     className:
-      "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+      "bg-warning-surface text-warning-foreground",
     icon: Pencil,
   },
   video_learning: {
     labelKey: "Video Learning",
-    className: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+    className: "bg-destructive/10 text-destructive",
     icon: Video,
   },
 };
@@ -438,7 +438,7 @@ function RecordEditor({
       </div>
 
       <div className="flex items-center justify-between border-b border-border/70 bg-muted/25 px-3 py-1.5">
-        <span className="text-[10.5px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+        <span className="text-xs font-medium text-[var(--muted-foreground)]">
           {t("Body")}
         </span>
         {/* A segmented switch rather than a toggling button: both states stay

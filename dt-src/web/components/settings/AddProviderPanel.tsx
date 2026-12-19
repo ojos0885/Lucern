@@ -186,7 +186,7 @@ export function AddProviderPanel({
             <input className={inputClass} value={url} onChange={e => setUrl(e.target.value)} />
           </label>
           {url && !validUrl && (
-            <p role="status" className="text-[13px] text-red-600">
+            <p role="status" className="text-[13px] text-destructive">
               {t('Enter a valid HTTP or HTTPS provider address.')}
             </p>
           )}

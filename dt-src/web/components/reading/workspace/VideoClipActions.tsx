@@ -331,7 +331,7 @@ function ClipDestinationButtons({ materialId, materialTitle, revision, workspace
           onClick={() => void turnClipToCard()}
           className={
             cardCreated
-              ? "inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+              ? "inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-success/35 bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success-foreground"
               : `${pillClass} border-primary/35 bg-primary/8 text-[var(--primary)]`
           }
         >

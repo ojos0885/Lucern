@@ -247,7 +247,7 @@ export default function SessionList({
     <div className="space-y-4">
       {grouped.map(([key, items]) => (
         <div key={key}>
-          <div className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-widest text-[var(--muted-foreground)]">
+          <div className="mb-1.5 px-2 text-xs font-semibold text-[var(--muted-foreground)]">
             {groupLabels[key]}
           </div>
           <div className="divide-y divide-border/45 overflow-hidden rounded-lg border border-border/45 bg-card/50">

@@ -17,24 +17,6 @@ const ContinueLearning = dynamic(
   { ssr: false },
 );
 
-const AmbientAutopilotStrip = dynamic(
-  () =>
-    import("@/components/learning/AmbientAutopilotStrip").then(
-      (mod) => mod.AmbientAutopilotStrip,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        aria-hidden="true"
-        className="mx-auto mt-3 w-full max-w-[960px] px-6"
-      >
-        <div className="h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--card)]" />
-      </div>
-    ),
-  },
-);
-
 const FirstRunModelWizard = dynamic(
   () => import("@/components/chat/home/FirstRunModelWizard"),
   {
@@ -236,10 +218,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
           {showReadingHistory && <ContinueLearning resumeOnly />}
         </div>
       ) : (
-        <>
-          <AmbientAutopilotStrip hideWhenCalm className="mx-auto mt-3 w-full max-w-[960px] px-6" />
-          <ContinueLearning hideDuplicatePicker />
-        </>
+        <ContinueLearning hideDuplicatePicker />
       )}
     </div>
   );
