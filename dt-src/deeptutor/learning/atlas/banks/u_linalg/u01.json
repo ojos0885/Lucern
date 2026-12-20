@@ -82,16 +82,16 @@
               "prompt_zh": "已知二阶矩阵 $A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$（关于 $y=x$ 镜像反射），$\\det(A) = -1$ 中的负号表示什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "面积缩放倍数为 $|-1| = 1$（保面积），负号表示镜像反射反转了平面定向！",
+                "面积缩放倍数为 $|-1| = 1$，负号表示镜像反射反转了平面定向",
                 "表示反射后的图形面积变成了负数 $-1$"
               ],
-              "sub_expected": "面积缩放倍数为 $|-1| = 1$（保面积），负号表示镜像反射反转了平面定向！",
+              "sub_expected": "面积缩放倍数为 $|-1| = 1$，负号表示镜像反射反转了平面定向",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：因为转置不改变行列式值 $\\det(A^T) = \\det(A)$，且行列式符号反映定向、绝对值 $|\\det(A)|$ 才是无向面积或体积"
+              "prompt_zh": "核心依据：因为转置不改变行列式值 $\\det(A^T) = \\det(A)$，且行列式符号反映定向、绝对值 $|\\det(A)|$ 才是无向面积或体积。\n\n追问中应选“面积缩放倍数为 $|-1| = 1$，负号表示镜像反射反转了平面定向”，保面积。"
             }
           ]
         },
@@ -131,16 +131,16 @@
               "prompt_zh": "三维空间中由三个向量 $\\alpha_1, \\alpha_2, \\alpha_3$ 构成的**四面体**体积与 $|\\det(\\alpha_1,\\alpha_2,\\alpha_3)|$ 的系数关系是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{6}|\\det(\\alpha_1,\\alpha_2,\\alpha_3)|$（平行六面体体积的 $1/6$！）",
+                "$\\frac{1}{6}|\\det(\\alpha_1,\\alpha_2,\\alpha_3)|$",
                 "直接等于 $|\\det(\\alpha_1,\\alpha_2,\\alpha_3)|$"
               ],
-              "sub_expected": "$\\frac{1}{6}|\\det(\\alpha_1,\\alpha_2,\\alpha_3)|$（平行六面体体积的 $1/6$！）",
+              "sub_expected": "$\\frac{1}{6}|\\det(\\alpha_1,\\alpha_2,\\alpha_3)|$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n平行六面体体积的 $1/6$。"
             }
           ]
         },
@@ -150,7 +150,7 @@
           "kc_id": "u_linalg.u01.t01.s1",
           "answer_type": "short",
           "prompt_zh": "已知二阶矩阵 $A=\\begin{pmatrix}2 & 1 \\\\ 0 & 3\\end{pmatrix}$，补全其转置矩阵 $A^T = \\begin{pmatrix}{{t11}} & {{t12}} \\\\ {{t21}} & {{t22}}\\end{pmatrix}$（并核对 $\\det(A^T)=\\det(A)=6$）：",
-          "action_zh": "将矩阵 $A$ 的行列互换，主对角线元素不变，非对角元 $a_{12}$ 与 $a_{21}$ 对调。",
+          "action_zh": "将矩阵 $A$ 的行列互换，主对角线元素不变，非对角元 $a_{12}$ 与 $a_{21}$ 对调。填入后得到 $\\begin{pmatrix}2 & 0 \\\\ 1 & 3\\end{pmatrix}$。",
           "why_zh": "转置操作不改变主对角线，且保持行列式的值不变。",
           "checker": "",
           "enforce_target_unit": false,
@@ -168,17 +168,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "原矩阵第 1 行 $(2,1)$ 变为转置后的第 1 列。"
+              "prompt_zh": "先给一个非对角元素标上行号和列号，再互换这两个编号。",
+              "text_zh": "先给一个非对角元素标上行号和列号，再互换这两个编号。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "$(A^T)_{ij}=A_{ji}$，故 $(1,2)$ 为 $0$，$(2,1)$ 为 $1$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "转置时主对角线上的元素移到哪里？",
+              "text_zh": "转置时主对角线上的元素移到哪里？",
+              "sub_expected": "仍在原位",
+              "sub_options": [
+                "仍在原位",
+                "全移到副对角线"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "转置矩阵为 $\\begin{pmatrix}2 & 0 \\\\ 1 & 3\\end{pmatrix}$。"
+              "prompt_zh": "将矩阵 $A$ 的行列互换，主对角线元素不变，非对角元 $a_{12}$ 与 $a_{21}$ 对调。填入后得到 $\\begin{pmatrix}2 & 0 \\\\ 1 & 3\\end{pmatrix}$。",
+              "text_zh": "将矩阵 $A$ 的行列互换，主对角线元素不变，非对角元 $a_{12}$ 与 $a_{21}$ 对调。填入后得到 $\\begin{pmatrix}2 & 0 \\\\ 1 & 3\\end{pmatrix}$。"
             }
           ]
         }
@@ -304,16 +314,16 @@
                 "prompt_zh": "若将单位圆（面积 $\\pi$）经同一变换 $A$ 映射为椭圆，该椭圆的几何面积为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$5\\pi$（任意可测图形面积均乘 $|\\det(A)| = 5$！）",
+                  "$5\\pi$",
                   "$-5\\pi$"
                 ],
-                "sub_expected": "$5\\pi$（任意可测图形面积均乘 $|\\det(A)| = 5$！）",
+                "sub_expected": "$5\\pi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$\\det(A) = 1 - 6 = -5$，表明面积倍数为 $5$ 且定向发生反转"
+                "prompt_zh": "判定依据：$\\det(A) = 1 - 6 = -5$，表明面积倍数为 $5$ 且定向发生反转。\n\n任意可测图形面积均乘 $|\\det(A)| = 5$。"
               }
             ]
           },
@@ -353,16 +363,16 @@
                 "prompt_zh": "如果先做变换 $A$ 再做变换 $B$（$\\det(B) = -2$），复合变换 $BA$ 的面积缩放倍数和定向分别是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "面积扩大 $|-2\\times(-5)| = 10$ 倍，且两次反转抵消恢复原定向（$\\det(BA) = +10 > 0$！）",
+                  "面积扩大 $|-2\\times(-5)| = 10$ 倍，且两次反转抵消恢复原定向",
                   "面积缩小且定向保持反转"
                 ],
-                "sub_expected": "面积扩大 $|-2\\times(-5)| = 10$ 倍，且两次反转抵消恢复原定向（$\\det(BA) = +10 > 0$！）",
+                "sub_expected": "面积扩大 $|-2\\times(-5)| = 10$ 倍，且两次反转抵消恢复原定向",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：面积扩大为原来的 $5$ 倍，且因为 $\\det(A) = -5 < 0$，变换反转了平面定向"
+                "prompt_zh": "正确结论：面积扩大为原来的 $5$ 倍，且因为 $\\det(A) = -5 < 0$，变换反转了平面定向。\n\n$\\det(BA) = +10 > 0$。"
               }
             ]
           }
@@ -587,17 +597,17 @@
               "prompt_zh": "交换矩阵两行后行列式如何变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "变号（乘 $-1$）",
+                "变号",
                 "不变"
               ],
-              "sub_expected": "变号（乘 $-1$）",
+              "sub_expected": "变号",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "行列式值为 $\\textstyle {detv}$。",
-              "prompt_zh": "行列式值为 $\\textstyle {detv}$。"
+              "text_zh": "行列式值为 $\\textstyle {detv}$。\n\n追问中应选“变号”，乘 $-1$。",
+              "prompt_zh": "行列式值为 $\\textstyle {detv}$。\n\n追问中应选“变号”，乘 $-1$。"
             }
           ]
         }
@@ -671,17 +681,17 @@
                 "prompt_zh": "四阶行列式共有多少个展开项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4! = 24$ 项（因此绝不能用只有 8 条对角线的萨吕法则！）",
+                  "$4! = 24$ 项",
                   "$8$ 项"
                 ],
-                "sub_expected": "$4! = 24$ 项（因此绝不能用只有 8 条对角线的萨吕法则！）",
+                "sub_expected": "$4! = 24$ 项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "主对角方向和为 $7$。",
-                "prompt_zh": "主对角方向和为 $7$。"
+                "text_zh": "主对角方向和为 $7$。\n\n因此不能用只有 8 条对角线的萨吕法则。",
+                "prompt_zh": "主对角方向和为 $7$。\n\n因此不能用只有 8 条对角线的萨吕法则。"
               }
             ]
           },
@@ -1253,17 +1263,17 @@
               "prompt_zh": "将任意排列中任意两个不相邻的元素对换一次，排列的奇偶性会发生什么变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必然改变一次奇偶性（一次对换可分解为奇数次相邻对换，因此行列式交换任意两行或两列必定变号！）",
+                "必然改变一次奇偶性",
                 "奇偶性取决于两元素间隔距离的奇偶"
               ],
-              "sub_expected": "必然改变一次奇偶性（一次对换可分解为奇数次相邻对换，因此行列式交换任意两行或两列必定变号！）",
+              "sub_expected": "必然改变一次奇偶性",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "首位逆序对个数已算出。",
-              "prompt_zh": "首位逆序对个数已算出。"
+              "text_zh": "首位逆序对个数已算出。\n\n一次对换可分解为奇数次相邻对换，因此行列式交换任意两行或两列必定变号。",
+              "prompt_zh": "首位逆序对个数已算出。\n\n一次对换可分解为奇数次相邻对换，因此行列式交换任意两行或两列必定变号。"
             }
           ]
         },
@@ -1296,17 +1306,17 @@
               "prompt_zh": "若展开项的行标不是自然序 $1,2,3,4$ 而是任意排列 $(i_1,i_2,i_3,i_4)$，则该项符号应由什么决定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(-1)^{\\tau(i_1 i_2 i_3 i_4) + \\tau(j_1 j_2 j_3 j_4)}$（行标逆序数与列标逆序数之和！）",
+                "$(-1)^{\\tau(i_1 i_2 i_3 i_4) + \\tau(j_1 j_2 j_3 j_4)}$",
                 "只看列标逆序数即可"
               ],
-              "sub_expected": "$(-1)^{\\tau(i_1 i_2 i_3 i_4) + \\tau(j_1 j_2 j_3 j_4)}$（行标逆序数与列标逆序数之和！）",
+              "sub_expected": "$(-1)^{\\tau(i_1 i_2 i_3 i_4) + \\tau(j_1 j_2 j_3 j_4)}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总逆序数为 $\\textstyle {tau}$。",
-              "prompt_zh": "总逆序数为 $\\textstyle {tau}$。"
+              "text_zh": "总逆序数为 $\\textstyle {tau}$。\n\n行标逆序数与列标逆序数之和。",
+              "prompt_zh": "总逆序数为 $\\textstyle {tau}$。\n\n行标逆序数与列标逆序数之和。"
             }
           ]
         }
@@ -1376,21 +1386,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若只数相邻逆序对 $(4,1)$ 和 $(5,2)$ 得 $2$，会导出什么错误结论？",
-                "prompt_zh": "若只数相邻逆序对 $(4,1)$ 和 $(5,2)$ 得 $2$，会导出什么错误结论？",
+                "text_zh": "序列 $(4,1,5,2,3)$ 中，首项 $4$ 与后面几项构成逆序对？",
+                "prompt_zh": "序列 $(4,1,5,2,3)$ 中，首项 $4$ 与后面几项构成逆序对？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "误把奇排列判成偶排列，把展开项符号 $-1$ 写反成 $+1$！",
-                  "结果完全相同"
+                  "$3$ 项",
+                  "$1$ 项"
                 ],
-                "sub_expected": "误把奇排列判成偶排列，把展开项符号 $-1$ 写反成 $+1$！",
+                "sub_expected": "$3$ 项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "逆序数为 $5$。",
-                "prompt_zh": "逆序数为 $5$。"
+                "text_zh": "逆序数为 $5$。\n\n首项要和后面的每一项比较，$1,2,3$ 都小于 $4$。。",
+                "prompt_zh": "逆序数为 $5$。\n\n首项要和后面的每一项比较，$1,2,3$ 都小于 $4$。。"
               }
             ]
           },
@@ -1401,7 +1411,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算 $(-1)^5$ 写出该展开项的符号系数。",
             "action_zh": "$-1$。",
-            "why_zh": "SymPy 独立精确检验完全吻合。",
+            "why_zh": "列标 4 与后面的 1、2、3 构成三对逆序，5 与 2、3 再构成两对。逆序数为奇数，所以这一项取负号。",
             "checker": "check_det_exact_symbolic",
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
@@ -1423,17 +1433,17 @@
                 "prompt_zh": "在 $n$ 阶行列式定义展开式中，总共有多少项（当 $n = 4$ 时是多少项，绝不是对角线法则的 $8$ 项）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "共 $n!$ 项（$n=4$ 时有 $4! = 24$ 项，其中 $12$ 项带正号、$12$ 项带负号！）",
+                  "共 $n!$ 项",
                   "$2n = 8$ 项"
                 ],
-                "sub_expected": "共 $n!$ 项（$n=4$ 时有 $4! = 24$ 项，其中 $12$ 项带正号、$12$ 项带负号！）",
+                "sub_expected": "共 $n!$ 项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "符号系数为 $-1$。",
-                "prompt_zh": "符号系数为 $-1$。"
+                "text_zh": "符号系数为 $-1$。\n\n$n=4$ 时有 $4! = 24$ 项，其中 $12$ 项带正号、$12$ 项带负号。",
+                "prompt_zh": "符号系数为 $-1$。\n\n$n=4$ 时有 $4! = 24$ 项，其中 $12$ 项带正号、$12$ 项带负号。"
               }
             ]
           }
@@ -1488,47 +1498,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u01.t02.s2",
           "answer_type": "choice",
-          "prompt_zh": "结合对换改变排列奇偶性的规律，行倍加、两行互换以及 $n$ 阶副对角线行列式各自如何影响符号？",
-          "action_zh": "紧扣「排列逆序数、对换奇偶性与行列式符号」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
+          "prompt_zh": "把排列 $1234$ 的首尾交换为 $4231$。这次逆序数和奇偶性怎么变？",
+          "action_zh": "4 越过了 2、3、1，另有 2 和 3 各在 1 前面，共计 $3+1+1=5$ 个逆序。",
+          "why_zh": "4 越过了 2、3、1，另有 2 和 3 各在 1 前面，共计 $3+1+1=5$ 个逆序。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "行列式展开项符号由奇排列取正、偶排列取负确定，且互换两行 $r_i\\leftrightarrow r_j$ 不改变行列式符号",
-            "B": "排列的逆序数仅统计相邻两元素的大小逆序对，且 $n$ 阶副对角线排列恒为偶排列",
-            "C": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
-            "D": "将二三阶斜线沙路法则机械外推至四阶及以上行列式，无需考虑 4! = 24 项而非 8 项"
+            "A": "增加 2，仍为偶排列",
+            "B": "增加 3，变为奇排列",
+            "C": "增加 5，变为奇排列",
+            "D": "增加 5，仍为偶排列"
           },
           "distractor_misconceptions": {
-            "A": "ul_det_perm_inv_sign",
+            "A": "ul_perm_inv_nonadj_miss",
             "B": "ul_perm_inv_nonadj_miss",
-            "D": "ul_det_sarrus_4x4_overuse"
+            "D": "ul_det_perm_inv_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「排列逆序数、对换奇偶性与行列式符号」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "从左向右，逐个数当前数字右边有几个数字比它小。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「排列逆序数、对换奇偶性与行列式符号」，下列哪条数学依据严格成立？",
+              "prompt_zh": "数 4 贡献的逆序时，末尾的 1 也算吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
-                "行列式展开项符号由奇排列取正、偶排列取负确定，且互换两行 $r_i\\leftrightarrow r_j$ 不改变行列式符号"
+                "算",
+                "不算"
               ],
-              "sub_expected": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
+              "sub_expected": "算",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$"
+              "prompt_zh": "4 越过了 2、3、1，另有 2 和 3 各在 1 前面，共计 $3+1+1=5$ 个逆序。"
             }
           ]
         },
@@ -1934,17 +1944,17 @@
               "prompt_zh": "若只统计相邻逆序对 $(4,1)$ 而漏掉非相邻逆序对 $(2,1)$ 与 $(4,3)$，会误判奇偶性吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会！正确 $\\tau=3$（奇排列），漏数会误算成 $1$ 或 $2$",
+                "会。正确 $\\tau=3$，漏数会误算成 $1$ 或 $2$",
                 "不会影响奇偶性"
               ],
-              "sub_expected": "会！正确 $\\tau=3$（奇排列），漏数会误算成 $1$ 或 $2$",
+              "sub_expected": "会。正确 $\\tau=3$，漏数会误算成 $1$ 或 $2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "逆序数为 $3$。",
-              "prompt_zh": "逆序数为 $3$。"
+              "text_zh": "逆序数为 $3$。\n\n追问中应选“会。正确 $\\tau=3$，漏数会误算成 $1$ 或 $2$”，奇排列。",
+              "prompt_zh": "逆序数为 $3$。\n\n追问中应选“会。正确 $\\tau=3$，漏数会误算成 $1$ 或 $2$”，奇排列。"
             }
           ]
         },
@@ -1977,17 +1987,17 @@
               "prompt_zh": "对排列 $(2,4,1,3)$ 任意作一次对换，新排列的奇偶性将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偶排列（任意对换必改变排列奇偶性）",
+                "偶排列",
                 "保持奇排列"
               ],
-              "sub_expected": "偶排列（任意对换必改变排列奇偶性）",
+              "sub_expected": "偶排列",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "带符号项值为 $\\textstyle {val}$。",
-              "prompt_zh": "带符号项值为 $\\textstyle {val}$。"
+              "text_zh": "带符号项值为 $\\textstyle {val}$。\n\n任意对换必改变排列奇偶性。",
+              "prompt_zh": "带符号项值为 $\\textstyle {val}$。\n\n任意对换必改变排列奇偶性。"
             }
           ]
         }
@@ -2061,17 +2071,17 @@
                 "prompt_zh": "交换 $i=2$ 与 $j=5$ 得到的 $(1,5,4,2,3)$ 逆序数是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$5$（奇排列，与偶排列相反）",
-                  "$2$（同样是偶排列）"
+                  "$5$",
+                  "$2$"
                 ],
-                "sub_expected": "$5$（奇排列，与偶排列相反）",
+                "sub_expected": "$5$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "逆序数为 $2$。",
-                "prompt_zh": "逆序数为 $2$。"
+                "text_zh": "逆序数为 $2$。\n\n奇排列，与偶排列相反。",
+                "prompt_zh": "逆序数为 $2$。\n\n奇排列，与偶排列相反。"
               }
             ]
           },
@@ -2169,47 +2179,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u01.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "由 $n$ 阶行列式按不同行不同列乘积求和的定义出发，行倍加、换行与副对角行列式符号各有何特征？",
-          "action_zh": "紧扣「n 阶行列式定义展开与符号规则」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
+          "prompt_zh": "三阶行列式按定义展开，下面哪一项连同符号都写对了？",
+          "action_zh": "列标 $231$ 有两个逆序，所以符号为正。列标 $321$ 有三个逆序，符号为负。列标 $113$ 重复取了第一列。",
+          "why_zh": "列标 $231$ 有两个逆序，所以符号为正。列标 $321$ 有三个逆序，符号为负。列标 $113$ 重复取了第一列。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "行列式展开项符号由奇排列取正、偶排列取负确定，且互换两行 $r_i\\leftrightarrow r_j$ 不改变行列式符号",
-            "B": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
-            "C": "排列的逆序数仅统计相邻两元素的大小逆序对，且 $n$ 阶副对角线排列恒为偶排列",
-            "D": "将二三阶斜线沙路法则机械外推至四阶及以上行列式，无需考虑 4! = 24 项而非 8 项"
+            "A": "$-a_{12}a_{23}a_{31}$",
+            "B": "$+a_{12}a_{23}a_{31}$",
+            "C": "$+a_{11}a_{21}a_{33}$",
+            "D": "$+a_{13}a_{22}a_{31}$"
           },
           "distractor_misconceptions": {
             "A": "ul_det_perm_inv_sign",
-            "C": "ul_perm_inv_nonadj_miss",
-            "D": "ul_det_sarrus_4x4_overuse"
+            "C": "ul_det_sarrus_4x4_overuse",
+            "D": "ul_det_perm_inv_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「n 阶行列式定义展开与符号规则」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先核对三个列标是否各用一次，再数逆序。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「n 阶行列式定义展开与符号规则」，下列哪条数学依据严格成立？",
+              "prompt_zh": "在 $231$ 中，哪个数同时小于前面两个数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
-                "行列式展开项符号由奇排列取正、偶排列取负确定，且互换两行 $r_i\\leftrightarrow r_j$ 不改变行列式符号"
+                "末尾的 1",
+                "中间的 3"
               ],
-              "sub_expected": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
+              "sub_expected": "末尾的 1",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$"
+              "prompt_zh": "列标 $231$ 有两个逆序，所以符号为正。列标 $321$ 有三个逆序，符号为负。列标 $113$ 重复取了第一列。"
             }
           ]
         },
@@ -2553,47 +2563,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u01.t03.s2",
           "answer_type": "choice",
-          "prompt_zh": "将一般行列式化为上下三角或直接计算 $n$ 阶副对角线行列式时，换行与副对角线的符号因子如何确定？",
-          "action_zh": "紧扣「上下三角与副对角线行列式计算」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
+          "prompt_zh": "四阶矩阵只有副对角线非零，从右上到左下依次为 $1,2,3,4$。行列式是多少？",
+          "action_zh": "唯一非零项来自列标 $4321$，有 $3+2+1=6$ 个逆序。符号为正，所以行列式是 $1\\times2\\times3\\times4=24$。",
+          "why_zh": "唯一非零项来自列标 $4321$，有 $3+2+1=6$ 个逆序。符号为正，所以行列式是 $1\\times2\\times3\\times4=24$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "行列式展开项符号由奇排列取正、偶排列取负确定，且互换两行 $r_i\\leftrightarrow r_j$ 不改变行列式符号",
-            "B": "排列的逆序数仅统计相邻两元素的大小逆序对，且 $n$ 阶副对角线排列恒为偶排列",
-            "C": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
-            "D": "将二三阶斜线沙路法则机械外推至四阶及以上行列式，无需考虑 4! = 24 项而非 8 项"
+            "A": "$-24$",
+            "B": "$0$",
+            "C": "$+24$",
+            "D": "$10$"
           },
           "distractor_misconceptions": {
             "A": "ul_det_perm_inv_sign",
-            "B": "ul_perm_inv_nonadj_miss",
-            "D": "ul_det_sarrus_4x4_overuse"
+            "B": "ul_det_sarrus_4x4_overuse",
+            "D": "ul_det_sum_linear_split"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「上下三角与副对角线行列式计算」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "试着把四列倒过来，记下需要几次对换。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「上下三角与副对角线行列式计算」，下列哪条数学依据严格成立？",
+              "prompt_zh": "将四列完全倒序，交换首尾后还要交换哪一对？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
-                "行列式展开项符号由奇排列取正、偶排列取负确定，且互换两行 $r_i\\leftrightarrow r_j$ 不改变行列式符号"
+                "中间两列",
+                "不必再换"
               ],
-              "sub_expected": "行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$",
+              "sub_expected": "中间两列",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：行倍加 $r_i+kr_j$ 不改行列式；两行互换必变号 $(-1)$；副对角线 $n$ 阶展开符号为 $(-1)^{n(n-1)/2}$"
+              "prompt_zh": "唯一非零项来自列标 $4321$，有 $3+2+1=6$ 个逆序。符号为正，所以行列式是 $1\\times2\\times3\\times4=24$。"
             }
           ]
         },
@@ -3131,17 +3141,17 @@
                 "prompt_zh": "在一般 $n$ 阶行列式中若 $x$ 仅出现在主对角元（且不含常数项），$x^{n-1}$ 项的系数必定是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（选 $n-1$ 个对角元必然强迫选第 $n$ 个对角元）",
+                  "$0$",
                   "等于次对角元之和"
                 ],
-                "sub_expected": "$0$（选 $n-1$ 个对角元必然强迫选第 $n$ 个对角元）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$x^4$ 项系数为 $2$。",
-                "prompt_zh": "$x^4$ 项系数为 $2$。"
+                "text_zh": "$x^4$ 项系数为 $2$。\n\n选 $n-1$ 个对角元必然强迫选第 $n$ 个对角元。",
+                "prompt_zh": "$x^4$ 项系数为 $2$。\n\n选 $n-1$ 个对角元必然强迫选第 $n$ 个对角元。"
               }
             ]
           },
@@ -3174,17 +3184,17 @@
                 "prompt_zh": "同一行列式中 $x^2$ 项的系数等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-3$（来自 $(1,2,4,3)$ 贡献 $-1$ 与 $(2,1,3,4)$ 贡献 $-2$）",
+                  "$-3$",
                   "$3$"
                 ],
-                "sub_expected": "$-3$（来自 $(1,2,4,3)$ 贡献 $-1$ 与 $(2,1,3,4)$ 贡献 $-2$）",
+                "sub_expected": "$-3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$x^3$ 项系数为 $0$。",
-                "prompt_zh": "$x^3$ 项系数为 $0$。"
+                "text_zh": "$x^3$ 项系数为 $0$。\n\n来自 $(1,2,4,3)$ 贡献 $-1$ 与 $(2,1,3,4)$ 贡献 $-2$。",
+                "prompt_zh": "$x^3$ 项系数为 $0$。\n\n来自 $(1,2,4,3)$ 贡献 $-1$ 与 $(2,1,3,4)$ 贡献 $-2$。"
               }
             ]
           }
@@ -3338,7 +3348,7 @@
           "kc_id": "u_linalg.u01.t04.s1",
           "answer_type": "short",
           "prompt_zh": "将矩阵 $\\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}$ 交换第 1、2 行后得到新矩阵（其行列式变号），补全：$\\begin{bmatrix}{{r11}} & {{r12}} \\\\ {{r21}} & {{r22}}\\end{bmatrix}$",
-          "action_zh": "交换两行后第 1 行为 $(3,4)$，第 2 行为 $(1,2)$。",
+          "action_zh": "交换两行后第 1 行为 $(3,4)$，第 2 行为 $(1,2)$。填入后得到 $\\begin{bmatrix}3 & 4 \\\\ 1 & 2\\end{bmatrix}$。",
           "why_zh": "交换行列式任意两行会使行列式反号，对应左乘一个初等置换阵。",
           "checker": "",
           "enforce_target_unit": false,
@@ -3356,17 +3366,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "整行互换，同行的两个元素顺序保持不变。"
+              "prompt_zh": "在两行旁边标号，再把两行整体对调。",
+              "text_zh": "在两行旁边标号，再把两行整体对调。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "原第 2 行 $(3,4)$ 上移为第 1 行。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "整行交换时，同一行内元素的左右顺序怎样变化？",
+              "text_zh": "整行交换时，同一行内元素的左右顺序怎样变化？",
+              "sub_expected": "保持不变",
+              "sub_options": [
+                "保持不变",
+                "左右颠倒"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "结果矩阵：$\\begin{bmatrix}3 & 4 \\\\ 1 & 2\\end{bmatrix}$。"
+              "prompt_zh": "交换两行后第 1 行为 $(3,4)$，第 2 行为 $(1,2)$。填入后得到 $\\begin{bmatrix}3 & 4 \\\\ 1 & 2\\end{bmatrix}$。",
+              "text_zh": "交换两行后第 1 行为 $(3,4)$，第 2 行为 $(1,2)$。填入后得到 $\\begin{bmatrix}3 & 4 \\\\ 1 & 2\\end{bmatrix}$。"
             }
           ]
         }
@@ -4076,16 +4096,16 @@
               "prompt_zh": "若取两个奇异阵 $A = \\operatorname{diag}(1, 0)$ 与 $B = \\operatorname{diag}(0, 1)$（行列式均为 $0$），$\\det(A+B)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(E) = 1 \\neq 0 + 0$（两个不可逆矩阵相加完全可能变成可逆矩阵！）",
+                "$\\det(E) = 1 \\neq 0 + 0$",
                 "$0$"
               ],
-              "sub_expected": "$\\det(E) = 1 \\neq 0 + 0$（两个不可逆矩阵相加完全可能变成可逆矩阵！）",
+              "sub_expected": "$\\det(E) = 1 \\neq 0 + 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$\\det(E + E) = 2^n$ 而 $\\det(E) + \\det(E) = 2$，当 $n \\ge 2$ 时两者严格不等"
+              "prompt_zh": "核心依据：$\\det(E + E) = 2^n$ 而 $\\det(E) + \\det(E) = 2$，当 $n \\ge 2$ 时两者严格不等。\n\n两个不可逆矩阵相加完全可能变成可逆矩阵。"
             }
           ]
         },
@@ -4125,16 +4145,16 @@
               "prompt_zh": "对于三阶方阵 $A, B$，若将 $A + B$ 逐行按单行可加性完全拆开，共得到多少个三阶行列式之和？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2^3 = 8$ 个（含 $\\det(A)$、$\\det(B)$ 以及 $6$ 个混合行行列式！）",
+                "$2^3 = 8$ 个",
                 "$2$ 个"
               ],
-              "sub_expected": "$2^3 = 8$ 个（含 $\\det(A)$、$\\det(B)$ 以及 $6$ 个混合行行列式！）",
+              "sub_expected": "$2^3 = 8$ 个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n含 $\\det(A)$、$\\det(B)$ 以及 $6$ 个混合行行列式。"
             }
           ]
         }
@@ -4309,16 +4329,16 @@
                 "prompt_zh": "类似地，两个可逆矩阵之和 $A + B$ 一定可逆吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定！（反例：$A = E,\\ B = -E$ 均可逆，但 $A + B = O$ 不可逆！）",
+                  "不一定",
                   "一定可逆"
                 ],
-                "sub_expected": "不一定！（反例：$A = E,\\ B = -E$ 均可逆，但 $A + B = O$ 不可逆！）",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：差值为 $1$，因行列式仅对单行满足可加性，整体加法 $\\det(A+B)$ 展开后还含两项跨阵混合行行列式"
+                "prompt_zh": "正确结论：差值为 $1$，因行列式仅对单行满足可加性，整体加法 $\\det(A+B)$ 展开后还含两项跨阵混合行行列式。\n\n反例：$A = E,\\ B = -E$ 均可逆，但 $A + B = O$ 不可逆。"
               }
             ]
           }
@@ -4496,17 +4516,17 @@
               "prompt_zh": "若第②步改成将**整个 $4$ 阶矩阵 $A$** 乘以 $\\textstyle {k}$（即 $kA$）而非只乘单行，缩放因子会变成？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}^4$（四行各提一个 $\\textstyle {k}$！）",
+                "$\\textstyle {k}^4$",
                 "仍是 $\\textstyle {k}$"
               ],
-              "sub_expected": "$\\textstyle {k}^4$（四行各提一个 $\\textstyle {k}$！）",
+              "sub_expected": "$\\textstyle {k}^4$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "综合乘数为 $-{k}$。",
-              "prompt_zh": "综合乘数为 $-{k}$。"
+              "text_zh": "综合乘数为 $-{k}$。\n\n四行各提一个 $\\textstyle {k}$。",
+              "prompt_zh": "综合乘数为 $-{k}$。\n\n四行各提一个 $\\textstyle {k}$。"
             }
           ]
         },
@@ -4517,7 +4537,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "乘以原行列式 $\\det(A) = {d0}$ 写出 $\\det(B)$。",
           "action_zh": "$(-{k})({d0}) = {ans}$。",
-          "why_zh": "SymPy 独立精确核验通过。",
+          "why_zh": "交换两行让行列式变号，某一行乘常数使行列式也乘该常数，倍加另一行则不改变行列式。按顺序把三个影响相乘即可。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -4623,17 +4643,17 @@
                 "prompt_zh": "若只看这两次行交换（$r_1\\leftrightarrow r_2$ 再 $r_2\\leftrightarrow r_3$），本质上是把三行做了一次轮换 $(1,2,3)\\to(2,3,1)$，轮换 $3$ 行的逆序数是偶数还是奇数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偶数（$2$ 次对换，故符号为 $+1$！）",
+                  "偶数",
                   "奇数"
                 ],
-                "sub_expected": "偶数（$2$ 次对换，故符号为 $+1$！）",
+                "sub_expected": "偶数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "总缩放因子为 $-6$。",
-                "prompt_zh": "总缩放因子为 $-6$。"
+                "text_zh": "总缩放因子为 $-6$。\n\n$2$ 次对换，故符号为 $+1$。",
+                "prompt_zh": "总缩放因子为 $-6$。\n\n$2$ 次对换，故符号为 $+1$。"
               }
             ]
           },
@@ -4666,17 +4686,17 @@
                 "prompt_zh": "上述变换用初等矩阵左乘记作 $B = P A$，则 $\\det(P)$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-6$（初等矩阵乘积的行列式正是综合缩放因子！）",
+                  "$-6$",
                   "$-24$"
                 ],
-                "sub_expected": "$-6$（初等矩阵乘积的行列式正是综合缩放因子！）",
+                "sub_expected": "$-6$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(B) = -24$。",
-                "prompt_zh": "$\\det(B) = -24$。"
+                "text_zh": "$\\det(B) = -24$。\n\n初等矩阵乘积的行列式正是综合缩放因子。",
+                "prompt_zh": "$\\det(B) = -24$。\n\n初等矩阵乘积的行列式正是综合缩放因子。"
               }
             ]
           }
@@ -5182,17 +5202,17 @@
               "prompt_zh": "元素 $a_{21}$ 对应的代数余子式 $A_{21}$ 与余子式 $M_{21}$ 之间的符号系数 $(-1)^{2+1}$ 是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$（位置和 $2+1=3$ 为奇数！）",
+                "$-1$",
                 "$+1$"
               ],
-              "sub_expected": "$-1$（位置和 $2+1=3$ 为奇数！）",
+              "sub_expected": "$-1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$M_{21} = {sub}$。",
-              "prompt_zh": "$M_{21} = {sub}$。"
+              "text_zh": "$M_{21} = {sub}$。\n\n位置和 $2+1=3$ 为奇数。",
+              "prompt_zh": "$M_{21} = {sub}$。\n\n位置和 $2+1=3$ 为奇数。"
             }
           ]
         },
@@ -5479,17 +5499,17 @@
               "prompt_zh": "将第 2 行加到第 1 行（$r_1 + r_2$）会改变行列式的值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不改变行列式的值（倍加变换保行列式不变）",
+                "不改变行列式的值",
                 "会使行列式加倍"
               ],
-              "sub_expected": "不改变行列式的值（倍加变换保行列式不变）",
+              "sub_expected": "不改变行列式的值",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最小实根为 $\\textstyle {w1}$。",
-              "prompt_zh": "最小实根为 $\\textstyle {w1}$。"
+              "text_zh": "最小实根为 $\\textstyle {w1}$。\n\n倍加变换保行列式不变。",
+              "prompt_zh": "最小实根为 $\\textstyle {w1}$。\n\n倍加变换保行列式不变。"
             }
           ]
         },
@@ -5606,17 +5626,17 @@
                 "prompt_zh": "随后用第 2、3 行分别减去 $2$ 倍第 1 行，化上三角后其余两个对角元是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "均为 $x - 3$（对应二重根 $x = 3$）",
+                  "均为 $x - 3$",
                   "均为 $x + 3$"
                 ],
-                "sub_expected": "均为 $x - 3$（对应二重根 $x = 3$）",
+                "sub_expected": "均为 $x - 3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "常数 $c = 3$。",
-                "prompt_zh": "常数 $c = 3$。"
+                "text_zh": "常数 $c = 3$。\n\n对应二重根 $x = 3$。",
+                "prompt_zh": "常数 $c = 3$。\n\n对应二重根 $x = 3$。"
               }
             ]
           },
@@ -6482,47 +6502,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u01.t06.s2",
           "answer_type": "choice",
-          "prompt_zh": "要求行列式某行代数余子式的线性组合值时，将原行替换为组合系数构造新行列式所依据的异行零和定理是什么？",
-          "action_zh": "紧扣「替换行构造新行列式求代数余子式组合」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "第 i 行元素乘第 k 行代数余子式之和等价于两行相同的行列式，故恒为 0",
+          "prompt_zh": "记 $A_{2j}$ 为原三阶行列式的代数余子式。怎样用一个新行列式算 $3A_{21}-A_{23}$？",
+          "action_zh": "第二行的代数余子式都要先删去第二行，替换这行不会改变它们。按新第二行展开，三个系数正好是 $3,0,-1$。",
+          "why_zh": "第二行的代数余子式都要先删去第二行，替换这行不会改变它们。按新第二行展开，三个系数正好是 $3,0,-1$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "将第 i 行元素乘第 k 行对应代数余子式求和时误答为 det(A) 而非 0",
-            "B": "行列式按行展开时直接以余子式 $M_{ij}$ 乘元素 $a_{ij}$ 求和，不必附加代数符号因子 $(-1)^{i+j}$",
-            "C": "将二三阶斜线沙路法则机械外推至四阶及以上行列式，无需考虑 4! = 24 项而非 8 项",
-            "D": "第 i 行元素乘第 k 行代数余子式之和等价于两行相同的行列式，故恒为 0"
+            "A": "将第二列换成 $(3,0,-1)^T$",
+            "B": "将第二行换成 $(3,0,1)$",
+            "C": "将第一行换成 $(3,0,-1)$",
+            "D": "将第二行换成 $(3,0,-1)$"
           },
           "distractor_misconceptions": {
             "A": "ul_det_other_row_cofactor_nonzero",
             "B": "ul_det_cofactor_sign",
-            "C": "ul_det_sarrus_4x4_overuse"
+            "C": "ul_det_other_row_cofactor_nonzero"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「替换行构造新行列式求代数余子式组合」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "观察每一个代数余子式的第一个下标。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「替换行构造新行列式求代数余子式组合」，下列哪条数学依据严格成立？",
+              "prompt_zh": "替换第二行会改变代数余子式 $A_{21}$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第 i 行元素乘第 k 行代数余子式之和等价于两行相同的行列式，故恒为 0",
-                "将第 i 行元素乘第 k 行对应代数余子式求和时误答为 det(A) 而非 0"
+                "不会",
+                "会"
               ],
-              "sub_expected": "第 i 行元素乘第 k 行代数余子式之和等价于两行相同的行列式，故恒为 0",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：第 i 行元素乘第 k 行代数余子式之和等价于两行相同的行列式，故恒为 0"
+              "prompt_zh": "第二行的代数余子式都要先删去第二行，替换这行不会改变它们。按新第二行展开，三个系数正好是 $3,0,-1$。"
             }
           ]
         },
@@ -6971,17 +6991,17 @@
               "prompt_zh": "若求 $a\\cdot A_{11} + 1\\cdot A_{12} + 0\\cdot A_{13}$（第二行元素乘第一行代数余子式），其值恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（某行元素与另一行代数余子式乘积之和恒为零！）",
+                "$0$",
                 "$D$"
               ],
-              "sub_expected": "$0$（某行元素与另一行代数余子式乘积之和恒为零！）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "组合值为 $\\textstyle {val}$。",
-              "prompt_zh": "组合值为 $\\textstyle {val}$。"
+              "text_zh": "组合值为 $\\textstyle {val}$。\n\n某行元素与另一行代数余子式乘积之和恒为零。",
+              "prompt_zh": "组合值为 $\\textstyle {val}$。\n\n某行元素与另一行代数余子式乘积之和恒为零。"
             }
           ]
         }
@@ -7608,17 +7628,17 @@
               "prompt_zh": "对于 $n$ 阶方阵，若只把第 1 行乘以 $\\textstyle {k}$ 而不动其余行，行列式乘以？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}$ 的 $1$ 次方（仅单行提公因子）",
+                "$\\textstyle {k}$ 的 $1$ 次方",
                 "$\\textstyle {k}^n$"
               ],
-              "sub_expected": "$\\textstyle {k}$ 的 $1$ 次方（仅单行提公因子）",
+              "sub_expected": "$\\textstyle {k}$ 的 $1$ 次方",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det({k}A^T) = {w2}$。",
-              "prompt_zh": "$\\det({k}A^T) = {w2}$。"
+              "text_zh": "$\\det({k}A^T) = {w2}$。\n\n追问中应选“$\\textstyle {k}$ 的 $1$ 次方”，仅单行提公因子。",
+              "prompt_zh": "$\\det({k}A^T) = {w2}$。\n\n追问中应选“$\\textstyle {k}$ 的 $1$ 次方”，仅单行提公因子。"
             }
           ]
         },
@@ -7651,17 +7671,17 @@
               "prompt_zh": "若再把第 2 行的 $5$ 倍加到第 3 行，行列式值会变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变（倍加初等变换不改变行列式）",
+                "不变",
                 "乘以 $5$"
               ],
-              "sub_expected": "不变（倍加初等变换不改变行列式）",
+              "sub_expected": "不变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $\\det(B) = {ans}$。",
-              "prompt_zh": "故 $\\det(B) = {ans}$。"
+              "text_zh": "故 $\\det(B) = {ans}$。\n\n倍加初等变换不改变行列式。",
+              "prompt_zh": "故 $\\det(B) = {ans}$。\n\n倍加初等变换不改变行列式。"
             }
           ]
         }
@@ -7735,17 +7755,17 @@
                 "prompt_zh": "若是 $3$ 阶方阵 $\\det(-2A^T)$，幂次系数 $(-2)^3$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-8$（奇阶保持负号）",
+                  "$-8$",
                   "$+8$"
                 ],
-                "sub_expected": "$-8$（奇阶保持负号）",
+                "sub_expected": "$-8$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "幂次系数为 $16$。",
-                "prompt_zh": "幂次系数为 $16$。"
+                "text_zh": "幂次系数为 $16$。\n\n追问中应选“$-8$”，奇阶保持负号。",
+                "prompt_zh": "幂次系数为 $16$。\n\n追问中应选“$-8$”，奇阶保持负号。"
               }
             ]
           },
@@ -8331,17 +8351,17 @@
                 "prompt_zh": "提取 $6$ 后第一列全为 $1$，下三行减第一行后主对角线余下三个元素都是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3 - 1 = 2$（共 3 个）",
+                  "$3 - 1 = 2$",
                   "$3$"
                 ],
-                "sub_expected": "$3 - 1 = 2$（共 3 个）",
+                "sub_expected": "$3 - 1 = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "行和公因式为 $6$。",
-                "prompt_zh": "行和公因式为 $6$。"
+                "text_zh": "行和公因式为 $6$。\n\n追问中应选“$3 - 1 = 2$”，共 3 个。",
+                "prompt_zh": "行和公因式为 $6$。\n\n追问中应选“$3 - 1 = 2$”，共 3 个。"
               }
             ]
           },
@@ -8374,17 +8394,17 @@
                 "prompt_zh": "若该 $4\\times 4$ 矩阵主对角元改为 $1$（全 $1$ 矩阵），行列式为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（所有行相同）",
+                  "$0$",
                   "$16$"
                 ],
-                "sub_expected": "$0$（所有行相同）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "行列式值为 $48$。",
-                "prompt_zh": "行列式值为 $48$。"
+                "text_zh": "行列式值为 $48$。\n\n追问中应选“$0$”，所有行相同。",
+                "prompt_zh": "行列式值为 $48$。\n\n追问中应选“$0$”，所有行相同。"
               }
             ]
           }
@@ -8823,47 +8843,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u01.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "通过按首行展开三对角行列式建立二阶递推关系时，代数余子式的符号因子及展开定理该如何准确应用？",
-          "action_zh": "紧扣「三对角行列式递推与加边法」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "代数余子式 $A_{ij}=(-1)^{i+j}M_{ij}$；某行元素乘另一行对应代数余子式之和恒为 $0$，乘本行之和等于 $\\det(A)$",
+          "prompt_zh": "主对角线全为 2，两侧相邻对角线全为 1，其余为 0。沿首行展开，三对角行列式满足哪条递推式？",
+          "action_zh": "首项留下 $D_{n-1}$。第二项带负号，删去第一行第二列后，余下首列只有第一项为 1，再展开得到 $D_{n-2}$。",
+          "why_zh": "首项留下 $D_{n-1}$。第二项带负号，删去第一行第二列后，余下首列只有第一项为 1，再展开得到 $D_{n-2}$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "行列式按行展开时直接以余子式 $M_{ij}$ 乘元素 $a_{ij}$ 求和，不必附加代数符号因子 $(-1)^{i+j}$",
-            "B": "行列式展开项符号由奇排列取正、偶排列取负确定，且互换两行 $r_i\\leftrightarrow r_j$ 不改变行列式符号",
-            "C": "代数余子式 $A_{ij}=(-1)^{i+j}M_{ij}$；某行元素乘另一行对应代数余子式之和恒为 $0$，乘本行之和等于 $\\det(A)$",
-            "D": "将二三阶斜线沙路法则机械外推至四阶及以上行列式，无需考虑 4! = 24 项而非 8 项"
+            "A": "$D_n=2D_{n-1}+D_{n-2}$",
+            "B": "$D_n=2D_{n-1}$",
+            "C": "$D_n=2D_{n-1}-D_{n-2}$",
+            "D": "$D_n=D_{n-1}-2D_{n-2}$"
           },
           "distractor_misconceptions": {
             "A": "ul_det_cofactor_sign",
-            "B": "ul_det_perm_inv_sign",
-            "D": "ul_det_sarrus_4x4_overuse"
+            "B": "ul_det_other_row_cofactor_nonzero",
+            "D": "ul_det_cofactor_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「三对角行列式递推与加边法」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "画出三阶的情形，圈出首行两个非零元。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「三对角行列式递推与加边法」，下列哪条数学依据严格成立？",
+              "prompt_zh": "第二个元素的代数余子式中，$(-1)^{1+2}$ 等于几？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "代数余子式 $A_{ij}=(-1)^{i+j}M_{ij}$；某行元素乘另一行对应代数余子式之和恒为 $0$，乘本行之和等于 $\\det(A)$",
-                "行列式按行展开时直接以余子式 $M_{ij}$ 乘元素 $a_{ij}$ 求和，不必附加代数符号因子 $(-1)^{i+j}$"
+                "$-1$",
+                "$1$"
               ],
-              "sub_expected": "代数余子式 $A_{ij}=(-1)^{i+j}M_{ij}$；某行元素乘另一行对应代数余子式之和恒为 $0$，乘本行之和等于 $\\det(A)$",
+              "sub_expected": "$-1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：代数余子式 $A_{ij}=(-1)^{i+j}M_{ij}$；某行元素乘另一行对应代数余子式之和恒为 $0$，乘本行之和等于 $\\det(A)$"
+              "prompt_zh": "首项留下 $D_{n-1}$。第二项带负号，删去第一行第二列后，余下首列只有第一项为 1，再展开得到 $D_{n-2}$。"
             }
           ]
         },
@@ -10044,17 +10064,17 @@
               "prompt_zh": "若 $M = \\begin{pmatrix} A_m & C \\\\ O & B_n \\end{pmatrix}$ 是**主对角**分块上三角阵，其行列式还需要乘 $(-1)^{mn}$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要！直接等于 $\\det(A_m)\\det(B_n)$（与右上块 $C$ 无关！）",
+                "不需要。直接等于 $\\det(A_m)\\det(B_n)$",
                 "也需要乘 $(-1)^{mn}$"
               ],
-              "sub_expected": "不需要！直接等于 $\\det(A_m)\\det(B_n)$（与右上块 $C$ 无关！）",
+              "sub_expected": "不需要。直接等于 $\\det(A_m)\\det(B_n)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "行互换次数为 $mn$。",
-              "prompt_zh": "行互换次数为 $mn$。"
+              "text_zh": "行互换次数为 $mn$。\n\n与右上块 $C$ 无关。",
+              "prompt_zh": "行互换次数为 $mn$。\n\n与右上块 $C$ 无关。"
             }
           ]
         },
@@ -10065,7 +10085,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "代入 $\\det(M) = (-1)^{mn} \\det(A_m)\\det(B_n)$ 写出精确值。",
           "action_zh": "$({sign})({da})({db}) = {ans}$。",
-          "why_zh": "SymPy 精确验证通过。",
+          "why_zh": "把右侧整块列移到左侧时，每一列都要越过另一块的所有列。两块分别有 $m$ 列和 $n$ 列，共交换 $mn$ 次。换完是分块对角阵，两个行列式相乘。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -10171,17 +10191,17 @@
                 "prompt_zh": "若把该矩阵的第 $1$ 行（全 $1$）和第 $4$ 行（立方行）顺序完全倒置（幂次按 $3,2,1,0$ 递减），需交换 $2$ 对行（$r_1\\leftrightarrow r_4,\\ r_2\\leftrightarrow r_3$），符号变化因子是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(-1)^2 = +1$（仍为 $+12$！而三阶倒置交换 $1$ 次会变号为 $-1$！）",
+                  "$(-1)^2 = +1$",
                   "一定变号为 $-1$"
                 ],
-                "sub_expected": "$(-1)^2 = +1$（仍为 $+12$！而三阶倒置交换 $1$ 次会变号为 $-1$！）",
+                "sub_expected": "$(-1)^2 = +1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "共 $6$ 个差因子。",
-                "prompt_zh": "共 $6$ 个差因子。"
+                "text_zh": "共 $6$ 个差因子。\n\n仍为 $+12$。而三阶倒置交换 $1$ 次会变号为 $-1$。",
+                "prompt_zh": "共 $6$ 个差因子。\n\n仍为 $+12$。而三阶倒置交换 $1$ 次会变号为 $-1$。"
               }
             ]
           },
@@ -10192,7 +10212,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将 $6$ 个差因子 $1 \\times 2 \\times 3 \\times 1 \\times 2 \\times 1$ 相乘得最终值。",
             "action_zh": "$12$。",
-            "why_zh": "SymPy `Matrix.det()` 独立验证完全吻合。",
+            "why_zh": "按列标从小到大列出每一对的后项减前项。四列有六对，差依次是 1、2、3、1、2、1，乘积为 12。",
             "checker": "check_det_exact_symbolic",
             "expected_answer": "$12$",
             "distractor_misconceptions": {
@@ -10214,17 +10234,17 @@
                 "prompt_zh": "如果第 $2$ 行中任意两个底数相等（如 $x_2 = x_3 = 2$），该范德蒙德行列式立得？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（出现两列完全相同，连乘式含因子 $x_3 - x_2 = 0$！）",
+                  "$0$",
                   "$1$"
                 ],
-                "sub_expected": "$0$（出现两列完全相同，连乘式含因子 $x_3 - x_2 = 0$！）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$V = 12$。",
-                "prompt_zh": "$V = 12$。"
+                "text_zh": "$V = 12$。\n\n出现两列完全相同，连乘式含因子 $x_3 - x_2 = 0$。",
+                "prompt_zh": "$V = 12$。\n\n出现两列完全相同，连乘式含因子 $x_3 - x_2 = 0$。"
               }
             ]
           }
@@ -10744,17 +10764,17 @@
               "prompt_zh": "构成 $D_1$ 时，应把右端常数列 $({b}, 1)^T$ 替换到系数行列式的哪一列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "替换第 $1$ 列（求 $x_j$ 替换第 $j$ 列）",
+                "替换第 $1$ 列",
                 "替换第 $2$ 列"
               ],
-              "sub_expected": "替换第 $1$ 列（求 $x_j$ 替换第 $j$ 列）",
+              "sub_expected": "替换第 $1$ 列",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D = {D}$。",
-              "prompt_zh": "$D = {D}$。"
+              "text_zh": "$D = {D}$。\n\n求 $x_j$ 替换第 $j$ 列。",
+              "prompt_zh": "$D = {D}$。\n\n求 $x_j$ 替换第 $j$ 列。"
             }
           ]
         },
@@ -10787,17 +10807,17 @@
               "prompt_zh": "若齐次方阵方程组 $Ax = 0$ 存在非零解，根据克拉默法则推论其系数行列式 $\\det(A)$ 必满足？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(A) = 0$（充要条件！）",
+                "$\\det(A) = 0$",
                 "$\\det(A) \\neq 0$"
               ],
-              "sub_expected": "$\\det(A) = 0$（充要条件！）",
+              "sub_expected": "$\\det(A) = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $x_1 = {x1}$。",
-              "prompt_zh": "故 $x_1 = {x1}$。"
+              "text_zh": "故 $x_1 = {x1}$。\n\n追问中应选“$\\det(A) = 0$”，充要条件。",
+              "prompt_zh": "故 $x_1 = {x1}$。\n\n追问中应选“$\\det(A) = 0$”，充要条件。"
             }
           ]
         }
@@ -10979,47 +10999,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u01.t10.s3",
           "answer_type": "choice",
-          "prompt_zh": "讨论含参数方阵方程组使系数行列式 $D=0$ 的临界参数时，为何不能直接判无解而必须怎样进一步判定？",
-          "action_zh": "紧扣「含参方阵方程组在 D=0 处的解情分类」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "克拉默法则只判方阵且 $|A|\\neq 0\\iff$ 唯一解；当 $|A|=0$ 时齐次必有非零解，非齐次需用增广阵秩判定无解或无穷解",
+          "prompt_zh": "方程组 $x+y=1,\\ 2x+2y=t$ 的系数行列式为零。随 $t$ 变化，解的情况如何？",
+          "action_zh": "用第二式减去第一式的 2 倍，得到 $0=t-2$。等式成立时只剩一条独立方程，$x$ 可以自由选取；否则两式矛盾。",
+          "why_zh": "用第二式减去第一式的 2 倍，得到 $0=t-2$。等式成立时只剩一条独立方程，$x$ 可以自由选取；否则两式矛盾。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "在 $|A|=0$ 时强用克拉默法则，或认为 $|A|=0$ 就一定无解",
-            "B": "构造 D_j 时把常数列 b 错塞进第 j 行而非第 j 列，或套用于非方阵系统",
-            "C": "克拉默法则只判方阵且 $|A|\\neq 0\\iff$ 唯一解；当 $|A|=0$ 时齐次必有非零解，非齐次需用增广阵秩判定无解或无穷解",
-            "D": "将二三阶斜线沙路法则机械外推至四阶及以上行列式，无需考虑 4! = 24 项而非 8 项"
+            "A": "任意 $t$ 都无解",
+            "B": "任意 $t$ 都有无穷多解",
+            "C": "$t=2$ 时有无穷多解，其余无解",
+            "D": "仅 $t=2$ 时有唯一解"
           },
           "distractor_misconceptions": {
             "A": "ul_cramer_det_zero_case",
-            "B": "ul_cramer_col_replace_or_nonsq",
-            "D": "ul_det_sarrus_4x4_overuse"
+            "B": "ul_nonhomog_compat_rank",
+            "D": "ul_rank_nullity_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「含参方阵方程组在 D=0 处的解情分类」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先消去第二行的 $x$，看看 $y$ 还在不在。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「含参方阵方程组在 D=0 处的解情分类」，下列哪条数学依据严格成立？",
+              "prompt_zh": "若消元后只剩 $0=0$，它会限制自由变量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "克拉默法则只判方阵且 $|A|\\neq 0\\iff$ 唯一解；当 $|A|=0$ 时齐次必有非零解，非齐次需用增广阵秩判定无解或无穷解",
-                "在 $|A|=0$ 时强用克拉默法则，或认为 $|A|=0$ 就一定无解"
+                "不会",
+                "会"
               ],
-              "sub_expected": "克拉默法则只判方阵且 $|A|\\neq 0\\iff$ 唯一解；当 $|A|=0$ 时齐次必有非零解，非齐次需用增广阵秩判定无解或无穷解",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：克拉默法则只判方阵且 $|A|\\neq 0\\iff$ 唯一解；当 $|A|=0$ 时齐次必有非零解，非齐次需用增广阵秩判定无解或无穷解"
+              "prompt_zh": "用第二式减去第一式的 2 倍，得到 $0=t-2$。等式成立时只剩一条独立方程，$x$ 可以自由选取；否则两式矛盾。"
             }
           ]
         },

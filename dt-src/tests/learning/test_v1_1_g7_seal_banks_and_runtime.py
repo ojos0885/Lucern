@@ -157,29 +157,32 @@ def test_shuffle_choice_dict_normalizes_non_letter_keys_and_j_chem_u09(tmp_path:
 
     runtime = _make_runtime(tmp_path)
     sess = runtime.start_session(path_id="p_jchem", atlas_kc_id="j_chem.u09.t04.s3", mode="L1", seed=0)
-    step0 = sess["steps"][0]
-    assert isinstance(step0["options"], dict)
-    assert list(step0["options"].keys()) == ["A", "B", "C", "D"]
-
+    # A two-choice prerequisite now precedes the four paired observations.
     _state, prepared_spec, _extra = runtime._sessions[sess["session_id"]]
-    expected_letter = prepared_spec.steps[0].expected_answer
-    assert expected_letter in {"A", "B", "C", "D"}
-    wrong_letter = next(k for k in ("A", "B", "C", "D") if k != expected_letter)
-
-    res_wrong = runtime.submit_step(
-        session_id=sess["session_id"],
-        step_id=step0["step_id"],
-        answer=wrong_letter,
-    )
-    assert res_wrong["is_correct"] is False
-    assert res_wrong["misconception_code"]
-
-    res_ok = runtime.submit_step(
-        session_id=sess["session_id"],
-        step_id=step0["step_id"],
-        answer=expected_letter,
-    )
-    assert res_ok["is_correct"] is True
+    assert len(sess["steps"]) == len(prepared_spec.steps) == 2
+    for rendered, step, letters in zip(
+        sess["steps"], prepared_spec.steps, ("AB", "ABCD"), strict=True
+    ):
+        assert list(rendered["options"]) == list(letters)
+        expected = step.expected_answer
+        assert expected in letters and rendered["options"][expected] == step.options[expected]
+        assert set(step.distractor_misconceptions) == set(letters) - {expected}
+        for letter in letters:
+            if letter == expected:
+                continue
+            result = runtime.submit_step(
+                session_id=sess["session_id"],
+                step_id=step.step_id,
+                answer=letter,
+            )
+            assert result["is_correct"] is False
+            assert result["misconception_code"] == step.distractor_misconceptions[letter]
+        result = runtime.submit_step(
+            session_id=sess["session_id"],
+            step_id=step.step_id,
+            answer=expected,
+        )
+        assert result["is_correct"] is True
 
 
 def test_runtime_suppresses_diagram_svg_with_visualizer_html_and_prioritizes_diagram_v2(

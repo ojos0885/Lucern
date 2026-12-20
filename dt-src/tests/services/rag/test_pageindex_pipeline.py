@@ -58,7 +58,7 @@ def test_factory_dispatches_by_provider(tmp_path, monkeypatch) -> None:
 
     monkeypatch.setattr(NativeRagPipeline, "_configure_settings", lambda self: None)
 
-    # Retired cloud 'pageindex' falls back smoothly to llamaindex.
+    # Retired cloud 'pageindex' falls back to native.
     assert (
         type(get_pipeline("pageindex", kb_base_dir=str(tmp_path))).__name__ == "NativeRagPipeline"
     )
@@ -73,7 +73,7 @@ def test_factory_dispatches_by_provider(tmp_path, monkeypatch) -> None:
         type(get_pipeline("raganything", kb_base_dir=str(tmp_path))).__name__
         == "NativeRagPipeline"
     )
-    assert normalize_provider_name("raganything") == "llamaindex"
+    assert normalize_provider_name("raganything") == "native"
 
 
 def test_ragservice_resolves_provider_from_metadata(tmp_path) -> None:
@@ -86,10 +86,10 @@ def test_ragservice_resolves_provider_from_metadata(tmp_path) -> None:
     svc = RAGService(kb_base_dir=str(tmp_path))
     assert svc._resolve_provider("kbx") == "pageindex-oss"
     # Unknown KB → default.
-    assert svc._resolve_provider("nope") == "llamaindex"
+    assert svc._resolve_provider("nope") == "native"
     # Explicit override wins over metadata.
     svc_override = RAGService(kb_base_dir=str(tmp_path), provider="llamaindex")
-    assert svc_override._resolve_provider("kbx") == "llamaindex"
+    assert svc_override._resolve_provider("kbx") == "native"
 
 
 def test_ragservice_guard_prevents_pageindex_pipeline(tmp_path, monkeypatch) -> None:

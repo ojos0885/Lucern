@@ -10,7 +10,6 @@ from a corrupted live database).
 
 from __future__ import annotations
 
-from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -25,6 +24,8 @@ import threading
 import time
 from typing import Any
 import uuid
+
+from deeptutor.services.storage.sqlite_conn import open_snapshot_database
 
 DEFAULT_MAX_SNAPSHOTS = 7
 DEFAULT_MAX_EMERGENCY_SNAPSHOTS = 5
@@ -206,12 +207,7 @@ def _inspect_sqlite_db(
     problems: list[str] = []
     counts: dict[str, int] = {}
     try:
-        if read_only:
-            uri = db_path.resolve().as_uri() + "?mode=ro"
-            conn = sqlite3.connect(uri, uri=True, timeout=bounded_timeout)
-        else:
-            conn = sqlite3.connect(str(db_path), timeout=bounded_timeout)
-        with closing(conn):
+        with open_snapshot_database(db_path, read_only=read_only, timeout=bounded_timeout) as conn:
             conn.execute(f"PRAGMA busy_timeout={max(50, int(bounded_timeout * 1000))}")
             rows = conn.execute("PRAGMA integrity_check").fetchall()
             if not rows or [str(r[0]).lower() for r in rows] != ["ok"]:
@@ -265,13 +261,12 @@ def _sqlite_online_backup(
             )
 
     try:
-        src_conn = (
-            sqlite3.connect(src_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=bounded_timeout)
-            if read_only_src
-            else sqlite3.connect(str(src_path), timeout=bounded_timeout)
-        )
-        with closing(src_conn):
-            with closing(sqlite3.connect(str(dst_path), timeout=bounded_timeout)) as dst_conn:
+        with open_snapshot_database(
+            src_path, read_only=read_only_src, timeout=bounded_timeout
+        ) as src_conn:
+            with open_snapshot_database(
+                dst_path, read_only=False, timeout=bounded_timeout
+            ) as dst_conn:
                 src_conn.backup(dst_conn, pages=pages, progress=_progress, sleep=sleep)
                 dst_conn.commit()
                 if seal_delete_journal:

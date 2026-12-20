@@ -212,6 +212,8 @@ export interface WhiteboardBlockCitation {
 
 export interface WhiteboardStepKeyframe {
   frame_index: number;
+  /** Presentation only. The learner can always re-open the pinned experiment. */
+  collapsed_by_default?: boolean;
   values?: Record<string, number | string | boolean>;
   reveal_aux_up_to?: number;
   highlight_refs?: string[];

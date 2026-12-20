@@ -209,7 +209,7 @@ def _build_phys_kinematics_chase_vt(params: dict[str, Any]) -> str:
       <rect id="kcv-ca" x="96" y="282" width="28" height="14" rx="3" fill="var(--accent)"/>
       <rect id="kcv-cb" x="220" y="282" width="28" height="14" rx="3" fill="var(--info)"/>
       <text class="th lk-halo" id="kcv-tit" x="320" y="38" text-anchor="middle">v-t 阴影面积 = 追及位移差 Δx</text>
-      <text class="ts lk-halo" id="kcv-teql" x="340" y="70" text-anchor="middle">共速 t<tspan dy="0.25em" font-size="0.72em">共</tspan></text>
+      <text class="ts lk-halo" id="kcv-teql" x="340" y="64" text-anchor="middle">共速 t<tspan dy="0.25em" font-size="0.72em">共</tspan></text>
       <text class="ve-el lk-halo" id="kcv-rdlbl" x="320" y="316" text-anchor="middle">初距 d<tspan dy="0.25em" font-size="0.72em">0</tspan><tspan dy="-0.25em"> = 24 m | 共速极值判定</tspan></text>
       <text class="ts lk-halo" id="kcv-foot" x="320" y="366" text-anchor="middle">v-t 面积差与刹车 t<tspan dy="0.25em" font-size="0.72em">停</tspan><tspan dy="-0.25em"> 截断</tspan></text>
     </svg>

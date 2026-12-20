@@ -33,11 +33,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 60,
-          "resp": 6,
-          "perturb": "normal"
+          "lesson": "u02.t01.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -74,11 +72,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 45,
-          "resp": 6,
-          "perturb": "normal"
+          "lesson": "u02.t01.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -115,11 +111,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 55,
-          "resp": 5,
-          "perturb": "normal"
+          "lesson": "u02.t01.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -156,11 +150,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 80,
-          "resp": 5,
-          "perturb": "light_off"
+          "lesson": "u02.t02.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -197,11 +189,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 75,
-          "resp": 5,
-          "perturb": "co2_up"
+          "lesson": "u02.t02.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -238,11 +228,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 90,
-          "resp": 6,
-          "perturb": "co2_up"
+          "lesson": "u02.t02.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -279,11 +267,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 0,
-          "resp": 10,
-          "perturb": "light_off"
+          "lesson": "u02.t03.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -320,11 +306,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 65,
-          "resp": 8,
-          "perturb": "normal"
+          "lesson": "u02.t03.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -361,11 +345,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_photo_resp_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "light": 85,
-          "resp": 4,
-          "perturb": "normal"
+          "lesson": "u02.t03.s3"
         }
       },
       "template_quality": "dedicated_verified"

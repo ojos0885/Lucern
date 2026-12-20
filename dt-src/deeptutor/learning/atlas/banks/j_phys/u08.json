@@ -452,7 +452,7 @@
           "unit_suffix": "J",
           "expected_answer": "{W1}",
           "distractor_misconceptions": {
-            "{w_W1_add}": "jp_formula_causal_reverse",
+            "{w_W1_add}": "jp_dimension_sum",
             "{w_W1_div}": "jp_formula_causal_reverse"
           },
           "hints": [
@@ -485,18 +485,18 @@
           "step_index": 2,
           "kc_id": "j_phys.u08.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步再算水平推力做功 $W_2 = Fs = {W2}\\text{ J}$，求两阶段工人所做的总功 $W_{\\text{总}} = W_1 + W_2$（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "再算水平推动阶段工人做的功。两段合起来，工人做了多少焦耳的功？",
           "action_zh": "分别用各阶段力乘同向距离再求和",
-          "why_zh": "水平推动阶段重力不做功，仅水平推力做功 $W_2 = Fs$，总功为 $W_1 + W_2$。",
+          "why_zh": "水平运动时重力与位移垂直，工人沿水平方向做功 $W_2=Fs={W2}\\text{ J}$。再加上抬高木箱的功。",
           "checker": "physics.check_simple_machine_work_eff",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "J",
           "expected_answer": "{W_tot}",
           "distractor_misconceptions": {
-            "{w_only_W1}": "jp_work_zero_perp_miss",
-            "{w_only_W2}": "jp_work_zero_perp_miss",
-            "{w_cross}": "jp_formula_causal_reverse"
+            "{w_only_W1}": "jp_work_stage_omitted",
+            "{w_only_W2}": "jp_work_stage_omitted",
+            "{w_cross}": "jp_work_zero_perp_miss"
           },
           "hints": [
             {
@@ -535,19 +535,19 @@
           "is_correct": false,
           "text_zh": "{w_only_W1} J",
           "answer_value": "B",
-          "misconception_code": "jp_work_zero_perp_miss"
+          "misconception_code": "jp_work_stage_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w_only_W2} J",
           "answer_value": "C",
-          "misconception_code": "jp_work_zero_perp_miss"
+          "misconception_code": "jp_work_stage_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w_cross} J",
           "answer_value": "D",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_work_zero_perp_miss"
         }
       ],
       "unseen_transfer": {
@@ -720,17 +720,17 @@
         {
           "key": "B",
           "text": "{w_only_W1} J",
-          "misconception_code": "jp_work_zero_perp_miss"
+          "misconception_code": "jp_work_stage_omitted"
         },
         {
           "key": "C",
           "text": "{w_only_W2} J",
-          "misconception_code": "jp_work_zero_perp_miss"
+          "misconception_code": "jp_work_stage_omitted"
         },
         {
           "key": "D",
           "text": "{w_cross} J",
-          "misconception_code": "jp_formula_causal_reverse"
+          "misconception_code": "jp_work_zero_perp_miss"
         }
       ]
     },
@@ -7268,7 +7268,7 @@
           "unit_suffix": "N*cm",
           "expected_answer": "{M1}",
           "distractor_misconceptions": {
-            "{w_M_add}": "jp_lever_balance_torque_err",
+            "{w_M_add}": "jp_dimension_sum",
             "{w_M_div}": "jp_lever_balance_torque_err"
           },
           "hints": [
@@ -7310,9 +7310,9 @@
           "unit_suffix": "N",
           "expected_answer": "{F2}",
           "distractor_misconceptions": {
-            "{w_inv}": "jp_lever_arm_rod_len",
-            "{w_eq}": "jp_lever_balance_torque_err",
-            "{w_add}": "jp_lever_balance_torque_err"
+            "{w_inv}": "jp_lever_balance_torque_err",
+            "{w_eq}": "jp_lever_equal_force",
+            "{w_add}": "jp_dimension_sum"
           },
           "hints": [
             {
@@ -7351,19 +7351,19 @@
           "is_correct": false,
           "text_zh": "{w_inv} N",
           "answer_value": "B",
-          "misconception_code": "jp_lever_arm_rod_len"
+          "misconception_code": "jp_lever_balance_torque_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w_eq} N",
           "answer_value": "C",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "jp_lever_equal_force"
         },
         {
           "is_correct": false,
           "text_zh": "{w_add} N",
           "answer_value": "D",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "jp_dimension_sum"
         }
       ],
       "unseen_transfer": {
@@ -7541,17 +7541,17 @@
         {
           "key": "B",
           "text": "{w_inv} N",
-          "misconception_code": "jp_lever_arm_rod_len"
+          "misconception_code": "jp_lever_balance_torque_err"
         },
         {
           "key": "C",
           "text": "{w_eq} N",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "jp_lever_equal_force"
         },
         {
           "key": "D",
           "text": "{w_add} N",
-          "misconception_code": "jp_lever_balance_torque_err"
+          "misconception_code": "jp_dimension_sum"
         }
       ]
     },
@@ -11182,7 +11182,7 @@
           "eta_pct": "round((G_N / (G_N + Gd_N)) * 100, 2)",
           "w_inv": "round(((G_N + Gd_N) / G_N) * 100, 2)",
           "w_gd": "round((Gd_N / (G_N + Gd_N)) * 100, 2)",
-          "w_no_n": "round((G_N / ((G_N + Gd_N) / n)) * 10, 2)",
+          "w_no_n": "round((G_N * n / (G_N + Gd_N)) * 100, 2)",
           "w_F_no_gd": "round(G_N / n, 2)",
           "w_F_tot": "G_N + Gd_N"
         }
@@ -11204,7 +11204,7 @@
           "unit_suffix": "N",
           "expected_answer": "{F_N}",
           "distractor_misconceptions": {
-            "{w_F_no_gd}": "jp_mech_efficiency_err",
+            "{w_F_no_gd}": "jp_pulley_load_omitted",
             "{w_F_tot}": "jp_pulley_rope_n_count"
           },
           "hints": [

@@ -111,6 +111,9 @@ it('removes horizontal scrollbar rule from inline .katex formulas and keeps sear
   expect(typoCss).toMatch(/\.md-renderer\[data-md-variant\]\s+\.katex\s*\{[^}]*overflow:\s*visible;/)
   expect(typoCss).not.toMatch(/\.md-renderer\[data-md-variant\]\s+\.katex\s*\{[^}]*overflow-x:\s*auto;/)
 
+  const inline = typoCss.match(/\.md-renderer\[data-md-variant\]\s+\.katex:not\(\.katex-display > \.katex\)\s*\{([^}]*)\}/)?.[1]
+  expect(inline).toContain('display: inline-block;')
+  expect(inline).not.toContain('white-space: nowrap;')
   const shellCss = fs.readFileSync(path.resolve(process.cwd(), 'app/studio-shell.css'), 'utf8')
   expect(shellCss).toMatch(/\.dt-studio-header-btn\s*\{[^}]*white-space:\s*nowrap;/)
 })

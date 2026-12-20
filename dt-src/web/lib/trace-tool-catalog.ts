@@ -15,6 +15,11 @@ interface ToolLabelEntry {
 }
 
 const TOOL_CATALOG: Readonly<Record<string, ToolLabelEntry>> = {
+  get_prereq_neighborhood: { key: "traceTools.getPrereqNeighborhood", fallbackEn: "Checking prerequisite concepts" },
+  plan_remediation_path: { key: "traceTools.planRemediationPath", fallbackEn: "Planning what to review" },
+  search_concept: { key: "traceTools.searchConcept", fallbackEn: "Finding related concepts" },
+  show_inline_visual: { key: "traceTools.showInlineVisual", fallbackEn: "Drawing a diagram" },
+  visualize_guide: { key: "traceTools.visualizeGuide", fallbackEn: "Choosing a visual explanation" },
   // Textbook reading & locator tools
   read_material: { key: "traceTools.readMaterial", fallbackEn: "Reading textbook pages" },
   search_material: { key: "traceTools.searchMaterial", fallbackEn: "Searching textbook" },

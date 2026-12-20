@@ -1,0 +1,299 @@
+"""Recognize a learner's explicit limits on this reply, independent of style defaults."""
+
+from collections.abc import Mapping, Sequence
+import re
+from typing import Literal
+
+# A negated quiz verb is still a lexical match for the positive pattern.
+# Do not negate a later quiz just because the learner declined the answer.
+_QUIZ_DECLINED_RE = re.compile(
+    r"(?:不要|别|不用|不想|不必|先不|无需)(?:再|继续)?(?:给我|让我|帮我)?"
+    r"(?:追问|反问|提问|问我|考(?:考)?我|出(?:一|几|个|道|小|测验|练习|随堂){0,5}题|做小测|小测|测验|随堂测试)|"
+    r"\b(?:do\s+not|don['’]?t|no|never|without)\s+(?:(?:give|ask|send|giving|asking|sending)\s+(?:me\s+)?)?"
+    r"(?:(?:a|an|another|quick|short|practice|pop|follow[- ]up)\s+){0,3}(?:quiz(?:zes)?|questions?|test\s+me|quick[- ]check)\b",
+    re.IGNORECASE,
+)
+
+
+_DECLINED_REQUEST_PREFIX = re.compile(
+    r"(?:不要|别|不用|不想|不必|先不|无需|拒绝|不需要|不再)\s*"
+    r"(?:(?:再|继续|给我|让我|帮我|安排|邀请我|提供|附带|添加|出|做)\s*){0,4}"
+    r"(?:一|两|几|\d+)?\s*(?:道|个|次)?\s*$|"
+    r"\b(?:do\s+not|don['’]?t|no|never|without|skip|avoid|no\s+need\s+to)\s+"
+    r"(?:(?:give|giving|add|adding|include|including|append|ask|asking|send|sending|"
+    r"me|any|a|an|one|another|short|quick|mini|more|follow[- ]up)\s+){0,6}$",
+    re.I,
+)
+
+
+def declines_quiz(text: str) -> bool:
+    """Only honor an opt-out attached to the quiz, not to a separate answer request."""
+    if _QUIZ_DECLINED_RE.search(text):
+        return True
+    return any(
+        _DECLINED_REQUEST_PREFIX.search(text[max(0, match.start() - 96) : match.start()])
+        for match in _EXPLICIT_QUICK_CHECK_RE.finditer(text)
+    )
+
+
+_EXPLICIT_QUICK_CHECK_RE = re.compile(
+    r"(?:随堂(?:验真|小测|测验|测试|练习|选择题|小题|检验|抽查|考|题)|"
+    r"自测(?:小题|选择题|题)|考考我|测测我|"
+    r"(?:做|刷)\s*(?:一|两|几|\d+)?\s*(?:道|个)\s*(?:同类|练习|自测|验真|小)题|"
+    r"(?:出|附|附带|配|给|来|留|加)\s*(?:一|两|几|\d+)?\s*(?:道|个|题).{0,12}(?:题|小题|选择题|判断题|验真题|测试题|练习题|自测题|测验|小测|验真|检验)|"
+    r"\b(?:quick[- ]?check|quiz\s+(?:me|question)|test\s+me|pop\s+quiz|multiple[- ]choice\s+question|"
+    r"(?:give|add|include|append)\s+(?:me\s+)?(?:a|one|an)?\s*(?:quick|short|mini)?\s*quiz|"
+    r"self[- ]check(?:\s+question)?|self[- ]test|practice\s+question|check\s+question|check\s+my\s+understanding)\b)",
+    re.IGNORECASE,
+)
+
+
+def has_explicit_quick_check_request(text: str) -> bool:
+    """Return True when the learner explicitly asks for a quick-check / quiz question."""
+    cleaned = str(text or "").strip()
+    return bool(cleaned and not declines_quiz(cleaned) and _EXPLICIT_QUICK_CHECK_RE.search(cleaned))
+
+
+# A negative instruction consumes the answer phrase as well. Thus "don't give me
+# the answer" cannot be mistaken for asking for one. Later corrections win.
+_CHECK_ONLY = (
+    r"(?:只|仅|就)(?:要|需|帮我)?(?:核对|检查|确认|判断|看|告诉我|说)(?:一下)?(?:我(?:的)?)?(?:这|上|第[一二三四五六七八九0-9])一?步|"
+    r"\b(?:just|only)\s+(?:check|verify|review)\s+(?:this|my|the last)\s+step\b"
+)
+_HELP = re.compile(
+    r"(?P<hint>"
+    rf"(?:{_CHECK_ONLY})|"
+    r"(?:不要|不想|别|不必|不用|先不)(?:再|就)?(?:直接)?(?:给出?|告诉|说出?|公布|揭晓|看)?(?:我)?(?:最终|完整|正确)?(?:答案|解答|结果|推导|解法)|"
+    r"(?<!别)(?<!不要)(?<!不用)(?:只要|只想要|只需|给|来)(?:我)?(?:一|个|步|条|点|简短的|小){0,4}提示|"
+    r"\b(?:(?:don['’]t|do not|never|without)\s+(?:give|giving|tell|show|reveal)(?:\s+me)?|not|no)"
+    r"\s+(?:the\s+)?(?:full\s+|final\s+)?(?:answer|solution)\b|"
+    r"(?:只|仅|就)(?:给|告诉)(?:我)?(?:一[个条点步])?(?:能|可以|让|帮)[^？?，,。！!\n]{0,15}小?提示|"
+    r"\b(?:(?:just|only|want|give me|offer|(?:can|could|may) I (?:have|get))\s+(?:a|one|a single)|one|a single)\s+(?:small\s+)?(?:hint|clue)\b"
+    r")|(?P<full>直接(?:给|告诉|算)|完整(?:推导|解析|解答|答案)|告诉我答案|"
+    r"\b(?:full (?:solution|answer|derivation)|give me the answer|direct answer)\b)",
+    re.IGNORECASE,
+)
+_BRIEF = re.compile(
+    r"(?:很短|简短|最短)的?(?:反例|例子|回答)|(?:最多|只用|就用|用)[一二两三123]句(?:话)?|只给数字|"
+    r"\b(?:in (?:at most )?(?:one|two|three|[123]) sentences?|at most (?:one|two|three|[123]) sentences?|a (?:short|brief) counterexample|just the number)\b",
+    re.IGNORECASE,
+)
+_DERIVATION_REQUEST = re.compile(
+    r"(?:推导过程(?:是(?:什么|怎样的)|如何)|(?:怎么|怎样|如何)推导(?:出来|得到|的)?[?？]|"
+    r"(?:展示|讲解|写出|给出|解释)(?:一下)?[^\n。！？]{0,40}(?:推导过程|推导步骤))|"
+    r"\b(?:show|explain|walk me through)\s+(?:me\s+)?(?:the\s+)?(?:full\s+)?derivation\b|"
+    r"\bhow (?:do (?:you|we) derive|is .{1,50} derived)\b",
+    re.I,
+)
+_FOLLOW_UP = re.compile(
+    r"(?:^|[，,。！？!?;；])\s*(?:这样)?(?:对了?[吗么]|对不对|正确吗)[？?。!！]?\s*$|"
+    r"(?:接下来|下一步|再提示|(?:这样|符号|检查|这一步|算|选|想)[^。！？?\n]{0,9}(?:对了?|正确)(?:吗|么|嘛)|然后呢|还有哪|哪里错|还要注意|下一条线索)|"
+    r"(?:我(?:写|算|得|选|填)(?:的|出|到|了)?[^。！？?\n]{0,45}|^)(?:对|正确)(?:吗|么|嘛)|"
+    r"\b(?:what(?:['’]s| is)? next|next step|(?:am I|is (?:it|this|that|my (?:sign|step|answer))) (?:right|correct)|another hint)\b",
+    re.IGNORECASE,
+)
+_RELATED = re.compile(
+    r"^(?:那(?:么|如果|我|这|为什么|怎么|要是|当|它|再)|所以|刚才|这(?:里|一步|个)|还有呢|然后)|"
+    r"^(?:so\b|what if\b|then\b|why (?:is|does|would) (?:it|that|this)\b)",
+    re.IGNORECASE,
+)
+_NEW_TOPIC = re.compile(
+    r"换(?:一|个|道|个新|一道)?(?:题|话题|问题)|新问题|另(?:一|一个|一道)(?:题|问题)|\b(?:new|different) (?:problem|topic|question)\b",
+    re.I,
+)
+
+
+def reply_scope(
+    text: str, history: Sequence[Mapping] = ()
+) -> Literal["hint", "brief", "explain_only", ""]:
+    """Carry a hint limit into a nearby follow-up, never an unrelated new topic."""
+    limit = None
+    for match in _HELP.finditer(text):
+        limit = match.lastgroup
+    if limit == "hint":
+        return "hint"
+    if declines_quiz(text):
+        return "explain_only"
+    if _BRIEF.search(text):
+        return "brief"
+    if has_explicit_quick_check_request(text):
+        return ""
+    if _DERIVATION_REQUEST.search(text):
+        return "explain_only"
+    if limit or not history or _NEW_TOPIC.search(text):
+        return ""
+    follow_up = _FOLLOW_UP.search(text)
+    if not follow_up and not _RELATED.search(text.strip()):
+        return ""
+    # Look through short chains of checks, stopping at the first unrelated
+    # turn or a new instruction. The original limit must still be nearby.
+    for message in reversed(history[-7:]):
+        if not isinstance(message, Mapping) or message.get("role") != "user":
+            continue
+        prior = message.get("content")
+        if not isinstance(prior, str) or prior.strip() == text.strip():
+            continue
+        prior_scope = reply_scope(prior)
+        if prior_scope == "explain_only":
+            return "explain_only"
+        if prior_scope == "hint":
+            return "hint" if follow_up else ""
+        if (
+            prior_scope
+            or _HELP.search(prior)
+            or _NEW_TOPIC.search(prior)
+            or has_explicit_quick_check_request(prior)
+            or not (_FOLLOW_UP.search(prior) or _RELATED.search(prior.strip()))
+        ):
+            return ""
+    return ""
+
+
+def turn_reply_scope(text: str, history: Sequence[Mapping] = ()) -> str:
+    """In a quiz keep the answer hidden, without forbidding the requested question."""
+    scope = reply_scope(text, history)
+    if scope == "hint" and has_explicit_quick_check_request(text):
+        return "quiz_only"
+    return scope
+
+
+_CHECK_STEP = re.compile(
+    rf"(?:{_CHECK_ONLY})|"
+    r"对不对|对了?[吗么]|正确吗|(?:这步|这样|这么写)可以吗|"
+    r"\b(?:is (?:it|that|this|my (?:step|answer|work))|am I) (?:right|correct)\b",
+    re.I,
+)
+_REASON = re.compile(r"为什么|为啥|怎么会|原因|\b(?:why|how come)\b", re.I)
+
+
+_REVIEW_ONLY = re.compile(_CHECK_ONLY, re.I)
+_MORE_HELP = re.compile(
+    r"(?:然后|还|再|也)(?:请|想|给|说|帮|告诉|提示|讲).{0,18}(?:下一步|解法|提示)|"
+    r"\b(?:then|also|and)\b[^.?!\n]{0,35}\b(?:next step|hint|solution|solve)\b",
+    re.I,
+)
+
+
+def review_only(text: str) -> bool:
+    """A request to check one written line is narrower than a request for a hint."""
+    return bool(_REVIEW_ONLY.search(text) and not _MORE_HELP.search(text))
+
+
+def checks_own_step(text: str) -> bool:
+    return bool(_CHECK_STEP.search(text))
+
+
+def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
+    """Select one job for this turn. A student checking a revision needs a verdict."""
+    zh = language.startswith("zh")
+    if checks_own_step(text):
+        return (
+            "用一小段、至多两句自然的话给出判断。指出这一步成立的依据，或第一个不成立的地方。"
+            "需要鼓励时，把具体做得好的动作融在理由里。只据写出的步骤，不猜理解程度、用时或之前的担忧。"
+            "说清就停，省去订正后的算式、后续操作和追问。"
+            if zh
+            else "Give the verdict naturally in one short paragraph, at most two sentences. "
+            "Explain what makes the written step valid or where it first goes wrong. "
+            "If encouragement is wanted, let the reason credit a concrete choice. "
+            "Avoid labels, guesses about understanding, time spent or earlier worries. "
+            "Stop before a corrected equation, another operation or a follow-up question."
+        )
+    start = (
+        (
+            "用题中的量或操作开头，把体谅放进具体的帮助里，略过安慰前言和自我评价。"
+            if zh
+            else "Start with a quantity or operation in the problem. Let that help convey care. "
+            "Skip any preamble about asking, embarrassment or reassurance."
+        )
+        if self_doubt
+        else ""
+    )
+    if _REASON.search(text):
+        task = (
+            "只给一个直观理由，让学生自己完成改正。"
+            if zh
+            else "Give just one intuitive reason that lets the learner make the correction."
+        )
+    else:
+        task = (
+            "只点出最先值得检查的细节，改法和结果留给学生。"
+            if zh
+            else "Point out the first detail worth checking. Keep the correction and result implicit."
+        )
+    limit = (
+        "只留一句能独立读懂的口语提示，必要的符号放在句内。省去举例、反问和附加推导。"
+        if zh
+        else "One self-contained spoken sentence, about 25 words. Keep symbols inline. Stop before examples or further work."
+    )
+    return " ".join(part for part in (start, task, limit) if part)
+
+
+class HintBodyStream:
+    """End a single hint before an unsolicited, separately folded walkthrough.
+
+    Some providers continue a completed hint with a <details> solution,
+    editing notes and even a second answer. A collapsed section is still
+    readable. Apply the boundary before both streaming and model replay.
+    """
+
+    _OPEN = re.compile(r"<details(?=[\s>])", re.I)
+    _MARKUP = re.compile(
+        r"<details\b|\b(?:html|collapsible|expandable|details tag)\b|折叠|展开|代码块", re.I
+    )
+    _FENCE = re.compile(r"^ {0,3}(?:```|~~~)", re.M)
+
+    # Only a separate, unsolicited continuation can end a step check. A hint,
+    # a requested next step, or a quoted example in a code block stays intact.
+    _CONTINUATIONS = (
+        "下一步",
+        "接下来",
+        "next step",
+        "your next step",
+        "the next step",
+        "your move next",
+        "next,",
+        "now try ",
+    )
+    _LINE = re.compile(r"\n[ \t>*#_-]{0,16}")
+
+    def __init__(self, question: str):
+        self._allow = bool(self._MARKUP.search(question))
+        self._review = review_only(question)
+        self.pending = ""
+        self.ended = False
+
+    def feed(self, piece: str, published: list[str], *, final: bool = False) -> str:
+        if self.ended:
+            return ""
+        if self._allow or (not self._review and not self.pending and "<" not in piece):
+            return piece
+        text = self.pending + piece
+        self.pending = ""
+        if self._review:
+            for line in self._LINE.finditer(text):
+                suffix = text[line.end() : line.end() + 20].casefold()
+                if not final and any(key.startswith(suffix) for key in self._CONTINUATIONS):
+                    self.pending = text[line.start() :]
+                    text = text[: line.start()]
+                    break
+                if not suffix.startswith(self._CONTINUATIONS):
+                    continue
+                before = "".join(published) + text[: line.start()]
+                if before.strip() and len(self._FENCE.findall(before)) % 2 == 0:
+                    self.ended = True
+                    self.pending = ""
+                    return text[: line.start()].rstrip()
+        for opening in self._OPEN.finditer(text):
+            before = "".join(published) + text[: opening.start()]
+            if not before.strip() or before.rsplit("\n", 1)[-1].strip():
+                continue
+            if len(self._FENCE.findall(before)) % 2:
+                continue
+            self.ended = True
+            return text[: opening.start()].rstrip()
+        # A comparison such as x < 2 is released as soon as unambiguous.
+        start = text.rfind("<")
+        if not final and start >= 0 and "<details".startswith(text[start:].lower()):
+            self.pending = text[start:] + self.pending
+            return text[:start]
+        return text

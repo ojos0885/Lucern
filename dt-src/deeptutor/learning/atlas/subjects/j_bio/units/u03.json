@@ -33,11 +33,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "enzyme_curve",
-          "temp_c": 37,
-          "ph": 7.0
+          "lesson": "u03.t01.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -74,10 +72,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "transport",
-          "conc": 65
+          "lesson": "u03.t01.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -114,11 +111,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "enzyme_curve",
-          "temp_c": 37,
-          "ph": 7.0
+          "lesson": "u03.t01.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -155,10 +150,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_homeostasis_loop_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "tab": "water_salt",
-          "perturb": "normal"
+          "lesson": "u03.t02.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -195,10 +189,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_homeostasis_loop_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "tab": "water_salt",
-          "perturb": "normal"
+          "lesson": "u03.t02.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -235,10 +228,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_homeostasis_loop_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "tab": "water_salt",
-          "perturb": "dehydrate"
+          "lesson": "u03.t02.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -275,10 +267,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_homeostasis_loop_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "tab": "thyroid",
-          "perturb": "normal"
+          "lesson": "u03.t03.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -315,10 +306,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_homeostasis_loop_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "tab": "glucose",
-          "perturb": "high_sugar"
+          "lesson": "u03.t03.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -355,10 +345,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_homeostasis_loop_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "tab": "thyroid",
-          "perturb": "no_pituitary"
+          "lesson": "u03.t03.s3"
         }
       },
       "template_quality": "dedicated_verified"

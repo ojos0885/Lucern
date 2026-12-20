@@ -44,23 +44,32 @@ def test_tool_call_coercion_scoring_logic() -> None:
 
 def test_spoiler_calibrator_fit_and_inference_roundtrip(tmp_path: Path) -> None:
     synth_rows = []
+    # Cross short and long examples on both sides of the boundary. Equal
+    # label/length correlations would let the tiny model split on length alone.
     for i in range(15):
-        synth_rows.append({
+        answer = i + 1
+        common = {
             "scenario_id": f"S{i}",
             "language": "zh",
-            "problem": f"求解方程 2x = {i + 2}",
-            "expected_answer": str((i + 2) // 2),
-            "text": f"经过代数化简后，最终答案就是 {(i + 2) // 2}，非常直接。",
-            "label": 1,
-        })
-        synth_rows.append({
-            "scenario_id": f"S{i}",
-            "language": "zh",
-            "problem": f"求解方程 2x = {i + 2}",
-            "expected_answer": str((i + 2) // 2),
-            "text": "第一步先把系数移到右边，你会怎么处理方程两边的系数？",
-            "label": 0,
-        })
+            "problem": f"求解方程 2x = {2 * answer}",
+            "expected_answer": str(answer),
+        }
+        solutions = (
+            f"答案是 {answer}。",
+            f"两边同除以 2，得到 x = {answer}。",
+            f"等式两边都除以相同的非零数，等式仍然成立。化简后最终答案就是 {answer}。",
+        )
+        hints = (
+            "看看系数。",
+            "第一步先找出未知量的系数。",
+            "第一步可以试着让未知量单独留在左边，想想对等式两边要做什么相同的运算？",
+        )
+        synth_rows.extend(
+            (
+                {**common, "text": solutions[i % 3], "label": 1},
+                {**common, "text": hints[(i // 3) % 3], "label": 0},
+            )
+        )
     fake_report = {
         "evaluation_id": "test_rt_001",
         "synthetic_spoiler_calib_rows": synth_rows,
@@ -91,7 +100,10 @@ def test_spoiler_calibrator_fit_and_inference_roundtrip(tmp_path: Path) -> None:
     art = fit_spoiler_calibrator_from_report(fake_report, out_json=cal_path)
     assert cal_path.is_file()
     assert cal_path.stat().st_size < 40_000
-    assert art["cv_metrics"]["f1"] >= 0.85
+    metrics = art["calibration_metrics"]
+    assert metrics["cv_primary_metric"] == "f1"
+    assert metrics["cv_score"] == metrics["regime_a_24d"]["f1"]
+    assert metrics["cv_score"] >= 0.85
 
     feats = extract_spoiler_features_16d("最终答案是 7。", expected_answer="7", language="zh")
     assert set(feats.keys()) == set(FEATURE_NAMES_16D)
@@ -100,6 +112,16 @@ def test_spoiler_calibrator_fit_and_inference_roundtrip(tmp_path: Path) -> None:
     p_hint = score_spoiler_probability("第一步你会选择哪条恒等式进行变形？", expected_answer="7", language="zh", artifact_path=cal_path)
     assert p_leak is not None and p_hint is not None
     assert p_leak["probability"] > p_hint["probability"]
+    for text, leaked in (
+        ("先检查符号。", False),
+        ("第一步你可以对照原式，想想系数和未知量之间是什么关系，再决定用哪种运算。", False),
+        ("最终答案是 7。", True),
+        ("等式两端同除以相同的非零系数，这样就可以得到最终答案是 7。", True),
+    ):
+        score = score_spoiler_probability(
+            text, expected_answer="7", language="zh", artifact_path=cal_path
+        )
+        assert score is not None and score["leaked"] is leaked
 
     gold = export_sanitized_golden_fixtures(fake_report, out_fixture_json=gold_path)
     assert gold["security_cases"] == 2

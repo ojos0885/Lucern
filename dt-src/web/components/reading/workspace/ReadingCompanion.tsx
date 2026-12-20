@@ -304,6 +304,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     turns: fastTurns,
     isStreaming: isFastStreaming,
     submitFastAsk,
+    retryFastAsk,
     cancelFastAsk,
     rateTurn: rateFastTurn,
     clearTurns: clearFastTurns,
@@ -558,7 +559,9 @@ export const ReadingCompanion = memo(function ReadingCompanion({
 
   const handleJumpToAmberAnchor = useCallback(
     (anchor: FastAskAnchorRef) => {
-      focusAmberAnchor(anchor, { skipReaderJump: Boolean(onJumpToLocator) });
+      if (anchor.anchorId) {
+        focusAmberAnchor(anchor, { skipReaderJump: Boolean(onJumpToLocator) });
+      }
       const firstRect = anchor.rects?.[0];
       onJumpToLocator?.(
         anchor.locator,
@@ -1300,6 +1303,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               onUpgrade={handleUpgradeFastTurn}
               onRate={rateFastTurn}
               onRephrase={handleRephraseFastTurn}
+              onRetryTurn={retryFastAsk}
               onCancel={cancelFastAsk}
               onClear={clearFastTurns}
               onJumpToAnchor={handleJumpToAmberAnchor}
@@ -1394,11 +1398,12 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               onAskGearChange={setAskGear}
               isFastStreaming={isFastStreaming}
               onCancelFastAsk={cancelFastAsk}
-              onSubmitFastAsk={({ question, quote, locator }) => {
+              onSubmitFastAsk={({ question, quote, locator, includeBook }) => {
                 void submitFastAsk({
                   question,
                   contextExcerpt: quote,
                   locator,
+                  includeBook,
                 });
               }}
               hideObservedVisualChip

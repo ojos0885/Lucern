@@ -22,6 +22,7 @@ import {
 
 export interface SubmitFastAskOptions {
   question: string;
+  includeBook?: boolean;
   contextExcerpt?: string;
   locator: number;
   anchor?: FastAskAnchorRef | null;
@@ -117,6 +118,9 @@ export function useReadingFastAsk({
   const requestSeqRef = useRef(0);
   const activeMaterialRef = useRef<string>(currentMaterialId);
   const turnsRef = useRef<FastAskTurn[]>(turns);
+  // Ephemeral only. The page and book scope at submission can differ from
+  // both the current reader state and the first page referenced in a reply.
+  const requests = useRef(new Map<string, SubmitFastAskOptions>());
 
   const cancelFastAsk = useCallback(() => {
     requestSeqRef.current += 1;
@@ -157,6 +161,7 @@ export function useReadingFastAsk({
     const prevMid = activeMaterialRef.current;
     activeMaterialRef.current = currentMaterialId;
     if (prevMid !== currentMaterialId) {
+      requests.current.clear();
       requestSeqRef.current += 1;
       if (abortRef.current) {
         abortRef.current.abort();
@@ -174,7 +179,7 @@ export function useReadingFastAsk({
   }, []);
 
   const submitFastAsk = useCallback(
-    async (opts: SubmitFastAskOptions) => {
+    async (opts: SubmitFastAskOptions, replaceId?: string) => {
       const cleanQuestion = opts.question.trim();
       if (!cleanQuestion) return;
 
@@ -188,7 +193,8 @@ export function useReadingFastAsk({
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const turnId = `fast-${Date.now().toString(36)}-${seq}`;
+      const turnId = replaceId ?? `fast-${Date.now().toString(36)}-${seq}`;
+      requests.current.set(turnId, opts);
       const persistedRatings = targetMaterialId
         ? readLocalSelfRatings(targetMaterialId)
         : {};
@@ -224,7 +230,9 @@ export function useReadingFastAsk({
         return {
           materialId: targetMaterialId,
           isStreaming: true,
-          turns: [...baseTurns, initialTurn],
+          turns: replaceId
+            ? baseTurns.map((item) => (item.id === replaceId ? initialTurn : item))
+            : [...baseTurns, initialTurn],
         };
       });
 
@@ -253,8 +261,9 @@ export function useReadingFastAsk({
             question: cleanQuestion,
             context_excerpt: opts.contextExcerpt?.trim() || null,
             parent_session_id: parentSessionId || null,
-            material_id: targetMaterialId || null,
-            locator: initialTurn.locator,
+            material_id: opts.includeBook === false ? null : targetMaterialId || null,
+            search_scope: opts.includeBook !== false && targetMaterialId ? { scope: "book" } : undefined,
+            locator: opts.includeBook === false ? null : initialTurn.locator,
             analogy_directive: opts.analogyDirective || null,
             image_base64: opts.imageBase64 || null,
             image_mime_type: opts.imageMimeType ?? "image/png",
@@ -264,12 +273,20 @@ export function useReadingFastAsk({
             signal: controller.signal,
             onMeta: (meta) => {
               if (isStale()) return;
-              if (typeof meta?.analogy_applied === "boolean") {
-                updateTurn((item) => ({
+              updateTurn((item) => {
+                const page = meta?.locator;
+                const locator = page && Number.isSafeInteger(page) && page > 0 ? page : item.locator;
+                return {
                   ...item,
-                  analogyApplied: meta.analogy_applied,
-                }));
-              }
+                  locator,
+                  referenceLocators: Array.isArray(meta?.reference_locators)
+                    ? meta.reference_locators.filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, 4)
+                    : undefined,
+                  // A rectangle on the original page never belongs to a different page.
+                  anchor: item.anchor?.locator === locator ? item.anchor : null,
+                  analogyApplied: meta?.analogy_applied ?? item.analogyApplied,
+                };
+              });
             },
             onDelta: (chunk) => {
               if (isStale()) return;
@@ -277,6 +294,7 @@ export function useReadingFastAsk({
             },
             onDone: (done) => {
               if (isStale()) return;
+              if (done.status !== "error") requests.current.delete(turnId);
               if (abortRef.current === controller) abortRef.current = null;
               updateTurn(
                 (item) => ({
@@ -366,6 +384,18 @@ export function useReadingFastAsk({
     [currentMaterialId, fallbackErrorText, language, parentSessionId, sampleKind],
   );
 
+  const retryFastAsk = useCallback(
+    (id: string) => {
+      if (abortRef.current || activeMaterialRef.current !== currentMaterialId) return;
+      const failed = turnsRef.current.find((item) => item.id === id && item.status === "error");
+      const request = requests.current.get(id);
+      if (!failed || !request) return;
+      // Keep partial work visible. Reuse the original card only if it is empty.
+      void submitFastAsk(request, failed.answer.trim() ? undefined : id);
+    },
+    [currentMaterialId, submitFastAsk],
+  );
+
   const rateTurn = useCallback(
     (turnId: string, rating: FastAskSelfRating) => {
       const targetMid = activeMaterialRef.current;
@@ -389,6 +419,7 @@ export function useReadingFastAsk({
   );
 
   const clearTurns = useCallback(() => {
+    requests.current.clear();
     requestSeqRef.current += 1;
     if (abortRef.current) {
       abortRef.current.abort();
@@ -407,6 +438,7 @@ export function useReadingFastAsk({
     turns,
     isStreaming,
     submitFastAsk,
+    retryFastAsk,
     cancelFastAsk,
     rateTurn,
     clearTurns,

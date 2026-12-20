@@ -32,7 +32,6 @@ from deeptutor.services.config.settings_draft import (
     merge_draft_secrets,
     redact_draft,
 )
-from deeptutor.services.llm.config import clear_llm_config_cache
 from deeptutor.services.model_selection import list_llm_options
 
 from . import common
@@ -171,6 +170,7 @@ def _runtime_catalog_write() -> Iterator[None]:
     )
     from deeptutor.services.embedding.client import reset_embedding_client
     from deeptutor.services.llm.client import reset_llm_client
+    from deeptutor.services.llm.config import clear_llm_config_cache
     from deeptutor.services.onboarding.readiness import invalidate_model_readiness
 
     invalidate_model_readiness()

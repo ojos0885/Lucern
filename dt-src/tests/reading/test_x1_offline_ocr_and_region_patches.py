@@ -720,6 +720,8 @@ def test_four_offline_formula_integrations(
 
 
 def test_jmath_u01_spec14_and_all_121_banks_hygiene() -> None:
+    import re
+
     get_atlas_registry.cache_clear()
     reg = get_atlas_registry()
 
@@ -733,7 +735,16 @@ def test_jmath_u01_spec14_and_all_121_banks_hygiene() -> None:
         assert "*10^" not in dumped
         assert "按 -" not in dumped
         assert "按 $-" not in dumped
-        assert "\\times 10^" in spec.final_answer
+        # The prompt now asks for 10a+n. Check both the rendered notation
+        # and the computed answer against the actual number in each stem.
+        assert r"a\times10^n" in spec.stem_zh and "10a+n" in spec.stem_zh
+        match = re.search(r"\$(\d+)\$", spec.stem_zh)
+        assert match is not None
+        count = int(match.group(1))
+        exponent = len(str(count)) - 1
+        coefficient, remainder = divmod(10 * count, 10**exponent)
+        assert not remainder and 10 <= coefficient < 100
+        assert int(spec.final_answer) == coefficient + exponent
         seen_stems.add(spec.stem_zh)
     assert len(seen_stems) >= 20
 
@@ -758,9 +769,19 @@ def test_jmath_u01_spec14_and_all_121_banks_hygiene() -> None:
             checked_specs += 1
             for seed in (0, 1):
                 inst = reg.get_sub_kc_bank_spec(kid, seed=seed)
-                if inst is None:
-                    continue
-                dumped = inst.model_dump_json()
+                assert inst is not None, (kid, seed)
+                # Physics reference solvers use round() as executable math.
+                # Scan all other fields, including the worked transfer exercise.
+                dumped = inst.model_dump_json(
+                    exclude={
+                        "reference_solver": True,
+                        "step_reference_solvers": True,
+                        "unseen_transfer": {
+                            "reference_solver": True,
+                            "step_reference_solvers": True,
+                        },
+                    }
+                )
                 hits = [tok for tok in ("round(", "*10^", "按 -", "按 $-") if tok in dumped]
                 if hits:
                     offenders.append((bank_file.name, kid, hits))

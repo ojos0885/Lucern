@@ -297,12 +297,26 @@ def test_schedule_v2_recompute_and_daily_toggle_zero_pollution(
     assert tog.json()["mutates_fsrs"] is False
     assert tog.json()["mutates_verified_mastered"] is False
 
+    # A recomputation for the same study day must use the same clock as
+    # the plan and toggle above, including when this test runs after the exam.
+    from functools import partial
+
+    from deeptutor.learning import pacing
+
+    monkeypatch.setattr(
+        pacing,
+        "recompute_pacing_plan_for_path",
+        partial(
+            pacing.recompute_pacing_plan_for_path, today=date.fromisoformat(dto.today_iso), now=now
+        ),
+    )
     recomp = client.post(
         "/api/mastery-paths/topics/sched_p1/pacing/recompute",
         json={"study_goal": "exam_sprint", "days_inactive_override": 4},
     )
     assert recomp.status_code == 200
     r_dto = WeeklyPacingPlanResponse.model_validate(recomp.json())
+    assert r_dto.today_iso == dto.today_iso
     assert r_dto.study_goal == "exam_sprint"
     assert r_dto.burnout_rescheduled is True
     assert r_dto.kpi_summary.today_done_count == 1

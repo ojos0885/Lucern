@@ -584,7 +584,9 @@ export default function ChatWorkspace() {
     refresh: refreshLLMOptions,
   } = useLLMOptions();
   const [wizardReopenSignal, setWizardReopenSignal] = useState(0);
-  const [wizardDismissedSignal, setWizardDismissedSignal] = useState<number | null>(null);
+  const [wizardDismissedSignal, setWizardDismissedSignal] = useState<number | null>(() => {
+    return browserStorage.readRaw("session", "lucern.onboarding.dismissed") === "1" ? 0 : null;
+  });
   const needsModelSetup =
     !llmOptionsLoading && !llmOptionsError && llmOptions.length === 0;
   // User-toggleable tools the user has enabled in /settings#tools. This is
@@ -3397,8 +3399,14 @@ export default function ChatWorkspace() {
                     wizardReopenSignal={wizardReopenSignal}
                     returningStudent={returningStudent}
                     wizardDismissed={wizardDismissed}
-                    onDismissWizard={() => setWizardDismissedSignal(wizardReopenSignal)}
-                    onReopenWizard={() => setWizardReopenSignal(n => n + 1)}
+                    onDismissWizard={() => {
+                      browserStorage.writeRaw("session", "lucern.onboarding.dismissed", "1");
+                      setWizardDismissedSignal(wizardReopenSignal);
+                    }}
+                    onReopenWizard={() => {
+                      browserStorage.removeRaw("session", "lucern.onboarding.dismissed");
+                      setWizardReopenSignal(n => n + 1);
+                    }}
                     onModelReady={() => {
                       setWizardDismissedSignal(wizardReopenSignal);
                       void refreshLLMOptions({ force: true });

@@ -97,6 +97,7 @@ def get_weakness_radar_payload(
             {
                 "misconception_code": code,
                 "tag_zh": humanize_misconception_tag(code, language="zh"),
+                "tag_en": humanize_misconception_tag(code, language="en"),
                 "hit_count": cnt,
                 "recommended_levels": rec_lvs,
             }

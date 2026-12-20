@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, FlaskConical, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notifications";
+import { notifySnapshotSaved } from "./notify-snapshot-saved";
 import { LabWorkspaceShell } from "@/features/lab/components/LabWorkspaceShell";
 import { OfflineSympyVerifierCard } from "@/features/lab/components/OfflineSympyVerifierCard";
 import {
@@ -80,9 +81,7 @@ export default function LabCompanionDrawer({
           stdout_excerpt: snap.stdoutExcerpt,
           svg_preview: snap.svgPreview,
         });
-        notify(t("lab.snapshot.savedToast", { id: created.snapshot_id }), {
-          tone: "success",
-        });
+        notifySnapshotSaved(t, created.snapshot_id);
         return created.snapshot_id;
       } catch (err) {
         notify(

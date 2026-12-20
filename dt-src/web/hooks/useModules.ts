@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useSyncExternalStore, useCallback } from 'react'
 import { apiFetch, apiUrl } from '@/lib/api'
 import {
   markFocusRevalidated,
@@ -29,55 +29,95 @@ export function moduleRouteAvailable(path: string, modules: NavigationModule[]):
 
 interface Inventory<T> {
   url: string
-  pending: Promise<T[]> | null
+  pending: Promise<T[] | null> | null
+  error: boolean
+  listeners: Set<() => void>
   value: T[] | null
 }
 
 // The route gate needs the server's selection. Diagnostics also inspect installed packages and executables.
-const navigation: Inventory<NavigationModule> = { url: '/api/modules?view=navigation', pending: null, value: null }
-const diagnostics: Inventory<ModuleStatus> = { url: '/api/modules', pending: null, value: null }
+const navigation: Inventory<NavigationModule> = { url: '/api/modules?view=navigation', pending: null, value: null, error: false, listeners: new Set() }
+const diagnostics: Inventory<ModuleStatus> = { url: '/api/modules', pending: null, value: null, error: false, listeners: new Set() }
 
-function readModules<T>(inventory: Inventory<T>) {
-  if (!inventory.pending) {
-    inventory.pending = apiFetch(apiUrl(inventory.url))
-      .then(async response => {
-        if (!response.ok) throw new Error('Module inventory unavailable')
-        const result = await response.json() as { modules?: T[] }
-        const list = Array.isArray(result?.modules) ? result.modules : []
-        inventory.value = list
-        markFocusRevalidated(`modules:${inventory.url}`)
-        return list
-      })
+// The desktop webview and local server start together. Share a single
+// recovery attempt, including its backoff, across every mounted consumer.
+async function fetchInventory<T extends NavigationModule>(url: string): Promise<T[]> {
+  for (let attempt = 0; ; attempt++) {
+    let status = 0
+    try {
+      const response = await apiFetch(apiUrl(url), { timeoutMs: 12_000 })
+      status = response.status
+      if (!response.ok) throw new Error('Module inventory unavailable')
+      const result = await response.json() as { modules?: T[] }
+      if (!Array.isArray(result?.modules) || result.modules.some(module =>
+        !module || typeof module.id !== 'string' ||
+        typeof module.installed !== 'boolean' || typeof module.enabled !== 'boolean' ||
+        !Array.isArray(module.navigation) || !module.navigation.every(path => typeof path === 'string')
+      )) throw new Error('Invalid module inventory')
+      return result.modules
+    } catch (error) {
+      const temporary = [408, 500, 502, 503, 504].includes(status) ||
+        (!status && (error instanceof TypeError ||
+          (error instanceof Error && error.name === 'TimeoutError'))) ||
+        (status === 200 && error instanceof SyntaxError)
+      if (!temporary || attempt > 0) throw error
+      await new Promise(resolve => setTimeout(resolve, 350))
+    }
   }
-  return inventory.pending
 }
 
-function clearPending<T>(inventory: Inventory<T>) {
-  inventory.pending = null
+function readModules<T extends NavigationModule>(inventory: Inventory<T>, refresh = false) {
+  if (inventory.pending) return inventory.pending
+  if (!refresh && inventory.value && !inventory.error) return Promise.resolve(inventory.value)
+  const request = fetchInventory<T>(inventory.url)
+    .then(list => {
+      inventory.value = list
+      inventory.error = false
+      markFocusRevalidated(`modules:${inventory.url}`)
+      return list
+    })
+    .catch(() => {
+      // A rejected promise must not pin the next navigation to the error state.
+      inventory.value = null
+      inventory.error = true
+      return null
+    })
+    .finally(() => {
+      inventory.pending = null
+      inventory.listeners.forEach(notify => notify())
+    })
+  inventory.pending = request
+  if (inventory.error) {
+    inventory.error = false
+    inventory.listeners.forEach(notify => notify())
+  }
+  return request
 }
 
 function useInventory<T extends NavigationModule>(inventory: Inventory<T>) {
-  const [modules, setModules] = useState<T[] | null>(() => inventory.value)
-  const [error, setError] = useState(false)
-  const [revision, setRevision] = useState(0)
-  const reload = useCallback(() => {
-    clearPending(inventory)
-    setError(false)
-    setRevision(value => value + 1)
+  const subscribe = useCallback((notify: () => void) => {
+    inventory.listeners.add(notify)
+    // A failed navigation can mount a fallback tree that reads this store.
+    // Joining the same view must not restart the request and hide that tree.
+    if (inventory.listeners.size === 1) void readModules(inventory)
+    return () => { inventory.listeners.delete(notify) }
   }, [inventory])
+  const state = useSyncExternalStore<T[] | false | null>(
+    subscribe,
+    () => inventory.error ? false : inventory.value,
+    () => null,
+  )
+  const reload = useCallback(() => { void readModules(inventory, true) }, [inventory])
   useEffect(() => {
-    let active = true
-    void readModules(inventory)
-      .then(result => { if (active) setModules(result) })
-      .catch(() => { if (active) setError(true) })
     const unsubscribe = subscribeFocusRevalidate(
       `modules:${inventory.url}`,
       reload,
       { cooldownMs: 60_000 },
     )
-    return () => { active = false; unsubscribe() }
-  }, [inventory, revision, reload])
-  return { modules, error, reload, available: (path: string) => modules !== null && moduleRouteAvailable(path, modules) }
+    return unsubscribe
+  }, [inventory, reload])
+  const modules = state || null
+  return { modules, error: state === false, reload, available: (path: string) => modules !== null && moduleRouteAvailable(path, modules) }
 }
 
 export function useModules() {

@@ -1,4 +1,5 @@
-import type { FastAskTurn } from "@/lib/reading-fast-ask";
+import i18n from "i18next";
+import type { FastAskAnchorRef, FastAskTurn } from "@/lib/reading-fast-ask";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 import { safeMathSlice } from "@/shared/ui/InlineMathText";
 import type {
@@ -56,6 +57,33 @@ export function countDescendants(
     total += countDescendants(childrenMap, child.node_id, visited);
   }
   return total;
+}
+
+/** Offer jumps only for pages read by the backend. Quoted page numbers
+ * in the learner's prompt or the answer cannot create new destinations. */
+export function readingJumpTargets(node: DrillTreeNode): FastAskAnchorRef[] {
+  const turn = node.backing_turn;
+  const refs = turn?.referenceLocators;
+  const materialId = node.material_id || node.anchor?.materialId;
+  if (refs == null) {
+    if (node.anchor) return [node.anchor];
+    return node.page_number && materialId
+      ? [{ anchorId: "", materialId, locator: node.page_number, rects: [], quote: "" }]
+      : [];
+  }
+  if (!materialId) return [];
+  const labels = new Set(
+    Array.from(node.answer_markdown.matchAll(/\[p\.\s*(\d+)\]/gi), (m) => Number(m[1])),
+  );
+  const sourcePages = Array.from(new Set(refs)).filter(
+    (page) => labels.has(page) || page === node.anchor?.locator,
+  );
+  if (!sourcePages.length && refs.length === 1 && !labels.size) sourcePages.push(refs[0]);
+  return sourcePages.map((locator) =>
+    node.anchor?.locator === locator && node.anchor.materialId === materialId
+      ? node.anchor
+      : { anchorId: "", materialId, locator, rects: [], quote: "" },
+  );
 }
 
 export function fastTurnToRootNode(
@@ -209,14 +237,10 @@ export function parseFormulaStepEvent(
     if (!refText) return null;
     if (stepIndex && !stepLabel) {
       question =
-        language === "zh"
-          ? `请拆解第 ${stepIndex} 步的推导直觉与依据：${refText}`
-          : `Break down the derivation rationale and intuition for step ${stepIndex}: ${refText}`;
+        i18n.t("v130DrillTree.stepQuestion", { lng: language, stepIndex, refText });
     } else {
       question =
-        language === "zh"
-          ? `请拆解这一推导步骤的直觉与依据：${refText}`
-          : `Break down the derivation rationale and intuition for this step: ${refText}`;
+        i18n.t("v130DrillTree.derivationQuestion", { lng: language, refText });
     }
   }
 
@@ -399,13 +423,9 @@ export function buildClientFallbackMarkdown(opts: {
   const safePrimaryTitle = primary
     ? sanitizeStreamingMathDisplay(safeMathSlice(primary.question, 48), false).displayText
     : "";
+  const noteLabel = i18n.t("v130DrillTree.noteTitle", { lng: opts.language });
   const resolvedTitle = sanitizeNoAbsolutePaths(
-    opts.title?.trim() ||
-      (safePrimaryTitle
-        ? `${safePrimaryTitle} — ${opts.language === "zh" ? "钻取追问笔记" : "Drill-Down Notes"}`
-        : opts.language === "zh"
-          ? "钻取追问笔记"
-          : "Drill-Down Notes"),
+    opts.title?.trim() || (safePrimaryTitle ? safePrimaryTitle + " — " + noteLabel : noteLabel),
   );
 
   const lines: string[] = [
@@ -429,7 +449,7 @@ export function buildClientFallbackMarkdown(opts: {
   }
   lines.push("---", "", `# ${resolvedTitle}`, "");
   if (concepts.length) {
-    const lbl = opts.language === "zh" ? "关联概念" : "Linked Concepts";
+    const lbl = i18n.t("v130DrillTree.linkedConcepts", { lng: opts.language });
     lines.push(`**${lbl}**: ${concepts.slice(0, 16).map((c) => `[[${c}]]`).join(" · ")}`, "");
   }
 
@@ -492,7 +512,7 @@ export function buildClientFallbackMarkdown(opts: {
       .filter(Boolean)
       .map((w) => `[[${w}]]`);
     if (links.length) {
-      const lbl = opts.language === "zh" ? "双链概念" : "Links";
+      const lbl = i18n.t("v130DrillTree.links", { lng: opts.language });
       lines.push(`${childIndent}- ${lbl}: ${links.join(" · ")}`);
     }
     if (relDepth === 0) lines.push("");

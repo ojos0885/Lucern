@@ -41,6 +41,7 @@ from deeptutor.learning.atlas.quality_gate import run_quality_gate
 from deeptutor.learning.models import StepScaffoldProblemSpec
 from deeptutor.learning.whiteboard_compiler import compile_whiteboard_deck
 from scripts.audit_mastery_all10 import _enumerate_full_variant_envs
+from tests.learning.matrix_steps import check_matrix, conclusion
 
 _ATLAS = Path(__file__).resolve().parents[2] / "deeptutor" / "learning" / "atlas"
 _H, _J = _SUBJECTS = ("h_math", "j_math")
@@ -920,7 +921,9 @@ def _raw_inputs(spec, env):
 
 def _check_step_choices(subject, identity, step):
     correct = step.expected_answer
-    if step.options:
+    if step.step_id == "s_matrix_blank":
+        check_matrix(step)
+    elif step.options:
         index = tuple(step.options).index(correct)
         options = (
             tuple(step.options.values()) if isinstance(step.options, dict) else tuple(step.options)
@@ -945,7 +948,7 @@ def _check_rendered(spec, rendered, env, *, proof):
     identity, subject = problem.problem_id, problem.subject_id
     errors = check_inv5_spec(problem)
     assert not errors, (identity, errors[:2])
-    last = problem.steps[-1]
+    last = conclusion(problem.steps)
     answer = problem.final_answer
     assert answer.strip() and not re.fullmatch(r"\s*[A-Da-d]\s*", answer)
     assert last.hints[-1].kind == "worked_step" and answer in last.hints[-1].prompt_zh
@@ -1237,7 +1240,7 @@ def _assert_student_choices(engine, problem, key_maps):
 
     kc = engine.registry.get_kc_or_none(problem.atlas_kc_id)
     binding = kc.verifier_binding or {}
-    last = problem.steps[-1]
+    last = conclusion(problem.steps)
     if problem.final_options:
         original = {item["key"]: item["text"] for item in problem.final_options}
         assert {k: original[v] for k, v in key_maps[last.step_id].items()} == last.options
@@ -1261,7 +1264,10 @@ def _assert_student_choices(engine, problem, key_maps):
             language="zh",
         )
         assert grade(user_answer=step.expected_answer).is_correct, problem.problem_id
-        if isinstance(step.options, dict) and step.options:
+        if step.step_id == "s_matrix_blank":
+            for wrong in check_matrix(step):
+                assert not grade(user_answer=wrong).is_correct
+        elif isinstance(step.options, dict) and step.options:
             assert len(set(step.options.values())) == len(step.options)
             for key, text in step.options.items():
                 correct = key == step.expected_answer
@@ -1499,6 +1505,11 @@ def test_scene_singularities_and_ssa_solution_count():
         assert all(result.nodes[node].state == "undefined" for node in invalid), key
         value = next(r for r in result.readouts if r["id"] == readout)
         assert value["state"] == "undefined" and re.search("[一-龥]", value["text"]), (key, value)
+    # The default view must show a real crossing before the student
+    # tries the m=2 branch, whose undefined point is checked above.
+    root = solve_scene(scenes["j_math.u07.t11.extraneous_root"])
+    assert root.nodes["P"].state == "ok"
+    assert next(r for r in root.readouts if r["id"] == "solution")["state"] == "ok"
     circle = scenes["h_math.u10.t05.circle_general_cond"]
     for f, valid in [(1, True), (2, False), (3, False)]:
         assert (solve_scene(circle, {"F": f}).nodes["C0"].state == "ok") == valid

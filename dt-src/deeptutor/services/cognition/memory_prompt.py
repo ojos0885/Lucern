@@ -34,39 +34,18 @@ logger = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
 def _encoding():
-    # A cold offline installation must never fetch a tokenizer to format memory.
-    # The cached table id follows tiktoken's public cl100k_base asset URL.
-    import hashlib
-    import os
-    from pathlib import Path
-    import tempfile
-
+    # Never call a network-capable tokenizer loader on first use.
     try:
         import tiktoken
         from tiktoken.registry import ENCODINGS
 
+        from .local_tokenizer import ordinary_encoding
+
         if "cl100k_base" in ENCODINGS:
             return ENCODINGS["cl100k_base"]
-        cachedir = os.environ.get(
-            "TIKTOKEN_CACHE_DIR",
-            os.environ.get(
-                "DATA_GYM_CACHE_DIR", str(Path(tempfile.gettempdir()) / "data-gym-cache")
-            ),
-        )
-        digest = hashlib.sha1(
-            b"https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken",
-            usedforsecurity=False,
-        ).hexdigest()
-        if (
-            cachedir
-            and (cache := Path(cachedir) / digest).is_file()
-            and hashlib.sha256(cache.read_bytes()).hexdigest()
-            == "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
-        ):
-            return tiktoken.get_encoding("cl100k_base")
+        return ordinary_encoding(tiktoken)
     except (ImportError, OSError, ValueError):
-        pass
-    return None
+        return None
 
 
 def tokens(text):

@@ -194,3 +194,21 @@ test('prepareManualStoreSubmission verifies SHA-256 against SHA256SUMS.txt and w
     await rm(tmpOut, { recursive: true, force: true });
   }
 });
+
+test('a Windows downloads-only release cannot auto-submit to Store or expand the build matrix', async () => {
+  const workflow = await readFile(path.join(repoRoot, '.github/workflows/desktop-release.yml'), 'utf8');
+  const [plan, store] = workflow.split('  publish-microsoft-store:');
+  const flag = "contains(github.event.release.body, '<!-- lucern:windows-downloads-only -->')";
+  assert.ok(plan.includes("github.event_name == 'release' && " + flag));
+  assert.match(plan, /if \[ "\$WINDOWS_DOWNLOADS_ONLY" = "true" \]; then\s+MATRIX="\[\$WIN\]"\s+TARGETS="windows-x64"/);
+  assert.ok(store.includes("&& !" + flag));
+  assert.ok(store.includes("inputs.publish && inputs.publish_store"));
+});
+
+test('Windows downloads are attached only after checking the companion course archives', async () => {
+  const workflow = await readFile(path.join(repoRoot, '.github/workflows/desktop-release.yml'), 'utf8');
+  const download = workflow.indexOf('gh release download "atlas-packs-v$pack_version"');
+  const verify = workflow.indexOf('release["verified_curriculum_assets"]');
+  const publish = workflow.indexOf('gh release upload "$RELEASE_TAG"');
+  assert.ok(download > 0 && download < verify && verify < publish);
+});

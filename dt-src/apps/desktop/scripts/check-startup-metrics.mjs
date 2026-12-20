@@ -16,6 +16,7 @@ export function measureStartup(rows, minimum = 20) {
     if (shortcutObserved) fields.push('shell_dispatch_ms', 'shell_dispatch_to_usable_ms');
     const valid = processObserved ? samples.filter((row) =>
       row.observed === true && row.graceful_exit === true && row.action?.focused === true &&
+      (host !== 'bundled' || row.backend_clean_exit === true) &&
       row.action?.hydrated === true && row.private_desktop_verified === true && row.owned_processes_after_quit === 0
     ) : samples;
     const p95 = {};

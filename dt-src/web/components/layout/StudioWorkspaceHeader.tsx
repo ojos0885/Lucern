@@ -31,6 +31,7 @@ import { useWorkspaceChoices } from "@/components/workspaces/useWorkspaceChoices
 import { WorkspaceGlyph } from "@/components/sidebar/WorkspaceMenu";
 import { useMenuPopover } from "@/shared/ui/useMenuPopover";
 import Tooltip from "@/shared/ui/Tooltip";
+import { displaySessionTitle } from "@/lib/session-title";
 import { STUDIO_DOMAINS, studioDomainForPath } from "@/lib/studio-domains";
 import { useLabsExtensionsEnabled, useStudyStyleMode } from "@/lib/study-style";
 import { isDesktopSingleUserMode } from "@/lib/runtime-surface-policy";
@@ -538,7 +539,10 @@ export function StudioWorkspaceHeader() {
           >
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />
             <span className="max-w-[96px] truncate tabular-nums">
-              {taskStatus.primaryLabel || t("studio.tasksRunning", { count: taskStatus.activeCount })}
+              {displaySessionTitle(
+                taskStatus.primaryLabel,
+                t("studio.tasksRunning", { count: taskStatus.activeCount }),
+              )}
             </span>
           </Link>
         )}

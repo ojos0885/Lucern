@@ -602,4 +602,45 @@ def test_whiteboard_causal_tree_normalizer_handles_node_and_condition_product_ke
     assert [e.edge_label_zh for e in chem_spec.edges] == ["水溶液", "醇溶液"]
 
 
+@pytest.mark.asyncio
+async def test_reasoning_reader_finishes_late_first_delta_without_restarting(monkeypatch):
+    from types import SimpleNamespace
 
+    clock = [100.0]
+    calls = []
+    cfg = SimpleNamespace(model="deepseek-ai/DeepSeek-V4.1-Flash", reasoning_effort="high")
+
+    async def late_stream(**kwargs):
+        calls.append(kwargs)
+        clock[0] += 89
+        yield "只有两个时刻的读数，不能据此确定中间任意时刻的水位。" * 3
+        clock[0] += 3
+        yield "还需同一基准下的中间观测。"
+
+    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: cfg)
+    monkeypatch.setattr(btw_service, "time", SimpleNamespace(perf_counter=lambda: clock[0]))
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+    monkeypatch.setattr(btw_service, "stream", late_stream)
+    events = [
+        e async for e in btw_service.stream_btw_question(question="中间时刻呢？", language="zh")
+    ]
+    assert events[-1]["event"] == "done"
+    assert "中间观测" in events[-1]["data"]["answer"]
+    assert len(calls) == 1 and calls[0].get("reasoning_effort", "high") == "high"
+
+
+@pytest.mark.asyncio
+async def test_reader_timeout_is_explained_without_replaying_request(monkeypatch):
+    calls = []
+
+    async def delayed(**kwargs):
+        calls.append(kwargs)
+        raise TimeoutError()
+        yield ""
+
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+    monkeypatch.setattr(btw_service, "stream", delayed)
+    events = [e async for e in btw_service.stream_btw_question(question="为什么？", language="zh")]
+    assert len(calls) == 1
+    assert events[-1]["event"] == "error"
+    assert "超时" in events[-1]["data"]["message"]

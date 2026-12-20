@@ -51,8 +51,16 @@ GUI.PostMessageW.argtypes = [
 ]
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 ACTION_PROOF = """(() => {
- const controls = document.querySelectorAll('[data-testid="wizard-skip-to-app-btn"],textarea,input[type="password"],[contenteditable="true"],[data-app-ready="true"] nav a[href],.dt-app-main main button,.dt-app-main main a[href]');
+ const controls = document.querySelectorAll([
+   '[data-testid="onboarding-try-sample-btn"]',
+   '[data-testid="wizard-tab-apikey"]',
+   '[data-testid="wizard-skip-to-app-btn"]',
+   'textarea', 'input[type="password"]', '[contenteditable="true"]',
+   '[data-app-ready="true"] nav a[href]', '.dt-app-main main button', '.dt-app-main main a[href]'
+ ].join(','));
  const c = [...controls].find(e => {
+   const style = getComputedStyle(e);
+   if (style.visibility !== 'visible' || style.opacity === '0') return false;
    const r = e.getBoundingClientRect();
    const x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2;
    const y = (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2;
@@ -460,6 +468,12 @@ def run_once(
             row["shell_dispatch_to_usable_ms"] = round((used - dispatch["dispatched"]) * 1000)
         electron = browser_process(job, browser)
         row["electron_process_to_usable_ms"] = round((used - electron.create_time()) * 1000)
+        # A zero Electron exit can still hide forced termination of the core.
+        # The managed launcher uses its own stop protocol, without this marker.
+        owned_before_exit = set(job_members(job))
+        if host == "bundled":
+            row["backend_clean_exit"] = False
+        closing = time.monotonic()
         verify_and_quit(electron, debugger, row, desktop_handle)
         limit = time.monotonic() + 8
         retained = len(resident.baseline) if resident else 0
@@ -469,6 +483,15 @@ def run_once(
         row["owned_processes_after_quit"] = (
             len(members - resident.baseline) if resident else len(members)
         )
+        row["close_ms"] = round(1000 * (time.monotonic() - closing))
+        if host == "bundled":
+            marker = data / "user/.runtime/clean-shutdown.json"
+            closing_record = json.loads(marker.read_text(encoding="utf8"))
+            row["backend_clean_exit"] = bool(
+                closing_record.get("clean") is True
+                and closing_record.get("pid") in owned_before_exit
+                and marker.stat().st_mtime >= created
+            )
         if resident and not resident.baseline <= members:
             raise RuntimeError("Resident shell session exited during the app run")
     except Exception as exc:
@@ -585,6 +608,7 @@ def main():
                     success &= bool(
                         row["observed"]
                         and row["graceful_exit"]
+                        and (host != "bundled" or row.get("backend_clean_exit") is True)
                         and action.get("focused")
                         and action.get("hydrated")
                         and row.get("owned_processes_after_quit") == 0

@@ -41,6 +41,16 @@ _FORCED_THINKING_EFFORT_MAP = {
 }
 
 
+def supports_siliconflow_effort(provider: str, model: str) -> bool:
+    """These routes accept an effort level as well as the thinking switch."""
+    name = model.strip().lower().rsplit("/", 1)[-1]
+    return provider == "siliconflow" and (
+        name == "deepseek-v4"
+        or name.startswith(("deepseek-v4-", "deepseek-v4."))
+        or name == "glm-5.2"
+    )
+
+
 def is_forced_thinking_model(model_name: str) -> bool:
     """Whether *model_name* is a documented forced-thinking model (low/high/max only)."""
     model_id = (model_name or "").strip().lower().rsplit("/", 1)[-1]
@@ -296,6 +306,10 @@ def build_openai_compatible_reasoning_kwargs(
                 model=model_name,
                 metadata=query_metadata,
             )
+        elif _matches(model_name, ("deepseek-v4-flash", "deepseek-v4.1-flash")):
+            # No routed query and no override: leave Flash's default intact
+            # even when a custom/OpenAI binding inferred the family.
+            resolved_effort = None
         elif patterns and _matches(model_name, patterns):
             resolved_effort = "minimal"
         else:
@@ -332,6 +346,19 @@ def build_openai_compatible_reasoning_kwargs(
             semantic_effort = "minimal"
 
     kwargs: dict[str, Any] = {}
+    if supports_siliconflow_effort(provider_name, model_name) and semantic_effort in {
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+    }:
+        # SiliconFlow normalizes low/medium to high and xhigh to max.
+        # Explicit off and minimal still use only the native switch.
+        return {
+            "extra_body": {"enable_thinking": True},
+            "reasoning_effort": "max" if semantic_effort in {"xhigh", "max"} else "high",
+        }
     # OpenRouter exposes a provider-neutral reasoning object.  Keep the
     # explicit off request and exclude any reasoning trace from the response;
     # this is important for models whose gateway response otherwise uses the
@@ -372,5 +399,6 @@ __all__ = [
     "build_openai_compatible_reasoning_kwargs",
     "default_reasoning_effort_for",
     "is_forced_thinking_model",
+    "supports_siliconflow_effort",
     "thinking_off_effort_for",
 ]

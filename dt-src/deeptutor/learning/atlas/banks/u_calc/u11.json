@@ -808,17 +808,17 @@
               "prompt_zh": "为什么圆周方程 $x^2+y^2={R2}$ 可以直接代入第一型曲线积分被积函数，却绝不能直接代入圆盘二重积分 $\\iint_{x^2+y^2\\le {R2}} (x^2+y^2)\\,d\\sigma$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点（内部 $x^2+y^2 < {R2}$）",
+                "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点",
                 "两者都可以直接代入"
               ],
-              "sub_expected": "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点（内部 $x^2+y^2 < {R2}$）",
+              "sub_expected": "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "剩余常数为 $\\textstyle {R2} + {c}$。",
-              "prompt_zh": "剩余常数为 $\\textstyle {R2} + {c}$。"
+              "text_zh": "剩余常数为 $\\textstyle {R2} + {c}$。\n\n内部 $x^2+y^2 < {R2}$。",
+              "prompt_zh": "剩余常数为 $\\textstyle {R2} + {c}$。\n\n内部 $x^2+y^2 < {R2}$。"
             }
           ]
         },
@@ -935,17 +935,17 @@
                 "prompt_zh": "圆周 $x^2 + y^2 = 9$ 的周长是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$6\\pi$（半径 $R=3$）",
+                  "$6\\pi$",
                   "$18\\pi$"
                 ],
-                "sub_expected": "$6\\pi$（半径 $R=3$）",
+                "sub_expected": "$6\\pi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "系数 $k = 1/2$。",
-                "prompt_zh": "系数 $k = 1/2$。"
+                "text_zh": "系数 $k = 1/2$。\n\n追问中应选“$6\\pi$”，半径 $R=3$。",
+                "prompt_zh": "系数 $k = 1/2$。\n\n追问中应选“$6\\pi$”，半径 $R=3$。"
               }
             ]
           },
@@ -1633,17 +1633,17 @@
                 "prompt_zh": "起点是 $A(2,4)$、终点是 $B(0,0)$，定积分下限和上限分别是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "下限 $2$、上限 $0$（绝不能擅自改写成从 $0$ 到 $2$！）",
+                  "下限 $2$、上限 $0$",
                   "下限 $0$、上限 $2$"
                 ],
-                "sub_expected": "下限 $2$、上限 $0$（绝不能擅自改写成从 $0$ 到 $2$！）",
+                "sub_expected": "下限 $2$、上限 $0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "系数 $c = 3$。",
-                "prompt_zh": "系数 $c = 3$。"
+                "text_zh": "系数 $c = 3$。\n\n不能擅自改写成从 $0$ 到 $2$。",
+                "prompt_zh": "系数 $c = 3$。\n\n不能擅自改写成从 $0$ 到 $2$。"
               }
             ]
           },
@@ -3380,17 +3380,17 @@
               "prompt_zh": "补线 $L_1$（$y=0, dy=0$，$x$ 从 $-{R}$ 到 $\\textstyle {R}$）上的积分 $\\int_{L_1} x^3\\,dx$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（奇函数在对称区间 $[-{R}, {R}]$ 上积分为零）",
+                "$0$",
                 "$2\\cdot {R}^4$"
               ],
-              "sub_expected": "$0$（奇函数在对称区间 $[-{R}, {R}]$ 上积分为零）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$Q_x - P_y = {a}$。",
-              "prompt_zh": "$Q_x - P_y = {a}$。"
+              "text_zh": "$Q_x - P_y = {a}$。\n\n奇函数在对称区间 $[-{R}, {R}]$ 上积分为零。",
+              "prompt_zh": "$Q_x - P_y = {a}$。\n\n奇函数在对称区间 $[-{R}, {R}]$ 上积分为零。"
             }
           ]
         },
@@ -4103,17 +4103,17 @@
                 "prompt_zh": "题干给定的 $L$ 是顺时针（负向）还是逆时针（正向）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "顺时针（负向），故最终应取相反数",
-                  "逆时针（正向）"
+                  "顺时针，故最终应取相反数",
+                  "逆时针"
                 ],
-                "sub_expected": "顺时针（负向），故最终应取相反数",
+                "sub_expected": "顺时针，故最终应取相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "逆时针环流为 $6\\pi$。",
-                "prompt_zh": "逆时针环流为 $6\\pi$。"
+                "text_zh": "逆时针环流为 $6\\pi$。\n\n追问中应选“顺时针，故最终应取相反数”，负向。",
+                "prompt_zh": "逆时针环流为 $6\\pi$。\n\n追问中应选“顺时针，故最终应取相反数”，负向。"
               }
             ]
           },
@@ -4683,17 +4683,17 @@
               "prompt_zh": "若小圆 $L'$ 仅包围 $P_1(1,0)$ 而不包围 $P_2(-1,0)$，则第二项在 $L'$ 上的积分等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$）",
+                "$0$",
                 "$2\\pi {b}$"
               ],
-              "sub_expected": "$0$（$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一项贡献 $(2\\cdot {a})\\pi$。",
-              "prompt_zh": "第一项贡献 $(2\\cdot {a})\\pi$。"
+              "text_zh": "第一项贡献 $(2\\cdot {a})\\pi$。\n\n$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$。",
+              "prompt_zh": "第一项贡献 $(2\\cdot {a})\\pi$。\n\n$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$。"
             }
           ]
         },
@@ -5908,17 +5908,17 @@
                 "prompt_zh": "在起点 $(1, 0)$ 处 $u(1, 0)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$（切勿漏减！）",
+                  "$1$",
                   "$0$"
                 ],
-                "sub_expected": "$1$（切勿漏减！）",
+                "sub_expected": "$1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$u(x,y) = x^3 + x^2 y + y^2$。",
-                "prompt_zh": "$u(x,y) = x^3 + x^2 y + y^2$。"
+                "text_zh": "$u(x,y) = x^3 + x^2 y + y^2$。\n\n追问中应选“$1$”，切勿漏减。",
+                "prompt_zh": "$u(x,y) = x^3 + x^2 y + y^2$。\n\n追问中应选“$1$”，切勿漏减。"
               }
             ]
           },
@@ -6602,17 +6602,17 @@
                 "prompt_zh": "投影到 $xOy$ 面转为极坐标后，被积式 $z\\,dS$ 变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$（$z=r$ 再乘极坐标雅可比 $r$！）",
+                  "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$",
                   "$\\sqrt{2}\\,r\\,dr\\,d\\theta$"
                 ],
-                "sub_expected": "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$（$z=r$ 再乘极坐标雅可比 $r$！）",
+                "sub_expected": "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "伸缩因子为 $\\sqrt{2}$。",
-                "prompt_zh": "伸缩因子为 $\\sqrt{2}$。"
+                "text_zh": "伸缩因子为 $\\sqrt{2}$。\n\n$z=r$ 再乘极坐标雅可比 $r$。",
+                "prompt_zh": "伸缩因子为 $\\sqrt{2}$。\n\n$z=r$ 再乘极坐标雅可比 $r$。"
               }
             ]
           },
@@ -7997,17 +7997,17 @@
               "prompt_zh": "若曲面 $\\Sigma$ 是平行于 $z$ 轴的竖直圆柱面，则 $\\iint_\\Sigma R\\,dx\\,dy$ 恒等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（在 $xOy$ 面上投影退化为一维曲线，面积为零）",
+                "$0$",
                 "等于圆柱侧面积"
               ],
-              "sub_expected": "$0$（在 $xOy$ 面上投影退化为一维曲线，面积为零）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "积分值为 $\\textstyle {ans}$。",
-              "prompt_zh": "积分值为 $\\textstyle {ans}$。"
+              "text_zh": "积分值为 $\\textstyle {ans}$。\n\n在 $xOy$ 面上投影退化为一维曲线，面积为零。",
+              "prompt_zh": "积分值为 $\\textstyle {ans}$。\n\n在 $xOy$ 面上投影退化为一维曲线，面积为零。"
             }
           ]
         }
@@ -8549,23 +8549,23 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "单位球面 $\\Sigma: x^2 + y^2 + z^2 = 1$ 取**外侧**，用第二型曲面积分对称性判定 $\\oiint_\\Sigma z\\,dx\\,dy$",
-          "ok": "球面关于 $xOy$ 面对称，但上半球外侧法向朝上（$+dx\\,dy$）、下半球外侧法向朝下（$-dx\\,dy$）符号相反；被积函数 $z$ 关于 $z$ 为**奇函数**，两负得正故**翻倍**为 $2\\iint_{D_{xy}} \\sqrt{1-x^2-y^2}\\,dx\\,dy = \\frac{4}{3}\\pi$",
+          "sc": "单位球面 $\\Sigma: x^2 + y^2 + z^2 = 1$ 取外侧，用第二型曲面积分对称性判定 $\\oiint_\\Sigma z\\,dx\\,dy$",
+          "ok": "球面关于 $xOy$ 面对称，但上半球外侧法向朝上（$+dx\\,dy$）、下半球外侧法向朝下（$-dx\\,dy$）符号相反；被积函数 $z$ 关于 $z$ 为奇函数，两负得正故翻倍为 $2\\iint_{D_{xy}} \\sqrt{1-x^2-y^2}\\,dx\\,dy = \\frac{4}{3}\\pi$",
           "w1": "因 $dx\\,dy$ 投影面积恒正，故奇函数积分必为零、偶函数积分必翻倍",
           "w2": "上、下半球外法向相反，故总通量为 $-4\\pi/3$",
           "w3": "因球面关于 $xOy$ 面对称且 $z$ 关于 $z$ 为奇函数，故 $\\oiint_\\Sigma z\\,dx\\,dy = 0$",
           "reason": "在单位球面上外法向第三分量为 $z$，故积分为 $z^2$ 的面积分，由轮换对称为 $4\\pi/3$。"
         },
         {
-          "sc": "单位球面 $\\Sigma: x^2 + y^2 + z^2 = 1$ 取**外侧**，用对称性判定 $\\oiint_\\Sigma z^2\\,dx\\,dy$",
-          "ok": "球面关于 $xOy$ 面对称且上下半球外侧 $dx\\,dy$ 定向相反；被积函数 $z^2$ 关于 $z$ 为**偶函数**，上下半球积分大小相等、符号相反，故呈现「**偶零**」得 $0$。",
+          "sc": "单位球面 $\\Sigma: x^2 + y^2 + z^2 = 1$ 取外侧，用对称性判定 $\\oiint_\\Sigma z^2\\,dx\\,dy$",
+          "ok": "球面关于 $xOy$ 面对称且上下半球外侧 $dx\\,dy$ 定向相反；被积函数 $z^2$ 关于 $z$ 为偶函数，上下半球积分大小相等、符号相反，故呈现「偶零」得 $0$。",
           "w1": "因 $z^2$ 关于 $z$ 为偶函数，故积分翻倍为 $2\\iint_{\\Sigma_{\\text{上}}} z^2\\,dx\\,dy > 0$",
           "w2": "被积函数恒非负 $z^2 \\ge 0$，因此第二型曲面积分结果必严格大于 $0$",
           "w3": "由高斯公式得 $\\iiint_\\Omega 2z\\,dV = \\frac{4}{3}\\pi$",
           "reason": "面积积分核是 $z^3$，关于水平面对称相消。散度定理也给出球内 $2z$ 的体积分为零。"
         },
         {
-          "sc": "旋转抛物面 $\\Sigma: z = x^2 + y^2$（$0 \\le z \\le 1$）取**下侧**，考察 $\\iint_\\Sigma x\\,dx\\,dy$ 的对称性",
+          "sc": "旋转抛物面 $\\Sigma: z = x^2 + y^2$（$0 \\le z \\le 1$）取下侧，考察 $\\iint_\\Sigma x\\,dx\\,dy$ 的对称性",
           "ok": "曲面关于 $yOz$ 面对称且左右两半下侧法向均朝下，而被积函数 $x$ 关于 $x$ 为奇函数，故左右抵消得 $0$",
           "w1": "抛物面关于 $z = 0$ 对称，因此关于 $z$ 的奇函数积分必为零",
           "w2": "第二型曲面积分对所有对称面都一律是「偶零奇倍」，故 $\\iint_\\Sigma x\\,dx\\,dy$ 必翻倍",
@@ -8574,7 +8574,7 @@
         },
         {
           "sc": "封闭曲面和所围区域关于相应坐标面对称，统一取外侧或内侧。对 $\\iint_\\Sigma R\\,dx\\,dy$ 怎样判断对称性",
-          "ok": "先看对称面两侧法向在 $z$ 轴投影是否同号：关于 $xOy$ 面对称且取同一内外侧时上下投影**反号**，故关于 $z$ 呈「**偶零奇倍**」；关于 $yOz$ 或 $zOx$ 面对称时左右投影**同号**，故关于 $x$ 或 $y$ 呈「**奇零偶倍**」",
+          "ok": "先看对称面两侧法向在 $z$ 轴投影是否同号：关于 $xOy$ 面对称且取同一内外侧时上下投影反号，故关于 $z$ 呈「偶零奇倍」；关于 $yOz$ 或 $zOx$ 面对称时左右投影同号，故关于 $x$ 或 $y$ 呈「奇零偶倍」",
           "w1": "第二型曲面积分与第一型曲面积分对称性完全相同，一律「奇零偶倍」",
           "w2": "第二型曲面积分一律与第一型相反，对 $x, y, z$ 三个坐标全都是「偶零奇倍」",
           "w3": "因 $dx\\,dy$ 与 $dS$ 仅差常数因子，对称性判断无需考虑曲面指定侧方向",
@@ -10796,17 +10796,17 @@
               "prompt_zh": "本例中底面 $z = 0$（已含在 $\\Sigma$ 内）的通量 $\\iint z\\,dx\\,dy$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（底面上 $z = 0$）",
+                "$0$",
                 "$({cap_c})\\pi$"
               ],
-              "sub_expected": "$0$（底面上 $z = 0$）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "开曲面通量为 $({ans_c})\\pi$。",
-              "prompt_zh": "开曲面通量为 $({ans_c})\\pi$。"
+              "text_zh": "开曲面通量为 $({ans_c})\\pi$。\n\n底面上 $z = 0$。",
+              "prompt_zh": "开曲面通量为 $({ans_c})\\pi$。\n\n底面上 $z = 0$。"
             }
           ]
         }
@@ -10980,7 +10980,7 @@
         },
         {
           "sc": "改用在整个闭区域附近连续可微的场，求抛物面 $z=x^2+y^2\\le1$ 下侧通量，应如何补面",
-          "ok": "补平面盖面 $\\Sigma_1: z = 1$（$x^2 + y^2 \\le 1$）取**上侧**使 $\\Sigma + \\Sigma_1$ 构成封闭外侧，用高斯公式算闭体散度积分后，再**减去**所补盖面 $\\Sigma_1$ 的通量",
+          "ok": "补平面盖面 $\\Sigma_1: z = 1$（$x^2 + y^2 \\le 1$）取上侧使 $\\Sigma + \\Sigma_1$ 构成封闭外侧，用高斯公式算闭体散度积分后，再减去所补盖面 $\\Sigma_1$ 的通量",
           "w1": "对开口抛物面直接套用高斯公式算体积分即可，不必补加顶面封口",
           "w2": "补盖面后直接等于闭体散度体积分，不需要减去盖面通量",
           "w3": "所补盖面 $\\Sigma_1$ 必须与原曲面同取下侧才能围成外侧封闭曲面",
@@ -11357,7 +11357,7 @@
         },
         {
           "sc": "水平圆盘取上侧，按右手螺旋定则，从正 $z$ 轴看其外边界应取何方向",
-          "ok": "右手四指绕边界 $L$ 弯曲、大拇指指向法向 $+z$，故从 $+z$ 轴正向看去 $L$ 为**逆时针**方向",
+          "ok": "右手四指绕边界 $L$ 弯曲、大拇指指向法向 $+z$，故从 $+z$ 轴正向看去 $L$ 为逆时针方向",
           "w1": "从 $+z$ 轴正向看去 $L$ 应取顺时针方向",
           "w2": "曲面法向与边界曲线方向相互独立，互不影响符号",
           "w3": "仅当 $\\Sigma$ 为平面圆盘时才遵循右手定则，弯曲曲面不适用",
@@ -11840,17 +11840,17 @@
               "prompt_zh": "因为从 $z$ 轴正向看 $\\Gamma$ 为逆时针，由右手法则平面片 $\\Sigma: z = x+y+1$ 应取哪一侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "上侧（法向量 $(-1, -1, +1)$，第三分量为正）",
+                "上侧",
                 "下侧"
               ],
-              "sub_expected": "上侧（法向量 $(-1, -1, +1)$，第三分量为正）",
+              "sub_expected": "上侧",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "旋度第三分量为 $\\textstyle {k}$。",
-              "prompt_zh": "旋度第三分量为 $\\textstyle {k}$。"
+              "text_zh": "旋度第三分量为 $\\textstyle {k}$。\n\n法向量 $(-1, -1, +1)$，第三分量为正。",
+              "prompt_zh": "旋度第三分量为 $\\textstyle {k}$。\n\n法向量 $(-1, -1, +1)$，第三分量为正。"
             }
           ]
         },
@@ -13149,7 +13149,7 @@
         },
         {
           "sc": "准确匹配斯托克斯公式（Stokes）所联结的积分维度与边界定向关系",
-          "ok": "联结空间有向**非封闭**曲面 $\\Sigma$ 上向量场旋度的第二型曲面积分 $\\iint_\\Sigma (\\nabla\\times\\vec{F})\\cdot d\\vec{S}$ 与其边界闭曲线 $\\Gamma = \\partial\\Sigma$ 上的环流线积分 $\\oint_\\Gamma \\vec{F}\\cdot d\\vec{r}$",
+          "ok": "联结空间有向非封闭曲面 $\\Sigma$ 上向量场旋度的第二型曲面积分 $\\iint_\\Sigma (\\nabla\\times\\vec{F})\\cdot d\\vec{S}$ 与其边界闭曲线 $\\Gamma = \\partial\\Sigma$ 上的环流线积分 $\\oint_\\Gamma \\vec{F}\\cdot d\\vec{r}$",
           "w1": "联结封闭曲面上的通量面积分与封闭区域内的散度三重积分",
           "w2": "联结闭合曲面上的面积分与闭合路径上的旋度线积分",
           "w3": "联结平面开曲线的积分与平面区域的二重积分",

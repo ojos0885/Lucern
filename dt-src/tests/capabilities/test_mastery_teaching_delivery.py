@@ -215,7 +215,11 @@ async def test_native_dispatch_binds_the_live_public_stream(lesson, monkeypatch)
             },
             context,
         )
-        return await tools.MasteryNoteExplainedTool().execute(**bound)
+        from deeptutor.runtime.agentic.tool_dispatch import DispatchOutcome
+
+        delivered = await tools.MasteryNoteExplainedTool().execute(**bound)
+        assert delivered.success, delivered.content
+        return DispatchOutcome(tool_messages=[{"role": "tool", "content": delivered.content}])
 
     monkeypatch.setattr("deeptutor.agents.loop.pipeline.dispatch_tool_calls", dispatch)
     result = await pipeline._dispatch_tool_calls(
@@ -225,7 +229,7 @@ async def test_native_dispatch_binds_the_live_public_stream(lesson, monkeypatch)
         iteration_index=0,
         stage="responding",
     )
-    assert result.success, result.content
+    assert len(result.tool_messages) == 1
     assert lesson.store.load("p").explained_objectives["kp"]["delivery"]["turn_id"] == "t"
 
 

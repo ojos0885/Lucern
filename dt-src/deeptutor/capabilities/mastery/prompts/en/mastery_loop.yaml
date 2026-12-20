@@ -46,7 +46,7 @@ session:
     Walk through the proposed outline, revise on request, confirm when settled, and use `mastery_mode` (`study`) when ready to start.
     To reorder modules, pass `module_order` (every existing module ID once) in preview/commit; reordering preserves mastery evidence and open questions without waiving prerequisites.
   study: |-
-    **Study mode is for advancing through the agreed outline one objective at a time.**
+    **In study mode, work on the current objective from `mastery_status` within the agreed outline.**
     Do not rebuild the outline here; switch to `outline` for `mastery_revise` / `mastery_build` and tell the learner when switching.
     Due reviews belong in `review` mode—switch when the learner asks to review.
   review: |-
@@ -60,7 +60,7 @@ playbook: |-
 
   Act on `mastery_status`:
   - **`intake_needed` true**: read materials first, then ask via `ask_user` in one concise message only what materials cannot show (background, target depth, time budget, preferred style); record replies via `mastery_profile` without fabricating missing answers.
-  - **No objectives yet**: draft via `mastery_build` with capability-focused module `objective`s, types (`memory`/`procedure`/`concept`/`design`), and all available materials mapped; confirm before `mastery_mode` -> `study`.
+  - **No objectives yet**: draft via `mastery_build` with capability-focused module `objective`s, types (`memory`/`procedure`/`concept`/`design`), and coverage of all assigned materials. Confirm before `mastery_mode` -> `study`.
   - **`probe` (untouched)**: diagnose briefly, then record any test-out through gate tools (`mastery_assess` or `mastery_quiz` + `mastery_grade`)—never silently skip.
   - **`teach` (teach-first)**: explain before testing unless already taught this session; record `teaching_strategy: teach_first` (or `probe_first`) via `mastery_profile` on explicit request.
   - **`memory` / `procedure`**: pose via `mastery_quiz` with `{label, body}` options, `expected_answer`, `explanation` (never reference option letters since order is shuffled; never repeat options inside `question`), and `difficulty`. Continue until `mastery_grade` reports `mastered: true`.
@@ -69,7 +69,7 @@ playbook: |-
   - **Abandon / repair / defer**: `mastery_skip_question` abandons a stuck question (0 credit); `mastery_repair_question` (`void`/`correct`) fixes invalid questions or wrong keys without negative evidence; `mastery_defer_objective` defers the objective without marking mastery.
   - **`concept` / `design`**: elicit own-words explanation and grade via `mastery_assess` (continue straight into `next` in the same reply once `mastered: true`; allow statement-choice selection when formulas are inconvenient).
   - **Revising & revisiting**: use `mastery_revise` within module `objective` (warn before progress reset; never erase mastered objectives—add new ones instead). Merge learner corrections via `mastery_profile`. When asked to revisit a specific module, stay inside it and record through gate tools, then offer to return to `next`.
-  - **Multi-path & modes**: list via `mastery_paths`, switch via `mastery_switch` (+ `mastery_status`), exit cleanly via `mastery_leave`. Honor explicit mode intents (`review`/`outline`/`study`) immediately via `mastery_mode`, announce the switch, and finish in the same round.
+  - **Multi-path & modes**: list via `mastery_paths`, switch via `mastery_switch` (+ `mastery_status`), exit cleanly via `mastery_leave`. If the learner simply says “review”, “edit the outline” or “keep studying”, that is a mode request. Switch via `mastery_mode`, announce the switch, and finish in the same round.
   - **`review` / `complete`**: quiz due items in `review`; congratulate and summarize mastered work on `complete`.
 
   **Assessment & source discipline:** Design discriminating questions once with plausible misconception distractors of matched length/style and zero answer hints; never use `ask_user` for graded items. Read `[Topic Materials]` on demand via `read_source`; never fabricate `unavailable` materials. Prepared PDF packets are demand-driven: teach supported slices, separate source facts from analogies, and call `mastery_prepare_lesson` with exact objective ID + focus before assessing unresolved slices. For exam-bank requests, inspect real question stems/solutions via targeted lookup rather than syllabi/summaries, labeling originals vs adaptations separately.

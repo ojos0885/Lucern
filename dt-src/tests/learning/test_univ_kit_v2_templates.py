@@ -527,7 +527,7 @@ def _assert_all_range_inputs_clamped(tid: str, html: str) -> None:
 
 
 def test_univ_kit_v2_registry_79_and_10_visualizer_plugins_lock() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     assert set(KIT_V2_TEMPLATE_IDS) == set(TEMPLATE_BUILDERS.keys())
     for tid in UNIV_28_REGISTERS:
         assert tid in KIT_V2_TEMPLATE_IDS, f"Missing Univ Kit v2 template: {tid}"
@@ -776,7 +776,9 @@ def test_all_kit_v2_templates_script_js_syntax_and_balance(tmp_path: Path) -> No
                             f"{proc.stderr.strip() or proc.stdout.strip()}"
                         )
 
-    assert render_count == 156
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
+    assert sum(map(len, UNIV_CUSTOM_PARAM_CASES.values())) == 56
+    assert render_count == 106 + 56
     if node_bin is not None:
         vm_runner = (
             "const fs = require('fs'); const vm = require('vm'); "

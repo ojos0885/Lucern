@@ -273,7 +273,11 @@ const SAMPLE_CALC_OVERLAY: ExamOverlayResponse = {
       is_overconfident_cbm: false,
       roi: 0.82,
       quadrant: "Q1_goldmine",
-      official_evidence: [],
+      official_evidence: [{
+        pack_id: "kaoyan_exam_freq_5yr_2021_2025",
+        evidence_id: "ev_01", exam_year: 2025,
+        question_no: "1", question_type: "choice", points: 5,
+      }],
       user_evidence: [],
     },
   },

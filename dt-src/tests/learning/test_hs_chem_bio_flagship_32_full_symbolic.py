@@ -33,44 +33,8 @@ from deeptutor.services.practice.step_scaffold_runtime import (
     _grade_step_answer,
     _normalize_raw_transfer_entry,
 )
-
-# 32 High-School Chem/Bio Flagship exemplars (16 h_chem.u07-u08 + 16 h_bio.u06)
-FLAGSHIP_32_IDS: tuple[str, ...] = (
-    # h_chem.u07-u08 (16)
-    "h_chem.u07.t01.s2",
-    "h_chem.u07.t02.s2",
-    "h_chem.u07.t03.s2",
-    "h_chem.u07.t04.s1",
-    "h_chem.u07.t05.s2",
-    "h_chem.u07.t06.s2",
-    "h_chem.u07.t07.s2",
-    "h_chem.u07.t08.s2",
-    "h_chem.u07.t09.s3",
-    "h_chem.u07.t10.s2",
-    "h_chem.u08.t01.s1",
-    "h_chem.u08.t01.s2",
-    "h_chem.u08.t03.s2",
-    "h_chem.u08.t04.s2",
-    "h_chem.u08.t07.s3",
-    "h_chem.u08.t08.s1",
-    # h_bio.u06 (16)
-    "h_bio.u06.t01.s1",
-    "h_bio.u06.t01.s2",
-    "h_bio.u06.t02.s1",
-    "h_bio.u06.t02.s3",
-    "h_bio.u06.t03.s1",
-    "h_bio.u06.t03.s3",
-    "h_bio.u06.t05.s2",
-    "h_bio.u06.t06.s2",
-    "h_bio.u06.t06.s4",
-    "h_bio.u06.t07.s2",
-    "h_bio.u06.t08.s1",
-    "h_bio.u06.t08.s3",
-    "h_bio.u06.t09.s1",
-    "h_bio.u06.t10.s3",
-    "h_bio.u06.t11.s2",
-    "h_bio.u06.t12.s2",
-)
+from tests.learning.hs_cb_exemplars import FLAGSHIP_32_IDS
+from tests.learning.matrix_steps import check_matrix
 
 _HS_CB_SUBJECTS: tuple[str, ...] = ("h_chem", "h_bio")
 _RAW_PLACEHOLDER_RE = re.compile(r"(?:\$\{[^{}]+\}|\{\{[^{}]*\}\}|\{[^{}]+\})")
@@ -270,7 +234,9 @@ def test_hs_cb_union_91_step_scaffold_runtime_l0_l2_hint2_and_unseen_transfer() 
 
             for mode_lbl, spec_obj in (("L0", l0_spec), ("L2", l2_spec)):
                 for st in spec_obj.steps:
-                    if isinstance(st.options, dict) and st.options:
+                    if st.step_id == "s_matrix_blank":
+                        check_matrix(st)
+                    elif isinstance(st.options, dict) and st.options:
                         opt_vals = [str(v).strip().casefold() for v in st.options.values()]
                         assert len(set(opt_vals)) == len(opt_vals), (kid, mode_lbl, seed, st.step_id, st.options)
                     ok_res = _grade_step_answer(
@@ -768,6 +734,11 @@ def test_hs_cb_all_177_kc_templates_and_all_kept_banks_hygiene_and_numeric_domai
                     candidates.append((f"L2:{s}", l2_obj))
                 for lbl, sp_obj in candidates:
                     for fld, txt in _iter_spec_texts(sp_obj):
+                        if fld == "s_matrix_blank.prompt_zh":
+                            check_matrix(
+                                next(st for st in sp_obj.steps if st.step_id == "s_matrix_blank")
+                            )
+                            txt = re.sub(r"\{\{[\w-]+\}\}", "0", txt)
                         assert "{{" not in txt, f"Double open brace in {kid} ({lbl}).{fld}: {txt!r}"
                         _assert_balanced_katex(txt, context=f"{kid}({lbl}).{fld}")
                         assert not corrupt_vec_re.search(txt), f"Corrupted \\vec value in {kid} ({lbl}).{fld}: {txt!r}"

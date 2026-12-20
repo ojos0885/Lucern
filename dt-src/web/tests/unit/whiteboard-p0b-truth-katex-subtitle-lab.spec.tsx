@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CausalDependencyTree } from "@/features/whiteboard/charts/CausalDependencyTree";
 import {
   buildMirrorCardSvg,
@@ -30,7 +30,10 @@ import type {
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? key,
+    t: (key: string, opts?: { defaultValue?: string; current?: number; total?: number }) =>
+      (opts?.defaultValue ?? key)
+        .replace("{{current}}", String(opts?.current))
+        .replace("{{total}}", String(opts?.total)),
     i18n: { language: "zh" },
   }),
 }));
@@ -569,6 +572,13 @@ describe("P0-B: KitLab subscript rendering & 1440x900 anti-clipping", () => {
       ],
     };
 
+    deck.frames.push({
+      ...deck.frames[0], frame_id: "other", frame_index: 2, keypoint_zh: "另一知识点",
+    });
+    deck.total_frames = 2;
+    deck.pinned_lab!.step_keyframes = [
+      { frame_index: 1 }, { frame_index: 2, collapsed_by_default: true },
+    ];
     vi.spyOn(wbApi, "fetchWhiteboardLessonDeck").mockResolvedValue(deck);
     vi.spyOn(wbApi, "listWhiteboardHighlights").mockResolvedValue([]);
     vi.spyOn(voiceApi, "fetchVoiceCapabilities").mockResolvedValue(null);
@@ -581,5 +591,29 @@ describe("P0-B: KitLab subscript rendering & 1440x900 anti-clipping", () => {
 
     const iframe = screen.getByTestId("wb-kit-lab-iframe") as HTMLIFrameElement;
     expect(iframe.getAttribute("srcdoc")).toContain("<!--wb-p0b-kit-v1-->");
+    const panel = screen.getByTestId("wb-pinned-lab-panel");
+    const toggle = screen.getByTestId("wb-lab-toggle");
+    const position = (n: number) => waitFor(() => {
+      expect(screen.getByTestId("wb-subtitle-frame-counter")).toHaveTextContent(n + " / 2");
+    });
+    await position(1);
+    expect(panel).toBeVisible();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await position(2);
+    expect(panel).not.toBeVisible();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    await position(1);
+    expect(panel).toBeVisible();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await position(2);
+    fireEvent.click(toggle);
+    expect(panel).toBeVisible();
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    await position(1);
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await position(2);
+    expect(panel).toBeVisible();
+    expect(screen.getByTestId("wb-kit-lab-iframe")).toBe(iframe);
   });
 });

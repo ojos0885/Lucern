@@ -2101,7 +2101,9 @@ def _synthesize_deterministic_branch_ops(
     safe_inst_120 = safe_truncate_text(instruction, 120)
     safe_inst_80 = safe_truncate_text(instruction, 80)
     safe_inst_64 = safe_truncate_text(instruction, 64)
-    digest = hashlib.sha1(f"{target_id}|{instruction}|{time.time_ns()}".encode("utf-8")).hexdigest()[:8]
+    digest = hashlib.sha1(
+        f"{target_id}|{instruction}|{time.time_ns()}".encode("utf-8"), usedforsecurity=False
+    ).hexdigest()[:8]
     child_id = f"ks_exp_{digest}"[:64]
     slot_patch: dict[str, Any] = {
         "slots": {

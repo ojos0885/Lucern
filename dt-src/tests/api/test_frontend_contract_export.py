@@ -100,3 +100,18 @@ def test_check_mode_reports_drift_without_writing(tmp_path) -> None:
 
     assert changed == ["turn-protocol.json"]
     assert target.read_text(encoding="utf-8") == "{}\n"
+
+
+def test_public_enum_orders_are_independent_of_first_model_import() -> None:
+    from deeptutor.api.routers.mastery_path import StemPlacementAnswerRequest
+    from deeptutor.api.routers.practice.ecosystem_routes import ReminderTestRequest
+    from deeptutor.api.routers.practice.shared import ReviewRequest
+
+    def choices(model, name):
+        branches = model.model_json_schema()["properties"][name]["anyOf"]
+        return next(branch["enum"] for branch in branches if "enum" in branch)
+
+    assert choices(StemPlacementAnswerRequest, "confidence") == ["certain", "unsure", "guess"]
+    assert choices(ReviewRequest, "confidence") == ["guess", "unsure", "certain"]
+    assert choices(StemPlacementAnswerRequest, "language") == ["zh", "en"]
+    assert choices(ReminderTestRequest, "language") == ["en", "zh"]

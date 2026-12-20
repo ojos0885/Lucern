@@ -568,8 +568,19 @@ def _grade_generative_deterministic_detail(
     is_stem = is_chem or bool(sid in _STEM_SUBJECT_IDS or v_plugin or checker)
 
     if expected:
+        # A bare numeric recall target has no equation to preserve. Allow
+        # "x = 12" as an answer to "12" only for an untyped numeric recall,
+        # never for a domain checker, an equation or an arbitrary expression.
+        scalar = r"[+\-]?(?:\d+(?:\.\d*)?|\.\d+)"
+        labeled_scalar = (
+            not is_stem
+            and not question
+            and re.fullmatch(scalar, expected)
+            and re.fullmatch(r"[a-zA-Z]\s*=\s*" + scalar, actual)
+        )
         entry_dict = {
             "question_type": "fill_in_blank",
+            "answer_type": "numeric" if labeled_scalar else "",
             "options": {},
             "question": question,
             "correct_answer": expected,

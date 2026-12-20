@@ -112,17 +112,17 @@
               "prompt_zh": "将非零向量 $\\vec{v}$ 单位化的正确公式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\vec{e} = \\frac{\\vec{v}}{|\\vec{v}|}$（各分量同除以模长）",
+                "$\\vec{e} = \\frac{\\vec{v}}{|\\vec{v}|}$",
                 "各分量同除以各分量之和"
               ],
-              "sub_expected": "$\\vec{e} = \\frac{\\vec{v}}{|\\vec{v}|}$（各分量同除以模长）",
+              "sub_expected": "$\\vec{e} = \\frac{\\vec{v}}{|\\vec{v}|}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "平方和为 $49\\cdot {k}^2$。",
-              "prompt_zh": "平方和为 $49\\cdot {k}^2$。"
+              "text_zh": "平方和为 $49\\cdot {k}^2$。\n\n追问中应选“$\\vec{e} = \\frac{\\vec{v}}{|\\vec{v}|}$”，各分量同除以模长。",
+              "prompt_zh": "平方和为 $49\\cdot {k}^2$。\n\n追问中应选“$\\vec{e} = \\frac{\\vec{v}}{|\\vec{v}|}$”，各分量同除以模长。"
             }
           ]
         },
@@ -155,17 +155,17 @@
               "prompt_zh": "单位化向量 $\\vec{e}_{AB}$ 的第一个分量（$x$ 分量）等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2/7$（与缩放倍数 $\\textstyle {k}$ 无关）",
+                "$2/7$",
                 "$2\\cdot {k}$"
               ],
-              "sub_expected": "$2/7$（与缩放倍数 $\\textstyle {k}$ 无关）",
+              "sub_expected": "$2/7$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两点距离为 $\\textstyle {dist}$。",
-              "prompt_zh": "两点距离为 $\\textstyle {dist}$。"
+              "text_zh": "两点距离为 $\\textstyle {dist}$。\n\n与缩放倍数 $\\textstyle {k}$ 无关。",
+              "prompt_zh": "两点距离为 $\\textstyle {dist}$。\n\n与缩放倍数 $\\textstyle {k}$ 无关。"
             }
           ]
         }
@@ -1557,17 +1557,17 @@
               "prompt_zh": "若题目要求的是向量投影而非数量投影，还需再乘什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "再乘 $\\vec{b}$ 方向的单位向量 $\\frac{\\vec{b}}{|\\vec{b}|}$（整体出现 $|\\vec{b}|^2$）",
+                "再乘 $\\vec{b}$ 方向的单位向量 $\\frac{\\vec{b}}{|\\vec{b}|}$",
                 "再乘 $|\\vec{a}|$"
               ],
-              "sub_expected": "再乘 $\\vec{b}$ 方向的单位向量 $\\frac{\\vec{b}}{|\\vec{b}|}$（整体出现 $|\\vec{b}|^2$）",
+              "sub_expected": "再乘 $\\vec{b}$ 方向的单位向量 $\\frac{\\vec{b}}{|\\vec{b}|}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "带符号投影为 $\\textstyle {proj}$。",
-              "prompt_zh": "带符号投影为 $\\textstyle {proj}$。"
+              "text_zh": "带符号投影为 $\\textstyle {proj}$。\n\n整体出现 $|\\vec{b}|^2$。",
+              "prompt_zh": "带符号投影为 $\\textstyle {proj}$。\n\n整体出现 $|\\vec{b}|^2$。"
             }
           ]
         }
@@ -2248,7 +2248,7 @@
           "kc_id": "u_calc.u08.t03.s1",
           "answer_type": "short",
           "prompt_zh": "已知 $\\vec{a}=(1,2,0)$、$\\vec{b}=(0,1,3)$，补全计算 $\\vec{a}\\times\\vec{b}$ 的三阶行列式：$\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ {{a1}} & {{a2}} & 0 \\\\ 0 & {{b2}} & {{b3}}\\end{vmatrix}$",
-          "action_zh": "第二行依次填 $\\vec{a}$ 的分量 $(1,2,0)$，第三行依次填 $\\vec{b}$ 的分量 $(0,1,3)$。",
+          "action_zh": "第二行依次填 $\\vec{a}$ 的分量 $(1,2,0)$，第三行依次填 $\\vec{b}$ 的分量 $(0,1,3)$。填入后得到 $\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ 1 & 2 & 0 \\\\ 0 & 1 & 3\\end{vmatrix}$。",
           "why_zh": "向量积满足反交换律，第二行与第三行顺序颠倒会导致结果全部反号。",
           "checker": "",
           "enforce_target_unit": false,
@@ -2266,17 +2266,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第二行放前向量 $\\vec{a}$，第三行放后向量 $\\vec{b}$。"
+              "prompt_zh": "先按坐标轴顺序摆好三个单位向量。接着按叉积中两个向量出现的先后填写。",
+              "text_zh": "先按坐标轴顺序摆好三个单位向量。接着按叉积中两个向量出现的先后填写。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "$\\vec{a}=(1,2,0)$，故 $a_1=1,a_2=2$；$\\vec{b}=(0,1,3)$，故 $b_2=1,b_3=3$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "把叉积的两个向量交换顺序，结果怎样变化？",
+              "text_zh": "把叉积的两个向量交换顺序，结果怎样变化？",
+              "sub_expected": "变为原向量的相反向量",
+              "sub_options": [
+                "变为原向量的相反向量",
+                "始终不变"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "行列式为 $\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ 1 & 2 & 0 \\\\ 0 & 1 & 3\\end{vmatrix}$。"
+              "prompt_zh": "第二行依次填 $\\vec{a}$ 的分量 $(1,2,0)$，第三行依次填 $\\vec{b}$ 的分量 $(0,1,3)$。填入后得到 $\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ 1 & 2 & 0 \\\\ 0 & 1 & 3\\end{vmatrix}$。",
+              "text_zh": "第二行依次填 $\\vec{a}$ 的分量 $(1,2,0)$，第三行依次填 $\\vec{b}$ 的分量 $(0,1,3)$。填入后得到 $\\begin{vmatrix}\\vec{i} & \\vec{j} & \\vec{k} \\\\ 1 & 2 & 0 \\\\ 0 & 1 & 3\\end{vmatrix}$。"
             }
           ]
         }
@@ -3071,17 +3081,17 @@
                 "prompt_zh": "交换次序算 $\\vec{F}\\times\\vec{r}$ 会导致力矩发生什么变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "方向完全相反（反号）",
+                  "方向完全相反",
                   "大小和方向都不变"
                 ],
-                "sub_expected": "方向完全相反（反号）",
+                "sub_expected": "方向完全相反",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$M_y = -8$。",
-                "prompt_zh": "$M_y = -8$。"
+                "text_zh": "$M_y = -8$。\n\n追问中应选“方向完全相反”，反号。",
+                "prompt_zh": "$M_y = -8$。\n\n追问中应选“方向完全相反”，反号。"
               }
             ]
           },
@@ -3244,17 +3254,17 @@
               "prompt_zh": "拉格朗日恒等式中是减号还是加号：$|\\vec{a}\\times\\vec{b}|^2 = |\\vec{a}|^2|\\vec{b}|^2 \\,?\\, (\\vec{a}\\cdot\\vec{b})^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "减号（平方和等于模长乘积平方）",
+                "减号",
                 "加号"
               ],
-              "sub_expected": "减号（平方和等于模长乘积平方）",
+              "sub_expected": "减号",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$|\\vec{a}\\times\\vec{b}|^2 = {w3}$。",
-              "prompt_zh": "$|\\vec{a}\\times\\vec{b}|^2 = {w3}$。"
+              "text_zh": "$|\\vec{a}\\times\\vec{b}|^2 = {w3}$。\n\n平方和等于模长乘积平方。",
+              "prompt_zh": "$|\\vec{a}\\times\\vec{b}|^2 = {w3}$。\n\n平方和等于模长乘积平方。"
             }
           ]
         },
@@ -3371,17 +3381,17 @@
                 "prompt_zh": "已知两向量夹角为钝角，点积 $\\vec{u}\\cdot\\vec{v}$ 应取正值还是负值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负值（因为 $\\cos\\theta < 0$）",
+                  "负值",
                   "正值"
                 ],
-                "sub_expected": "负值（因为 $\\cos\\theta < 0$）",
+                "sub_expected": "负值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(\\vec{u}\\cdot\\vec{v})^2 = 3600$。",
-                "prompt_zh": "$(\\vec{u}\\cdot\\vec{v})^2 = 3600$。"
+                "text_zh": "$(\\vec{u}\\cdot\\vec{v})^2 = 3600$。\n\n因为 $\\cos\\theta < 0$。",
+                "prompt_zh": "$(\\vec{u}\\cdot\\vec{v})^2 = 3600$。\n\n因为 $\\cos\\theta < 0$。"
               }
             ]
           },
@@ -3549,17 +3559,17 @@
               "prompt_zh": "轮换混合积顺序 $[\\vec{v}\\vec{w}\\vec{u}]$ 与原混合积 $[\\vec{u}\\vec{v}\\vec{w}]$ 的关系是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全相等（偶置换保持符号不变；对换两向量则变号）",
+                "完全相等",
                 "互为相反数"
               ],
-              "sub_expected": "完全相等（偶置换保持符号不变；对换两向量则变号）",
+              "sub_expected": "完全相等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "混合积为 $\\textstyle {mixed}$。",
-              "prompt_zh": "混合积为 $\\textstyle {mixed}$。"
+              "text_zh": "混合积为 $\\textstyle {mixed}$。\n\n偶置换保持符号不变；对换两向量则变号。",
+              "prompt_zh": "混合积为 $\\textstyle {mixed}$。\n\n偶置换保持符号不变；对换两向量则变号。"
             }
           ]
         },
@@ -3676,17 +3686,17 @@
                 "prompt_zh": "三向量共面时混合积等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（张成的平行六面体体积为零）",
+                  "$0$",
                   "$1$"
                 ],
-                "sub_expected": "$0$（张成的平行六面体体积为零）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "行列式化简为 $-k - 1$。",
-                "prompt_zh": "行列式化简为 $-k - 1$。"
+                "text_zh": "行列式化简为 $-k - 1$。\n\n张成的平行六面体体积为零。",
+                "prompt_zh": "行列式化简为 $-k - 1$。\n\n张成的平行六面体体积为零。"
               }
             ]
           },
@@ -3719,17 +3729,17 @@
                 "prompt_zh": "交换 $\\vec{u}$ 与 $\\vec{v}$ 的位置后，$[\\vec{v}\\vec{u}\\vec{w}] = 0$ 给出的 $k$ 值是否变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变（反号后仍等于 $0$）",
+                  "不变",
                   "会变号"
                 ],
-                "sub_expected": "不变（反号后仍等于 $0$）",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "前两向量的叉积为 $(5,-1,-3)$，与第三向量点积得 $5-k-6=0$。 因此得到 $-1$。",
-                "prompt_zh": "前两向量的叉积为 $(5,-1,-3)$，与第三向量点积得 $5-k-6=0$。 因此得到 $-1$。"
+                "text_zh": "前两向量的叉积为 $(5,-1,-3)$，与第三向量点积得 $5-k-6=0$。 因此得到 $-1$。\n\n反号后仍等于 $0$。",
+                "prompt_zh": "前两向量的叉积为 $(5,-1,-3)$，与第三向量点积得 $5-k-6=0$。 因此得到 $-1$。\n\n反号后仍等于 $0$。"
               }
             ]
           }
@@ -5423,17 +5433,17 @@
               "prompt_zh": "用单参数平面束 $\\Pi_1 + \\lambda\\Pi_2 = 0$ 求解时，哪一个平面可能被遗漏需要单独检验？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平面 $\\Pi_2 = 0$ 本身（对应 $\\lambda \\to \\infty$）",
-                "平面 $\\Pi_1 = 0$（对应 $\\lambda = 0$）"
+                "平面 $\\Pi_2 = 0$ 本身",
+                "平面 $\\Pi_1 = 0$"
               ],
-              "sub_expected": "平面 $\\Pi_2 = 0$ 本身（对应 $\\lambda \\to \\infty$）",
+              "sub_expected": "平面 $\\Pi_2 = 0$ 本身",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\Pi_1(P) = {p1}$。",
-              "prompt_zh": "$\\Pi_1(P) = {p1}$。"
+              "text_zh": "$\\Pi_1(P) = {p1}$。\n\n对应 $\\lambda \\to \\infty$。",
+              "prompt_zh": "$\\Pi_1(P) = {p1}$。\n\n对应 $\\lambda \\to \\infty$。"
             }
           ]
         },
@@ -6511,17 +6521,17 @@
               "prompt_zh": "将直线一般式化为对称式时，除了方向向量 $\\vec{s}$，还需找什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "令某一坐标为特值（如 $z=0$）解方程组求直线上一个定点 $(x_0, y_0, z_0)$",
+                "令某一坐标为特值解方程组求直线上一个定点 $(x_0, y_0, z_0)$",
                 "直接取两平面常数项作定点"
               ],
-              "sub_expected": "令某一坐标为特值（如 $z=0$）解方程组求直线上一个定点 $(x_0, y_0, z_0)$",
+              "sub_expected": "令某一坐标为特值解方程组求直线上一个定点 $(x_0, y_0, z_0)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "法向量分别为 $({a},0,2)$ 与 $(0,{b},3)$，第二分量为 $-({a}\\cdot 3-2\\cdot 0)={sy}$。",
-              "prompt_zh": "法向量分别为 $({a},0,2)$ 与 $(0,{b},3)$，第二分量为 $-({a}\\cdot 3-2\\cdot 0)={sy}$。"
+              "text_zh": "法向量分别为 $({a},0,2)$ 与 $(0,{b},3)$，第二分量为 $-({a}\\cdot 3-2\\cdot 0)={sy}$。\n\n追问中应选“令某一坐标为特值解方程组求直线上一个定点 $(x_0, y_0, z_0)$”，如 $z=0$。",
+              "prompt_zh": "法向量分别为 $({a},0,2)$ 与 $(0,{b},3)$，第二分量为 $-({a}\\cdot 3-2\\cdot 0)={sy}$。\n\n追问中应选“令某一坐标为特值解方程组求直线上一个定点 $(x_0, y_0, z_0)$”，如 $z=0$。"
             }
           ]
         },
@@ -6815,17 +6825,17 @@
               "prompt_zh": "若代入后 $t$ 的系数恰为 $0$ 而常数项不相等，几何含义是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "直线与平面平行且不在平面内（无交点）",
+                "直线与平面平行且不在平面内",
                 "直线垂直于平面"
               ],
-              "sub_expected": "直线与平面平行且不在平面内（无交点）",
+              "sub_expected": "直线与平面平行且不在平面内",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "解得参数 $t = {t_hit}$。",
-              "prompt_zh": "解得参数 $t = {t_hit}$。"
+              "text_zh": "解得参数 $t = {t_hit}$。\n\n追问中应选“直线与平面平行且不在平面内”，无交点。",
+              "prompt_zh": "解得参数 $t = {t_hit}$。\n\n追问中应选“直线与平面平行且不在平面内”，无交点。"
             }
           ]
         },
@@ -6942,17 +6952,17 @@
                 "prompt_zh": "对称点 $P'$ 对应的参数是垂足参数 $t$ 的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$ 倍（即 $2t = -2$，因为垂足是 $P$ 与 $P'$ 的中点）",
-                  "$1$ 倍（即垂足本身）"
+                  "$2$ 倍",
+                  "$1$ 倍"
                 ],
-                "sub_expected": "$2$ 倍（即 $2t = -2$，因为垂足是 $P$ 与 $P'$ 的中点）",
+                "sub_expected": "$2$ 倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "垂足参数 $t = -1$。",
-                "prompt_zh": "垂足参数 $t = -1$。"
+                "text_zh": "垂足参数 $t = -1$。\n\n追问中应选“$2$ 倍”，即 $2t = -2$，因为垂足是 $P$ 与 $P'$ 的中点。",
+                "prompt_zh": "垂足参数 $t = -1$。\n\n追问中应选“$2$ 倍”，即 $2t = -2$，因为垂足是 $P$ 与 $P'$ 的中点。"
               }
             ]
           },
@@ -6985,17 +6995,17 @@
                 "prompt_zh": "若只把 $t = -1$ 代入得到 $(0, 0, 1)$，那是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "垂足（投影点），不是对称点",
+                  "垂足，不是对称点",
                   "就是对称点"
                 ],
-                "sub_expected": "垂足（投影点），不是对称点",
+                "sub_expected": "垂足，不是对称点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$2(0,0,1)-(1,2,3)=(-1,-2,-1)$。",
-                "prompt_zh": "$2(0,0,1)-(1,2,3)=(-1,-2,-1)$。"
+                "text_zh": "$2(0,0,1)-(1,2,3)=(-1,-2,-1)$。\n\n追问中应选“垂足，不是对称点”，投影点。",
+                "prompt_zh": "$2(0,0,1)-(1,2,3)=(-1,-2,-1)$。\n\n追问中应选“垂足，不是对称点”，投影点。"
               }
             ]
           }
@@ -8031,17 +8041,17 @@
                 "prompt_zh": "若误用点积 $\\frac{|\\overrightarrow{OP}\\cdot\\vec{s}|}{|\\vec{s}|} = 2$，算出的其实是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是 $P$ 在直线上的投影长度（沿 $z$ 轴的坐标 $2$），而非垂距！",
+                  "是 $P$ 在直线上的投影长度，而非垂距",
                   "就是点到直线距离"
                 ],
-                "sub_expected": "是 $P$ 在直线上的投影长度（沿 $z$ 轴的坐标 $2$），而非垂距！",
+                "sub_expected": "是 $P$ 在直线上的投影长度，而非垂距",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "叉积为 $(3, -1, 0)$。",
-                "prompt_zh": "叉积为 $(3, -1, 0)$。"
+                "text_zh": "叉积为 $(3, -1, 0)$。\n\n沿 $z$ 轴的坐标 $2$。",
+                "prompt_zh": "叉积为 $(3, -1, 0)$。\n\n沿 $z$ 轴的坐标 $2$。"
               }
             ]
           },
@@ -8206,17 +8216,17 @@
               "prompt_zh": "为什么公垂距公式的分子用混合积、分母用 $|\\vec{s}_1\\times\\vec{s}_2|$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行六面体体积除以底面平行四边形面积即得高（公垂距）",
+                "平行六面体体积除以底面平行四边形面积即得高",
                 "只是经验近似公式"
               ],
-              "sub_expected": "平行六面体体积除以底面平行四边形面积即得高（公垂距）",
+              "sub_expected": "平行六面体体积除以底面平行四边形面积即得高",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "叉积为 $(0,0,2)$，与 $({a},0,{h})$ 点乘得 $\\textstyle {mixed}$，两直线异面。",
-              "prompt_zh": "叉积为 $(0,0,2)$，与 $({a},0,{h})$ 点乘得 $\\textstyle {mixed}$，两直线异面。"
+              "text_zh": "叉积为 $(0,0,2)$，与 $({a},0,{h})$ 点乘得 $\\textstyle {mixed}$，两直线异面。\n\n追问中应选“平行六面体体积除以底面平行四边形面积即得高”，公垂距。",
+              "prompt_zh": "叉积为 $(0,0,2)$，与 $({a},0,{h})$ 点乘得 $\\textstyle {mixed}$，两直线异面。\n\n追问中应选“平行六面体体积除以底面平行四边形面积即得高”，公垂距。"
             }
           ]
         },
@@ -8376,17 +8386,17 @@
                 "prompt_zh": "公垂线的方向向量平行于哪一坐标轴？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z$ 轴（方向 $(0,0,1)$）",
+                  "$z$ 轴",
                   "$x$ 轴"
                 ],
-                "sub_expected": "$z$ 轴（方向 $(0,0,1)$）",
+                "sub_expected": "$z$ 轴",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "两方向均水平，连接给定两点的竖直线段同时垂直于它们。 因此得到 $6$。",
-                "prompt_zh": "两方向均水平，连接给定两点的竖直线段同时垂直于它们。 因此得到 $6$。"
+                "text_zh": "两方向均水平，连接给定两点的竖直线段同时垂直于它们。 因此得到 $6$。\n\n方向 $(0,0,1)$。",
+                "prompt_zh": "两方向均水平，连接给定两点的竖直线段同时垂直于它们。 因此得到 $6$。\n\n方向 $(0,0,1)$。"
               }
             ]
           }
@@ -10647,17 +10657,17 @@
                 "prompt_zh": "用平面 $y = 0$ 去截上半圆锥 $z = \\sqrt{x^2+y^2}$ 所得截痕是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "折线 $z = |x|$（两条射线）",
+                  "折线 $z = |x|$",
                   "抛物线"
                 ],
-                "sub_expected": "折线 $z = |x|$（两条射线）",
+                "sub_expected": "折线 $z = |x|$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "半径平方等于 $z^2$，面积为 $\\pi\\cdot4^2$。 因此得到 $16\\pi$。",
-                "prompt_zh": "半径平方等于 $z^2$，面积为 $\\pi\\cdot4^2$。 因此得到 $16\\pi$。"
+                "text_zh": "半径平方等于 $z^2$，面积为 $\\pi\\cdot4^2$。 因此得到 $16\\pi$。\n\n追问中应选“折线 $z = |x|$”，两条射线。",
+                "prompt_zh": "半径平方等于 $z^2$，面积为 $\\pi\\cdot4^2$。 因此得到 $16\\pi$。\n\n追问中应选“折线 $z = |x|$”，两条射线。"
               }
             ]
           }
@@ -11780,17 +11790,17 @@
               "prompt_zh": "联立消去 $z$ 得到的单个方程 $x^2 + y^2 = {r2_proj}$ 在三维空间中表示什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "投影圆柱面（必须与 $z = 0$ 联立才表示 $xOy$ 面内的投影曲线）",
+                "投影圆柱面",
                 "直接就是空间交线本身"
               ],
-              "sub_expected": "投影圆柱面（必须与 $z = 0$ 联立才表示 $xOy$ 面内的投影曲线）",
+              "sub_expected": "投影圆柱面",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$R^2 = {r2_proj}$。",
-              "prompt_zh": "$R^2 = {r2_proj}$。"
+              "text_zh": "$R^2 = {r2_proj}$。\n\n必须与 $z = 0$ 联立才表示 $xOy$ 面内的投影曲线。",
+              "prompt_zh": "$R^2 = {r2_proj}$。\n\n必须与 $z = 0$ 联立才表示 $xOy$ 面内的投影曲线。"
             }
           ]
         },
@@ -11950,17 +11960,17 @@
                 "prompt_zh": "用球坐标描述该立体时，天顶角 $\\varphi$ 的范围是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0 \\le \\varphi \\le \\frac{\\pi}{4}$（圆锥 $z=r$ 对应 $\\tan\\varphi = 1$）",
+                  "$0 \\le \\varphi \\le \\frac{\\pi}{4}$",
                   "$0 \\le \\varphi \\le \\frac{\\pi}{2}$"
                 ],
-                "sub_expected": "$0 \\le \\varphi \\le \\frac{\\pi}{4}$（圆锥 $z=r$ 对应 $\\tan\\varphi = 1$）",
+                "sub_expected": "$0 \\le \\varphi \\le \\frac{\\pi}{4}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "交线上 $8-r^2=r^2$，球面在锥面上方要求 $r^2\\le4$。 因此得到 $2$。",
-                "prompt_zh": "交线上 $8-r^2=r^2$，球面在锥面上方要求 $r^2\\le4$。 因此得到 $2$。"
+                "text_zh": "交线上 $8-r^2=r^2$，球面在锥面上方要求 $r^2\\le4$。 因此得到 $2$。\n\n圆锥 $z=r$ 对应 $\\tan\\varphi = 1$。",
+                "prompt_zh": "交线上 $8-r^2=r^2$，球面在锥面上方要求 $r^2\\le4$。 因此得到 $2$。\n\n圆锥 $z=r$ 对应 $\\tan\\varphi = 1$。"
               }
             ]
           }

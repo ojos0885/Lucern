@@ -340,7 +340,7 @@ describe('Stage 1 Opt-in Feedback Mode & Vertical Slice loop', () => {
 
     for (let step = 0; step < 2; step++) {
       fireEvent.click(await screen.findByRole('radio', { name: 'B Right' }))
-      fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Check answer' }))
       fireEvent.click(await screen.findByRole('button', { name: 'Mastered · Next question' }))
     }
     await screen.findByText('Question 2')

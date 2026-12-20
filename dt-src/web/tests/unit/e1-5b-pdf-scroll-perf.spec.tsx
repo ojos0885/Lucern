@@ -755,12 +755,15 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
     await act(async () => {
       readerMocks.pdfVisibleLocator?.(2);
       vi.advanceTimersByTime(250);
+      readerMocks.pdfVisibleLocator?.(1);
+      // A cold PDF can take much longer than the scroll debounce.
+      vi.advanceTimersByTime(1200);
       await Promise.resolve();
       await Promise.resolve();
     });
     expect(screen.getByTestId("mock-orbit-bar")).toHaveAttribute("data-locator", "9");
 
-    onLocatorChange.mockClear();
+    expect(onLocatorChange).not.toHaveBeenCalled();
     await act(async () => {
       readerMocks.pdfVisibleLocator?.(9);
       await Promise.resolve();
@@ -769,6 +772,14 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
     expect(onLocatorChange).toHaveBeenCalledTimes(1);
     expect(onLocatorChange).toHaveBeenLastCalledWith(9);
     expect(screen.getByTestId("mock-orbit-bar")).toHaveAttribute("data-locator", "9");
+
+    // A manual scroll after arrival must still report and settle normally.
+    await act(async () => {
+      readerMocks.pdfVisibleLocator?.(10);
+      vi.advanceTimersByTime(350);
+    });
+    expect(onLocatorChange).toHaveBeenLastCalledWith(10);
+    expect(screen.getByTestId("mock-orbit-bar")).toHaveAttribute("data-locator", "10");
 
     await act(async () => {
       vi.clearAllTimers();

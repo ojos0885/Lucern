@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ChatMessageList } from "@/features/chat/messages/ChatMessageList";
 import { initI18n } from "@/i18n/init";
@@ -85,4 +85,41 @@ it.each([false, true])("applies the live fold and reveals the full solution only
   // Clicking "显示完整解" immediately reveals `full_content` without needing a page reload!
   fireEvent.click(screen.getByTestId("runtime-leak-unfold-btn"));
   expect(document.body.textContent).toContain("最终答案是 1");
+});
+
+
+it("offers retry on a fully folded reply without exposing any of it", async () => {
+  const retry = vi.fn();
+  const original = { id: 301, role: "user" as const, parentMessageId: null, content: "只给我一点提示", capability: "chat" as const };
+  render(
+    <ChatMessageList
+      sessionId="guard-zero"
+      isStreaming={false}
+      language="zh"
+      onCopyAssistantMessage={vi.fn()}
+      onRegenerateMessage={vi.fn()}
+      onRetryTurn={retry}
+      messages={[original, {
+        id: 302, role: "assistant", parentMessageId: 301, content: "最终答案为四十二。",
+        capability: "chat", events: [],
+      }]}
+    />,
+  );
+  act(() => {
+    emitLiveTurnGuard({
+      turn_id: "turn_302", session_id: "guard-zero", assistant_message_id: 302,
+      pedagogy_mode: "coach", is_first_turn: true, student_tried_first: false,
+      leaked: true, leak_fold_char_offset: 0, full_content: "最终答案为四十二。",
+      followup_question: "先看等式右边。", tutor_consistency: "consistent",
+      student_attempt_graded: false, student_attempt_correct: null, knowledge_point: "等式",
+    });
+  });
+  expect(await screen.findByTestId("runtime-leak-fold-card")).toBeTruthy();
+  expect(document.body.textContent).not.toContain("四十二");
+  const reply = screen.getByTestId("runtime-leak-fold-card").closest<HTMLElement>('[data-chat-message-role="assistant"]');
+  expect(reply).toBeTruthy();
+  expect(within(reply!).queryByRole("button", { name: /复制|Copy/i })).toBeNull();
+  fireEvent.click(within(reply!).getByRole("button", { name: /重试|Retry/i }));
+  expect(retry).toHaveBeenCalledWith(expect.objectContaining({ id: 301, content: original.content }));
+  expect(document.body.textContent).not.toContain("四十二");
 });

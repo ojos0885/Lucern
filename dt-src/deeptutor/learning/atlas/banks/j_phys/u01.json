@@ -574,7 +574,7 @@
           {
             "key": "D",
             "text": "$16.35\\text{ cm}$",
-            "misconception_code": "jp_ruler_zero_offset_miss"
+            "misconception_code": "jp_ruler_add_endpoints"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -651,7 +651,7 @@
             "distractor_misconceptions": {
               "A": "jp_ruler_zero_offset_miss",
               "C": "jp_reading_parallax_div_err",
-              "D": "jp_ruler_zero_offset_miss"
+              "D": "jp_ruler_add_endpoints"
             },
             "hints": [
               {

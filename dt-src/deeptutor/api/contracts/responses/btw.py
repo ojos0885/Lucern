@@ -119,8 +119,19 @@ class BtwPrereqConcept(BaseModel):
     question: str = Field(..., min_length=1, max_length=400)
 
 
+class BtwReadingScope(BaseModel):
+    """Bounded source selection for the zero-tool reading stream."""
+
+    model_config = ConfigDict(extra="forbid")
+    scope: Literal["book", "section"]
+    page_from: int | None = Field(default=None, ge=1, le=99999, strict=True)
+    page_to: int | None = Field(default=None, ge=1, le=99999, strict=True)
+
+
 class BtwStreamRequest(BtwRequest):
     """Input payload for true-streaming fast-intuition /api/chat/btw/stream."""
+
+    search_scope: BtwReadingScope | None = None
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

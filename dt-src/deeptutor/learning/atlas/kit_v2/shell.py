@@ -161,6 +161,15 @@ _SHARED_CSS = (
     ".c-blue rect,.c-teal rect,.c-amber rect,.c-green rect{fill:var(--surface);stroke:var(--info);}"
     ".ve-e{fill:none;stroke:var(--accent);stroke-width:2.2;}"
     ".ve-svg{width:100%;height:auto;display:block;}"
+    ".lk-zoom{display:none;}"
+    "@media(max-width:520px){"
+    ".kit-card,.ve-steps{grid-template-columns:minmax(0,1fr);}"
+    ".ve-steps>.frame{min-width:0;overflow-x:auto;overscroll-behavior-x:contain;}"
+    ".lk-zoom{display:inline-flex;align-items:center;justify-self:end;min-height:44px;"
+    "padding:0 12px;background:var(--surface);border:1px solid var(--border-bright);"
+    "border-radius:8px;color:var(--accent);font:inherit;cursor:pointer;}"
+    ".lk-zoom:focus-visible,.frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}"
+    ".frame.lk-expanded>.ve-svg{min-width:680px;}}"
     ".t{font-size:14px;font-weight:600;fill:var(--text);}"
     ".th{font-size:13px;font-weight:600;fill:var(--accent);text-anchor:middle;}"
     ".ts{font-size:12px;fill:var(--text-2);}"
@@ -171,7 +180,7 @@ _SHARED_CSS = (
     "@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}"
 )
 
-_BRIDGE_JS = (
+_BRIDGE_SOURCE = (
     "(function(){var r=document.documentElement;"
     "var NS=(document.querySelector('svg')||{}).namespaceURI||'',CJK=/[\\u4e00-\\u9fff]/;"
     "var SUBM={'\\u2080':'0','\\u2081':'1','\\u2082':'2','\\u2083':'3','\\u2084':'4','\\u2085':'5','\\u2086':'6','\\u2087':'7','\\u2088':'8','\\u2089':'9','\\u2099':'n','\\u2090':'a','\\u1d62':'i','\\u2c7c':'j','\\u2096':'k','\\u2098':'m','\\u209a':'p','\\u1d63':'r','\\u209c':'t','\\u2093':'x','\\u208b':'-','\\u208a':'+'};"
@@ -313,6 +322,22 @@ _BRIDGE_JS = (
     "el.dispatchEvent(new Event('input',{bubbles:true}));"
     "el.dispatchEvent(new Event('change',{bubbles:true}));}}}"
     "syncSliders();postH();}});"
+    "document.querySelectorAll('.ve-steps>.frame').forEach(function(frame,i){"
+    "var svg=frame.querySelector('svg.ve-svg');if(!svg)return;"
+    "var b=document.createElement('button');"
+    "b.type='button';b.className='lk-zoom';frame.id=frame.id||'lk-frame-'+i;"
+    "b.setAttribute('aria-controls',frame.id);"
+    "function fit(open){frame.classList.toggle('lk-expanded',open);"
+    "b.setAttribute('aria-pressed',String(open));"
+    "b.textContent=open?'__zoom_fit__':'__zoom_enlarge__';"
+    "if(open){frame.tabIndex=0;frame.setAttribute('role','region');"
+    "frame.setAttribute('aria-label','__zoom_label__');}"
+    "else{frame.removeAttribute('tabindex');frame.removeAttribute('role');"
+    "frame.removeAttribute('aria-label');frame.scrollLeft=0;}}"
+    "b.addEventListener('click',function(){fit(b.getAttribute('aria-pressed')!=='true');postH();});"
+    "frame.parentNode.insertBefore(b,frame);fit(false);"
+    "if(window.matchMedia){var mq=window.matchMedia('(max-width:520px)');"
+    "if(mq.addEventListener)mq.addEventListener('change',function(){fit(false);});}});"
     "if(typeof ResizeObserver!=='undefined'){"
     "new ResizeObserver(postH).observe(document.querySelector('.kit-card')||r);}"
     "document.addEventListener('toggle',postH,true);"
@@ -324,6 +349,20 @@ _BRIDGE_JS = (
     "_mo=new MutationObserver(function(){normAllSvgs();});"
     "var _svgs=document.querySelectorAll('svg');for(var i=0;i<_svgs.length;i++){_mo.observe(_svgs[i],{childList:true,subtree:true,characterData:true});}}"
     "syncSliders();normAllSvgs();setTimeout(postH,0);})();"
+)
+
+
+def _zoom_labels(fit: str, enlarge: str, label: str) -> str:
+    return (
+        _BRIDGE_SOURCE.replace("__zoom_fit__", fit)
+        .replace("__zoom_enlarge__", enlarge)
+        .replace("__zoom_label__", label)
+    )
+
+
+_BRIDGE_JS = _zoom_labels("适应宽度", "放大图示", "放大图示，可左右滚动")
+_BRIDGE_JS_EN = _zoom_labels(
+    "Fit to width", "Enlarge diagram", "Enlarged diagram. Scroll horizontally."
 )
 
 _JS_SEG_HELPER = (
@@ -531,7 +570,7 @@ def _doc(
         f"{wrapped_body}\n"
         f"</main>\n"
         f"<script>{script_js}</script>\n"
-        f"<script>{_BRIDGE_JS}</script>\n"
+        f"<script>{_BRIDGE_JS_EN if html_lang == 'en' else _BRIDGE_JS}</script>\n"
         f"</body>\n"
         f"</html>"
     )

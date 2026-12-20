@@ -23,6 +23,7 @@ from deeptutor.multi_user.paths import get_account_path_service as get_path_serv
 from deeptutor.services.settings.interface_settings import atomic_update
 from deeptutor.services.workspace.catalog import WorkspaceCatalogMixin
 from deeptutor.services.workspace.models import WorkspaceBinding, WorkspaceError, WorkspaceItem
+from deeptutor.utils.filenames import attachment_name_suffix, safe_filename
 from deeptutor.utils.secret_files import ensure_private_directory
 
 _SETTINGS_VERSION = 1
@@ -583,6 +584,11 @@ class ContentWorkspaceService(WorkspaceCatalogMixin):
             raise WorkspaceError("The requested workspace path is not a directory.")
         rows: list[dict[str, Any]] = []
         lowered = needle.lower()
+        # Only compare against files actually visited inside this binding.
+        # This keeps the short, Windows-safe physical keys searchable by the
+        # complete display name without storing a second filename registry.
+        display = safe_filename(needle)
+        attachment_suffix = attachment_name_suffix(display) if display else ""
         max_matches = max(1, min(int(limit), 200))
         candidates, traversal_truncated = self._walk_workspace(
             binding,
@@ -601,7 +607,15 @@ class ContentWorkspaceService(WorkspaceCatalogMixin):
                 size = candidate.stat().st_size
             except (OSError, WorkspaceError):
                 continue
-            if lowered in candidate.name.lower():
+            if (
+                attachment_suffix
+                and relative.startswith("chat/attachments/")
+                and relative.count("/") == 3
+                and candidate.name.endswith("-" + attachment_suffix)
+                and re.fullmatch(r"a[0-9a-f]{20}-[0-9a-f]{12}\.[a-z0-9]{1,12}", candidate.name)
+            ):
+                rows.append({"path": relative, "line": None, "preview": display})
+            elif lowered in candidate.name.lower():
                 rows.append({"path": relative, "line": None, "preview": candidate.name})
             elif size <= 2_000_000:
                 try:

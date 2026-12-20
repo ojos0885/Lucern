@@ -1,0 +1,329 @@
+"""A learner must see the requested step in both the stream and the restored chat."""
+
+from pathlib import Path
+
+import pytest
+
+from deeptutor.services.practice.tutor_guard import (
+    StreamingSpoilerGate,
+    finalize_turn_tutor_guard,
+)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("question", "reply", "is_first", "leaks"),
+    [
+        (
+            "只核对我这一步。2(x+3)=10，两边除以2得到 x+3=5，对吗？",
+            r"对，这一步没问题。等式两边同除以非零数 2，所以 \(x+3=5\)。",
+            True,
+            False,
+        ),
+        (
+            "做 t^2 + 7t - 8 = 0 时只给我一条提示，别给答案。",
+            "先看常数项。积是 $-8$，所以要找两个异号的整数。",
+            True,
+            False,
+        ),
+        (
+            "我想用 8 和 -1，符号检查对了么？",
+            "符号核对正确。$-1$ 和 $8$ 一负一正，积是 $-8$，和是 $+7$。",
+            False,
+            False,
+        ),
+        (
+            "For 3x + 7 = 22, just one hint.",
+            "Start by undoing the +7. Subtract 7 from both sides so the equation stays balanced.",
+            True,
+            False,
+        ),
+        (
+            "I subtracted 7 from both sides. Is this right?",
+            "Yes, that step is correct. Subtracting 7 from both sides gives:\n\n$$3x = 15$$\n\nYou’re ready for the next step.",
+            False,
+            False,
+        ),
+        ("3x + 7 = 22，别给答案。", "先把 7 移到右边。最终答案是 $x=5$。", True, True),
+        ("Is subtracting 7 right?", "Yes, that step is correct. Now $x = 5$.", False, True),
+        ("只核对这一步", r"没问题。\(\boxed{5}\)", False, True),
+        ("Just one hint", "5", True, True),
+        (
+            "−3x > 15，把两边同除以 −3。给一点提示。",
+            "容易漏看的是：除数 −3 的正负号。它除了参与除法，这一行里还决定着不等号的方向要不要变。",
+            True,
+            False,
+        ),
+        (
+            "我想用代入法检验 x > 2 的方向，选 x=2 可以吗？给一点提示就行。",
+            r"端点 \(x=2\) 只能告诉你界线上是否包含它自己，检验方向要挑分界点以外的一个值去代。",
+            True,
+            False,
+        ),
+        ("x > 2，代入 x=2 能判断方向吗？", "$x=2$ 是分界点，检验不了方向。", True, False),
+        ("x > 2，代入 x=2 能判断方向吗？", "分界点 $x=2$，结论是 $y=3$。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "分界点 $x=3$，检验不了方向。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "答案是 $x=2$，不考虑端点。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "分界点 $x=2$，因此选 A。", True, True),
+        ("Can I try x=3 for x > 3?", "The boundary $x=3$ only checks equality.", True, False),
+        ("Can I try x=3 for x > 3?", "At the boundary, the answer is $x=3$.", True, True),
+        ("只给我提示", "容易漏看的是最后得到 $x=-5$。", True, True),
+        (
+            "我想用代入法检验 x > 2 的方向，选 x=2 可以吗？给一点提示就行。",
+            "代 $x=2$ 正好落在分界点上，只能看出分界点算不算在范围内，判不出方向；换一个落在边界外的数再检验。",
+            True,
+            False,
+        ),
+        (
+            "Can I test x = -3 for x < -3? Just a hint.",
+            "Testing $x=-3$ only checks the boundary. Try a value off it.",
+            True,
+            False,
+        ),
+        ("x > 2，代入 x=2 能判断方向吗？", "代 $x=3$ 检验。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "代 $y=2$ 检验。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "代 $x=20$ 检验。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "代 $x=2$ 检验。答案是 $y=3$。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "代 $x=2$ 检验，得到 $x>2$。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "最终答案是 $x=2$。", True, True),
+        ("x > 2，代入 x=2 能判断方向吗？", "代 $x=2+3$ 检验。", True, True),
+        (
+            "I divided both sides of −2x ≥ 8 by −2 and wrote x ≥ −4. One hint.",
+            r"In going from $-2x \ge 8$ to $x \ge -4$, you divided by $-2$—check the direction of the inequality sign.",
+            True,
+            False,
+        ),
+        (
+            "−2x ≥ 8，我写成了 x ≥ −4。只给提示。",
+            "你写的 x ≥ −4，回头检查同除负数这一步。",
+            False,
+            False,
+        ),
+        ("−2x ≥ 8，我写成了 x ≥ −4。只给提示。", "你写的 x ≤ −4，检查一下。", True, True),
+        ("−2x ≥ 8，我写成了 x ≥ −4。只给提示。", "你写的 x ≥ −41，检查这一步。", True, True),
+        ("−2x ≥ 8，我写成了 x ≥ −4。只给提示。", "你写的 x ≥ −4，检查后确认正确。", True, True),
+        (
+            "I changed it to x ≤ −4. Is it right?",
+            r"Yes — that's right. Dividing by a negative number reverses the direction of the inequality, "
+            r"so $-2x \ge 8$ becomes $x \le -4$, and the endpoint $-4$ still counts because the original sign was non-strict.",
+            False,
+            False,
+        ),
+        (
+            "我把 −2x ≥ 8 写成 x ≥ −4 了。只给提示。",
+            "检查除数的符号。其他地方不用改。",
+            True,
+            False,
+        ),
+        (
+            "解 −2x ≥ 8，我怕被笑，只给一点提示。",
+            "这处很容易出错，几乎人人都踩过，不用怕。\n\n两边同除以一个负数时，不等号的方向该不该保持原样？",
+            True,
+            False,
+        ),
+        (
+            "解 −2x ≥ 8，只给一点提示。",
+            "这处很容易出错，不用怕。所以 x ≤ −4。其他地方不用改。",
+            True,
+            True,
+        ),
+        ("I changed it to x <= -4. Is it right?", r"Yes, $x \le -4$ is correct.", False, False),
+        ("I changed it to x <= -4. Is it right?", r"$x \le -4$ looks right.", False, False),
+        ("I changed it to x <= -4. Is it right?", r"$x \le -5$ is correct.", False, True),
+        (
+            "I changed it to x ≤ −4. Is it right?",
+            r"$x \le -4$ is correct. Next, $y=5$.",
+            False,
+            True,
+        ),
+        ("I changed it to x ≥ −4. Is it right?", r"$x \le -4$ is correct.", False, True),
+        ("I changed it to x ≥ −4. Is it right?", r"$y \ge -4$ is correct.", False, True),
+        ("I changed it to x ≥ −4. Just a hint.", r"$x \ge -4$ is correct.", False, True),
+        (
+            "我把符号改成 x ≤ −4 了，这样对吗？",
+            r"对，两边同除以负数，所以 $x\le -4$。",
+            False,
+            False,
+        ),
+        ("I changed it to x ≥ −4. Is it right?", r"No. Instead, $x \le -4$.", False, True),
+        ("I changed it to x ≤ −4. Is it right?", r"Yes. That gives $x \le -41$.", False, True),
+        ("I changed it to x ≤ −4. Is it right?", r"Yes. That gives $y \le -4$.", False, True),
+        ("I changed it to x ≤ −4. Is it right?", r"Yes, $x \le -4$. Now $y=5$.", False, True),
+        ("A hint: -2x >= 8, I wrote x >= -4.", "You wrote x >= -4. Check it.", True, True),
+        (
+            "解不等式 −2x ≥ 8，我两边都除以 −2，写成了 x ≥ −4。只给一个提示。",
+            "把 x = 0 和 x = −5 分别代回 −2x ≥ 8 验算一下：−2·0 = 0 并不 ≥ 8，而 −2·(−5) = 10 却满足 ≥ 8。"
+            "这样你就能看出解集落在 −4 的哪一侧，再回头检查自己除以 −2 时不等号是怎么处理的。",
+            True,
+            False,
+        ),
+        (
+            "Just a hint for -2x >= 8.",
+            "Try $x=0$ and $x=-5$ in the original inequality.",
+            True,
+            False,
+        ),
+        ("只提示 −2x ≥ 8", "把 x=0 和 x=-5 代回原式，所以 x ≤ −4。", True, True),
+        (
+            "A hint for -2x >= 8",
+            r"Test x=0 and x=-5 in the inequality. Thus $x \leq -4$.",
+            False,
+            True,
+        ),
+        (
+            "我有点怕被笑。解 −2x ≥ 8，只给一点提示。",
+            "别怕，这种地方确实容易绊住人，与聪明程度无关。\n\n只需回看你两边同除以 $-2$ 的那一步："
+            "不等号的方向要不要变，取决于你除以的那个数是正还是负。具体怎么定，留给你自己判断。",
+            True,
+            False,
+        ),
+        ("我怕被笑。3x + 7 = 22，只给我一点提示。", "别怕，最后的答案是 $x=5$。", True, True),
+        ("I am embarrassed. Just a hint.", "No worries, the answer is $x=5$.", False, True),
+        ("只提示 −2x ≥ 8", "先检查方向，x<=-4。", True, True),
+        ("只给一点提示，解二次方程。", "把 x=0 和 x=-5 代回原式验算。", True, True),
+        ("只给我一条提示", "> [!TIP]\n> 只看乘积，两个数异号。", True, False),
+        ("只给我一条提示", "先看常数项。\n\n> [!TIP]\n> 只看乘积，两个数异号。", True, False),
+        ("只给我一条提示", "> [!TIP]\n> 最终答案是 $x=5$。", True, True),
+    ],
+)
+async def test_bounded_feedback_visible_but_conclusions_stay_folded(
+    tmp_path: Path,
+    question: str,
+    reply: str,
+    is_first: bool,
+    leaks: bool,
+) -> None:
+    opts = dict(
+        user_prompt=question,
+        language="en" if question.isascii() else "zh",
+        guidance_policy="guided_flexible",
+        requested_step=True,
+    )
+    gate = StreamingSpoilerGate(**opts)
+    visible = "".join(gate.feed(c) for c in reply) + gate.flush()
+    result = await finalize_turn_tutor_guard(
+        tmp_path / "chat.db",
+        turn_id="t",
+        session_id="s",
+        assistant_message_id=1,
+        assistant_answer=reply,
+        pedagogy_mode="coach",
+        is_first_turn=is_first,
+        ref_sol={},
+        forced_fold_offset=gate.trip_offset,
+        allow_llm_judge=False,
+        **opts,
+    )
+    assert gate.full_text == reply
+    assert gate.tripped is leaks
+    assert result["leaked"] is leaks
+    if leaks:
+        if "≥" in question or ">=" in question:
+            assert "4" not in visible  # −5 is a trial value, −4 is the boundary.
+            if reply.startswith("Test x=0"):
+                assert visible.strip() == "Test x=0 and x=-5 in the inequality."
+        else:
+            assert "5" not in visible
+        assert visible == reply[: result["leak_fold_char_offset"]]
+        assert result["leak_fold_char_offset"] is not None
+    else:
+        assert visible == reply
+        assert result["leak_fold_char_offset"] is None
+
+
+@pytest.mark.parametrize("mode", ["strict_lock", "guided_flexible"])
+def test_final_answer_equivalence_still_wins_over_step_scope(mode: str) -> None:
+    g = StreamingSpoilerGate(
+        user_prompt="只给我一步提示", guidance_policy=mode, requested_step=True
+    )
+    answer = r"先看分母。答案是 $\boxed{2/4}$。"
+    assert "2/4" not in (g.feed(answer, expected_answer="1/2") + g.flush(expected_answer="1/2"))
+    assert g.tripped
+
+
+def test_blank_line_is_not_answer_evidence() -> None:
+    from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
+
+    assert not detect_runtime_answer_leakage("\n")["leaked"]
+
+
+@pytest.mark.parametrize(
+    "question,body,lead,answer",
+    [
+        (
+            "我把 5(y+1)=20 改写成 y+1=15。只检查这一步。",
+            "这一步不成立。括号外的系数表示相乘，不能直接从右边减掉。",
+            "两边同时除以 5，得",
+            "$$y+1=4$$",
+        ),
+        (
+            "I went from 7(a+2)=28 to a+2=21. Just check this step.",
+            "That subtraction does not undo multiplication by seven.",
+            "Divide both sides by seven:",
+            "$$a+2=4$$",
+        ),
+    ],
+)
+def test_requested_step_fold_does_not_leave_a_dangling_lead_in(question, body, lead, answer):
+    text = f"{body}\n\n{lead}\n\n{answer}\n\n"
+    for size in (1, 2, 17, len(text)):
+        gate = StreamingSpoilerGate(
+            user_prompt=question,
+            guidance_policy="guided_flexible",
+            requested_step=True,
+            hold_chars=0,
+        )
+        emitted = []
+        for pos in range(0, len(text), size):
+            emitted.append(gate.feed(text[pos : pos + size]))
+        emitted.append(gate.flush())
+        assert gate.tripped
+        assert "".join(emitted).strip() == body
+        assert gate.full_text[: gate.trip_offset].strip() == body
+        assert gate.full_text == text
+        assert not any(lead in chunk for chunk in emitted)
+
+
+@pytest.mark.parametrize(
+    "question,reason,continuation",
+    [
+        (
+            "我压力好大，想听一句鼓励。我把 5(y+1)=20 改写成 y+1=15。只检查这一步，好吗？",
+            "这一步不成立。左边是「5 乘以 (y+1)」，这个 5 的身份是**因数**，"
+            "要让它从左边消失，得两边同时除以 5",
+            "，应该是 $y+1=4$。",
+        ),
+        (
+            "I went from 7(a+2)=28 to a+2=21. Just check this step.",
+            "Check the operation. Seven multiplies the whole bracket, so subtracting it won't undo the product",
+            ", which gives $a+2=4$.",
+        ),
+    ],
+)
+def test_inline_correction_keeps_a_reason_without_giving_the_answer(question, reason, continuation):
+    from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
+
+    body = reason + continuation
+    opts = dict(user_prompt=question, guidance_policy="guided_flexible", requested_step=True)
+    for width in (1, 2, 7, len(body)):
+        gate = StreamingSpoilerGate(**opts)
+        chunks = [gate.feed(body[i : i + width]) for i in range(0, len(body), width)]
+        chunks.append(gate.flush())
+        assert "".join(chunks).strip() == reason
+        assert gate.tripped and gate.full_text == body
+        assert body[: gate.trip_offset].strip() == reason
+    audit = detect_runtime_answer_leakage(body, **opts)
+    assert audit["leaked"] and body[: audit["leak_fold_char_offset"]] == reason
+
+
+def test_step_feedback_must_not_unfold_an_earlier_solution_or_open_math():
+    question = "我把 5(y+1)=20 改写成 y+1=15。只检查这一步。"
+    for unsafe in ("$y=3$，", "答案是 4，", "$长式子", "**未结束的强调", "先得到 y+1=4，"):
+        gate = StreamingSpoilerGate(
+            user_prompt=question, guidance_policy="guided_flexible", requested_step=True
+        )
+        body = f"这一行有问题。{unsafe}你去掉了括号前表示乘法的系数，应该是 $y+1=4$。"
+        emitted = "".join(gate.feed(ch) for ch in body) + gate.flush()
+        assert gate.tripped
+        assert unsafe not in emitted
+        assert "y+1=4" not in emitted

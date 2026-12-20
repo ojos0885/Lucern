@@ -1157,51 +1157,99 @@
       "angle": "internal_energy_temperature_heat",
       "variant_pool": [
         {
-          "sc": "某同学说：“$-20\\ ^\\circ\\text{C}$ 的冰块温度很低，所以它没有内能；而 $100\\ ^\\circ\\text{C}$ 的沸水含有很多热量。”",
-          "s1_ok": "零摄氏度以下的冰仍有内能。热量描述热传递过程中转移的能量",
-          "s1_w1": "温度低于 $0\\ ^\\circ\\text{C}$ 时物体内能归零",
-          "s1_w2": "温度越高的物体含有的热量越多",
-          "s1_w3": "内能和热量完全是同一个物理量",
-          "ok": "两句均错：$-20\\ ^\\circ\\text{C}$ 的冰块依然具有内能，且热量是过程量绝不能说物体“含有”或“具有”热量",
-          "w1": "$-20\\ ^\\circ\\text{C}$ 的冰块没有内能，沸水含有很多热量",
-          "w2": "冰块有内能，且高温沸水含有大量热量",
-          "w3": "只有物体温度升高时才具有内能"
+          "sc": "有人说，$-20\\,^\\circ\\text{C}$ 的冰块没有内能，$100\\,^\\circ\\text{C}$ 的水里则储存着很多热量",
+          "s1_ok": "分子在零摄氏度以下仍有热运动",
+          "s1_w1": "只需看摄氏温度的正负",
+          "s1_w2": "内能就是物体含有的热量",
+          "s1_w3": "冰必须先从外界吸热才能具有内能",
+          "ok": "冰和水都有内能，热量描述热传递的过程",
+          "w1": "只要冰比水冷，它的内能就一定更小",
+          "w2": "把冰里储存的热量也算上即可",
+          "w3": "冰只有从水吸热后才开始具有内能",
+          "a_task": "比较冰和水的内能时，首先应注意什么？",
+          "a_tip": "想想温度计上的零点是怎样选定的。",
+          "a_ask": "冰里分子是否仍有热运动？",
+          "a_right": "有",
+          "a_wrong": "没有",
+          "a_reason": "摄氏零度是温标上的参考点。冰的温度低于零摄氏度时，分子的热运动仍未停止。",
+          "b_task": "怎样修改原来的说法？",
+          "b_tip": "把能描述当时状态的量和描述能量转移的量分开。",
+          "b_ask": "没有发生热传递时，还能说物体具有内能吗？",
+          "b_right": "能",
+          "b_wrong": "不能",
+          "b_reason": "内能描述物体此时的状态。说到热量，需要指明在什么过程中传入或传出了多少能量。"
         },
         {
-          "sc": "将 $0\\ ^\\circ\\text{C}$ 的冰块缓慢加热熔化成同质量的 $0\\ ^\\circ\\text{C}$ 液态水",
-          "s1_ok": "物体内能不仅与温度有关，还与质量、状态有关；晶体熔化吸热温度不变但分子势能增大、内能增大",
-          "s1_w1": "温度保持 $0\\ ^\\circ\\text{C}$ 不变，因此冰化成水内能不变",
-          "s1_w2": "物体吸收热量，温度就一定会升高",
-          "s1_w3": "$0\\ ^\\circ\\text{C}$ 的水比同质量 $0\\ ^\\circ\\text{C}$ 的冰内能更小",
-          "ok": "吸收热量后温度虽不变，但状态由固态变为液态，故 $0\\ ^\\circ\\text{C}$ 水的内能大于同质量 $0\\ ^\\circ\\text{C}$ 冰的内能",
-          "w1": "温度未变，故冰和水的内能完全相等",
-          "w2": "冰熔化时温度升高，内能减小",
-          "w3": "物体吸热必然伴随着温度升高"
+          "sc": "在标准大气压下，给 $0\\,^\\circ\\text{C}$ 的冰缓慢加热，冰逐渐熔化成同质量、同温度的水",
+          "s1_ok": "还需考虑两者物态不同",
+          "s1_w1": "温度相同，内能一定相同",
+          "s1_w2": "只需比较两者储存的热量",
+          "s1_w3": "若有吸热，温度必定上升",
+          "ok": "水的内能较大",
+          "w1": "温度相同，内能相等",
+          "w2": "冰原先储存的热量更多",
+          "w3": "没有温升，所以没有吸热",
+          "a_task": "冰和熔化后的水温度相同，能否据此断定内能相同？",
+          "a_tip": "比较加热前后哪些条件相同，哪些条件发生了变化。",
+          "a_ask": "冰变为水，分子的排列是否变化？",
+          "a_right": "变化",
+          "a_wrong": "不变",
+          "a_reason": "温度没有变化，分子间的相对位置发生了变化。内能还包含与这些位置有关的分子势能。",
+          "b_task": "熔化完成时，水与原来的冰相比怎样？",
+          "b_tip": "摸清供热装置在熔化期间是否还在传入能量。",
+          "b_ask": "加热时，冰熔化需要吸热还是放热？",
+          "b_right": "吸热",
+          "b_wrong": "放热",
+          "b_reason": "熔化过程持续吸热，增加的内能体现在物态的改变上。即使温度相同，熔成的水也比原来的冰有更大的内能。"
         },
         {
           "sc": "常压下一杯水质量不变，未发生物态变化。分析温度升高、内能增加与吸热之间的关系",
-          "s1_ok": "常压下这杯水的温度升高，分子平均动能增大，水的内能增加。做功和热传递都能改变内能",
-          "s1_w1": "物体内能增加一定是因为吸收了热量",
-          "s1_w2": "物体温度升高，内能可能减小",
-          "s1_w3": "水吸收热量时，外界一定同时对水做功",
-          "ok": "水温升高时内能增加，但内能增加也可能是外界对水做功造成的",
-          "w1": "内能增加一定是因为吸收了热量",
-          "w2": "温度升高一定是因为吸收了热量",
-          "w3": "做功不能改变物体的内能"
+          "s1_ok": "质量和物态不变，再比较温度",
+          "s1_w1": "忽略质量和物态，只凭温度比较任何两杯水",
+          "s1_w2": "把水温当成水中储存的热量",
+          "s1_w3": "先断定水一定从外界吸收了热量",
+          "ok": "没有过程信息，无法排除外界做功",
+          "w1": "温度读数直接给出全部内能",
+          "w2": "温度显示储存了多少热量",
+          "w3": "内能增加只能靠吸热",
+          "a_task": "要判断水的内能怎样变化，应怎样使用已知条件？",
+          "a_tip": "先确定比较的是同一杯水，还是不同的物体。",
+          "a_ask": "这里加热前后的水量是否相同？",
+          "a_right": "相同",
+          "a_wrong": "不同",
+          "a_reason": "同一杯水，质量和物态都没变。水温升高说明分子热运动更剧烈，水的内能增加。",
+          "b_task": "仅根据水温升高，能确定改变内能的途径吗？",
+          "b_tip": "想想搅拌器持续搅动水时能量从哪里来。",
+          "b_ask": "外界对水做功能改变它的内能吗？",
+          "b_right": "能",
+          "b_wrong": "不能",
+          "b_reason": "热传递和做功都能增加内能。要区分两条途径，需要观察是否有温差、是否有外力做功等过程信息。"
         },
         {
-          "sc": "一碗 80 ℃ 的热水与一池 20 ℃ 的水，能否仅从两个温度数值判断哪份水的内能大",
-          "s1_ok": "内能跟温度、质量及物态等有关，不能只看温度",
-          "s1_w1": "温度高的物体内能一定大于温度低的物体",
-          "s1_w2": "内能只与温度有关，与质量大小无关",
-          "s1_w3": "热水一定比冷水含有更多热量",
-          "ok": "仅从温度无法判断，要同时考虑水的质量等条件",
-          "w1": "一池水分子多，因此温度必更高",
-          "w2": "只要同为水，温度较高的一份必有更大内能",
-          "w3": "只看两份水的温差就能算出各自的内能"
+          "sc": "一碗水的温度是 80 ℃，一池水的温度是 20 ℃。只有这两个温度读数，没有质量数据",
+          "s1_ok": "两份水各有多少质量",
+          "s1_w1": "不用补充，温度大小足够",
+          "s1_w2": "每份水储存了多少热量",
+          "s1_w3": "只需知道哪一份水曾经被加热",
+          "ok": "仅凭这两次测温还不能比较总内能",
+          "w1": "一碗热水的总内能一定较大",
+          "w2": "水池里储存的热量一定更多",
+          "w3": "从温差就能确定两份水各吸收了多少热量",
+          "a_task": "要比较这两份水的内能，还缺少什么信息？",
+          "a_tip": "想象再添一杯同温的水。",
+          "a_ask": "同温水合并后，分子总数是否增加？",
+          "a_right": "增加",
+          "a_wrong": "不增加",
+          "a_reason": "温度反映分子热运动的剧烈程度。比较整份水的内能，还得知道有多少水。",
+          "b_task": "根据现有数据，可以作出哪项判断？",
+          "b_tip": "先想象两份水质量相同，再增大冷水的质量。",
+          "b_ask": "两份水同为液态时，质量是否影响各自的内能？",
+          "b_right": "影响",
+          "b_wrong": "不影响",
+          "b_reason": "一份水温度更高，另一份水可能质量更大。温度没有给出整份水的能量，也没有告诉我们曾有多少热量传入。"
         }
       ],
-      "stem_zh_template": "{sc}。区分物体状态与能量传递过程，选出有依据的判断。",
+      "stem_zh_template": "{sc}。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -1209,9 +1257,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u09.t02.s1",
           "answer_type": "choice",
-          "prompt_zh": "辨析温度、内能与热量三者关系时，最核心的物理界定是什么？",
+          "prompt_zh": "{a_task}",
           "action_zh": "{s1_ok}",
-          "why_zh": "内能描述物体所处状态，热量描述转移过程。",
+          "why_zh": "{a_reason}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -1224,32 +1272,32 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_heat_contain_temp_mix",
-            "C": "jp_crystal_melt_temp_rise",
-            "D": "jp_heat_contain_temp_mix"
+            "B": "jp_internal_energy_amount",
+            "C": "jp_heat_contain_temp_mix",
+            "D": "jp_work_heat_path"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先区分可以测量的温度与过程中转移的能量。"
+              "prompt_zh": "{a_tip}"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "给一杯水加热，热量描述过程还是初始状态？",
+              "prompt_zh": "{a_ask}",
               "sub_answer_type": "choice",
               "sub_options": [
-                "过程",
-                "初始状态"
+                "{a_right}",
+                "{a_wrong}"
               ],
-              "sub_expected": "过程",
+              "sub_expected": "{a_right}",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "内能描述物体所处状态，热量描述转移过程。逐项对照，可得“{s1_ok}”。"
+              "prompt_zh": "{a_reason}"
             }
           ]
         },
@@ -1258,9 +1306,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u09.t02.s1",
           "answer_type": "choice",
-          "prompt_zh": "据此选出表述完全严谨无误的一项：",
+          "prompt_zh": "{b_task}",
           "action_zh": "{ok}",
-          "why_zh": "加热、做功、物态变化应当分别判断。",
+          "why_zh": "{b_reason}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -1273,32 +1321,32 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_heat_contain_temp_mix",
-            "C": "jp_crystal_melt_temp_rise",
-            "D": "jp_heat_contain_temp_mix"
+            "B": "jp_internal_energy_amount",
+            "C": "jp_heat_contain_temp_mix",
+            "D": "jp_work_heat_path"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "检查说的是物体的状态，还是一次能量转移过程。"
+              "prompt_zh": "{b_tip}"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一大杯水与一小杯水温度相同，能确定内能也相等吗？",
+              "prompt_zh": "{b_ask}",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "{b_right}",
+                "{b_wrong}"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "{b_right}",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "加热、做功、物态变化应当分别判断。逐项对照，可得“{ok}”。"
+              "prompt_zh": "{b_reason}"
             }
           ]
         }
@@ -1314,47 +1362,47 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_internal_energy_amount"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_crystal_melt_temp_rise"
+          "misconception_code": "jp_heat_contain_temp_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_work_heat_path"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
         "stem_zh": "观察搓手后手掌发热的现象，再分析标准气压下正沸腾的纯水持续受热且仍有液态水时的情况。",
-        "expected_answer": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
-        "final_answer": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
-        "action_zh": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
+        "expected_answer": "沸腾时继续吸热，温度保持不变",
+        "final_answer": "沸腾时继续吸热，温度保持不变",
+        "action_zh": "沸腾时继续吸热，温度保持不变",
         "why_zh": "沸腾时继续传入的热量用于汽化，在气压不变且仍有液态水的条件下，温度不随之上升。",
         "final_options": [
           {
             "key": "A",
             "text": "物体吸热温度必定升高",
-            "misconception_code": "jp_heat_contain_temp_mix"
+            "misconception_code": "jp_phase_heat_temperature"
           },
           {
             "key": "B",
             "text": "温度不变说明物体一定没有吸热",
-            "misconception_code": "jp_crystal_melt_temp_rise"
+            "misconception_code": "jp_phase_heat_temperature"
           },
           {
             "key": "C",
-            "text": "沸水温度不变故含有热量不变",
+            "text": "水温不变，说明水中储存的热量没有变化",
             "misconception_code": "jp_heat_contain_temp_mix"
           },
           {
             "key": "D",
-            "text": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
+            "text": "沸腾时继续吸热，温度保持不变",
             "is_correct": "true"
           }
         ],
@@ -1381,26 +1429,26 @@
               "D": "双手内能没有变化只是温度变了"
             },
             "distractor_misconceptions": {
-              "B": "jp_heat_contain_temp_mix",
-              "C": "jp_crystal_melt_temp_rise",
-              "D": "jp_heat_contain_temp_mix"
+              "B": "jp_work_heat_path",
+              "C": "jp_heat_contain_temp_mix",
+              "D": "jp_internal_energy_amount"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把描述物体状态的量与变化过程中转移的能量分开。"
+                "prompt_zh": "先看双手相对运动时要克服什么力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给一杯水加热，热量描述过程还是初始状态？",
+                "prompt_zh": "要让双手继续相互摩擦，肌肉要持续做功吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "过程",
-                  "初始状态"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "过程",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1415,8 +1463,8 @@
             "step_index": 2,
             "kc_id": "j_phys.u09.t02.s1",
             "answer_type": "choice",
-            "prompt_zh": "正在沸腾的水持续吸热期间，温度与内能（不计汽化跑出的水质量损失，单看吸热效应）变化说明了什么？",
-            "action_zh": "吸收热量时物体温度不一定升高，温度不变但内能可以增加",
+            "prompt_zh": "把水和由它生成的水蒸气合在一起考察。在气压不变、液态水持续沸腾时，吸热和升温有什么关系？",
+            "action_zh": "沸腾时继续吸热，温度保持不变",
             "why_zh": "沸腾时继续传入的热量用于汽化，在气压不变且仍有液态水的条件下，温度不随之上升。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -1426,36 +1474,36 @@
             "options": {
               "A": "物体吸热温度必定升高",
               "B": "温度不变说明物体一定没有吸热",
-              "C": "沸水温度不变故含有热量不变",
-              "D": "吸收热量时物体温度不一定升高，温度不变但内能可以增加"
+              "C": "水温不变，说明水中储存的热量没有变化",
+              "D": "沸腾时继续吸热，温度保持不变"
             },
             "distractor_misconceptions": {
-              "A": "jp_heat_contain_temp_mix",
-              "B": "jp_crystal_melt_temp_rise",
+              "A": "jp_phase_heat_temperature",
+              "B": "jp_phase_heat_temperature",
               "C": "jp_heat_contain_temp_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在水持续沸腾时分别观察温度和是否仍在吸热。"
+                "prompt_zh": "看看温度计，再看看有没有水蒸气生成。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一大杯水与一小杯水温度相同，能确定内能也相等吗？",
+                "prompt_zh": "在气压稳定的条件下，水汽化需要从外界吸热吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沸腾时继续传入的热量用于汽化，在气压不变且仍有液态水的条件下，温度不随之上升。由此可得“吸收热量时物体温度不一定升高，温度不变但内能可以增加”。"
+                "prompt_zh": "沸腾时继续传入的热量用于汽化，在气压不变且仍有液态水的条件下，温度不随之上升。由此可得“沸腾时继续吸热，温度保持不变”。"
               }
             ]
           }
@@ -1520,8 +1568,8 @@
       "template_quality": "dedicated_verified",
       "verified_50_seeds": true,
       "verified_round": 0,
-      "variants_count": 25,
-      "unique_stems": 25,
+      "variants_count": 4,
+      "unique_stems": 4,
       "name_zh": "内能、温度与热传递过程中的热量",
       "problem_id": "bank_j_phys_u09_t02_s1",
       "atlas_kc_id": "j_phys.u09.t02.s1",
@@ -1536,17 +1584,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_internal_energy_amount"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_crystal_melt_temp_rise"
+          "misconception_code": "jp_heat_contain_temp_mix"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_heat_contain_temp_mix"
+          "misconception_code": "jp_work_heat_path"
         }
       ]
     },
@@ -3932,7 +3980,7 @@
           "expected_answer": "{dt}",
           "distractor_misconceptions": {
             "{t_fin}": "jp_specific_heat_dt_err",
-            "{w_dt_sum}": "jp_specific_heat_dt_err"
+            "{w_dt_sum}": "jp_temperature_sum"
           },
           "hints": [
             {
@@ -3966,7 +4014,7 @@
           "answer_type": "numeric",
           "prompt_zh": "第二步由吸热公式 $Q_{\\text{吸}} = cm\\Delta t$ 计算水吸收的热量（单位：$\\text{J}$，填数值）。",
           "action_zh": "代入 c=4200、m 和 Δt 求 Q吸",
-          "why_zh": "$Q_{\\text{吸}} = 4200 \\times {m_kg} \\times {dt} = {Q_J}\\text{ J}$。",
+          "why_zh": "每千克水升高 $1\\,^\\circ\\text{C}$ 需要 $4200\\text{ J}$。先按质量放大，再乘实际升高的度数 ${dt}$，得到 ${Q_J}\\text{ J}$。",
           "checker": "physics.check_thermal_calorimetry",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -3975,7 +4023,7 @@
           "distractor_misconceptions": {
             "{w_use_tfin}": "jp_specific_heat_dt_err",
             "{w_use_t0}": "jp_specific_heat_dt_err",
-            "{w_kJ}": "jp_si_area_vol_unit_err"
+            "{w_kJ}": "jp_energy_prefix"
           },
           "hints": [
             {
@@ -4026,7 +4074,7 @@
           "is_correct": false,
           "text_zh": "{w_kJ} J",
           "answer_value": "D",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_energy_prefix"
         }
       ],
       "unseen_transfer": {
@@ -4202,7 +4250,7 @@
         {
           "key": "D",
           "text": "{w_kJ} J",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_energy_prefix"
         }
       ]
     },

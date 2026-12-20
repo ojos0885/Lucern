@@ -81,19 +81,19 @@ class TestPromptManager:
         pm = get_prompt_manager()
 
         # First load
-        prompts1 = pm.load_prompts("research", "pipeline", "en")
+        prompts1 = pm.load_prompts("notebook", "analysis_agent", "en")
 
         # Second load should return cached version
-        prompts2 = pm.load_prompts("research", "pipeline", "en")
+        prompts2 = pm.load_prompts("notebook", "analysis_agent", "en")
 
-        assert prompts1 is prompts2
+        assert prompts1 and prompts1 is prompts2
 
     def test_clear_cache_all(self):
         """Test clearing all cache."""
         pm = get_prompt_manager()
 
         # Load some prompts
-        pm.load_prompts("research", "pipeline", "en")
+        pm.load_prompts("notebook", "analysis_agent", "en")
         pm.load_prompts("chat", "agentic_chat", "en")
 
         assert len(pm._cache) >= 2
@@ -106,15 +106,15 @@ class TestPromptManager:
         pm = get_prompt_manager()
 
         # Load prompts for multiple modules
-        pm.load_prompts("research", "pipeline", "en")
+        pm.load_prompts("notebook", "analysis_agent", "en")
         pm.load_prompts("chat", "agentic_chat", "en")
 
-        # Clear only research cache
-        pm.clear_cache("research")
+        # Clear only notebook cache
+        pm.clear_cache("notebook")
 
         # Chat prompts should still be cached
         assert any("chat" in k for k in pm._cache)
-        assert not any("research" in k for k in pm._cache)
+        assert not any("notebook" in k for k in pm._cache)
 
     def test_get_prompt_helper(self):
         """Test the get_prompt helper method."""
@@ -153,15 +153,15 @@ class TestPromptManager:
         pm = get_prompt_manager()
 
         # Load and cache
-        prompts1 = pm.load_prompts("research", "pipeline", "en")
+        prompts1 = pm.load_prompts("notebook", "analysis_agent", "en")
 
         # Force reload
-        prompts2 = pm.reload_prompts("research", "pipeline", "en")
+        prompts2 = pm.reload_prompts("notebook", "analysis_agent", "en")
 
         # They should be equal but not the same object
-        assert prompts1 == prompts2
+        assert prompts1 and prompts1 == prompts2 and prompts1 is not prompts2
         # After reload, cache should have fresh entry
-        cache_key = "research_pipeline_en"
+        cache_key = "notebook_analysis_agent_en"
         assert cache_key in pm._cache
 
 

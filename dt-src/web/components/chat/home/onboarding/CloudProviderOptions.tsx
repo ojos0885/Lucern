@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/Button'
 import { Field } from '@/shared/ui/Field'
@@ -21,9 +22,15 @@ export function CloudProviderOptions({ selection: s }: { selection: CloudSelecti
       open={s.advancedOpen}
       onToggle={event => s.setAdvancedOpen(event.currentTarget.open)}
       data-testid="wizard-advanced-options"
+      className="group"
     >
-      <summary className="cursor-pointer py-2 font-medium text-foreground">
-        {t('wizard.advancedOptionsSummary')}
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 py-1.5 text-[13px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] select-none [&::-webkit-details-marker]:hidden">
+        <ChevronRight
+          size={14}
+          aria-hidden="true"
+          className="shrink-0 transition-transform duration-150 group-open:rotate-90"
+        />
+        <span>{t('wizard.advancedOptionsSummary')}</span>
       </summary>
       <div className="space-y-4 border-t border-border pt-3">
         <p className="font-medium">

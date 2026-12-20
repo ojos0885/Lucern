@@ -446,7 +446,7 @@
           "unit_suffix": "m^2",
           "expected_answer": "{S_m2}",
           "distractor_misconceptions": {
-            "{w_s100}": "jp_si_area_vol_unit_err",
+            "{w_s100}": "jp_area_length_scale",
             "{w_s1000}": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -489,7 +489,7 @@
           "expected_answer": "{p_Pa}",
           "distractor_misconceptions": {
             "{w_no_conv}": "jp_solid_pressure_area_err",
-            "{w_100}": "jp_si_area_vol_unit_err",
+            "{w_100}": "jp_area_length_scale",
             "{w_1000}": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -535,7 +535,7 @@
           "is_correct": false,
           "text_zh": "{w_100} Pa",
           "answer_value": "C",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_area_length_scale"
         },
         {
           "is_correct": false,
@@ -713,7 +713,7 @@
         {
           "key": "C",
           "text": "{w_100} Pa",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "jp_area_length_scale"
         },
         {
           "key": "D",
@@ -6128,51 +6128,99 @@
       "angle": "atm_pressure_evidence",
       "variant_pool": [
         {
-          "sc": "历史上著名的马德堡半球实验：将两个空心铜半球合在一起并抽去内部空气，需多匹马拉才能拉开",
-          "s1_ok": "抽气后球内气压远小于球外大气压，外界大气压把两半球紧紧压在一起",
-          "s1_w1": "半球内部真空产生了巨大的“吸力”把两半球吸住",
-          "s1_w2": "马德堡半球实验第一次精确测出了大气压的具体数值",
-          "s1_w3": "两个铜半球靠万有引力紧紧吸合在一起",
-          "ok": "马德堡半球实验有力证明了大气压强的存在且大气压很大，但未测出其精确数值",
-          "w1": "马德堡半球实验精确测出标准大气压为 $1.013\\times 10^5\\text{ Pa}$",
-          "w2": "两半球难以拉开是因为真空产生了强大吸力",
-          "w3": "该实验只说明空气有质量，不能说明存在大气压"
+          "sc": "两个空心铜半球合紧，抽去内部大部分空气后很难拉开。重新让空气进入，两半球又容易分开",
+          "s1_ok": "外侧气压较大，两半球受到向内的合力",
+          "s1_w1": "内部真空向两侧施加吸力",
+          "s1_w2": "空气只能从上方向下压",
+          "s1_w3": "球内外气压相等，压力相互抵消",
+          "ok": "两侧气压越接近，分开半球越容易",
+          "w1": "真空像胶一样连接两个铜面",
+          "w2": "只有向下拉才容易分开半球",
+          "w3": "只要外界仍有空气，两半球就无法分离",
+          "a_task": "抽气后，是什么让两半球难以分开？",
+          "a_tip": "看铜壳同一小块的内外两个面。",
+          "a_ask": "抽气后，哪一侧的气压降低？",
+          "a_right": "球内",
+          "a_wrong": "球外",
+          "a_reason": "球内气压降低，球外气压几乎没变。外侧的压力占了上风，将两个半球压紧。",
+          "b_task": "由重新进气后的现象，可以支持哪项判断？",
+          "b_tip": "比较重新进气前后发生变化的条件。",
+          "b_ask": "空气重新进入，内外压强差怎样变化？",
+          "b_right": "减小",
+          "b_wrong": "增大",
+          "b_reason": "空气重新进入后，内外两面所受压力趋于抵消。这也解释了铜壳没有改变，分离却容易了。"
         },
         {
-          "sc": "用吸管从敞口饮料杯中喝饮料时，液态饮料沿吸管上升进入口中",
-          "s1_ok": "吸气时先排出吸管内部分空气使管内气压减小，外界大气压作用在杯内液面上将饮料压入管中",
-          "s1_w1": "人的口腔产生了直接向上拉饮料的“吸力”",
-          "s1_w2": "吸管变细后靠液体浮力把饮料顶入口中",
-          "s1_w3": "即使将饮料瓶完全密封隔绝大气压也能轻松吸出全部饮料",
-          "ok": "是外界大气压将饮料压入气压较低的吸管中，物理学中不存在真空或嘴的“吸力”",
-          "w1": "是嘴的“吸力”直接把饮料拉上来的，与大气压无关",
-          "w2": "饮料靠连通器原理自动流入口中",
-          "w3": "在完全真空的太空舱外也能用吸管喝敞口杯饮料"
+          "sc": "用吸管从敞口饮料杯中喝饮料时，吸管内的液面升高",
+          "s1_ok": "管内气压降低，杯中液面上方仍通大气",
+          "s1_w1": "嘴直接向上拉管底的饮料",
+          "s1_w2": "空气只能沿吸管向下推饮料",
+          "s1_w3": "杯面和管内的气压同时等量降低",
+          "ok": "杯中液面一侧的气压较大，把饮料压入管内",
+          "w1": "管口产生吸力，将液体从下端拉起",
+          "w2": "大气直接从管口向上托起整根吸管",
+          "w3": "两边气压相等，液面仍会持续自行上升",
+          "a_task": "刚开始吸饮料时，哪项变化首先出现？",
+          "a_tip": "分别找出管内液面和杯中液面上方的空气。",
+          "a_ask": "哪一处能直接从周围得到空气补充？",
+          "a_right": "杯中液面上方",
+          "a_wrong": "被嘴含住的管内",
+          "a_reason": "吸去管内一部分空气后，管内气压降低，敞口杯的液面仍受到大气压作用。",
+          "b_task": "此时液体为什么沿吸管上升？",
+          "b_tip": "沿连通的饮料追踪压强差。",
+          "b_ask": "停止吸气并把管口敞开，最终两处液面会怎样？",
+          "b_right": "回到同一高度",
+          "b_wrong": "仍保持原有高度差",
+          "b_reason": "管内液面升高后，液柱增加的压强逐步抵消气压差。两端都通大气时，两处液面最终等高。"
         },
         {
-          "sc": "覆杯实验：玻璃杯装满水盖上硬纸片倒置后，纸片不掉落且水不流出",
-          "s1_ok": "大气向各个方向都有压强，纸片下方外界大气压向上的压力大于杯内水柱向下的压力",
-          "s1_w1": "水把硬纸片粘在杯口上，与大气压无关",
-          "s1_w2": "大气压只能竖直向下作用，不能向上托住纸片",
-          "s1_w3": "纸片不掉说明水的重力消失了",
-          "ok": "外界大气压向上托住了纸片和水，证明大气压强存在且向各个方向都有压强",
-          "w1": "硬纸片靠水的粘性被拉住，与外界空气无关",
-          "w2": "只有杯口朝下时才存在大气压，侧放时大气压消失",
-          "w3": "这是因为杯内真空产生了向上的吸力"
+          "sc": "玻璃杯装满水，用硬纸片盖住杯口再倒置。纸片保持水平，水没有流出。忽略纸片和杯口间的粘附",
+          "s1_ok": "垂直纸片向上",
+          "s1_w1": "杯中真空隔着水向上吸纸片",
+          "s1_w2": "与重力同向，竖直向下",
+          "s1_w3": "外面空气静止，压力为零",
+          "ok": "向上的支持减弱，纸片容易下落",
+          "w1": "外面出现真空，吸力会把纸片固定得更紧",
+          "w2": "向下的大气压力减小，纸片会向上飞",
+          "w3": "杯内水量相同，纸片受力不会改变",
+          "a_task": "纸片下表面受到的大气压力朝哪个方向？",
+          "a_tip": "画出纸片下表面和接触它的空气。",
+          "a_ask": "静止空气对平面的压力沿哪个方向？",
+          "a_right": "垂直于表面",
+          "a_wrong": "平行于表面",
+          "a_reason": "空气在纸片下方，向上压纸片。压力方向随接触面的方向改变。",
+          "b_task": "在纸片下方把空气抽走，杯内情况暂时不变，纸片会怎样？",
+          "b_tip": "先固定杯内水对纸片的压力。",
+          "b_ask": "抽走下方空气会先减小哪一项力？",
+          "b_right": "下表面受到的向上压力",
+          "b_wrong": "纸片受到的重力",
+          "b_reason": "静止时，下方空气的压力与上方水的压力、纸片重力等作用平衡。减小下方气压会破坏这种平衡。"
         },
         {
-          "sc": "水的密度为 1000 kg/m³，g 取 9.8 N/kg。假定水柱上方为真空，估测标准大气压能托起多高的水柱",
-          "s1_ok": "1 标准大气压等于 101325 Pa，按 $h = p_0 / (\\rho g)$ 估测水柱高",
-          "s1_w1": "1 标准大气压等于 $1.013\\times 10^3\\text{ Pa}$",
-          "s1_w2": "1 标准大气压大约只能托起 $0.76\\text{ m}$ 高的水柱",
-          "s1_w3": "1 标准大气压大约能托起 $100\\text{ m}$ 高的水柱",
-          "ok": "标准大气压约 $1.013\\times 10^5\\text{ Pa}$，约能支持 $10.3\\text{ m}$ 高的水柱或 $760\\text{ mm}$ 高的水银柱",
-          "w1": "标准大气压约 $1.013\\times 10^5\\text{ Pa}$，只能支持 $0.76\\text{ m}$ 高的水柱",
-          "w2": "标准大气压约 $1000\\text{ Pa}$，能支持 $10\\text{ m}$ 水柱",
-          "w3": "活塞式抽水机靠大气压可以把水直接抽上 $30\\text{ m}$ 高楼"
+          "sc": "竖直水管下端浸在敞口水池里，管顶为真空。取一个标准大气压为 $101325\\text{ Pa}$，水的密度为 $1000\\text{ kg/m}^3$，$g=9.8\\text{ N/kg}$",
+          "s1_ok": "大气压与水柱压强平衡，$p_0=\\rho gh$",
+          "s1_w1": "管顶真空向上拉水，水柱能无限升高",
+          "s1_w2": "大气只向下压，水面无法升高",
+          "s1_w3": "上端和下端都按标准大气压计算",
+          "ok": "水柱高度约为 $10.3\\text{ m}$",
+          "w1": "增大真空的吸力可使水柱达到 $30\\text{ m}$",
+          "w2": "大气压力向下，管内水面低于池面",
+          "w3": "若管顶也通大气，水柱高度差保持原值",
+          "a_task": "水柱静止时，怎样估算管内外液面高度差 $h$？",
+          "a_tip": "在管内标出与池面等高的点。",
+          "a_ask": "水柱顶端的气压接近多少？",
+          "a_right": "零",
+          "a_wrong": "一个标准大气压",
+          "a_reason": "在池面高度处，管内外压强相等。管顶为真空，管内这一点的压强由水柱提供。",
+          "b_task": "保持管顶真空，哪项判断正确？",
+          "b_tip": "先估一米水柱产生的压强。",
+          "b_ask": "每米水柱的压强约为多少？",
+          "b_right": "$9800\\text{ Pa}$",
+          "b_wrong": "$98\\text{ Pa}$",
+          "b_reason": "用 $101325$ 除以 $9800$，高度约为 $10.3\\text{ m}$。若管顶也通大气，支撑液面差的气压差就消失了。"
         }
       ],
-      "stem_zh_template": "{sc}。怎样解释现象或判断气压大小？",
+      "stem_zh_template": "{sc}。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -6180,9 +6228,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u07.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "要比较哪两处的压强，或使用哪个压强基准？",
+          "prompt_zh": "{a_task}",
           "action_zh": "{s1_ok}",
-          "why_zh": "吸管或活塞两侧形成压强差时，外界大气压能将水推入管中。标准大气压的定义值为 101325 Pa，粗略估算常取十万帕。",
+          "why_zh": "{a_reason}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6195,32 +6243,32 @@
             "D": "{s1_w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_liquid_depth_from_bottom",
-            "C": "jp_atm_exist_suction_err",
-            "D": "jp_atm_exist_suction_err"
+            "B": "jp_atm_exist_suction_err",
+            "C": "jp_atmosphere_direction",
+            "D": "jp_atmosphere_boundary"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较液面两侧的压强，别只盯着抽气的一端。"
+              "prompt_zh": "{a_tip}"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要让管内液面上升，管内上方气压应怎样变化？",
+              "prompt_zh": "{a_ask}",
               "sub_answer_type": "choice",
               "sub_options": [
-                "升高",
-                "降低"
+                "{a_wrong}",
+                "{a_right}"
               ],
-              "sub_expected": "降低",
+              "sub_expected": "{a_right}",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "吸管或活塞两侧形成压强差时，外界大气压能将水推入管中。标准大气压的定义值为 101325 Pa，粗略估算常取十万帕。据此可得，{s1_ok}。"
+              "prompt_zh": "{a_reason}"
             }
           ]
         },
@@ -6229,9 +6277,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "根据题目中的条件，哪项判断成立？",
+          "prompt_zh": "{b_task}",
           "action_zh": "{ok}",
-          "why_zh": "外界气压较大，把液体压入管中。一个标准大气压约为十万一千三百帕。",
+          "why_zh": "{b_reason}",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6244,32 +6292,32 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_liquid_depth_from_bottom",
-            "C": "jp_atm_exist_suction_err",
-            "D": "jp_atm_exist_suction_err"
+            "B": "jp_atm_exist_suction_err",
+            "C": "jp_atmosphere_direction",
+            "D": "jp_atmosphere_boundary"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确定哪两处气压不同，再由压强差判断作用效果。"
+              "prompt_zh": "{b_tip}"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "空气被抽走一部分后，是哪一侧的气体压强可能减小？",
+              "prompt_zh": "{b_ask}",
               "sub_answer_type": "choice",
               "sub_options": [
-                "被抽气的一侧",
-                "外界大气"
+                "{b_right}",
+                "{b_wrong}"
               ],
-              "sub_expected": "被抽气的一侧",
+              "sub_expected": "{b_right}",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "外界气压较大，把液体压入管中。一个标准大气压约为十万一千三百帕。逐项对照，可得“{ok}”。"
+              "prompt_zh": "{b_reason}"
             }
           ]
         }
@@ -6285,47 +6333,47 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_liquid_depth_from_bottom"
+          "misconception_code": "jp_atm_exist_suction_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_atm_exist_suction_err"
+          "misconception_code": "jp_atmosphere_direction"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_atm_exist_suction_err"
+          "misconception_code": "jp_atmosphere_boundary"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "吸盘挂钩压在光滑但有摩擦的竖直墙面，内部气压低于大气压，挂物后仍不下滑。哪种作用把吸盘压紧？哪种力平衡重力？",
-        "expected_answer": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
-        "final_answer": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
-        "action_zh": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
+        "stem_zh": "吸盘挂钩贴在平整的竖直瓷砖墙上，吸盘与墙面间有摩擦。吸盘内气压低于大气压，挂上书包后保持静止。忽略空气浮力。",
+        "expected_answer": "墙面对吸盘向上的静摩擦力",
+        "final_answer": "墙面对吸盘向上的静摩擦力",
+        "action_zh": "墙面对吸盘向上的静摩擦力",
         "why_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。",
         "final_options": [
           {
             "key": "A",
             "text": "外界大气压对吸盘竖直向上的压力",
-            "misconception_code": "jp_liquid_depth_from_bottom"
+            "misconception_code": "jp_atmosphere_direction"
           },
           {
             "key": "B",
             "text": "墙面对吸盘水平向外的支持力",
-            "misconception_code": "jp_atm_exist_suction_err"
+            "misconception_code": "jp_static_fric_vs_push"
           },
           {
             "key": "C",
-            "text": "吸盘受到的浮力",
-            "misconception_code": "jp_atm_exist_suction_err"
+            "text": "墙面对吸盘向下的静摩擦力",
+            "misconception_code": "jp_friction_dir_motion"
           },
           {
             "key": "D",
-            "text": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
+            "text": "墙面对吸盘向上的静摩擦力",
             "is_correct": "true"
           }
         ],
@@ -6337,8 +6385,8 @@
             "step_index": 1,
             "kc_id": "j_phys.u07.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "是什么力把吸盘紧紧压在光滑竖直墙面上？",
-            "action_zh": "外界大气压强对吸盘施加的水平大气压力",
+            "prompt_zh": "是什么作用把吸盘压向墙面？",
+            "action_zh": "内外气压差产生的水平压力差",
             "why_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6346,38 +6394,38 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "外界大气压强对吸盘施加的水平大气压力",
+              "A": "内外气压差产生的水平压力差",
               "B": "吸盘内部真空产生的吸引力",
               "C": "墙面对吸盘的重力",
               "D": "书包向下的拉力把吸盘压向墙面"
             },
             "distractor_misconceptions": {
-              "B": "jp_liquid_depth_from_bottom",
-              "C": "jp_atm_exist_suction_err",
-              "D": "jp_atm_exist_suction_err"
+              "B": "jp_atm_exist_suction_err",
+              "C": "jp_gravity_dir_mass_mix",
+              "D": "jp_atmosphere_direction"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较液面两侧的压强，别只盯着抽气的一端。"
+                "prompt_zh": "先只看与墙面垂直的方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要让管内液面上升，管内上方气压应怎样变化？",
+                "prompt_zh": "吸盘内外哪一侧的气压更高？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "升高",
-                  "降低"
+                  "内侧",
+                  "外侧"
                 ],
-                "sub_expected": "降低",
+                "sub_expected": "外侧",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。由此可得“外界大气压强对吸盘施加的水平大气压力”。"
+                "prompt_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。由此可得“内外气压差产生的水平压力差”。"
               }
             ]
           },
@@ -6386,8 +6434,8 @@
             "step_index": 2,
             "kc_id": "j_phys.u07.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "挂上书包后保持吸盘和书包不向下滑落、与总重力平衡的力是什么？",
-            "action_zh": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
+            "prompt_zh": "把吸盘、挂钩和书包看成一个整体，哪个力平衡了总重力？",
+            "action_zh": "墙面对吸盘向上的静摩擦力",
             "why_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6397,36 +6445,36 @@
             "options": {
               "A": "外界大气压对吸盘竖直向上的压力",
               "B": "墙面对吸盘水平向外的支持力",
-              "C": "吸盘受到的浮力",
-              "D": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力"
+              "C": "墙面对吸盘向下的静摩擦力",
+              "D": "墙面对吸盘向上的静摩擦力"
             },
             "distractor_misconceptions": {
-              "A": "jp_liquid_depth_from_bottom",
-              "B": "jp_atm_exist_suction_err",
-              "C": "jp_atm_exist_suction_err"
+              "A": "jp_atmosphere_direction",
+              "B": "jp_static_fric_vs_push",
+              "C": "jp_friction_dir_motion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把水平方向的挤压与竖直方向的平衡分开。"
+                "prompt_zh": "想象墙面完全没有摩擦，看看书包会往哪里运动。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "空气被抽走一部分后，是哪一侧的气体压强可能减小？",
+                "prompt_zh": "没有摩擦时，书包的重力会使整体相对墙面向哪边滑？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "被抽气的一侧",
-                  "外界大气"
+                  "向下",
+                  "向上"
                 ],
-                "sub_expected": "被抽气的一侧",
+                "sub_expected": "向下",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。由此可得“竖直瓷砖墙面对吸盘竖直向上的静摩擦力”。"
+                "prompt_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。由此可得“墙面对吸盘向上的静摩擦力”。"
               }
             ]
           }
@@ -6474,8 +6522,8 @@
       "template_quality": "dedicated_verified",
       "verified_50_seeds": true,
       "verified_round": 0,
-      "variants_count": 25,
-      "unique_stems": 25,
+      "variants_count": 4,
+      "unique_stems": 4,
       "name_zh": "大气压存在的证据、标准大气压与液柱高度",
       "problem_id": "bank_j_phys_u07_t06_s1",
       "atlas_kc_id": "j_phys.u07.t06.s1",
@@ -6490,17 +6538,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_liquid_depth_from_bottom"
+          "misconception_code": "jp_atm_exist_suction_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_atm_exist_suction_err"
+          "misconception_code": "jp_atmosphere_direction"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_atm_exist_suction_err"
+          "misconception_code": "jp_atmosphere_boundary"
         }
       ]
     },
@@ -10955,7 +11003,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u07.t09.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步求排开液体的体积 $V_{\\text{排}}$（仅计算浸在液面以下的体积，单位：$\\text{cm}^3$，填数值）。",
+          "prompt_zh": "先找出排开液体的是物体的哪一部分，再用 $\\text{cm}^3$ 为单位填写排开体积。",
           "action_zh": "V排 = V物 × 浸入百分比",
           "why_zh": "阿基米德原理中的 $V_{\\text{排}}$ 是浸在液体中的体积，部分浸入时 $V_{\\text{排}} < V_{\\text{物}}$。",
           "checker": "physics.check_archimedes_vdisp",
@@ -10965,7 +11013,7 @@
           "expected_answer": "{v_disp_cm3}",
           "distractor_misconceptions": {
             "{w_v_full}": "jp_buoyancy_v_disp_mix",
-            "{w_v_unsub}": "jp_buoyancy_v_disp_mix"
+            "{w_v_unsub}": "jp_buoyancy_dry_fraction"
           },
           "hints": [
             {
@@ -11008,7 +11056,7 @@
           "distractor_misconceptions": {
             "{w_full_V}": "jp_buoyancy_v_disp_mix",
             "{w_no_conv}": "jp_si_area_vol_unit_err",
-            "{w_unsub}": "jp_buoyancy_v_disp_mix"
+            "{w_unsub}": "jp_buoyancy_dry_fraction"
           },
           "hints": [
             {
@@ -11059,7 +11107,7 @@
           "is_correct": false,
           "text_zh": "{w_unsub} N",
           "answer_value": "D",
-          "misconception_code": "jp_buoyancy_v_disp_mix"
+          "misconception_code": "jp_buoyancy_dry_fraction"
         }
       ],
       "unseen_transfer": {
@@ -11246,7 +11294,7 @@
         {
           "key": "D",
           "text": "{w_unsub} N",
-          "misconception_code": "jp_buoyancy_v_disp_mix"
+          "misconception_code": "jp_buoyancy_dry_fraction"
         }
       ]
     },
@@ -14521,7 +14569,7 @@
           "expected_answer": "{v_disp}",
           "distractor_misconceptions": {
             "{v_water}": "jp_ice_melt_level_err",
-            "{w_disp_mul}": "jp_density_mass_unit_mix"
+            "{w_disp_mul}": "jp_displaced_mass_volume"
           },
           "hints": [
             {
@@ -14563,7 +14611,7 @@
           "expected_answer": "{dv}",
           "distractor_misconceptions": {
             "{w_zero}": "jp_ice_melt_level_err",
-            "{w_bad_sub}": "jp_density_mass_unit_mix",
+            "{w_bad_sub}": "jp_difference_of_volumes",
             "{w_only_disp}": "jp_ice_melt_level_err"
           },
           "hints": [
@@ -14609,7 +14657,7 @@
           "is_correct": false,
           "text_zh": "{w_bad_sub} cm^3",
           "answer_value": "C",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_difference_of_volumes"
         },
         {
           "is_correct": false,
@@ -14621,15 +14669,15 @@
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
         "stem_zh": "三杯水中分别漂浮纯冰、冻着小木块的冰、冻着小石子的冰。冰熔化后木块仍漂浮、石子沉底，不计蒸发和溢水。分别判断三杯水面的变化。",
-        "expected_answer": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
-        "final_answer": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
-        "action_zh": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
+        "expected_answer": "水面下降",
+        "final_answer": "水面下降",
+        "action_zh": "水面下降",
         "why_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。",
         "final_options": [
           {
             "key": "A",
             "text": "水面上升",
-            "misconception_code": "jp_ice_melt_level_err"
+            "misconception_code": "jp_float_sink_density_err"
           },
           {
             "key": "B",
@@ -14638,13 +14686,13 @@
           },
           {
             "key": "C",
-            "text": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
+            "text": "水面下降",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "水面先上升后不变",
-            "misconception_code": "jp_float_sink_density_err"
+            "text": "没有石子的质量，无法比较",
+            "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -14656,7 +14704,7 @@
             "kc_id": "j_phys.u07.t12.s2",
             "answer_type": "choice",
             "prompt_zh": "对于①纯冰块和②含木块冰块，完全熔化后水面高度如何变化？",
-            "action_zh": "两杯水面高度均保持不变，因为冰化水体积等于排开水体积且木块仍漂浮",
+            "action_zh": "两杯水面都不变",
             "why_zh": "纯冰熔成的水恰能补回它漂浮时排开的水。木块前后都由水承托，按自身重量排水。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -14667,12 +14715,12 @@
               "A": "两杯水面都下降",
               "B": "①不变，②上升",
               "C": "两杯水面都上升",
-              "D": "两杯水面高度均保持不变，因为冰化水体积等于排开水体积且木块仍漂浮"
+              "D": "两杯水面都不变"
             },
             "distractor_misconceptions": {
               "A": "jp_ice_melt_level_err",
-              "B": "jp_ice_melt_level_err",
-              "C": "jp_float_sink_density_err"
+              "B": "jp_buoyancy_v_disp_mix",
+              "C": "jp_ice_melt_level_err"
             },
             "hints": [
               {
@@ -14695,7 +14743,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "纯冰熔成的水恰能补回它漂浮时排开的水。木块前后都由水承托，按自身重量排水。由此可得“两杯水面高度均保持不变，因为冰化水体积等于排开水体积且木块仍漂浮”。"
+                "prompt_zh": "纯冰熔成的水恰能补回它漂浮时排开的水。木块前后都由水承托，按自身重量排水。由此可得“两杯水面都不变”。"
               }
             ]
           },
@@ -14704,8 +14752,8 @@
             "step_index": 2,
             "kc_id": "j_phys.u07.t12.s2",
             "answer_type": "choice",
-            "prompt_zh": "对于③含小石子的冰块，冰完全熔化后小石子沉底，水面高度如何变化？",
-            "action_zh": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
+            "prompt_zh": "第三杯中，石子沉底后的水面和最初相比怎样变化？",
+            "action_zh": "水面下降",
             "why_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -14715,36 +14763,36 @@
             "options": {
               "A": "水面上升",
               "B": "水面保持不变",
-              "C": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
-              "D": "水面先上升后不变"
+              "C": "水面下降",
+              "D": "没有石子的质量，无法比较"
             },
             "distractor_misconceptions": {
-              "A": "jp_ice_melt_level_err",
+              "A": "jp_float_sink_density_err",
               "B": "jp_ice_melt_level_err",
-              "D": "jp_float_sink_density_err"
+              "D": "jp_buoyancy_v_disp_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较相变前后每一部分对水位的贡献。"
+                "prompt_zh": "先把冰的贡献单独扣掉，再看石子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "冰融化后若夹带的物体沉底，还能按漂浮算它的排水量吗？",
+                "prompt_zh": "石子随冰漂浮时，它分摊的排水质量与什么相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "石子的质量",
+                  "与石子等体积的水的质量"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "石子的质量",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。由此可得“水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积”。"
+                "prompt_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。由此可得“水面下降”。"
               }
             ]
           }
@@ -14819,7 +14867,7 @@
         {
           "key": "C",
           "text": "{w_bad_sub} cm^3",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_difference_of_volumes"
         },
         {
           "key": "D",

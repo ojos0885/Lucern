@@ -526,3 +526,142 @@ async def _entry(entry_id: int) -> dict:
     return entry
 
 
+# Closed-loop practice requests
+class PedagogyModePayload(BaseModel):
+    mode: Literal["auto", "direct", "coach"]
+
+
+class SmartImportExtractPayload(BaseModel):
+    target: Literal["mistakes", "bank"] = "mistakes"
+    raw_text: str = Field(default="", max_length=60000)
+    file_base64: str = Field(default="", max_length=22000000)
+    filename: str = Field(default="", max_length=240)
+    mime_type: str = Field(default="", max_length=120)
+    language: str = Field(default="zh", max_length=16)
+    page_start: int | None = Field(default=None, ge=1, le=5000)
+    page_end: int | None = Field(default=None, ge=1, le=5000)
+    material_id: str = Field(default="", max_length=128)
+    locator: int = Field(default=0, ge=0, le=100000)
+    bbox: list[int] | None = None
+    strict_vision: bool = False
+
+
+class SmartImportCommitPayload(BaseModel):
+    token: str = Field(min_length=4, max_length=80)
+    selected_ids: list[str] | None = None
+    overrides: list[dict] = Field(default_factory=list)
+    target: Literal["mistakes", "bank"] | None = None
+
+
+class AnnotationToCardPayload(BaseModel):
+    quote: str = Field(min_length=4, max_length=4000)
+    note: str = Field(default="", max_length=2000)
+    material_id: str = Field(default="", max_length=128)
+    material_title: str = Field(default="", max_length=300)
+    locator: int = Field(default=0, ge=0, le=100000)
+    timestamp_seconds: float = Field(default=0.0, ge=0.0, le=86400.0)
+    source_kind: Literal["reading", "video"] = "reading"
+    image_url: str = Field(default="", max_length=1_500_000)
+    language: str = Field(default="zh", max_length=16)
+
+
+class AnnotationBatchItemInput(BaseModel):
+    annotation_id: str = Field(default="", max_length=128)
+    kind: str = Field(default="highlight", max_length=32)
+    locator: int = Field(default=0, ge=0, le=100000)
+    quote: str = Field(default="", max_length=4000)
+    note: str = Field(default="", max_length=2000)
+
+
+class AnnotationBatchPreviewPayload(BaseModel):
+    material_id: str = Field(min_length=1, max_length=128)
+    material_title: str = Field(default="", max_length=300)
+    annotations: list[AnnotationBatchItemInput] = Field(default_factory=list, max_length=80)
+    language: str = Field(default="zh", max_length=16)
+
+
+class AnnotationBatchCommitPayload(BaseModel):
+    token: str = Field(min_length=4, max_length=80)
+    selected_ids: list[str] | None = None
+    overrides: list[dict] = Field(default_factory=list)
+
+
+class SprintRecallItemPayload(BaseModel):
+    prompt: str = Field(min_length=1, max_length=2000)
+    expected_answer: str = Field(default="", max_length=4000)
+    user_answer: str = Field(default="", max_length=4000)
+    locator: int = Field(default=0, ge=0, le=100000)
+    subject_id: str = Field(default="", max_length=120)
+    knowledge_point_id: str = Field(default="", max_length=160)
+    verifier_plugin: str = Field(default="", max_length=80)
+    checker: str = Field(default="", max_length=80)
+
+
+class SprintGradeRecallPayload(BaseModel):
+    plan_title: str = Field(default="", max_length=240)
+    topic_title: str = Field(default="", max_length=240)
+    material_id: str = Field(default="", max_length=128)
+    subject_id: str = Field(default="", max_length=120)
+    items: list[SprintRecallItemPayload] = Field(default_factory=list, max_length=30)
+    language: str = Field(default="zh", max_length=16)
+
+
+class KaoyanSubjectInput(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    label: str = Field(default="", max_length=120)
+
+
+class KaoyanAutoPlanPayload(BaseModel):
+    subjects: list[KaoyanSubjectInput] = Field(default_factory=list, max_length=12)
+    week_start: str = Field(default="", max_length=32)
+    language: str = Field(default="zh", max_length=16)
+
+
+class MicroCheckGeneratePayload(BaseModel):
+    user_prompt: str = Field(default="", max_length=4000)
+    assistant_answer: str = Field(min_length=10, max_length=24000)
+    session_id: str = Field(default="", max_length=128)
+    turn_id: str = Field(default="", max_length=128)
+    material_id: str = Field(default="", max_length=128)
+    material_title: str = Field(default="", max_length=300)
+    locator: int = Field(default=0, ge=0, le=100000)
+    mode: Literal["choice", "generative"] = "choice"
+    language: str = Field(default="zh", max_length=16)
+
+
+class MicroCheckCommitPayload(BaseModel):
+    check_id: str = Field(min_length=4, max_length=80)
+    user_answer: str = Field(min_length=1, max_length=1200)
+    session_title: str = Field(default="", max_length=300)
+    language: str = Field(default="zh", max_length=16)
+
+
+class TransferChallengePayload(BaseModel):
+    user_answer: str = Field(default="", max_length=4000)
+    was_correct: bool = False
+    mode: Literal["choice", "generative"] = "choice"
+    focus_bug: str = Field(default="", max_length=200)
+    language: str = Field(default="zh", max_length=16)
+
+
+class TransferVerifyPayload(BaseModel):
+    challenge_id: str = Field(min_length=4, max_length=80)
+    answer: str = Field(min_length=1, max_length=1200)
+
+
+class StepDiagnosePayload(BaseModel):
+    steps_text: str = Field(min_length=2, max_length=6000)
+    language: str = Field(default="zh", max_length=16)
+
+
+class MasteryPlacementGeneratePayload(BaseModel):
+    path_id: str = Field(min_length=1, max_length=128)
+    max_questions: int = Field(default=5, ge=1, le=8)
+    language: str = Field(default="zh", max_length=16)
+
+
+class MasteryPlacementSubmitPayload(BaseModel):
+    path_id: str = Field(min_length=1, max_length=128)
+    token: str = Field(min_length=4, max_length=80)
+    answers: dict[str, str] = Field(default_factory=dict)
+    language: str = Field(default="zh", max_length=16)

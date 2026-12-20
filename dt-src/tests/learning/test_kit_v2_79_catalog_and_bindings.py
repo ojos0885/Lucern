@@ -142,8 +142,8 @@ def _visual_cols(text: str) -> int:
 
 
 def test_kit_v2_79_catalog_order_and_builders() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
-    assert len(TEMPLATE_BUILDERS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
+    assert len(TEMPLATE_BUILDERS) == 106
     assert set(KIT_V2_TEMPLATE_IDS) == set(TEMPLATE_BUILDERS.keys())
     assert KIT_V2_TEMPLATE_IDS[:64] == EXPECTED_FIRST_64_IDS
     assert EXTRA_15_TEMPLATE_IDS == EXPECTED_EXTRA_15_IDS
@@ -153,7 +153,7 @@ def test_kit_v2_79_catalog_order_and_builders() -> None:
     assert len(G6_12_TEMPLATE_IDS) == 12
     assert KIT_V2_TEMPLATE_IDS[82:94] == G6_12_TEMPLATE_IDS
     assert len(WAVE_B_6_TEMPLATE_IDS) == 6
-    assert KIT_V2_TEMPLATE_IDS[94:] == WAVE_B_6_TEMPLATE_IDS
+    assert KIT_V2_TEMPLATE_IDS[94:100] == WAVE_B_6_TEMPLATE_IDS
 
 
 @pytest.mark.parametrize("tid", list(EXPECTED_EXTRA_15_IDS))
@@ -223,7 +223,10 @@ def test_extra_15_bound_zero_orphans_overload_ceilings_and_shard_sizes() -> None
         Path(__file__).resolve().parents[2] / "deeptutor" / "learning" / "atlas" / "subjects"
     )
     subject_dirs = sorted(p for p in subjects_root.iterdir() if p.is_dir())
-    assert len(subject_dirs) == 10
+    index = json.loads((subjects_root.parent / "stem_atlas_index.json").read_text(encoding="utf-8"))
+    core = set(index["subjects"])
+    assert len(core) == 10
+    assert {p.name for p in subject_dirs} == core | {"j_bio", "u_discrete"}
 
     tpl_counts: Counter[str] = Counter()
     subj_bound_counts: Counter[str] = Counter()
@@ -257,4 +260,5 @@ def test_extra_15_bound_zero_orphans_overload_ceilings_and_shard_sizes() -> None
     assert subj_bound_counts["u_linalg"] >= 350, subj_bound_counts["u_linalg"]
     assert subj_bound_counts["u_prob"] >= 289, subj_bound_counts["u_prob"]
     assert subj_bound_counts["j_phys"] == 380, subj_bound_counts["j_phys"]
+    assert subj_bound_counts["j_bio"] == subj_bound_counts["u_discrete"] == 36
     assert subj_bound_counts["j_chem"] == 272, subj_bound_counts["j_chem"]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, nullcontext
 import json
 from pathlib import Path
 import sqlite3
@@ -126,7 +126,9 @@ class DocumentFtsIndex(ChunkSearch):
             conn.execute("DELETE FROM reading_annotations_meta WHERE material_id = ?", (mid,))
             conn.commit()
 
-    def _document_frequency(self, terms: set[str]) -> dict[str, int]:
+    def _document_frequency(
+        self, terms: set[str], *, connection: sqlite3.Connection | None = None
+    ) -> dict[str, int]:
         import time
 
         with self._df_lock:
@@ -136,7 +138,10 @@ class DocumentFtsIndex(ChunkSearch):
                 self._df_expires = now + 60.0
             missing = sorted(terms.difference(self._df_cache))
             if missing:
-                with closing(self._connect()) as conn:
+                session = (
+                    nullcontext(connection) if connection is not None else closing(self._connect())
+                )
+                with session as conn:
                     for start in range(0, len(missing), 500):
                         batch = missing[start : start + 500]
                         rows = conn.execute(

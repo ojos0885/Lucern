@@ -902,17 +902,17 @@
               "prompt_zh": "$m$ 次多项式的实根总个数最多不超过多少个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最多不超过次数 $m$ 个（代数基本定理）",
+                "最多不超过次数 $m$ 个",
                 "可以超过次数 $m$"
               ],
-              "sub_expected": "最多不超过次数 $m$ 个（代数基本定理）",
+              "sub_expected": "最多不超过次数 $m$ 个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。",
-              "prompt_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。"
+              "text_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。\n\n追问中应选“最多不超过次数 $m$ 个”，代数基本定理。",
+              "prompt_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。\n\n追问中应选“最多不超过次数 $m$ 个”，代数基本定理。"
             }
           ]
         },
@@ -1947,25 +1947,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "{cnt}",
+          "text_zh": "实根个数为 {cnt}",
           "answer_value": "{cnt}",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "{w1}",
+          "text_zh": "实根个数为 {w1}",
           "answer_value": "{w1}",
           "misconception_code": "uc_ivt_rolle_endpt_miss"
         },
         {
           "is_correct": false,
-          "text_zh": "{w2}",
+          "text_zh": "实根个数为 {w2}",
           "answer_value": "{w2}",
           "misconception_code": "uc_ineq_mono_endpt_sign"
         },
         {
           "is_correct": false,
-          "text_zh": "{w3}",
+          "text_zh": "实根个数为 {w3}",
           "answer_value": "{w3}",
           "misconception_code": "uc_fermat_boundary_non_diff"
         }
@@ -3482,17 +3482,17 @@
               "prompt_zh": "当 $x \\to +\\infty$ 且 $x < \\xi < x+{b}$ 时，$\\lim_{x\\to+\\infty} \\frac{x}{\\xi}$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$）",
+                "$1$",
                 "$0$"
               ],
-              "sub_expected": "$1$（由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "分子常数 $k = {b}$。",
-              "prompt_zh": "分子常数 $k = {b}$。"
+              "text_zh": "分子常数 $k = {b}$。\n\n由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$。",
+              "prompt_zh": "分子常数 $k = {b}$。\n\n由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$。"
             }
           ]
         },
@@ -3578,7 +3578,7 @@
             "misconception_code": "uc_equiv_inf_in_sum"
           },
           {
-            "text": "$4$",
+            "text": "$1/2$",
             "is_correct": "false",
             "misconception_code": "uc_ivt_rolle_endpt_miss"
           }
@@ -3590,7 +3590,7 @@
             "kc_id": "u_calc.u03.t03.s3",
             "answer_type": "symbolic",
             "prompt_zh": "将两个反正切自变量之差 $1/x-1/(x+2)$ 通分化简，写出关于 $x$ 的分式。",
-            "action_zh": "$\\frac1x-\\frac1{x+2}=\\frac2{x(x+2)}$。",
+            "action_zh": "$\\frac1x-\\frac{1}{x+2}=\\frac{2}{x(x+2)}$。",
             "why_zh": "统一分母后，分子是两个分母按相反顺序作差。",
             "checker": "univ_stem.check_limit_exact",
             "expected_answer": "$\\frac{2}{x(x+2)}$",
@@ -3609,17 +3609,17 @@
                 "prompt_zh": "中值点 $\\xi$ 介于 $\\frac{1}{x+2}$ 与 $\\frac{1}{x}$ 之间，当 $x\\to+\\infty$ 时 $\\frac{1}{1+\\xi^2}$ 趋于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$（因 $\\xi \\to 0$）",
+                  "$1$",
                   "$0$"
                 ],
-                "sub_expected": "$1$（因 $\\xi \\to 0$）",
+                "sub_expected": "$1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\frac1x-\\frac1{x+2}=\\frac2{x(x+2)}$。",
-                "prompt_zh": "$\\frac1x-\\frac1{x+2}=\\frac2{x(x+2)}$。"
+                "text_zh": "$\\frac1x-\\frac{1}{x+2}=\\frac{2}{x(x+2)}$。\n\n因 $\\xi \\to 0$。",
+                "prompt_zh": "$\\frac1x-\\frac{1}{x+2}=\\frac{2}{x(x+2)}$。\n\n因 $\\xi \\to 0$。"
               }
             ]
           },
@@ -3636,7 +3636,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_limit_arith_exist_req",
               "$0$": "uc_equiv_inf_in_sum",
-              "$4$": "uc_ivt_rolle_endpt_miss"
+              "$1/2$": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
@@ -8263,17 +8263,17 @@
               "prompt_zh": "泰勒展开中 $(x - x_0)^n$ 项的系数公式是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{f^{(n)}(x_0)}{n!}$（必须除以阶乘 $n!$）",
-                "$f^{(n)}(x_0)$（不除以 $n!$）"
+                "$\\frac{f^{(n)}(x_0)}{n!}$",
+                "$f^{(n)}(x_0)$"
               ],
-              "sub_expected": "$\\frac{f^{(n)}(x_0)}{n!}$（必须除以阶乘 $n!$）",
+              "sub_expected": "$\\frac{f^{(n)}(x_0)}{n!}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。",
-              "prompt_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。"
+              "text_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。\n\n必须除以阶乘 $n!$。",
+              "prompt_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。\n\n必须除以阶乘 $n!$。"
             }
           ]
         },
@@ -12103,17 +12103,17 @@
                 "prompt_zh": "当 $0 < x < 2$ 时，$g'(x)$ 的符号是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负（单调递减）",
-                  "正（单调递增）"
+                  "负",
+                  "正"
                 ],
-                "sub_expected": "负（单调递减）",
+                "sub_expected": "负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。",
-                "prompt_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。"
+                "text_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。\n\n追问中应选“负”，单调递减。",
+                "prompt_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。\n\n追问中应选“负”，单调递减。"
               }
             ]
           }
@@ -12401,17 +12401,17 @@
                 "prompt_zh": "几何上 $y = 2x$ 是曲线 $y = \\ln(1+2x)$ 在原点处的什么直线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "切线（因曲线上凸，切线恒位于曲线上方）",
+                  "切线",
                   "法线"
                 ],
-                "sub_expected": "切线（因曲线上凸，切线恒位于曲线上方）",
+                "sub_expected": "切线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。",
-                "prompt_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。"
+                "text_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。\n\n因曲线上凸，切线恒位于曲线上方。",
+                "prompt_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。\n\n因曲线上凸，切线恒位于曲线上方。"
               }
             ]
           }
@@ -16549,17 +16549,17 @@
                 "prompt_zh": "当 $x \\to +\\infty$ 时 $\\ln x$ 的曲率趋于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "趋于 $0$（曲线逐渐平缓）",
+                  "趋于 $0$",
                   "趋于 $+\\infty$"
                 ],
-                "sub_expected": "趋于 $0$（曲线逐渐平缓）",
+                "sub_expected": "趋于 $0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。",
-                "prompt_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。"
+                "text_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。\n\n追问中应选“趋于 $0$”，曲线逐渐平缓。",
+                "prompt_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。\n\n追问中应选“趋于 $0$”，曲线逐渐平缓。"
               }
             ]
           }

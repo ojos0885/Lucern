@@ -55,7 +55,7 @@ def _extract_css_block_vars(css: str, selector_pattern: str) -> set[str]:
 
 
 def test_shared_css_defines_light_and_dark_theme_tokens() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     assert set(KIT_V2_TEMPLATE_IDS) == set(TEMPLATE_BUILDERS)
 
     light_vars = _extract_css_block_vars(_SHARED_CSS, r":root\s*\{([^}]+)\}")

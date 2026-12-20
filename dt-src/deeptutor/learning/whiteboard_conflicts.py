@@ -623,6 +623,59 @@ def _estimate_svg_text_width(text: str, font_size: float) -> float:
     return max(font_size * 0.6, width)
 
 
+def _svg_text_bounds(
+    node: Any,
+    x: float,
+    y: float,
+    font: float,
+    vb_w: float,
+    vb_h: float,
+) -> list[tuple[float, float, float, float]]:
+    """Approximate each positioned text chunk. Inline math spans advance along the same line."""
+    chunks: list[tuple[float, float, float, float]] = []
+    width, top, bottom = 0.0, y, y
+
+    def advance(text: str | None, size: float) -> None:
+        nonlocal width, top, bottom
+        if not text or not text.strip():
+            return
+        width += _estimate_svg_text_width(re.sub(r"\s+", " ", text), size)
+        top = min(top, y - 0.85 * size)
+        bottom = max(bottom, y + 0.30 * size)
+
+    def length(value: str | None, ref: float, em: float, default: float) -> float:
+        if value and value.strip().endswith("em"):
+            v = _parse_float(value[:-2])
+            return default if v is None else v * em
+        result = _parse_svg_length(value, reference=ref)
+        return default if result is None else result
+
+    advance(node.text, font)
+    for child in node:
+        attrs = child.attrib
+        if _local_tag(child.tag) == "tspan":
+            size = length(attrs.get("font-size"), font, font, font)
+            # Absolute positioning starts a new text chunk. Relative dy alone
+            # is common in superscripts and subscripts, including reset spans.
+            positioned = "x" in attrs or "y" in attrs
+            if positioned:
+                if width:
+                    chunks.append((x, top, width, bottom - top))
+                x = length(attrs.get("x"), vb_w, size, x + width)
+                width = 0.0
+                y = length(attrs.get("y"), vb_h, size, y)
+            y += length(attrs.get("dy"), vb_h, size, 0.0)
+            if positioned:
+                top = bottom = y
+            advance("".join(child.itertext()), size)
+        else:
+            advance("".join(child.itertext()), font)
+        advance(child.tail, font)
+    if width:
+        chunks.append((x, top, width, bottom - top))
+    return chunks
+
+
 def _svg_attr_or_style_float(el: Any, attr: str, style_re: re.Pattern[str], default: float) -> float:
     raw = el.attrib.get(attr)
     val = _parse_float(raw)
@@ -739,6 +792,16 @@ def _scan_single_svg_root(
         tag = _local_tag(node.tag)
         if tag in skip_containers:
             return
+        # An SVG may keep several interactive panels at the same coordinates.
+        # display:none removes the subtree from this render. A CSS declaration
+        # on the element takes precedence over the presentation attribute.
+        display = str(node.attrib.get("display") or "")
+        for declaration in str(node.attrib.get("style") or "").split(";"):
+            prop, _, value = declaration.partition(":")
+            if prop.strip().lower() == "display":
+                display = value
+        if display.partition("!")[0].strip().lower() == "none":
+            return
         # Handle simple translate(dx, dy) transforms cleanly
         transform = str(node.attrib.get("transform") or "")
         dx, dy = 0.0, 0.0
@@ -761,33 +824,30 @@ def _scan_single_svg_root(
             y = _parse_svg_length(node.attrib.get("y"), reference=vb_h)
             if full_text and x is not None and y is not None:
                 font_size = _svg_attr_or_style_float(node, "font-size", _FONT_SIZE_STYLE_RE, 14.0)
-                tspans = [
-                    "".join(child.itertext()).strip()
-                    for child in list(node)
-                    if _local_tag(child.tag) == "tspan" and "".join(child.itertext()).strip()
-                ]
-                line_texts = tspans if tspans else [full_text]
-                w = max(_estimate_svg_text_width(part, font_size) for part in line_texts)
-                h = font_size * 1.15 * len(line_texts)
                 anchor = str(node.attrib.get("text-anchor") or "start").strip().lower()
-                bx = x + cur_tx
-                if anchor == "middle":
-                    bx -= w / 2.0
-                elif anchor == "end":
-                    bx -= w
-                by = y + cur_ty - font_size * 0.85
+                for declaration in str(node.attrib.get("style") or "").split(";"):
+                    key, _, value = declaration.partition(":")
+                    if key.strip().lower() == "text-anchor":
+                        anchor = value.partition("!")[0].strip().lower()
                 snippet_lbl = re.sub(r"\s+", " ", full_text)[:20]
-                text_boxes.append(
-                    BBox(
-                        id=nid,
-                        type="text",
-                        label=f'svg-text "{snippet_lbl}"',
-                        x=bx,
-                        y=by,
-                        w=w,
-                        h=h,
+                chunks = _svg_text_bounds(node, x, y, font_size, vb_w, vb_h)
+                for index, (x0, top, w, h) in enumerate(chunks):
+                    bx = x0 + cur_tx
+                    if anchor == "middle":
+                        bx -= w / 2.0
+                    elif anchor == "end":
+                        bx -= w
+                    text_boxes.append(
+                        BBox(
+                            id=nid if index == 0 else f"{nid}_{index}",
+                            type="text",
+                            label=f'svg-text "{snippet_lbl}"',
+                            x=bx,
+                            y=top + cur_ty,
+                            w=w,
+                            h=h,
+                        )
                     )
-                )
             return
 
         if tag == "rect":

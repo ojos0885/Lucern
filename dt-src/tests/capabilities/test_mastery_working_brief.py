@@ -25,7 +25,9 @@ async def test_runtime_brief_retains_live_objective_prerequisites_and_discovery(
                 LearningModule(
                     id=f"m{i}",
                     name=f"Module {i}",
-                    order=i,
+                    # Order zero is the optional foundation module. Keep the
+                    # first regular objective active with a foundation prerequisite.
+                    order=1 if i == 0 else 0 if i == 1 else i,
                     objective=f"Understand module {i}",
                     knowledge_points=[
                         KnowledgePoint(

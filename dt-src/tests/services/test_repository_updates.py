@@ -502,10 +502,10 @@ async def test_desktop_updater_prefers_r2_mirror_and_fails_over_to_github_on_r2_
     )
 
     # 1. R2 healthy -> downloads directly from releases.lucern.cc without touching github.com
-    r2_requests: list[str] = []
+    r2_requests: list[tuple[str, str, str]] = []
 
     def r2_handler(request: httpx.Request) -> httpx.Response:
-        r2_requests.append(request.url.host)
+        r2_requests.append((request.method, request.url.host, request.url.path.split("/")[-1]))
         if request.url.host != updates.R2_RELEASES_HOST:
             raise AssertionError(f"Should not hit fallback host: {request.url}")
         if request.url.path.endswith("/SHA256SUMS.txt"):
@@ -518,13 +518,17 @@ async def test_desktop_updater_prefers_r2_mirror_and_fails_over_to_github_on_r2_
     )
     st1 = await u1.run(rel, prefer_runtime=False)
     assert st1.status == "ready_to_restart"
-    assert r2_requests == [updates.R2_RELEASES_HOST, updates.R2_RELEASES_HOST]
+    assert r2_requests == [
+        ("GET", updates.R2_RELEASES_HOST, "SHA256SUMS.txt"),
+        ("HEAD", updates.R2_RELEASES_HOST, rel.installer_name),
+        ("GET", updates.R2_RELEASES_HOST, rel.installer_name),
+    ]
 
     # 2. R2 returns 500 on checksums & corrupted bytes on installer -> seamlessly fails over to GitHub
-    failover_log: list[tuple[str, str]] = []
+    failover_log: list[tuple[str, str, str]] = []
 
     def failover_handler(request: httpx.Request) -> httpx.Response:
-        failover_log.append((request.url.host, request.url.path.split("/")[-1]))
+        failover_log.append((request.method, request.url.host, request.url.path.split("/")[-1]))
         if request.url.host == updates.R2_RELEASES_HOST:
             if request.url.path.endswith("/SHA256SUMS.txt"):
                 return httpx.Response(500, text="r2 error")
@@ -540,10 +544,12 @@ async def test_desktop_updater_prefers_r2_mirror_and_fails_over_to_github_on_r2_
     st2 = await u2.run(rel, prefer_runtime=False)
     assert st2.status == "ready_to_restart"
     assert failover_log == [
-        (updates.R2_RELEASES_HOST, "SHA256SUMS.txt"),
-        ("github.com", "SHA256SUMS.txt"),
-        (updates.R2_RELEASES_HOST, "Lucern-Windows-v9.9.1-Setup.exe"),
-        ("github.com", "Lucern-Windows-v9.9.1-Setup.exe"),
+        ("GET", updates.R2_RELEASES_HOST, "SHA256SUMS.txt"),
+        ("GET", "github.com", "SHA256SUMS.txt"),
+        ("HEAD", updates.R2_RELEASES_HOST, rel.installer_name),
+        ("GET", updates.R2_RELEASES_HOST, rel.installer_name),
+        ("HEAD", "github.com", rel.installer_name),
+        ("GET", "github.com", rel.installer_name),
     ]
 
     # 3. Redirect from releases.lucern.cc to an untrusted host MUST fail closed immediately

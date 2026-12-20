@@ -354,8 +354,21 @@ def _isolate_application_container():
     from deeptutor.app import container as container_module
 
     container_module._default_container = None
-    yield
-    container_module._default_container = None
+    try:
+        yield
+    finally:
+        container_module._default_container = None
+        # A lifecycle test can stop its sampler while the process is under
+        # pressure. No future sample will release waiters on that old guard.
+        # End the monitor with the fixture, without changing a running test's
+        # thresholds, suspend state, hysteresis or real memory sampler.
+        import sys
+
+        runtime = sys.modules.get("deeptutor.runtime.resource_guard")
+        guard = getattr(runtime, "_GUARD", None)
+        if guard is not None:
+            guard.stop()
+            runtime._GUARD = None
 
 
 @pytest.fixture(autouse=True)

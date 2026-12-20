@@ -4,6 +4,8 @@ import { initI18n } from "@/i18n/init";
 import { FormulaAnatomyDialog } from "@/features/formula-anatomy/components/FormulaAnatomyDialog";
 import {
   clearFormulaAnatomyCache,
+  readCachedFormulaAnatomy,
+  writeCachedFormulaAnatomy,
 } from "@/features/formula-anatomy/model/cache";
 import {
   FORMULA_ANATOMY_OPEN_EVENT,
@@ -11,7 +13,10 @@ import {
   dispatchOpenFormulaAnatomy,
   type DrillFormulaStepDetail,
 } from "@/features/formula-anatomy/model/events";
-import { extractFormulaFromSelection } from "@/features/formula-anatomy/model/formula-detect";
+import {
+  extractFormulaFromSelection,
+  normalizeStepAttempt,
+} from "@/features/formula-anatomy/model/formula-detect";
 import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
 import { MarkdownFormulaTriggerBridge } from "@/features/formula-anatomy/components/MarkdownFormulaTriggerBridge";
 import { READER_FAST_FOLLOWUP_EVENT } from "@/lib/reading-fast-ask";
@@ -27,9 +32,7 @@ import { READER_ACTION_EVENT } from "@/lib/reading-reader-action";
 import type { AnnotationItem } from "@/lib/reading-api";
 import type { SnipCapture } from "@/components/reading/pdf-snip-types";
 
-function makeSampleResponse(
-  overrides?: Partial<FormulaAnatomyResponse>,
-): FormulaAnatomyResponse {
+function makeSampleResponse(overrides?: Partial<FormulaAnatomyResponse>): FormulaAnatomyResponse {
   return {
     normalized_latex: String.raw`\nabla f = \lambda \nabla g`,
     domain_signature: "analogy:game_systems::active:undergrad_exam",
@@ -87,7 +90,8 @@ function makeSampleResponse(
       analogy_or_intuition: {
         mode: "analogy",
         domain_label: "游戏机制与数值",
-        content: "好比在固定体力预算下冲最高战力，当预算线与等战力线刚好相切时再多走一步都无法提升。",
+        content:
+          "好比在固定体力预算下冲最高战力，当预算线与等战力线刚好相切时再多走一步都无法提升。",
         breakdown_boundary: "仅映射局部相切关系，不保证全局最优，且在约束梯度为零的退化点失效。",
         analogy_gate_reason: "",
       },
@@ -186,16 +190,11 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     fireEvent.click(screen.getByTestId("formula-symbol-token-1"));
     expect(hero).toHaveAttribute("data-highlighted-symbol", "sym_1");
     expect(hero).toHaveAttribute("data-highlighted-token", String.raw`\lambda`);
-    expect(screen.getByTestId("formula-symbol-inspector")).toHaveTextContent(
-      "拉格朗日乘子 λ",
-    );
+    expect(screen.getByTestId("formula-symbol-inspector")).toHaveTextContent("拉格朗日乘子 λ");
 
     // All 4 quadrants rendered cleanly
     expect(screen.getByTestId("formula-quadrant-essence")).toBeInTheDocument();
-    expect(screen.getByTestId("formula-quadrant-analogy")).toHaveAttribute(
-      "data-mode",
-      "analogy",
-    );
+    expect(screen.getByTestId("formula-quadrant-analogy")).toHaveAttribute("data-mode", "analogy");
     expect(screen.getByTestId("formula-analogy-boundary")).toBeInTheDocument();
     expect(screen.getByTestId("formula-quadrant-preconditions")).toBeInTheDocument();
     expect(screen.getByTestId("formula-quadrant-origins")).toBeInTheDocument();
@@ -212,10 +211,50 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     window.removeEventListener(READER_ACTION_EVENT, jumpListener);
   });
 
-  it("supports playback speed switching (0.75x / 1x / 1.5x) and self-derive mask reveal & checking", async () => {
-    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(
-      makeSampleResponse(),
+  it("compares the whole written step and keeps later work hidden until the learner is ready", async () => {
+    const response = makeSampleResponse();
+    response.quadrants.cross_page_origins = [];
+    Object.assign(response.derivation_steps[1], {
+      title: "The answer is A=20",
+      latex: "A=20",
+      hint: "Try substituting the given values.",
+    });
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(response);
+    render(<FormulaAnatomyDialog open request={{ latex: "A=4b" }} onClose={() => {}} />);
+    fireEvent.click(await screen.findByTestId("formula-self-derive-toggle"));
+    const field = screen.getByTestId("formula-step-attempt-2");
+    for (const value of ["A=2", "A=200", "a=20", "-A=20", "A=20+1", "A=2 0"]) {
+      fireEvent.change(field, { target: { value } });
+      fireEvent.keyDown(field, { key: "Enter" });
+      expect(screen.queryByTestId("formula-step-matched-2"), value).toBeNull();
+      expect(screen.getByTestId("formula-step-retry-2")).toBeVisible();
+    }
+    expect(screen.queryByText(/The answer is/)).toBeNull();
+    expect(screen.queryByTestId("formula-drill-step-2")).toBeNull();
+    expect(screen.queryByTestId("formula-step-item-3")).toBeNull();
+    expect(field).toHaveAccessibleName();
+    expect(screen.getByTestId("formula-quadrant-origins")).not.toHaveTextContent(
+      /离线免费|Computed locally|Offline/i,
     );
+    fireEvent.change(field, { target: { value: " $ A = 20 $ " } });
+    expect(screen.queryByTestId("formula-step-retry-2")).toBeNull();
+    fireEvent.click(screen.getByTestId("formula-step-check-2"));
+    expect(screen.getByTestId("formula-step-matched-2")).toBeVisible();
+    expect(screen.getByTestId("formula-step-item-3")).toBeVisible();
+    expect(screen.getByTestId("formula-drill-step-2")).toBeVisible();
+  });
+
+  it("keeps unlike symbols and numeric tokens distinct but allows harmless LaTeX spacing", () => {
+    expect(normalizeStepAttempt("A")).not.toBe(normalizeStepAttempt("a"));
+    expect(normalizeStepAttempt("10")).not.toBe(normalizeStepAttempt("1 0"));
+    expect(normalizeStepAttempt("\\leftarrow")).not.toBe(normalizeStepAttempt("arrow"));
+    expect(normalizeStepAttempt("\\cdots")).not.toBe(normalizeStepAttempt("*s"));
+    expect(normalizeStepAttempt("\\sin x")).not.toBe(normalizeStepAttempt("\\sinx"));
+    expect(normalizeStepAttempt("\\left( 2x − 1 \\right)")).toBe(normalizeStepAttempt("(2x-1)"));
+  });
+
+  it("supports playback speed switching (0.75x / 1x / 1.5x) and self-derive mask reveal & checking", async () => {
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
 
     render(
       <FormulaAnatomyDialog
@@ -253,10 +292,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
 
     // Activate self-derive mode: key step 2 is masked!
     fireEvent.click(screen.getByTestId("formula-self-derive-toggle"));
-    expect(screen.getByTestId("formula-step-item-2")).toHaveAttribute(
-      "data-step-masked",
-      "true",
-    );
+    expect(screen.getByTestId("formula-step-item-2")).toHaveAttribute("data-step-masked", "true");
     expect(screen.getByTestId("formula-step-mask-2")).toBeInTheDocument();
 
     // Wrong attempt -> retry message
@@ -271,10 +307,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
       target: { value: String.raw`\nabla f - \lambda \nabla g = 0` },
     });
     fireEvent.click(screen.getByTestId("formula-step-check-2"));
-    expect(screen.getByTestId("formula-step-item-2")).toHaveAttribute(
-      "data-step-masked",
-      "false",
-    );
+    expect(screen.getByTestId("formula-step-item-2")).toHaveAttribute("data-step-masked", "false");
     expect(screen.getByTestId("formula-step-matched-2")).toBeInTheDocument();
 
     // Re-toggle self-derive and test direct click reveal button
@@ -282,16 +315,11 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     fireEvent.click(screen.getByTestId("formula-self-derive-toggle"));
     expect(screen.getByTestId("formula-step-mask-2")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("formula-step-reveal-2"));
-    expect(screen.getByTestId("formula-step-item-2")).toHaveAttribute(
-      "data-step-masked",
-      "false",
-    );
+    expect(screen.getByTestId("formula-step-item-2")).toHaveAttribute("data-step-masked", "false");
   });
 
   it("dispatches lucern:drill-formula-step with full payload", async () => {
-    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(
-      makeSampleResponse(),
-    );
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
     const drillEvents: DrillFormulaStepDetail[] = [];
     const listener = (e: Event) => {
       drillEvents.push((e as CustomEvent<DrillFormulaStepDetail>).detail);
@@ -321,22 +349,70 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     window.removeEventListener(FORMULA_STEP_DRILL_EVENT, listener);
   });
 
+  it("does not cache a temporary local verification failure even if the AI responded", () => {
+    const response = makeSampleResponse();
+    response.sympy_verified = false;
+    response.verification = { ...response.verification, sympy_verified: false, status: "degraded" };
+    writeCachedFormulaAnatomy(response);
+    expect(readCachedFormulaAnatomy({ latex: response.normalized_latex, locale: "zh" })).toBeNull();
+  });
+
+  it("bounds slow analysis with a dialog signal and cancels immediately on close", async () => {
+    vi.useFakeTimers();
+    const requests: AbortSignal[] = [];
+    vi.stubGlobal(
+      "fetch",
+      (_: unknown, init: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          const signal = init.signal!;
+          requests.push(signal);
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        }),
+    );
+    try {
+      const first = new AbortController();
+      const closed = formulaClient.analyzeFormulaAnatomy({ latex: "x" }, undefined, first.signal);
+      first.abort();
+      await expect(closed).rejects.toThrow();
+      expect(requests[0].aborted).toBe(true);
+      expect(vi.getTimerCount()).toBe(0);
+
+      const second = new AbortController();
+      const slow = formulaClient.analyzeFormulaAnatomy({ latex: "y" }, undefined, second.signal);
+      const timedOut = expect(slow).rejects.toMatchObject({ appError: { status: 408 } });
+      await vi.advanceTimersByTimeAsync(35_000);
+      expect(requests[1].aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(requests[1].aborted).toBe(true);
+      await timedOut;
+      expect(second.signal.aborted).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("opens from local cache in < 50ms on second open without calling network", async () => {
     const spy = vi
       .spyOn(formulaClient, "analyzeFormulaAnatomy")
       .mockResolvedValue(makeSampleResponse());
 
     const req = { latex: String.raw`\nabla f = \lambda \nabla g` };
-    const { rerender } = render(
-      <FormulaAnatomyDialog open request={req} onClose={() => {}} />,
-    );
+    const { rerender } = render(<FormulaAnatomyDialog open request={req} onClose={() => {}} />);
     await waitFor(() => {
       expect(screen.getByTestId("formula-sympy-badge")).toBeInTheDocument();
     });
     expect(spy).toHaveBeenCalledTimes(1);
 
     // Close and reopen -> MUST hit local cache synchronously in < 50ms with zero extra network call!
+    const card = screen.getByTestId("formula-anatomy-card");
     rerender(<FormulaAnatomyDialog open={false} request={null} onClose={() => {}} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("formula-manual-entry")).not.toBeInTheDocument();
+    if (card.isConnected) {
+      expect(card.closest("[data-dialog-layer]")).toHaveAttribute("inert");
+      expect(screen.getByTestId("formula-sympy-badge")).toBeInTheDocument();
+    }
     const t0 = performance.now();
     rerender(<FormulaAnatomyDialog open request={{ ...req }} onClose={() => {}} />);
     const reopenMs = performance.now() - t0;
@@ -370,11 +446,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     );
 
     const { rerender } = render(
-      <FormulaAnatomyDialog
-        open
-        request={{ latex: String.raw`E = m c^2` }}
-        onClose={() => {}}
-      />,
+      <FormulaAnatomyDialog open request={{ latex: String.raw`E = m c^2` }} onClose={() => {}} />,
     );
     await waitFor(() => {
       expect(screen.getByTestId("formula-offline-badge")).toBeInTheDocument();
@@ -391,16 +463,28 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     );
     clearFormulaAnatomyCache();
     rerender(
-      <FormulaAnatomyDialog
-        open
-        request={{ latex: String.raw`F = m a` }}
-        onClose={() => {}}
-      />,
+      <FormulaAnatomyDialog open request={{ latex: String.raw`F = m a` }} onClose={() => {}} />,
     );
     await waitFor(() => {
       expect(screen.getByTestId("formula-hero-display")).toBeInTheDocument();
-      expect(screen.getByTestId("formula-offline-badge")).toBeInTheDocument();
+      expect(screen.getByTestId("formula-preview")).toBeInTheDocument();
+      expect(screen.getByText(/公式预览|Formula preview/)).toBeVisible();
+      expect(screen.getByTestId("formula-sympy-badge")).toHaveTextContent(/尚未验算|Not verified/);
+      expect(screen.getByTestId("formula-anatomy-card")).toHaveTextContent(
+        /请求过于频繁|Too many requests/,
+      );
     });
+    expect(screen.queryByTestId("formula-quadrants-grid")).toBeNull();
+    expect(screen.queryByTestId("formula-derivation-player")).toBeNull();
+    expect(screen.queryByTestId("formula-pure-math-toggle")).toBeNull();
+
+    const recovery = vi.spyOn(formulaClient, "analyzeFormulaAnatomy");
+    recovery.mockResolvedValueOnce(makeSampleResponse({ normalized_latex: "F = m a" }));
+    fireEvent.click(screen.getByTestId("formula-refresh-btn"));
+    expect(screen.getByTestId("formula-anatomy-loading").querySelector(".katex")).not.toBeNull();
+    expect(await screen.findByTestId("formula-quadrants-grid")).toBeInTheDocument();
+    expect(recovery.mock.calls.at(-1)?.[0]).toMatchObject({ latex: "F = m a", bypass_cache: true });
+    expect(screen.getByTestId("formula-llm-badge")).not.toHaveTextContent(/\d+ ms/);
   });
 
   it("wires Entry #1 (AnnotationActions & PdfSnipActions) cleanly for formulas", async () => {
@@ -480,9 +564,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     fireEvent.click(screen.getByTestId("snip-formula-anatomy-btn"));
     await waitFor(() => {
       expect(
-        openEvents.some(
-          (ev) => ev.detail.source === "pdf_snip" && ev.detail.latex === "E = mc^2",
-        ),
+        openEvents.some((ev) => ev.detail.source === "pdf_snip" && ev.detail.latex === "E = mc^2"),
       ).toBe(true);
     });
 
@@ -490,9 +572,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
   });
 
   it("wires Entry #2 (MarkdownRenderer block formula hover trigger) cleanly", async () => {
-    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(
-      makeSampleResponse(),
-    );
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
     const openEvents: CustomEvent[] = [];
     const onOpen = (e: Event) => openEvents.push(e as CustomEvent);
     window.addEventListener(FORMULA_ANATOMY_OPEN_EVENT, onOpen);
@@ -504,10 +584,9 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
       />,
     );
 
-    const trigger = await waitFor(
-      () => screen.getByTestId("formula-anatomy-md-trigger"),
-      { timeout: 4000 },
-    );
+    const trigger = await waitFor(() => screen.getByTestId("formula-anatomy-md-trigger"), {
+      timeout: 4000,
+    });
     fireEvent.click(trigger);
 
     expect(openEvents.length).toBeGreaterThanOrEqual(1);
@@ -557,12 +636,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     );
 
     render(
-      <WhiteboardLectureStage
-        pathId="path-1"
-        kpId="kp-1"
-        kpTitle="拉格朗日乘子"
-        language="zh"
-      />,
+      <WhiteboardLectureStage pathId="path-1" kpId="kp-1" kpTitle="拉格朗日乘子" language="zh" />,
     );
 
     const badge = await waitFor(() => screen.getByTestId("wb-formula-anatomy-badge"));
@@ -574,9 +648,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     });
     // Whiteboard stage & block content MUST remain completely intact (never cleared!)
     expect(screen.getByTestId("whiteboard-lecture-stage")).toBeInTheDocument();
-    expect(screen.getByTestId("wb-top-frame-title")).toHaveTextContent(
-      "拉格朗日乘子几何条件",
-    );
+    expect(screen.getByTestId("wb-top-frame-title")).toHaveTextContent("拉格朗日乘子几何条件");
   });
 
   it("isolates local cache across materialIds and never caches transient 429 fallbacks", async () => {
@@ -644,9 +716,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
   });
 
   it("preserves open FormulaAnatomyDialog across host owner unmount and locks PdfSnipActions modal state", async () => {
-    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(
-      makeSampleResponse(),
-    );
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
     const onModalOpenChange = vi.fn();
     const snipCapture: SnipCapture = {
       locator: 3,
@@ -699,9 +769,7 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
   });
 
   it("drill-step fallback prefills reading composer cleanly without double-submitting and ignores URLs in formula detection", async () => {
-    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(
-      makeSampleResponse(),
-    );
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(makeSampleResponse());
     const readerAskEvents: CustomEvent[] = [];
     const fastFollowupEvents: CustomEvent[] = [];
     const onReaderAsk = (e: Event) => readerAskEvents.push(e as CustomEvent);
@@ -744,14 +812,24 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     render(
       <div>
         <div className="md-renderer">
-          <span className="dt-math-display group relative block max-w-full" data-tex={String.raw`E = m c^2`}>
+          <span
+            className="dt-math-display group relative block max-w-full"
+            data-tex={String.raw`E = m c^2`}
+          >
             <span className="katex-display">E = mc^2</span>
-            <span className="dt-math-copy-control inline-flex items-center gap-1" data-testid="existing-math-toolbar">
+            <span
+              className="dt-math-copy-control inline-flex items-center gap-1"
+              data-testid="existing-math-toolbar"
+            >
               <button type="button">Copy LaTeX</button>
             </span>
           </span>
         </div>
-        <MarkdownFormulaTriggerBridge enabled isStreaming={false} contextText="Einstein mass-energy" />
+        <MarkdownFormulaTriggerBridge
+          enabled
+          isStreaming={false}
+          contextText="Einstein mass-energy"
+        />
       </div>,
     );
 
@@ -847,7 +925,8 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
       "data-sympy-status",
       "flagged",
     );
-    expect(screen.getByTestId("formula-llm-badge")).not.toHaveTextContent("验真");
+    expect(screen.getByTestId("formula-llm-badge")).not.toHaveTextContent(/验真|验算|Verified/);
+    expect(screen.getByTestId("formula-llm-badge")).toHaveTextContent(/AI 讲解|AI explanation/);
 
     // Reopening same formula on page 15 MUST NOT reuse page 2's cached cross-page origins!
     rerender(

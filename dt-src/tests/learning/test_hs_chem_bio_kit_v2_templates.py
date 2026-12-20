@@ -221,7 +221,7 @@ def _assert_kit_v2_compliant(tid: str, expected_register: str, html: str) -> Non
 
 
 def test_hs_chem_bio_kit_v2_registry_48_and_10_visualizer_plugins_lock() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     assert set(KIT_V2_TEMPLATE_IDS) == set(TEMPLATE_BUILDERS.keys())
     for tid in HS_CHEM_BIO_16_REGISTERS:
         assert tid in KIT_V2_TEMPLATE_IDS, f"Missing HS Chem/Bio Kit v2 template: {tid}"

@@ -5399,7 +5399,7 @@
       "Body_admin_import_users_api_auth_users_import_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           }
@@ -5417,7 +5417,7 @@
             "type": "integer"
           },
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           },
@@ -5450,7 +5450,7 @@
           "files": {
             "default": [],
             "items": {
-              "format": "binary",
+              "contentMediaType": "application/octet-stream",
               "type": "string"
             },
             "title": "Files",
@@ -5508,7 +5508,7 @@
       "Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           },
@@ -5535,7 +5535,7 @@
             "type": "string"
           },
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           },
@@ -5558,7 +5558,7 @@
       "Body_ingest_book_api_books_ingest_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           },
@@ -5605,8 +5605,8 @@
       "Body_library_add": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "description": "Raw file bytes",
-            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -5631,7 +5631,7 @@
       "Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           }
@@ -5645,7 +5645,7 @@
       "Body_preview_office_upload_api_file_preview_pdf_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           }
@@ -5680,7 +5680,7 @@
       "Body_speech_to_text_api_voice_stt_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           },
@@ -5710,7 +5710,7 @@
       "Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           },
@@ -5744,7 +5744,7 @@
       "Body_upload_avatar_api_auth_profile_avatar_put": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           }
@@ -5763,7 +5763,7 @@
           },
           "files": {
             "items": {
-              "format": "binary",
+              "contentMediaType": "application/octet-stream",
               "type": "string"
             },
             "title": "Files",
@@ -5810,7 +5810,7 @@
           "file": {
             "anyOf": [
               {
-                "format": "binary",
+                "contentMediaType": "application/octet-stream",
                 "type": "string"
               },
               {
@@ -5823,7 +5823,7 @@
             "anyOf": [
               {
                 "items": {
-                  "format": "binary",
+                  "contentMediaType": "application/octet-stream",
                   "type": "string"
                 },
                 "type": "array"
@@ -5834,7 +5834,7 @@
             ],
             "title": "Files"
           },
-          "material_kind_form": {
+          "material_kind": {
             "anyOf": [
               {
                 "enum": [
@@ -5849,7 +5849,7 @@
                 "type": "null"
               }
             ],
-            "title": "Material Kind Form"
+            "title": "Material Kind"
           }
         },
         "title": "Body_upload_material_api_reading_materials_post",
@@ -5858,7 +5858,7 @@
       "Body_upload_reading_audio_chunk": {
         "properties": {
           "audio_chunk": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "Audio Chunk",
             "type": "string"
           },
@@ -5921,7 +5921,7 @@
       "Body_upload_sync_blob_api_sync_blobs_post": {
         "properties": {
           "file": {
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
           }
@@ -7154,6 +7154,51 @@
         "title": "BrowserSidecarOpenRequest",
         "type": "object"
       },
+      "BtwReadingScope": {
+        "additionalProperties": false,
+        "description": "Bounded source selection for the zero-tool reading stream.",
+        "properties": {
+          "page_from": {
+            "anyOf": [
+              {
+                "maximum": 99999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page From"
+          },
+          "page_to": {
+            "anyOf": [
+              {
+                "maximum": 99999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page To"
+          },
+          "scope": {
+            "enum": [
+              "book",
+              "section"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope"
+        ],
+        "title": "BtwReadingScope",
+        "type": "object"
+      },
       "BtwResponse": {
         "additionalProperties": false,
         "description": "Strictly typed response payload for ephemeral /btw side-questions.",
@@ -7529,6 +7574,16 @@
             "minLength": 1,
             "title": "Question",
             "type": "string"
+          },
+          "search_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BtwReadingScope"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "step_index": {
             "anyOf": [
@@ -9076,6 +9131,11 @@
             "title": "Expected Latex",
             "type": "string"
           },
+          "feedback_en": {
+            "default": "",
+            "title": "Feedback En",
+            "type": "string"
+          },
           "feedback_zh": {
             "title": "Feedback Zh",
             "type": "string"
@@ -9111,6 +9171,11 @@
           "seed": {
             "title": "Seed",
             "type": "integer"
+          },
+          "zero_spoiler_hint_en": {
+            "default": "",
+            "title": "Zero Spoiler Hint En",
+            "type": "string"
           },
           "zero_spoiler_hint_zh": {
             "title": "Zero Spoiler Hint Zh",
@@ -9261,8 +9326,18 @@
         "additionalProperties": false,
         "description": "Strict zero-leak session item (extra='forbid' prevents expected answers on the wire).",
         "properties": {
+          "expected_format_hint_en": {
+            "default": "",
+            "title": "Expected Format Hint En",
+            "type": "string"
+          },
           "expected_format_hint_zh": {
             "title": "Expected Format Hint Zh",
+            "type": "string"
+          },
+          "hint_en": {
+            "default": "",
+            "title": "Hint En",
             "type": "string"
           },
           "hint_zh": {
@@ -9283,6 +9358,11 @@
           "item_index": {
             "title": "Item Index",
             "type": "integer"
+          },
+          "prompt_en": {
+            "default": "",
+            "title": "Prompt En",
+            "type": "string"
           },
           "prompt_latex": {
             "title": "Prompt Latex",
@@ -9416,6 +9496,11 @@
             },
             "title": "Recommended Levels",
             "type": "array"
+          },
+          "tag_en": {
+            "default": "",
+            "title": "Tag En",
+            "type": "string"
           },
           "tag_zh": {
             "title": "Tag Zh",
@@ -30180,6 +30265,21 @@
       "GetDesktopUpdateStatusResponse": {
         "additionalProperties": true,
         "properties": {
+          "archive_sha256": {
+            "default": "",
+            "title": "Archive Sha256",
+            "type": "string"
+          },
+          "delta_base_path": {
+            "default": "",
+            "title": "Delta Base Path",
+            "type": "string"
+          },
+          "delta_manifest_path": {
+            "default": "",
+            "title": "Delta Manifest Path",
+            "type": "string"
+          },
           "downloaded_bytes": {
             "title": "Downloaded Bytes",
             "type": "integer"
@@ -30188,12 +30288,22 @@
             "title": "Error",
             "type": "string"
           },
+          "failure_cause": {
+            "default": "",
+            "title": "Failure Cause",
+            "type": "string"
+          },
           "installer_name": {
             "title": "Installer Name",
             "type": "string"
           },
           "installer_path": {
             "title": "Installer Path",
+            "type": "string"
+          },
+          "installer_sha256": {
+            "default": "",
+            "title": "Installer Sha256",
             "type": "string"
           },
           "manifest_path": {
@@ -30206,9 +30316,27 @@
             "title": "Manifest Sha256",
             "type": "string"
           },
+          "operation_id": {
+            "default": "",
+            "title": "Operation Id",
+            "type": "string"
+          },
           "percent": {
             "title": "Percent",
             "type": "integer"
+          },
+          "residual_files": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Residual Files",
+            "type": "array"
+          },
+          "runtime_id": {
+            "default": "",
+            "title": "Runtime Id",
+            "type": "string"
           },
           "status": {
             "anyOf": [
@@ -56638,6 +56766,11 @@
             "title": "Title",
             "type": "string"
           },
+          "uncalibrated_toc_count": {
+            "default": 0,
+            "title": "Uncalibrated Toc Count",
+            "type": "integer"
+          },
           "unit": {
             "title": "Unit",
             "type": "string"
@@ -75694,6 +75827,24 @@
         "title": "RetagEntryKcEndpointResponse",
         "type": "object"
       },
+      "RevealFeedbackFolderReceipt": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "path"
+        ],
+        "title": "RevealFeedbackFolderReceipt",
+        "type": "object"
+      },
       "RevealFeedbackFolderRequest": {
         "properties": {
           "feedback_id": {
@@ -81603,6 +81754,17 @@
       "SmartTocExtractRequest": {
         "additionalProperties": true,
         "properties": {
+          "body_page_one_physical_page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Page One Physical Page"
+          },
           "doc_id": {
             "anyOf": [
               {
@@ -81630,6 +81792,17 @@
             ],
             "title": "Kb Name"
           },
+          "manual_printed_page_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Printed Page Offset"
+          },
           "material_id": {
             "anyOf": [
               {
@@ -81640,6 +81813,11 @@
               }
             ],
             "title": "Material Id"
+          },
+          "reextract_toc": {
+            "default": false,
+            "title": "Reextract Toc",
+            "type": "boolean"
           }
         },
         "title": "SmartTocExtractRequest",
@@ -81648,10 +81826,26 @@
       "SmartTocExtractResponse": {
         "additionalProperties": true,
         "properties": {
+          "calibration_required": {
+            "default": false,
+            "title": "Calibration Required",
+            "type": "boolean"
+          },
           "doc_id": {
             "default": "",
             "title": "Doc Id",
             "type": "string"
+          },
+          "error_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Reason"
           },
           "kb_id": {
             "anyOf": [
@@ -81729,6 +81923,11 @@
             ],
             "title": "Toc Source",
             "type": "string"
+          },
+          "uncalibrated_count": {
+            "default": 0,
+            "title": "Uncalibrated Count",
+            "type": "integer"
           },
           "vision_required": {
             "default": false,
@@ -87200,6 +87399,78 @@
         "title": "SubmitChapterBossCheckpointEndpointResponseResultsItem",
         "type": "object"
       },
+      "SubmitFeedbackReceipt": {
+        "properties": {
+          "accepted_count": {
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "branch_url": {
+            "title": "Branch Url",
+            "type": "string"
+          },
+          "delivered": {
+            "enum": [
+              "remote_branch",
+              "github_issue_handoff"
+            ],
+            "title": "Delivered",
+            "type": "string"
+          },
+          "feedback_id": {
+            "title": "Feedback Id",
+            "type": "string"
+          },
+          "github_issue_url": {
+            "title": "Github Issue Url",
+            "type": "string"
+          },
+          "local_dir": {
+            "title": "Local Dir",
+            "type": "string"
+          },
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "omitted_count": {
+            "title": "Omitted Count",
+            "type": "integer"
+          },
+          "oversize_count": {
+            "title": "Oversize Count",
+            "type": "integer"
+          },
+          "remote_error": {
+            "default": "",
+            "title": "Remote Error",
+            "type": "string"
+          },
+          "screenshot_count": {
+            "title": "Screenshot Count",
+            "type": "integer"
+          },
+          "uploaded_count": {
+            "title": "Uploaded Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "feedback_id",
+          "delivered",
+          "branch_url",
+          "github_issue_url",
+          "local_dir",
+          "screenshot_count",
+          "accepted_count",
+          "uploaded_count",
+          "omitted_count",
+          "oversize_count",
+          "markdown"
+        ],
+        "title": "SubmitFeedbackReceipt",
+        "type": "object"
+      },
       "SubmitFeedbackRequest": {
         "properties": {
           "category": {
@@ -91303,6 +91574,11 @@
             ],
             "default": null,
             "title": "Suggested Direction"
+          },
+          "suppress_followup_suggestions": {
+            "default": false,
+            "title": "Suppress Followup Suggestions",
+            "type": "boolean"
           },
           "suppress_micro_check_bar": {
             "default": false,
@@ -96640,6 +96916,13 @@
       },
       "ValidationError": {
         "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
           "loc": {
             "items": {
               "anyOf": [
@@ -178894,7 +179177,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitFeedbackReceipt"
+                }
               }
             },
             "description": "Successful Response"
@@ -178969,7 +179254,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RevealFeedbackFolderReceipt"
+                }
               }
             },
             "description": "Successful Response"

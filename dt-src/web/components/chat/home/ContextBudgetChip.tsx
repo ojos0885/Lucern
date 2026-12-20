@@ -1,5 +1,6 @@
 "use client";
 
+import Tooltip from "@/shared/ui/Tooltip";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -183,7 +184,10 @@ export default function ContextBudgetChip({
       if (rootRef.current && !rootRef.current.contains(target)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        rootRef.current?.querySelector("button")?.focus({ preventScroll: true });
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -228,25 +232,27 @@ export default function ContextBudgetChip({
   const nearFull = usedShare >= 90;
 
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((current) => !current)}
-        aria-label={t("contextBudget.chipAria", { percent: usedPercentLabel })}
-        data-liquid-control="icon"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[14px] font-medium tabular-nums transition-[background-color,color,transform] duration-150 ${
-          open
-            ? "bg-[var(--muted)] text-[var(--foreground)]"
-            : nearFull
-              ? "text-warning hover:bg-warning/10"
-              : "text-[var(--muted-foreground)] hover:bg-muted/55 hover:text-[var(--foreground)]"
-        }`}
-      >
-        <UsageRing share={usedShare} />
-        <span>{usedPercentLabel}</span>
-      </button>
+    <div ref={rootRef} className="relative" data-composer-popup-anchor>
+      <Tooltip label={t("contextBudget.chipAria", { percent: usedPercentLabel })} side="top" suppressed={open}>
+        <button
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          aria-label={t("contextBudget.chipAria", { percent: usedPercentLabel })}
+          data-liquid-control="icon"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[14px] font-medium tabular-nums transition-[background-color,color,transform] duration-150 ${
+            open
+              ? "bg-[var(--muted)] text-[var(--foreground)]"
+              : nearFull
+                ? "text-warning hover:bg-warning/10"
+                : "text-[var(--muted-foreground)] hover:bg-muted/55 hover:text-[var(--foreground)]"
+          }`}
+        >
+          <UsageRing share={usedShare} />
+          <span data-budget-value>{usedPercentLabel}</span>
+        </button>
+      </Tooltip>
 
       {open && (
         <div

@@ -462,7 +462,12 @@ def test_projections_use_the_same_personalized_decay_and_strict_time(scope, monk
 
     custom = (*DEFAULT_FSRS_WEIGHTS[:-1], 0.35)
     monkeypatch.setattr(store, "_weights", lambda conn: custom)
-    monkeypatch.setattr(topic_mastery, "_weights", lambda conn: custom)
+
+    def learner_weights(conn, *, learner_id):
+        assert learner_id == scope.user
+        return custom
+
+    monkeypatch.setattr(topic_mastery, "_weights", learner_weights)
     label = "变换法"
     now = time.time()
     for i in range(5):
@@ -488,3 +493,47 @@ def test_recording_path_resolution_error_never_defaults_to_enabled(monkeypatch):
 
     monkeypatch.setattr(recording, "recording_state_path", missing_scope)
     assert recording.get_recording_state()["paused"] and recording.is_memory_recording_paused()
+
+
+def test_mastery_material_and_cross_domain_scope_match_even_with_stale_references():
+    """An out-of-scope concept must never teach the coach a learner's supposed expertise."""
+    from contextlib import closing
+    import sqlite3
+
+    from deeptutor.services.cognition.schema import ensure_cognition_schema
+
+    material = "reader's course"
+    with closing(sqlite3.connect(":memory:")) as con:
+        ensure_cognition_schema(con)
+
+        def add(kc, workspace, user, book):
+            con.execute(
+                "INSERT INTO cognitive_kcs(kc_id, workspace_id, user_id, canonical_slug, "
+                "display_name, created_at, updated_at) VALUES (?,?,?,?,?,1,1)",
+                (kc, workspace, user, kc, kc),
+            )
+            con.execute(
+                "INSERT INTO learner_kc_state(workspace_id, user_id, kc_id, primary_material_id, "
+                "bkt_p_known, verified_attempts, updated_at) VALUES ('desk','me',?,?,0.8,4,1)",
+                (kc, book),
+            )
+
+        def snapshot(book, cross):
+            return topic_mastery._query_kc_state(
+                con,
+                user_id="me",
+                workspace_id="desk",
+                material_id=book,
+                check_other_domain_competence=cross,
+            )
+
+        add("my topic", "desk", "me", material)
+        add("stale user", "desk", "else", material)
+        add("stale scope", "foreign", "me", "other book")
+        rows, proficient = snapshot(material, True)
+        assert [r["display_name"] for r in rows] == ["my topic"]
+        assert not proficient
+        assert [r["kc_id"] for r in snapshot("", False)[0]] == ["my topic"]
+        add("real skill", "desk", "me", "other book")
+        assert snapshot(material, True)[1] is True
+        assert snapshot(material, False)[1] is False

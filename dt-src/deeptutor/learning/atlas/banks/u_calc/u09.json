@@ -9849,17 +9849,17 @@
               "prompt_zh": "求 $\\frac{\\partial u}{\\partial x}$ 时，对方程组两端关于 $x$ 求偏导应把 $y$ 视为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "常数（故 $y$ 对 $x$ 的偏导为 $0$）",
+                "常数",
                 "$x$ 的函数"
               ],
-              "sub_expected": "常数（故 $y$ 对 $x$ 的偏导为 $0$）",
+              "sub_expected": "常数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "系数行列式 $D = -({a}+{b})$。",
-              "prompt_zh": "系数行列式 $D = -({a}+{b})$。"
+              "text_zh": "系数行列式 $D = -({a}+{b})$。\n\n故 $y$ 对 $x$ 的偏导为 $0$。",
+              "prompt_zh": "系数行列式 $D = -({a}+{b})$。\n\n故 $y$ 对 $x$ 的偏导为 $0$。"
             }
           ]
         },
@@ -10150,17 +10150,17 @@
               "prompt_zh": "正变换雅可比与反变换雅可比的乘积恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（当 $J \\neq 0$ 时互为倒数）",
+                "$1$",
                 "$0$"
               ],
-              "sub_expected": "$1$（当 $J \\neq 0$ 时互为倒数）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "正变换雅可比 $J = {j_fwd}$。",
-              "prompt_zh": "正变换雅可比 $J = {j_fwd}$。"
+              "text_zh": "正变换雅可比 $J = {j_fwd}$。\n\n当 $J \\neq 0$ 时互为倒数。",
+              "prompt_zh": "正变换雅可比 $J = {j_fwd}$。\n\n当 $J \\neq 0$ 时互为倒数。"
             }
           ]
         },
@@ -11284,17 +11284,17 @@
               "prompt_zh": "在点 $P({a}, {b}, 1)$ 处该曲线的法平面方程是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$（即 $\\textstyle {b}x - {a}y = 0$）",
+                "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
                 "$2\\cdot {a}(x-{a}) + 2\\cdot {b}(y-{b}) + 2(z-1) = 0$"
               ],
-              "sub_expected": "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$（即 $\\textstyle {b}x - {a}y = 0$）",
+              "sub_expected": "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "切向量为 $({tx}, {ty}, {tz})$。",
-              "prompt_zh": "切向量为 $({tx}, {ty}, {tz})$。"
+              "text_zh": "切向量为 $({tx}, {ty}, {tz})$。\n\n追问中应选“$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$”，即 $\\textstyle {b}x - {a}y = 0$。",
+              "prompt_zh": "切向量为 $({tx}, {ty}, {tz})$。\n\n追问中应选“$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$”，即 $\\textstyle {b}x - {a}y = 0$。"
             }
           ]
         }
@@ -11670,17 +11670,17 @@
                 "prompt_zh": "点 $(1, 2, 3)$ 是否在椭球面 $x^2 + 2y^2 + 3z^2 = 6$ 上？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不在！（$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程）",
+                  "不在",
                   "在曲面上"
                 ],
-                "sub_expected": "不在！（$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程）",
+                "sub_expected": "不在",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$y_0 / x_0 = 1$。",
-                "prompt_zh": "$y_0 / x_0 = 1$。"
+                "text_zh": "$y_0 / x_0 = 1$。\n\n$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程。",
+                "prompt_zh": "$y_0 / x_0 = 1$。\n\n$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程。"
               }
             ]
           },
@@ -12674,17 +12674,17 @@
               "prompt_zh": "函数 $u$ 在点 $(1,1)$ 处沿所有方向中最大的方向导数等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$（沿梯度方向取得）",
+                "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$",
                 "等于 $0$"
               ],
-              "sub_expected": "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$（沿梯度方向取得）",
+              "sub_expected": "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方向导数为 $\\textstyle {du}$。",
-              "prompt_zh": "方向导数为 $\\textstyle {du}$。"
+              "text_zh": "方向导数为 $\\textstyle {du}$。\n\n追问中应选“梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$”，沿梯度方向取得。",
+              "prompt_zh": "方向导数为 $\\textstyle {du}$。\n\n追问中应选“梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$”，沿梯度方向取得。"
             }
           ]
         }
@@ -13328,17 +13328,17 @@
               "prompt_zh": "若在某驻点处 $AC - B^2 < 0$，该驻点是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "鞍点（不是极值点）",
+                "鞍点",
                 "极小值点"
               ],
-              "sub_expected": "鞍点（不是极值点）",
+              "sub_expected": "鞍点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$AC - B^2 = 4$。",
-              "prompt_zh": "$AC - B^2 = 4$。"
+              "text_zh": "$AC - B^2 = 4$。\n\n追问中应选“鞍点”，不是极值点。",
+              "prompt_zh": "$AC - B^2 = 4$。\n\n追问中应选“鞍点”，不是极值点。"
             }
           ]
         },
@@ -13455,17 +13455,17 @@
                 "prompt_zh": "驻点 $(0, 0)$ 处 $A=0, B=-3, C=0$，$AC - B^2 = -9 < 0$ 说明 $(0,0)$ 是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "鞍点（非极值点）",
+                  "鞍点",
                   "极大值点"
                 ],
-                "sub_expected": "鞍点（非极值点）",
+                "sub_expected": "鞍点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$AC - B^2 = 27$。",
-                "prompt_zh": "$AC - B^2 = 27$。"
+                "text_zh": "$AC - B^2 = 27$。\n\n追问中应选“鞍点”，非极值点。",
+                "prompt_zh": "$AC - B^2 = 27$。\n\n追问中应选“鞍点”，非极值点。"
               }
             ]
           },
@@ -14763,17 +14763,17 @@
               "prompt_zh": "若题目改为在闭圆盘 $x^2 + y^2 \\le {r2}$ 上求最值，除了用拉格朗日法查边界圆周外，还必须查什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必须同时排查区域内部的无条件驻点（本题内部无驻点，故最值仍在边界上）",
+                "必须同时排查区域内部的无条件驻点",
                 "只需查内部驻点即可"
               ],
-              "sub_expected": "必须同时排查区域内部的无条件驻点（本题内部无驻点，故最值仍在边界上）",
+              "sub_expected": "必须同时排查区域内部的无条件驻点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件最大值为 $\\textstyle {fmax}$。",
-              "prompt_zh": "条件最大值为 $\\textstyle {fmax}$。"
+              "text_zh": "条件最大值为 $\\textstyle {fmax}$。\n\n本题内部无驻点，故最值仍在边界上。",
+              "prompt_zh": "条件最大值为 $\\textstyle {fmax}$。\n\n本题内部无驻点，故最值仍在边界上。"
             }
           ]
         }
@@ -14847,17 +14847,17 @@
                 "prompt_zh": "为什么本题优化目标取距离平方 $x^2+y^2+z^2$ 而非直接取 $\\sqrt{x^2+y^2+z^2}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平方后去掉根号求导更简洁且最值点位置完全一致（最后看清题目问的是距离还是距离平方！）",
+                  "平方后去掉根号求导更简洁且最值点位置完全一致",
                   "两者最小值数值也相等"
                 ],
-                "sub_expected": "平方后去掉根号求导更简洁且最值点位置完全一致（最后看清题目问的是距离还是距离平方！）",
+                "sub_expected": "平方后去掉根号求导更简洁且最值点位置完全一致",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "解得 $x = 1$。",
-                "prompt_zh": "解得 $x = 1$。"
+                "text_zh": "解得 $x = 1$。\n\n最后看清题目问的是距离还是距离平方。",
+                "prompt_zh": "解得 $x = 1$。\n\n最后看清题目问的是距离还是距离平方。"
               }
             ]
           },

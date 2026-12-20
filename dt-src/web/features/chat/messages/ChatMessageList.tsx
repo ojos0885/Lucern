@@ -3243,7 +3243,7 @@ export const ChatMessageList = memo(function ChatMessageList({
           Boolean(pairedUserMessage) &&
           (!pairedUserMessage?.capability ||
             pairedUserMessage?.capability === "chat") &&
-          (showActions || terminalErrorRetryable);
+          (showActions || shouldFoldLeak || terminalErrorRetryable);
         const showResend =
           !isStreaming &&
           isLastAssistant &&
@@ -3265,6 +3265,8 @@ export const ChatMessageList = memo(function ChatMessageList({
             ? pairedUserMessage.id
             : null;
         const showDelete = deletableTurnUserId != null;
+        const canRetryFolded = shouldFoldLeak && showRegenerate;
+        const hasReplyControls = showActions || canRetryFolded || showDelete;
 
         const studyActions = !isActiveAssistant &&
           !isStreaming &&
@@ -3554,9 +3556,9 @@ export const ChatMessageList = memo(function ChatMessageList({
                 </div>
               );
             })()}
-            {(showActions || costSummary || showDelete) && (
+            {(hasReplyControls || costSummary) && (
               <div data-study-actions="" className="mt-3 flex flex-wrap items-center gap-1">
-                {(showActions || showDelete) && (
+                {hasReplyControls && (
                   <div className="flex shrink-0 items-center gap-1">
                     {showActions && (
                       <CopyActionButton
@@ -3636,7 +3638,7 @@ export const ChatMessageList = memo(function ChatMessageList({
                         label={t("Retry")}
                         onClick={() => onRetryTurn?.(retryTarget)}
                       />
-                    ) : showActions && showRegenerate ? (
+                    ) : (showActions || shouldFoldLeak) && showRegenerate ? (
                       <RoughActionButton
                         icon={RefreshCcw}
                         label={t("Regenerate")}

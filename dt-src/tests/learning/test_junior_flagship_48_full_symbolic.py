@@ -23,6 +23,7 @@ from deeptutor.services.practice.step_scaffold_runtime import (
     _grade_step_answer,
     _normalize_raw_transfer_entry,
 )
+from tests.learning.matrix_steps import check_matrix
 
 _ATLAS_DIR = Path(__file__).resolve().parents[2] / "deeptutor" / "learning" / "atlas"
 _BANKS_DIR = _ATLAS_DIR / "banks"
@@ -379,7 +380,12 @@ def test_all_305_bank_specs_l2_runtime_and_raw_unseen_transfer() -> None:
             phs.extend(_find_raw_placeholders(l2_spec.stem_zh))
             phs.extend(_find_raw_placeholders(l2_spec.final_answer))
             for st in l2_spec.steps:
-                phs.extend(_find_raw_placeholders(st.prompt_zh))
+                prompt = st.prompt_zh
+                if st.step_id == "s_matrix_blank":
+                    check_matrix(st)
+                    for slot in st.options:
+                        prompt = prompt.replace("{{" + slot + "}}", "")
+                phs.extend(_find_raw_placeholders(prompt))
                 phs.extend(_find_raw_placeholders(st.expected_answer))
                 phs.extend(_find_raw_placeholders(st.action_zh))
                 phs.extend(_find_raw_placeholders(st.why_zh))

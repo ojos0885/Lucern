@@ -53,7 +53,7 @@ export function AnchoredMenu({
       const panelRect = panel.getBoundingClientRect();
       const panelWidth = panel.offsetWidth || panelRect.width || 220;
       const naturalHeight = Math.max(panel.offsetHeight, panel.scrollHeight);
-      const panelHeight = Math.min(384, naturalHeight || panelRect.height || 120);
+      const panelHeight = Math.min(540, naturalHeight || panelRect.height || 120);
       const placed = computeSafeFloatingPosition({
         anchor: triggerRect,
         panel: {
@@ -68,7 +68,7 @@ export function AnchoredMenu({
         margin: 8,
         avoidRects: collectProtectedSubmitRects(panel),
       });
-      const nextMaxH = Math.min(384, placed.maxHeight);
+      const nextMaxH = Math.min(540, placed.maxHeight);
       setLayout((prev) =>
         prev.left === placed.left &&
         prev.top === placed.top &&

@@ -409,3 +409,55 @@ def test_delete_workspace_removes_registration_protects_builtins_and_external_fo
     assert res_ext["files_deleted"] is False
     assert (external_dir / "keep.txt").read_text(encoding="utf-8") == "do not delete"
     assert all(r["workspace_id"] != external["workspace_id"] for r in service.list_workspaces())
+
+
+def test_desktop_home_restored_elsewhere_keeps_managed_workspaces(service, tmp_path):
+    import json
+
+    folder = service.create_workspace("Local notes")
+    bindings = [
+        service.general_binding(),
+        service.system_binding(),
+        service.binding_by_id(folder["workspace_id"]),
+    ]
+    old = tmp_path / "previous" / "workspaces"
+    for b in bindings:
+        assert b.root.is_dir()
+        (b.root / "marker.txt").write_text("existing", encoding="utf-8")
+        with service._catalog_connection() as conn:
+            row = json.loads(
+                conn.execute(
+                    "SELECT payload FROM workspaces WHERE id=?", (b.workspace_id,)
+                ).fetchone()[0]
+            )
+            row["path"] = str(old / b.workspace_id)
+            conn.execute(
+                "UPDATE workspaces SET payload=? WHERE id=?", (json.dumps(row), b.workspace_id)
+            )
+
+    context = service.create_runtime_context(
+        capability="chat", session_id="restored", turn_id="t", workspace_id=""
+    )
+    assert context is not None
+    assert not old.exists()
+    for b in bindings:
+        restored = service.binding_by_id(b.workspace_id)
+        assert restored.root == b.root
+        assert (restored.root / "marker.txt").read_text(encoding="utf-8") == "existing"
+        assert service._registration(b.workspace_id)["path"] == str(b.root)
+    assert {r["path"] for r in service._catalog()} >= {str(b.root) for b in bindings}
+
+
+def test_restoring_managed_directories_does_not_retarget_external_paths(service, tmp_path):
+    original = tmp_path / "external"
+    original.mkdir()
+    row = service.create_workspace("External", str(original))
+    fallback = service._managed_root() / row["workspace_id"]
+    fallback.mkdir(parents=True, exist_ok=True)
+    original.rename(tmp_path / "moved-elsewhere")
+    assert service.binding_by_id(row["workspace_id"]).root == original
+    with pytest.raises(WorkspaceError):
+        service.create_runtime_context(
+            capability="chat", session_id="s", turn_id="t", workspace_id=row["workspace_id"]
+        )
+    assert not (fallback / "outputs").exists()

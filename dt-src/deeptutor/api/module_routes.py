@@ -206,38 +206,41 @@ def mount_module_routes(app: FastAPI, loader: RouterLoader) -> None:
         prefix="/api/feynman",
         tags=["feynman"],
     )
-    include(
-        "deeptutor.api.routers.custom_lecture:router",
-        "learning",
-        prefix="/api/whiteboard",
-        tags=["whiteboard"],
-    )
-    include(
-        "deeptutor.api.routers.numeric_curve:lab_router",
-        "learning",
-        prefix="/api/lab",
-        tags=["lab"],
-    )
-    include(
-        "deeptutor.api.routers.numeric_curve:closure_router",
-        "learning",
-        prefix="/api/whiteboard",
-        tags=["whiteboard"],
-    )
-    include(
-        "deeptutor.api.routers.whiteboard_motion:motion_router",
-        "learning",
-        prefix="/api/whiteboard",
-        tags=["whiteboard"],
-    )
-    include(
-        "deeptutor.api.routers.scholar_import:router",
-        "learning",
-        tags=["scholar"],
-    )
-    include(
-        "deeptutor.api.routers.study_flow:router",
-        "learning",
-        prefix="/api/study-flow",
-        tags=["study-flow"],
-    )
+    if "mastery" in enabled:
+        include(
+            "deeptutor.api.routers.custom_lecture:router",
+            "learning",
+            prefix="/api/whiteboard",
+            tags=["whiteboard"],
+        )
+        include(
+            "deeptutor.api.routers.numeric_curve:lab_router",
+            "learning",
+            prefix="/api/lab",
+            tags=["lab"],
+        )
+        include(
+            "deeptutor.api.routers.numeric_curve:closure_router",
+            "learning",
+            prefix="/api/whiteboard",
+            tags=["whiteboard"],
+        )
+        include(
+            "deeptutor.api.routers.whiteboard_motion:motion_router",
+            "learning",
+            prefix="/api/whiteboard",
+            tags=["whiteboard"],
+        )
+    if "knowledge" in enabled:
+        include(
+            "deeptutor.api.routers.scholar_import:router",
+            "learning",
+            tags=["scholar"],
+        )
+    if "mastery" in enabled:
+        include(
+            "deeptutor.api.routers.study_flow:router",
+            "learning",
+            prefix="/api/study-flow",
+            tags=["study-flow"],
+        )

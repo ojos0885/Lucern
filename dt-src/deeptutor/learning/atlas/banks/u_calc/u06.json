@@ -1770,17 +1770,17 @@
               "prompt_zh": "若面积区域左右边界是单值函数 $x = g_1(y),\\ x = g_2(y)$ 而上下边界需分段，优选哪一变量积分？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "选 $y$ 作积分变量（$Y$-型区域），可一次积分免拆段",
+                "选 $y$ 作积分变量，可一次积分免拆段",
                 "只能选 $x$ 作积分变量"
               ],
-              "sub_expected": "选 $y$ 作积分变量（$Y$-型区域），可一次积分免拆段",
+              "sub_expected": "选 $y$ 作积分变量，可一次积分免拆段",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "面积为 $\\textstyle {area}$。",
-              "prompt_zh": "面积为 $\\textstyle {area}$。"
+              "text_zh": "面积为 $\\textstyle {area}$。\n\n追问中应选“选 $y$ 作积分变量，可一次积分免拆段”，$Y$-型区域。",
+              "prompt_zh": "面积为 $\\textstyle {area}$。\n\n追问中应选“选 $y$ 作积分变量，可一次积分免拆段”，$Y$-型区域。"
             }
           ]
         }
@@ -2421,7 +2421,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\frac{1}{2}r^2(\\theta)\\,d\\theta$",
-                "$r(\\theta)\\,d\\theta$（忘平方且漏 $\\frac{1}{2}$）"
+                "$r(\\theta)\\,d\\theta$"
               ],
               "sub_expected": "$\\frac{1}{2}r^2(\\theta)\\,d\\theta$",
               "sub_checker": "check_closed_choice"
@@ -2506,7 +2506,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$1$",
+            "text": "$2\\pi$",
             "is_correct": "false",
             "misconception_code": "integral_bounds_not_updated"
           },
@@ -2572,7 +2572,7 @@
             "checker": "univ_stem.check_calc_equiv",
             "expected_answer": "$4$",
             "distractor_misconceptions": {
-              "$1$": "integral_bounds_not_updated",
+              "$2\\pi$": "integral_bounds_not_updated",
               "$8$": "uc_area_polar_half_r2",
               "$2$": "uc_defint_signed_area_mix"
             },
@@ -2590,17 +2590,17 @@
                 "prompt_zh": "单叶（右半叶）的面积是总面积的几分之几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$（即面积为 $2$）",
+                  "$1/2$",
                   "$1/4$"
                 ],
-                "sub_expected": "$1/2$（即面积为 $2$）",
+                "sub_expected": "$1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。",
-                "prompt_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。"
+                "text_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。\n\n追问中应选“$1/2$”，即面积为 $2$。",
+                "prompt_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。\n\n追问中应选“$1/2$”，即面积为 $2$。"
               }
             ]
           }
@@ -3759,17 +3759,17 @@
               "prompt_zh": "若绕 $x$ 轴旋转的是两曲线 $y_1 \\ge y_2 \\ge 0$ 围成的区域，垫圈截面积公式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\pi(y_1^2 - y_2^2)$（平方差，绝不是 $\\pi(y_1 - y_2)^2$！）",
+                "$\\pi(y_1^2 - y_2^2)$",
                 "$\\pi(y_1 - y_2)^2$"
               ],
-              "sub_expected": "$\\pi(y_1^2 - y_2^2)$（平方差，绝不是 $\\pi(y_1 - y_2)^2$！）",
+              "sub_expected": "$\\pi(y_1^2 - y_2^2)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "计算结果为 $({vol_c})\\pi$。",
-              "prompt_zh": "计算结果为 $({vol_c})\\pi$。"
+              "text_zh": "计算结果为 $({vol_c})\\pi$。\n\n平方差，绝不是 $\\pi(y_1 - y_2)^2$。",
+              "prompt_zh": "计算结果为 $({vol_c})\\pi$。\n\n平方差，绝不是 $\\pi(y_1 - y_2)^2$。"
             }
           ]
         }
@@ -3886,17 +3886,17 @@
                 "prompt_zh": "柱壳法前置系数是 $2\\pi$ 还是 $\\pi$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\pi$（薄圆筒周长为 $2\\pi x$）",
+                  "$2\\pi$",
                   "$\\pi$"
                 ],
-                "sub_expected": "$2\\pi$（薄圆筒周长为 $2\\pi x$）",
+                "sub_expected": "$2\\pi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。",
-                "prompt_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。"
+                "text_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。\n\n薄圆筒周长为 $2\\pi x$。",
+                "prompt_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。\n\n薄圆筒周长为 $2\\pi x$。"
               }
             ]
           }
@@ -6292,17 +6292,17 @@
               "prompt_zh": "极坐标曲线 $r = r(\\theta)$ 的弧长微元 $ds$ 公式是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\sqrt{r^2 + (r')^2}\\,d\\theta$（切勿漏掉 $r^2$ 或错写成 $\\sqrt{1 + (r')^2}$！）",
+                "$\\sqrt{r^2 + (r')^2}\\,d\\theta$",
                 "$\\sqrt{1 + (r')^2}\\,d\\theta$"
               ],
-              "sub_expected": "$\\sqrt{r^2 + (r')^2}\\,d\\theta$（切勿漏掉 $r^2$ 或错写成 $\\sqrt{1 + (r')^2}$！）",
+              "sub_expected": "$\\sqrt{r^2 + (r')^2}\\,d\\theta$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "弧长微元系数为 $\\textstyle {ak}$。",
-              "prompt_zh": "弧长微元系数为 $\\textstyle {ak}$。"
+              "text_zh": "弧长微元系数为 $\\textstyle {ak}$。\n\n切勿漏掉 $r^2$ 或错写成 $\\sqrt{1 + (r')^2}$。",
+              "prompt_zh": "弧长微元系数为 $\\textstyle {ak}$。\n\n切勿漏掉 $r^2$ 或错写成 $\\sqrt{1 + (r')^2}$。"
             }
           ]
         },
@@ -6516,7 +6516,7 @@
           "w1": "$S = 2\\pi\\int_{t_1}^{t_2} \\varphi(t)\\sqrt{[\\varphi'(t)]^2 + [\\psi'(t)]^2}\\,dt$",
           "w2": "$S = 2\\pi\\int_{t_1}^{t_2} \\psi(t)\\sqrt{1 + [\\psi'(t)]^2}\\,dt$",
           "w3": "$S = \\pi\\int_{t_1}^{t_2} [\\psi(t)]^2\\varphi'(t)\\,dt$",
-          "reason": "横轴旋转的半径取纵坐标的绝对值，弧长密度取参数速度向量的模。"
+          "reason": "绕横轴旋转时，半径等于纵坐标的绝对值。弧长对参数的变化率等于速度向量的模。"
         },
         {
           "sc": "设参数光滑曲线 $x = \\varphi(t),\\, y = \\psi(t)$（$t \\in [t_1, t_2],\\, t_1 < t_2$）满足 $\\varphi(t) \\ge 0$，绕 $y$ 轴旋转一周的侧面积公式为？",
@@ -7425,17 +7425,17 @@
               "prompt_zh": "若弹簧是从已伸长 $1\\text{ m}$ 再拉到 $3\\text{ m}$，积分限应取？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$[1, 3]$（功等于 $\\frac{1}{2}k(3^2 - 1^2)$，不是 $\\frac{1}{2}k(3-1)^2$！）",
+                "$[1, 3]$",
                 "$[0, 2]$"
               ],
-              "sub_expected": "$[1, 3]$（功等于 $\\frac{1}{2}k(3^2 - 1^2)$，不是 $\\frac{1}{2}k(3-1)^2$！）",
+              "sub_expected": "$[1, 3]$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "拉力做功为 $\\textstyle {work}$。",
-              "prompt_zh": "拉力做功为 $\\textstyle {work}$。"
+              "text_zh": "拉力做功为 $\\textstyle {work}$。\n\n功等于 $\\frac{1}{2}k(3^2 - 1^2)$，不是 $\\frac{1}{2}k(3-1)^2$。",
+              "prompt_zh": "拉力做功为 $\\textstyle {work}$。\n\n功等于 $\\frac{1}{2}k(3^2 - 1^2)$，不是 $\\frac{1}{2}k(3-1)^2$。"
             }
           ]
         }
@@ -9171,17 +9171,17 @@
               "prompt_zh": "对 $y$ 轴的静矩 $M_y$ 积分表达式是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$M_y = \\int_0^{{a}} x y(x)\\,dx$（力臂是 $x$）",
+                "$M_y = \\int_0^{{a}} x y(x)\\,dx$",
                 "$M_y = \\int_0^{{a}} y^2(x)\\,dx$"
               ],
-              "sub_expected": "$M_y = \\int_0^{{a}} x y(x)\\,dx$（力臂是 $x$）",
+              "sub_expected": "$M_y = \\int_0^{{a}} x y(x)\\,dx$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。",
-              "prompt_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。"
+              "text_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。\n\n追问中应选“$M_y = \\int_0^{{a}} x y(x)\\,dx$”，力臂是 $x$。",
+              "prompt_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。\n\n追问中应选“$M_y = \\int_0^{{a}} x y(x)\\,dx$”，力臂是 $x$。"
             }
           ]
         },
@@ -9214,17 +9214,17 @@
               "prompt_zh": "计算同一薄片形心纵坐标 $\\bar{y}$ 时，对 $x$ 轴静矩微元 $dM_x$ 应写为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{2}y^2(x)\\,dx$（薄竖条中点高度为 $\\frac{1}{2}y$，切勿漏掉 $\\frac{1}{2}$！）",
+                "$\\frac{1}{2}y^2(x)\\,dx$",
                 "$y^2(x)\\,dx$"
               ],
-              "sub_expected": "$\\frac{1}{2}y^2(x)\\,dx$（薄竖条中点高度为 $\\frac{1}{2}y$，切勿漏掉 $\\frac{1}{2}$！）",
+              "sub_expected": "$\\frac{1}{2}y^2(x)\\,dx$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "形心横坐标为 $\\textstyle {xbar}$。",
-              "prompt_zh": "形心横坐标为 $\\textstyle {xbar}$。"
+              "text_zh": "形心横坐标为 $\\textstyle {xbar}$。\n\n薄竖条中点高度为 $\\frac{1}{2}y$，切勿漏掉 $\\frac{1}{2}$。",
+              "prompt_zh": "形心横坐标为 $\\textstyle {xbar}$。\n\n薄竖条中点高度为 $\\frac{1}{2}y$，切勿漏掉 $\\frac{1}{2}$。"
             }
           ]
         }

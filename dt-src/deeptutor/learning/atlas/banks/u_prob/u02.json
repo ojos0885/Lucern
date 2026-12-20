@@ -150,7 +150,7 @@
           "kc_id": "u_prob.u02.t01.s1",
           "answer_type": "short",
           "prompt_zh": "离散随机变量 $X\\in\\{0,1,2\\}$ 满足 $P(X=0)=0.2, P(X=1)=0.5$，按归一性补全分布律矩阵：$\\begin{bmatrix}0 & 1 & 2 \\\\ {{p0}} & {{p1}} & {{p2}}\\end{bmatrix}$",
-          "action_zh": "由非负性与归一性 $p_0+p_1+p_2=1$，得 $p_2=1-0.2-0.5=0.3$。",
+          "action_zh": "由非负性与归一性 $p_0+p_1+p_2=1$，得 $p_2=1-0.2-0.5=0.3$。填入后得到 $\\begin{bmatrix}0 & 1 & 2 \\\\ 0.2 & 0.5 & 0.3\\end{bmatrix}$。",
           "why_zh": "任何合法离散分布律必须同时满足 $p_k\\ge 0$ 与 $\\sum_k p_k=1$。",
           "checker": "",
           "enforce_target_unit": false,
@@ -167,17 +167,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第二行所有概率之和必须恰好等于 $1$。"
+              "prompt_zh": "先检查第一行是否列全所有可能取值，再看第二行的总和。",
+              "text_zh": "先检查第一行是否列全所有可能取值，再看第二行的总和。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "$1 - 0.2 - 0.5 = 0.3$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "所有互斥且穷尽的结果，概率相加应为多少？",
+              "text_zh": "所有互斥且穷尽的结果，概率相加应为多少？",
+              "sub_expected": "一",
+              "sub_options": [
+                "一",
+                "取值的个数"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "完整分布律：$\\begin{bmatrix}0 & 1 & 2 \\\\ 0.2 & 0.5 & 0.3\\end{bmatrix}$。"
+              "prompt_zh": "由非负性与归一性 $p_0+p_1+p_2=1$，得 $p_2=1-0.2-0.5=0.3$。填入后得到 $\\begin{bmatrix}0 & 1 & 2 \\\\ 0.2 & 0.5 & 0.3\\end{bmatrix}$。",
+              "text_zh": "由非负性与归一性 $p_0+p_1+p_2=1$，得 $p_2=1-0.2-0.5=0.3$。填入后得到 $\\begin{bmatrix}0 & 1 & 2 \\\\ 0.2 & 0.5 & 0.3\\end{bmatrix}$。"
             }
           ]
         }
@@ -535,17 +545,17 @@
               "prompt_zh": "如果分布律下标改为从 $k = 0$ 开始（$k = 0, 1, 2, \\dots$），同样的求和 $\\sum_{k=0}^{\\infty} (1/{a})^k$ 将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$（从而 $c$ 变为 $\\frac{{a}-1}{{a}}$！）",
+                "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$",
                 "仍为 $\\frac{1}{{a}-1}$"
               ],
-              "sub_expected": "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$（从而 $c$ 变为 $\\frac{{a}-1}{{a}}$！）",
+              "sub_expected": "$\\frac{1}{1 - 1/{a}} = \\frac{{a}}{{a}-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "级数和为 $\\frac{1}{{a}-1}$。",
-              "prompt_zh": "级数和为 $\\frac{1}{{a}-1}$。"
+              "text_zh": "级数和为 $\\frac{1}{{a}-1}$。\n\n从而 $c$ 变为 $\\frac{{a}-1}{{a}}$。",
+              "prompt_zh": "级数和为 $\\frac{1}{{a}-1}$。\n\n从而 $c$ 变为 $\\frac{{a}-1}{{a}}$。"
             }
           ]
         },
@@ -662,17 +672,17 @@
                 "prompt_zh": "如果题干下标改为从 $k = 1$ 起步（少了 $k=0$ 项 $1$），级数和会变成？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$e^2 - 1$（此时 $c = \\frac{1}{e^2 - 1}$）",
+                  "$e^2 - 1$",
                   "仍为 $e^2$"
                 ],
-                "sub_expected": "$e^2 - 1$（此时 $c = \\frac{1}{e^2 - 1}$）",
+                "sub_expected": "$e^2 - 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "级数和为 $e^2$。",
-                "prompt_zh": "级数和为 $e^2$。"
+                "text_zh": "级数和为 $e^2$。\n\n此时 $c = \\frac{1}{e^2 - 1}$。",
+                "prompt_zh": "级数和为 $e^2$。\n\n此时 $c = \\frac{1}{e^2 - 1}$。"
               }
             ]
           },
@@ -1603,21 +1613,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在 $x = 0$ 处检验右极限 $F(0+0) = 0$ 与左极限 $F(0-0) = 0$，是否满足右连续与单调不减？",
-              "prompt_zh": "在 $x = 0$ 处检验右极限 $F(0+0) = 0$ 与左极限 $F(0-0) = 0$，是否满足右连续与单调不减？",
+              "text_zh": "在 $x = 0$ 处检验右极限 $F(0^+) = 0$ 与左极限 $F(0^-) = 0$，是否满足右连续与单调不减？",
+              "prompt_zh": "在 $x = 0$ 处检验右极限 $F(0^+) = 0$ 与左极限 $F(0^-) = 0$，是否满足右连续与单调不减？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "满足！（因 $c = 1/{a} > 0$，在 $x \\ge 0$ 上严格递增且连续）",
+                "满足",
                 "不满足右连续"
               ],
-              "sub_expected": "满足！（因 $c = 1/{a} > 0$，在 $x \\ge 0$ 上严格递增且连续）",
+              "sub_expected": "满足",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "极限为 $\\textstyle {a}c$。",
-              "prompt_zh": "极限为 $\\textstyle {a}c$。"
+              "text_zh": "极限为 $\\textstyle {a}c$。\n\n因 $c = 1/{a} > 0$，在 $x \\ge 0$ 上严格递增且连续。",
+              "prompt_zh": "极限为 $\\textstyle {a}c$。\n\n因 $c = 1/{a} > 0$，在 $x \\ge 0$ 上严格递增且连续。"
             }
           ]
         },
@@ -1650,17 +1660,17 @@
               "prompt_zh": "若分段点改为 $F(x) = \\begin{cases} 0, & x \\le 0 \\\\ 0.5 + 0.5(1 - e^{-x}), & x > 0 \\end{cases}$，它在 $x=0$ 处还能作合法分布函数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能！在 $x=0$ 处 $F(0)=0 \\neq F(0+0)=0.5$，破坏了**右连续**！（必须把 $x=0$ 归入右侧分支才合法！）",
+                "不能。在 $x=0$ 处 $F(0)=0 \\neq F(0^+)=0.5$，破坏了右连续",
                 "可以，因为左连续就行"
               ],
-              "sub_expected": "不能！在 $x=0$ 处 $F(0)=0 \\neq F(0+0)=0.5$，破坏了**右连续**！（必须把 $x=0$ 归入右侧分支才合法！）",
+              "sub_expected": "不能。在 $x=0$ 处 $F(0)=0 \\neq F(0^+)=0.5$，破坏了右连续",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "常数 $c = {ans}$。",
-              "prompt_zh": "常数 $c = {ans}$。"
+              "text_zh": "常数 $c = {ans}$。\n\n必须把 $x=0$ 归入右侧分支才合法。",
+              "prompt_zh": "常数 $c = {ans}$。\n\n必须把 $x=0$ 归入右侧分支才合法。"
             }
           ]
         }
@@ -1777,17 +1787,17 @@
                 "prompt_zh": "该柯西分布的数学期望 $E(X)$ 存在吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不存在！（$\\int_{-\\infty}^{+\\infty} \\frac{|x|}{\\pi(1+x^2)}dx = +\\infty$ 发散！）",
+                  "不存在",
                   "存在且等于 $0$"
                 ],
-                "sub_expected": "不存在！（$\\int_{-\\infty}^{+\\infty} \\frac{|x|}{\\pi(1+x^2)}dx = +\\infty$ 发散！）",
+                "sub_expected": "不存在",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "常数 $B = 1/\\pi$。",
-                "prompt_zh": "常数 $B = 1/\\pi$。"
+                "text_zh": "常数 $B = 1/\\pi$。\n\n$\\int_{-\\infty}^{+\\infty} \\frac{|x|}{\\pi(1+x^2)}dx = +\\infty$ 发散。",
+                "prompt_zh": "常数 $B = 1/\\pi$。\n\n$\\int_{-\\infty}^{+\\infty} \\frac{|x|}{\\pi(1+x^2)}dx = +\\infty$ 发散。"
               }
             ]
           }
@@ -1885,8 +1895,8 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t02.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "因为国内教材（浙大第五版）定义 $F(x) = P(X \\le x)$ 包含右端点，先写出 $F(1)$ 包含哪些 $X$ 的取值之和：$P(X=0) + P(X=1)$，先读出跳跃点 $x=1$ 左侧极限 $F(1-0) = P(X < 1)$。",
-          "action_zh": "$F(1-0) = P(X = 0) = {p1}$。",
+          "prompt_zh": "因为国内教材（浙大第五版）定义 $F(x) = P(X \\le x)$ 包含右端点，先写出 $F(1)$ 包含哪些 $X$ 的取值之和：$P(X=0) + P(X=1)$，先读出跳跃点 $x=1$ 左侧极限 $F(1^-) = P(X < 1)$。",
+          "action_zh": "$F(1^-) = P(X = 0) = {p1}$。",
           "why_zh": "右连续意味着每段阶梯是**左闭右开** $[x_k, x_{k+1})$，在跳跃点 $x_k$ 处函数值已经跳上去了！",
           "checker": "check_norm_constant",
           "expected_answer": "{p1}",
@@ -1905,17 +1915,17 @@
               "prompt_zh": "对于离散型阶梯分布函数 $F(x) = P(X \\le x)$，它在每个可能取值 $x_k$ 处呈现？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "右连续、左不连续（跳跃高度恰好等于 $P(X = x_k)$！）",
+                "右连续、左不连续",
                 "左连续、右不连续"
               ],
-              "sub_expected": "右连续、左不连续（跳跃高度恰好等于 $P(X = x_k)$！）",
+              "sub_expected": "右连续、左不连续",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F(1-0) = {p1}$。",
-              "prompt_zh": "$F(1-0) = {p1}$。"
+              "text_zh": "$F(1^-) = {p1}$。\n\n跳跃高度恰好等于 $P(X = x_k)$。",
+              "prompt_zh": "$F(1^-) = {p1}$。\n\n跳跃高度恰好等于 $P(X = x_k)$。"
             }
           ]
         },
@@ -1948,17 +1958,17 @@
               "prompt_zh": "同一分布函数在 $x = 1.5$ 处的函数值 $F(1.5)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同样等于 $\\textstyle {ans}$（在 $[1, 2)$ 上保持水平常值阶梯！）",
+                "同样等于 $\\textstyle {ans}$",
                 "$1$"
               ],
-              "sub_expected": "同样等于 $\\textstyle {ans}$（在 $[1, 2)$ 上保持水平常值阶梯！）",
+              "sub_expected": "同样等于 $\\textstyle {ans}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F(1) = {ans}$。",
-              "prompt_zh": "$F(1) = {ans}$。"
+              "text_zh": "$F(1) = {ans}$。\n\n在 $[1, 2)$ 上保持水平常值阶梯。",
+              "prompt_zh": "$F(1) = {ans}$。\n\n在 $[1, 2)$ 上保持水平常值阶梯。"
             }
           ]
         }
@@ -1975,11 +1985,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设离散随机变量 $X$ 取值 $-1, 0, 2$ 的概率分别为 $0.2,\\ 0.5,\\ 0.3$，由 $F(x) = P(X \\le x)$ 求 $F(0) + F(2-0)$。",
+        "stem_zh": "设离散随机变量 $X$ 取值 $-1, 0, 2$ 的概率分别为 $0.2,\\ 0.5,\\ 0.3$，由 $F(x) = P(X \\le x)$ 求 $F(0) + F(2^-)$。",
         "expected_answer": "$1.4$",
         "final_answer": "$1.4$",
-        "action_zh": "$F(0) = P(X\\le 0) = 0.2 + 0.5 = 0.7$；左极限 $F(2-0) = P(X < 2) = 0.2 + 0.5 = 0.7$；两者之和 $= 1.4$。",
-        "why_zh": "清晰区分闭点 $F(0)$（已包含 $X=0$）与左极限 $F(2-0)$（不含 $X=2$）！",
+        "action_zh": "$F(0) = P(X\\le 0) = 0.2 + 0.5 = 0.7$；左极限 $F(2^-) = P(X < 2) = 0.2 + 0.5 = 0.7$；两者之和 $= 1.4$。",
+        "why_zh": "清晰区分闭点 $F(0)$（已包含 $X=0$）与左极限 $F(2^-)$（不含 $X=2$）！",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_norm_constant",
         "reference_solver": "sympy:Rational(7, 10) + Rational(7, 10)",
@@ -2028,21 +2038,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "左极限 $F(2-0) = P(X < 2)$ 是否包含 $P(X=2) = 0.3$？",
-                "prompt_zh": "左极限 $F(2-0) = P(X < 2)$ 是否包含 $P(X=2) = 0.3$？",
+                "text_zh": "左极限 $F(2^-) = P(X < 2)$ 是否包含 $P(X=2) = 0.3$？",
+                "prompt_zh": "左极限 $F(2^-) = P(X < 2)$ 是否包含 $P(X=2) = 0.3$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不包含！（严格小于 $2$，故 $F(2-0) = 0.7$，而 $F(2) = 1.0$！）",
+                  "不包含",
                   "包含"
                 ],
-                "sub_expected": "不包含！（严格小于 $2$，故 $F(2-0) = 0.7$，而 $F(2) = 1.0$！）",
+                "sub_expected": "不包含",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$F(0) = 0.7$。",
-                "prompt_zh": "$F(0) = 0.7$。"
+                "text_zh": "$F(0) = 0.7$。\n\n严格小于 $2$，故 $F(2^-) = 0.7$，而 $F(2) = 1.0$。",
+                "prompt_zh": "$F(0) = 0.7$。\n\n严格小于 $2$，故 $F(2^-) = 0.7$，而 $F(2) = 1.0$。"
               }
             ]
           },
@@ -2051,7 +2061,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t02.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $F(0) + F(2-0)$。",
+            "prompt_zh": "计算 $F(0) + F(2^-)$。",
             "action_zh": "$0.7 + 0.7 = 1.4$。",
             "why_zh": "深刻掌握阶梯函数端点与左极限的差别。",
             "checker": "check_norm_constant",
@@ -2075,10 +2085,10 @@
                 "prompt_zh": "点概率 $P(X = 2)$ 用分布函数表示等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F(2) - F(2-0) = 1.0 - 0.7 = 0.3$",
+                  "$F(2) - F(2^-) = 1.0 - 0.7 = 0.3$",
                   "$F(2)$"
                 ],
-                "sub_expected": "$F(2) - F(2-0) = 1.0 - 0.7 = 0.3$",
+                "sub_expected": "$F(2) - F(2^-) = 1.0 - 0.7 = 0.3$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2171,16 +2181,16 @@
               "prompt_zh": "如果 $F_1(x)$ 和 $F_2(x)$ 都是分布函数，那么 $F(x) = 0.3 F_1(x) + 0.7 F_2(x)$ 的概率建模含义是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两总体混合分布（以 $0.3$ 概率从总体 $1$ 抽样，以 $0.7$ 概率从总体 $2$ 抽样！）",
+                "两总体混合分布",
                 "两个随机变量加权和 $0.3X_1 + 0.7X_2$ 的分布函数"
               ],
-              "sub_expected": "两总体混合分布（以 $0.3$ 概率从总体 $1$ 抽样，以 $0.7$ 概率从总体 $2$ 抽样！）",
+              "sub_expected": "两总体混合分布",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：三条性质共同构成分布函数的充要条件，必须同时核验单调非降、右连续与两端规范极限"
+              "prompt_zh": "核心依据：三条性质共同构成分布函数的充要条件，必须同时核验单调非降、右连续与两端规范极限。\n\n以 $0.3$ 概率从总体 $1$ 抽样，以 $0.7$ 概率从总体 $2$ 抽样。"
             }
           ]
         },
@@ -2220,16 +2230,16 @@
               "prompt_zh": "已知 $F_1(x), F_2(x)$ 为独立随机变量 $X_1, X_2$ 的分布函数，则 $\\min(X_1, X_2)$ 的分布函数是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - [1 - F_1(x)][1 - F_2(x)]$（而 $F_1(x)F_2(x)$ 是 $\\max(X_1, X_2)$ 的分布函数！）",
+                "$1 - [1 - F_1(x)][1 - F_2(x)]$",
                 "$F_1(x) F_2(x)$"
               ],
-              "sub_expected": "$1 - [1 - F_1(x)][1 - F_2(x)]$（而 $F_1(x)F_2(x)$ 是 $\\max(X_1, X_2)$ 的分布函数！）",
+              "sub_expected": "$1 - [1 - F_1(x)][1 - F_2(x)]$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n而 $F_1(x)F_2(x)$ 是 $\\max(X_1, X_2)$ 的分布函数。"
             }
           ]
         }
@@ -2355,16 +2365,16 @@
                 "prompt_zh": "同时估算 $F(2) = 2\\Phi(2) - \\Phi(0) \\approx 2(0.977) - 0.5$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1.454 > 1$（直接爆出 $[0, 1]$ 上界！）",
+                  "$1.454 > 1$",
                   "$0.954$"
                 ],
-                "sub_expected": "$1.454 > 1$（直接爆出 $[0, 1]$ 上界！）",
+                "sub_expected": "$1.454 > 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$F'(2) = \\frac{1}{\\sqrt{2\\pi}}(2e^{-2} - 1) < 0$，说明 $F(x)$ 在 $x = 2$ 附近严格递减"
+                "prompt_zh": "判定依据：$F'(2) = \\frac{1}{\\sqrt{2\\pi}}(2e^{-2} - 1) < 0$，说明 $F(x)$ 在 $x = 2$ 附近严格递减。\n\n直接爆出 $[0, 1]$ 上界。"
               }
             ]
           },
@@ -2404,16 +2414,16 @@
                 "prompt_zh": "一般地，若 $F(x) = a F_1(x) + b F_2(x)$ 对**任意**合法分布函数 $F_1, F_2$ 均为合法分布函数，系数必须满足？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$a \\ge 0,\\ b \\ge 0$ 且 $a + b = 1$（充要条件！）",
+                  "$a \\ge 0,\\ b \\ge 0$ 且 $a + b = 1$",
                   "只需 $a + b = 1$"
                 ],
-                "sub_expected": "$a \\ge 0,\\ b \\ge 0$ 且 $a + b = 1$（充要条件！）",
+                "sub_expected": "$a \\ge 0,\\ b \\ge 0$ 且 $a + b = 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：不是合法分布函数，求导得 $F'(x) = 2\\varphi(x) - \\varphi(x - 2)$ 在 $x = 2$ 处为 $2\\varphi(2) - \\varphi(0) < 0$，违反单调非降性"
+                "prompt_zh": "正确结论：不是合法分布函数，求导得 $F'(x) = 2\\varphi(x) - \\varphi(x - 2)$ 在 $x = 2$ 处为 $2\\varphi(2) - \\varphi(0) < 0$，违反单调非降性。\n\n追问中应选“$a \\ge 0,\\ b \\ge 0$ 且 $a + b = 1$”，充要条件。"
               }
             ]
           }
@@ -2529,7 +2539,7 @@
           "answer_type": "choice",
           "prompt_zh": "由分布函数 $F(x)$ 转换开区间、闭区间及半开区间概率时，左端点和单点跳跃应如何处理？",
           "action_zh": "紧扣「利用分布函数计算四类区间概率」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$",
+          "why_zh": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2538,7 +2548,7 @@
           "options": {
             "A": "对包含离散跳跃点的分布函数，闭区间概率 $P(a \\le X \\le b)$ 仍直接等于 $F(b) - F(a)$",
             "B": "混合型随机变量的分布函数在连续段求导得到的密度积分必仍等于 $1$，可忽略跳跃点的离散质量",
-            "C": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$",
+            "C": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$",
             "D": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$"
           },
           "distractor_misconceptions": {
@@ -2558,16 +2568,16 @@
               "prompt_zh": "针对「利用分布函数计算四类区间概率」，下列哪条数学依据严格成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$",
+                "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$",
                 "对包含离散跳跃点的分布函数，闭区间概率 $P(a \\le X \\le b)$ 仍直接等于 $F(b) - F(a)$"
               ],
-              "sub_expected": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$",
+              "sub_expected": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$"
+              "prompt_zh": "核心依据：$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$"
             }
           ]
         },
@@ -2576,9 +2586,9 @@
           "step_index": 2,
           "kc_id": "u_prob.u02.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "结合情境「{sc}」与第一步核定的核心前提，选出关于「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」完全严谨的最终结论：",
-          "action_zh": "围绕「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-          "why_zh": "精确辨析「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+          "prompt_zh": "结合情境「{sc}」与第一步核定的核心前提，选出关于「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」完全严谨的最终结论：",
+          "action_zh": "围绕「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
+          "why_zh": "精确辨析「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2599,12 +2609,12 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将每个选项代回「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」的教材定义与特例中进行检验，排除与边界条件矛盾的选项。"
+              "prompt_zh": "将每个选项代回「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」的教材定义与特例中进行检验，排除与边界条件矛盾的选项。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对比候选结论时，判断「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」命题真伪的最可靠标准是什么？",
+              "prompt_zh": "对比候选结论时，判断「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」命题真伪的最可靠标准是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "严格对照定理前提并在临界特例下逐一验真",
@@ -2662,8 +2672,8 @@
         "stem_zh": "【迁移检验】围绕四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换的新边界情境「对比连续型随机变量与离散/混合型随机变量在端点概率计算上的本质差异」，依据权威教材定理与定义，下列结论完全正确的是？",
         "expected_answer": "连续型随机变量的分布函数 $F(x)$ 处处连续，故四类区间概率均等于 $F(b) - F(a)$；而离散/混合型在跳跃点处 $P(X = x_0) = F(x_0) - F(x_0^-) > 0$，必须区分开闭端点",
         "final_answer": "连续型随机变量的分布函数 $F(x)$ 处处连续，故四类区间概率均等于 $F(b) - F(a)$；而离散/混合型在跳跃点处 $P(X = x_0) = F(x_0) - F(x_0^-) > 0$，必须区分开闭端点",
-        "action_zh": "围绕「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-        "why_zh": "精确辨析「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+        "action_zh": "围绕「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
+        "why_zh": "精确辨析「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
         "final_options": [
           {
             "key": "A",
@@ -2711,9 +2721,9 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "在可能存在跳跃间断点的分布函数中计算含端点的区间概率，左极限 $F(a-0)$ 起什么作用？",
+            "prompt_zh": "在可能存在跳跃间断点的分布函数中计算含端点的区间概率，左极限 $F(a^-)$ 起什么作用？",
             "action_zh": "紧扣「利用分布函数计算四类区间概率」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-            "why_zh": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$",
+            "why_zh": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -2723,7 +2733,7 @@
               "A": "对包含离散跳跃点的分布函数，闭区间概率 $P(a \\le X \\le b)$ 仍直接等于 $F(b) - F(a)$",
               "B": "混合型随机变量的分布函数在连续段求导得到的密度积分必仍等于 $1$，可忽略跳跃点的离散质量",
               "C": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$",
-              "D": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$"
+              "D": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$"
             },
             "distractor_misconceptions": {
               "A": "up_cdf_left_vs_right_cont",
@@ -2742,16 +2752,16 @@
                 "prompt_zh": "针对「利用分布函数计算四类区间概率」，下列哪条数学依据严格成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$",
+                  "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$",
                   "对包含离散跳跃点的分布函数，闭区间概率 $P(a \\le X \\le b)$ 仍直接等于 $F(b) - F(a)$"
                 ],
-                "sub_expected": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$",
+                "sub_expected": "$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a-0)$，单点跳跃高度正是 $F(a)-F(a-0)$"
+                "prompt_zh": "核心依据：$F(x)$ 永远右连续且含右端点：含左端点需减左极限 $F(a^-)$，单点跳跃高度正是 $F(a)-F(a^-)$"
               }
             ]
           },
@@ -2760,9 +2770,9 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t03.s1",
             "answer_type": "choice",
-            "prompt_zh": "针对上述「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」迁移情境，结合第一步判据选出完全严谨的最终结论：",
-            "action_zh": "围绕「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-            "why_zh": "精确辨析「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+            "prompt_zh": "针对上述「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」迁移情境，结合第一步判据选出完全严谨的最终结论：",
+            "action_zh": "围绕「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
+            "why_zh": "精确辨析「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -2783,12 +2793,12 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」的严格定理前提，验证迁移情境中的关键参数、符号与定义域。"
+                "prompt_zh": "对照「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」的严格定理前提，验证迁移情境中的关键参数、符号与定义域。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在「四类开闭区间概率与左极限 $F(x-0)$ 精确公式转换」迁移题中，如何快速排除错误干扰选项？",
+                "prompt_zh": "在「四类开闭区间概率与左极限 $F(x^-)$ 精确公式转换」迁移题中，如何快速排除错误干扰选项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "检视是否违背定理成立前提或经典反例",
@@ -2880,32 +2890,44 @@
       "verifier_checker": "check_norm_constant",
       "angle": "parameterized_mastery",
       "audit_status": "verified",
-      "reference_solver": "sympy:Rational(h, 10) - Rational(j, 10)",
+      "reference_solver": "sympy:Rational(h, 20) - Rational(j, 20)",
       "variant_pool": {
         "mode": "cartesian",
         "params": {
           "j": [
             1,
             2,
-            3
-          ],
-          "h": [
+            3,
+            4,
+            5,
             6,
             7,
             8
+          ],
+          "h": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
           ]
         },
-        "constraint": "j < h and h - j >= 2 and h + j != 10 and h - j != j",
+        "constraint": "j < h and h + j != 20 and h - j != j",
         "derived": {
-          "jv": "Fraction(j, 10)",
-          "hv": "Fraction(h, 10)",
-          "ans": "Fraction(h - j, 10)",
-          "w1": "Fraction(h, 10)",
-          "w2": "Fraction(10 - j, 10)",
-          "w3": "Fraction(j, 10)"
+          "jv": "Fraction(j, 20)",
+          "hv": "Fraction(h, 20)",
+          "ans": "Fraction(h - j, 20)",
+          "w1": "Fraction(h, 20)",
+          "w2": "Fraction(20 - j, 20)",
+          "w3": "Fraction(j - h, 20)"
         }
       },
-      "stem_zh_template": "设混合型随机变量 $X$ 的分布函数 $F(x)$ 在 $x = 0$ 处左极限 $F(0-0) = 0$、函数值 $F(0) = {jv}$，在 $x = 1$ 处左极限 $F(1-0) = {hv}$、函数值 $F(1) = 1$。求开区间概率 $P(0 < X < 1)$（注意两端均严格不等！）。",
+      "stem_zh_template": "设混合型随机变量 $X$ 的分布函数 $F(x)$ 在 $x = 0$ 处左极限 $F(0^-) = 0$、函数值 $F(0) = {jv}$，在 $x = 1$ 处左极限 $F(1^-) = {hv}$、函数值 $F(1) = 1$。求开区间概率 $P(0 < X < 1)$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2961,9 +2983,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t03.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "回顾含跳跃点分布函数四类区间万能公式：$P(a < X < b) = F(b-0) - F(a)$，先写出 $P(X = 0) = F(0) - F(0-0)$ 的跳跃高度。",
+          "prompt_zh": "在 $x=0$ 处，分布函数从左极限跳到了函数值。这个跳跃给 $X=0$ 分配了多少概率？",
           "action_zh": "$\\textstyle {jv} - 0 = {jv}$。",
-          "why_zh": "只要区间的左端点带等号就减左极限 $F(a-0)$，不带等号就减 $F(a)$；右端点带等号就取 $F(b)$，不带等号就取左极限 $F(b-0)$！",
+          "why_zh": "$F(0)$ 统计 $X\\le 0$ 的概率，$F(0^-)$ 只统计 $X<0$ 的概率。两者相差的正好是 $P(X=0)$。",
           "checker": "check_norm_constant",
           "expected_answer": "{jv}",
           "distractor_misconceptions": {},
@@ -2971,20 +2993,20 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "计算 $F(0) - F(0-0)$。",
-              "prompt_zh": "计算 $F(0) - F(0-0)$。"
+              "text_zh": "计算 $F(0) - F(0^-)$。",
+              "prompt_zh": "计算 $F(0) - F(0^-)$。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "按照口诀，求 $P(0 \\le X < 1)$（左闭右开）应该用哪个精确公式？",
-              "prompt_zh": "按照口诀，求 $P(0 \\le X < 1)$（左闭右开）应该用哪个精确公式？",
+              "text_zh": "如果区间改为 $0\\le X<1$，要从 $F(1^-)$ 中减去哪一部分？",
+              "prompt_zh": "如果区间改为 $0\\le X<1$，要从 $F(1^-)$ 中减去哪一部分？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(1-0) - F(0-0) = {hv} - 0 = {hv}$",
-                "$F(1) - F(0)$"
+                "$F(0^-)$",
+                "$F(0)$"
               ],
-              "sub_expected": "$F(1-0) - F(0-0) = {hv} - 0 = {hv}$",
+              "sub_expected": "$F(0^-)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3000,9 +3022,9 @@
           "step_index": 2,
           "kc_id": "u_prob.u02.t03.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "代入 $P(0 < X < 1) = F(1-0) - F(0)$ 算出结果。",
+          "prompt_zh": "现在要去掉两个端点。到 $1$ 之前累计的概率中，还要减去哪一部分？算出开区间的概率。",
           "action_zh": "$\\textstyle {hv} - {jv} = {ans}$。",
-          "why_zh": "切忌对含跳跃点的混合/离散分布照搬连续型“端点无所谓”错算成 $F(1) - F(0)$！",
+          "why_zh": "$F(1^-)$ 已经排除了 $X=1$，但还包含 $X=0$。减去 $F(0)$，留下的恰好是 $0<X<1$。",
           "checker": "check_norm_constant",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -3024,10 +3046,10 @@
               "prompt_zh": "同理单点概率 $P(X = 1)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(1) - F(1-0) = 1 - {hv}$",
+                "$F(1) - F(1^-) = 1 - {hv}$",
                 "$0$"
               ],
-              "sub_expected": "$F(1) - F(1-0) = 1 - {hv}$",
+              "sub_expected": "$F(1) - F(1^-) = 1 - {hv}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3054,8 +3076,8 @@
         "stem_zh": "已知混合型分布函数 $F(x) = \\begin{cases} 0, & x < 0 \\\\ 0.3 + 0.4x, & 0 \\le x < 1 \\\\ 1, & x \\ge 1 \\end{cases}$，求 $P(0 \\le X < 1)$。",
         "expected_answer": "$0.7$",
         "final_answer": "$0.7$",
-        "action_zh": "$F(1-0) = 0.3 + 0.4(1) = 0.7$，$F(0-0) = 0$，故 $P(0 \\le X < 1) = F(1-0) - F(0-0) = 0.7 - 0 = 0.7$（含 $x=0$ 跳跃 $0.3$ 与连续积分 $0.4$，不含 $x=1$ 跳跃 $0.3$！）。",
-        "why_zh": "精确拆解：$P(X=0)=0.3$，$P(0<X<1)=0.4$，$P(X=1)=0.3$，故 $P(0\\le X<1)=0.3+0.4=0.7$！",
+        "action_zh": "右端不含 $1$，所以取 $F(1^-)=0.3+0.4=0.7$。左端包含 $0$，只减去 $F(0^-)=0$。于是 $P(0\\le X<1)=0.7$。",
+        "why_zh": "分段核对也能得到同一结果。$X=0$ 处分得 $0.3$，开区间 $(0,1)$ 分得 $0.4$。余下的 $0.3$ 在 $X=1$ 处，这次不计入。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_norm_constant",
         "reference_solver": "sympy:Rational(7, 10) - 0",
@@ -3088,9 +3110,9 @@
             "step_index": 1,
             "kc_id": "u_prob.u02.t03.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "求左极限 $F(1-0)$ 的值。",
+            "prompt_zh": "求左极限 $F(1^-)$ 的值。",
             "action_zh": "$0.3 + 0.4(1) = 0.7$。",
-            "why_zh": "注意 $F(1) = 1$ 而左极限 $F(1-0) = 0.7$，在 $x=1$ 处有 $0.3$ 跳跃！",
+            "why_zh": "注意 $F(1) = 1$ 而左极限 $F(1^-) = 0.7$，在 $x=1$ 处有 $0.3$ 跳跃！",
             "checker": "check_norm_constant",
             "expected_answer": "$0.7$",
             "distractor_misconceptions": {},
@@ -3104,21 +3126,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0-0) = 0$？",
-                "prompt_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0-0) = 0$？",
+                "text_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0^-) = 0$？",
+                "prompt_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0^-) = 0$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减去 $F(0-0) = 0$（保留 $X=0$ 的跳跃概率 $0.3$！）",
+                  "减去 $F(0^-) = 0$",
                   "减去 $F(0) = 0.3$"
                 ],
-                "sub_expected": "减去 $F(0-0) = 0$（保留 $X=0$ 的跳跃概率 $0.3$！）",
+                "sub_expected": "减去 $F(0^-) = 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$F(1-0) = 0.7$。",
-                "prompt_zh": "$F(1-0) = 0.7$。"
+                "text_zh": "$F(1^-) = 0.7$。\n\n保留 $X=0$ 的跳跃概率 $0.3$。",
+                "prompt_zh": "$F(1^-) = 0.7$。\n\n保留 $X=0$ 的跳跃概率 $0.3$。"
               }
             ]
           },
@@ -3127,7 +3149,7 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t03.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $P(0 \\le X < 1) = F(1-0) - F(0-0)$。",
+            "prompt_zh": "计算 $P(0 \\le X < 1) = F(1^-) - F(0^-)$。",
             "action_zh": "$0.7 - 0 = 0.7$。",
             "why_zh": "验证全部三块 $0.3 + 0.4 + 0.3 = 1$ 严格归一。",
             "checker": "check_norm_constant",
@@ -3323,17 +3345,17 @@
               "prompt_zh": "若 $X \\sim \\text{Exp}(\\lambda)$（指数分布，具有无记忆性），则 $P(X > s + t \\mid X > s)$ 化简等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(X > t) = e^{-\\lambda t}$（与已等待时间 $s$ 无关！）",
+                "$P(X > t) = e^{-\\lambda t}$",
                 "$e^{-\\lambda(s+t)}$"
               ],
-              "sub_expected": "$P(X > t) = e^{-\\lambda t}$（与已等待时间 $s$ 无关！）",
+              "sub_expected": "$P(X > t) = e^{-\\lambda t}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "条件概率为 $\\textstyle {ans}$。"
+              "text_zh": "条件概率为 $\\textstyle {ans}$。\n\n与已等待时间 $s$ 无关。",
+              "prompt_zh": "条件概率为 $\\textstyle {ans}$。\n\n与已等待时间 $s$ 无关。"
             }
           ]
         }
@@ -3407,17 +3429,17 @@
                 "prompt_zh": "指数分布无记忆性表明，在已知已工作 $100$ 小时的条件下，剩余寿命分布与全新元件相比？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全相同（依然服从 $\\text{Exp}(\\lambda)$）",
+                  "完全相同",
                   "寿命减半"
                 ],
-                "sub_expected": "完全相同（依然服从 $\\text{Exp}(\\lambda)$）",
+                "sub_expected": "完全相同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P(X>200) = 0.36$。",
-                "prompt_zh": "$P(X>200) = 0.36$。"
+                "text_zh": "$P(X>200) = 0.36$。\n\n依然服从 $\\text{Exp}(\\lambda)$。",
+                "prompt_zh": "$P(X>200) = 0.36$。\n\n依然服从 $\\text{Exp}(\\lambda)$。"
               }
             ]
           },
@@ -3450,17 +3472,17 @@
                 "prompt_zh": "若 $X$ 服从均匀分布 $U(0, 300)$，它还具有无记忆性吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有！（连续型中仅有指数分布具有无记忆性！）",
+                  "没有",
                   "同样具有无记忆性"
                 ],
-                "sub_expected": "没有！（连续型中仅有指数分布具有无记忆性！）",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "条件概率为 $0.6$。",
-                "prompt_zh": "条件概率为 $0.6$。"
+                "text_zh": "条件概率为 $0.6$。\n\n连续型中仅有指数分布具有无记忆性。",
+                "prompt_zh": "条件概率为 $0.6$。\n\n连续型中仅有指数分布具有无记忆性。"
               }
             ]
           }
@@ -3546,16 +3568,16 @@
               "prompt_zh": "某独立射击手射中率为 $p = 0.8$，连续独立射击 $5$ 次，「至少命中 $1$ 次」的快捷对立算法是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - P(X = 0) = 1 - (0.2)^5$（切勿漏 $X=0$ 错算成 $1 - P(X = 1)$！）",
+                "$1 - P(X = 0) = 1 - (0.2)^5$",
                 "$1 - P(X = 1)$"
               ],
-              "sub_expected": "$1 - P(X = 0) = 1 - (0.2)^5$（切勿漏 $X=0$ 错算成 $1 - P(X = 1)$！）",
+              "sub_expected": "$1 - P(X = 0) = 1 - (0.2)^5$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：试验次数 $n$ 固定、各次仅两结果且相互独立、每次成功概率 $p$ 恒定不变"
+              "prompt_zh": "核心依据：试验次数 $n$ 固定、各次仅两结果且相互独立、每次成功概率 $p$ 恒定不变。\n\n切勿漏 $X=0$ 错算成 $1 - P(X = 1)$。"
             }
           ]
         },
@@ -3595,16 +3617,16 @@
               "prompt_zh": "已知 $X \\sim B(4, 0.2)$ 与 $Y \\sim B(6, 0.5)$ 相互独立，则 $E(X + Y)$ 与 $D(X + Y)$ 仍可直接相加，那 $X + Y$ 是否服从二项分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从二项分布！（期望方差虽可相加，但因 $0.2 \\neq 0.5$，$X+Y$ 不是二项分布！）",
+                "不服从二项分布",
                 "服从 $B(10, 0.35)$"
               ],
-              "sub_expected": "不服从二项分布！（期望方差虽可相加，但因 $0.2 \\neq 0.5$，$X+Y$ 不是二项分布！）",
+              "sub_expected": "不服从二项分布",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n期望方差虽可相加，但因 $0.2 \\neq 0.5$，$X+Y$ 不是二项分布。"
             }
           ]
         }
@@ -3730,16 +3752,16 @@
                 "prompt_zh": "为什么 $D(X + Y)$ 可以直接算成 $D(X) + D(Y)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "因为题设给出 $X$ 与 $Y$ 相互独立！（独立变量和的方差等于方差之和，与是否同分布无关！）",
+                  "因为题设给出 $X$ 与 $Y$ 相互独立",
                   "只有同分布才可相加"
                 ],
-                "sub_expected": "因为题设给出 $X$ 与 $Y$ 相互独立！（独立变量和的方差等于方差之和，与是否同分布无关！）",
+                "sub_expected": "因为题设给出 $X$ 与 $Y$ 相互独立",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$D(Z) = 0.50 + 0.32 = 0.82$，而 $B(4, 0.35)$ 的方差为 $4\\times 0.35\\times 0.65 = 0.91$"
+                "prompt_zh": "判定依据：$D(Z) = 0.50 + 0.32 = 0.82$，而 $B(4, 0.35)$ 的方差为 $4\\times 0.35\\times 0.65 = 0.91$。\n\n独立变量和的方差等于方差之和，与是否同分布无关。"
               }
             ]
           },
@@ -3779,16 +3801,16 @@
                 "prompt_zh": "若改为 $X \\sim B(2, 0.4)$ 与 $Y \\sim B(3, 0.4)$ 相互独立，则 $X + Y$ 服从？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$B(5, 0.4)$（独立且同 $p = 0.4$，精确可加！）",
+                  "$B(5, 0.4)$",
                   "$B(5, 0.8)$"
                 ],
-                "sub_expected": "$B(5, 0.4)$（独立且同 $p = 0.4$，精确可加！）",
+                "sub_expected": "$B(5, 0.4)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$Z$ 不服从 $B(4, 0.35)$，虽然两者均值均为 $1.4$，但 $D(Z) = 0.5 + 0.32 = 0.82 \\neq 0.91 = D(B(4, 0.35))$"
+                "prompt_zh": "正确结论：$Z$ 不服从 $B(4, 0.35)$，虽然两者均值均为 $1.4$，但 $D(Z) = 0.5 + 0.32 = 0.82 \\neq 0.91 = D(B(4, 0.35))$。\n\n独立且同 $p = 0.4$，精确可加。"
               }
             ]
           }
@@ -4357,17 +4379,17 @@
               "prompt_zh": "当 $(n+1)p$ 恰好为**整数** $m$ 时，二项分布 $B(n, p)$ 的最可能成功次数有几个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**两个**并列最大点：$k = m - 1$ 与 $k = m$（因为此时比值 $\\frac{P(X=m)}{P(X=m-1)} = 1$ 相等！）",
+                "两个并列最大点：$k = m - 1$ 与 $k = m$",
                 "仍然只有唯一一个 $k = m$"
               ],
-              "sub_expected": "**两个**并列最大点：$k = m - 1$ 与 $k = m$（因为此时比值 $\\frac{P(X=m)}{P(X=m-1)} = 1$ 相等！）",
+              "sub_expected": "两个并列最大点：$k = m - 1$ 与 $k = m$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "阈值为 $({n}+1)/{pd}$。",
-              "prompt_zh": "阈值为 $({n}+1)/{pd}$。"
+              "text_zh": "阈值为 $({n}+1)/{pd}$。\n\n因为此时比值 $\\frac{P(X=m)}{P(X=m-1)} = 1$ 相等。",
+              "prompt_zh": "阈值为 $({n}+1)/{pd}$。\n\n因为此时比值 $\\frac{P(X=m)}{P(X=m-1)} = 1$ 相等。"
             }
           ]
         },
@@ -4400,17 +4422,17 @@
               "prompt_zh": "如果仅凭直觉用期望 $np$ 四舍五入，是否总能得到正确的最可能次数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定！必须严格用判据 $(n+1)p$（含 $+1$）判定单峰或双峰！",
+                "不一定。必须严格用判据 $(n+1)p$判定单峰或双峰",
                 "总能得到正确结果"
               ],
-              "sub_expected": "不一定！必须严格用判据 $(n+1)p$（含 $+1$）判定单峰或双峰！",
+              "sub_expected": "不一定。必须严格用判据 $(n+1)p$判定单峰或双峰",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最可能次数为 $\\textstyle {ans}$。",
-              "prompt_zh": "最可能次数为 $\\textstyle {ans}$。"
+              "text_zh": "最可能次数为 $\\textstyle {ans}$。\n\n追问中应选“不一定。必须严格用判据 $(n+1)p$判定单峰或双峰”，含 $+1$。",
+              "prompt_zh": "最可能次数为 $\\textstyle {ans}$。\n\n追问中应选“不一定。必须严格用判据 $(n+1)p$判定单峰或双峰”，含 $+1$。"
             }
           ]
         }
@@ -4484,17 +4506,17 @@
                 "prompt_zh": "双峰点是哪两个整数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3$ 与 $4$（切忌误写成 $4$ 与 $5$！）",
+                  "$3$ 与 $4$",
                   "$4$ 与 $5$"
                 ],
-                "sub_expected": "$3$ 与 $4$（切忌误写成 $4$ 与 $5$！）",
+                "sub_expected": "$3$ 与 $4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "阈值 $m = 4$。",
-                "prompt_zh": "阈值 $m = 4$。"
+                "text_zh": "阈值 $m = 4$。\n\n注意避免误写成 $4$ 与 $5$。",
+                "prompt_zh": "阈值 $m = 4$。\n\n注意避免误写成 $4$ 与 $5$。"
               }
             ]
           },
@@ -5450,17 +5472,17 @@
               "prompt_zh": "计算累积概率 $P(Y \\le 1)$ 时，必须累加哪几个单点取值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$k = 0$ 与 $k = 1$ 两项之和（$e^{-\\lambda} + \\lambda e^{-\\lambda}$，切勿漏掉 $k = 0$ 项！）",
+                "$k = 0$ 与 $k = 1$ 两项之和",
                 "只算 $k = 1$ 一项"
               ],
-              "sub_expected": "$k = 0$ 与 $k = 1$ 两项之和（$e^{-\\lambda} + \\lambda e^{-\\lambda}$，切勿漏掉 $k = 0$ 项！）",
+              "sub_expected": "$k = 0$ 与 $k = 1$ 两项之和",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\lambda = {lam}$。",
-              "prompt_zh": "$\\lambda = {lam}$。"
+              "text_zh": "$\\lambda = {lam}$。\n\n$e^{-\\lambda} + \\lambda e^{-\\lambda}$，切勿漏掉 $k = 0$ 项。",
+              "prompt_zh": "$\\lambda = {lam}$。\n\n$e^{-\\lambda} + \\lambda e^{-\\lambda}$，切勿漏掉 $k = 0$ 项。"
             }
           ]
         },
@@ -5471,7 +5493,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "代入 $P(Y \\le 1) = e^{-{lam}} + {lam} e^{-{lam}} = \\frac{1 + {lam}}{e^{{lam}}}$ 写出最终表达式。",
           "action_zh": "$\\textstyle {ans}$。",
-          "why_zh": "SymPy 精确符号验证完全一致。",
+          "why_zh": "至多一次包括零次和恰好一次，两者互斥。泊松模型下，恰好一次的概率是零次概率的 $\\lambda$ 倍。相加得到近似值。",
           "checker": "check_binom_poisson",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -5577,17 +5599,17 @@
                 "prompt_zh": "泊松分布 $Y \\sim P(\\lambda)$ 的均值 $E(Y)$ 与方差 $D(Y)$ 分别是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "均值与方差**相等**，均等于 $\\lambda = 2$！（对比原二项方差 $np(1-p) = 1.99 \\approx 2$！）",
+                  "均值与方差相等，均等于 $\\lambda = 2$",
                   "均值 $2$、方差 $4$"
                 ],
-                "sub_expected": "均值与方差**相等**，均等于 $\\lambda = 2$！（对比原二项方差 $np(1-p) = 1.99 \\approx 2$！）",
+                "sub_expected": "均值与方差相等，均等于 $\\lambda = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\lambda = 2$。",
-                "prompt_zh": "$\\lambda = 2$。"
+                "text_zh": "$\\lambda = 2$。\n\n对比原二项方差 $np(1-p) = 1.99 \\approx 2$。",
+                "prompt_zh": "$\\lambda = 2$。\n\n对比原二项方差 $np(1-p) = 1.99 \\approx 2$。"
               }
             ]
           },
@@ -5598,7 +5620,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "代入泊松单点概率公式 $\\frac{\\lambda^2}{2!}e^{-\\lambda}$ 写出精确值。",
             "action_zh": "$\\frac{4}{2}e^{-2} = \\frac{2}{e^2}$。",
-            "why_zh": "SymPy 独立校验完全吻合。",
+            "why_zh": "这里问恰好两次，只取泊松分布中计数为 2 的一项。如果再加上零次和一次，算到的就是至多两次。",
             "checker": "check_binom_poisson",
             "expected_answer": "2/exp(2)",
             "distractor_misconceptions": {
@@ -5664,10 +5686,10 @@
         },
         {
           "sc": "用泊松分布 $P(\\lambda)$ 近似二项分布 $B(n, p)$ 的适用条件与参数匹配",
-          "ok": "要求 $n$ 很大、$p$ 很小且乘积 $np$ 适中，取参数 $\\lambda = np$",
-          "w1": "无论 $p$ 多大均可近似，且取参数 $\\lambda = p$",
-          "w2": "要求 $p \\approx 0.5$ 时近似最精确，取参数 $\\lambda = np(1 - p)$",
-          "w3": "取参数 $\\lambda = n / p$"
+          "ok": "要求 $n$ 很大、$p$ 很小且乘积 $np$ 适中，令 $\\lambda = np$",
+          "w1": "无论 $p$ 多大均可近似，且令 $\\lambda = p$",
+          "w2": "要求 $p \\approx 0.5$ 时近似最精确，令 $\\lambda = np(1 - p)$",
+          "w3": "令 $\\lambda = n / p$"
         },
         {
           "sc": "已知 $X \\sim P(\\lambda)$ 满足 $P(X = 1) = P(X = 2)$，求 $P(X = 0)$",
@@ -6528,17 +6550,17 @@
               "prompt_zh": "事件 $\\{X \\ge {m}\\}$ 与 $\\{X > {m}\\}$ 的尾部概率分别是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$（差一次幂！）",
+                "$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$",
                 "两者相等"
               ],
-              "sub_expected": "$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$（差一次幂！）",
+              "sub_expected": "$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "失败概率 $q = {q}$。",
-              "prompt_zh": "失败概率 $q = {q}$。"
+              "text_zh": "失败概率 $q = {q}$。\n\n追问中应选“$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$”，差一次幂。",
+              "prompt_zh": "失败概率 $q = {q}$。\n\n追问中应选“$P(X > {m}) = q^{m}$，而 $P(X \\ge {m}) = P(X > {m}-1) = q^{{m}-1}$”，差一次幂。"
             }
           ]
         },
@@ -6571,17 +6593,17 @@
               "prompt_zh": "如果某外文教材把几何分布定义为“首次成功前的**失败次数**”$Y = X - 1$（从 $0$ 起步），则 $E(Y)$ 与 $E(X)$ 差多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E(X) = 1/p$，而 $E(Y) = (1-p)/p = E(X) - 1$（解题务必先看清从 $1$ 还是 $0$ 起步！）",
+                "$E(X) = 1/p$，而 $E(Y) = (1-p)/p = E(X) - 1$",
                 "两者相等"
               ],
-              "sub_expected": "$E(X) = 1/p$，而 $E(Y) = (1-p)/p = E(X) - 1$（解题务必先看清从 $1$ 还是 $0$ 起步！）",
+              "sub_expected": "$E(X) = 1/p$，而 $E(Y) = (1-p)/p = E(X) - 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "尾部概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "尾部概率为 $\\textstyle {ans}$。"
+              "text_zh": "尾部概率为 $\\textstyle {ans}$。\n\n解题要先看清从 $1$ 还是 $0$ 起步。",
+              "prompt_zh": "尾部概率为 $\\textstyle {ans}$。\n\n解题要先看清从 $1$ 还是 $0$ 起步。"
             }
           ]
         }
@@ -6655,17 +6677,17 @@
                 "prompt_zh": "区间 $2 < X \\le 4$ 具体包含哪些整数取值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$X = 3$ 与 $X = 4$（不含 $X = 2$！）",
+                  "$X = 3$ 与 $X = 4$",
                   "$X = 2, 3, 4$"
                 ],
-                "sub_expected": "$X = 3$ 与 $X = 4$（不含 $X = 2$！）",
+                "sub_expected": "$X = 3$ 与 $X = 4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P(X>2) = 9/16$。",
-                "prompt_zh": "$P(X>2) = 9/16$。"
+                "text_zh": "$P(X>2) = 9/16$。\n\n不含 $X = 2$。",
+                "prompt_zh": "$P(X>2) = 9/16$。\n\n不含 $X = 2$。"
               }
             ]
           },
@@ -6698,17 +6720,17 @@
                 "prompt_zh": "离散几何分布是否也具有无记忆性 $P(X > s + t \\mid X > s) = P(X > t)$（$s, t \\in \\mathbb{N}^+$）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的！（它是唯一具有无记忆性的离散分布！）",
+                  "是的",
                   "不具有"
                 ],
-                "sub_expected": "是的！（它是唯一具有无记忆性的离散分布！）",
+                "sub_expected": "是的",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $63/256$。",
-                "prompt_zh": "概率为 $63/256$。"
+                "text_zh": "概率为 $63/256$。\n\n它是唯一具有无记忆性的离散分布。",
+                "prompt_zh": "概率为 $63/256$。\n\n它是唯一具有无记忆性的离散分布。"
               }
             ]
           }
@@ -6808,7 +6830,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "写出从总计 $\\textstyle {N}$ 件产品中不放回任取 $3$ 件的样本空间组合总数 $\\binom{{N}}{3}$。",
           "action_zh": "$\\frac{{N}({N}-1)({N}-2)}{6}$。",
-          "why_zh": "小总体不放回抽样必须用超几何分布 $\\frac{\\binom{M}{k}\\binom{N-M}{n-k}}{\\binom{N}{n}}$，绝不能套用二项分布 $\\binom{n}{k}p^k(1-p)^{n-k}$！",
+          "why_zh": "不放回抽取时，每组三件产品等可能。分母数所有三件组合，分子要从次品中选两件，再从合格品中选一件。",
           "checker": "check_geom_prob",
           "expected_answer": "({N}*({N}-1)*({N}-2))/6",
           "distractor_misconceptions": {},
@@ -6826,17 +6848,17 @@
               "prompt_zh": "什么时候超几何分布 $H(N, M, n)$ 才可以用二项分布 $B(n, M/N)$ 近似？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当总体容量 $N$ 远大于样本量 $n$（通常 $n/N < 0.05$ 或 $N \\to \\infty,\\ M/N \\to p$）时",
+                "当总体容量 $N$ 远大于样本量 $n$时",
                 "任何不放回抽样都可以直接用二项分布"
               ],
-              "sub_expected": "当总体容量 $N$ 远大于样本量 $n$（通常 $n/N < 0.05$ 或 $N \\to \\infty,\\ M/N \\to p$）时",
+              "sub_expected": "当总体容量 $N$ 远大于样本量 $n$时",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "分母组合数已算出。",
-              "prompt_zh": "分母组合数已算出。"
+              "text_zh": "分母组合数已算出。\n\n通常 $n/N < 0.05$ 或 $N \\to \\infty,\\ M/N \\to p$。",
+              "prompt_zh": "分母组合数已算出。\n\n通常 $n/N < 0.05$ 或 $N \\to \\infty,\\ M/N \\to p$。"
             }
           ]
         },
@@ -6869,17 +6891,17 @@
               "prompt_zh": "超几何分布 $H(N, M, n)$ 与二项分布 $B(n, M/N)$ 的方差相比，哪一个更小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "超几何分布方差更小（多了一个有限总体校正因子 $\\frac{N-n}{N-1} < 1$！）",
+                "超几何分布方差更小",
                 "两者方差完全相等"
               ],
-              "sub_expected": "超几何分布方差更小（多了一个有限总体校正因子 $\\frac{N-n}{N-1} < 1$！）",
+              "sub_expected": "超几何分布方差更小",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "概率为 $\\textstyle {ans}$。"
+              "text_zh": "概率为 $\\textstyle {ans}$。\n\n多了一个有限总体校正因子 $\\frac{N-n}{N-1} < 1$。",
+              "prompt_zh": "概率为 $\\textstyle {ans}$。\n\n多了一个有限总体校正因子 $\\frac{N-n}{N-1} < 1$。"
             }
           ]
         }
@@ -6953,17 +6975,17 @@
                 "prompt_zh": "对比有放回二项分布 $B(4, 0.5)$ 得 $P(X=2) = 3/8 = 0.375$，为何不放回时 $P(X=2) = 10/21 \\approx 0.476$ 明显更集中在均值 $2$ 附近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不放回抽样自带负相关纠偏机制（方差更小，结果更向均值集中！）",
+                  "不放回抽样自带负相关纠偏机制",
                   "只是巧合"
                 ],
-                "sub_expected": "不放回抽样自带负相关纠偏机制（方差更小，结果更向均值集中！）",
+                "sub_expected": "不放回抽样自带负相关纠偏机制",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "分母为 $210$。",
-                "prompt_zh": "分母为 $210$。"
+                "text_zh": "分母为 $210$。\n\n方差更小，结果更向均值集中。",
+                "prompt_zh": "分母为 $210$。\n\n方差更小，结果更向均值集中。"
               }
             ]
           },
@@ -6996,17 +7018,17 @@
                 "prompt_zh": "该超几何分布的数学期望 $E(X) = n\\frac{M}{N}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4 \\times \\frac{5}{10} = 2$（期望与二项分布相同，方差不同！）",
+                  "$4 \\times \\frac{5}{10} = 2$",
                   "$2.5$"
                 ],
-                "sub_expected": "$4 \\times \\frac{5}{10} = 2$（期望与二项分布相同，方差不同！）",
+                "sub_expected": "$4 \\times \\frac{5}{10} = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $10/21$。",
-                "prompt_zh": "概率为 $10/21$。"
+                "text_zh": "概率为 $10/21$。\n\n期望与二项分布相同，方差不同。",
+                "prompt_zh": "概率为 $10/21$。\n\n期望与二项分布相同，方差不同。"
               }
             ]
           }
@@ -7509,17 +7531,17 @@
               "prompt_zh": "这里密度在 $x = 1$ 处取值 $f(1) = {k_val} > 1$，这违反了概率不超过 $1$ 的公理吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全不违反！$f(x)$ 是概率**密度**（不是概率），只要 $f(x) \\ge 0$ 且总面积 $\\int f(x)\\,dx = 1$ 就完全合法！",
+                "完全不违反。$f(x)$ 是概率密度，只要 $f(x) \\ge 0$ 且总面积 $\\int f(x)\\,dx = 1$ 就完全合法",
                 "违反了概率公理，密度不能大于 $1$"
               ],
-              "sub_expected": "完全不违反！$f(x)$ 是概率**密度**（不是概率），只要 $f(x) \\ge 0$ 且总面积 $\\int f(x)\\,dx = 1$ 就完全合法！",
+              "sub_expected": "完全不违反。$f(x)$ 是概率密度，只要 $f(x) \\ge 0$ 且总面积 $\\int f(x)\\,dx = 1$ 就完全合法",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "常数 $k = {k_val}$。",
-              "prompt_zh": "常数 $k = {k_val}$。"
+              "text_zh": "常数 $k = {k_val}$。\n\n追问中应选“完全不违反。$f(x)$ 是概率密度，只要 $f(x) \\ge 0$ 且总面积 $\\int f(x)\\,dx = 1$ 就完全合法”，不是概率。",
+              "prompt_zh": "常数 $k = {k_val}$。\n\n追问中应选“完全不违反。$f(x)$ 是概率密度，只要 $f(x) \\ge 0$ 且总面积 $\\int f(x)\\,dx = 1$ 就完全合法”，不是概率。"
             }
           ]
         },
@@ -7552,17 +7574,17 @@
               "prompt_zh": "连续型随机变量在单点处的概率 $P(X = 1/2)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（因此 $P(X > 1/2) = P(X \\ge 1/2)$）",
+                "$0$",
                 "$f(1/2)$"
               ],
-              "sub_expected": "$0$（因此 $P(X > 1/2) = P(X \\ge 1/2)$）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "概率为 $\\textstyle {ans}$。"
+              "text_zh": "概率为 $\\textstyle {ans}$。\n\n因此 $P(X > 1/2) = P(X \\ge 1/2)$。",
+              "prompt_zh": "概率为 $\\textstyle {ans}$。\n\n因此 $P(X > 1/2) = P(X \\ge 1/2)$。"
             }
           ]
         }
@@ -7803,17 +7825,17 @@
               "prompt_zh": "在区间 $[0, {b}]$ 内积分得分布函数 $F(x) = \\frac{x^2}{({b})^2}$，在分段端点 $x > {b}$ 时 $F(x)$ 必须写成多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（切忌把 $F(x)$ 在 $x > {b}$ 处错写成 $0$——那是密度 $f(x)$ 的取值而非累积分布函数 $F(x)$！）",
+                "$1$",
                 "$0$"
               ],
-              "sub_expected": "$1$（切忌把 $F(x)$ 在 $x > {b}$ 处错写成 $0$——那是密度 $f(x)$ 的取值而非累积分布函数 $F(x)$！）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "常数 $c = {c_val}$。",
-              "prompt_zh": "常数 $c = {c_val}$。"
+              "text_zh": "常数 $c = {c_val}$。\n\n注意避免把 $F(x)$ 在 $x > {b}$ 处错写成 $0$——那是密度 $f(x)$ 的取值而非累积分布函数 $F(x)$。",
+              "prompt_zh": "常数 $c = {c_val}$。\n\n注意避免把 $F(x)$ 在 $x > {b}$ 处错写成 $0$——那是密度 $f(x)$ 的取值而非累积分布函数 $F(x)$。"
             }
           ]
         },
@@ -7824,7 +7846,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "代入 $x = {mid}$ 计算 $F({mid}) = \\int_0^{{mid}} {c_val} t\\,dt$。",
           "action_zh": "$\\frac{({mid})^2}{({b})^2} = \\frac{1}{4}$（恰等于底边与高均减半的相似三角形面积比 $1/4$！）。",
-          "why_zh": "SymPy 独立精确积分验证完全一致。",
+          "why_zh": "概率是密度曲线下的面积。横坐标走到区间中点时，三角形的底和高都减半，面积只剩原来的四分之一。",
           "checker": "check_norm_constant",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -7846,17 +7868,17 @@
               "prompt_zh": "对于连续型随机变量，$P(X = {mid})$ 与密度函数值 $f({mid})$ 的关系是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(X = {mid}) = 0$，绝不等于 $f({mid}) = \\frac{1}{{b}}$！（密度值甚至可以大于 $1$！）",
+                "$P(X = {mid}) = 0$，绝不等于 $f({mid}) = \\frac{1}{{b}}$",
                 "$P(X = {mid}) = f({mid})$"
               ],
-              "sub_expected": "$P(X = {mid}) = 0$，绝不等于 $f({mid}) = \\frac{1}{{b}}$！（密度值甚至可以大于 $1$！）",
+              "sub_expected": "$P(X = {mid}) = 0$，绝不等于 $f({mid}) = \\frac{1}{{b}}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F({mid}) = {ans}$。",
-              "prompt_zh": "$F({mid}) = {ans}$。"
+              "text_zh": "$F({mid}) = {ans}$。\n\n密度值甚至可以大于 $1$。",
+              "prompt_zh": "$F({mid}) = {ans}$。\n\n密度值甚至可以大于 $1$。"
             }
           ]
         }
@@ -7894,7 +7916,7 @@
             "misconception_code": "up_pdf_gt1_illegal_myth"
           },
           {
-            "text": "$-2$",
+            "text": "$1/4$",
             "is_correct": "false",
             "misconception_code": "up_pmf_pdf_norm_const"
           },
@@ -7951,12 +7973,12 @@
             "answer_type": "symbolic",
             "prompt_zh": "对 $F(x) = 1 - e^{-2x}\\ (x > 0)$ 求导得 $f(x) = 2e^{-2x}$，写出 $f(0^+)$。",
             "action_zh": "$2 e^0 = 2$。",
-            "why_zh": "SymPy 独立求导验算完美通过。",
+            "why_zh": "分布函数在零点右侧的斜率给出右侧密度。先对 $1-e^{-2x}$ 求导，再让 $x$ 从右侧趋近零。",
             "checker": "check_norm_constant",
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$1$": "up_pdf_gt1_illegal_myth",
-              "$-2$": "up_pmf_pdf_norm_const",
+              "$1/4$": "up_pmf_pdf_norm_const",
               "$1/2$": "up_exp_memoryless_err"
             },
             "hints": [
@@ -8077,7 +8099,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t07.s4",
           "answer_type": "symbolic",
-          "prompt_zh": "在分段边界 $x = {a}$ 处利用连续性 $F({a}-0) = F({a}) = 1$，解出衔接常数 $c$。",
+          "prompt_zh": "在分段边界 $x = {a}$ 处利用连续性 $F({a}^-) = F({a}) = 1$，解出衔接常数 $c$。",
           "action_zh": "$c({a})^2 = 1 \\Rightarrow c = \\frac{1}{{a2}} = {c_val}$。",
           "why_zh": "连续型分布函数在每个分段衔接点必须左右极限相等且等于函数值。",
           "checker": "check_norm_constant",
@@ -8097,17 +8119,17 @@
               "prompt_zh": "**上** $\\alpha$ 分位数 $x_{\\alpha}$（浙大教材及数理统计标准记号）满足的精确定义是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(X > x_{\\alpha}) = \\alpha$，即 $F(x_{\\alpha}) = 1 - \\alpha$（右侧尾面积为 $\\alpha$！）",
+                "$P(X > x_{\\alpha}) = \\alpha$，即 $F(x_{\\alpha}) = 1 - \\alpha$",
                 "$P(X \\le x_{\\alpha}) = \\alpha$"
               ],
-              "sub_expected": "$P(X > x_{\\alpha}) = \\alpha$，即 $F(x_{\\alpha}) = 1 - \\alpha$（右侧尾面积为 $\\alpha$！）",
+              "sub_expected": "$P(X > x_{\\alpha}) = \\alpha$，即 $F(x_{\\alpha}) = 1 - \\alpha$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "衔接常数 $c = {c_val}$。",
-              "prompt_zh": "衔接常数 $c = {c_val}$。"
+              "text_zh": "衔接常数 $c = {c_val}$。\n\n右侧尾面积为 $\\alpha$。",
+              "prompt_zh": "衔接常数 $c = {c_val}$。\n\n右侧尾面积为 $\\alpha$。"
             }
           ]
         },
@@ -8224,17 +8246,17 @@
                 "prompt_zh": "求中位数 $m$ 应解方程 $F(m) = ?$。",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F(m) = 1/2$（中位数左右概率各占 $50\\%$）",
+                  "$F(m) = 1/2$",
                   "$F(m) = E(X)$"
                 ],
-                "sub_expected": "$F(m) = 1/2$（中位数左右概率各占 $50\\%$）",
+                "sub_expected": "$F(m) = 1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$c = 1$。",
-                "prompt_zh": "$c = 1$。"
+                "text_zh": "$c = 1$。\n\n中位数左右概率各占 $50\\%$。",
+                "prompt_zh": "$c = 1$。\n\n中位数左右概率各占 $50\\%$。"
               }
             ]
           },
@@ -8398,17 +8420,17 @@
               "prompt_zh": "若需求区间概率 $P({a} - 2 < X < {mid})$（左端点超出了支撑域左界 $\\textstyle {a}$！），实际有效截断区间是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$({a},\\ {mid})$（区间必须先与支撑域 $({a}, {b})$ 取交集！绝不能算出超过 $1$ 的概率！）",
+                "$({a},\\ {mid})$",
                 "$({a} - 2,\\ {mid})$"
               ],
-              "sub_expected": "$({a},\\ {mid})$（区间必须先与支撑域 $({a}, {b})$ 取交集！绝不能算出超过 $1$ 的概率！）",
+              "sub_expected": "$({a},\\ {mid})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "密度高度为 $\\textstyle {w3}$。",
-              "prompt_zh": "密度高度为 $\\textstyle {w3}$。"
+              "text_zh": "密度高度为 $\\textstyle {w3}$。\n\n区间必须先与支撑域 $({a}, {b})$ 取交集。不能算出超过 $1$ 的概率。",
+              "prompt_zh": "密度高度为 $\\textstyle {w3}$。\n\n区间必须先与支撑域 $({a}, {b})$ 取交集。不能算出超过 $1$ 的概率。"
             }
           ]
         },
@@ -8664,16 +8686,16 @@
               "prompt_zh": "若题目写“某灯泡寿命服从**平均寿命为 $1000$ 小时**的指数分布”，则密度函数 $f(x) = \\lambda e^{-\\lambda x}\\ (x>0)$ 中的 $\\lambda$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\lambda = 1/1000 = 0.001$（绝不是 $1000$！）",
+                "$\\lambda = 1/1000 = 0.001$",
                 "$\\lambda = 1000$"
               ],
-              "sub_expected": "$\\lambda = 1/1000 = 0.001$（绝不是 $1000$！）",
+              "sub_expected": "$\\lambda = 1/1000 = 0.001$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：由无量纲指数 $e^{-\\lambda x}$ 立知平均寿命 $E(X) = 1/\\lambda$、方差 $1/\\lambda^2$，且必注明支集 $x > 0$ 外为零"
+              "prompt_zh": "核心依据：由无量纲指数 $e^{-\\lambda x}$ 立知平均寿命 $E(X) = 1/\\lambda$、方差 $1/\\lambda^2$，且必注明支集 $x > 0$ 外为零。\n\n绝不是 $1000$。"
             }
           ]
         },
@@ -8713,16 +8735,16 @@
               "prompt_zh": "两个独立指数变量 $X_1, X_2 \\sim E(\\lambda)$ 的**并联系统**寿命 $M = \\max(X_1, X_2)$ 还是指数分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是指数分布！（其分布函数为 $(1 - e^{-\\lambda t})^2$，失效率随时间递增而非恒定！）",
+                "不是指数分布",
                 "也是指数分布 $E(\\lambda/2)$"
               ],
-              "sub_expected": "不是指数分布！（其分布函数为 $(1 - e^{-\\lambda t})^2$，失效率随时间递增而非恒定！）",
+              "sub_expected": "不是指数分布",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n其分布函数为 $(1 - e^{-\\lambda t})^2$，失效率随时间递增而非恒定。"
             }
           ]
         }
@@ -8897,16 +8919,16 @@
                 "prompt_zh": "如果将这 $3$ 个元件改为**冷备份**顺序接替（总寿命 $S = X_1 + X_2 + X_3$），则平均总工作时间变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$600 + 600 + 600 = 1800$ 小时（期望线性性，且 $S \\sim \\Gamma(3, 1/600)$ 爱尔朗分布！）",
+                  "$600 + 600 + 600 = 1800$ 小时",
                   "仍是 $200$ 小时"
                 ],
-                "sub_expected": "$600 + 600 + 600 = 1800$ 小时（期望线性性，且 $S \\sim \\Gamma(3, 1/600)$ 爱尔朗分布！）",
+                "sub_expected": "$600 + 600 + 600 = 1800$ 小时",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$200$ 小时，因串联寿命 $T = \\min(X_1, X_2, X_3) \\sim E(3\\lambda) = E(1/200)$，故 $E(T) = 200$"
+                "prompt_zh": "正确结论：$200$ 小时，因串联寿命 $T = \\min(X_1, X_2, X_3) \\sim E(3\\lambda) = E(1/200)$，故 $E(T) = 200$。\n\n期望线性性，且 $S \\sim \\Gamma(3, 1/600)$ 爱尔朗分布。"
               }
             ]
           }
@@ -9112,7 +9134,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "写出 $P(X > {s} + {t} \\mid X > {s}) = e^{-\\lambda t} = e^{-c}$ 中的正指数 $c = \\lambda t$。",
           "action_zh": "$c = \\frac{{t}}{{m}} = {ans_str}$。",
-          "why_zh": "SymPy 独立校验完全精准。",
+          "why_zh": "已经工作过的时间出现在条件概率的分子和分母中。代入指数分布的生存函数后，这一部分相消，只剩额外等待时间与平均寿命的比。",
           "checker": "check_exp_dist",
           "expected_answer": "{ans_str}",
           "distractor_misconceptions": {
@@ -9134,17 +9156,17 @@
               "prompt_zh": "连续型随机变量中，具备无记忆性 $P(X > s+t \\mid X > s) = P(X > t)$ 的唯一分布族是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "指数分布族！（而在离散型随机变量中，唯一具备无记忆性的是**几何分布**！）",
+                "指数分布族",
                 "正态分布族"
               ],
-              "sub_expected": "指数分布族！（而在离散型随机变量中，唯一具备无记忆性的是**几何分布**！）",
+              "sub_expected": "指数分布族",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "指数参数 $c = {ans_str}$。",
-              "prompt_zh": "指数参数 $c = {ans_str}$。"
+              "text_zh": "指数参数 $c = {ans_str}$。\n\n而在离散型随机变量中，唯一具备无记忆性的是几何分布。",
+              "prompt_zh": "指数参数 $c = {ans_str}$。\n\n而在离散型随机变量中，唯一具备无记忆性的是几何分布。"
             }
           ]
         }
@@ -9218,17 +9240,17 @@
                 "prompt_zh": "由此立得该设备的**条件总寿命期望** $E(X \\mid X > 10)$ 等于多少年？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$10 + 5 = 15$ 年（已活 $10$ 年 + 预期还能再活 $5$ 年！）",
+                  "$10 + 5 = 15$ 年",
                   "$5$ 年"
                 ],
-                "sub_expected": "$10 + 5 = 15$ 年（已活 $10$ 年 + 预期还能再活 $5$ 年！）",
+                "sub_expected": "$10 + 5 = 15$ 年",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "剩余寿命参数 $\\lambda = 0.2$。",
-                "prompt_zh": "剩余寿命参数 $\\lambda = 0.2$。"
+                "text_zh": "剩余寿命参数 $\\lambda = 0.2$。\n\n已活 $10$ 年 + 预期还能再活 $5$ 年。",
+                "prompt_zh": "剩余寿命参数 $\\lambda = 0.2$。\n\n已活 $10$ 年 + 预期还能再活 $5$ 年。"
               }
             ]
           },
@@ -9261,17 +9283,17 @@
                 "prompt_zh": "现实中人类寿命或机械疲劳寿命是否适合用指数分布建模？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不适合！因为疲劳老化导致失效率随年龄递增，违反指数分布的恒定失效率/无记忆性（常改用威布尔分布）！",
+                  "不适合。因为疲劳老化导致失效率随年龄递增，违反指数分布的恒定失效率/无记忆性",
                   "非常适合"
                 ],
-                "sub_expected": "不适合！因为疲劳老化导致失效率随年龄递增，违反指数分布的恒定失效率/无记忆性（常改用威布尔分布）！",
+                "sub_expected": "不适合。因为疲劳老化导致失效率随年龄递增，违反指数分布的恒定失效率/无记忆性",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "期望剩余寿命为 $5$ 年。",
-                "prompt_zh": "期望剩余寿命为 $5$ 年。"
+                "text_zh": "期望剩余寿命为 $5$ 年。\n\n追问中应选“不适合。因为疲劳老化导致失效率随年龄递增，违反指数分布的恒定失效率/无记忆性”，常改用威布尔分布。",
+                "prompt_zh": "期望剩余寿命为 $5$ 年。\n\n追问中应选“不适合。因为疲劳老化导致失效率随年龄递增，违反指数分布的恒定失效率/无记忆性”，常改用威布尔分布。"
               }
             ]
           }
@@ -10172,17 +10194,17 @@
               "prompt_zh": "若在标准化 $Z = \\frac{X - \\mu}{\\sigma}$ 时误把分母写成方差 $\\sigma^2 = {var}$，则 $z_0$ 会错缩小为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{k}}{{sd}} = {w1}$（导致查表概率严重偏错！）",
+                "$\\frac{{k}}{{sd}} = {w1}$",
                 "不受影响"
               ],
-              "sub_expected": "$\\frac{{k}}{{sd}} = {w1}$（导致查表概率严重偏错！）",
+              "sub_expected": "$\\frac{{k}}{{sd}} = {w1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准差 $\\sigma = {sd}$。",
-              "prompt_zh": "标准差 $\\sigma = {sd}$。"
+              "text_zh": "标准差 $\\sigma = {sd}$。\n\n导致查表概率严重偏错。",
+              "prompt_zh": "标准差 $\\sigma = {sd}$。\n\n导致查表概率严重偏错。"
             }
           ]
         },
@@ -10773,17 +10795,17 @@
               "prompt_zh": "若已知 $P(X \\le x_1) = 1 - \\Phi(1)$，利用对称性 $\\Phi(-z) = 1 - \\Phi(z)$，标准化值 $z_1$ 应取 $+1$ 还是 $-1$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$（左侧小概率对应负的 $z$ 值！）",
+                "$-1$",
                 "$+1$"
               ],
-              "sub_expected": "$-1$（左侧小概率对应负的 $z$ 值！）",
+              "sub_expected": "$-1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "差值为 $\\textstyle {x2} - {x1}$。",
-              "prompt_zh": "差值为 $\\textstyle {x2} - {x1}$。"
+              "text_zh": "差值为 $\\textstyle {x2} - {x1}$。\n\n左侧小概率对应负的 $z$ 值。",
+              "prompt_zh": "差值为 $\\textstyle {x2} - {x1}$。\n\n左侧小概率对应负的 $z$ 值。"
             }
           ]
         },
@@ -10900,17 +10922,17 @@
                 "prompt_zh": "由 $P(X > 10) = 1 - \\Phi(2)$ 转化得 $P(X \\le 10) = \\Phi(2)$，从而 $\\frac{10 - 4}{\\sigma}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$（解得 $\\sigma = 3$）",
+                  "$2$",
                   "$-2$"
                 ],
-                "sub_expected": "$2$（解得 $\\sigma = 3$）",
+                "sub_expected": "$2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\mu = 4$。",
-                "prompt_zh": "$\\mu = 4$。"
+                "text_zh": "$\\mu = 4$。\n\n解得 $\\sigma = 3$。",
+                "prompt_zh": "$\\mu = 4$。\n\n解得 $\\sigma = 3$。"
               }
             ]
           },
@@ -11082,17 +11104,17 @@
               "prompt_zh": "若要算双侧尾部概率 $P(|Z| > {z})$，其精确公式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$（两尾合计为单尾的 $2$ 倍！）",
+                "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$",
                 "$1 - \\Phi({z})$"
               ],
-              "sub_expected": "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$（两尾合计为单尾的 $2$ 倍！）",
+              "sub_expected": "$2(1 - \\Phi({z})) = 2 - 2\\Phi({z})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "左尾概率为 $\\textstyle {w1}$。",
-              "prompt_zh": "左尾概率为 $\\textstyle {w1}$。"
+              "text_zh": "左尾概率为 $\\textstyle {w1}$。\n\n两尾合计为单尾的 $2$ 倍。",
+              "prompt_zh": "左尾概率为 $\\textstyle {w1}$。\n\n两尾合计为单尾的 $2$ 倍。"
             }
           ]
         },
@@ -11125,17 +11147,17 @@
               "prompt_zh": "在双侧 $95\\%$ 置信区间中，$z = 1.96$ 对应的 $\\Phi(1.96)$ 是 $0.95$ 还是 $0.975$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0.975$（因为 $2(0.975) - 1 = 0.95$，每侧各留 $2.5\\%$ 尾面积！）",
+                "$0.975$",
                 "$0.95$"
               ],
-              "sub_expected": "$0.975$（因为 $2(0.975) - 1 = 0.95$，每侧各留 $2.5\\%$ 尾面积！）",
+              "sub_expected": "$0.975$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "双侧概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "双侧概率为 $\\textstyle {ans}$。"
+              "text_zh": "双侧概率为 $\\textstyle {ans}$。\n\n因为 $2(0.975) - 1 = 0.95$，每侧各留 $2.5\\%$ 尾面积。",
+              "prompt_zh": "双侧概率为 $\\textstyle {ans}$。\n\n因为 $2(0.975) - 1 = 0.95$，每侧各留 $2.5\\%$ 尾面积。"
             }
           ]
         }
@@ -11209,17 +11231,17 @@
                 "prompt_zh": "双侧区间 $P(|Z| \\le 1.645)$ 对应的置信度是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1 - 0.10 = 90\\%$（并非 $95\\%$！）",
+                  "$1 - 0.10 = 90\\%$",
                   "$95\\%$"
                 ],
-                "sub_expected": "$1 - 0.10 = 90\\%$（并非 $95\\%$！）",
+                "sub_expected": "$1 - 0.10 = 90\\%$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "单侧尾概率为 $0.05$。",
-                "prompt_zh": "单侧尾概率为 $0.05$。"
+                "text_zh": "单侧尾概率为 $0.05$。\n\n并非 $95\\%$。",
+                "prompt_zh": "单侧尾概率为 $0.05$。\n\n并非 $95\\%$。"
               }
             ]
           },
@@ -11793,17 +11815,17 @@
               "prompt_zh": "若 $\\Phi(1.96) = 0.975$，则对称区间 $P(|Z| \\le 1.96)$ 等于 $0.975$ 还是 $0.95$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0.95$（$2\\times 0.975 - 1 = 0.95$，左右两尾各留 $0.025$，绝不是单尾面积 $0.975$！）",
+                "$0.95$",
                 "$0.975$"
               ],
-              "sub_expected": "$0.95$（$2\\times 0.975 - 1 = 0.95$，左右两尾各留 $0.025$，绝不是单尾面积 $0.975$！）",
+              "sub_expected": "$0.95$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准化半宽 $z = {z}$。",
-              "prompt_zh": "标准化半宽 $z = {z}$。"
+              "text_zh": "标准化半宽 $z = {z}$。\n\n$2\\times 0.975 - 1 = 0.95$，左右两尾各留 $0.025$，绝不是单尾面积 $0.975$。",
+              "prompt_zh": "标准化半宽 $z = {z}$。\n\n$2\\times 0.975 - 1 = 0.95$，左右两尾各留 $0.025$，绝不是单尾面积 $0.975$。"
             }
           ]
         },
@@ -11836,17 +11858,17 @@
               "prompt_zh": "上侧 $\\alpha$ 分位数 $z_{\\alpha}$ 与对称下侧分位数 $z_{1 - \\alpha}$ 满足什么精确恒等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$z_{1 - \\alpha} = -z_{\\alpha}$（标准正态关于 $0$ 对称！）",
+                "$z_{1 - \\alpha} = -z_{\\alpha}$",
                 "$z_{1 - \\alpha} = 1 - z_{\\alpha}$"
               ],
-              "sub_expected": "$z_{1 - \\alpha} = -z_{\\alpha}$（标准正态关于 $0$ 对称！）",
+              "sub_expected": "$z_{1 - \\alpha} = -z_{\\alpha}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "合格率为 $\\textstyle {ans}$。",
-              "prompt_zh": "合格率为 $\\textstyle {ans}$。"
+              "text_zh": "合格率为 $\\textstyle {ans}$。\n\n标准正态关于 $0$ 对称。",
+              "prompt_zh": "合格率为 $\\textstyle {ans}$。\n\n标准正态关于 $0$ 对称。"
             }
           ]
         }
@@ -11920,17 +11942,17 @@
                 "prompt_zh": "若只控制**单侧上限** $P(X \\le 53) \\ge 95\\%$，则分位数应查 $z_{0.05} = 1.645$ 还是 $z_{0.025} = 1.96$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z_{0.05} = 1.645$（全部 $5\\%$ 放在右侧一尾！）",
+                  "$z_{0.05} = 1.645$",
                   "$z_{0.025} = 1.96$"
                 ],
-                "sub_expected": "$z_{0.05} = 1.645$（全部 $5\\%$ 放在右侧一尾！）",
+                "sub_expected": "$z_{0.05} = 1.645$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "单尾面积为 $0.025$。",
-                "prompt_zh": "单尾面积为 $0.025$。"
+                "text_zh": "单尾面积为 $0.025$。\n\n全部 $5\\%$ 放在右侧一尾。",
+                "prompt_zh": "单尾面积为 $0.025$。\n\n全部 $5\\%$ 放在右侧一尾。"
               }
             ]
           },
@@ -11963,17 +11985,17 @@
                 "prompt_zh": "若题目改为求最大允许**方差** $\\sigma_{\\max}^2$，还需做什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平方得 $(1.531)^2 \\approx 2.343$（务必分清问的是标准差 $\\sigma$ 还是方差 $\\sigma^2$！）",
+                  "平方得 $(1.531)^2 \\approx 2.343$",
                   "保持 $1.531$ 不变"
                 ],
-                "sub_expected": "平方得 $(1.531)^2 \\approx 2.343$（务必分清问的是标准差 $\\sigma$ 还是方差 $\\sigma^2$！）",
+                "sub_expected": "平方得 $(1.531)^2 \\approx 2.343$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\sigma_{\\max} \\approx 1.531$。",
-                "prompt_zh": "$\\sigma_{\\max} \\approx 1.531$。"
+                "text_zh": "$\\sigma_{\\max} \\approx 1.531$。\n\n要分清问的是标准差 $\\sigma$ 还是方差 $\\sigma^2$。",
+                "prompt_zh": "$\\sigma_{\\max} \\approx 1.531$。\n\n要分清问的是标准差 $\\sigma$ 还是方差 $\\sigma^2$。"
               }
             ]
           }
@@ -12435,47 +12457,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t11.s2",
           "answer_type": "choice",
-          "prompt_zh": "求单调可导变换 $Y=g(X)$ 的概率密度时，反函数导数因子与新变量有效支集应如何同步处理？",
-          "action_zh": "紧扣「单调可导函数变换的密度公式法」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+          "prompt_zh": "$X$ 在 $(0,1)$ 上均匀分布，令 $Y=2X+1$。$Y$ 的密度在哪段非零，值是多少？",
+          "action_zh": "原区间被平移并拉长为两倍。新密度要使宽度为 2 的矩形面积仍为 1，因此高度为 $1/2$，区间以外为零。",
+          "why_zh": "原区间被平移并拉长为两倍。新密度要使宽度为 2 的矩形面积仍为 1，因此高度为 $1/2$，区间以外为零。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$",
-            "B": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-            "C": "变量变换 $Y = g(X)$ 求出密度公式后，直接沿用原变量 $X$ 的取值区间且无需在支集外分段置零",
-            "D": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$"
+            "A": "在 $(0,1)$ 上为 $1/2$",
+            "B": "在 $(1,3)$ 上为 $1/2$",
+            "C": "在 $(1,3)$ 上为 $2$",
+            "D": "在 $(1,3)$ 上为 $1$"
           },
           "distractor_misconceptions": {
-            "A": "up_rv_func_jacobian_err",
-            "C": "up_rv_func_support_drop",
+            "A": "up_rv_func_support_drop",
+            "C": "up_rv_func_jacobian_err",
             "D": "up_pmf_pdf_norm_const"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「单调可导函数变换的密度公式法」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "先把两个端点分别代入新变量的表达式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「单调可导函数变换的密度公式法」，下列哪条数学依据严格成立？",
+              "prompt_zh": "变换后，概率密度曲线下的总面积应当是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                "1",
+                "2"
               ],
-              "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+              "sub_expected": "1",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集"
+              "prompt_zh": "原区间被平移并拉长为两倍。新密度要使宽度为 2 的矩形面积仍为 1，因此高度为 $1/2$，区间以外为零。"
             }
           ]
         },
@@ -12651,7 +12673,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
                 ],
                 "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
                 "sub_checker": "check_closed_choice"
@@ -12825,47 +12847,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t11.s3",
           "answer_type": "choice",
-          "prompt_zh": "证明连续随机变量经自身分布函数变换满足 $Y=F_X(X)\\sim U(0,1)$ 时，通用推导与支集界定应遵循哪条路径？",
-          "action_zh": "紧扣「概率积分变换与逆变换抽样」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+          "prompt_zh": "$X$ 在 $(0,2)$ 上均匀分布，令 $U=F_X(X)$。事件 $U\\le 0.3$ 的概率是多少？",
+          "action_zh": "区间内部有 $F_X(x)=x/2$，所以 $U=X/2$。$X\\le0.6$ 占整个区间的比例是 $0.6/2=0.3$。",
+          "why_zh": "区间内部有 $F_X(x)=x/2$，所以 $U=X/2$。$X\\le0.6$ 占整个区间的比例是 $0.6/2=0.3$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$",
-            "B": "变量变换 $Y = g(X)$ 求出密度公式后，直接沿用原变量 $X$ 的取值区间且无需在支集外分段置零",
-            "C": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$",
-            "D": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集"
+            "A": "$0.6$，直接把端点当成概率",
+            "B": "$0.15$，直接计算 $P(X\\le0.3)$",
+            "C": "$0.7$，取大于阈值的部分",
+            "D": "$0.3$，对应 $X\\le0.6$"
           },
           "distractor_misconceptions": {
-            "A": "up_rv_func_jacobian_err",
-            "B": "up_rv_func_support_drop",
-            "C": "up_pmf_pdf_norm_const"
+            "A": "up_pmf_pdf_norm_const",
+            "B": "up_rv_func_jacobian_err",
+            "C": "up_event_op_demorgan_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「概率积分变换与逆变换抽样」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "先把分布函数写成区间长度之比。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「概率积分变换与逆变换抽样」，下列哪条数学依据严格成立？",
+              "prompt_zh": "若 $X=1$，它在这段均匀分布的什么位置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                "正中间",
+                "最右端"
               ],
-              "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+              "sub_expected": "正中间",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集"
+              "prompt_zh": "区间内部有 $F_X(x)=x/2$，所以 $U=X/2$。$X\\le0.6$ 占整个区间的比例是 $0.6/2=0.3$。"
             }
           ]
         },
@@ -13041,7 +13063,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
                 ],
                 "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
                 "sub_checker": "check_closed_choice"
@@ -13214,7 +13236,7 @@
           "answer_type": "choice",
           "prompt_zh": "为什么对混合型分布函数 $F(x) = 0.3 F_d(x) + 0.7 F_c(x)$ 直接分段求导并积分 $\\int_{-\\infty}^{+\\infty} F'(x)\\,dx$ 算出来等于 $0.7$ 而不是 $1$？",
           "action_zh": "求导操作天然抹除了离散阶梯 $0.3 F_d(x)$ 全部的跳跃高度（常数段导数为 $0$，跳跃点不可导），只剩下连续部分的权重 $0.7$！",
-          "why_zh": "核心警钟：遇混合型分布绝不能直接当连续型只算 $F(b) - F(a)$，在每个含等号端点都必须查有没有跳跃点质量 $F(a) - F(a-0)$！",
+          "why_zh": "核心警钟：遇混合型分布绝不能直接当连续型只算 $F(b) - F(a)$，在每个含等号端点都必须查有没有跳跃点质量 $F(a) - F(a^-)$！",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -13292,16 +13314,16 @@
               "prompt_zh": "对任意分布函数 $F(x)$（无论离散、连续还是混合），普遍恒成立的四个区间概率公式中，哪一条永远不需要用左极限？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(a < X \\le b) = F(b) - F(a)$（左开右闭区间天然与 $F(x) = P(X \\le x)$ 严丝合缝！）",
+                "$P(a < X \\le b) = F(b) - F(a)$",
                 "$P(a \\le X \\le b) = F(b) - F(a)$"
               ],
-              "sub_expected": "$P(a < X \\le b) = F(b) - F(a)$（左开右闭区间天然与 $F(x) = P(X \\le x)$ 严丝合缝！）",
+              "sub_expected": "$P(a < X \\le b) = F(b) - F(a)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n左开右闭区间天然与 $F(x) = P(X \\le x)$ 严丝合缝。"
             }
           ]
         }
@@ -13427,16 +13449,16 @@
                 "prompt_zh": "在计算期望 $E(X)$ 时，连续段 $U(0, 10)$ 的均值 $5$ 必须乘以什么权重？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "权重 $0.5$（因为仅以 $50\\%$ 概率出险进入连续段！）",
+                  "权重 $0.5$",
                   "不乘权重，直接得 $5$"
                 ],
-                "sub_expected": "权重 $0.5$（因为仅以 $50\\%$ 概率出险进入连续段！）",
+                "sub_expected": "权重 $0.5$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$F(0^-) = 0,\\ F(0) = 0.5,\\ F(4) = 0.7$，两者之差恰为跳跃质量 $P(X = 0) = 0.5$"
+                "prompt_zh": "判定依据：$F(0^-) = 0,\\ F(0) = 0.5,\\ F(4) = 0.7$，两者之差恰为跳跃质量 $P(X = 0) = 0.5$。\n\n因为仅以 $50\\%$ 概率出险进入连续段。"
               }
             ]
           },
@@ -13664,17 +13686,17 @@
               "prompt_zh": "当 $y = {c}$ 时，$F_Y({c})$ 的精确取值等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（因为事件 $Y = \\min(X, {c}) \\le {c}$ 是必然事件！）",
+                "$1$",
                 "$\\textstyle {w1}$"
               ],
-              "sub_expected": "$1$（因为事件 $Y = \\min(X, {c}) \\le {c}$ 是必然事件！）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F_Y({c}^-) = {w1}$。",
-              "prompt_zh": "$F_Y({c}^-) = {w1}$。"
+              "text_zh": "$F_Y({c}^-) = {w1}$。\n\n因为事件 $Y = \\min(X, {c}) \\le {c}$ 是必然事件。",
+              "prompt_zh": "$F_Y({c}^-) = {w1}$。\n\n因为事件 $Y = \\min(X, {c}) \\le {c}$ 是必然事件。"
             }
           ]
         },
@@ -13685,7 +13707,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算跳跃高度 $P(Y = {c}) = F_Y({c}) - F_Y({c}^-) = P(X \\ge {c})$。",
           "action_zh": "$1 - \\frac{{c}}{{b}} = \\frac{{b} - {c}}{{b}} = {ans}$。",
-          "why_zh": "SymPy 精确验证无误。",
+          "why_zh": "凡是超过上限的取值都被记在同一个点上。这个点的概率等于原区间中封顶部分的长度除以总长度。",
           "checker": "check_rv_transform",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -13707,17 +13729,17 @@
               "prompt_zh": "这个 $Y = \\min(X, {c})$ 是纯离散、纯连续还是离散-连续混合型随机变量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**混合型**！（在 $(0, {c})$ 上连续分布占质量 $\\textstyle {w1}$，在单点 $y = {c}$ 上堆积离散质量 $\\textstyle {ans}$！）",
+                "混合型",
                 "纯连续型"
               ],
-              "sub_expected": "**混合型**！（在 $(0, {c})$ 上连续分布占质量 $\\textstyle {w1}$，在单点 $y = {c}$ 上堆积离散质量 $\\textstyle {ans}$！）",
+              "sub_expected": "混合型",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P(Y = {c}) = {ans}$。",
-              "prompt_zh": "$P(Y = {c}) = {ans}$。"
+              "text_zh": "$P(Y = {c}) = {ans}$。\n\n在 $(0, {c})$ 上连续分布占质量 $\\textstyle {w1}$，在单点 $y = {c}$ 上堆积离散质量 $\\textstyle {ans}$。",
+              "prompt_zh": "$P(Y = {c}) = {ans}$。\n\n在 $(0, {c})$ 上连续分布占质量 $\\textstyle {w1}$，在单点 $y = {c}$ 上堆积离散质量 $\\textstyle {ans}$。"
             }
           ]
         }
@@ -14289,47 +14311,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t13.s1",
           "answer_type": "choice",
-          "prompt_zh": "对 $Y=X^2$ 或 $Y=|X|$ 这类非单调偶函数求密度时，为何应首选分布函数通用法而非盲套单调公式？",
-          "action_zh": "紧扣「分布函数通用法求解偶函数变换」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+          "prompt_zh": "$X$ 在 $(-1,1)$ 上均匀分布，令 $Y=X^2$。当 $0<y<1$ 时，计算 $F_Y(y)$ 要取哪个事件？",
+          "action_zh": "从 $X^2\\le y$ 反推，$X$ 可以取正也可以取负，且绝对值不超过 $\\sqrt y$。所选区间长度为 $2\\sqrt y$，所以 $F_Y(y)=\\sqrt y$。",
+          "why_zh": "从 $X^2\\le y$ 反推，$X$ 可以取正也可以取负，且绝对值不超过 $\\sqrt y$。所选区间长度为 $2\\sqrt y$，所以 $F_Y(y)=\\sqrt y$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-            "B": "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$",
-            "C": "变量变换 $Y = g(X)$ 求出密度公式后，直接沿用原变量 $X$ 的取值区间且无需在支集外分段置零",
-            "D": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$"
+            "A": "$-\\sqrt y\\le X\\le\\sqrt y$",
+            "B": "$X\\le\\sqrt y$",
+            "C": "$0\\le X\\le\\sqrt y$",
+            "D": "$X\\le-\\sqrt y$ 或 $X\\ge\\sqrt y$"
           },
           "distractor_misconceptions": {
-            "B": "up_rv_func_jacobian_err",
-            "C": "up_rv_func_support_drop",
-            "D": "up_pmf_pdf_norm_const"
+            "B": "up_rv_func_support_drop",
+            "C": "up_rv_func_jacobian_err",
+            "D": "up_event_op_demorgan_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「分布函数通用法求解偶函数变换」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "在抛物线上画一条水平线，观察它以下的部分。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「分布函数通用法求解偶函数变换」，下列哪条数学依据严格成立？",
+              "prompt_zh": "取 $y=1/4$，$X=-0.3$ 是否符合条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                "符合",
+                "不符合"
               ],
-              "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+              "sub_expected": "符合",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集"
+              "prompt_zh": "从 $X^2\\le y$ 反推，$X$ 可以取正也可以取负，且绝对值不超过 $\\sqrt y$。所选区间长度为 $2\\sqrt y$，所以 $F_Y(y)=\\sqrt y$。"
             }
           ]
         },
@@ -14505,7 +14527,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
                 ],
                 "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
                 "sub_checker": "check_closed_choice"
@@ -14711,7 +14733,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
               ],
               "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
               "sub_checker": "check_closed_choice"
@@ -14895,7 +14917,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
                 ],
                 "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
                 "sub_checker": "check_closed_choice"
@@ -15069,47 +15091,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t13.s3",
           "answer_type": "choice",
-          "prompt_zh": "求分段或周期变换（如 $Y=\\sin X$）的概率密度时，应怎样按取值区间回溯原像并规范标明支集？",
-          "action_zh": "紧扣「分段与周期函数变换的支集求导」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+          "prompt_zh": "$X$ 在 $(0,\\pi)$ 上均匀分布，$Y=\\sin X$。当 $0<y<1$ 时，反解 $Y=y$ 需考虑哪些点？",
+          "action_zh": "正弦在这个区间先上升再下降。同一高度一般对应两点，两点关于 $\\pi/2$ 对称。求密度时要累计两支的贡献。",
+          "why_zh": "正弦在这个区间先上升再下降。同一高度一般对应两点，两点关于 $\\pi/2$ 对称。求密度时要累计两支的贡献。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$",
-            "B": "变量变换 $Y = g(X)$ 求出密度公式后，直接沿用原变量 $X$ 的取值区间且无需在支集外分段置零",
-            "C": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-            "D": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$"
+            "A": "只有 $\\arcsin y$",
+            "B": "$\\arcsin y$ 与 $-\\arcsin y$",
+            "C": "$\\arcsin y$ 与 $\\pi-\\arcsin y$",
+            "D": "只有 $\\pi-\\arcsin y$"
           },
           "distractor_misconceptions": {
             "A": "up_rv_func_jacobian_err",
             "B": "up_rv_func_support_drop",
-            "D": "up_pmf_pdf_norm_const"
+            "D": "up_rv_func_jacobian_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「分段与周期函数变换的支集求导」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "画出半个正弦周期，再画一条高度为 $y$ 的横线。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「分段与周期函数变换的支集求导」，下列哪条数学依据严格成立？",
+              "prompt_zh": "$\\pi/6$ 和 $5\\pi/6$ 的正弦值相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                "相同",
+                "不同"
               ],
-              "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
+              "sub_expected": "相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集"
+              "prompt_zh": "正弦在这个区间先上升再下降。同一高度一般对应两点，两点关于 $\\pi/2$ 对称。求密度时要累计两支的贡献。"
             }
           ]
         },
@@ -15285,7 +15307,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
-                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$（不含 $|h'(y)|$），且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
+                  "求 $Y=g(X)$ 密度直接代 $f_Y(y)=f_X(h(y))$，且对 $Y=X^2$ 仅需保留正分支 $x=+\\sqrt{y}$"
                 ],
                 "sub_expected": "通用安全法：先算分布函数 $F_Y(y)=P(g(X)\\le y)$ 再对 $y$ 求导。单调公式法必乘 $|h'(y)|$ 且标明 $Y$ 的有效支集",
                 "sub_checker": "check_closed_choice"

@@ -145,12 +145,27 @@ WAVE_B_6_TEMPLATE_IDS: tuple[str, ...] = (
     "chem_conc_acid_lab_v1",
 )
 
+_CASE_SUBJECTS = {
+    "bio_junior_evidence_v1": "j_bio",
+    "discrete_cases_v1": "u_discrete",
+    "bio_cell_evidence_v1": "h_bio",
+}
+EXTENSION_TEMPLATE_IDS: tuple[str, ...] = (
+    "bio_junior_evidence_v1",
+    "discrete_cases_v1",
+    "phys_j_power_energy_v1",
+    "phys_j_lamp_pair_v1",
+    "phys_j_coil_field_v1",
+    "bio_cell_evidence_v1",
+)
+
 KIT_V2_TEMPLATE_IDS: tuple[str, ...] = (
     *FIRST_64_TEMPLATE_IDS,
     *EXTRA_15_TEMPLATE_IDS,
     *U_PROB_G2_TEMPLATE_IDS,
     *G6_12_TEMPLATE_IDS,
     *WAVE_B_6_TEMPLATE_IDS,
+    *EXTENSION_TEMPLATE_IDS,
 )
 
 _TEMPLATE_SPECS: dict[str, tuple[str, str]] = {
@@ -215,8 +230,8 @@ _TEMPLATE_SPECS: dict[str, tuple[str, str]] = {
     "ucalc_taylor_approx_v1": ("u_calc_a", "_build_ucalc_taylor_approx"),
     "ucalc_riemann_rev_3d_v1": ("u_calc_a", "_build_ucalc_riemann_rev_3d"),
     "ucalc_double_int_polar_v1": ("u_calc_a", "_build_ucalc_double_int_polar"),
-    "ucalc_grad_contour_v1": ("u_calc_a", "_build_ucalc_grad_contour"),
-    "ucalc_green_gauss_hole_v1": ("u_calc_a", "_build_ucalc_green_gauss_hole"),
+    "ucalc_grad_contour_v1": ("u_calc_fields", "_build_ucalc_grad_contour"),
+    "ucalc_green_gauss_hole_v1": ("u_calc_fields", "_build_ucalc_green_gauss_hole"),
     # 5 University Linear Algebra
     "linalg_transform_det_v1": ("u_linalg", "_build_linalg_transform_det"),
     "linalg_gauss_rref_stepper_v1": ("u_linalg", "_build_linalg_gauss_rref_stepper"),
@@ -233,8 +248,8 @@ _TEMPLATE_SPECS: dict[str, tuple[str, str]] = {
     "ucalc_deriv_tangent_mvt_v1": ("u_calc_b", "_build_ucalc_deriv_tangent_mvt"),
     "ucalc_antideriv_ftc_area_v1": ("u_calc_b", "_build_ucalc_antideriv_ftc_area"),
     "ucalc_ode_slope_field_v1": ("u_calc_b", "_build_ucalc_ode_slope_field"),
-    "ucalc_space_surface_quadric_v1": ("u_calc_b", "_build_ucalc_space_surface_quadric"),
-    "ucalc_multivar_tangent_extrema_v1": ("u_calc_b", "_build_ucalc_multivar_tangent_extrema"),
+    "ucalc_space_surface_quadric_v1": ("u_calc_fields", "_build_ucalc_space_surface_quadric"),
+    "ucalc_multivar_tangent_extrema_v1": ("u_calc_fields", "_build_ucalc_multivar_tangent_extrema"),
     "ucalc_series_convergence_radius_v1": ("u_calc_b", "_build_ucalc_series_convergence_radius"),
     # Extra 15: 3 University Linear Algebra
     "linalg_det_cofactor_volume_v1": ("u_linalg", "_build_linalg_det_cofactor_volume"),
@@ -272,6 +287,12 @@ _TEMPLATE_SPECS: dict[str, tuple[str, str]] = {
     "hmath_seq_induction_v1": ("h_math", "_build_hmath_seq_induction"),
     "chem_salt_purify_lab_v1": ("h_chem_g6", "build_h_chem_g6_builders"),
     "chem_conc_acid_lab_v1": ("h_chem_g6", "build_h_chem_g6_builders"),
+    "bio_junior_evidence_v1": ("lesson_board", "build_biology_cases"),
+    "discrete_cases_v1": ("lesson_board", "build_discrete_cases"),
+    "phys_j_power_energy_v1": ("j_electricity", "build_power_energy"),
+    "phys_j_lamp_pair_v1": ("j_electricity", "build_lamp_pair"),
+    "phys_j_coil_field_v1": ("j_electricity", "build_coil_field"),
+    "bio_cell_evidence_v1": ("cell_evidence", "build_cell_evidence"),
 }
 
 _SUBJECT_PKG = "deeptutor.learning.atlas.kit_v2.subjects"
@@ -334,7 +355,12 @@ def render_visualizer_template(
     lang_norm = "en" if str(lang or "").strip().lower().startswith("en") else "zh"
 
     kc_params: Mapping[str, Any] | None = None
-    if kc_id:
+    if kc_id and tid in _CASE_SUBJECTS:
+        # The concept ID selects the comparison without reading other packs.
+        subject, _, lesson = kc_id.partition(".")
+        if subject == _CASE_SUBJECTS[tid]:
+            kc_params = {"lesson": lesson}
+    elif kc_id:
         kc = None
         try:
             from ..loader import get_atlas_registry
@@ -372,6 +398,10 @@ def render_visualizer_template(
             merged = dict(kc_params or {})
             merged.update(raw_params)
 
+    # These examples have authored pairs. Select the entire example in
+    # one language so the visible table and the interactive captions agree.
+    if tid in EXTENSION_TEMPLATE_IDS:
+        merged["_language"] = lang_norm
     html = builder(merged)
     meta_title = merged.get("title_zh") if isinstance(merged.get("title_zh"), str) else None
     meta_sub = merged.get("subtitle_zh") if isinstance(merged.get("subtitle_zh"), str) else None
@@ -379,7 +409,7 @@ def render_visualizer_template(
         from .shell import apply_kit_metadata_overrides
 
         html = apply_kit_metadata_overrides(html, title_zh=meta_title, subtitle_zh=meta_sub)
-    if lang_norm == "en":
+    if lang_norm == "en" and tid not in EXTENSION_TEMPLATE_IDS:
         html = html.replace('<html lang="zh-CN"', '<html lang="en"', 1)
         try:
             from .i18n_en import localize_kit_html
@@ -431,6 +461,7 @@ __all__ = [
     "TEMPLATE_BUILDERS",
     "U_PROB_G2_TEMPLATE_IDS",
     "WAVE_B_6_TEMPLATE_IDS",
+    "EXTENSION_TEMPLATE_IDS",
     "has_geom_scene",
     "render_geom_scene_by_id",
     "render_visualizer_template",

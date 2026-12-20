@@ -144,3 +144,75 @@ def test_atlas_packs_default_urls_point_to_packs_lucern_cc() -> None:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert mod.DEFAULT_R2_BASE_URL == "https://packs.lucern.cc"
+
+
+def test_desktop_catalog_rejects_stale_cdn_and_cache_but_respects_configured_mirrors(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    from copy import deepcopy
+
+    from deeptutor.learning.atlas import pack_manager as pm
+
+    current = pm._load_bundled_catalog()
+    assert current["github_base_url"] == pm.DEFAULT_GITHUB_BASE_URL
+    previous = {**current, "version": "1.0.0", "packs": [{"subject_id": "old"}]}
+    manager = pm.AtlasPackManager(packs_root=tmp_path)
+    calls = []
+
+    def serve_stale(*, cached_etag=None):
+        calls.append(cached_etag)
+        return previous, "stale-etag", "r2"
+
+    old = {"fetched_at": time.time(), "etag": "old", "catalog": previous}
+    monkeypatch.setattr(manager, "_read_catalog_cache", lambda: old)
+    monkeypatch.setattr(manager, "_fetch_remote_catalog", serve_stale)
+    assert manager.get_raw_catalog() == (current, "bundled")
+    assert calls == [None]
+    # A stale CDN must never replace an even newer compatible local cache.
+    newer = {**current, "version": "2.0.0"}
+    old["catalog"] = newer
+    assert manager.get_raw_catalog(force_refresh=True) == (newer, "stale_cache")
+    assert calls[-1] == "old"
+    old["catalog"] = deepcopy(current)
+    old["catalog"]["packs"][0]["sha256"] = "0" * 64
+    assert manager.get_raw_catalog() == (current, "bundled")
+    private = pm.AtlasPackManager(packs_root=tmp_path, r2_base_url="http://localhost:8044")
+    monkeypatch.setattr(private, "_fetch_remote_catalog", serve_stale)
+    assert private.get_raw_catalog(force_refresh=True) == (previous, "r2")
+
+
+def test_bundled_course_selection_does_not_wait_for_network(tmp_path, monkeypatch):
+    import threading
+
+    from deeptutor.learning.atlas import pack_manager as pm
+
+    current = pm._load_bundled_catalog()
+    calls = []
+    started, release = threading.Event(), threading.Event()
+
+    def slow_catalog(*, cached_etag=None):
+        calls.append(cached_etag)
+        started.set()
+        assert release.wait(timeout=3)
+        return current, "current", "r2"
+
+    mgr = pm.AtlasPackManager(packs_root=tmp_path)
+    monkeypatch.setattr(mgr, "_fetch_remote_catalog", slow_catalog)
+    try:
+        assert mgr._catalog_for_course(force_refresh=False) == (current, "bundled")
+        assert started.wait(timeout=2)
+        assert mgr.get_catalog_entry("h_chem")["version"] == current["version"]
+        assert mgr._catalog_for_course(force_refresh=False) == (current, "bundled")
+        assert calls == [None]
+    finally:
+        release.set()
+    # Explicit refresh remains synchronous and serialized with the first check.
+    assert mgr.get_raw_catalog(force_refresh=True) == (current, "r2")
+    assert calls == [None, "current"]
+    assert mgr._catalog_for_course(force_refresh=False) == (current, "cache")
+    offline = pm.AtlasPackManager(packs_root=tmp_path / "offline", offline_only=True)
+    monkeypatch.setattr(
+        offline, "_check_catalog_in_background", lambda: pytest.fail("offline refresh")
+    )
+    assert offline._catalog_for_course(force_refresh=False) == (current, "bundled")

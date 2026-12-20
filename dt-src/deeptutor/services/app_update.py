@@ -1092,6 +1092,9 @@ class DesktopUpdateState:
     installer_path: str = ""
     manifest_path: str = ""
     manifest_sha256: str = ""
+    delta_manifest_path: str = ""
+    delta_base_path: str = ""
+    archive_sha256: str = ""
     installer_sha256: str = ""
     runtime_id: str = ""
     operation_id: str = ""
@@ -1135,6 +1138,10 @@ def _is_managed_update_artifact(name: str) -> bool:
         _SAFE_INSTALLER_NAME.fullmatch(name)
         or _SAFE_RUNTIME_MANIFEST_NAME.fullmatch(name)
         or _SAFE_RUNTIME_ARCHIVE_NAME.fullmatch(name)
+        or re.fullmatch(
+            r"Lucern-Delta-v[0-9.]+-to-v[0-9.]+-(windows-x64|macos-(arm64|x64))\.delta(?:\.json)?",
+            name,
+        )
     )
 
 
@@ -1219,6 +1226,7 @@ class DesktopInstallerUpdater:
         self._active_release: ReleaseInfo | None = None
         self._task: asyncio.Task[DesktopUpdateState] | None = None
         self._shell_version = ""
+        self._delta_attempted = False
         self._min_shell = ""
         self._parts: list[Path] = []
         self._installer_digest = ""
@@ -1299,7 +1307,9 @@ class DesktopInstallerUpdater:
                 total = int(raw_len)
                 if total < _RANGE_MIN_FILE_BYTES or total > _MAX_INSTALLER_BYTES:
                     return None
-                return current, total
+                # A signed HEAD redirect can be method-specific and transient.
+                # Each GET must acquire its own redirect from the trusted origin.
+                return url, total
         except UpdateRequestError:
             raise
         except httpx.HTTPError:
@@ -1312,6 +1322,8 @@ class DesktopInstallerUpdater:
         resolved_url: str,
         part_path: Path,
         total: int,
+        *,
+        expected_sha: str = "",
     ) -> str:
         """Download ``resolved_url`` via 4-6 concurrent HTTP Range workers with disk chunk resume."""
         chunk_size = max(_RANGE_CHUNK_BYTES, math.ceil(total / _RANGE_MAX_CHUNKS))
@@ -1327,7 +1339,8 @@ class DesktopInstallerUpdater:
         chunks_dir = part_path.parent / f"{part_path.name}.chunks"
         meta_path = chunks_dir / "meta.json"
         expected_meta = {
-            "url": resolved_url,
+            "asset": hashlib.sha256(resolved_url.encode()).hexdigest(),
+            "sha256": expected_sha,
             "total": total,
             "chunk_size": chunk_size,
             "count": len(spans),
@@ -1411,7 +1424,9 @@ class DesktopInstallerUpdater:
                                 raise _RangeNotSupported("origin ignored Range header")
                             response.raise_for_status()
                             if response.status_code != 206:
-                                raise _RangeNotSupported(f"unexpected status {response.status_code}")
+                                raise _RangeNotSupported(
+                                    f"unexpected status {response.status_code}"
+                                )
                             cr_raw = (response.headers.get("content-range") or "").strip()
                             match = _CONTENT_RANGE_RE.fullmatch(cr_raw)
                             if match is None:
@@ -1429,7 +1444,9 @@ class DesktopInstallerUpdater:
                                         continue
                                     chunk_written += len(piece)
                                     if chunk_written > expected_len:
-                                        raise _RangeNotSupported("chunk exceeded expected byte range")
+                                        raise _RangeNotSupported(
+                                            "chunk exceeded expected byte range"
+                                        )
                                     fh.write(piece)
                                     downloaded += len(piece)
                                     _report_progress()
@@ -1463,7 +1480,16 @@ class DesktopInstallerUpdater:
             async with sem:
                 await _fetch_chunk(chunk_idx, start, end)
 
-        await asyncio.gather(*(_guarded(i, s, e) for i, s, e in spans))
+        workers = [asyncio.create_task(_guarded(*span)) for span in spans]
+        try:
+            await asyncio.gather(*workers)
+        finally:
+            # gather propagates the first failure without stopping its siblings.
+            # Drain writers before cleanup, cancellation or a single-stream retry.
+            for worker in workers:
+                if not worker.done():
+                    worker.cancel()
+            await asyncio.gather(*workers, return_exceptions=True)
 
         # Assemble chunks in order while computing streaming SHA-256.
         def _assemble_and_hash() -> str:
@@ -1496,6 +1522,8 @@ class DesktopInstallerUpdater:
         url: str,
         part_path: Path,
         expected_total: int,
+        *,
+        expected_sha: str = "",
     ) -> str:
         probe = await self._probe_range_support(client, url)
         if probe is not None:
@@ -1506,6 +1534,7 @@ class DesktopInstallerUpdater:
                     resolved_url,
                     part_path,
                     total,
+                    expected_sha=expected_sha,
                 )
             except _RangeNotSupported:
                 shutil.rmtree(part_path.parent / f"{part_path.name}.chunks", ignore_errors=True)
@@ -1639,6 +1668,7 @@ class DesktopInstallerUpdater:
                     candidate,
                     part_path,
                     expected_total,
+                    expected_sha=expected_sha,
                 )
             except UpdateRequestError as exc:
                 if str(exc) == "privateUpdates.untrustedDownload":
@@ -1680,6 +1710,100 @@ class DesktopInstallerUpdater:
         safe_name = Path(release.installer_name or "").name
         return bool(installer_url and checksums_url and _SAFE_INSTALLER_NAME.fullmatch(safe_name))
 
+    async def _download_delta(
+        self,
+        client: httpx.AsyncClient,
+        release: ReleaseInfo,
+        checksums: str,
+        archive_sha: str,
+        shell_version: str,
+    ) -> tuple[Path, Path, Path] | None:
+        """Select only a smaller, same-target delta. Electron verifies both signatures."""
+        if self._delta_attempted or (desktop_version(shell_version) or (0,)) < (1, 4, 2):
+            return None
+        self._delta_attempted = True
+        base_version = __version__.lstrip("v")
+        version = release.version.lstrip("v")
+        target, _, arch = _current_desktop_target()
+        if not target or not desktop_version(base_version) or not desktop_version(version):
+            return None
+        name = f"Lucern-Delta-v{base_version}-to-v{version}-{target}.delta"
+        meta_name = name + ".json"
+        meta_sha = parse_sha256_for_asset(checksums, meta_name)
+        patch_sha = parse_sha256_for_asset(checksums, name)
+        folder = self._target_dir()
+        if not (meta_sha and patch_sha and folder.is_dir()):
+            return None
+        base_pattern = re.compile(
+            rf"(?:open-deeptutor-core|lucern-runtime)-v?{re.escape(base_version)}"
+            rf"(?:-[a-f0-9]{{7,40}})?-(?:{re.escape(target)}|{arch})\.tar\.gz",
+            re.I,
+        )
+        candidates = [
+            item
+            for item in folder.iterdir()
+            if base_pattern.fullmatch(item.name) and not item.is_symlink() and item.is_file()
+        ]
+        if not candidates:
+            return None
+        origin = release.runtime_archive_url.rsplit("/", 1)[0] + "/"
+        raw, _ = await self._fetch_verified_bytes_with_fallback(
+            client,
+            origin + meta_name,
+            expected_sha=meta_sha,
+            max_bytes=65_536,
+        )
+        meta = json.loads(raw)
+        if not isinstance(meta, dict):
+            return None
+        patches = meta.get("patches")
+        full = meta.get("fullPackage")
+        if (
+            meta.get("formatVersion") != 1
+            or meta.get("algorithm") != "lucern-delta-v1"
+            or not meta.get("signature")
+            or meta.get("baseVersion") != base_version
+            or meta.get("targetVersion") != version
+            or meta.get("targetSha256") != archive_sha
+            or meta.get("targetSize") != release.runtime_archive_size
+            or not isinstance(full, dict)
+            or full.get("sha256") != archive_sha
+            or full.get("filename") != release.runtime_archive_name
+            or full.get("size") != release.runtime_archive_size
+            or not isinstance(patches, list)
+            or len(patches) != 1
+            or not isinstance(patches[0], dict)
+            or patches[0].get("index") != 0
+            or patches[0].get("sha256") != patch_sha
+        ):
+            return None
+        size = patches[0].get("compressedSize")
+        if (
+            type(size) is not int
+            or not 0 < size < release.runtime_archive_size <= 512 * 1024**2
+            or size > 256 * 1024**2
+        ):
+            return None
+        for base in candidates:
+            if base.stat().st_size != meta.get("baseSize") or await asyncio.to_thread(
+                _file_sha256, base
+            ) != meta.get("baseSha256"):
+                continue
+            patch = folder / name
+            descriptor = folder / meta_name
+            part = folder / (name + ".part")
+            self._parts.append(part)
+            if part.is_symlink():
+                return None
+            self._set_state(total_bytes=size, status="downloading", downloaded_bytes=0, percent=0)
+            await self._stream_verified_file_with_fallback(
+                client, origin + name, part, size, expected_sha=patch_sha
+            )
+            os.replace(part, patch)
+            atomic_write_json(descriptor, meta)
+            return base, descriptor, patch
+        return None
+
     async def _run_runtime_bundle(
         self,
         release: ReleaseInfo,
@@ -1698,10 +1822,8 @@ class DesktopInstallerUpdater:
         manifest_path = target_dir / manifest_name
         manifest_part = target_dir / f"{manifest_name}.part"
         self._parts = [archive_part, manifest_part]
-        _prune_expired_update_downloads(
-            target_dir,
-            keep_names={archive_name, manifest_name},
-        )
+        # Keep the last successful archive until the new transport is selected.
+        keep = {archive_name, manifest_name}
 
         self._set_state(
             status="downloading",
@@ -1766,7 +1888,29 @@ class DesktopInstallerUpdater:
                 else:
                     archive_path.unlink(missing_ok=True)
 
+            delta = None
             if not reused:
+                try:
+                    delta = await self._download_delta(
+                        client,
+                        release,
+                        checksums_text,
+                        expected_archive_sha,
+                        shell_version,
+                    )
+                except (OSError, ValueError, httpx.HTTPError, UpdateRequestError):
+                    # Deltas are optional. A failed probe must not block the verified full package.
+                    delta = None
+            if delta:
+                keep.update(path.name for path in delta)
+            _prune_expired_update_downloads(target_dir, keep_names=keep)
+            if not reused and not delta:
+                self._set_state(
+                    status="downloading",
+                    total_bytes=release.runtime_archive_size,
+                    downloaded_bytes=0,
+                    percent=0,
+                )
                 await self._stream_verified_file_with_fallback(
                     client,
                     archive_url,
@@ -1779,12 +1923,8 @@ class DesktopInstallerUpdater:
             target_dir.mkdir(parents=True, exist_ok=True)
             manifest_part.write_bytes(manifest_bytes)
             os.replace(manifest_part, manifest_path)
-            _prune_expired_update_downloads(
-                target_dir,
-                keep_names={archive_name, manifest_name},
-            )
 
-        size = archive_path.stat().st_size
+        size = (delta[2] if delta else archive_path).stat().st_size
         return self._set_state(
             status="staging",
             strategy="runtime",
@@ -1792,6 +1932,9 @@ class DesktopInstallerUpdater:
             total_bytes=size,
             percent=100,
             installer_path=str(archive_path),
+            delta_base_path=str(delta[0]) if delta else "",
+            delta_manifest_path=str(delta[1]) if delta else "",
+            archive_sha256=expected_archive_sha,
             manifest_path=str(manifest_path),
             manifest_sha256=actual_manifest_sha,
             runtime_id=self._runtime_id,
@@ -1961,7 +2104,14 @@ class DesktopInstallerUpdater:
             status="downloading", strategy="runtime" if runtime else "installer",
             version=release.version,
             installer_name=release.runtime_archive_name if runtime else release.installer_name,
-            downloaded_bytes=0, percent=0, error="", installer_path="", manifest_path="",
+            downloaded_bytes=0,
+            percent=0,
+            error="",
+            installer_path="",
+            manifest_path="",
+            delta_manifest_path="",
+            delta_base_path="",
+            archive_sha256="",
             total_bytes=release.runtime_archive_size if runtime else release.installer_size,
         )
         self._task = asyncio.create_task(self._execute(release, runtime, stage_only))
@@ -2001,6 +2151,7 @@ class DesktopInstallerUpdater:
             self._active_release = release
             self._runtime_id = self._min_shell = self._installer_digest = ""
             self._shell_version = shell_version
+            self._delta_attempted = False
             self._state = DesktopUpdateState(operation_id=uuid.uuid4().hex)
             return self._schedule(release, runtime, stage_only)
 
@@ -2033,9 +2184,26 @@ class DesktopInstallerUpdater:
             if state.status in {"ready_to_restart", "failed"} or state.strategy == "installer":
                 return state  # A previous report already advanced the same operation.
             raise UpdateRequestError("privateUpdates.notReadyToRestart")
-        if ok:
-            return self._set_state(status="ready_to_restart", percent=100, error="")
         release = self._active_release
+        if state.delta_manifest_path and release is not None:
+            if not operation_id or not manifest_sha256:
+                raise UpdateRequestError("privateUpdates.notReadyToRestart")
+            if not ok and error == "delta_unavailable":
+                # Retry once under the same identity. Never downgrade to an installer.
+                return self._schedule(release, True, True)
+            if ok:
+                _prune_expired_update_downloads(
+                    self._target_dir(),
+                    keep_names={release.runtime_archive_name, release.runtime_manifest_name},
+                )
+        if ok:
+            return self._set_state(
+                status="ready_to_restart",
+                percent=100,
+                error="",
+                delta_manifest_path="",
+                delta_base_path="",
+            )
         if (
             fallback_to_installer
             and error == "shell_incompatible"

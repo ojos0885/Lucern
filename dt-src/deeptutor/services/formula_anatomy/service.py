@@ -275,46 +275,38 @@ def _classify_formula_offline_semantics(
             "Precondition: particle at rest ($p = 0$). Counterexample: photons have $m = 0$ yet nonzero energy $E = pc$; the full relation is $E^2 = (pc)^2 + (mc^2)^2$.",
         )
 
-    # 8. Euler / trig identity / general SymPy verified equation
-    sym_names = ", ".join(f"${s.token_latex}$" for s in symbols[:4]) if symbols else f"${normalized_latex}$"
-    if is_zh:
-        title = "SymPy 符号解剖卡" if verification.sympy_verified else "公式结构解剖卡"
-        essence = (
-            f"该公式建立了 {sym_names} 之间的确定数量/结构约束；"
-            + (
-                "SymPy 已验证其符号与数值一致性。"
-                if verification.sympy_verified
-                else "点击下方任意符号可查看其直觉、量纲与易错点。"
+    # Avoid assuming continuity, dimensions or an identity for an arbitrary input.
+    compact = re.sub(r"\\(?:left|right)|\s+", "", normalized_latex)
+    if compact == "f(g(x))":
+        if is_zh:
+            return (
+                "复合函数",
+                "先算 $g(x)$，再把所得的值代入 $f$。",
+                "在 $g$ 的图像上读出纵坐标，再把它当作 $f$ 的横坐标。",
+                "先看 $x$ 能否代入 $g$，再看 $g(x)$ 是否在 $f$ 的定义域内。"
+                "例如 $f(t)=\\sqrt{t}$ 时，$g(x)$ 在实数范围内必须非负。",
             )
+        return (
+            "Function composition",
+            "Evaluate $g(x)$ first, then feed that value into $f$.",
+            "Read the height on the graph of $g$ and use it as the horizontal coordinate on the graph of $f$.",
+            "Check that $g(x)$ exists and belongs to the domain of $f$. "
+            "For example, if $f(t)=\\sqrt{t}$ over the reals, $g(x)$ must be nonnegative.",
         )
-        geom = (
-            f"在变量空间中，该式定义了一个由 {sym_names} 共同决定的约束曲线或超曲面；"
-            "固定其余参数仅微调单一自变量时，输出沿该几何切面平滑响应。"
-        )
-        precond = (
-            "成立前提：式中的所有分母不为 0、根号/对数参数位于实数允许域内，且等号两端变量保持同一量纲与坐标系约定。"
-            "边界反例：代入奇点（如分母为 0 或参数退化为 0/无穷）时式子失效，需改用极限分析。"
-        )
-        return title, essence, geom, precond
 
-    title = "SymPy Verified Formula Card" if verification.sympy_verified else "Formula Structure Card"
-    essence = (
-        f"Defines a quantitative structural constraint connecting {sym_names}; "
-        + (
-            "SymPy verified its symbolic/numerical consistency."
-            if verification.sympy_verified
-            else "click any symbol token below to inspect its intuition, scope, and pitfalls."
+    if is_zh:
+        return (
+            "公式结构",
+            verification.summary,
+            "选一个允许的输入，逐步记录每一步得到的值。改变输入，再比较两次结果。",
+            "检查取值范围。若有分母，先排除令分母为零的值。一次代入相等，不能证明恒等。",
         )
+    return (
+        "Formula structure",
+        verification.summary,
+        "Track one valid input through each operation. Change the input and compare the results.",
+        "Check the domain and exclude any zero denominators. Agreement at one value cannot prove an identity.",
     )
-    geom = (
-        f"In variable space, this formula carves out a constraint curve or hypersurface across {sym_names}; "
-        "perturbing one input moves the state smoothly along its local tangent."
-    )
-    precond = (
-        "Preconditions: nonzero denominators, arguments inside valid real/complex domains, and consistent units/coordinates on both sides. "
-        "Counterexample: breaks at singularities (zero denominators or degenerate parameter limits), where limit analysis is required."
-    )
-    return title, essence, geom, precond
 
 
 def _build_offline_analogy_quadrant(
@@ -1045,7 +1037,7 @@ async def analyze_formula_anatomy(
     )
 
     # Never poison the LRU cache with transient 429/timeout/parse failures
-    if degraded_reason not in _TRANSIENT_DEGRADED_REASONS:
+    if verification.status != "degraded" and degraded_reason not in _TRANSIENT_DEGRADED_REASONS:
         with _CACHE_LOCK:
             _RESPONSE_CACHE[cache_key] = (time.monotonic(), response)
             _RESPONSE_CACHE.move_to_end(cache_key)

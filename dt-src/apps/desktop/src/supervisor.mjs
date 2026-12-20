@@ -54,9 +54,9 @@ process.on('message', async message => {
       redact: redactText,
       onError: () => send({ type: 'log-degraded', message: 'Runtime logging paused. Retaining a redacted 64 KiB memory tail.' }),
     });
-    await log.open();
-    if (stopping) return;
-    log.write(`\n--- Desktop runtime ${new Date().toISOString()} ---\n`);
+    // The first queued write opens and hardens the log before any bytes reach
+    // disk. Service startup can run concurrently, and close() drains the queue.
+    void log.write(`\n--- Desktop runtime ${new Date().toISOString()} ---\n`);
     registerLogSecret(message.vaultBootstrap?.frame?.kek_b64);
     runtime = new SourceRuntime({ log: chunk => void log.write(chunk) });
     runtime.on('status', state => send(state.message ? { ...state, message: redactText(state.message) } : state));

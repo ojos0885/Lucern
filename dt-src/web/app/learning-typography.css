@@ -514,7 +514,10 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   max-inline-size: 100%;
   overflow: visible;
 }
+/* Move a short relation together at a line ending. Longer expressions
+   can still wrap at KaTeX breakpoints within the column width above. */
 .md-renderer[data-md-variant] .katex:not(.katex-display > .katex) {
+  display: inline-block;
   font-size: 1.06em;
   line-height: 1;
   padding-inline: 0.08em;

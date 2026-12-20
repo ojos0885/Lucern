@@ -301,6 +301,14 @@ def test_r12_redteam_sync_orphan_and_minors(
     # --- R13-MINOR-01: maybe_schedule_idle_fsrs_refit captures calling-thread ACL before spawning worker ---
     import deeptutor.services.practice.fsrs_optimizer_local as fsrs_opt
 
+    # A single review cannot qualify for fitting. Add one delayed transition
+    # on the authorized card after the delta-count assertions above.
+    with pstore.connect() as conn:
+        conn.execute(
+            """INSERT INTO practice_review_events(request_id, entry_id, rating, answer, reviewed_at, outcome_json)
+               VALUES ('req_earlier_r12', ?, 'again', '0', ?, '{"correct": false}')""",
+            (e_ok, now - 2 * 86400),
+        )
     captured_calls: list[set[str] | None] = []
     done_evt = __import__("threading").Event()
 

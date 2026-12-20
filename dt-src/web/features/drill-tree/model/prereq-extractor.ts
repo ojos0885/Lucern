@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import type { PrereqConcept } from "@/lib/reading-fast-ask";
 import { normalizeConceptCapsuleMath } from "./math-stream-guard";
 
@@ -102,9 +103,7 @@ function makeConcept(idx: number, rawLabel: string, language: "zh" | "en", expli
   const clean = normalizeConceptCapsuleMath(rawLabel);
   const question =
     explicit?.question?.trim() ||
-    (language === "zh"
-      ? `请用大白话快速讲清前置概念「${clean}」，以及它和当前节点的直接联系。`
-      : `Briefly explain the prerequisite concept '${clean}' in plain intuition and how it connects to this node.`);
+    (i18n.t("v130DrillTree.prereqQuestion", { lng: language, clean }));
   return {
     id: explicit?.id || `prereq-local-${idx}`,
     label: clean,
@@ -193,7 +192,7 @@ export function resolveNodePrereqConcepts(opts: {
     const haystack = `${opts.question} ${opts.anchorQuote ?? ""} ${opts.answerMarkdown}`.toLowerCase();
     for (const entry of PREREQ_LEXICON) {
       if (entry.triggers.some((t) => triggerMatchesHaystack(t, haystack))) {
-        for (const lbl of opts.language === "zh" ? entry.zh : entry.en) {
+        for (const lbl of entry[opts.language]) {
           tryPush(lbl);
         }
         if (out.length >= cap) break;

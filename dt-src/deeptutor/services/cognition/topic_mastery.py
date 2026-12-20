@@ -203,6 +203,14 @@ _KC_SELECT_COLS = (
 )
 
 
+# The secondary bucket is used only to estimate cross-domain proficiency.
+# Keep the UNION's shape without hydrating names or per-card scheduling data.
+_PROFICIENCY_COLS = ", ".join(
+    column if column in {"s.primary_material_id", "s.bkt_p_known"} else "NULL"
+    for column in _KC_SELECT_COLS.split(", ")
+)
+
+
 def _query_kc_state(
     conn_or_db_path: sqlite3.Connection | str | Path | None,
     *,
@@ -245,50 +253,41 @@ def _query_kc_state(
     cm = conn if owns_conn else nullcontext(conn)
     try:
         with cm:
-            branches: list[str] = []
-            params: list[Any] = []
+            # Both material buckets require the same owner on the concept and state.
+            # A stale imported kc_id must not change another learner's profile.
+            material_scope = (
+                " FROM learner_kc_state s "
+                "JOIN cognitive_kcs k ON s.kc_id = k.kc_id "
+                "AND s.user_id = k.user_id AND s.workspace_id = k.workspace_id "
+                "WHERE s.user_id = ? AND s.workspace_id = ? "
+                "AND k.status = 'active' AND k.deleted_at IS NULL "
+            )
+            recent = "ORDER BY s.last_evidence_at DESC LIMIT 200)"
+            primary = [
+                "SELECT * FROM (SELECT 'material' AS _bucket, ",
+                _KC_SELECT_COLS,
+                material_scope,
+            ]
+            params: list[Any] = [user_id, workspace_id]
             if material_id:
+                primary.append("AND s.primary_material_id = ? ")
+                params.append(material_id)
+            primary.append(recent)
+            branches = ["".join(primary)]
+            if material_id and check_other_domain_competence:
                 branches.append(
-                    "SELECT * FROM ("
-                    f"SELECT 'material' AS _bucket, {_KC_SELECT_COLS} "
-                    "FROM learner_kc_state s "
-                    "JOIN cognitive_kcs k ON s.kc_id = k.kc_id "
-                    "WHERE s.user_id = ? AND s.workspace_id = ? "
-                    "AND s.primary_material_id = ? "
-                    "AND k.status = 'active' AND k.deleted_at IS NULL "
-                    "ORDER BY s.last_evidence_at DESC "
-                    "LIMIT 200"
-                    ")"
+                    "".join(
+                        (
+                            "SELECT * FROM (SELECT 'other_material' AS _bucket, ",
+                            _PROFICIENCY_COLS,
+                            material_scope,
+                            "AND s.primary_material_id != '' AND s.primary_material_id != ? "
+                            "AND s.verified_attempts >= 3 ",
+                            recent,
+                        )
+                    )
                 )
                 params.extend((user_id, workspace_id, material_id))
-                if check_other_domain_competence:
-                    branches.append(
-                        "SELECT * FROM ("
-                        f"SELECT 'other_material' AS _bucket, {_KC_SELECT_COLS} "
-                        "FROM learner_kc_state s "
-                        "JOIN cognitive_kcs k ON s.kc_id = k.kc_id "
-                        "WHERE s.user_id = ? AND s.workspace_id = ? "
-                        "AND s.primary_material_id != '' AND s.primary_material_id != ? "
-                        "AND s.verified_attempts >= 3 "
-                        "AND k.status = 'active' AND k.deleted_at IS NULL "
-                        "ORDER BY s.last_evidence_at DESC "
-                        "LIMIT 200"
-                        ")"
-                    )
-                    params.extend((user_id, workspace_id, material_id))
-            else:
-                branches.append(
-                    "SELECT * FROM ("
-                    f"SELECT 'material' AS _bucket, {_KC_SELECT_COLS} "
-                    "FROM learner_kc_state s "
-                    "JOIN cognitive_kcs k ON s.kc_id = k.kc_id "
-                    "WHERE s.user_id = ? AND s.workspace_id = ? "
-                    "AND k.status = 'active' AND k.deleted_at IS NULL "
-                    "ORDER BY s.last_evidence_at DESC "
-                    "LIMIT 200"
-                    ")"
-                )
-                params.extend((user_id, workspace_id))
 
             if atlas_slug:
                 branches.append(
@@ -327,26 +326,32 @@ def _query_kc_state(
             cur = conn.execute(sql, tuple(params))
 
             cols = [item[0] for item in cur.description]
-            rows = [dict(zip(cols, raw, strict=True)) for raw in cur.fetchall()]
-
-            other_rows = [
-                r
-                for r in rows
-                if r.get("_bucket") == ("other_material" if material_id else "material")
-            ]
-            has_other_proficient = (
-                _has_proficient_other_material(other_rows, exclude_material_id=material_id)
-                if check_other_domain_competence
-                else False
-            )
+            rows = []
+            totals: dict[str, list[float]] = {}
+            mat_idx = cols.index("primary_material_id")
+            p_idx = cols.index("bkt_p_known")
+            for raw in cur:
+                if raw[0] == "other_material":
+                    # The SQL has already enforced verified_attempts >= 3.
+                    other_mat = str(raw[mat_idx] or "").strip()
+                    if other_mat and other_mat != material_id:
+                        totals.setdefault(other_mat, []).append(float(raw[p_idx] or 0.0))
+                else:
+                    rows.append(dict(zip(cols, raw, strict=True)))
             if material_id:
-                rows = [
-                    r
-                    for r in rows
-                    if r.get("_bucket") in {"material", "atlas_target", "atlas_prereq"}
-                ]
+                has_other_proficient = any(
+                    sum(values) / len(values) >= 0.72 for values in totals.values()
+                )
+            else:
+                has_other_proficient = (
+                    check_other_domain_competence
+                    and _has_proficient_other_material(
+                        [row for row in rows if row["_bucket"] == "material"],
+                        exclude_material_id=material_id,
+                    )
+                )
             if rows:
-                weights = _weights(conn)
+                weights = _weights(conn, learner_id=user_id)
                 for row in rows:
                     row["_weights"] = weights
             return rows, has_other_proficient

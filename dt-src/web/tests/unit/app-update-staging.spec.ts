@@ -36,3 +36,29 @@ it("does not select an installer when the capabilities IPC fails", async () => {
   await expect(applyDesktopUpdate()).rejects.toThrow("report_failed");
   expect(send).not.toHaveBeenCalled();
 });
+
+it.each(["success", "failed", "bad_hash", "old_bridge"])("verifies a delta before staging the signed runtime (%s)", async mode => {
+  const digest = "a".repeat(64);
+  const target = { ...state, operation_id: "same-job", version: "1.4.3", runtime_id: "next",
+    manifest_sha256: "c".repeat(64), installer_name: "next.tar.gz", delta_base_path: "base.tar.gz",
+    delta_manifest_path: "patch.delta.json", archive_sha256: digest,
+  };
+  const delta = vi.fn().mockResolvedValue({
+    ok: mode !== "failed", targetSha256: mode === "bad_hash" ? "b".repeat(64) : digest,
+  });
+  const stage = vi.fn().mockResolvedValue({ok: true, runtimeId: "next", coreVersion: "1.4.3"});
+  vi.stubGlobal("deeptutorDesktop", {stageDeltaUpdate: mode === "old_bridge" ? undefined : delta, stageRuntimeUpdate: stage});
+  send.mockResolvedValue(Response.json({status: mode === "success" ? "ready_to_restart" : "downloading"}));
+  await Promise.all([ensureDesktopRuntimeStaged(target), ensureDesktopRuntimeStaged(target)]);
+  expect(delta).toHaveBeenCalledTimes(mode === "old_bridge" ? 0 : 1);
+  expect(stage).toHaveBeenCalledTimes(mode === "success" ? 1 : 0);
+  expect(send).toHaveBeenCalledTimes(1);
+  const report = JSON.parse(send.mock.calls[0][1].body);
+  expect(report.operation_id).toBe("same-job");
+  if (mode === "success") {
+    expect(delta.mock.invocationCallOrder[0]).toBeLessThan(stage.mock.invocationCallOrder[0]);
+    expect(report).toMatchObject({ok: true, runtime_id: "next"});
+  } else {
+    expect(report).toMatchObject({ok: false, error: "delta_unavailable", fallback_to_installer: false});
+  }
+});

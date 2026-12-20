@@ -33,6 +33,7 @@ export function RuntimeTurnGuardBanner({
     guard?.student_attempt_graded && guard.student_attempt_correct !== null,
   );
   const useCognitiveFocusLockCopy = turnPedagogyMeta !== undefined;
+  const quietFold = turnPedagogyMeta?.suppress_followup_suggestions === true;
 
   if (!hasLeakFold && !hasMismatch && !hasGradedAttempt) {
     return null;
@@ -40,7 +41,26 @@ export function RuntimeTurnGuardBanner({
 
   return (
     <div className="mt-2.5 space-y-2">
-      {hasLeakFold && (
+      {hasLeakFold && quietFold && (
+        <div data-testid="runtime-leak-fold-card" className="space-y-1">
+          {!unfolded && guard?.leak_fold_char_offset === 0 && guard.followup_question && (
+            <div data-testid="runtime-leak-followup">
+              <Markdown content={guard.followup_question} allowHtml={false} variant="compact" />
+            </div>
+          )}
+          <button
+            type="button"
+            data-testid="runtime-leak-unfold-btn"
+            aria-expanded={unfolded}
+            onClick={onToggleUnfold}
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] px-2 text-xs text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            {unfolded ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+            {unfolded ? t("cognitive.hintCollapse") : t("cognitive.hintReveal")}
+          </button>
+        </div>
+      )}
+      {hasLeakFold && !quietFold && (
         <div
           data-testid="runtime-leak-fold-card"
           className="rounded-[var(--dt-radius-xl)] border border-[var(--border)] border-l-[3px] border-l-[var(--primary)] bg-[var(--secondary)] px-4 py-3 text-[13px] leading-relaxed text-[var(--foreground)]"

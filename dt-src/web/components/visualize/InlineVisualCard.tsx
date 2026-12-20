@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ExternalLink, PanelRightOpen, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -39,16 +39,12 @@ export function InlineVisualCard({
 }) {
   const { t } = useTranslation();
   const openInNewTabRef = useRef<(() => void) | null>(null);
-  const [lastValidResult, setLastValidResult] = useState<VisualizeResult | null>(
-    () => data.result,
-  );
-  useEffect(() => {
-    if (data.result) {
-      setLastValidResult(data.result);
-    }
-  }, [data.result]);
-
-  const effectiveResult = data.result ?? (!data.streaming ? lastValidResult : null);
+  const [lastValid, setLastValid] = useState(() => ({ segmentKey, result: data.result }));
+  if (lastValid.segmentKey !== segmentKey || (data.result && lastValid.result !== data.result)) {
+    setLastValid({ segmentKey, result: data.result });
+  }
+  const effectiveResult = data.result ??
+    (!data.streaming && lastValid.segmentKey === segmentKey ? lastValid.result : null);
 
   if (data.streaming || !effectiveResult) {
     const activeStatus =

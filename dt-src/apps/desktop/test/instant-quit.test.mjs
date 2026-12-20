@@ -14,7 +14,9 @@ const attachedUrl = pathToFileURL(path.join(desktopRoot, 'src/attached.mjs')).hr
 const ELECTRON_MOCK_SOURCE = `
 import { EventEmitter } from 'node:events';
 const events = [];
-let flushResolve;
+let flushResolve, onMainCreated, onQuitAccepted;
+const mainCreated = new Promise(resolve => { onMainCreated = resolve; });
+const quitAccepted = new Promise(resolve => { onQuitAccepted = resolve; });
 const flushPromise = new Promise(r => { flushResolve = r; });
 const app = new EventEmitter();
 app.getAppPath = () => process.env.MOCK_DESKTOP_DIR;
@@ -29,6 +31,7 @@ app.quit = () => {
   const ev = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
   app.emit('before-quit', ev);
   events.push('before-quit-prevented:' + ev.defaultPrevented);
+  if (!ev.defaultPrevented) onQuitAccepted();
 };
 class BrowserWindow extends EventEmitter {
   static getAllWindows() { return []; }
@@ -36,6 +39,7 @@ class BrowserWindow extends EventEmitter {
     super();
     this._id = opts?.frame === false ? 'splash' : 'main';
     this._destroyed = false;
+    if (this._id === 'main') onMainCreated();
     this.webContents = new EventEmitter();
     this.webContents.setWindowOpenHandler = () => {};
     this.webContents.setBackgroundThrottling = () => {};
@@ -94,7 +98,7 @@ class Tray extends EventEmitter {
   setToolTip() {}
   setContextMenu() {}
 }
-globalThis.__mockElectron = { app, events, flushResolve: () => flushResolve() };
+globalThis.__mockElectron = { app, events, mainCreated, quitAccepted, flushResolve: () => flushResolve() };
 export { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session, shell, Tray, WebContentsView };
 `;
 
@@ -167,13 +171,13 @@ async function runAttachedQuitScenario(tmpRoot, { stopFails = false } = {}) {
       `import { register } from 'node:module';`,
       `register(${JSON.stringify(pathToFileURL(loaderPath).href)});`,
       `await import(${JSON.stringify(attachedUrl)});`,
-      `await new Promise(r => setTimeout(r, 80));`,
+      `await globalThis.__mockElectron.mainCreated;`,
       `const t0 = Date.now();`,
       `globalThis.__mockElectron.app.quit();`,
       `const syncCount = globalThis.__mockElectron.events.length;`,
       `const syncElapsedMs = Date.now() - t0;`,
       `globalThis.__mockElectron.flushResolve();`,
-      `await new Promise(r => setTimeout(r, 80));`,
+      `await globalThis.__mockElectron.quitAccepted;`,
       `console.log(JSON.stringify({ events: globalThis.__mockElectron.events, syncCount, syncElapsedMs }));`,
     ].join('\n'),
     'utf8',
@@ -225,6 +229,8 @@ test('attached.mjs still completes quit cleanly when helper(--stop) fails after 
   const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-attached-quit-fail-'));
   try {
     const result = await runAttachedQuitScenario(tmpRoot, { stopFails: true });
+    const destroyed = result.events.indexOf('main.destroy');
+    assert.ok(destroyed >= 0 && result.events.indexOf('spawn:--stop') > destroyed);
     assert.equal(result.events.at(-1), 'before-quit-prevented:false');
   } finally {
     await rm(tmpRoot, { recursive: true, force: true });

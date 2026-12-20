@@ -196,28 +196,8 @@ function HtmlRenderer({
   const hasAppliedRepairRef = useRef(false);
   const isRepairingRef = useRef(false);
   const lastAppliedSrcdocRef = useRef<string>("");
-  const lastPropHtmlRef = useRef<string>(html || "");
-
-  // Sync incoming HTML updates while NEVER blanking an already-rendered diagram on empty/429 updates.
-  useEffect(() => {
-    const incoming = html || "";
-    if (incoming === lastPropHtmlRef.current) return;
-    lastPropHtmlRef.current = incoming;
-    const trimmed = incoming.trim();
-    const looksTransientError =
-      !trimmed ||
-      (!trimmed.includes("<") &&
-        /429|rate.?limit|too many requests|network|timeout|error/i.test(trimmed));
-    if (looksTransientError) {
-      if (activeHtml) {
-        setPreservedNotice(true);
-      }
-      return;
-    }
-    setPreservedNotice(false);
-    setBridgeNonce(createIframeBridgeNonce());
-    setActiveHtml(incoming);
-  }, [html, activeHtml]);
+  // CanvasVisualization keys this renderer by the valid source. A repaired
+  // iframe stays mounted through failed updates without a prop-sync effect.
 
   useEffect(() => {
     mountedRef.current = true;
@@ -760,21 +740,15 @@ function SvgFigure({ svg, visualId }: { svg: string; visualId?: string }) {
 
   // Preserve the last valid rendered SVG so transient 429 / malformed updates NEVER blank the figure.
   const [lastValidSvg, setLastValidSvg] = useState<string>(() => safe);
-  const prevValidSvgRef = useRef<string>(safe);
   const [hideAux, setHideAux] = useState(false);
   const [selectedElem, setSelectedElem] = useState<DiagramSelectedElem | null>(null);
   const [paramValues, setParamValues] = useState<Record<string, number>>({});
 
-  useEffect(() => {
-    if (safe) {
-      setLastValidSvg(safe);
-      if (prevValidSvgRef.current && prevValidSvgRef.current !== safe) {
-        setSelectedElem(null);
-        setParamValues({});
-      }
-      prevValidSvgRef.current = safe;
-    }
-  }, [safe]);
+  if (safe && safe !== lastValidSvg) {
+    setLastValidSvg(safe);
+    setSelectedElem(null);
+    setParamValues({});
+  }
 
   const effectiveSvg = safe || lastValidSvg;
   const isPreservedAfterError = !safe && Boolean(lastValidSvg);
@@ -1033,7 +1007,7 @@ function CanvasVisualization({
   openInNewTabRef?: { current: (() => void) | null };
 }) {
   const { t } = useTranslation();
-  const lastValidHtmlRef = useRef<{ visualId?: string; html: string } | null>(null);
+  const [lastValidHtml, setLastValidHtml] = useState<string>("");
   if (result.renderer.target === "iframe") {
     return <PluginIframeRenderer result={result} />;
   }
@@ -1052,18 +1026,11 @@ function CanvasVisualization({
       !trimmedHtml ||
       (!trimmedHtml.includes("<") &&
         /429|rate.?limit|too many requests|network|timeout|error/i.test(trimmedHtml));
-    let effectiveHtml = rawHtml;
-    let htmlPreservedOnError = false;
-    if (!isTransientHtmlError) {
-      lastValidHtmlRef.current = { visualId, html: rawHtml };
-    } else if (
-      lastValidHtmlRef.current &&
-      lastValidHtmlRef.current.visualId === visualId &&
-      lastValidHtmlRef.current.html
-    ) {
-      effectiveHtml = lastValidHtmlRef.current.html;
-      htmlPreservedOnError = true;
+    if (!isTransientHtmlError && lastValidHtml !== rawHtml) {
+      setLastValidHtml(rawHtml);
     }
+    const htmlPreservedOnError = isTransientHtmlError && Boolean(lastValidHtml);
+    const effectiveHtml = htmlPreservedOnError ? lastValidHtml : rawHtml;
     return (
       <HtmlRenderer
         key={buildVisualRepairKey(visualId, effectiveHtml)}
@@ -1261,6 +1228,7 @@ export default function VisualizationViewer({
           </button>
         )}
         <CanvasVisualization
+          key={JSON.stringify([sessionKey, visualId])}
           result={result}
           visualId={visualId}
           sessionKey={sessionKey}
@@ -1412,6 +1380,7 @@ export default function VisualizationViewer({
             >
               <div className="dt-viz-fullscreen m-auto w-full max-w-[1600px]">
                 <CanvasVisualization
+                  key={JSON.stringify([sessionKey, visualId])}
                   result={result}
                   visualId={visualId}
                   sessionKey={sessionKey}

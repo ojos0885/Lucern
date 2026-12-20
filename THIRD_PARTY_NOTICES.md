@@ -156,3 +156,9 @@ Unedited page excerpts are bundled under `dt-src/deeptutor/services/practice/ass
 - Dale Hoffman & Jeff Eldridge, *Contemporary Calculus*, Section 3.2 (pp. 229–233) — `CC-BY-SA-3.0` US (<https://www.contemporarycalculus.com/>, <https://creativecommons.org/licenses/by-sa/3.0/us/>).
 - Ken Kuttler (Lyryx Learning Open Texts), *A First Course in Linear Algebra* (2017 Revision A), Chapter 7 excerpts (pp. 347, 349, 350, 364, 368) — `CC-BY-4.0` (<https://archive.org/details/2017AFirstCourseInLinearAlgebra>, <https://creativecommons.org/licenses/by/4.0/>).
 - Nathan Favero (adapted from David M. Lane, *Online Statistics Education*), *Statistics Minus The Math* (2026 Edition), Section 6.2 (pp. 91–93) — `CC-BY-4.0` (<https://minusthemath.com/>, <https://creativecommons.org/licenses/by/4.0/>).
+
+## Provider icons
+
+ModelScope and other LobeHub icons come from [LobeHub Icons](https://github.com/lobehub/lobe-icons)
+under the MIT license. The copyright notice and permission text ship in
+`public/provider-icons/LICENSE.lobehub` with the web assets. Brand marks belong to their respective owners.

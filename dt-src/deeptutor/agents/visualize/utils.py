@@ -1832,9 +1832,13 @@ _CANVAS_CASE_TYPO_MAP: dict[str, str] = {
     "quadraticcurveto": "quadraticCurveTo",
     "beziercurveto": "bezierCurveTo",
 }
+# Masking a JS string produces whitespace. Once a complete argument/index
+# has matched, reconsidering how its spaces were divided between the three
+# quantifiers cannot change the receiver. Commit that group, but leave the
+# outer chain backtrackable so the final .moveTo etc. can still match.
 _JS_CANVAS_RECV_PATTERN = (
     r"[A-Za-z_$][\w$]*"
-    r"(?:\s*(?:\.\s*[A-Za-z_$][\w$]*|\[\s*[^\[\]]{1,40}\s*\]|\(\s*[^()]{0,40}\s*\)))*"
+    r"(?:\s*(?:\.\s*[A-Za-z_$][\w$]*|(?>\[\s*[^\[\]]{1,40}\s*\])|(?>\(\s*[^()]{0,40}\s*\))))*"
 )
 _CANVAS_CASE_TYPO_RE = re.compile(
     rf"(?<!\.)\b({_JS_CANVAS_RECV_PATTERN})\s*\.\s*"
@@ -2437,12 +2441,13 @@ def audit_inline_script_safety(html: str, *, attempt: int = 1) -> tuple[list[str
         # 1. Balanced delimiters (), [], {}
         delim_stack: list[tuple[str, int]] = []
         matching_open = {")": "(", "]": "[", "}": "{"}
-        for idx, ch in enumerate(masked):
-            if ch in "([{":
-                ln = base_line + masked[:idx].count("\n")
+        ln = base_line
+        for ch in masked:
+            if ch == "\n":
+                ln += 1
+            elif ch in "([{":
                 delim_stack.append((ch, ln))
             elif ch in ")]}":
-                ln = base_line + masked[:idx].count("\n")
                 if not delim_stack or delim_stack[-1][0] != matching_open[ch]:
                     hard_errors.append(
                         f"line {ln}: unbalanced closing '{ch}' in inline <script>."
@@ -2499,6 +2504,20 @@ def audit_inline_script_safety(html: str, *, attempt: int = 1) -> tuple[list[str
     return hard_errors, soft_warnings
 
 
+def _with_default_viewport(text: str) -> str:
+    """Layout metadata is an embedding default, independent of content repair."""
+    lowered = text.lower()
+    if 'name="viewport"' not in lowered and "name='viewport'" not in lowered:
+        viewport_tag = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        if _HEAD_OPEN_TAG_RE.search(text):
+            text = _HEAD_OPEN_TAG_RE.sub(lambda m: f"{m.group(0)}\n{viewport_tag}", text, count=1)
+        elif _HTML_OPEN_TAG_RE.search(text):
+            text = _HTML_OPEN_TAG_RE.sub(
+                lambda m: f"{m.group(0)}\n<head>{viewport_tag}</head>", text, count=1
+            )
+    return text
+
+
 def normalize_html_boilerplate(
     raw_payload: str,
     *,
@@ -2519,15 +2538,7 @@ def normalize_html_boilerplate(
     if not text or text.startswith("{"):
         return text
     if inject_viewport:
-        lowered = text.lower()
-        if 'name="viewport"' not in lowered and "name='viewport'" not in lowered:
-            viewport_tag = '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            if _HEAD_OPEN_TAG_RE.search(text):
-                text = _HEAD_OPEN_TAG_RE.sub(lambda m: f"{m.group(0)}\n{viewport_tag}", text, count=1)
-            elif _HTML_OPEN_TAG_RE.search(text):
-                text = _HTML_OPEN_TAG_RE.sub(
-                    lambda m: f"{m.group(0)}\n<head>{viewport_tag}</head>", text, count=1
-                )
+        text = _with_default_viewport(text)
 
     def _clean_font_decl(match: re.Match[str]) -> str:
         prefix, value = match.group(1), match.group(2)
@@ -2574,17 +2585,17 @@ def audit_visualization_payload(
     working = text
 
     if rtype == "html":
+        # Compare like for like. Adding viewport metadata must not suggest a
+        # broken expression, script or canvas was repaired on this attempt.
+        embedded = text if _OPT_IN_KIT_RE.search(text) else _with_default_viewport(text)
         normalized_text = normalize_html_boilerplate(
-            text,
-            inject_viewport=not bool(_OPT_IN_KIT_RE.search(text)),
-            fix_canvas_typos=False,
+            embedded, inject_viewport=False, fix_canvas_typos=False
         )
         normalized_text, canvas_repair_notes = repair_canvas_and_svg_typos(normalized_text)
         if canvas_repair_notes:
             soft_warnings.extend(canvas_repair_notes)
-        if normalized_text != text:
-            working = normalized_text
-            auto_repaired = True
+        working = normalized_text
+        auto_repaired = working != embedded
         hazards = find_katex_lt_hazards(working)
         escaped_for_downstream = escape_katex_lt_in_html(working) if hazards else working
         if hazards:

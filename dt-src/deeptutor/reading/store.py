@@ -550,6 +550,17 @@ class ReadingStore:
             detected_paper_meta: dict[str, Any] = (
                 dict(existing.paper_meta or {}) if existing is not None else {}
             )
+            if (
+                existing is None
+                and explicit_user_kind is None
+                and extraction.render_mode == "pdf"
+                and extraction.units
+            ):
+                from .paper_guard import paper_front_matter
+
+                detected_paper_meta = paper_front_matter(extraction.units[0])
+                if detected_paper_meta:
+                    detected_kind = "paper"
 
             manifest = MaterialManifest(
                 material_id=material_id,

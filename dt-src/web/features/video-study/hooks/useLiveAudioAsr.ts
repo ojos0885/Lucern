@@ -136,6 +136,20 @@ export function useLiveAudioAsr({
   const [activeTier, setActiveTier] = useState<"idle" | "tier1_tab" | "tier2_loopback">("idle");
   const [activeSilentWarning, setActiveSilentWarning] = useState(false);
 
+  // A capture belongs to one source and permission grant. Discard status
+  // from the old source before displaying the next capture's controls.
+  const [capture, setCapture] = useState({ enabled, workspaceId, materialId, language, allowLoopbackFallback });
+  if (
+    capture.enabled !== enabled || capture.workspaceId !== workspaceId ||
+    capture.materialId !== materialId || capture.language !== language ||
+    capture.allowLoopbackFallback !== allowLoopbackFallback
+  ) {
+    setCapture({ enabled, workspaceId, materialId, language, allowLoopbackFallback });
+    setActiveBusy(false);
+    setActiveTier("idle");
+    setActiveSilentWarning(false);
+  }
+
   const playingRef = useRef(playing);
   const getSecRef = useRef(getCurrentSeconds);
   const onSegmentsRef = useRef(onSegments);
@@ -170,9 +184,6 @@ export function useLiveAudioAsr({
 
     const controller = new AbortController();
     let cancelled = false;
-    setActiveBusy(false);
-    setActiveTier("idle");
-    setActiveSilentWarning(false);
     let audioCtx: AudioContext | null = null;
     let mediaStream: MediaStream | null = null;
     let processor: ScriptProcessorNode | null = null;

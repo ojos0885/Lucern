@@ -149,7 +149,9 @@ async def test_terminal_and_argument_integrity_gate_the_whole_batch(monkeypatch,
     assert _queries(registry) == (["a", "b"] if successful else [])
     terminal_row = next(e.metadata for e in events if "raw_finish_reason" in (e.metadata or {}))
     assert terminal_row["raw_finish_reason"] == terminal
-    assert terminal_row["finish_reason"] == ("tool_calls" if terminal == "stop" else terminal)
+    # Incomplete arguments must not upgrade an otherwise normal stop into
+    # an executable tool batch. Both sibling receipts are checked below.
+    assert terminal_row["finish_reason"] == ("tool_calls" if successful else terminal)
     messages = context.runtime.model_turn["messages"]
     _assert_pairs(messages)
     receipts = [m for m in messages if m["role"] == "tool"]
@@ -556,7 +558,8 @@ async def test_provider_terminals_and_unfinished_siblings_reach_history(monkeypa
         text, batch, finish, _, _ = await consume_sdk_stream(events(), terminal_fields=fields)
         assert not batch[1].arguments_complete
         response = LLMResponse(text, batch, finish, provider_specific_fields=fields)
-        raw, normalized = "completed", "tool_calls"
+        assert finish == "stop"
+        raw, normalized = "completed", "stop"
         ids.append("call2|fc2")
     registry, context = _Registry(), _context()
     client = _ProviderOpenAIAdapter(_Frames(response))

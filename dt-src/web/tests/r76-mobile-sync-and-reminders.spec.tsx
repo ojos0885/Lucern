@@ -11,13 +11,12 @@ vi.mock("@/lib/api", () => ({
   apiUrl: (path: string) => path,
 }));
 
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string, opts?: Record<string, unknown>) =>
-      opts ? `${key}:${JSON.stringify(opts)}` : key,
-    i18n: { language: "zh" },
-  }),
-}));
+vi.mock("react-i18next", () => {
+  // Like the production hook, keep t stable until a language change.
+  const t = (key: string, opts?: Record<string, unknown>) =>
+    opts ? key + ":" + JSON.stringify(opts) : key;
+  return { useTranslation: () => ({ t, i18n: { language: "zh" } }) };
+});
 
 describe("R76 Phase 3 — MobileSyncAndRemindersSection (WebDAV + Due Reminders)", () => {
   beforeEach(() => {
@@ -65,7 +64,7 @@ describe("R76 Phase 3 — MobileSyncAndRemindersSection (WebDAV + Due Reminders)
         return new Response(JSON.stringify({ ok: true, status: "connected" }), { status: 200 });
       }
       if (url === "/api/question-notebook/practice/sync/webdav/push") {
-        return new Response(JSON.stringify({ ok: true, card_count: 18 }), { status: 200 });
+        return new Response(JSON.stringify({ ok: true, card_count: 18, event_count: 22, bytes_uploaded: 2352, pushed_at: 1760000200 }), { status: 200 });
       }
       if (url === "/api/question-notebook/practice/sync/webdav/rollback") {
         return new Response(JSON.stringify({ ok: true }), { status: 200 });

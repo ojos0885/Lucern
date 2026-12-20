@@ -542,17 +542,17 @@
               "prompt_zh": "向量 $\\beta$ 属于列空间 $\\operatorname{Col}(A)$ 等价于方程组 $Ax = \\beta$ 满足什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "方程组 $Ax = \\beta$ 有解（相容）",
+                "方程组 $Ax = \\beta$ 有解",
                 "方程组无解"
               ],
-              "sub_expected": "方程组 $Ax = \\beta$ 有解（相容）",
+              "sub_expected": "方程组 $Ax = \\beta$ 有解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "目标向量为 $({v1}, {v2})$。",
-              "prompt_zh": "目标向量为 $({v1}, {v2})$。"
+              "text_zh": "目标向量为 $({v1}, {v2})$。\n\n追问中应选“方程组 $Ax = \\beta$ 有解”，相容。",
+              "prompt_zh": "目标向量为 $({v1}, {v2})$。\n\n追问中应选“方程组 $Ax = \\beta$ 有解”，相容。"
             }
           ]
         }
@@ -1609,17 +1609,17 @@
               "prompt_zh": "表出系数唯一的充要条件是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "增广阵秩等于系数阵秩且等于向量个数 $2$（即 $\\alpha_1, \\alpha_2$ 线性无关）",
+                "增广阵秩等于系数阵秩且等于向量个数 $2$",
                 "只需 $r(A) = r(A, \\beta)$ 即可保证唯一"
               ],
-              "sub_expected": "增广阵秩等于系数阵秩且等于向量个数 $2$（即 $\\alpha_1, \\alpha_2$ 线性无关）",
+              "sub_expected": "增广阵秩等于系数阵秩且等于向量个数 $2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "表出系数为 $({c1}, {c2})$。",
-              "prompt_zh": "表出系数为 $({c1}, {c2})$。"
+              "text_zh": "表出系数为 $({c1}, {c2})$。\n\n追问中应选“增广阵秩等于系数阵秩且等于向量个数 $2$”，即 $\\alpha_1, \\alpha_2$ 线性无关。",
+              "prompt_zh": "表出系数为 $({c1}, {c2})$。\n\n追问中应选“增广阵秩等于系数阵秩且等于向量个数 $2$”，即 $\\alpha_1, \\alpha_2$ 线性无关。"
             }
           ]
         }
@@ -1881,17 +1881,17 @@
               "prompt_zh": "当 $t = {t_val}$ 时，为什么 $\\beta$ 的线性表出方式是**无穷多种**而非唯一？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为 $r(A) = r(A,\\beta) = 2 < 3$（向量个数为 $3$，存在 $1$ 个自由变量）",
+                "因为 $r(A) = r(A,\\beta) = 2 < 3$",
                 "只要可表出就必然唯一"
               ],
-              "sub_expected": "因为 $r(A) = r(A,\\beta) = 2 < 3$（向量个数为 $3$，存在 $1$ 个自由变量）",
+              "sub_expected": "因为 $r(A) = r(A,\\beta) = 2 < 3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "余项为 $t - {t_val}$。",
-              "prompt_zh": "余项为 $t - {t_val}$。"
+              "text_zh": "余项为 $t - {t_val}$。\n\n向量个数为 $3$，存在 $1$ 个自由变量。",
+              "prompt_zh": "余项为 $t - {t_val}$。\n\n向量个数为 $3$，存在 $1$ 个自由变量。"
             }
           ]
         },
@@ -1967,7 +1967,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$0$",
+            "text": "$-1$",
             "is_correct": "false",
             "misconception_code": "ul_param_row_div_zero_branch"
           },
@@ -2008,17 +2008,17 @@
                 "prompt_zh": "当 $k = 2$ 时，这三个向量之间存在什么显式关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\alpha_3 = \\alpha_1 + \\alpha_2$（线性相关）",
+                  "$\\alpha_3 = \\alpha_1 + \\alpha_2$",
                   "三者正交"
                 ],
-                "sub_expected": "$\\alpha_3 = \\alpha_1 + \\alpha_2$（线性相关）",
+                "sub_expected": "$\\alpha_3 = \\alpha_1 + \\alpha_2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "行列式为 $2 - k$。",
-                "prompt_zh": "行列式为 $2 - k$。"
+                "text_zh": "行列式为 $2 - k$。\n\n追问中应选“$\\alpha_3 = \\alpha_1 + \\alpha_2$”，线性相关。",
+                "prompt_zh": "行列式为 $2 - k$。\n\n追问中应选“$\\alpha_3 = \\alpha_1 + \\alpha_2$”，线性相关。"
               }
             ]
           },
@@ -2033,7 +2033,7 @@
             "checker": "check_det_exact_symbolic",
             "expected_answer": "$2$",
             "distractor_misconceptions": {
-              "$0$": "ul_param_row_div_zero_branch",
+              "$-1$": "ul_param_row_div_zero_branch",
               "$-2$": "ul_det_perm_inv_sign",
               "$1$": "ul_vec_rep_unique_vs_exist"
             },
@@ -2051,17 +2051,17 @@
                 "prompt_zh": "若 $k = 2$，对 $\\beta = (0, 0, 1)^T$ 是否还能由 $\\alpha_1, \\alpha_2, \\alpha_3$ 表出？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能！（前两分量确定系数和为 $0$ 与 $0$，推不出第 3 分量为 $1$）",
+                  "不能",
                   "仍能表出"
                 ],
-                "sub_expected": "不能！（前两分量确定系数和为 $0$ 与 $0$，推不出第 3 分量为 $1$）",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "禁取值为 $2$。",
-                "prompt_zh": "禁取值为 $2$。"
+                "text_zh": "禁取值为 $2$。\n\n前两分量确定系数和为 $0$ 与 $0$，推不出第 3 分量为 $1$。",
+                "prompt_zh": "禁取值为 $2$。\n\n前两分量确定系数和为 $0$ 与 $0$，推不出第 3 分量为 $1$。"
               }
             ]
           }
@@ -2574,17 +2574,17 @@
               "prompt_zh": "若 $s$ 个 $n$ 维向量满足 $s > n$（如 $4$ 个 $3$ 维向量），它们的相关性必是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必定线性相关（因为 $r(A) \\le n < s$，即“以少表多必相关”）",
+                "必定线性相关",
                 "可能线性无关"
               ],
-              "sub_expected": "必定线性相关（因为 $r(A) \\le n < s$，即“以少表多必相关”）",
+              "sub_expected": "必定线性相关",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "新 $(3,3)$ 元为 $k - {k_dep}$。",
-              "prompt_zh": "新 $(3,3)$ 元为 $k - {k_dep}$。"
+              "text_zh": "新 $(3,3)$ 元为 $k - {k_dep}$。\n\n因为 $r(A) \\le n < s$，即“以少表多必相关”。",
+              "prompt_zh": "新 $(3,3)$ 元为 $k - {k_dep}$。\n\n因为 $r(A) \\le n < s$，即“以少表多必相关”。"
             }
           ]
         },
@@ -2617,17 +2617,17 @@
               "prompt_zh": "判定相关性时，秩 $r(A)$ 与向量个数 $s$ 的大小关系规则是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) = s$ 线性无关，$r(A) < s$ 线性相关（绝不会出现 $r(A) > s$）",
+                "$r(A) = s$ 线性无关，$r(A) < s$ 线性相关",
                 "$r(A) = s$ 线性相关，$r(A) < s$ 线性无关"
               ],
-              "sub_expected": "$r(A) = s$ 线性无关，$r(A) < s$ 线性相关（绝不会出现 $r(A) > s$）",
+              "sub_expected": "$r(A) = s$ 线性无关，$r(A) < s$ 线性相关",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $k = {k_dep}$。",
-              "prompt_zh": "故 $k = {k_dep}$。"
+              "text_zh": "故 $k = {k_dep}$。\n\n绝不会出现 $r(A) > s$。",
+              "prompt_zh": "故 $k = {k_dep}$。\n\n绝不会出现 $r(A) > s$。"
             }
           ]
         }
@@ -2701,17 +2701,17 @@
                 "prompt_zh": "前三列组成的左上 $3\\times 3$ 下三角子式等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1 \\neq 0$（保证 $r(A) \\ge 3$）",
+                  "$1 \\neq 0$",
                   "$0$"
                 ],
-                "sub_expected": "$1 \\neq 0$（保证 $r(A) \\ge 3$）",
+                "sub_expected": "$1 \\neq 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(A) = 0$。",
-                "prompt_zh": "$\\det(A) = 0$。"
+                "text_zh": "$\\det(A) = 0$。\n\n保证 $r(A) \\ge 3$。",
+                "prompt_zh": "$\\det(A) = 0$。\n\n保证 $r(A) \\ge 3$。"
               }
             ]
           },
@@ -3193,47 +3193,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u04.t03.s4",
           "answer_type": "choice",
-          "prompt_zh": "理解“向量组线性相关等价于至少一个向量可由其余向量表出”前，线性无关的严格定义与部分/整体推论是什么？",
-          "action_zh": "紧扣「线性相关与互相线性表出等价定理」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
+          "prompt_zh": "已知 $2u-3v+w=0$。下面哪一步能直接证明其中一个向量可由其余向量表示？",
+          "action_zh": "$v$ 的系数不为零，可以把它单独留在等号一边。即使 $u,w$ 相关，写出的表示仍存在，只是未必唯一。",
+          "why_zh": "$v$ 的系数不为零，可以把它单独留在等号一边。即使 $u,w$ 相关，写出的表示仍存在，只是未必唯一。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "整体向量组线性相关必可推出其任意部分组也线性相关",
-            "B": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
-            "C": "只验证 r(A)=r(A,beta) 就断定表出唯一，无需考虑还需向量组本身线性无关",
-            "D": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误"
+            "A": "移项得 $v=(2u-w)/3$",
+            "B": "移项得 $v=(2u+w)/3$",
+            "C": "必须先证明 $u,w$ 无关",
+            "D": "必须先证明三个向量都非零"
           },
           "distractor_misconceptions": {
             "A": "ul_lin_indep_comb_err",
             "C": "ul_vec_rep_unique_vs_exist",
-            "D": "ul_matmul_dim_mismatch"
+            "D": "ul_single_zero_vec_indep"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「线性相关与互相线性表出等价定理」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "只看要解出的那个向量前的系数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「线性相关与互相线性表出等价定理」，下列哪条数学依据严格成立？",
+              "prompt_zh": "要从关系式中解出 $v$，可否除以它的系数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
-                "整体向量组线性相关必可推出其任意部分组也线性相关"
+                "可以，这里系数非零",
+                "不可以，向量不能移项"
               ],
-              "sub_expected": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
+              "sub_expected": "可以，这里系数非零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”"
+              "prompt_zh": "$v$ 的系数不为零，可以把它单独留在等号一边。即使 $u,w$ 相关，写出的表示仍存在，只是未必唯一。"
             }
           ]
         },
@@ -4111,7 +4111,7 @@
           },
           {
             "key": "C",
-            "text": "$0$",
+            "text": "$\\text{条件不足}$",
             "misconception_code": "ul_matmul_dim_mismatch"
           },
           {
@@ -4205,7 +4205,7 @@
             "options": {
               "A": "$1$",
               "B": "$3$",
-              "C": "$0$",
+              "C": "$\\text{条件不足}$",
               "D": "$2$"
             },
             "distractor_misconceptions": {
@@ -9017,17 +9017,17 @@
               "prompt_zh": "矩阵乘法 $B = AC$ 中，表出矩阵 $C$ 必须乘在 $A$ 的哪一侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "右侧（$B$ 的第 $j$ 列 $= A$ 乘以 $C$ 的第 $j$ 列！）",
+                "右侧",
                 "左侧（$B = CA$）"
               ],
-              "sub_expected": "右侧（$B$ 的第 $j$ 列 $= A$ 乘以 $C$ 的第 $j$ 列！）",
+              "sub_expected": "右侧",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "左块化为单位阵 $E_2$。",
-              "prompt_zh": "左块化为单位阵 $E_2$。"
+              "text_zh": "左块化为单位阵 $E_2$。\n\n$B$ 的第 $j$ 列 $= A$ 乘以 $C$ 的第 $j$ 列。",
+              "prompt_zh": "左块化为单位阵 $E_2$。\n\n$B$ 的第 $j$ 列 $= A$ 乘以 $C$ 的第 $j$ 列。"
             }
           ]
         },
@@ -10406,22 +10406,22 @@
           "step_index": 1,
           "kc_id": "u_linalg.u04.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "辨析矩阵等价（仅需同型同秩）与向量组等价的本质差异，后者除秩相等外还必须满足什么条件？",
-          "action_zh": "紧扣「矩阵行秩列秩相等与向量组等价区分」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "向量组等价要求张成同一个子空间，仅秩等不够，必须验证 r(A)=r(B)=r(A,B)",
+          "prompt_zh": "一个 $3\\times5$ 矩阵化为行阶梯形后恰有两行非零。它的行空间和列空间分别有几维？",
+          "action_zh": "两行非零意味着有两个主元。行秩和列秩都等于主元数 2。行向量在五维空间里，列向量在三维空间里，所在空间不同并不妨碍维数相等。",
+          "why_zh": "两行非零意味着有两个主元。行秩和列秩都等于主元数 2。行向量在五维空间里，列向量在三维空间里，所在空间不同并不妨碍维数相等。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "向量组等价要求张成同一个子空间，仅秩等不够，必须验证 r(A)=r(B)=r(A,B)",
-            "B": "把矩阵等价条件直接使用到向量组等价",
-            "C": "做初等行变换保持的是行向量之间的系数关系，而非列向量间的线性表出与相关性",
-            "D": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误"
+            "A": "行空间 2 维，列空间 2 维",
+            "B": "行空间 3 维，列空间 5 维",
+            "C": "行空间 2 维，列空间 3 维",
+            "D": "行空间 5 维，列空间 3 维"
           },
           "distractor_misconceptions": {
-            "B": "ul_vec_equiv_rank_only_trap",
+            "B": "ul_rank_nullity_miss",
             "C": "ul_row_ops_row_vs_col_rel",
             "D": "ul_matmul_dim_mismatch"
           },
@@ -10429,24 +10429,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「矩阵行秩列秩相等与向量组等价区分」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "数主元，别把分量个数当成独立方向数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「矩阵行秩列秩相等与向量组等价区分」，下列哪条数学依据严格成立？",
+              "prompt_zh": "同一个主元能否同时标记一个主元行和一个主元列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "向量组等价要求张成同一个子空间，仅秩等不够，必须验证 r(A)=r(B)=r(A,B)",
-                "把矩阵等价条件直接使用到向量组等价"
+                "能",
+                "不能"
               ],
-              "sub_expected": "向量组等价要求张成同一个子空间，仅秩等不够，必须验证 r(A)=r(B)=r(A,B)",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：向量组等价要求张成同一个子空间，仅秩等不够，必须验证 r(A)=r(B)=r(A,B)"
+              "prompt_zh": "两行非零意味着有两个主元。行秩和列秩都等于主元数 2。行向量在五维空间里，列向量在三维空间里，所在空间不同并不妨碍维数相等。"
             }
           ]
         },
@@ -11556,47 +11556,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u04.t10.s2",
           "answer_type": "choice",
-          "prompt_zh": "将已知线性无关组右侧拼接单位阵并化 RREF 挑选补全基向量时，最终选入基底的向量必须从哪里提取？",
-          "action_zh": "紧扣「基底扩张定理补全线性无关组为基」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "行变换只保留列下标关系。找到 RREF 主元列号后，必须回原矩阵 A 取出对应原列向量",
+          "prompt_zh": "已选 $u=(1,0,0)$ 和 $v=(1,1,0)$。再加入哪一个向量可补成 $\\mathbb R^3$ 的基？",
+          "action_zh": "前两个向量已张成 $z=0$ 平面。加入的向量只要有非零的第三分量，就能提供一个新方向。",
+          "why_zh": "前两个向量已张成 $z=0$ 平面。加入的向量只要有非零的第三分量，就能提供一个新方向。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "行变换只保留列下标关系。找到 RREF 主元列号后，必须回原矩阵 A 取出对应原列向量",
-            "B": "做完初等行变换后直接抄写化简后矩阵的主元列，而未回原矩阵取对应列向量",
-            "C": "整体向量组线性相关必可推出其任意部分组也线性相关",
-            "D": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误"
+            "A": "$(0,1,1)$",
+            "B": "$(0,1,0)$",
+            "C": "$(2,1,0)$",
+            "D": "$(0,0,0)$"
           },
           "distractor_misconceptions": {
-            "B": "ul_max_indep_pick_rref_rows",
+            "B": "ul_lin_indep_comb_err",
             "C": "ul_lin_indep_comb_err",
-            "D": "ul_matmul_dim_mismatch"
+            "D": "ul_single_zero_vec_indep"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「基底扩张定理补全线性无关组为基」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "观察 $au+bv$ 的第三个分量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「基底扩张定理补全线性无关组为基」，下列哪条数学依据严格成立？",
+              "prompt_zh": "新向量若能由已有向量表示，维数会增加吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "行变换只保留列下标关系。找到 RREF 主元列号后，必须回原矩阵 A 取出对应原列向量",
-                "做完初等行变换后直接抄写化简后矩阵的主元列，而未回原矩阵取对应列向量"
+                "不会增加",
+                "会增加"
               ],
-              "sub_expected": "行变换只保留列下标关系。找到 RREF 主元列号后，必须回原矩阵 A 取出对应原列向量",
+              "sub_expected": "不会增加",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：行变换只保留列下标关系。找到 RREF 主元列号后，必须回原矩阵 A 取出对应原列向量"
+              "prompt_zh": "前两个向量已张成 $z=0$ 平面。加入的向量只要有非零的第三分量，就能提供一个新方向。"
             }
           ]
         },
@@ -11938,47 +11938,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u04.t10.s3",
           "answer_type": "choice",
-          "prompt_zh": "求生成子空间维数即求生成组的极大无关组个数时，线性无关的定义与部分/整体传递准则是什么？",
-          "action_zh": "紧扣「子空间维数与生成向量组秩关系」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
+          "prompt_zh": "两个平面子空间 $U,V$ 都是二维，交集是一条直线。和空间的维数是多少？",
+          "action_zh": "沿公共直线选一个基向量，再各选一个不在公共直线上的方向，一共三个。也可用 $2+2-1=3$ 计算。",
+          "why_zh": "沿公共直线选一个基向量，再各选一个不在公共直线上的方向，一共三个。也可用 $2+2-1=3$ 计算。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "整体向量组线性相关必可推出其任意部分组也线性相关",
-            "B": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
-            "C": "只有一个零向量就没有多余向量故无关，无需考虑 1 * 0 = 0 存在非零系数",
-            "D": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误"
+            "A": "4，两个平面的维数直接相加",
+            "B": "3，公共方向只计一次",
+            "C": "1，只计交集",
+            "D": "2，取较大的维数"
           },
           "distractor_misconceptions": {
             "A": "ul_lin_indep_comb_err",
-            "C": "ul_single_zero_vec_indep",
-            "D": "ul_matmul_dim_mismatch"
+            "C": "ul_rank_sum_ineq_swap",
+            "D": "ul_rank_ineq_dir_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「子空间维数与生成向量组秩关系」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先在交线上挑一个方向，再补齐两个平面各自的基。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「子空间维数与生成向量组秩关系」，下列哪条数学依据严格成立？",
+              "prompt_zh": "交线上两个非零向量能同时留在一组基里吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
-                "整体向量组线性相关必可推出其任意部分组也线性相关"
+                "不能，它们共线",
+                "可以，它们可能长度不同"
               ],
-              "sub_expected": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
+              "sub_expected": "不能，它们共线",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”"
+              "prompt_zh": "沿公共直线选一个基向量，再各选一个不在公共直线上的方向，一共三个。也可用 $2+2-1=3$ 计算。"
             }
           ]
         },
@@ -13148,17 +13148,17 @@
               "prompt_zh": "对于一般非交换过渡阵 $P_1, P_2$（$II = I\\cdot P_1,\\ III = II\\cdot P_2$），从基 $I$ 到基 $III$ 的过渡矩阵乘积顺序是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P_1 P_2$（因为 $III = (I\\cdot P_1)P_2 = I(P_1 P_2)$，先换的在左、后换的在右！）",
+                "$P_1 P_2$",
                 "$P_2 P_1$"
               ],
-              "sub_expected": "$P_1 P_2$（因为 $III = (I\\cdot P_1)P_2 = I(P_1 P_2)$，先换的在左、后换的在右！）",
+              "sub_expected": "$P_1 P_2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P_1^{-1}$ 已写出。",
-              "prompt_zh": "$P_1^{-1}$ 已写出。"
+              "text_zh": "$P_1^{-1}$ 已写出。\n\n因为 $III = (I\\cdot P_1)P_2 = I(P_1 P_2)$，先换的在左、后换的在右。",
+              "prompt_zh": "$P_1^{-1}$ 已写出。\n\n因为 $III = (I\\cdot P_1)P_2 = I(P_1 P_2)$，先换的在左、后换的在右。"
             }
           ]
         },
@@ -13275,17 +13275,17 @@
                 "prompt_zh": "若顺序颠倒误算成 $P_2 P_1$，其 $(1, 1)$ 元会错成多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会错成 $1$（完整矩阵错为 $\\begin{pmatrix}1&1\\\\2&3\\end{pmatrix}$）",
+                  "会错成 $1$",
                   "仍为 $3$"
                 ],
-                "sub_expected": "会错成 $1$（完整矩阵错为 $\\begin{pmatrix}1&1\\\\2&3\\end{pmatrix}$）",
+                "sub_expected": "会错成 $1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(1,1)$ 元为 $3$。",
-                "prompt_zh": "$(1,1)$ 元为 $3$。"
+                "text_zh": "$(1,1)$ 元为 $3$。\n\n完整矩阵错为 $\\begin{pmatrix}1&1\\\\2&3\\end{pmatrix}$。",
+                "prompt_zh": "$(1,1)$ 元为 $3$。\n\n完整矩阵错为 $\\begin{pmatrix}1&1\\\\2&3\\end{pmatrix}$。"
               }
             ]
           },
@@ -13446,17 +13446,17 @@
               "prompt_zh": "口诀“基右乘 $P$，坐标左乘 $P^{-1}$”中，新基坐标 $Y$ 与旧基坐标 $X$ 的关系是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$X = PY$ 且 $Y = P^{-1} X$（坐标与基反向变换，称“反变”）",
+                "$X = PY$ 且 $Y = P^{-1} X$",
                 "$Y = PX$"
               ],
-              "sub_expected": "$X = PY$ 且 $Y = P^{-1} X$（坐标与基反向变换，称“反变”）",
+              "sub_expected": "$X = PY$ 且 $Y = P^{-1} X$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P^{-1}$ 已写出。",
-              "prompt_zh": "$P^{-1}$ 已写出。"
+              "text_zh": "$P^{-1}$ 已写出。\n\n坐标与基反向变换，称“反变”。",
+              "prompt_zh": "$P^{-1}$ 已写出。\n\n坐标与基反向变换，称“反变”。"
             }
           ]
         },
@@ -13573,17 +13573,17 @@
                 "prompt_zh": "如果错用 $P^{-1} Y$ 计算，会算出什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(-2, 5)$（求反了方向！）",
+                  "$(-2, 5)$",
                   "$(5, 4)$"
                 ],
-                "sub_expected": "$(-2, 5)$（求反了方向！）",
+                "sub_expected": "$(-2, 5)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$x_1 = 5$。",
-                "prompt_zh": "$x_1 = 5$。"
+                "text_zh": "$x_1 = 5$。\n\n追问中应选“$(-2, 5)$”，求反了方向。",
+                "prompt_zh": "$x_1 = 5$。\n\n追问中应选“$(-2, 5)$”，求反了方向。"
               }
             ]
           },
@@ -13681,19 +13681,19 @@
           "step_index": 1,
           "kc_id": "u_linalg.u04.t12.s1",
           "answer_type": "choice",
-          "prompt_zh": "将抽象向量组写成 $B=AC$ 讨论相关性与秩时，线性无关的齐次零解定义与部分/整体口诀是什么？",
-          "action_zh": "紧扣「矩阵表达 B=AC 化归抽象向量组相关性」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
+          "prompt_zh": "$B=AC$，$A$ 的两列线性无关，$C$ 是 $2\\times3$ 矩阵。无需知道 $C$ 的具体数值，就能确定什么？",
+          "action_zh": "右乘 $C$ 得到的每一列都是 $A$ 的两列的线性组合。三个向量都在同一二维空间里，必然相关；$C$ 取零时秩甚至可以是零。",
+          "why_zh": "右乘 $C$ 得到的每一列都是 $A$ 的两列的线性组合。三个向量都在同一二维空间里，必然相关；$C$ 取零时秩甚至可以是零。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "整体向量组线性相关必可推出其任意部分组也线性相关",
-            "B": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
-            "C": "矩阵乘积恒满足 $r(AB)\\ge r(A)$，且当 $AB=O$ 时必有等式 $r(A)+r(B)=n$",
-            "D": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误"
+            "A": "$B$ 的三列一定线性无关",
+            "B": "$B$ 的三列一定线性相关",
+            "C": "$B$ 的秩一定是 2",
+            "D": "$B$ 与 $A$ 的列数一定相同"
           },
           "distractor_misconceptions": {
             "A": "ul_lin_indep_comb_err",
@@ -13704,24 +13704,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「矩阵表达 B=AC 化归抽象向量组相关性」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "写出 $B$ 的第一列来自哪些向量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「矩阵表达 B=AC 化归抽象向量组相关性」，下列哪条数学依据严格成立？",
+              "prompt_zh": "右乘矩阵后，新列会跳出原来的列空间吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
-                "整体向量组线性相关必可推出其任意部分组也线性相关"
+                "不会",
+                "会"
               ],
-              "sub_expected": "线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：线性无关 $\\iff k_1\\alpha_1+\\dots+k_s\\alpha_s=0$ 只有全零解；口诀“部分相关则整体相关，整体无关则部分无关”"
+              "prompt_zh": "右乘 $C$ 得到的每一列都是 $A$ 的两列的线性组合。三个向量都在同一二维空间里，必然相关；$C$ 取零时秩甚至可以是零。"
             }
           ]
         },
@@ -14127,17 +14127,17 @@
               "prompt_zh": "当 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关时，新向量组 $(\\beta_1, \\beta_2, \\beta_3) = (\\alpha_1, \\alpha_2, \\alpha_3)C$ 线性无关的充要条件是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(C) \\neq 0$（即系数矩阵 $C$ 可逆）",
+                "$\\det(C) \\neq 0$",
                 "$\\det(C) = 0$"
               ],
-              "sub_expected": "$\\det(C) \\neq 0$（即系数矩阵 $C$ 可逆）",
+              "sub_expected": "$\\det(C) \\neq 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第三展开项为 $\\textstyle {a}{b}$。",
-              "prompt_zh": "第三展开项为 $\\textstyle {a}{b}$。"
+              "text_zh": "第三展开项为 $\\textstyle {a}{b}$。\n\n追问中应选“$\\det(C) \\neq 0$”，即系数矩阵 $C$ 可逆。",
+              "prompt_zh": "第三展开项为 $\\textstyle {a}{b}$。\n\n追问中应选“$\\det(C) \\neq 0$”，即系数矩阵 $C$ 可逆。"
             }
           ]
         },
@@ -14218,7 +14218,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$-2$",
+            "text": "$8$",
             "is_correct": "false",
             "misconception_code": "ul_det_cofactor_sign"
           },
@@ -14254,17 +14254,17 @@
                 "prompt_zh": "若换成 $n = 3$ 阶循环和，右上角 $c_{13}$ 的符号因子 $(-1)^{1+3}$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$+1$（故 $3$ 阶得 $1 + 1 = 2 \\neq 0$ 线性无关！）",
+                  "$+1$",
                   "$-1$"
                 ],
-                "sub_expected": "$+1$（故 $3$ 阶得 $1 + 1 = 2 \\neq 0$ 线性无关！）",
+                "sub_expected": "$+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "符号因子为 $-1$。",
-                "prompt_zh": "符号因子为 $-1$。"
+                "text_zh": "符号因子为 $-1$。\n\n故 $3$ 阶得 $1 + 1 = 2 \\neq 0$ 线性无关。",
+                "prompt_zh": "符号因子为 $-1$。\n\n故 $3$ 阶得 $1 + 1 = 2 \\neq 0$ 线性无关。"
               }
             ]
           },
@@ -14280,7 +14280,7 @@
             "expected_answer": "$0$",
             "distractor_misconceptions": {
               "$2$": "ul_det_perm_inv_sign",
-              "$-2$": "ul_det_cofactor_sign",
+              "$8$": "ul_det_cofactor_sign",
               "$1$": "ul_lin_indep_comb_err"
             },
             "hints": [
@@ -14297,17 +14297,17 @@
                 "prompt_zh": "由此记忆 $n$ 阶循环和 $(\\alpha_1+\\alpha_2, \\dots, \\alpha_n+\\alpha_1)$ 线性无关的充要条件是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n$ 为奇数（此时 $\\det(C) = 2$）；$n$ 为偶数时必线性相关（$\\det(C) = 0$）",
+                  "$n$ 为奇数；$n$ 为偶数时必线性相关（$\\det(C) = 0$）",
                   "对所有 $n$ 都线性无关"
                 ],
-                "sub_expected": "$n$ 为奇数（此时 $\\det(C) = 2$）；$n$ 为偶数时必线性相关（$\\det(C) = 0$）",
+                "sub_expected": "$n$ 为奇数；$n$ 为偶数时必线性相关（$\\det(C) = 0$）",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(C) = 0$。",
-                "prompt_zh": "$\\det(C) = 0$。"
+                "text_zh": "$\\det(C) = 0$。\n\n此时 $\\det(C) = 2$。",
+                "prompt_zh": "$\\det(C) = 0$。\n\n此时 $\\det(C) = 2$。"
               }
             ]
           }

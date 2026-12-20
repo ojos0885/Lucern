@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { initI18n } from "@/i18n/init";
@@ -759,7 +760,9 @@ describe("E1 T2 Exam Heatmap UI & Contracts", () => {
         screen.getByTestId("exam-provenance-popover-u_calc.u03.t08.s2"),
       ).toBeTruthy();
     });
-    fireEvent.click(screen.getByTestId("exam-provenance-close-btn"));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /close/i }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
     // Only Top-1 row uses solid primary CTA; row 2 uses outline secondary
     const topBtn = screen.getByTestId("roi-practice-btn-u_calc.u03.t08.s2");

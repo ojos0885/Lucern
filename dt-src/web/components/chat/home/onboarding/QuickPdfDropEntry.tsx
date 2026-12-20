@@ -1,6 +1,6 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -208,12 +208,12 @@ export function QuickPdfDropEntry({
       >
         {fileInput}
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--secondary)] text-[var(--primary)]">
-          <Upload size={20} aria-hidden="true" />
+          <FileText size={20} aria-hidden="true" />
         </div>
         <div className="space-y-1">
           <p className="text-[15px] font-medium text-[var(--foreground)]">
             {t("onboarding.deskDropTitle", {
-              defaultValue: "拖入 PDF 教材、论文或讲义直接开始",
+              defaultValue: "教材、论文或讲义都可以",
             })}
           </p>
           <p role="status" className="text-[13px] text-[var(--muted-foreground)]">

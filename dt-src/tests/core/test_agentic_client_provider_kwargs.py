@@ -37,12 +37,26 @@ def test_agentic_kwargs_leave_deepseek_flash_thinking_to_the_provider() -> None:
     assert "extra_body" not in kwargs
 
 
-def test_agentic_kwargs_enable_deepseek_pro_thinking_by_default() -> None:
+@pytest.mark.parametrize(
+    "model,binding,expected",
+    [
+        ("deepseek-v4-pro", "deepseek", {"thinking": {"type": "disabled"}}),
+        ("qwen3.6-plus", "custom", {"enable_thinking": False}),
+    ],
+)
+def test_agentic_unrouted_call_preserves_minimal_provider_default(model, binding, expected) -> None:
+    kwargs = build_completion_kwargs(temperature=0.7, model=model, max_tokens=1024, binding=binding)
+    assert "reasoning_effort" not in kwargs
+    assert kwargs["extra_body"] == expected
+
+
+def test_agentic_kwargs_enable_deepseek_pro_thinking_when_requested() -> None:
     kwargs = build_completion_kwargs(
         temperature=0.7,
         model="deepseek-v4-pro",
         max_tokens=1024,
         binding="deepseek",
+        reasoning_effort="high",
     )
 
     assert kwargs["reasoning_effort"] == "high"
@@ -68,6 +82,7 @@ def test_agentic_kwargs_enable_qwen_thinking_for_custom_binding() -> None:
         model="qwen3.6-plus",
         max_tokens=1024,
         binding="custom",
+        reasoning_effort="high",
     )
 
     assert kwargs["max_tokens"] == 1024

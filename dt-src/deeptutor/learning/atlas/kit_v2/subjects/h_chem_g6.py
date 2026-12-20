@@ -68,7 +68,7 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
       <g data-s="1">
         <path d="M86 52 H554" stroke="var(--border-bright)" stroke-width="2"/>
         {''.join(f'<rect x="{24+156*i}" y="30" width="124" height="44" rx="6" fill="var(--bg)" stroke="var(--border-bright)"/><text class="th" id="orm-box{i}" x="{86+156*i}" y="57" text-anchor="middle"></text>' for i in range(4))}
-        <rect id="orm-hl" x="24" y="30" width="124" height="44" rx="6" fill="url(#orm-wash-a)" fill-opacity="0.36" stroke="var(--accent)" stroke-width="2.4"/>
+        <rect id="orm-hl" x="24" y="30" width="124" height="44" rx="6" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
         <text class="th" id="orm-tit" x="320" y="110" text-anchor="middle"></text>
       </g>
       <g id="orm-energy-g" data-s="2">
@@ -81,7 +81,7 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
         <text id="orm-rate" class="th" x="490" y="232" text-anchor="middle"></text>
         <text id="orm-note" class="ts" x="490" y="282" text-anchor="middle"></text>
       </g>
-      <g id="orm-ethanol" data-s="2">
+      <g id="orm-ethanol" data-s="2" style="display:none">
         <text class="th" x="115" y="235" text-anchor="middle">CH₃CH₂OH</text>
         <path id="orm-upper" d="M170 230 H210 V171 H370" stroke="var(--info)" fill="none" stroke-width="2" marker-end="url(#orm-ah-i)"/>
         <path id="orm-lower" d="M210 230 V289 H370" stroke="var(--accent)" fill="none" stroke-width="2" marker-end="url(#orm-ah-a)"/>
@@ -92,7 +92,7 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
         <text class="th" x="489" y="294" text-anchor="middle">CH₂=CH₂</text>
         <text class="ts" x="489" y="323" text-anchor="middle">分子内消去成烯</text>
       </g>
-      <g id="orm-label" data-s="2">
+      <g id="orm-label" data-s="2" style="display:none">
         <text class="th" x="305" y="169" text-anchor="end">CH₃C(=O)</text>
         <path d="M306 164 H321" stroke="var(--text)" stroke-width="1.8"/>
         <text class="th" x="324" y="169">¹⁸OCH₂CH₃</text>
@@ -407,9 +407,15 @@ def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
     if mode not in ("brine_purify", "sulfate_test", "cation_sep"):
         mode = "brine_purify"
     step = _safe_int(params.get("step", 2), 2, lo=1, hi=4)
-    reagent = _safe_str(params.get("reagent"), "Na2CO3")
+    # Match the selected stage on first paint. Keep explicit wrong choices for practice.
+    default_reagent = {
+        "brine_purify": ("BaCl2", "NaOH", "Na2CO3", "HCl"),
+        "sulfate_test": ("HCl", "BaCl2", "BaCl2", "HCl"),
+        "cation_sep": ("NaOH", "NaOH", "NaOH", "NaOH"),
+    }[mode][step - 1]
+    reagent = _safe_str(params.get("reagent"), default_reagent)
     if reagent not in ("BaCl2", "NaOH", "Na2CO3", "HCl"):
-        reagent = "Na2CO3"
+        reagent = default_reagent
     seg_mode = _seg_group(
         "csp-mode",
         "切换粗盐提纯与离子除杂检验实验",
@@ -446,8 +452,8 @@ def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <g data-s="1">
         <path d="M68 77 V320" stroke="var(--border-bright)" stroke-width="2"/>
-        {''.join(f'<circle cx="68" cy="{78+80*i}" r="16" fill="var(--bg)" stroke="var(--info)"/><text class="th" x="68" y="{83+80*i}" text-anchor="middle">{i+1}</text><text class="th" id="csp-box{i}" x="102" y="{83+80*i}"></text>' for i in range(4))}
         <rect id="csp-current" x="30" y="46" width="222" height="64" rx="8" fill="var(--accent-dim)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="2"/>
+        {"".join(f'<circle cx="68" cy="{78 + 80 * i}" r="16" fill="var(--bg)" stroke="var(--info)"/><text class="th" x="68" y="{83 + 80 * i}" text-anchor="middle">{i + 1}</text><text class="th" id="csp-box{i}" x="164" text-anchor="middle" y="{83 + 80 * i}"></text>' for i in range(4))}
       </g>
       <g data-s="2">
         <rect x="272" y="46" width="338" height="304" rx="8" fill="url(#csp-wash-i)" stroke="var(--border-bright)"/>
@@ -580,7 +586,7 @@ def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
       </g>
       <g id="cca-roles" data-s="2">
         <text class="th" id="cca-source" x="320" y="221" text-anchor="middle"></text>
-        <rect x="58" y="248" width="524" height="24" fill="var(--info)"/>
+        <rect id="cca-retained" x="320" y="248" width="262" height="24" fill="var(--info)"/>
         <rect id="cca-reduced" x="58" y="248" width="262" height="24" fill="var(--accent)"/>
         <circle cx="80" cy="305" r="5" fill="var(--accent)"/>
         <text class="ts" id="cca-gas-t" x="96" y="310"></text>
@@ -659,7 +665,10 @@ def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
             el('oxidation').textContent='失电子，被氧化';el('before').textContent=m+' 从 0 升至 +'+state;
             el('reduction').textContent='得电子，被还原';el('after').textContent=reduction;
             el('source').textContent='已反应的酸中'+(sulfur?'硫':'氮')+'元素的去向';
-            el('reduced').setAttribute('width',524*reduced/total);
+            const reducedWidth=524*reduced/total;
+            el('reduced').setAttribute('width',reducedWidth);
+            el('retained').setAttribute('x',58+reducedWidth);
+            el('retained').setAttribute('width',524-reducedWidth);
             el('gas-t').textContent='被还原  '+reduced+' / '+total;
             el('salt').textContent='保留在盐中  '+(total-reduced)+' / '+total;
             el('pass').textContent='';

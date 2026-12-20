@@ -323,7 +323,13 @@ class ReadingFtsIndex(DocumentFtsIndex):
                 )
                 self._mutation_seq = getattr(self, "_mutation_seq", 0) + 1
                 conn = self._connect()
-            match = build_safe_fts_query(query, document_frequency=self._document_frequency)
+
+            def word_counts(terms: set[str]) -> dict[str, int]:
+                # Reuse the active search connection. Returning a nested handle
+                # to the pool can checkpoint the WAL during a read-only lookup.
+                return self._document_frequency(terms, connection=conn)
+
+            match = build_safe_fts_query(query, document_frequency=word_counts)
             rows = []
             if match:
                 rows = conn.execute(
@@ -360,7 +366,7 @@ class ReadingFtsIndex(DocumentFtsIndex):
                 # trust exact/normalised) never confuse an alias match with a
                 # literal verbatim quote.
                 for _, alt_query in alias_pairs:
-                    alt_match = build_safe_fts_query(alt_query, document_frequency=self._document_frequency)
+                    alt_match = build_safe_fts_query(alt_query, document_frequency=word_counts)
                     alt_rows = []
                     if alt_match:
                         alt_rows = conn.execute(

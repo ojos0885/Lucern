@@ -163,7 +163,7 @@ const longMaterial: ReadingLibraryMaterial = {
 };
 
 beforeEach(() => {
-  updateRecoveryPrincipal({ enabled: false, authenticated: false });
+  updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: "local-owner" });
   vi.clearAllMocks();
   clearTranscriptCache();
   mocks.mountCount = 0;

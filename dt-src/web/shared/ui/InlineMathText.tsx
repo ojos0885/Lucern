@@ -51,7 +51,8 @@ export function renderKatexTex(tex: string, displayMode = false): string {
       createKatexOptions({ displayMode: effectiveDisplay }),
     );
   } catch {
-    return cleaned;
+    // This fallback is inserted as HTML by both inline and block formulas.
+    return cleaned.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   }
 }
 

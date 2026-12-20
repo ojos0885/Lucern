@@ -82,6 +82,20 @@ describe("opening a settled trace the preview dropped", () => {
     expect(screen.queryByText('Generation failed')).toBeNull();
   });
 
+  it("keeps generated process prose out of the answer while preserving explicit expansion", async () => {
+    const draft = "First consider a draft explanation.\n\nNow choose the format.\n\nNext produce the card.";
+    const events = [{ ...FETCHED_TRACE[0], content: draft }] as StreamEvent[];
+    const { rerender } = render(
+      <AssistantActivity events={events} isStreaming processContent={<p>Full process</p>} />,
+    );
+    expect(screen.queryByTestId("reasoning-milestone-rail")).toBeNull();
+    rerender(<AssistantActivity events={events} content="An answer." processContent={<p>Full process</p>} />);
+    expect(screen.queryByTestId("reasoning-milestone-rail")).toBeNull();
+    expect(screen.queryByText("Full process")).toBeNull();
+    await userEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("Full process")).toBeVisible();
+  });
+
   it("stays expandable when the server still holds the rows", async () => {
     const onTraceToggle = vi.fn();
     render(

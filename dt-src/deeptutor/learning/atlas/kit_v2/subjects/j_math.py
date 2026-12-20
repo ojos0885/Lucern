@@ -245,7 +245,7 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
         <circle id="nl-pt-halo" cx="{px}" cy="128" r="16" fill="url(#mna-halo)"/>
         <circle id="nl-pt" cx="{px}" cy="128" r="6.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/>
         <circle id="mna-vpt" cx="{px}" cy="290" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
-        <text class="th lk-halo" x="320" y="206" text-anchor="middle">y = |x-a| + |x-b|</text>
+        <text class="th lk-halo" id="mna-formula" x="148" y="206" text-anchor="middle">y = |x-a| + |x-b|</text>
         <text id="mna-ineq-txt" class="ts lk-halo" x="320" y="378" text-anchor="middle">距离和的最小值为 |b−a|</text>
       </g>
     </svg>
@@ -285,6 +285,7 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
         "if(s2){s2.setAttribute('x1',cx.toFixed(1));s2.setAttribute('x2',String(bx));s2.setAttribute('opacity',mode==='abs'?'1':'0.22');}"
         "if(s1l){s1l.setAttribute('x',((ax+cx)/2).toFixed(1));s1l.textContent='|x-a|='+d1.toFixed(1);s1l.setAttribute('opacity',mode==='abs'?'1':'0.22');}"
         "if(s2l){s2l.setAttribute('x',((bx+cx)/2).toFixed(1));s2l.textContent='|x-b|='+d2.toFixed(1);s2l.setAttribute('opacity',mode==='abs'?'1':'0.22');}"
+        "document.getElementById('mna-formula').setAttribute('x',cx<235?480:148);"
         "if(dr){dr.setAttribute('x1',cx.toFixed(1));dr.setAttribute('x2',cx.toFixed(1));dr.setAttribute('y2',py.toFixed(1));}"
         "if(vp){vp.setAttribute('cx',cx.toFixed(1));vp.setAttribute('cy',py.toFixed(1));}"
         "if(ib)ib.setAttribute('opacity',ineq&&a<b?'0.95':'0');"
@@ -736,10 +737,10 @@ def _build_math_circle_tangent(params: dict[str, Any]) -> str:
         <text class="t lk-var lk-halo" x="332" y="298">B</text>
         <polygon points="154,282 230,130 306,282" fill="none" stroke="var(--info)" stroke-width="1.5" stroke-dasharray="4 3"/>
         <circle cx="230" cy="130" r="4" fill="var(--info)"/>
-        <text class="ts lk-halo" x="230" y="118" text-anchor="middle">顶点在优弧上，圆周角 α</text>
+        <text class="ts lk-halo" x="180" y="54" text-anchor="middle">顶点在优弧上，圆周角 α</text>
         <polygon points="154,282 230,320 306,282" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
         <circle cx="230" cy="320" r="4" fill="var(--accent)"/>
-        <text class="ts lk-halo" x="230" y="340" text-anchor="middle">顶点在劣弧上，圆周角 180°−α</text>
+        <text class="ts lk-halo" x="180" y="402" text-anchor="middle">顶点在劣弧上，圆周角 180°−α</text>
       </g>
       <g data-s="2">
         <line x1="230" y1="225" x2="230" y2="282" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="2"/>

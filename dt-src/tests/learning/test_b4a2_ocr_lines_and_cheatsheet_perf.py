@@ -29,14 +29,14 @@ from deeptutor.services.session.sqlite_store import SQLiteSessionStore
 
 
 def _make_fake_reading_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    import pypdfium2 as pdfium
+    from pypdf import PdfWriter
 
     rstore = ReadingStore(tmp_path / "reading_store")
     pdf_path = tmp_path / "sample.pdf"
-    pdf_doc = pdfium.PdfDocument.new()
-    pdf_doc.new_page(600, 800)
-    pdf_doc.new_page(600, 800)
-    pdf_doc.save(pdf_path)
+    pdf_doc = PdfWriter()
+    pdf_doc.add_blank_page(600, 800)
+    pdf_doc.add_blank_page(600, 800)
+    pdf_doc.write(str(pdf_path))
     pdf_doc.close()
     mat = rstore.ingest(pdf_path)
 

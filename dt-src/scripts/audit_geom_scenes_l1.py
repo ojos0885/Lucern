@@ -435,7 +435,17 @@ def run_l1_audit(*, strict: bool = False) -> dict[str, Any]:
                 kid = str(skc.get("sub_kc_id") or "").strip()
                 if kid:
                     kc_meta[kid] = skc
-        domestic_kc_count = len(kc_meta)
+        index = json.loads((_ATLAS_ROOT / "stem_atlas_index.json").read_text(encoding="utf-8"))
+        core = set(index["subjects"])
+        domestic_kc_count = sum(kid.split(".", 1)[0] in core for kid in kc_meta)
+        outlines = {
+            sid: sum(kid.startswith(sid + ".") for kid in kc_meta)
+            for sid in ("j_bio", "u_discrete")
+        }
+        if strict and (len(core) != 10 or len(kc_meta) != 4064 or set(outlines.values()) != {36}):
+            errors.append(
+                f"Unexpected core or outline counts: {len(core)}, {len(kc_meta)}, {outlines}"
+            )
 
         for shard in sorted(_DIAGRAMS_V2_DIR.glob("*.jsonl.gz")):
             sid = shard.name[: -len(".jsonl.gz")]
@@ -595,6 +605,7 @@ def run_l1_audit(*, strict: bool = False) -> dict[str, Any]:
         "diagrams_v2_forge_fallbacks": diagrams_v2_forge_fallbacks,
         "diagrams_v2_semantic_mismatches": diagrams_v2_semantic_mismatches,
         "domestic_kc_count": domestic_kc_count,
+        "outline_kc_counts": outlines,
         "domestic_double_gaps": domestic_double_gaps,
         "intl_svg_count": intl_svg_count,
         "intl_svg_failures": intl_svg_failures,

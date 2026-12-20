@@ -59,6 +59,49 @@
   }
 }
 
+/* In a narrow composer the tuning and budget triggers can be nearer the
+   left edge than their popovers are wide. Anchor both to the toolbar. */
+@container chat-composer (max-width: 680px) {
+  .toolbar { position: relative; }
+  .toolbar [data-composer-popup-anchor] { position: static; }
+  .toolbar [data-composer-popup-anchor] > [role="dialog"] {
+    max-inline-size: 100%;
+    max-block-size: min(52dvh, 26rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@container chat-composer (max-width: 410px) {
+  .toolbar:not([data-reader-tools]) .actions {
+    --target-size: clamp(36px, calc((100cqi - 10px) / 6), 44px);
+    gap: 2px;
+  }
+
+  /* Compact just the triggers. Keep current values in accessible labels,
+     tooltips and the open menus. Avoid resizing buttons inside popovers. */
+  .toolbar:not([data-reader-tools]) .actions :is(
+    [data-testid="composer-tuning-trigger"],
+    [data-liquid-control="icon"],
+    [data-reasoning-selector] button[aria-haspopup],
+    [data-composer-send]
+  ) {
+    min-block-size: 44px;
+    min-inline-size: var(--target-size);
+    padding-inline: 0;
+    justify-content: center;
+    margin-inline: 0;
+  }
+
+  .actions [data-reasoning-selector] button[aria-haspopup] > :is(span, svg:last-child) {
+    display: none;
+  }
+}
+
+@container chat-composer (max-width: 298px) {
+  .actions [data-budget-value] { display: none; }
+}
+
 /* Animated selector names must not displace the microphone or send button. */
 .toolbar [data-toolbar-label] {
   display: none;

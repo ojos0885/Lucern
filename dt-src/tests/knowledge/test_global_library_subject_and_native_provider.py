@@ -264,10 +264,18 @@ def test_patch_subject_persists_and_rejects_invalid_or_assigned(
         assert detail_resp.json()["subject_source"] == "user_override"
         assert detail_resp.json()["provenance_label"] == ""
 
-        # Active x-deeptutor-workspace header must still resolve & patch global account:kb:* entries
+        # A workspace cannot silently write through a shared alias.
         active_ws = ContentWorkspaceService().create_workspace("概率论空间")
         ws_patch = client.patch(
             "/api/knowledge-bases/zju-prob/subject",
+            json={"subject_id": "u_calc"},
+            headers={"x-deeptutor-workspace": active_ws["workspace_id"]},
+        )
+        assert ws_patch.status_code == 409
+        assert "account:kb:zju-prob" in ws_patch.json()["detail"]
+        assert client.get("/api/knowledge-bases/zju-prob").json()["subject_id"] == "u_prob"
+        ws_patch = client.patch(
+            "/api/knowledge-bases/account:kb:zju-prob/subject",
             json={"subject_id": "u_calc"},
             headers={"x-deeptutor-workspace": active_ws["workspace_id"]},
         )

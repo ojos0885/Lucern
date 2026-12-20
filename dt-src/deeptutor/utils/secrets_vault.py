@@ -19,6 +19,7 @@ import stat
 import sys
 from threading import RLock
 import time
+from typing import Any
 from urllib.parse import quote
 
 from cryptography.exceptions import InvalidTag

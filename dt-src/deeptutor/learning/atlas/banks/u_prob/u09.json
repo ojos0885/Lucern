@@ -1721,17 +1721,17 @@
               "prompt_zh": "如果把样本量 $n$ 扩大到原来的 $4$ 倍（保持置信度 $95\\%$ 不变），区间宽度将变为原来的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原来的 $1/2$（宽度与 $1/\\sqrt{n}$ 成正比！）",
+                "原来的 $1/2$",
                 "原来的 $1/4$"
               ],
-              "sub_expected": "原来的 $1/2$（宽度与 $1/\\sqrt{n}$ 成正比！）",
+              "sub_expected": "原来的 $1/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "置信区间为 $[{lo}, {hi}]$。",
-              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。"
+              "text_zh": "置信区间为 $[{lo}, {hi}]$。\n\n宽度与 $1/\\sqrt{n}$ 成正比。",
+              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。\n\n宽度与 $1/\\sqrt{n}$ 成正比。"
             }
           ]
         }
@@ -1848,17 +1848,17 @@
                 "prompt_zh": "若改求 $\\mu$ 的 $95\\%$ **单侧置信下限**，分位数应查 $z_{0.05} = 1.645$ 还是 $z_{0.025} = 1.96$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z_{0.05} = 1.645$（单侧全部 $5\\%$ 放在一端！）",
+                  "$z_{0.05} = 1.645$",
                   "$z_{0.025} = 1.96$"
                 ],
-                "sub_expected": "$z_{0.05} = 1.645$（单侧全部 $5\\%$ 放在一端！）",
+                "sub_expected": "$z_{0.05} = 1.645$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "置信区间为 $[28.36, 31.64]$。",
-                "prompt_zh": "置信区间为 $[28.36, 31.64]$。"
+                "text_zh": "置信区间为 $[28.36, 31.64]$。\n\n单侧全部 $5\\%$ 放在一端。",
+                "prompt_zh": "置信区间为 $[28.36, 31.64]$。\n\n单侧全部 $5\\%$ 放在一端。"
               }
             ]
           }
@@ -1987,17 +1987,17 @@
               "prompt_zh": "总宽度 $W = 2 z_{\\alpha/2} \\frac{\\sigma}{\\sqrt{n}}$ 中，为何置信度提高（$1-\\alpha$ 增大）会导致区间变宽？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度（精度）与置信度之间权衡！",
+                "置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度与置信度之间权衡",
                 "置信度提高会使区间变窄"
               ],
-              "sub_expected": "置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度（精度）与置信度之间权衡！",
+              "sub_expected": "置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度与置信度之间权衡",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "半宽度为 $\\textstyle {w1}$。",
-              "prompt_zh": "半宽度为 $\\textstyle {w1}$。"
+              "text_zh": "半宽度为 $\\textstyle {w1}$。\n\n追问中应选“置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度与置信度之间权衡”，精度。",
+              "prompt_zh": "半宽度为 $\\textstyle {w1}$。\n\n追问中应选“置信度提高使 $\\alpha/2$ 减小，上分位数 $z_{\\alpha/2}$ 增大，必须在宽度与置信度之间权衡”，精度。"
             }
           ]
         },
@@ -2332,17 +2332,17 @@
               "prompt_zh": "对于方差 $\\sigma^2$ 的卡方置信区间 $\\left[\\frac{(n-1)S^2}{\\chi^2_{\\alpha/2}},\\ \\frac{(n-1)S^2}{\\chi^2_{1-\\alpha/2}}\\right]$，点估计 $S^2$ 还位于区间正中点吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不位于正中点！（卡方分布右偏非对称，该区间不是对称区间！）",
+                "不位于正中点",
                 "同样位于正中点"
               ],
-              "sub_expected": "不位于正中点！（卡方分布右偏非对称，该区间不是对称区间！）",
+              "sub_expected": "不位于正中点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "样本量 $n = {n_val}$。",
-              "prompt_zh": "样本量 $n = {n_val}$。"
+              "text_zh": "样本量 $n = {n_val}$。\n\n卡方分布右偏非对称，该区间不是对称区间。",
+              "prompt_zh": "样本量 $n = {n_val}$。\n\n卡方分布右偏非对称，该区间不是对称区间。"
             }
           ]
         }
@@ -2385,7 +2385,7 @@
             "misconception_code": "up_event_op_demorgan_err"
           },
           {
-            "text": "$0.05$",
+            "text": "$0.975$",
             "is_correct": "false",
             "misconception_code": "up_ci_one_sided_alpha_half"
           }
@@ -2416,17 +2416,17 @@
                 "prompt_zh": "已知 $\\Phi(1.645) = 0.95$，则单尾面积 $\\alpha / 2 = 1 - 0.95 = 0.05$，双侧置信度 $1 - \\alpha$ 是 $0.95$ 还是 $0.90$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0.90$（$1 - 2(0.05) = 0.90$！）",
+                  "$0.90$",
                   "$0.95$"
                 ],
-                "sub_expected": "$0.90$（$1 - 2(0.05) = 0.90$！）",
+                "sub_expected": "$0.90$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$z_{\\alpha/2} = 1.645$。",
-                "prompt_zh": "$z_{\\alpha/2} = 1.645$。"
+                "text_zh": "$z_{\\alpha/2} = 1.645$。\n\n$1 - 2(0.05) = 0.90$。",
+                "prompt_zh": "$z_{\\alpha/2} = 1.645$。\n\n$1 - 2(0.05) = 0.90$。"
               }
             ]
           },
@@ -2443,7 +2443,7 @@
             "distractor_misconceptions": {
               "$0.95$": "up_one_vs_two_tail_crit",
               "$0.1$": "up_event_op_demorgan_err",
-              "$0.05$": "up_ci_one_sided_alpha_half"
+              "$0.975$": "up_ci_one_sided_alpha_half"
             },
             "hints": [
               {
@@ -2989,17 +2989,17 @@
               "prompt_zh": "若在方差未知且小样本 $n = {n}$ 下错误套用 $z_{0.025} = 1.96$，造出的区间比真实 $95\\%$ 置信区间更宽还是更窄？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偏窄！（真实覆盖率低于 $95\\%$，因为忽略了估计 $s$ 的抽样波动！）",
+                "偏窄",
                 "偏宽"
               ],
-              "sub_expected": "偏窄！（真实覆盖率低于 $95\\%$，因为忽略了估计 $s$ 的抽样波动！）",
+              "sub_expected": "偏窄",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准误已算出。",
-              "prompt_zh": "标准误已算出。"
+              "text_zh": "标准误已算出。\n\n真实覆盖率低于 $95\\%$，因为忽略了估计 $s$ 的抽样波动。",
+              "prompt_zh": "标准误已算出。\n\n真实覆盖率低于 $95\\%$，因为忽略了估计 $s$ 的抽样波动。"
             }
           ]
         },
@@ -3032,17 +3032,17 @@
               "prompt_zh": "如果原始数据只给 $4$ 个数 $8, 10, 10, 12$，算 $s$ 时离差平方和除以 $4$ 还是 $3$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "除以 $n - 1 = 3$（无偏样本方差 $s^2 = \\frac{1}{n-1}\\sum(x_i - \\bar{x})^2$！）",
+                "除以 $n - 1 = 3$",
                 "除以 $n = 4$"
               ],
-              "sub_expected": "除以 $n - 1 = 3$（无偏样本方差 $s^2 = \\frac{1}{n-1}\\sum(x_i - \\bar{x})^2$！）",
+              "sub_expected": "除以 $n - 1 = 3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "置信区间为 $[{lo}, {hi}]$。",
-              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。"
+              "text_zh": "置信区间为 $[{lo}, {hi}]$。\n\n无偏样本方差 $s^2 = \\frac{1}{n-1}\\sum(x_i - \\bar{x})^2$。",
+              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。\n\n无偏样本方差 $s^2 = \\frac{1}{n-1}\\sum(x_i - \\bar{x})^2$。"
             }
           ]
         }
@@ -3116,17 +3116,17 @@
                 "prompt_zh": "此时 $t$ 分布的自由度是 $5$ 还是 $4$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4$（故查 $t_{0.025}(4) = 2.7764$！）",
+                  "$4$",
                   "$5$"
                 ],
-                "sub_expected": "$4$（故查 $t_{0.025}(4) = 2.7764$！）",
+                "sub_expected": "$4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$s^2 = 2$。",
-                "prompt_zh": "$s^2 = 2$。"
+                "text_zh": "$s^2 = 2$。\n\n故查 $t_{0.025}(4) = 2.7764$。",
+                "prompt_zh": "$s^2 = 2$。\n\n故查 $t_{0.025}(4) = 2.7764$。"
               }
             ]
           },
@@ -3224,47 +3224,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u09.t03.s3",
           "answer_type": "choice",
-          "prompt_zh": "解释为何同置信度下未知方差的 $t$ 区间通常宽于 $z$ 区间前，两种情形对应的标准查表分布与双侧下标是什么？",
-          "action_zh": "紧扣「未知方差 t 区间与已知方差 z 区间宽度对比」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "已知 $\\sigma$ 用正态 $z_{\\alpha/2}$；未知 $\\sigma$ 用样本 $S$ 必查 $t_{\\alpha/2}(n-1)$；双侧置信度 $1-\\alpha$ 对应分位数下标为 $\\alpha/2$",
+          "prompt_zh": "同一正态样本、同一双侧置信水平，取相同的标准误数值，为什么用 $t$ 临界值的区间更宽？",
+          "action_zh": "区间半宽等于临界值乘标准误。右尾面积固定时，尾更厚的 $t$ 分布需要更靠右的临界点，因此区间更宽。",
+          "why_zh": "区间半宽等于临界值乘标准误。右尾面积固定时，尾更厚的 $t$ 分布需要更靠右的临界点，因此区间更宽。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "已知 $\\sigma$ 用正态 $z_{\\alpha/2}$；未知 $\\sigma$ 用样本 $S$ 必查 $t_{\\alpha/2}(n-1)$；双侧置信度 $1-\\alpha$ 对应分位数下标为 $\\alpha/2$",
-            "B": "总体方差 $\\sigma^2$ 未知改用样本标准差 $S$ 时仍查标准正态 $z_{\\alpha/2}$，或双侧置信区间查单侧 $\\alpha$",
-            "C": "已算出的具体数字区间 $[10.2, 12.8]$ 意味着真值 $\\mu$ 有 $95\\%$ 的概率落入该区间内",
-            "D": "把含未知 $\\mu,\\sigma$ 的表达式当成统计量，或以为 $\\bar{X}$ 是定值"
+            "A": "有限自由度下 $t$ 分布尾更厚，正临界值更大",
+            "B": "因为 $t$ 区间把双侧概率都放在右尾",
+            "C": "因为总体均值会随抽样变化",
+            "D": "因为自由度增加时 $t$ 的尾一直变厚"
           },
           "distractor_misconceptions": {
-            "B": "up_ci_known_vs_unknown_s",
+            "B": "up_ci_one_sided_alpha_half",
             "C": "up_ci_prob_interp_fallacy",
-            "D": "up_param_vs_stat_confuse"
+            "D": "up_chi2_t_f_dof_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「未知方差 t 区间与已知方差 z 区间宽度对比」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "把两个半宽公式并排写，先消去共同的标准误。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「未知方差 t 区间与已知方差 z 区间宽度对比」，下列哪条数学依据严格成立？",
+              "prompt_zh": "两侧合计留出 5%，对称时每尾多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "已知 $\\sigma$ 用正态 $z_{\\alpha/2}$；未知 $\\sigma$ 用样本 $S$ 必查 $t_{\\alpha/2}(n-1)$；双侧置信度 $1-\\alpha$ 对应分位数下标为 $\\alpha/2$",
-                "总体方差 $\\sigma^2$ 未知改用样本标准差 $S$ 时仍查标准正态 $z_{\\alpha/2}$，或双侧置信区间查单侧 $\\alpha$"
+                "2.5%",
+                "5%"
               ],
-              "sub_expected": "已知 $\\sigma$ 用正态 $z_{\\alpha/2}$；未知 $\\sigma$ 用样本 $S$ 必查 $t_{\\alpha/2}(n-1)$；双侧置信度 $1-\\alpha$ 对应分位数下标为 $\\alpha/2$",
+              "sub_expected": "2.5%",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：已知 $\\sigma$ 用正态 $z_{\\alpha/2}$；未知 $\\sigma$ 用样本 $S$ 必查 $t_{\\alpha/2}(n-1)$；双侧置信度 $1-\\alpha$ 对应分位数下标为 $\\alpha/2$"
+              "prompt_zh": "区间半宽等于临界值乘标准误。右尾面积固定时，尾更厚的 $t$ 分布需要更靠右的临界点，因此区间更宽。"
             }
           ]
         },
@@ -3689,17 +3689,17 @@
               "prompt_zh": "快捷公式 $\\sum(x_i - \\bar{x})^2 = \\sum x_i^2 - n\\bar{x}^2$ 中，切忌漏掉系数 $n$（错写成 $\\sum x_i^2 - \\bar{x}^2$）！若漏乘 $n$ 会导致 $s^2$ 严重？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严重偏大（甚至完全错误！）",
+                "严重偏大",
                 "无影响"
               ],
-              "sub_expected": "严重偏大（甚至完全错误！）",
+              "sub_expected": "严重偏大",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "样本标准差 $s = {s}$。",
-              "prompt_zh": "样本标准差 $s = {s}$。"
+              "text_zh": "样本标准差 $s = {s}$。\n\n追问中应选“严重偏大”，甚至完全错误。",
+              "prompt_zh": "样本标准差 $s = {s}$。\n\n追问中应选“严重偏大”，甚至完全错误。"
             }
           ]
         },
@@ -4389,17 +4389,17 @@
               "prompt_zh": "观察所得方差置信区间 $[{lo}, {hi}]$，点估计 $s^2 = {s2}$ 位于该区间的正中点吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不位于正中点！（$\\chi^2$ 分布右偏不对称，故方差置信区间天然非对称，上限离 $s^2$ 远大于下限离 $s^2$！）",
+                "不位于正中点",
                 "永远严格位于正中点"
               ],
-              "sub_expected": "不位于正中点！（$\\chi^2$ 分布右偏不对称，故方差置信区间天然非对称，上限离 $s^2$ 远大于下限离 $s^2$！）",
+              "sub_expected": "不位于正中点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "离差平方和已算出。",
-              "prompt_zh": "离差平方和已算出。"
+              "text_zh": "离差平方和已算出。\n\n$\\chi^2$ 分布右偏不对称，故方差置信区间天然非对称，上限离 $s^2$ 远大于下限离 $s^2$。",
+              "prompt_zh": "离差平方和已算出。\n\n$\\chi^2$ 分布右偏不对称，故方差置信区间天然非对称，上限离 $s^2$ 远大于下限离 $s^2$。"
             }
           ]
         },
@@ -4432,17 +4432,17 @@
               "prompt_zh": "如果已知总体均值 $\\mu$（无需用 $\\bar{X}$ 估计！），枢轴量应改为 $\\frac{\\sum(X_i - \\mu)^2}{\\sigma^2}$，此时卡方自由度是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n = {n}$（多出 $1$ 个自由度！）",
+                "$n = {n}$",
                 "$n - 1 = {df}$"
               ],
-              "sub_expected": "$n = {n}$（多出 $1$ 个自由度！）",
+              "sub_expected": "$n = {n}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "置信区间为 $[{lo}, {hi}]$。",
-              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。"
+              "text_zh": "置信区间为 $[{lo}, {hi}]$。\n\n多出 $1$ 个自由度。",
+              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。\n\n多出 $1$ 个自由度。"
             }
           ]
         }
@@ -4516,17 +4516,17 @@
                 "prompt_zh": "将 $50$ 分别除以 $20.4832$ 和 $3.2470$，哪一个商作为区间的**下限** $L$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$50 / 20.4832 = 2.441$（除大数得下限！）",
+                  "$50 / 20.4832 = 2.441$",
                   "$50 / 3.2470 = 15.399$"
                 ],
-                "sub_expected": "$50 / 20.4832 = 2.441$（除大数得下限！）",
+                "sub_expected": "$50 / 20.4832 = 2.441$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "分子为 $50$。",
-                "prompt_zh": "分子为 $50$。"
+                "text_zh": "分子为 $50$。\n\n追问中应选“$50 / 20.4832 = 2.441$”，除大数得下限。",
+                "prompt_zh": "分子为 $50$。\n\n追问中应选“$50 / 20.4832 = 2.441$”，除大数得下限。"
               }
             ]
           },
@@ -4559,17 +4559,17 @@
                 "prompt_zh": "若改求 $\\sigma^2$ 的 $95\\%$ 单侧置信**上限**（即控制质量波动不超标！），分母应查 $\\chi^2_{0.95}(10)$ 还是 $\\chi^2_{0.05}(10)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\chi^2_{0.95}(10)$（求上限须除左侧小分位数！）",
+                  "$\\chi^2_{0.95}(10)$",
                   "$\\chi^2_{0.05}(10)$"
                 ],
-                "sub_expected": "$\\chi^2_{0.95}(10)$（求上限须除左侧小分位数！）",
+                "sub_expected": "$\\chi^2_{0.95}(10)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "置信区间为 $[2.441, 15.399]$。",
-                "prompt_zh": "置信区间为 $[2.441, 15.399]$。"
+                "text_zh": "置信区间为 $[2.441, 15.399]$。\n\n求上限须除左侧小分位数。",
+                "prompt_zh": "置信区间为 $[2.441, 15.399]$。\n\n求上限须除左侧小分位数。"
               }
             ]
           }
@@ -4745,17 +4745,17 @@
               "prompt_zh": "标准差置信区间 $[{lo}, {hi}]$ 的中心点等于样本标准差 $s = \\sqrt{{s2}}$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不等于！（卡方分布右偏加上开方非线性变换，区间依然非对称！）",
+                "不等于",
                 "严格等于 $s$"
               ],
-              "sub_expected": "不等于！（卡方分布右偏加上开方非线性变换，区间依然非对称！）",
+              "sub_expected": "不等于",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准差置信区间为 $[{lo}, {hi}]$。",
-              "prompt_zh": "标准差置信区间为 $[{lo}, {hi}]$。"
+              "text_zh": "标准差置信区间为 $[{lo}, {hi}]$。\n\n卡方分布右偏加上开方非线性变换，区间依然非对称。",
+              "prompt_zh": "标准差置信区间为 $[{lo}, {hi}]$。\n\n卡方分布右偏加上开方非线性变换，区间依然非对称。"
             }
           ]
         }
@@ -4829,17 +4829,17 @@
                 "prompt_zh": "方差置信区间为 $[4.394, 27.718]$，两边开方得到标准差置信区间的置信水平会从 $95\\%$ 改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格保持 $95\\%$ 不变！（单调递增变换保事件等价性！）",
+                  "严格保持 $95\\%$ 不变",
                   "会降低"
                 ],
-                "sub_expected": "严格保持 $95\\%$ 不变！（单调递增变换保事件等价性！）",
+                "sub_expected": "严格保持 $95\\%$ 不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "分子为 $90$。",
-                "prompt_zh": "分子为 $90$。"
+                "text_zh": "分子为 $90$。\n\n单调递增变换保事件等价性。",
+                "prompt_zh": "分子为 $90$。\n\n单调递增变换保事件等价性。"
               }
             ]
           },
@@ -4872,17 +4872,17 @@
                 "prompt_zh": "若总体分布严重偏离正态（如重尾分布），基于卡方的方差与标准差置信区间仍然稳健吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不稳健！（卡方方差区间对总体正态性假设高度敏感，远不如大样本均值区间稳健！）",
+                  "不稳健",
                   "同样非常稳健"
                 ],
-                "sub_expected": "不稳健！（卡方方差区间对总体正态性假设高度敏感，远不如大样本均值区间稳健！）",
+                "sub_expected": "不稳健",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "标准差置信区间为 $[2.096, 5.265]$。",
-                "prompt_zh": "标准差置信区间为 $[2.096, 5.265]$。"
+                "text_zh": "标准差置信区间为 $[2.096, 5.265]$。\n\n卡方方差区间对总体正态性假设高度敏感，远不如大样本均值区间稳健。",
+                "prompt_zh": "标准差置信区间为 $[2.096, 5.265]$。\n\n卡方方差区间对总体正态性假设高度敏感，远不如大样本均值区间稳健。"
               }
             ]
           }
@@ -5446,17 +5446,17 @@
               "prompt_zh": "若需在毫无先验信息下规划保守样本量使 $95\\%$ 比率误差边际 $\\le 0.05$，应把 $\\hat{p}(1-\\hat{p})$ 代入其最大值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0.25$（即 $\\hat{p} = 0.5$，解得 $n \\ge \\lceil 1.96^2 \\times 0.25 / 0.05^2 \\rceil = 385$！）",
+                "$0.25$",
                 "$1$"
               ],
-              "sub_expected": "$0.25$（即 $\\hat{p} = 0.5$，解得 $n \\ge \\lceil 1.96^2 \\times 0.25 / 0.05^2 \\rceil = 385$！）",
+              "sub_expected": "$0.25$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "置信区间为 $[{lo}, {hi}]$。",
-              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。"
+              "text_zh": "置信区间为 $[{lo}, {hi}]$。\n\n追问中应选“$0.25$”，即 $\\hat{p} = 0.5$，解得 $n \\ge \\lceil 1.96^2 \\times 0.25 / 0.05^2 \\rceil = 385$。",
+              "prompt_zh": "置信区间为 $[{lo}, {hi}]$。\n\n追问中应选“$0.25$”，即 $\\hat{p} = 0.5$，解得 $n \\ge \\lceil 1.96^2 \\times 0.25 / 0.05^2 \\rceil = 385$。"
             }
           ]
         }
@@ -5530,17 +5530,17 @@
                 "prompt_zh": "把 $384.16$ 取整为最小样本量时，应该取 $384$ 还是 $385$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "**$385$**（无条件向上取整！）",
+                  "$385$",
                   "$384$"
                 ],
-                "sub_expected": "**$385$**（无条件向上取整！）",
+                "sub_expected": "$385$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "实数下界为 $384.16$。",
-                "prompt_zh": "实数下界为 $384.16$。"
+                "text_zh": "实数下界为 $384.16$。\n\n追问中应选“$385$”，无条件向上取整。",
+                "prompt_zh": "实数下界为 $384.16$。\n\n追问中应选“$385$”，无条件向上取整。"
               }
             ]
           },
@@ -5573,17 +5573,17 @@
                 "prompt_zh": "若误差要求从 $\\pm 5\\%$ 收紧一半至 $\\pm 2.5\\%$，最小样本量约变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4$ 倍（约 $1537$ 人！）",
+                  "$4$ 倍",
                   "$2$ 倍"
                 ],
-                "sub_expected": "$4$ 倍（约 $1537$ 人！）",
+                "sub_expected": "$4$ 倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "最小样本量为 $385$。",
-                "prompt_zh": "最小样本量为 $385$。"
+                "text_zh": "最小样本量为 $385$。\n\n约 $1537$ 人。",
+                "prompt_zh": "最小样本量为 $385$。\n\n约 $1537$ 人。"
               }
             ]
           }
@@ -5670,7 +5670,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似"
               ],
               "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
               "sub_checker": "check_closed_choice"
@@ -5854,7 +5854,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                  "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                  "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似"
                 ],
                 "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
                 "sub_checker": "check_closed_choice"
@@ -6103,17 +6103,17 @@
               "prompt_zh": "若该 $95\\%$ 置信区间 $[{lo}, {hi}]$ 整个位于 $0$ 的右侧（不包含 $0$！），依据区间估计与双侧假设检验的对偶性，在 $\\alpha = 0.05$ 水平下检验 $H_0: \\mu_1 = \\mu_2$ 的结论是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**拒绝 $H_0$**（$0$ 落在置信区间之外等价于统计量落入拒绝域！）",
+                "拒绝 $H_0$",
                 "不能拒绝 $H_0$"
               ],
-              "sub_expected": "**拒绝 $H_0$**（$0$ 落在置信区间之外等价于统计量落入拒绝域！）",
+              "sub_expected": "拒绝 $H_0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "均值差方差已算出。",
-              "prompt_zh": "均值差方差已算出。"
+              "text_zh": "均值差方差已算出。\n\n$0$ 落在置信区间之外等价于统计量落入拒绝域。",
+              "prompt_zh": "均值差方差已算出。\n\n$0$ 落在置信区间之外等价于统计量落入拒绝域。"
             }
           ]
         },
@@ -6273,17 +6273,17 @@
                 "prompt_zh": "观察 $[0.08, 7.92]$ 恰好不含 $0$，说明在 $\\alpha = 0.05$ 下检验 $H_0: \\mu_1 = \\mu_2$ 会？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "拒绝 $H_0$（$Z = 4 / 2 = 2 > 1.96$，完全对偶！）",
+                  "拒绝 $H_0$",
                   "不拒绝 $H_0$"
                 ],
-                "sub_expected": "拒绝 $H_0$（$Z = 4 / 2 = 2 > 1.96$，完全对偶！）",
+                "sub_expected": "拒绝 $H_0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "总宽度为 $7.84$。",
-                "prompt_zh": "总宽度为 $7.84$。"
+                "text_zh": "总宽度为 $7.84$。\n\n$Z = 4 / 2 = 2 > 1.96$，完全对偶。",
+                "prompt_zh": "总宽度为 $7.84$。\n\n$Z = 4 / 2 = 2 > 1.96$，完全对偶。"
               }
             ]
           }
@@ -8259,17 +8259,17 @@
               "prompt_zh": "配对设计之所以能把个体基线差异（如有人血压天生高、有人天生低）精准抵消，数学上依赖哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "依赖正协方差带来的负交叉项 $-2\\mathrm{Cov}(X, Y) < 0$（方差严格小于独立双样本 $\\sigma_X^2 + \\sigma_Y^2$！）",
+                "依赖正协方差带来的负交叉项 $-2\\mathrm{Cov}(X, Y) < 0$",
                 "依赖把 $\\sigma_X^2$ 与 $\\sigma_Y^2$ 直接相减"
               ],
-              "sub_expected": "依赖正协方差带来的负交叉项 $-2\\mathrm{Cov}(X, Y) < 0$（方差严格小于独立双样本 $\\sigma_X^2 + \\sigma_Y^2$！）",
+              "sub_expected": "依赖正协方差带来的负交叉项 $-2\\mathrm{Cov}(X, Y) < 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "独立基线方差之和已算出。",
-              "prompt_zh": "独立基线方差之和已算出。"
+              "text_zh": "独立基线方差之和已算出。\n\n方差严格小于独立双样本 $\\sigma_X^2 + \\sigma_Y^2$。",
+              "prompt_zh": "独立基线方差之和已算出。\n\n方差严格小于独立双样本 $\\sigma_X^2 + \\sigma_Y^2$。"
             }
           ]
         },
@@ -8280,7 +8280,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "减去 $2\\mathrm{Cov}(X, Y) = 2({cov})$ 写出配对差值方差 $\\mathrm{Var}(X - Y)$。",
           "action_zh": "$\\textstyle {vx} + {vy} - 2({cov}) = {ans}$。",
-          "why_zh": "SymPy 精确验证通过。",
+          "why_zh": "展开两个中心化变量之差的平方，会出现两次负的交叉项。取期望后，交叉项合起来就是负的两倍协方差。",
           "checker": "check_ci_pivot",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -8302,17 +8302,17 @@
               "prompt_zh": "若 $X$ 与 $Y$ 恰好**负相关**（$\\mathrm{Cov}(X, Y) < 0$），此时强行做配对反而会使差值方差 $\\mathrm{Var}(X - Y)$ 相比独立样本？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "反而变大！（此时 $-2\\mathrm{Cov}(X, Y) > 0$ 且自由度还从 $2n - 2$ 减半为 $n - 1$，配对反倒吃亏！）",
+                "反而变大",
                 "仍然更小"
               ],
-              "sub_expected": "反而变大！（此时 $-2\\mathrm{Cov}(X, Y) > 0$ 且自由度还从 $2n - 2$ 减半为 $n - 1$，配对反倒吃亏！）",
+              "sub_expected": "反而变大",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\mathrm{Var}(X - Y) = {ans}$。",
-              "prompt_zh": "$\\mathrm{Var}(X - Y) = {ans}$。"
+              "text_zh": "$\\mathrm{Var}(X - Y) = {ans}$。\n\n此时 $-2\\mathrm{Cov}(X, Y) > 0$ 且自由度还从 $2n - 2$ 减半为 $n - 1$，配对反倒吃亏。",
+              "prompt_zh": "$\\mathrm{Var}(X - Y) = {ans}$。\n\n此时 $-2\\mathrm{Cov}(X, Y) > 0$ 且自由度还从 $2n - 2$ 减半为 $n - 1$，配对反倒吃亏。"
             }
           ]
         }
@@ -8386,17 +8386,17 @@
                 "prompt_zh": "由此算得配对差值方差 $\\mathrm{Var}(X - Y)$ 与独立对照方差 $50$ 分别为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$10$ 与 $50$（方差骤降 $80\\%$！）",
+                  "$10$ 与 $50$",
                   "$30$ 与 $50$"
                 ],
-                "sub_expected": "$10$ 与 $50$（方差骤降 $80\\%$！）",
+                "sub_expected": "$10$ 与 $50$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "协方差为 $20$。",
-                "prompt_zh": "协方差为 $20$。"
+                "text_zh": "协方差为 $20$。\n\n方差骤降 $80\\%$。",
+                "prompt_zh": "协方差为 $20$。\n\n方差骤降 $80\\%$。"
               }
             ]
           },
@@ -8407,7 +8407,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算比值 $\\frac{10}{50}$ 并约分。",
             "action_zh": "$1/5$（即 $1 - \\rho = 1 - 0.8 = 0.2$！）。",
-            "why_zh": "SymPy 精确验证通过。",
+            "why_zh": "分母取独立对照的方差，分子取配对差值的方差。比值五分之一表示剩下原方差的两成，减少了八成。",
             "checker": "check_ci_pivot",
             "expected_answer": "$1/5$",
             "distractor_misconceptions": {
@@ -8725,17 +8725,17 @@
                 "prompt_zh": "紧接着求上限 $U$ 时，应把 $3$ 乘以 $4.1997$ 还是 $3.5118$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乘以 $F_{0.025}(12, 8) = 4.1997$（交换自由度后的上分位数！）",
+                  "乘以 $F_{0.025}(12, 8) = 4.1997$",
                   "乘以 $3.5118$"
                 ],
-                "sub_expected": "乘以 $F_{0.025}(12, 8) = 4.1997$（交换自由度后的上分位数！）",
+                "sub_expected": "乘以 $F_{0.025}(12, 8) = 4.1997$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "下限 $L = 0.854$。",
-                "prompt_zh": "下限 $L = 0.854$。"
+                "text_zh": "下限 $L = 0.854$。\n\n交换自由度后的上分位数。",
+                "prompt_zh": "下限 $L = 0.854$。\n\n交换自由度后的上分位数。"
               }
             ]
           },
@@ -8768,17 +8768,17 @@
                 "prompt_zh": "由于该 $95\\%$ 置信区间 $[0.854, 12.599]$ 包含 $1$，这说明在 $\\alpha = 0.05$ 双侧检验下，对 $H_0: \\sigma_1^2 = \\sigma_2^2$ 应？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "尚无足够证据拒绝 $H_0$（注意严谨表述：是“不拒绝”，而非“证明两方差相等”！）",
+                  "尚无足够证据拒绝 $H_0$",
                   "证明两总体方差严格相等"
                 ],
-                "sub_expected": "尚无足够证据拒绝 $H_0$（注意严谨表述：是“不拒绝”，而非“证明两方差相等”！）",
+                "sub_expected": "尚无足够证据拒绝 $H_0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "置信区间为 $[0.854, 12.599]$。",
-                "prompt_zh": "置信区间为 $[0.854, 12.599]$。"
+                "text_zh": "置信区间为 $[0.854, 12.599]$。\n\n注意严谨表述：是“不拒绝”，而非“证明两方差相等”。",
+                "prompt_zh": "置信区间为 $[0.854, 12.599]$。\n\n注意严谨表述：是“不拒绝”，而非“证明两方差相等”。"
               }
             ]
           }
@@ -9251,16 +9251,16 @@
               "prompt_zh": "若同时算得**均值差** $\\mu_1 - \\mu_2$ 的 $95\\%$ 置信区间为 $[0.8, 3.2]$，检验 $H_0: \\mu_1 = \\mu_2$ 看的是区间是否包含 $0$ 还是 $1$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是否包含 **$0$**！（差值看 $0$，比值看 $1$；此处 $[0.8, 3.2]$ 不含 $0$ 故拒绝 $H_0: \\mu_1 = \\mu_2$！）",
+                "是否包含 $0$",
                 "是否包含 $1$"
               ],
-              "sub_expected": "是否包含 **$0$**！（差值看 $0$，比值看 $1$；此处 $[0.8, 3.2]$ 不含 $0$ 故拒绝 $H_0: \\mu_1 = \\mu_2$！）",
+              "sub_expected": "是否包含 $0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$\\sigma_1^2 = \\sigma_2^2$ 等价于比值为 $1$，区间包含 $1$ 仅表示不拒绝 $H_0$ 而非证明相等，不含 $1$ 时应改用 Welch 异方差方法"
+              "prompt_zh": "核心依据：$\\sigma_1^2 = \\sigma_2^2$ 等价于比值为 $1$，区间包含 $1$ 仅表示不拒绝 $H_0$ 而非证明相等，不含 $1$ 时应改用 Welch 异方差方法。\n\n差值看 $0$，比值看 $1$；此处 $[0.8, 3.2]$ 不含 $0$ 故拒绝 $H_0: \\mu_1 = \\mu_2$。"
             }
           ]
         },
@@ -9484,16 +9484,16 @@
                 "prompt_zh": "如果将显著性水平收紧到 $\\alpha = 0.01$（对应 $99\\%$ 置信区间），新区间会比 $[1.42, 5.18]$ 更宽还是更窄？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更宽（提高置信度必然拉宽区间，可能把 $1$ 包进去而变为在 $1\\%$ 水平下不拒绝 $H_0$！）",
+                  "更宽",
                   "更窄"
                 ],
-                "sub_expected": "更宽（提高置信度必然拉宽区间，可能把 $1$ 包进去而变为在 $1\\%$ 水平下不拒绝 $H_0$！）",
+                "sub_expected": "更宽",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：因 $95\\%$ CI 不含 $1$，在 $\\alpha = 0.05$ 双侧水平下拒绝 $H_0: \\sigma_1^2 = \\sigma_2^2$；下一步比较两总体均值时应采用 Welch 异方差 $t'$ 检验而非合并方差 $t$ 检验"
+                "prompt_zh": "正确结论：因 $95\\%$ CI 不含 $1$，在 $\\alpha = 0.05$ 双侧水平下拒绝 $H_0: \\sigma_1^2 = \\sigma_2^2$；下一步比较两总体均值时应采用 Welch 异方差 $t'$ 检验而非合并方差 $t$ 检验。\n\n提高置信度必然拉宽区间，可能把 $1$ 包进去而变为在 $1\\%$ 水平下不拒绝 $H_0$。"
               }
             ]
           }
@@ -10419,16 +10419,16 @@
               "prompt_zh": "在同样误差限 $E$ 与标准差 $\\sigma$ 下，将置信度从 $95\\%$（$z=1.96$）提升到 $99\\%$（$z=2.576$），所需样本量约增大为原来的多少倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(2.576 / 1.96)^2 \\approx 1.73$ 倍（多花 $73\\%$ 预算换取更高置信度！）",
+                "$(2.576 / 1.96)^2 \\approx 1.73$ 倍",
                 "$2.576 / 1.96 \\approx 1.31$ 倍"
               ],
-              "sub_expected": "$(2.576 / 1.96)^2 \\approx 1.73$ 倍（多花 $73\\%$ 预算换取更高置信度！）",
+              "sub_expected": "$(2.576 / 1.96)^2 \\approx 1.73$ 倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：样本量与误差限 $E^2$ 成反比且与 $z_{\\alpha/2}^2$ 成正比，固定 $n$ 时置信度与精度互相制约，小数样本量须向上取整"
+              "prompt_zh": "核心依据：样本量与误差限 $E^2$ 成反比且与 $z_{\\alpha/2}^2$ 成正比，固定 $n$ 时置信度与精度互相制约，小数样本量须向上取整。\n\n多花 $73\\%$ 预算换取更高置信度。"
             }
           ]
         },
@@ -10468,16 +10468,16 @@
               "prompt_zh": "如果业务方把均值 $95\\%$ 置信区间 $[78.2, 81.8]$ 误读为「$95\\%$ 用户的评分都在 $78.2$ 到 $81.8$ 分之间」，混淆了哪两个概念？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "把针对**总体均值 $\\mu$** 的置信区间（宽度 $O(1/\\sqrt{n})$）与针对**单个个体取值 $X$** 的参考/容忍区间（宽度约 $\\pm 1.96\\sigma$）彻底混为一谈！",
+                "把针对总体均值 $\\mu$ 的置信区间与针对单个个体取值 $X$ 的参考/容忍区间彻底混为一谈",
                 "没有任何混淆"
               ],
-              "sub_expected": "把针对**总体均值 $\\mu$** 的置信区间（宽度 $O(1/\\sqrt{n})$）与针对**单个个体取值 $X$** 的参考/容忍区间（宽度约 $\\pm 1.96\\sigma$）彻底混为一谈！",
+              "sub_expected": "把针对总体均值 $\\mu$ 的置信区间与针对单个个体取值 $X$ 的参考/容忍区间彻底混为一谈",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n宽度 $O(1/\\sqrt{n})$。宽度约 $\\pm 1.96\\sigma$。"
             }
           ]
         }
@@ -10603,16 +10603,16 @@
                 "prompt_zh": "题干要求“总宽度 $\\le 3.5$”，等价于误差边际（半宽度）$E$ 不超过多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3.5 / 2 = 1.75$（切勿拿半宽 $1.96$ 直接去和总宽 $3.5$ 比较！）",
+                  "$3.5 / 2 = 1.75$",
                   "$3.5$"
                 ],
-                "sub_expected": "$3.5 / 2 = 1.75$（切勿拿半宽 $1.96$ 直接去和总宽 $3.5$ 比较！）",
+                "sub_expected": "$3.5 / 2 = 1.75$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：标准误为 $1$，$90\\%$ 半宽为 $1.645$，$95\\%$ 半宽为 $1.96$"
+                "prompt_zh": "判定依据：标准误为 $1$，$90\\%$ 半宽为 $1.645$，$95\\%$ 半宽为 $1.96$。\n\n切勿拿半宽 $1.96$ 直接去和总宽 $3.5$ 比较。"
               }
             ]
           },
@@ -10652,16 +10652,16 @@
                 "prompt_zh": "如果业务方坚持要求 $95\\%$ 置信度且总宽度 $\\le 3.5$（半宽 $\\le 1.75$），他们至少要追加多少人预算（从 $100$ 人增加到多少人）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至少增加到 $n = \\lceil(1.96\\times 10 / 1.75)^2\\rceil = 126$ 人（即多追加 $26$ 份样本！）",
+                  "至少增加到 $n = \\lceil(1.96\\times 10 / 1.75)^2\\rceil = 126$ 人",
                   "增加到 $112$ 人即可"
                 ],
-                "sub_expected": "至少增加到 $n = \\lceil(1.96\\times 10 / 1.75)^2\\rceil = 126$ 人（即多追加 $26$ 份样本！）",
+                "sub_expected": "至少增加到 $n = \\lceil(1.96\\times 10 / 1.75)^2\\rceil = 126$ 人",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：仅 $90\\%$ 方案半宽 $1.645 \\le 1.75$ 达标，$95\\%$ 方案半宽 $1.96 > 1.75$ 超标，若坚持 $95\\%$ 则至少需 $n = 126$ 人"
+                "prompt_zh": "正确结论：仅 $90\\%$ 方案半宽 $1.645 \\le 1.75$ 达标，$95\\%$ 方案半宽 $1.96 > 1.75$ 超标，若坚持 $95\\%$ 则至少需 $n = 126$ 人。\n\n追问中应选“至少增加到 $n = \\lceil(1.96\\times 10 / 1.75)^2\\rceil = 126$ 人”，即多追加 $26$ 份样本。"
               }
             ]
           }

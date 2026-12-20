@@ -33,10 +33,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "math_stat_prob_tree_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "with_replacement": true,
-          "n": 4
+          "lesson": "u02.t01.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -73,10 +72,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "math_stat_prob_tree_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "with_replacement": true,
-          "n": 3
+          "lesson": "u02.t01.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -113,12 +111,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_bayes_rect_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "preset": "machine_defect",
-          "prior": 15.0,
-          "tpr": 85.0,
-          "fpr": 10.0
+          "lesson": "u02.t01.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -155,10 +150,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "math_stat_prob_tree_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "with_replacement": false,
-          "n": 4
+          "lesson": "u02.t02.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -195,12 +189,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "prob_bayes_rect_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "preset": "rare_disease",
-          "prior": 25.0,
-          "tpr": 90.0,
-          "fpr": 5.0
+          "lesson": "u02.t02.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -237,11 +228,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "hmath_seq_induction_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "mode": "induction",
-          "n": 4,
-          "q": 2.0
+          "lesson": "u02.t02.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -278,10 +267,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "math_stat_prob_tree_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "with_replacement": false,
-          "n": 4
+          "lesson": "u02.t03.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -318,10 +306,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "math_stat_prob_tree_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "with_replacement": true,
-          "n": 3
+          "lesson": "u02.t03.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -358,10 +345,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "math_stat_prob_tree_v1",
+        "template_id": "discrete_cases_v1",
         "default_params": {
-          "with_replacement": false,
-          "n": 5
+          "lesson": "u02.t03.s3"
         }
       },
       "template_quality": "dedicated_verified"

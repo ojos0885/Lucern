@@ -1335,3 +1335,44 @@ async def test_p0_1_visual_repair_recovers_single_arg_move_to_via_llm_retry_and_
         monkeypatch.setattr(btw_service.time, "perf_counter", real_perf)
     assert call_count == 1
     assert res_budget_capped["status"] == "error"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question", ["读一读第 2 页，观测代号是什么？", "What does page 2 say?", "Explain [p.2]."]
+)
+async def test_btw_reads_requested_page_instead_of_open_page(tmp_path, monkeypatch, question):
+    material = "abcdef1234567890"
+    units = tmp_path / material / "units"
+    units.mkdir(parents=True)
+    (units / "0001.txt").write_text("OPEN_PAGE", encoding="utf8")
+    (units / "0002.txt").write_text("REQUESTED_PAGE", encoding="utf8")
+    captured = []
+
+    async def complete(prompt: str, **kwargs):
+        captured.append(prompt)
+        return "REQUESTED_PAGE [p.2]"
+
+    monkeypatch.setattr(btw_service, "complete", complete)
+    opts = dict(question=question, locator=1, material_id=material, reading_root=tmp_path)
+    await btw_service.answer_btw_question(**opts)
+    assert "REQUESTED_PAGE" in captured[0] and "[p.2]" in captured[0]
+    assert "OPEN_PAGE" not in captured[0]
+    stream = btw_service.stream_btw_question(**opts)
+    try:
+        meta = await anext(stream)
+        assert meta["data"]["locator"] == 2
+    finally:
+        await stream.aclose()
+
+
+def test_btw_readonly_material_obeys_learning_access(tmp_path, monkeypatch):
+    from deeptutor.multi_user import learning_access
+
+    material = "abcdef1234567890"
+    units = tmp_path / material / "units"
+    units.mkdir(parents=True)
+    (units / "0001.txt").write_text("PRIVATE", encoding="utf8")
+    monkeypatch.setattr(learning_access, "learning_material_allowed", lambda _: False)
+    text, _ = btw_service._read_material_page_context(material, 1, reading_root=tmp_path)
+    assert not text

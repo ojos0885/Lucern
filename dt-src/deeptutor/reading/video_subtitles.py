@@ -312,9 +312,9 @@ async def chinese_subtitles(store, material, revision, locator=0, translate=Fals
                     t_str = str(getattr(row, "title", "") or "").strip()
                     if t_str:
                         tb_headings.append(t_str)
-                from deeptutor.reading.symbol_glossary import load_symbol_glossary
+                from deeptutor.reading.symbol_glossary import get_symbol_glossary
 
-                gl = load_symbol_glossary(store, mid)
+                gl = await asyncio.to_thread(get_symbol_glossary, store, mid)
                 if isinstance(gl, dict) and isinstance(gl.get("entries"), list):
                     sym_entries = gl["entries"][:80]
             except Exception:

@@ -521,7 +521,18 @@ class SQLiteSchemaMixin:
                     raise sqlite3.IntegrityError("Incomplete interrupted notebook schema")
                 if old:
                     conn.execute("DROP TABLE notebook_entries")
+                # Legacy RENAME moved our trigger onto the staging table but
+                # left its UPDATE pointing to the missing final table. Rebuild
+                # just that trigger inside this transaction, keeping card IDs.
+                if conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='trigger' "
+                    "AND name='notebook_sync_identity' AND tbl_name='notebook_entries_new'"
+                ).fetchone():
+                    conn.execute("DROP TRIGGER notebook_sync_identity")
                 conn.execute("ALTER TABLE notebook_entries_new RENAME TO notebook_entries")
+                from deeptutor.services.practice.sync_identity import ensure_card_identity
+
+                ensure_card_identity(conn)
                 if conn.execute("PRAGMA foreign_key_check").fetchone():
                     raise sqlite3.IntegrityError("Invalid interrupted notebook rebuild")
             else:

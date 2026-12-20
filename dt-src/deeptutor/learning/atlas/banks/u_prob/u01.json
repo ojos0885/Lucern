@@ -510,17 +510,17 @@
               "prompt_zh": "德摩根律中，$\\overline{A}\\,\\overline{B}$（既不发生 $A$ 也不发生 $B$）等价于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\overline{A \\cup B}$（交的对立变对立的并，并的对立变对立的交！）",
+                "$\\overline{A \\cup B}$",
                 "$\\overline{AB}$"
               ],
-              "sub_expected": "$\\overline{A \\cup B}$（交的对立变对立的并，并的对立变对立的交！）",
+              "sub_expected": "$\\overline{A \\cup B}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P(A\\cup B) = {p_u}$。",
-              "prompt_zh": "$P(A\\cup B) = {p_u}$。"
+              "text_zh": "$P(A\\cup B) = {p_u}$。\n\n交的对立变对立的并，并的对立变对立的交。",
+              "prompt_zh": "$P(A\\cup B) = {p_u}$。\n\n交的对立变对立的并，并的对立变对立的交。"
             }
           ]
         },
@@ -553,17 +553,17 @@
               "prompt_zh": "另一条德摩根律 $\\overline{A} \\cup \\overline{B}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\overline{AB}$（至少有一个不发生）",
+                "$\\overline{AB}$",
                 "$\\overline{A \\cup B}$"
               ],
-              "sub_expected": "$\\overline{AB}$（至少有一个不发生）",
+              "sub_expected": "$\\overline{AB}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $P(\\overline{A}\\,\\overline{B}) = {ans}$。",
-              "prompt_zh": "故 $P(\\overline{A}\\,\\overline{B}) = {ans}$。"
+              "text_zh": "故 $P(\\overline{A}\\,\\overline{B}) = {ans}$。\n\n追问中应选“$\\overline{AB}$”，至少有一个不发生。",
+              "prompt_zh": "故 $P(\\overline{A}\\,\\overline{B}) = {ans}$。\n\n追问中应选“$\\overline{AB}$”，至少有一个不发生。"
             }
           ]
         }
@@ -637,17 +637,17 @@
                 "prompt_zh": "用自然语言描述事件 $\\overline{A} \\cup \\overline{B}$ 是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$A, B$ 中至少有一个不发生（即不都发生）",
+                  "$A, B$ 中至少有一个不发生",
                   "$A, B$ 都不发生"
                 ],
-                "sub_expected": "$A, B$ 中至少有一个不发生（即不都发生）",
+                "sub_expected": "$A, B$ 中至少有一个不发生",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P(AB) = 0.2$。",
-                "prompt_zh": "$P(AB) = 0.2$。"
+                "text_zh": "$P(AB) = 0.2$。\n\n追问中应选“$A, B$ 中至少有一个不发生”，即不都发生。",
+                "prompt_zh": "$P(AB) = 0.2$。\n\n追问中应选“$A, B$ 中至少有一个不发生”，即不都发生。"
               }
             ]
           },
@@ -813,17 +813,17 @@
               "prompt_zh": "事件“$A, B$ 至少有一个发生”与“$A, B$ 恰有一个发生”的集合差集是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$AB$（两者同时发生）",
+                "$AB$",
                 "$\\overline{A}\\,\\overline{B}$"
               ],
-              "sub_expected": "$AB$（两者同时发生）",
+              "sub_expected": "$AB$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P(A\\overline{B}) = {a} - {ab}$。",
-              "prompt_zh": "$P(A\\overline{B}) = {a} - {ab}$。"
+              "text_zh": "$P(A\\overline{B}) = {a} - {ab}$。\n\n追问中应选“$AB$”，两者同时发生。",
+              "prompt_zh": "$P(A\\overline{B}) = {a} - {ab}$。\n\n追问中应选“$AB$”，两者同时发生。"
             }
           ]
         },
@@ -856,17 +856,17 @@
               "prompt_zh": "自然语言“$A, B$ 至多有一个发生”对应的集合表达式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$（对立事件为“全发生”$AB$）",
+                "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$",
                 "$A\\overline{B} \\cup \\overline{A}B$"
               ],
-              "sub_expected": "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$（对立事件为“全发生”$AB$）",
+              "sub_expected": "$\\overline{AB} = \\overline{A} \\cup \\overline{B}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "概率为 $\\textstyle {ans}$。"
+              "text_zh": "概率为 $\\textstyle {ans}$。\n\n对立事件为“全发生”$AB$。",
+              "prompt_zh": "概率为 $\\textstyle {ans}$。\n\n对立事件为“全发生”$AB$。"
             }
           ]
         }
@@ -940,17 +940,17 @@
                 "prompt_zh": "“$A, B$ 至多有一个发生”是否包含“$A, B$ 都不发生”？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "包含！（$0$ 个发生满足“至多 $1$ 个”）",
+                  "包含",
                   "不包含"
                 ],
-                "sub_expected": "包含！（$0$ 个发生满足“至多 $1$ 个”）",
+                "sub_expected": "包含",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P(AB) = 0.15$。",
-                "prompt_zh": "$P(AB) = 0.15$。"
+                "text_zh": "$P(AB) = 0.15$。\n\n$0$ 个发生满足“至多 $1$ 个”。",
+                "prompt_zh": "$P(AB) = 0.15$。\n\n$0$ 个发生满足“至多 $1$ 个”。"
               }
             ]
           },
@@ -1128,16 +1128,16 @@
               "prompt_zh": "已知 $P(A) = 0.8,\\ P(B) = 0.7$，交事件概率 $P(AB)$ 的精确可能取值范围是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$[0.5,\\ 0.7]$（下界 $0.8+0.7-1 = 0.5$，上界 $\\min(0.8, 0.7) = 0.7$！）",
+                "$[0.5,\\ 0.7]$",
                 "$[0,\\ 0.56]$"
               ],
-              "sub_expected": "$[0.5,\\ 0.7]$（下界 $0.8+0.7-1 = 0.5$，上界 $\\min(0.8, 0.7) = 0.7$！）",
+              "sub_expected": "$[0.5,\\ 0.7]$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n下界 $0.8+0.7-1 = 0.5$，上界 $\\min(0.8, 0.7) = 0.7$。"
             }
           ]
         }
@@ -1263,16 +1263,16 @@
                 "prompt_zh": "差事件 $A - B = A \\setminus (AB)$ 的概率恒等式是 $P(A) - P(B)$ 还是 $P(A) - P(AB)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$P(A) - P(AB)$（仅当 $B \\subset A$ 时才退化为 $P(A) - P(B)$！）",
+                  "$P(A) - P(AB)$",
                   "恒等于 $P(A) - P(B)$"
                 ],
-                "sub_expected": "$P(A) - P(AB)$（仅当 $B \\subset A$ 时才退化为 $P(A) - P(B)$！）",
+                "sub_expected": "$P(A) - P(AB)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$0.3 \\le P(AB) \\le 0.6$"
+                "prompt_zh": "判定依据：$0.3 \\le P(AB) \\le 0.6$。\n\n仅当 $B \\subset A$ 时才退化为 $P(A) - P(B)$。"
               }
             ]
           },
@@ -1502,17 +1502,17 @@
               "prompt_zh": "若题干没有给定 $A \\subset B$，一般而言 $P(B - A)$ 等于 $P(B) - P(A)$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不等于！一般恒为 $P(B) - P(AB)$（若盲目减 $P(A)$ 甚至可能算出负数！）",
+                "不等于。一般恒为 $P(B) - P(AB)$",
                 "对任意事件恒等于 $P(B) - P(A)$"
               ],
-              "sub_expected": "不等于！一般恒为 $P(B) - P(AB)$（若盲目减 $P(A)$ 甚至可能算出负数！）",
+              "sub_expected": "不等于。一般恒为 $P(B) - P(AB)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P(AB) = {a}$。",
-              "prompt_zh": "$P(AB) = {a}$。"
+              "text_zh": "$P(AB) = {a}$。\n\n若盲目减 $P(A)$ 甚至可能算出负数。",
+              "prompt_zh": "$P(AB) = {a}$。\n\n若盲目减 $P(A)$ 甚至可能算出负数。"
             }
           ]
         },
@@ -1672,17 +1672,17 @@
                 "prompt_zh": "同时可知 $P(A - B)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（因 $A \\subset B$，$A - B = \\varnothing$）",
+                  "$0$",
                   "$0.4$"
                 ],
-                "sub_expected": "$0$（因 $A \\subset B$，$A - B = \\varnothing$）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P(B - A) = 0.4$。",
-                "prompt_zh": "$P(B - A) = 0.4$。"
+                "text_zh": "$P(B - A) = 0.4$。\n\n因 $A \\subset B$，$A - B = \\varnothing$。",
+                "prompt_zh": "$P(B - A) = 0.4$。\n\n因 $A \\subset B$，$A - B = \\varnothing$。"
               }
             ]
           }
@@ -2256,17 +2256,17 @@
               "prompt_zh": "当且仅当 $A, B$ 满足什么关系时，$P(A - B)$ 恰好等于 $P(A)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(AB) = 0$（如 $A, B$ 互斥）",
+                "$P(AB) = 0$",
                 "$A, B$ 相互独立"
               ],
-              "sub_expected": "$P(AB) = 0$（如 $A, B$ 互斥）",
+              "sub_expected": "$P(AB) = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $P(A - B) = {ans}$。",
-              "prompt_zh": "故 $P(A - B) = {ans}$。"
+              "text_zh": "故 $P(A - B) = {ans}$。\n\n追问中应选“$P(AB) = 0$”，如 $A, B$ 互斥。",
+              "prompt_zh": "故 $P(A - B) = {ans}$。\n\n追问中应选“$P(AB) = 0$”，如 $A, B$ 互斥。"
             }
           ]
         }
@@ -2510,17 +2510,17 @@
               "prompt_zh": "一般三事件容斥公式中，最后一项 $P(ABC)$ 前面的符号是加号还是减号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**加号**（$+P(ABC)$：单个加、两两减、三个加！）",
+                "加号",
                 "减号（$-P(ABC)$）"
               ],
-              "sub_expected": "**加号**（$+P(ABC)$：单个加、两两减、三个加！）",
+              "sub_expected": "加号",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P(ABC) = 0$。",
-              "prompt_zh": "$P(ABC) = 0$。"
+              "text_zh": "$P(ABC) = 0$。\n\n$+P(ABC)$：单个加、两两减、三个加。",
+              "prompt_zh": "$P(ABC) = 0$。\n\n$+P(ABC)$：单个加、两两减、三个加。"
             }
           ]
         },
@@ -2810,17 +2810,17 @@
               "prompt_zh": "交概率 $P(AB)$ 的最大合法上界是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\min(P(A), P(B)) = {hi}$（当 $B \\subset A$ 时取到）",
+                "$\\min(P(A), P(B)) = {hi}$",
                 "$P(A)\\cdot P(B)$"
               ],
-              "sub_expected": "$\\min(P(A), P(B)) = {hi}$（当 $B \\subset A$ 时取到）",
+              "sub_expected": "$\\min(P(A), P(B)) = {hi}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "概率和为 $\\textstyle {a} + {b}$。",
-              "prompt_zh": "概率和为 $\\textstyle {a} + {b}$。"
+              "text_zh": "概率和为 $\\textstyle {a} + {b}$。\n\n当 $B \\subset A$ 时取到。",
+              "prompt_zh": "概率和为 $\\textstyle {a} + {b}$。\n\n当 $B \\subset A$ 时取到。"
             }
           ]
         },
@@ -2853,17 +2853,17 @@
               "prompt_zh": "由此可见，当 $P(A) = {a},\\ P(B) = {b}$ 时，事件 $A$ 与 $B$ 有可能互不相容吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不可能！（若互斥则 $P(A\\cup B) = {a}+{b} > 1$ 违背规范性公理！）",
+                "绝对不可能",
                 "可能互斥"
               ],
-              "sub_expected": "绝对不可能！（若互斥则 $P(A\\cup B) = {a}+{b} > 1$ 违背规范性公理！）",
+              "sub_expected": "绝对不可能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最小下界为 $\\textstyle {lo}$。",
-              "prompt_zh": "最小下界为 $\\textstyle {lo}$。"
+              "text_zh": "最小下界为 $\\textstyle {lo}$。\n\n若互斥则 $P(A\\cup B) = {a}+{b} > 1$ 违背规范性公理。",
+              "prompt_zh": "最小下界为 $\\textstyle {lo}$。\n\n若互斥则 $P(A\\cup B) = {a}+{b} > 1$ 违背规范性公理。"
             }
           ]
         }
@@ -2937,17 +2937,17 @@
                 "prompt_zh": "$P(A \\cup B)$ 的最大合法上界是 $1.3$ 还是 $1.0$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1.0$（任何事件概率绝不能超过 $1$！）",
+                  "$1.0$",
                   "$1.3$"
                 ],
-                "sub_expected": "$1.0$（任何事件概率绝不能超过 $1$！）",
+                "sub_expected": "$1.0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "最小下界为 $0.7$。",
-                "prompt_zh": "最小下界为 $0.7$。"
+                "text_zh": "最小下界为 $0.7$。\n\n任何事件概率不能超过 $1$。",
+                "prompt_zh": "最小下界为 $0.7$。\n\n任何事件概率不能超过 $1$。"
               }
             ]
           },
@@ -3057,47 +3057,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t04.s1",
           "answer_type": "choice",
-          "prompt_zh": "运用古典概型计数公式求概率前，必须优先核查样本空间的哪项基本前提？",
-          "action_zh": "紧扣「古典概型的基本前提」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
+          "prompt_zh": "掷两枚公平且相互独立的骰子。为什么不能把点数和 2 到 12 直接当成 11 个等可能结果？",
+          "action_zh": "把两枚骰子分开记录，得到 36 个等可能有序对。把它们按和分组时，各组包含的有序对数目可以不同。",
+          "why_zh": "把两枚骰子分开记录，得到 36 个等可能有序对。把它们按和分组时，各组包含的有序对数目可以不同。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "几何概型用线段长度比替代平面区域面积比，或把等可能样本空间按非等可能结果直接计数",
-            "B": "计算出的概率小于 $0$ 或大于 $1$",
-            "C": "事件运算满足 $\\overline{A\\cup B} = \\bar{A}\\cup\\bar{B}$ 且差事件满足 $A - B = A\\cup\\bar{B}$",
-            "D": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比"
+            "A": "两种点数和各只对应 1 种组合",
+            "B": "只要结果有限就一定等可能",
+            "C": "有 12 种和，所以分母应是 12",
+            "D": "和为 7 的有 6 种有序点数组合，和为 2 的只有 1 种"
           },
           "distractor_misconceptions": {
-            "A": "up_geom_prob_measure_err",
-            "B": "up_prob_out_of_bounds",
-            "C": "up_event_op_demorgan_err"
+            "A": "up_inclusion_excl_3_sign",
+            "B": "up_geom_prob_measure_err",
+            "C": "up_geom_prob_measure_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「古典概型的基本前提」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "把一枚骰子想成红色，一枚想成白色。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「古典概型的基本前提」，下列哪条数学依据严格成立？",
+              "prompt_zh": "红 2 白 5 和红 5 白 2 是同一个有序结果吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
-                "几何概型用线段长度比替代平面区域面积比，或把等可能样本空间按非等可能结果直接计数"
+                "是两个结果",
+                "是同一个结果"
               ],
-              "sub_expected": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
+              "sub_expected": "是两个结果",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比"
+              "prompt_zh": "把两枚骰子分开记录，得到 36 个等可能有序对。把它们按和分组时，各组包含的有序对数目可以不同。"
             }
           ]
         },
@@ -4302,17 +4302,17 @@
               "prompt_zh": "若把 $3$ 个球放入 $3$ 个盒子时错误按“无标号球”用插板法数出 $\\binom{3+3-1}{3-1} = 10$ 种并当成等可能，错在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不同盒球分布对应的实际微观排列数不等（如全落一盒仅 $1$ 种，各落一盒有 $3! = 6$ 种！），根本不满足等可能性前提！",
+                "不同盒球分布对应的实际微观排列数不等，根本不满足等可能性前提",
                 "两种算法概率结果完全一样"
               ],
-              "sub_expected": "不同盒球分布对应的实际微观排列数不等（如全落一盒仅 $1$ 种，各落一盒有 $3! = 6$ 种！），根本不满足等可能性前提！",
+              "sub_expected": "不同盒球分布对应的实际微观排列数不等，根本不满足等可能性前提",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总基本事件数为 $({k})^{{n}}$。",
-              "prompt_zh": "总基本事件数为 $({k})^{{n}}$。"
+              "text_zh": "总基本事件数为 $({k})^{{n}}$。\n\n追问中应选“不同盒球分布对应的实际微观排列数不等，根本不满足等可能性前提”，如全落一盒仅 $1$ 种，各落一盒有 $3! = 6$ 种。",
+              "prompt_zh": "总基本事件数为 $({k})^{{n}}$。\n\n追问中应选“不同盒球分布对应的实际微观排列数不等，根本不满足等可能性前提”，如全落一盒仅 $1$ 种，各落一盒有 $3! = 6$ 种。"
             }
           ]
         },
@@ -4345,17 +4345,17 @@
               "prompt_zh": "当 $n = k$ 时，对立事件「至少有 $1$ 个盒子为空」的概率等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - \\frac{n!}{n^n}$（对立事件补集速算！）",
+                "$1 - \\frac{n!}{n^n}$",
                 "$\\frac{n!}{n^n}$"
               ],
-              "sub_expected": "$1 - \\frac{n!}{n^n}$（对立事件补集速算！）",
+              "sub_expected": "$1 - \\frac{n!}{n^n}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "精确概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "精确概率为 $\\textstyle {ans}$。"
+              "text_zh": "精确概率为 $\\textstyle {ans}$。\n\n追问中应选“$1 - \\frac{n!}{n^n}$”，对立事件补集速算。",
+              "prompt_zh": "精确概率为 $\\textstyle {ans}$。\n\n追问中应选“$1 - \\frac{n!}{n^n}$”，对立事件补集速算。"
             }
           ]
         }
@@ -4429,17 +4429,17 @@
                 "prompt_zh": "如果把 $2$ 球和 $1$ 球分别放在不同盒子时，漏选「哪 $2$ 个球在一起」的 $\\binom{3}{2} = 3$，会少算成几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "少算为精确值的 $1/3$（错得 $6/27 = 2/9$！）",
+                  "少算为精确值的 $1/3$",
                   "不会少算"
                 ],
-                "sub_expected": "少算为精确值的 $1/3$（错得 $6/27 = 2/9$！）",
+                "sub_expected": "少算为精确值的 $1/3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "有利放法数为 $18$。",
-                "prompt_zh": "有利放法数为 $18$。"
+                "text_zh": "有利放法数为 $18$。\n\n错得 $6/27 = 2/9$。",
+                "prompt_zh": "有利放法数为 $18$。\n\n错得 $6/27 = 2/9$。"
               }
             ]
           },
@@ -4472,17 +4472,17 @@
                 "prompt_zh": "利用该划分，顺手得出「至少有 $1$ 个空盒」的概率是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1 - 6/27 = 21/27 = 7/9$（等于 $18/27 + 3/27$！）",
+                  "$1 - 6/27 = 21/27 = 7/9$",
                   "$2/3$"
                 ],
-                "sub_expected": "$1 - 6/27 = 21/27 = 7/9$（等于 $18/27 + 3/27$！）",
+                "sub_expected": "$1 - 6/27 = 21/27 = 7/9$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $2/3$。",
-                "prompt_zh": "概率为 $2/3$。"
+                "text_zh": "概率为 $2/3$。\n\n等于 $18/27 + 3/27$。",
+                "prompt_zh": "概率为 $2/3$。\n\n等于 $18/27 + 3/27$。"
               }
             ]
           }
@@ -4944,47 +4944,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t05.s2",
           "answer_type": "choice",
-          "prompt_zh": "对有限总体开展不放回次品抽检建模时，抽样方式如何决定概率公式的分子与分母结构？",
-          "action_zh": "紧扣「超几何分布次品抽检」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "放回看独立幂次，不放回看组合数比值且每次抽后分母减 1",
+          "prompt_zh": "10 件中有 3 件次品，任取 2 件且不放回。恰好 1 件次品的概率是哪一项？",
+          "action_zh": "不计先后共有 45 对。符合条件的每一对都由一件次品和一件合格品组成，共 $3\\times7=21$ 对，所以概率为 $7/15$。",
+          "why_zh": "不计先后共有 45 对。符合条件的每一对都由一件次品和一件合格品组成，共 $3\\times7=21$ 对，所以概率为 $7/15$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "不放回时仍按恒定概率 $p^k$ 连乘，无需考虑每次抽完后总数与成功数同步减 1",
-            "B": "放回看独立幂次，不放回看组合数比值且每次抽后分母减 1",
-            "C": "无需考虑总体 $N$ 很小，直接用 $B(4, M/N)$ 替代超几何",
-            "D": "事件运算满足 $\\overline{A\\cup B} = \\bar{A}\\cup\\bar{B}$ 且差事件满足 $A - B = A\\cup\\bar{B}$"
+            "A": "$2(3/10)(7/10)$",
+            "B": "$\\binom31\\binom71/(10\\times9/2)$",
+            "C": "$(3/10)(7/9)$",
+            "D": "$\\binom32/(10\\times9/2)$"
           },
           "distractor_misconceptions": {
-            "A": "up_sampling_replace_mix",
-            "C": "up_hypergeom_vs_binom_cond",
-            "D": "up_event_op_demorgan_err"
+            "A": "up_hypergeom_vs_binom_cond",
+            "C": "up_bernoulli_order_combo_miss",
+            "D": "up_sampling_replace_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「超几何分布次品抽检」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "试着按“哪两件”计数，暂时不看抽出的次序。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「超几何分布次品抽检」，下列哪条数学依据严格成立？",
+              "prompt_zh": "一对中已经选定一个次品，还能从几件合格品里挑？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "放回看独立幂次，不放回看组合数比值且每次抽后分母减 1",
-                "不放回时仍按恒定概率 $p^k$ 连乘，无需考虑每次抽完后总数与成功数同步减 1"
+                "7 件",
+                "9 件"
               ],
-              "sub_expected": "放回看独立幂次，不放回看组合数比值且每次抽后分母减 1",
+              "sub_expected": "7 件",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：放回看独立幂次，不放回看组合数比值且每次抽后分母减 1"
+              "prompt_zh": "不计先后共有 45 对。符合条件的每一对都由一件次品和一件合格品组成，共 $3\\times7=21$ 对，所以概率为 $7/15$。"
             }
           ]
         },
@@ -5444,17 +5444,17 @@
               "prompt_zh": "若改为**有放回**抽签，第 $\\textstyle {k}$ 人的中奖概率是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同样是 $\\frac{{m}}{{n}}$（但各人结果彼此独立，而不放回时彼此相关！）",
+                "同样是 $\\frac{{m}}{{n}}$",
                 "$\\frac{{m}}{{n}-1}$"
               ],
-              "sub_expected": "同样是 $\\frac{{m}}{{n}}$（但各人结果彼此独立，而不放回时彼此相关！）",
+              "sub_expected": "同样是 $\\frac{{m}}{{n}}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "故概率为 $\\textstyle {ans}$。"
+              "text_zh": "故概率为 $\\textstyle {ans}$。\n\n但各人结果彼此独立，而不放回时彼此相关。",
+              "prompt_zh": "故概率为 $\\textstyle {ans}$。\n\n但各人结果彼此独立，而不放回时彼此相关。"
             }
           ]
         }
@@ -5636,47 +5636,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "在连续线段、平面或空间区域构建几何概型时，测度维数与比值应遵循什么规则？",
-          "action_zh": "紧扣「几何概型的均匀性与测度维数」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
+          "prompt_zh": "在半径为 2 的圆盘上按面积均匀取一点。它离圆心不超过 1 的概率是多少？",
+          "action_zh": "符合条件的点构成半径为 1 的同心圆盘，面积为 $\\pi$，整个圆盘面积为 $4\\pi$，所求之比为 $1/4$。",
+          "why_zh": "符合条件的点构成半径为 1 的同心圆盘，面积为 $\\pi$，整个圆盘面积为 $4\\pi$，所求之比为 $1/4$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
-            "B": "几何概型用线段长度比替代平面区域面积比，或把等可能样本空间按非等可能结果直接计数",
-            "C": "计算出的概率小于 $0$ 或大于 $1$",
-            "D": "事件运算满足 $\\overline{A\\cup B} = \\bar{A}\\cup\\bar{B}$ 且差事件满足 $A - B = A\\cup\\bar{B}$"
+            "A": "$1/4$，比较面积",
+            "B": "$1/2$，比较半径",
+            "C": "$3/4$，取外环面积占比",
+            "D": "$1/8$，比较体积"
           },
           "distractor_misconceptions": {
             "B": "up_geom_prob_measure_err",
-            "C": "up_prob_out_of_bounds",
-            "D": "up_event_op_demorgan_err"
+            "C": "up_event_op_demorgan_err",
+            "D": "up_geom_prob_measure_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「几何概型的均匀性与测度维数」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "想象把圆盘铺满大小相同的小方格。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「几何概型的均匀性与测度维数」，下列哪条数学依据严格成立？",
+              "prompt_zh": "半径扩大到两倍，面积扩大到几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
-                "几何概型用线段长度比替代平面区域面积比，或把等可能样本空间按非等可能结果直接计数"
+                "四倍",
+                "两倍"
               ],
-              "sub_expected": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
+              "sub_expected": "四倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比"
+              "prompt_zh": "符合条件的点构成半径为 1 的同心圆盘，面积为 $\\pi$，整个圆盘面积为 $4\\pi$，所求之比为 $1/4$。"
             }
           ]
         },
@@ -6129,17 +6129,17 @@
               "prompt_zh": "若改为“甲等乙最多 $\\textstyle {w}$ 分钟，但乙不等待（即 $0 \\le Y - X \\le {w}$）”，会面概率变为刚才的一半吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是的！（对称地只保留对角线一侧的带状区域，概率为刚才的一半！）",
+                "是的",
                 "不变"
               ],
-              "sub_expected": "是的！（对称地只保留对角线一侧的带状区域，概率为刚才的一半！）",
+              "sub_expected": "是的",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "会面概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "会面概率为 $\\textstyle {ans}$。"
+              "text_zh": "会面概率为 $\\textstyle {ans}$。\n\n对称地只保留对角线一侧的带状区域，概率为刚才的一半。",
+              "prompt_zh": "会面概率为 $\\textstyle {ans}$。\n\n对称地只保留对角线一侧的带状区域，概率为刚才的一半。"
             }
           ]
         }
@@ -6329,47 +6329,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "把折断线段成三角形或蒲丰投针转化为几何概型后，如何选定全部变量张成的测度空间？",
-          "action_zh": "紧扣「折断成三角形与投针几何测度建模」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
+          "prompt_zh": "在长度为 1 的棒上独立均匀选两个断点。记较小位置为 $x$、较大位置为 $y$。要拼成非退化三角形，应检查哪组条件？",
+          "action_zh": "三边和固定为 1。最长段必须严格短于其余两段之和，等价于三段都小于 $1/2$。等号对应三段恰好排成一条直线。",
+          "why_zh": "三边和固定为 1。最长段必须严格短于其余两段之和，等价于三段都小于 $1/2$。等号对应三段恰好排成一条直线。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
-            "B": "几何概型用线段长度比替代平面区域面积比，或把等可能样本空间按非等可能结果直接计数",
-            "C": "计算出的概率小于 $0$ 或大于 $1$",
-            "D": "事件运算满足 $\\overline{A\\cup B} = \\bar{A}\\cup\\bar{B}$ 且差事件满足 $A - B = A\\cup\\bar{B}$"
+            "A": "$x,y-x,1-y$ 都小于 $1/2$",
+            "B": "只需 $y-x<1/2$",
+            "C": "只需 $x<1/2<y$",
+            "D": "允许最长一段恰好等于 $1/2$"
           },
           "distractor_misconceptions": {
-            "B": "up_geom_prob_measure_err",
-            "C": "up_prob_out_of_bounds",
-            "D": "up_event_op_demorgan_err"
+            "B": "up_joint_pdf_region_lim",
+            "C": "up_joint_pdf_region_lim",
+            "D": "up_geom_prob_measure_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「折断成三角形与投针几何测度建模」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "画出两处断点，把左右两端的长度也标出来。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「折断成三角形与投针几何测度建模」，下列哪条数学依据严格成立？",
+              "prompt_zh": "若有一段长 $0.6$，其余两段的长度和是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
-                "几何概型用线段长度比替代平面区域面积比，或把等可能样本空间按非等可能结果直接计数"
+                "$0.4$",
+                "$0.6$"
               ],
-              "sub_expected": "先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比",
+              "sub_expected": "$0.4$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：先确认样本空间是否真等可能；几何概型测度必须取全部变量张成区域的长度/面积/体积之比"
+              "prompt_zh": "三边和固定为 1。最长段必须严格短于其余两段之和，等价于三段都小于 $1/2$。等号对应三段恰好排成一条直线。"
             }
           ]
         },
@@ -6479,7 +6479,7 @@
           },
           {
             "key": "C",
-            "text": "$1/3$",
+            "text": "$1/6$",
             "misconception_code": "up_prob_out_of_bounds"
           },
           {
@@ -6573,7 +6573,7 @@
             "options": {
               "A": "$1/2$",
               "B": "$1/4$",
-              "C": "$1/3$",
+              "C": "$1/6$",
               "D": "$3/4$"
             },
             "distractor_misconceptions": {
@@ -7565,17 +7565,17 @@
               "prompt_zh": "下列关于条件概率对立公式的写法中，哪一个恒成立？（注意哪个位置可以取补！）",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$（对前面的目标事件取补，条件 $C$ 保持不变！）",
+                "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$",
                 "$P(A \\mid \\overline{C}) = 1 - P(A \\mid C)$"
               ],
-              "sub_expected": "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$（对前面的目标事件取补，条件 $C$ 保持不变！）",
+              "sub_expected": "$P(\\overline{A} \\mid C) = 1 - P(A \\mid C)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "前两项之和为 $\\textstyle {a} + {b}$。",
-              "prompt_zh": "前两项之和为 $\\textstyle {a} + {b}$。"
+              "text_zh": "前两项之和为 $\\textstyle {a} + {b}$。\n\n对前面的目标事件取补，条件 $C$ 保持不变。",
+              "prompt_zh": "前两项之和为 $\\textstyle {a} + {b}$。\n\n对前面的目标事件取补，条件 $C$ 保持不变。"
             }
           ]
         },
@@ -7661,7 +7661,7 @@
             "misconception_code": "up_event_op_demorgan_err"
           },
           {
-            "text": "$0.1$",
+            "text": "$0.5$",
             "is_correct": "false",
             "misconception_code": "up_prob_out_of_bounds"
           }
@@ -7719,7 +7719,7 @@
             "distractor_misconceptions": {
               "$0.3$": "up_cond_vs_joint_swap",
               "$0.4$": "up_event_op_demorgan_err",
-              "$0.1$": "up_prob_out_of_bounds"
+              "$0.5$": "up_prob_out_of_bounds"
             },
             "hints": [
               {
@@ -7800,47 +7800,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t07.s4",
           "answer_type": "choice",
-          "prompt_zh": "追踪波利亚罐子模型各步抽球状态变化时，动态条件概率与联合概率的换算依据是什么？",
-          "action_zh": "紧扣「波利亚罐子动态条件更新」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "$P(A\\mid B)=\\frac{P(AB)}{P(B)}$ 缩小了样本空间到 $B$；$P(AB)=P(A\\mid B)P(B)$，不可混写",
+          "prompt_zh": "袋中有 2 红 1 白。每次抽到一球后放回，并添一球同色球。已知首次抽到红球，第二次再抽到红球的条件概率是多少？",
+          "action_zh": "已知第一次是红球，放回后红球数回到 2，再加 1 个红球。第二次从 3 红 1 白中抽，条件概率是 $3/4$。",
+          "why_zh": "已知第一次是红球，放回后红球数回到 2，再加 1 个红球。第二次从 3 红 1 白中抽，条件概率是 $3/4$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "条件概率直接等于联合概率 $P(A\\mid B) = P(AB)$，或按 $P(A\\mid B) = P(AB)/P(A)$ 计算",
-            "B": "不放回时仍按恒定概率 $p^k$ 连乘，无需考虑每次抽完后总数与成功数同步减 1",
-            "C": "$P(A\\mid B)=\\frac{P(AB)}{P(B)}$ 缩小了样本空间到 $B$；$P(AB)=P(A\\mid B)P(B)$，不可混写",
-            "D": "事件运算满足 $\\overline{A\\cup B} = \\bar{A}\\cup\\bar{B}$ 且差事件满足 $A - B = A\\cup\\bar{B}$"
+            "A": "$2/3$，仍按初始球数",
+            "B": "$1/2$，计算两次都红的联合概率",
+            "C": "$3/4$，按新球数计算",
+            "D": "$1/3$，按未放回计算"
           },
           "distractor_misconceptions": {
-            "A": "up_cond_vs_joint_swap",
-            "B": "up_sampling_replace_mix",
-            "D": "up_event_op_demorgan_err"
+            "A": "up_sampling_replace_mix",
+            "B": "up_cond_vs_joint_swap",
+            "D": "up_sampling_replace_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「波利亚罐子动态条件更新」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "只画第一次抽到红球的那条分支。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「波利亚罐子动态条件更新」，下列哪条数学依据严格成立？",
+              "prompt_zh": "放回并添球后，袋中一共有几球？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(A\\mid B)=\\frac{P(AB)}{P(B)}$ 缩小了样本空间到 $B$；$P(AB)=P(A\\mid B)P(B)$，不可混写",
-                "条件概率直接等于联合概率 $P(A\\mid B) = P(AB)$，或按 $P(A\\mid B) = P(AB)/P(A)$ 计算"
+                "4 球",
+                "3 球"
               ],
-              "sub_expected": "$P(A\\mid B)=\\frac{P(AB)}{P(B)}$ 缩小了样本空间到 $B$；$P(AB)=P(A\\mid B)P(B)$，不可混写",
+              "sub_expected": "4 球",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$P(A\\mid B)=\\frac{P(AB)}{P(B)}$ 缩小了样本空间到 $B$；$P(AB)=P(A\\mid B)P(B)$，不可混写"
+              "prompt_zh": "已知第一次是红球，放回后红球数回到 2，再加 1 个红球。第二次从 3 红 1 白中抽，条件概率是 $3/4$。"
             }
           ]
         },
@@ -8645,17 +8645,17 @@
               "prompt_zh": "如果忽略两线产量占比，直接把两线次品率取算术平均 $({p1} + {p2})/2$，为什么一般错误？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当 $P(B_1) \\neq P(B_2)$ 时忽略了先验权重（基础比率），必须按 $P(B_1), P(B_2)$ 加权！",
+                "当 $P(B_1) \\neq P(B_2)$ 时忽略了先验权重，必须按 $P(B_1), P(B_2)$ 加权",
                 "算术平均总等于全概率"
               ],
-              "sub_expected": "当 $P(B_1) \\neq P(B_2)$ 时忽略了先验权重（基础比率），必须按 $P(B_1), P(B_2)$ 加权！",
+              "sub_expected": "当 $P(B_1) \\neq P(B_2)$ 时忽略了先验权重，必须按 $P(B_1), P(B_2)$ 加权",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一分支概率为 $({w1})({p1})$。",
-              "prompt_zh": "第一分支概率为 $({w1})({p1})$。"
+              "text_zh": "第一分支概率为 $({w1})({p1})$。\n\n追问中应选“当 $P(B_1) \\neq P(B_2)$ 时忽略了先验权重，必须按 $P(B_1), P(B_2)$ 加权”，基础比率。",
+              "prompt_zh": "第一分支概率为 $({w1})({p1})$。\n\n追问中应选“当 $P(B_1) \\neq P(B_2)$ 时忽略了先验权重，必须按 $P(B_1), P(B_2)$ 加权”，基础比率。"
             }
           ]
         },
@@ -8950,17 +8950,17 @@
               "prompt_zh": "若转入的是白球（分支 $W_1$），乙箱红球数与总球数分别变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "红球数保持 $\\textstyle {r2}$，总球数变为 $\\textstyle {n2} + 1$（条件概率 $\\frac{{r2}}{{n2}+1}$）",
+                "红球数保持 $\\textstyle {r2}$，总球数变为 $\\textstyle {n2} + 1$",
                 "总球数仍为 $\\textstyle {n2}$"
               ],
-              "sub_expected": "红球数保持 $\\textstyle {r2}$，总球数变为 $\\textstyle {n2} + 1$（条件概率 $\\frac{{r2}}{{n2}+1}$）",
+              "sub_expected": "红球数保持 $\\textstyle {r2}$，总球数变为 $\\textstyle {n2} + 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件概率为 $({r2}+1)/({n2}+1)$。",
-              "prompt_zh": "条件概率为 $({r2}+1)/({n2}+1)$。"
+              "text_zh": "条件概率为 $({r2}+1)/({n2}+1)$。\n\n条件概率 $\\frac{{r2}}{{n2}+1}$。",
+              "prompt_zh": "条件概率为 $({r2}+1)/({n2}+1)$。\n\n条件概率 $\\frac{{r2}}{{n2}+1}$。"
             }
           ]
         },
@@ -8993,17 +8993,17 @@
               "prompt_zh": "若把全部两箱球混合在一起再摸，得到的 $\\frac{{r1}+{r2}}{{n1}+{n2}}$ 与两步转移概率是否相同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不同！（两步转移只往乙箱转移了 $1$ 个球而非全部倒进去！）",
+                "一般不同",
                 "完全相同"
               ],
-              "sub_expected": "一般不同！（两步转移只往乙箱转移了 $1$ 个球而非全部倒进去！）",
+              "sub_expected": "一般不同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "概率为 $\\textstyle {ans}$。"
+              "text_zh": "概率为 $\\textstyle {ans}$。\n\n两步转移只往乙箱转移了 $1$ 个球而非全部倒进去。",
+              "prompt_zh": "概率为 $\\textstyle {ans}$。\n\n两步转移只往乙箱转移了 $1$ 个球而非全部倒进去。"
             }
           ]
         }
@@ -9645,17 +9645,17 @@
               "prompt_zh": "为何绝不能把后验概率 $P(B_1 \\mid A)$ 错当成已知次品率 $P(A \\mid B_1) = {p1}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两者条件与目标完全颠倒（逆向概率混淆）：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂”！",
+                "两者条件与目标完全颠倒：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂”",
                 "两者数值必然相等"
               ],
-              "sub_expected": "两者条件与目标完全颠倒（逆向概率混淆）：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂”！",
+              "sub_expected": "两者条件与目标完全颠倒：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂”",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "分母 $P(A)$ 已求得。",
-              "prompt_zh": "分母 $P(A)$ 已求得。"
+              "text_zh": "分母 $P(A)$ 已求得。\n\n追问中应选“两者条件与目标完全颠倒：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂””，逆向概率混淆。",
+              "prompt_zh": "分母 $P(A)$ 已求得。\n\n追问中应选“两者条件与目标完全颠倒：$P(A\\mid B_1)$ 是“甲厂产次品”，$P(B_1\\mid A)$ 是“次品归因于甲厂””，逆向概率混淆。"
             }
           ]
         },
@@ -9688,17 +9688,17 @@
               "prompt_zh": "同理该次品来自乙厂的后验概率 $P(B_2 \\mid A)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - ({ans})$（两后验概率之和恒为 $1$！）",
+                "$1 - ({ans})$",
                 "$\\textstyle {p2}$"
               ],
-              "sub_expected": "$1 - ({ans})$（两后验概率之和恒为 $1$！）",
+              "sub_expected": "$1 - ({ans})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "后验概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "后验概率为 $\\textstyle {ans}$。"
+              "text_zh": "后验概率为 $\\textstyle {ans}$。\n\n两后验概率之和恒为 $1$。",
+              "prompt_zh": "后验概率为 $\\textstyle {ans}$。\n\n两后验概率之和恒为 $1$。"
             }
           ]
         }
@@ -9815,17 +9815,17 @@
                 "prompt_zh": "若对同一人进行第二次独立复检再次呈阳性，其患病后验概率会如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "大幅上升至 $\\frac{0.1\\times 0.99}{0.1\\times 0.99 + 0.9\\times 0.09} = 55\\%$（贝叶斯序贯更新！）",
+                  "大幅上升至 $\\frac{0.1\\times 0.99}{0.1\\times 0.99 + 0.9\\times 0.09} = 55\\%$",
                   "仍保持 $10\\%$"
                 ],
-                "sub_expected": "大幅上升至 $\\frac{0.1\\times 0.99}{0.1\\times 0.99 + 0.9\\times 0.09} = 55\\%$（贝叶斯序贯更新！）",
+                "sub_expected": "大幅上升至 $\\frac{0.1\\times 0.99}{0.1\\times 0.99 + 0.9\\times 0.09} = 55\\%$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "后验概率为 $1/10$。",
-                "prompt_zh": "后验概率为 $1/10$。"
+                "text_zh": "后验概率为 $1/10$。\n\n追问中应选“大幅上升至 $\\frac{0.1\\times 0.99}{0.1\\times 0.99 + 0.9\\times 0.09} = 55\\%$”，贝叶斯序贯更新。",
+                "prompt_zh": "后验概率为 $1/10$。\n\n追问中应选“大幅上升至 $\\frac{0.1\\times 0.99}{0.1\\times 0.99 + 0.9\\times 0.09} = 55\\%$”，贝叶斯序贯更新。"
               }
             ]
           }
@@ -9911,16 +9911,16 @@
               "prompt_zh": "在贝叶斯公式 $P(D \\mid +) = \\frac{P(D)P(+\\mid D)}{P(D)P(+\\mid D) + P(\\bar{D})P(+\\mid \\bar{D})}$ 中，分母两项之和代表什么概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "全概率 $P(+)$（人群中检测呈阳性的总比例，由真阳性与假阳性两分支构成！）",
+                "全概率 $P(+)$",
                 "灵敏度 $P(+ \\mid D)$"
               ],
-              "sub_expected": "全概率 $P(+)$（人群中检测呈阳性的总比例，由真阳性与假阳性两分支构成！）",
+              "sub_expected": "全概率 $P(+)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：按十万人频数核验：真阳性约 $99$ 人而健康假阳性约 $999$ 人，故 $P(D \\mid +) \\approx 9\\%$ 远低于 $P(+ \\mid D) = 99\\%$"
+              "prompt_zh": "核心依据：按十万人频数核验：真阳性约 $99$ 人而健康假阳性约 $999$ 人，故 $P(D \\mid +) \\approx 9\\%$ 远低于 $P(+ \\mid D) = 99\\%$。\n\n人群中检测呈阳性的总比例，由真阳性与假阳性两分支构成。"
             }
           ]
         },
@@ -9960,16 +9960,16 @@
               "prompt_zh": "如果该项筛查面向的是**已有典型症状的高危门诊人群**（先验患病率 $P(D) = 50\\%$），同样 $99\\%$ 灵敏度与特异度下 $P(D \\mid +)$ 将跃升至？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$99\\%$！（当 $P(D) = P(\\bar{D}) = 0.5$ 时，基础率相等使 $P(D\\mid +) = \\frac{0.99}{0.99+0.01} = 99\\%$！）",
+                "$99\\%$",
                 "依然只有 $9\\%$"
               ],
-              "sub_expected": "$99\\%$！（当 $P(D) = P(\\bar{D}) = 0.5$ 时，基础率相等使 $P(D\\mid +) = \\frac{0.99}{0.99+0.01} = 99\\%$！）",
+              "sub_expected": "$99\\%$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n当 $P(D) = P(\\bar{D}) = 0.5$ 时，基础率相等使 $P(D\\mid +) = \\frac{0.99}{0.99+0.01} = 99\\%$。"
             }
           ]
         }
@@ -10144,16 +10144,16 @@
                 "prompt_zh": "要大幅提高报警后的真次品占比 $P(D \\mid +)$，改进方向中最关键的是降低哪项指标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "大幅压低正品误报率 $P(+ \\mid \\bar{D})$（因为正品基数最大，误报率哪怕从 $5\\%$ 降到 $0.5\\%$ 就能让 $P(D\\mid +)$ 飙升至 $78.6\\%$！）",
+                  "大幅压低正品误报率 $P(+ \\mid \\bar{D})$",
                   "把灵敏度从 $90\\%$ 提到 $95\\%$ 就足够"
                 ],
-                "sub_expected": "大幅压低正品误报率 $P(+ \\mid \\bar{D})$（因为正品基数最大，误报率哪怕从 $5\\%$ 降到 $0.5\\%$ 就能让 $P(D\\mid +)$ 飙升至 $78.6\\%$！）",
+                "sub_expected": "大幅压低正品误报率 $P(+ \\mid \\bar{D})$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$\\frac{18}{67} \\approx 26.9\\%$，远低于 $90\\%$ 的检出灵敏度"
+                "prompt_zh": "正确结论：$\\frac{18}{67} \\approx 26.9\\%$，远低于 $90\\%$ 的检出灵敏度。\n\n因为正品基数最大，误报率哪怕从 $5\\%$ 降到 $0.5\\%$ 就能让 $P(D\\mid +)$ 飙升至 $78.6\\%$。"
               }
             ]
           }
@@ -11437,47 +11437,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t10.s3",
           "answer_type": "choice",
-          "prompt_zh": "由 $A$ 与 $B$ 相互独立推导其对立事件之间的独立性时，独立与互斥的本质分界是什么？",
-          "action_zh": "紧扣「独立性向对立事件的传递」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立",
+          "prompt_zh": "已知 $A,B$ 独立，$P(A)=0.4$，$P(B)=0.3$。$A$ 发生而 $B$ 不发生的概率是多少？",
+          "action_zh": "把 $A$ 分成与 $B$ 同时发生和仅 $A$ 发生两部分。前者是 $0.4\\times0.3=0.12$，后者是 $0.4-0.12=0.28$。",
+          "why_zh": "把 $A$ 分成与 $B$ 同时发生和仅 $A$ 发生两部分。前者是 $0.4\\times0.3=0.12$，后者是 $0.4-0.12=0.28$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "两个正概率事件只要互不相容（$P(AB)=0$）就必然相互独立",
-            "B": "事件运算满足 $\\overline{A\\cup B} = \\bar{A}\\cup\\bar{B}$ 且差事件满足 $A - B = A\\cup\\bar{B}$",
-            "C": "计算出的概率小于 $0$ 或大于 $1$",
-            "D": "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立"
+            "A": "$0.12$",
+            "B": "$0.7$",
+            "C": "$0.1$",
+            "D": "$0.28$"
           },
           "distractor_misconceptions": {
-            "A": "up_indep_vs_mut_excl",
-            "B": "up_event_op_demorgan_err",
-            "C": "up_prob_out_of_bounds"
+            "A": "up_event_op_demorgan_err",
+            "B": "up_cond_vs_joint_swap",
+            "C": "up_indep_vs_mut_excl"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「独立性向对立事件的传递」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "画出 $A$ 被 $B$ 分开的两块。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「独立性向对立事件的传递」，下列哪条数学依据严格成立？",
+              "prompt_zh": "求只落在 $A$ 中的部分，应从 $P(A)$ 中扣去什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立",
-                "两个正概率事件只要互不相容（$P(AB)=0$）就必然相互独立"
+                "交集的概率",
+                "整个 $B$ 的概率"
               ],
-              "sub_expected": "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立",
+              "sub_expected": "交集的概率",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立"
+              "prompt_zh": "把 $A$ 分成与 $B$ 同时发生和仅 $A$ 发生两部分。前者是 $0.4\\times0.3=0.12$，后者是 $0.4-0.12=0.28$。"
             }
           ]
         },
@@ -11827,47 +11827,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t10.s4",
           "answer_type": "choice",
-          "prompt_zh": "讨论概率为 $0$ 或 $1$ 的边界事件独立性前，对一般正概率事件而言独立与互斥有何排斥关系？",
-          "action_zh": "紧扣「零概率与必然事件的独立性特例」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立",
+          "prompt_zh": "若 $P(A)=0$，而 $B$ 任意，怎样直接验证两事件独立？",
+          "action_zh": "$0\\le P(A\\cap B)\\le P(A)=0$，同时 $P(A)P(B)=0$。乘法等式已成立，无需对零概率事件取条件概率。",
+          "why_zh": "$0\\le P(A\\cap B)\\le P(A)=0$，同时 $P(A)P(B)=0$。乘法等式已成立，无需对零概率事件取条件概率。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "两个正概率事件只要互不相容（$P(AB)=0$）就必然相互独立",
-            "B": "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立",
-            "C": "计算出的概率小于 $0$ 或大于 $1$",
-            "D": "事件运算满足 $\\overline{A\\cup B} = \\bar{A}\\cup\\bar{B}$ 且差事件满足 $A - B = A\\cup\\bar{B}$"
+            "A": "必须先计算 $P(B\\mid A)$",
+            "B": "$A\\cap B$ 包含于 $A$，故两边都为零",
+            "C": "只有 $B$ 也为零概率才可能独立",
+            "D": "$A$ 必为空集，所以不存在任何交点"
           },
           "distractor_misconceptions": {
-            "A": "up_indep_vs_mut_excl",
-            "C": "up_prob_out_of_bounds",
-            "D": "up_event_op_demorgan_err"
+            "A": "up_cond_vs_joint_swap",
+            "C": "up_indep_vs_mut_excl",
+            "D": "up_prob_out_of_bounds"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「零概率与必然事件的独立性特例」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "从交集与事件本身的包含关系入手。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「零概率与必然事件的独立性特例」，下列哪条数学依据严格成立？",
+              "prompt_zh": "若概率为零，事件一定没有样本点吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立",
-                "两个正概率事件只要互不相容（$P(AB)=0$）就必然相互独立"
+                "未必，连续分布中的单点就是例子",
+                "一定没有"
               ],
-              "sub_expected": "互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立",
+              "sub_expected": "未必，连续分布中的单点就是例子",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：互斥指 $P(AB)=0$；独立指 $P(AB)=P(A)P(B)$。非零概率事件互斥则必不独立"
+              "prompt_zh": "$0\\le P(A\\cap B)\\le P(A)=0$，同时 $P(A)P(B)=0$。乘法等式已成立，无需对零概率事件取条件概率。"
             }
           ]
         },
@@ -12673,17 +12673,17 @@
               "prompt_zh": "为什么不能直接把三个概率相加 $p_1 + p_2 + p_3$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "独立事件不是互斥事件（它们可以同时发生，直接相加会重复计数甚至超过 $1$！）",
+                "独立事件不是互斥事件",
                 "独立事件就是互斥事件"
               ],
-              "sub_expected": "独立事件不是互斥事件（它们可以同时发生，直接相加会重复计数甚至超过 $1$！）",
+              "sub_expected": "独立事件不是互斥事件",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "全失败概率为 $\\textstyle {q_all}$。",
-              "prompt_zh": "全失败概率为 $\\textstyle {q_all}$。"
+              "text_zh": "全失败概率为 $\\textstyle {q_all}$。\n\n它们可以同时发生，直接相加会重复计数甚至超过 $1$。",
+              "prompt_zh": "全失败概率为 $\\textstyle {q_all}$。\n\n它们可以同时发生，直接相加会重复计数甚至超过 $1$。"
             }
           ]
         },
@@ -12800,17 +12800,17 @@
                 "prompt_zh": "不等式 $(2/3)^n < 0.1$ 两边取自然对数时，除以 $\\ln(2/3)$ 要不要变不等号方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必须改变方向！（因为 $\\ln(2/3) < 0$ 是负数，$n > \\frac{\\ln 0.1}{\\ln(2/3)} \\approx 5.68$！）",
+                  "必须改变方向",
                   "不用改变方向"
                 ],
-                "sub_expected": "必须改变方向！（因为 $\\ln(2/3) < 0$ 是负数，$n > \\frac{\\ln 0.1}{\\ln(2/3)} \\approx 5.68$！）",
+                "sub_expected": "必须改变方向",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(2/3)^5 = 32/243$。",
-                "prompt_zh": "$(2/3)^5 = 32/243$。"
+                "text_zh": "$(2/3)^5 = 32/243$。\n\n因为 $\\ln(2/3) < 0$ 是负数，$n > \\frac{\\ln 0.1}{\\ln(2/3)} \\approx 5.68$。",
+                "prompt_zh": "$(2/3)^5 = 32/243$。\n\n因为 $\\ln(2/3) < 0$ 是负数，$n > \\frac{\\ln 0.1}{\\ln(2/3)} \\approx 5.68$。"
               }
             ]
           },
@@ -12839,21 +12839,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若误以为命中率 $1/3$ 射 $3$ 次就必然 $3\\times(1/3)=1$ 必中，犯了什么错？",
-                "prompt_zh": "若误以为命中率 $1/3$ 射 $3$ 次就必然 $3\\times(1/3)=1$ 必中，犯了什么错？",
+                "text_zh": "三次独立射击，每次命中率为 $1/3$。三次都没命中的概率是多少？",
+                "prompt_zh": "三次独立射击，每次命中率为 $1/3$。三次都没命中的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "混淆了独立事件的并集概率与互斥事件加法（实际 $3$ 次至少中一次仅 $1-(2/3)^3 = 19/27$！）",
-                  "没有错"
+                  "$(2/3)^3$",
+                  "$0$"
                 ],
-                "sub_expected": "混淆了独立事件的并集概率与互斥事件加法（实际 $3$ 次至少中一次仅 $1-(2/3)^3 = 19/27$！）",
+                "sub_expected": "$(2/3)^3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "至少需射击 $6$ 次。",
-                "prompt_zh": "至少需射击 $6$ 次。"
+                "text_zh": "至少需射击 $6$ 次。\n\n三次都没命中的概率大于零。期望命中一次，并不保证一定命中。。",
+                "prompt_zh": "至少需射击 $6$ 次。\n\n三次都没命中的概率大于零。期望命中一次，并不保证一定命中。。"
               }
             ]
           }
@@ -12939,16 +12939,16 @@
               "prompt_zh": "在伯恩斯坦反例 $A=\\{1,4\\}, B=\\{2,4\\}, C=\\{3,4\\}$（两两独立但不相互独立）中，检验 $P((A \\cup B)C)$ 与 $P(A \\cup B)P(C)$ 是否相等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P((A\\cup B)C) = P(\\{4\\}) = 1/4$，而 $P(A\\cup B)P(C) = (3/4)(1/2) = 3/8 \\neq 1/4$（立刻证伪「两两独立保并集独立」！）",
+                "$P((A\\cup B)C) = P(\\{4\\}) = 1/4$，而 $P(A\\cup B)P(C) = (3/4)(1/2) = 3/8 \\neq 1/4$",
                 "两者相等"
               ],
-              "sub_expected": "$P((A\\cup B)C) = P(\\{4\\}) = 1/4$，而 $P(A\\cup B)P(C) = (3/4)(1/2) = 3/8 \\neq 1/4$（立刻证伪「两两独立保并集独立」！）",
+              "sub_expected": "$P((A\\cup B)C) = P(\\{4\\}) = 1/4$，而 $P(A\\cup B)P(C) = (3/4)(1/2) = 3/8 \\neq 1/4$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：容斥展开 $P((A\\cup B)C) = P(AC)+P(BC)-P(ABC)$ 需同时用到两两独立与 $P(ABC) = P(A)P(B)P(C)$ 才能提公因子 $P(C)$"
+              "prompt_zh": "核心依据：容斥展开 $P((A\\cup B)C) = P(AC)+P(BC)-P(ABC)$ 需同时用到两两独立与 $P(ABC) = P(A)P(B)P(C)$ 才能提公因子 $P(C)$。\n\n立刻证伪「两两独立保并集独立」。"
             }
           ]
         },
@@ -12988,16 +12988,16 @@
               "prompt_zh": "一般地，检验 $n$ 个事件相互独立共需要验证多少条等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2^n - n - 1$ 条（$n=3$ 时 $2^3 - 3 - 1 = 4$ 条；$n=4$ 时 $11$ 条！）",
+                "$2^n - n - 1$ 条",
                 "$\\binom{n}{2}$ 条"
               ],
-              "sub_expected": "$2^n - n - 1$ 条（$n=3$ 时 $2^3 - 3 - 1 = 4$ 条；$n=4$ 时 $11$ 条！）",
+              "sub_expected": "$2^n - n - 1$ 条",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n$n=3$ 时 $2^3 - 3 - 1 = 4$ 条；$n=4$ 时 $11$ 条。"
             }
           ]
         }
@@ -13123,16 +13123,16 @@
                 "prompt_zh": "因为 $A \\cup B$ 与 $C$ 独立，条件概率 $P(C \\mid A \\cup B)$ 直接化简为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$P(C) = 0.2$（条件 $A \\cup B$ 不改变独立事件 $C$ 的发生概率！）",
+                  "$P(C) = 0.2$",
                   "$P(C) / P(A \\cup B)$"
                 ],
-                "sub_expected": "$P(C) = 0.2$（条件 $A \\cup B$ 不改变独立事件 $C$ 的发生概率！）",
+                "sub_expected": "$P(C) = 0.2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$P(A) + P(B) - P(A)P(B) = 0.5 + 0.4 - 0.2 = 0.7$"
+                "prompt_zh": "判定依据：$P(A) + P(B) - P(A)P(B) = 0.5 + 0.4 - 0.2 = 0.7$。\n\n条件 $A \\cup B$ 不改变独立事件 $C$ 的发生概率。"
               }
             ]
           },
@@ -13172,16 +13172,16 @@
                 "prompt_zh": "若 $A, B, C$ 仅仅是**两两独立**而非相互独立，上式 $P(C \\mid A \\cup B) = P(C)$ 还一定成立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定成立！（需全独立才保分组运算独立！）",
+                  "不一定成立",
                   "依然一定成立"
                 ],
-                "sub_expected": "不一定成立！（需全独立才保分组运算独立！）",
+                "sub_expected": "不一定成立",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：三事件两两独立，但 $P(ABC) = 1/4 \\ne 1/8 = P(A)P(B)P(C)$，故不相互独立"
+                "prompt_zh": "正确结论：三事件两两独立，但 $P(ABC) = 1/4 \\ne 1/8 = P(A)P(B)P(C)$，故不相互独立。\n\n需全独立才保分组运算独立。"
               }
             ]
           }
@@ -14265,17 +14265,17 @@
                 "prompt_zh": "若不限定哪方胜出，仅问“五局三胜制打满 5 局”的概率是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只需前 4 局战成 $2:2$，概率为 $\\binom{4}{2}(1/2)^4 = 3/8$（第 5 局谁赢都行）",
+                  "只需前 4 局战成 $2:2$，概率为 $\\binom{4}{2}(1/2)^4 = 3/8$",
                   "$3/16$"
                 ],
-                "sub_expected": "只需前 4 局战成 $2:2$，概率为 $\\binom{4}{2}(1/2)^4 = 3/8$（第 5 局谁赢都行）",
+                "sub_expected": "只需前 4 局战成 $2:2$，概率为 $\\binom{4}{2}(1/2)^4 = 3/8$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "组合数为 $6$。",
-                "prompt_zh": "组合数为 $6$。"
+                "text_zh": "组合数为 $6$。\n\n第 5 局谁赢都行。",
+                "prompt_zh": "组合数为 $6$。\n\n第 5 局谁赢都行。"
               }
             ]
           },
@@ -14308,17 +14308,17 @@
                 "prompt_zh": "验证甲总胜率 $P(3:0) + P(3:1) + P(3:2) = 1/8 + 3/16 + 3/16$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$（实力均等必各占一半！）",
+                  "$1/2$",
                   "$1$"
                 ],
-                "sub_expected": "$1/2$（实力均等必各占一半！）",
+                "sub_expected": "$1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $3/16$。",
-                "prompt_zh": "概率为 $3/16$。"
+                "text_zh": "概率为 $3/16$。\n\n实力均等必各占一半。",
+                "prompt_zh": "概率为 $3/16$。\n\n实力均等必各占一半。"
               }
             ]
           }

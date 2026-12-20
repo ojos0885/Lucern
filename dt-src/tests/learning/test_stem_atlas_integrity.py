@@ -240,7 +240,7 @@ def test_all_8_kit_v2_html_templates_and_no_11th_visualizer() -> None:
     assert resolve_visualizer_id("html_kit_v2") == "html"
 
     reg = get_atlas_registry()
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     html_validator = _text_validator("html")
     audit_fn = getattr(viz_utils, "validate_and_audit_visualization", None)
 
@@ -908,7 +908,7 @@ def test_hybrid_v2_k12_hs_chem_bio_closure_integrity() -> None:
     assert check_bridge_topology(registry=reg, include_soft=False)["ok"] is True
     assert check_bridge_topology(registry=reg, include_soft=True)["ok"] is True
     validate_v2_atlas(registry=reg)
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
 
 
 def test_stem_verifiers_infer_plugin_bio_chem_routing() -> None:
@@ -1148,7 +1148,7 @@ def test_full_v2_10_subjects_university_closure_integrity() -> None:
     validate_v2_atlas(registry=reg)
 
     # M3 + v1.0-B4b + v1.1-G2 University Kit v2 bindings & 28-template coverage
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     univ_28 = (
         set(KIT_V2_TEMPLATE_IDS[48:64])
         | set(KIT_V2_TEMPLATE_IDS[64:73])
@@ -1181,7 +1181,8 @@ def test_full_v2_10_subjects_university_closure_integrity() -> None:
     prefixes = ("jm_", "jp_", "jc_", "hm_", "hp_", "hc_", "hb_", "uc_", "ul_", "up_")
     prefixed = [c for c in MISCONCEPTION_TAXONOMY if c.startswith(prefixes)]
     assert len(prefixed) >= 1098
-    assert len(get_stem_misconception_codes()) == 1107
+    # The original 1,107 codes plus targeted junior physics diagnoses.
+    assert len(get_stem_misconception_codes()) == 1126
     assert not any(
         re.search(r"\.m\d+\.k\d+", str(m.get("prerequisite_atlas_id") or ""))
         for m in MISCONCEPTION_TAXONOMY.values()

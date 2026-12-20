@@ -13,11 +13,6 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/chat",
 }));
 
-vi.mock("@/lib/api", () => ({
-  apiFetch: (...args: unknown[]) => mocks.apiFetch(...args),
-  apiUrl: (path: string) => path,
-}));
-
 vi.mock("@/lib/clipboard", () => ({
   copyText: vi.fn().mockResolvedValue(true),
 }));
@@ -30,18 +25,18 @@ describe("QuickFeedbackDialog", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal("fetch", mocks.apiFetch);
     vi.spyOn(window, "open").mockImplementation(mocks.windowOpen);
   });
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
   it("previews the saved report and opens a body-free URL only on explicit handoff", async () => {
-    mocks.apiFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
+    mocks.apiFetch.mockResolvedValueOnce(Response.json({
         feedback_id: "FB-20261211-120000-ab12",
         delivered: "github_issue_handoff",
         branch_url: "https://github.com/ojos0885/Lucern/tree/feedback",
@@ -49,8 +44,7 @@ describe("QuickFeedbackDialog", () => {
         local_dir: "C:/data/user/feedback/FB-20261211-120000-ab12",
         screenshot_count: 1,
         markdown: "# FB-20261211-120000-ab12",
-      }),
-    });
+    }));
 
     render(<QuickFeedbackDialog open onClose={vi.fn()} />);
 
@@ -75,7 +69,8 @@ describe("QuickFeedbackDialog", () => {
     });
 
     expect(mocks.apiFetch).toHaveBeenCalledTimes(1);
-    const [, init] = mocks.apiFetch.mock.calls[0] as [string, { body: string }];
+    const [url, init] = mocks.apiFetch.mock.calls[0] as [string, { body: string }];
+    expect(String(url)).toContain("/api/system/feedback");
     const body = JSON.parse(init.body);
     expect(body.category).toBe("ui");
     expect(body.description).toBe("首页反馈按钮测试说明");
@@ -94,10 +89,10 @@ describe("QuickFeedbackDialog", () => {
   });
 
   it("shows omitted screenshots when a remote report exceeds 4 MiB", async () => {
-    mocks.apiFetch.mockResolvedValueOnce({ok: true, json: async () => ({
+    mocks.apiFetch.mockResolvedValueOnce(Response.json({
       feedback_id: "FB-test", delivered: "remote_branch", screenshot_count: 2,
       accepted_count: 2, uploaded_count: 1, omitted_count: 1, oversize_count: 1,
-    })});
+    }));
     render(<QuickFeedbackDialog open onClose={vi.fn()} />);
     fireEvent.change(screen.getByTestId("quick-feedback-description"), {target: {value: "Test"}});
     fireEvent.click(screen.getByTestId("quick-feedback-submit-btn"));

@@ -162,10 +162,11 @@ async def test_scheduler_startup_pull_debounced_push_and_shutdown_flush(tmp_path
     def _dav_handler(request: httpx.Request) -> httpx.Response:
         nonlocal put_count
         if request.method == "GET":
-            return httpx.Response(200, content=stored_remote["file"])
+            return httpx.Response(200, headers={"ETag": '"v1"'}, content=stored_remote["file"])
         if request.method == "MKCOL":
             return httpx.Response(201)
         if request.method == "PUT":
+            assert request.headers.get("If-Match") == '"v1"'
             put_count += 1
             stored_remote["file"] = request.content
             return httpx.Response(201)
@@ -195,3 +196,39 @@ async def test_scheduler_startup_pull_debounced_push_and_shutdown_flush(tmp_path
     assert put_count == 1
     assert sched.stats["auto_pushes"] == 1
     assert sched.stats["pending_push"] is False
+
+
+@pytest.mark.asyncio
+async def test_mutation_during_upload_remains_pending_until_next_push(tmp_path, monkeypatch):
+    from deeptutor.services.practice import webdav_sync
+
+    db = tmp_path / "local.sqlite3"
+    sched = PracticeBackgroundScheduler(
+        db_path_resolver=lambda: db,
+        debounce_push_seconds=30,
+        webdav_backup_dir=tmp_path,
+    )
+    calls = []
+    monkeypatch.setattr(
+        webdav_sync,
+        "load_webdav_config_raw",
+        lambda **_: {
+            "enabled": True,
+            "base_url": "https://example.org/dav/",
+        },
+    )
+
+    async def push(path, **kwargs):
+        assert kwargs["backup_dir"] == tmp_path
+        calls.append(path)
+        if len(calls) == 1:
+            assert sched.notify_practice_mutated(db)
+        return {"ok": True}
+
+    monkeypatch.setattr(webdav_sync, "push_webdav_snapshot", push)
+    assert sched.notify_practice_mutated(db)
+    assert (await sched.flush_pending_webdav_push())["pushed"]
+    assert sched.stats["pending_push"]
+    await sched.shutdown()
+    assert calls == [db, db]
+    assert not sched.stats["pending_push"]

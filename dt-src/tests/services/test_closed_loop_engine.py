@@ -810,13 +810,27 @@ def test_r62_sympy_rubric_handwritten_turn_capture_video_card_and_cheatsheet(
     assert check_answer(fill_entry, r"x^2") is False
 
     # 2. Subjective Rubric + Constant-offset partial credit + Handwritten photo grading
-    entry = {
-        "id": 77,
-        "question": r"求不定积分 $\int 2x\,dx$",
-        "correct_answer": r"x^2 + C",
-        "explanation": "原函数族必须包含任意常数 C。",
-        "material_id": "",
-    }
+    async def graded_entry(qid, **fields):
+        await temp_store.ensure_notebook_session("r62_grade", "Calculus")
+        await temp_store.upsert_notebook_entries(
+            "r62_grade",
+            [{"question_id": qid, **fields}],
+        )
+        saved = await temp_store.find_notebook_entry("r62_grade", qid)
+        assert saved
+        return {**fields, "id": saved["id"]}
+
+    entry = asyncio.run(
+        graded_entry(
+            "constant",
+            **{
+                "question": r"求不定积分 $\int 2x\,dx$",
+                "correct_answer": r"x^2 + C",
+                "explanation": "原函数族必须包含任意常数 C。",
+                "material_id": "",
+            },
+        )
+    )
     partial_res = asyncio.run(
         cle.grade_subjective_submission(
             temp_store.db_path,
@@ -852,7 +866,14 @@ def test_r62_sympy_rubric_handwritten_turn_capture_video_card_and_cheatsheet(
     img_res = asyncio.run(
         cle.grade_subjective_submission(
             temp_store.db_path,
-            entry={"id": 78, "question": r"求 $\int_0^1 2e^{2x}\,dx$", "correct_answer": "e^2 - 1", "explanation": "换元必换限"},
+            entry=asyncio.run(
+                graded_entry(
+                    "limits",
+                    question=r"求 $\int_0^1 2e^{2x}\,dx$",
+                    correct_answer="e^2 - 1",
+                    explanation="换元必换限",
+                )
+            ),
             image_base64="data:image/png;base64,iVBORw0KGgo=",
             language="zh",
         )
@@ -895,7 +916,17 @@ def test_r62_sympy_rubric_handwritten_turn_capture_video_card_and_cheatsheet(
     )
     assert vid_card["entry_id"] > 0
     assert vid_card["question_id"].startswith("vidcard:")
-    assert "14:32" in vid_card["question"]
+    # Timestamp assists review on the back, without cueing the answer.
+    assert "14:32" not in vid_card["question"]
+    stored = asyncio.run(
+        temp_store.find_notebook_entry_by_origin(
+            "document_analysis",
+            "vid_mit_1806",
+            vid_card["question_id"],
+        )
+    )
+    assert stored["section_id"] == "ts:872"
+    assert "14:32" in stored["explanation"]
 
     # 5. Bootstrap Course -> Physically ingests notes into ReadingStore & wires real material_id!
     boot = asyncio.run(

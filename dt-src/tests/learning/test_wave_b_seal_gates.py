@@ -279,7 +279,9 @@ def test_full_corpus_katex_zero_crash_hygiene() -> None:
     assert len(bank_files) == 121, f"Expected 121 bank unit files, found {len(bank_files)}"
 
     unit_files = sorted(_SUBJECTS_ROOT.glob("*/units/u*.json"))
-    assert len(unit_files) == 121, f"Expected 121 subject unit files, found {len(unit_files)}"
+    from tests.learning.atlas_scope import check_units
+
+    check_units(unit_files)
 
     span_leaks: list[str] = []
     kana_leaks: list[str] = []

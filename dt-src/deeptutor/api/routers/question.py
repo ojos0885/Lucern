@@ -22,9 +22,6 @@ from deeptutor.services.settings.interface_settings import get_response_language
 from deeptutor.utils.document_validator import DocumentValidator
 from deeptutor.utils.error_utils import format_exception_message
 
-# Setup module logger with unified logging system (from config)
-config = load_config_with_main("main.yaml", PROJECT_ROOT)
-log_dir = config.get("paths", {}).get("user_log_dir") or config.get("logging", {}).get("log_dir")
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
@@ -437,6 +434,9 @@ async def websocket_question_generate(websocket: WebSocket):
             base_url = None
             api_version = None
 
+        # Resolve the active workspace only when handling the request. Routes
+        # are also registered before settings exist on a clean installation.
+        config = load_config_with_main("main.yaml", PROJECT_ROOT)
         coordinator = AgentCoordinator(
             api_key=api_key,
             base_url=base_url,

@@ -41,6 +41,7 @@ from deeptutor.learning.atlas.validator import validate_v2_atlas
 from deeptutor.learning.models import StepScaffoldProblemSpec
 from deeptutor.services.practice.step_scaffold_runtime import _render_step_visualizer
 from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+    _assert_no_raw_exponents,
     _parse_html_for_node,
     _run_node_templates,
 )
@@ -77,13 +78,13 @@ def test_g2_82_catalog_order_and_79_split_equivalence() -> None:
     assert len(U_PROB_G2_TEMPLATE_IDS) == 3
     assert len(G6_12_TEMPLATE_IDS) == 12
     assert len(WAVE_B_6_TEMPLATE_IDS) == 6
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
-    assert len(set(KIT_V2_TEMPLATE_IDS)) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
+    assert len(set(KIT_V2_TEMPLATE_IDS)) == 106
     assert KIT_V2_TEMPLATE_IDS[:64] == FIRST_64_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[64:79] == EXTRA_15_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[79:82] == U_PROB_G2_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[82:94] == G6_12_TEMPLATE_IDS
-    assert KIT_V2_TEMPLATE_IDS[94:] == WAVE_B_6_TEMPLATE_IDS
+    assert KIT_V2_TEMPLATE_IDS[94:100] == WAVE_B_6_TEMPLATE_IDS
     assert list(TEMPLATE_BUILDERS.keys()) == list(KIT_V2_TEMPLATE_IDS)
 
     for tid in KIT_V2_TEMPLATE_IDS[:79]:
@@ -137,6 +138,7 @@ def test_true_lazy_import_atlas_and_kit_v2_subprocesses() -> None:
         "import json, sys; "
         "from deeptutor.learning.atlas.html_templates import KIT_V2_TEMPLATE_IDS, TEMPLATE_BUILDERS; "
         "print(json.dumps({"
+        "'sympy': 'sympy' in sys.modules, "
         "'ids_len': len(KIT_V2_TEMPLATE_IDS), "
         "'builders_len': len(TEMPLATE_BUILDERS), "
         "'contains': 'math_geom_svg_v1' in TEMPLATE_BUILDERS, "
@@ -144,10 +146,11 @@ def test_true_lazy_import_atlas_and_kit_v2_subprocesses() -> None:
         "}))"
     )
     res_facade = json.loads(_run_fresh_python(probe_facade))
-    assert res_facade["ids_len"] == 100
-    assert res_facade["builders_len"] == 100
+    assert res_facade["ids_len"] == 106
+    assert res_facade["builders_len"] == 106
     assert res_facade["contains"] is True
     assert res_facade["subjects"] == []
+    assert res_facade["sympy"] is False
 
     # 3. Rendering a single j_math template loads ONLY j_math (0 other subject modules)
     probe_single = (
@@ -168,7 +171,7 @@ def test_true_lazy_import_atlas_and_kit_v2_subprocesses() -> None:
 
 
 def test_param_schemas_completeness_and_pure_stdlib_ast() -> None:
-    assert len(PARAM_SCHEMAS) == 100
+    assert len(PARAM_SCHEMAS) == 106
     assert set(PARAM_SCHEMAS.keys()) == set(KIT_V2_TEMPLATE_IDS)
 
     forbidden_prefixes = (
@@ -189,10 +192,18 @@ def test_param_schemas_completeness_and_pure_stdlib_ast() -> None:
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
+                    # Only the explicit symbolic verifier may load SymPy.
+                    if py_file == _KIT_V2_DIR / "geom_sympy_verifier.py" and alias.name == "sympy":
+                        continue
                     assert not alias.name.startswith(forbidden_prefixes), (
                         f"{py_file.name} illegally imports {alias.name!r}"
                     )
             elif isinstance(node, ast.ImportFrom) and node.module:
+                if (
+                    py_file == _KIT_V2_DIR / "geom_sympy_verifier.py"
+                    and node.module == "sympy.parsing.sympy_parser"
+                ):
+                    continue
                 assert not node.module.startswith(forbidden_prefixes), (
                     f"{py_file.name} illegally imports from {node.module!r}"
                 )
@@ -566,7 +577,7 @@ def test_unsafe_str_params_rejected_and_sanitized_end_to_end() -> None:
         assert "^" not in str(clean)
         html = render_visualizer_template(tid, bad)
         assert "http://" not in html.lower() and "https://" not in html.lower()
-        assert "^" not in html
+        _assert_no_raw_exponents(html)
 
 
 def test_same_layer_conflicting_primary_and_alias_keys() -> None:
@@ -622,3 +633,52 @@ def test_sibling_sub_kcs_node_v8_dom_uniqueness() -> None:
             sb["kpis"],
             sb["texts"],
         ), f"Sibling pair {(kc_a, kc_b)} produced identical Node V8 DOM!"
+
+
+def test_distribution_presets_show_only_defined_quantities():
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import _exec_single_template
+
+    result = _exec_single_template(
+        "prob_expectation_variance_balance_v1",
+        {"mu": 0.0, "sigma": 1.0},
+        custom_actions=[
+            {"type": "setSeg", "segId": "pev-preset", "value": "cauchy_diverge"},
+            {"type": "setSlider", "id": "pev-k", "value": 10},
+            {"type": "snapshot", "tag": "cauchy"},
+            {"type": "setSlider", "id": "pev-sigma", "value": 20},
+            {"type": "snapshot", "tag": "cauchy_scaled"},
+            {"type": "setSeg", "segId": "pev-mode", "value": "chebyshev"},
+            {"type": "setSlider", "id": "pev-k", "value": 20},
+            {"type": "snapshot", "tag": "normal"},
+            {"type": "setSeg", "segId": "pev-preset", "value": "quadratic_uncorr"},
+            {"type": "snapshot", "tag": "quadratic"},
+        ],
+    )
+    states = {s["tag"]: s for s in result["states"]}
+    for label in ("cauchy", "cauchy_scaled"):
+        text = states[label]["byIdText"]
+        assert "不存在" in text["pev-k1"] and "不存在" in text["pev-k2"]
+        assert "0.500" in text["pev-k3"]
+        assert "1/k" not in text["pev-k4"]
+        assert states[label]["elements"]["pev-beam"]["display"] == "none"
+    a, b = (
+        states[k]["elements"]["pev-cauchy-p"]["attrs"]["d"] for k in ("cauchy", "cauchy_scaled")
+    )
+    assert a and b and a != b
+    assert states["normal"]["elements"]["pev-cauchy-p"]["display"] == "none"
+    assert "0.046" in states["normal"]["byIdText"]["pev-k3"]
+    assert "0.250" in states["normal"]["byIdText"]["pev-k4"]
+    # X ~ N(0,4), Y = X², hence Cov(X,Y) = 0 but Var(Y) = 32.
+    values = states["quadratic"]["byIdText"]
+    assert "32.00" in values["pev-k2"]
+    assert "0.00" in values["pev-k3"]
+    assert "36.00" in values["pev-k4"]
+
+    points = [
+        (float(el["attrs"]["cx"]), float(el["attrs"]["cy"]))
+        for el in states["quadratic"]["allSvgGeom"]
+        if el["parentId"] == "pev-pts"
+    ]
+    assert len(points) == 36 and all(44 < x < 400 and 48 < y < 300 for x, y in points)
+    ratios = [(282 - y) / (x - 222) ** 2 for x, y in points if abs(x - 222) > 40]
+    assert min(ratios) > 0 and max(ratios) / min(ratios) < 1.02

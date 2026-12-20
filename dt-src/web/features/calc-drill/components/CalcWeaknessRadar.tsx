@@ -165,7 +165,7 @@ export function CalcWeaknessRadar({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Compass size={16} className="text-[#a84b18]" aria-hidden="true" />
+            <Compass size={16} className="text-[var(--primary)]" aria-hidden="true" />
             <h3 className="text-[15px] font-semibold text-[var(--foreground)]">
               {t("calcDrill.radar.title", {
                 defaultValue: "Calculation Fluency Radar",
@@ -192,12 +192,12 @@ export function CalcWeaknessRadar({
           data-testid="calc-radar-dispatch-btn"
           disabled={loading || dispatching || !radar}
           onClick={() => void handleDispatchWarmup()}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[#a84b18] disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] disabled:opacity-50"
         >
           {dispatching ? (
             <Loader2 size={14} className="animate-spin" aria-hidden="true" />
           ) : (
-            <Sparkles size={14} className="text-[#a84b18]" aria-hidden="true" />
+            <Sparkles size={14} className="text-[var(--primary)]" aria-hidden="true" />
           )}
           <span>
             {t("calcDrill.radar.dispatchBtn", {
@@ -219,7 +219,7 @@ export function CalcWeaknessRadar({
       {dispatchResult ? (
         <div
           data-testid="calc-radar-dispatch-success"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1e6f43] bg-[var(--background)] px-3.5 py-2.5 text-[12.5px] text-[var(--foreground)]"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--success)] bg-[var(--background)] px-3.5 py-2.5 text-[12.5px] text-[var(--foreground)]"
         >
           <span>
             {t("calcDrill.radar.dispatchSuccess", {
@@ -229,7 +229,7 @@ export function CalcWeaknessRadar({
           </span>
           <Link
             href={dispatchResult.launch_href}
-            className="inline-flex items-center gap-1 font-semibold text-[#1e6f43] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--success)] hover:underline"
           >
             <span>
               {t("calcDrill.radar.openWarmupLink", {
@@ -376,7 +376,7 @@ export function CalcWeaknessRadar({
           </div>
 
           {/* Top Slips & Recommended Levels */}
-          <div className="space-y-3 md:col-span-6">
+          <div className="min-w-0 space-y-3 md:col-span-6">
             <h4 className="text-[13px] font-semibold text-[var(--foreground)]">
               {t("calcDrill.radar.topSlipsTitle", {
                 defaultValue: "Frequent slip patterns",
@@ -392,9 +392,9 @@ export function CalcWeaknessRadar({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[13px] font-medium text-[var(--foreground)]">
-                        <InlineMathText text={slip.tag_zh} inlineDisplayMath />
+                        <InlineMathText text={(!zh && slip.tag_en) || slip.tag_zh} inlineDisplayMath />
                       </span>
-                      <span className="text-[12px] tabular-nums text-[var(--primary)]">
+                      <span className="shrink-0 text-[12px] tabular-nums text-[var(--primary)]">
                         {t("calcDrill.radar.slipHitCount", {
                           count: slip.hit_count,
                           defaultValue: "{{count}} hits",
@@ -409,7 +409,7 @@ export function CalcWeaknessRadar({
                             type="button"
                             data-testid={`calc-radar-jump-${lv}`}
                             onClick={() => onSelectLevel?.(lv)}
-                            className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--foreground)] transition-colors hover:border-[#a84b18]"
+                            className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--foreground)] transition-colors hover:border-[var(--primary)]"
                           >
                             {t("calcDrill.radar.levelChip", {
                               level: lv,
@@ -444,7 +444,7 @@ export function CalcWeaknessRadar({
                       key={lv}
                       type="button"
                       onClick={() => onSelectLevel?.(lv)}
-                      className="rounded-md border border-[#a84b18] bg-[var(--background)] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[#a84b18] transition-colors hover:bg-[var(--accent)]"
+                      className="rounded-md border border-[var(--primary)] bg-[var(--background)] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
                     >
                       {t("calcDrill.radar.levelChip", {
                         level: lv,

@@ -346,7 +346,7 @@
           "kc_id": "h_bio.u06.t01.s1",
           "answer_type": "short",
           "prompt_zh": "高茎杂合豌豆自交 $Dd \\times Dd$，按配子组合行/列 $(D, d)$ 补全孟德尔棋盘法子代基因型矩阵：$\\begin{bmatrix}{{g11}} & {{g12}} \\\\ {{g21}} & {{g22}}\\end{bmatrix}$",
-          "action_zh": "雌雄配子各为 $D$ 与 $d$，随机结合形成 $DD, Dd, Dd, dd$，基因型比 $1:2:1$。",
+          "action_zh": "雌雄配子各为 $D$ 与 $d$，随机结合形成 $DD, Dd, Dd, dd$，基因型比 $1:2:1$。填入后得到 $\\begin{bmatrix}DD & Dd \\\\ Dd & dd\\end{bmatrix}$。",
           "why_zh": "分离定律要求杂合亲本产生等比例的 $D$ 和 $d$ 配子，雌雄配子随机结合产生四种等概率格子。",
           "checker": "",
           "enforce_target_unit": false,
@@ -364,17 +364,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "左上角为 $D\\times D$，右下角为 $d\\times d$。"
+              "prompt_zh": "先看行和列各给出哪个等位基因。每个格子只从两边各取一个。",
+              "text_zh": "先看行和列各给出哪个等位基因。每个格子只从两边各取一个。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "次对角线两个格子均由 $D$ 与 $d$ 结合，记作 $Dd$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "同一个子代从每个亲本各得到几个等位基因？",
+              "text_zh": "同一个子代从每个亲本各得到几个等位基因？",
+              "sub_expected": "一个",
+              "sub_options": [
+                "一个",
+                "两个"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "棋盘法矩阵：$\\begin{bmatrix}DD & Dd \\\\ Dd & dd\\end{bmatrix}$。"
+              "prompt_zh": "雌雄配子各为 $D$ 与 $d$，随机结合形成 $DD, Dd, Dd, dd$，基因型比 $1:2:1$。填入后得到 $\\begin{bmatrix}DD & Dd \\\\ Dd & dd\\end{bmatrix}$。",
+              "text_zh": "雌雄配子各为 $D$ 与 $d$，随机结合形成 $DD, Dd, Dd, dd$，基因型比 $1:2:1$。填入后得到 $\\begin{bmatrix}DD & Dd \\\\ Dd & dd\\end{bmatrix}$。"
             }
           ]
         }
@@ -2389,7 +2399,7 @@
             "A": "3/4",
             "B": "1/2",
             "C": "1/4",
-            "D": "1"
+            "D": "1/3"
           },
           "distractor_misconceptions": {
             "A": "hb_segregation_gamete_vs_zygote",
@@ -3713,7 +3723,7 @@
           "expected_answer": "A",
           "options": {
             "A": "1/2",
-            "B": "1",
+            "B": "2/3",
             "C": "3/4",
             "D": "1/4"
           },
@@ -8894,7 +8904,7 @@
           "options": {
             "A": "2/3",
             "B": "1/2",
-            "C": "1/6",
+            "C": "1/9",
             "D": "1/3"
           },
           "distractor_misconceptions": {
@@ -9295,7 +9305,7 @@
           "expected_answer": "A",
           "options": {
             "A": "1/3",
-            "B": "1/4",
+            "B": "3/4",
             "C": "2/3",
             "D": "1/2"
           },
@@ -15314,7 +15324,7 @@
           "options": {
             "A": "1/4",
             "B": "2/3",
-            "C": "1/3",
+            "C": "0",
             "D": "1/2"
           },
           "distractor_misconceptions": {
@@ -17418,7 +17428,7 @@
           "checker": "check_closed_choice",
           "expected_answer": "D",
           "options": {
-            "A": "1/2",
+            "A": "1/32",
             "B": "1/16",
             "C": "1/4",
             "D": "1/8"

@@ -1,8 +1,14 @@
-# Scientific research workflows
+# Scientific research workflows in upstream DeepTutor
 
 [Handbook](README.md) · [Related guide](TOOLS_AND_CAPABILITIES.md)
 
-DeepTutor mounts `preprint`, `research_audit` and `research_lit` for scientific
+This page records the upstream design for reference. The Lucern desktop
+distribution omits the three paper tools and their MCP presets. Its
+[built-in tool catalog](../deeptutor/tools/builtin_specs.py) defines what the
+runtime can load. The examples below apply only to an upstream deployment
+that includes the research extension.
+
+With that extension installed, DeepTutor mounts `preprint`, `research_audit` and `research_lit` for scientific
 paper requests, paper-search-enabled chat, and Deep Research. They are
 context-gated tools, separate from the eight user-toggleable tools described
 in [Tools and capabilities](TOOLS_AND_CAPABILITIES.md#mounting-rules).
@@ -93,9 +99,8 @@ Legacy administrator-owned local/stdio configurations keep their original
 behavior. Native arXiv metadata is paced in-process; provider rate-limit errors
 remain visible. See the [arXiv API documentation](https://info.arxiv.org/help/api/user-manual.html).
 
-## Implementation and verification
+## Checking the desktop distribution
 
-- [deeptutor/tools/research_tools.py](../deeptutor/tools/research_tools.py)
-- [deeptutor/services/research/primitives.py](../deeptutor/services/research/primitives.py)
-- [tests/services/research/test_primitives.py](../tests/services/research/test_primitives.py)
-- [tests/services/research/test_mcp_boundaries.py](../tests/services/research/test_mcp_boundaries.py)
+For mounted tools, start with the [tool catalog](../deeptutor/tools/builtin_specs.py)
+and [dispatch code](../deeptutor/runtime/agentic/tool_dispatch.py). A tool
+name in a compatibility filter alone does not indicate availability.

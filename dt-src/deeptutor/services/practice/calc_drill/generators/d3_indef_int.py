@@ -40,7 +40,8 @@ class IndefUSubGenerator:
                 F_core = sp.Rational(k, a * (n + 1)) * (a * x + b) ** (n + 1)
                 f_expr = k * (a * x + b) ** n
                 exp_tex = rf"{sp.latex(F_core)} + C"
-                hint_zh = "令 u = ax + b 凑微分 du = a dx，记得补上 1/a 与积分常数 +C。"
+                hint_zh = "把内层的一次式当作新变量，留意它求导后多出的系数。"
+                hint_en = "Use the inner linear expression as your variable. Check the factor introduced by its derivative."
                 p_code = "coefficient_dropped"
             elif variant == 1:
                 F_core = sp.Rational(k, a) * sp.log(sp.Abs(a * x + b))
@@ -48,25 +49,29 @@ class IndefUSubGenerator:
                 coeff = sp.Rational(k, a)
                 c_tex = "" if coeff == 1 else sp.latex(coeff)
                 exp_tex = rf"{c_tex}{_ln_abs_latex(a * x + b)} + C"
-                hint_zh = "注意 1/u 的原函数是 ln|u| + C（不可漏绝对值和 +C），且凑微分需除以 a。"
+                hint_zh = "先看分母在哪些区间变号，再检查对数的定义域和内层导数。"
+                hint_en = "Check the sign of the inner expression before writing the logarithm, and account for the inner derivative."
                 p_code = "uc_antideriv_abs_ln_miss"
             elif variant == 2:
                 F_core = sp.Rational(k, 2 * a) * sp.exp(a * x**2 + b)
                 f_expr = k * x * sp.exp(a * x**2 + b)
                 exp_tex = rf"{sp.latex(F_core)} + C"
-                hint_zh = "将 x dx 凑成 d(ax^2 + b) / (2a)，再积分指数函数并加 +C。"
+                hint_zh = "把指数求导，与指数函数前面的因子对照一下。"
+                hint_en = "Differentiate the exponent. Compare that result with the factor multiplying the exponential."
                 p_code = "uc_indef_const_c_missing"
             elif variant == 3:
                 F_core = sp.Rational(k, a) * sp.sin(a * x + b)
                 f_expr = k * sp.cos(a * x + b)
                 exp_tex = rf"{sp.latex(F_core)} + C"
-                hint_zh = "令 u = ax + b 凑微分，cos u 原函数为 sin u，注意除内层系数 a 并加 +C。"
+                hint_zh = "把角度当作新变量，看看微分需要补偿哪个系数。"
+                hint_en = "Take the angle as the new variable and account for its coefficient."
                 p_code = "coefficient_dropped"
             else:
                 F_core = sp.Rational(k, a * abs(b)) * sp.atan(sp.Rational(a, abs(b)) * x)
                 f_expr = sp.Rational(k, 1) / (a**2 * x**2 + b**2)
                 exp_tex = rf"{sp.latex(F_core)} + C"
-                hint_zh = "提取分母常数化为 1/(1 + (ax/b)^2) 凑微分得 arctan 型，别忘了 +C。"
+                hint_zh = "先提出分母中的常数，看看剩下的形式与哪种反三角函数的导数相似。"
+                hint_en = "Factor out the constant in the denominator. Which inverse trigonometric derivative does the remaining fraction resemble?"
                 p_code = "uc_indef_const_c_missing"
 
             prompt_latex = rf"\int {sp.latex(f_expr)} \, dx"
@@ -78,9 +83,12 @@ class IndefUSubGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="求下列不定积分（请勿遗漏积分常数 +C 与对数绝对值）：",
+                prompt_en="Find an antiderivative. Include the constant of integration and check the domain of any logarithm.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="expr",
-                expected_format_hint_zh="请输入原函数表达式并加 + C（如 1/2 * ln|2x+1| + C）",
+                expected_format_hint_zh="请输入原函数表达式并加 + C",
+                expected_format_hint_en="Include the integration constant and use absolute values where required.",
                 expected_answer=exp_tex,
                 expected_latex=exp_tex,
                 checker="check_du_scaling",
@@ -114,20 +122,24 @@ class IndefTrigRadicalSubGenerator:
             if variant == 0:
                 F_core = k * sp.asin(x / a)
                 f_expr = k / sp.sqrt(a**2 - x**2)
-                hint_zh = "令 x = a sin t 回代，或直接化为 1/sqrt(1 - (x/a)^2) d(x/a) = arcsin(x/a) + C。"
+                hint_zh = "把根号里的式子化成平方差，试着作正弦代换。"
+                hint_en = "Normalize the expression under the square root. Try a sine substitution."
             elif variant == 1:
                 F_core = -k * sp.sqrt(a**2 - x**2)
                 f_expr = k * x / sp.sqrt(a**2 - x**2)
-                hint_zh = "把 x dx 凑成 -1/2 d(a^2 - x^2)，或三角代换后用直角三角形回代 x。"
+                hint_zh = "把根号内的式子求导，与根号外的因子比较。"
+                hint_en = "Compare the derivative of the radicand with the factor outside the root."
             elif variant == 2:
                 F_core = sp.Rational(k, a**2) * x / sp.sqrt(x**2 + a**2)
                 f_expr = k / (x**2 + a**2) ** sp.Rational(3, 2)
-                hint_zh = "令 x = a tan t，积出 sin t 后借直角三角形回代为 x / sqrt(x^2 + a^2)。"
+                hint_zh = "试作正切代换，回代时画一个直角三角形。"
+                hint_en = "Try a tangent substitution. Draw a right triangle to return to the original variable."
             else:
                 b = rng.randint(1, 5)
                 F_core = sp.Rational(2 * k, a) * sp.sqrt(a * x + b)
                 f_expr = k / sp.sqrt(a * x + b)
-                hint_zh = "令 t = sqrt(ax + b) 去根号，dx = (2t/a) dt，积分后回代 x 并加 +C。"
+                hint_zh = "把整个根式当作新变量，先用它改写微分。"
+                hint_en = "Use the square root as the new variable and express the differential in terms of it."
 
             exp_tex = rf"{sp.latex(F_core)} + C"
             prompt_latex = rf"\int {sp.latex(f_expr)} \, dx"
@@ -139,9 +151,12 @@ class IndefTrigRadicalSubGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="用三角代换或根式换元求不定积分：",
+                prompt_en="Find an antiderivative by substitution.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="expr",
                 expected_format_hint_zh="请输入回代原变量 x 后的原函数并加 + C",
+                expected_format_hint_en="Write the antiderivative in x and include + C.",
                 expected_answer=exp_tex,
                 expected_latex=exp_tex,
                 checker="check_trig_subst",
@@ -176,15 +191,18 @@ class IndefByPartsCycleGenerator:
             if variant == 0:
                 F_core = (a * x + b) * sp.exp(k * x)
                 f_expr = sp.factor(sp.diff(F_core, x))
-                hint_zh = "按「反对幂指三」选多项式为 u、指数为 dv 执行分部积分，别忘 +C。"
+                hint_zh = "分部积分时，让多项式求导，让指数函数积分。"
+                hint_en = "Differentiate the polynomial and integrate the exponential in your first integration by parts."
             elif variant == 1:
                 F_core = (a * x + b) * sp.sin(abs(k) * x)
                 f_expr = sp.collect(sp.expand(sp.diff(F_core, x)), [sp.sin(abs(k) * x), sp.cos(abs(k) * x)])
-                hint_zh = "对多项式乘三角部分使用分部积分法，注意正负号与 +C。"
+                hint_zh = "让多项式求导，三角函数积分时留意正负号。"
+                hint_en = "Choose the polynomial as the factor to differentiate. Track the signs from integrating the trigonometric part."
             elif variant == 2:
                 F_core = sp.Rational(k, 1) * (x * sp.log(a * x) - x)
                 f_expr = k * sp.log(a * x)
-                hint_zh = "设 u = ln(ax), dv = dx，利用分部积分公式 uv - int v du。"
+                hint_zh = "把对数部分放在求导的一侧，剩下的部分积分。"
+                hint_en = "Differentiate the logarithm and take the remaining differential as the part to integrate."
             else:
                 a_p = rng.randint(1, 4)
                 b_p = rng.randint(1, 4)
@@ -195,7 +213,8 @@ class IndefByPartsCycleGenerator:
                 else:
                     f_expr = sp.exp(a_p * x) * sp.cos(b_p * x)
                     F_core = sp.exp(a_p * x) * (a_p * sp.cos(b_p * x) + b_p * sp.sin(b_p * x)) / denom
-                hint_zh = "连续两次同向分部积分出现原积分 I，移项合并解出 I 后补 +C。"
+                hint_zh = "沿同一方向做两次分部积分，找找等号两边有没有原来的积分。"
+                hint_en = "Use integration by parts twice in the same direction. Look for the original integral on both sides."
 
             exp_tex = rf"{sp.latex(F_core)} + C"
             prompt_latex = rf"\int {sp.latex(f_expr)} \, dx"
@@ -207,9 +226,12 @@ class IndefByPartsCycleGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="使用分部积分法求下列不定积分：",
+                prompt_en="Use integration by parts to find an antiderivative.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="expr",
                 expected_format_hint_zh="请输入完整原函数表达式并加 + C",
+                expected_format_hint_en="Include + C in your antiderivative.",
                 expected_answer=exp_tex,
                 expected_latex=exp_tex,
                 checker="check_ibp_identity",
@@ -250,7 +272,8 @@ class IndefPartialFracGenerator:
                 b_abs = abs(B)
                 t2 = f"{'' if b_abs == 1 else b_abs}{_ln_abs_latex(x - r2)}"
                 exp_tex = rf"{t1} {b_sign} {t2} + C"
-                hint_zh = "用留数/待定系数拆成 A/(x-r1) + B/(x-r2)，对数原函数必带绝对值并加 +C。"
+                hint_zh = "每个不同的一次因子对应一个分式，积分时留意对数的定义域。"
+                hint_en = "Give each distinct linear factor its own partial fraction. Check absolute values in the logarithms."
             elif variant == 1:
                 f_expr = sp.together(sp.Rational(A, 1) / (x - r1) + sp.Rational(B, 1) / (x - r1) ** 2)
                 F_core = A * sp.log(sp.Abs(x - r1)) - sp.Rational(B, 1) / (x - r1)
@@ -258,7 +281,8 @@ class IndefPartialFracGenerator:
                 rem_tex = sp.latex(-sp.Rational(B, 1) / (x - r1))
                 joiner = "" if rem_tex.startswith("-") else "+ "
                 exp_tex = rf"{t1} {joiner}{rem_tex} + C"
-                hint_zh = "重因式拆为 A/(x-r1) + B/(x-r1)^2，注意一次分式积分出 ln|x-r1|。"
+                hint_zh = "重因式从一次到最高次，每个幂都要对应一个分式。"
+                hint_en = "Include a term for each power of the repeated linear factor."
             else:
                 a = rng.randint(1, 4)
                 f_expr = sp.together(sp.Rational(A, 1) / (x - r1) + (2 * B * x) / (x**2 + a**2))
@@ -268,7 +292,8 @@ class IndefPartialFracGenerator:
                 b_abs = abs(B)
                 t2 = rf"{'' if b_abs == 1 else b_abs}\ln({sp.latex(x**2 + a**2)})"
                 exp_tex = rf"{t1} {b_sign} {t2} + C"
-                hint_zh = "拆出一次因子与不可约二次因式，注意 ln|x-r1| 的绝对值以及 +C。"
+                hint_zh = "一次因子上方设常数，不可约二次因子上方设一次式。"
+                hint_en = "Use a constant numerator for the linear factor and a linear numerator for the irreducible quadratic."
 
             prompt_latex = rf"\int {sp.latex(f_expr)} \, dx"
             prob = CalcProblem(
@@ -279,9 +304,12 @@ class IndefPartialFracGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="使用部分分式分解求下列有理函数不定积分：",
+                prompt_en="Decompose the rational function into partial fractions, then integrate.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="expr",
                 expected_format_hint_zh="请输入含 ln|...| 与 + C 的表达式",
+                expected_format_hint_en="Use ln|…| where needed and include + C.",
                 expected_answer=exp_tex,
                 expected_latex=exp_tex,
                 checker="check_partial_frac",
@@ -315,23 +343,27 @@ class IndefTrigRationalGenerator:
             if variant == 0:
                 f_expr = k * sp.sin(a * x) ** 3
                 F_core = sp.Rational(k, a) * (-sp.cos(a * x) + sp.cos(a * x) ** 3 / 3)
-                hint_zh = "奇次幂凑微分：将 sin^3 u dx 拆成 (1 - cos^2 u) sin u dx = -(1 - cos^2 u) d(cos u)。"
+                hint_zh = "留出一个正弦因子，其余偶次幂用余弦改写。"
+                hint_en = "Separate one sine factor and express the remaining even power in terms of cosine."
             elif variant == 1:
                 f_expr = k * sp.cos(a * x) ** 2
                 F_core = sp.Rational(k, 2) * x + sp.Rational(k, 4 * a) * sp.sin(2 * a * x)
-                hint_zh = "利用降幂公式 cos^2 u = (1 + cos 2u) / 2 后积分并加 +C。"
+                hint_zh = "先用倍角公式把平方降下来。"
+                hint_en = "Use the double-angle identity to lower the power before integrating."
             elif variant == 2:
                 b = rng.randint(1, 5)
                 f_expr = k / (a**2 * sp.sin(x) ** 2 + b**2 * sp.cos(x) ** 2)
                 F_core = sp.Rational(k, a * b) * sp.atan(sp.Rational(a, b) * sp.tan(x))
-                hint_zh = "分子分母同除 cos^2 x，化为 sec^2 x dx = d(tan x) 凑微分。"
+                hint_zh = "分子分母同除以余弦的平方，找一找正切的微分。"
+                hint_en = "Divide both parts of the fraction by cosine squared. Look for the derivative of tangent."
             else:
                 # Pythagorean pairs (a, b, c) with a > b > 0, sqrt(a^2 - b^2) = c
                 a_t, b_t, c_t = rng.choice([(5, 3, 4), (5, 4, 3), (13, 5, 12), (10, 6, 8), (17, 8, 15)])
                 f_expr = k / (a_t + b_t * sp.cos(x))
                 scale = sp.sqrt(sp.Rational(a_t - b_t, a_t + b_t))
                 F_core = sp.Rational(2 * k, c_t) * sp.atan(scale * sp.tan(x / 2))
-                hint_zh = "利用万能代换 t = tan(x/2)，cos x = (1-t^2)/(1+t^2), dx = 2dt/(1+t^2)。"
+                hint_zh = "试用半角的正切作新变量，把余弦和微分都换过去。"
+                hint_en = "Try the tangent of the half-angle. Express both the cosine and the differential in that variable."
 
             exp_tex = rf"{sp.latex(F_core)} + C"
             prompt_latex = rf"\int {sp.latex(f_expr)} \, dx"
@@ -343,9 +375,12 @@ class IndefTrigRationalGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="求解下列三角有理式不定积分：",
+                prompt_en="Find an antiderivative of the trigonometric expression.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="expr",
                 expected_format_hint_zh="请输入原函数表达式并加 + C",
+                expected_format_hint_en="Include + C in your antiderivative.",
                 expected_answer=exp_tex,
                 expected_latex=exp_tex,
                 checker="check_trig_subst",
@@ -383,17 +418,22 @@ class IndefReciprocalSubGenerator:
                 coeff = sp.Rational(k, n * a)
                 c_tex = "" if coeff == 1 else sp.latex(coeff)
                 exp_tex = rf"{c_tex}{_ln_abs_latex(x**n / (x**n + a))} + C"
-                hint_zh = "分子分母同乘 x^{n-1} 凑 d(x^n)，或令 x = 1/t 倒代换拆项积分。"
+                hint_zh = "找找能否凑出 x 的某个幂的微分，也可以试试倒代换。"
+                hint_en = "Look for the differential of a power of x, or try replacing x by its reciprocal."
             elif variant == 1:
                 f_expr = k / (x**2 * sp.sqrt(x**2 + a**2))
                 F_core = -sp.Rational(k, a**2) * sp.sqrt(x**2 + a**2) / x
                 exp_tex = rf"{sp.latex(F_core)} + C"
-                hint_zh = "令 x = 1/t 执行倒代换（注意区间符号或直接化成 t/sqrt(1+a^2 t^2) dt）。"
+                hint_zh = "用 x 的倒数作新变量，检查微分的符号有没有变化。"
+                hint_en = "Use the reciprocal as the new variable and check how the sign of the differential changes."
             else:
                 f_expr = k / (x**2 * sp.sqrt(a**2 - x**2))
                 F_core = -sp.Rational(k, a**2) * sp.sqrt(a**2 - x**2) / x
                 exp_tex = rf"{sp.latex(F_core)} + C"
-                hint_zh = "令 x = 1/t 倒代换，把分母 x^2 消去后根号内变为 a^2 t^2 - 1。"
+                hint_zh = "试着用倒代换把分母里的平方因子和微分合在一起。"
+                hint_en = (
+                    "Try a reciprocal substitution to absorb the squared factor in the denominator."
+                )
 
             prompt_latex = rf"\int {sp.latex(f_expr)} \, dx"
             prob = CalcProblem(
@@ -404,9 +444,12 @@ class IndefReciprocalSubGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="运用倒代换或对称消元法求不定积分：",
+                prompt_en="Use a reciprocal substitution or symmetry to integrate.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="expr",
                 expected_format_hint_zh="请输入回代 x 后的原函数并加 + C",
+                expected_format_hint_en="Write the antiderivative in x and include + C.",
                 expected_answer=exp_tex,
                 expected_latex=exp_tex,
                 checker="check_trig_subst",

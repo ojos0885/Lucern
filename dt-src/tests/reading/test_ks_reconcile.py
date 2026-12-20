@@ -517,14 +517,24 @@ def test_stage_cards_bilinks_and_save_outcome_closure(ks_env) -> None:
 
 def test_openapi_browser_op_budget_and_figure_crop_surface() -> None:
     openapi = json.loads(OPENAPI_PATH.read_text(encoding="utf-8"))
-    counts = {"browser": 0, "admin": 0, "internal": 0}
-    for path, item in openapi.get("paths", {}).items():
+    # The course pilot has a separate exact method/path allowlist in CI.
+    contract = (ROOT / "web/scripts/contract-domains.mjs").read_text(encoding="utf-8")
+    block = contract.split("const studyOperations = new Set(", 1)[1].split("]);", 1)[0]
+    pilot = {line.strip().strip('",') for line in block.splitlines() if '"' in line}
+    assert len(pilot) == 22
+    published, seen = set(), set()
+    for path, item in openapi["paths"].items():
         for method, op in item.items():
-            if method in {"get", "post", "put", "patch", "delete", "head", "options"} and isinstance(op, dict):
-                surf = op.get("x-contract-surface")
-                if surf in counts:
-                    counts[surf] += 1
-    assert counts["browser"] + counts["admin"] <= 692, f"Exceeded 692 browser op cap: {counts}"
+            if not isinstance(op, dict) or op.get("x-contract-surface") not in {"browser", "admin"}:
+                continue
+            key = f"{method.upper()} {path}"
+            if path.startswith("/api/courses/{course_id}/study"):
+                assert key in pilot and op["x-contract-surface"] == "browser"
+                seen.add(key)
+            else:
+                published.add(key)
+    assert seen == pilot
+    assert 0 < len(published) <= 678
     fig_op = openapi["paths"]["/api/reading/materials/{material_id}/knowledge-sheets/figure-crop"]["get"]
     assert fig_op["x-contract-surface"] == "internal"
 

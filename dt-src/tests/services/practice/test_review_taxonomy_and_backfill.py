@@ -146,17 +146,21 @@ async def test_realtime_upsert_bounded_backfill_and_manual_protection(
     )
 
     # 2. Manual retag (with lazy Atlas projection on fresh workspace!) sets taxonomy_source='manual'
+    # The legacy topic maps to two different leaves. Without a saved
+    # workspace alias a manual retag must not silently pick one of them.
+    with pytest.raises(LookupError, match="Unknown knowledge component"):
+        retag_entry_kc(store.db_path, entry_id=int(e1["id"]), kc_id="u_calc.m3.k1", kc_label="")
     retagged = retag_entry_kc(
         store.db_path,
         entry_id=int(e1["id"]),
-        kc_id="u_calc.m3.k1",
+        kc_id="u_calc.u02.t01.s2",
         kc_label="",
     )
     assert retagged["taxonomy_source"] == "manual"
     assert (retagged["grade_band"], retagged["subject_id"], retagged["module_id"]) == (
         "university",
         "u_calc",
-        "u_calc.m3",
+        "u_calc.u02",
     )
 
     # 3. Re-upsert + backfill NEVER overwrite `taxonomy_source='manual'`
@@ -188,7 +192,7 @@ async def test_realtime_upsert_bounded_backfill_and_manual_protection(
     # 4. Scope SQL builder honors subject_id and module_id
     with sqlite3.connect(store.db_path) as conn:
         sql, params = build_taxonomy_scope_sql(
-            conn, PracticeScopeFilter(subject_id="u_calc", module_id="u_calc.m3"), alias="n"
+            conn, PracticeScopeFilter(subject_id="u_calc", module_id="u_calc.u02"), alias="n"
         )
         count = conn.execute(
             f"SELECT COUNT(*) FROM notebook_entries n WHERE 1=1{sql}",

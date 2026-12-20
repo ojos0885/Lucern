@@ -944,17 +944,17 @@
               "prompt_zh": "若某函数有跳跃间断点，它在该区间上存在原函数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不存在（达布介值定理排除了原函数导数的第一类间断点）",
+                "不存在",
                 "存在，只需分段积分衔接即可"
               ],
-              "sub_expected": "不存在（达布介值定理排除了原函数导数的第一类间断点）",
+              "sub_expected": "不存在",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "因此 $C_2 = {c2}$。",
-              "prompt_zh": "因此 $C_2 = {c2}$。"
+              "text_zh": "因此 $C_2 = {c2}$。\n\n达布介值定理排除了原函数导数的第一类间断点。",
+              "prompt_zh": "因此 $C_2 = {c2}$。\n\n达布介值定理排除了原函数导数的第一类间断点。"
             }
           ]
         }
@@ -1978,7 +1978,7 @@
           "step_index": 1,
           "kc_id": "u_calc.u04.t02.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "分解分母。将 $\\frac1{x-{a}}-\\frac1{x+{a}}$ 通分到题中分母，求分子的值。",
+          "prompt_zh": "分解分母。将 $\\frac{1}{x-{a}}-\\frac{1}{x+{a}}$ 通分到题中分母，求分子的值。",
           "action_zh": "分子为 $(x+{a})-(x-{a})={two_a}$。",
           "why_zh": "两平方之差给出两个不同的一次因子，通分时要保持减法次序。",
           "checker": "univ_stem.check_antideriv_const",
@@ -5764,17 +5764,17 @@
               "prompt_zh": "在 $t \\in [0, \\pi/2]$ 上，$\\sqrt{\\cos^2 t}$ 化简为什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\cos t$（因该区间上 $\\cos t \\ge 0$，无需负号）",
+                "$\\cos t$",
                 "$-\\cos t$"
               ],
-              "sub_expected": "$\\cos t$（因该区间上 $\\cos t \\ge 0$，无需负号）",
+              "sub_expected": "$\\cos t$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "新上限为 $\\pi/2$。",
-              "prompt_zh": "新上限为 $\\pi/2$。"
+              "text_zh": "新上限为 $\\pi/2$。\n\n因该区间上 $\\cos t \\ge 0$，无需负号。",
+              "prompt_zh": "新上限为 $\\pi/2$。\n\n因该区间上 $\\cos t \\ge 0$，无需负号。"
             }
           ]
         },
@@ -5891,17 +5891,17 @@
                 "prompt_zh": "配方后 $4 - (x-1)^2$ 适合选用哪一类三角代换？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x - 1 = 2\\sin t$（对应 $a^2 - u^2$ 型）",
-                  "$x - 1 = 2\\tan t$（对应 $a^2 + u^2$ 型）"
+                  "$x - 1 = 2\\sin t$",
+                  "$x - 1 = 2\\tan t$"
                 ],
-                "sub_expected": "$x - 1 = 2\\sin t$（对应 $a^2 - u^2$ 型）",
+                "sub_expected": "$x - 1 = 2\\sin t$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "配方半径 $R = 2$。",
-                "prompt_zh": "配方半径 $R = 2$。"
+                "text_zh": "配方半径 $R = 2$。\n\n对应 $a^2 - u^2$ 型。",
+                "prompt_zh": "配方半径 $R = 2$。\n\n对应 $a^2 - u^2$ 型。"
               }
             ]
           },
@@ -8336,7 +8336,7 @@
       "variant_pool": [
         {
           "sc": "用表格法连续分部积分计算 $\\int x^2 e^x\\,dx$（取 $u = x^2$ 逐次求导，$dv = e^x\\,dx$ 逐次积分），写出结果",
-          "ok": "按 $+,-,+ $ 交替取对角乘积得 $(x^2 - 2x + 2)e^x + C$",
+          "ok": "按 $+,-,+$ 交替取对角乘积得 $(x^2 - 2x + 2)e^x + C$",
           "w1": "$(x^2+2x+2)e^x+C$",
           "w2": "$(x^2-2x)e^x+C$",
           "w3": "表格法分部积分得 $(x^2 - 2x + 1)e^x + C$",
@@ -10854,17 +10854,17 @@
               "prompt_zh": "积分 $\\int \\frac{A}{x-{a}}\\,dx$ 时必须注意哪一写法细节？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "写作 $A\\ln|x-{a}| + C$（对数真数加绝对值并加 $+C$）",
+                "写作 $A\\ln|x-{a}| + C$",
                 "直接写 $A\\ln(x-{a})$"
               ],
-              "sub_expected": "写作 $A\\ln|x-{a}| + C$（对数真数加绝对值并加 $+C$）",
+              "sub_expected": "写作 $A\\ln|x-{a}| + C$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故待定系数 $A = {A_val}$。",
-              "prompt_zh": "故待定系数 $A = {A_val}$。"
+              "text_zh": "故待定系数 $A = {A_val}$。\n\n对数真数加绝对值并加 $+C$。",
+              "prompt_zh": "故待定系数 $A = {A_val}$。\n\n对数真数加绝对值并加 $+C$。"
             }
           ]
         }
@@ -11112,17 +11112,17 @@
               "prompt_zh": "计算 $\\int \\frac{dx}{x^2 + {b}^2}$ 时，反正切前面的系数是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{{b}}$（再乘分子 $\\textstyle {b}$ 恰约成 $1$）",
-                "$1$（再乘分子 $\\textstyle {b}$ 得 $\\textstyle {b}$）"
+                "$\\frac{1}{{b}}$",
+                "$1$"
               ],
-              "sub_expected": "$\\frac{1}{{b}}$（再乘分子 $\\textstyle {b}$ 恰约成 $1$）",
+              "sub_expected": "$\\frac{1}{{b}}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一项原函数为 $\\textstyle {a}\\ln(x^2 + {b2})$。",
-              "prompt_zh": "第一项原函数为 $\\textstyle {a}\\ln(x^2 + {b2})$。"
+              "text_zh": "第一项原函数为 $\\textstyle {a}\\ln(x^2 + {b2})$。\n\n再乘分子 $\\textstyle {b}$ 恰约成 $1$。",
+              "prompt_zh": "第一项原函数为 $\\textstyle {a}\\ln(x^2 + {b2})$。\n\n再乘分子 $\\textstyle {b}$ 恰约成 $1$。"
             }
           ]
         },
@@ -11282,17 +11282,17 @@
                 "prompt_zh": "不可约二次因式 $x^2+px+q$ 拆部分分式时，分子必须设为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一次式 $Ax + B$（不能只设常数 $A$）",
+                  "一次式 $Ax + B$",
                   "只需设常数 $A$"
                 ],
-                "sub_expected": "一次式 $Ax + B$（不能只设常数 $A$）",
+                "sub_expected": "一次式 $Ax + B$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。 因此得到 $\\ln 2 + \\frac{3\\pi}{4}$。",
-                "prompt_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。 因此得到 $\\ln 2 + \\frac{3\\pi}{4}$。"
+                "text_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。 因此得到 $\\ln 2 + \\frac{3\\pi}{4}$。\n\n不能只设常数 $A$。",
+                "prompt_zh": "取原函数 $\\ln(x^2+1)+3\\arctan x$，两端相减。 因此得到 $\\ln 2 + \\frac{3\\pi}{4}$。\n\n不能只设常数 $A$。"
               }
             ]
           }

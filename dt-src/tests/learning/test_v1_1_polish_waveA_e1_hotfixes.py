@@ -52,53 +52,44 @@ def _load_raw_bank_kp(subj: str, unit_file: str, kp_id: str) -> dict:
 
 
 def test_e1_01_h_chem_u02_t05_s1_limiting_reagent_and_steps() -> None:
-    raw = _load_raw_bank_kp("h_chem", "u02.json", "h_chem.u02.t05.s1")
-    assert raw["variant_pool"]["derived"]["n"] != "a*b"
-
     reg = AtlasRegistry()
-    seen_specs = [reg.get_sub_kc_bank_spec("h_chem.u02.t05.s1", seed=s) for s in range(1, 26)]
-    for spec in seen_specs:
-        m = re.search(r"\$\\?,?(\d+)\s*\\text\{\s*mol\}\$\s*的\s*\$\\text\{MnO\}_2\$\s*与含?\s*\$\\?,?(\d+)\s*\\text\{\s*mol\}", spec.stem_zh)
-        assert m is not None, spec.stem_zh
-        a_val = int(m.group(1))
-        b_val = int(m.group(2))
-        expected_n = round(min(a_val, b_val / 4.0), 2)
-        expected_str = f"{expected_n:g}"
-        assert float(spec.final_answer.split()[0]) == pytest.approx(expected_n, rel=1e-4)
-        assert len(spec.steps) >= 2
-        assert spec.steps[0].prompt_zh != spec.steps[1].prompt_zh
-        assert spec.steps[0].action_zh != spec.steps[1].action_zh
-        # Step 1 checks numeric theoretical yield via check_redox_electrons
-        assert spec.steps[0].answer_type == "numeric"
-        assert float(spec.steps[0].expected_answer) == pytest.approx(expected_n, rel=1e-4)
-        res = check_redox_electrons(expected_str, spec.steps[0].expected_answer)
-        assert res.passed is True, res
-        # Mentions dilute HCl stops reacting with MnO2
-        combined = " ".join([spec.stem_zh] + [st.prompt_zh + " " + st.action_zh + " " + st.why_zh for st in spec.steps])
-        assert "稀盐酸" in combined, combined
+    kid = "h_chem.u02.t05.s1"
+    raw = _load_raw_bank_kp("h_chem", "u02.json", kid)
+    # The new bank gives the reacted amount, not the starting amount.
+    # Construct feeds on both sides of the limiting-reagent boundary.
+    seen = set()
+    for seed in range(120):
+        spec = reg.get_sub_kc_bank_spec(kid, seed=seed)
+        amount = int(re.search(r"实际参加反应的氯化氢有 (\d+) mmol", spec.stem_zh).group(1))
+        seen.add(amount)
+        equation, result = spec.steps
+        assert equation.answer_type == "equation" and result.answer_type == "numeric"
+        assert equation.prompt_zh != result.prompt_zh and equation.action_zh != result.action_zh
+        assert all(t in equation.expected_answer for t in ("MnO2", "4HCl", "2H2O", "Cl2"))
+        assert "变稀" in equation.why_zh and "难以继续" in equation.why_zh
+        assert result.unit_suffix == "mmol"
+        for a, b in [(amount / 4, amount + 4), (amount / 4 + 1, amount)]:
+            predicted = min(a, b / 4)
+            assert float(spec.final_answer.split()[0]) == pytest.approx(predicted)
+            assert float(result.expected_answer) == pytest.approx(predicted)
+            assert check_redox_electrons(f"{predicted:g}", result.expected_answer).passed
+    assert seen == set(raw["variant_pool"]["params"]["qty"])
+    transfer = raw["unseen_transfer"]
+    assert 48 not in seen and float(transfer["expected_answer"].split()[0]) == 12
 
 
 def test_e1_02_j_chem_u01_t01_s2_physical_vs_chemical_change() -> None:
+    from tests.learning.chemistry_pairs import check_all_scenarios, check_pair
+
     reg = AtlasRegistry()
-    phys_keywords = ("干冰", "活性炭", "水沸腾")
-    chem_keywords = ("铜丝", "铁丝")
-    seen_phys = False
-    seen_chem = False
-    for s in range(1, 46):
-        spec = reg.get_sub_kc_bank_spec("j_chem.u01.t01.s2", seed=s)
-        assert "加热" not in spec.stem_zh or "°C 的变化" not in spec.stem_zh, spec.stem_zh
-        if any(k in spec.stem_zh for k in phys_keywords):
-            seen_phys = True
-            assert "物理变化" in spec.final_answer, (spec.stem_zh, spec.final_answer)
-            assert "化学变化" not in spec.steps[0].action_zh or "未生成新物质" in spec.steps[0].action_zh
-            opt_a = spec.steps[0].options[spec.steps[0].expected_answer]
-            assert "物理变化" in opt_a and "未生成新物质" in opt_a, (spec.stem_zh, opt_a)
-        elif any(k in spec.stem_zh for k in chem_keywords):
-            seen_chem = True
-            assert "化学变化" in spec.final_answer, (spec.stem_zh, spec.final_answer)
-            opt_a = spec.steps[0].options[spec.steps[0].expected_answer]
-            assert "化学变化" in opt_a and "生成了新物质" in opt_a, (spec.stem_zh, opt_a)
-    assert seen_phys and seen_chem
+    key = "j_chem.u01.t01.s2"
+    check_all_scenarios(key, _load_raw_bank_kp("j_chem", "u01.json", key))
+    for seed in range(1, 46):
+        spec = reg.get_sub_kc_bank_spec(key, seed=seed)
+        a, b = spec.steps
+        assert "新物质" in a.why_zh
+        assert a.options[a.expected_answer] == "剪纸属于物理变化"
+        check_pair(key, spec.stem_zh, spec.final_answer, b.options, b.expected_answer)
 
 
 def test_e1_03_h_chem_u04_t01_s3_so2_co2_reagent_sequence() -> None:
@@ -114,34 +105,23 @@ def test_e1_03_h_chem_u04_t01_s3_so2_co2_reagent_sequence() -> None:
         assert spec.steps[0].options != spec.steps[1].options
 
 
-def test_e1_04_j_chem_u06_t06_s2_metal_parameterized() -> None:
+def test_e1_04_j_chem_u06_t06_s2_copper_observations() -> None:
+    from tests.learning.chemistry_pairs import check_all_scenarios, check_pair
+
     reg = AtlasRegistry()
-    oxide_to_metal = {
-        "CuO": "铜",
-        "Fe}_2\\text{O}_3": "铁",
-        "ZnO": "锌",
-        "MnO}_2": "锰",
-        "Cr}_2\\text{O}_3": "铬",
-    }
-    seen = set()
-    for s in range(1, 30):
-        spec = reg.get_sub_kc_bank_spec("j_chem.u06.t06.s2", seed=s)
-        matched_metal = None
-        for ox, metal in oxide_to_metal.items():
-            if ox in spec.stem_zh:
-                matched_metal = metal
-                seen.add(metal)
-                break
-        assert matched_metal is not None, spec.stem_zh
-        s0 = spec.steps[0]
-        assert matched_metal in s0.why_zh, (spec.stem_zh, s0.why_zh)
-        for other_metal in oxide_to_metal.values():
-            if other_metal != matched_metal:
-                assert f"防止{other_metal}重新氧化" not in s0.why_zh
-                assert f"防止生成的{other_metal}重新氧化" not in s0.why_zh
-        sub_h = s0.hints[1]
-        assert matched_metal in sub_h.sub_expected, (spec.stem_zh, sub_h.sub_expected)
-    assert len(seen) >= 4
+    key = "j_chem.u06.t06.s2"
+    raw = _load_raw_bank_kp("j_chem", "u06.json", key)
+    check_all_scenarios(key, raw)
+    for seed in range(1, 30):
+        spec = reg.get_sub_kc_bank_spec(key, seed=seed)
+        a, b = spec.steps
+        assert a.options[a.expected_answer] == "黑色固体变为红色"
+        assert "热铜被氧化" in a.why_zh
+        assert not any(m in a.why_zh for m in ("铁", "锌", "锰", "铬"))
+        check_pair(key, spec.stem_zh, spec.final_answer, b.options, b.expected_answer)
+        review = b.hints[1]
+        assert review.prompt_zh in spec.stem_zh
+        assert review.sub_options[review.sub_expected] in spec.final_answer
 
 
 def test_e1_05_h_phys_collision_momentum_bars_equal() -> None:
@@ -319,22 +299,16 @@ def test_e1_15_h_chem_u02_t06_s2_no_110_23_typo() -> None:
     reg = AtlasRegistry()
     for seed in range(1, 31):
         spec = reg.get_sub_kc_bank_spec("h_chem.u02.t06.s2", seed=seed)
-        m_stem = re.search(
-            r"\$\\?,?(\d+)\\text\{\s*mol\}\$\s*的\s*\$\\text\{CO\}_2\$\s*和\s*\$\\?,?(\d+)\\text\{\s*mol\}\$\s*的\s*\$\\text\{H\}_2\\text\{O\}\$",
-            spec.stem_zh,
-        )
-        assert m_stem is not None, spec.stem_zh
-        m_val = int(m_stem.group(1))
-        n_val = int(m_stem.group(2))
-        expected_o = 2 * m_val + n_val
-
-        assert spec.steps[0].expected_answer == str(expected_o), (seed, m_val, n_val, spec.steps[0].expected_answer)
-        assert f"= {expected_o} \\text{{ mol}}" in spec.steps[0].action_zh or f"= {expected_o}\\text{{ mol}}" in spec.steps[0].action_zh, (
-            seed,
-            spec.steps[0].action_zh,
-        )
-        assert spec.steps[1].expected_answer == str(expected_o), (seed, expected_o, spec.steps[1].expected_answer)
-
+        m_stem = re.search(r"混合物的质量为 (\d+) g", spec.stem_zh)
+        assert m_stem and "乙烯和丙烯" in spec.stem_zh
+        mass = int(m_stem.group(1))
+        # Same hydrogen fraction even at the two pure-component endpoints.
+        by_ethene = mass * 4 / 28
+        by_propene = mass * 6 / 42
+        first, final = spec.steps
+        assert float(first.expected_answer) == 14 and first.unit_suffix == "g/mol"
+        assert float(final.expected_answer) == by_ethene == by_propene
+        assert float(spec.final_answer.split()[0]) == by_ethene and final.unit_suffix == "mol"
         dumped = " ".join(_iter_strings(spec.model_dump()))
         assert "110^{23}" not in dumped
         assert "00000000" not in dumped, (seed, dumped)

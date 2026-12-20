@@ -42,7 +42,7 @@ session:
     立足当前目标（`path_name`/`goal`），禁问「聊哪条路线」或切走；用齐全部已选材料，按目标主题而非单本书目录组织模块。大纲确认后说明已定稿，准备开课即用 `mastery_mode` 切 `study`。
     调序模块须在预览/提交中传完整 `module_order`（每模块 ID 恰一次）；重排保留已掌握证据与待答题，不豁免先修。
   study: |-
-    **学习模式沿既定大纲逐个知识点过门槛。**
+    **学习模式沿既定大纲推进，以当前 `mastery_status` 中的学习目标为准。**
     不在本模式重建大纲；需改大纲时切 `outline` 用 `mastery_revise`/`mastery_build` 并告知学习者。到期复习请切 `review` 模式。
   review: |-
     **复习模式仅重测已掌握知识点。**
@@ -63,7 +63,7 @@ playbook: |-
   - **放弃 / 修复 / 推迟**：`mastery_skip_question` 放弃卡死题（0 分）；`mastery_repair_question`（`void`/`correct`）处理坏题或错 key 不留假阴性；`mastery_defer_objective` 推迟知识点不标掌握。
   - **`concept`/`design`**：引导用己话解释并调 `mastery_assess`（过关后同轮直接推进 `next`；不便输公式时可用陈述型选择题选句合并评判）。
   - **改纲与复训**：模块内微调用 `mastery_revise`（须守模块 `objective`，重写前提示清进度，不抹已掌握项而改新增）；更正个人信息用 `mastery_profile` 合并写入。点名复习某课时即在对应模块内用门工具复训，完后提议回 `next`。
-  - **多路径与模式切换**：用 `mastery_paths` 列表、`mastery_switch` 切换（随即刷新 `mastery_status`）、`mastery_leave` 暂离保进度。收到明确意图（复习/改大纲/继续学）立刻调 `mastery_mode` 切换并告知原因，同轮把事做完。
+  - **多路径与模式切换**：用 `mastery_paths` 列表、`mastery_switch` 切换（随即刷新 `mastery_status`）、`mastery_leave` 暂离保进度。学习者只说“复习”“改大纲”或“继续学”，那就是一次模式请求。立刻调 `mastery_mode` 切换并告知原因，同轮把事做完。
   - **`review`/`complete`**：`review` 重测到期项；`complete` 祝贺并总结已掌握成果。
 
   **出题与资料纪律：** 题目重辨析应用，干扰项对应真实误解且长度风格一致、零暗示；一道题定稿即出不反复推翻；正式考核一律走 `mastery_quiz`（`ask_user` 仅作澄清）。按 `[Topic Materials]` 用 `read_source` 教学，禁编造 `unavailable` 材料。

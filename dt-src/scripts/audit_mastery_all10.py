@@ -734,7 +734,20 @@ def _audit_problem_spec(
                             pos_fields.append((f"variant[{vi}].sc_ok", f"{sc_txt} {ok_txt}"))
 
             # INV-5 gibberish + placeholders
-            for v in check_text_gibberish_and_placeholders(all_fields, subject_id=subject_id, item_id=item_id):
+            slots_by_label = {
+                f"s{i}.prompt_zh": set(st["options"])
+                for i, st in enumerate(steps, start=1)
+                if isinstance(st, dict)
+                and st.get("step_id") == "s_matrix_blank"
+                and st.get("answer_type") == "short"
+                and isinstance(st.get("options"), dict)
+            }
+            for v in check_text_gibberish_and_placeholders(
+                all_fields,
+                subject_id=subject_id,
+                item_id=item_id,
+                allowed_slots_by_label=slots_by_label,
+            ):
                 collector.add_ticket(
                     subject_id=subject_id,
                     layer=layer,

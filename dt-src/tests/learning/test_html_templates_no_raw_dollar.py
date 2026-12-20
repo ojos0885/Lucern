@@ -35,7 +35,7 @@ _PARAM_VARIANTS: dict[str, list[dict[str, object]]] = {
 
 
 def test_all_html_templates_zero_raw_dollar_and_zero_latex_text() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     assert set(KIT_V2_TEMPLATE_IDS) == set(TEMPLATE_BUILDERS)
     for tid in KIT_V2_TEMPLATE_IDS:
         for params in _PARAM_VARIANTS.get(tid, [{}]):

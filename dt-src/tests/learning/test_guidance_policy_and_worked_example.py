@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+import pytest
 
 from deeptutor.api.routers import mastery_path
 from deeptutor.api.routers.settings_domains import preferences
@@ -124,6 +125,36 @@ def _seed_progress(path_id: str = "path_test", kc_id: str = "kc.math.quad") -> L
     )
 
 
+def _assert_pin_storage(raw: str, pin: str) -> None:
+    # The same four digits may occur by chance in a timestamp or hex field.
+    # Validate those fields independently, then check the rest for plaintext.
+    settings = json.loads(raw)
+    policy = settings["guidance_policy"]
+    assert re.fullmatch(r"[0-9a-f]{64}", policy.pop("pin_hash"))
+    assert re.fullmatch(r"[0-9a-f]{32}", policy.pop("pin_salt"))
+    timestamp = policy.pop("updated_at")
+    assert isinstance(timestamp, (float, int)) and timestamp > 1_000_000_000
+    assert pin not in json.dumps(settings)
+
+
+def test_pin_storage_distinguishes_hex_digits_from_plaintext() -> None:
+    policy = {
+        "pin_hash": "af" * 15 + "2468" + "03" * 15,
+        "pin_salt": "b" * 28 + "2468",
+        "updated_at": 1_700_002_468.25,
+    }
+    settings = {"guidance_policy": policy}
+    _assert_pin_storage(json.dumps(settings), "2468")
+    for field, leaked in (
+        ("pin_hash", "2468"),
+        ("pin_salt", "2468"),
+        ("pin", 2468),
+        ("debug", "PIN=2468"),
+    ):
+        with pytest.raises(AssertionError):
+            _assert_pin_storage(json.dumps({"guidance_policy": {**policy, field: leaked}}), "2468")
+
+
 def test_guidance_policy_pin_hashing_validation_and_cooldown(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -170,13 +201,7 @@ def test_guidance_policy_pin_hashing_validation_and_cooldown(
     assert "pin_hash" not in policy_ok
     assert "pin_salt" not in policy_ok
 
-    # On disk: PBKDF2 hash + random hex salt; never plaintext "2468"
-    raw_disk = interface_file.read_text(encoding="utf-8")
-    assert "2468" not in raw_disk
-    disk_json = json.loads(raw_disk)
-    gp_disk = disk_json["guidance_policy"]
-    assert len(gp_disk["pin_hash"]) == 64
-    assert len(gp_disk["pin_salt"]) == 32
+    _assert_pin_storage(interface_file.read_text(encoding="utf-8"), "2468")
 
     # GET /api/settings and get_ui_settings must redact pin_hash / pin_salt
     settings_resp = client.get("/api/settings")

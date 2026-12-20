@@ -417,8 +417,8 @@ def test_all_3991_bank_specs_zero_spaced_math_chem_leaks_or_dangling_figures() -
 
 
 def test_all_64_kit_v2_templates_render_clean_offline_html() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
-    assert len(TEMPLATE_BUILDERS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
+    assert len(TEMPLATE_BUILDERS) == 106
     assert set(TEMPLATE_BUILDERS.keys()) == set(KIT_V2_TEMPLATE_IDS)
 
     for tid, builder in TEMPLATE_BUILDERS.items():

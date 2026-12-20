@@ -21,8 +21,13 @@ def attachment_prefix(attachment_id: str) -> str:
 
 def attachment_filename(attachment_id: str, display_name: str) -> str:
     """Keep display text in the message/URL and bind it to a short physical key."""
+    return attachment_prefix(attachment_id) + attachment_name_suffix(display_name)
+
+
+def attachment_name_suffix(display_name: str) -> str:
+    """Stable display-name part of a stored key, independent of its attachment ID."""
     suffix = PurePath(display_name).suffix.lower()
     if not re.fullmatch(r"\.[a-z0-9]{1,12}", suffix):
         suffix = ".bin"
     name_key = hashlib.sha256(display_name.encode("utf-8")).hexdigest()[:12]
-    return attachment_prefix(attachment_id) + name_key + suffix
+    return name_key + suffix

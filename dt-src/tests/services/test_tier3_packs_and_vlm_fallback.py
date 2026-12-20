@@ -78,7 +78,8 @@ async def test_llamacpp_mmproj_1x1_png_probe_loaded_and_missing(monkeypatch: pyt
     monkeypatch.setattr(probe_mod, "_probe_lmstudio", _offline)
     monkeypatch.setattr(probe_mod, "_probe_vllm", _offline)
 
-    async def _fake_llamacpp(_client, _url):
+    async def _fake_llamacpp(_client, _url, *, lightweight: bool):
+        assert not lightweight
         return {
             "id": "llamacpp",
             "label": "llama.cpp",

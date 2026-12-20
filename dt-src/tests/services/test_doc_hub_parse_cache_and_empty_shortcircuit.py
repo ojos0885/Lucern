@@ -397,3 +397,44 @@ def test_detach_kb_purges_unreferenced_blobs_assets_and_preserves_shared_refs(
         assert conn.execute("SELECT count(*) FROM documents WHERE doc_id=?", (doc_id,)).fetchone()[0] == 0
         assert conn.execute("SELECT count(*) FROM ir_assets WHERE doc_id=?", (doc_id,)).fetchone()[0] == 0
         assert conn.execute("SELECT count(*) FROM ir_units WHERE doc_id=?", (doc_id,)).fetchone()[0] == 0
+
+
+def test_missing_parse_cache_is_rechecked_and_never_added_from_another_account(
+    tmp_path, monkeypatch
+):
+    from deeptutor.multi_user import paths as multi_paths
+    from deeptutor.services import auth, path_service
+    from deeptutor.services.parsing import cache
+
+    workspace = path_service.PathService(tmp_path / "active")
+    account = path_service.PathService(tmp_path / "account")
+    admin = path_service.PathService(tmp_path / "administrator")
+    monkeypatch.setattr(path_service, "get_path_service", lambda: workspace)
+    monkeypatch.setattr(multi_paths, "get_account_path_service", lambda: account)
+    monkeypatch.setattr(multi_paths, "get_admin_path_service", lambda: admin)
+    monkeypatch.setattr(multi_paths, "ADMIN_WORKSPACE_ROOT", admin.workspace_root)
+    monkeypatch.setattr(auth, "AUTH_ENABLED", True)
+    doc = "bcee000001234567"
+    roots = path_service.get_parse_cache_roots()
+    assert roots == (workspace.get_parse_cache_root(), account.get_parse_cache_root())
+    (admin.get_parse_cache_root() / doc[:2] / doc).mkdir(parents=True)
+    assert not cache.may_have_entry(doc)
+    (account.get_parse_cache_root() / doc[:2] / doc).mkdir(parents=True)
+    assert cache.may_have_entry(doc)
+    assert path_service.get_parse_cache_roots() == roots
+    monkeypatch.setattr(auth, "AUTH_ENABLED", False)
+    assert path_service.get_parse_cache_roots() == (*roots, admin.get_parse_cache_root())
+
+
+def test_dangling_parse_cache_link_still_uses_physical_root(tmp_path):
+    from deeptutor.services.path_service import _parse_cache_path
+
+    target = tmp_path / "not-created"
+    link = tmp_path / "parse_cache"
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlink creation unavailable")
+    assert _parse_cache_path(link) == target.resolve()
+    target.mkdir()
+    assert _parse_cache_path(link) == target.resolve()

@@ -2389,6 +2389,12 @@ class PracticeStore:
                     (now, entry_id),
                 )
 
+            # A new local verdict supersedes the previous state even on a clock
+            # rollback. Keep ties in commit order (rowid). Token expiry above,
+            # imported timestamps and the self-report firewall use real time.
+            if not self_report and state.get("last_review_at") is not None:
+                now = max(now, float(state["last_review_at"]))
+
             # Round 65 P0.1: Familiar skip (`self_report=True`) is NOT a CBM calibration sample
             # and does NOT count as verified mastery.
             is_familiar_skip = bool(self_report and rating in {"good", "easy"})
@@ -2915,6 +2921,7 @@ class PracticeStore:
 
                 disperse_siblings_in_db(
                     self.db_path,
+                    reviewed_entry_id=entry_id,
                     now=now,
                     days_to_exam=eff_days_to_exam,
                     weights=active_weights,
@@ -3522,7 +3529,9 @@ class PracticeStore:
                             ),
                         )
 
-                if staged["target"] == "mistakes" and matched is None:
+                # A learner can add an existing bank item to the mistake
+                # queue without rewriting its source or any prior reviews.
+                if staged["target"] == "mistakes":
                     conn.execute(
                         "INSERT OR IGNORE INTO practice_review_state(entry_id, first_wrong_at, due_at) VALUES(?, ?, ?)",
                         (entry_id, now, now + DAY),
@@ -3530,7 +3539,7 @@ class PracticeStore:
                     conn.execute(
                         """UPDATE practice_review_state SET is_mistake=1, first_wrong_at=?,
                             due_at=?, interval_days=1, version=version+1
-                            WHERE entry_id=? AND is_mistake=0""",
+                            WHERE entry_id=? AND is_mistake=0 AND review_count=0""",
                         (now, now + DAY, entry_id),
                     )
                 for tag in question.get("tags") or []:

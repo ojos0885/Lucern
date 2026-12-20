@@ -133,8 +133,23 @@ it("does not persist system when nothing is stored and settings fail to load", a
   expect(body).not.toHaveProperty("theme");
 });
 
-it("sends minimal language delta without clobbering server theme after settings load", async () => {
+it("sends minimal language delta without clobbering explicit local theme after settings load", async () => {
   localStorage.setItem(THEME_STORAGE_KEY, "light");
+  installFetch(true, "dark");
+  await ready();
+
+  expect(settings.theme).toBe("light");
+  await act(async () => {
+    await settings.updateLanguage("zh");
+  });
+
+  const body = JSON.parse(String((uiPuts()[0][1] as RequestInit).body));
+  expect(body).toEqual({ language: "zh" });
+  expect(settings.theme).toBe("light");
+});
+
+it("sends minimal language delta without clobbering server theme after settings load", async () => {
+  localStorage.removeItem(THEME_STORAGE_KEY);
   installFetch(true, "dark");
   await ready();
 

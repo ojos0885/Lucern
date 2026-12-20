@@ -24,7 +24,7 @@ describe('provider branding', () => {
     const generic = new Set([
       'none', 'custom', 'custom_anthropic', 'custom_openai_sdk', 'custom_chat', 'y_api',
       'google_browser_scraper', 'xai', // No bundled verified xAI brand asset yet.
-      'local_onnx', 'os_native', // Built-in offline voice engines.
+      'local_onnx', 'os_native', 'local_openai_tts', // Offline engines and user-hosted compatible servers have no provider brand.
     ])
     expect(ids.size).toBeGreaterThan(50)
     for (const id of ids) {

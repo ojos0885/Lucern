@@ -2616,6 +2616,22 @@ def verify_physics_answer(
             if ans_s == d_key or norm_ans == _strip_latex_phys(d_key):
                 return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", tier="stem_physics", zh=zh)
 
+    # Quantity parsing deliberately accepts a label in front of a number.
+    # A choice can instead be a statement: e=0 and ΔΦ=0 are different claims.
+    if answer_type == "choice" and "=" in exp_s and "=" in ans_s:
+        expected_label = re.sub(r"[\s$]", "", exp_s.partition("=")[0])
+        answer_label = re.sub(r"[\s$]", "", ans_s.partition("=")[0])
+        if expected_label != answer_label:
+            return _make_phys_fail(
+                _default_error_code(raw_bare_checker, subject_id),
+                "两个选项描述的量或条件不同，请比较完整表述。"
+                if zh
+                else "The choices describe different quantities or conditions. Compare the full statements.",
+                subject_id=subject_id,
+                checker=raw_bare_checker,
+                zh=zh,
+            )
+
     # 1b. Symbolic formula channel bypasses quantity/unit splitting when explicitly requested
     if bare_checker == "check_symbolic_formula":
         sym_eq = _check_symbolic_physics_equiv(exp_s, ans_s)

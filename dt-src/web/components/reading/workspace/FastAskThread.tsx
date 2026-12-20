@@ -28,6 +28,7 @@ export function FastAskThread({
   onUpgrade,
   onRate,
   onRephrase,
+  onRetryTurn,
   onCancel,
   onClear,
   onJumpToAnchor,
@@ -45,6 +46,7 @@ export function FastAskThread({
   onUpgrade: (action: FastAskUpgradeAction, turn: FastAskTurn) => void;
   onRate: (turnId: string, rating: FastAskSelfRating) => void;
   onRephrase: (turn: FastAskTurn) => void;
+  onRetryTurn?: (id: string) => void;
   onCancel: () => void;
   onClear: () => void;
   onJumpToAnchor?: (anchor: FastAskAnchorRef) => void;
@@ -205,6 +207,8 @@ export function FastAskThread({
             onFocusNode={focusNode}
             onClickPrereq={handleClickPrereq}
             onRetryNode={retryFailedNode}
+            onRetryTurn={onRetryTurn}
+            rootStreamActive={turns.some((turn) => turn.streaming)}
             onDismissFailedNode={dismissFailedNode}
             onStopStream={handleStopStream}
             onDeleteSubtree={deleteSubtree}

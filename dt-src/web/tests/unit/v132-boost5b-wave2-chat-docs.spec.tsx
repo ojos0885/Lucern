@@ -399,13 +399,13 @@ describe("Boost #5B — Knowledge >60 item pagination & collapsible breadcrumb (
 
     const tree = screen.getByTestId("kb-document-tree");
     expect(tree.querySelectorAll(":scope > li")).toHaveLength(KB_LIST_PAGE_SIZE);
-    expect(screen.getByText("lecture-001.md")).toBeTruthy();
-    expect(screen.queryByText("lecture-085.md")).toBeNull();
+    expect(tree.querySelector(":scope > li")?.textContent).toContain("lecture-001.md");
+    expect(tree.textContent).not.toContain("lecture-085.md");
 
     // Advance to page 2 -> remaining 25 items appear
     fireEvent.click(screen.getByTestId("kb-list-next-page"));
     await waitFor(() => {
-      expect(screen.getByText("lecture-085.md")).toBeTruthy();
+      expect(tree.querySelector(":scope > li:last-child")?.textContent).toContain("lecture-085.md");
     });
     expect(tree.querySelectorAll(":scope > li")).toHaveLength(25);
   });

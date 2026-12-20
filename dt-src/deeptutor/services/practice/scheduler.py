@@ -22,7 +22,7 @@ import logging
 import math
 from pathlib import Path
 import sqlite3
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from deeptutor.learning.scheduler import (
@@ -45,7 +45,10 @@ DAY = 86400
 FSRS_DECAY = fsrs_decay_for_weights(DEFAULT_FSRS_WEIGHTS)
 FSRS_FACTOR = fsrs_factor_for_decay(FSRS_DECAY)
 Rating = Literal["again", "hard", "good", "easy"]
-ConfidenceLevel = Literal["guess", "unsure", "certain"]
+# Python caches Optional[Literal[...]] across equal sets, even when two
+# domains publish the options in opposite orders. Keep the review scale
+# separate from CBM so importing placement cannot reorder the API schema.
+ConfidenceLevel = Annotated[Literal["guess", "unsure", "certain"], "review-confidence"]
 CardState = Literal["new", "learning", "review", "relearning"]
 
 CONFIDENCE_PROB: dict[str, float] = {
@@ -769,7 +772,10 @@ def _write_through_exam_date_to_learning_paths(
                     if str(getattr(topic, "status", "active") or "active") != "active":
                         continue
                 except Exception:  # noqa: BLE001
-                    pass
+                    logger.warning(
+                        "Could not verify topic status while updating the exam date", exc_info=True
+                    )
+                    continue
             kwargs: dict[str, Any] = {"learning_store": lstore}
             if supports_sync_flag:
                 kwargs["_sync_from_scheduler"] = True
@@ -1712,6 +1718,7 @@ def disperse_sibling_group(
     maximum_interval: int = 365,
     days_to_exam: int | None = None,
     weights: Sequence[float] | None = None,
+    reviewed_entry_id: int | None = None,
 ) -> dict[str, Any]:
     """Disperse one sibling group within each card's legal FSRS fuzz window in O(n log n).
 
@@ -1742,7 +1749,14 @@ def disperse_sibling_group(
             days_to_exam=days_to_exam,
             weights=weights,
         )
-        due_ranges[cid] = due_range
+        # A post-review pass may adjust siblings, but the reviewed card's
+        # exact due date and version have already been committed to the receipt.
+        # Nor may a background pass remove another item from today's queue.
+        # Explicit batch scheduling keeps its normal exam and fuzz windows.
+        pinned = reviewed_entry_id is not None and (
+            cid == reviewed_entry_id or cur_due_ord <= today_ord
+        )
+        due_ranges[cid] = (cur_due_ord, cur_due_ord) if pinned else due_range
         last_reviews[cid] = last_rev_ord
         cur_dues[cid] = cur_due_ord
         cards_by_id[cid] = card
@@ -2143,6 +2157,12 @@ def _resolve_sibling_group_key(card: Mapping[str, Any], *, group_strategy: str =
         return f"{origin_type or qtype}:{origin_ref}"
     if origin_ref and turn_id:
         return f"{origin_type}:{origin_ref}:{turn_id}"
+    # Plain chat items can share an inferred topic even across sessions.
+    # Without a source turn or material, moving prior reviews on every tap
+    # churns versions and defeats the per-day balancer. Explicit groups
+    # and the opt-in knowledge_point strategy are handled above.
+    if origin_type == "conversation" and not mat_id and not turn_id:
+        return ""
     if kp_id:
         return f"kp:{mat_id}:{kp_id}"
     return ""
@@ -2161,6 +2181,7 @@ def disperse_siblings_in_db(
     weights: Sequence[float] | None = None,
     dry_run: bool = False,
     allowed_material_ids: set[str] | frozenset[str] | None = None,
+    reviewed_entry_id: int | None = None,
 ) -> dict[str, Any]:
     """Disperse sibling cards stored in SQLite without mutating ``stability`` or violating exam caps."""
     moment = validate_review_time(now) if now is not None else datetime.now().timestamp()
@@ -2201,7 +2222,12 @@ def disperse_siblings_in_db(
                 if gkey:
                     groups[gkey].append(card)
 
-        active_groups = {k: v for k, v in groups.items() if len(v) >= 2}
+        active_groups = {
+            k: v
+            for k, v in groups.items()
+            if len(v) >= 2
+            and (reviewed_entry_id is None or any(c["entry_id"] == reviewed_entry_id for c in v))
+        }
         group_summaries: dict[str, dict[str, Any]] = {}
         updates: list[tuple[float, float, int, int]] = []
         total_moved = 0
@@ -2218,6 +2244,7 @@ def disperse_siblings_in_db(
                 maximum_interval=maximum_interval,
                 days_to_exam=eff_exam,
                 weights=weights,
+                reviewed_entry_id=reviewed_entry_id,
             )
             group_summaries[gkey] = {
                 "card_count": res["card_count"],

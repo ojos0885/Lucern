@@ -50,8 +50,83 @@ test('a prepared renderer waits for an admitted service and its own painted fram
     ipc.emit('desktop:usable-frame', { sender: contents, senderFrame: contents.mainFrame }, nonce);
     assert.equal(await page.frame, true);
     assert.equal(ipc.listenerCount('desktop:usable-frame'), 0);
+    page.dispose();
   } finally {
     await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('only background reads for the initial chat wait for handoff, and cancellation releases the queue', async t => {
+  const server = createServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  async function begin(entry = '/chat') {
+    let listener, nonce;
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, mainFrame: { url: origin + entry },
+      session: { webRequest: { onBeforeRequest(_filter, fn) { listener = fn; } } },
+      send: (_channel, id) => { nonce = id; }, isDestroyed: () => false,
+      loadURL: async () => { contents.emit('dom-ready'); },
+    });
+    const ipc = new EventEmitter();
+    const controller = new AbortController();
+    const page = prepareDesktopPage(contents, origin + entry, origin, ipc, controller.signal);
+    assert.equal(await page.loaded, true);
+    return {
+      page, controller,
+      ready: () => ipc.emit('desktop:usable-frame', { sender: contents, senderFrame: contents.mainFrame }, nonce),
+      released: () => listener == null,
+      request: (path, method = 'GET', webContentsId = 1) =>
+        new Promise(resolve => listener({ url: origin + path, webContentsId, method }, resolve)),
+    };
+  }
+  const first = await begin();
+  let sent = false;
+  const sessions = first.request('/api/sessions?dt_workspace=A').then(r => { sent = true; return r; });
+  const login = first.request('/api/auth/status');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  first.page.release(true);
+  assert.equal((await login).cancel, false);
+  for (const path of ['/api/settings/llm-options', '/api/settings/vault/status', '/api/settings/ui', '/api/sessions/7']) {
+    assert.equal((await first.request(path)).cancel, false);
+  }
+  assert.equal((await first.request('/api/sessions', 'POST')).cancel, false);
+  assert.equal((await first.request('/api/sessions', 'GET', 2)).cancel, false);
+  first.ready();
+  assert.equal(await first.page.frame, true);
+  // A slow identity challenge cannot be starved by the fallback timer.
+  t.mock.timers.tick(8000);
+  await Promise.resolve();
+  t.mock.timers.reset();
+  assert.equal(sent, false);
+  first.page.dispose();
+  assert.deepEqual(await sessions, { cancel: false });
+  assert.equal(first.released(), true);
+  const missing = await begin();
+  const read = missing.request('/api/sessions');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  missing.page.release(true);
+  t.mock.timers.tick(6000);
+  assert.deepEqual(await read, { cancel: false });
+  missing.page.dispose();
+  t.mock.timers.reset();
+  for (const route of ['/settings', '/chat?session=11']) {
+    const deepLink = await begin(route);
+    const reads = deepLink.request('/api/sessions');
+    deepLink.page.release(true);
+    assert.deepEqual(await reads, { cancel: false });
+    assert.equal(deepLink.released(), true);
+    deepLink.page.dispose();
+  }
+  for (const admitted of [true, false]) {
+    const attempt = await begin();
+    const read = attempt.request('/api/reading/workspaces/index');
+    if (admitted) attempt.page.release(true);
+    attempt.controller.abort();
+    assert.deepEqual(await read, { cancel: true });
+    assert.equal(attempt.released(), true);
+    assert.equal(await attempt.page.frame, false);
   }
 });
 

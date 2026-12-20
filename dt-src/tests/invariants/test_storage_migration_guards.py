@@ -80,6 +80,8 @@ def test_notebook_rebuild_preserves_categories_and_resumes_new(tmp_path, interru
     with closing(sqlite3.connect(path)) as db, db:
         assert db.execute("SELECT * FROM notebook_entry_categories").fetchall() == [(7, 8)]
         db.execute("INSERT INTO messages(session_id,role,created_at) VALUES ('s','user',1),('s','user',2)")
+        card_id = db.execute("SELECT sync_entity_id FROM notebook_entries WHERE id=7").fetchone()[0]
+        assert card_id
         db.execute("PRAGMA legacy_alter_table=ON")
         db.execute("ALTER TABLE notebook_entries RENAME TO notebook_entries_new")
         if interrupted == "empty_placeholder":
@@ -88,6 +90,12 @@ def test_notebook_rebuild_preserves_categories_and_resumes_new(tmp_path, interru
     with closing(sqlite3.connect(path)) as db:
         assert db.execute("SELECT * FROM notebook_entry_categories").fetchall() == [(7, 8)]
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("SELECT sync_entity_id FROM notebook_entries WHERE id=7").fetchone() == (
+            card_id,
+        )
+        assert db.execute(
+            "SELECT tbl_name FROM sqlite_master WHERE type='trigger' AND name='notebook_sync_identity'"
+        ).fetchall() == [("notebook_entries",)]
         assert db.execute("SELECT parent_message_id FROM messages").fetchall() == [(None,), (None,)]
         assert db.execute("SELECT name FROM session_migrations").fetchall() == [("messages_parent_chain_v1",)]
 

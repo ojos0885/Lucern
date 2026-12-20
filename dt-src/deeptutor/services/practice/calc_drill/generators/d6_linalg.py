@@ -57,7 +57,8 @@ class LaStructuredDetGenerator:
                     M[i + 1, i + 1] = d_diag[i]
                 ans = sp.Integer(M.det())
                 prompt_latex = _vmat_tex(M)
-                hint_zh = "爪形（箭形）行列式：用第 i 行 (i>=2) 消去第 1 行对应元素化为下三角。"
+                hint_zh = "利用下面几行的零元素，逐个消去第一行的非对角元素。"
+                hint_en = "Use the sparse lower rows to eliminate entries in the first row without changing the determinant."
             elif variant == 1:
                 # Equal row-sum symmetric circulant 3x3 or 4x4
                 dim = 4 if level.level_no >= 228 else 3
@@ -66,7 +67,10 @@ class LaStructuredDetGenerator:
                 M = sp.Matrix(dim, dim, lambda i, j: a if i == j else b)
                 ans = sp.Integer((a + (dim - 1) * b) * (a - b) ** (dim - 1))
                 prompt_latex = _vmat_tex(M)
-                hint_zh = "行和相等行列式：将所有列加到第 1 列提取公因子，再每行减第 1 行化为上三角。"
+                hint_zh = "看看各行的和是否相等，试着把其余各列都加到第一列。"
+                hint_en = (
+                    "Look for equal row sums. Try adding the other columns to the first column."
+                )
             else:
                 # 3x3 constructed via L * diag * U with clean integer entries
                 u12 = rng.choice([-2, -1, 1, 2])
@@ -80,7 +84,8 @@ class LaStructuredDetGenerator:
                 M = L * U
                 ans = sp.Integer(d1 * d2 * d3)
                 prompt_latex = _vmat_tex(M)
-                hint_zh = "先利用倍加初等行变换化为上三角行列式，再求主对角线元素乘积。"
+                hint_zh = "用行倍加化成三角形，若交换两行或整体倍乘，要记录行列式的变化。"
+                hint_en = "Use row additions to form a triangular matrix. Keep track of any swaps or rescaling."
 
             ans_tex = sp.latex(ans)
             prob = CalcProblem(
@@ -91,9 +96,12 @@ class LaStructuredDetGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="计算下列结构化行列式的值：",
+                prompt_en="Evaluate the determinant using the structure of the matrix.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="number",
                 expected_format_hint_zh="请输入整数",
+                expected_format_hint_en="Enter an integer.",
                 expected_answer=ans_tex,
                 expected_latex=ans_tex,
                 checker="check_det_exact_symbolic",
@@ -131,7 +139,8 @@ class LaBlockAdjInvGenerator:
                 A_inv = A.inv()
                 ans_tex = _bmat_tex(A_inv)
                 prompt_latex = rf"A = {_bmat_tex(A)},\; A^{{-1}}"
-                hint_zh = "用初等行变换 [A | E] -> [E | A^{-1}] 或伴随矩阵 A^{-1} = A^* / |A| 求解。"
+                hint_zh = "把单位矩阵放在右侧，对左右两边同时做相同的行变换。"
+                hint_en = "Place the identity matrix beside A and perform the same row operations on both halves."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -141,9 +150,12 @@ class LaBlockAdjInvGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="求可逆矩阵 A 的逆矩阵 A^{-1}：",
+                        prompt_en="Find the inverse of A.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="matrix",
                         expected_format_hint_zh="请输入二维数组（如 [[1,0],[0,1]]）或 LaTeX 矩阵",
+                        expected_format_hint_en="Enter a nested array or a LaTeX matrix.",
                         expected_answer=str(A_inv.tolist()),
                         expected_latex=ans_tex,
                         checker="check_matrix_eq_and_block_inv",
@@ -163,7 +175,8 @@ class LaBlockAdjInvGenerator:
                 ans = sp.Integer((k**3) * (det_a**2))
                 ans_tex = sp.latex(ans)
                 prompt_latex = rf"A \in \mathbb{{R}}^{{3\times 3}},\; |A| = {det_a},\; |{k}A^*|"
-                hint_zh = "先用 |kB| = k^n |B|（n=3 次方），再用 |A^*| = |A|^{n-1} = |A|^2。"
+                hint_zh = "先看数乘对这个阶数的行列式有什么影响，再用伴随矩阵的性质。"
+                hint_en = "Check how scalar multiplication changes a determinant of this size, then apply the adjugate identity."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -173,9 +186,12 @@ class LaBlockAdjInvGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="利用伴随矩阵行列式与数乘性质求值：",
+                        prompt_en="Use the properties of the adjugate and scalar multiplication to evaluate the determinant.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="number",
                         expected_format_hint_zh="请输入整数",
+                        expected_format_hint_en="Enter an integer.",
                         expected_answer=ans_tex,
                         expected_latex=ans_tex,
                         checker="check_det_scalar_pow",
@@ -194,7 +210,8 @@ class LaBlockAdjInvGenerator:
                 A_inv = A.inv()
                 ans_tex = _bmat_tex(A_inv)
                 prompt_latex = rf"A = {_bmat_tex(A)},\; A^{{-1}}"
-                hint_zh = "利用分块对角阵求逆公式 diag(B, C)^{-1} = diag(B^{-1}, C^{-1})。"
+                hint_zh = "看清对角线上有哪几个分块，分别检查它们是否可逆。"
+                hint_en = "Identify the diagonal blocks and check that each one is invertible."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -204,9 +221,12 @@ class LaBlockAdjInvGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="利用分块矩阵求逆公式计算 A^{-1}：",
+                        prompt_en="Use the block structure to find the inverse.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="matrix",
                         expected_format_hint_zh="请输入二维数组（如 [[1,0,0],[0,1,0],[0,0,1/2]]）或 LaTeX 矩阵",
+                        expected_format_hint_en="Enter a nested array or a LaTeX matrix.",
                         expected_answer=str(A_inv.tolist()),
                         expected_latex=ans_tex,
                         checker="check_matrix_eq_and_block_inv",
@@ -247,8 +267,9 @@ class LaParamLinearSysGenerator:
                 rhs = A * x0
                 aug = A.row_join(rhs)
                 ans_tex = _bmat_tex(x0)
-                prompt_latex = rf"[A \mid b] = {_bmat_tex(aug)},\; Ax=b\text{{ 的唯一解}}"
-                hint_zh = "对增广矩阵 [A | b] 做初等行变换化为行最简形 (RREF) 读出唯一解列向量。"
+                prompt_latex = rf"[A \mid b] = {_bmat_tex(aug)},\; Ax=b,\quad x=?"
+                hint_zh = "对增广矩阵做行化简，读解时保持未知量的顺序不变。"
+                hint_en = "Row-reduce the augmented matrix, keeping the variable order fixed."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -258,9 +279,12 @@ class LaParamLinearSysGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="解下列非齐次线性方程组（输出列向量）：",
+                        prompt_en="Solve the system and enter the solution as a column vector.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="matrix",
                         expected_format_hint_zh="请输入列向量，如 [[1],[2],[-1]] 或 [1,2,-1]^T",
+                        expected_format_hint_en="Enter a column vector as a nested array or a transposed row.",
                         expected_answer=str(x0.tolist()),
                         expected_latex=ans_tex,
                         checker="check_rref_solution",
@@ -287,8 +311,9 @@ class LaParamLinearSysGenerator:
                 )
                 ans = sp.Integer(a0)
                 ans_tex = sp.latex(ans)
-                prompt_latex = rf"A = {mat_tex},\; Ax=0\text{{ 有非零解时的 }}a"
-                hint_zh = "齐次方程组有非零解 <=> r(A) < 3 <=> |A| = 0，行消元令末行全零即可。"
+                prompt_latex = rf"A = {mat_tex},\; Ax=0,\quad x\ne 0,\quad a=?"
+                hint_zh = "齐次方程组要有非零解，先检查系数矩阵在什么条件下不可逆。"
+                hint_en = "A nonzero solution of a square homogeneous system requires a singular coefficient matrix."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -298,9 +323,12 @@ class LaParamLinearSysGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="求使齐次线性方程组存在非零解的参数 a：",
+                        prompt_en="Find the value of a that allows a nonzero solution.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="number",
                         expected_format_hint_zh="请输入整数 a",
+                        expected_format_hint_en="Enter an integer for a.",
                         expected_answer=ans_tex,
                         expected_latex=ans_tex,
                         checker="check_rank_nullity",
@@ -325,8 +353,9 @@ class LaParamLinearSysGenerator:
                 )
                 ans = sp.Integer(b0)
                 ans_tex = sp.latex(ans)
-                prompt_latex = rf"[A \mid c] = {mat_tex},\; Ax=c\text{{ 有无穷多解时的 }}b"
-                hint_zh = "对增广矩阵行变换消去第 3 行左端后，令 r(A) = r(A|c) < 3 即末尾元素为 0。"
+                prompt_latex = rf"[A \mid c] = {mat_tex},\; Ax=c,\quad b=?"
+                hint_zh = "找出系数矩阵和增广矩阵秩相等、又小于未知量个数的条件。"
+                hint_en = "Check when the augmented and coefficient matrices have equal rank below the number of unknowns."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -336,9 +365,12 @@ class LaParamLinearSysGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="求使增广矩阵对应线性方程组有无穷多解的参数 b：",
+                        prompt_en="Find b so that the system has infinitely many solutions.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="number",
                         expected_format_hint_zh="请输入整数 b",
+                        expected_format_hint_en="Enter an integer for b.",
                         expected_answer=ans_tex,
                         expected_latex=ans_tex,
                         checker="check_subspace_affine_equiv",
@@ -385,8 +417,9 @@ class LaSymEigenOrthogGenerator:
                     A = sp.Matrix([[l3, 0, 0], [0, m_avg, m_diff], [0, m_diff, m_avg]])
                 eigs_sorted = sorted([l1, l2, l3])
                 ans_tex = "[" + ", ".join(str(v) for v in eigs_sorted) + "]"
-                prompt_latex = rf"A = {_bmat_tex(A)},\; A\text{{ 的全部特征值（含重数）}}"
-                hint_zh = "计算特征多项式 |lambda E - A| = 0，注意写出全部 3 个特征值（重根重复列出）。"
+                prompt_latex = rf"A = {_bmat_tex(A)},\; \lambda_1,\,\lambda_2,\,\lambda_3=?"
+                hint_zh = "把特征多项式分解，记录每个根出现的次数。"
+                hint_en = "Factor the characteristic polynomial and count repeated roots."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -396,9 +429,12 @@ class LaSymEigenOrthogGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="求实对称矩阵 A 的全部特征值（含重数）：",
+                        prompt_en="List all eigenvalues, including multiplicities.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="tuple",
                         expected_format_hint_zh="请输入特征值列表，如 [-1, 3, 3]",
+                        expected_format_hint_en="Enter a list, repeating any eigenvalue according to its multiplicity.",
                         expected_answer=ans_tex,
                         expected_latex=rf"\{{{', '.join(str(v) for v in eigs_sorted)}\}}",
                         checker="check_eigen_trace_det",
@@ -417,12 +453,24 @@ class LaSymEigenOrthogGenerator:
                 ans = sp.Integer(vals[0] * vals[1] * vals[2])
                 ans_tex = sp.latex(ans)
                 poly_s = (
-                    (f"A^2 " if c2 == 1 else "")
-                    + (f"{'+' if (c2 and c1 > 0) else ('-' if c1 < 0 else '')}{abs(c1) if abs(c1) != 1 else ''}A " if c1 != 0 else "")
-                    + (f"+ {c0}E" if c0 > 0 else f"- {-c0}E")
-                ).strip().lstrip("+").strip()
-                prompt_latex = rf"A\text{{ 特征值为 }}{eigs[0]},{eigs[1]},{eigs[2]},\; \left|{poly_s}\right|"
-                hint_zh = "若 A 特征值为 lambda，则 f(A) 的特征值为 f(lambda)，行列式等于各特征值之积。"
+                    (
+                        ("A^2 " if c2 == 1 else "")
+                        + (
+                            f"{'+' if (c2 and c1 > 0) else ('-' if c1 < 0 else '')}{abs(c1) if abs(c1) != 1 else ''}A "
+                            if c1 != 0
+                            else ""
+                        )
+                        + (f"+ {c0}E" if c0 > 0 else f"- {-c0}E")
+                    )
+                    .strip()
+                    .lstrip("+")
+                    .strip()
+                )
+                prompt_latex = (
+                    rf"\lambda(A)=({eigs[0]},{eigs[1]},{eigs[2]}),\; \left|{poly_s}\right|"
+                )
+                hint_zh = "先把每个特征值分别代入多项式，再考虑行列式。"
+                hint_en = "Apply the polynomial to each eigenvalue before combining them into a determinant."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -432,9 +480,12 @@ class LaSymEigenOrthogGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="利用特征值映射定理求矩阵多项式的行列式：",
+                        prompt_en="Use the eigenvalues of A to find the determinant of the matrix polynomial.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="number",
                         expected_format_hint_zh="请输入整数",
+                        expected_format_hint_en="Enter an integer.",
                         expected_answer=ans_tex,
                         expected_latex=ans_tex,
                         checker="check_eigen_trace_det",
@@ -456,8 +507,9 @@ class LaSymEigenOrthogGenerator:
                     rf"0 & {a} & t \end{{bmatrix}}"
                 )
                 ans_tex = sp.latex(t0)
-                prompt_latex = rf"A(t) = {mat_tex}\text{{ 正定}} \iff t > t_0,\; \text{{求 }}t_0"
-                hint_zh = "实对称矩阵正定 <=> 各阶顺序主子式均大于 0，令三阶顺序主子式 |A(t_0)| = 0 解出临界值。"
+                prompt_latex = rf"A(t) = {mat_tex},\quad A(t)\succ 0\iff t>t_0,\quad t_0=?"
+                hint_zh = "逐阶检查顺序主子式，找出在临界点最先取等号的条件。"
+                hint_en = "Check the leading principal minors. Identify the condition that first becomes an equality at the threshold."
                 return (
                     CalcProblem(
                         level_no=level.level_no,
@@ -467,9 +519,12 @@ class LaSymEigenOrthogGenerator:
                         seed=s,
                         prompt_latex=prompt_latex,
                         prompt_zh="求实对称矩阵正定的临界参数下界 t_0：",
+                        prompt_en="Find the lower threshold for positive definiteness.",
                         hint_zh=hint_zh,
+                        hint_en=hint_en,
                         input_kind="number",
                         expected_format_hint_zh="请输入最简分数或整数",
+                        expected_format_hint_en="Enter an integer or a reduced fraction.",
                         expected_answer=ans_tex,
                         expected_latex=ans_tex,
                         checker="check_quad_form_sym",

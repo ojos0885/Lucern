@@ -1,4 +1,4 @@
-import { invalidateLLMOptionsCache } from "./llm-options";
+import { invalidateLLMOptionsCache, listLLMOptions } from "./llm-options";
 import { MODEL_CATALOG_INVALIDATED } from "./model-catalog-events";
 import { clearTranscriptCache } from "./transcript-cache";
 import { invalidateClientCache } from "./client-cache";
@@ -187,6 +187,13 @@ export function fetchAuthStatus({ force = false } = {}): Promise<AuthStatus | nu
           } else {
             invalidateLLMOptionsCache();
           }
+        }
+        // Start the desktop composer request as soon as the local identity
+        // is known, ahead of background panels. The picker joins this flight.
+        if (previousVersion === 0 && nextPrincipal?.startsWith("local:") &&
+            typeof window !== "undefined" && "deeptutorDesktop" in window &&
+            /^\/chat(?:\/|$)/.test(window.location.pathname)) {
+          void listLLMOptions().catch(() => undefined);
         }
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event(AUTH_STATUS_UPDATED_EVENT));

@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   routerPush: vi.fn(),
   routerReplace: vi.fn(),
   fetchMasteryTopic: vi.fn(),
+  fetchStemSubjectOutline: vi.fn(),
+  renderLesson: vi.fn(),
   fetchMasteryTopicSessions: vi.fn(),
   fetchMasteryAskHint: vi.fn().mockResolvedValue(""),
   fetchWeeklyPacingPlan: vi.fn().mockResolvedValue(null),
@@ -40,6 +42,18 @@ const mocks = vi.hoisted(() => ({
   showCachedSession: vi.fn().mockReturnValue(false),
   sendMessage: vi.fn(),
   setMasterySessionMode: vi.fn(),
+}));
+
+vi.mock("@/features/pedagogy/transport/stem-atlas-api", async (orig) => ({
+  ...(await orig<typeof import("@/features/pedagogy/transport/stem-atlas-api")>()),
+  fetchStemSubjectOutline: (...args: unknown[]) => mocks.fetchStemSubjectOutline(...args),
+}));
+
+vi.mock("@/features/whiteboard/components/WhiteboardLectureStage", () => ({
+  WhiteboardLectureStage: ({ kpId, kpTitle }: { kpId: string; kpTitle: string }) => {
+    mocks.renderLesson(kpId);
+    return <div data-testid="loaded-lecture">{kpTitle}</div>;
+  },
 }));
 
 vi.mock("next/navigation", () => ({
@@ -342,6 +356,24 @@ describe("Track C: Direct-Link /sessions/new?kc=...&stage=practice Fix", () => {
         initI18n("zh").t("This session belongs to a different topic. Open a session from this topic instead."),
       );
     });
+  });
+
+  it("opens the selected optional lesson without momentarily mounting the scheduled one", async () => {
+    const first = "h_chem.u01.t01.s1";
+    const next = "h_chem.u01.t01.s2";
+    mocks.chatState.masteryPathId = "path_h_chem";
+    mocks.fetchMasteryTopic.mockResolvedValue(makeTopic("path_h_chem", "h_chem", next, "胶体"));
+    mocks.fetchStemSubjectOutline.mockResolvedValue({
+      subject_id: "h_chem",
+      units: [{ topics: [{ sub_kcs: [{ sub_kc_id: first, name_zh: "同素异形体" }] }] }],
+    });
+    render(
+      <MasteryStudy pathId="path_h_chem" routeSessionId="new" initialKcId={first} initialStage="learn" />,
+    );
+    expect(await screen.findByTestId("loaded-lecture")).toHaveTextContent("同素异形体");
+    expect(mocks.renderLesson).toHaveBeenCalledWith(first);
+    expect(mocks.renderLesson).not.toHaveBeenCalledWith(next);
+    expect(mocks.startStepScaffoldSession).not.toHaveBeenCalled();
   });
 
   it("MasteryStudy auto-launches StepScaffold practice for direct links without directorSessionId and across subject switches", async () => {

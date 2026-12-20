@@ -37,7 +37,11 @@ def test_r70_q2_static_system_prefix_and_tail_pedagogy_snapshot_preserve_prompt_
         include_tool_manifest=False,
     )
     assert msgs_1[0]["role"] == "system"
-    assert "学习者画像：大二理工科" in msgs_1[0]["content"]
+    # Per-learner content must not fragment the shared system prefix.
+    assert "学习者画像：大二理工科" not in msgs_1[0]["content"]
+    profile = [m for m in msgs_1 if m.get("_context_snapshot") == "learner_profile"]
+    assert len(profile) == 1
+    assert "学习者画像：大二理工科" in profile[0]["content"]
     assert "【先想后讲护栏】" not in msgs_1[0]["content"]
 
     ped_snaps_1 = [m for m in msgs_1 if m.get("_ephemeral_turn")]

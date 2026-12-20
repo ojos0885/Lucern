@@ -37,7 +37,7 @@ def test_register_linked_kb_writes_pointer(tmp_path: Path) -> None:
     entry = manager.register_linked_kb("Linked", str(ext), "llamaindex", stats={"doc_count": 5})
 
     assert entry["type"] == "linked"
-    assert entry["rag_provider"] == "llamaindex"
+    assert entry["rag_provider"] == "native"
     assert Path(entry["external_path"]) == ext.resolve()
     assert entry["status"] == "ready"
     assert entry["last_indexed_count"] == 5
@@ -88,7 +88,7 @@ def test_get_metadata_surfaces_external_path_and_provider(tmp_path: Path) -> Non
     meta = manager.get_metadata("Linked")
     assert meta["type"] == "linked"
     assert Path(meta["external_path"]) == ext.resolve()
-    assert meta["rag_provider"] == "llamaindex"
+    assert meta["rag_provider"] == "native"
 
 
 def test_reconcile_skips_linked_entry(tmp_path: Path) -> None:

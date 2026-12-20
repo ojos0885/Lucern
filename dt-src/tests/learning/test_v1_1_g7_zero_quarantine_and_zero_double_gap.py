@@ -170,6 +170,15 @@ def test_diagrams_v2_zero_quarantine_zero_forge_fallback_and_layer_a_zhao() -> N
 def test_domestic_3992_kcs_zero_double_gaps() -> None:
     store.clear_caches()
     kc_meta = _load_all_domestic_kcs()
+    from tests.learning.atlas_scope import OUTLINES, check_kcs
+
+    check_kcs(kc_meta)
+    outlines = {k: v for k, v in kc_meta.items() if k.split(".")[0] in OUTLINES}
+    for kid, entry in outlines.items():
+        assert entry["visualizer_binding"]["template_id"] == (
+            "bio_junior_evidence_v1" if kid.startswith("j_bio.") else "discrete_cases_v1"
+        )
+    kc_meta = {k: v for k, v in kc_meta.items() if k not in outlines}
     assert len(kc_meta) == 3992
 
     interactive = 0

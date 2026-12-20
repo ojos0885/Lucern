@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { ArrowRight, CheckCircle2, Compass, Loader2, SkipForward, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Compass, Loader2, SkipForward, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
@@ -51,6 +51,7 @@ export function AdaptivePlacementDialog({
     ? "en"
     : "zh";
 
+  const subject = subjectId ? findStemAtlasSubject(subjectId) : undefined;
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     setHydrated(true);
@@ -357,6 +358,13 @@ export function AdaptivePlacementDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [busy, currentItem, open, optionEntries, phase, selectedChoice, shortAnswer, submitAnswerOrSkip]);
 
+  // Some subject packs only provide Chinese topic metadata. In an English
+  // check, keep the localized subject as context next to the question index.
+  const useSubjectLabel =
+    language === "en" &&
+    subject &&
+    currentItem &&
+    /[\u3400-\u9fff]/u.test(currentItem.kc_name + (currentItem.module_name ?? ""));
   const dialogFooter =
     phase === "quiz" && currentItem ? (
       <div
@@ -414,8 +422,14 @@ export function AdaptivePlacementDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={t("pedagogy.stem.placement.title")}
-      description={t("pedagogy.stem.placement.subtitle")}
+      title={
+        phase === "launch"
+          ? t("pedagogy.stem.placement.title")
+          : phase === "quiz"
+            ? t("pedagogy.stem.placement.quizTitle")
+            : t("pedagogy.stem.placement.resultTitle")
+      }
+      description={phase === "launch" ? t("pedagogy.stem.placement.subtitle") : undefined}
       footer={dialogFooter}
       closeLabel={t("Close")}
       busy={busy}
@@ -471,13 +485,19 @@ export function AdaptivePlacementDialog({
                 <div className="flex items-center gap-2 text-[var(--muted-foreground)]">
                   <Compass size={15} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
                   <span className="font-medium text-[var(--foreground)]">
-                    {currentItem.module_name ? (
+                    {useSubjectLabel ? (
+                      subject.nameEn
+                    ) : (
                       <>
-                        <InlineMathText text={currentItem.module_name} inlineDisplayMath />
-                        {" · "}
+                        {currentItem.module_name ? (
+                          <>
+                            <InlineMathText text={currentItem.module_name} inlineDisplayMath />
+                            {" · "}
+                          </>
+                        ) : null}
+                        <InlineMathText text={currentItem.kc_name} inlineDisplayMath />
                       </>
-                    ) : null}
-                    <InlineMathText text={currentItem.kc_name} inlineDisplayMath />
+                    )}
                   </span>
                 </div>
                 <span className="tabular-nums text-[12.5px] text-[var(--muted-foreground)]">
@@ -661,12 +681,15 @@ export function AdaptivePlacementDialog({
             </SemanticCallout>
 
             {summary.m0_prereqs.length > 0 ? (
-              <div className="space-y-2 border-t border-[var(--border)] pt-3">
-                <h3 className="text-[13px] font-semibold text-[var(--foreground)]">
+              <details className="space-y-2 border-t border-[var(--border)] pt-2">
+                <summary
+                  data-testid="stem-placement-review-list"
+                  className="cursor-pointer rounded-md py-2 text-[13px] font-semibold text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+                >
                   {t("pedagogy.stem.placement.m0Heading", {
                     count: summary.m0_prereqs.length,
                   })}
-                </h3>
+                </summary>
                 <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
                   {summary.m0_prereqs.map((prereq) => (
                     <li
@@ -674,7 +697,7 @@ export function AdaptivePlacementDialog({
                       className="flex items-center justify-between gap-2 py-2 text-[13px]"
                     >
                       <span className="flex items-center gap-2 text-[var(--foreground)]">
-                        <CheckCircle2
+                        <BookOpen
                           size={14}
                           className="shrink-0 text-[var(--primary)]"
                           aria-hidden="true"
@@ -701,7 +724,7 @@ export function AdaptivePlacementDialog({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             ) : null}
           </div>
         ) : null}

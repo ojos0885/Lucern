@@ -9784,7 +9784,7 @@
           "checker": "check_closed_choice",
           "expected_answer": "C",
           "options": {
-            "A": "1类",
+            "A": "只可能是甲乙这一类",
             "B": "2类",
             "C": "3类",
             "D": "4类"

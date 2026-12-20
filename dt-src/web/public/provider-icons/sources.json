@@ -2,6 +2,12 @@
   "checked_at": "2026-10-07",
   "note": "Brand marks identify their respective services. Existing SVGs were vendored from LobeHub; additions below were checked against provider websites.",
   "assets": {
+    "modelscope-color.svg": {
+      "url": "https://unpkg.com/@lobehub/icons-static-svg@1.95.1/icons/modelscope-color.svg",
+      "sha256": "21841ddba0c560ad44c4def00a66f2a9b31703438ba390ea0b8e01cfbf39b5e4",
+      "source": "@lobehub/icons-static-svg 1.95.1 (MIT)",
+      "checked_at": "2026-12-20"
+    },
     "kilocode.svg": {
       "url": "https://unpkg.com/@lobehub/icons-static-svg@1.95.1/icons/kilocode.svg",
       "sha256": "a2aef0e0bb992ebe768bfb8c3a3ab6ff2c2638448b09dd88db27877de1c07a22",
@@ -170,6 +176,7 @@
     }
   },
   "chinese_names": {
+    "modelscope": "https://modelscope.cn/",
     "deepseek": "https://www.deepseek.com/",
     "moonshot": "https://www.moonshot.cn/",
     "aihubmix": "https://aihubmix.com/blog/zh-CN",

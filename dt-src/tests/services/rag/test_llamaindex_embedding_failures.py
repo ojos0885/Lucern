@@ -191,7 +191,7 @@ async def test_search_reconfigures_llamaindex_settings_for_cached_pipeline(
     )
     result = await pipeline.search("what is this?", "kb")
 
-    assert result["provider"] == "llamaindex"
+    assert result["provider"] == "native"
     await pipeline.search("search again with the cached pipeline", "kb")
     assert configure_calls == ["configure", "configure"]
 
@@ -226,7 +226,7 @@ async def test_rag_service_hides_low_level_invalid_index_error_in_raw_logs(
         signature_provider=lambda: None,
     )
     service = RAGService(kb_base_dir=str(tmp_path))
-    service._pipelines["llamaindex"] = pipeline
+    service._pipelines["native"] = pipeline
     events: list[tuple[str, str, dict]] = []
 
     async def event_sink(event_type: str, message: str, metadata: dict) -> None:

@@ -805,9 +805,6 @@ def test_g3_wave1_native_search_schedules_dedup_async_vector_index_without_block
         def iter_chunks(self, doc_id: str) -> list[dict[str, Any]]:
             return [{"chunk_id": f"{doc_id}:0", "text": "线性代数"}]
 
-    class _FakeScope:
-        kb_ids = frozenset({"kb_math"})
-
     class _FakeRouter:
         async def retrieve(self, scope: Any, query: str, budget: Any, precomputed_docs: Any = None) -> RetrievalBundle:
             return RetrievalBundle(
@@ -823,12 +820,18 @@ def test_g3_wave1_native_search_schedules_dedup_async_vector_index_without_block
             )
 
     fake_hub = _FakeHub(tmp_path / "kb_root")
-    fake_scope = _FakeScope()
+    fake_scope = native_search.RetrievalScope(frozenset({"kb_math"}), frozenset({"doc_1"}))
 
     monkeypatch.setattr(
         native_search,
         "_registered_scope_with_docs",
-        lambda base, kb_name, provider, options: (fake_hub, fake_scope, True, ["doc_1"], ["doc_1"]),
+        lambda base, kb_name, provider, options: (
+            fake_hub,
+            fake_scope,
+            True,
+            {"doc_1": {"doc_role": "textbook"}},
+            ["doc_1"],
+        ),
     )
     monkeypatch.setattr(native_search, "make_router", lambda hub, scope, owner: _FakeRouter())
 
@@ -869,7 +872,11 @@ def test_g3_wave1_native_search_schedules_dedup_async_vector_index_without_block
         assert key not in native_search._ACTIVE_VECTOR_UPGRADE_TASKS
 
         # Error in background task is cleanly retrieved via done_callback
+        # Let the foreground read finish before releasing the failing worker.
+        fail_index = asyncio.Event()
+
         async def _failing_index(hub: Any, *, kb_id: str, doc_id: str, chunks: Any) -> int:
+            await fail_index.wait()
             raise RuntimeError("simulated gpu oom")
 
         monkeypatch.setattr(vector_retrieval, "index_native_vectors", _failing_index)
@@ -879,7 +886,9 @@ def test_g3_wave1_native_search_schedules_dedup_async_vector_index_without_block
         )
         assert res3 is not None
         task_fail = native_search._ACTIVE_VECTOR_UPGRADE_TASKS[key]
-        await asyncio.gather(task_fail, return_exceptions=True)
+        fail_index.set()
+        with pytest.raises(RuntimeError, match="simulated gpu oom"):
+            await asyncio.wait_for(task_fail, timeout=1.5)
         await asyncio.sleep(0)
         assert key not in native_search._ACTIVE_VECTOR_UPGRADE_TASKS
 

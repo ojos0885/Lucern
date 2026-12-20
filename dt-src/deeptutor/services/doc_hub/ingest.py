@@ -578,12 +578,16 @@ def maybe_upgrade_doc_from_parse_cache(
     from tempfile import TemporaryDirectory
 
     from deeptutor.services.parsing import cache as parse_cache
+    from deeptutor.services.path_service import get_parse_cache_roots
 
     from .catalog import compute_searchable_text_ratio
 
-    # This is an optional upgrade on the empty-shell retrieval path. Avoid
-    # resolving all configured roots (including auth settings) on a definite miss.
-    if not parse_cache.may_have_entry(doc_id) or not hub.db_path.is_file():
+    if not hub.db_path.is_file():
+        return False
+    # The fast miss and the full digest check must use the same authorized
+    # roots, even when the account cache is outside the active workspace.
+    roots = get_parse_cache_roots()
+    if not parse_cache.may_have_entry(doc_id, cache_roots=roots):
         return False
     with hub.connect(read_only=True) as conn:
         row = conn.execute(
@@ -619,7 +623,7 @@ def maybe_upgrade_doc_from_parse_cache(
     source_digest = str(row["sha256"] or "").strip()
     if not source_digest:
         return False
-    hit_dir = parse_cache.lookup_best_ready(source_digest)
+    hit_dir = parse_cache.lookup_best_ready(source_digest, cache_roots=roots)
     if hit_dir is None:
         return False
 

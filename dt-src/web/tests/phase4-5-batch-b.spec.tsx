@@ -437,7 +437,10 @@ describe("Phase 4.5 Batch B · 0-API Feynman Card, Offline Step Chips & /btw Bad
 
     const feynmanToggle = await screen.findByTestId("step-feynman-toggle");
     expect(feynmanToggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByTestId("step-feynman-panel")).toBeNull();
+    const collapsed = screen.getByTestId("step-feynman-panel");
+    expect(collapsed).not.toBeVisible();
+    expect(collapsed).toHaveAttribute("hidden");
+    expect(feynmanToggle).toHaveAttribute("aria-controls", collapsed.id);
     expect(mocks.apiFetch).toHaveBeenCalledTimes(1);
 
     // Expand Feynman card in < 50ms with 0 extra network calls
@@ -446,6 +449,8 @@ describe("Phase 4.5 Batch B · 0-API Feynman Card, Offline Step Chips & /btw Bad
     const panel = screen.getByTestId("step-feynman-panel");
     const elapsedFeynman = performance.now() - t0;
     expect(elapsedFeynman).toBeLessThan(50);
+    expect(panel).toBe(collapsed);
+    expect(panel).toBeVisible();
     expect(feynmanToggle).toHaveAttribute("aria-expanded", "true");
     expect(panel.querySelectorAll(".katex").length).toBeGreaterThanOrEqual(2);
     expect(panel.querySelectorAll(".katex-error")).toHaveLength(0);
@@ -500,9 +505,39 @@ describe("Phase 4.5 Batch B · 0-API Feynman Card, Offline Step Chips & /btw Bad
     expect(
       screen.getByTestId("step-offline-continued-analogy-badge"),
     ).toHaveTextContent("沿用上一步类比");
+    // A subsequent render must not clear a click made on the new step.
+    const response = screen.getByTestId("step-answer-input");
+    fireEvent.change(response, { target: { value: "17" } });
+    expect(screen.getByTestId("step-offline-analogy-btn")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByTestId("step-offline-why-btn"));
+    expect(screen.queryByTestId("step-offline-continued-analogy-badge")).toBeNull();
+    expect(screen.getByTestId("step-answer-input")).toBe(response);
+    expect((response as HTMLInputElement).value).toBe("17");
+    expect(onRequestHint).not.toHaveBeenCalled();
+    expect(mocks.apiFetch).toHaveBeenCalledTimes(1);
     expect(container.querySelectorAll(".katex-error")).toHaveLength(0);
     expect(container.textContent ?? "").not.toMatch(INTERNAL_JARGON_RE);
   });
+
+  it.each(["intuition_30s_zh", "why_invent_zh"] as const)(
+    "distinguishes a shared lesson explanation (%s) from a step-specific hint",
+    async (field) => {
+      const pack = makePack();
+      const card = pack.feynman_card!;
+      pack.step_branches.s1.why_this_step_zh = "  " + card[field] + "  ";
+      mocks.apiFetch.mockResolvedValue({ ok: true, status: 200, json: async () => pack });
+      render(<StepScaffoldCard pathId="path_h_math" session={makeSession()} />);
+      const why = await screen.findByTestId("step-offline-why-btn");
+      expect(why).toHaveTextContent("本节原理");
+      fireEvent.click(why);
+      const panel = screen.getByTestId("step-offline-guidance-box");
+      expect(panel).toHaveTextContent("本节原理");
+      expect(panel).not.toHaveTextContent("这一步的思路");
+      expect(screen.getByTestId("step-offline-analogy-btn")).toHaveTextContent("本节类比");
+      expect(screen.getByTestId("step-hint-btn")).toHaveTextContent("0/2");
+      expect(mocks.apiFetch).toHaveBeenCalledOnce();
+    },
+  );
 
   it("StepScaffoldCard resets feynmanOpen and offlineChipMode when switching session_id or mode on the same atlas_kc_id", async () => {
     mocks.apiFetch.mockResolvedValue({
@@ -540,7 +575,7 @@ describe("Phase 4.5 Batch B · 0-API Feynman Card, Offline Step Chips & /btw Bad
       "aria-expanded",
       "false",
     );
-    expect(screen.queryByTestId("step-feynman-panel")).toBeNull();
+    expect(screen.getByTestId("step-feynman-panel")).not.toBeVisible();
     expect(screen.queryByTestId("step-offline-guidance-box")).toBeNull();
   });
 

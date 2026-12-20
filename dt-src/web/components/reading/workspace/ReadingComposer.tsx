@@ -129,6 +129,7 @@ export function ReadingComposer({
     question: string;
     quote?: string;
     locator: number;
+    includeBook: boolean;
   }) => void;
   /** Suppresses duplicate ObservedVisualStateChip when companion owns exclusive footer slot. */
   hideObservedVisualChip?: boolean;
@@ -219,13 +220,17 @@ export function ReadingComposer({
     serverSearchScope,
   );
   const [scopeFallback, setScopeFallback] = useState<SearchScopeKind | null>(null);
-  const searchScope = scopeFallback ?? storedSearchScope;
+  // The quick reader uses the open book without web tools. Selecting
+  // the web option changes the visible mode before the learner sends.
+  const quickReader = askGear === "fast" && Boolean(onSubmitFastAsk);
+  const searchScope = quickReader ? "book" : (scopeFallback ?? storedSearchScope);
   const handleSearchScopeChange = useCallback((kind: SearchScopeKind) => {
+    if (quickReader && kind === "web") handleAskGearChange("deep");
     writeSearchScope(kind);
     // A restricted browser can deny storage; the current choice still works.
     setScopeFallback(readSearchScope() === kind ? null : kind);
     window.dispatchEvent(new Event(COMPOSER_STORAGE_CHANGED));
-  }, []);
+  }, [handleAskGearChange, quickReader]);
 
   // L1: the book inherited from the open material. The dismissal is the
   // learner's, so it has to outlive a re-render *and* the tab session: parked in
@@ -278,6 +283,7 @@ export function ReadingComposer({
             question: submission.content.trim(),
             quote: selection?.quote,
             locator: targetLocator,
+            includeBook: !bookDismissed,
           });
           onSent();
           window.setTimeout(() => setReadingViewport({ selection: "" }), 0);

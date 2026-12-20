@@ -208,7 +208,8 @@ function MasteryPathRoute() {
   const [packCatalog, setPackCatalog] = useState<AtlasPackCatalogResponse | null>(
     null,
   );
-  const [packCatalogRefreshing, setPackCatalogRefreshing] = useState(false);
+  const [packCatalogRefreshing, setPackCatalogRefreshing] = useState(true);
+  const catalogRequestId = useRef(0);
   const [dismissedIntakePathIds, setDismissedIntakePathIds] = useState<
     Record<string, boolean>
   >({});
@@ -235,14 +236,15 @@ function MasteryPathRoute() {
   }, [t]);
 
   const loadPackCatalog = useCallback(async (forceRefresh = false) => {
+    const requestId = ++catalogRequestId.current;
     setPackCatalogRefreshing(true);
     try {
       const data = await fetchAtlasPackCatalog(forceRefresh);
-      setPackCatalog(data);
+      if (catalogRequestId.current === requestId) setPackCatalog(data);
     } catch {
-      // Fail-soft: catalog card fallback still renders static subject metadata.
+      // Keep the last known installation state. A first-load failure is retriable.
     } finally {
-      setPackCatalogRefreshing(false);
+      if (catalogRequestId.current === requestId) setPackCatalogRefreshing(false);
     }
   }, []);
 
@@ -962,6 +964,23 @@ function MasteryPathRoute() {
                             )}
                           </div>
                         </div>
+                      ) : !packInfo ? (
+                        <button
+                          type="button"
+                          disabled={packCatalogRefreshing}
+                          aria-busy={packCatalogRefreshing}
+                          onClick={() => void loadPackCatalog(false)}
+                          className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] hover:bg-[var(--hover)] disabled:text-[var(--muted-foreground)]"
+                        >
+                          {packCatalogRefreshing ? (
+                            <Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                          ) : null}
+                          <span>
+                            {packCatalogRefreshing
+                              ? t("atlasPacks.checkingCourse")
+                              : t("atlasPacks.retryCheck")}
+                          </span>
+                        </button>
                       ) : needsDownload ? (
                         <button
                           type="button"

@@ -515,17 +515,17 @@
               "prompt_zh": "若题目改为**不放回**抽样，则第二次在第一次摸到红球条件下摸到红球的概率变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{r} - 1}{{r} + {b} - 1}$（总数与红球数均减 $1$！）",
+                "$\\frac{{r} - 1}{{r} + {b} - 1}$",
                 "仍是 $\\frac{{r}}{{r} + {b}}$"
               ],
-              "sub_expected": "$\\frac{{r} - 1}{{r} + {b} - 1}$（总数与红球数均减 $1$！）",
+              "sub_expected": "$\\frac{{r} - 1}{{r} + {b} - 1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "边缘概率已算出。",
-              "prompt_zh": "边缘概率已算出。"
+              "text_zh": "边缘概率已算出。\n\n总数与红球数均减 $1$。",
+              "prompt_zh": "边缘概率已算出。\n\n总数与红球数均减 $1$。"
             }
           ]
         },
@@ -642,17 +642,17 @@
                 "prompt_zh": "对联合分布表的第 $2$ 列求和算得边缘概率 $P(Y = 1) = p_{11} + p_{01} = 1/10 + 3/10$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2/5$（与先摸的 $P(X=1) = 2/5$ 完全相等——经典抽签无关先后次序！）",
+                  "$2/5$",
                   "$1/4$"
                 ],
-                "sub_expected": "$2/5$（与先摸的 $P(X=1) = 2/5$ 完全相等——经典抽签无关先后次序！）",
+                "sub_expected": "$2/5$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "条件概率为 $1/4$。",
-                "prompt_zh": "条件概率为 $1/4$。"
+                "text_zh": "条件概率为 $1/4$。\n\n与先摸的 $P(X=1) = 2/5$ 完全相等——经典抽签无关先后次序。",
+                "prompt_zh": "条件概率为 $1/4$。\n\n与先摸的 $P(X=1) = 2/5$ 完全相等——经典抽签无关先后次序。"
               }
             ]
           },
@@ -663,7 +663,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "代入乘法公式计算 $P(X=1, Y=1) = \\frac{2}{5} \\times \\frac{1}{4}$。",
             "action_zh": "$1/10$。",
-            "why_zh": "SymPy 精确验证通过。",
+            "why_zh": "第一次摸到红球后没有放回，袋里只剩一红三蓝。第二次再摸到红球的条件概率变为四分之一，要和第一次的概率相乘。",
             "checker": "check_joint_pdf",
             "expected_answer": "$1/10$",
             "distractor_misconceptions": {
@@ -685,17 +685,17 @@
                 "prompt_zh": "由此判断不放回抽样下 $X$ 与 $Y$ 是否独立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不独立！（$P(X=1, Y=1) = 0.10 \\neq 0.4\\times 0.4 = 0.16$！）",
+                  "不独立",
                   "相互独立"
                 ],
-                "sub_expected": "不独立！（$P(X=1, Y=1) = 0.10 \\neq 0.4\\times 0.4 = 0.16$！）",
+                "sub_expected": "不独立",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P(X=1, Y=1) = 1/10$。",
-                "prompt_zh": "$P(X=1, Y=1) = 1/10$。"
+                "text_zh": "$P(X=1, Y=1) = 1/10$。\n\n$P(X=1, Y=1) = 0.10 \\neq 0.4\\times 0.4 = 0.16$。",
+                "prompt_zh": "$P(X=1, Y=1) = 1/10$。\n\n$P(X=1, Y=1) = 0.10 \\neq 0.4\\times 0.4 = 0.16$。"
               }
             ]
           }
@@ -836,17 +836,17 @@
               "prompt_zh": "四个单元格概率之和 $\\textstyle {a}+{b}+{c}+{d}$ 必须恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（联合分布律规范性）",
+                "$1$",
                 "不确定"
               ],
-              "sub_expected": "$1$（联合分布律规范性）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "排除格点概率为 $\\textstyle {d}$。",
-              "prompt_zh": "排除格点概率为 $\\textstyle {d}$。"
+              "text_zh": "排除格点概率为 $\\textstyle {d}$。\n\n追问中应选“$1$”，联合分布律规范性。",
+              "prompt_zh": "排除格点概率为 $\\textstyle {d}$。\n\n追问中应选“$1$”，联合分布律规范性。"
             }
           ]
         },
@@ -963,17 +963,17 @@
                 "prompt_zh": "若题目改为 $P(X \\ge Y)$，应额外补加哪两个格点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(0,0)$ 和 $(1,1)$（合计再加 $0.1 + 0.15 = 0.25$ 得 $0.80$）",
+                  "$(0,0)$ 和 $(1,1)$",
                   "$(0, 1)$"
                 ],
-                "sub_expected": "$(0,0)$ 和 $(1,1)$（合计再加 $0.1 + 0.15 = 0.25$ 得 $0.80$）",
+                "sub_expected": "$(0,0)$ 和 $(1,1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "共 $3$ 个格点。",
-                "prompt_zh": "共 $3$ 个格点。"
+                "text_zh": "共 $3$ 个格点。\n\n合计再加 $0.1 + 0.15 = 0.25$ 得 $0.80$。",
+                "prompt_zh": "共 $3$ 个格点。\n\n合计再加 $0.1 + 0.15 = 0.25$ 得 $0.80$。"
               }
             ]
           },
@@ -2308,17 +2308,17 @@
               "prompt_zh": "若误把第 1 **列**相加 $\\textstyle {a} + {c} = {w1}$，算出的其实是哪一个边缘概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(Y = 0)$ 而非 $P(X = 0)$！（行列汇总切勿颠倒！）",
+                "$P(Y = 0)$ 而非 $P(X = 0)$",
                 "$P(X = 0)$"
               ],
-              "sub_expected": "$P(Y = 0)$ 而非 $P(X = 0)$！（行列汇总切勿颠倒！）",
+              "sub_expected": "$P(Y = 0)$ 而非 $P(X = 0)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "元素为 $\\textstyle {b}$。",
-              "prompt_zh": "元素为 $\\textstyle {b}$。"
+              "text_zh": "元素为 $\\textstyle {b}$。\n\n追问中应选“$P(Y = 0)$ 而非 $P(X = 0)$”，行列汇总切勿颠倒。",
+              "prompt_zh": "元素为 $\\textstyle {b}$。\n\n追问中应选“$P(Y = 0)$ 而非 $P(X = 0)$”，行列汇总切勿颠倒。"
             }
           ]
         },
@@ -2478,17 +2478,17 @@
                 "prompt_zh": "仅凭两个边缘分布 $P_X, P_Y$，能否唯一反推出联合分布表 $P_{XY}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不能！（除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$！）",
+                  "一般不能",
                   "总能唯一反推"
                 ],
-                "sub_expected": "一般不能！（除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$！）",
+                "sub_expected": "一般不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P(Y=1) = 0.45$。",
-                "prompt_zh": "$P(Y=1) = 0.45$。"
+                "text_zh": "$P(Y=1) = 0.45$。\n\n除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$。",
+                "prompt_zh": "$P(Y=1) = 0.45$。\n\n除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$。"
               }
             ]
           }
@@ -2563,25 +2563,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "{ans}",
+          "text_zh": "$P(X=1,Y=1)={ans}$",
           "answer_value": "{ans}",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "{w1}",
+          "text_zh": "$P(X=1,Y=1)={w1}$",
           "answer_value": "{w1}",
           "misconception_code": "up_inclusion_excl_3_sign"
         },
         {
           "is_correct": false,
-          "text_zh": "{w2}",
+          "text_zh": "$P(X=1,Y=1)={w2}$",
           "answer_value": "{w2}",
           "misconception_code": "up_discrete_marginal_row_col"
         },
         {
           "is_correct": false,
-          "text_zh": "{w3}",
+          "text_zh": "$P(X=1,Y=1)={w3}$",
           "answer_value": "{w3}",
           "misconception_code": "up_marginal_int_var_swap"
         }
@@ -3341,17 +3341,17 @@
               "prompt_zh": "在此矩形域联合密度 $f(x,y) = cxy$ 下，$X$ 与 $Y$ 相互独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相互独立！（矩形支撑域 + 密度可因子分解为 $g(x)h(y)$！）",
+                "相互独立",
                 "不独立"
               ],
-              "sub_expected": "相互独立！（矩形支撑域 + 密度可因子分解为 $g(x)h(y)$！）",
+              "sub_expected": "相互独立",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "常数 $c = {ans}$。",
-              "prompt_zh": "常数 $c = {ans}$。"
+              "text_zh": "常数 $c = {ans}$。\n\n矩形支撑域 + 密度可因子分解为 $g(x)h(y)$。",
+              "prompt_zh": "常数 $c = {ans}$。\n\n矩形支撑域 + 密度可因子分解为 $g(x)h(y)$。"
             }
           ]
         }
@@ -3394,7 +3394,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$3$",
+            "text": "$1/4$",
             "is_correct": "false",
             "misconception_code": "up_marginal_int_var_swap"
           }
@@ -3425,17 +3425,17 @@
                 "prompt_zh": "支撑域 $0 < x < y < 1$ 是非矩形域，故 $X$ 与 $Y$ 必然满足什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必定**不独立**！（独立随机变量的支撑域必须是矩形笛卡尔积！）",
+                  "必定不独立",
                   "可能独立"
                 ],
-                "sub_expected": "必定**不独立**！（独立随机变量的支撑域必须是矩形笛卡尔积！）",
+                "sub_expected": "必定不独立",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "积分值为 $1/2$。",
-                "prompt_zh": "积分值为 $1/2$。"
+                "text_zh": "积分值为 $1/2$。\n\n独立随机变量的支撑域必须是矩形笛卡尔积。",
+                "prompt_zh": "积分值为 $1/2$。\n\n独立随机变量的支撑域必须是矩形笛卡尔积。"
               }
             ]
           },
@@ -3452,7 +3452,7 @@
             "distractor_misconceptions": {
               "$1$": "up_joint_pdf_region_lim",
               "$4$": "up_pmf_pdf_norm_const",
-              "$3$": "up_marginal_int_var_swap"
+              "$1/4$": "up_marginal_int_var_swap"
             },
             "hints": [
               {
@@ -3595,17 +3595,17 @@
               "prompt_zh": "为何此处 $P(Y < X)$ 不等于 $1/2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩形不是正方形（$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积！）",
+                "矩形不是正方形",
                 "因为算错了积分限"
               ],
-              "sub_expected": "矩形不是正方形（$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积！）",
+              "sub_expected": "矩形不是正方形",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "交集面积为 $\\frac{{a}^2}{2}$。",
-              "prompt_zh": "交集面积为 $\\frac{{a}^2}{2}$。"
+              "text_zh": "交集面积为 $\\frac{{a}^2}{2}$。\n\n$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积。",
+              "prompt_zh": "交集面积为 $\\frac{{a}^2}{2}$。\n\n$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积。"
             }
           ]
         },
@@ -3891,17 +3891,17 @@
               "prompt_zh": "若把点落入小圆的概率误算成半径比 $\\textstyle {r}/{R} = {w1}$，犯了什么维度错觉？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "把二维**面积比**错当成了一维**长度比**（二维几何概型必须按面积度量！）",
+                "把二维面积比错当成了一维长度比",
                 "半径比与面积比等价"
               ],
-              "sub_expected": "把二维**面积比**错当成了一维**长度比**（二维几何概型必须按面积度量！）",
+              "sub_expected": "把二维面积比错当成了一维长度比",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "幂次为 $2$。",
-              "prompt_zh": "幂次为 $2$。"
+              "text_zh": "幂次为 $2$。\n\n二维几何概型必须按面积度量。",
+              "prompt_zh": "幂次为 $2$。\n\n二维几何概型必须按面积度量。"
             }
           ]
         },
@@ -3987,7 +3987,7 @@
             "misconception_code": "up_event_op_demorgan_err"
           },
           {
-            "text": "$1/8$",
+            "text": "$1/16$",
             "is_correct": "false",
             "misconception_code": "up_joint_pdf_region_lim"
           }
@@ -4045,7 +4045,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_geom_prob_measure_err",
               "$3/4$": "up_event_op_demorgan_err",
-              "$1/8$": "up_joint_pdf_region_lim"
+              "$1/16$": "up_joint_pdf_region_lim"
             },
             "hints": [
               {
@@ -4185,17 +4185,17 @@
               "prompt_zh": "若强行交换积分次序（先 $x$ 后 $y$），对固定 $y \\in (0, 1)$，$x$ 的积分范围应写成？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "下限 $x = y^{1/{k}}$，上限 $x = 1$（且遇到 $X < 1/2$ 截断时 $y$ 上限只到 $(1/2)^{k}$！）",
+                "下限 $x = y^{1/{k}}$，上限 $x = 1$",
                 "下限 $0$，上限 $y^{1/{k}}$"
               ],
-              "sub_expected": "下限 $x = y^{1/{k}}$，上限 $x = 1$（且遇到 $X < 1/2$ 截断时 $y$ 上限只到 $(1/2)^{k}$！）",
+              "sub_expected": "下限 $x = y^{1/{k}}$，上限 $x = 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "内层积分为 $({k}+1)x^{k}$。",
-              "prompt_zh": "内层积分为 $\\textstyle {kp1}x^{k}$。"
+              "text_zh": "内层积分为 $\\textstyle {kp1}x^{k}$。\n\n且遇到 $X < 1/2$ 截断时 $y$ 上限只到 $(1/2)^{k}$。",
+              "prompt_zh": "内层积分为 $\\textstyle {kp1}x^{k}$。\n\n且遇到 $X < 1/2$ 截断时 $y$ 上限只到 $(1/2)^{k}$。"
             }
           ]
         },
@@ -4355,17 +4355,17 @@
                 "prompt_zh": "如果区域是整个单位圆盘 $x^2 + y^2 \\le 1$，则常数 $c$ 变为原来的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/4$（即 $c = 2/\\pi$）",
+                  "$1/4$",
                   "$4$ 倍"
                 ],
-                "sub_expected": "$1/4$（即 $c = 2/\\pi$）",
+                "sub_expected": "$1/4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "常数 $c = 8/\\pi$。",
-                "prompt_zh": "常数 $c = 8/\\pi$。"
+                "text_zh": "常数 $c = 8/\\pi$。\n\n追问中应选“$1/4$”，即 $c = 2/\\pi$。",
+                "prompt_zh": "常数 $c = 8/\\pi$。\n\n追问中应选“$1/4$”，即 $c = 2/\\pi$。"
               }
             ]
           }
@@ -4868,17 +4868,17 @@
               "prompt_zh": "验算 $\\int_0^{a} f_X(x)\\,dx = \\int_0^{a} \\frac{2({a}-x)}{{a}^2}\\,dx$ 必须等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（任何合法边缘密度自身必须归一！）",
+                "$1$",
                 "$\\textstyle {a}$"
               ],
-              "sub_expected": "$1$（任何合法边缘密度自身必须归一！）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$f_X(x) = \\frac{2({a}-x)}{{a}^2}$。",
-              "prompt_zh": "$f_X(x) = \\frac{2({a}-x)}{{a}^2}$。"
+              "text_zh": "$f_X(x) = \\frac{2({a}-x)}{{a}^2}$。\n\n任何合法边缘密度自身必须归一。",
+              "prompt_zh": "$f_X(x) = \\frac{2({a}-x)}{{a}^2}$。\n\n任何合法边缘密度自身必须归一。"
             }
           ]
         },
@@ -4911,17 +4911,17 @@
               "prompt_zh": "同理对固定 $y \\in (0, {a})$ 水平切片求 $f_Y(y) = \\int_0^y \\frac{2}{{a}^2}\\,dx$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{2y}{{a}^2}$（随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减！）",
+                "$\\frac{2y}{{a}^2}$",
                 "$\\frac{2({a}-y)}{{a}^2}$"
               ],
-              "sub_expected": "$\\frac{2y}{{a}^2}$（随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减！）",
+              "sub_expected": "$\\frac{2y}{{a}^2}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$f_X({a}/2) = {ans}$。",
-              "prompt_zh": "$f_X({a}/2) = {ans}$。"
+              "text_zh": "$f_X({a}/2) = {ans}$。\n\n随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减。",
+              "prompt_zh": "$f_X({a}/2) = {ans}$。\n\n随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减。"
             }
           ]
         }
@@ -4995,17 +4995,17 @@
                 "prompt_zh": "验证 $\\int_0^1 3y^2\\,dy = 1$，而误积 $\\int_y^1 6x\\,dx = 3(1-y^2)$ 在 $[0, 1]$ 上积分等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 \\neq 1$（归一性自检瞬间抓出积分限写反！）",
+                  "$2 \\neq 1$",
                   "$1$"
                 ],
-                "sub_expected": "$2 \\neq 1$（归一性自检瞬间抓出积分限写反！）",
+                "sub_expected": "$2 \\neq 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$f_Y(y) = 3y^2$。",
-                "prompt_zh": "$f_Y(y) = 3y^2$。"
+                "text_zh": "$f_Y(y) = 3y^2$。\n\n归一性自检瞬间抓出积分限写反。",
+                "prompt_zh": "$f_Y(y) = 3y^2$。\n\n归一性自检瞬间抓出积分限写反。"
               }
             ]
           },
@@ -5948,17 +5948,17 @@
               "prompt_zh": "若忘记除以行边缘 $P(X=0)$ 而直接写 $P(0,1) = {b}$，会违背什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "该行两条件概率相加不等于 $1$（把联合概率错当成条件概率！）",
+                "该行两条件概率相加不等于 $1$",
                 "没有问题"
               ],
-              "sub_expected": "该行两条件概率相加不等于 $1$（把联合概率错当成条件概率！）",
+              "sub_expected": "该行两条件概率相加不等于 $1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P(X=0) = {row0}$。",
-              "prompt_zh": "$P(X=0) = {row0}$。"
+              "text_zh": "$P(X=0) = {row0}$。\n\n把联合概率错当成条件概率。",
+              "prompt_zh": "$P(X=0) = {row0}$。\n\n把联合概率错当成条件概率。"
             }
           ]
         },
@@ -5991,17 +5991,17 @@
               "prompt_zh": "若题目改成求 $P(X = 0 \\mid Y = 1)$，分母应改为哪一个边缘概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "列边缘 $P(Y = 1)$（谁在竖线后面作条件，就除以谁的边缘概率！）",
+                "列边缘 $P(Y = 1)$",
                 "仍是行边缘 $P(X = 0)$"
               ],
-              "sub_expected": "列边缘 $P(Y = 1)$（谁在竖线后面作条件，就除以谁的边缘概率！）",
+              "sub_expected": "列边缘 $P(Y = 1)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "条件概率为 $\\textstyle {ans}$。"
+              "text_zh": "条件概率为 $\\textstyle {ans}$。\n\n谁在竖线后面作条件，就除以谁的边缘概率。",
+              "prompt_zh": "条件概率为 $\\textstyle {ans}$。\n\n谁在竖线后面作条件，就除以谁的边缘概率。"
             }
           ]
         }
@@ -7798,17 +7798,17 @@
               "prompt_zh": "给定 $X = {a}/2$ 时，$Y$ 的合法取值区间（支撑域）还是 $(0, {a})$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是！受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$（切忌下限错写 $0$！）",
+                "不是。受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$",
                 "仍是 $(0, {a})$"
               ],
-              "sub_expected": "不是！受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$（切忌下限错写 $0$！）",
+              "sub_expected": "不是。受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件密度为 $2/{a}$。",
-              "prompt_zh": "条件密度为 $2/{a}$。"
+              "text_zh": "条件密度为 $2/{a}$。\n\n注意避免下限错写 $0$。",
+              "prompt_zh": "条件密度为 $2/{a}$。\n\n注意避免下限错写 $0$。"
             }
           ]
         },
@@ -7925,17 +7925,17 @@
                 "prompt_zh": "该条件密度的自变量支撑区间是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0 < x < 1/2$（因为 $0 < x < y = 1/2$）",
+                  "$0 < x < 1/2$",
                   "$0 < x < 1$"
                 ],
-                "sub_expected": "$0 < x < 1/2$（因为 $0 < x < y = 1/2$）",
+                "sub_expected": "$0 < x < 1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "条件密度为 $8x$。",
-                "prompt_zh": "条件密度为 $8x$。"
+                "text_zh": "条件密度为 $8x$。\n\n因为 $0 < x < y = 1/2$。",
+                "prompt_zh": "条件密度为 $8x$。\n\n因为 $0 < x < y = 1/2$。"
               }
             ]
           },
@@ -8033,47 +8033,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t07.s4",
           "answer_type": "choice",
-          "prompt_zh": "已知 $f_X(x)$ 与条件密度 $f_{Y\\mid X}(y\\mid x)$ 还原联合密度并求 $f_Y(y)$ 时，条件密度的比值关系与归一性是什么？",
-          "action_zh": "紧扣「由边缘与条件密度反求联合及另一边缘」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "先算边缘 $f_X(x)$，当 $f_X(x)>0$ 时 $f_{Y|X}(y|x)=\\frac{f(x,y)}{f_X(x)}$，最后必核验关于 $y$ 积分等于 $1$",
+          "prompt_zh": "给定 $f_X(x)=2x$ 且 $0<x<1$。给定 $X=x$ 时 $Y$ 在 $(0,x)$ 上均匀分布。联合密度怎样写？",
+          "action_zh": "给定 $x$ 后，条件密度为 $1/x$。联合密度等于边缘密度乘条件密度，得到 $2x(1/x)=2$，取值区域是面积为 $1/2$ 的三角形。",
+          "why_zh": "给定 $x$ 后，条件密度为 $1/x$。联合密度等于边缘密度乘条件密度，得到 $2x(1/x)=2$，取值区域是面积为 $1/2$ 的三角形。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "把联合密度 $f(x,y)$ 直接当作条件密度 $f_{Y|X}(y|x)$，或条件域内未检查 $f_X(x)>0$ 与 $y$ 随 $x$ 范围",
-            "B": "求边缘密度 $f_X(x)$ 应对 $x$ 积分，且即使支撑区域非矩形，积分上下限也恒为常数区间",
-            "C": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$",
-            "D": "先算边缘 $f_X(x)$，当 $f_X(x)>0$ 时 $f_{Y|X}(y|x)=\\frac{f(x,y)}{f_X(x)}$，最后必核验关于 $y$ 积分等于 $1$"
+            "A": "在整个单位正方形上为 2",
+            "B": "在三角形内为 $2x$，其余为零",
+            "C": "在三角形内为 $1/x$，其余为零",
+            "D": "在 $0<y<x<1$ 上为 2，其余为零"
           },
           "distractor_misconceptions": {
-            "A": "up_cond_pdf_denom_miss",
-            "B": "up_marginal_int_var_swap",
-            "C": "up_pmf_pdf_norm_const"
+            "A": "up_joint_pdf_region_lim",
+            "B": "up_cond_pdf_denom_miss",
+            "C": "up_marginal_int_var_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「由边缘与条件密度反求联合及另一边缘」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "固定一个 $x$，考察竖直方向上 $Y$ 能取的区间。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「由边缘与条件密度反求联合及另一边缘」，下列哪条数学依据严格成立？",
+              "prompt_zh": "给定 $x$ 以后，条件密度要对哪个变量积分为 1？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "先算边缘 $f_X(x)$，当 $f_X(x)>0$ 时 $f_{Y|X}(y|x)=\\frac{f(x,y)}{f_X(x)}$，最后必核验关于 $y$ 积分等于 $1$",
-                "把联合密度 $f(x,y)$ 直接当作条件密度 $f_{Y|X}(y|x)$，或条件域内未检查 $f_X(x)>0$ 与 $y$ 随 $x$ 范围"
+                "$y$",
+                "$x$"
               ],
-              "sub_expected": "先算边缘 $f_X(x)$，当 $f_X(x)>0$ 时 $f_{Y|X}(y|x)=\\frac{f(x,y)}{f_X(x)}$，最后必核验关于 $y$ 积分等于 $1$",
+              "sub_expected": "$y$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：先算边缘 $f_X(x)$，当 $f_X(x)>0$ 时 $f_{Y|X}(y|x)=\\frac{f(x,y)}{f_X(x)}$，最后必核验关于 $y$ 积分等于 $1$"
+              "prompt_zh": "给定 $x$ 后，条件密度为 $1/x$。联合密度等于边缘密度乘条件密度，得到 $2x(1/x)=2$，取值区域是面积为 $1/2$ 的三角形。"
             }
           ]
         },
@@ -8555,31 +8555,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "【迁移检验】围绕「二维正态分布五参数几何意义与两边缘分布必为一维正态」，针对新的边界与综合情境「连续型随机变量的单点概率」，依据权威教材定理与定义，下列结论完全正确的是？",
-        "expected_answer": "连续型随机变量在单点的概率为0",
-        "final_answer": "连续型随机变量在单点的概率为0",
-        "action_zh": "围绕「二维正态分布五参数几何意义与两边缘分布必为一维正态」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-        "why_zh": "精确辨析「二维正态分布五参数几何意义与两边缘分布必为一维正态」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+        "stem_zh": "标准化变量 $U,V$ 服从二维正态分布，密度的指数部分为 $-(U^2-UV+V^2)/(2(1-\\rho^2))$。先确定相关系数，再求给定 $U=0$ 时 $V$ 的条件方差。",
+        "expected_answer": "$3/4$",
+        "final_answer": "$3/4$",
+        "action_zh": "$3/4$",
+        "why_zh": "标准化后，给定一个分量时另一个分量的条件方差为 $1-\\rho^2=1-(1/2)^2=3/4$。",
         "final_options": [
           {
             "key": "A",
-            "text": "连续型随机变量在单点的概率为非零常数",
+            "text": "$1/2$",
             "misconception_code": "up_biv_normal_param_read"
           },
           {
             "key": "B",
-            "text": "连续型随机变量在单点的概率为0",
+            "text": "$3/4$",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "连续型随机变量在单点的概率为密度函数值",
-            "misconception_code": "up_normal_std_var_sd"
+            "text": "$1$",
+            "misconception_code": "up_uncorr_vs_indep_trap"
           },
           {
             "key": "D",
-            "text": "连续型随机变量在单点的概率为1",
-            "misconception_code": "up_pmf_pdf_norm_const"
+            "text": "$\\sqrt{3}/2$",
+            "misconception_code": "up_normal_std_var_sd"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -8587,17 +8587,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "严格区分随机统计量/区间与固定未知参数",
+            "point_zh": "识别标准化后二次型的交叉项。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "准确界定概率 [0,1] 边界、条件方向或独立与不相关关系",
+            "point_zh": "求出相关系数。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正确应用中心极限定理缩放或频率学派推断规范",
+            "point_zh": "代入条件方差公式并区分方差与标准差。",
             "required": false
           }
         ],
@@ -8607,47 +8607,47 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "识别给定二元指数密度对应的二维正态参数时，如何由交叉项符号与系数精确反推 $\\rho$？",
-            "action_zh": "紧扣「二维正态分布五参数几何识别」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-            "why_zh": "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$",
+            "prompt_zh": "用标准化变量 $U,V$ 写出的正态密度，指数的括号内是 $U^2-UV+V^2$。相关系数是多少？",
+            "action_zh": "$1/2$",
+            "why_zh": "比较 $-2\\rho UV$ 与 $-UV$，得到 $\\rho=1/2$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "无需考虑指数外因子 $-\\frac{1}{2(1-\\rho^2)}$ 与交叉项系数 $-2\\rho$ 致 $\\sigma_1,\\sigma_2,\\rho$ 读错",
-              "B": "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，由交叉项配对读出 $\\rho$，并核对前系数中的 $\\sqrt{1-\\rho^2}$",
-              "C": "正态分布 $N(\\mu,\\sigma^2)$ 标准化时直接除以方差 $\\sigma^2$，不必开方取标准差 $\\sigma$",
-              "D": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$"
+              "A": "$-1/2$",
+              "B": "$1/2$",
+              "C": "$1$",
+              "D": "$0$"
             },
             "distractor_misconceptions": {
               "A": "up_biv_normal_param_read",
-              "C": "up_normal_std_var_sd",
-              "D": "up_pmf_pdf_norm_const"
+              "C": "up_biv_normal_param_read",
+              "D": "up_uncorr_vs_indep_trap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "回溯教材中关于「二维正态分布五参数几何识别」的定理前提与边界条件，逐项检验反例。"
+                "prompt_zh": "只比较交叉项，不把指数外的因子乘进去。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「二维正态分布五参数几何识别」，下列哪条数学依据严格成立？",
+                "prompt_zh": "将二维正态变量标准化为 $U,V$，相关系数为 $\\rho$。二次型 $U^2-2\\rho UV+V^2$ 中交叉项的系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$",
-                  "无需考虑指数外因子 $-\\frac{1}{2(1-\\rho^2)}$ 与交叉项系数 $-2\\rho$ 致 $\\sigma_1,\\sigma_2,\\rho$ 读错"
+                  "$-2\\rho$",
+                  "$2\\rho$"
                 ],
-                "sub_expected": "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$",
+                "sub_expected": "$-2\\rho$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$"
+                "prompt_zh": "比较 $-2\\rho UV$ 与 $-UV$，得到 $\\rho=1/2$。"
               }
             ]
           },
@@ -8656,47 +8656,47 @@
             "step_index": 2,
             "kc_id": "u_prob.u03.t08.s1",
             "answer_type": "choice",
-            "prompt_zh": "针对上述「二维正态分布五参数几何意义与两边缘分布必为一维正态」迁移情境，结合第一步判据选出完全严谨的最终结论：",
-            "action_zh": "围绕「二维正态分布五参数几何意义与两边缘分布必为一维正态」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-            "why_zh": "精确辨析「二维正态分布五参数几何意义与两边缘分布必为一维正态」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+            "prompt_zh": "给定 $U=0$ 后，$V$ 的条件方差是多少？",
+            "action_zh": "$3/4$",
+            "why_zh": "标准化后，给定一个分量时另一个分量的条件方差为 $1-\\rho^2=1-(1/2)^2=3/4$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "连续型随机变量在单点的概率为非零常数",
-              "B": "连续型随机变量在单点的概率为0",
-              "C": "连续型随机变量在单点的概率为密度函数值",
-              "D": "连续型随机变量在单点的概率为1"
+              "A": "$1/2$",
+              "B": "$3/4$",
+              "C": "$1$",
+              "D": "$\\sqrt{3}/2$"
             },
             "distractor_misconceptions": {
               "A": "up_biv_normal_param_read",
-              "C": "up_normal_std_var_sd",
-              "D": "up_pmf_pdf_norm_const"
+              "C": "up_uncorr_vs_indep_trap",
+              "D": "up_normal_std_var_sd"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照「二维正态分布五参数几何意义与两边缘分布必为一维正态」的严格定理前提，验证迁移情境中的关键参数、符号与定义域。"
+                "prompt_zh": "令 $U=0$，观察指数中 $V^2$ 的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在「二维正态分布五参数几何意义与两边缘分布必为一维正态」迁移题中，如何快速排除错误干扰选项？",
+                "prompt_zh": "一维正态密度的指数是 $-v^2/(2d)$ 时，$d$ 表示什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "检视是否违背定理成立前提或经典反例",
-                  "优先选择表述最绝对的选项"
+                  "方差",
+                  "标准差"
                 ],
-                "sub_expected": "检视是否违背定理成立前提或经典反例",
+                "sub_expected": "方差",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：连续型随机变量在单点的概率为0"
+                "prompt_zh": "标准化后，给定一个分量时另一个分量的条件方差为 $1-\\rho^2=1-(1/2)^2=3/4$。"
               }
             ]
           }
@@ -8934,17 +8934,17 @@
               "prompt_zh": "由此可知该二维正态分布的 $\\sigma_1^2$ 等于 $\\frac{1}{{c1}}$ 还是 $\\frac{1}{{c1}(1 - \\rho^2)}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{{c1}(1 - \\rho^2)}$（绝不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$！）",
+                "$\\frac{1}{{c1}(1 - \\rho^2)}$",
                 "$\\frac{1}{{c1}}$"
               ],
-              "sub_expected": "$\\frac{1}{{c1}(1 - \\rho^2)}$（绝不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$！）",
+              "sub_expected": "$\\frac{1}{{c1}(1 - \\rho^2)}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "相关系数 $\\rho = {rho}$。",
-              "prompt_zh": "相关系数 $\\rho = {rho}$。"
+              "text_zh": "相关系数 $\\rho = {rho}$。\n\n不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$。",
+              "prompt_zh": "相关系数 $\\rho = {rho}$。\n\n不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$。"
             }
           ]
         }
@@ -9258,30 +9258,30 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "【迁移检验】围绕「边缘均为正态但联合非二维正态的经典反例辨析」，针对新的边界与综合情境「二维正态分布的标准化」，依据权威教材定理与定义，下列结论完全正确的是？",
-        "expected_answer": "二维正态分布的标准化变量服从标准二维正态分布",
-        "final_answer": "二维正态分布的标准化变量服从标准二维正态分布",
-        "action_zh": "围绕「边缘均为正态但联合非二维正态的经典反例辨析」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-        "why_zh": "精确辨析「边缘均为正态但联合非二维正态的经典反例辨析」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+        "stem_zh": "$X$ 服从标准正态分布。独立于 $X$ 的随机变量 $S$ 等概率取 $1$ 和 $-1$，令 $Y=SX$。判断 $X,Y$ 是否独立，联合分布是否为二维正态。",
+        "expected_answer": "两个分量不独立，联合分布不是二维正态",
+        "final_answer": "两个分量不独立，联合分布不是二维正态",
+        "action_zh": "两个分量不独立，联合分布不是二维正态",
+        "why_zh": "由 $|Y|=|X|$，知道一个分量就知道另一个的绝对值。两者不独立，而联合正态且不相关会推出独立，因此这里的联合分布不可能是二维正态。",
         "final_options": [
           {
             "key": "A",
-            "text": "二维正态密度的指数二次型中 $x^2, y^2$ 系数直接等于 $-\\frac{1}{2\\sigma_1^2}$ 与 $-\\frac{1}{2\\sigma_2^2}$，与相关系数 $\\rho$ 无关",
+            "text": "两个分量不独立，联合分布是二维正态",
             "misconception_code": "up_biv_normal_param_read"
           },
           {
             "key": "B",
-            "text": "$\\rho=_0$ 代表毫无关系，无需考虑二次对称等非线性依赖",
+            "text": "两个分量独立，联合分布是二维正态",
             "misconception_code": "up_uncorr_vs_indep_trap"
           },
           {
             "key": "C",
-            "text": "连续型随机变量在单点处的概率 $P(X = a)$ 等于该点的密度函数值 $f(a)$，无需满足 $\\int_{-\\infty}^{+\\infty} f(x)\\,dx = 1$",
-            "misconception_code": "up_pmf_pdf_norm_const"
+            "text": "两个分量独立，联合分布不是二维正态",
+            "misconception_code": "up_indep_nonrect_support"
           },
           {
             "key": "D",
-            "text": "二维正态分布的标准化变量服从标准二维正态分布",
+            "text": "两个分量不独立，联合分布不是二维正态",
             "is_correct": "true"
           }
         ],
@@ -9290,17 +9290,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "严格区分随机统计量/区间与固定未知参数",
+            "point_zh": "由对称性判断两个边缘分布。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "准确界定概率 [0,1] 边界、条件方向或独立与不相关关系",
+            "point_zh": "用独立性计算协方差。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "正确应用中心极限定理缩放或频率学派推断规范",
+            "point_zh": "结合绝对值的确定性关系给出反例。",
             "required": false
           }
         ],
@@ -9310,47 +9310,47 @@
             "step_index": 1,
             "kc_id": "u_prob.u03.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "检验给定二元密度是否属于真正二维正态分布时，指数二次型与归一化前置因子必须匹配哪一形式？",
-            "action_zh": "紧扣「边缘正态但联合非二维正态反例」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-            "why_zh": "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$",
+            "prompt_zh": "$X$ 与 $Y=SX$ 的协方差是多少？",
+            "action_zh": "$0$",
+            "why_zh": "两个均值均为零。由独立性，$E(XY)=E(SX^2)=E(S)E(X^2)=0$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘了乘以前系数里的 $\\sqrt{1-\\rho^2}$",
-              "B": "无需考虑指数外因子 $-\\frac{1}{2(1-\\rho^2)}$ 与交叉项系数 $-2\\rho$ 致 $\\sigma_1,\\sigma_2,\\rho$ 读错",
-              "C": "对一般二维随机变量由 $\\mathrm{Cov}(X,Y)=0$ 就反推出 $X$ 与 $Y$ 相互独立",
-              "D": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$"
+              "A": "$0$",
+              "B": "$1$",
+              "C": "$-1$",
+              "D": "$1/2$"
             },
             "distractor_misconceptions": {
-              "B": "up_biv_normal_param_read",
-              "C": "up_uncorr_vs_indep_trap",
-              "D": "up_pmf_pdf_norm_const"
+              "B": "up_expect_prod_nonindep",
+              "C": "up_biv_normal_param_read",
+              "D": "up_uncorr_vs_indep_trap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "回溯教材中关于「边缘正态但联合非二维正态反例」的定理前提与边界条件，逐项检验反例。"
+                "prompt_zh": "先写出 $XY$，再利用 $S$ 与 $X$ 独立。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「边缘正态但联合非二维正态反例」，下列哪条数学依据严格成立？",
+                "prompt_zh": "给定标准正态 $X$，独立的随机符号 $S$ 等概率取正负一。$Y=SX$ 的边缘分布是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$",
-                  "无需考虑指数外因子 $-\\frac{1}{2(1-\\rho^2)}$ 与交叉项系数 $-2\\rho$ 致 $\\sigma_1,\\sigma_2,\\rho$ 读错"
+                  "标准正态分布",
+                  "取值只有正负一的离散分布"
                 ],
-                "sub_expected": "先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$",
+                "sub_expected": "标准正态分布",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：先把指数化成标准二次型 $-\\frac{1}{2(1-\\rho^2)}[\\dots]$，交叉项负号配对读 $\\rho$，别忘乘前系数里的 $\\sqrt{1-\\rho^2}$"
+                "prompt_zh": "两个均值均为零。由独立性，$E(XY)=E(SX^2)=E(S)E(X^2)=0$。"
               }
             ]
           },
@@ -9359,47 +9359,47 @@
             "step_index": 2,
             "kc_id": "u_prob.u03.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "针对上述「边缘均为正态但联合非二维正态的经典反例辨析」迁移情境，结合第一步判据选出完全严谨的最终结论：",
-            "action_zh": "围绕「边缘均为正态但联合非二维正态的经典反例辨析」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-            "why_zh": "精确辨析「边缘均为正态但联合非二维正态的经典反例辨析」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+            "prompt_zh": "两个边缘都是标准正态，协方差为零。这里的联合分布具有什么性质？",
+            "action_zh": "两个分量不独立，联合分布不是二维正态",
+            "why_zh": "由 $|Y|=|X|$，知道一个分量就知道另一个的绝对值。两者不独立，而联合正态且不相关会推出独立，因此这里的联合分布不可能是二维正态。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "二维正态密度的指数二次型中 $x^2, y^2$ 系数直接等于 $-\\frac{1}{2\\sigma_1^2}$ 与 $-\\frac{1}{2\\sigma_2^2}$，与相关系数 $\\rho$ 无关",
-              "B": "$\\rho=_0$ 代表毫无关系，无需考虑二次对称等非线性依赖",
-              "C": "连续型随机变量在单点处的概率 $P(X = a)$ 等于该点的密度函数值 $f(a)$，无需满足 $\\int_{-\\infty}^{+\\infty} f(x)\\,dx = 1$",
-              "D": "二维正态分布的标准化变量服从标准二维正态分布"
+              "A": "两个分量不独立，联合分布是二维正态",
+              "B": "两个分量独立，联合分布是二维正态",
+              "C": "两个分量独立，联合分布不是二维正态",
+              "D": "两个分量不独立，联合分布不是二维正态"
             },
             "distractor_misconceptions": {
               "A": "up_biv_normal_param_read",
               "B": "up_uncorr_vs_indep_trap",
-              "C": "up_pmf_pdf_norm_const"
+              "C": "up_indep_nonrect_support"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照「边缘均为正态但联合非二维正态的经典反例辨析」的严格定理前提，验证迁移情境中的关键参数、符号与定义域。"
+                "prompt_zh": "观察 $|Y|$ 与 $|X|$ 的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在「边缘均为正态但联合非二维正态的经典反例辨析」迁移题中，如何快速排除错误干扰选项？",
+                "prompt_zh": "如果已知 $|X|>2$，还能出现 $|Y|<1$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "检视是否违背定理成立前提或经典反例",
-                  "优先选择表述最绝对的选项"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "检视是否违背定理成立前提或经典反例",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：二维正态分布的标准化变量服从标准二维正态分布"
+                "prompt_zh": "由 $|Y|=|X|$，知道一个分量就知道另一个的绝对值。两者不独立，而联合正态且不相关会推出独立，因此这里的联合分布不可能是二维正态。"
               }
             ]
           }
@@ -9970,17 +9970,17 @@
               "prompt_zh": "条件方差 $\\sigma_2^2(1 - \\rho^2)$ 乘的是 $(1 - \\rho^2)$ 还是 $\\rho^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(1 - \\rho^2)$（相关系数 $|\\rho|$ 越大，已知 $X$ 消除的不确定性越多，剩余条件方差越小！）",
+                "$(1 - \\rho^2)$",
                 "$\\rho^2$"
               ],
-              "sub_expected": "$(1 - \\rho^2)$（相关系数 $|\\rho|$ 越大，已知 $X$ 消除的不确定性越多，剩余条件方差越小！）",
+              "sub_expected": "$(1 - \\rho^2)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件期望为 $\\textstyle {cmean}$。",
-              "prompt_zh": "条件期望为 $\\textstyle {cmean}$。"
+              "text_zh": "条件期望为 $\\textstyle {cmean}$。\n\n相关系数 $|\\rho|$ 越大，已知 $X$ 消除的不确定性越多，剩余条件方差越小。",
+              "prompt_zh": "条件期望为 $\\textstyle {cmean}$。\n\n相关系数 $|\\rho|$ 越大，已知 $X$ 消除的不确定性越多，剩余条件方差越小。"
             }
           ]
         },
@@ -10013,17 +10013,17 @@
               "prompt_zh": "当 $|\\rho| \\to 1$ 时，条件方差趋于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（$Y$ 几乎完全被 $X$ 线性决定！）",
+                "$0$",
                 "$\\textstyle {var2}$"
               ],
-              "sub_expected": "$0$（$Y$ 几乎完全被 $X$ 线性决定！）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件方差为 $\\textstyle {cvar}$。",
-              "prompt_zh": "条件方差为 $\\textstyle {cvar}$。"
+              "text_zh": "条件方差为 $\\textstyle {cvar}$。\n\n$Y$ 几乎完全被 $X$ 线性决定。",
+              "prompt_zh": "条件方差为 $\\textstyle {cvar}$。\n\n$Y$ 几乎完全被 $X$ 线性决定。"
             }
           ]
         }
@@ -10140,17 +10140,17 @@
                 "prompt_zh": "若已知 $X$ 与 $Y$ 不相关（$\\rho = 0$），则条件期望 $E(Y \\mid X = 5)$ 恒等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\mu_2 = 2$（在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立！）",
+                  "$\\mu_2 = 2$",
                   "$5$"
                 ],
-                "sub_expected": "$\\mu_2 = 2$（在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立！）",
+                "sub_expected": "$\\mu_2 = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "条件期望为 $5$。",
-                "prompt_zh": "条件期望为 $5$。"
+                "text_zh": "条件期望为 $5$。\n\n在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立。",
+                "prompt_zh": "条件期望为 $5$。\n\n在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立。"
               }
             ]
           }
@@ -10654,17 +10654,17 @@
               "prompt_zh": "如果改问 $y = 3$ 处的混合密度 $f_Y(3)$，型号一分支的密度值 $f_{Y\\mid 1}(3)$ 是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$！（因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$！）",
+                "$0$",
                 "$1/2$"
               ],
-              "sub_expected": "$0$！（因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$！）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一分支贡献为 $\\textstyle {p}/2$。",
-              "prompt_zh": "第一分支贡献为 $\\textstyle {p}/2$。"
+              "text_zh": "第一分支贡献为 $\\textstyle {p}/2$。\n\n因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$。",
+              "prompt_zh": "第一分支贡献为 $\\textstyle {p}/2$。\n\n因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$。"
             }
           ]
         },
@@ -10697,17 +10697,17 @@
               "prompt_zh": "已知取出的产品寿命恰为 $y = 3$ 时，该产品来自型号二的后验概率是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（因为型号一绝不可能活到 $3$！）",
+                "$1$",
                 "$\\textstyle {q}$"
               ],
-              "sub_expected": "$1$（因为型号一绝不可能活到 $3$！）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "混合密度 $f_Y(1) = {ans}$。",
-              "prompt_zh": "混合密度 $f_Y(1) = {ans}$。"
+              "text_zh": "混合密度 $f_Y(1) = {ans}$。\n\n因为型号一绝不可能活到 $3$。",
+              "prompt_zh": "混合密度 $f_Y(1) = {ans}$。\n\n因为型号一绝不可能活到 $3$。"
             }
           ]
         }
@@ -11341,17 +11341,17 @@
               "prompt_zh": "由全方差公式 $D(S) = E[D(S\\mid N)] + D[E(S\\mid N)]$ 可知，算总方差 $D(S)$ 时能否只算 $E(N)D(X_i)$ 而漏掉第二项 $D(N)[E(X_i)]^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！必须保留两项：$D(S) = E(N)D(X_i) + D(N)[E(X_i)]^2$（项 $N$ 自身的随机波动会贡献额外方差！）",
+                "绝对不能。必须保留两项：$D(S) = E(N)D(X_i) + D(N)[E(X_i)]^2$",
                 "只需 $E(N)D(X_i)$ 即可"
               ],
-              "sub_expected": "绝对不能！必须保留两项：$D(S) = E(N)D(X_i) + D(N)[E(X_i)]^2$（项 $N$ 自身的随机波动会贡献额外方差！）",
+              "sub_expected": "绝对不能。必须保留两项：$D(S) = E(N)D(X_i) + D(N)[E(X_i)]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件期望为 $\\textstyle {mu}n$。",
-              "prompt_zh": "条件期望为 $\\textstyle {mu}n$。"
+              "text_zh": "条件期望为 $\\textstyle {mu}n$。\n\n项 $N$ 自身的随机波动会贡献额外方差。",
+              "prompt_zh": "条件期望为 $\\textstyle {mu}n$。\n\n项 $N$ 自身的随机波动会贡献额外方差。"
             }
           ]
         },
@@ -11468,17 +11468,17 @@
                 "prompt_zh": "若此时再求无条件方差 $D(X)$，由全方差公式 $D(X) = E[D(X\\mid\\Theta)] + D[E(X\\mid\\Theta)]$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$E(\\Theta) + D(\\Theta) = 2 + \\frac{16}{12} = \\frac{10}{3}$（严格大于泊松单分布方差 $2$，即“过离散”现象！）",
+                  "$E(\\Theta) + D(\\Theta) = 2 + \\frac{16}{12} = \\frac{10}{3}$",
                   "仅等于 $E(\\Theta) = 2$"
                 ],
-                "sub_expected": "$E(\\Theta) + D(\\Theta) = 2 + \\frac{16}{12} = \\frac{10}{3}$（严格大于泊松单分布方差 $2$，即“过离散”现象！）",
+                "sub_expected": "$E(\\Theta) + D(\\Theta) = 2 + \\frac{16}{12} = \\frac{10}{3}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "条件期望为 $t$。",
-                "prompt_zh": "条件期望为 $t$。"
+                "text_zh": "条件期望为 $t$。\n\n严格大于泊松单分布方差 $2$，即“过离散”现象。",
+                "prompt_zh": "条件期望为 $t$。\n\n严格大于泊松单分布方差 $2$，即“过离散”现象。"
               }
             ]
           },

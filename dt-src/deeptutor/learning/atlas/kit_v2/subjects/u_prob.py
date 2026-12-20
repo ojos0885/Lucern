@@ -23,7 +23,10 @@ def _build_prob_bayes_rect(params: dict[str, Any]) -> str:
     tpr = _safe_float(params.get("tpr"), 99.0, 50.0, 99.9)
     fpr = _safe_float(params.get("fpr"), 5.0, 0.1, 30.0)
     pi, ti, fi = int(round(prior * 10)), int(round(tpr * 10)), int(round(fpr * 10))
+    prior, tpr, fpr = pi / 10, ti / 10, fi / 10
     p_d = prior / 100.0
+    # Use the same untruncated conditional areas on first paint and on input.
+    w_d, h_tp, h_fp = p_d * 280, tpr * 2.52, fpr * 2.52
     tp = p_d * (tpr / 100.0)
     fp = (1.0 - p_d) * (fpr / 100.0)
     p_pos = tp + fp
@@ -62,35 +65,35 @@ def _build_prob_bayes_rect(params: dict[str, Any]) -> str:
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <rect width="640" height="400" rx="10" fill="url(#pbr-dots)"/>
       <g data-s="1">
-        <rect x="44" y="64" width="280" height="252" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
-        <rect id="pb-dcol" x="44" y="64" width="18" height="252" fill="url(#pbr-g-info)" stroke="var(--border-bright)" stroke-width="1.2"/>
-        <text class="ts lk-halo" id="pb-dlbl" x="56" y="344" text-anchor="middle">P(D)</text>
-        <text class="ts lk-halo" id="pb-ndlbl" x="220" y="344" text-anchor="middle">P(D̄) 非患病基数</text>
+        <path d="M44 64H324V316H44Z" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <rect id="pb-dcol" x="44" y="64" width="{w_d:g}" height="{252 - h_tp:g}" fill="url(#pbr-g-info)"/>
+        <text class="ts lk-halo" id="pb-dlbl" x="{max(56, 44 + w_d / 2):g}" y="344" text-anchor="middle">P(D)</text>
+        <text class="ts lk-halo" id="pb-ndlbl" x="220" y="344" text-anchor="middle">P(D̄) 不符合条件</text>
       </g>
       <g data-s="2">
-        <rect id="pb-tp" x="44" y="66" width="18" height="250" fill="var(--accent)" fill-opacity="0.82"/>
-        <rect id="pb-fp" x="62" y="302" width="262" height="14" fill="var(--text-dim)" fill-opacity="0.48"/>
-        <line id="pb-lead-tp" x1="53" y1="64" x2="88" y2="38" stroke="var(--accent)" stroke-width="1.4"/>
+        <rect id="pb-tp" x="44" y="{316 - h_tp:g}" width="{w_d:g}" height="{h_tp:g}" fill="var(--accent)" fill-opacity="0.82"/>
+        <rect id="pb-fp" x="{44 + w_d:g}" y="{316 - h_fp:g}" width="{280 - w_d:g}" height="{h_fp:g}" fill="var(--text-dim)" fill-opacity="0.48"/>
+        <line id="pb-lead-tp" x1="{44 + w_d / 2:g}" y1="64" x2="88" y2="38" stroke="var(--accent)" stroke-width="1.4"/>
         <text class="ve-el lk-halo" id="pb-tplbl" x="136" y="42" text-anchor="middle">真阳 TP</text>
-        <text class="ts lk-halo" id="pb-fplbl" x="206" y="290" text-anchor="middle">假阳 FP = P(D̄)·P(+|D̄)</text>
+        <text class="ts lk-halo" id="pb-fplbl" x="{184 + w_d / 2:g}" y="290" text-anchor="middle">假阳 FP = P(D̄)·P(+|D̄)</text>
       </g>
       <g data-s="3">
         <rect x="352" y="64" width="260" height="252" rx="8" fill="var(--bg)" fill-opacity="0.58" stroke="var(--border-bright)" stroke-width="1.4"/>
-        <text class="th lk-halo" x="482" y="96" text-anchor="middle">放大拆出「全阳性条 P(+)」</text>
-        <rect x="378" y="132" width="208" height="44" rx="5" fill="var(--text-dim)" fill-opacity="0.35" stroke="var(--border-bright)"/>
-        <rect id="pb-postbar" x="378" y="132" width="34" height="44" rx="5" fill="var(--accent)"/>
+        <text class="th lk-halo" x="482" y="96" text-anchor="middle">所有阳性结果 P(+)</text>
+        <rect id="pb-fpbar" x="{378 + post * 2.08:g}" y="132" width="{208 - post * 2.08:g}" height="44" fill="var(--text-dim)" fill-opacity="0.35"/>
+        <rect id="pb-postbar" x="378" y="132" width="{post * 2.08:g}" height="44" fill="var(--accent)"/>
         <text class="ts lk-halo" x="412" y="198" text-anchor="middle">TP (真阳)</text>
         <text class="ts lk-halo" x="546" y="198" text-anchor="middle">FP (假阳)</text>
         <text class="ve-el lk-halo" id="pb-posttxt" x="482" y="246" text-anchor="middle">P(D|+) = {post:.1f}%</text>
-        <text class="ts lk-halo" id="pb-cmptxt" x="482" y="284" text-anchor="middle">P(+|D)={tpr:.1f}% ≠ P(D|+)={post:.1f}%</text>
+        <text class="ts lk-halo" id="pb-cmptxt" x="482" y="284" text-anchor="middle">P(+|D)={tpr:.1f}% · P(D|+)={post:.1f}%</text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>全概率 <strong><i class="lk-var">P</i>(+) = <i class="lk-var">P</i>(<i class="lk-var">D</i>)<i class="lk-var">P</i>(+|<i class="lk-var">D</i>) + <i class="lk-var">P</i>(<i class="lk-var">D&#772;</i>)<i class="lk-var">P</i>(+|<i class="lk-var">D&#772;</i>)</strong> 是总阳性面积；<strong><i class="lk-var">P</i>(<i class="lk-var">D</i>|+) = TP / (TP + FP)</strong>，切忌把检测灵敏度 <i class="lk-var">P</i>(+|<i class="lk-var">D</i>) 直接当成患病概率 <i class="lk-var">P</i>(<i class="lk-var">D</i>|+)。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="pb-story" aria-live="polite">只看所有阳性结果，其中真阳性占多少？</span></figcaption>
   <ol class="ve-cap">
-    <li>横向按先验 <i class="lk-var">P</i>(<i class="lk-var">D</i>) 与 <i class="lk-var">P</i>(<i class="lk-var">D&#772;</i>) 切分单位正方形：罕见病中健康人群体基数极其庞大。</li>
-    <li>即便假阳性率只有 5%，乘以 99% 的健康基数后 FP 面积仍常常盖过 TP 面积！</li>
-    <li>条件概率本质是样本空间缩小到阳性矩形 (TP + FP)，真阳性占比即为贝叶斯后验 <i class="lk-var">P</i>(<i class="lk-var">D</i>|+)。</li>
+    <li>左图的宽度表示两组各占总体的比例。每一组下方的色块表示该组中的阳性结果。</li>
+    <li>把两块阳性面积放在一起，得到 P(+) = P(D) P(+|D) + P(D̄) P(+|D̄)。右图把它们放大到同一条带中。</li>
+    <li>真阳性占所有阳性的比例是 P(D|+) = TP / (TP + FP)。灵敏度 P(+|D) 用的是另一组分母，即所有符合条件 D 的对象，包括漏报的。</li>
   </ol>
 </figure>"""
     js = (
@@ -104,16 +107,29 @@ def _build_prob_bayes_rect(params: dict[str, Any]) -> str:
         "function upd(){var pr=sr?(+sr.value)/10:1.0,tpr=st?(+st.value)/10:99.0,fpr=sf?(+sf.value)/10:5.0;"
         "if(pv)pv.textContent=pr.toFixed(1)+'%';if(tv)tv.textContent=tpr.toFixed(1)+'%';if(fv)fv.textContent=fpr.toFixed(1)+'%';"
         "var pD=pr/100,tV=tpr/100,fV=fpr/100,tpA=pD*tV,fpA=(1-pD)*fV,pos=tpA+fpA,post=pos>0?tpA/pos*100:0;"
-        "var wD=Math.max(12,Math.min(220,pD*280)),wND=280-wD,hTP=tV*252,hFP=fV*252;"
-        "if(dc)dc.setAttribute('width',wD.toFixed(1));"
-        "if(tp){tp.setAttribute('width',wD.toFixed(1));tp.setAttribute('y',(316-hTP).toFixed(1));tp.setAttribute('height',hTP.toFixed(1));}"
+        "var wD=pD*280,wND=280-wD,hTP=tV*252,hFP=fV*252;"
+        "if(dc){dc.setAttribute('width',wD);dc.setAttribute('height',252-hTP);}"
+        "document.getElementById('pb-dlbl').setAttribute('x',Math.max(56,44+wD/2));"
+        "document.getElementById('pb-fplbl').setAttribute('x',184+wD/2);"
+        "if(tp){tp.setAttribute('width',wD);tp.setAttribute('y',316-hTP);tp.setAttribute('height',hTP);}"
         "if(ltp)ltp.setAttribute('x1',(44+wD/2).toFixed(1));"
-        "if(fp){fp.setAttribute('x',(44+wD).toFixed(1));fp.setAttribute('width',wND.toFixed(1));fp.setAttribute('y',(316-hFP).toFixed(1));fp.setAttribute('height',Math.max(3,hFP).toFixed(1));}"
-        "if(pb)pb.setAttribute('width',Math.max(4,post/100*208).toFixed(1));"
+        "if(fp){fp.setAttribute('x',44+wD);fp.setAttribute('width',wND);fp.setAttribute('y',316-hFP);fp.setAttribute('height',hFP);}"
+        "var fpb=document.getElementById('pb-fpbar'),pw=post/100*208;"
+        "if(pb)pb.setAttribute('width',pw);"
+        "if(fpb){fpb.setAttribute('x',378+pw);fpb.setAttribute('width',208-pw);}"
         "if(pt)pt.textContent='后验 P(D|+) = '+post.toFixed(1)+'%';"
         "if(ct)ct.textContent='P(+|D)='+tpr.toFixed(1)+'% vs P(D|+)='+post.toFixed(1)+'%';"
         "if(o1)o1.textContent='先验 P(D) = '+pr.toFixed(1)+'%';if(o2)o2.textContent='全概率 P(+) = '+(pos*100).toFixed(2)+'%';"
-        "if(o3)o3.textContent='后验 P(D|+) = '+post.toFixed(1)+'%';if(o4)o4.textContent='正反对比: '+tpr.toFixed(1)+'% ≠ '+post.toFixed(1)+'%';}"
+        "if(o3)o3.textContent='后验 P(D|+) = '+post.toFixed(1)+'%';if(o4)o4.textContent='灵敏度 '+tpr.toFixed(1)+'%';"
+        "var story=document.getElementById('pb-story'),cases={rare_disease:['人','患病','没有患病'],"
+        "machine_defect:['件产品','有缺陷','合格'],spam_filter:['封邮件','是垃圾邮件','是正常邮件']};"
+        "var labels=cases[ps]||cases.rare_disease;"
+        "document.getElementById('pb-ndlbl').textContent='P(D̄) '+labels[2];"
+        "if(story){var total=10000;if(Math.abs(tpA*total-Math.round(tpA*total))>1e-6||Math.abs(fpA*total-Math.round(fpA*total))>1e-6)total=1000000;"
+        "var tCount=Math.round(tpA*total),fCount=Math.round(fpA*total);"
+        "story.textContent='按这个比例，每 '+total+labels[0]+' 中，预计有 '+(tCount+fCount)+' 个阳性结果。'"
+        "+'其中 '+tCount+' '+labels[0]+labels[1]+'，另有 '+fCount+' '+labels[0]+labels[2]+'，属于误报。'"
+        "+'所以真阳性占 '+tCount+' ÷ '+(tCount+fCount)+' ≈ '+post.toFixed(1)+'%。';}}"
         "if(sp){var btns=sp.querySelectorAll('button');for(var i=0;i<btns.length;i++){(function(bt){bt.addEventListener('click',function(){ps=bt.getAttribute('data-val')||bt.value;for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j]===bt?'true':'false');}var d=pre[ps];if(d&&sr&&st&&sf){sr.value=String(d[0]);st.value=String(d[1]);sf.value=String(d[2]);}upd();});})(btns[i]);}}"
         "[sr,st,sf].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
         f"if(btn)btn.addEventListener('click',function(){{ps='{preset}';if(sr)sr.value='{pi}';if(st)st.value='{ti}';if(sf)sf.value='{fi}';"
@@ -121,8 +137,8 @@ def _build_prob_bayes_rect(params: dict[str, Any]) -> str:
     )
     return _doc(
         register="paper",
-        title="贝叶斯单位正方形面积图与逆概率对比器",
-        subtitle="拖动先验 P(D)、灵敏度 P(+|D) 与假阳率 P(+|D̄)，直观打破“基数谬误”",
+        title="贝叶斯公式 · 阳性结果里有多少是真阳性？",
+        subtitle="保持灵敏度与假阳性率不变，调低先验概率，观察右侧真阳性占比。",
         body_html=body,
         script_js=js,
     )
@@ -612,7 +628,7 @@ def _build_prob_ci_ht_duality_power(params: dict[str, Any]) -> str:
           <g id="ph-cis"></g>
           <rect x="424" y="64" width="188" height="260" rx="8" fill="var(--bg)" fill-opacity="0.58" stroke="var(--border-bright)"/>
           <text class="th lk-halo" x="518" y="98" text-anchor="middle">覆盖率仪表</text>
-          <rect x="454" y="138" width="128" height="28" rx="6" fill="var(--surface)" stroke="var(--border-bright)"/>
+          <rect x="454" y="138" width="128" height="28" rx="6" fill="none" stroke="var(--border-bright)"/>
           <rect id="ph-cov-bar" x="454" y="138" width="120" height="28" rx="6" fill="url(#pciht-g-ok)" stroke="var(--ok)" stroke-width="1.4"/>
           <text id="ph-cov-pct" class="ve-el lk-halo" x="518" y="210" text-anchor="middle">命中 47/50 (94%)</text>
           <text class="ts lk-halo" x="518" y="256" text-anchor="middle">绿线=命中 · 红线=漏失</text>

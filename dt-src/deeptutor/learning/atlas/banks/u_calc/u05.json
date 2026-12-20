@@ -1298,17 +1298,17 @@
               "prompt_zh": "如果求和上限是 $2n$（即 $\\frac{1}{n}\\sum_{k=1}^{2n} f(k/n)$），对应的定积分区间是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$[0, 2]$（不是 $[0, 1]$！）",
+                "$[0, 2]$",
                 "仍是 $[0, 1]$"
               ],
-              "sub_expected": "$[0, 2]$（不是 $[0, 1]$！）",
+              "sub_expected": "$[0, 2]$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "被积函数为 $f(x) = {a}x^{p}$。",
-              "prompt_zh": "被积函数为 $f(x) = {a}x^{p}$。"
+              "text_zh": "被积函数为 $f(x) = {a}x^{p}$。\n\n不是 $[0, 1]$。",
+              "prompt_zh": "被积函数为 $f(x) = {a}x^{p}$。\n\n不是 $[0, 1]$。"
             }
           ]
         },
@@ -1644,17 +1644,17 @@
               "prompt_zh": "若把上下限对调写成 $\\int_{{b}}^0 {a}|x-{a}|\\,dx$，其值与原积分是什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "互为相反数（上下限对调反号）",
+                "互为相反数",
                 "完全相等"
               ],
-              "sub_expected": "互为相反数（上下限对调反号）",
+              "sub_expected": "互为相反数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故定积分值为 $\\textstyle {ans}$。",
-              "prompt_zh": "故定积分值为 $\\textstyle {ans}$。"
+              "text_zh": "故定积分值为 $\\textstyle {ans}$。\n\n追问中应选“互为相反数”，上下限对调反号。",
+              "prompt_zh": "故定积分值为 $\\textstyle {ans}$。\n\n追问中应选“互为相反数”，上下限对调反号。"
             }
           ]
         }
@@ -1771,17 +1771,17 @@
                 "prompt_zh": "若把 $\\int_5^2 f = -4$ 误当成 $\\int_2^5 f = -4$，会错算得 $\\int_1^2 f$ 为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$14$（进而错得最终答案 $40$）",
+                  "$14$",
                   "$6$"
                 ],
-                "sub_expected": "$14$（进而错得最终答案 $40$）",
+                "sub_expected": "$14$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "由可加性知 $10-4=6$，再计算 $3\\cdot6-2(2-1)$。 因此得到 $16$。",
-                "prompt_zh": "由可加性知 $10-4=6$，再计算 $3\\cdot6-2(2-1)$。 因此得到 $16$。"
+                "text_zh": "由可加性知 $10-4=6$，再计算 $3\\cdot6-2(2-1)$。 因此得到 $16$。\n\n进而错得最终答案 $40$。",
+                "prompt_zh": "由可加性知 $10-4=6$，再计算 $3\\cdot6-2(2-1)$。 因此得到 $16$。\n\n进而错得最终答案 $40$。"
               }
             ]
           }
@@ -1903,17 +1903,17 @@
               "prompt_zh": "定积分估值定理 $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$ 要求上下限满足什么顺序？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$a < b$（若 $a > b$ 不等号方向将反转）",
+                "$a < b$",
                 "对任意 $a, b$ 大小顺序都保持同向"
               ],
-              "sub_expected": "$a < b$（若 $a > b$ 不等号方向将反转）",
+              "sub_expected": "$a < b$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最大值 $M = {a}$。",
-              "prompt_zh": "最大值 $M = {a}$。"
+              "text_zh": "最大值 $M = {a}$。\n\n若 $a > b$ 不等号方向将反转。",
+              "prompt_zh": "最大值 $M = {a}$。\n\n若 $a > b$ 不等号方向将反转。"
             }
           ]
         },
@@ -5493,17 +5493,17 @@
                 "prompt_zh": "计算 $F(e) - F(1)$ 时下限值 $F(1)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3\\ln 1 + 1^2 = 1$（切勿误以为下限值为 $0$！）",
+                  "$3\\ln 1 + 1^2 = 1$",
                   "$0$"
                 ],
-                "sub_expected": "$3\\ln 1 + 1^2 = 1$（切勿误以为下限值为 $0$！）",
+                "sub_expected": "$3\\ln 1 + 1^2 = 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "原函数为 $3\\ln x + x^2$。",
-                "prompt_zh": "原函数为 $3\\ln x + x^2$。"
+                "text_zh": "原函数为 $3\\ln x + x^2$。\n\n切勿误以为下限值为 $0$。",
+                "prompt_zh": "原函数为 $3\\ln x + x^2$。\n\n切勿误以为下限值为 $0$。"
               }
             ]
           },
@@ -9148,17 +9148,17 @@
               "prompt_zh": "若把积分区间改为非对称区间 $[0, 2a]$，奇函数 $x^3\\cos x$ 的积分还一定等于 $0$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定为 $0$！（奇偶简化必须严格在关于原点对称的 $[-a, a]$ 上使用！）",
+                "不一定为 $0$",
                 "依然恒等于 $0$"
               ],
-              "sub_expected": "不一定为 $0$！（奇偶简化必须严格在关于原点对称的 $[-a, a]$ 上使用！）",
+              "sub_expected": "不一定为 $0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "奇部积分为 $0$。",
-              "prompt_zh": "奇部积分为 $0$。"
+              "text_zh": "奇部积分为 $0$。\n\n奇偶简化必须严格在关于原点对称的 $[-a, a]$ 上使用。",
+              "prompt_zh": "奇部积分为 $0$。\n\n奇偶简化必须严格在关于原点对称的 $[-a, a]$ 上使用。"
             }
           ]
         },
@@ -11025,17 +11025,17 @@
               "prompt_zh": "同样在 $[0, \\pi]$ 上，$\\int_0^{\\pi} \\cos^3 x\\,dx$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（因 $\\cos(\\pi-x) = -\\cos x$，奇次幂正负完全抵消！）",
+                "$0$",
                 "$2\\int_0^{\\pi/2} \\cos^3 x\\,dx$"
               ],
-              "sub_expected": "$0$（因 $\\cos(\\pi-x) = -\\cos x$，奇次幂正负完全抵消！）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "对称倍率 $k = 2$。",
-              "prompt_zh": "对称倍率 $k = 2$。"
+              "text_zh": "对称倍率 $k = 2$。\n\n因 $\\cos(\\pi-x) = -\\cos x$，奇次幂正负完全抵消。",
+              "prompt_zh": "对称倍率 $k = 2$。\n\n因 $\\cos(\\pi-x) = -\\cos x$，奇次幂正负完全抵消。"
             }
           ]
         },
@@ -11152,17 +11152,17 @@
                 "prompt_zh": "$\\sin^2 x\\cos^2 x$ 在 $[\\pi/2, \\pi]$ 与 $[0, \\pi/2]$ 上的积分关系是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等（偶次幂消去了 $\\cos(\\pi-x)=-\\cos x$ 的负号）",
+                  "相等",
                   "互为相反数"
                 ],
-                "sub_expected": "相等（偶次幂消去了 $\\cos(\\pi-x)=-\\cos x$ 的负号）",
+                "sub_expected": "相等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "半区间积分等于 $\\pi/16$。",
-                "prompt_zh": "半区间积分等于 $\\pi/16$。"
+                "text_zh": "半区间积分等于 $\\pi/16$。\n\n偶次幂消去了 $\\cos(\\pi-x)=-\\cos x$ 的负号。",
+                "prompt_zh": "半区间积分等于 $\\pi/16$。\n\n偶次幂消去了 $\\cos(\\pi-x)=-\\cos x$ 的负号。"
               }
             ]
           },
@@ -11195,17 +11195,17 @@
                 "prompt_zh": "若把积分限扩展到 $[0, 2\\pi]$，则 $\\int_0^{2\\pi} \\sin^2 x\\cos^2 x\\,dx$ 是 $[0,\\pi/2]$ 上的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "4 倍（等于 $\\pi/4$）",
+                  "4 倍",
                   "2 倍"
                 ],
-                "sub_expected": "4 倍（等于 $\\pi/4$）",
+                "sub_expected": "4 倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "积化为 $(1-\\cos4x)/8$，完整区间余弦积分为零。 因此得到 $\\pi/8$。",
-                "prompt_zh": "积化为 $(1-\\cos4x)/8$，完整区间余弦积分为零。 因此得到 $\\pi/8$。"
+                "text_zh": "积化为 $(1-\\cos4x)/8$，完整区间余弦积分为零。 因此得到 $\\pi/8$。\n\n等于 $\\pi/4$。",
+                "prompt_zh": "积化为 $(1-\\cos4x)/8$，完整区间余弦积分为零。 因此得到 $\\pi/8$。\n\n等于 $\\pi/4$。"
               }
             ]
           }

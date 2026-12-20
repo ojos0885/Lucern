@@ -831,47 +831,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u07.t01.s3",
           "answer_type": "choice",
-          "prompt_zh": "甄别 $\\bar{X}-\\mu$ 与 $\\bar{X}+S^2$ 等表达式是否为合法统计量时，检验的唯一核心标尺是什么？",
-          "action_zh": "紧扣「合法统计量的判别准则」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "参数藏在总体里未知但是定值；统计量仅由样本算出且随抽样波动是随机变量",
+          "prompt_zh": "总体均值 $\\mu$ 和标准差 $\\sigma$ 都未知，$n>1$。下列哪个量能仅用样本计算，因而是统计量？",
+          "action_zh": "样本均值可以直接从观测值算出，所以离均差平方和可计算。其余三式仍要知道未知总体参数。",
+          "why_zh": "样本均值可以直接从观测值算出，所以离均差平方和可计算。其余三式仍要知道未知总体参数。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "把含未知 $\\mu,\\sigma$ 的表达式当成统计量，或以为 $\\bar{X}$ 是定值",
-            "B": "样本方差统计量 $\\frac{(n-1)S^2}{\\sigma^2}$ 服从 $\\chi^2(n)$，且 $F_{1-\\alpha}(n_1,n_2)=1/F_{\\alpha}(n_1,n_2)$ 不交换自由度顺序",
-            "C": "计算无偏样本方差 $S^2$ 时分母用了 $n$ 而非自由度 $n-1$",
-            "D": "参数藏在总体里未知但是定值；统计量仅由样本算出且随抽样波动是随机变量"
+            "A": "$\\bar X-\\mu$",
+            "B": "$X_1/\\sigma$",
+            "C": "$\\sum_{i=1}^n(X_i-\\mu)^2$",
+            "D": "$\\sum_{i=1}^n(X_i-\\bar X)^2$"
           },
           "distractor_misconceptions": {
             "A": "up_param_vs_stat_confuse",
-            "B": "up_chi2_t_f_dof_err",
-            "C": "up_sample_var_n_vs_n1"
+            "B": "up_param_vs_stat_confuse",
+            "C": "up_param_vs_stat_confuse"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「合法统计量的判别准则」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "想象表格里只有 $n$ 个样本观测值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「合法统计量的判别准则」，下列哪条数学依据严格成立？",
+              "prompt_zh": "没有给总体均值时能算出样本均值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "参数藏在总体里未知但是定值；统计量仅由样本算出且随抽样波动是随机变量",
-                "把含未知 $\\mu,\\sigma$ 的表达式当成统计量，或以为 $\\bar{X}$ 是定值"
+                "能",
+                "不能"
               ],
-              "sub_expected": "参数藏在总体里未知但是定值；统计量仅由样本算出且随抽样波动是随机变量",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：参数藏在总体里未知但是定值；统计量仅由样本算出且随抽样波动是随机变量"
+              "prompt_zh": "样本均值可以直接从观测值算出，所以离均差平方和可计算。其余三式仍要知道未知总体参数。"
             }
           ]
         },
@@ -2060,17 +2060,17 @@
               "prompt_zh": "在不等距直方图中，决定某一组频率大小的是矩形的**高度**还是**面积**？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**面积**（高度 $\\times$ 组宽！所有矩形面积总和恒等于 $1$！）",
+                "面积",
                 "高度"
               ],
-              "sub_expected": "**面积**（高度 $\\times$ 组宽！所有矩形面积总和恒等于 $1$！）",
+              "sub_expected": "面积",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "高度为 $\\textstyle {p3}/10$。",
-              "prompt_zh": "高度为 $\\textstyle {p3}/10$。"
+              "text_zh": "高度为 $\\textstyle {p3}/10$。\n\n高度 $\\times$ 组宽。所有矩形面积总和恒等于 $1$。",
+              "prompt_zh": "高度为 $\\textstyle {p3}/10$。\n\n高度 $\\times$ 组宽。所有矩形面积总和恒等于 $1$。"
             }
           ]
         },
@@ -2103,17 +2103,17 @@
               "prompt_zh": "若直方图明显呈现长右尾（右偏分布），样本均值与样本中位数通常谁更大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "样本均值 $>$ 样本中位数（右尾极值把均值向右拉高！）",
+                "样本均值 $>$ 样本中位数",
                 "样本中位数 $>$ 样本均值"
               ],
-              "sub_expected": "样本均值 $>$ 样本中位数（右尾极值把均值向右拉高！）",
+              "sub_expected": "样本均值 $>$ 样本中位数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "估算均值为 $\\textstyle {ans}$。",
-              "prompt_zh": "估算均值为 $\\textstyle {ans}$。"
+              "text_zh": "估算均值为 $\\textstyle {ans}$。\n\n右尾极值把均值向右拉高。",
+              "prompt_zh": "估算均值为 $\\textstyle {ans}$。\n\n右尾极值把均值向右拉高。"
             }
           ]
         }
@@ -2230,17 +2230,17 @@
                 "prompt_zh": "顺便用组中值 $5$（权 $0.4$）与 $20$（权 $0.6$）算估算均值等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$5(0.4) + 20(0.6) = 14 > 13.33$（右偏！）",
+                  "$5(0.4) + 20(0.6) = 14 > 13.33$",
                   "$12.5$"
                 ],
-                "sub_expected": "$5(0.4) + 20(0.6) = 14 > 13.33$（右偏！）",
+                "sub_expected": "$5(0.4) + 20(0.6) = 14 > 13.33$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "中位数为 $40/3$。",
-                "prompt_zh": "中位数为 $40/3$。"
+                "text_zh": "中位数为 $40/3$。\n\n追问中应选“$5(0.4) + 20(0.6) = 14 > 13.33$”，右偏。",
+                "prompt_zh": "中位数为 $40/3$。\n\n追问中应选“$5(0.4) + 20(0.6) = 14 > 13.33$”，右偏。"
               }
             ]
           }
@@ -2782,7 +2782,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算四分位距 $\\mathrm{IQR} = Q_3 - Q_1 = {q3} - {q1}$。",
           "action_zh": "$\\textstyle {iqr}$。",
-          "why_zh": "SymPy 精确验证通过。",
+          "why_zh": "先在左右两半各自取中位数，再用上四分位数减下四分位数。这个差描述的是中间一半数据覆盖的跨度。",
           "checker": "check_desc_stats",
           "expected_answer": "{iqr}",
           "distractor_misconceptions": {
@@ -2804,17 +2804,17 @@
               "prompt_zh": "若将原数据中最大观测值人为篡改成原来的 $10$ 倍（极端异常值），中位数与 $\\mathrm{IQR}$ 会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全不变！（稳健统计量的核心优势，而样本均值与样本方差会剧烈飙升！）",
+                "完全不变",
                 "都会剧烈增大"
               ],
-              "sub_expected": "完全不变！（稳健统计量的核心优势，而样本均值与样本方差会剧烈飙升！）",
+              "sub_expected": "完全不变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\mathrm{IQR} = {iqr}$。",
-              "prompt_zh": "$\\mathrm{IQR} = {iqr}$。"
+              "text_zh": "$\\mathrm{IQR} = {iqr}$。\n\n稳健统计量的核心优势，而样本均值与样本方差会剧烈飙升。",
+              "prompt_zh": "$\\mathrm{IQR} = {iqr}$。\n\n稳健统计量的核心优势，而样本均值与样本方差会剧烈飙升。"
             }
           ]
         }
@@ -2888,17 +2888,17 @@
                 "prompt_zh": "这 $10$ 个观测值的整体中位数 $\\mathrm{Median}$ 是第 $5$ 个数 $22$ 与第 $6$ 个数 $25$ 的平均，等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$23.5$（绝不是 $22.5$！）",
+                  "$23.5$",
                   "$22.5$"
                 ],
-                "sub_expected": "$23.5$（绝不是 $22.5$！）",
+                "sub_expected": "$23.5$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$Q_3 = 30$。",
-                "prompt_zh": "$Q_3 = 30$。"
+                "text_zh": "$Q_3 = 30$。\n\n绝不是 $22.5$。",
+                "prompt_zh": "$Q_3 = 30$。\n\n绝不是 $22.5$。"
               }
             ]
           },
@@ -2931,17 +2931,17 @@
                 "prompt_zh": "五数概括给出的极差 $R = \\max - \\min = 35 - 12 = 23$ 与 $\\mathrm{IQR} = 13$ 相比，恒满足？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\mathrm{IQR} \\le R$（因为中间 $50\\%$ 跨度绝不可能超过 $100\\%$ 全距！）",
+                  "$\\mathrm{IQR} \\le R$",
                   "$\\mathrm{IQR} \\ge R$"
                 ],
-                "sub_expected": "$\\mathrm{IQR} \\le R$（因为中间 $50\\%$ 跨度绝不可能超过 $100\\%$ 全距！）",
+                "sub_expected": "$\\mathrm{IQR} \\le R$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\mathrm{IQR} = 13$。",
-                "prompt_zh": "$\\mathrm{IQR} = 13$。"
+                "text_zh": "$\\mathrm{IQR} = 13$。\n\n因为中间 $50\\%$ 跨度绝不可能超过 $100\\%$ 全距。",
+                "prompt_zh": "$\\mathrm{IQR} = 13$。\n\n因为中间 $50\\%$ 跨度绝不可能超过 $100\\%$ 全距。"
               }
             ]
           }
@@ -3077,17 +3077,17 @@
               "prompt_zh": "箱线图上下两条**须线（whiskers）**的末端应画到哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "截断于落在 $[L, U]$ 正常围栏**内部**的实际最小观测值与实际最大观测值（而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身！）",
+                "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值",
                 "总是直接连到包含离群点在内的全部样本最小值与最大值"
               ],
-              "sub_expected": "截断于落在 $[L, U]$ 正常围栏**内部**的实际最小观测值与实际最大观测值（而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身！）",
+              "sub_expected": "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$1.5\\,\\mathrm{IQR}$ 已算出。",
-              "prompt_zh": "$1.5\\,\\mathrm{IQR}$ 已算出。"
+              "text_zh": "$1.5\\,\\mathrm{IQR}$ 已算出。\n\n而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身。",
+              "prompt_zh": "$1.5\\,\\mathrm{IQR}$ 已算出。\n\n而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身。"
             }
           ]
         },
@@ -3098,7 +3098,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "加上 $Q_3 = {q3}$ 写出上离群点围栏 $U = Q_3 + 1.5\\,\\mathrm{IQR}$。",
           "action_zh": "$\\textstyle {q3} + 1.5({iqr}) = {ans}$。",
-          "why_zh": "SymPy 精确验证通过。",
+          "why_zh": "上围栏从上四分位数向外延伸 1.5 个四分位距。用中位数作起点会把围栏画错位置。",
           "checker": "check_desc_stats",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -3120,17 +3120,17 @@
               "prompt_zh": "箱线图矩形箱体内部的那条粗横线代表样本中位数还是样本均值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**样本中位数**（箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$！）",
+                "样本中位数",
                 "样本均值"
               ],
-              "sub_expected": "**样本中位数**（箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$！）",
+              "sub_expected": "样本中位数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "上围栏 $U = {ans}$。",
-              "prompt_zh": "上围栏 $U = {ans}$。"
+              "text_zh": "上围栏 $U = {ans}$。\n\n箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$。",
+              "prompt_zh": "上围栏 $U = {ans}$。\n\n箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$。"
             }
           ]
         }
@@ -3204,17 +3204,17 @@
                 "prompt_zh": "若样本中最小的两个观测值是 $2$ 和 $9$（下围栏 $L = 6$），则 $2$ 被标为离群点，箱线图下须线末端应停在哪个数值处？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "停在 $9$ 处（正常围栏 $[6, 54]$ 内的最小实际观测值！）",
+                  "停在 $9$ 处",
                   "停在 $2$ 或 $6$ 处"
                 ],
-                "sub_expected": "停在 $9$ 处（正常围栏 $[6, 54]$ 内的最小实际观测值！）",
+                "sub_expected": "停在 $9$ 处",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$1.5\\,\\mathrm{IQR} = 18$。",
-                "prompt_zh": "$1.5\\,\\mathrm{IQR} = 18$。"
+                "text_zh": "$1.5\\,\\mathrm{IQR} = 18$。\n\n正常围栏 $[6, 54]$ 内的最小实际观测值。",
+                "prompt_zh": "$1.5\\,\\mathrm{IQR} = 18$。\n\n正常围栏 $[6, 54]$ 内的最小实际观测值。"
               }
             ]
           },
@@ -3225,7 +3225,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算下围栏 $L = 24 - 18$。",
             "action_zh": "$6$。",
-            "why_zh": "SymPy 独立精确验证无误。",
+            "why_zh": "下围栏从下四分位数向左量，因而要减去 1.5 个四分位距。围栏是判断阈值，未必正好是一个观测值。",
             "checker": "check_desc_stats",
             "expected_answer": "$6$",
             "distractor_misconceptions": {
@@ -3247,17 +3247,17 @@
                 "prompt_zh": "箱线图除了标示离群值外，若箱内中位数线明显偏向 $Q_1$ 且上须线远长于下须线，说明数据分布呈现？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "右偏分布（正偏态）",
+                  "右偏分布",
                   "严格对称分布"
                 ],
-                "sub_expected": "右偏分布（正偏态）",
+                "sub_expected": "右偏分布",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "下围栏 $L = 6$。",
-                "prompt_zh": "下围栏 $L = 6$。"
+                "text_zh": "下围栏 $L = 6$。\n\n追问中应选“右偏分布”，正偏态。",
+                "prompt_zh": "下围栏 $L = 6$。\n\n追问中应选“右偏分布”，正偏态。"
               }
             ]
           }
@@ -4507,16 +4507,16 @@
               "prompt_zh": "对于 $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} U(0, \\theta)$，最大顺序统计量 $X_{(n)}$ 的期望 $E(X_{(n)}) = \\frac{n}{n+1}\\theta$ 严格小于 $\\theta$，说明 $X_{(n)}$ 作为 $\\theta$ 的估计量是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有偏估计（需乘校正因子 $\\frac{n+1}{n}$ 变为 $\\frac{n+1}{n}X_{(n)}$ 才无偏，但 $X_{(n)}$ 是 $\\theta$ 的 MLE 且相合！）",
+                "有偏估计",
                 "严格无偏估计"
               ],
-              "sub_expected": "有偏估计（需乘校正因子 $\\frac{n+1}{n}$ 变为 $\\frac{n+1}{n}X_{(n)}$ 才无偏，但 $X_{(n)}$ 是 $\\theta$ 的 MLE 且相合！）",
+              "sub_expected": "有偏估计",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：排序破坏了独立性与同分布性；$X_{(n)}$ 分布函数为 $[F(x)]^n$，$X_{(1)}$ 分布函数为 $1 - [1 - F(x)]^n$"
+              "prompt_zh": "核心依据：排序破坏了独立性与同分布性；$X_{(n)}$ 分布函数为 $[F(x)]^n$，$X_{(1)}$ 分布函数为 $1 - [1 - F(x)]^n$。\n\n需乘校正因子 $\\frac{n+1}{n}$ 变为 $\\frac{n+1}{n}X_{(n)}$ 才无偏，但 $X_{(n)}$ 是 $\\theta$ 的 MLE 且相合。"
             }
           ]
         },
@@ -4691,16 +4691,16 @@
                 "prompt_zh": "据此，随机区间 $[X_{(1)}, X_{(3)}]$ 覆盖中位数 $0.5$ 的概率等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1 - 1/8 - 1/8 = 3/4$（这正是非参数中位数置信区间的底层原理！）",
+                  "$1 - 1/8 - 1/8 = 3/4$",
                   "$1/4$"
                 ],
-                "sub_expected": "$1 - 1/8 - 1/8 = 3/4$（这正是非参数中位数置信区间的底层原理！）",
+                "sub_expected": "$1 - 1/8 - 1/8 = 3/4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$\\{X_1\\le 0.5, X_2\\le 0.5, X_3\\le 0.5\\}$ 与 $\\{X_1 > 0.5, X_2 > 0.5, X_3 > 0.5\\}$"
+                "prompt_zh": "判定依据：$\\{X_1\\le 0.5, X_2\\le 0.5, X_3\\le 0.5\\}$ 与 $\\{X_1 > 0.5, X_2 > 0.5, X_3 > 0.5\\}$。\n\n这正是非参数中位数置信区间的底层原理。"
               }
             ]
           },
@@ -4740,16 +4740,16 @@
                 "prompt_zh": "一般地，从任意连续分布抽 $n$ 个 i.i.d. 样本，区间 $[X_{(1)}, X_{(n)}]$ 覆盖总体中位数 $m$ 的精确概率（完全不依赖总体分布形状！）是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1 - 2(1/2)^n = 1 - \\frac{1}{2^{n-1}}$（优雅的无分布非参数公式！）",
+                  "$1 - 2(1/2)^n = 1 - \\frac{1}{2^{n-1}}$",
                   "$1/2$"
                 ],
-                "sub_expected": "$1 - 2(1/2)^n = 1 - \\frac{1}{2^{n-1}}$（优雅的无分布非参数公式！）",
+                "sub_expected": "$1 - 2(1/2)^n = 1 - \\frac{1}{2^{n-1}}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$P(X_{(3)} \\le 0.5) = 1/8$ 且 $P(X_{(1)} > 0.5) = 1/8$"
+                "prompt_zh": "正确结论：$P(X_{(3)} \\le 0.5) = 1/8$ 且 $P(X_{(1)} > 0.5) = 1/8$。\n\n优雅的无分布非参数公式。"
               }
             ]
           }
@@ -6919,17 +6919,17 @@
               "prompt_zh": "若独立卡方相减 $X - Y$，它还服从卡方分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从！（卡方仅取非负值，且可加性仅对加法成立！）",
+                "不服从",
                 "服从 $\\chi^2(|{n1}-{n2}|)$"
               ],
-              "sub_expected": "不服从！（卡方仅取非负值，且可加性仅对加法成立！）",
+              "sub_expected": "不服从",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方差为 $\\textstyle {ans}$。",
-              "prompt_zh": "方差为 $\\textstyle {ans}$。"
+              "text_zh": "方差为 $\\textstyle {ans}$。\n\n卡方仅取非负值，且可加性仅对加法成立。",
+              "prompt_zh": "方差为 $\\textstyle {ans}$。\n\n卡方仅取非负值，且可加性仅对加法成立。"
             }
           ]
         }
@@ -7003,17 +7003,17 @@
                 "prompt_zh": "将 $Z_i = X_i / 2$ 平方后分母变为 $2$ 还是 $4$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2^2 = 4$（即总体方差 $\\sigma^2$！）",
+                  "$2^2 = 4$",
                   "$2$"
                 ],
-                "sub_expected": "$2^2 = 4$（即总体方差 $\\sigma^2$！）",
+                "sub_expected": "$2^2 = 4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "标准差 $\\sigma = 2$。",
-                "prompt_zh": "标准差 $\\sigma = 2$。"
+                "text_zh": "标准差 $\\sigma = 2$。\n\n追问中应选“$2^2 = 4$”，即总体方差 $\\sigma^2$。",
+                "prompt_zh": "标准差 $\\sigma = 2$。\n\n追问中应选“$2^2 = 4$”，即总体方差 $\\sigma^2$。"
               }
             ]
           },
@@ -7046,17 +7046,17 @@
                 "prompt_zh": "若样本改为 $N(1, 4)$（均值非零！），则 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - 1)^2$ 才服从 $\\chi^2(4)$，而 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - \\bar{X})^2$ 服从？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\chi^2(3)$（样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度！）",
+                  "$\\chi^2(3)$",
                   "$\\chi^2(4)$"
                 ],
-                "sub_expected": "$\\chi^2(3)$（样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度！）",
+                "sub_expected": "$\\chi^2(3)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "常数 $c = 1/4$。",
-                "prompt_zh": "常数 $c = 1/4$。"
+                "text_zh": "常数 $c = 1/4$。\n\n样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度。",
+                "prompt_zh": "常数 $c = 1/4$。\n\n样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度。"
               }
             ]
           }
@@ -7602,17 +7602,17 @@
               "prompt_zh": "当自由度 $n$ 很大时（如 $n = 50$），由中心极限定理 $\\chi^2(n)$ 可近似为哪一正态分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$N(n,\\ 2n)$（因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和！）",
+                "$N(n,\\ 2n)$",
                 "$N(n,\\ n)$"
               ],
-              "sub_expected": "$N(n,\\ 2n)$（因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和！）",
+              "sub_expected": "$N(n,\\ 2n)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$E(X^2) = {ans}$。",
-              "prompt_zh": "$E(X^2) = {ans}$。"
+              "text_zh": "$E(X^2) = {ans}$。\n\n因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和。",
+              "prompt_zh": "$E(X^2) = {ans}$。\n\n因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和。"
             }
           ]
         }
@@ -7826,7 +7826,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$t(n)=\\frac{Z}{\\sqrt{Y/n}}$ 三项铁检：① $Z\\sim N(0,1)$；② $Y\\sim\\chi^2(n)$ 且与 $Z$ 独立；③ 根号内必除 $n$",
-                "构造 $t(n)$ 分布直接取 $T = Z/\\sqrt{Y}$（分母不除以自由度 $n$），且分子分母无需相互独立"
+                "构造 $t(n)$ 分布直接取 $T = Z/\\sqrt{Y}$，且分子分母无需相互独立"
               ],
               "sub_expected": "$t(n)=\\frac{Z}{\\sqrt{Y/n}}$ 三项铁检：① $Z\\sim N(0,1)$；② $Y\\sim\\chi^2(n)$ 且与 $Z$ 独立；③ 根号内必除 $n$",
               "sub_checker": "check_closed_choice"
@@ -7927,30 +7927,30 @@
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "设 $X_1, \\dots, X_5$ 与 $Y_1, \\dots, Y_9$ 均独立同分布于标准正态 $N(0, 1)$，求比值统计量 $\\frac{9\\sum_{i=1}^5 X_i^2}{5\\sum_{j=1}^9 Y_j^2}$ 所服从的精确抽样分布。",
-        "expected_answer": "$F(5, 9)$",
-        "final_answer": "$F(5, 9)$",
-        "action_zh": "围绕「$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-        "why_zh": "精确辨析「$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+        "expected_answer": "$F(5,9)$",
+        "final_answer": "$F(5,9)$",
+        "action_zh": "$F(5,9)$",
+        "why_zh": "$\\frac{9U}{5V}=\\frac{U/5}{V/9}$。分子来自 5 个观测，分母来自 9 个观测，所以按这个顺序记为 $F(5,9)$。",
         "final_options": [
           {
             "key": "A",
-            "text": "$F(9, 5)$",
-            "misconception_code": "up_t_dist_indep_req"
+            "text": "$F(9,5)$",
+            "misconception_code": "up_chi2_t_f_dof_err"
           },
           {
             "key": "B",
-            "text": "$F(4, 8)$",
+            "text": "$F(4,8)$",
             "misconception_code": "up_chi2_t_f_dof_err"
           },
           {
             "key": "C",
-            "text": "$F(5, 9)$",
+            "text": "$F(5,9)$",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "$\\chi^2(5) / \\chi^2(9)$ 的自由度应记为 $t(14)$",
-            "misconception_code": "up_param_vs_stat_confuse"
+            "text": "$t(14)$",
+            "misconception_code": "up_t_dist_indep_req"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -7958,17 +7958,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "明确 $t$ 分布构造中 $Z$ 和 $Y$ 必须相互独立",
+            "point_zh": "判定两个平方和的卡方分布。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "理解 $Y$ 的自由度为 $n$，且 $Y\\sim\\chi^2(n)$",
+            "point_zh": "确认两个平方和相互独立。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "避免混淆未知总体参数与统计量，以及 $Y$ 的自由度错算",
+            "point_zh": "按分子、分母的次序确定自由度。",
             "required": false
           }
         ],
@@ -7978,47 +7978,47 @@
             "step_index": 1,
             "kc_id": "u_prob.u07.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "用标准正态变量 $Z$ 与卡方变量 $Y$ 拼装 $t(n)$ 分布时，独立性与自由度缩放系数如何搭配？",
-            "action_zh": "紧扣「t 分布的三要素构造定义」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-            "why_zh": "$t(n)=\\frac{Z}{\\sqrt{Y/n}}$ 三项铁检：① $Z\\sim N(0,1)$；② $Y\\sim\\chi^2(n)$ 且与 $Z$ 独立；③ 根号内必除 $n$",
+            "prompt_zh": "将两组样本分别平方求和，记作 $U,V$。下列哪一项描述了它们的分布？",
+            "action_zh": "$U\\sim\\chi^2(5),\\ V\\sim\\chi^2(9)$，相互独立",
+            "why_zh": "$U$ 和 $V$ 分别由 5 个和 9 个独立的标准正态平方相加得到，所用样本互不重合，因此它们也是独立的。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "构造 $t(n)$ 分布直接取 $T = Z/\\sqrt{Y}$，且分子分母无需相互独立",
-              "B": "$t(n)=\\frac{Z}{\\sqrt{Y/n}}$ 三项铁检：① $Z\\sim N(0,1)$；② $Y\\sim\\chi^2(n)$ 且与 $Z$ 独立；③ 根号内必除 $n$",
-              "C": "样本方差统计量 $\\frac{(n-1)S^2}{\\sigma^2}$ 服从 $\\chi^2(n)$，且 $F_{1-\\alpha}(n_1,n_2)=1/F_{\\alpha}(n_1,n_2)$ 不交换自由度顺序",
-              "D": "把含未知 $\\mu,\\sigma$ 的表达式当成统计量，或以为 $\\bar{X}$ 是定值"
+              "A": "$U\\sim\\chi^2(4),\\ V\\sim\\chi^2(8)$，相互独立",
+              "B": "$U\\sim\\chi^2(5),\\ V\\sim\\chi^2(9)$，相互独立",
+              "C": "$U,V$ 都是正态变量",
+              "D": "$U,V$ 都是卡方变量且完全相关"
             },
             "distractor_misconceptions": {
-              "A": "up_t_dist_indep_req",
-              "C": "up_chi2_t_f_dof_err",
-              "D": "up_param_vs_stat_confuse"
+              "A": "up_chi2_t_f_dof_err",
+              "C": "up_chi2_std_norm_req",
+              "D": "up_t_dist_indep_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "回溯教材中关于「t 分布的三要素构造定义」的定理前提与边界条件，逐项检验反例。"
+                "prompt_zh": "先分别统计两组平方和各有几项。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「t 分布的三要素构造定义」，下列哪条数学依据严格成立？",
+                "prompt_zh": "分子和分母来自两组独立的标准正态样本。各自平方和的自由度分别为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t(n)=\\frac{Z}{\\sqrt{Y/n}}$ 三项铁检：① $Z\\sim N(0,1)$；② $Y\\sim\\chi^2(n)$ 且与 $Z$ 独立；③ 根号内必除 $n$",
-                  "拼出 $Z/\\sqrt{Y}$ 忘除以自由度 $n$，或分子分母共用同一变量不独立"
+                  "$5$ 和 $9$",
+                  "$4$ 和 $8$"
                 ],
-                "sub_expected": "$t(n)=\\frac{Z}{\\sqrt{Y/n}}$ 三项铁检：① $Z\\sim N(0,1)$；② $Y\\sim\\chi^2(n)$ 且与 $Z$ 独立；③ 根号内必除 $n$",
+                "sub_expected": "$5$ 和 $9$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：$t(n)=\\frac{Z}{\\sqrt{Y/n}}$ 三项铁检：① $Z\\sim N(0,1)$；② $Y\\sim\\chi^2(n)$ 且与 $Z$ 独立；③ 根号内必除 $n$"
+                "prompt_zh": "$U$ 和 $V$ 分别由 5 个和 9 个独立的标准正态平方相加得到，所用样本互不重合，因此它们也是独立的。"
               }
             ]
           },
@@ -8027,47 +8027,47 @@
             "step_index": 2,
             "kc_id": "u_prob.u07.t07.s1",
             "answer_type": "choice",
-            "prompt_zh": "针对上述「$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立」迁移情境，结合第一步判据选出完全严谨的最终结论：",
-            "action_zh": "围绕「$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立」逐项核对四个候选结论的前提匹配度与推导正确性，锁定唯一准确项。",
-            "why_zh": "精确辨析「$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立」的边界条件与典型反例，能有效防止套用错误公式或混淆命题逻辑方向。",
+            "prompt_zh": "把 $\\frac{9U}{5V}$ 写成两个按自由度平均的平方和之比，它服从什么分布？",
+            "action_zh": "$F(5,9)$",
+            "why_zh": "$\\frac{9U}{5V}=\\frac{U/5}{V/9}$。分子来自 5 个观测，分母来自 9 个观测，所以按这个顺序记为 $F(5,9)$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$F(9, 5)$",
-              "B": "$F(4, 8)$",
-              "C": "$F(5, 9)$",
-              "D": "$\\chi^2(5) / \\chi^2(9)$ 的自由度应记为 $t(14)$"
+              "A": "$F(9,5)$",
+              "B": "$F(4,8)$",
+              "C": "$F(5,9)$",
+              "D": "$t(14)$"
             },
             "distractor_misconceptions": {
-              "A": "up_t_dist_indep_req",
+              "A": "up_chi2_t_f_dof_err",
               "B": "up_chi2_t_f_dof_err",
-              "D": "up_param_vs_stat_confuse"
+              "D": "up_t_dist_indep_req"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照「$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立」的严格定理前提，验证迁移情境中的关键参数、符号与定义域。"
+                "prompt_zh": "分别让两个平方和除以自己的自由度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在「$t(n)=Z/\\sqrt{Y/n}$ 构造三要素（$Z\\sim N(0,1)$, $Y\\sim\\chi^2(n)$, 相互独立」迁移题中，如何快速排除错误干扰选项？",
+                "prompt_zh": "写成 $F(m,n)$ 时，$m$ 来自哪一个平方和？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "检视是否违背定理成立前提或经典反例",
-                  "优先选择表述最绝对的选项"
+                  "分子",
+                  "分母"
                 ],
-                "sub_expected": "检视是否违背定理成立前提或经典反例",
+                "sub_expected": "分子",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$F(5, 9)$"
+                "prompt_zh": "$\\frac{9U}{5V}=\\frac{U/5}{V/9}$。分子来自 5 个观测，分母来自 9 个观测，所以按这个顺序记为 $F(5,9)$。"
               }
             ]
           }
@@ -8674,17 +8674,17 @@
               "prompt_zh": "此 $t({k})$ 分布在 $\\textstyle {k} \\ge 2$ 时的数学期望 $E(T)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在！）",
+                "$0$",
                 "不存在"
               ],
-              "sub_expected": "$0$（关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在！）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "乘数系数 $c = {ans}$。",
-              "prompt_zh": "乘数系数 $c = {ans}$。"
+              "text_zh": "乘数系数 $c = {ans}$。\n\n关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在。",
+              "prompt_zh": "乘数系数 $c = {ans}$。\n\n关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在。"
             }
           ]
         }
@@ -8801,17 +8801,17 @@
                 "prompt_zh": "若把分子改成 $X_1 + X_2 + X_3$（共用了 $X_3$！），此比值还能服从 $t$ 分布吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能！（$X_3$ 同时出现在分子和分母，破坏了分子分母独立性！）",
+                  "绝对不能",
                   "可以"
                 ],
-                "sub_expected": "绝对不能！（$X_3$ 同时出现在分子和分母，破坏了分子分母独立性！）",
+                "sub_expected": "绝对不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "常数 $c = 1$。",
-                "prompt_zh": "常数 $c = 1$。"
+                "text_zh": "常数 $c = 1$。\n\n$X_3$ 同时出现在分子和分母，破坏了分子分母独立性。",
+                "prompt_zh": "常数 $c = 1$。\n\n$X_3$ 同时出现在分子和分母，破坏了分子分母独立性。"
               }
             ]
           }
@@ -9313,17 +9313,17 @@
               "prompt_zh": "如果 $X \\sim F(3, 8)$，那么 $1/X$ 服从哪一个 $F$ 分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(8, 3)$（分子分母自由度必须对调！）",
+                "$F(8, 3)$",
                 "仍服从 $F(3, 8)$"
               ],
-              "sub_expected": "$F(8, 3)$（分子分母自由度必须对调！）",
+              "sub_expected": "$F(8, 3)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一自由度 $m_1 = {n}$。",
-              "prompt_zh": "第一自由度 $m_1 = {n}$。"
+              "text_zh": "第一自由度 $m_1 = {n}$。\n\n分子分母自由度必须对调。",
+              "prompt_zh": "第一自由度 $m_1 = {n}$。\n\n分子分母自由度必须对调。"
             }
           ]
         },
@@ -9356,17 +9356,17 @@
               "prompt_zh": "利用 $T^2 \\sim F(1, {n})$，上 $\\alpha$ 分位数 $F_{\\alpha}(1, {n})$ 与 $t$ 分布双侧上 $\\alpha/2$ 分位数 $t_{\\alpha/2}({n})$ 满足什么精确关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$（切忌把下标 $\\alpha/2$ 写成 $\\alpha$！）",
+                "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$",
                 "$F_{\\alpha}(1, {n}) = [t_{\\alpha}({n})]^2$"
               ],
-              "sub_expected": "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$（切忌把下标 $\\alpha/2$ 写成 $\\alpha$！）",
+              "sub_expected": "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "自由度之和为 $\\textstyle {ans}$。",
-              "prompt_zh": "自由度之和为 $\\textstyle {ans}$。"
+              "text_zh": "自由度之和为 $\\textstyle {ans}$。\n\n注意避免把下标 $\\alpha/2$ 写成 $\\alpha$。",
+              "prompt_zh": "自由度之和为 $\\textstyle {ans}$。\n\n注意避免把下标 $\\alpha/2$ 写成 $\\alpha$。"
             }
           ]
         }
@@ -9440,17 +9440,17 @@
                 "prompt_zh": "若错用 $t_{0.05}(10) = 1.812$ 平方得 $3.285$，其实算的是 $F_{?}(1, 10)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F_{0.10}(1, 10)$（把单双尾弄混了一倍！）",
+                  "$F_{0.10}(1, 10)$",
                   "$F_{0.05}(1, 10)$"
                 ],
-                "sub_expected": "$F_{0.10}(1, 10)$（把单双尾弄混了一倍！）",
+                "sub_expected": "$F_{0.10}(1, 10)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "单尾概率为 $0.025$。",
-                "prompt_zh": "单尾概率为 $0.025$。"
+                "text_zh": "单尾概率为 $0.025$。\n\n把单双尾弄混了一倍。",
+                "prompt_zh": "单尾概率为 $0.025$。\n\n把单双尾弄混了一倍。"
               }
             ]
           },
@@ -9653,17 +9653,17 @@
               "prompt_zh": "若构造 $F$ 统计量时，分子分母中不小心共用了同一个 $X_1^2$，还服从 $F$ 分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不服从！（定义严格要求分子卡方与分母卡方**相互独立**！）",
+                "绝对不服从",
                 "依然服从 $F$ 分布"
               ],
-              "sub_expected": "绝对不服从！（定义严格要求分子卡方与分母卡方**相互独立**！）",
+              "sub_expected": "绝对不服从",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "定标常数 $c = {ans}$。",
-              "prompt_zh": "定标常数 $c = {ans}$。"
+              "text_zh": "定标常数 $c = {ans}$。\n\n定义严格要求分子卡方与分母卡方相互独立。",
+              "prompt_zh": "定标常数 $c = {ans}$。\n\n定义严格要求分子卡方与分母卡方相互独立。"
             }
           ]
         }
@@ -9780,17 +9780,17 @@
                 "prompt_zh": "同一统计量开平方根 $\\sqrt{F} = \\sqrt{2}\\frac{|X_1+X_2|}{\\sqrt{\\sum_{i=3}^6 X_i^2}}$ 中去掉绝对值后的分布是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t(4)$（验证 $t^2(4) = F(1, 4)$！）",
+                  "$t(4)$",
                   "$t(5)$"
                 ],
-                "sub_expected": "$t(4)$（验证 $t^2(4) = F(1, 4)$！）",
+                "sub_expected": "$t(4)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "常数 $c = 2$。",
-                "prompt_zh": "常数 $c = 2$。"
+                "text_zh": "常数 $c = 2$。\n\n验证 $t^2(4) = F(1, 4)$。",
+                "prompt_zh": "常数 $c = 2$。\n\n验证 $t^2(4) = F(1, 4)$。"
               }
             ]
           }
@@ -9876,16 +9876,16 @@
               "prompt_zh": "对 $n = 9$ 的卡方分布，$\\chi^2_{0.025}(9)$ 与 $\\chi^2_{0.975}(9)$ 哪一个更大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\chi^2_{0.025}(9) = 19.02$ 远大于 $\\chi^2_{0.975}(9) = 2.70$（右尾仅剩 $2.5\\%$ 的位置在极右端！）",
+                "$\\chi^2_{0.025}(9) = 19.02$ 远大于 $\\chi^2_{0.975}(9) = 2.70$",
                 "$\\chi^2_{0.975}(9)$ 更大"
               ],
-              "sub_expected": "$\\chi^2_{0.025}(9) = 19.02$ 远大于 $\\chi^2_{0.975}(9) = 2.70$（右尾仅剩 $2.5\\%$ 的位置在极右端！）",
+              "sub_expected": "$\\chi^2_{0.025}(9) = 19.02$ 远大于 $\\chi^2_{0.975}(9) = 2.70$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$N(0,1)$ 与 $t$ 分布对称取负号 $\\lambda_{1-\\alpha}=-\\lambda_\\alpha$；$\\chi^2$ 恒正须查表，$F$ 恒正满足 $F_{1-\\alpha}(n_1,n_2)=1/F_\\alpha(n_2,n_1)$"
+              "prompt_zh": "核心依据：$N(0,1)$ 与 $t$ 分布对称取负号 $\\lambda_{1-\\alpha}=-\\lambda_\\alpha$；$\\chi^2$ 恒正须查表，$F$ 恒正满足 $F_{1-\\alpha}(n_1,n_2)=1/F_\\alpha(n_2,n_1)$。\n\n右尾仅剩 $2.5\\%$ 的位置在极右端。"
             }
           ]
         },
@@ -9925,16 +9925,16 @@
               "prompt_zh": "已知查表得 $F_{0.05}(4, 8) = 3.8379$，利用倒数换序公式可立即求得哪一个下侧分位数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F_{0.95}(8, 4) = 1 / 3.8379 \\approx 0.2606$（注意是 $(8, 4)$ 而非 $(4, 8)$！）",
+                "$F_{0.95}(8, 4) = 1 / 3.8379 \\approx 0.2606$",
                 "$F_{0.95}(4, 8) = 1 / 3.8379$"
               ],
-              "sub_expected": "$F_{0.95}(8, 4) = 1 / 3.8379 \\approx 0.2606$（注意是 $(8, 4)$ 而非 $(4, 8)$！）",
+              "sub_expected": "$F_{0.95}(8, 4) = 1 / 3.8379 \\approx 0.2606$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n注意是 $(8, 4)$ 而非 $(4, 8)$。"
             }
           ]
         }
@@ -10109,16 +10109,16 @@
                 "prompt_zh": "如果分子与分母自由度恰好相等（如 $F(10, 10)$），取倒数时两自由度交换后仍相同，此时 $F_{0.975}(10, 10)$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1 / F_{0.025}(10, 10)$（唯一特殊对称情况！）",
+                  "$1 / F_{0.025}(10, 10)$",
                   "$-F_{0.025}(10, 10)$"
                 ],
-                "sub_expected": "$1 / F_{0.025}(10, 10)$（唯一特殊对称情况！）",
+                "sub_expected": "$1 / F_{0.025}(10, 10)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$\\frac{1}{F_{0.025}(12, 6)} = \\frac{1}{5.3662} \\approx 0.1864$"
+                "prompt_zh": "正确结论：$\\frac{1}{F_{0.025}(12, 6)} = \\frac{1}{5.3662} \\approx 0.1864$。\n\n追问中应选“$1 / F_{0.025}(10, 10)$”，唯一特殊对称情况。"
               }
             ]
           }
@@ -10317,17 +10317,17 @@
               "prompt_zh": "为何 $F_{0.95}({n1}, {n2})$ 不能套用 $t$ 分布的负号公式写成 $-F_{0.05}({n1}, {n2})$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F$ 分布严格非负偏态（取值在 $(0, +\\infty)$），绝不能为负；只有关于 $0$ 对称的 $N(0,1)$ 与 $t(n)$ 才满足 $x_{1-\\alpha} = -x_{\\alpha}$！",
+                "$F$ 分布严格非负偏态，不能为负；只有关于 $0$ 对称的 $N(0,1)$ 与 $t(n)$ 才满足 $x_{1-\\alpha} = -x_{\\alpha}$",
                 "$F$ 分布关于 $0$ 对称"
               ],
-              "sub_expected": "$F$ 分布严格非负偏态（取值在 $(0, +\\infty)$），绝不能为负；只有关于 $0$ 对称的 $N(0,1)$ 与 $t(n)$ 才满足 $x_{1-\\alpha} = -x_{\\alpha}$！",
+              "sub_expected": "$F$ 分布严格非负偏态，不能为负；只有关于 $0$ 对称的 $N(0,1)$ 与 $t(n)$ 才满足 $x_{1-\\alpha} = -x_{\\alpha}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "分母为 $\\textstyle {f_rev}$。",
-              "prompt_zh": "分母为 $\\textstyle {f_rev}$。"
+              "text_zh": "分母为 $\\textstyle {f_rev}$。\n\n取值在 $(0, +\\infty)$。",
+              "prompt_zh": "分母为 $\\textstyle {f_rev}$。\n\n取值在 $(0, +\\infty)$。"
             }
           ]
         },
@@ -10444,17 +10444,17 @@
                 "prompt_zh": "因为 $t(15)$ 关于 $0$ 轴对称，左尾面积 $0.025$ 的分位点必落在 $0$ 的左侧还是右侧？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "左侧（负数 $-t_{0.025}(15)$！）",
-                  "右侧（正数）"
+                  "左侧",
+                  "右侧"
                 ],
-                "sub_expected": "左侧（负数 $-t_{0.025}(15)$！）",
+                "sub_expected": "左侧",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "左尾概率为 $0.025$。",
-                "prompt_zh": "左尾概率为 $0.025$。"
+                "text_zh": "左尾概率为 $0.025$。\n\n负数 $-t_{0.025}(15)$。",
+                "prompt_zh": "左尾概率为 $0.025$。\n\n负数 $-t_{0.025}(15)$。"
               }
             ]
           },
@@ -10487,17 +10487,17 @@
                 "prompt_zh": "若要让 $P(|T| \\le c) = 0.95$，临界值 $c$ 应查 $t_{0.025}(15)$ 还是 $t_{0.05}(15)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t_{0.025}(15) = 2.1314$（双侧 $95\\%$ 每边留 $2.5\\%$）",
+                  "$t_{0.025}(15) = 2.1314$",
                   "$t_{0.05}(15)$"
                 ],
-                "sub_expected": "$t_{0.025}(15) = 2.1314$（双侧 $95\\%$ 每边留 $2.5\\%$）",
+                "sub_expected": "$t_{0.025}(15) = 2.1314$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$t_{0.975}(15) = -2.1314$。",
-                "prompt_zh": "$t_{0.975}(15) = -2.1314$。"
+                "text_zh": "$t_{0.975}(15) = -2.1314$。\n\n双侧 $95\\%$ 每边留 $2.5\\%$。",
+                "prompt_zh": "$t_{0.975}(15) = -2.1314$。\n\n双侧 $95\\%$ 每边留 $2.5\\%$。"
               }
             ]
           }
@@ -11395,17 +11395,17 @@
               "prompt_zh": "费歇尔定理的三大核心结论中，样本均值 $\\bar{X}$ 与样本方差 $S^2$ 之间的独立性对**任意**非正态总体都成立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不成立！$\\bar{X}$ 与 $S^2$ 相互独立是**正态总体**的唯一充要特征（Geary 定理）！",
+                "绝对不成立。$\\bar{X}$ 与 $S^2$ 相互独立是正态总体的唯一充要特征",
                 "对任意总体均成立"
               ],
-              "sub_expected": "绝对不成立！$\\bar{X}$ 与 $S^2$ 相互独立是**正态总体**的唯一充要特征（Geary 定理）！",
+              "sub_expected": "绝对不成立。$\\bar{X}$ 与 $S^2$ 相互独立是正态总体的唯一充要特征",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D(W) = 2({n}-1)$。",
-              "prompt_zh": "$D(W) = 2({nm1})$。"
+              "text_zh": "$D(W) = 2({nm1})$。\n\n追问中应选“绝对不成立。$\\bar{X}$ 与 $S^2$ 相互独立是正态总体的唯一充要特征”，Geary 定理。",
+              "prompt_zh": "$D(W) = 2({nm1})$。\n\n追问中应选“绝对不成立。$\\bar{X}$ 与 $S^2$ 相互独立是正态总体的唯一充要特征”，Geary 定理。"
             }
           ]
         },
@@ -11438,17 +11438,17 @@
               "prompt_zh": "因为 $\\bar{X} \\perp S^2$，将 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}} \\sim N(0,1)$ 除以 $\\sqrt{\\frac{(n-1)S^2/\\sigma^2}{n-1}}$ 消去未知 $\\sigma$ 得到的枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}$ 精确服从？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t(n - 1)$（自由度为 $n - 1$，而非 $n$！）",
+                "$t(n - 1)$",
                 "$t(n)$"
               ],
-              "sub_expected": "$t(n - 1)$（自由度为 $n - 1$，而非 $n$！）",
+              "sub_expected": "$t(n - 1)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D(S^2) = {ans}$。",
-              "prompt_zh": "$D(S^2) = {ans}$。"
+              "text_zh": "$D(S^2) = {ans}$。\n\n自由度为 $n - 1$，而非 $n$。",
+              "prompt_zh": "$D(S^2) = {ans}$。\n\n自由度为 $n - 1$，而非 $n$。"
             }
           ]
         }
@@ -11522,17 +11522,17 @@
                 "prompt_zh": "该枢轴量 $\\frac{\\bar{X} - \\mu}{S / \\sqrt{n}}$ 服从的 $t$ 分布自由度是 $16$ 还是 $15$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$15$（$n - 1$！）",
+                  "$15$",
                   "$16$"
                 ],
-                "sub_expected": "$15$（$n - 1$！）",
+                "sub_expected": "$15$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "标准误为 $1$。",
-                "prompt_zh": "标准误为 $1$。"
+                "text_zh": "标准误为 $1$。\n\n追问中应选“$15$”，$n - 1$。",
+                "prompt_zh": "标准误为 $1$。\n\n追问中应选“$15$”，$n - 1$。"
               }
             ]
           },
@@ -11565,17 +11565,17 @@
                 "prompt_zh": "如果用的是除以 $n$ 的 MLE 方差 $S_n^2 = \\frac{1}{n}\\sum(X_i-\\bar{X})^2$，则 $\\frac{\\bar{X}-\\mu}{S_n/\\sqrt{n-1}}$（分母换成 $\\sqrt{n-1}$！）同样服从 $t(n-1)$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的！（因为 $S_n / \\sqrt{n-1} = S / \\sqrt{n}$，数学上完全恒等！）",
+                  "是的",
                   "不服从"
                 ],
-                "sub_expected": "是的！（因为 $S_n / \\sqrt{n-1} = S / \\sqrt{n}$，数学上完全恒等！）",
+                "sub_expected": "是的",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "枢轴量值为 $2$。",
-                "prompt_zh": "枢轴量值为 $2$。"
+                "text_zh": "枢轴量值为 $2$。\n\n因为 $S_n / \\sqrt{n-1} = S / \\sqrt{n}$，数学上完全恒等。",
+                "prompt_zh": "枢轴量值为 $2$。\n\n因为 $S_n / \\sqrt{n-1} = S / \\sqrt{n}$，数学上完全恒等。"
               }
             ]
           }
@@ -12054,7 +12054,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "样本均值 $\\bar{X}$ 与样本方差 $S^2$ 相互独立是正态总体独有的充要特征，非正态总体一般不独立",
-                "无论总体服从何种分布（如指数分布或均匀分布），样本均值 $\\bar{X}$ 与样本方差 $S^2$ 均必然相互独立"
+                "无论总体服从何种分布，样本均值 $\\bar{X}$ 与样本方差 $S^2$ 均必然相互独立"
               ],
               "sub_expected": "样本均值 $\\bar{X}$ 与样本方差 $S^2$ 相互独立是正态总体独有的充要特征，非正态总体一般不独立",
               "sub_checker": "check_closed_choice"
@@ -12238,7 +12238,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "样本均值 $\\bar{X}$ 与样本方差 $S^2$ 相互独立是正态总体独有的充要特征，非正态总体一般不独立",
-                  "无论总体服从何种分布（如指数分布或均匀分布），样本均值 $\\bar{X}$ 与样本方差 $S^2$ 均必然相互独立"
+                  "无论总体服从何种分布，样本均值 $\\bar{X}$ 与样本方差 $S^2$ 均必然相互独立"
                 ],
                 "sub_expected": "样本均值 $\\bar{X}$ 与样本方差 $S^2$ 相互独立是正态总体独有的充要特征，非正态总体一般不独立",
                 "sub_checker": "check_closed_choice"
@@ -12477,17 +12477,17 @@
               "prompt_zh": "如果同时比较两总体方差，统计量 $\\frac{S_1^2 / \\sigma_1^2}{S_2^2 / \\sigma_2^2}$ 服从什么精确分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(n_1 - 1,\\ n_2 - 1)$（注意分子分母自由度均减 $1$！）",
+                "$F(n_1 - 1,\\ n_2 - 1)$",
                 "$F(n_1,\\ n_2)$"
               ],
-              "sub_expected": "$F(n_1 - 1,\\ n_2 - 1)$（注意分子分母自由度均减 $1$！）",
+              "sub_expected": "$F(n_1 - 1,\\ n_2 - 1)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D(\\bar{X}) = \\frac{{v1}}{{n1}}$。",
-              "prompt_zh": "$D(\\bar{X}) = \\frac{{v1}}{{n1}}$。"
+              "text_zh": "$D(\\bar{X}) = \\frac{{v1}}{{n1}}$。\n\n注意分子分母自由度均减 $1$。",
+              "prompt_zh": "$D(\\bar{X}) = \\frac{{v1}}{{n1}}$。\n\n注意分子分母自由度均减 $1$。"
             }
           ]
         },
@@ -12604,17 +12604,17 @@
                 "prompt_zh": "若将 $F$ 统计量倒过来写成 $S_2^2 / S_1^2 = 1/3$，它服从的 $F$ 分布自由度顺序是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F(12, 8)$（分子分母自由度同步互换！）",
+                  "$F(12, 8)$",
                   "仍是 $F(8, 12)$"
                 ],
-                "sub_expected": "$F(12, 8)$（分子分母自由度同步互换！）",
+                "sub_expected": "$F(12, 8)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "自由度之和为 $20$。",
-                "prompt_zh": "自由度之和为 $20$。"
+                "text_zh": "自由度之和为 $20$。\n\n分子分母自由度同步互换。",
+                "prompt_zh": "自由度之和为 $20$。\n\n分子分母自由度同步互换。"
               }
             ]
           },
@@ -12647,17 +12647,17 @@
                 "prompt_zh": "如果题设给出的是样本**标准差** $s_1 = 12, s_2 = 4$ 而非样本方差，则 $F$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(12/4)^2 = 9$（切勿漏平方！）",
+                  "$(12/4)^2 = 9$",
                   "$3$"
                 ],
-                "sub_expected": "$(12/4)^2 = 9$（切勿漏平方！）",
+                "sub_expected": "$(12/4)^2 = 9$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "统计量 $F = 3$。",
-                "prompt_zh": "统计量 $F = 3$。"
+                "text_zh": "统计量 $F = 3$。\n\n追问中应选“$(12/4)^2 = 9$”，切勿漏平方。",
+                "prompt_zh": "统计量 $F = 3$。\n\n追问中应选“$(12/4)^2 = 9$”，切勿漏平方。"
               }
             ]
           }
@@ -12781,17 +12781,17 @@
               "prompt_zh": "当 $n_1 \\neq n_2$ 时，能否直接取 $(s_1^2 + s_2^2) / 2$ 作为合并方差 $S_w^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！必须按各自自由度 $n_1 - 1$ 与 $n_2 - 1$ 加权（样本量大的那组权重大！）",
+                "绝对不能。必须按各自自由度 $n_1 - 1$ 与 $n_2 - 1$ 加权",
                 "可以直接平均"
               ],
-              "sub_expected": "绝对不能！必须按各自自由度 $n_1 - 1$ 与 $n_2 - 1$ 加权（样本量大的那组权重大！）",
+              "sub_expected": "绝对不能。必须按各自自由度 $n_1 - 1$ 与 $n_2 - 1$ 加权",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总自由度为 $\\textstyle {df}$。",
-              "prompt_zh": "总自由度为 $\\textstyle {df}$。"
+              "text_zh": "总自由度为 $\\textstyle {df}$。\n\n样本量大的那组权重大。",
+              "prompt_zh": "总自由度为 $\\textstyle {df}$。\n\n样本量大的那组权重大。"
             }
           ]
         },
@@ -12824,17 +12824,17 @@
               "prompt_zh": "随后拼装的双样本等方差 $t$ 枢轴量 $\\frac{(\\bar{X}-\\bar{Y}) - (\\mu_1-\\mu_2)}{S_w \\sqrt{\\frac{1}{n_1} + \\frac{1}{n_2}}}$ 精确服从？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t(n_1 + n_2 - 2)$（自由度为 $\\textstyle {df}$！）",
+                "$t(n_1 + n_2 - 2)$",
                 "$t(n_1 + n_2)$"
               ],
-              "sub_expected": "$t(n_1 + n_2 - 2)$（自由度为 $\\textstyle {df}$！）",
+              "sub_expected": "$t(n_1 + n_2 - 2)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "合并方差 $S_w^2 = {ans}$。",
-              "prompt_zh": "合并方差 $S_w^2 = {ans}$。"
+              "text_zh": "合并方差 $S_w^2 = {ans}$。\n\n自由度为 $\\textstyle {df}$。",
+              "prompt_zh": "合并方差 $S_w^2 = {ans}$。\n\n自由度为 $\\textstyle {df}$。"
             }
           ]
         }
@@ -12908,17 +12908,17 @@
                 "prompt_zh": "分母中的标准误平方 $S_w^2\\left(\\frac{1}{6} + \\frac{1}{6}\\right)$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$12 \\times \\frac{1}{3} = 4$（开方得标准误 $2$！）",
+                  "$12 \\times \\frac{1}{3} = 4$",
                   "$12 / 12 = 1$"
                 ],
-                "sub_expected": "$12 \\times \\frac{1}{3} = 4$（开方得标准误 $2$！）",
+                "sub_expected": "$12 \\times \\frac{1}{3} = 4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$S_w^2 = 12$。",
-                "prompt_zh": "$S_w^2 = 12$。"
+                "text_zh": "$S_w^2 = 12$。\n\n开方得标准误 $2$。",
+                "prompt_zh": "$S_w^2 = 12$。\n\n开方得标准误 $2$。"
               }
             ]
           },
@@ -12951,17 +12951,17 @@
                 "prompt_zh": "同一组数据若改用单因素 $2$ 水平 ANOVA 计算 $F$ 统计量，结果必然严格等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F = t^2 = 2^2 = 4$（服从 $F(1, 10)$！）",
+                  "$F = t^2 = 2^2 = 4$",
                   "$2$"
                 ],
-                "sub_expected": "$F = t^2 = 2^2 = 4$（服从 $F(1, 10)$！）",
+                "sub_expected": "$F = t^2 = 2^2 = 4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "统计量 $t = 2$。",
-                "prompt_zh": "统计量 $t = 2$。"
+                "text_zh": "统计量 $t = 2$。\n\n服从 $F(1, 10)$。",
+                "prompt_zh": "统计量 $t = 2$。\n\n服从 $F(1, 10)$。"
               }
             ]
           }
@@ -13083,17 +13083,17 @@
               "prompt_zh": "此处 $F = \\mathrm{MS}_A / \\mathrm{MS}_E$ 服从的 $F$ 分布自由度是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(1,\\ 2m - 2)$（组间自由度 $2 - 1 = 1$，组内自由度 $2m - 2$！）",
+                "$F(1,\\ 2m - 2)$",
                 "$F(2,\\ 2m)$"
               ],
-              "sub_expected": "$F(1,\\ 2m - 2)$（组间自由度 $2 - 1 = 1$，组内自由度 $2m - 2$！）",
+              "sub_expected": "$F(1,\\ 2m - 2)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\mathrm{MS}_A = {ms_a}$。",
-              "prompt_zh": "$\\mathrm{MS}_A = {ms_a}$。"
+              "text_zh": "$\\mathrm{MS}_A = {ms_a}$。\n\n组间自由度 $2 - 1 = 1$，组内自由度 $2m - 2$。",
+              "prompt_zh": "$\\mathrm{MS}_A = {ms_a}$。\n\n组间自由度 $2 - 1 = 1$，组内自由度 $2m - 2$。"
             }
           ]
         },
@@ -13126,17 +13126,17 @@
               "prompt_zh": "在原假设 $H_0: \\mu_1 = \\mu_2$ 成立时，组间均方 $\\mathrm{MS}_A$ 与组内均方 $\\mathrm{MS}_E$ 的期望都等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "共同总体方差 $\\sigma^2$（因此 $F$ 显著大于 $1$ 时拒绝 $H_0$，严格单侧右尾检验！）",
+                "共同总体方差 $\\sigma^2$",
                 "$0$"
               ],
-              "sub_expected": "共同总体方差 $\\sigma^2$（因此 $F$ 显著大于 $1$ 时拒绝 $H_0$，严格单侧右尾检验！）",
+              "sub_expected": "共同总体方差 $\\sigma^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F = {ans}$。",
-              "prompt_zh": "$F = {ans}$。"
+              "text_zh": "$F = {ans}$。\n\n因此 $F$ 显著大于 $1$ 时拒绝 $H_0$，严格单侧右尾检验。",
+              "prompt_zh": "$F = {ans}$。\n\n因此 $F$ 显著大于 $1$ 时拒绝 $H_0$，严格单侧右尾检验。"
             }
           ]
         }
@@ -13210,17 +13210,17 @@
                 "prompt_zh": "将 $S_A = 40$ 转化为组间均方 $\\mathrm{MS}_A$ 时，必须除以自由度 $r - 1$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3 - 1 = 2$（得 $\\mathrm{MS}_A = 20$！）",
+                  "$3 - 1 = 2$",
                   "$3$"
                 ],
-                "sub_expected": "$3 - 1 = 2$（得 $\\mathrm{MS}_A = 20$！）",
+                "sub_expected": "$3 - 1 = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$S_A = 40$。",
-                "prompt_zh": "$S_A = 40$。"
+                "text_zh": "$S_A = 40$。\n\n得 $\\mathrm{MS}_A = 20$。",
+                "prompt_zh": "$S_A = 40$。\n\n得 $\\mathrm{MS}_A = 20$。"
               }
             ]
           },
@@ -13253,17 +13253,17 @@
                 "prompt_zh": "单因素 ANOVA 的 $F$ 检验拒绝域是双侧还是严格右尾 $F > F_{\\alpha}(r-1, n-r)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格**单侧右尾**（只有组间变异远大于组内误差时才表明各组均值不全相等！）",
+                  "严格单侧右尾",
                   "双侧拒绝域"
                 ],
-                "sub_expected": "严格**单侧右尾**（只有组间变异远大于组内误差时才表明各组均值不全相等！）",
+                "sub_expected": "严格单侧右尾",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$F = 5$。",
-                "prompt_zh": "$F = 5$。"
+                "text_zh": "$F = 5$。\n\n只有组间变异远大于组内误差时才表明各组均值不全相等。",
+                "prompt_zh": "$F = 5$。\n\n只有组间变异远大于组内误差时才表明各组均值不全相等。"
               }
             ]
           }

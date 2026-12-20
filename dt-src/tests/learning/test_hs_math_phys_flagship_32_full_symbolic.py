@@ -30,6 +30,7 @@ from deeptutor.services.practice.step_scaffold_runtime import (
     _grade_step_answer,
     _normalize_raw_transfer_entry,
 )
+from tests.learning.matrix_steps import check_matrix
 
 # 32 High-School Flagship exemplars (16 h_math.u13 + 16 h_phys.u03)
 FLAGSHIP_32_IDS: tuple[str, ...] = (
@@ -764,6 +765,15 @@ def test_hs_all_194_kc_templates_and_all_kept_banks_hygiene_and_numeric_domain()
                     candidates.append((f"L2:{s}", l2_obj))
                 for lbl, sp_obj in candidates:
                     for fld, txt in _iter_spec_texts(sp_obj):
+                        if fld == "s_matrix_blank.prompt_zh":
+                            check_matrix(
+                                next(
+                                    step
+                                    for step in sp_obj.steps
+                                    if step.step_id == "s_matrix_blank"
+                                )
+                            )
+                            txt = re.sub(r"\{\{[\w-]+\}\}", "0", txt)
                         assert "{{" not in txt, f"Double open brace in {kid} ({lbl}).{fld}: {txt!r}"
                         _assert_balanced_katex(txt, context=f"{kid}({lbl}).{fld}")
                         assert not corrupt_vec_re.search(txt), f"Corrupted \\vec value in {kid} ({lbl}).{fld}: {txt!r}"

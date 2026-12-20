@@ -4,7 +4,8 @@ import { readPrincipalLocal, writePrincipalLocal } from "@/lib/principal-storage
 import type { LLMSelection } from "@/features/chat/model/protocol";
 import { browserStorage } from "@/shared/storage";
 
-import { recoveryPrincipalVersion } from "./recovery-principal";
+import { recoveryPrincipal, recoveryPrincipalVersion } from "./recovery-principal";
+import { activeWorkspaceId } from "./workspace-scope";
 import { MODEL_CATALOG_INVALIDATED } from "./model-catalog-events";
 
 const LLM_OPTIONS_CACHE_KEY = "llm-options:list";
@@ -12,7 +13,7 @@ const LLM_OPTIONS_STORAGE_KEY = "lucern.llm_options.v1";
 const readinessListeners = new Set<() => void>();
 
 function catalogScope(): string {
-  return "principal=" + recoveryPrincipalVersion();
+  return "principal=" + recoveryPrincipalVersion() + ":workspace=" + activeWorkspaceId();
 }
 
 function sanitizeLLMOptionsForStorage(
@@ -180,6 +181,10 @@ export async function listLLMOptions(options?: {
   force?: boolean;
   timeoutMs?: number;
 }): Promise<LLMOptionsResponse> {
+  const scope = catalogScope();
+  const cold = recoveryPrincipalVersion() === 0;
+  const workspace = activeWorkspaceId();
+  let loaded = false;
   const result = await withClientCache<LLMOptionsResponse>(
     LLM_OPTIONS_CACHE_KEY,
     async () => {
@@ -191,6 +196,7 @@ export async function listLLMOptions(options?: {
       try {
         const response = await apiFetch(apiUrl("/api/settings/llm-options"), {
           cache: "no-store",
+          priority: "high",
           signal: controller.signal,
         });
         if (!response.ok) {
@@ -201,15 +207,30 @@ export async function listLLMOptions(options?: {
           active: data.active ?? null,
           options: Array.isArray(data.options) ? data.options : [],
         };
-        writePersistedLLMOptions(normalized);
+        loaded = true;
         return normalized;
       } finally {
         clearTimeout(timeout);
       }
     },
-    { force: options?.force, scope: catalogScope() },
+    { force: options?.force, scope },
   );
-  if (readClientCache(LLM_OPTIONS_CACHE_KEY, { scope: catalogScope() }) === result) notifyCatalogSubscribers();
+  if (typeof window === "undefined") return result;
+  // An unowned request can overlap the initial local sign-in. The local shell
+  // deliberately skips invalidation here, so join the authenticated request.
+  if (cold && recoveryPrincipalVersion() === 1 && recoveryPrincipal()?.startsWith("local:") &&
+      workspace === activeWorkspaceId()) {
+    return listLLMOptions({ timeoutMs: options?.timeoutMs });
+  }
+  // The loader is not the commit point. Invalidation, a forced refresh or a
+  // workspace/account switch can supersede it before response.json() resolves.
+  if (scope !== catalogScope() || readClientCache(LLM_OPTIONS_CACHE_KEY, { scope }) !== result) {
+    throw new DOMException("Model catalog superseded", "AbortError");
+  }
+  if (loaded) {
+    writePersistedLLMOptions(result);
+    notifyCatalogSubscribers();
+  }
   return result;
 }
 

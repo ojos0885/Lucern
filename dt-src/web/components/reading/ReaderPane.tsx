@@ -968,6 +968,17 @@ export function ReaderPane({
 
   const handleVisibleLocator = useCallback(
     (locator: number) => {
+      // A cold PDF reports the cover before the jump can scroll. Even a
+      // debounced update would replace the requested page and the tutor's
+      // reading context. Keep reporting normal scrolls after arrival.
+      const target = pendingTargetRef.current;
+      if (
+        target !== null &&
+        locator !== target &&
+        material?.render_mode === "pdf" &&
+        jump?.locator === target &&
+        jumpMaterialIdRef.current === material.material_id
+      ) return;
       headingLocatorRef.current = locator;
       reportViewport({ locator });
       // Remember where the reader got to, so opening this material again
@@ -981,7 +992,6 @@ export function ReaderPane({
       // stores "page 1" as the reading position, which is how a resumed book or
       // a citation jump silently erased the real position. Only the target page
       // itself is allowed to clear the pending jump and start saving again.
-      const target = pendingTargetRef.current;
       if (target !== null) {
         if (locator !== target) {
           // A pre-jump report: keep the stored position, debounce UI locator commit
@@ -1060,7 +1070,7 @@ export function ReaderPane({
         }, 400);
       }
     },
-    [clearSettledTimer, commitLocationHistory, material, onLocatorChange, reportViewport],
+    [clearSettledTimer, commitLocationHistory, jump?.locator, material, onLocatorChange, reportViewport],
   );
 
   useEffect(() => {
@@ -2237,8 +2247,11 @@ export function ReaderPane({
         window.getSelection()?.removeAllRanges();
       },
     };
-    const prefix = labAction ? [labAction, whiteboardAction] : [whiteboardAction];
-    return [...prefix, ...prompts, ...extensions];
+    // For prose, keep Explain and Translate one click away even beside the
+    // lens selector. Formula selections keep the dedicated lab shortcut.
+    return labAction
+      ? [labAction, ...prompts, whiteboardAction, ...extensions]
+      : [...prompts, whiteboardAction, ...extensions];
   }, [
     readingActions,
     selection,

@@ -25,14 +25,22 @@ from deeptutor.learning.atlas import offline_tutor_store as store
 from deeptutor.services.practice.step_scaffold_runtime import StepScaffoldRuntime
 
 
-def test_diagram_v2_visual_quality_gate_and_zhao_shuang_quarantine() -> None:
-    # j_math.u08.t09.s1 has open polyline + rect<=1 + 2px parallel ghost lines
-    assert store.get_diagram_v2("j_math.u08.t09.s1", require_visual_quality=True) is None
-    raw_rec = store.get_diagram_v2("j_math.u08.t09.s1", require_visual_quality=False)
-    assert raw_rec is not None
-    ok, reasons = store.validate_diagram_v2_visual_quality(raw_rec["rendered_svg"])
-    assert not ok
-    assert "no_closed_shape" in reasons
+def test_diagram_v2_visual_quality_gate_and_zhao_shuang_repair() -> None:
+    # The former drawing was an open U with duplicate parallel lines. Keep
+    # the rejection fixture even though the current dissection is repaired.
+    old = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+        '<polyline points="10,10 10,80 90,80 90,10"/>'
+        '<line x1="10" x2="90" y1="40" y2="40"/>'
+        '<line x1="10" x2="90" y1="42" y2="42"/>'
+        '<line x1="10" x2="90" y1="75" y2="75"/></svg>'
+    )
+    ok, reasons = store.validate_diagram_v2_visual_quality(old)
+    assert not ok and "no_closed_shape" in reasons
+    repaired = store.get_diagram_v2("j_math.u08.t09.s1", require_visual_quality=True)
+    assert repaired is not None
+    assert store.validate_diagram_v2_visual_quality(repaired["rendered_svg"]) == (True, [])
+    assert all(f">{label}<" in repaired["rendered_svg"] for label in "ABCDEFGH")
 
     # Valid diagram passes
     good = store.get_diagram_v2("h_math.u02.t08.s1", require_visual_quality=True)
@@ -155,7 +163,7 @@ def test_enrich_whiteboard_deck_audio_and_endpoints(
         assert op["x-contract-surface"] == "browser"
 
 
-def test_step_scaffold_runtime_diagram_fallback_variant_remix_and_kaoyan() -> None:
+def test_step_scaffold_runtime_diagram_fallback_variant_remix_and_kaoyan(monkeypatch) -> None:
     runtime = StepScaffoldRuntime()
 
     # Kaoyan enrichment + Remix variant
@@ -176,13 +184,28 @@ def test_step_scaffold_runtime_diagram_fallback_variant_remix_and_kaoyan() -> No
     assert s1.kaoyan_enrichment is None
     assert s1_remix.stem_zh != s1.stem_zh
 
-    # Gated diagram_svg fallback: good SVG mounted, quarantined SVG blocked
-    s_diag = StepScaffoldSessionResponse.model_validate(
+    # Live scenes take precedence and must not be duplicated underneath.
+    for kc_id, expected in (
+        ("h_math.u02.t08.s1", "lucern_geom_v1"),
+        ("j_math.u08.t09.s1", "html_kit_v2"),
+    ):
+        session = StepScaffoldSessionResponse.model_validate(
+            runtime.start_session(atlas_kc_id=kc_id, mode="L1", seed=0)
+        )
+        assert session.visualizer_engine == expected
+        assert session.visualizer_html and not session.diagram_svg
+
+    # Exercise the actual static fallback and rejection paths as well.
+    from deeptutor.services.practice import step_scaffold_runtime as steps
+
+    monkeypatch.setattr(steps, "_render_step_visualizer", lambda *a, **kw: ("", {}))
+    fallback = StepScaffoldSessionResponse.model_validate(
         runtime.start_session(atlas_kc_id="h_math.u02.t08.s1", mode="L1", seed=0)
     )
-    assert "<svg" in s_diag.diagram_svg.lower()
-
-    s_quar = StepScaffoldSessionResponse.model_validate(
-        runtime.start_session(atlas_kc_id="j_math.u08.t09.s1", mode="L1", seed=0)
-    )
-    assert s_quar.diagram_svg == ""
+    assert "<svg" in fallback.diagram_svg.lower()
+    original = store.instantiate_diagram_v2_svg
+    invalid_svg = '<svg viewBox="0 0 100 100"><polyline points="0,0 5,5 9,2"/></svg>'
+    monkeypatch.setattr(store, "instantiate_diagram_v2_svg", lambda *a, **kw: invalid_svg)
+    assert store.get_diagram_v2("j_math.u08.t09.s1", require_visual_quality=False) is not None
+    assert store.get_diagram_v2("j_math.u08.t09.s1", require_visual_quality=True) is None
+    monkeypatch.setattr(store, "instantiate_diagram_v2_svg", original)

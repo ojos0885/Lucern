@@ -195,6 +195,25 @@ def _turn_prompt_version(capability: str, *, reading: bool) -> str | None:
     return f"bundle-sha256:{capability}:{digest.hexdigest()}"
 
 
+def _apply_pace_meta(meta: dict[str, Any], stage: str, pace: Any) -> None:
+    """Model suggestions cannot extend the 12-step protocol or relabel a finished lesson."""
+    if stage not in ("one_bite_step", "feynman_diagnose"):
+        return
+    step = _positive_non_bool_int(meta.get("one_bite_step_index"))
+    if isinstance(pace, dict):
+        if isinstance(pace.get("has_more"), bool):
+            meta["one_bite_has_more"] = pace["has_more"]
+        total = _positive_non_bool_int(pace.get("estimated_total"))
+        if max(step, 1) <= total <= 12:
+            meta["one_bite_estimated_total"] = total
+        if isinstance(pace.get("next_label"), str):
+            meta["next_bite_label"] = pace["next_label"].strip()[:80]
+    if step >= 12:
+        meta["one_bite_has_more"] = False
+    if meta.get("one_bite_has_more") is False:
+        meta.pop("next_bite_label", None)
+
+
 def _is_strict_lock_problem_guard(
     *,
     effective_guidance_policy: str,
@@ -206,7 +225,7 @@ def _is_strict_lock_problem_guard(
         effective_guidance_policy == "strict_lock"
         and not is_mastery_cap
         and (
-            turn_intent in ("problem_solving", "direct_escape")
+            turn_intent in ("problem_solving", "direct_escape", "stuck_hint")
             or mm_mode in ("blank_problem_image", "scratchpad_check")
         )
     )
@@ -256,7 +275,7 @@ _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE = re.compile(
 )
 _FRUSTRATION_CUE_RE = re.compile(
     r"(?:还是不懂|还是不明白|完全看不懂|太难了|搞不懂|听晕了|看晕了|好崩溃|崩溃了|想放弃|学不会|头大|越看越乱|"
-    r"脑子(?:太|很|好)?笨|弱智|笑我|没敢再问|不适合学|心慌|撑不住|好挫败|太累了|脑子(?:一片)?空白|"
+    r"脑子(?:太|很|好)?笨|弱智|笑我|没敢再问|不适合学|心慌|撑不住|好挫败|太累了|脑子(?:就|突然)?(?:一片)?空白|"
     r"明天要考|明天考|"
     r"\b(?:still\s+(?:confused|don'?t\s+(?:get|understand))|totally\s+lost|makes\s+no\s+sense|"
     r"too\s+hard|give\s+up|so\s+frustrated|i'?m\s+stuck|exam\s+tomorrow|panicking|burn(?:ed)?\s*out)\b)",
@@ -344,31 +363,17 @@ def _build_turn4_empathy_directive(
             "(3) Do NOT assign homework exercises or unasked quizzes."
         )
     if affective_state == "vulnerable_reassurance":
+        from deeptutor.services.cognition.pedagogy_policy import grounded_encouragement
+
+        guidance = grounded_encouragement(language or "en")
         if strict_lock:
-            if zh:
-                return (
-                    "【脆弱求肯定 · 专注护栏保持】学习者在高压或自我怀疑中寻求核验与鼓励，同时当前开启了专注/家长防泄题锁："
-                    "1) 先用 1 句平等温暖、不端着的话接住并肯定这份努力；"
-                    "2) 若他已提交解法，如实核对对错并具体肯定走对的思路；若尚未算出或有偏差，严守防泄题护栏，绝不直接剧透最终结果或完整推导，只温和精准指出下一步极简修正方向。"
-                )
             return (
-                "[Vulnerable Reassurance · Strict Lock Active] The learner is under pressure asking for verification and encouragement while strict spoiler lock is active: "
-                "(1) Open with ONE warm, equal sentence affirming their effort without lecturing; "
-                "(2) If they submitted work, verify honestly and credit concrete right steps; if incomplete or off track, honor the strict spoiler lock—never spoil the final answer or full derivation, and gently point to the next tiny fix."
-            )
-        if zh:
-            return (
-                "【脆弱求肯定 · 真诚具体回应】学习者在熬夜高压或自我怀疑中拿自己的解法求核验与肯定："
-                "1) 开头先如实给出核对结论——若算对了，明确确认、具体点出做对的关键一步，并像真人朋友/好老师一样平实温暖地肯定这份坚持（温和真诚，不要居高临下说教）；"
-                "若有错漏，先肯定努力（绝不违心夸对），再温和精准指出哪一步需要改以及怎么改；"
-                "2) 若他已经算对，直接确认并温和收尾提醒早点休息，绝不逼他重新列第一步。"
-            )
-        return (
-            "[Vulnerable Reassurance · Sincere Specific Affirmation] The learner is under pressure asking for both verification and encouragement: "
-            "(1) Verify the math/facts honestly first—if right, confirm clearly, name the concrete step they got right, and warmly acknowledge their persistence without lecturing; "
-            "if there is a slip, warmly affirm their effort without false praise and gently pinpoint the exact fix; "
-            "(2) If their solution is already correct, confirm cleanly and close gently without forcing them to redo Step 1."
-        )
+                "【专注护栏保持】遵守防泄题护栏。只提示一个检查方向，不剧透最终结果或完整推导。"
+                if zh
+                else "[Strict Lock Active] Respect the spoiler lock. Give one small hint. "
+                "Keep the final answer and full reasoning private. "
+            ) + guidance
+        return ("绝不违心夸对。" if zh else "") + guidance
     if affective_state == "shame_or_self_doubt":
         if strict_lock:
             if zh:
@@ -387,15 +392,15 @@ def _build_turn4_empathy_directive(
         if zh:
             return (
                 "【情绪与尊严守护】学习者正流露自我怀疑或羞耻感（担心问题丢人、被嘲笑或怀疑自己太笨）："
-                "1) 开头立刻用 1 句平等、真诚、不端着的话稳住他的心理安全（认真接住这个好问题，告诉他卡在这里非常正常，绝不居高临下说教或敷衍）；"
+                "1) 从题目中容易混淆的地方说起。别代入他人的反应、猜测错误原因、评价智力或使用输赢比喻；"
                 "2) 绝不反问施压或架上去先答，直接用最轻、最通俗、生活化的小例子把困惑讲透，把字数压到平常的一半以内以减轻心理负担；"
-                "3) 结尾自然留一个零压力的小出口，让他感到随时可以放心追问。"
+                "3) 选一种直观方法，一步讲清就停，不催答、不额外出题，别重复安慰。"
             )
         return (
             "[Affective & Dignity Gate] The learner is expressing self-doubt or shame (worrying their question is 'dumb' or feeling inadequate): "
             "(1) Open with ONE equal, warm, grounded sentence protecting their dignity and normalizing the confusion—never preach or brush it off; "
             "(2) Do NOT put them on the spot with a warm-up quiz—explain the core idea directly with one light everyday example in roughly half the usual length; "
-            "(3) Close with a low-pressure invitation to ask anything next."
+            "(3) Stop after one example. Never infer an unstated error, judge intelligence or add a task."
         )
     if strict_lock:
         if zh:
@@ -416,13 +421,13 @@ def _build_turn4_empathy_directive(
             "【共情降温】学习者正处于挫败、羞耻或考前高压中："
             "1) 开头先用 1 句像真人朋友/好老师一样平等、平实的自然话接住情绪（温和真诚，不居高临下说教）；"
             "2) 立刻给出最轻、最清晰、能直接看懂的解答或只差临门一脚的抓手，把字数压到平常的一半以减轻认知压力；"
-            "3) 若直接给了完整解，结尾只用轻松邀请带一句“缓过来后换道同款小题自己走一遍就彻底稳了”，严禁贴任何系统评分或考核标签。"
+            "3) 问复习安排时，按可用时间选一两件能完成的事，优先用手头的错题和范围，不列公式清单、不猜考点或保证效果。没看到过程不要断言错因。"
         )
     return (
         "[Calm Empathy De-escalation] The learner is experiencing frustration, burnout, or exam panic: "
         "(1) Open with ONE brief, equal, genuinely warm sentence acknowledging the strain—no lecturing; "
         "(2) Immediately give the lightest, clearest explanation or final-step foothold in roughly half the usual length to lower cognitive load; "
-        "(3) If giving the full solution directly, close only with a relaxed invitation like 'Once you catch your breath, try one quick parallel problem on your own to lock it in'—never attach grading or bookkeeping labels."
+        "(3) For study plans, fit one or two tasks to the available time and the learner’s own notes. Avoid formula dumps, guessed exam priorities, or guarantees."
     )
 
 
@@ -505,6 +510,7 @@ def _resolve_turn_pedagogy_and_guard_controls(
     material_kind: str,
     is_page_lookup_stage1: bool,
     recent_pedagogy_metas: Any,
+    resolved_reply_scope: str | None = None,
     conversation_history: Any = (),
 ) -> dict[str, Any]:
     """Resolve effective_pedagogy, InteractionPolicy, FSM stage, and guard eligibility."""
@@ -538,6 +544,7 @@ def _resolve_turn_pedagogy_and_guard_controls(
     if not is_mastery_cap:
         if (
             effective_guidance_policy == "direct_walkthrough"
+            and turn_intent != "stuck_hint"
             and mm_mode != "scratchpad_check"
             and resolved_pedagogy in ("try_first", "coach")
         ):
@@ -592,6 +599,8 @@ def _resolve_turn_pedagogy_and_guard_controls(
     )
     fsm_decision = decide_feynman_one_bite_stage(
         user_text=raw_user_content,
+        resolved_affective_state=affective_state,
+        resolved_reply_scope=resolved_reply_scope,
         configured_mode=(
             "coach"
             if strict_lock_problem_guard and configured_pedagogy_mode == "direct"
@@ -2296,6 +2305,7 @@ class TurnExecutor:
             _pedagogy_stage = "direct"
             _affective_state = "none"
             _plain_talk_mode = False
+            _reply_scope = ""
             _is_tired_farewell = False
             _strict_lock_problem_guard = False
             _skip_answer_review = bool(is_page_lookup_stage1)
@@ -2338,7 +2348,13 @@ class TurnExecutor:
                 "video_lesson",
                 "mastery_path",
             }:
-                from deeptutor.services.practice.math_verifier import build_stem_accuracy_guardrail
+                from deeptutor.services.practice.math_verifier import (
+                    build_stem_accuracy_guardrail,
+                    decimal_comparison_note,
+                    factor_sign_check,
+                    inequality_hint_note,
+                    motion_quantity_note,
+                )
                 from deeptutor.services.practice.tutor_guard import (
                     StreamingSpoilerGate,
                     classify_multimodal_turn_mode,
@@ -2410,11 +2426,30 @@ class TurnExecutor:
                         focus_spoiler_lock=effective_profile.focus_spoiler_lock,
                     )
                 )
+                from deeptutor.services.cognition.response_scope import turn_reply_scope
+
+                if not is_mastery_cap and cognitive_lens is None and not is_page_lookup_stage1:
+                    _reply_scope = turn_reply_scope(
+                        raw_user_content, history_result.conversation_history
+                    )
                 turn_intent = classify_learning_intent(
                     raw_user_content,
                     has_scratchpad_image=(mm_mode == "scratchpad_check"),
                 )
-                if (
+                # Explicit help limits beat the default walkthrough. A saved
+                # coach mode applies when no per-turn walkthrough was selected.
+                # Neither can relax a guardian's strict lock.
+                if effective_guidance_policy == "direct_walkthrough" and (
+                    _reply_scope == "hint"
+                    or (configured_pedagogy_mode == "coach" and not payload.get("guidance_policy"))
+                ):
+                    effective_guidance_policy = "guided_flexible"
+                if _reply_scope == "hint":
+                    turn_intent = "stuck_hint"
+                    effective_pedagogy = "coach"
+                elif _reply_scope and effective_pedagogy == "concept_probe":
+                    effective_pedagogy = "direct"
+                elif (
                     mm_mode == "scratchpad_check"
                     and turn_intent != "direct_escape"
                     and configured_pedagogy_mode != "direct"
@@ -2446,6 +2481,7 @@ class TurnExecutor:
                     )
 
                 _guard_controls = _resolve_turn_pedagogy_and_guard_controls(
+                    resolved_reply_scope=_reply_scope,
                     effective_guidance_policy=effective_guidance_policy,
                     is_mastery_cap=is_mastery_cap,
                     mm_mode=mm_mode,
@@ -2490,8 +2526,21 @@ class TurnExecutor:
                     feynman_skipped=fsm_decision.feynman_skipped,
                     one_bite_step_index=fsm_decision.one_bite_step_index,
                     one_bite_has_more=fsm_decision.one_bite_has_more,
+                    # Keep the response as short as requested across both the
+                    # live turn and history. No affect label is sent to the UI.
+                    suppress_followup_suggestions=bool(
+                        _reply_scope
+                        or _is_tired_farewell
+                        or _affective_state
+                        in {
+                            "shame_or_self_doubt",
+                            "vulnerable_reassurance",
+                            "exam_panic_or_burnout",
+                        }
+                    ),
                     suppress_micro_check_bar=bool(
                         fsm_decision.suppress_micro_check_bar
+                        or bool(_reply_scope)
                         or interaction_policy.effective_band == "research_pro"
                         or material_kind == "paper"
                         or is_page_lookup_stage1
@@ -2511,7 +2560,7 @@ class TurnExecutor:
                 # only triggers on fresh plain-chat turns with no attachments/math/problems when the
                 # user states a broad study/exam goal (e.g. "我要考数学一"). Emits 1 concise <=2-question
                 # ask_user calibration directive instead of wasting a reference-solver call.
-                _is_vague_study_goal = _detect_vague_study_goal(
+                _is_vague_study_goal = not _reply_scope and _detect_vague_study_goal(
                     raw_user_content=raw_user_content,
                     history=history_result.conversation_history,
                     has_image=bool(_first_img_data_url),
@@ -2530,7 +2579,9 @@ class TurnExecutor:
                     or (followup_question_context or {}).get("step_id")
                     or payload.get("step_scaffold_session_id")
                 )
-                if raw_db_path and not is_regenerate and not is_mastery_cap and not _is_vague_study_goal:
+                # A new answer to the same question needs its own visibility guard.
+                # Keep grading and other post-turn writes disabled on regenerate.
+                if raw_db_path and not is_mastery_cap and not _is_vague_study_goal:
                     _can_check_followup = has_prior_attempt and bool(
                         extract_student_followup_answer(raw_user_content)
                     )
@@ -2567,14 +2618,18 @@ class TurnExecutor:
                                 if llm_config is not None
                                 else active_config_is_local()
                             )
-                            if _turn_is_local or _is_step_scaffold_or_known:
+                            if _turn_is_local or _is_step_scaffold_or_known or is_regenerate:
                                 # Never spawn parallel LLM reference solving ahead of `local_foreground_scope`
                                 # or on L1/L2 step-scaffold/known-answer turns: prefer known expected_answer
                                 # + pure-CPU (<5ms) SymPy solver + <=40-char StreamingSpoilerGate window.
-                                defer_local_reference = _turn_is_local and not _is_step_scaffold_or_known
+                                defer_local_reference = _turn_is_local and not (
+                                    _is_step_scaffold_or_known or is_regenerate
+                                )
                                 if _known_expected_answer:
                                     _local_sympy_final_answer = _known_expected_answer
-                                elif _is_first_problem_turn and not _first_img_data_url:
+                                elif (
+                                    _is_first_problem_turn or is_regenerate
+                                ) and not _first_img_data_url:
                                     try:
                                         from deeptutor.services.practice.tutor_guard import (
                                             _offline_sympy_reference_solution,
@@ -2589,15 +2644,21 @@ class TurnExecutor:
                                         ).strip()
                                     except Exception:
                                         _local_sympy_final_answer = ""
-                            if _is_first_problem_turn:
-                                _spoiler_gate = StreamingSpoilerGate(
-                                    user_prompt=f"{raw_user_content}\n{_attachment_extracted_text}".strip(),
-                                    language=turn_lang,
-                                    hold_chars=40 if _is_step_scaffold_or_known else 48,
-                                    strip_think=True,
-                                    model_name=_cap_model_name,
-                                    guidance_policy=effective_guidance_policy,
-                                )
+                    # Keep the streaming guard even for a follow-up limited to
+                    # checking one step. This does not require a second solver call.
+                    if (
+                        _should_run_reference and (_is_first_problem_turn or is_regenerate)
+                    ) or _reply_scope == "hint":
+                        _is_problem_turn = True
+                        _spoiler_gate = StreamingSpoilerGate(
+                            user_prompt=f"{raw_user_content}\n{_attachment_extracted_text}".strip(),
+                            language=turn_lang,
+                            hold_chars=40 if _is_step_scaffold_or_known else 48,
+                            strip_think=True,
+                            model_name=_cap_model_name,
+                            guidance_policy=effective_guidance_policy,
+                            requested_step=_reply_scope == "hint",
+                        )
                 # Zone C: per-turn delta + Feynman/One-Bite directive + compact tail anchor
                 if (
                     interaction_policy.prompt_block.turn_delta
@@ -2617,11 +2678,18 @@ class TurnExecutor:
                         else f"Respond naturally to the learner's intuition (credit what fits, gently clarify what drifts), then unpack just the first core idea in 1–2 short conversational paragraphs (~150 words) with a quick check-in; end with `<<pace-meta {{\"has_more\": {str(fsm_decision.one_bite_has_more).lower()}, \"next_label\": \"Continue\"}}>>`."
                     )
                 elif fsm_decision.stage == "one_bite_step":
-                    turn_pedagogy_parts.append(
-                        f"一次一小块，继续自然讲第 {fsm_decision.one_bite_step_index} 步：只把眼前这一个关键点说透（正文约 200 字以内，不含公式），结尾顺手问一句听懂没有；文末附 `<<pace-meta {{\"has_more\": true, \"next_label\": \"继续第 {fsm_decision.one_bite_step_index + 1} 步\"}}>>`（若已讲完则设 `\"has_more\": false`）。"
-                        if turn_lang.startswith("zh")
-                        else f"One-Bite Step {fsm_decision.one_bite_step_index}: continue naturally with just this one key idea (~150 words excluding math) and check in briefly; append `<<pace-meta {{\"has_more\": true, \"next_label\": \"Continue step {fsm_decision.one_bite_step_index + 1}\"}}>>` (set `\"has_more\": false` on the final step)."
-                    )
+                    if fsm_decision.one_bite_step_index >= 12:
+                        turn_pedagogy_parts.append(
+                            '第 12 步是最后一步。讲清眼前的关键点后收束，不预告后续步骤。文末附 `<<pace-meta {"has_more": false}>>`。'
+                            if turn_lang.startswith("zh")
+                            else 'Step 12 is the last step. Finish this idea without offering a further step. End with `<<pace-meta {"has_more": false}>>`.'
+                        )
+                    else:
+                        turn_pedagogy_parts.append(
+                            f'一次一小块，继续自然讲第 {fsm_decision.one_bite_step_index} 步：只把眼前这一个关键点说透（正文约 200 字以内，不含公式），结尾顺手问一句听懂没有；文末附 `<<pace-meta {{"has_more": true, "next_label": "继续第 {fsm_decision.one_bite_step_index + 1} 步"}}>>`（若已讲完则设 `"has_more": false`）。'
+                            if turn_lang.startswith("zh")
+                            else f'One-Bite Step {fsm_decision.one_bite_step_index}: continue naturally with just this one key idea (~150 words excluding math) and check in briefly; append `<<pace-meta {{"has_more": true, "next_label": "Continue step {fsm_decision.one_bite_step_index + 1}"}}>>` (set `"has_more": false` on the final step).'
+                        )
                 elif cognitive_lens is not None:
                     from deeptutor.reading.cognitive_lenses import (
                         build_cognitive_lens_prompt_block,
@@ -2651,7 +2719,9 @@ class TurnExecutor:
                         stage=_pedagogy_stage,
                         command_safety_applied=False,
                     )
-                elif _effective_pedagogy_for_guard != "direct":
+                elif _effective_pedagogy_for_guard != "direct" and (
+                    not _reply_scope or _strict_lock_problem_guard
+                ):
                     coach_block = build_pedagogy_prompt_block(
                         turn_lang,
                         style=_effective_pedagogy_for_guard,  # type: ignore[arg-type]
@@ -2660,7 +2730,8 @@ class TurnExecutor:
                     if coach_block:
                         turn_pedagogy_parts.append(coach_block)
                 _should_inject_explanation_route = (
-                    not _is_vague_study_goal
+                    not _reply_scope
+                    and not _is_vague_study_goal
                     and fsm_decision.stage != "feynman_invite"
                     and (
                         explanation_move is not None
@@ -2727,7 +2798,8 @@ class TurnExecutor:
                         else "[No Assumed Learner Guess] The learner requested a direct explanation and did NOT submit any guess, intuition, or attempt. Any examples, metaphors, or rhetorical options mentioned in the assistant's previous warm-up message came solely from the assistant—NEVER attribute them to the learner! Do NOT write phrases like 'your guess from last turn', 'as you guessed', or critique an unstated guess; explain the concept directly on its own terms."
                     )
                 if (
-                    fsm_decision.stage != "feynman_invite"
+                    not (_reply_scope == "hint" and _affective_state == "shame_or_self_doubt")
+                    and fsm_decision.stage != "feynman_invite"
                     and _affective_state != "none"
                     and not (
                         _affective_state == "vulnerable_reassurance"
@@ -2742,11 +2814,60 @@ class TurnExecutor:
                             strict_lock=_strict_lock_problem_guard,
                         )
                     )
+                if _reply_scope == "quiz_only":
+                    turn_pedagogy_parts.append(
+                        "只出这道题，等学习者作答。正文不讲解、不暗示正确选项。使用交互题卡时，把答案和解析仅留在选择后显示的反馈中。"
+                        if turn_lang.startswith("zh")
+                        else "Ask the requested question and wait. No clues or answer in the prose. Keep the solution in post-choice feedback only."
+                    )
+                if _reply_scope == "explain_only":
+                    turn_pedagogy_parts.append(
+                        "只按用户指定的方式解释，讲清就停。不要反问、热身、出题、让用户复述或附加练习。"
+                        if turn_lang.startswith("zh")
+                        else "Explain as requested and stop. No questions, warmup, exercises or teach-back."
+                    )
+                if _reply_scope == "brief":
+                    turn_pedagogy_parts.append(
+                        "按用户指定的篇幅和形式回答。短反例只给一个取值和两边的比较，写完就停。避免推广到没有核对的范围。"
+                        if turn_lang.startswith("zh")
+                        else "Respect the requested length and format. For a short counterexample, stop after the values, comparison, and verdict."
+                    )
+                if turn_intent == "stuck_hint":
+                    for note in (
+                        factor_sign_check(anchored_user_query),
+                        inequality_hint_note(anchored_user_query, turn_lang),
+                    ):
+                        if note:
+                            turn_pedagogy_parts.append(note)
                 if fsm_decision.stage != "feynman_invite":
-                    stem_guardrail = build_stem_accuracy_guardrail(anchored_user_query, turn_lang)
-                    if stem_guardrail:
-                        turn_pedagogy_parts.append(stem_guardrail)
-                if _needs_tail_anchor and interaction_policy.prompt_block.tail_anchor_compact:
+                    comparison = ""
+                    if turn_intent != "stuck_hint" and not _strict_lock_problem_guard:
+                        if _reply_scope in ("", "explain_only", "brief"):
+                            comparison = decimal_comparison_note(
+                                anchored_user_query,
+                                history_result.conversation_history,
+                                turn_lang,
+                            )
+                            if comparison:
+                                turn_pedagogy_parts.append(comparison)
+                        motion_note = motion_quantity_note(anchored_user_query, turn_lang)
+                        if motion_note:
+                            turn_pedagogy_parts.append(motion_note)
+                    if (
+                        not comparison
+                        and turn_intent != "stuck_hint"
+                        and _reply_scope != "quiz_only"
+                    ):
+                        stem_guardrail = build_stem_accuracy_guardrail(
+                            anchored_user_query, turn_lang
+                        )
+                        if stem_guardrail:
+                            turn_pedagogy_parts.append(stem_guardrail)
+                if (
+                    _needs_tail_anchor
+                    and (_reply_scope != "hint" or _strict_lock_problem_guard)
+                    and interaction_policy.prompt_block.tail_anchor_compact
+                ):
                     # S2 guardrail B: one_bite_step / feynman_diagnose use single-step anchor
                     if fsm_decision.stage in ("one_bite_step", "feynman_diagnose"):
                         turn_pedagogy_parts.append(
@@ -2782,6 +2903,32 @@ class TurnExecutor:
                             turn_pedagogy_parts.append(cognition_block)
                     except (OSError, ValueError, sqlite3.Error):
                         logger.warning("Learner cognition unavailable for this turn", exc_info=True)
+                if turn_intent == "stuck_hint":
+                    from deeptutor.services.cognition.response_scope import (
+                        checks_own_step,
+                        single_hint_goal,
+                    )
+                    from deeptutor.services.practice.signed_step import division_review
+
+                    if (
+                        _reply_scope == "hint"
+                        and not _strict_lock_problem_guard
+                        and checks_own_step(raw_user_content)
+                    ):
+                        reviewed = division_review(
+                            raw_user_content,
+                            history_result.conversation_history,
+                            turn_lang,
+                        )
+                        if reviewed:
+                            turn_pedagogy_parts.append(reviewed)
+                    turn_pedagogy_parts.append(
+                        single_hint_goal(
+                            raw_user_content,
+                            turn_lang,
+                            self_doubt=_affective_state == "shame_or_self_doubt",
+                        )
+                    )
             mastery_topic_source_index: dict[str, str] = {}
             if workspace_mode == WORKSPACE_MODE_MASTERY and not source_index:
                 if _tm_mastery_pid:
@@ -2994,6 +3141,7 @@ class TurnExecutor:
 
             if (
                 _should_run_reference
+                and not is_regenerate
                 and not _turn_is_local
                 and not _is_step_scaffold_or_known
                 and reference_task is None
@@ -3124,6 +3272,7 @@ class TurnExecutor:
                     "pedagogy_stage": _pedagogy_stage,
                     "affective_state": _affective_state,
                     "plain_talk_mode": _plain_talk_mode,
+                    "reply_scope": _reply_scope,
                     **(
                         {"feynman_origin_question": feynman_origin_question}
                         if feynman_origin_question
@@ -3258,6 +3407,7 @@ class TurnExecutor:
                     if (
                         _spoiler_gate is not None
                         and not _strict_lock_problem_guard
+                        and _reply_scope != "hint"
                         and (
                             context.metadata.get("effective_pedagogy") == "direct"
                             or (
@@ -3439,9 +3589,8 @@ class TurnExecutor:
                     _live_exp_end = str((reference_task.result() or {}).get("final_answer") or "") or _local_sympy_final_answer
                 _spoiler_tail_chunk = _spoiler_gate.flush(expected_answer=_live_exp_end)
             _pace_tail_chunk = (
-                (_pace_meta_filter.feed(_spoiler_tail_chunk) if _spoiler_tail_chunk else "")
-                + _pace_meta_filter.flush()
-            )
+                _pace_meta_filter.feed(_spoiler_tail_chunk) if _spoiler_tail_chunk else ""
+            ) + _pace_meta_filter.flush()
             if _pace_tail_chunk:
                 _tail_ev = StreamEvent(
                     type=StreamEventType.CONTENT,
@@ -3531,19 +3680,7 @@ class TurnExecutor:
                 else _turn_pedagogy_meta.model_dump(mode="python")
             )
             _final_stage = str(_ctx_tpm.get("stage") or _pedagogy_stage or "direct")
-            if isinstance(_parsed_pace_meta, dict):
-                if isinstance(_parsed_pace_meta.get("has_more"), bool) and _final_stage in (
-                    "one_bite_step",
-                    "feynman_diagnose",
-                ):
-                    _ctx_tpm["one_bite_has_more"] = _parsed_pace_meta["has_more"]
-                if (
-                    isinstance(_parsed_pace_meta.get("estimated_total"), int)
-                    and 1 <= _parsed_pace_meta["estimated_total"] <= 12
-                ):
-                    _ctx_tpm["one_bite_estimated_total"] = _parsed_pace_meta["estimated_total"]
-                if isinstance(_parsed_pace_meta.get("next_label"), str):
-                    _ctx_tpm["next_bite_label"] = _parsed_pace_meta["next_label"].strip()[:80]
+            _apply_pace_meta(_ctx_tpm, _final_stage, _parsed_pace_meta)
             _effective_body_chars = compute_effective_body_chars(assistant_content)
             _one_bite_overflow = bool(
                 _effective_body_chars > 450
@@ -3668,8 +3805,7 @@ class TurnExecutor:
             # so `DONE.metadata.turn_guard` and SQLite `practice_turn_reference_solutions` are
             # ready with 0ms race when streaming stops!
             if (
-                not is_regenerate
-                and turn_status == "completed"
+                turn_status == "completed"
                 and _is_problem_turn
                 and getattr(self.store, "db_path", None)
             ):
@@ -3693,7 +3829,11 @@ class TurnExecutor:
                         _inline_ref = (
                             reference_task.result()
                             if (reference_task is not None and _ref_ready)
-                            else {}  # Publish a generic fold without requesting a second reference.
+                            else (
+                                {"final_answer": _local_sympy_final_answer}
+                                if _local_sympy_final_answer
+                                else {}
+                            )
                         )
                         _inline_guard = await finalize_turn_tutor_guard(
                             Path(self.store.db_path),
@@ -3714,6 +3854,7 @@ class TurnExecutor:
                                 else None
                             ),
                             guidance_policy=effective_guidance_policy,
+                            requested_step=_reply_scope == "hint",
                         )
                         _inline_ref_sol = _inline_guard.get("reference_solution")
                         _guard_finalized_inline = _ref_ready
@@ -3979,6 +4120,7 @@ class TurnExecutor:
                                                     else None
                                                 ),
                                                 guidance_policy=effective_guidance_policy,
+                                                requested_step=_reply_scope == "hint",
                                             )
                                             ref_sol = guard_out.get("reference_solution")
                                         except Exception:  # noqa: BLE001

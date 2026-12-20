@@ -1773,17 +1773,17 @@
                 "prompt_zh": "如果交换次序改先 $x$ 后 $y$，内层 $x$ 的上下限应为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "从 $y$ 到 $2$（外层 $y$ 从 $0$ 到 $2$）",
+                  "从 $y$ 到 $2$",
                   "从 $0$ 到 $y$"
                 ],
-                "sub_expected": "从 $y$ 到 $2$（外层 $y$ 从 $0$ 到 $2$）",
+                "sub_expected": "从 $y$ 到 $2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "内层为 $xy+y^2$ 的端点差，外层积分 $\\int_0^2 2x^2\\,dx$。 因此得到 $16/3$。",
-                "prompt_zh": "内层为 $xy+y^2$ 的端点差，外层积分 $\\int_0^2 2x^2\\,dx$。 因此得到 $16/3$。"
+                "text_zh": "内层为 $xy+y^2$ 的端点差，外层积分 $\\int_0^2 2x^2\\,dx$。 因此得到 $16/3$。\n\n外层 $y$ 从 $0$ 到 $2$。",
+                "prompt_zh": "内层为 $xy+y^2$ 的端点差，外层积分 $\\int_0^2 2x^2\\,dx$。 因此得到 $16/3$。\n\n外层 $y$ 从 $0$ 到 $2$。"
               }
             ]
           }
@@ -2470,17 +2470,17 @@
                 "prompt_zh": "代入下限 $y = 0$ 时 $\\frac{1}{2}e^{0}$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$（不是 $0$！）",
+                  "$1/2$",
                   "$0$"
                 ],
-                "sub_expected": "$1/2$（不是 $0$！）",
+                "sub_expected": "$1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "换序后内层宽度为 $y$，外层直接取原函数 $e^{y^2}/2$。 因此得到 $(e^2 - 1)/2$。",
-                "prompt_zh": "换序后内层宽度为 $y$，外层直接取原函数 $e^{y^2}/2$。 因此得到 $(e^2 - 1)/2$。"
+                "text_zh": "换序后内层宽度为 $y$，外层直接取原函数 $e^{y^2}/2$。 因此得到 $(e^2 - 1)/2$。\n\n追问中应选“$1/2$”，不是 $0$。",
+                "prompt_zh": "换序后内层宽度为 $y$，外层直接取原函数 $e^{y^2}/2$。 因此得到 $(e^2 - 1)/2$。\n\n追问中应选“$1/2$”，不是 $0$。"
               }
             ]
           }
@@ -4923,17 +4923,17 @@
               "prompt_zh": "平移换元 $u = x - {a},\\ v = y$ 的雅可比行列式 $|\\frac{\\partial(x,y)}{\\partial(u,v)}|$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（刚体平移保面积不变）",
+                "$1$",
                 "$\\textstyle {a}$"
               ],
-              "sub_expected": "$1$（刚体平移保面积不变）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "积分结果为 $({ans_c})\\pi$。",
-              "prompt_zh": "积分结果为 $({ans_c})\\pi$。"
+              "text_zh": "积分结果为 $({ans_c})\\pi$。\n\n刚体平移保面积不变。",
+              "prompt_zh": "积分结果为 $({ans_c})\\pi$。\n\n刚体平移保面积不变。"
             }
           ]
         }
@@ -5007,17 +5007,17 @@
                 "prompt_zh": "被积函数化为 $2(x - 3) + 6 + y\\cos y$ 后，哪些项积分为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2(x-3)$（关于 $x=3$ 奇对称）与 $y\\cos y$（关于 $y=0$ 奇对称）",
+                  "$2(x-3)$与 $y\\cos y$",
                   "所有项积分都为零"
                 ],
-                "sub_expected": "$2(x-3)$（关于 $x=3$ 奇对称）与 $y\\cos y$（关于 $y=0$ 奇对称）",
+                "sub_expected": "$2(x-3)$与 $y\\cos y$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "中心横坐标 $x_c = 3$。",
-                "prompt_zh": "中心横坐标 $x_c = 3$。"
+                "text_zh": "中心横坐标 $x_c = 3$。\n\n关于 $x=3$ 奇对称。关于 $y=0$ 奇对称。",
+                "prompt_zh": "中心横坐标 $x_c = 3$。\n\n关于 $x=3$ 奇对称。关于 $y=0$ 奇对称。"
               }
             ]
           },
@@ -7200,17 +7200,17 @@
               "prompt_zh": "原斜边平行四边形 $D$ 的实际面积等于新矩形面积 $\\textstyle {a}\\cdot {b}$ 的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2$ 倍（即 $\\frac{1}{2}{a}\\cdot {b}$）",
+                "$1/2$ 倍",
                 "$2$ 倍"
               ],
-              "sub_expected": "$1/2$ 倍（即 $\\frac{1}{2}{a}\\cdot {b}$）",
+              "sub_expected": "$1/2$ 倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "积分值为 $\\textstyle {ans}$。",
-              "prompt_zh": "积分值为 $\\textstyle {ans}$。"
+              "text_zh": "积分值为 $\\textstyle {ans}$。\n\n追问中应选“$1/2$ 倍”，即 $\\frac{1}{2}{a}\\cdot {b}$。",
+              "prompt_zh": "积分值为 $\\textstyle {ans}$。\n\n追问中应选“$1/2$ 倍”，即 $\\frac{1}{2}{a}\\cdot {b}$。"
             }
           ]
         }
@@ -7327,17 +7327,17 @@
                 "prompt_zh": "若改为求菱形面积 $\\iint_D 1\\,dx\\,dy$，新方法给出的值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{1}{2}\\cdot 4\\cdot 4 = 8$（对角线长 $4$ 的正方形面积恰为 $8$）",
+                  "$\\frac{1}{2}\\cdot 4\\cdot 4 = 8$",
                   "$16$"
                 ],
-                "sub_expected": "$\\frac{1}{2}\\cdot 4\\cdot 4 = 8$（对角线长 $4$ 的正方形面积恰为 $8$）",
+                "sub_expected": "$\\frac{1}{2}\\cdot 4\\cdot 4 = 8$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "矩形上的积分为 $4\\cdot16/3$，还要乘逆变换行列式绝对值 $1/2$。 因此得到 $32/3$。",
-                "prompt_zh": "矩形上的积分为 $4\\cdot16/3$，还要乘逆变换行列式绝对值 $1/2$。 因此得到 $32/3$。"
+                "text_zh": "矩形上的积分为 $4\\cdot16/3$，还要乘逆变换行列式绝对值 $1/2$。 因此得到 $32/3$。\n\n对角线长 $4$ 的正方形面积恰为 $8$。",
+                "prompt_zh": "矩形上的积分为 $4\\cdot16/3$，还要乘逆变换行列式绝对值 $1/2$。 因此得到 $32/3$。\n\n对角线长 $4$ 的正方形面积恰为 $8$。"
               }
             ]
           }
@@ -8681,17 +8681,17 @@
               "prompt_zh": "利用同样截面法验证该圆锥体积 $\\int_0^{{h}} \\pi z^2\\,dz$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{3}\\pi {h}^3$（底面积 $\\pi {h}^2$ 乘高 $\\textstyle {h}$ 的 $1/3$）",
+                "$\\frac{1}{3}\\pi {h}^3$",
                 "$\\frac{1}{2}\\pi {h}^3$"
               ],
-              "sub_expected": "$\\frac{1}{3}\\pi {h}^3$（底面积 $\\pi {h}^2$ 乘高 $\\textstyle {h}$ 的 $1/3$）",
+              "sub_expected": "$\\frac{1}{3}\\pi {h}^3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "三重积分值为 $({ans_c})\\pi$。",
-              "prompt_zh": "三重积分值为 $({ans_c})\\pi$。"
+              "text_zh": "三重积分值为 $({ans_c})\\pi$。\n\n底面积 $\\pi {h}^2$ 乘高 $\\textstyle {h}$ 的 $1/3$。",
+              "prompt_zh": "三重积分值为 $({ans_c})\\pi$。\n\n底面积 $\\pi {h}^2$ 乘高 $\\textstyle {h}$ 的 $1/3$。"
             }
           ]
         }
@@ -9851,17 +9851,17 @@
                 "prompt_zh": "此立体在 $xOy$ 面投影圆的半径上限是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{2}$（由 $r^2 = 2$ 解出，切勿误写为 $2$！）",
+                  "$\\sqrt{2}$",
                   "$2$"
                 ],
-                "sub_expected": "$\\sqrt{2}$（由 $r^2 = 2$ 解出，切勿误写为 $2$！）",
+                "sub_expected": "$\\sqrt{2}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$h(r) = 2r^3 - r^5$。",
-                "prompt_zh": "$h(r) = 2r^3 - r^5$。"
+                "text_zh": "$h(r) = 2r^3 - r^5$。\n\n由 $r^2 = 2$ 解出，切勿误写为 $2$。",
+                "prompt_zh": "$h(r) = 2r^3 - r^5$。\n\n由 $r^2 = 2$ 解出，切勿误写为 $2$。"
               }
             ]
           },
@@ -11199,17 +11199,17 @@
               "prompt_zh": "球坐标三重积分体积微元 $dV$ 的雅可比行列式绝对值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\rho^2\\sin\\varphi$（严防漏写 $\\sin\\varphi$ 或把 $\\varphi$ 范围误写成 $[0, 2\\pi]$！）",
+                "$\\rho^2\\sin\\varphi$",
                 "$\\rho^2$"
               ],
-              "sub_expected": "$\\rho^2\\sin\\varphi$（严防漏写 $\\sin\\varphi$ 或把 $\\varphi$ 范围误写成 $[0, 2\\pi]$！）",
+              "sub_expected": "$\\rho^2\\sin\\varphi$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "球在水平面上方且在原点相切，取天顶角范围 $[0,\\pi/2]$，终边处径向长度为零。",
-              "prompt_zh": "球在水平面上方且在原点相切，取天顶角范围 $[0,\\pi/2]$，终边处径向长度为零。"
+              "text_zh": "球在水平面上方且在原点相切，取天顶角范围 $[0,\\pi/2]$，终边处径向长度为零。\n\n严防漏写 $\\sin\\varphi$ 或把 $\\varphi$ 范围误写成 $[0, 2\\pi]$。",
+              "prompt_zh": "球在水平面上方且在原点相切，取天顶角范围 $[0,\\pi/2]$，终边处径向长度为零。\n\n严防漏写 $\\sin\\varphi$ 或把 $\\varphi$ 范围误写成 $[0, 2\\pi]$。"
             }
           ]
         },
@@ -11369,17 +11369,17 @@
                 "prompt_zh": "如果被积函数是 $\\sqrt{x^2+y^2}$ 而非 $\\sqrt{x^2+y^2+z^2}$，在球坐标下它等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\rho\\sin\\varphi$（圆柱半径！）",
+                  "$\\rho\\sin\\varphi$",
                   "$\\rho$"
                 ],
-                "sub_expected": "$\\rho\\sin\\varphi$（圆柱半径！）",
+                "sub_expected": "$\\rho\\sin\\varphi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "径向积分得 $4\\cos^4\\varphi$，再乘 $2\\pi$ 和角积分 $1/5$。 因此得到 $\\frac{8\\pi}{5}$。",
-                "prompt_zh": "径向积分得 $4\\cos^4\\varphi$，再乘 $2\\pi$ 和角积分 $1/5$。 因此得到 $\\frac{8\\pi}{5}$。"
+                "text_zh": "径向积分得 $4\\cos^4\\varphi$，再乘 $2\\pi$ 和角积分 $1/5$。 因此得到 $\\frac{8\\pi}{5}$。\n\n追问中应选“$\\rho\\sin\\varphi$”，圆柱半径。",
+                "prompt_zh": "径向积分得 $4\\cos^4\\varphi$，再乘 $2\\pi$ 和角积分 $1/5$。 因此得到 $\\frac{8\\pi}{5}$。\n\n追问中应选“$\\rho\\sin\\varphi$”，圆柱半径。"
               }
             ]
           }
@@ -12412,17 +12412,17 @@
                 "prompt_zh": "因为是上半圆 $y \\ge 0$，极角 $\\theta$ 的积分区间是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$[0, \\pi]$（不是 $[0, 2\\pi]$！）",
+                  "$[0, \\pi]$",
                   "$[0, 2\\pi]$"
                 ],
-                "sub_expected": "$[0, \\pi]$（不是 $[0, 2\\pi]$！）",
+                "sub_expected": "$[0, \\pi]$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "指数 $p = 2$。",
-                "prompt_zh": "指数 $p = 2$。"
+                "text_zh": "指数 $p = 2$。\n\n不是 $[0, 2\\pi]$。",
+                "prompt_zh": "指数 $p = 2$。\n\n不是 $[0, 2\\pi]$。"
               }
             ]
           },
@@ -12585,17 +12585,17 @@
               "prompt_zh": "若只算分子 $M_{xy} = \\iiint_\\Omega z^2\\,dV = \\frac{{a}^2 {h}^3}{3}$ 而忘除以总质量 $M$，会犯什么错？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "把静矩当成质心坐标（错得 $\\textstyle {w3}$）",
+                "把静矩当成质心坐标",
                 "结果正确"
               ],
-              "sub_expected": "把静矩当成质心坐标（错得 $\\textstyle {w3}$）",
+              "sub_expected": "把静矩当成质心坐标",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总质量为 $\\frac{{a}^2 {h}^2}{2}$。",
-              "prompt_zh": "总质量为 $\\frac{{a}^2 {h}^2}{2}$。"
+              "text_zh": "总质量为 $\\frac{{a}^2 {h}^2}{2}$。\n\n错得 $\\textstyle {w3}$。",
+              "prompt_zh": "总质量为 $\\frac{{a}^2 {h}^2}{2}$。\n\n错得 $\\textstyle {w3}$。"
             }
           ]
         },
@@ -12628,17 +12628,17 @@
               "prompt_zh": "若体密度改为 $\\rho = z^2$，质心竖坐标 $\\bar{z}$ 会移至？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{3}{4}{h}$（重心进一步上移）",
+                "$\\frac{3}{4}{h}$",
                 "$\\frac{1}{2}{h}$"
               ],
-              "sub_expected": "$\\frac{3}{4}{h}$（重心进一步上移）",
+              "sub_expected": "$\\frac{3}{4}{h}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "质心竖坐标为 $\\textstyle {zbar}$。",
-              "prompt_zh": "质心竖坐标为 $\\textstyle {zbar}$。"
+              "text_zh": "质心竖坐标为 $\\textstyle {zbar}$。\n\n追问中应选“$\\frac{3}{4}{h}$”，重心进一步上移。",
+              "prompt_zh": "质心竖坐标为 $\\textstyle {zbar}$。\n\n追问中应选“$\\frac{3}{4}{h}$”，重心进一步上移。"
             }
           ]
         }
@@ -12889,17 +12889,17 @@
               "prompt_zh": "立体对 $z$ 轴转动惯量中的距离平方因子是 $x^2 + y^2$，那么对 $x$ 轴转动惯量 $I_x$ 的距离平方因子是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$y^2 + z^2$（到 $x$ 轴的垂直距离平方！）",
+                "$y^2 + z^2$",
                 "$x^2$"
               ],
-              "sub_expected": "$y^2 + z^2$（到 $x$ 轴的垂直距离平方！）",
+              "sub_expected": "$y^2 + z^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总质量 $M = ({rho}\\cdot {H}\\cdot {R2})\\pi$。",
-              "prompt_zh": "总质量 $M = ({rho}\\cdot {H}\\cdot {R2})\\pi$。"
+              "text_zh": "总质量 $M = ({rho}\\cdot {H}\\cdot {R2})\\pi$。\n\n到 $x$ 轴的垂直距离平方。",
+              "prompt_zh": "总质量 $M = ({rho}\\cdot {H}\\cdot {R2})\\pi$。\n\n到 $x$ 轴的垂直距离平方。"
             }
           ]
         },
@@ -13012,21 +13012,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若只算 $\\int_0^2 x^2\\,dx + \\int_0^3 y^2\\,dy = \\frac{8}{3} + 9 = \\frac{35}{3}$ 漏掉了什么？",
-                "prompt_zh": "若只算 $\\int_0^2 x^2\\,dx + \\int_0^3 y^2\\,dy = \\frac{8}{3} + 9 = \\frac{35}{3}$ 漏掉了什么？",
+                "text_zh": "先对 $y,z$ 积分，$x^2$ 项要乘上多大的截面积？",
+                "prompt_zh": "先对 $y,z$ 积分，$x^2$ 项要乘上多大的截面积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "漏乘了另外两个维度上的定积分长度因子",
-                  "没有任何遗漏"
+                  "$3\\times1$",
+                  "$2\\times1$"
                 ],
-                "sub_expected": "漏乘了另外两个维度上的定积分长度因子",
+                "sub_expected": "$3\\times1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "第一项等于 $8$。",
-                "prompt_zh": "第一项等于 $8$。"
+                "text_zh": "第一项等于 $8$。\n\n与 $x$ 轴垂直的截面边长为 3 和 1。类似地，$y^2$ 项乘的截面积是 2。。",
+                "prompt_zh": "第一项等于 $8$。\n\n与 $x$ 轴垂直的截面边长为 3 和 1。类似地，$y^2$ 项乘的截面积是 2。。"
               }
             ]
           },

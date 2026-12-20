@@ -23,7 +23,22 @@ export default function CapabilityGate({
   const capability = capabilityForPath(pathname);
   const { modules, error, reload } = useModules();
   const { t } = useTranslation();
-  if (error) return <button onClick={reload}>{t("Retry")}</button>;
+  if (error) {
+    return (
+      <section className="flex h-full min-h-0 flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+        <p role="alert" className="max-w-md text-sm leading-relaxed text-foreground">
+          {t("Could not load the list of available features.")}
+        </p>
+        <button
+          type="button"
+          onClick={reload}
+          className="min-h-10 rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
+          {t("Retry")}
+        </button>
+      </section>
+    );
+  }
   if (!modules) {
     return (
       <div

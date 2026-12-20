@@ -254,7 +254,17 @@ async def test_pocket_one_time_pairing_delivers_a_scratchpad(tmp_path: Path) -> 
         assert drained[0]["filename"] == "draft.png"
         assert pop_pocket_scratchpads(store.db_path) == []
 
-        for retired in ("/pocket/app/", "/pocket/api/due", "/pocket/manifest.webmanifest"):
+        # The desktop now serves due cards to a paired session only.
+        denied, _, _ = await _raw_http(port, "GET", "/pocket/api/due")
+        assert denied == 401
+        status, _, payload = await _raw_http(port, "GET", "/pocket/api/due", cookie=cookie_line)
+        assert status == 200
+        due = json.loads(payload)
+        assert due["count"] == len(due["items"]) == 1
+        assert due["items"][0]["question"] == "Rank of identity matrix I_3?"
+        assert "correct_answer" not in due["items"][0]
+
+        for retired in ("/pocket/app/", "/pocket/manifest.webmanifest"):
             status, _, _ = await _raw_http(port, "GET", retired, cookie=cookie_line)
             assert status == 404
     finally:

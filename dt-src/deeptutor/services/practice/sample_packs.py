@@ -19,7 +19,6 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Mapping
 import hashlib
-import io
 import json
 import logging
 import os
@@ -1609,9 +1608,8 @@ def _render_experience_chapter_pdf(spec: dict[str, Any], *, zh: bool) -> tuple[b
     """Load an authentic open-source textbook PDF excerpt for an open experience chapter."""
     from dataclasses import replace as _dc_replace
 
-    from pypdf import PdfWriter
-
     from deeptutor.reading.extract import PreparedPdf, extract_material
+    from deeptutor.services.pdf_backend.pypdf_ops import copy_with_metadata
 
     asset_name = str(spec.get("asset_pdf") or f"{spec['pack_id']}.pdf")
     asset_path = Path(__file__).resolve().parent / "assets" / "experience_chapters" / asset_name
@@ -1624,11 +1622,7 @@ def _render_experience_chapter_pdf(spec: dict[str, Any], *, zh: bool) -> tuple[b
 
     # Stamp localized PDF metadata cleanly so zh and en editions resolve to
     # independent ReadingStore material IDs while keeping pages byte-faithful.
-    writer = PdfWriter(clone_from=str(asset_path))
-    writer.add_metadata({"/Title": title, "/Subject": f"lucern:{lang}"})
-    buf = io.BytesIO()
-    writer.write(buf)
-    pdf_bytes = buf.getvalue()
+    pdf_bytes = copy_with_metadata(asset_path, {"/Title": title, "/Subject": f"lucern:{lang}"})
     sha256 = hashlib.sha256(pdf_bytes).hexdigest()
 
     outline = tuple(

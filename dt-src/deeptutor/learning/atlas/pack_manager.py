@@ -45,7 +45,7 @@ from .pack_manifest import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_R2_BASE_URL = "https://packs.lucern.cc"
-DEFAULT_GITHUB_BASE_URL = "https://github.com/ojos0885/Lucern/releases/download/atlas-packs-v1.2.5"
+DEFAULT_GITHUB_BASE_URL = "https://github.com/ojos0885/Lucern/releases/download/atlas-packs-v1.2.8"
 CATALOG_TTL_SECONDS = 300.0
 MAX_ARCHIVE_UNCOMPRESSED_BYTES = 256 * 1024 * 1024
 MAX_ARCHIVE_MEMBERS = 20_000
@@ -432,6 +432,10 @@ class AtlasPackManager:
             or os.environ.get("LUCERN_ATLAS_GH_BASE_URL")
             or DEFAULT_GITHUB_BASE_URL
         ).rstrip("/")
+        self._official_sources = (
+            self._r2_base_url == DEFAULT_R2_BASE_URL
+            and self._github_base_url == DEFAULT_GITHUB_BASE_URL
+        )
         self._app_version_override = app_version
         self._registry_getter = registry_getter
         self._http_timeout = float(http_timeout)
@@ -442,6 +446,8 @@ class AtlasPackManager:
 
         self._state_lock = threading.RLock()
         self._index_lock = threading.Lock()
+        self._catalog_network_lock = threading.Lock()
+        self._catalog_check: tuple[Path, float] | None = None
         self._subject_locks: dict[str, threading.Lock] = {}
         self._tasks: dict[str, AtlasPackTask] = {}
         self._active_task_by_subject: dict[str, str] = {}
@@ -587,9 +593,67 @@ class AtlasPackManager:
                     continue
         return None, None, "fallback"
 
+    def _check_catalog_in_background(self) -> None:
+        """Check once per cache interval, even when offline or the CDN lags."""
+        from contextvars import copy_context
+
+        path = self.catalog_cache_path
+        now = time.monotonic()
+        with self._state_lock:
+            prior = self._catalog_check
+            if prior and prior[0] == path and now < prior[1]:
+                return
+            self._catalog_check = (path, now + CATALOG_TTL_SECONDS)
+
+        def refresh() -> None:
+            try:
+                with self._catalog_network_lock:
+                    if self.catalog_cache_path == path:
+                        self._read_catalog(force_refresh=False, local_first=False)
+            except Exception:
+                logger.debug("Background catalog refresh unavailable", exc_info=True)
+
+        worker = threading.Thread(
+            target=copy_context().run, args=(refresh,), name="atlas-catalog-refresh", daemon=True
+        )
+        try:
+            worker.start()
+        except RuntimeError:
+            logger.debug("Catalog worker unavailable", exc_info=True)
+
     def get_raw_catalog(self, *, force_refresh: bool = False) -> tuple[dict[str, Any], str]:
-        """Return ``(raw_catalog_dict, source_label)`` with ETag caching and safe fallbacks."""
+        """Read a refreshed catalog, including explicit user refreshes and private mirrors."""
+        with self._catalog_network_lock:
+            return self._read_catalog(force_refresh=force_refresh, local_first=False)
+
+    def _catalog_for_course(self, *, force_refresh: bool) -> tuple[dict[str, Any], str]:
+        if force_refresh or not self._official_sources:
+            return self.get_raw_catalog(force_refresh=force_refresh)
+        return self._read_catalog(force_refresh=False, local_first=True)
+
+    def _read_catalog(
+        self, *, force_refresh: bool, local_first: bool
+    ) -> tuple[dict[str, Any], str]:
+        # A fresh TTL or an HTTP 304 must not hide a curriculum update
+        # bundled with a newer desktop client. Custom catalogs keep their
+        # independent versioning (local deployments and offline mirrors).
+        bundled = _load_bundled_catalog() if self._official_sources else {}
+        floor = _parse_version_safe(bundled.get("version")) if bundled.get("packs") else None
+
+        def acceptable(data: dict[str, Any]) -> bool:
+            if floor is None:
+                return True
+            version = _parse_version_safe(data.get("version"))
+            if version is None or version < floor:
+                return False
+            if version == floor:
+                # A release's filenames, bytes and URLs are immutable.
+                return data.get("packs") == bundled.get("packs")
+            return _is_version_compatible(self.app_version, data.get("min_app_version", ""))
+
         cached = self._read_catalog_cache()
+        if cached and not acceptable(cached["catalog"]):
+            cached = None
         now = time.time()
         if (
             not force_refresh
@@ -598,6 +662,15 @@ class AtlasPackManager:
             and (cached["catalog"].get("packs") or [])
         ):
             return cached["catalog"], "cache"
+
+        if local_first and floor is not None:
+            # The released desktop carries a complete, pinned catalog. Listing
+            # installed courses and selecting a download must not await both CDNs.
+            if not self._offline_only:
+                self._check_catalog_in_background()
+            if cached and cached["catalog"].get("packs"):
+                return cached["catalog"], "stale_cache"
+            return bundled, "bundled"
 
         if not self._offline_only:
             etag = str(cached.get("etag") or "") if cached else None
@@ -613,7 +686,15 @@ class AtlasPackManager:
                     },
                 )
                 return cached["catalog"], "r2_not_modified"
-            if remote is not None:
+            if (
+                remote is not None
+                and acceptable(remote)
+                and not (
+                    self._official_sources
+                    and cached
+                    and _is_newer_version(cached["catalog"].get("version"), remote.get("version"))
+                )
+            ):
                 _atomic_write_json(
                     self.catalog_cache_path,
                     {
@@ -628,13 +709,16 @@ class AtlasPackManager:
         if cached is not None and (cached["catalog"].get("packs") or []):
             return cached["catalog"], "stale_cache"
 
-        return _load_bundled_catalog(), "bundled"
+        return bundled or _load_bundled_catalog(), "bundled"
 
     def get_catalog_view(self, *, force_refresh: bool = False) -> dict[str, Any]:
         """Return full catalog merged with live installation state, disk usage, and active tasks."""
-        raw_catalog, catalog_source = self.get_raw_catalog(force_refresh=force_refresh)
+        raw_catalog, catalog_source = self._catalog_for_course(force_refresh=force_refresh)
         installed_map = self.read_installed_index()
-        registry = self._get_registry()
+        # Only a built-in course needs a live registry check. In a slim
+        # desktop build, listing a course must not import/mount every pack.
+        # Opening a course still validates and mounts through AtlasRegistry.
+        registry = None
 
         items: list[dict[str, Any]] = []
         missing_restored_subjects: list[str] = []
@@ -654,8 +738,11 @@ class AtlasPackManager:
             inst_rec = installed_map.get(sid)
             active_dir = self._resolve_active_dir(sid, inst_rec)
             has_pack_on_disk = bool(active_dir and active_dir.is_dir())
-            has_builtin = self._has_builtin_subject(sid)
-            mounted_in_registry = bool(registry.is_subject_installed(sid))
+            builtin_mounted = False
+            if not has_pack_on_disk and self._has_builtin_subject(sid):
+                if registry is None:
+                    registry = self._get_registry()
+                builtin_mounted = registry.is_subject_installed(sid)
 
             if has_pack_on_disk and inst_rec is not None:
                 installed_source = "pack"
@@ -664,7 +751,7 @@ class AtlasPackManager:
                 local_size = int(inst_rec.get("local_size_bytes") or 0) or _dir_size_bytes(active_dir)
                 total_installed_bytes += local_size
                 update_avail = _is_newer_version(latest_ver, installed_version)
-            elif has_builtin and mounted_in_registry:
+            elif builtin_mounted:
                 installed_source = "builtin"
                 installed_flag = True
                 installed_version = latest_ver
@@ -727,7 +814,7 @@ class AtlasPackManager:
 
     def get_catalog_entry(self, subject_id: str, *, force_refresh: bool = False) -> dict[str, Any]:
         sid = self._validate_subject_id(subject_id)
-        raw_catalog, _ = self.get_raw_catalog(force_refresh=force_refresh)
+        raw_catalog, _ = self._catalog_for_course(force_refresh=force_refresh)
         for entry in raw_catalog.get("packs") or []:
             if isinstance(entry, dict) and str(entry.get("subject_id") or "").strip() == sid:
                 return dict(entry)
@@ -965,10 +1052,16 @@ class AtlasPackManager:
         lock = self._subject_lock(subject_id)
         with lock:
             try:
-                sources = [
-                    ("r2", str(entry.get("r2_url") or "").strip()),
-                    ("github", str(entry.get("github_url") or "").strip()),
-                ]
+                primary = str(entry.get("r2_url") or "").strip()
+                sources = [("r2", primary)]
+                # The release mirror carries the pinned files even while the
+                # dedicated pack CDN still serves the previous catalog.
+                if (
+                    self._official_sources
+                    and primary == f"{DEFAULT_R2_BASE_URL}/packs/{version}/{filename}"
+                ):
+                    sources.append(("r2", f"https://releases.lucern.cc/packs/{version}/{filename}"))
+                sources.append(("github", str(entry.get("github_url") or "").strip()))
                 source_used = self._download_archive_resumable(
                     sources=sources,
                     part_path=part_path,

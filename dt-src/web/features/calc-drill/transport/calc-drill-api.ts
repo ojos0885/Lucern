@@ -42,9 +42,12 @@ export interface CalcSessionItem {
   seed: number;
   prompt_latex: string;
   prompt_zh: string;
+  prompt_en?: string;
   hint_zh: string;
+  hint_en?: string;
   input_kind: CalcInputKind;
   expected_format_hint_zh: string;
+  expected_format_hint_en?: string;
 }
 
 export interface CalcSessionResponse {
@@ -81,8 +84,10 @@ export interface CalcGradeResponse {
   seed: number;
   misconception_code: string | null;
   zero_spoiler_hint_zh: string;
+  zero_spoiler_hint_en?: string;
   expected_latex: string;
   feedback_zh: string;
+  feedback_en?: string;
   level_progress: CalcLevelProgress;
   mutates_learner_kc_state: false;
 }
@@ -100,6 +105,7 @@ export interface CalcRadarDomainStat {
 export interface CalcRadarSlip {
   misconception_code: string;
   tag_zh: string;
+  tag_en?: string;
   hit_count: number;
   recommended_levels: number[];
 }

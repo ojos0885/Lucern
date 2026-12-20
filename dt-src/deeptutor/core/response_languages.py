@@ -20,10 +20,10 @@ _LANGUAGE_REQUEST = re.compile(
     r"[^\S\r\n]*(?:"
     r"(?:please\s+)?(?:(?:could|can|would)\s+you\s+(?:please\s+)?)?"
     r"(?:(?:answer|reply|respond|explain|write|continue|switch)\s+"
-    r"(?:(?:this|that|it|me|to me)\s+)?(?:in|to|using)\s+(?P<en>chinese|english)\b|"
-    r"use\s+(?P<use>chinese|english)(?=\s*(?:[,.!?;:]|$|to (?:answer|reply|respond)\b)))|"
-    r"(?:请|麻烦)?(?:你)?(?:改用|换成|切换到|使用|用)\s*(?P<zh>中文|汉语|英文|英语)"
-    r"(?:来)?(?:回答|回复|作答|解释|讲解|说明|继续|输出|(?=[，。！\s]|$))|"
+    r"(?:(?:this|that|it|me|to me)\s+)?(?:in|to|using)\s+(?:simplified\s+(?=chinese\b))?(?P<en>chinese|english)\b|"
+    r"use\s+(?:simplified\s+(?=chinese\b))?(?P<use>chinese|english)(?=\s*(?:[,.!?;:]|$|to (?:answer|reply|respond)\b)))|"
+    r"(?:请|麻烦)?(?:你)?(?:改用|换成|切换到|使用|用)\s*(?:简体)?(?P<zh>中文|汉语|英文|英语)"
+    r"(?:来)?(?:回答|回复|作答|解释|讲解|说明|继续|输出|(?:给我|给出|说)(?:一[个点条步])?小?提示|(?=[，。！\s]|$))|"
     r"(?:请)?(?P<short>中文|英文|英语)(?:回答|回复|作答|解释|讲解)"
     r")",
     re.IGNORECASE,

@@ -231,11 +231,11 @@ def test_shared_write_lock_prevents_old_new_snapshots_from_interleaving(tmp_path
     new_saved = threading.Event()
     write = module.atomic_write_json
 
-    def pause_old_snapshot(path, value):
+    def pause_old_snapshot(path, value, **kwargs):
         if value.get("task_id") == "old" and value.get("message") == "pause between writes":
             old_between_writes.set()
             assert release_old.wait(5)
-        write(path, value)
+        write(path, value, **kwargs)
 
     monkeypatch.setattr(module, "atomic_write_json", pause_old_snapshot)
 

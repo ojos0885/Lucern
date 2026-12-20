@@ -603,7 +603,7 @@
             "misconception_code": "uc_ode_superposition_err"
           },
           {
-            "text": "$2$",
+            "text": "$-1$",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           },
@@ -639,17 +639,17 @@
                 "prompt_zh": "两个特解的任意线性组合对哪类方程仍必为解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "齐次线性微分方程（非齐次方程不满足直接线性叠加）",
+                  "齐次线性微分方程",
                   "任意非线性微分方程"
                 ],
-                "sub_expected": "齐次线性微分方程（非齐次方程不满足直接线性叠加）",
+                "sub_expected": "齐次线性微分方程",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$C_1 - C_2 = 2$。",
-                "prompt_zh": "$C_1 - C_2 = 2$。"
+                "text_zh": "$C_1 - C_2 = 2$。\n\n非齐次方程不满足直接线性叠加。",
+                "prompt_zh": "$C_1 - C_2 = 2$。\n\n非齐次方程不满足直接线性叠加。"
               }
             ]
           },
@@ -665,7 +665,7 @@
             "expected_answer": "$3$",
             "distractor_misconceptions": {
               "$1$": "uc_ode_superposition_err",
-              "$2$": "coefficient_dropped",
+              "$-1$": "coefficient_dropped",
               "$4$": "uc_indef_const_c_missing"
             },
             "hints": [
@@ -2794,17 +2794,17 @@
               "prompt_zh": "齐次方程 $y' = \\varphi(y/x)$ 令 $u = y/x$ 后，$y'$ 必须替换为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$u + x\\frac{du}{dx}$（切勿漏掉乘积求导产生的 $u$！）",
+                "$u + x\\frac{du}{dx}$",
                 "$x\\frac{du}{dx}$"
               ],
-              "sub_expected": "$u + x\\frac{du}{dx}$（切勿漏掉乘积求导产生的 $u$！）",
+              "sub_expected": "$u + x\\frac{du}{dx}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "定出积分常数 $C = {c_const}$。",
-              "prompt_zh": "定出积分常数 $C = {c_const}$。"
+              "text_zh": "定出积分常数 $C = {c_const}$。\n\n切勿漏掉乘积求导产生的 $u$。",
+              "prompt_zh": "定出积分常数 $C = {c_const}$。\n\n切勿漏掉乘积求导产生的 $u$。"
             }
           ]
         },
@@ -5507,17 +5507,17 @@
               "prompt_zh": "还原势函数时若忘记积分 $Q$ 中仅含 $y$ 的项 $2y$，会丢掉哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会丢掉 $y^2$（错得常数 $\\textstyle {w1}$）",
+                "会丢掉 $y^2$",
                 "不会丢掉任何项"
               ],
-              "sub_expected": "会丢掉 $y^2$（错得常数 $\\textstyle {w1}$）",
+              "sub_expected": "会丢掉 $y^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故特解常数 $C = {c_val}$。",
-              "prompt_zh": "故特解常数 $C = {c_val}$。"
+              "text_zh": "故特解常数 $C = {c_val}$。\n\n错得常数 $\\textstyle {w1}$。",
+              "prompt_zh": "故特解常数 $C = {c_val}$。\n\n错得常数 $\\textstyle {w1}$。"
             }
           ]
         }
@@ -6158,17 +6158,17 @@
               "prompt_zh": "二阶方程 $y'' = f(x)$ 连续积分两次后，通解中的常数项结构应为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$C_1 x + C_2$（两个独立常数，经二次积分 $C_1$ 变为 $C_1 x$）",
+                "$C_1 x + C_2$",
                 "只需在最后写一个 $+ C$"
               ],
-              "sub_expected": "$C_1 x + C_2$（两个独立常数，经二次积分 $C_1$ 变为 $C_1 x$）",
+              "sub_expected": "$C_1 x + C_2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$y'(x) = \\frac{{a}}{2}x^2 + {b}$。",
-              "prompt_zh": "$y'(x) = \\frac{{a}}{2}x^2 + {b}$。"
+              "text_zh": "$y'(x) = \\frac{{a}}{2}x^2 + {b}$。\n\n两个独立常数，经二次积分 $C_1$ 变为 $C_1 x$。",
+              "prompt_zh": "$y'(x) = \\frac{{a}}{2}x^2 + {b}$。\n\n两个独立常数，经二次积分 $C_1$ 变为 $C_1 x$。"
             }
           ]
         },
@@ -6201,17 +6201,17 @@
               "prompt_zh": "若在第一次积分时漏掉 $C_1$，会丢失最终解中的哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会丢失一次项 $\\textstyle {b}x$（错得 $\\textstyle {w2}$）",
+                "会丢失一次项 $\\textstyle {b}x$",
                 "不会丢失任何项"
               ],
-              "sub_expected": "会丢失一次项 $\\textstyle {b}x$（错得 $\\textstyle {w2}$）",
+              "sub_expected": "会丢失一次项 $\\textstyle {b}x$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $y(1) = {ans}$。",
-              "prompt_zh": "故 $y(1) = {ans}$。"
+              "text_zh": "故 $y(1) = {ans}$。\n\n错得 $\\textstyle {w2}$。",
+              "prompt_zh": "故 $y(1) = {ans}$。\n\n错得 $\\textstyle {w2}$。"
             }
           ]
         }
@@ -12443,17 +12443,17 @@
               "prompt_zh": "若欧拉特征方程有二重实根 $r_1 = r_2 = r$，通解应写为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(C_1 + C_2\\ln|x|)|x|^r$（乘的是 $\\ln|x|$ 而非 $x$！）",
+                "$(C_1 + C_2\\ln|x|)|x|^r$",
                 "$(C_1 + C_2 x)|x|^r$"
               ],
-              "sub_expected": "$(C_1 + C_2\\ln|x|)|x|^r$（乘的是 $\\ln|x|$ 而非 $x$！）",
+              "sub_expected": "$(C_1 + C_2\\ln|x|)|x|^r$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两根之和为 $\\textstyle {r_sum}$。",
-              "prompt_zh": "两根之和为 $\\textstyle {r_sum}$。"
+              "text_zh": "两根之和为 $\\textstyle {r_sum}$。\n\n乘的是 $\\ln|x|$ 而非 $x$。",
+              "prompt_zh": "两根之和为 $\\textstyle {r_sum}$。\n\n乘的是 $\\ln|x|$ 而非 $x$。"
             }
           ]
         }
@@ -14673,17 +14673,17 @@
               "prompt_zh": "若方程为 $y_{t+1} - y_t = {b}$（即 $a = -1$，特征根 $r = 1$ 与常数自由项共振），特解应设为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$y^*_t = At$（共振必须乘 $t$，求得 $y^*_t = {b}t$）",
+                "$y^*_t = At$",
                 "仍设常数 $y^*_t = A$"
               ],
-              "sub_expected": "$y^*_t = At$（共振必须乘 $t$，求得 $y^*_t = {b}t$）",
+              "sub_expected": "$y^*_t = At$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "特征根为 $r = -{a}$。",
-              "prompt_zh": "特征根为 $r = -{a}$。"
+              "text_zh": "特征根为 $r = -{a}$。\n\n共振必须乘 $t$，求得 $y^*_t = {b}t$。",
+              "prompt_zh": "特征根为 $r = -{a}$。\n\n共振必须乘 $t$，求得 $y^*_t = {b}t$。"
             }
           ]
         },

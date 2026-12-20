@@ -416,12 +416,12 @@ def test_p0_c_cross_workspace_learning_library_merge_and_general_routing(
 
     # Seed legacy PDF material + collection in General workspace ("")
     with workspace_context(""):
-        import pypdfium2 as pdfium
+        from pypdf import PdfWriter
 
         gen_src = tmp_path / "general_legacy.pdf"
-        pdf_doc = pdfium.PdfDocument.new()
-        pdf_doc.new_page(200, 200)
-        pdf_doc.save(gen_src)
+        pdf_doc = PdfWriter()
+        pdf_doc.add_blank_page(200, 200)
+        pdf_doc.write(str(gen_src))
         pdf_doc.close()
         gen_mat = ReadingStore().ingest(gen_src)
         gen_cat = ReadingCatalogStore()

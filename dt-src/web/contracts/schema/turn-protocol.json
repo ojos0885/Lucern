@@ -2053,6 +2053,11 @@
           "default": null,
           "title": "Suggested Direction"
         },
+        "suppress_followup_suggestions": {
+          "default": false,
+          "title": "Suppress Followup Suggestions",
+          "type": "boolean"
+        },
         "suppress_micro_check_bar": {
           "default": false,
           "title": "Suppress Micro Check Bar",

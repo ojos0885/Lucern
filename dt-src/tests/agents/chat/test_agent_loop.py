@@ -369,8 +369,8 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
                 "role": "user",
                 "content": [
                     {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{count}{i}"}}
-                    # Fill the four-image allowance before overflowing it.
-                    for i in range(4 if count == 1 else 2)
+                    # Two valid batches must overflow the six-image replay cap.
+                    for i in range(4 if count == 1 else 3)
                 ],
             }
             return result
@@ -409,9 +409,8 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
     client.chat.completions.create = reject_latest_images
     pipeline = AgenticChatPipeline(language="en")
     pipeline.model = "gpt-3.5-turbo"
-    # This probes the four-image replay limit and upstream image rejection.
-    # Four vision allowances alone occupy 16,384 tokens before the prompt.
-    pipeline.llm_config.context_window = 32768
+    # Allow all seven images so the replay cap, not token pruning, drives eviction.
+    pipeline.llm_config.context_window = 65536
     pipeline.registry = Registry()
     monkeypatch.setattr(pipeline, "_compose_enabled_tools", lambda _: ["doc_search"])
     monkeypatch.setattr(pipeline, "_build_openai_client", lambda: client)
@@ -430,7 +429,7 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
         for part in msg["content"]
         if part.get("type") == "image_url"
     ]
-    assert images == ["data:image/png;base64,20", "data:image/png;base64,21"]
+    assert images == [f"data:image/png;base64,2{i}" for i in range(3)]
     assert not has_image_parts(attempts[3])
     assert not has_image_parts(attempts[4])
     assert "base64" not in json.dumps(context.runtime.model_turn)
@@ -4805,3 +4804,38 @@ async def test_public_answer_with_capability_notice_is_preserved_once(monkeypatc
     assert answer.count(notice) == 1
     assert answer.startswith(explanation)
     assert _result(events).metadata["response"] == answer
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("scope", "question", "truncate"),
+    [
+        ("hint", "Give me just one hint about the sign.", True),
+        ("hint", "Please put a hint inside <details>.", False),
+        ("", "Show a worked example.", False),
+    ],
+)
+async def test_scoped_hint_stream_and_replay(
+    monkeypatch: pytest.MonkeyPatch,
+    scope: str,
+    question: str,
+    truncate: bool,
+) -> None:
+    hint = "Check the sign of the divisor."
+    extra = "\n\n<details><summary>Walkthrough</summary>extra section</details>\n\nsecond draft"
+    pieces = [hint + "\n", "\n<", "det", "ails", extra[10:]]
+    client = _ScriptedChatClient([[_llm_chunk(content=p) for p in pieces]])
+    pipeline = AgenticChatPipeline(language="en")
+    pipeline.registry = _Registry()
+    monkeypatch.setattr(pipeline, "_compose_enabled_tools", lambda _context: [])
+    monkeypatch.setattr(pipeline, "_build_openai_client", lambda: client)
+    context = UnifiedContext(
+        session_id="s1", user_message=question, metadata={"reply_scope": scope}
+    )
+
+    events = await _run(pipeline, context)
+    expected = hint if truncate else hint + extra
+    assert _answer_text(events).strip() == expected
+    assert _result(events).metadata["response"].strip() == expected
+    replies = [m for m in context.runtime.model_turn["messages"] if m["role"] == "assistant"]
+    assert replies[-1]["content"].strip() == expected

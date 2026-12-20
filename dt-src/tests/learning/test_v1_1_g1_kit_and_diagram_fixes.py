@@ -130,6 +130,7 @@ function makeNode(raw, parent) {
     _text: String(raw.text || ''),
     children: [],
     parentNode: parent || null,
+    parentElement: parent || null,
     _listeners: {},
     namespaceURI: 'http://www.w3.org/2000/svg',
     style: (() => {
@@ -184,8 +185,9 @@ function makeNode(raw, parent) {
     },
     get id() { return this.attrs.id || ''; },
     set id(v) { this.attrs.id = String(v); },
-    get value() { return this.attrs.value !== undefined ? String(this.attrs.value) : ''; },
-    set value(v) { this.attrs.value = String(v); },
+    get defaultValue() { return String(this.attrs.value ?? ''); },
+    get value() { return this._value ?? this.defaultValue; },
+    set value(v) { this._value = String(v); },
     get min() { return this.attrs.min || '0'; },
     get max() { return this.attrs.max || '100'; },
     get step() { return this.attrs.step || '1'; },
@@ -331,6 +333,10 @@ function runTemplateCase(item) {
   const sandbox = {
     document: documentObj,
     window: windowObj,
+    Event: class Event {
+      constructor(type, init = {}) { this.type = type; this.bubbles = Boolean(init.bubbles); }
+      preventDefault() { this.defaultPrevented = true; }
+    },
     Math,
     Number,
     String,
@@ -480,7 +486,21 @@ function runTemplateCase(item) {
       }
     }
   }
-  return { states, postedMessages };
+  // Inspect the handlers attached by the executed code, including event
+  // delegation. ID prefixes are often composed at run time by the shell.
+  const controls = [];
+  for (const tag of ['input', 'button', 'select']) {
+    for (const node of findAll(tree, tag)) {
+      const handlers = new Set();
+      for (let n = node; n; n = n.parentNode) {
+        for (const type of Object.keys(n._listeners || {})) {
+          if (n._listeners[type].length) handlers.add(type);
+        }
+      }
+      controls.push({id: node.id, tag, handlers: [...handlers]});
+    }
+  }
+  return { states, postedMessages, controls };
 }
 
 const payload = JSON.parse(fs.readFileSync(0, 'utf8'));
@@ -538,13 +558,20 @@ def _exec_single_template(
 # ── 1. Kit v2 79 Catalog, Hygiene, Bare '^', Node V8 Execution & Bounds ──────
 
 
+def _assert_no_raw_exponents(html: str) -> None:
+    # The shared SVG tokenizer uses two anchored regex literals. Check
+    # everything else including scripts and dynamically produced readouts.
+    checked = html.replace(r"/^(\d*)/", "").replace(r"/^[A-Za-z]\d/", "")
+    assert "^" not in checked
+
+
 def test_kit_v2_79_catalog_order_and_strict_hygiene() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
-    assert len(TEMPLATE_BUILDERS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
+    assert len(TEMPLATE_BUILDERS) == 106
     assert U_PROB_G2_TEMPLATE_IDS == EXPECTED_U_PROB_3_IDS
     assert KIT_V2_TEMPLATE_IDS[:82] == EXPECTED_FIRST_64_IDS + EXPECTED_EXTRA_15_IDS + U_PROB_G2_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[82:94] == G6_12_TEMPLATE_IDS
-    assert KIT_V2_TEMPLATE_IDS[94:] == WAVE_B_6_TEMPLATE_IDS
+    assert KIT_V2_TEMPLATE_IDS[94:100] == WAVE_B_6_TEMPLATE_IDS
 
     bad_non_finite = re.compile(r"\b(?:NaN|Infinity)\b")
     for tid in KIT_V2_TEMPLATE_IDS:
@@ -554,7 +581,7 @@ def test_kit_v2_79_catalog_order_and_strict_hygiene() -> None:
         assert "feTurbulence" not in html, f"{tid} contains feTurbulence"
         assert not re.search(r"\beval\s*\(|\bnew\s+Function\b", html), f"{tid} contains eval/Function"
         # G-16: Zero bare ASCII '^' anywhere in rendered HTML/SVG/JS readouts
-        assert "^" not in html, f"{tid} still contains bare ASCII '^'"
+        _assert_no_raw_exponents(html)
         assert not bad_non_finite.search(html), f"{tid} contains NaN/Infinity literal"
 
 
@@ -566,7 +593,7 @@ def test_all_79_templates_execute_in_node_v8_zero_nan_zero_unclipped_overflow() 
         cases.append({"id": tid, "dom": dom, "scripts": tpl_scripts, "exerciseAll": True})
 
     results = _run_node_templates(cases)
-    assert len(results) == 100
+    assert len(results) == 106
 
     bad_tok = re.compile(r"\b(?:NaN|Infinity|undefined)\b")
     for res in results:
@@ -943,7 +970,7 @@ def test_g20_g21_g24_science_and_math_template_fixes() -> None:
 # ── 5. G-11 PEP 562 Lazy Atlas Import ─────────────────────────────────────────
 
 
-def test_g11_atlas_lazy_import_speed_and_all_19_symbols() -> None:
+def test_g11_atlas_lazy_import_speed_and_all_symbols() -> None:
     code = (
         "import sys, time\n"
         "t0 = time.perf_counter()\n"
@@ -951,7 +978,8 @@ def test_g11_atlas_lazy_import_speed_and_all_19_symbols() -> None:
         "ms = (time.perf_counter() - t0) * 1000.0\n"
         "assert 'deeptutor.agents.visualize' not in sys.modules, 'Eagerly pulled visualize'\n"
         "assert 'deeptutor.learning.atlas.html_templates' not in sys.modules, 'Eagerly pulled html_templates'\n"
-        "assert len(atlas.__all__) == 19, len(atlas.__all__)\n"
+        "assert len(atlas.__all__) == 28, len(atlas.__all__)\n"
+        "assert set(atlas.__all__) == set(atlas._EXPORT_MAP)\n"
         "for sym in atlas.__all__:\n"
         "    assert getattr(atlas, sym) is not None\n"
         "print(f'ATLAS_IMPORT_MS={ms:.1f}')\n"

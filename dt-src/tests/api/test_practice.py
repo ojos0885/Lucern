@@ -311,6 +311,9 @@ def test_mastery_evidence_uses_last_committed_verdict_after_clock_moves_back(ban
     assert current["correct"] is False
     assert current["state"] == "unmastered"
     assert repo.evidence_batch([entry["id"]])["items"] == [current]
+    assert repo.evidence_summary()["counts"]["independent"] == 0
+    repo.undo(entry["id"], "evidence_second_2", now=101)
+    assert repo.evidence(entry["id"])["state"] == "independent"
 
 
 def test_server_rejects_incorrect_answer_with_success_rating(bank):
@@ -414,6 +417,21 @@ def test_import_preview_commit_retries_dedup_tags_and_no_source_overwrite(bank):
     assert entry["result"] == "ungraded"
     assert {category["name"] for category in entry["categories"]} == {"数学", "复习"}
     assert repo.overview("UTC")["mistakes"] == 1
+
+
+def test_adding_a_reviewed_duplicate_to_mistakes_preserves_the_verdict(bank):
+    _, repo, _ = bank
+    question = normalize_question({"question": "2+2=?", "A": "3", "B": "4", "answer": "B"})
+    result = repo.commit_import(
+        repo.stage_import("set.json", "bank", [question]), include_entry_ids=True
+    )
+    entry_id = result["entry_ids"][0]
+    repo.review(entry_id, "import_review_001", 0, "good", "B")
+    before = repo.state(entry_id)
+    duplicate = repo.commit_import(repo.stage_import("again.json", "mistakes", [question]))
+    assert duplicate["duplicates"] == 1
+    assert repo.state(entry_id) == before
+    assert repo.evidence(entry_id)["state"] == "independent"
 
 
 def test_invalid_row_blocks_entire_import_and_reports_line(bank):

@@ -243,7 +243,11 @@ def resolve_languages(saved: Mapping[str, Any]) -> dict[str, str]:
     that is missing, blank or unrecognized, so absence, ``null`` and junk all
     land on the interface language without a separate key-presence check.
     """
-    language = _normalize_language(saved.get("language"), DEFAULT_UI_SETTINGS["language"])
+    # Empty profiles start with the desktop default. An explicit legacy
+    # locale follows the same migration fallback as web/i18n/languages.ts.
+    raw = saved.get("language")
+    fallback = "en" if isinstance(raw, str) and raw.strip() else DEFAULT_UI_SETTINGS["language"]
+    language = _normalize_language(raw, fallback)
     return {
         "language": language,
         "response_language": _normalize_response_language(saved.get("response_language"), language),

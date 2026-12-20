@@ -1,12 +1,14 @@
 /** Prepare two fresh Windows homes from one packaged, signature-verified release. */
 import { execFileSync } from 'node:child_process';
-import { access, cp, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { access, copyFile, cp, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { benchmarkRuntime, samePinnedPem } from './lib/benchmark-runtime.mjs';
 import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({ options: {
   package: { type: 'string' }, fixture: { type: 'string' }, electron: { type: 'string' },
+  'attached-node': { type: 'string' },
   'fast-start': { type: 'string' }, 'first-install': { type: 'boolean', default: false },
 } });
 if (process.platform !== 'win32' || !values.package || !values.fixture)
@@ -23,17 +25,17 @@ const attached = path.join(fixture, 'attached');
 const desktop = path.join(attached, 'desktop');
 const launcher = path.join(app, 'platforms/windows-x64/local-launcher');
 const binary = path.join(portable, 'Lucern.exe');
-const { installBundle } = await import(pathToFileURL(path.join(deployed, 'src/bundles.mjs')).href);
 await Promise.all([binary, electron, template, path.join(launcher, 'desktop_launch.py')].map((file) => access(file)));
 await mkdir(fixture); // A benchmark never adopts a pre-existing home.
 await mkdir(bundled);
-const key = await readFile(path.join(deployed, 'assets/runtime-public.pem'));
-// With a virgin bundled home, only the separately provisioned attached host uses
-// the fixture's extracted runtime. The bundled product must verify and extract its own.
+// Trust the matching source checkout's pinned key, not a module inside the tested package.
+const key = await readFile(path.join(app, 'assets/runtime-public.pem'));
+if (!samePinnedPem(key, await readFile(path.join(deployed, 'assets/runtime-public.pem'))))
+  throw new Error('Benchmark source and packaged runtime keys differ');
 const firstInstall = values['first-install'];
 const runtimeRoot = firstInstall ? path.join(fixture, 'attached-runtime') : bundled;
-const { manifest, destination } = await installBundle(path.join(resources, 'seed/runtime.json'), runtimeRoot, key, console.log);
-if (!firstInstall) await writeFile(path.join(bundled, 'active.json'), JSON.stringify(manifest));
+const { manifest, destination, layout } = await benchmarkRuntime(resources, runtimeRoot, key);
+if (!firstInstall && layout === 'archive') await writeFile(path.join(bundled, 'active.json'), JSON.stringify(manifest));
 const core = path.join(destination, 'core');
 const python = path.join(destination, 'python/python.exe');
 const web = path.join(destination, 'web');
@@ -41,7 +43,15 @@ await cp(core, attached, { recursive: true });
 await cp(launcher, desktop, { recursive: true });
 await cp(path.join(deployed, 'src'), path.join(desktop, 'native'), { recursive: true });
 await cp(path.join(deployed, 'assets/icon.ico'), path.join(attached, 'lucern.ico'));
-await symlink(path.join(destination, 'node'), path.join(attached, 'node'), 'junction');
+// Only the separate source launcher needs node.exe. Do not add Node to a
+// bundled Electron-as-Node release or change its process tree for timing.
+if (manifest.nodeRuntime === 'electron') {
+  const node = path.resolve(values['attached-node'] || process.execPath);
+  await mkdir(path.join(attached, 'node'), { recursive: true });
+  await copyFile(node, path.join(attached, 'node/node.exe'));
+} else {
+  await symlink(path.join(destination, 'node'), path.join(attached, 'node'), 'junction');
+}
 await writeFile(path.join(desktop, 'native/runtime.json'), JSON.stringify({ executable: electron }));
 // This fixture-only entry point permits an external observer to focus a control and quit normally.
 await writeFile(path.join(desktop, 'package.json'), JSON.stringify({ name: 'lucern-benchmark', main: 'observe-entry.cjs' }));
@@ -82,7 +92,7 @@ execFileSync(python, ['-m', 'venv', '--without-pip', '--system-site-packages', p
 execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
   path.join(desktop, 'fix-shortcut-vbs.ps1'), '-ShortcutDirectory', shortcuts], { windowsHide: true });
 await writeFile(path.join(fixture, 'startup-fixture.json'), JSON.stringify({
-  protocol: 2, fixtureState: firstInstall ? 'first-install' : 'initialized', shortcut: path.join(shortcuts, "Lucern.lnk"), runtimeId: manifest.runtimeId, archiveSha256: manifest.sha256, binary, electron,
+  protocol: 2, layout, fixtureState: firstInstall ? 'first-install' : 'initialized', shortcut: path.join(shortcuts, "Lucern.lnk"), runtimeId: manifest.runtimeId, archiveSha256: manifest.sha256, binary, electron,
   python, web, core, nextBuild: (await readFile(path.join(web, '.next/BUILD_ID'), 'utf8')).trim(),
 }, null, 2));
 console.log('Prepared ' + manifest.runtimeId + ' in ' + fixture);

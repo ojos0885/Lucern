@@ -13,7 +13,7 @@ import * as electron from 'electron';
 const { app, clipboard, crashReporter, desktopCapturer, globalShortcut, nativeImage, safeStorage, BrowserWindow, WebContentsView, Menu, ipcMain, shell, dialog, session, nativeTheme, powerMonitor, screen } = electron;
 import { execFile, fork, spawn } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync, watch, writeFileSync } from 'node:fs';
-import { mkdir, readFile, writeFile, rename, rm, appendFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, writeFile, rename, rm, appendFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
@@ -1916,7 +1916,31 @@ if (singleInstanceAction === 'exit-immediately') {
       const rawBasePath = typeof input?.baseArchivePath === 'string' ? input.baseArchivePath.trim() : '';
       const baseArchivePath = rawBasePath ? resolveTrustedUpdateDownloadPath(rawBasePath) : '';
       const targetArchivePath = resolveTrustedUpdateDownloadPath(path.join(downloadsDir, targetFileName));
+      const descriptor = await lstat(deltaManifestPath);
+      if (!descriptor.isFile() || descriptor.size > 65536) {
+        return { ok: false, code: 'manifest_invalid' };
+      }
       const deltaManifest = JSON.parse(await readFile(deltaManifestPath, 'utf8'));
+      // In the app flow Python already fetched the patch through its resumable,
+      // checksum-verified downloader. Read only the signed manifest's sibling.
+      let patchProvider;
+      if (input?.localPatch === true) {
+        if (!deltaManifestPath.endsWith('.delta.json') ||
+            deltaManifest?.fullPackage?.filename !== targetFileName ||
+            deltaManifest?.targetSha256 !== input.expectedSha256 ||
+            deltaManifest?.patches?.length !== 1 || !baseArchivePath || !publicKey) {
+          return { ok: false, code: 'manifest_invalid' };
+        }
+        const patch = resolveTrustedUpdateDownloadPath(deltaManifestPath.slice(0, -5));
+        const patchInfo = await lstat(patch);
+        const baseInfo = await lstat(baseArchivePath);
+        if (!patchInfo.isFile() || !baseInfo.isFile() ||
+            patchInfo.size !== deltaManifest.patches[0].compressedSize ||
+            baseInfo.size !== deltaManifest.baseSize || baseInfo.size > 512 * 1024 * 1024) {
+          return { ok: false, code: 'delta_size_mismatch' };
+        }
+        patchProvider = async () => patch;
+      }
       const requestedThreads = Number(input?.concurrency);
       const concurrency = Number.isFinite(requestedThreads)
         ? Math.max(1, Math.min(6, Math.trunc(requestedThreads)))
@@ -1929,7 +1953,8 @@ if (singleInstanceAction === 'exit-immediately') {
         targetArchivePath,
         stageDir: path.join(userRoot, 'delta-staging'),
         publicKey,
-        downloadOptions: {
+        patchProvider,
+        downloadOptions: patchProvider ? null : {
           concurrency,
           resume: input?.resume !== false,
           resumeDir: path.join(downloadsDir, '.delta-resume'),

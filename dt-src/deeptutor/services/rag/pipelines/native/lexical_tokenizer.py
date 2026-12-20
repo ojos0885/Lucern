@@ -58,6 +58,7 @@ _GREEK = dict(
 _GREEK.update({name.capitalize(): value.upper() for name, value in tuple(_GREEK.items())})
 _GREEK.update(varepsilon="ε", vartheta="θ", varphi="φ", varPhi="Φ", varrho="ρ", varsigma="σ")
 _MATH = {"∑": "sum", "∏": "prod", "∫": "int", "∞": "infty", "√": "sqrt"}
+_TERM_BOUNDARY = re.compile(r"[\W_]+|什么是|是什么|(?<=\w)[与和或](?=\w)")
 _FUNCTION = re.compile(
     r"(?<![A-Za-z\u0370-\u03ff])([A-Za-z\u0370-\u03ff][A-Za-z\u0370-\u03ff0-9_]*)"
     r"\s*[({]([A-Za-z\u0370-\u03ff0-9_\s|,+*^=<>./!−-]{1,80})[)}]"
@@ -121,11 +122,7 @@ def lexical_query_tokens(query: str) -> list[str]:
     tokens.extend("sym:" + symbol for symbol in aliases)
     if not any(token.startswith("c2:") for token in tokens):
         return tokens
-    isolated = {
-        part
-        for part in re.split(r"[\W_]+|什么是|是什么|(?<=\w)[与和或](?=\w)", query)
-        if len(part) == 1
-    }
+    isolated = {part for part in _TERM_BOUNDARY.split(query) if len(part) == 1}
     in_phrases = {char for token in tokens if token.startswith("c2:") for char in token[3:]}
     return [
         token

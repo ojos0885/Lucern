@@ -69,6 +69,20 @@ function walkTsx(dir: string, out: string[] = []): string[] {
 }
 
 describe("WP-08 /chat Purification & 6-Core Settings Consolidation", () => {
+  it("does not load a new learner's history while deciding whether to show setup", async () => {
+    const { rerender } = render(
+      <ChatWelcomeStage minimalHome showReadingHistory llmOptionsReady={false} />,
+    );
+    expect(screen.queryByTestId("continue-learning-stub")).toBeNull();
+    rerender(<ChatWelcomeStage needsModelSetup showReadingHistory />);
+    expect(await screen.findByTestId("first-run-launchpad-stub")).toBeInTheDocument();
+    expect(screen.queryByTestId("continue-learning-stub")).toBeNull();
+    rerender(<ChatWelcomeStage minimalHome showReadingHistory llmOptionsReady />);
+    expect(await screen.findByTestId("continue-learning-stub")).toBeInTheDocument();
+    rerender(<ChatWelcomeStage minimalHome showReadingHistory returningStudent llmOptionsReady={false} />);
+    expect(screen.getByTestId("continue-learning-stub")).toBeInTheDocument();
+  });
+
   it("keeps ChatWelcomeStage single-focus when needsModelSetup is true and clean 2-layer when ready", async () => {
     const { rerender } = render(<ChatWelcomeStage needsModelSetup />);
 

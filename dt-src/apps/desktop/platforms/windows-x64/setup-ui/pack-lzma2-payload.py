@@ -211,9 +211,15 @@ def pack_lzma2_payload(
     def stream_archive_bytes(feed_fn) -> None:
         feed_fn(ARCHIVE_MAGIC + struct.pack("<I", entry_count))
         for path_bytes in encoded_dirs:
-            feed_fn(struct.pack("<BH", FLAG_DIR, len(path_bytes)) + path_bytes + struct.pack("<Q", 0))
+            feed_fn(
+                struct.pack("<BH", FLAG_DIR, len(path_bytes)) + path_bytes + struct.pack("<Q", 0)
+            )
         for path_bytes, abs_path, size in encoded_files:
-            feed_fn(struct.pack("<BH", FLAG_FILE, len(path_bytes)) + path_bytes + struct.pack("<Q", size))
+            feed_fn(
+                struct.pack("<BH", FLAG_FILE, len(path_bytes))
+                + path_bytes
+                + struct.pack("<Q", size)
+            )
             if size > 0:
                 rem = size
                 with open(_long_path(abs_path), "rb") as src_fh:
@@ -242,7 +248,9 @@ def pack_lzma2_payload(
                     nonlocal block_count
                     while len(in_flight) >= effective_workers:
                         drain_one()
-                    in_flight.append(pool.submit(_compress_lzma2_block, raw_block, preset, chosen_dict))
+                    in_flight.append(
+                        pool.submit(_compress_lzma2_block, raw_block, preset, chosen_dict)
+                    )
                     block_count += 1
 
                 def feed_parallel(data: bytes) -> None:
@@ -290,7 +298,9 @@ def pack_lzma2_payload(
                 compressed_size += len(tail)
 
     if written_raw != uncompressed_size:
-        raise RuntimeError(f"Stream length mismatch: expected {uncompressed_size}, wrote {written_raw}")
+        raise RuntimeError(
+            f"Stream length mismatch: expected {uncompressed_size}, wrote {written_raw}"
+        )
 
     return {
         "entryCount": entry_count,

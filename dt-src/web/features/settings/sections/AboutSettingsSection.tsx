@@ -331,7 +331,7 @@ export default function AboutSettingsPage() {
     ? t("Managed automatically by Microsoft Store with private local storage.")
     : isDesktopUnknown
       ? t("Managed by the local Lucern desktop launcher with private local storage.")
-      : t(status?.installation.reason || "How Lucern is installed here.");
+      : t(status?.installation.reason || "How DeepTutor is installed here.");
   const canUpdate = Boolean(
     status?.is_admin &&
     status.check_enabled &&

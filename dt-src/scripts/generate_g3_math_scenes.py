@@ -2107,26 +2107,52 @@ def build_j_math_scenes() -> list[tuple[dict[str, Any], list[str]]]:
         ["j_math.u07.t10.s1", "j_math.u07.t10.s2", "j_math.u07.t10.s3"],
     ))
 
-    items.append((
-        _fn_analytic_scene(
-            "j_math.u07.t11.extraneous_root",
-            "分式方程增根：去分母整式解恰好落入分母零点",
-            fn_expr="2/(x-1)",
-            g_expr="m/(x-1) + 1",
-            params=[_p_float("m", "参数 m", 0.5, 3.5, 0.5, 2.0, snap_targets=[2.0])],
-            bounds=[-3.5, 5.5, -4.5, 5.5],
-            detect_asymptotes=True,
-            x_probe_expr="3 - m",
-            y_probe_expr="1",
-            branches=[
-                {"id": "valid", "label_zh": "有唯一实根 (m=1)", "values": {"m": 1.0}},
-                {"id": "extra", "label_zh": "增根退化 (m=2 ⇒ x=1)", "values": {"m": 2.0}},
-            ],
-            readouts=[{"id": "r_root", "label_zh": "整式解 x=3−m", "expr": "3 - m", "precision": 2, "tone": "accent"}],
-            invariants=[{"name": "linear_sol", "expr": "(3-m) + m - 3", "tol": 1e-9}],
-        ),
-        ["j_math.u07.t11.s1", "j_math.u07.t11.s2", "j_math.u07.t11.s3"],
-    ))
+    items.append(
+        (
+            _fn_analytic_scene(
+                "j_math.u07.t11.extraneous_root",
+                "分式方程增根：去分母整式解恰好落入分母零点",
+                fn_expr="2/(x-1)",
+                g_expr="m/(x-1) + 1",
+                params=[_p_float("m", "参数 m", 0.5, 3.5, 0.5, 1.0, snap_targets=[2.0])],
+                bounds=[-3.5, 5.5, -4.5, 5.5],
+                detect_asymptotes=True,
+                x_probe_expr="3 - m",
+                y_probe_expr="2/(2-m)",
+                branches=[
+                    {"id": "valid", "label_zh": "有唯一实根 (m=1)", "values": {"m": 1.0}},
+                    {"id": "extra", "label_zh": "增根退化 (m=2 ⇒ x=1)", "values": {"m": 2.0}},
+                ],
+                readouts=[
+                    {
+                        "id": "r_root",
+                        "label_zh": "整式解 x=3−m",
+                        "expr": "3 - m",
+                        "precision": 2,
+                        "tone": "accent",
+                    },
+                    {
+                        "id": "solution",
+                        "label_zh": "原方程的解",
+                        "expr": "pt_P_x",
+                        "precision": 2,
+                        "skip_if_undefined": ["P"],
+                        "fallback_zh": "x=1 使分母为零，原方程无解",
+                    },
+                ],
+                invariants=[
+                    {"name": "linear_sol", "expr": "(3-m) + m - 3", "tol": 1e-9},
+                    {
+                        "name": "valid_solution",
+                        "expr": "pt_P_y-(m/(pt_P_x-1)+1)",
+                        "tol": 1e-9,
+                        "skip_if_undefined": ["P"],
+                    },
+                ],
+            ),
+            ["j_math.u07.t11.s1", "j_math.u07.t11.s2", "j_math.u07.t11.s3"],
+        )
+    )
 
     items.append((
         _fn_analytic_scene(

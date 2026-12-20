@@ -1,3 +1,4 @@
+import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
 import React from "react";
 import {
   act,
@@ -107,12 +108,14 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: "local-owner" });
   window.localStorage.clear();
   invalidateClientCache("");
 });
 
 afterEach(() => {
   cleanup();
+  updateRecoveryPrincipal(null);
   vi.restoreAllMocks();
 });
 
@@ -805,7 +808,7 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
     expect(mocks.fetchInternationalCatalog).not.toHaveBeenCalled();
   });
 
-  it("6) fetchAuthStatus cold-boot single-user resolution preserves lucern.llm_options.v1::single-user and does not emit MODEL_CATALOG_INVALIDATED, while cross-user transition invalidates", async () => {
+  it("6) cold-boot catalog waits for a verified local owner before persisting and invalidates on a user switch", async () => {
     vi.resetModules();
     const { fetchAuthStatus } = await import("@/lib/auth");
     const { listLLMOptions, readCachedLLMOptions } = await import("@/lib/llm-options");
@@ -814,6 +817,7 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
       "@/lib/recovery-principal"
     );
 
+    const { principalStorageKey } = await import("@/lib/principal-storage");
     expect(recoveryPrincipalVersion()).toBe(0);
     expect(recoveryPrincipal()).toBeNull();
 
@@ -843,7 +847,7 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
       }
       if (url.includes("/api/auth/status")) {
         return new Response(
-          JSON.stringify({ enabled: false, authenticated: false }),
+          JSON.stringify({ enabled: false, authenticated: true, user_id: "owner_1" }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         );
       }
@@ -851,16 +855,19 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
     });
 
     await listLLMOptions({ force: true });
-    expect(window.localStorage.getItem("lucern.llm_options.v1::single-user")).toContain(
-      "Lucern-Tutor-7B",
-    );
+    // Unowned local responses must never be written to a shared key.
+    expect(window.localStorage.getItem("lucern.llm_options.v1::single-user")).toBeNull();
+    expect(principalStorageKey("lucern.llm_options.v1")).toBeNull();
 
     const status = await fetchAuthStatus({ force: true });
     expect(status?.enabled).toBe(false);
-    expect(recoveryPrincipal()).toBe("single-user");
+    expect(recoveryPrincipal()).toBe("local:owner_1");
     expect(recoveryPrincipalVersion()).toBe(1);
     expect(invalidatedSpy).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem("lucern.llm_options.v1::single-user")).toContain(
+    await listLLMOptions({ force: true });
+    const ownerKey = principalStorageKey("lucern.llm_options.v1")!;
+    expect(ownerKey).toContain("::local:owner_1::workspace:");
+    expect(window.localStorage.getItem(ownerKey)).toContain(
       "Lucern-Tutor-7B",
     );
     expect(readCachedLLMOptions()?.options[0]?.model_name).toBe("Lucern-Tutor-7B");
@@ -875,7 +882,8 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
     await fetchAuthStatus({ force: true });
     expect(recoveryPrincipal()).toBe("user:acct_2");
     expect(invalidatedSpy).toHaveBeenCalledTimes(1);
-    expect(window.localStorage.getItem("lucern.llm_options.v1::single-user")).toBeNull();
+    expect(window.localStorage.getItem(ownerKey)).toBeNull();
+    expect(readCachedLLMOptions()).toBeUndefined();
 
     window.removeEventListener(MODEL_CATALOG_INVALIDATED, invalidatedSpy);
   });

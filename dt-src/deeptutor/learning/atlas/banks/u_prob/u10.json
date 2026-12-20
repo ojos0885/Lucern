@@ -83,7 +83,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
-                "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                "可将待验证的新效应直接设为原假设 $H_0$"
               ],
               "sub_expected": "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
               "sub_checker": "check_closed_choice"
@@ -267,7 +267,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
-                  "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                  "可将待验证的新效应直接设为原假设 $H_0$"
                 ],
                 "sub_expected": "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
                 "sub_checker": "check_closed_choice"
@@ -438,47 +438,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u10.t01.s2",
           "answer_type": "choice",
-          "prompt_zh": "根据实际问题区分双侧、右侧与左侧假设检验前，确立 $H_0$ 与 $H_1$ 分工的根本法则是什么？",
-          "action_zh": "紧扣「双侧与单侧假设检验方向设立」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
+          "prompt_zh": "厂家声称电池平均寿命至少为 500 小时。想检验是否达不到承诺，应选哪种备择假设？",
+          "action_zh": "恰好达到 500 小时仍符合承诺。关注的是平均寿命偏低，所以 $H_0:\\mu\\ge500$，只有左尾的极端观测支持备择。",
+          "why_zh": "恰好达到 500 小时仍符合承诺。关注的是平均寿命偏低，所以 $H_0:\\mu\\ge500$，只有左尾的极端观测支持备择。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "可将待验证的新效应直接设为原假设 $H_0$",
-            "B": "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
-            "C": "单侧右侧检验取临界值 $z_{\\alpha/2}$，双侧检验的 $p$ 值直接等于单尾概率而不乘 $2$",
-            "D": "把缺乏显著证据等同于证实原假设成立"
+            "A": "$H_1:\\mu>500$，右侧检验",
+            "B": "$H_1:\\mu<500$，左侧检验",
+            "C": "$H_1:\\mu\\ne500$，双侧检验",
+            "D": "$H_1:\\mu\\le500$，含等号"
           },
           "distractor_misconceptions": {
-            "A": "up_h0_h1_claim_placement",
+            "A": "up_one_vs_two_tail_crit",
             "C": "up_one_vs_two_tail_crit",
-            "D": "up_accept_h0_proves_true"
+            "D": "up_h0_h1_claim_placement"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「双侧与单侧假设检验方向设立」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "把“达不到承诺”写成一个不等式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「双侧与单侧假设检验方向设立」，下列哪条数学依据严格成立？",
+              "prompt_zh": "恰好等于标准值时应放在哪个假设中？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
-                "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                "原假设",
+                "备择假设"
               ],
-              "sub_expected": "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
+              "sub_expected": "原假设",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：检验铁律：等号永远放 $H_0$，你想靠数据举证推翻现状的新主张放进 $H_1$"
+              "prompt_zh": "恰好达到 500 小时仍符合承诺。关注的是平均寿命偏低，所以 $H_0:\\mu\\ge500$，只有左尾的极端观测支持备择。"
             }
           ]
         },
@@ -654,7 +654,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
-                  "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                  "可将待验证的新效应直接设为原假设 $H_0$"
                 ],
                 "sub_expected": "原假设 $H_0$ 必包含等号，待检验的新效应或差异主张应置于备择假设 $H_1$",
                 "sub_checker": "check_closed_choice"
@@ -857,7 +857,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
-                "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                "可将待验证的新效应直接设为原假设 $H_0$"
               ],
               "sub_expected": "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
               "sub_checker": "check_closed_choice"
@@ -1041,7 +1041,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
-                  "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                  "可将待验证的新效应直接设为原假设 $H_0$"
                 ],
                 "sub_expected": "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
                 "sub_checker": "check_closed_choice"
@@ -1243,16 +1243,16 @@
               "prompt_zh": "对于单侧检验 $H_0: \\mu \\le 100$ vs $H_1: \\mu > 100$，如果实际算得 $Z = -2.5$（极端偏小！），在 $\\alpha = 0.05$ 下应该拒绝 $H_0$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对**不拒绝 $H_0$**！（右尾检验拒绝域仅在 $Z \\ge 1.645$，算得 $Z = -2.5$ 朝相反方向远离 $H_1$，右尾 $p$ 值高达 $0.9938$！）",
+                "绝对不拒绝 $H_0$",
                 "拒绝 $H_0$，因为 $|-2.5| > 1.645$"
               ],
-              "sub_expected": "绝对**不拒绝 $H_0$**！（右尾检验拒绝域仅在 $Z \\ge 1.645$，算得 $Z = -2.5$ 朝相反方向远离 $H_1$，右尾 $p$ 值高达 $0.9938$！）",
+              "sub_expected": "绝对不拒绝 $H_0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：双侧将 $\\alpha$ 均分两尾查 $z_{\\alpha/2}$，单侧全放一尾查 $z_\\alpha$；单双侧方向必须事前设定，事后看数据改单侧会使假阳性率翻倍"
+              "prompt_zh": "核心依据：双侧将 $\\alpha$ 均分两尾查 $z_{\\alpha/2}$，单侧全放一尾查 $z_\\alpha$；单双侧方向必须事前设定，事后看数据改单侧会使假阳性率翻倍。\n\n右尾检验拒绝域仅在 $Z \\ge 1.645$，算得 $Z = -2.5$ 朝相反方向远离 $H_1$，右尾 $p$ 值高达 $0.9938$。"
             }
           ]
         },
@@ -1292,16 +1292,16 @@
               "prompt_zh": "在 $t$ 检验中（自由度 $\\mathrm{df} = 15$），左尾检验 $H_1: \\mu < \\mu_0$ 在 $\\alpha = 0.05$ 下的拒绝域是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t \\le -t_{0.05}(15) = -1.7531$（对称负号 + 单侧 $\\alpha$！）",
+                "$t \\le -t_{0.05}(15) = -1.7531$",
                 "$t \\le -t_{0.025}(15) = -2.1314$"
               ],
-              "sub_expected": "$t \\le -t_{0.05}(15) = -1.7531$（对称负号 + 单侧 $\\alpha$！）",
+              "sub_expected": "$t \\le -t_{0.05}(15) = -1.7531$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n对称负号 + 单侧 $\\alpha$。"
             }
           ]
         }
@@ -1427,16 +1427,16 @@
                 "prompt_zh": "此例中单侧右尾 $p$ 值 $= 0.0359$，则对应的双侧 $p$ 值等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 \\times 0.0359 = 0.0718$（双侧 $p$ 值必乘以 $2$！）",
+                  "$2 \\times 0.0359 = 0.0718$",
                   "仍是 $0.0359$"
                 ],
-                "sub_expected": "$2 \\times 0.0359 = 0.0718$（双侧 $p$ 值必乘以 $2$！）",
+                "sub_expected": "$2 \\times 0.0359 = 0.0718$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$z_{0.05} = 1.645 < 1.80 < 1.96 = z_{0.025}$"
+                "prompt_zh": "判定依据：$z_{0.05} = 1.645 < 1.80 < 1.96 = z_{0.025}$。\n\n双侧 $p$ 值必乘以 $2$。"
               }
             ]
           },
@@ -1630,16 +1630,16 @@
               "prompt_zh": "在频率学派框架下，原假设 $H_0: \\mu = 100$ 是固定真假命题还是随机事件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "它是固定未知真假的命题（不是随机事件！），频率学派无法直接赋概率 $P(H_0 \\mid \\text{数据})$！",
+                "它是固定未知真假的命题，频率学派无法直接赋概率 $P(H_0 \\mid \\text{数据})$",
                 "它是随机事件，概率就等于 $p$ 值"
               ],
-              "sub_expected": "它是固定未知真假的命题（不是随机事件！），频率学派无法直接赋概率 $P(H_0 \\mid \\text{数据})$！",
+              "sub_expected": "它是固定未知真假的命题，频率学派无法直接赋概率 $P(H_0 \\mid \\text{数据})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$p$ 值是在假定 $H_0$ 为真前提下出现至少同样极端数据的条件概率，绝不是 $H_0$ 为真的概率"
+              "prompt_zh": "核心依据：$p$ 值是在假定 $H_0$ 为真前提下出现至少同样极端数据的条件概率，绝不是 $H_0$ 为真的概率。\n\n追问中应选“它是固定未知真假的命题，频率学派无法直接赋概率 $P(H_0 \\mid \\text{数据})$”，不是随机事件。"
             }
           ]
         },
@@ -1679,16 +1679,16 @@
               "prompt_zh": "某团队对 $20$ 个完全无效的随机特征同时逐一做 $\\alpha = 0.05$ 显著性检验，预期仅凭运气就会出现至少 $1$ 个「$p < 0.05$ 假阳性显著」的概率高达？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - (1 - 0.05)^{20} \\approx 64.2\\%$！（这正是多重检验需要 Bonferroni 等校正的原因！）",
+                "$1 - (1 - 0.05)^{20} \\approx 64.2\\%$",
                 "仍然是 $5\\%$"
               ],
-              "sub_expected": "$1 - (1 - 0.05)^{20} \\approx 64.2\\%$！（这正是多重检验需要 Bonferroni 等校正的原因！）",
+              "sub_expected": "$1 - (1 - 0.05)^{20} \\approx 64.2\\%$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n这正是多重检验需要 Bonferroni 等校正的原因。"
             }
           ]
         }
@@ -1814,16 +1814,16 @@
                 "prompt_zh": "假若实际上研发管线中 $90\\%$ 的候选分子都无效（低先验有效率 $10\\%$），即便测出 $p < 0.05$，该分子真正无效的后验概率可能高达多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "远高于 $5\\%$（常高达 $30\\%$ 以上！——正是基础率谬误在假设检验中的翻版！）",
+                  "远高于 $5\\%$",
                   "绝不会超过 $3\\%$"
                 ],
-                "sub_expected": "远高于 $5\\%$（常高达 $30\\%$ 以上！——正是基础率谬误在假设检验中的翻版！）",
+                "sub_expected": "远高于 $5\\%$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：报道误写为 $P(H_0 \\mid \\text{数据}) = 0.03$，而真实 $p$ 值定义是 $P(\\text{数据至少如此极端} \\mid H_0) = 0.03$"
+                "prompt_zh": "判定依据：报道误写为 $P(H_0 \\mid \\text{数据}) = 0.03$，而真实 $p$ 值定义是 $P(\\text{数据至少如此极端} \\mid H_0) = 0.03$。\n\n常高达 $30\\%$ 以上。——正是基础率谬误在假设检验中的翻版。"
               }
             ]
           },
@@ -2122,7 +2122,7 @@
         "expected_answer": "双侧 $p = 2[1 - \\Phi(2.00)] = 0.0455$，故在 $\\alpha = 0.05$ 下拒绝 $H_0$，但在 $\\alpha = 0.01$ 下不能拒绝 $H_0$",
         "final_answer": "双侧 $p = 2[1 - \\Phi(2.00)] = 0.0455$，故在 $\\alpha = 0.05$ 下拒绝 $H_0$，但在 $\\alpha = 0.01$ 下不能拒绝 $H_0$",
         "action_zh": "单尾面积 $P(Z \\ge |-2|) = 1 - 0.97725 = 0.02275$；双侧乘 $2$ 得 $p = 0.0455$；因 $0.01 < 0.0455 \\le 0.05$，在 $5\\%$ 水平拒绝 $H_0$、在 $1\\%$ 水平不拒绝 $H_0$！",
-        "why_zh": "同步检验：$|z_0| = 2.00$ 介于 $z_{0.025} = 1.96$ 与 $z_{0.005} = 2.576$ 之间，与 $p$ 值决策 100% 吻合！",
+        "why_zh": "双侧检验把两端同样极端的结果都算进去。所得概率低于 5% 而高于 1%，所以两个显著性水平下的决定不同。",
         "final_options": [
           {
             "key": "A",
@@ -2172,7 +2172,7 @@
             "answer_type": "choice",
             "prompt_zh": "由 $\\Phi(2.00) = 0.97725$，计算 $z_0 = -2.00$ 的双侧 $p$ 值 $2[1 - \\Phi(|-2.00|)]$ 等于？",
             "action_zh": "单尾面积 $P(Z \\ge |-2|) = 1 - 0.97725 = 0.02275$；双侧乘 $2$ 得 $p = 0.0455$；因 $0.01 < 0.0455 \\le 0.05$，在 $5\\%$ 水平拒绝 $H_0$、在 $1\\%$ 水平不拒绝 $H_0$！",
-            "why_zh": "同步检验：$|z_0| = 2.00$ 介于 $z_{0.025} = 1.96$ 与 $z_{0.005} = 2.576$ 之间，与 $p$ 值决策 100% 吻合！",
+            "why_zh": "标准正态分布左右对称，负二左侧和正二右侧的面积相等。查表得到一侧尾部面积后，需要加上另一侧。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -2201,16 +2201,16 @@
                 "prompt_zh": "若将 $p = 0.0455$ 与 $\\alpha = 0.01$ 比较，因为 $p > \\alpha$，应作何决策？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能拒绝 $H_0$（$p$ 值越大说明样本在 $H_0$ 下越不极端！）",
+                  "不能拒绝 $H_0$",
                   "拒绝 $H_0$"
                 ],
-                "sub_expected": "不能拒绝 $H_0$（$p$ 值越大说明样本在 $H_0$ 下越不极端！）",
+                "sub_expected": "不能拒绝 $H_0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$2 \\times (1 - 0.97725) = 2 \\times 0.02275 = 0.0455$"
+                "prompt_zh": "判定依据：$2 \\times (1 - 0.97725) = 2 \\times 0.02275 = 0.0455$。\n\n$p$ 值越大说明样本在 $H_0$ 下越不极端。"
               }
             ]
           },
@@ -2221,7 +2221,7 @@
             "answer_type": "choice",
             "prompt_zh": "汇总精确双侧 $p$ 值及在 $\\alpha = 0.05$ 与 $\\alpha = 0.01$ 下的双重决策，选出正确答案。",
             "action_zh": "单尾面积 $P(Z \\ge |-2|) = 1 - 0.97725 = 0.02275$；双侧乘 $2$ 得 $p = 0.0455$；因 $0.01 < 0.0455 \\le 0.05$，在 $5\\%$ 水平拒绝 $H_0$、在 $1\\%$ 水平不拒绝 $H_0$！",
-            "why_zh": "同步检验：$|z_0| = 2.00$ 介于 $z_{0.025} = 1.96$ 与 $z_{0.005} = 2.576$ 之间，与 $p$ 值决策 100% 吻合！",
+            "why_zh": "把同一个双侧概率分别与两个显著性水平比较。在 1% 水平下证据还不够拒绝原假设，也不能据此断言原假设成立。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -2250,16 +2250,16 @@
                 "prompt_zh": "如果原题是**左尾单侧**检验 $H_1: \\mu < 50$，同样观测到 $z_0 = -2.00$，此时左尾 $p$ 值是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0.02275$（无需乘以 $2$！）",
+                  "$0.02275$",
                   "$0.0455$"
                 ],
-                "sub_expected": "$0.02275$（无需乘以 $2$！）",
+                "sub_expected": "$0.02275$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：双侧 $p = 2[1 - \\Phi(2.00)] = 0.0455$，故在 $\\alpha = 0.05$ 下拒绝 $H_0$，但在 $\\alpha = 0.01$ 下不能拒绝 $H_0$"
+                "prompt_zh": "正确结论：双侧 $p = 2[1 - \\Phi(2.00)] = 0.0455$，故在 $\\alpha = 0.05$ 下拒绝 $H_0$，但在 $\\alpha = 0.01$ 下不能拒绝 $H_0$。\n\n追问中应选“$0.02275$”，无需乘以 $2$。"
               }
             ]
           }
@@ -2762,7 +2762,7 @@
           "answer_type": "choice",
           "prompt_zh": "在统计检验公式 $Z = \\frac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}$ 中，为何「$p$ 值极小」与「实际效应量很大」之间**没有**必然等价关系？",
           "action_zh": "$Z$ 的大小由「实际效应量 $\\bar{x} - \\mu_0$」与「样本量根号 $\\sqrt{n}$」共同乘积决定！超大样本 $n$ 可使极微小的 $\\bar{x} - \\mu_0$ 产生极小 $p$ 值；极小样本 $n$ 又可能让很大的临床效应呈现 $p > 0.05$！",
-          "why_zh": "记住科研与数据科学黄金铁律：**统计显著（$p \\le \\alpha$）回答“是不是噪声”，实际显著（效应量 + CI）回答“值不值得做”**！",
+          "why_zh": "先看区间是否包含零，再把效应范围与事先确定的实际意义阈值比较。两者回答的是不同问题。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2788,19 +2788,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "哪一个统计工具能**同时**一目了然地展示「统计显著性（是否含零值）」与「实际效应量范围（区间的上下限幅度）」？",
+              "prompt_zh": "想同时了解效应范围和它与零的关系，该报告什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**置信区间（CI）**！（例如某降压药 $95\\%$ CI 为 $[0.05, 0.15]\\text{ mmHg}$：不含 $0$ 故高度统计显著，但上限才 $0.15\\text{ mmHg}$ 一眼看出毫无临床意义！）",
-                "仅报告单个 $p$ 值"
+                "置信区间",
+                "单个 $p$ 值"
               ],
-              "sub_expected": "**置信区间（CI）**！（例如某降压药 $95\\%$ CI 为 $[0.05, 0.15]\\text{ mmHg}$：不含 $0$ 故高度统计显著，但上限才 $0.15\\text{ mmHg}$ 一眼看出毫无临床意义！）",
+              "sub_expected": "置信区间",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$Z$ 随 $\\sqrt{n}(\\bar{x}-\\mu_0)$ 增长，超大样本可让微小无用差异达到极小 $p$ 值，而小样本可能掩盖大实际效应"
+              "prompt_zh": "核心依据：$Z$ 随 $\\sqrt{n}(\\bar{x}-\\mu_0)$ 增长，超大样本可让微小无用差异达到极小 $p$ 值，而小样本可能掩盖大实际效应。\n\n例如效应的 $95\\%$ 置信区间为 $[0.05,0.15]$，不含零。若事先确定的实际意义阈值是 $1$，整个区间仍低于该阈值。"
             }
           ]
         },
@@ -2840,16 +2840,16 @@
               "prompt_zh": "某降压新药在 $10$ 万人试验中测得降压效果的 $95\\%$ 置信区间为 $[0.1, 0.3]\\text{ mmHg}$（临床有意义阈值须 $\\ge 5\\text{ mmHg}$），综合结论是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "统计高度显著（不含 $0$），但无临床实际意义（整个置信区间远低于 $5\\text{ mmHg}$ 临床阈值！）",
+                "统计高度显著，但无临床实际意义",
                 "既统计显著又有重大临床价值"
               ],
-              "sub_expected": "统计高度显著（不含 $0$），但无临床实际意义（整个置信区间远低于 $5\\text{ mmHg}$ 临床阈值！）",
+              "sub_expected": "统计高度显著，但无临床实际意义",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n不含 $0$。整个置信区间远低于 $5\\text{ mmHg}$ 临床阈值。"
             }
           ]
         }
@@ -3024,16 +3024,16 @@
                 "prompt_zh": "如果研究乙的真实提升确实是 $+4.0\\%$，将样本量从 $400$ 扩大到 $1600$（$4$ 倍）后，其置信区间宽度将缩窄一半至约 $[+1.75\\%, +6.25\\%]$，此时检验结果将？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不再包含 $0$，稳定转变为高度统计显著！（提升样本量即可显著提高检验功效 $1 - \\beta$！）",
+                  "不再包含 $0$，稳定转变为在相应水平上显著",
                   "宽度保持不变"
                 ],
-                "sub_expected": "不再包含 $0$，稳定转变为高度统计显著！（提升样本量即可显著提高检验功效 $1 - \\beta$！）",
+                "sub_expected": "不再包含 $0$，稳定转变为在相应水平上显著",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：同时报告点估计、效应量指标、$95\\%$ 置信区间及精确 $p$ 值，兼顾统计可靠性与实际重要性"
+                "prompt_zh": "正确结论：同时报告点估计、效应量指标、$95\\%$ 置信区间及精确 $p$ 值，兼顾统计可靠性与实际重要性。\n\n提升样本量即可显著提高检验功效 $1 - \\beta$。"
               }
             ]
           }
@@ -5496,16 +5496,16 @@
               "prompt_zh": "如果算得某参数的 $95\\%$ 置信区间恰好是 $[0.00, 1.80]$（左端点恰好压在 $0$ 上），对应的双侧检验 $H_0: \\mu = 0$ 的精确 $p$ 值大约是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "恰好等于 $0.05$！（端点落于零假设值恰好对应 $p = \\alpha = 0.05$！）",
+                "恰好等于 $0.05$",
                 "$0.95$"
               ],
-              "sub_expected": "恰好等于 $0.05$！（端点落于零假设值恰好对应 $p = \\alpha = 0.05$！）",
+              "sub_expected": "恰好等于 $0.05$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：两者由同一绝对值不等式 $|\\bar{x}-\\mu_0| > c\\cdot\\mathrm{SE}$ 互化，故 $1 - \\alpha$ 双侧置信区间不含 $\\mu_0$ 严格等价于水平 $\\alpha$ 双侧拒绝 $H_0$"
+              "prompt_zh": "核心依据：两者由同一绝对值不等式 $|\\bar{x}-\\mu_0| > c\\cdot\\mathrm{SE}$ 互化，故 $1 - \\alpha$ 双侧置信区间不含 $\\mu_0$ 严格等价于水平 $\\alpha$ 双侧拒绝 $H_0$。\n\n端点落于零假设值恰好对应 $p = \\alpha = 0.05$。"
             }
           ]
         },
@@ -5545,16 +5545,16 @@
               "prompt_zh": "已知某均值双侧检验的 $95\\%$ 置信区间为 $[0.2, 1.8]$，而 $99\\%$ 置信区间为 $[-0.1, 2.1]$，据此立刻推断该检验精确双侧 $p$ 值必落在哪一区间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(0.01,\\ 0.05)$！（$95\\%$ CI 不含 $0 \\Rightarrow p < 0.05$；$99\\%$ CI 含 $0 \\Rightarrow p > 0.01$！）",
+                "$(0.01,\\ 0.05)$",
                 "$(0.05,\\ 0.10)$"
               ],
-              "sub_expected": "$(0.01,\\ 0.05)$！（$95\\%$ CI 不含 $0 \\Rightarrow p < 0.05$；$99\\%$ CI 含 $0 \\Rightarrow p > 0.01$！）",
+              "sub_expected": "$(0.01,\\ 0.05)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n$95\\%$ CI 不含 $0 \\Rightarrow p < 0.05$；$99\\%$ CI 含 $0 \\Rightarrow p > 0.01$。"
             }
           ]
         }
@@ -5729,16 +5729,16 @@
                 "prompt_zh": "如果再检验 $H_{0C}: \\mu = 12.0$，由于 $12.0 \\in [10.8, 14.0]$，其双侧 $p_C$ 必满足？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$p_C > 0.05$（在 $5\\%$ 水平下不拒绝 $H_{0C}$！）",
+                  "$p_C > 0.05$",
                   "$p_C < 0.05$"
                 ],
-                "sub_expected": "$p_C > 0.05$（在 $5\\%$ 水平下不拒绝 $H_{0C}$！）",
+                "sub_expected": "$p_C > 0.05$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$H_{0A}: \\mu = 10.5$ 满足 $0.01 < p_A < 0.05$；$H_{0B}: \\mu = 10.0$ 满足 $p_B < 0.01$"
+                "prompt_zh": "正确结论：$H_{0A}: \\mu = 10.5$ 满足 $0.01 < p_A < 0.05$；$H_{0B}: \\mu = 10.0$ 满足 $p_B < 0.01$。\n\n在 $5\\%$ 水平下不拒绝 $H_{0C}$。"
               }
             ]
           }
@@ -6693,17 +6693,17 @@
               "prompt_zh": "若本题是**双侧检验** $H_1: \\mu \\neq \\mu_0$ 且观测到同一 $z_0 = {z0}$，能拒绝 $H_0$ 的最小显著性水平 $\\alpha_{\\min}$ 将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2(1 - \\Phi({z0})) = {w1}$（双侧 $p$ 值等于单侧 $p$ 值的 $2$ 倍！）",
+                "$2(1 - \\Phi({z0})) = {w1}$",
                 "仍为 $\\textstyle {ans}$"
               ],
-              "sub_expected": "$2(1 - \\Phi({z0})) = {w1}$（双侧 $p$ 值等于单侧 $p$ 值的 $2$ 倍！）",
+              "sub_expected": "$2(1 - \\Phi({z0})) = {w1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\Phi({z0})$ 已算出。",
-              "prompt_zh": "$\\Phi({z0})$ 已算出。"
+              "text_zh": "$\\Phi({z0})$ 已算出。\n\n双侧 $p$ 值等于单侧 $p$ 值的 $2$ 倍。",
+              "prompt_zh": "$\\Phi({z0})$ 已算出。\n\n双侧 $p$ 值等于单侧 $p$ 值的 $2$ 倍。"
             }
           ]
         },
@@ -6736,17 +6736,17 @@
               "prompt_zh": "若预设显著性水平取 $\\alpha = 0.05$，当且仅当 $\\alpha_{\\min}$ 与 $0.05$ 满足什么关系时拒绝 $H_0$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\alpha_{\\min} \\le 0.05$（即 $p \\le \\alpha$！）",
+                "$\\alpha_{\\min} \\le 0.05$",
                 "$\\alpha_{\\min} > 0.05$"
               ],
-              "sub_expected": "$\\alpha_{\\min} \\le 0.05$（即 $p \\le \\alpha$！）",
+              "sub_expected": "$\\alpha_{\\min} \\le 0.05$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\alpha_{\\min} = {ans}$。",
-              "prompt_zh": "$\\alpha_{\\min} = {ans}$。"
+              "text_zh": "$\\alpha_{\\min} = {ans}$。\n\n追问中应选“$\\alpha_{\\min} \\le 0.05$”，即 $p \\le \\alpha$。",
+              "prompt_zh": "$\\alpha_{\\min} = {ans}$。\n\n追问中应选“$\\alpha_{\\min} \\le 0.05$”，即 $p \\le \\alpha$。"
             }
           ]
         }
@@ -6820,17 +6820,17 @@
                 "prompt_zh": "因为是右尾检验 $H_1: \\mu > 50$，由 $z_0 = 2$ 查表得 $\\Phi(2) = 0.97725$，接下来需要乘以 $2$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要！（单侧右尾直接取 $1 - \\Phi(2) = 0.02275$！）",
+                  "不需要",
                   "需要乘以 $2$"
                 ],
-                "sub_expected": "不需要！（单侧右尾直接取 $1 - \\Phi(2) = 0.02275$！）",
+                "sub_expected": "不需要",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$z_0 = 2$。",
-                "prompt_zh": "$z_0 = 2$。"
+                "text_zh": "$z_0 = 2$。\n\n单侧右尾直接取 $1 - \\Phi(2) = 0.02275$。",
+                "prompt_zh": "$z_0 = 2$。\n\n单侧右尾直接取 $1 - \\Phi(2) = 0.02275$。"
               }
             ]
           },
@@ -6863,17 +6863,17 @@
                 "prompt_zh": "据此立刻判断：在 $\\alpha = 0.05$ 下拒绝 $H_0$，在 $\\alpha = 0.01$ 下？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不拒绝 $H_0$（因为 $0.01 < 0.02275$！）",
+                  "不拒绝 $H_0$",
                   "也拒绝 $H_0$"
                 ],
-                "sub_expected": "不拒绝 $H_0$（因为 $0.01 < 0.02275$！）",
+                "sub_expected": "不拒绝 $H_0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\alpha_{\\min} = 0.02275$。",
-                "prompt_zh": "$\\alpha_{\\min} = 0.02275$。"
+                "text_zh": "$\\alpha_{\\min} = 0.02275$。\n\n因为 $0.01 < 0.02275$。",
+                "prompt_zh": "$\\alpha_{\\min} = 0.02275$。\n\n因为 $0.01 < 0.02275$。"
               }
             ]
           }
@@ -7440,17 +7440,17 @@
               "prompt_zh": "若取双侧显著性水平 $\\alpha = 0.05$（临界值 $z_{0.025} = 1.96$），由 $|Z| = {ans} > 1.96$ 应作何决策？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "拒绝原假设 $H_0$（统计显著！）",
+                "拒绝原假设 $H_0$",
                 "接受 $H_0$ 并证明 $p = p_0$"
               ],
-              "sub_expected": "拒绝原假设 $H_0$（统计显著！）",
+              "sub_expected": "拒绝原假设 $H_0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$Z = {ans}$。",
-              "prompt_zh": "$Z = {ans}$。"
+              "text_zh": "$Z = {ans}$。\n\n追问中应选“拒绝原假设 $H_0$”，统计显著。",
+              "prompt_zh": "$Z = {ans}$。\n\n追问中应选“拒绝原假设 $H_0$”，统计显著。"
             }
           ]
         }
@@ -7524,17 +7524,17 @@
                 "prompt_zh": "因为备择假设 $H_1: p > 0.1$ 是右尾单侧检验，在 $\\alpha = 0.05$ 下的临界值是 $1.645$ 还是 $1.96$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z_{0.05} = 1.645$（单侧全部 $5\\%$ 放在右尾！）",
+                  "$z_{0.05} = 1.645$",
                   "$z_{0.025} = 1.96$"
                 ],
-                "sub_expected": "$z_{0.05} = 1.645$（单侧全部 $5\\%$ 放在右尾！）",
+                "sub_expected": "$z_{0.05} = 1.645$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "标准误为 $0.01$。",
-                "prompt_zh": "标准误为 $0.01$。"
+                "text_zh": "标准误为 $0.01$。\n\n单侧全部 $5\\%$ 放在右尾。",
+                "prompt_zh": "标准误为 $0.01$。\n\n单侧全部 $5\\%$ 放在右尾。"
               }
             ]
           },
@@ -7664,7 +7664,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
-                "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                "可将待验证的新效应直接设为原假设 $H_0$"
               ],
               "sub_expected": "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
               "sub_checker": "check_closed_choice"
@@ -7848,7 +7848,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
-                  "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                  "可将待验证的新效应直接设为原假设 $H_0$"
                 ],
                 "sub_expected": "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
                 "sub_checker": "check_closed_choice"
@@ -8083,17 +8083,17 @@
               "prompt_zh": "若备择假设为 $H_1: \\mu_1 - \\mu_2 > {d0}$（验证新工艺比旧工艺**至少高出 $\\textstyle {d0}$**），原假设 $H_0$ 应写为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$H_0: \\mu_1 - \\mu_2 \\le {d0}$（想强力证实的新主张放在备择假设 $H_1$！）",
+                "$H_0: \\mu_1 - \\mu_2 \\le {d0}$",
                 "$H_0: \\mu_1 - \\mu_2 > {d0}$"
               ],
-              "sub_expected": "$H_0: \\mu_1 - \\mu_2 \\le {d0}$（想强力证实的新主张放在备择假设 $H_1$！）",
+              "sub_expected": "$H_0: \\mu_1 - \\mu_2 \\le {d0}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准误为 $2$。",
-              "prompt_zh": "标准误为 $2$。"
+              "text_zh": "标准误为 $2$。\n\n想强力证实的新主张放在备择假设 $H_1$。",
+              "prompt_zh": "标准误为 $2$。\n\n想强力证实的新主张放在备择假设 $H_1$。"
             }
           ]
         },
@@ -8210,17 +8210,17 @@
                 "prompt_zh": "分子 $(\\bar{x} - \\bar{y}) - \\delta_0$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(82 - 70) - 3 = 9$（切勿漏减 $\\delta_0 = 3$！）",
+                  "$(82 - 70) - 3 = 9$",
                   "$12$"
                 ],
-                "sub_expected": "$(82 - 70) - 3 = 9$（切勿漏减 $\\delta_0 = 3$！）",
+                "sub_expected": "$(82 - 70) - 3 = 9$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "标准误为 $3$。",
-                "prompt_zh": "标准误为 $3$。"
+                "text_zh": "标准误为 $3$。\n\n切勿漏减 $\\delta_0 = 3$。",
+                "prompt_zh": "标准误为 $3$。\n\n切勿漏减 $\\delta_0 = 3$。"
               }
             ]
           },
@@ -8253,17 +8253,17 @@
                 "prompt_zh": "对于所得极小 $p$ 值 $0.00135$，正确的统计解读是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "若 $H_0$ 为真，观测到如此极端或更极端结果的概率仅 $0.135\\%$（绝不是“$H_0$ 为真的概率是 $0.135\\%$”！）",
+                  "若 $H_0$ 为真，观测到如此极端或更极端结果的概率仅 $0.135\\%$",
                   "$H_0$ 为真的概率是 $0.135\\%$"
                 ],
-                "sub_expected": "若 $H_0$ 为真，观测到如此极端或更极端结果的概率仅 $0.135\\%$（绝不是“$H_0$ 为真的概率是 $0.135\\%$”！）",
+                "sub_expected": "若 $H_0$ 为真，观测到如此极端或更极端结果的概率仅 $0.135\\%$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$Z = 3$。",
-                "prompt_zh": "$Z = 3$。"
+                "text_zh": "$Z = 3$。\n\n绝不是“$H_0$ 为真的概率是 $0.135\\%$”。",
+                "prompt_zh": "$Z = 3$。\n\n绝不是“$H_0$ 为真的概率是 $0.135\\%$”。"
               }
             ]
           }
@@ -8442,17 +8442,17 @@
               "prompt_zh": "在执行等方差双样本 $t$ 检验前，如果两样本方差相差悬殊（方差齐性 $F$ 检验拒绝 $\\sigma_1^2 = \\sigma_2^2$），应改用？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "Welch 异方差近似 $t'$ 检验（不可再强行合并方差 $S_w^2$！）",
+                "Welch 异方差近似 $t'$ 检验",
                 "仍强行用合并方差 $S_w^2$"
               ],
-              "sub_expected": "Welch 异方差近似 $t'$ 检验（不可再强行合并方差 $S_w^2$！）",
+              "sub_expected": "Welch 异方差近似 $t'$ 检验",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$t = {ans}$。",
-              "prompt_zh": "$t = {ans}$。"
+              "text_zh": "$t = {ans}$。\n\n不可再强行合并方差 $S_w^2$。",
+              "prompt_zh": "$t = {ans}$。\n\n不可再强行合并方差 $S_w^2$。"
             }
           ]
         }
@@ -8526,17 +8526,17 @@
                 "prompt_zh": "若误取算术平均 $(5 + 13)/2 = 9$，算出的 $t$ 值会虚高成 $2.309$，导致什么风险？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "夸大显著性，增加犯第一类错误（假阳性弃真）的风险！",
+                  "夸大显著性，增加犯第一类错误的风险",
                   "没有影响"
                 ],
-                "sub_expected": "夸大显著性，增加犯第一类错误（假阳性弃真）的风险！",
+                "sub_expected": "夸大显著性，增加犯第一类错误的风险",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$S_w^2 = 79/7$。",
-                "prompt_zh": "$S_w^2 = 79/7$。"
+                "text_zh": "$S_w^2 = 79/7$。\n\n追问中应选“夸大显著性，增加犯第一类错误的风险”，假阳性弃真。",
+                "prompt_zh": "$S_w^2 = 79/7$。\n\n追问中应选“夸大显著性，增加犯第一类错误的风险”，假阳性弃真。"
               }
             ]
           },
@@ -8569,17 +8569,17 @@
                 "prompt_zh": "该例证明：微小公式偷懒（算术平均代 $S_w^2$）甚至能把检验结论彻底反转吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全会！（$2.062 < 2.145$ 不拒绝 vs $2.309 > 2.145$ 误拒绝！）",
+                  "完全会",
                   "不会"
                 ],
-                "sub_expected": "完全会！（$2.062 < 2.145$ 不拒绝 vs $2.309 > 2.145$ 误拒绝！）",
+                "sub_expected": "完全会",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$t \\approx 2.062$。",
-                "prompt_zh": "$t \\approx 2.062$。"
+                "text_zh": "$t \\approx 2.062$。\n\n$2.062 < 2.145$ 不拒绝 vs $2.309 > 2.145$ 误拒绝。",
+                "prompt_zh": "$t \\approx 2.062$。\n\n$2.062 < 2.145$ 不拒绝 vs $2.309 > 2.145$ 误拒绝。"
               }
             ]
           }
@@ -8709,17 +8709,17 @@
               "prompt_zh": "当 $n_1 \\neq n_2$ 时，合并比率 $\\hat{p} = \\frac{x_1 + x_2}{n_1 + n_2}$ 等于 $(\\hat{p}_1 + \\hat{p}_2)/2$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不等于！必须用总成功数除以总样本量（按样本量加权！）",
+                "不等于。必须用总成功数除以总样本量",
                 "相等"
               ],
-              "sub_expected": "不等于！必须用总成功数除以总样本量（按样本量加权！）",
+              "sub_expected": "不等于。必须用总成功数除以总样本量",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "合并比率 $\\hat{p} = {pbar}$。",
-              "prompt_zh": "合并比率 $\\hat{p} = {pbar}$。"
+              "text_zh": "合并比率 $\\hat{p} = {pbar}$。\n\n追问中应选“不等于。必须用总成功数除以总样本量”，按样本量加权。",
+              "prompt_zh": "合并比率 $\\hat{p} = {pbar}$。\n\n追问中应选“不等于。必须用总成功数除以总样本量”，按样本量加权。"
             }
           ]
         },
@@ -8752,17 +8752,17 @@
               "prompt_zh": "对比 $2\\times 2$ 列联表独立性 $\\chi^2$ 检验：同一组 A/B 测试数据算出的 $\\chi^2$ 统计量与本 $Z$ 统计量满足什么精确恒等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\chi^2 = Z^2$（自由度 $\\mathrm{df} = 1$ 的卡方恰是标准正态平方！）",
+                "$\\chi^2 = Z^2$",
                 "$\\chi^2 = Z$"
               ],
-              "sub_expected": "$\\chi^2 = Z^2$（自由度 $\\mathrm{df} = 1$ 的卡方恰是标准正态平方！）",
+              "sub_expected": "$\\chi^2 = Z^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$Z \\approx {ans}$。",
-              "prompt_zh": "$Z \\approx {ans}$。"
+              "text_zh": "$Z \\approx {ans}$。\n\n自由度 $\\mathrm{df} = 1$ 的卡方恰是标准正态平方。",
+              "prompt_zh": "$Z \\approx {ans}$。\n\n自由度 $\\mathrm{df} = 1$ 的卡方恰是标准正态平方。"
             }
           ]
         }
@@ -8975,16 +8975,16 @@
               "prompt_zh": "在固定样本量 $n$ 下，若将显著性水平从 $\\alpha = 0.05$ 收紧至 $\\alpha = 0.01$，则第二类错误 $\\beta$ 与功效 $1 - \\beta$ 如何变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\beta$ 增大、检验功效 $1 - \\beta$ 下降（门槛变严后更难拒 $H_0$，也就更容易漏掉真效应！）",
+                "$\\beta$ 增大、检验功效 $1 - \\beta$ 下降",
                 "$\\beta$ 减小、功效提高"
               ],
-              "sub_expected": "$\\beta$ 增大、检验功效 $1 - \\beta$ 下降（门槛变严后更难拒 $H_0$，也就更容易漏掉真效应！）",
+              "sub_expected": "$\\beta$ 增大、检验功效 $1 - \\beta$ 下降",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$\\alpha$ 与 $\\beta$ 分别在 $H_0$ 与 $H_1$ 不同分布下计算故和不为 $1$；固定 $n$ 时两者此消彼长，唯有增大 $n$ 可同时降低两者"
+              "prompt_zh": "核心依据：$\\alpha$ 与 $\\beta$ 分别在 $H_0$ 与 $H_1$ 不同分布下计算故和不为 $1$；固定 $n$ 时两者此消彼长，唯有增大 $n$ 可同时降低两者。\n\n门槛变严后更难拒 $H_0$，也就更容易漏掉真效应。"
             }
           ]
         },
@@ -9024,16 +9024,16 @@
               "prompt_zh": "在双样本 A/B 实验事前样本量公式 $n \\approx \\frac{2(z_{\\alpha/2} + z_\\beta)^2 \\sigma^2}{\\delta^2}$ 中，若把方差 $\\sigma^2$ 通过协变量控制（如 CUPED）压低一半，所需实验时长（流量）可缩短至？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原来的一半！（方差减半直接让所需样本量减半，实验提速 $2$ 倍！）",
+                "原来的一半",
                 "不变"
               ],
-              "sub_expected": "原来的一半！（方差减半直接让所需样本量减半，实验提速 $2$ 倍！）",
+              "sub_expected": "原来的一半",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n方差减半直接让所需样本量减半，实验提速 $2$ 倍。"
             }
           ]
         }
@@ -9159,16 +9159,16 @@
                 "prompt_zh": "要打破“$\\alpha$ 降则 $\\beta$ 升”的魔咒，唯一能同时压低两类错误概率的杠杆是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增加样本量 $n$（或用更低噪声的方差缩减指标）！",
+                  "增加样本量 $n$",
                   "缩短实验时间"
                 ],
-                "sub_expected": "增加样本量 $n$（或用更低噪声的方差缩减指标）！",
+                "sub_expected": "增加样本量 $n$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：功效 $1 - \\beta$ 必然下降至低于 $0.80$，即第二类错误 $\\beta$ 上升"
+                "prompt_zh": "判定依据：功效 $1 - \\beta$ 必然下降至低于 $0.80$，即第二类错误 $\\beta$ 上升。\n\n追问中应选“增加样本量 $n$”，或用更低噪声的方差缩减指标。"
               }
             ]
           },
@@ -9438,17 +9438,17 @@
               "prompt_zh": "若备择假设为双侧 $H_1: \\mu_D \\neq 0$，决策规则是将 $|t|$ 与哪一分位数比较？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t_{\\alpha/2}({df})$（$|t| > t_{\\alpha/2}({df})$ 时拒绝 $H_0$！）",
+                "$t_{\\alpha/2}({df})$",
                 "$t_{\\alpha}({df})$"
               ],
-              "sub_expected": "$t_{\\alpha/2}({df})$（$|t| > t_{\\alpha/2}({df})$ 时拒绝 $H_0$！）",
+              "sub_expected": "$t_{\\alpha/2}({df})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$t = {ans}$。",
-              "prompt_zh": "$t = {ans}$。"
+              "text_zh": "$t = {ans}$。\n\n$|t| > t_{\\alpha/2}({df})$ 时拒绝 $H_0$。",
+              "prompt_zh": "$t = {ans}$。\n\n$|t| > t_{\\alpha/2}({df})$ 时拒绝 $H_0$。"
             }
           ]
         }
@@ -9565,17 +9565,17 @@
                 "prompt_zh": "配对 $t$ 检验要求差值变量 $D_i = X_i - Y_i$ 满足什么分布假设？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "差值 $D_i$ 近似服从正态分布（不要求原始 $X_i, Y_i$ 各自独立！）",
+                  "差值 $D_i$ 近似服从正态分布",
                   "$X_i$ 与 $Y_i$ 必须相互独立"
                 ],
-                "sub_expected": "差值 $D_i$ 近似服从正态分布（不要求原始 $X_i, Y_i$ 各自独立！）",
+                "sub_expected": "差值 $D_i$ 近似服从正态分布",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$t = \\frac{3\\sqrt{6}}{2}$。",
-                "prompt_zh": "$t = \\frac{3\\sqrt{6}}{2}$。"
+                "text_zh": "$t = \\frac{3\\sqrt{6}}{2}$。\n\n不要求原始 $X_i, Y_i$ 各自独立。",
+                "prompt_zh": "$t = \\frac{3\\sqrt{6}}{2}$。\n\n不要求原始 $X_i, Y_i$ 各自独立。"
               }
             ]
           }
@@ -10459,17 +10459,17 @@
               "prompt_zh": "双侧检验 $H_1: \\sigma_1^2 \\neq \\sigma_2^2$ 在 $\\alpha = 0.05$ 下，右侧临界值应查 $F_{0.025}(8, 12)$ 还是 $F_{0.05}(8, 12)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F_{0.025}(8, 12)$（双侧必取 $\\alpha/2 = 0.025$，切勿与单侧 ANOVA 混淆！）",
+                "$F_{0.025}(8, 12)$",
                 "$F_{0.05}(8, 12)$"
               ],
-              "sub_expected": "$F_{0.025}(8, 12)$（双侧必取 $\\alpha/2 = 0.025$，切勿与单侧 ANOVA 混淆！）",
+              "sub_expected": "$F_{0.025}(8, 12)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "自由度之和为 $20$。",
-              "prompt_zh": "自由度之和为 $20$。"
+              "text_zh": "自由度之和为 $20$。\n\n双侧必取 $\\alpha/2 = 0.025$，切勿与单侧 ANOVA 混淆。",
+              "prompt_zh": "自由度之和为 $20$。\n\n双侧必取 $\\alpha/2 = 0.025$，切勿与单侧 ANOVA 混淆。"
             }
           ]
         },
@@ -10629,17 +10629,17 @@
                 "prompt_zh": "正态性假设对 $F$ 方差齐性检验敏感吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非常敏感！（总体严重偏离正态时 $F$ 检验表现差，实务常改用 Levene 检验）",
+                  "非常敏感",
                   "完全不敏感"
                 ],
-                "sub_expected": "非常敏感！（总体严重偏离正态时 $F$ 检验表现差，实务常改用 Levene 检验）",
+                "sub_expected": "非常敏感",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$F = 4$。",
-                "prompt_zh": "$F = 4$。"
+                "text_zh": "$F = 4$。\n\n总体严重偏离正态时 $F$ 检验表现差，实务常改用 Levene 检验。",
+                "prompt_zh": "$F = 4$。\n\n总体严重偏离正态时 $F$ 检验表现差，实务常改用 Levene 检验。"
               }
             ]
           }
@@ -11913,17 +11913,17 @@
               "prompt_zh": "拟合优度检验的拒绝域是严格右尾 $\\chi^2 > \\chi^2_{\\alpha}(k-1)$ 还是双侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严格**单侧右尾**！（$\\chi^2$ 越小说明观测与理论拟合得越好，只有过大时才拒绝 $H_0$！）",
+                "严格单侧右尾",
                 "双侧拒绝域"
               ],
-              "sub_expected": "严格**单侧右尾**！（$\\chi^2$ 越小说明观测与理论拟合得越好，只有过大时才拒绝 $H_0$！）",
+              "sub_expected": "严格单侧右尾",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "自由度为 $3$。",
-              "prompt_zh": "自由度为 $3$。"
+              "text_zh": "自由度为 $3$。\n\n$\\chi^2$ 越小说明观测与理论拟合得越好，只有过大时才拒绝 $H_0$。",
+              "prompt_zh": "自由度为 $3$。\n\n$\\chi^2$ 越小说明观测与理论拟合得越好，只有过大时才拒绝 $H_0$。"
             }
           ]
         },
@@ -11956,17 +11956,17 @@
               "prompt_zh": "拟合优度检验中，通常要求每个分组的理论期望频数 $E_i$ 至少不小于多少（否则需合并相邻组）？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E_i \\ge 5$（保证大样本卡方渐近精度！）",
+                "$E_i \\ge 5$",
                 "$E_i \\ge 1$"
               ],
-              "sub_expected": "$E_i \\ge 5$（保证大样本卡方渐近精度！）",
+              "sub_expected": "$E_i \\ge 5$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\chi^2 = {ans}$。",
-              "prompt_zh": "$\\chi^2 = {ans}$。"
+              "text_zh": "$\\chi^2 = {ans}$。\n\n保证大样本卡方渐近精度。",
+              "prompt_zh": "$\\chi^2 = {ans}$。\n\n保证大样本卡方渐近精度。"
             }
           ]
         }
@@ -12040,17 +12040,17 @@
                 "prompt_zh": "逐格计算 $(O_i - E_i)^2 / E_i$ 时，分母是观测频数 $O_i$ 还是理论期望频数 $E_i$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "**理论期望频数 $E_i$**（切忌错除 $O_i$！）",
+                  "理论期望频数 $E_i$",
                   "观测频数 $O_i$"
                 ],
-                "sub_expected": "**理论期望频数 $E_i$**（切忌错除 $O_i$！）",
+                "sub_expected": "理论期望频数 $E_i$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E_1 = 90$。",
-                "prompt_zh": "$E_1 = 90$。"
+                "text_zh": "$E_1 = 90$。\n\n注意避免错除 $O_i$。",
+                "prompt_zh": "$E_1 = 90$。\n\n注意避免错除 $O_i$。"
               }
             ]
           },
@@ -12209,17 +12209,17 @@
               "prompt_zh": "若原分了 $10$ 组但有 $3$ 个尾部小分组期望频数 $< 5$ 而合并成 $1$ 组（最终剩余有效组数 $k = 8$），公式中的 $k$ 应取合并前的 $10$ 还是合并后的 $8$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**合并后的有效组数 $k = 8$**！（始终按合并后的最终组数计！）",
+                "合并后的有效组数 $k = 8$",
                 "合并前的 $10$"
               ],
-              "sub_expected": "**合并后的有效组数 $k = 8$**！（始终按合并后的最终组数计！）",
+              "sub_expected": "合并后的有效组数 $k = 8$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "扣除数为 $1 + {r}$。",
-              "prompt_zh": "扣除数为 $1 + {r}$。"
+              "text_zh": "扣除数为 $1 + {r}$。\n\n始终按合并后的最终组数计。",
+              "prompt_zh": "扣除数为 $1 + {r}$。\n\n始终按合并后的最终组数计。"
             }
           ]
         },
@@ -12252,17 +12252,17 @@
               "prompt_zh": "检验样本是否服从**未知均值和未知方差的正态分布** $N(\\mu, \\sigma^2)$ 时，待估参数个数 $r$ 为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r = 2$（估计了 $\\mu$ 与 $\\sigma^2$ 两个参数，故 $\\mathrm{df} = k - 3$！）",
+                "$r = 2$",
                 "$r = 1$"
               ],
-              "sub_expected": "$r = 2$（估计了 $\\mu$ 与 $\\sigma^2$ 两个参数，故 $\\mathrm{df} = k - 3$！）",
+              "sub_expected": "$r = 2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "自由度为 $\\textstyle {ans}$。",
-              "prompt_zh": "自由度为 $\\textstyle {ans}$。"
+              "text_zh": "自由度为 $\\textstyle {ans}$。\n\n估计了 $\\mu$ 与 $\\sigma^2$ 两个参数，故 $\\mathrm{df} = k - 3$。",
+              "prompt_zh": "自由度为 $\\textstyle {ans}$。\n\n估计了 $\\mu$ 与 $\\sigma^2$ 两个参数，故 $\\mathrm{df} = k - 3$。"
             }
           ]
         }
@@ -12336,17 +12336,17 @@
                 "prompt_zh": "泊松分布 $\\text{Poisson}(\\lambda)$ 需要由样本估计几个未知参数 $r$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$r = 1$ 个（参数 $\\lambda$）",
+                  "$r = 1$ 个",
                   "$r = 2$ 个"
                 ],
-                "sub_expected": "$r = 1$ 个（参数 $\\lambda$）",
+                "sub_expected": "$r = 1$ 个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "合并后 $k = 6$ 组。",
-                "prompt_zh": "合并后 $k = 6$ 组。"
+                "text_zh": "合并后 $k = 6$ 组。\n\n参数 $\\lambda$。",
+                "prompt_zh": "合并后 $k = 6$ 组。\n\n参数 $\\lambda$。"
               }
             ]
           },
@@ -12507,17 +12507,17 @@
               "prompt_zh": "若把所有单元格的理论期望频数 $E_{ij}$ 按第 $1$ 行相加 $E_{11} + E_{12}$，结果必然严格等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第 $1$ 行真实合计 $R_1 = {R1}$（期望频数严格保持全部行和与列和不变！）",
+                "第 $1$ 行真实合计 $R_1 = {R1}$",
                 "$n / 2$"
               ],
-              "sub_expected": "第 $1$ 行真实合计 $R_1 = {R1}$（期望频数严格保持全部行和与列和不变！）",
+              "sub_expected": "第 $1$ 行真实合计 $R_1 = {R1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "联合概率估计已算出。",
-              "prompt_zh": "联合概率估计已算出。"
+              "text_zh": "联合概率估计已算出。\n\n期望频数严格保持全部行和与列和不变。",
+              "prompt_zh": "联合概率估计已算出。\n\n期望频数严格保持全部行和与列和不变。"
             }
           ]
         },
@@ -12550,17 +12550,17 @@
               "prompt_zh": "其余三个单元格的期望频数 $E_{12}, E_{21}, E_{22}$ 只要算出 $E_{11}$ 后，能否直接由行和、列和做减法秒出？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全可以！（这正是 $2\\times 2$ 列联表仅有 $(2-1)(2-1) = 1$ 个自由度的直观来源！）",
+                "完全可以",
                 "不能，每个都要独立估算"
               ],
-              "sub_expected": "完全可以！（这正是 $2\\times 2$ 列联表仅有 $(2-1)(2-1) = 1$ 个自由度的直观来源！）",
+              "sub_expected": "完全可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$E_{11} = {ans}$。",
-              "prompt_zh": "$E_{11} = {ans}$。"
+              "text_zh": "$E_{11} = {ans}$。\n\n这正是 $2\\times 2$ 列联表仅有 $(2-1)(2-1) = 1$ 个自由度的直观来源。",
+              "prompt_zh": "$E_{11} = {ans}$。\n\n这正是 $2\\times 2$ 列联表仅有 $(2-1)(2-1) = 1$ 个自由度的直观来源。"
             }
           ]
         }
@@ -12677,17 +12677,17 @@
                 "prompt_zh": "若全部 $12$ 个格子都算出 $O_{ij} = E_{ij}$，则卡方统计量 $\\chi^2$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（数据完美符合独立性假设）",
+                  "$0$",
                   "$6$"
                 ],
-                "sub_expected": "$0$（数据完美符合独立性假设）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E_{23} = 20$。",
-                "prompt_zh": "$E_{23} = 20$。"
+                "text_zh": "$E_{23} = 20$。\n\n数据完美符合独立性假设。",
+                "prompt_zh": "$E_{23} = 20$。\n\n数据完美符合独立性假设。"
               }
             ]
           }
@@ -12973,17 +12973,17 @@
                 "prompt_zh": "若 $2\\times 2$ 样本量极小且有格子期望频数 $E_{ij} < 5$，应改用哪一种精确检验代替渐近 $\\chi^2$ 检验？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "Fisher 精确检验（基于超几何分布！）",
+                  "Fisher 精确检验",
                   "普通 $Z$ 检验"
                 ],
-                "sub_expected": "Fisher 精确检验（基于超几何分布！）",
+                "sub_expected": "Fisher 精确检验",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\chi^2 = 50/3$。",
-                "prompt_zh": "$\\chi^2 = 50/3$。"
+                "text_zh": "$\\chi^2 = 50/3$。\n\n追问中应选“Fisher 精确检验”，基于超几何分布。",
+                "prompt_zh": "$\\chi^2 = 50/3$。\n\n追问中应选“Fisher 精确检验”，基于超几何分布。"
               }
             ]
           }

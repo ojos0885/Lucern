@@ -41,6 +41,16 @@ def test_only_canonical_transport_and_resource_routes_are_registered() -> None:
     assert not any(path.startswith("/api/academic") for path in paths)
     assert not any(path.startswith("/api/asset-studio") for path in paths)
 
+    side_questions = {
+        "/api/chat/btw",
+        "/api/chat/btw/stream",
+        "/api/chat/btw/drill-tree",
+        "/api/chat/btw/drill-tree/export-markdown",
+        "/api/chat/btw/drill-tree/nodes",
+        "/api/chat/btw/drill-tree/nodes/{node_id}",
+        "/api/chat/btw/drill-tree/stream",
+    }
+    assert side_questions <= paths
     retired_prefixes = (
         "/api/v1",
         "/api/attachments",
@@ -55,7 +65,7 @@ def test_only_canonical_transport_and_resource_routes_are_registered() -> None:
     assert not {
         path
         for path in paths
-        if path != "/api/chat/btw"
+        if path not in side_questions
         and any(path == prefix or path.startswith(prefix + "/") for prefix in retired_prefixes)
     }
     assert "/api/system/runtime-topology" not in paths

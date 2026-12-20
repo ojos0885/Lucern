@@ -150,13 +150,19 @@ def test_g6_u_prob_scenes_valid_invariants_svg_and_html_budget() -> None:
 
 def test_g6_oversized_splits_zero_orphans_and_valid_default_params() -> None:
     units = _iter_all_units()
-    assert len(units) == 121
+    core = json.loads((SUBJECTS_DIR.parent / "stem_atlas_index.json").read_text(encoding="utf-8"))[
+        "subjects"
+    ]
+    assert len(core) == 10
+    assert sum(s in core for s, _, _ in units) == 121
+    assert Counter(s for s, _, _ in units if s not in core) == {"j_bio": 4, "u_discrete": 4}
     for subj, upath, _data in units:
         size = upath.stat().st_size
         assert size < 61440, f"{subj}/{upath.name} exceeds 61,440 B: {size}"
 
     kcs = _collect_bound_kcs(units)
-    assert len(kcs) == 3992
+    assert sum(row[0] in core for row in kcs) == 3992
+    assert len(kcs) == 4064
 
     tpl_counts: Counter[str] = Counter()
     kit_v2_total = 0
@@ -187,8 +193,8 @@ def test_g6_oversized_splits_zero_orphans_and_valid_default_params() -> None:
         elif kind == "lucern_geom_v1":
             geom_total += 1
 
-    assert kit_v2_total >= 3519, f"Expected html_kit_v2 >= 3519, got {kit_v2_total}"
-    assert kit_v2_total + geom_total >= 3859, (
+    assert kit_v2_total >= 3519 + 72, f"Expected html_kit_v2 >= 3519, got {kit_v2_total}"
+    assert kit_v2_total + geom_total >= 3859 + 72, (
         f"Expected total interactive >= 3859, got {kit_v2_total + geom_total}"
     )
 

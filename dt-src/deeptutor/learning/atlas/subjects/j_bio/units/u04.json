@@ -33,10 +33,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "div_type": "meiosis",
-          "stage": 2
+          "lesson": "u04.t01.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -73,10 +72,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "div_type": "meiosis",
-          "stage": 6
+          "lesson": "u04.t01.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -113,11 +111,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_punnett_pedigree_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "monohybrid",
-          "p1": "Aa",
-          "p2": "Aa"
+          "lesson": "u04.t01.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -154,11 +150,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_punnett_pedigree_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "monohybrid",
-          "p1": "Aa",
-          "p2": "Aa"
+          "lesson": "u04.t02.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -195,11 +189,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_punnett_pedigree_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "monohybrid",
-          "p1": "Aa",
-          "p2": "aa"
+          "lesson": "u04.t02.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -236,11 +228,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_punnett_pedigree_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "xlinked",
-          "p1": "XX",
-          "p2": "XY"
+          "lesson": "u04.t02.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -277,10 +267,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "carbon_cycle",
-          "eff_pct": 15
+          "lesson": "u04.t03.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -317,10 +306,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "energy_pyramid",
-          "eff_pct": 15
+          "lesson": "u04.t03.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -357,10 +345,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "energy_pyramid",
-          "eff_pct": 20
+          "lesson": "u04.t03.s3"
         }
       },
       "template_quality": "dedicated_verified"

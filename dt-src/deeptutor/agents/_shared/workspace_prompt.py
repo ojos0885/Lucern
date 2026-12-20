@@ -25,7 +25,7 @@ def workspace_system_note(
         )
         return (
             "[用户 Workspace]\n"
-            "你可以用 workspace_list、workspace_search 和 workspace_read 查看用户允许读取的文件。"
+            "问题本身信息足够时，直接回答，无需检查或讨论工作区。需要文件时，用 workspace_list、workspace_search 和 workspace_read 查看用户允许读取的文件。"
             "在声称本地文件不可用前，必须先使用这些工具确认。\n"
             f"本轮唯一默认可写目录是 `{output}/`；所有新建、下载、解压、代码和生成素材都必须"
             "保存在其中。不要暴露或猜测宿主机绝对路径。\n"
@@ -43,7 +43,8 @@ def workspace_system_note(
     )
     return (
         "[User workspace]\n"
-        "Use workspace_list, workspace_search, and workspace_read to inspect files the user "
+        "Answer self-contained questions without inspecting or discussing the workspace. "
+        "For file tasks, use workspace_list, workspace_search, and workspace_read to inspect files the user "
         "made available. Before saying a local file is unavailable, check with these tools.\n"
         f"The only default writable directory for this turn is `{output}/`. Save every new, "
         "downloaded, extracted, coded, or generated file there. Never expose or guess host "

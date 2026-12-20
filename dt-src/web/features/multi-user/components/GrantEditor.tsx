@@ -160,7 +160,12 @@ function ModeSwitch({
   );
 }
 
-export function GrantEditor({
+export function GrantEditor(props: { userId: string; lockLearningPolicy?: boolean }) {
+  // Never keep the prior learner's grants visible during an account switch.
+  return <UserGrantEditor key={props.userId} {...props} />;
+}
+
+function UserGrantEditor({
   userId,
   lockLearningPolicy = false,
 }: {
@@ -181,7 +186,6 @@ export function GrantEditor({
 
   useEffect(() => {
     const request = ++generation.current;
-    setLoading(true);
     Promise.all([fetchAdminResources(), fetchUserGrant(userId)])
       .then(([nextResources, snapshot]) => {
         if (generation.current !== request) return;
@@ -788,7 +792,10 @@ export function GrantEditor({
             <button
               type="button"
               disabled={loading}
-              onClick={() => setReloadKey((key) => key + 1)}
+              onClick={() => {
+                setLoading(true);
+                setReloadKey((key) => key + 1);
+              }}
               className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-45"
             >
               {t("Reload saved version")}

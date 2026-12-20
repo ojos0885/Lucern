@@ -250,3 +250,16 @@ def test_p0_1_js_lexer_edge_cases_complex_receivers_and_standalone_svg_viewbox()
     assert svg_report.ok is True, svg_report.error
     assert svg_report.auto_repaired is True
     assert 'viewBox="0 0 240 120"' in svg_report.normalized_payload
+
+
+def test_masked_method_chains_keep_canvas_checks_and_line_numbers():
+    from deeptutor.agents.visualize.utils import audit_inline_script_safety
+
+    chain = "plot" + ".style('muted')" * 12 + "['ink']"
+    hard, soft = audit_inline_script_safety(
+        "<script>\n" + chain + ".render();\n" + chain + ".lineTo(0);\n</script>",
+        attempt=1,
+    )
+    assert any("line 3:" in issue and "lineTo" in issue for issue in hard + soft)
+    hard, _ = audit_inline_script_safety("<script>\nlet a = 2;\nif (a) {\n</script>", attempt=1)
+    assert any("line 3:" in issue and "unclosed" in issue for issue in hard)

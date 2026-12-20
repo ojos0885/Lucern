@@ -1,5 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { writePrincipalLocal } from "@/lib/principal-storage";
+import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
+
+afterEach(() => {
+  cleanup();
+  updateRecoveryPrincipal(null);
+});
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -10,7 +17,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/lib/notifications", () => ({ notify: vi.fn() }));
-vi.mock("@/lib/workspace-scope", () => ({ scopedUrl: (u: string) => u }));
+vi.mock("@/lib/workspace-scope", () => ({ scopedUrl: (u: string) => u, activeWorkspaceId: () => "exam" }));
 vi.mock("@/lib/desktop-picker", () => ({
   hasDesktopFilePicker: () => false,
   pickDesktopFile: vi.fn(),
@@ -93,7 +100,8 @@ describe("R84.1 Exam Rescue & Cockpit Smart Next Action", () => {
 
   it("CockpitSmartNextAction prioritizes imminent exam rescue over due reviews and reading resume", () => {
     const soon = new Date(Date.now() + 4 * 86_400_000).toISOString().slice(0, 10);
-    window.localStorage.setItem("dt.examTriage.prefs", JSON.stringify({ examDate: soon, dailyMinutes: 30 }));
+    updateRecoveryPrincipal({ enabled: true, authenticated: true, user_id: "learner-a" });
+    writePrincipalLocal("dt.examTriage.prefs", JSON.stringify({ examDate: soon, dailyMinutes: 30 }));
     render(
       <CockpitSmartNextAction
         attentionCount={12}

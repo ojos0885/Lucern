@@ -408,3 +408,10 @@ test("abandoned $$ fences, open TeX groups, and multi-backtick code spans stay u
   const multiCode2 = "Use `` `$x + y$` `` here";
   assert.equal(normalizeMathMarkup(multiCode2), multiCode2);
 });
+
+
+test("standalone signs render as math without merging a pair of prices", () => {
+  const signs = "一个括号里是 $+$，另一个是 $-$。";
+  assert.equal(normalizeMathMarkup(signs), signs);
+  assert.equal(normalizeMathMarkup("$5-$10"), "\\$5-$10");
+});

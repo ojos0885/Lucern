@@ -1205,7 +1205,7 @@
           "ok": "-val_v",
           "part_1": "val_v*val_v",
           "w1": "val_v",
-          "w2": "0",
+          "w2": "-2*val_v",
           "w3": "val_v*val_v"
         }
       },
@@ -4033,7 +4033,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "-1/2",
+            "text": "1",
             "misconception_code": "jm_transposition_no_flip"
           },
           {
@@ -4109,7 +4109,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "-1/2",
+              "A": "1",
               "B": "5",
               "C": "1/2",
               "D": "5/2"
@@ -8871,7 +8871,7 @@
           "kc_id": "j_math.u04.t06.s1",
           "answer_type": "short",
           "prompt_zh": "按「第 1 行：第二象限坐标符号；第 2 行：第三象限坐标符号」补全符号矩阵（填 $+1$ 或 $-1$）：$\\begin{bmatrix}{{q2x}} & {{q2y}} \\\\ {{q3x}} & {{q3y}}\\end{bmatrix}$",
-          "action_zh": "第二象限横负纵正 $(-1,+1)$，第三象限横纵皆负 $(-1,-1)$。",
+          "action_zh": "第二象限横负纵正 $(-1,+1)$，第三象限横纵皆负 $(-1,-1)$。填入后得到 $\\begin{bmatrix}-1 & 1 \\\\ -1 & -1\\end{bmatrix}$。",
           "why_zh": "先定象限相对原点左右（决定 $x$ 符号）再定上下（决定 $y$ 符号）。",
           "checker": "",
           "enforce_target_unit": false,
@@ -8889,17 +8889,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "第二象限在 $y$ 轴左侧、$x$ 轴上方。"
+              "prompt_zh": "先标出第二、第三象限分别在横轴的哪一侧。每行按先横后纵读。",
+              "text_zh": "先标出第二、第三象限分别在横轴的哪一侧。每行按先横后纵读。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "第三象限在 $y$ 轴左侧、$x$ 轴下方，横纵坐标均为负。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "第二、第三象限的点有什么共同点？",
+              "text_zh": "第二、第三象限的点有什么共同点？",
+              "sub_expected": "横坐标都为负",
+              "sub_options": [
+                "横坐标都为负",
+                "纵坐标都为负"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "符号矩阵：$\\begin{bmatrix}-1 & 1 \\\\ -1 & -1\\end{bmatrix}$。"
+              "prompt_zh": "第二象限横负纵正 $(-1,+1)$，第三象限横纵皆负 $(-1,-1)$。填入后得到 $\\begin{bmatrix}-1 & 1 \\\\ -1 & -1\\end{bmatrix}$。",
+              "text_zh": "第二象限横负纵正 $(-1,+1)$，第三象限横纵皆负 $(-1,-1)$。填入后得到 $\\begin{bmatrix}-1 & 1 \\\\ -1 & -1\\end{bmatrix}$。"
             }
           ]
         }
@@ -10095,7 +10105,7 @@
           "ok": "val_w",
           "w1": "val_v",
           "w2": "-val_v",
-          "w3": "-val_w"
+          "w3": "val_v+val_w"
         }
       },
       "stem_zh_template": "直线 $AB$ 平行于 $x$ 轴，$A(-{val_v},{val_w}),B({val_v},t)$，求 $t$。",
@@ -10301,7 +10311,7 @@
           },
           {
             "key": "D",
-            "text": "2",
+            "text": "0",
             "misconception_code": "jm_coord_axis_dist_swap"
           }
         ],
@@ -10365,7 +10375,7 @@
               "A": "-3",
               "B": "-2",
               "C": "3",
-              "D": "2"
+              "D": "0"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {

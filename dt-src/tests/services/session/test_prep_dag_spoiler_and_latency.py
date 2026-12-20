@@ -599,3 +599,80 @@ async def test_mastery_pipeline_reuses_turn_cache_and_preserves_detour_guards(
     # Refresh explicitly when model_turn advances
     await cap._load_cached_mastery_state("path-1", force_refresh=True)
     assert load_calls == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("policy", "prompt"),
+    [
+        ("guided_flexible", "我怕被笑。x + 1 = 43，只给我一步提示。"),
+        ("strict_lock", "求解 x + 1 = 43，只给我一步提示。"),
+        ("strict_lock", "求解 x + 1 = 43"),
+    ],
+)
+async def test_regenerated_hint_is_folded_in_stream_done_and_history(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    policy: str,
+    prompt: str,
+) -> None:
+    from deeptutor.services.practice.tutor_guard import get_turn_guard
+
+    monkeypatch.setenv("DEEPTUTOR_DATA_DIR", str(tmp_path / "data"))
+    ref_calls = []
+    policies = []
+
+    async def fake_ref(*_args, **_kwargs):
+        ref_calls.append(True)
+        return {"final_answer": "42", "key_steps": ["Step 1"]}
+
+    class SpoilingOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            policies.append(context.metadata.get("guidance_policy"))
+            yield StreamEvent(
+                type=StreamEventType.CONTENT,
+                content="最终答案是 x=42。",
+                metadata={"call_kind": "llm_final_response"},
+            )
+            yield StreamEvent(
+                type=StreamEventType.DONE, source=context.active_capability, metadata={}
+            )
+
+    monkeypatch.setattr(
+        "deeptutor.services.practice.tutor_guard.solve_reference_solution", fake_ref
+    )
+    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", SpoilingOrchestrator)
+    store = SQLiteSessionStore(tmp_path / "turns.db")
+    runtime = TurnRuntimeManager(store)
+    session, turn = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": prompt,
+            "session_id": None,
+            "capability": "chat",
+            "tools": [],
+            "guidance_policy": policy,
+            "language": "zh",
+        }
+    )
+    ids = set()
+    for attempt in range(2):
+        if attempt:
+            count = len(ref_calls)
+            _, turn = await runtime.regenerate_last_turn(session["id"])
+        events = [e async for e in runtime.subscribe_turn(turn["id"], after_seq=0)]
+        assert not any(e["type"] == "error" for e in events)
+        assert "42" not in "".join(e["content"] for e in events if e["type"] == "content")
+        done = next(e["metadata"] for e in events if e["type"] == "done")
+        msg_id = done["assistant_message_id"]
+        ids.add(msg_id)
+        restored = get_turn_guard(store.db_path, str(msg_id))
+        for state in (done["turn_guard"], restored):
+            assert state["leaked"] is True
+            assert state["leak_fold_char_offset"] == 0
+            assert state["full_content"] == "最终答案是 x=42。"
+        if attempt:
+            assert len(ref_calls) == count
+    assert policies == [policy, policy]
+    assert len(ids) == 2
+    assert len([m for m in await store.get_messages(session["id"]) if m["role"] == "user"]) == 1

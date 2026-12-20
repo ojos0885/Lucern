@@ -382,3 +382,27 @@ async def test_ai_slots_formula_boundaries_zero_and_deck_identity(monkeypatch, l
         invalid = copy.deepcopy(frames)
         invalid[1][field] = "示" * 25 + left + "x"
         assert await _compile(monkeypatch, base, invalid) is base
+
+
+@pytest.mark.asyncio
+async def test_rewritten_lesson_keeps_topic_card_with_its_explanation(monkeypatch):
+    base, frames = _deck(), _ai_payload()
+    base.frames[0].keypoint_zh = "同素异形体"
+    base.frames[1].keypoint_zh = "看分散质粒径"
+    base.frames[0].blocks.append(
+        board.MicroChartBlock(
+            id="f1_anatomy",
+            title_zh="看分散质粒径",
+            chart_type="formula_anatomy_card",
+            normalized_spec=board.FormulaAnatomyCardSpec(title_zh="看分散质粒径"),
+        )
+    )
+    frames[1]["keypoint"] = "微粒大小告诉我们什么"
+    upgraded = await _compile(monkeypatch, base, frames)
+    slots = [f.frame_index for f in upgraded.frames if any(b.id == "f1_anatomy" for b in f.blocks)]
+    assert slots == [2]
+    assert base.frames[0].blocks[-1].id == "f1_anatomy"
+    for index, frame in enumerate(upgraded.frames, 1):
+        assert any(b.id == f"vis{index}" for b in frame.blocks)
+        assert frame.quick_check.anchor_frame_id == frame.frame_id
+        assert frame.narration.captions[0].block_id == frame.blocks[1].id

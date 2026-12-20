@@ -14,6 +14,12 @@ import re
 from typing import Any, Literal
 
 from deeptutor.core.context import UnifiedContext
+from deeptutor.services.cognition.response_scope import (
+    declines_quiz,
+    has_explicit_quick_check_request,
+    reply_scope,
+    turn_reply_scope,
+)
 from deeptutor.services.llm.model_tier import (
     TIER_FRONTIER,
     TIER_LOCAL,
@@ -61,7 +67,7 @@ _SMALLTALK_TOKEN = (
     r"好的|好哒|收到|明白|明白了|懂了|知道了|没问题|ok|okay|哈哈+|嘿嘿|嗯嗯|哦哦|再见|拜拜|"
     r"今天天气怎么样|讲个笑话|陪我聊聊天|聊聊日常|你叫什么名字|你是谁|"
     r"hi|hello|hey|good\s+(?:morning|afternoon|evening|night)|thanks?|thank\s+you|"
-    r"got\s+it|sure|cool|nice|lol|haha+|bye|goodbye|how\s+are\s+you|tell\s+me\s+a\s+joke)"
+    r"继续|接着讲|继续讲|continue|go\s+on|keep\s+going|got\s+it|sure|cool|nice|lol|haha+|bye|goodbye|how\s+are\s+you|tell\s+me\s+a\s+joke)"
     r"[呀啊哦呢哈啦嘛吧]*"
 )
 
@@ -80,27 +86,8 @@ _MISCONCEPTION_CUE_RE = re.compile(
     re.IGNORECASE,
 )
 
-_EXPLICIT_QUICK_CHECK_RE = re.compile(
-    r"(?:随堂(?:验真|小测|测验|测试|练习|选择题|小题|检验|抽查|考|题)|"
-    r"自测(?:小题|选择题|题)|考考我|测测我|"
-    r"(?:做|刷)\s*(?:一|两|几|\d+)?\s*(?:道|个)\s*(?:同类|练习|自测|验真|小)题|"
-    r"(?:出|附|附带|配|给|来|留|加)\s*(?:一|两|几|\d+)?\s*(?:道|个|题).{0,12}(?:题|小题|选择题|判断题|验真题|测试题|练习题|自测题|测验|小测|验真|检验)|"
-    r"\b(?:quick[- ]?check|quiz\s+(?:me|question)|test\s+me|pop\s+quiz|multiple[- ]choice\s+question|"
-    r"(?:give|add|include|append)\s+(?:me\s+)?(?:a|one|an)?\s*(?:quick|short|mini)?\s*quiz|"
-    r"self[- ]check(?:\s+question)?|self[- ]test|practice\s+question|check\s+question|check\s+my\s+understanding)\b)",
-    re.IGNORECASE,
-)
+_PERSONA_HEADING_RE = re.compile(r"^###\s+persona:\s*([^\r\n]+?)\s*$", re.IGNORECASE | re.MULTILINE)
 
-
-_PERSONA_HEADING_RE = re.compile(
-    r"^###\s+persona:\s*([^\r\n]+?)\s*$", re.IGNORECASE | re.MULTILINE
-)
-
-
-def has_explicit_quick_check_request(text: str) -> bool:
-    """Return True when the learner explicitly asks for a quick-check / quiz question."""
-    cleaned = str(text or "").strip()
-    return bool(cleaned and _EXPLICIT_QUICK_CHECK_RE.search(cleaned))
 
 _PLAIN_SHORT_FACT_RE = re.compile(
     r"^(?:.{0,12}(?:哪一年|几几年|首都是|作者是谁|是什么朝代|哪个朝代|哪位(?:诗人|作家|作者)|全称是什么|英文怎么说|中文怎么说|怎么读|怎么拼)|"
@@ -233,6 +220,7 @@ class MicrocardGateDecision:
     tier: ModelTier
     reason: str
     suggested_kind: MicrocardKind | None = None
+    quiz_only: bool = False
 
     def to_metadata(self) -> dict[str, Any]:
         return {
@@ -327,7 +315,7 @@ def resolve_microcards_gate(
     user_text = str(context.user_message or "").strip()
     origin_text = str(meta.get("feynman_origin_question") or "").strip()
     effective_text = f"{origin_text}\n{user_text}".strip() if origin_text else user_text
-    explicit_quiz = bool(effective_text and _EXPLICIT_QUICK_CHECK_RE.search(effective_text))
+    explicit_quiz = has_explicit_quick_check_request(effective_text)
 
     is_strict_textbook = bool(
         meta.get("strict_textbook")
@@ -351,7 +339,7 @@ def resolve_microcards_gate(
 
     if not effective_text:
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_empty")
-    if _CARD_OPT_OUT_RE.search(user_text):
+    if _CARD_OPT_OUT_RE.search(user_text) or declines_quiz(user_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_user_opt_out")
     if not explicit_quiz and is_direct_escape_request(user_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_direct_escape")
@@ -407,6 +395,16 @@ def resolve_microcards_gate(
                 reason="disabled_affective_support",
             )
 
+        from deeptutor.services.cognition.explanation_router import is_plain_talk_request
+
+        if (
+            meta.get("plain_talk_mode")
+            or meta.get("reply_scope")
+            or is_plain_talk_request(user_text)
+            or reply_scope(user_text)
+        ):
+            return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_low_load")
+
     suggested: MicrocardKind | None = None
     if explicit_quiz:
         suggested = "quick_check"
@@ -418,6 +416,11 @@ def resolve_microcards_gate(
         tier=tier,
         reason=f"{tier}_on_demand",
         suggested_kind=suggested,
+        quiz_only=explicit_quiz
+        and (
+            meta.get("reply_scope") == "quiz_only"
+            or turn_reply_scope(effective_text) == "quiz_only"
+        ),
     )
 
 
@@ -431,17 +434,22 @@ def build_microcards_runtime_hint(
     zh = str(language or "en").lower().startswith("zh")
     if zh:
         if decision.suggested_kind == "quick_check":
+            instruction = (
+                "只输出 1 张 `quick_check` 题卡，直接从代码围栏开始。题卡前后都不写正文，题目所需条件写进题干。"
+                if decision.quiz_only
+                else "输出 1 张 `quick_check` 题卡。只有学习者还要求讲解时，才在题卡前给出相应的讲解。"
+            )
             return (
-                "【本轮必出随堂验真交互题卡】（保留真人老师自然口语讲解，讲解收尾必附 1 张 `quick_check` 卡）：\n"
-                "- 学习者明确要求随堂验真/小题，请在讲解结尾**必须**输出 1 个 ` ```lucern-card ` 严格 JSON 代码块（2–4 选，含针对性选项反馈）；"
-                "严禁改用纯文本出题或在正文中直接剧透「答案：/解析：」，正确项与解析仅写入各选项的 `correct` 与 `feedback` 字段。\n"
+                f"{instruction}\n"
+                "- 必须使用一个 ` ```lucern-card ` 严格 JSON 代码块，含 2–4 个选项。核实题目有且只有一个正确选项，"
+                "为各项写出具体反馈。别在标题或正文中写「答案：/解析：」，判断与解释只放在 `correct` 和 `feedback` 中。\n"
                 "- JSON 字符串内 LaTeX 反斜杠双写（如 `$\\\\frac{1}{2}$`），百分号在公式内写 `\\\\%`：\n"
                 '  `{"type":"quick_check","title":"可选短标题","question":"题干","options":[{"id":"A","label":"选项","correct":false,"feedback":"针对该干扰项的定制纠偏"},{"id":"B","label":"选项","correct":true,"feedback":"简洁确认"}]}`'
             )
         if decision.suggested_kind == "misconception":
-            cue = "本轮疑似存在高发概念误区，若对照呈现更清晰，可酌情附 1 张 `misconception` 卡。"
+            cue = "仅当确实存在两种易混的解释且正文尚未对照时，才考虑 1 张 `misconception` 卡。"
         else:
-            cue = "多数时候干净自然短段即可，切勿为了凑形式每轮硬塞。"
+            cue = "默认只用短段。解释、核对、追问已解决时就停，不重复正文，也不要自动出题。"
         return (
             "可选对话微卡片（极克制、绝非每轮必出；单轮至多 1 张，严禁破坏真人老师自然口语声线）：\n"
             f"- {cue}\n"
@@ -452,11 +460,18 @@ def build_microcards_runtime_hint(
         )
 
     if decision.suggested_kind == "quick_check":
+        instruction = (
+            "Return only one `quick_check` card. Start with the code fence. No prose before or after. "
+            "Put all necessary information in the stem."
+            if decision.quiz_only
+            else "You MUST append 1 interactive `quick_check` card. Start with the card unless the learner "
+            "also asked for an explanation. Only in that case, explain first."
+        )
         return (
-            "[Required interactive quick-check card for this turn] (preserve your natural human-tutor voice, and finish with 1 `quick_check` card):\n"
-            "- The learner explicitly requested a quick-check/quiz question—you MUST append 1 interactive `quick_check` card "
-            "(2–4 options with tailored option feedback) inside a ` ```lucern-card ` strict JSON fenced block at the end of your explanation. "
-            "Do NOT output a plain-text quiz or spoil 'Answer:'/'Explanation:' in prose; put correctness and explanations strictly inside each option's `correct` and `feedback` fields.\n"
+            f"{instruction}\n"
+            "- Write strict JSON inside one ` ```lucern-card ` fenced block. Verify there is exactly one correct "
+            "choice among 2–4 options. Give each distractor specific feedback. Do not reveal 'Answer:' or "
+            "'Explanation:' in the title or prose. Use only `correct` and `feedback` for solutions.\n"
             "- Double-escape LaTeX backslashes in JSON strings (e.g. `$\\\\frac{1}{2}$`) and write `\\\\%` inside math:\n"
             '  `{"type":"quick_check","title":"optional","question":"stem","options":[{"id":"A","label":"choice","correct":false,"feedback":"targeted distractor correction"},{"id":"B","label":"choice","correct":true,"feedback":"brief confirmation"}]}`'
         )

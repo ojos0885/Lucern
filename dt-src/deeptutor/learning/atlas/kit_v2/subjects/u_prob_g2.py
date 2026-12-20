@@ -62,7 +62,7 @@ def _build_prob_expectation_variance_balance(
         "选择期望方差与数字特征模式",
         [
             ("discrete_balance", "重心力矩平衡"),
-            ("variance_inertia", "方差惯量与柯西"),
+            ("variance_inertia", "方差与变换"),
             ("chebyshev", "切比雪夫尾界"),
             ("covariance", "协方差与相关"),
             ("moments", "原点矩与中心矩"),
@@ -112,6 +112,13 @@ def _build_prob_expectation_variance_balance(
           <polygon id="pev-fulc" points="230,275 218,298 242,298" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/>
           <path id="pev-cauchy-p" d="" fill="url(#pev-wash-r)" stroke="var(--risk)" stroke-width="2" style="display:none"/>
           <rect x="436" y="48" width="166" height="252" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
+          <g id="pev-cauchy-note" style="display:none">
+            <line x1="456" x2="582" y1="124" y2="124" stroke="var(--border-bright)"/>
+            <text class="ts" x="519" y="158" text-anchor="middle">尾部概率</text>
+            <text class="th" x="519" y="190" text-anchor="middle" id="pev-cauchy-tail"></text>
+            <rect x="461" y="210" width="116" height="10" rx="5" fill="var(--border)"/>
+            <rect id="pev-cauchy-meter" x="461" y="210" width="58" height="10" rx="5" fill="var(--risk)"/>
+          </g>
           <rect id="pev-bar-ex2" x="458" y="130" width="32" height="120" rx="3" fill="url(#pev-wash-i)" stroke="var(--info)" stroke-width="1.5"/>
           <rect id="pev-bar-exsq" x="502" y="210" width="32" height="40" rx="3" fill="url(#pev-wash-o)" stroke="var(--ok)" stroke-width="1.5"/>
           <rect id="pev-bar-var" x="546" y="170" width="32" height="80" rx="3" fill="url(#pev-wash-a)" stroke="var(--accent)" stroke-width="1.5"/>
@@ -133,7 +140,7 @@ def _build_prob_expectation_variance_balance(
         </g>
         <g id="pev-g-cov" style="display:none" data-s="2">
           <rect x="44" y="48" width="356" height="252" rx="6" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <line x1="56" y1="174" x2="388" y2="174" stroke="var(--border)" stroke-width="1.2"/>
+          <line id="pev-cov-axis" x1="56" y1="174" x2="388" y2="174" stroke="var(--border)" stroke-width="1.2"/>
           <line x1="222" y1="58" x2="222" y2="290" stroke="var(--border)" stroke-width="1.2"/>
           <g id="pev-pts"></g>
           <line id="pev-reg" x1="80" y1="240" x2="364" y2="108" stroke="var(--accent)" stroke-width="2.4"/>
@@ -158,11 +165,11 @@ def _build_prob_expectation_variance_balance(
       <text class="ts lk-halo" id="pev-tag" x="320" y="376" text-anchor="middle">Var(X+Y)=Var(X)+Var(Y)+2Cov</text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>数学期望是概率质量的<strong>重心</strong>，方差是绕重心的<strong>转动惯量</strong>；切比雪夫不等式仅靠方差即给出全部分布通用的尾部上界，而相关系数 <i>&rho;</i>=0 仅代表无线性相关。</figcaption>
+  <figcaption><span class="fig-n"></span>在有限离散分布里，期望对应重心，方差描述质量围绕重心的分散程度；有限方差是使用切比雪夫上界的前提。切换到柯西分布，看看对称中心为什么也可能不是期望。</figcaption>
   <ol class="ve-cap">
     <li>支点落在 <i class="lk-var">&mu;</i> = <i class="lk-var">E</i>(<i class="lk-var">X</i>) 处使左右力矩和严格为零；柯西分布因尾积分发散而不存在期望。</li>
     <li>切比雪夫上界 1/<i class="lk-var">k</i><sup>2</sup> 对任意有限方差分布均成立，但通常比正态分布真实尾部更宽松。</li>
-    <li>当 <i>Y</i> = <i>X</i><sup>2</sup> 且 <i>X</i> 对称时 Cov(<i>X</i>, <i>Y</i>) = 0，但两变量存在完全确定的非线性函数关系！</li>
+    <li>取均值为零的正态变量 <i>X</i>，令 <i>Y</i> = <i>X</i><sup>2</sup>。这时  Cov(<i>X</i>, <i>Y</i>) = 0，但两变量存在完全确定的非线性函数关系！</li>
   </ol>
 </figure>"""
     js = (
@@ -198,11 +205,39 @@ def _build_prob_expectation_variance_balance(
         + "rh=srh?+srh.value/20:0.6,skw=ssk?+ssk.value/10:0.0;"
         + "if(muv)muv.textContent=mu.toFixed(1);if(sgv)sgv.textContent=sg.toFixed(1);"
         + "if(kv)kv.textContent=ks.toFixed(1);if(rhv)rhv.textContent=rh.toFixed(2);if(skv)skv.textContent=skw.toFixed(1);"
+        + "var cauchy=ps==='cauchy_diverge',quad=ps==='quadratic_uncorr',cov=md==='covariance';"
+        + "if(cauchy && md!=='variance_inertia' && md!=='discrete_balance'){md='discrete_balance';_ss('pev-mode',md);}"
+        + "if(quad||ps==='portfolio_hedge'){md='covariance';cov=true;_ss('pev-mode',md);}"
+        + "if(srh)srh.disabled=cauchy||quad||md==='chebyshev'||md==='moments';"
+        + "if(ssk)ssk.disabled=cauchy||md==='chebyshev'||md==='covariance';"
+        + "if(smu)smu.disabled=cov&&!cauchy;if(sk)sk.disabled=md==='covariance';"
+        + "if(cov&&!cauchy&&muv)muv.textContent='0.0';"
+        + "if(quad&&rhv)rhv.textContent='0.00';if(ps==='portfolio_hedge'&&rhv)rhv.textContent=(-Math.max(0.35,Math.abs(rh))).toFixed(2);"
+        + "var note=document.getElementById('pev-cauchy-note');if(note)note.style.display=cauchy?'inline':'none';"
+        + "if(cauchy){cov=false;if(gBal)gBal.style.display='inline';"
+        + "[gCheb,gCov,gMom,masses,beam,fulc,bEx2,bExSq,bVar,bPort].forEach(function(e){if(e)e.style.display='none';});"
+        + "var cp=['M44 264'];for(var j=0;j<=160;j++){var xj=(j-80)/10;"
+        + "var yj=1/(Math.PI*sg*(1+Math.pow((xj-mu)/sg,2)));"
+        + "cp.push('L'+(44+372*j/160).toFixed(1)+' '+(264-yj*240).toFixed(1));}cp.push('L416 264 Z');"
+        + "if(cauchyP){cauchyP.setAttribute('d',cp.join(' '));cauchyP.style.display='inline';}"
+        + "var xl=Math.max(-8,mu-ks*sg),xr=Math.min(8,mu+ks*sg);"
+        + "if(kband){kband.setAttribute('x',(230+23.25*xl).toFixed(2));kband.setAttribute('width',((xr-xl)*23.25).toFixed(2));}"
+        + "var mass=1-2*Math.atan(ks)/Math.PI;"
+        + "var meter=document.getElementById('pev-cauchy-meter'),ratio=document.getElementById('pev-cauchy-tail');"
+        + "if(ratio)ratio.textContent=(100*mass).toFixed(1)+'%';if(meter)meter.setAttribute('width',116*mass);"
+        + "if(tit)tit.textContent='柯西分布：对称中心并不保证期望存在';"
+        + "if(r1)r1.textContent='中位数 = '+mu.toFixed(1);if(r2)r2.textContent='尺度 = '+sg.toFixed(1);"
+        + "if(ft)ft.textContent='阴影区间 μ ± '+ks.toFixed(1)+'σ，σ 表示尺度';"
+        + "if(tg)tg.textContent='两侧尾部的绝对一阶矩发散，不能使用切比雪夫上界';"
+        + "if(k1)k1.textContent='期望不存在';if(k2)k2.textContent='方差不存在';"
+        + "if(k3)k3.textContent='区间外概率 '+mass.toFixed(3);"
+        + "if(k4)k4.textContent='1 − 2 arctan(k) / π';return;}"
+        + "if(cauchyP)cauchyP.style.display='none';"
+        + "[masses,beam,fulc,bEx2,bExSq,bVar,bPort].forEach(function(e){if(e)e.style.display='inline';});"
         + "var effSkew=skw+(ps==='skew_right'?0.45:0);"
         + "if(effSkew>0.95)effSkew=0.95;if(effSkew<-0.95)effSkew=-0.95;"
         + "var effRho=ps==='quadratic_uncorr'?0.0:(ps==='portfolio_hedge'?-Math.max(0.35,Math.abs(rh)):rh);"
         + "var wRaw=[0.10-0.06*effSkew,0.20-0.08*effSkew,0.40,0.20+0.08*effSkew,0.10+0.06*effSkew];"
-        + "if(ps==='cauchy_diverge'){wRaw=[0.18,0.16,0.32,0.16,0.18];}"
         + "var wSum=0;for(var i=0;i<5;i++){if(wRaw[i]<0.02)wRaw[i]=0.02;wSum+=wRaw[i];}"
         + "var pArr=[],xArr=[];for(var i=0;i<5;i++){pArr.push(wRaw[i]/wSum);xArr.push(mu+(i-2)*0.75*sg);}"
         + "var ex=0,ex2=0;for(var i=0;i<5;i++){ex+=xArr[i]*pArr[i];ex2+=xArr[i]*xArr[i]*pArr[i];}"
@@ -210,7 +245,7 @@ def _build_prob_expectation_variance_balance(
         + "var ex3=0,ex4=0,c3=0,c4=0;for(var i=0;i<5;i++){var d=xArr[i]-ex;ex3+=Math.pow(xArr[i],3)*pArr[i];ex4+=Math.pow(xArr[i],4)*pArr[i];c3+=d*d*d*pArr[i];c4+=Math.pow(d,4)*pArr[i];}"
         + "var gma1=c3/Math.pow(sd,3),kurt=c4/(vr*vr);"
         + "var chebB=1/(ks*ks),tailMass=0;for(var i=0;i<5;i++)if(Math.abs(xArr[i]-ex)>=ks*sd)tailMass+=pArr[i];"
-        + "var covXY=effRho*vr,varSum=2*vr*(1+effRho);"
+        + "var covXY=effRho*vr,varSum=2*vr*(1+effRho),independent=2*vr;"
         + "if(gBal)gBal.style.display=(md==='discrete_balance'||md==='variance_inertia')?'inline':'none';"
         + "if(gCheb)gCheb.style.display=md==='chebyshev'?'inline':'none';"
         + "if(gCov)gCov.style.display=md==='covariance'?'inline':'none';"
@@ -220,10 +255,8 @@ def _build_prob_expectation_variance_balance(
         + "clr(masses);"
         + "var kL=Math.max(42,pxX(ex-ks*sd)),kR=Math.min(414,pxX(ex+ks*sd));"
         + "if(kband){kband.setAttribute('x',kL.toFixed(1));kband.setAttribute('width',Math.max(8,kR-kL).toFixed(1));}"
-        + "var isCauchy=(ps==='cauchy_diverge');"
-        + "if(cauchyP){if(isCauchy){var cp=['M44 264'];for(var j=0;j<=80;j++){var xj=-4.2+8.4*j/80,yj=1/(Math.PI*(1+xj*xj));cp.push('L'+Math.max(44,Math.min(416,230+(xj+mu)*24)).toFixed(1)+' '+(264-yj*340).toFixed(1));}cp.push('L'+Math.max(44,Math.min(416,230+(4.2+mu)*24)).toFixed(1)+' 264 Z');cauchyP.setAttribute('d',cp.join(' '));cauchyP.style.display='inline';}else cauchyP.style.display='none';}"
         + "for(var i=0;i<5;i++){var bx=pxX(xArr[i]),bh=pArr[i]*310;if(masses){masses.appendChild(mk('rect',{x:(bx-11).toFixed(1),y:(264-bh).toFixed(1),width:'22',height:Math.max(4,bh).toFixed(1),rx:'3',fill:i===2?'url(#pev-wash-a)':'url(#pev-wash-i)',stroke:'var(--info)','stroke-width':'1.4'}));masses.appendChild(mk('circle',{cx:bx.toFixed(1),cy:(264-bh-6).toFixed(1),r:'4',fill:'var(--accent)'}));}}"
-        + "var fx=pxX(ex),tilt=isCauchy?14:Math.max(-14,Math.min(14,(ex-mu)*6));"
+        + "var fx=pxX(ex),tilt=Math.max(-14,Math.min(14,(ex-mu)*6));"
         + "if(beam){beam.setAttribute('y1',(274-tilt).toFixed(1));beam.setAttribute('y2',(274+tilt).toFixed(1));}"
         + "if(fulc)fulc.setAttribute('points',fx.toFixed(1)+',275 '+(fx-11).toFixed(1)+',298 '+(fx+11).toFixed(1)+',298');"
         + "var maxM=Math.max(0.5,ex2,vr*aTr*aTr,ex*ex),scH=function(v){return Math.min(165,Math.max(6,v/maxM*145));};"
@@ -232,15 +265,16 @@ def _build_prob_expectation_variance_balance(
         + "if(bExSq){bExSq.setAttribute('y',(250-h2).toFixed(1));bExSq.setAttribute('height',h2.toFixed(1));}"
         + "if(bVar){bVar.setAttribute('y',(250-h3).toFixed(1));bVar.setAttribute('height',h3.toFixed(1));}"
         + "if(bPort)bPort.setAttribute('width',Math.max(8,Math.min(120,varSum/(4*vr+0.2)*120)).toFixed(1));"
-        + "if(tit)tit.textContent=isCauchy?'柯西分布 ∫|x|f(x)dx 发散':'期望重心平衡与方差转动惯量';"
+        + "if(tit)tit.textContent='期望重心平衡与方差转动惯量';"
         + "if(r1)r1.textContent=md==='variance_inertia'?'线性变换 Y=aX+b':'二阶矩拆解';if(r2)r2.textContent=md==='variance_inertia'?('a²Var='+(aTr*aTr*vr).toFixed(2)):('Var='+vr.toFixed(2));"
-        + "if(ft)ft.textContent=isCauchy?'厚尾 1/(1+x²) 期望不存在':'支点 μ='+ex.toFixed(2)+' | k='+ks.toFixed(1)+'σ 带宽';"
+        + "if(ft)ft.textContent='支点 μ='+ex.toFixed(2)+' | k='+ks.toFixed(1)+'σ 带宽';"
         + "}else if(md==='chebyshev'){"
         + "var xLo=mu-3.8*sg,xHi=mu+3.8*sg,pxC=function(x){return 48+(x-xLo)/(xHi-xLo)*362;};"
-        + "var pdfC=function(x){var z=(x-mu)/sg,skewF=1+0.35*effSkew*Math.tanh(z);return Math.max(0,Math.exp(-0.5*z*z)/(sg*Math.sqrt(2*Math.PI))*skewF);};"
+        + "var pdfC=function(x){var z=(x-mu)/sg;return Math.exp(-0.5*z*z)/(sg*Math.sqrt(2*Math.PI));};"
         + "var pMax=0,pts=[],tl=['M48 290'],tr=['M'+pxC(mu+ks*sg).toFixed(1)+' 290'],xs=[],ys=[],tot=0;"
         + "for(var i=0;i<=100;i++){var xv=xLo+(xHi-xLo)*i/100,yv=pdfC(xv);xs.push(xv);ys.push(yv);if(yv>pMax)pMax=yv;if(i>0)tot+=0.5*(ys[i-1]+yv)*(xv-xs[i-1]);}"
-        + "var tailC=0;for(var i=1;i<=100;i++){if(Math.abs(xs[i]-mu)>=ks*sg)tailC+=0.5*(ys[i-1]+ys[i])*(xs[i]-xs[i-1])/Math.max(1e-6,tot);}"
+        + "var inside=0;for(var i=0;i<=120;i++){var z=i*ks/120,weight=(i===0||i===120)?1:(i%2===1?4:2);inside+=weight*Math.exp(-0.5*z*z);}"
+        + "var tailC=1-2*ks*inside/(360*Math.sqrt(2*Math.PI));"
         + "var pyC=function(y){return 290-y/Math.max(0.05,pMax)*195;};"
         + "for(var i=0;i<=100;i++){var xx=pxC(xs[i]),yy=pyC(ys[i]);pts.push((i===0?'M':'L')+xx.toFixed(1)+' '+yy.toFixed(1));if(xs[i]<=mu-ks*sg)tl.push('L'+xx.toFixed(1)+' '+yy.toFixed(1));if(xs[i]>=mu+ks*sg)tr.push('L'+xx.toFixed(1)+' '+yy.toFixed(1));}"
         + "tl.push('L'+pxC(mu-ks*sg).toFixed(1)+' 290 Z');tr.push('L'+pxC(xHi).toFixed(1)+' 290 Z');"
@@ -253,25 +287,34 @@ def _build_prob_expectation_variance_balance(
         + "if(cbAct){cbAct.setAttribute('y',(270-hAct).toFixed(1));cbAct.setAttribute('height',hAct.toFixed(1));}"
         + "if(cbBnd){cbBnd.setAttribute('y',(270-hBnd).toFixed(1));cbBnd.setAttribute('height',hBnd.toFixed(1));}"
         + "tailMass=tailC;"
-        + "if(tit)tit.textContent='切比雪夫不等式 P(|X-μ|≥kσ) ≤ 1/k²';if(r1)r1.textContent='实际尾='+tailC.toFixed(3);if(r2)r2.textContent='上界='+chebB.toFixed(3);"
+        + "if(tit)tit.textContent='正态分布与切比雪夫上界 P(|X-μ|≥kσ) ≤ 1/k²';if(r1)r1.textContent='实际尾='+tailC.toFixed(3);if(r2)r2.textContent='上界='+chebB.toFixed(3);"
         + "if(ft)ft.textContent='μ±'+ks.toFixed(1)+'σ 尾部面积对比';"
         + "}else if(md==='covariance'){"
+        + "vr=sg*sg;covXY=effRho*vr;independent=quad?vr+2*vr*vr:2*vr;varSum=independent+2*covXY;"
         + "clr(ptsG);var s=1337,rng=function(){s=(Math.imul(1664525,s)+1013904223)>>>0;return (s+0.5)/4294967296;};"
         + "var sxSum=0,sySum=0,sxx=0,sxy=0,xsP=[],ysP=[];"
         + "for(var i=0;i<36;i++){var u1=Math.max(1e-5,rng()),u2=rng(),z1=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2),z2=Math.sqrt(-2*Math.log(u1))*Math.sin(2*Math.PI*u2);"
-        + "var pxV=z1*sg*0.72,pyV=ps==='quadratic_uncorr'?(0.65*pxV*pxV-0.45*sg*sg+0.12*z2):(sg*0.72*(effRho*z1+Math.sqrt(Math.max(0.01,1-effRho*effRho))*z2));"
+        + "var pxV=z1*sg,pyV=quad?pxV*pxV:sg*(effRho*z1+Math.sqrt(1-effRho*effRho)*z2);"
         + "xsP.push(pxV);ysP.push(pyV);sxSum+=pxV;sySum+=pyV;}"
-        + "var mxP=sxSum/36,myP=sySum/36;for(var i=0;i<36;i++){sxx+=(xsP[i]-mxP)*(xsP[i]-mxP);sxy+=(xsP[i]-mxP)*(ysP[i]-myP);"
-        + "var dx=Math.max(54,Math.min(390,222+xsP[i]*54+mu*8)),dy=Math.max(58,Math.min(290,174-ysP[i]*54-effSkew*10));"
+        + "var mxP=sxSum/36,myP=sySum/36,rx=0.01,ry=0.01;"
+        + "for(var i=0;i<36;i++){rx=Math.max(rx,Math.abs(xsP[i]));ry=Math.max(ry,Math.abs(ysP[i]));"
+        + "sxx+=(xsP[i]-mxP)*(xsP[i]-mxP);sxy+=(xsP[i]-mxP)*(ysP[i]-myP);}"
+        + "var axisY=quad?282:174,scaleX=154/rx,scaleY=(quad?216:106)/ry;"
+        + "var axis=document.getElementById('pev-cov-axis');if(axis){axis.setAttribute('y1',axisY);axis.setAttribute('y2',axisY);}"
+        + "for(var i=0;i<36;i++){"
+        + "var dx=222+xsP[i]*scaleX,dy=axisY-ysP[i]*scaleY;"
         + "if(ptsG)ptsG.appendChild(mk('circle',{cx:dx.toFixed(1),cy:dy.toFixed(1),r:'3.6',fill:ps==='quadratic_uncorr'?'var(--warn)':'var(--info)','fill-opacity':'0.85'}));}"
-        + "var slp=sxy/Math.max(1e-5,sxx),yL=myP+slp*(-2.2-mxP),yR=myP+slp*(2.2-mxP);"
-        + "if(regL){regL.setAttribute('x1','88');regL.setAttribute('x2','356');regL.setAttribute('y1',Math.max(58,Math.min(290,174-yL*54)).toFixed(1));regL.setAttribute('y2',Math.max(58,Math.min(290,174-yR*54)).toFixed(1));}"
-        + "var hInd=Math.min(180,Math.max(10,2*vr*22)),hSum=Math.min(180,Math.max(8,varSum*22));"
+        + "if(regL){regL.style.display=quad?'none':'inline';"
+        + "var slope=sxy/Math.max(1e-5,sxx),y0=myP-mxP*slope;"
+        + "var extent=Math.min(rx,(ry-Math.abs(y0))/Math.max(Math.abs(slope),1e-6));"
+        + "regL.setAttribute('x1',222-extent*scaleX);regL.setAttribute('x2',222+extent*scaleX);"
+        + "regL.setAttribute('y1',axisY-(y0-slope*extent)*scaleY);regL.setAttribute('y2',axisY-(y0+slope*extent)*scaleY);}"
+        + "var vScale=150/Math.max(independent,varSum),hInd=independent*vScale,hSum=varSum*vScale;"
         + "if(cvInd){cvInd.setAttribute('y',(260-hInd).toFixed(1));cvInd.setAttribute('height',hInd.toFixed(1));}"
         + "if(cvSum){cvSum.setAttribute('y',(260-hSum).toFixed(1));cvSum.setAttribute('height',hSum.toFixed(1));}"
         + "if(tit)tit.textContent=ps==='quadratic_uncorr'?'ρ=0 无线性相关但 Y=X² 相依':'协方差散点与组合方差 Var(X+Y)';"
         + "if(r1)r1.textContent='Cov='+covXY.toFixed(2);if(r2)r2.textContent='Var(X+Y)='+varSum.toFixed(2);"
-        + "if(ft)ft.textContent='左柱=独立和方差 | 右柱=含2Cov';"
+        + "if(ft)ft.textContent='左柱为方差和，右柱为和的方差';"
         + "}else{"
         + "clr(momG);var rawM=[ex,ex2,ex3,ex4],cenM=[0,vr,c3,c4],mxM=1;for(var i=0;i<4;i++){mxM=Math.max(mxM,Math.abs(rawM[i]),Math.abs(cenM[i]));}"
         + "for(var i=0;i<4;i++){var x0=74+i*82,hA=Math.min(130,Math.abs(rawM[i])/mxM*120),hB=Math.min(130,Math.abs(cenM[i])/mxM*120);"
@@ -283,12 +326,21 @@ def _build_prob_expectation_variance_balance(
         + "if(tit)tit.textContent='k阶原点矩 A_k 与中心矩 B_k 对比';if(r1)r1.textContent='偏度 γ₁='+gma1.toFixed(2);if(r2)r2.textContent='峰度 κ='+kurt.toFixed(2);"
         + "if(ft)ft.textContent='蓝柱=原点矩 A_k | 橙柱=中心矩 B_k';"
         + "}"
-        + "if(tg)tg.textContent='ρ='+effRho.toFixed(2)+' | Cov='+covXY.toFixed(2)+' | 1/k²='+chebB.toFixed(3);"
-        + "if(k1)k1.textContent=ps==='cauchy_diverge'?'期望 E(X) = 不存在(发散)':'期望 E(X) = '+ex.toFixed(2);"
+        + "if(md==='chebyshev'){if(tg)tg.textContent='曲线来自正态分布，上界只需要有限的正方差';"
+        + "if(k1)k1.textContent='期望 '+mu.toFixed(1);if(k2)k2.textContent='方差 '+(sg*sg).toFixed(2);"
+        + "if(k3)k3.textContent='区间外概率 '+tailC.toFixed(3);if(k4)k4.textContent='上界 '+chebB.toFixed(3);return;}"
+        + "if(cov){if(tg)tg.textContent=quad?'X 关于 0 对称，知道 X 就能确定 Y':'两变量等方差，相关系数 ρ = '+effRho.toFixed(2);"
+        + "if(k1)k1.textContent='Var(X) = '+vr.toFixed(2);if(k2)k2.textContent='Var(Y) = '+(independent-vr).toFixed(2);"
+        + "if(k3)k3.textContent='Cov = '+covXY.toFixed(2);if(k4)k4.textContent='Var(X+Y) = '+varSum.toFixed(2);return;}"
+        + "if(tg)tg.textContent='方差等于二阶原点矩减去期望的平方';"
+        + "if(k1)k1.textContent='期望 E(X) = '+ex.toFixed(2);"
         + "if(k2)k2.textContent='方差 Var(X) = '+vr.toFixed(2);"
         + "if(k3)k3.textContent='尾概率 '+tailMass.toFixed(3)+' ≤ 1/k²='+chebB.toFixed(3);"
-        + "if(k4)k4.textContent='Cov='+covXY.toFixed(2)+' | Var(X+Y)='+varSum.toFixed(2);}"
-        + "_bs('pev-mode',upd);_bs('pev-preset',upd);"
+        + "if(k4)k4.textContent='二阶原点矩 '+ex2.toFixed(2);}"
+        + "_bs('pev-mode',function(){var ps=_gs('pev-preset','symmetric'),md=_gs('pev-mode','discrete_balance');"
+        + "if((ps==='cauchy_diverge'&&md!=='discrete_balance'&&md!=='variance_inertia')||"
+        + "((ps==='quadratic_uncorr'||ps==='portfolio_hedge')&&md!=='covariance'))_ss('pev-preset','symmetric');upd();});"
+        + "_bs('pev-preset',upd);"
         + "[smu,ssg,sk,srh,ssk].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
         + f"if(rst)rst.addEventListener('click',function(){{_ss('pev-mode',{_js_str(mode)});_ss('pev-preset',{_js_str(preset)});"
         + f"if(smu)smu.value='{mu_i}';if(ssg)ssg.value='{sg_i}';if(sk)sk.value='{ks_i}';if(srh)srh.value='{rh_i}';if(ssk)ssk.value='{sk_i}';upd();}});"

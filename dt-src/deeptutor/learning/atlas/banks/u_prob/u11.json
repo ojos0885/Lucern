@@ -851,7 +851,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
-                "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                "可将待验证的新效应直接设为原假设 $H_0$"
               ],
               "sub_expected": "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
               "sub_checker": "check_closed_choice"
@@ -1035,7 +1035,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
-                  "可将待验证的新效应（如 $\\mu > \\mu_0$）直接设为原假设 $H_0$"
+                  "可将待验证的新效应直接设为原假设 $H_0$"
                 ],
                 "sub_expected": "原假设 $H_0$ 必包含等号，待检验的严格不等号新主张应置于备择假设 $H_1$",
                 "sub_checker": "check_closed_choice"
@@ -1660,17 +1660,17 @@
               "prompt_zh": "组间均方 $\\mathrm{MS}_A$ 与组内均方 $\\mathrm{MS}_E$ 分别用 $S_A, S_E$ 除以哪两个自由度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\mathrm{MS}_A = S_A / (r - 1)$，而 $\\mathrm{MS}_E = S_E / (n - r)$（绝不是 $r$ 与 $n$！）",
+                "$\\mathrm{MS}_A = S_A / (r - 1)$，而 $\\mathrm{MS}_E = S_E / (n - r)$",
                 "$r$ 与 $n - 1$"
               ],
-              "sub_expected": "$\\mathrm{MS}_A = S_A / (r - 1)$，而 $\\mathrm{MS}_E = S_E / (n - r)$（绝不是 $r$ 与 $n$！）",
+              "sub_expected": "$\\mathrm{MS}_A = S_A / (r - 1)$，而 $\\mathrm{MS}_E = S_E / (n - r)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$S_A = {sa}$。",
-              "prompt_zh": "$S_A = {sa}$。"
+              "text_zh": "$S_A = {sa}$。\n\n绝不是 $r$ 与 $n$。",
+              "prompt_zh": "$S_A = {sa}$。\n\n绝不是 $r$ 与 $n$。"
             }
           ]
         },
@@ -1703,17 +1703,17 @@
               "prompt_zh": "同一条件下，组内误差均方 $\\mathrm{MS}_E = S_E / (n - r)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{se}}{{dfe}} = {mse}$（它是共同误差方差 $\\sigma^2$ 的无偏估计！）",
+                "$\\frac{{se}}{{dfe}} = {mse}$",
                 "$\\frac{{se}}{{n}}$"
               ],
-              "sub_expected": "$\\frac{{se}}{{dfe}} = {mse}$（它是共同误差方差 $\\sigma^2$ 的无偏估计！）",
+              "sub_expected": "$\\frac{{se}}{{dfe}} = {mse}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\mathrm{MS}_A = {msa}$。",
-              "prompt_zh": "$\\mathrm{MS}_A = {msa}$。"
+              "text_zh": "$\\mathrm{MS}_A = {msa}$。\n\n它是共同误差方差 $\\sigma^2$ 的无偏估计。",
+              "prompt_zh": "$\\mathrm{MS}_A = {msa}$。\n\n它是共同误差方差 $\\sigma^2$ 的无偏估计。"
             }
           ]
         }
@@ -1787,17 +1787,17 @@
                 "prompt_zh": "每组内部离差平方和均为 $(1-2)^2+(2-2)^2+(3-2)^2 = 2$，三组汇总 $S_E$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 + 2 + 2 = 6$（验证 $S_T = 54 + 6 = 60$ 吻合！）",
+                  "$2 + 2 + 2 = 6$",
                   "$2$"
                 ],
-                "sub_expected": "$2 + 2 + 2 = 6$（验证 $S_T = 54 + 6 = 60$ 吻合！）",
+                "sub_expected": "$2 + 2 + 2 = 6$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$S_A = 54$。",
-                "prompt_zh": "$S_A = 54$。"
+                "text_zh": "$S_A = 54$。\n\n验证 $S_T = 54 + 6 = 60$ 吻合。",
+                "prompt_zh": "$S_A = 54$。\n\n验证 $S_T = 54 + 6 = 60$ 吻合。"
               }
             ]
           },
@@ -1830,17 +1830,17 @@
                 "prompt_zh": "切勿把 $S_A / S_E = 9$ 直接当 $F$ 统计量：真正的 $F$ 统计量多了一个什么自由度因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{n - r}{r - 1} = \\frac{6}{2} = 3$（故 $F = 3 \\times 9 = 27$！）",
+                  "$\\frac{n - r}{r - 1} = \\frac{6}{2} = 3$",
                   "不需要任何因子"
                 ],
-                "sub_expected": "$\\frac{n - r}{r - 1} = \\frac{6}{2} = 3$（故 $F = 3 \\times 9 = 27$！）",
+                "sub_expected": "$\\frac{n - r}{r - 1} = \\frac{6}{2} = 3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "比值为 $9$。",
-                "prompt_zh": "比值为 $9$。"
+                "text_zh": "比值为 $9$。\n\n故 $F = 3 \\times 9 = 27$。",
+                "prompt_zh": "比值为 $9$。\n\n故 $F = 3 \\times 9 = 27$。"
               }
             ]
           }
@@ -2354,17 +2354,17 @@
               "prompt_zh": "计算组间平方和 $S_A = \\sum_{i=1}^r n_i(\\bar{x}_i - \\bar{x})^2$ 时，每组偏差平方前必须乘以什么权重？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "该组各自的样本量 $n_i$（绝不能漏乘或乘平均样本量！）",
+                "该组各自的样本量 $n_i$",
                 "不用乘样本量"
               ],
-              "sub_expected": "该组各自的样本量 $n_i$（绝不能漏乘或乘平均样本量！）",
+              "sub_expected": "该组各自的样本量 $n_i$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总均值为 $\\textstyle {xbar}$。",
-              "prompt_zh": "总均值为 $\\textstyle {xbar}$。"
+              "text_zh": "总均值为 $\\textstyle {xbar}$。\n\n不能漏乘或乘平均样本量。",
+              "prompt_zh": "总均值为 $\\textstyle {xbar}$。\n\n不能漏乘或乘平均样本量。"
             }
           ]
         },
@@ -2397,17 +2397,17 @@
               "prompt_zh": "非平衡设计下，总自由度 $n - 1$ 依然分解为 $(r - 1) + (n - r)$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "依然严格成立（其中总样本量 $n = \\sum n_i$！）",
+                "依然严格成立",
                 "不再成立"
               ],
-              "sub_expected": "依然严格成立（其中总样本量 $n = \\sum n_i$！）",
+              "sub_expected": "依然严格成立",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "组间平方和 $S_A = {sa}$。",
-              "prompt_zh": "组间平方和 $S_A = {sa}$。"
+              "text_zh": "组间平方和 $S_A = {sa}$。\n\n其中总样本量 $n = \\sum n_i$。",
+              "prompt_zh": "组间平方和 $S_A = {sa}$。\n\n其中总样本量 $n = \\sum n_i$。"
             }
           ]
         }
@@ -2659,17 +2659,17 @@
               "prompt_zh": "单因素 ANOVA 检验 $H_0: \\mu_1 = \\dots = \\mu_r$ 的拒绝域为何是**严格单侧右尾** $F > F_{\\alpha}(r-1, n-r)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因 $E(\\mathrm{MS}_A) = \\sigma^2 + \\text{非负效应项} \\ge E(\\mathrm{MS}_E) = \\sigma^2$，各组均值有差异只会导致 $F$ 偏大（不会偏小！）",
+                "因 $E(\\mathrm{MS}_A) = \\sigma^2 + \\text{非负效应项} \\ge E(\\mathrm{MS}_E) = \\sigma^2$，各组均值有差异只会导致 $F$ 偏大",
                 "双侧 $F > F_{\\alpha/2}$ 或 $F < F_{1-\\alpha/2}$"
               ],
-              "sub_expected": "因 $E(\\mathrm{MS}_A) = \\sigma^2 + \\text{非负效应项} \\ge E(\\mathrm{MS}_E) = \\sigma^2$，各组均值有差异只会导致 $F$ 偏大（不会偏小！）",
+              "sub_expected": "因 $E(\\mathrm{MS}_A) = \\sigma^2 + \\text{非负效应项} \\ge E(\\mathrm{MS}_E) = \\sigma^2$，各组均值有差异只会导致 $F$ 偏大",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\mathrm{MS}_A$ 已求出。",
-              "prompt_zh": "$\\mathrm{MS}_A$ 已求出。"
+              "text_zh": "$\\mathrm{MS}_A$ 已求出。\n\n追问中应选“因 $E(\\mathrm{MS}_A) = \\sigma^2 + \\text{非负效应项} \\ge E(\\mathrm{MS}_E) = \\sigma^2$，各组均值有差异只会导致 $F$ 偏大”，不会偏小。",
+              "prompt_zh": "$\\mathrm{MS}_A$ 已求出。\n\n追问中应选“因 $E(\\mathrm{MS}_A) = \\sigma^2 + \\text{非负效应项} \\ge E(\\mathrm{MS}_E) = \\sigma^2$，各组均值有差异只会导致 $F$ 偏大”，不会偏小。"
             }
           ]
         },
@@ -2702,17 +2702,17 @@
               "prompt_zh": "若算出的 $F$ 显著大于临界值 $F_{\\alpha}(r-1, n-r)$ 而拒绝 $H_0$，说明了什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "各水平均值**不全相等**（至少有两组存在显著差异，但不能说明所有两两都不同，须进一步做多重比较！）",
+                "各水平均值不全相等",
                 "所有各组均值两两全都不等"
               ],
-              "sub_expected": "各水平均值**不全相等**（至少有两组存在显著差异，但不能说明所有两两都不同，须进一步做多重比较！）",
+              "sub_expected": "各水平均值不全相等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F = {ans}$。",
-              "prompt_zh": "$F = {ans}$。"
+              "text_zh": "$F = {ans}$。\n\n至少有两组存在显著差异，但不能说明所有两两都不同，须进一步做多重比较。",
+              "prompt_zh": "$F = {ans}$。\n\n至少有两组存在显著差异，但不能说明所有两两都不同，须进一步做多重比较。"
             }
           ]
         }
@@ -2829,17 +2829,17 @@
                 "prompt_zh": "若 $F$ 算得 $3.5$（介于 $3.098$ 和 $3.859$ 之间），误用双侧 $3.859$ 会犯什么错？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "本该在 $\\alpha = 0.05$ 右尾拒绝 $H_0$，却错误地未拒绝（白白放过了真实差异！）",
+                  "本该在 $\\alpha = 0.05$ 右尾拒绝 $H_0$，却错误地未拒绝",
                   "没有错"
                 ],
-                "sub_expected": "本该在 $\\alpha = 0.05$ 右尾拒绝 $H_0$，却错误地未拒绝（白白放过了真实差异！）",
+                "sub_expected": "本该在 $\\alpha = 0.05$ 右尾拒绝 $H_0$，却错误地未拒绝",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$S_T = 145$。",
-                "prompt_zh": "$S_T = 145$。"
+                "text_zh": "$S_T = 145$。\n\n白白放过了真实差异。",
+                "prompt_zh": "$S_T = 145$。\n\n白白放过了真实差异。"
               }
             ]
           }
@@ -3009,17 +3009,17 @@
               "prompt_zh": "ANOVA 表中总变异一行（Total）通常会不会在 $\\mathrm{MS}$ 和 $F$ 两列填数值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不填 $F$ 列（$\\mathrm{MS}_T = S_T/(n-1)$ 仅是总样本方差，不参与 $F$ 比值）",
+                "不填 $F$ 列",
                 "也填 $F$ 值"
               ],
-              "sub_expected": "不填 $F$ 列（$\\mathrm{MS}_T = S_T/(n-1)$ 仅是总样本方差，不参与 $F$ 比值）",
+              "sub_expected": "不填 $F$ 列",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F = {f_val}$。",
-              "prompt_zh": "$F = {f_val}$。"
+              "text_zh": "$F = {f_val}$。\n\n$\\mathrm{MS}_T = S_T/(n-1)$ 仅是总样本方差，不参与 $F$ 比值。",
+              "prompt_zh": "$F = {f_val}$。\n\n$\\mathrm{MS}_T = S_T/(n-1)$ 仅是总样本方差，不参与 $F$ 比值。"
             }
           ]
         }
@@ -3306,17 +3306,17 @@
               "prompt_zh": "对应地，若 $t$ 检验算得负值 $t = -{tval}$，则 ANOVA 的 $F$ 统计量依然是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+({tval})^2 = {ans}$（$F$ 恒非负，因此 ANOVA 只能做双侧检验而无法区分单侧方向！）",
+                "$+({tval})^2 = {ans}$",
                 "$-{ans}$"
               ],
-              "sub_expected": "$+({tval})^2 = {ans}$（$F$ 恒非负，因此 ANOVA 只能做双侧检验而无法区分单侧方向！）",
+              "sub_expected": "$+({tval})^2 = {ans}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F = {ans}$。",
-              "prompt_zh": "$F = {ans}$。"
+              "text_zh": "$F = {ans}$。\n\n两组等方差模型下，$F=t^2$，平方会抹去均值差的方向。这里用 $F$ 的右尾，对应双侧 $t$ 检验。",
+              "prompt_zh": "$F = {ans}$。\n\n两组等方差模型下，$F=t^2$，平方会抹去均值差的方向。这里用 $F$ 的右尾，对应双侧 $t$ 检验。"
             }
           ]
         }
@@ -3572,17 +3572,17 @@
               "prompt_zh": "无重复双因素方差分析能单独检验因素 $A$ 与因素 $B$ 之间的**交互作用 $A \\times B$** 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能！（每个单元格仅 $1$ 个观测，没有组内重复误差，必须做**等重复**双因素试验 $m \\ge 2$ 才能分离出交互作用 $S_{AB}$！）",
+                "不能",
                 "可以单独检验交互作用"
               ],
-              "sub_expected": "不能！（每个单元格仅 $1$ 个观测，没有组内重复误差，必须做**等重复**双因素试验 $m \\ge 2$ 才能分离出交互作用 $S_{AB}$！）",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "误差自由度为 $\\textstyle {dfe}$。",
-              "prompt_zh": "误差自由度为 $\\textstyle {dfe}$。"
+              "text_zh": "误差自由度为 $\\textstyle {dfe}$。\n\n每个单元格仅 $1$ 个观测，没有组内重复误差，必须做等重复双因素试验 $m \\ge 2$ 才能分离出交互作用 $S_{AB}$。",
+              "prompt_zh": "误差自由度为 $\\textstyle {dfe}$。\n\n每个单元格仅 $1$ 个观测，没有组内重复误差，必须做等重复双因素试验 $m \\ge 2$ 才能分离出交互作用 $S_{AB}$。"
             }
           ]
         },
@@ -3699,17 +3699,17 @@
                 "prompt_zh": "同期检验肥料主效应 $B$ 的统计量 $F_B = \\frac{48 / 4}{3}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$12 / 3 = 4$（服从 $F(4, 12)$！）",
+                  "$12 / 3 = 4$",
                   "$5$"
                 ],
-                "sub_expected": "$12 / 3 = 4$（服从 $F(4, 12)$！）",
+                "sub_expected": "$12 / 3 = 4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\mathrm{MS}_E = 3$。",
-                "prompt_zh": "$\\mathrm{MS}_E = 3$。"
+                "text_zh": "$\\mathrm{MS}_E = 3$。\n\n服从 $F(4, 12)$。",
+                "prompt_zh": "$\\mathrm{MS}_E = 3$。\n\n服从 $F(4, 12)$。"
               }
             ]
           },
@@ -3742,17 +3742,17 @@
                 "prompt_zh": "若改为每组合重复 $m = 2$ 次（共 $40$ 次试验）的等重复双因素方差分析，误差自由度将变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$rs(m - 1) = 20(1) = 20$（而 $(r-1)(s-1) = 12$ 独立分配给交互作用 $S_{AB}$！）",
+                  "$rs(m - 1) = 20(1) = 20$",
                   "$12$"
                 ],
-                "sub_expected": "$rs(m - 1) = 20(1) = 20$（而 $(r-1)(s-1) = 12$ 独立分配给交互作用 $S_{AB}$！）",
+                "sub_expected": "$rs(m - 1) = 20(1) = 20$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$F_A = 5$。",
-                "prompt_zh": "$F_A = 5$。"
+                "text_zh": "$F_A = 5$。\n\n而 $(r-1)(s-1) = 12$ 独立分配给交互作用 $S_{AB}$。",
+                "prompt_zh": "$F_A = 5$。\n\n而 $(r-1)(s-1) = 12$ 独立分配给交互作用 $S_{AB}$。"
               }
             ]
           }
@@ -4191,47 +4191,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u11.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "针对多水平工艺配方对比设计方差分析试验时，如何划分组间因子离差 $S_A$ 与组内误差离差 $S_E$ 并核对 $S_T$？",
-          "action_zh": "紧扣「工艺配方多水平对比试验方案设计」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "$S_A$ 衡量“各组均值到总均值的距离”，$S_E$ 衡量“组内个体到本组均值的波动”，$S_T=S_A+S_E$",
+          "prompt_zh": "比较三种配方，已知原料批次差异很大。每批可分成三份，怎样安排可以把配方效应与批次影响区分开来？",
+          "action_zh": "每批都包含所有配方，才能在相同原料条件下比较。随机分配减少顺序等因素的影响，多批重复则能估计不同批次间的波动。",
+          "why_zh": "每批都包含所有配方，才能在相同原料条件下比较。随机分配减少顺序等因素的影响，多批重复则能估计不同批次间的波动。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "单因素方差分析中组内离差平方和反映因子效应，且总离差一般不等于组间与组内离差之和",
-            "B": "第一类错误 $\\alpha$ 与第二类错误 $\\beta$ 含义对称可互换，且在样本量不变时能同时任意减小 $\\alpha$ 和 $\\beta$",
-            "C": "单因素方差分析中的 $F$ 检验必须采用双侧拒绝域，分别查 $F_{\\alpha/2}$ 与 $F_{1-\\alpha/2}$",
-            "D": "$S_A$ 衡量“各组均值到总均值的距离”，$S_E$ 衡量“组内个体到本组均值的波动”，$S_T=S_A+S_E$"
+            "A": "每种配方固定使用一个独立批次",
+            "B": "只测同一份成品三遍作为三次独立试验",
+            "C": "第一批只做配方一，其余批次只做另两种",
+            "D": "每批都随机分配三种配方，并在多批中重复"
           },
           "distractor_misconceptions": {
             "A": "up_anova_ss_decomp_err",
-            "B": "up_type1_alpha_type2_beta",
-            "C": "up_anova_f_two_sided_trap"
+            "B": "up_anova_f_ms_vs_ss",
+            "C": "up_anova_ss_decomp_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「工艺配方多水平对比试验方案设计」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "先问自己，同一批原料下能否同时观察三种配方。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「工艺配方多水平对比试验方案设计」，下列哪条数学依据严格成立？",
+              "prompt_zh": "若批次和配方总是一一对应，能单独判断差异来自哪一个因素吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$S_A$ 衡量“各组均值到总均值的距离”，$S_E$ 衡量“组内个体到本组均值的波动”，$S_T=S_A+S_E$",
-                "单因素方差分析中组内离差平方和反映因子效应，且总离差一般不等于组间与组内离差之和"
+                "不能",
+                "能"
               ],
-              "sub_expected": "$S_A$ 衡量“各组均值到总均值的距离”，$S_E$ 衡量“组内个体到本组均值的波动”，$S_T=S_A+S_E$",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$S_A$ 衡量“各组均值到总均值的距离”，$S_E$ 衡量“组内个体到本组均值的波动”，$S_T=S_A+S_E$"
+              "prompt_zh": "每批都包含所有配方，才能在相同原料条件下比较。随机分配减少顺序等因素的影响，多批重复则能估计不同批次间的波动。"
             }
           ]
         },
@@ -4606,16 +4606,16 @@
               "prompt_zh": "在经典线性回归中，如果仅违反了「同方差」假设（出现异方差），但误差仍保持零均值 $E(\\varepsilon_i) = 0$，OLS 斜率估计量 $\\hat{\\beta}_1$ 还是无偏估计吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "依然是**无偏**估计！（但不再是方差最小的 BLUE，且普通标准误公式与 $t/F$ 检验失效！）",
+                "依然是无偏估计",
                 "立刻变成有偏估计"
               ],
-              "sub_expected": "依然是**无偏**估计！（但不再是方差最小的 BLUE，且普通标准误公式与 $t/F$ 检验失效！）",
+              "sub_expected": "依然是无偏估计",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：零均值、同方差、独立与正态假设全部施加于误差项 $\\varepsilon_i$，模型并不要求自变量 $x_i$ 服从正态分布"
+              "prompt_zh": "核心依据：零均值、同方差、独立与正态假设全部施加于误差项 $\\varepsilon_i$，模型并不要求自变量 $x_i$ 服从正态分布。\n\n但不再是方差最小的 BLUE，且普通标准误公式与 $t/F$ 检验失效。"
             }
           ]
         },
@@ -4790,16 +4790,16 @@
                 "prompt_zh": "代入斜率公式 $\\hat{\\beta}_1 = r \\cdot \\frac{s_y}{s_x}$ 时，分子和分母分别是哪个标准差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "分子是因变量标准差 $s_y = 10$，分母是自变量标准差 $s_x = 2$！（量纲单位为 $[y]/[x]$！）",
+                  "分子是因变量标准差 $s_y = 10$，分母是自变量标准差 $s_x = 2$",
                   "分子是 $s_x$、分母是 $s_y$"
                 ],
-                "sub_expected": "分子是因变量标准差 $s_y = 10$，分母是自变量标准差 $s_x = 2$！（量纲单位为 $[y]/[x]$！）",
+                "sub_expected": "分子是因变量标准差 $s_y = 10$，分母是自变量标准差 $s_x = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$r = -0.9$"
+                "prompt_zh": "判定依据：$r = -0.9$。\n\n量纲单位为 $[y]/[x]$。"
               }
             ]
           },
@@ -4839,16 +4839,16 @@
                 "prompt_zh": "如果把 $y$ 与 $x$ 对调做「$x$ 对 $y$ 回归」，其斜率 $\\hat{\\beta}_{1, x\\mid y} = r \\frac{s_x}{s_y}$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(-0.9)\\times(2/10) = -0.18$（验证乘积 $(-4.5)(-0.18) = 0.81 = r^2$ 严丝合缝！）",
+                  "$(-0.9)\\times(2/10) = -0.18$",
                   "$-1 / 4.5 = -0.222$"
                 ],
-                "sub_expected": "$(-0.9)\\times(2/10) = -0.18$（验证乘积 $(-4.5)(-0.18) = 0.81 = r^2$ 严丝合缝！）",
+                "sub_expected": "$(-0.9)\\times(2/10) = -0.18$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$r = -\\sqrt{0.81} = -0.9$，且 $\\hat{\\beta}_1 = r \\frac{s_y}{s_x} = (-0.9)\\times\\frac{10}{2} = -4.5$"
+                "prompt_zh": "正确结论：$r = -\\sqrt{0.81} = -0.9$，且 $\\hat{\\beta}_1 = r \\frac{s_y}{s_x} = (-0.9)\\times\\frac{10}{2} = -4.5$。\n\n验证乘积 $(-4.5)(-0.18) = 0.81 = r^2$ 严丝合缝。"
               }
             ]
           }
@@ -5374,16 +5374,16 @@
               "prompt_zh": "如果已知 $R^2 = 0.81$，那么相关系数 $r$ 一定是 $+0.9$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定！$|r| = 0.9$，可能是 $+0.9$ 也可能是 $-0.9$（必须由散点图方向或 $L_{xy}$ 符号确定！）",
+                "不一定。$|r| = 0.9$，可能是 $+0.9$ 也可能是 $-0.9$",
                 "一定是 $+0.9$"
               ],
-              "sub_expected": "不一定！$|r| = 0.9$，可能是 $+0.9$ 也可能是 $-0.9$（必须由散点图方向或 $L_{xy}$ 符号确定！）",
+              "sub_expected": "不一定。$|r| = 0.9$，可能是 $+0.9$ 也可能是 $-0.9$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：汇总指标 $r$ 与 $R^2$ 无法分辨直线趋势、非线性曲线与单个高杠杆异常点制造的虚假相关，必须先用散点图诊断"
+              "prompt_zh": "核心依据：汇总指标 $r$ 与 $R^2$ 无法分辨直线趋势、非线性曲线与单个高杠杆异常点制造的虚假相关，必须先用散点图诊断。\n\n必须由散点图方向或 $L_{xy}$ 符号确定。"
             }
           ]
         },
@@ -5423,16 +5423,16 @@
               "prompt_zh": "“$R^2 = 0.64$”的正确解释是「有 $64\\%$ 的数据点落在回归直线上」吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全错误！正确解释是「因变量 $y$ 总离差平方和 $\\mathrm{SST}$ 中，有 $64\\%$ 的变异可由线性回归模型解释」！（可能一个点都没精确落在直线上！）",
+                "完全错误。正确解释是「因变量 $y$ 总离差平方和 $\\mathrm{SST}$ 中，有 $64\\%$ 的变异可由线性回归模型解释」",
                 "是的，恰有 $64\\%$ 的点落在直线上"
               ],
-              "sub_expected": "完全错误！正确解释是「因变量 $y$ 总离差平方和 $\\mathrm{SST}$ 中，有 $64\\%$ 的变异可由线性回归模型解释」！（可能一个点都没精确落在直线上！）",
+              "sub_expected": "完全错误。正确解释是「因变量 $y$ 总离差平方和 $\\mathrm{SST}$ 中，有 $64\\%$ 的变异可由线性回归模型解释」",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n可能一个点都没精确落在直线上。"
             }
           ]
         }
@@ -5558,16 +5558,16 @@
                 "prompt_zh": "相比皮尔逊相关系数 $r$，哪一种基于秩次的相关系数对单个极端值 $(100, 100)$ 的抗干扰稳健性强得多？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "斯皮尔曼（Spearman）秩相关系数！（把 $100$ 压成第 $10$ 名，消除极端数值爆炸！）",
+                  "斯皮尔曼（Spearman）秩相关系数",
                   "决定系数 $R^2$"
                 ],
-                "sub_expected": "斯皮尔曼（Spearman）秩相关系数！（把 $100$ 压成第 $10$ 名，消除极端数值爆炸！）",
+                "sub_expected": "斯皮尔曼（Spearman）秩相关系数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$(100, 100)$ 远离 $x$ 均值构成超高杠杆点，主宰了 $L_{xx}$、$L_{yy}$ 与 $L_{xy}$ 绝大部分平方和，使直线几乎只由两点确定"
+                "prompt_zh": "判定依据：$(100, 100)$ 远离 $x$ 均值构成超高杠杆点，主宰了 $L_{xx}$、$L_{yy}$ 与 $L_{xy}$ 绝大部分平方和，使直线几乎只由两点确定。\n\n把 $100$ 压成第 $10$ 名，消除极端数值爆炸。"
               }
             ]
           },
@@ -5791,17 +5791,17 @@
               "prompt_zh": "若同时求决定系数 $R^2 = \\frac{L_{xy}^2}{L_{xx} L_{yy}}$，利用柯西不等式恒保证 $R^2$ 落在哪个区间内？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$[0, 1]$（本题数据满足 $L_{xy}^2 < L_{xx} L_{yy}$ 严格合法！）",
+                "$[0, 1]$",
                 "可以大于 $1$"
               ],
-              "sub_expected": "$[0, 1]$（本题数据满足 $L_{xy}^2 < L_{xx} L_{yy}$ 严格合法！）",
+              "sub_expected": "$[0, 1]$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "分母 $L_{xx} = {sxx}$。",
-              "prompt_zh": "分母 $L_{xx} = {sxx}$。"
+              "text_zh": "分母 $L_{xx} = {sxx}$。\n\n本题数据满足 $L_{xy}^2 < L_{xx} L_{yy}$ 严格合法。",
+              "prompt_zh": "分母 $L_{xx} = {sxx}$。\n\n本题数据满足 $L_{xy}^2 < L_{xx} L_{yy}$ 严格合法。"
             }
           ]
         },
@@ -5812,7 +5812,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算斜率 $\\hat{\\beta}_1 = \\frac{{sxy}}{{sxx}}$ 并约分。",
           "action_zh": "$\\textstyle {ans}$。",
-          "why_zh": "SymPy 精确验证完全一致。",
+          "why_zh": "用横纵坐标离差的乘积和除以横坐标离差的平方和。前者给出变化方向，后者按横坐标的变动尺度作调整。",
           "checker": "check_ols_regression",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -5939,7 +5939,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算斜率 $\\hat{\\beta}_1 = L_{xy} / L_{xx} = 14 / 5$。",
             "action_zh": "$14/5$（即 $2.8$）。",
-            "why_zh": "SymPy 独立精确计算完全一致。",
+            "why_zh": "先检查两列离差分别相加是否为零，再算离差乘积和与横坐标离差平方和之比。分母必须用自变量那一列。",
             "checker": "check_ols_regression",
             "expected_answer": "$14/5$",
             "distractor_misconceptions": {
@@ -5961,17 +5961,17 @@
                 "prompt_zh": "紧接着利用回归线必过重心 $(2.5, 7)$，立即算得截距 $\\hat{\\beta}_0 = 7 - 2.8(2.5)$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$7 - 7 = 0$（完美验证 $\\hat{y} = 2.8 x$！）",
+                  "$7 - 7 = 0$",
                   "$7$"
                 ],
-                "sub_expected": "$7 - 7 = 0$（完美验证 $\\hat{y} = 2.8 x$！）",
+                "sub_expected": "$7 - 7 = 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\hat{\\beta}_1 = 14/5$。",
-                "prompt_zh": "$\\hat{\\beta}_1 = 14/5$。"
+                "text_zh": "$\\hat{\\beta}_1 = 14/5$。\n\n完美验证 $\\hat{y} = 2.8 x$。",
+                "prompt_zh": "$\\hat{\\beta}_1 = 14/5$。\n\n完美验证 $\\hat{y} = 2.8 x$。"
               }
             ]
           }
@@ -6093,17 +6093,17 @@
               "prompt_zh": "如果已知两个回归方程 $\\hat{y} = 2 + 0.5x$ 与 $\\hat{x} = 1 + 1.28y$，两条不同的回归线必相交于哪一个点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "样本重心 $(\\bar{x}, \\bar{y})$（联立两直线方程即可唯一反解出 $(\\bar{x}, \\bar{y})$！）",
+                "样本重心 $(\\bar{x}, \\bar{y})$",
                 "坐标原点 $(0, 0)$"
               ],
-              "sub_expected": "样本重心 $(\\bar{x}, \\bar{y})$（联立两直线方程即可唯一反解出 $(\\bar{x}, \\bar{y})$！）",
+              "sub_expected": "样本重心 $(\\bar{x}, \\bar{y})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "截距 $\\hat{\\beta}_0 = {b0}$。",
-              "prompt_zh": "截距 $\\hat{\\beta}_0 = {b0}$。"
+              "text_zh": "截距 $\\hat{\\beta}_0 = {b0}$。\n\n联立两直线方程即可唯一反解出 $(\\bar{x}, \\bar{y})$。",
+              "prompt_zh": "截距 $\\hat{\\beta}_0 = {b0}$。\n\n联立两直线方程即可唯一反解出 $(\\bar{x}, \\bar{y})$。"
             }
           ]
         },
@@ -6114,7 +6114,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "将 $x_0 = {x0}$ 代入 $\\hat{y} = \\hat{\\beta}_0 + \\hat{\\beta}_1 x = \\bar{y} + \\hat{\\beta}_1(x - \\bar{x})$ 算出点预测值 $\\hat{y}_0$。",
           "action_zh": "$\\textstyle {ybar} + {b1}(2) = {ans}$。",
-          "why_zh": "SymPy 精确验证通过。",
+          "why_zh": "从样本重心出发，横坐标比均值多 2，预测值就比纵坐标均值多两倍斜率。这样可以直接核对截距法的结果。",
           "checker": "check_ols_regression",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6136,17 +6136,17 @@
               "prompt_zh": "当自变量 $x$ 每增加 $1$ 个单位时，点预测值 $\\hat{y}$ 的平均变化量严格等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "斜率 $\\hat{\\beta}_1 = {b1}$（而截距 $\\hat{\\beta}_0$ 是 $x = 0$ 时的预测值，若 $0$ 远离观测区间则截距常无实际物理解释！）",
+                "斜率 $\\hat{\\beta}_1 = {b1}$",
                 "截距 $\\hat{\\beta}_0$"
               ],
-              "sub_expected": "斜率 $\\hat{\\beta}_1 = {b1}$（而截距 $\\hat{\\beta}_0$ 是 $x = 0$ 时的预测值，若 $0$ 远离观测区间则截距常无实际物理解释！）",
+              "sub_expected": "斜率 $\\hat{\\beta}_1 = {b1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "点预测值 $\\hat{y}_0 = {ans}$。",
-              "prompt_zh": "点预测值 $\\hat{y}_0 = {ans}$。"
+              "text_zh": "点预测值 $\\hat{y}_0 = {ans}$。\n\n而截距 $\\hat{\\beta}_0$ 是 $x = 0$ 时的预测值，若 $0$ 远离观测区间则截距常无实际物理解释。",
+              "prompt_zh": "点预测值 $\\hat{y}_0 = {ans}$。\n\n而截距 $\\hat{\\beta}_0$ 是 $x = 0$ 时的预测值，若 $0$ 远离观测区间则截距常无实际物理解释。"
             }
           ]
         }
@@ -6163,7 +6163,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "某线性回归拟合出 $5$ 个数据点的回归直线 $\\hat{y} = 4 + 3x$，已知前 $4$ 个点的均值坐标之和为 $\\sum_{i=1}^4 x_i = 8,\\ \\sum_{i=1}^4 y_i = 42$，第 $5$ 个点横坐标为 $x_5 = 2$。利用「回归线恒过样本重心 $(\\bar{x}, \\bar{y})$」反推丢失的第五个观测值 $y_5$。",
+        "stem_zh": "某线性回归拟合出 $5$ 个数据点的回归直线 $\\hat{y} = 4 + 3x$，已知前 $4$ 个点的横、纵坐标之和分别为 $\\sum_{i=1}^4 x_i = 8,\\ \\sum_{i=1}^4 y_i = 42$，第 $5$ 个点横坐标为 $x_5 = 2$。利用「回归线恒过样本重心 $(\\bar{x}, \\bar{y})$」反推丢失的第五个观测值 $y_5$。",
         "expected_answer": "$8$",
         "final_answer": "$8$",
         "action_zh": "五点横坐标均值 $\\bar{x} = (8 + 2)/5 = 2$；代入回归直线得 $\\bar{y} = 4 + 3(2) = 10$；故五点纵坐标总和 $\\sum_{i=1}^5 y_i = 5\\times 10 = 50$，反解 $y_5 = 50 - 42 = 8$！",
@@ -6241,7 +6241,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "由 $5\\bar{y} = 50 = 42 + y_5$ 解出缺失的 $y_5$。",
             "action_zh": "$50 - 42 = 8$（顺手看出第 $5$ 点残差 $e_5 = 8 - 10 = -2$！）。",
-            "why_zh": "SymPy 独立精确验证无误。",
+            "why_zh": "有截距的最小二乘直线经过样本重心。先用横坐标均值反推纵坐标均值，再用五个纵坐标的总和减去已知四个的和。",
             "checker": "check_ols_regression",
             "expected_answer": "$8$",
             "distractor_misconceptions": {
@@ -6263,17 +6263,17 @@
                 "prompt_zh": "若改做「强制过原点无截距回归」$\\hat{y} = \\hat{\\beta}_1 x$，回归直线还一定经过样本重心 $(\\bar{x}, \\bar{y})$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定经过！（因为没有对截距求偏导的正规方程 $\\sum e_i = 0$！）",
+                  "不一定经过",
                   "依然一定经过"
                 ],
-                "sub_expected": "不一定经过！（因为没有对截距求偏导的正规方程 $\\sum e_i = 0$！）",
+                "sub_expected": "不一定经过",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$y_5 = 8$。",
-                "prompt_zh": "$y_5 = 8$。"
+                "text_zh": "$y_5 = 8$。\n\n因为没有对截距求偏导的正规方程 $\\sum e_i = 0$。",
+                "prompt_zh": "$y_5 = 8$。\n\n因为没有对截距求偏导的正规方程 $\\sum e_i = 0$。"
               }
             ]
           }
@@ -6434,17 +6434,17 @@
               "prompt_zh": "两个回归斜率 $\\hat{\\beta}_{1, y\\mid x}$ 与 $\\hat{\\beta}_{1, x\\mid y}$ 的正负号是否必然相同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必然相同！（两者分子都是 $L_{xy}$，与相关系数 $r$ 同号！）",
+                "必然相同",
                 "可能相反"
               ],
-              "sub_expected": "必然相同！（两者分子都是 $L_{xy}$，与相关系数 $r$ 同号！）",
+              "sub_expected": "必然相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "斜率为 $\\textstyle {ans}$。",
-              "prompt_zh": "斜率为 $\\textstyle {ans}$。"
+              "text_zh": "斜率为 $\\textstyle {ans}$。\n\n两者分子都是 $L_{xy}$，与相关系数 $r$ 同号。",
+              "prompt_zh": "斜率为 $\\textstyle {ans}$。\n\n两者分子都是 $L_{xy}$，与相关系数 $r$ 同号。"
             }
           ]
         }
@@ -6518,17 +6518,17 @@
                 "prompt_zh": "若两条回归斜率同为负数（如 $-0.5$ 和 $-1.28$），则相关系数 $r$ 应取正根还是负根？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负根 $r = -0.8$（$r$ 必须与斜率同号！）",
+                  "负根 $r = -0.8$",
                   "正根 $r = +0.8$"
                 ],
-                "sub_expected": "负根 $r = -0.8$（$r$ 必须与斜率同号！）",
+                "sub_expected": "负根 $r = -0.8$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$r^2 = 0.64$。",
-                "prompt_zh": "$r^2 = 0.64$。"
+                "text_zh": "$r^2 = 0.64$。\n\n$r$ 必须与斜率同号。",
+                "prompt_zh": "$r^2 = 0.64$。\n\n$r$ 必须与斜率同号。"
               }
             ]
           },
@@ -6561,17 +6561,17 @@
                 "prompt_zh": "两条回归线夹角越小，说明相关系数 $|r|$ 越接近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$（当 $|r|=1$ 时夹角为 $0$，两线完全重合！）",
+                  "$1$",
                   "$0$"
                 ],
-                "sub_expected": "$1$（当 $|r|=1$ 时夹角为 $0$，两线完全重合！）",
+                "sub_expected": "$1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$r = 0.8$。",
-                "prompt_zh": "$r = 0.8$。"
+                "text_zh": "$r = 0.8$。\n\n当 $|r|=1$ 时夹角为 $0$，两线完全重合。",
+                "prompt_zh": "$r = 0.8$。\n\n当 $|r|=1$ 时夹角为 $0$，两线完全重合。"
               }
             ]
           }
@@ -6688,17 +6688,17 @@
               "prompt_zh": "对于指数回归 $y = a e^{bx}$，做 OLS 拟合出 $\\ln\\hat{y} = {a0} + {b1}x$ 后，原模型系数 $\\hat{a}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$e^{{a0}}$（必须取反对数还原！）",
+                "$e^{{a0}}$",
                 "$\\textstyle {a0}$"
               ],
-              "sub_expected": "$e^{{a0}}$（必须取反对数还原！）",
+              "sub_expected": "$e^{{a0}}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "斜率 $\\hat{b} = {b1}$。",
-              "prompt_zh": "斜率 $\\hat{b} = {b1}$。"
+              "text_zh": "斜率 $\\hat{b} = {b1}$。\n\n追问中应选“$e^{{a0}}$”，必须取反对数还原。",
+              "prompt_zh": "斜率 $\\hat{b} = {b1}$。\n\n追问中应选“$e^{{a0}}$”，必须取反对数还原。"
             }
           ]
         },
@@ -6731,17 +6731,17 @@
               "prompt_zh": "若原模型是幂函数 $y = a x^b$，则对数线性化后的自变量应取 $x$ 还是 $\\ln x$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\ln x$（即 $\\ln y = \\ln a + b \\ln x$！）",
+                "$\\ln x$",
                 "$x$"
               ],
-              "sub_expected": "$\\ln x$（即 $\\ln y = \\ln a + b \\ln x$！）",
+              "sub_expected": "$\\ln x$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\ln \\hat{y} = {ans}$。",
-              "prompt_zh": "$\\ln \\hat{y} = {ans}$。"
+              "text_zh": "$\\ln \\hat{y} = {ans}$。\n\n追问中应选“$\\ln x$”，即 $\\ln y = \\ln a + b \\ln x$。",
+              "prompt_zh": "$\\ln \\hat{y} = {ans}$。\n\n追问中应选“$\\ln x$”，即 $\\ln y = \\ln a + b \\ln x$。"
             }
           ]
         }
@@ -6985,17 +6985,17 @@
               "prompt_zh": "如果强行拟合**无截距过原点**回归 $\\hat{y} = \\hat{\\beta}_1 x$，正交分解 $\\mathrm{SST} = \\mathrm{SSR} + \\mathrm{SSE}$ 还一定成立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般**不再成立**！（因为 $\\sum e_i$ 不再保证为 $0$，交叉项不为零！）",
+                "一般不再成立",
                 "依然恒成立"
               ],
-              "sub_expected": "一般**不再成立**！（因为 $\\sum e_i$ 不再保证为 $0$，交叉项不为零！）",
+              "sub_expected": "一般不再成立",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "残差自由度为 $10$。",
-              "prompt_zh": "残差自由度为 $10$。"
+              "text_zh": "残差自由度为 $10$。\n\n因为 $\\sum e_i$ 不再保证为 $0$，交叉项不为零。",
+              "prompt_zh": "残差自由度为 $10$。\n\n因为 $\\sum e_i$ 不再保证为 $0$，交叉项不为零。"
             }
           ]
         },
@@ -7112,17 +7112,17 @@
                 "prompt_zh": "此回归直线的斜率 $\\hat{\\beta}_1 = L_{xy} / L_{xx}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$40 / 20 = 2$（验算 $\\hat{\\beta}_1^2 L_{xx} = 4\\times 20 = 80 = \\mathrm{SSR}$！）",
+                  "$40 / 20 = 2$",
                   "$40 / 100 = 0.4$"
                 ],
-                "sub_expected": "$40 / 20 = 2$（验算 $\\hat{\\beta}_1^2 L_{xx} = 4\\times 20 = 80 = \\mathrm{SSR}$！）",
+                "sub_expected": "$40 / 20 = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\mathrm{SSR} = 80$。",
-                "prompt_zh": "$\\mathrm{SSR} = 80$。"
+                "text_zh": "$\\mathrm{SSR} = 80$。\n\n验算 $\\hat{\\beta}_1^2 L_{xx} = 4\\times 20 = 80 = \\mathrm{SSR}$。",
+                "prompt_zh": "$\\mathrm{SSR} = 80$。\n\n验算 $\\hat{\\beta}_1^2 L_{xx} = 4\\times 20 = 80 = \\mathrm{SSR}$。"
               }
             ]
           },
@@ -7282,17 +7282,17 @@
               "prompt_zh": "如果某观察性研究算出 $R^2 = 0.92$（极高拟合度），能否据此断定自变量 $x$ 是导致因变量 $y$ 变化的**因果原因**？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！（高 $R^2$ 仅说明线性相关度强，**相关绝不等于因果**，可能存在混杂变量或虚假相关！）",
+                "绝对不能",
                 "可以断定存在因果关系"
               ],
-              "sub_expected": "绝对不能！（高 $R^2$ 仅说明线性相关度强，**相关绝不等于因果**，可能存在混杂变量或虚假相关！）",
+              "sub_expected": "绝对不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "未解释比例为 $\\textstyle {w1}$。",
-              "prompt_zh": "未解释比例为 $\\textstyle {w1}$。"
+              "text_zh": "未解释比例为 $\\textstyle {w1}$。\n\n高 $R^2$ 仅说明线性相关度强，相关绝不等于因果，可能存在混杂变量或虚假相关。",
+              "prompt_zh": "未解释比例为 $\\textstyle {w1}$。\n\n高 $R^2$ 仅说明线性相关度强，相关绝不等于因果，可能存在混杂变量或虚假相关。"
             }
           ]
         },
@@ -7325,17 +7325,17 @@
               "prompt_zh": "若已知该一元回归斜率 $\\hat{\\beta}_1 < 0$，则样本相关系数 $r$ 应取 $+\\sqrt{R^2}$ 还是 $-\\sqrt{R^2}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-\\sqrt{R^2}$（$r$ 的符号与回归斜率 $\\hat{\\beta}_1$ 严格一致！）",
+                "$-\\sqrt{R^2}$",
                 "$+\\sqrt{R^2}$"
               ],
-              "sub_expected": "$-\\sqrt{R^2}$（$r$ 的符号与回归斜率 $\\hat{\\beta}_1$ 严格一致！）",
+              "sub_expected": "$-\\sqrt{R^2}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$R^2 = {ans}$。",
-              "prompt_zh": "$R^2 = {ans}$。"
+              "text_zh": "$R^2 = {ans}$。\n\n$r$ 的符号与回归斜率 $\\hat{\\beta}_1$ 严格一致。",
+              "prompt_zh": "$R^2 = {ans}$。\n\n$r$ 的符号与回归斜率 $\\hat{\\beta}_1$ 严格一致。"
             }
           ]
         }
@@ -7452,17 +7452,17 @@
                 "prompt_zh": "在多元回归中不断往模型里塞无关自变量，$R^2$ 会怎么变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "普通 $R^2$ 只增不减（哪怕塞随机噪声！），因此多元回归必须改看惩罚变量个数的**调整后 $R_{\\text{adj}}^2$**！",
+                  "普通 $R^2$ 只增不减，因此多元回归必须改看惩罚变量个数的调整后 $R_{\\text{adj}}^2$",
                   "会下降"
                 ],
-                "sub_expected": "普通 $R^2$ 只增不减（哪怕塞随机噪声！），因此多元回归必须改看惩罚变量个数的**调整后 $R_{\\text{adj}}^2$**！",
+                "sub_expected": "普通 $R^2$ 只增不减，因此多元回归必须改看惩罚变量个数的调整后 $R_{\\text{adj}}^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$r = -0.8$。",
-                "prompt_zh": "$r = -0.8$。"
+                "text_zh": "$r = -0.8$。\n\n追问中应选“普通 $R^2$ 只增不减，因此多元回归必须改看惩罚变量个数的调整后 $R_{\\text{adj}}^2$”，哪怕塞随机噪声。",
+                "prompt_zh": "$r = -0.8$。\n\n追问中应选“普通 $R^2$ 只增不减，因此多元回归必须改看惩罚变量个数的调整后 $R_{\\text{adj}}^2$”，哪怕塞随机噪声。"
               }
             ]
           }
@@ -7580,17 +7580,17 @@
               "prompt_zh": "推广到含 $p$ 个自变量（加截距共 $p + 1$ 个参数）的多元线性回归，误差方差无偏估计的分母自由度是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n - p - 1$（每多估计 $1$ 个回归参数就多消耗 $1$ 个自由度！）",
+                "$n - p - 1$",
                 "$n - 2$"
               ],
-              "sub_expected": "$n - p - 1$（每多估计 $1$ 个回归参数就多消耗 $1$ 个自由度！）",
+              "sub_expected": "$n - p - 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "残差自由度为 $\\textstyle {df}$。",
-              "prompt_zh": "残差自由度为 $\\textstyle {dof}$。"
+              "text_zh": "残差自由度为 $\\textstyle {dof}$。\n\n每多估计 $1$ 个回归参数就多消耗 $1$ 个自由度。",
+              "prompt_zh": "残差自由度为 $\\textstyle {dof}$。\n\n每多估计 $1$ 个回归参数就多消耗 $1$ 个自由度。"
             }
           ]
         },
@@ -7623,17 +7623,17 @@
               "prompt_zh": "在正态误差假设下，枢轴量 $\\frac{\\mathrm{SSE}}{\\sigma^2}$ 服从什么精确分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\chi^2(n - 2)$（从而 $E(\\mathrm{SSE}) = (n-2)\\sigma^2$，严格证明除以 $n-2$ 无偏！）",
+                "$\\chi^2(n - 2)$",
                 "$\\chi^2(n - 1)$"
               ],
-              "sub_expected": "$\\chi^2(n - 2)$（从而 $E(\\mathrm{SSE}) = (n-2)\\sigma^2$，严格证明除以 $n-2$ 无偏！）",
+              "sub_expected": "$\\chi^2(n - 2)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\hat{\\sigma}^2 = {ans}$。",
-              "prompt_zh": "$\\hat{\\sigma}^2 = {ans}$。"
+              "text_zh": "$\\hat{\\sigma}^2 = {ans}$。\n\n从而 $E(\\mathrm{SSE}) = (n-2)\\sigma^2$，严格证明除以 $n-2$ 无偏。",
+              "prompt_zh": "$\\hat{\\sigma}^2 = {ans}$。\n\n从而 $E(\\mathrm{SSE}) = (n-2)\\sigma^2$，严格证明除以 $n-2$ 无偏。"
             }
           ]
         }
@@ -7750,17 +7750,17 @@
                 "prompt_zh": "若某回归模型仅有 $n = 2$ 个不同数据点（两点决定唯一一条直线），还能估计 $\\sigma^2$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能！（$n - 2 = 0$ 个残差自由度，直线 100% 穿过两点使 $\\mathrm{SSE} = 0$，出现 $0/0$！）",
+                  "绝对不能",
                   "可以估计"
                 ],
-                "sub_expected": "绝对不能！（$n - 2 = 0$ 个残差自由度，直线 100% 穿过两点使 $\\mathrm{SSE} = 0$，出现 $0/0$！）",
+                "sub_expected": "绝对不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "误差标准差估计为 $\\sqrt{3}$。",
-                "prompt_zh": "误差标准差估计为 $\\sqrt{3}$。"
+                "text_zh": "误差标准差估计为 $\\sqrt{3}$。\n\n$n - 2 = 0$ 个残差自由度，直线 100% 穿过两点使 $\\mathrm{SSE} = 0$，出现 $0/0$。",
+                "prompt_zh": "误差标准差估计为 $\\sqrt{3}$。\n\n$n - 2 = 0$ 个残差自由度，直线 100% 穿过两点使 $\\mathrm{SSE} = 0$，出现 $0/0$。"
               }
             ]
           }
@@ -7880,17 +7880,17 @@
               "prompt_zh": "如果某学生算出一元含截距 OLS 回归的 $4$ 个残差为 $(1, 2, -1, 1)$（和为 $3 \\neq 0$），立刻可以断定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "他的回归系数或残差计算**必然有错**！（含截距 OLS 残差和恒精确为 $0$！）",
+                "他的回归系数或残差计算必然有错",
                 "属于正常随机误差"
               ],
-              "sub_expected": "他的回归系数或残差计算**必然有错**！（含截距 OLS 残差和恒精确为 $0$！）",
+              "sub_expected": "他的回归系数或残差计算必然有错",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "前三个残差和为 $\\textstyle {w1}$。",
-              "prompt_zh": "前三个残差和为 $\\textstyle {w1}$。"
+              "text_zh": "前三个残差和为 $\\textstyle {w1}$。\n\n含截距 OLS 残差和恒精确为 $0$。",
+              "prompt_zh": "前三个残差和为 $\\textstyle {w1}$。\n\n含截距 OLS 残差和恒精确为 $0$。"
             }
           ]
         },
@@ -7923,17 +7923,17 @@
               "prompt_zh": "对 $Q(\\beta_0, \\beta_1)$ 关于斜率 $\\beta_1$ 求偏导置零，导出的第二条残差正交恒等式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\sum_{i=1}^n x_i e_i = 0$（残差向量与自变量向量严格正交！）",
+                "$\\sum_{i=1}^n x_i e_i = 0$",
                 "$\\sum_{i=1}^n y_i e_i = 0$"
               ],
-              "sub_expected": "$\\sum_{i=1}^n x_i e_i = 0$（残差向量与自变量向量严格正交！）",
+              "sub_expected": "$\\sum_{i=1}^n x_i e_i = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第四个残差 $e_4 = {e4}$。",
-              "prompt_zh": "第四个残差 $e_4 = {e4}$。"
+              "text_zh": "第四个残差 $e_4 = {e4}$。\n\n残差向量与自变量向量严格正交。",
+              "prompt_zh": "第四个残差 $e_4 = {e4}$。\n\n残差向量与自变量向量严格正交。"
             }
           ]
         }
@@ -7966,7 +7966,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$-2$",
+            "text": "$4$",
             "is_correct": "false",
             "misconception_code": "up_reg_resid_dof_n2"
           },
@@ -8032,7 +8032,7 @@
             "checker": "check_ols_regression",
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
-              "$-2$": "up_reg_resid_dof_n2",
+              "$4$": "up_reg_resid_dof_n2",
               "$0$": "up_ols_reg_slope_denom",
               "$1$": "up_anova_ss_decomp_err"
             },
@@ -8184,17 +8184,17 @@
               "prompt_zh": "在一元线性回归中，检验 $H_0: \\beta_1 = 0$ 的方程显著性 $F$ 检验、斜率双侧 $t$ 检验以及相关系数检验 $H_0: \\rho = 0$ 之间是什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "三者**完全等价**（恒有 $F = t^2 = (n-2)\\frac{r^2}{1 - r^2}$！）",
+                "三者完全等价",
                 "三者结论可能互相矛盾"
               ],
-              "sub_expected": "三者**完全等价**（恒有 $F = t^2 = (n-2)\\frac{r^2}{1 - r^2}$！）",
+              "sub_expected": "三者完全等价",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\mathrm{MSE} = {mse}$。",
-              "prompt_zh": "$\\mathrm{MSE} = {mse}$。"
+              "text_zh": "$\\mathrm{MSE} = {mse}$。\n\n恒有 $F = t^2 = (n-2)\\frac{r^2}{1 - r^2}$。",
+              "prompt_zh": "$\\mathrm{MSE} = {mse}$。\n\n恒有 $F = t^2 = (n-2)\\frac{r^2}{1 - r^2}$。"
             }
           ]
         },
@@ -8311,17 +8311,17 @@
                 "prompt_zh": "若改检验非零斜率假设 $H_0: \\beta_1 = 1$（而非 $0$！），检验统计量 $t$ 变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(3.0 - 1.0) / 0.75 = 8/3$（此时不能用回归表自带的 $F$ 值，必须手算 $t$！）",
+                  "$(3.0 - 1.0) / 0.75 = 8/3$",
                   "仍为 $4$"
                 ],
-                "sub_expected": "$(3.0 - 1.0) / 0.75 = 8/3$（此时不能用回归表自带的 $F$ 值，必须手算 $t$！）",
+                "sub_expected": "$(3.0 - 1.0) / 0.75 = 8/3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$t = 4$。",
-                "prompt_zh": "$t = 4$。"
+                "text_zh": "$t = 4$。\n\n此时不能用回归表自带的 $F$ 值，必须手算 $t$。",
+                "prompt_zh": "$t = 4$。\n\n此时不能用回归表自带的 $F$ 值，必须手算 $t$。"
               }
             ]
           },
@@ -8450,16 +8450,16 @@
               "prompt_zh": "为什么残差图横轴必须用**拟合值 $\\hat{y}_i$**（或 $x_i$），而绝不能用**原始因变量 $y_i$**？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为 $e_i$ 与 $\\hat{y}_i$ 严格正交（无虚假斜率），而 $e_i = y_i - \\hat{y}_i$ 与 $y_i$ 天然正相关，画 $e_i$ 对 $y_i$ 永远会出现假上升斜率！",
+                "因为 $e_i$ 与 $\\hat{y}_i$ 严格正交，而 $e_i = y_i - \\hat{y}_i$ 与 $y_i$ 天然正相关，画 $e_i$ 对 $y_i$ 永远会出现假上升斜率",
                 "两者完全等价"
               ],
-              "sub_expected": "因为 $e_i$ 与 $\\hat{y}_i$ 严格正交（无虚假斜率），而 $e_i = y_i - \\hat{y}_i$ 与 $y_i$ 天然正相关，画 $e_i$ 对 $y_i$ 永远会出现假上升斜率！",
+              "sub_expected": "因为 $e_i$ 与 $\\hat{y}_i$ 严格正交，而 $e_i = y_i - \\hat{y}_i$ 与 $y_i$ 天然正相关，画 $e_i$ 对 $y_i$ 永远会出现假上升斜率",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：含截距 OLS 恒满足 $\\sum e_i = 0$，唯有检查残差图才能识别遗漏非线性弯曲、喇叭形异方差与序列自相关"
+              "prompt_zh": "核心依据：含截距 OLS 恒满足 $\\sum e_i = 0$，唯有检查残差图才能识别遗漏非线性弯曲、喇叭形异方差与序列自相关。\n\n追问中应选“因为 $e_i$ 与 $\\hat{y}_i$ 严格正交，而 $e_i = y_i - \\hat{y}_i$ 与 $y_i$ 天然正相关，画 $e_i$ 对 $y_i$ 永远会出现假上升斜率”，无虚假斜率。"
             }
           ]
         },
@@ -8499,16 +8499,16 @@
               "prompt_zh": "检验误差项是否满足**正态性假设**时，最常用的残差可视化图形是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "残差的正态 Q-Q 图（点近似落在 $45^\\circ$ 直线上表示符合正态性！）",
+                "残差的正态 Q-Q 图",
                 "残差对原始 $y_i$ 的散点图"
               ],
-              "sub_expected": "残差的正态 Q-Q 图（点近似落在 $45^\\circ$ 直线上表示符合正态性！）",
+              "sub_expected": "残差的正态 Q-Q 图",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n点近似落在 $45^\\circ$ 直线上表示符合正态性。"
             }
           ]
         }
@@ -8634,16 +8634,16 @@
                 "prompt_zh": "若不做对数变换，在存在严重喇叭形异方差时，沿用普通 OLS 常数误差方差 $\\hat{\\sigma}^2$ 构造的预测区间会出现什么偏差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对小公司区间过宽（浪费精度），对大公司区间过窄（严重低估尾部风险！）",
+                  "对小公司区间过宽，对大公司区间过窄",
                   "在所有 $x$ 处都完全精确"
                 ],
-                "sub_expected": "对小公司区间过宽（浪费精度），对大公司区间过窄（严重低估尾部风险！）",
+                "sub_expected": "对小公司区间过宽，对大公司区间过窄",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：线性平移不改变残差方差分布；取对数把相对比例波动 $\\sigma(y)/y \\approx \\text{常数}$ 转化为绝对等方差波动 $\\mathrm{Var}(\\ln y) \\approx \\text{常数}$"
+                "prompt_zh": "判定依据：线性平移不改变残差方差分布；取对数把相对比例波动 $\\sigma(y)/y \\approx \\text{常数}$ 转化为绝对等方差波动 $\\mathrm{Var}(\\ln y) \\approx \\text{常数}$。\n\n浪费精度。严重低估尾部风险。"
               }
             ]
           },
@@ -8683,16 +8683,16 @@
                 "prompt_zh": "若计数型数据（如泊松分布方差等于均值）呈现轻度喇叭形异方差，经典的方差稳定化变换是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平方根变换 $\\sqrt{y}$（使 $\\mathrm{Var}(\\sqrt{Y}) \\approx 1/4$ 近似为常数！）",
+                  "平方根变换 $\\sqrt{y}$",
                   "平方变换 $y^2$"
                 ],
-                "sub_expected": "平方根变换 $\\sqrt{y}$（使 $\\mathrm{Var}(\\sqrt{Y}) \\approx 1/4$ 近似为常数！）",
+                "sub_expected": "平方根变换 $\\sqrt{y}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：对正值变量 $y$ 乃至 $x$ 作自然对数变换 $\\ln y$，将乘性百分比波动化为加性等方差误差"
+                "prompt_zh": "正确结论：对正值变量 $y$ 乃至 $x$ 作自然对数变换 $\\ln y$，将乘性百分比波动化为加性等方差误差。\n\n使 $\\mathrm{Var}(\\sqrt{Y}) \\approx 1/4$ 近似为常数。"
               }
             ]
           }
@@ -8834,16 +8834,16 @@
               "prompt_zh": "若在观察性数据中，$y$ 对 $x$ 的一元回归斜率检验 $t$ 值是 $5.2$，那么调换方向做 $x$ 对 $y$ 的一元回归斜率检验 $t$ 值等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全相同的 **$5.2$**！（直接说明一元回归 $t$ 检验与 $p$ 值彻底对称，本身绝不可能区分因果方向！）",
+                "完全相同的 $5.2$",
                 "$1 / 5.2$"
               ],
-              "sub_expected": "完全相同的 **$5.2$**！（直接说明一元回归 $t$ 检验与 $p$ 值彻底对称，本身绝不可能区分因果方向！）",
+              "sub_expected": "完全相同的 $5.2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：相关具有对称性易受混杂变量与伪回归误导，绝不等价于因果；且回归仅在观测区间内近似成立，远离样本域外推既放大方差又常致线性机理失效"
+              "prompt_zh": "核心依据：相关具有对称性易受混杂变量与伪回归误导，绝不等价于因果；且回归仅在观测区间内近似成立，远离样本域外推既放大方差又常致线性机理失效。\n\n直接说明一元回归 $t$ 检验与 $p$ 值彻底对称，本身绝不可能区分因果方向。"
             }
           ]
         },
@@ -8883,16 +8883,16 @@
               "prompt_zh": "为什么连「把观察性数据样本量从 $1000$ 扩充到 $1000$ 万」也无法消除冰淇淋与溺水之间的虚假相关？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "大样本只能压低随机抽样方差，完全无法消除由混杂变量（气温）引起的系统性偏倚！（反而会让虚假相关的 $p$ 值更小！）",
+                "大样本只能压低随机抽样方差，完全无法消除由混杂变量引起的系统性偏倚",
                 "样本量够大时混杂变量会自动抵消"
               ],
-              "sub_expected": "大样本只能压低随机抽样方差，完全无法消除由混杂变量（气温）引起的系统性偏倚！（反而会让虚假相关的 $p$ 值更小！）",
+              "sub_expected": "大样本只能压低随机抽样方差，完全无法消除由混杂变量引起的系统性偏倚",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n气温。反而会让虚假相关的 $p$ 值更小。"
             }
           ]
         }
@@ -9268,17 +9268,17 @@
               "prompt_zh": "当 $x_0$ 取哪一点时，条件均值 $E(Y \\mid x_0)$ 的置信区间达到**最窄**？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x_0 = \\bar{x}$（此时 $(x_0 - \\bar{x})^2 = 0$，标准误缩至最小 $s_e / \\sqrt{n}$！）",
+                "$x_0 = \\bar{x}$",
                 "$x_0 = 0$"
               ],
-              "sub_expected": "$x_0 = \\bar{x}$（此时 $(x_0 - \\bar{x})^2 = 0$，标准误缩至最小 $s_e / \\sqrt{n}$！）",
+              "sub_expected": "$x_0 = \\bar{x}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准误已算出。",
-              "prompt_zh": "标准误已算出。"
+              "text_zh": "标准误已算出。\n\n此时 $(x_0 - \\bar{x})^2 = 0$，标准误缩至最小 $s_e / \\sqrt{n}$。",
+              "prompt_zh": "标准误已算出。\n\n此时 $(x_0 - \\bar{x})^2 = 0$，标准误缩至最小 $s_e / \\sqrt{n}$。"
             }
           ]
         },
@@ -9395,17 +9395,17 @@
                 "prompt_zh": "自由度应查 $t_{0.025}(8)$ 还是 $t_{0.025}(9)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$t_{0.025}(8) = 2.3060$（一元回归残差自由度为 $n - 2 = 8$！）",
+                  "$t_{0.025}(8) = 2.3060$",
                   "$t_{0.025}(9) = 2.2622$"
                 ],
-                "sub_expected": "$t_{0.025}(8) = 2.3060$（一元回归残差自由度为 $n - 2 = 8$！）",
+                "sub_expected": "$t_{0.025}(8) = 2.3060$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "斜率标准误为 $1$。",
-                "prompt_zh": "斜率标准误为 $1$。"
+                "text_zh": "斜率标准误为 $1$。\n\n一元回归残差自由度为 $n - 2 = 8$。",
+                "prompt_zh": "斜率标准误为 $1$。\n\n一元回归残差自由度为 $n - 2 = 8$。"
               }
             ]
           },
@@ -9438,17 +9438,17 @@
                 "prompt_zh": "如果观测点 $x_i$ 在自变量轴上分布得更分散（$L_{xx}$ 更大），斜率置信区间会变宽还是变窄？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "**变窄**（$L_{xx}$ 在分母上，自变量跨度越宽，斜率估计越精准！）",
+                  "变窄",
                   "变宽"
                 ],
-                "sub_expected": "**变窄**（$L_{xx}$ 在分母上，自变量跨度越宽，斜率估计越精准！）",
+                "sub_expected": "变窄",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "置信区间为 $[0.194, 4.806]$。",
-                "prompt_zh": "置信区间为 $[0.194, 4.806]$。"
+                "text_zh": "置信区间为 $[0.194, 4.806]$。\n\n$L_{xx}$ 在分母上，自变量跨度越宽，斜率估计越精准。",
+                "prompt_zh": "置信区间为 $[0.194, 4.806]$。\n\n$L_{xx}$ 在分母上，自变量跨度越宽，斜率估计越精准。"
               }
             ]
           }
@@ -9581,17 +9581,17 @@
               "prompt_zh": "为什么即使样本量 $n \\to \\infty$，新观测值 $Y_0$ 的 $95\\%$ 预测区间宽度也绝不会缩为 $0$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为根号内的 $+1$ 项（新个体的固有随机误差 $\\varepsilon_0$）永远存在，总宽度下限恒为 $2 z_{0.025}\\sigma$；只有**均值置信区间**才会随 $n\\to\\infty$ 缩为 $0$！",
+                "因为根号内的 $+1$ 项永远存在，总宽度下限恒为 $2 z_{0.025}\\sigma$；只有均值置信区间才会随 $n\\to\\infty$ 缩为 $0$",
                 "样本量够大时预测区间也会缩为 $0$"
               ],
-              "sub_expected": "因为根号内的 $+1$ 项（新个体的固有随机误差 $\\varepsilon_0$）永远存在，总宽度下限恒为 $2 z_{0.025}\\sigma$；只有**均值置信区间**才会随 $n\\to\\infty$ 缩为 $0$！",
+              "sub_expected": "因为根号内的 $+1$ 项永远存在，总宽度下限恒为 $2 z_{0.025}\\sigma$；只有均值置信区间才会随 $n\\to\\infty$ 缩为 $0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "预测标准误已算出。",
-              "prompt_zh": "预测标准误已算出。"
+              "text_zh": "预测标准误已算出。\n\n新个体的固有随机误差 $\\varepsilon_0$。",
+              "prompt_zh": "预测标准误已算出。\n\n新个体的固有随机误差 $\\varepsilon_0$。"
             }
           ]
         },
@@ -9624,17 +9624,17 @@
               "prompt_zh": "在任意同一点 $x_0$ 上，单个新观测值的 $95\\%$ 预测区间与条件均值的 $95\\%$ 置信区间相比，谁更宽？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "预测区间**恒严格更宽**（因 $1 + \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}} > \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}}$！）",
+                "预测区间恒严格更宽",
                 "两者一样宽"
               ],
-              "sub_expected": "预测区间**恒严格更宽**（因 $1 + \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}} > \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}}$！）",
+              "sub_expected": "预测区间恒严格更宽",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "预测区间总宽度为 $\\textstyle {ans}$。",
-              "prompt_zh": "预测区间总宽度为 $\\textstyle {ans}$。"
+              "text_zh": "预测区间总宽度为 $\\textstyle {ans}$。\n\n因 $1 + \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}} > \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}}$。",
+              "prompt_zh": "预测区间总宽度为 $\\textstyle {ans}$。\n\n因 $1 + \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}} > \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{L_{xx}}$。"
             }
           ]
         }
@@ -9708,17 +9708,17 @@
                 "prompt_zh": "推广到一般样本量 $n$，在重心 $x_0 = \\bar{x}$ 处预测区间宽度是均值置信区间宽度的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{n + 1}$ 倍！（$n$ 越大，均值线越准，但个体噪声始终存在，两者宽度比反而越大！）",
+                  "$\\sqrt{n + 1}$ 倍",
                   "$1$ 倍"
                 ],
-                "sub_expected": "$\\sqrt{n + 1}$ 倍！（$n$ 越大，均值线越准，但个体噪声始终存在，两者宽度比反而越大！）",
+                "sub_expected": "$\\sqrt{n + 1}$ 倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "平方比为 $17$。",
-                "prompt_zh": "平方比为 $17$。"
+                "text_zh": "平方比为 $17$。\n\n$n$ 越大，均值线越准，但个体噪声始终存在，两者宽度比反而越大。",
+                "prompt_zh": "平方比为 $17$。\n\n$n$ 越大，均值线越准，但个体噪声始终存在，两者宽度比反而越大。"
               }
             ]
           },

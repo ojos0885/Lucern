@@ -42,6 +42,7 @@ export const PROVIDER_ICONS: Readonly<Record<string, ProviderIconSpec>> = {
   minimax: { file: "minimax-color.svg" },
   minimax_anthropic: { file: "minimax-color.svg" },
   mistral: { file: "mistral-color.svg" },
+  modelscope: { file: "modelscope-color.svg" },
   moonshot: { file: "moonshot.svg", mono: true },
   novita: { file: "novita-official.svg", mono: true },
   nvidia_nim: { file: "nvidia-color.svg" },
@@ -102,6 +103,7 @@ const PROVIDER_ALIASES: Readonly<Record<string, string>> = {
 
 const CHINESE_NAMES: Readonly<Record<string, { name: string; labels: string[] }>> = {
   aihubmix: {"name": "推理时代", "labels": ["AiHubMix"]},
+  modelscope: {"name": "魔搭社区", "labels": ["ModelScope"]},
   siliconflow: {"name": "硅基流动", "labels": ["SiliconFlow"]},
   volcengine: {"name": "火山引擎", "labels": ["VolcEngine", "Volcengine Ark (Seedream)", "Volcengine Ark (Seedance)"]},
   volcengine_coding_plan: {"name": "火山引擎", "labels": ["VolcEngine Coding Plan"]},

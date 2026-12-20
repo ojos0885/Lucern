@@ -492,7 +492,7 @@ def test_redteam_01_int_pk_collision_natural_key_dedup_and_fsrs_replay(isolated_
 
 
 def test_redteam_02_notebook_triggers_bypass_and_atomic_rollback_restore(isolated_home: Path) -> None:
-    """#2: Bypass all 3 notebook_entries triggers during valid merge & restore them on rollback."""
+    """#2: Bypass all 4 notebook_entries triggers during valid merge & restore them on rollback."""
     ws_a_data = _register_ws(isolated_home, WS_A_ID, display_name="Math", subject_id="h_math")
     def_db = isolated_home / "data" / "user" / "chat_history.db"
     src_a_db = ws_a_data / "user" / "chat_history.db"
@@ -509,6 +509,7 @@ def test_redteam_02_notebook_triggers_bypass_and_atomic_rollback_restore(isolate
             "practice_capture_insert",
             "practice_capture_update",
             "practice_invalidate_question",
+            "notebook_sync_identity",
         }
 
     with open_sqlite(src_a_db) as conn:
@@ -543,9 +544,10 @@ def test_redteam_02_notebook_triggers_bypass_and_atomic_rollback_restore(isolate
             "practice_capture_insert",
             "practice_capture_update",
             "practice_invalidate_question",
+            "notebook_sync_identity",
         }
 
-    # Part B: inject mid-transaction failure AFTER triggers were dropped -> SQLite DDL rollback restores all 3 triggers
+    # Part B: inject mid-transaction failure AFTER triggers were dropped -> SQLite DDL rollback restores all 4 triggers
     ws_b_data = _register_ws(isolated_home, WS_B_ID, display_name="Bio", subject_id="h_bio")
     with open_sqlite(ws_b_data / "user" / "chat_history.db") as conn:
         conn.execute(
@@ -591,6 +593,7 @@ def test_redteam_02_notebook_triggers_bypass_and_atomic_rollback_restore(isolate
             "practice_capture_insert",
             "practice_capture_update",
             "practice_invalidate_question",
+            "notebook_sync_identity",
         }
 
 
@@ -614,7 +617,7 @@ def _normalize_entry_ref_pairs(raw: Any) -> set[tuple[str, str]]:
 
 
 def test_redteam_03_undeclared_fk_coverage_and_remapping(isolated_home: Path) -> None:
-    """#3: Dynamic PRAGMA inspection confirms 12 scalar + 1 JSON entry_id refs & 4 message_id refs."""
+    """#3: Dynamic PRAGMA inspection confirms 13 scalar + 1 JSON entry_id refs & 4 message_id refs."""
     from deeptutor.services.workspace import unify_migrator
 
     expected_scalar_entry_refs = {
@@ -623,6 +626,7 @@ def test_redteam_03_undeclared_fk_coverage_and_remapping(isolated_home: Path) ->
         ("practice_attempt_artifacts", "entry_id"),
         ("practice_closed_book_retests", "entry_id"),
         ("practice_feedback_events", "entry_id"),
+        ("practice_fsrs_remedy_items", "entry_id"),
         ("practice_micro_checks", "committed_entry_id"),
         ("practice_staged_cards", "committed_entry_id"),
         ("practice_step_diagnoses", "entry_id"),

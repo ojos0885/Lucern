@@ -353,7 +353,9 @@ export function ReadingWorkspacePage() {
     enabled: isDocked,
     navigatorOpen: preferredNavigatorOpen,
     companionOpen,
-    companionDocked: Boolean(isDesktopWide),
+    // Keep the 1200px default, but when the learner opens the panel
+    // explicitly, let the measured desktop grid keep the book readable.
+    companionDocked: Boolean(isDesktopWide || (isDocked && companionOpen)),
   });
   const setCompanionOpen = useCallback(
     (open: boolean) => {
@@ -448,7 +450,7 @@ export function ReadingWorkspacePage() {
     defaultedMaterial.current = key;
     if (learning) return;
     setNavigatorOpen(companionDocked && window.matchMedia("(min-width: 1441px)").matches);
-    setCompanionOpen(companionDocked);
+    setCompanionOpen(isDesktopWide && companionDocked);
   }, [activeTab?.material?.material_id, learning, isDesktopWide, companionDocked, setCompanionOpen, setNavigatorOpen]);
 
   const [modelDialogOpen, setModelDialogOpen] = useState(false);

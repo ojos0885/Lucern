@@ -1,0 +1,77 @@
+{
+  "deeptutor/services/practice/assets/exam_cert-en.pdf": {
+    "source_sha256": "a0d28b99ccc95d0f215db9386fc52bc0dc228d6cae09f17ba5d27c83212330d0",
+    "legacy_pages_sha256": "831a008c2ec662364f2ec3a365e10ab0928a01473188d6b1d034c32abcdd6d48",
+    "buckets": [
+      "formula_review",
+      "formula_review",
+      "clean"
+    ],
+    "features14_sha256": "561cd7455983946733c412fa4a74171c475fdce2db3818548e7c0013dfc008e7",
+    "features22_sha256": "3cd5f8c1d5e01ba6b4d605fc011614d602cc13dadfed0ef75cade25d854080e2"
+  },
+  "deeptutor/services/practice/assets/exam_cert-zh.pdf": {
+    "source_sha256": "89d3fe3114ad0c42ed8da4b5a4e10c320f8b4f46588f9e9bc2767d5543ef3460",
+    "legacy_pages_sha256": "0265b78aa897343eceadb783a554a88305ec15b2ccf623b8f8a16312e077a477",
+    "buckets": [
+      "clean",
+      "clean",
+      "clean"
+    ],
+    "features14_sha256": "b4884a042ac8a43049d9b9d6d194485869e24f8ab9d1b1463030e1aa13bd7df7",
+    "features22_sha256": "3a768370316c95c6aca47fd38bb48007e0540f41c80645242ea008fb12a242a7"
+  },
+  "deeptutor/services/practice/assets/humanities_reading-en.pdf": {
+    "source_sha256": "bae15a5371aa6a919b6459e6f62220e3e8fae89a186c2bd435bc5e2a42f45c96",
+    "legacy_pages_sha256": "ff92a97f8e9b443a07b0d97bf1ee8350164371acf3ae41c39b3655d01ec2d271",
+    "buckets": [
+      "clean",
+      "clean",
+      "clean"
+    ],
+    "features14_sha256": "fa1d2c0f811ca99ea7358faf396b1f545d5d228b9d7aec41b562dc9047503600",
+    "features22_sha256": "34b7e52b0b6edcdb0441a70b0f1c69b499245b243c61f4d9c5b426a024e8e509"
+  },
+  "deeptutor/services/practice/assets/humanities_reading-zh.pdf": {
+    "source_sha256": "450334cba662db375fb5f933559854ef8c9ca94665f4369a9aab523773c31f8c",
+    "legacy_pages_sha256": "362d77f4b8f6db661ee44d23830c542c610c3ec6c9c4f385cd0a6026bee130ad",
+    "buckets": [
+      "clean",
+      "clean",
+      "clean"
+    ],
+    "features14_sha256": "8f9093c8df68616b0aaa0c16e3d82ba68c48b726cac7e003b9059163b8d6df59",
+    "features22_sha256": "adb3f471790de64fe5e4314c61a5e2fa6b661802cb4ad45f45489150097c1c9e"
+  },
+  "deeptutor/services/practice/assets/stem_math-en.pdf": {
+    "source_sha256": "be1c61b66063d53730f750e9fb1e8b61bf3eab7757f0d16b0ade4a0535bf3dd5",
+    "legacy_pages_sha256": "e7c8795c29b72dd6d436c278c72bc12d9c6304ed8f034a66849d22b40d85c2bc",
+    "buckets": [
+      "clean",
+      "clean",
+      "clean"
+    ],
+    "features14_sha256": "e3c98909c3c4ea04682afa2b780f3c5ef53f19ad2b05bb337169432bcee2f596",
+    "features22_sha256": "8a644ae4bce206ca9ee80680d6b2bd49bc346963841c5dd97ee482d6ac896a9a"
+  },
+  "deeptutor/services/practice/assets/stem_math-zh.pdf": {
+    "source_sha256": "22ad84a4bd8c41c92ce4c64f2752570323da0267daf787a7dfef9c13ac08af9d",
+    "legacy_pages_sha256": "f0f544a9b2c857d88131510af3d475528d9fd6323a7de92c73340315da217b40",
+    "buckets": [
+      "clean",
+      "clean",
+      "clean"
+    ],
+    "features14_sha256": "ce6fd489d929bec86e7aa6295eb4ac4ae667d9f2b9dc6db34fe6cf4158815b44",
+    "features22_sha256": "e3290abd1e9f9d3e4146fd5d920b905b084e465b9e0259a52394329c32d28839"
+  },
+  "tests/fixtures/lightrag_bridge/original.pdf": {
+    "source_sha256": "e2abd3404f3a03d90c36feec19786689892434e730841cbdbd2a1a28875f3a80",
+    "legacy_pages_sha256": "87ed1ee7746ae036295bf466aeab490ed909a30a5d524d82fc5ce02353c21cc2",
+    "buckets": [
+      "clean"
+    ],
+    "features14_sha256": "6101223213a5769612a3e0b1598892ce8e5617937c53db8c4d2c76866bfb2aef",
+    "features22_sha256": "298cea978ea7567395d51acfe0e622794d3492924c584e82e0295bb1eb44aace"
+  }
+}

@@ -38,8 +38,6 @@ import { browserStorage } from "@/shared/storage";
 import { normalizeChemProseAndMath } from "@/lib/katex-config";
 import { DiagramSvgFrame } from "@/components/learning/practice/DiagramSvgFrame";
 import { ProgressRing } from "@/components/space/learning/ProgressRing";
-import { IntuitionHookMicroCard } from "@/components/learning/IntuitionHookMicroCard";
-import { resolveIntuitionHookPreset } from "@/lib/p1-hook-presets";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { notify } from "@/lib/notifications";
 import { OverlayDepth, registerOverlay } from "@/shared/ui/overlay-stack";
@@ -50,6 +48,7 @@ import {
 import { useWhiteboardViewport } from "../hooks/useWhiteboardViewport";
 import { formatLatexForInline } from "../lib/exportSvgAsset";
 import { enhanceWhiteboardKitHtml } from "../lib/kitLabHtml";
+import { lessonFrames, lessonPrediction } from "../lib/lessonFrames";
 import { fetchInternationalWhiteboard } from "../transport/enrichment-api";
 import {
   askWhiteboardBtw,
@@ -690,7 +689,7 @@ function WhiteboardLesson({
   const parentOverlayDepth = useContext(OverlayDepth);
   const drawerDepth = parentOverlayDepth + 1;
 
-  const frames = useMemo(() => deck?.frames ?? [], [deck?.frames]);
+  const frames = useMemo(() => lessonFrames(deck), [deck]);
   const currentFrame = frames[framePos] ?? null;
   const identity = JSON.stringify([
     workspaceId, pathId, kpId, deck?.deck_id, currentFrame?.frame_id,
@@ -853,7 +852,16 @@ function WhiteboardLesson({
       ? normalizeBoardHeadingText(firstHead.title)
       : "";
   }, [frames]);
-  const persistentVisual = deck?.persistent_visual ?? null;
+  // The persistent copy must not reintroduce a card before its explanation.
+  const persistentVisual =
+    frames.slice(1).some((frame) => frame.blocks.some((block) =>
+      block.kind === "micro_chart" && block.chart_type === "formula_anatomy_card" &&
+      deck?.persistent_visual?.kind === "micro_chart" && block.title_zh === deck.persistent_visual.title_zh
+    )) &&
+    deck?.persistent_visual?.kind === "micro_chart" &&
+    deck.persistent_visual.chart_type === "formula_anatomy_card"
+      ? null
+      : deck?.persistent_visual ?? null;
   const pinnedLab: WhiteboardKitLabBlock | null = useMemo(() => {
     if (!deck) return null;
     if (deck.pinned_lab && deck.pinned_lab.kind === "kit_lab") {
@@ -865,11 +873,20 @@ function WhiteboardLesson({
     return null;
   }, [deck]);
   const pinnedLabActive = Boolean(pinnedLab?.html && !isNarrowViewport);
-  const activeKeyframe: SandboxedKitKeyframe | null = useMemo(() => {
-    const kfs = pinnedLab?.step_keyframes;
-    if (!pinnedLab || !Array.isArray(kfs) || kfs.length === 0) return null;
-    return kfs.find((kf) => kf.frame_index === currentFrame?.frame_index) ?? null;
-  }, [currentFrame?.frame_index, pinnedLab]);
+  const [labChoice, setLabChoice] = useState<{ kpId: string; open: boolean } | null>(null);
+  const labStep = Array.isArray(pinnedLab?.step_keyframes)
+    ? pinnedLab.step_keyframes.find((step) => step.frame_index === currentFrame?.frame_index)
+    : undefined;
+  const showLab = pinnedLabActive && (
+    labChoice?.kpId === kpId ? labChoice.open : !labStep?.collapsed_by_default
+  );
+  const activeKeyframe = useMemo<SandboxedKitKeyframe | null>(() => {
+    if (!labStep) return null;
+    const payload = { ...labStep };
+    // This is a layout instruction for the host, outside the experiment protocol.
+    delete payload.collapsed_by_default;
+    return payload;
+  }, [labStep]);
 
   useEffect(() => {
     const refs = activeKeyframe?.highlight_refs;
@@ -1554,53 +1571,8 @@ function WhiteboardLesson({
     rightEntries.length === 0 &&
     !effectivePersistentVisual &&
     leftPlainTextLen < 140;
-  const lightPinnedRefData = (() => {
-    if (!isLightPinnedFrame || !deck) return null;
-    const isEnglishMode = language === "en" || Boolean(internationalMode);
-    const safeLangText = (val?: string | null): string => {
-      const s = (val || "").trim();
-      if (!s) return "";
-      if (isEnglishMode && /[\u4e00-\u9fff]/.test(s)) return "";
-      return s;
-    };
-
-    let formulaLatex = "";
-    let intuition = "";
-    let trap = "";
-    for (const f of frames) {
-      for (const b of f.blocks) {
-        if (
-          b.kind === "micro_chart" &&
-          (b.normalized_spec?.kind || b.chart_type) === "formula_anatomy_card"
-        ) {
-          const spec = b.normalized_spec as FormulaAnatomyCardSpec;
-          formulaLatex = (spec.hero_formula_latex || "").trim();
-          intuition = safeLangText(spec.intuition_one_liner_zh);
-          trap = safeLangText(spec.top_trap?.trap_zh);
-          break;
-        }
-      }
-      if (formulaLatex || intuition) break;
-    }
-
-    if (!intuition && !isEnglishMode) {
-      intuition = safeLangText(deck.feynman_intuition_zh);
-    }
-
-    let summary = "";
-    if (!formulaLatex && !intuition) {
-      const f0Keypoint = safeLangText(frames[0]?.keypoint_zh);
-      if (f0Keypoint && f0Keypoint !== normalizedFrameKeypoint) {
-        summary = f0Keypoint;
-      }
-    }
-
-    if (!formulaLatex && !intuition && !trap && !summary) return null;
-    return { formulaLatex, intuition, trap, summary };
-  })();
-
   const useCenteredVisualLayout =
-    !pinnedLabActive &&
+    !showLab &&
     hasVisualZone &&
     !hasFormulaAnatomyInLeft &&
     !hasActiveQuickCheck &&
@@ -2061,16 +2033,29 @@ function WhiteboardLesson({
       </section>
     ) : null;
 
-  const p1HookCardNode =
-    currentFrame.lesson_phase === "p1_hook" && !currentFrame.quick_check ? (
-      <IntuitionHookMicroCard
-        preset={resolveIntuitionHookPreset({
-          subjectId: deck.subject_id ?? subjectId,
-        })}
-        compact
-        testId="wb-p1-hook-card"
-      />
-    ) : null;
+  const prediction = lessonPrediction(currentFrame);
+  const p1HookCardNode = prediction ? (
+    <aside
+      data-testid="wb-p1-hook-card"
+      data-wb-interactive="true"
+      className="space-y-1.5 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] p-3.5"
+    >
+      <div className="text-[12px] font-semibold text-[var(--primary)]">
+        {t("whiteboard.lessonPrediction")}
+      </div>
+      <p className="m-0 text-[14px] leading-relaxed text-[var(--foreground)]">
+        <InlineMathText text={prediction.question} inlineDisplayMath />
+      </p>
+      <details key={currentFrame.frame_id} className="text-[13px] leading-relaxed">
+        <summary className="w-fit cursor-pointer rounded-sm py-1 font-medium text-[var(--primary)] focus-visible:outline">
+          {t("whiteboard.lessonReason")}
+        </summary>
+        <p className="m-0 mt-1 border-t border-[var(--border)] pt-2 text-[var(--foreground-secondary)]">
+          <InlineMathText text={prediction.reason} inlineDisplayMath />
+        </p>
+      </details>
+    </aside>
+  ) : null;
 
   const currentFrameInlineQaItems = currentFrame
     ? (inlineQaByFrame[currentFrame.frame_id] ?? [])
@@ -2278,6 +2263,18 @@ function WhiteboardLesson({
           </div>
 
           {/* Mid-lecture In-Place Interrupt Q&A Trigger */}
+          {pinnedLabActive ? (
+            <button
+              type="button"
+              data-testid="wb-lab-toggle"
+              aria-expanded={showLab}
+              onClick={() => setLabChoice({ kpId, open: !showLab })}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 text-[12px] font-medium text-[var(--foreground-secondary)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              <Atom size={13} aria-hidden="true" />
+              {showLab ? t("whiteboard.hideLab") : t("whiteboard.showLab")}
+            </button>
+          ) : null}
           <button
             type="button"
             data-testid="wb-interrupt-ask-btn"
@@ -2338,7 +2335,7 @@ function WhiteboardLesson({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div
           className={
-            pinnedLabActive
+            showLab
               ? "grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-12"
               : "flex min-h-0 flex-1 flex-col overflow-hidden"
           }
@@ -2350,7 +2347,7 @@ function WhiteboardLesson({
             data-answers-hidden={answersHidden ? "true" : "false"}
             style={containerStyle}
             className={`wb-dot-grid wb-paper-surface relative min-h-0 flex-1 overflow-y-auto overflow-x-auto overscroll-contain p-3 sm:p-4 ${
-              pinnedLabActive
+              showLab
                 ? isLightPinnedFrame
                   ? "lg:col-span-4"
                   : "lg:col-span-5"
@@ -2363,7 +2360,7 @@ function WhiteboardLesson({
               style={canvasStyle}
               className={`wb-viewport-canvas mx-auto ${
                 useCenteredVisualLayout ? "space-y-2 pb-0" : "space-y-3 pb-3"
-              } ${hasVisualZone && !pinnedLabActive ? "max-w-[1200px]" : "max-w-[740px]"}`}
+              } ${hasVisualZone && !showLab ? "max-w-[1200px]" : "max-w-[740px]"}`}
             >
               {useCenteredVisualLayout ? (
                 <div
@@ -2375,8 +2372,8 @@ function WhiteboardLesson({
                       data-testid="wb-left-zone"
                       className="mx-auto w-full max-w-[760px] space-y-2"
                     >
-                      {leftBlockNodes}
                       {p1HookCardNode}
+                      {leftBlockNodes}
                     </div>
                   ) : null}
                   <div
@@ -2387,7 +2384,7 @@ function WhiteboardLesson({
                     {persistentVisualNode}
                   </div>
                 </div>
-              ) : hasVisualZone && !pinnedLabActive ? (
+              ) : hasVisualZone && !showLab ? (
                 <div
                   data-testid="wb-two-col-layout"
                   className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start"
@@ -2396,8 +2393,8 @@ function WhiteboardLesson({
                     data-testid="wb-left-zone"
                     className="space-y-3 lg:col-span-5"
                   >
-                    {leftBlockNodes}
                     {p1HookCardNode}
+                    {leftBlockNodes}
                     {quickCheckNode}
                   </div>
                   <div
@@ -2410,64 +2407,8 @@ function WhiteboardLesson({
                 </div>
               ) : (
                 <div data-testid="wb-single-col-layout" className="space-y-3">
-                  {leftBlockNodes}
                   {p1HookCardNode}
-                  {lightPinnedRefData ? (
-                    <aside
-                      data-testid="wb-light-frame-ref-card"
-                      className="rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2"
-                    >
-                      <div className="text-[12px] font-semibold text-[var(--muted-foreground)]">
-                        {t("whiteboard.lightFrameRefTitle", {
-                          defaultValue: "Core Formula & Key Takeaways",
-                        })}
-                      </div>
-                      {lightPinnedRefData.formulaLatex ? (
-                        <div className="group/wb-formula relative rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[14px] text-[var(--foreground)]">
-                          <button
-                            type="button"
-                            data-testid="wb-formula-anatomy-badge"
-                            data-wb-interactive="true"
-                            data-formula-tex={lightPinnedRefData.formulaLatex}
-                            aria-label={t("v130Formula.dissectFormulaAria", {
-                              formula: lightPinnedRefData.formulaLatex.slice(0, 60),
-                            })}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              dispatchOpenFormulaAnatomy({
-                                latex: lightPinnedRefData.formulaLatex,
-                                context: currentFrame.keypoint_zh || kpTitle || "",
-                                source: "whiteboard",
-                              });
-                            }}
-                            className="absolute right-1.5 top-1.5 z-10 inline-flex min-h-[24px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
-                          >
-                            <Atom size={12} aria-hidden="true" />
-                            <span>{t("v130Formula.wbDissectBadge")}</span>
-                          </button>
-                          <InlineMathText
-                            text={formatLatexForInline(lightPinnedRefData.formulaLatex, true)}
-                            inlineDisplayMath
-                          />
-                        </div>
-                      ) : null}
-                      {lightPinnedRefData.intuition ? (
-                        <p className="m-0 text-[13px] leading-[1.55] text-[var(--foreground-secondary)]">
-                          <InlineMathText text={lightPinnedRefData.intuition} inlineDisplayMath />
-                        </p>
-                      ) : null}
-                      {lightPinnedRefData.trap ? (
-                        <p className="m-0 rounded-[var(--dt-radius-sm)] bg-[var(--warning-surface)] px-2.5 py-1.5 text-[12.5px] leading-[1.5] text-[var(--warning-foreground)]">
-                          <InlineMathText text={lightPinnedRefData.trap} inlineDisplayMath />
-                        </p>
-                      ) : null}
-                      {lightPinnedRefData.summary ? (
-                        <p className="m-0 text-[13px] leading-[1.55] text-[var(--foreground-secondary)]">
-                          <InlineMathText text={lightPinnedRefData.summary} inlineDisplayMath />
-                        </p>
-                      ) : null}
-                    </aside>
-                  ) : null}
+                  {leftBlockNodes}
                   {rightBlockNodes}
                   {persistentVisualNode}
                   {quickCheckNode}
@@ -2512,6 +2453,7 @@ function WhiteboardLesson({
           {pinnedLabActive && pinnedLab?.html ? (
             <aside
               data-testid="wb-pinned-lab-panel"
+                style={showLab ? undefined : { display: "none" }}
               data-wb-interactive="true"
               className={`flex min-h-0 flex-col overflow-hidden border-t border-[var(--border)] bg-[var(--card)] ${
                 isLightPinnedFrame ? "lg:col-span-8" : "lg:col-span-7"
@@ -2605,7 +2547,8 @@ function WhiteboardLesson({
                   title={pinnedLab.title || kpTitle || kpId}
                   kitId={pinnedLab.template_id}
                   kitParams={pinnedLab.params}
-                  keyframe={activeKeyframe}
+                  paused={!showLab}
+                  keyframe={showLab ? activeKeyframe : null}
                   highlightRefs={activeByrneRefs}
                   exportRequestId={exportRequestId}
                   onReady={({ capabilities }) => setLabCapabilities(capabilities)}

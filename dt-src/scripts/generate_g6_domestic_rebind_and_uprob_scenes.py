@@ -1262,9 +1262,17 @@ def verify_all() -> int:
     assert j_chem_interactive == 272, j_chem_interactive
     assert u_prob_kit >= 289, u_prob_kit
     assert u_prob_interactive == 375, u_prob_interactive
-    assert bound_kcs >= 3519, bound_kcs
-    assert total_interactive >= 3859, total_interactive
-    assert total_kcs == 3992, total_kcs
+    # Core course packs and the two 36-KC curriculum outlines have
+    # different delivery status. Every outline binding must also pass.
+    core = json.loads((SUBJECTS_DIR.parent / "stem_atlas_index.json").read_text(encoding="utf-8"))[
+        "subjects"
+    ]
+    assert len(core) == 10
+    assert sum(sum(subj_eng[s].values()) for s in core) == 3992
+    assert subj_eng["j_bio"]["html_kit_v2"] == subj_eng["u_discrete"]["html_kit_v2"] == 36
+    assert bound_kcs >= 3519 + 72, bound_kcs
+    assert total_interactive >= 3859 + 72, total_interactive
+    assert total_kcs == 4064, total_kcs
 
     print(
         f"[generate_g6_domestic_rebind_and_uprob_scenes] OK: u_prob_scenes={len(uprob_scenes)}, "

@@ -81,6 +81,21 @@ def _schema(*specs: ParamSpec) -> dict[str, ParamSpec]:
 DECORATIVE_KEYS: dict[str, frozenset[str]] = {}
 
 
+_CASE_LESSONS = tuple(
+    f"u{unit:02}.t{topic:02}.s{step}"
+    for unit in range(1, 5)
+    for topic in range(1, 4)
+    for step in range(1, 4)
+)
+
+
+def _case_schema() -> dict[str, ParamSpec]:
+    return _schema(
+        _p("lesson", "enum", _CASE_LESSONS[0], choices=_CASE_LESSONS),
+        _p("row", "int", 1, 1, 4),
+    )
+
+
 PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     # ------------------------------------------------------------------
     # 7 Junior Math (j_math)
@@ -693,12 +708,47 @@ PARAM_SCHEMAS: dict[str, dict[str, ParamSpec]] = {
     "chem_salt_purify_lab_v1": _schema(
         _p("mode", "enum", "brine_purify", choices=("brine_purify", "sulfate_test", "cation_sep")),
         _p("step", "int", 2, 1, 4),
-        _p("reagent", "enum", "Na2CO3", choices=("BaCl2", "NaOH", "Na2CO3", "HCl")),
+        _p("reagent", "enum", "NaOH", choices=("BaCl2", "NaOH", "Na2CO3", "HCl")),
     ),
     "chem_conc_acid_lab_v1": _schema(
         _p("acid", "enum", "conc_H2SO4", choices=("conc_H2SO4", "conc_HNO3", "dilute_HNO3", "dilute_H2SO4")),
         _p("metal", "enum", "Cu", choices=("Cu", "Fe", "C")),
         _p("heated", "bool", True),
+    ),
+    "bio_junior_evidence_v1": _case_schema(),
+    "discrete_cases_v1": _case_schema(),
+    "bio_cell_evidence_v1": _schema(
+        _p(
+            "lesson",
+            "enum",
+            "u01.t01.s1",
+            choices=tuple(
+                f"u01.t{topic:02}.s{step}"
+                for topic in range(1, 8)
+                for step in range(1, 5 if topic in {5, 6} else 4)
+            ),
+        ),
+    ),
+    "phys_j_power_energy_v1": _schema(
+        _p("task", "enum", "meter", choices=("meter", "heat", "kettle", "load")),
+        _p("stage", "enum", "single", choices=("series", "single", "parallel")),
+        _p("power_w", "int", 1500, 100, 3000, unit_hint="W"),
+        _p("minutes", "int", 20, 1, 60, unit_hint="min"),
+        _p("efficiency", "int", 80, 50, 100, unit_hint="%"),
+    ),
+    "phys_j_lamp_pair_v1": _schema(
+        _p("wiring", "enum", "series", choices=("series", "parallel", "single")),
+        _p("model", "enum", "fixed", choices=("fixed", "warm")),
+        _p("lamp_b", "enum", "six", choices=("six", "four")),
+        _p("decivolts", "int", 60, 0, 120, unit_hint="0.1 V"),
+    ),
+    "phys_j_coil_field_v1": _schema(
+        _p("source", "enum", "coil", choices=("magnet", "coil", "relay")),
+        _p("probe", "enum", "above", choices=("above", "left", "right")),
+        _p("sense", "enum", "ccw", choices=("ccw", "cw")),
+        _p("core", "enum", "air", choices=("air", "iron")),
+        _p("current_ma", "int", 200, 0, 500, unit_hint="mA"),
+        _p("turns", "int", 100, 50, 300),
     ),
 }
 

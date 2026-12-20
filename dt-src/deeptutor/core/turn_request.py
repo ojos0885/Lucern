@@ -196,6 +196,7 @@ class TurnPedagogyMeta(BaseModel):
     one_bite_overflow: bool = False
     next_bite_label: str = Field(default="", max_length=80)
     suppress_micro_check_bar: bool = False
+    suppress_followup_suggestions: bool = False
     effective_band: CognitiveBand = "undergrad_exam"
     effective_sub_band: CognitiveSubBand = "default"
     topic_mastery_level: TopicMasteryLevel = "intermediate"

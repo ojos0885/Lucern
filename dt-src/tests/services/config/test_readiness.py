@@ -156,22 +156,16 @@ def test_selected_remote_parser_must_be_installed_ready_and_reachable() -> None:
 
 
 def test_optional_capability_left_unconfigured_is_not_reported_as_a_fault() -> None:
-    """A fresh install owes nobody a video model.
-
-    Everything in this scenario is untouched default state: no chat model, no
-    image model, and the imagegen/videogen tools still switched on because
-    that is how they ship.  Only the chat model -- the one thing the install
-    cannot run without -- may be graded as a problem.
-    """
-
+    """Only chat is required. Unconfigured optional services are not faults."""
     catalog_rows = catalog_service_rows(_empty_catalog())
     dependency_rows = {row["id"]: row for row in catalog_rows}
-    tools = tool_rows(["imagegen", "videogen"], dependency_rows)
+    tools = tool_rows(["web_search", "reason"], dependency_rows)
     snapshot = readiness_snapshot(catalog_rows + tools)
 
-    videogen_tool = next(row for row in tools if row["id"] == "tool.videogen")
-    assert videogen_tool["state"] == "unavailable"
-    assert videogen_tool["detail_code"] == "tool_backend_not_configured"
+    for key in ("tool.web_search", "tool.reason"):
+        tool = next(row for row in tools if row["id"] == key)
+        assert tool["state"] == "unavailable"
+        assert tool["detail_code"] == "tool_backend_not_configured"
 
     assert _notice_codes(snapshot, "blocker") == ["active_profile_not_selected"]
     assert [notice["row_id"] for notice in snapshot["notices"]] == ["catalog.llm"]
@@ -206,20 +200,20 @@ def test_enabled_tool_whose_configured_backend_broke_is_a_warning() -> None:
         manim_available=False,
     )
     dependency_rows = {row["id"]: row for row in visualizers}
-    dependency_rows["catalog.imagegen"] = {
-        "id": "catalog.imagegen",
+    dependency_rows["catalog.search"] = {
+        "id": "catalog.search",
         "state": "misconfigured",
     }
 
-    tools = tool_rows(["geogebra_analysis", "imagegen"], dependency_rows)
+    tools = tool_rows(["geogebra_analysis", "web_search"], dependency_rows)
     snapshot = readiness_snapshot(visualizers + tools)
 
     # Installed-and-on by default with no manim package: unavailable, not a fault.
     assert visualizers[0]["state"] == "unavailable"
     assert visualizers[0]["detail_code"] == "visualizer_runtime_missing"
-    imagegen = next(row for row in tools if row["id"] == "tool.imagegen")
-    assert imagegen["state"] == "misconfigured"
-    assert imagegen["detail_code"] == "enabled_tool_backend_failing"
+    web_search = next(row for row in tools if row["id"] == "tool.web_search")
+    assert web_search["state"] == "misconfigured"
+    assert web_search["detail_code"] == "enabled_tool_backend_failing"
     assert _notice_codes(snapshot, "warning") == ["enabled_tool_backend_failing"]
     assert _notice_codes(snapshot, "blocker") == []
 

@@ -1710,14 +1710,14 @@ def materialize_placement_progress(
         modules.append(
             LearningModule(
                 id=m0_id,
-                name="M0：地基快补（前置补齐）"
+                name="M0：基础回顾"
                 if session.language.lower().startswith("zh")
-                else "M0: Foundation Fast-Patch",
+                else "M0: Review the basics",
                 order=0,
                 objective=(
-                    "快速补齐当前学科最核心的跨学段先修基础"
+                    "遇到不熟悉的内容时，从这里回顾相关基础知识。"
                     if session.language.lower().startswith("zh")
-                    else "Patch essential cross-grade foundation prerequisites"
+                    else "Review the background topics you need as you study."
                 ),
                 knowledge_points=m0_kps,
             )

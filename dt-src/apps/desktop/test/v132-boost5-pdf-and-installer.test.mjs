@@ -136,11 +136,21 @@ test('createPdfHandoffBridge handles cold-start process.argv, real workspace rou
   assert.equal(focusCalls, 1);
   assert.equal(uploadCount, 0);
 
+  // Real file I/O and the loopback server may need more than one frame
+  // on an active Windows builder. Wait for actual navigation, with a bound.
+  async function waitForNavigation(count) {
+    const deadline = Date.now() + 3000;
+    while (navigated.length < count && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(navigated.length, count);
+  }
+
   // Page finishes loading -> flushes upload, creates rw_created_1, navigates to workspace route, and NEVER loops on did-finish-load!
   loading = false;
   assert.equal(typeof loadHandler, 'function');
   loadHandler();
-  await new Promise(r => setTimeout(r, 40));
+  await waitForNavigation(1);
 
   assert.equal(uploadCount, 1, 'did-finish-load after navigation must NOT trigger infinite re-upload loop');
   assert.deepEqual(navigated, ['/learning/reading/rw_created_1?material=mat_1']);
@@ -153,7 +163,7 @@ test('createPdfHandoffBridge handles cold-start process.argv, real workspace rou
 
   // Warm second-instance capture reuses existing workspace rw_existing_2 without creating duplicate workspace
   bridge.capturePdf(['Lucern.exe', pdfB]);
-  await new Promise(r => setTimeout(r, 40));
+  await waitForNavigation(2);
   assert.equal(uploadCount, 2);
   assert.equal(createWorkspaceCalls, 1);
   assert.deepEqual(navigated, [
@@ -163,7 +173,7 @@ test('createPdfHandoffBridge handles cold-start process.argv, real workspace rou
 
   // If workspace creation fails, falls back safely to /learning/reading/materials (never 404 /learning/reading/mat_3)
   bridge.capturePdf(['Lucern.exe', pdfC]);
-  await new Promise(r => setTimeout(r, 40));
+  await waitForNavigation(3);
   assert.equal(uploadCount, 3);
   assert.equal(navigated[2], '/learning/reading/materials');
 });

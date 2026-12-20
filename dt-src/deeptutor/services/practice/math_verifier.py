@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import ast
 import base64
+from collections.abc import Mapping, Sequence
+from decimal import Decimal
 from fractions import Fraction
 import logging
 import math
@@ -2137,6 +2139,185 @@ def load_pdf_page_data_url(material_id: str, locator: int) -> str:
     return ""
 
 
+_MONIC_TRINOMIAL = re.compile(
+    r"(?P<variable>[a-zA-Z])\s*(?:²|\^\s*(?:2|\{2\}))\s*"
+    r"(?P<b_sign>[+-])\s*(?P<b>[0-9]{0,6})\s*(?P=variable)\s*"
+    r"(?P<c_sign>[+-])\s*(?P<c>[0-9]{1,6})\s*=\s*0"
+)
+
+
+def factor_sign_check(user_text: str) -> str:
+    """Check coefficients for one unambiguous monic trinomial. Never compute the roots."""
+    text = user_text.replace("−", "-")
+    matches = list(_MONIC_TRINOMIAL.finditer(text))
+    if len(matches) != 1:
+        return ""
+    m = matches[0]
+    before = text[: m.start()].rstrip()
+    after = text[m.end() :].lstrip()
+    if re.search(r"[\d+\-*/.=^×÷)]$", before) or re.match(r"[0-9+\-*/=^×÷(]|\.\d", after):
+        return ""
+    if m.start() and re.match("[A-Za-z_]", text[m.start() - 1]):
+        return ""
+    b = int(m["b_sign"] + (m["b"] or "1"))
+    c = int(m["c_sign"] + m["c"])
+    var = m["variable"]
+    return (
+        f"Check signs privately: in ({var}+u)({var}+v), u+v={b}, uv={c}. "
+        "Bracket constants have opposite signs to the corresponding roots. Do not reveal the roots."
+    )
+
+
+_INEQUALITY_HINT = re.compile(
+    r"不等式|不等号|\binequalit(?:y|ies)\b|[≤≥]|\\(?:leq?|geq?)\b|"
+    r"(?:(?<![a-z])[a-z]|[0-9)])\s*[<>]=?\s*(?=[+−\-(0-9a-z])",
+    re.I,
+)
+
+
+_ASKS_TEST_VALUE = re.compile(
+    r"代入|取值法|试值|测试点|验点|"
+    r"\b(?:substitut(?:e|ing|ion)|test (?:a )?(?:value|point)s?|plug(?:ging)? (?:\w+ )?in)\b",
+    re.I,
+)
+_DECLINES_TEST_VALUE = re.compile(
+    r"(?:不用|别|不要|不想|不许|无需|不靠|除了|避免|不通过|不使用).{0,8}(?:代入|取值|试值|测试点|验点)|"
+    r"\b(?:no|without|avoid|skip|don['’]t|do not|other than)\s+(?:(?:use|using|a|any)\s+){0,2}(?:substitut|test |plug)",
+    re.I,
+)
+
+
+def inequality_hint_note(text: str, language: str) -> str:
+    """Keep an unrequested second method out of the hint, including its instructions."""
+    if not _INEQUALITY_HINT.search(text):
+        return ""
+    if _ASKS_TEST_VALUE.search(text) and not _DECLINES_TEST_VALUE.search(text):
+        if language.startswith("zh"):
+            return "学生问代入法时，检验哪一侧成立，要选分界点以外的值。代入端点只能检查是否包含它，不能判断方向。"
+        return "For a substitution check, choose a non-boundary point. Equality tests inclusion, never direction."
+    why = bool(re.search(r"为什么|为啥|原因|\bwhy\b", text, re.I))
+    if language.startswith("zh"):
+        if why:
+            return "讲负因子时，把运算拆成两步。按其绝对值乘除保持大小顺序，负号表示取相反数，这才会交换左右。只谈顺序，不泛称数值都缩小。"
+        return "关注这一步乘数或除数的正负与大小顺序的关系，心里检查即可。"
+    if why:
+        return "Split the operation: scaling by the positive magnitude preserves relative order. The minus sign swaps left and right. Explain order alone, with no claim that size always decreases."
+    return (
+        "Focus on the sign of the factor or divisor and relative order. Keep verification private."
+    )
+
+
+_DECIMAL_SIGNS = str.maketrans({"−": "-", "﹣": "-", "－": "-", "＋": "+"})
+_DECIMAL_LEFT_EXPR = re.compile(
+    r"[\d.()\[\]{}+*/×÷·⋅^%％√±|_<>≤≥=₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹-]$|"
+    r"(?:正|负|根号|乘以?|除以?|减去?|加上?|的倒数|百分之|\b(?:minus|negative|plus|times|over|sqrt|log|sin|cos))$",
+    re.I,
+)
+_DECIMAL_END = re.compile(
+    r"$|\.(?!\d)|[，,。；;？！?!：:“”\"'、\n]|(?:哪|比较|谁|孰|是否|是不是|为什么|为何|怎么|谁的|"
+    r"也一样|还是|都是|一样|相同|相反|更[大小高低]|较[大小高低]|[大小高低](?=[，,。；;？！?!呢吗些]|$)|比|的大小)|"
+    r"(?:is|are|was|which|what|why|who|how|bigger|smaller|larger|greater|less|the\s+same)\b",
+    re.I,
+)
+_DECIMAL_PAIR = re.compile(
+    r"(?<![\w.+\-])([+-]?\d{1,14}\.\d{1,14})\s*"
+    r"(?:和|与|跟|(?:为什么|为何)?比|versus|vs\.?|and|or)\s*"
+    r"([+-]?\d{1,14}\.\d{1,14})(?![0-9a-z%]|\.\d)",
+    re.I | re.ASCII,
+)
+_COMPARE_CUE = re.compile(
+    r"大|小|比较|一样|相同|相反|哪个|较|更|高|低|\b(?:bigger|larger|smaller|compare|greater|less|same)\b",
+    re.I,
+)
+
+
+def decimal_comparison_note(text: str, history: Sequence[Mapping], language: str = "zh") -> str:
+    """Check simple comparisons in the learner's own examples, including a follow-up."""
+
+    def relation(query: str) -> str:
+        if not _COMPARE_CUE.search(query):
+            return ""
+        normalized = query.translate(_DECIMAL_SIGNS)
+        pairs = list(_DECIMAL_PAIR.finditer(normalized))
+        if len(pairs) != 1:
+            return ""
+        match = pairs[0]
+        prefix = normalized[: match.start()].rstrip()
+        suffix = normalized[match.end() :].lstrip()
+        # This evidence is only valid for two complete dimensionless operands.
+        # Leave compound expressions and unit conversions to the full solver.
+        if _DECIMAL_LEFT_EXPR.search(prefix) or not _DECIMAL_END.match(suffix):
+            return ""
+        left, right = match.groups()
+        a, b = Decimal(left), Decimal(right)
+        sign = ">" if a > b else "<" if a < b else "="
+        return f"{left} {sign} {right}"
+
+    current = relation(text)
+    if not current:
+        return ""
+    previous = ""
+    for message in reversed(history[-4:]):
+        if not isinstance(message, Mapping) or message.get("role") != "user":
+            continue
+        before = message.get("content")
+        if isinstance(before, str) and before.strip() != text.strip():
+            previous = relation(before)
+            break
+    left, _, right = current.split()
+    digits = max(len(term.partition(".")[2]) for term in (left, right))
+
+    # Scale using decimal strings, independent of the caller's Decimal precision.
+    def expand(term: str) -> tuple[str, int]:
+        whole, _, frac = term.partition(".")
+        tail = frac.ljust(digits, "0")
+        return f"{whole}.{tail}", int(whole + tail)
+
+    a, a_count = expand(left)
+    b, b_count = expand(right)
+    checked = f"{previous} → {current}" if previous else current
+    if language.startswith("zh"):
+        unit = {1: "十分之一", 2: "百分之一", 3: "千分之一", 4: "万分之一"}.get(
+            digits, f"1/{10**digits}"
+        )
+        return (
+            f"本题已核对 {checked}。对齐后 {a} 是 {a_count} 个{unit}，{b} 是 {b_count} 个{unit}。"
+            "用这个单位解释大小，末尾补零不改变数值。除非另有要求，两句话内讲完，只用一种方法，"
+            "无需调用工具、列小标题、讲前例或补充推导。"
+        )
+    unit = {1: "tenths", 2: "hundredths", 3: "thousandths", 4: "ten-thousandths"}.get(
+        digits, f"units of 1/{10**digits}"
+    )
+    return (
+        f"Checked decimals: {checked}. At the same precision, {a} is {a_count} {unit} "
+        f"and {b} is {b_count} {unit}. Use exactly that scale for both counts. "
+        "Unless the learner asked for more, answer in at most two sentences with that single "
+        "comparison and why trailing zeros preserve value. No tool, heading, second method, or derivation."
+    )
+
+
+_POSITION = re.compile(
+    r"有向位置|位置(?:坐标)?|位移|路程|\b(?:position|displacement|distance)\b", re.I
+)
+_MOTION = re.compile(r"瞬时速度|速度|速率|斜率|导数|\b(?:velocity|speed|slope|derivative)\b", re.I)
+
+
+def motion_quantity_note(user_text: str, language: str = "zh") -> str:
+    """Preserve axis semantics for motion questions without forcing a calculation."""
+    if not (_POSITION.search(user_text) and _MOTION.search(user_text)):
+        return ""
+    if language.lower().startswith("zh"):
+        return (
+            "沿用题设的坐标和正方向。平均速度用有符号的位移除以用时，位置对时间的导数是速度。"
+            "不要把位置换成离原点的距离或累计路程。反向运动时注意符号，转折点可能瞬时静止。"
+        )
+    return (
+        "Keep the given axis and positive direction. Average velocity uses signed displacement "
+        "over elapsed time. Differentiate position for velocity. Distinguish distance from the "
+        "origin and accumulated distance. Check signs and possible rest at a turn."
+    )
+
+
 def build_stem_accuracy_guardrail(user_text: str, language: str = "zh") -> str:
     """Runtime guardrail injected into TurnExecutor when a learner asks a quantitative STEM question."""
     sample = (user_text or "").strip()
@@ -2357,14 +2538,13 @@ def build_stem_accuracy_guardrail(user_text: str, language: str = "zh") -> str:
 
     if language.lower().startswith("zh"):
         return (
-            "【理工科零幻觉验算护栏（强制执行）】\n"
-            "本轮涉及数学/理工科推导或数值计算，严禁凭直觉跳步心算：\n"
-            "1. 若当前会话已挂载代码执行工具（`exec`），在给出最终数值/符号结论前，优先用 Python（`sympy` / `math` / `numpy`）静默验算；\n"
-            "2. 若无代码工具，必须在输出最终结果前执行**逆运算或特值边界自检**（例如：不定积分求导核验、定积分核对上下限符号、矩阵核对迹 $\\text{tr}(A)=\\sum\\lambda_i$ 与行列式 $\\det(A)=\\prod\\lambda_i$、概率核对非负归一性），确保每一步符号与前提条件零差错。"
+            "【理工科零幻觉验算护栏】给出数值或符号结论前，用代回、逆运算、量纲或边界条件核对。"
+            "简单算术、数位比较、基本求导和二阶行列式可直接核对，无需调用工具。"
+            "多步数值计算或易错的符号变换才在可用时用 Python（`exec`）复核。只呈现有助理解的关键依据。"
         )
     return (
-        "[STEM Zero-Hallucination Guardrail]\n"
-        "This turn involves quantitative or symbolic derivation. Never guess mental arithmetic:\n"
-        "1. If Python execution (`exec`) is available, verify symbolic/numeric results before stating the conclusion.\n"
-        "2. Otherwise, perform an explicit inverse/invariant check (differentiate antiderivatives, check trace/determinant for eigenvalues, check boundary values and signs) before finalizing."
+        "[STEM verification] Check results by substitution, inversion, units, or boundary conditions. "
+        "Check simple arithmetic, place values, elementary derivatives and 2-by-2 determinants directly. "
+        "Reserve Python (`exec`), when available, for multi-step calculations or error-prone symbolic work. "
+        "Show the key reason the learner needs."
     )

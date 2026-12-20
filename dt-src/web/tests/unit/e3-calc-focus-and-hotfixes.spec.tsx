@@ -691,6 +691,51 @@ describe("E3 T3: P0 Director Fix, P1 Kit Labels, Calc-300 UI & Silent Focus Trac
     });
   });
 
+  it.each([true, false])("does not show an old grade on a new problem (response ok=%s)", async (ok) => {
+    const levels = [1, 2].map((n) => ({
+      level_no: n, code: "D1-00" + n, title_zh: "第" + n + "题", title_en: "Problem " + n,
+      status: "available", difficulty: 1, kaoyan_tracks: ["M1"], attempts_count: 0, streak: 0,
+    }));
+    let complete!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { complete = resolve; });
+    const graded = vi.fn();
+    mocks.apiFetch.mockImplementation((url: unknown) => {
+      const route = String(url);
+      if (route.includes("/curriculum")) return Promise.resolve(mockJsonOk({
+        track: "M1", total_levels: 2, completed_levels: 0, mastered_levels: 0,
+        domains: [{ domain_id: "D1", title_zh: "极限", title_en: "Limits",
+          total_count: 2, completed_count: 0, levels }],
+      }));
+      if (route.includes("/grade")) return pending;
+      const n = route.includes("/levels/2/") ? 2 : 1;
+      return Promise.resolve(mockJsonOk({
+        level_no: n, track: "M1", domain_id: "D1", items: [{
+          item_index: 0, seed: n, prompt_latex: "x^" + n, prompt_zh: "问题" + n,
+          expected_format_hint_zh: "输入数值", input_kind: "number", hint_zh: "先化简",
+        }],
+      }));
+    });
+    render(<Calc300Arena initialLevel={1} onAttemptGraded={graded} />);
+    expect(await screen.findByTestId("calc300-prompt")).toHaveTextContent("问题1");
+    fireEvent.change(screen.getByTestId("calc300-answer-input"), { target: { value: "9" } });
+    fireEvent.click(screen.getByTestId("calc300-submit-btn"));
+    await waitFor(() => expect(screen.getByTestId("calc300-submit-btn")).toBeDisabled());
+    fireEvent.click(screen.getByTestId("calc300-level-2"));
+    await waitFor(() => expect(screen.getByTestId("calc300-prompt")).toHaveTextContent("问题2"));
+    await act(async () => {
+      complete(ok ? mockJsonOk({
+        level_no: 1, seed: 1, passed: false, feedback_zh: "旧反馈",
+        level_progress: { status: "available", attempts_count: 1, streak: 0 },
+      }) : mockJsonOk({ detail: "先前的评分失败" }, 503));
+      await pending;
+    });
+    expect(screen.queryByTestId("calc300-feedback")).toBeNull();
+    expect(screen.queryByText("先前的评分失败")).toBeNull();
+    expect(screen.getByTestId("calc300-prompt")).toHaveTextContent("问题2");
+    expect(screen.getByTestId("calc300-answer-input")).toBeEnabled();
+    expect(graded).not.toHaveBeenCalled();
+  });
+
   it("4) CalcWeaknessRadar renders 7-axis SVG radar, clickable slips, and handles empty path dispatch gracefully", async () => {
     mocks.apiFetch.mockResolvedValueOnce(
       mockJsonOk({

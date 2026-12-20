@@ -173,7 +173,7 @@ it("supports theme/zen/pdf-ink actions, blocks IME Enter, and closes single-laye
 it("prefers B02 continue-learning over newly imported unread textbooks (GitHub #5)", async () => {
   localStorage.clear();
   invalidateClientCache("navigation:");
-  updateRecoveryPrincipal({ enabled: false, authenticated: false });
+  updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: "local-owner" });
   vi.mocked(apiFetch).mockResolvedValueOnce({
     ok: true,
     json: async () => continueFixtures.video_saved,

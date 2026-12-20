@@ -160,14 +160,15 @@ def _run_holdout_gap_audit(holdout_dir: Path, main_payload: dict, main_dir: Path
     Every subsystem measures BOTH Main and Holdout on real corpus fixtures on disk (zero hardcoded 100.0%).
     """
     import re
-    import tempfile
-    from deeptutor.services.pdf_backend import open_pdf
-    from deeptutor.services.rag.chunk_types import NodeWithScore, TextNode
+
     from deeptutor.reading.fts_index import ReadingFtsIndex
     from deeptutor.reading.store import ReadingStore
-    from deeptutor.services.rag.pipelines.native.retrievers import lexical_query_tokens
+    from deeptutor.services.pdf_backend import open_pdf
+    from deeptutor.services.rag.chunk_types import NodeWithScore, TextNode
     from deeptutor.services.rag.pipelines.native.lexical_tokenizer import tokenize_lexical
     from deeptutor.services.rag.pipelines.native.rerank import lacks_hybrid_source_support
+    from deeptutor.services.rag.pipelines.native.retrievers import lexical_query_tokens
+    from deeptutor.services.storage.sqlite_conn import temporary_sqlite_directory
     from deeptutor.utils.archive_extractor import ArchiveTooLargeError, safe_extract_zip
     from deeptutor.utils.document_extractor import extract_text_from_bytes
 
@@ -185,13 +186,13 @@ def _run_holdout_gap_audit(holdout_dir: Path, main_payload: dict, main_dir: Path
                     ok_cnt += 1
         for slip_p in sorted(corpus_root.rglob("*ZipSlip*.zip")):
             tot_cnt += 1
-            with tempfile.TemporaryDirectory() as td:
+            with temporary_sqlite_directory() as td:
                 res = safe_extract_zip(slip_p, Path(td), allowed_extensions={".txt", ".md", ".pdf"})
                 if any("traversal" in reason for _, reason in res.skipped):
                     ok_cnt += 1
         for bomb_p in sorted(corpus_root.rglob("*ZipBomb*.zip")):
             tot_cnt += 1
-            with tempfile.TemporaryDirectory() as td:
+            with temporary_sqlite_directory() as td:
                 try:
                     safe_extract_zip(bomb_p, Path(td), allowed_extensions={".txt", ".md", ".pdf", ".bin"})
                 except ArchiveTooLargeError:
@@ -241,6 +242,16 @@ def _run_holdout_gap_audit(holdout_dir: Path, main_payload: dict, main_dir: Path
             f"{h_sec_ok}/{h_sec_tot}",
         )
 
+    # Both main denominators must also be present if holdout inputs are missing.
+    abs_block = main_payload.get("abstention") or {}
+    hyb_stats = (abs_block.get("per_engine") or {}).get("hybrid_bm25_vector") or {}
+    total, abstained = hyb_stats.get("total"), hyb_stats.get("abstained")
+    has_abs = (
+        type(total) is int and total > 0 and type(abstained) is int and 0 <= abstained <= total
+    )
+    main_abs = 100.0 * abstained / total if has_abs else None
+    m_abs_detail = f"{abstained}/{total}" if has_abs else "N/A"
+
     # 2. Holdout abstention traps (Benchmarks_Prompts/holdout_eval_80_scorable.json)
     eval_json = root / "Benchmarks_Prompts" / "holdout_eval_80_scorable.json"
     if eval_json.is_file():
@@ -253,7 +264,7 @@ def _run_holdout_gap_audit(holdout_dir: Path, main_payload: dict, main_dir: Path
             and int(str(x["id"]).split("_")[1]) >= 65
         ]
         if traps:
-            with tempfile.TemporaryDirectory() as td:
+            with temporary_sqlite_directory() as td:
                 store = ReadingStore(Path(td))
                 fts = ReadingFtsIndex(db_path=Path(td) / "reading_fts.sqlite3")
                 ingested: dict[str, str] = {}
@@ -316,21 +327,6 @@ def _run_holdout_gap_audit(holdout_dir: Path, main_payload: dict, main_dir: Path
                         nodes.append(NodeWithScore(node=TextNode(text=text[:2400]), score=sc))
                     if lacks_hybrid_source_support(qtext, nodes):
                         abstained_with_source += 1
-                abs_block = main_payload.get("abstention") or {}
-                main_abs_raw = abs_block.get("overall_abstention_accuracy")
-                if main_abs_raw is None:
-                    main_abs_raw = (
-                        (abs_block.get("engines") or {})
-                        .get("hybrid_bm25_vector", {})
-                        .get("abstention_accuracy", 0.0)
-                    )
-                main_abs = float(main_abs_raw or 0.0) * 100.0
-                hyb_stats = (abs_block.get("per_engine") or {}).get("hybrid_bm25_vector") or {}
-                m_abs_detail = (
-                    f"{hyb_stats['abstained']}/{hyb_stats['total']}"
-                    if "abstained" in hyb_stats and "total" in hyb_stats
-                    else f"{main_abs:.1f}%"
-                )
                 abs_holdout_pct = (
                     100.0 * abstained_with_source / len(traps)
                     if questions_zero_source == 0 and len(traps) > 0
@@ -363,21 +359,20 @@ def _run_holdout_gap_audit(holdout_dir: Path, main_payload: dict, main_dir: Path
                     subsystems[-1]["refs_total"] = total_target_refs
                     subsystems[-1]["refs_supported"] = supported_target_refs
 
-    # Codex H03: Verify all 4 required Holdout evaluation categories ran with non-zero denominators
-    # on BOTH Main and Holdout so an empty or partial --holdout-dir can NEVER exit 0 silently!
-    required_subsystems = (
-        "security_and_decoding",
-        "abstention_adjacent_traps",
-    )
+    # Report missing main and holdout measurements independently.
+    required_subsystems = {
+        "security_and_decoding": m_sec_tot > 0,
+        "abstention_adjacent_traps": has_abs,
+    }
     by_name = {s["subsystem"]: s for s in subsystems}
     missing_subsystems: list[str] = []
-    for req_name in required_subsystems:
+    for req_name, main_measured in required_subsystems.items():
         entry = by_name.get(req_name)
         if entry is None:
             missing_subsystems.append(f"{req_name} (holdout missing)")
         elif entry.get("status") == "INCOMPLETE":
             missing_subsystems.append(f"{req_name} (missing/unindexed required source materials)")
-        elif entry.get("main_pct") is None:
+        if not main_measured:
             missing_subsystems.append(f"{req_name} (main denominator missing)")
     incomplete_holdout = bool(missing_subsystems)
     overfit_alert = any(s["status"] == "OVERFIT_ALERT" for s in subsystems)

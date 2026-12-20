@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FlaskConical } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LearningShell } from "@/components/learning/LearningShell";
 import { notify } from "@/lib/notifications";
+import { notifySnapshotSaved } from "@/features/lab/components/notify-snapshot-saved";
 import {
   resetPyodideWorker,
   subscribePyodideKernelState,
@@ -195,9 +196,16 @@ function LabPageContent() {
     }
   }
 
-  useEffect(() => {
+  // A save belongs to a location, not to its loading/ready phase. The
+  // workspace can accept a click as soon as the first slider is committed.
+  useLayoutEffect(() => {
     const controller = new AbortController();
     lifetime.current = controller.signal;
+    return () => controller.abort();
+  }, [target]);
+
+  useEffect(() => {
+    const controller = new AbortController();
     if (target && replay.status === "loading") {
       void getLabSnapshot(target)
         .then(snap => {
@@ -243,9 +251,7 @@ function LabPageContent() {
           stdout_excerpt: snap.stdoutExcerpt,
           svg_preview: snap.svgPreview,
         });
-        notify(t("lab.snapshot.savedToast", { id: created.snapshot_id }), {
-          tone: "success",
-        });
+        notifySnapshotSaved(t, created.snapshot_id);
         if (typeof window !== "undefined" && signal && !signal.aborted) {
           setReplay(prev => ({ ...prev, savedId: created.snapshot_id }));
           setRestoredIntent(prev => prev && { ...prev, snapshotId: created.snapshot_id });

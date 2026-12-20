@@ -2606,20 +2606,14 @@ export interface components {
     };
     /** Body_admin_import_users_api_auth_users_import_post */
     readonly Body_admin_import_users_api_auth_users_import_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
     };
     /** Body_cloud_transcribe_material_api_reading_materials__material_id__cloud_transcribe_post */
     readonly Body_cloud_transcribe_material_api_reading_materials__material_id__cloud_transcribe_post: {
       /** Base Revision */
       readonly base_revision: number;
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
       /** Language */
       readonly language?: string | null;
@@ -2665,10 +2659,7 @@ export interface components {
     };
     /** Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post */
     readonly Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
       /** Passphrase */
       readonly passphrase: string;
@@ -2680,10 +2671,7 @@ export interface components {
        * @default
        */
       readonly course_id?: string;
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
       /**
        * Target
@@ -2694,10 +2682,7 @@ export interface components {
     };
     /** Body_ingest_book_api_books_ingest_post */
     readonly Body_ingest_book_api_books_ingest_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
       /** Kb Name */
       readonly kb_name?: string | null;
@@ -2710,7 +2695,6 @@ export interface components {
     readonly Body_library_add: {
       /**
        * File
-       * Format: binary
        * @description Raw file bytes
        */
       readonly file: string;
@@ -2727,18 +2711,12 @@ export interface components {
     };
     /** Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post */
     readonly Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
     };
     /** Body_preview_office_upload_api_file_preview_pdf_post */
     readonly Body_preview_office_upload_api_file_preview_pdf_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
     };
     /** Body_reindex_knowledge_base_api_knowledge_bases__kb_name__reindex_post */
@@ -2761,10 +2739,7 @@ export interface components {
     };
     /** Body_speech_to_text_api_voice_stt_post */
     readonly Body_speech_to_text_api_voice_stt_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
       /**
        * Include Cues
@@ -2776,10 +2751,7 @@ export interface components {
     };
     /** Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post */
     readonly Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
       /**
        * Language
@@ -2804,10 +2776,7 @@ export interface components {
     };
     /** Body_upload_avatar_api_auth_profile_avatar_put */
     readonly Body_upload_avatar_api_auth_profile_avatar_put: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
     };
     /** Body_upload_files_api_knowledge_bases__kb_name__upload_post */
@@ -2838,16 +2807,13 @@ export interface components {
       readonly file?: string | null;
       /** Files */
       readonly files?: readonly string[] | null;
-      /** Material Kind Form */
-      readonly material_kind_form?:
+      /** Material Kind */
+      readonly material_kind?:
         ("auto" | "general" | "paper" | "textbook") | null;
     };
     /** Body_upload_reading_audio_chunk */
     readonly Body_upload_reading_audio_chunk: {
-      /**
-       * Audio Chunk
-       * Format: binary
-       */
+      /** Audio Chunk */
       readonly audio_chunk: string;
       /**
        * Channels
@@ -2886,10 +2852,7 @@ export interface components {
     };
     /** Body_upload_sync_blob_api_sync_blobs_post */
     readonly Body_upload_sync_blob_api_sync_blobs_post: {
-      /**
-       * File
-       * Format: binary
-       */
+      /** File */
       readonly file: string;
     };
     /** BookmarkInfo */
@@ -3530,6 +3493,21 @@ export interface components {
       readonly url: string;
     };
     /**
+     * BtwReadingScope
+     * @description Bounded source selection for the zero-tool reading stream.
+     */
+    readonly BtwReadingScope: {
+      /** Page From */
+      readonly page_from?: number | null;
+      /** Page To */
+      readonly page_to?: number | null;
+      /**
+       * Scope
+       * @enum {string}
+       */
+      readonly scope: "book" | "section";
+    };
+    /**
      * BtwResponse
      * @description Strictly typed response payload for ephemeral /btw side-questions.
      */
@@ -3721,6 +3699,7 @@ export interface components {
        * @description Side-question asked by the learner without mutating active session state.
        */
       readonly question: string;
+      readonly search_scope?: components["schemas"]["BtwReadingScope"] | null;
       /**
        * Step Index
        * @description Optional 1-based derivation step index being branched.
@@ -4306,6 +4285,11 @@ export interface components {
     readonly CalcGradeResponse: {
       /** Expected Latex */
       readonly expected_latex: string;
+      /**
+       * Feedback En
+       * @default
+       */
+      readonly feedback_en?: string;
       /** Feedback Zh */
       readonly feedback_zh: string;
       /** Level No */
@@ -4323,6 +4307,11 @@ export interface components {
       readonly passed: boolean;
       /** Seed */
       readonly seed: number;
+      /**
+       * Zero Spoiler Hint En
+       * @default
+       */
+      readonly zero_spoiler_hint_en?: string;
       /** Zero Spoiler Hint Zh */
       readonly zero_spoiler_hint_zh: string;
     } & {
@@ -4389,8 +4378,18 @@ export interface components {
      * @description Strict zero-leak session item (extra='forbid' prevents expected answers on the wire).
      */
     readonly CalcSessionItem: {
+      /**
+       * Expected Format Hint En
+       * @default
+       */
+      readonly expected_format_hint_en?: string;
       /** Expected Format Hint Zh */
       readonly expected_format_hint_zh: string;
+      /**
+       * Hint En
+       * @default
+       */
+      readonly hint_en?: string;
       /** Hint Zh */
       readonly hint_zh: string;
       /**
@@ -4400,6 +4399,11 @@ export interface components {
       readonly input_kind: "expr" | "number" | "matrix" | "equation" | "tuple";
       /** Item Index */
       readonly item_index: number;
+      /**
+       * Prompt En
+       * @default
+       */
+      readonly prompt_en?: string;
       /** Prompt Latex */
       readonly prompt_latex: string;
       /** Prompt Zh */
@@ -4450,6 +4454,11 @@ export interface components {
       readonly misconception_code: string;
       /** Recommended Levels */
       readonly recommended_levels: readonly number[];
+      /**
+       * Tag En
+       * @default
+       */
+      readonly tag_en?: string;
       /** Tag Zh */
       readonly tag_zh: string;
     } & {
@@ -13740,14 +13749,39 @@ export interface components {
     };
     /** GetDesktopUpdateStatusResponse */
     readonly GetDesktopUpdateStatusResponse: {
+      /**
+       * Archive Sha256
+       * @default
+       */
+      readonly archive_sha256?: string;
+      /**
+       * Delta Base Path
+       * @default
+       */
+      readonly delta_base_path?: string;
+      /**
+       * Delta Manifest Path
+       * @default
+       */
+      readonly delta_manifest_path?: string;
       /** Downloaded Bytes */
       readonly downloaded_bytes: number;
       /** Error */
       readonly error: string;
+      /**
+       * Failure Cause
+       * @default
+       */
+      readonly failure_cause?: string;
       /** Installer Name */
       readonly installer_name: string;
       /** Installer Path */
       readonly installer_path: string;
+      /**
+       * Installer Sha256
+       * @default
+       */
+      readonly installer_sha256?: string;
       /**
        * Manifest Path
        * @default
@@ -13758,8 +13792,23 @@ export interface components {
        * @default
        */
       readonly manifest_sha256?: string;
+      /**
+       * Operation Id
+       * @default
+       */
+      readonly operation_id?: string;
       /** Percent */
       readonly percent: number;
+      /**
+       * Residual Files
+       * @default []
+       */
+      readonly residual_files?: readonly string[];
+      /**
+       * Runtime Id
+       * @default
+       */
+      readonly runtime_id?: string;
       /** Status */
       readonly status:
         | "idle"
@@ -24302,6 +24351,11 @@ export interface components {
        * @default
        */
       readonly title?: string;
+      /**
+       * Uncalibrated Toc Count
+       * @default 0
+       */
+      readonly uncalibrated_toc_count?: number;
       /** Unit */
       readonly unit: string;
       /** Unit Count */
@@ -32998,6 +33052,13 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** RevealFeedbackFolderReceipt */
+    readonly RevealFeedbackFolderReceipt: {
+      /** Ok */
+      readonly ok: boolean;
+      /** Path */
+      readonly path: string;
+    };
     /** RevealFeedbackFolderRequest */
     readonly RevealFeedbackFolderRequest: {
       /** Feedback Id */
@@ -35375,6 +35436,8 @@ export interface components {
     };
     /** SmartTocExtractRequest */
     readonly SmartTocExtractRequest: {
+      /** Body Page One Physical Page */
+      readonly body_page_one_physical_page?: number | null;
       /** Doc Id */
       readonly doc_id?: string | null;
       /**
@@ -35384,18 +35447,32 @@ export interface components {
       readonly force?: boolean;
       /** Kb Name */
       readonly kb_name?: string | null;
+      /** Manual Printed Page Offset */
+      readonly manual_printed_page_offset?: number | null;
       /** Material Id */
       readonly material_id?: string | null;
+      /**
+       * Reextract Toc
+       * @default false
+       */
+      readonly reextract_toc?: boolean;
     } & {
       readonly [key: string]: unknown;
     };
     /** SmartTocExtractResponse */
     readonly SmartTocExtractResponse: {
       /**
+       * Calibration Required
+       * @default false
+       */
+      readonly calibration_required?: boolean;
+      /**
        * Doc Id
        * @default
        */
       readonly doc_id?: string;
+      /** Error Reason */
+      readonly error_reason?: string | null;
       /** Kb Id */
       readonly kb_id?: string | null;
       /** Material Id */
@@ -35434,6 +35511,11 @@ export interface components {
        */
       readonly toc_source?:
         "pdf_bookmarks" | "parse_cache" | "vision_smart_toc" | "none";
+      /**
+       * Uncalibrated Count
+       * @default 0
+       */
+      readonly uncalibrated_count?: number;
       /**
        * Vision Required
        * @default false
@@ -37824,6 +37906,39 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** SubmitFeedbackReceipt */
+    readonly SubmitFeedbackReceipt: {
+      /** Accepted Count */
+      readonly accepted_count: number;
+      /** Branch Url */
+      readonly branch_url: string;
+      /**
+       * Delivered
+       * @enum {string}
+       */
+      readonly delivered: "remote_branch" | "github_issue_handoff";
+      /** Feedback Id */
+      readonly feedback_id: string;
+      /** Github Issue Url */
+      readonly github_issue_url: string;
+      /** Local Dir */
+      readonly local_dir: string;
+      /** Markdown */
+      readonly markdown: string;
+      /** Omitted Count */
+      readonly omitted_count: number;
+      /** Oversize Count */
+      readonly oversize_count: number;
+      /**
+       * Remote Error
+       * @default
+       */
+      readonly remote_error?: string;
+      /** Screenshot Count */
+      readonly screenshot_count: number;
+      /** Uploaded Count */
+      readonly uploaded_count: number;
+    };
     /** SubmitFeedbackRequest */
     readonly SubmitFeedbackRequest: {
       /**
@@ -39753,6 +39868,11 @@ export interface components {
        * @default null
        */
       readonly suggested_direction?: ("simpler" | "tighter") | null;
+      /**
+       * Suppress Followup Suggestions
+       * @default false
+       */
+      readonly suppress_followup_suggestions?: boolean;
       /**
        * Suppress Micro Check Bar
        * @default false
@@ -42005,6 +42125,10 @@ export interface components {
     };
     /** ValidationError */
     readonly ValidationError: {
+      /** Context */
+      readonly ctx?: Record<string, never>;
+      /** Input */
+      readonly input?: unknown;
       /** Location */
       readonly loc: readonly (string | number)[];
       /** Message */
@@ -44900,6 +45024,8 @@ export type SchemaBrowserSidecarAskRequest =
 
 export type SchemaBrowserSidecarOpenRequest =
   components["schemas"]["BrowserSidecarOpenRequest"];
+
+export type SchemaBtwReadingScope = components["schemas"]["BtwReadingScope"];
 
 export type SchemaBtwResponse = components["schemas"]["BtwResponse"];
 
@@ -48970,6 +49096,9 @@ export type SchemaResumeMaterial = components["schemas"]["ResumeMaterial"];
 export type SchemaRetagEntryKcEndpointResponse =
   components["schemas"]["RetagEntryKcEndpointResponse"];
 
+export type SchemaRevealFeedbackFolderReceipt =
+  components["schemas"]["RevealFeedbackFolderReceipt"];
+
 export type SchemaRevealFeedbackFolderRequest =
   components["schemas"]["RevealFeedbackFolderRequest"];
 
@@ -49563,6 +49692,9 @@ export type SchemaSubmitChapterBossCheckpointEndpointResponse =
 
 export type SchemaSubmitChapterBossCheckpointEndpointResponseResultsItem =
   components["schemas"]["SubmitChapterBossCheckpointEndpointResponseResultsItem"];
+
+export type SchemaSubmitFeedbackReceipt =
+  components["schemas"]["SubmitFeedbackReceipt"];
 
 export type SchemaSubmitFeedbackRequest =
   components["schemas"]["SubmitFeedbackRequest"];

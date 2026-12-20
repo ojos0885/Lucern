@@ -267,7 +267,7 @@ _SAFE_MATH_ATTRS: dict[str, Any] = {
 }
 
 _LATEX_ARG_CMDS_RE = re.compile(
-    r"\\(?:frac|dfrac|tfrac|sqrt|text|mathrm|mathbf|overline|underline|hat|vec|bar|tilde)(?:\[[^\]]*\])?$"
+    r"\\(?:frac|dfrac|tfrac|cfrac|binom|dbinom|tbinom|sqrt|text|mathrm|mathbf|overline|underline|hat|vec|bar|tilde)(?:\[[^\]]*\])?$"
 )
 _LATEX_TEXT_LITERAL_CMDS_RE = re.compile(
     r"\\(?:text|mathrm|mathbf|operatorname|mathcal|mathbb|mathsf|mathtt)$"
@@ -277,7 +277,9 @@ _LATEX_CHEM_SUB_BASE_RE = re.compile(r"\\(?:text|mathrm)\{[A-Za-z]{1,6}\}$")
 _LATEX_MATRIX_OP_BASE_RE = re.compile(
     r"(?:[A-Z\)\]]|\\(?:mathbf|mathrm|vec|hat|bar|tilde|overline)\{[^{}]+\})$"
 )
-_LATEX_FRAC_SECOND_ARG_RE = re.compile(r"\\(?:frac|dfrac|tfrac|cfrac)\{[^{}]*\}$")
+_LATEX_FRAC_SECOND_ARG_RE = re.compile(
+    r"\\(?:frac|dfrac|tfrac|cfrac|binom|dbinom|tbinom)\{[^{}]*\}$"
+)
 _LATEX_TEXT_SPAN_RE = re.compile(r"\\(?:text|mathrm|mathbf)\{[^{}]*\}")
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -567,6 +569,23 @@ def _strip_non_latex_dollar_braces(text: str) -> str:
         out.append(ch)
         i += 1
     return "".join(out)
+
+
+def _label_composite_choices(env: dict[str, Any]) -> None:
+    """Keep atomic answers reusable while naming each claim in a compound choice."""
+    labels = env.pop("claim_labels_zh", None)
+    if not labels:
+        return
+    expanded = {}
+    for key in ("ok", "w1", "w2", "w3"):
+        parts = env[key].split("　")
+        if not all(part.startswith(m) for m, part in zip("①②③④", parts)):
+            raise ValueError("Expected numbered claims for labelled options")
+        expanded[key] = "　".join(
+            part[0] + before + part[1:] + after
+            for part, (before, after) in zip(parts, labels, strict=True)
+        )
+    env.update(expanded)
 
 
 class AtlasRegistry:
@@ -2220,7 +2239,17 @@ class AtlasRegistry:
                 depth -= 1
                 if depth == 0:
                     prefix = before[:idx]
-                    return prefix.endswith(("\\frac", "\\dfrac", "\\tfrac", "\\cfrac"))
+                    return prefix.endswith(
+                        (
+                            "\\frac",
+                            "\\dfrac",
+                            "\\tfrac",
+                            "\\cfrac",
+                            "\\binom",
+                            "\\dbinom",
+                            "\\tbinom",
+                        )
+                    )
             idx -= 1
         return False
 
@@ -2239,7 +2268,9 @@ class AtlasRegistry:
             return True, False
         if _LATEX_ARG_CMDS_RE.search(before):
             if (
-                before.endswith(("\\frac", "\\dfrac", "\\tfrac", "\\cfrac"))
+                before.endswith(
+                    ("\\frac", "\\dfrac", "\\tfrac", "\\cfrac", "\\binom", "\\dbinom", "\\tbinom")
+                )
                 and len(inner) == 1
                 and inner.isalpha()
             ):
@@ -2512,6 +2543,7 @@ class AtlasRegistry:
                 s_idx = int.from_bytes(s_digest[:8], "big") % len(scenarios)
                 if isinstance(scenarios[s_idx], dict):
                     env.update(scenarios[s_idx])
+                    _label_composite_choices(env)
             str_params: dict[str, str] = {}
             if isinstance(vp_params, dict):
                 for p_key, p_vals in vp_params.items():

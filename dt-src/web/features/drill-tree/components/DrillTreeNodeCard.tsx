@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Tooltip from "@/shared/ui/Tooltip";
+import { useEffect, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -38,8 +39,22 @@ import {
   sanitizeStreamingMathDisplay,
 } from "../model/math-stream-guard";
 import { resolveNodePrereqConcepts } from "../model/prereq-extractor";
-import { countDescendants, getAncestorChain } from "../model/tree-utils";
+import { countDescendants, getAncestorChain, readingJumpTargets } from "../model/tree-utils";
 import { FeynmanTriggerButton } from "@/features/feynman/FeynmanTriggerButton";
+
+function AnswerPending() {
+  const { t } = useTranslation();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 12_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <p role="status" className="text-xs text-[var(--muted-foreground)]">
+      {slow ? t("readingSpeed.fastAsk.waiting") : t("readingSpeed.fastAsk.streaming")}
+    </p>
+  );
+}
 
 export type DrillUpgradeAction = "derivation" | "visual" | "quiz";
 
@@ -60,6 +75,8 @@ export interface DrillTreeNodeCardProps {
   onFocusNode: (nodeId: string) => void;
   onClickPrereq: (concept: PrereqConcept, node: DrillTreeNode) => void;
   onRetryNode: (nodeId: string) => void;
+  onRetryTurn?: (id: string) => void;
+  rootStreamActive?: boolean;
   onDismissFailedNode: (nodeId: string) => void;
   onStopStream: (nodeId: string, isBackingTurn: boolean) => void;
   onDeleteSubtree: (nodeId: string) => void;
@@ -108,6 +125,8 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
     onFocusNode,
     onClickPrereq,
     onRetryNode,
+    onRetryTurn,
+    rootStreamActive,
     onDismissFailedNode,
     onStopStream,
     onDeleteSubtree,
@@ -125,6 +144,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
   const backingTurn = node.backing_turn;
+  const jumpTargets = readingJumpTargets(node);
   const isOffline = node.source === "prebaked_offline";
   const isFocused = focusedNodeId === node.node_id;
   const children = childrenMap.get(node.node_id) ?? [];
@@ -268,26 +288,29 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
-              {node.anchor && onJumpToAnchor ? (
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
+              {jumpTargets.length && onJumpToAnchor ? jumpTargets.map((jumpTarget, index) => (
                 <button
                   type="button"
-                  data-testid={`fast-ask-anchor-btn-${node.node_id}`}
-                  aria-label={t("readingSpeed.fastAsk.anchorJumpAria", {
-                    page: node.anchor.locator,
-                  })}
-                  onClick={() => onJumpToAnchor(node.anchor!)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--dt-bridge-ochre)] bg-[var(--dt-bridge-ochre-wash)] px-2 py-0.5 text-xs font-medium text-[var(--warning-foreground)] transition-colors hover:bg-[var(--warning-surface)]"
+                  key={jumpTarget.locator}
+                  data-testid={`fast-ask-anchor-btn-${node.node_id}` + (index ? "-p" + jumpTarget.locator : "")}
+                  aria-label={
+                    jumpTarget.rects?.length
+                      ? t("readingSpeed.fastAsk.anchorJumpAria", { page: jumpTarget.locator })
+                      : t("readingSpeed.fastAsk.openSourcePage", { page: jumpTarget.locator })
+                  }
+                  onClick={() => onJumpToAnchor(jumpTarget)}
+                  className="inline-flex min-w-0 flex-wrap items-center gap-1 rounded-full border border-[var(--dt-bridge-ochre)] bg-[var(--dt-bridge-ochre-wash)] px-2 py-0.5 text-xs font-medium text-[var(--warning-foreground)] transition-colors hover:bg-[var(--warning-surface)]"
                 >
                   <MapPin size={11} aria-hidden="true" />
                   <span className="tabular-nums">
-                    {t("readingSpeed.fastAsk.anchorBadge", {
-                      page: node.anchor.locator,
-                    })}
+                    {jumpTarget.rects?.length
+                      ? t("readingSpeed.fastAsk.anchorBadge", { page: jumpTarget.locator })
+                      : t("readingSpeed.fastAsk.openSourcePage", { page: jumpTarget.locator })}
                   </span>
                 </button>
-              ) : node.page_number ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs tabular-nums text-[var(--foreground-secondary)]">
+              )) : node.page_number && !backingTurn?.referenceLocators ? (
+                <span className="inline-flex min-w-0 flex-wrap items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs tabular-nums text-[var(--foreground-secondary)]">
                   <MapPin size={10} aria-hidden="true" />
                   <span>{t("readingSpeed.fastAsk.anchorBadge", { page: node.page_number })}</span>
                 </span>
@@ -316,29 +339,31 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
               )}
 
               {drillInteractive && hasChildren && (
-                <button
-                  type="button"
-                  data-testid={`drill-export-subtree-${node.node_id}`}
-                  aria-label={t("v130DrillTree.exportSubtreeAria")}
-                  title={t("v130DrillTree.exportSubtreeAria")}
-                  onClick={() => onExportSubtree(node.node_id)}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-                >
-                  <Download size={12} aria-hidden="true" />
-                </button>
+                <Tooltip label={t("v130DrillTree.exportSubtreeAria")} side="top">
+                  <button
+                    type="button"
+                    data-testid={`drill-export-subtree-${node.node_id}`}
+                    aria-label={t("v130DrillTree.exportSubtreeAria")}
+                    onClick={() => onExportSubtree(node.node_id)}
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  >
+                    <Download size={12} aria-hidden="true" />
+                  </button>
+                </Tooltip>
               )}
 
               {!isRootTurn && !node.streaming && (
-                <button
-                  type="button"
-                  data-testid={`drill-delete-node-${node.node_id}`}
-                  aria-label={t("v130DrillTree.deleteNodeAria")}
-                  title={t("v130DrillTree.deleteNodeAria")}
-                  onClick={() => onDeleteSubtree(node.node_id)}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--danger-text)]"
-                >
-                  <Trash2 size={11} aria-hidden="true" />
-                </button>
+                <Tooltip label={t("v130DrillTree.deleteNodeAria")} side="top">
+                  <button
+                    type="button"
+                    data-testid={`drill-delete-node-${node.node_id}`}
+                    aria-label={t("v130DrillTree.deleteNodeAria")}
+                    onClick={() => onDeleteSubtree(node.node_id)}
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--danger-text)]"
+                  >
+                    <Trash2 size={11} aria-hidden="true" />
+                  </button>
+                </Tooltip>
               )}
             </div>
           </div>
@@ -418,21 +443,31 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
               )}
             </div>
           ) : node.streaming ? (
-            <p className="text-xs text-[var(--muted-foreground)]">
-              {t("readingSpeed.fastAsk.streaming")}
-            </p>
+            <AnswerPending />
           ) : null}
 
           {/* Canvas-protecting inline error & retry banner (preserves all existing nodes!) */}
-          {!node.streaming && node.status === "error" && node.error_message && (
+          {!node.streaming && node.status === "error" && (node.error_message || (backingTurn && onRetryTurn)) && (
             <div
               role="alert"
               data-testid={`drill-error-banner-${node.node_id}`}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--destructive)] bg-[var(--background)] px-2.5 py-1.5 text-xs"
             >
               <span className="min-w-0 flex-1 text-[var(--danger-text)]">
-                {node.error_message}
+                {node.error_message || t("readingSpeed.fastAsk.stopped")}
               </span>
+              {backingTurn && onRetryTurn && (
+                <button
+                  type="button"
+                  data-testid="fast-ask-retry"
+                  disabled={rootStreamActive}
+                  onClick={() => onRetryTurn(backingTurn.id)}
+                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 text-xs font-medium hover:bg-[var(--secondary)] disabled:opacity-60"
+                >
+                  <RefreshCw size={12} aria-hidden="true" />
+                  {t("v130DrillTree.retry")}
+                </button>
+              )}
               {!isRootTurn && (
                 <div className="flex shrink-0 items-center gap-1">
                   <button
@@ -527,7 +562,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
             <FeynmanTriggerButton testId={`drill-feynman-${node.node_id}`} compact detail={{ conceptTitle: node.question, conceptSummary: (node.answer_markdown || "").slice(0, 1200), sourceContext: node.anchor_quote || "", materialId: node.material_id || undefined, workspaceId: node.workspace_id && !node.workspace_id.startsWith("rw_") ? node.workspace_id : undefined, sessionId: node.session_id || undefined, entrySource: "drill_tree" }} />
           </div>
         )}
-        {isRootTurn && backingTurn && !backingTurn.streaming && (
+        {isRootTurn && backingTurn && !backingTurn.streaming && backingTurn.status !== "error" && (
           <div className="space-y-2 border-t border-[var(--border)] pt-2">
             <div
               data-testid="fast-ask-upgrade-chips"

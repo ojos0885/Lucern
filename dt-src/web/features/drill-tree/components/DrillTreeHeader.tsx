@@ -1,5 +1,6 @@
 "use client";
 
+import Tooltip from "@/shared/ui/Tooltip";
 import {
   BookmarkPlus,
   Check,
@@ -82,39 +83,41 @@ export function DrillTreeHeader({
                 )}
               </button>
 
-              <button
-                type="button"
-                data-testid="drill-tree-export-md-btn"
-                disabled={exportStatus.kind === "exporting"}
-                aria-label={t("v130DrillTree.exportMarkdownAria")}
-                title={t("v130DrillTree.exportMarkdownAria")}
-                onClick={onExportMarkdown}
-                className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
-              >
-                {exportStatus.kind === "exported" ? (
-                  <Check size={11} aria-hidden="true" className="text-[var(--success)]" />
-                ) : (
-                  <Download size={11} aria-hidden="true" />
-                )}
-                <span>{t("v130DrillTree.exportMdShort")}</span>
-              </button>
+              <Tooltip label={t("v130DrillTree.exportMarkdownAria")} side="top">
+                <button
+                  type="button"
+                  data-testid="drill-tree-export-md-btn"
+                  disabled={exportStatus.kind === "exporting"}
+                  aria-label={t("v130DrillTree.exportMarkdownAria")}
+                  onClick={onExportMarkdown}
+                  className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+                >
+                  {exportStatus.kind === "exported" ? (
+                    <Check size={11} aria-hidden="true" className="text-[var(--success)]" />
+                  ) : (
+                    <Download size={11} aria-hidden="true" />
+                  )}
+                  <span>{t("v130DrillTree.exportMdShort")}</span>
+                </button>
+              </Tooltip>
 
-              <button
-                type="button"
-                data-testid="drill-tree-save-notebook-btn"
-                disabled={exportStatus.kind === "exporting"}
-                aria-label={t("v130DrillTree.saveNotebookAria")}
-                title={t("v130DrillTree.saveNotebookAria")}
-                onClick={onSaveNotebook}
-                className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
-              >
-                {exportStatus.kind === "saved" ? (
-                  <Check size={11} aria-hidden="true" className="text-[var(--success)]" />
-                ) : (
-                  <BookmarkPlus size={11} aria-hidden="true" />
-                )}
-                <span>{t("v130DrillTree.saveNotebookShort")}</span>
-              </button>
+              <Tooltip label={t("v130DrillTree.saveNotebookAria")} side="top">
+                <button
+                  type="button"
+                  data-testid="drill-tree-save-notebook-btn"
+                  disabled={exportStatus.kind === "exporting"}
+                  aria-label={t("v130DrillTree.saveNotebookAria")}
+                  onClick={onSaveNotebook}
+                  className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+                >
+                  {exportStatus.kind === "saved" ? (
+                    <Check size={11} aria-hidden="true" className="text-[var(--success)]" />
+                  ) : (
+                    <BookmarkPlus size={11} aria-hidden="true" />
+                  )}
+                  <span>{t("v130DrillTree.saveNotebookShort")}</span>
+                </button>
+              </Tooltip>
             </>
           )}
 

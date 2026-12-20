@@ -138,7 +138,7 @@ def test_pageindex_kb_is_never_preseeded(monkeypatch) -> None:
     pipe = _prepare(monkeypatch, {"kb1": {"a.pdf": "pi-1"}})
     called: list[str] = []
 
-    async def seed(kb, _query, _stream, _scope_args=None, *, single_kb=False):
+    async def seed(kb, _query, _stream, _scope_args=None, *, single_kb=False, context=None):
         assert not single_kb  # The learner also selected a PageIndex source.
         called.append(kb)
         return "context", []

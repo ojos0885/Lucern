@@ -11,96 +11,96 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_ac_transformer",
+      "verifier_checker": "check_faraday_emf",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
           "sc": "线圈平面与磁场方向平行",
-          "ok": "此时磁通量 $\\Phi=0$，感应电动势 $e=E_m$ 达最大值",
-          "w1": "此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$",
-          "w2": "线圈翻转 $180^\\circ$，磁通量变化 $\\Delta\\Phi=0$",
-          "w3": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 忽略了线圈匝数 $N$",
+          "ok": "$(0,E_m)$",
+          "w1": "$(\\Phi_m,0)$",
+          "w2": "$(\\Phi_m,E_m)$",
+          "w3": "$(0,E_m/N)$",
           "p": "平行"
         },
         {
           "sc": "线圈平面与磁场方向垂直",
-          "ok": "此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$",
-          "w1": "此时磁通量 $\\Phi=0$，感应电动势 $e=E_m$ 达最大值",
-          "w2": "线圈翻转 $110^\\circ$，磁通量变化 $\\Delta\\Phi=0$",
-          "w3": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 忽略了线圈匝数 $N$",
+          "ok": "$(\\Phi_m,0)$",
+          "w1": "$(0,E_m)$",
+          "w2": "$(0,0)$",
+          "w3": "$(N\\Phi_m,0)$",
           "p": "垂直"
         },
         {
           "sc": "线圈平面与磁场方向成 $30^\\circ$ 角",
-          "ok": "此时磁通量 $\\Phi=BS\\cos30^\\circ$，感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需乘线圈匝数 $N$",
-          "w1": "此时磁通量 $\\Phi=BS\\cos60^\\circ$，感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需乘线圈匝数 $N$",
-          "w2": "线圈翻转 $180^\\circ$，磁通量变化 $\\Delta\\Phi=0$",
-          "w3": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 忽略了线圈匝数 $N$",
+          "ok": "$(\\Phi_m/2,\\sqrt{3}E_m/2)$",
+          "w1": "$(\\Phi_m/2,E_m/2)$",
+          "w2": "$(\\sqrt{3}\\Phi_m/2,E_m/2)$",
+          "w3": "$(\\Phi_m/2,\\sqrt{3}E_m/(2N))$",
           "p": "$30^\\circ$ 角"
         },
         {
           "sc": "线圈平面与磁场方向成 $60^\\circ$ 角",
-          "ok": "此时磁通量 $\\Phi=BS\\cos60^\\circ$，感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需乘线圈匝数 $N$",
-          "w1": "此时磁通量 $\\Phi=BS\\cos30^\\circ$，感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需乘线圈匝数 $N$",
-          "w2": "线圈翻转 $180^\\circ$，磁通量变化 $\\Delta\\Phi=0$",
-          "w3": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 忽略了线圈匝数 $N$",
+          "ok": "$(\\sqrt{3}\\Phi_m/2,E_m/2)$",
+          "w1": "$(\\sqrt{3}\\Phi_m/2,\\sqrt{3}E_m/2)$",
+          "w2": "$(\\Phi_m/2,\\sqrt{3}E_m/2)$",
+          "w3": "$(\\sqrt{3}\\Phi_m/2,E_m/(2N))$",
           "p": "$60^\\circ$ 角"
         },
         {
           "sc": "线圈平面与磁场方向成 $45^\\circ$ 角",
-          "ok": "此时磁通量 $\\Phi=BS\\cos45^\\circ$，感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需乘线圈匝数 $N$",
-          "w1": "此时磁通量 $\\Phi=BS\\cos45^\\circ$，感应电动势 $e=0$",
-          "w2": "线圈翻转 $180^\\circ$，磁通量变化 $\\Delta\\Phi=0$",
-          "w3": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 忽略了线圈匝数 $N$",
+          "ok": "$(\\Phi_m/\\sqrt{2},E_m/\\sqrt{2})$",
+          "w1": "$(\\Phi_m/\\sqrt{2},0)$",
+          "w2": "$(\\Phi_m/2,E_m/2)$",
+          "w3": "$(\\Phi_m/\\sqrt{2},E_m/(N\\sqrt{2}))$",
           "p": "$45^\\circ$ 角"
         }
       ],
-      "stem_zh_template": "在高中物理中，当线圈平面与磁场方向成「{sc}」时，请判断以下关于磁通量 $\\Phi$ 与感应电动势 $e$ 的描述是否正确。",
+      "stem_zh_template": "矩形线圈有 $N>1$ 匝，在匀强磁场中绕平面内垂直于磁场的轴匀速转动。记每匝磁通量和整组感应电动势的峰值为 $\\Phi_m$ 和 $E_m$。{sc}。此刻每匝磁通量的大小与整组感应电动势的大小依次是多少？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "kc_id": "h_phys.u11.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "在分析「中性面vs 垂直中性面特征」这一交变电流与传感器问题时，首要核查的核心物理依据是哪一项？",
-          "action_zh": "核查物理规律的成立前提、矢量方向及公式中的物理量。",
-          "why_zh": "规律滥用与公式误用是高中物理最常见失分源。",
-          "checker": "check_ac_transformer",
-          "expected_answer": "A",
+          "prompt_zh": "用 $\\Phi=BS\\cos\\theta$ 求单匝磁通量。$\\theta$ 是哪两者的夹角？",
+          "action_zh": "用线圈的法线与磁场的夹角。题目给的是平面夹角 $\\alpha$，所以磁通量的大小为 $\\Phi_m\\sin\\alpha$。",
+          "why_zh": "把线圈正对磁场，穿过它的磁感线最多。此时法线平行于磁场。",
+          "checker": "choice.exact_with_misconception",
+          "expected_answer": "B",
           "options": {
-            "A": "先优先确定规律适用前提、方向关系与公式中的物理量",
-            "B": "直接套用经验直觉套用公式",
-            "C": "省略物理量的单位与方向"
+            "A": "从线圈平面量到磁场方向",
+            "B": "从线圈法线量到磁场方向",
+            "C": "从转轴量到磁场方向"
           },
           "distractor_misconceptions": {
-            "B": "hp_ac_neutral_plane_max_mix",
-            "C": "hp_flux_area_proj_angle_err"
+            "A": "hp_flux_area_proj_angle_err",
+            "C": "hp_ac_neutral_plane_max_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "思考每个物理定律背后要求满足哪些守恒或触发条件。",
-              "prompt_zh": "思考每个物理定律背后要求满足哪些守恒或触发条件。"
+              "text_zh": "把手掌当作线圈，让磁场垂直穿过手掌。这时哪一条线顺着磁场？",
+              "prompt_zh": "把手掌当作线圈，让磁场垂直穿过手掌。这时哪一条线顺着磁场？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "物理分析中，磁通量 $\\Phi=BS\\cos\\theta$ 中的 $\\theta$ 是指什么？",
-              "sub_expected": "线圈平面与磁场方向的夹角",
-              "sub_checker": "check_ac_transformer",
+              "text_zh": "线圈平面垂直于磁场，取与磁场同向的法线。它与磁场的夹角是多少？",
+              "sub_expected": "$0^\\circ$",
+              "sub_checker": "choice.exact_with_misconception",
               "sub_answer_type": "choice",
               "sub_options": [
-                "线圈平面与磁场方向的夹角",
-                "线圈法线与磁场方向的夹角"
+                "$0^\\circ$",
+                "$90^\\circ$"
               ],
-              "prompt_zh": "物理分析中，磁通量 $\\Phi=BS\\cos\\theta$ 中的 $\\theta$ 是指什么？"
+              "prompt_zh": "线圈平面垂直于磁场，取与磁场同向的法线。它与磁场的夹角是多少？"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "须先确认定律适用前提与物理量的定义。",
-              "prompt_zh": "须先确认定律适用前提与物理量的定义。"
+              "text_zh": "线圈正对磁场时，取顺着磁场的法线，$\\cos 0^\\circ=1$。式中的角从法线量起。",
+              "prompt_zh": "线圈正对磁场时，取顺着磁场的法线，$\\cos 0^\\circ=1$。式中的角从法线量起。"
             }
           ],
           "step_index": 1
@@ -109,45 +109,48 @@
           "step_id": "s2",
           "kc_id": "h_phys.u11.t01.s1",
           "answer_type": "choice",
-          "prompt_zh": "对当前情境「{sc}」判断最准确的一项是？",
-          "action_zh": "依据物理机理得出：{ok}。",
-          "why_zh": "抓住磁通量与感应电动势的因果关系。",
-          "checker": "check_ac_transformer",
+          "prompt_zh": "{sc}。哪组数值对应每匝磁通量的大小与整组感应电动势的大小？",
+          "action_zh": "设线圈平面与磁场的夹角为 $\\alpha$。代入 $(\\Phi_m\\sin\\alpha,E_m\\cos\\alpha)$，得到 {ok}。",
+          "why_zh": "穿过线圈的磁通量最多时，变化率恰好为零。磁通量过零时，变化最快。",
+          "checker": "choice.exact_with_misconception",
           "expected_answer": "A",
           "options": {
             "A": "{ok}",
             "B": "{w1}",
-            "C": "{w2}"
+            "C": "{w2}",
+            "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "hp_flux_area_proj_angle_err",
-            "C": "hp_faraday_turns_n_drop"
+            "B": "hp_ac_neutral_plane_max_mix",
+            "C": "hp_flux_area_proj_angle_err",
+            "D": "hp_faraday_turns_n_drop"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "检查该过程中是否真的满足磁通量与感应电动势的关系。",
-              "prompt_zh": "检查该过程中是否真的满足磁通量与感应电动势的关系。"
+              "text_zh": "把磁通量随时间的曲线想成一个波。波峰的切线是水平的，还是最陡的？",
+              "prompt_zh": "把磁通量随时间的曲线想成一个波。波峰的切线是水平的，还是最陡的？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需不需要乘线圈匝数 $N$？",
-              "sub_expected": "需要",
-              "sub_checker": "check_ac_transformer",
+              "text_zh": "磁通量曲线在波峰处的瞬时斜率是多少？",
+              "sub_expected": "零",
+              "sub_checker": "choice.exact_with_misconception",
               "sub_answer_type": "choice",
               "sub_options": [
-                "需要",
-                "不需要"
+                "零",
+                "正的最大值",
+                "负的最小值"
               ],
-              "prompt_zh": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需不需要乘线圈匝数 $N$？"
+              "prompt_zh": "磁通量曲线在波峰处的瞬时斜率是多少？"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "准确物理结论为：{ok}。",
-              "prompt_zh": "准确物理结论为：{ok}。"
+              "text_zh": "磁通量的大小随 $\\sin\\alpha$ 变化，电动势的大小随 $\\cos\\alpha$ 变化。$E_m=NBS\\omega$ 已经包含匝数，结果是 {ok}。",
+              "prompt_zh": "磁通量的大小随 $\\sin\\alpha$ 变化，电动势的大小随 $\\cos\\alpha$ 变化。$E_m=NBS\\omega$ 已经包含匝数，结果是 {ok}。"
             }
           ],
           "step_index": 2
@@ -191,11 +194,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "【迁移巩固·中性面（$\\Phi$ 最大、$e=0$、电流换向）vs 垂直中性面（$\\Phi=0$、$e=E_m$）特征】在高中物理中，当线圈平面与磁场方向成「线圈平面与磁场方向垂直」时，请判断以下关于磁通量 $\\Phi$ 与感应电动势 $e$ 的描述是否正确。",
-        "expected_answer": "此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$",
-        "final_answer": "此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$",
-        "action_zh": "依据物理机理得出：此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$。",
-        "why_zh": "抓住磁通量与感应电动势的因果关系。",
+        "stem_zh": "发电机的 $N>1$ 匝线圈在匀强磁场中绕平面内垂直于磁场的轴匀速转动。从单匝磁通量为正的最大值开始计时，经过四分之一周期，单匝磁通量和整组感应电动势的大小各怎样变化？",
+        "expected_answer": "磁通量为零，电动势的大小达到峰值",
+        "final_answer": "磁通量为零，电动势的大小达到峰值",
+        "action_zh": "在磁通量随时间变化的图上，从波峰向右走四分之一周期，恰好到过零点。",
+        "why_zh": "此处磁通量为零，曲线的斜率绝对值却最大。感应电动势的大小由变化率决定。",
         "symbolic_proof_mode": "rubric_and_audit",
         "audit_status": "verified",
         "steps": [
@@ -204,45 +207,45 @@
             "step_index": 1,
             "kc_id": "h_phys.u11.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "在分析「中性面vs 垂直中性面特征」这一交变电流与传感器问题时，首要核查的核心物理依据是哪一项？",
-            "action_zh": "核查物理规律的成立前提、矢量方向及公式中的物理量。",
-            "why_zh": "规律滥用与公式误用是高中物理最常见失分源。",
-            "checker": "check_ac_transformer",
+            "prompt_zh": "起点在磁通量曲线的波峰。经过四分之一周期，曲线走到了哪里？",
+            "action_zh": "从波峰走到第一个过零点，线圈转了四分之一周。",
+            "why_zh": "匀速转动一周正好对应磁通量曲线的一个周期。",
+            "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "直接套用经验直觉套用公式",
-              "B": "先优先确定规律适用前提、方向关系与公式中的物理量",
-              "C": "省略物理量的单位与方向"
+              "A": "仍在波峰",
+              "B": "到达波谷",
+              "C": "经过零点"
             },
-            "expected_answer": "B",
+            "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hp_ac_neutral_plane_max_mix",
-              "C": "hp_flux_area_proj_angle_err"
+              "A": "hp_flux_area_proj_angle_err",
+              "B": "hp_ac_neutral_plane_max_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "思考每个物理定律背后要求满足哪些守恒或触发条件。"
+                "prompt_zh": "画一个完整的余弦波，在横轴上把一个周期分成四等份。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "物理分析中，磁通量 $\\Phi=BS\\cos\\theta$ 中的 $\\theta$ 是指什么？",
+                "prompt_zh": "线圈转过半周时，磁通量从正的最大值到了哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "线圈平面与磁场方向的夹角",
-                  "线圈法线与磁场方向的夹角"
+                  "零点",
+                  "负的最小值"
                 ],
-                "sub_expected": "线圈平面与磁场方向的夹角",
-                "sub_checker": "check_ac_transformer"
+                "sub_expected": "负的最小值",
+                "sub_checker": "choice.exact_with_misconception"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "须先确认定律适用前提与物理量的定义。"
+                "prompt_zh": "从正峰值出发，四分之一周期后第一次过零，半个周期后才到波谷。"
               }
             ]
           },
@@ -251,45 +254,47 @@
             "step_index": 2,
             "kc_id": "h_phys.u11.t01.s1",
             "answer_type": "choice",
-            "prompt_zh": "对当前情境「线圈平面与磁场方向垂直」判断最准确的一项是？",
-            "action_zh": "依据物理机理得出：此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$。",
-            "why_zh": "抓住磁通量与感应电动势的因果关系。",
-            "checker": "check_ac_transformer",
+            "prompt_zh": "过零时，磁通量的大小和感应电动势的大小分别是多少？",
+            "action_zh": "在磁通量随时间变化的图上，从波峰向右走四分之一周期，恰好到过零点。",
+            "why_zh": "此处磁通量为零，曲线的斜率绝对值却最大。感应电动势的大小由变化率决定。",
+            "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
             "options": {
-              "A": "此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$",
-              "B": "此时磁通量 $\\Phi=0$，感应电动势 $e=E_m$ 达最大值",
-              "C": "线圈翻转 $110^\\circ$，磁通量变化 $\\Delta\\Phi=0$"
+              "A": "磁通量为零，电动势的大小达到峰值",
+              "B": "磁通量为零，电动势也为零",
+              "C": "磁通量的大小达到峰值，电动势为零",
+              "D": "磁通量为零，整组电动势的大小等于单匝的峰值"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hp_flux_area_proj_angle_err",
-              "C": "hp_faraday_turns_n_drop"
+              "B": "hp_ac_neutral_plane_max_mix",
+              "C": "hp_flux_area_proj_angle_err",
+              "D": "hp_faraday_turns_n_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查该过程中是否真的满足磁通量与感应电动势的关系。"
+                "prompt_zh": "只看从正值降到负值的那一段。哪里最陡？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 需不需要乘线圈匝数 $N$？",
+                "prompt_zh": "感应电动势的大小取决于磁通量的大小，还是它变化的快慢？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要",
-                  "不需要"
+                  "大小",
+                  "变化的快慢"
                 ],
-                "sub_expected": "需要",
-                "sub_checker": "check_ac_transformer"
+                "sub_expected": "变化的快慢",
+                "sub_checker": "choice.exact_with_misconception"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "准确物理结论为：此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$。"
+                "prompt_zh": "过零时，单匝磁通量为零，变化最快。各匝串联，整组电动势的大小达到峰值。"
               }
             ]
           }
@@ -297,39 +302,39 @@
         "final_options": [
           {
             "key": "A",
-            "text": "此时磁通量 $\\Phi$ 达最大值，感应电动势 $e=0$",
+            "text": "磁通量为零，电动势的大小达到峰值",
             "is_correct": "true"
           },
           {
             "key": "B",
-            "text": "此时磁通量 $\\Phi=0$，感应电动势 $e=E_m$ 达最大值",
+            "text": "磁通量为零，电动势也为零",
             "misconception_code": "hp_ac_neutral_plane_max_mix"
           },
           {
             "key": "C",
-            "text": "线圈翻转 $110^\\circ$，磁通量变化 $\\Delta\\Phi=0$",
+            "text": "磁通量的大小达到峰值，电动势为零",
             "misconception_code": "hp_flux_area_proj_angle_err"
           },
           {
             "key": "D",
-            "text": "感应电动势 $e=\\Delta\\Phi/\\Delta t$ 忽略了线圈匝数 $N$",
+            "text": "磁通量为零，整组电动势的大小等于单匝的峰值",
             "misconception_code": "hp_faraday_turns_n_drop"
           }
         ],
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "准确界定磁通量与感应电动势的因果关系",
+            "point_zh": "磁通量公式中的角从法线量起",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "辨明关键物理量的因果关系与矢量方向",
+            "point_zh": "感应电动势的大小由磁通量变化率的绝对值决定",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "严格保持公式中的物理量与单位一致",
+            "point_zh": "整组电动势的峰值包含匝数因子",
             "required": false
           }
         ]
@@ -337,17 +342,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "准确界定磁通量与感应电动势的因果关系",
+          "point_zh": "磁通量公式中的角从法线量起",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "辨明关键物理量的因果关系与矢量方向",
+          "point_zh": "感应电动势的大小由磁通量变化率的绝对值决定",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "严格保持公式中的物理量与单位一致",
+          "point_zh": "整组电动势的峰值包含匝数因子",
           "required": false
         }
       ],
@@ -356,7 +361,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "中性面（$\\Phi$ 最大、$e=0$、电流换向）vs 垂直中性面（$\\Phi=0$、$e=E_m$）特征",
+      "name_zh": "转动线圈的磁通量和感应电动势何时最大",
       "problem_id": "bank_h_phys_u11_t01_s1",
       "atlas_kc_id": "h_phys.u11.t01.s1",
       "supports_unseen_transfer": true,

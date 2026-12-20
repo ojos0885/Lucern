@@ -201,7 +201,9 @@ def _grounding_rules(request, result):
     assert messages[0]["role"] == "system"
     system = messages[0]["content"]
     assert "page_from=" not in system and "page_to=" not in system
-    assert all(tag in system for tag in ("[原文]", "[推导]", "[补充]"))
+    # Answer bands belong to material-backed turns. Pinning them to
+    # the cached system prefix also imposed them on unrelated questions.
+    assert "[推导]" not in system and "[补充]" not in system
     scoped = [
         m["content"]
         for m in messages
@@ -210,6 +212,7 @@ def _grounding_rules(request, result):
     ]
     assert scoped == [result.sidebar]
     assert all(tag in scoped[0] for tag in ("[原文]", "[推导]", "[补充]"))
+    assert "同时出现三种内容" in scoped[0] or "mixes three kinds of content" in scoped[0]
     return scoped[0]
 
 

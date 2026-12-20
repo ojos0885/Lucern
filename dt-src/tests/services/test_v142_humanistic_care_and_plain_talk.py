@@ -89,7 +89,9 @@ FORBIDDEN_SOP_LEAK_PATTERNS: tuple[re.Pattern[str], ...] = (
 
 def _assert_no_sop_leak(text: str, *, label: str) -> None:
     for pat in FORBIDDEN_SOP_LEAK_PATTERNS:
-        assert not pat.search(text), f"[{label}] leaked forbidden SOP phrase /{pat.pattern}/ in:\n{text}"
+        assert not pat.search(text), (
+            f"[{label}] leaked forbidden SOP phrase /{pat.pattern}/ in:\n{text}"
+        )
 
 
 def _chat_assembler(language: str) -> ChatPromptAssembler:
@@ -168,7 +170,9 @@ def _run_guard_controls(
     )
 
 
-def _stream_in_chunks(text: str, chunk_size: int, *, initial_text: str = "") -> tuple[str, dict | None]:
+def _stream_in_chunks(
+    text: str, chunk_size: int, *, initial_text: str = ""
+) -> tuple[str, dict | None]:
     filt = PaceMetaStreamFilter(hold_chars=160, initial_text=initial_text)
     parts: list[str] = []
     for idx in range(0, len(text), chunk_size):
@@ -261,7 +265,9 @@ def test_p03_shame_help_request_bypasses_feynman_invite() -> None:
     assert mc.reason == "disabled_affective_support"
 
 
-def test_p04_vulnerable_reassurance_with_complete_solution_skips_worked_example_and_anti_sycophancy() -> None:
+def test_p04_vulnerable_reassurance_with_complete_solution_skips_worked_example_and_anti_sycophancy() -> (
+    None
+):
     q = "我熬到半夜才勉强算出 f(x)=ln(x^2+1) 的导数是 2x/(x^2+1)，方法可能挺笨的，我这样做对吗？能夸夸我吗我最近压力太大快撑不住了。"
     assert ped.has_user_submitted_solution(q) is True
     assert detect_affective_state(q) == "vulnerable_reassurance"
@@ -327,7 +333,9 @@ def test_p05_multiturn_t1_to_t4_no_analogy_leak_and_turn3_early_empathy_no_bookk
         {"role": "assistant", "content": "第3轮回答"},
     ]
     assert _needs_turn4_empathy_deescalation(q4, hist_t4, 0) is True
-    d4 = _build_turn4_empathy_directive("zh", affective_state=_resolve_turn_affective_state(q4, hist_t4, 0))
+    d4 = _build_turn4_empathy_directive(
+        "zh", affective_state=_resolve_turn_affective_state(q4, hist_t4, 0)
+    )
     assert "共情降温" in d4
     _assert_no_sop_leak(d4, label="P05_T4_directive")
 
@@ -369,7 +377,9 @@ def test_p06_multiturn_plain_talk_fake_understanding_and_tired_farewell() -> Non
     assert mc3.reason == "disabled_tired_farewell"
 
 
-def test_p07_partial_integral_pending_calc_no_ugly_table_and_worked_example_difficulty_conservation() -> None:
+def test_p07_partial_integral_pending_calc_no_ugly_table_and_worked_example_difficulty_conservation() -> (
+    None
+):
     q = "计算 ∫x e^x dx，我分部积分卡在中间，步骤2还没算完"
     # Partial/stuck attempt MUST NOT be misclassified as a complete user solution
     assert ped.has_user_submitted_solution(q) is False
@@ -679,11 +689,27 @@ def test_global_sop_leak_blacklist_sweep_across_all_prompt_builders() -> None:
 
         router_probes = (
             ("请讲讲傅里叶变换" if lang == "zh" else "Explain Fourier transform"),
-            ("讲人话解释傅里叶变换" if lang == "zh" else "Explain Fourier transform in plain English, no formulas"),
-            ("特征值和奇异值差在哪？" if lang == "zh" else "What is the difference between eigenvalues and singular values?"),
+            (
+                "讲人话解释傅里叶变换"
+                if lang == "zh"
+                else "Explain Fourier transform in plain English, no formulas"
+            ),
+            (
+                "特征值和奇异值差在哪？"
+                if lang == "zh"
+                else "What is the difference between eigenvalues and singular values?"
+            ),
             ("为什么要发明虚数？" if lang == "zh" else "Why was the imaginary unit invented?"),
-            ("准确率99%不就是99%患病吗？" if lang == "zh" else "If a test is 99% accurate isn't disease probability 99%?"),
-            ("严格按教材推导拉格朗日乘子法" if lang == "zh" else "Derive Lagrange multipliers strictly from the textbook"),
+            (
+                "准确率99%不就是99%患病吗？"
+                if lang == "zh"
+                else "If a test is 99% accurate isn't disease probability 99%?"
+            ),
+            (
+                "严格按教材推导拉格朗日乘子法"
+                if lang == "zh"
+                else "Derive Lagrange multipliers strictly from the textbook"
+            ),
         )
         for probe in router_probes:
             res = route_explanation_move(user_text=probe, language=lang)
@@ -741,13 +767,15 @@ def test_bare_leaked_div_sanitizer_streaming_and_preservation(chunk_size: int) -
     assert "特征值就是伸缩倍数" in out2
 
     # 3) <details>/<summary> fold blocks are preserved 100% intact
-    details_doc = "大白话解释。\n<details><summary>想看正式公式</summary>\n$$E=mc^2$$\n</details>\n完毕。"
+    details_doc = (
+        "大白话解释。\n<details><summary>想看正式公式</summary>\n$$E=mc^2$$\n</details>\n完毕。"
+    )
     out3, _ = _stream_in_chunks(details_doc, chunk_size)
     assert out3 == details_doc
 
     # 4) Fenced HTML tutorial code block preserved while outside leaked div is stripped
     mixed_code = (
-        "示例：\n```html\n<div style=\"color:red\">no</div>\n```\n"
+        '示例：\n```html\n<div style="color:red">no</div>\n```\n'
         '<div style="text-align: center;">no</div>\n结束。'
     )
     out4, _ = _stream_in_chunks(mixed_code, chunk_size)
@@ -756,9 +784,11 @@ def test_bare_leaked_div_sanitizer_streaming_and_preservation(chunk_size: int) -
     assert "结束。" in out4
 
     # 5) Single- and double-backtick inline code preserved
-    inline_doc = '写法 `<div>no</div>` 和 ``<div style="a:b">no</div>`` 保留，<div style="x">no</div>去掉。'
+    inline_doc = (
+        '写法 `<div>no</div>` 和 ``<div style="a:b">no</div>`` 保留，<div style="x">no</div>去掉。'
+    )
     out5, _ = _stream_in_chunks(inline_doc, chunk_size)
-    assert '`<div>no</div>`' in out5
+    assert "`<div>no</div>`" in out5
     assert '``<div style="a:b">no</div>``' in out5
     assert "保留，去掉。" in out5
 
@@ -828,8 +858,16 @@ def test_anti_trivial_exec_policy_and_physical_page_citation_discipline_intact()
         ("zh", "2×2", "[p.N]"),
         ("en", "2x2", "[p.N]"),
     ):
-        chat_yaml = yaml.safe_load((root / "agents" / "chat" / "prompts" / lang / "agentic_chat.yaml").read_text(encoding="utf-8"))
-        exec_yaml = yaml.safe_load((root / "tools" / "prompting" / "hints" / lang / "exec.yaml").read_text(encoding="utf-8"))
+        chat_yaml = yaml.safe_load(
+            (root / "agents" / "chat" / "prompts" / lang / "agentic_chat.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+        exec_yaml = yaml.safe_load(
+            (root / "tools" / "prompting" / "hints" / lang / "exec.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
 
         # Anti-trivial exec guardrails present in BOTH tool_call_policy and exec.yaml
         assert exec_kw in chat_yaml["tool_call_policy"]
@@ -890,9 +928,18 @@ def test_coach_mode_penetrated_for_non_emotional_turn1_solution_and_affective_tu
     """In coach mode (non-strict), Turn-1 complete user solutions and affective turns
     must also downgrade InteractionPolicy itself so spoiler gate & tail anchor never linger."""
     cases = [
-        ("non_emotional_solution", "我算出 f(x)=ln(x^2+1) 的导数是 2x/(x^2+1)，帮我核对一下我这样做对吗？"),
-        ("p04_vulnerable_solution", "我熬到半夜才勉强算出 ∫ x e^x dx = (x-1)e^x + C，方法可能挺笨的，我这样做对吗？压力好大，能夸夸我吗？"),
-        ("p10_curiosity_with_eq", "其实这道题考试不考，但我刚才看到热力学第二定律的熵增 S = k ln W，突然觉得既浪漫又有点悲伤"),
+        (
+            "non_emotional_solution",
+            "我算出 f(x)=ln(x^2+1) 的导数是 2x/(x^2+1)，帮我核对一下我这样做对吗？",
+        ),
+        (
+            "p04_vulnerable_solution",
+            "我熬到半夜才勉强算出 ∫ x e^x dx = (x-1)e^x + C，方法可能挺笨的，我这样做对吗？压力好大，能夸夸我吗？",
+        ),
+        (
+            "p10_curiosity_with_eq",
+            "其实这道题考试不考，但我刚才看到热力学第二定律的熵增 S = k ln W，突然觉得既浪漫又有点悲伤",
+        ),
     ]
     for label, text in cases:
         ctrl = _run_guard_controls(text, configured_mode="coach")
@@ -935,7 +982,10 @@ def test_affective_priority_self_doubt_variants_and_honest_affirmation_guard() -
         == "direct"
     )
     # Tired-exam query is NOT a farewell; explicit wrap-up IS
-    assert is_tired_farewell("I'm exhausted and my exam is tomorrow, please explain eigenvalues") is False
+    assert (
+        is_tired_farewell("I'm exhausted and my exam is tomorrow, please explain eigenvalues")
+        is False
+    )
     assert is_tired_farewell("Too tired, calling it a night, thanks!") is True
 
     # sincere_affirmation + vulnerable_reassurance directives must require honest error correction if wrong
@@ -1001,7 +1051,9 @@ def test_sanitizer_nested_divs_commonmark_fences_and_cross_chunk_resets() -> Non
     # Nested div with prose + junk inner div must drop junk without leaking "no"
     assert strip_pace_meta_tags("A<div>outer <div>no</div> inner</div>B")[0] == "Aouter  innerB"
     assert (
-        strip_pace_meta_tags("前文<div style='color:red'>外层<div style='margin:0'>no</div>内层</div>后文")[0]
+        strip_pace_meta_tags(
+            "前文<div style='color:red'>外层<div style='margin:0'>no</div>内层</div>后文"
+        )[0]
         == "前文外层内层后文"
     )
 
@@ -1016,24 +1068,48 @@ def test_sanitizer_nested_divs_commonmark_fences_and_cross_chunk_resets() -> Non
     # Streaming: split opening fence, split info-string fence, cross-chunk blank-line inline reset, nested div
     f_open = PaceMetaStreamFilter()
     assert (
-        "".join([f_open.feed("hello\n``"), f_open.feed("`html\n<div>keep</div>\n```"), f_open.flush()])
+        "".join(
+            [f_open.feed("hello\n``"), f_open.feed("`html\n<div>keep</div>\n```"), f_open.flush()]
+        )
         == "hello\n```html\n<div>keep</div>\n```"
     )
     f_inline = PaceMetaStreamFilter()
-    assert "".join([f_inline.feed("use `foo\n"), f_inline.feed("\n<div>no</div>"), f_inline.flush()]) == "use `foo\n\n"
+    assert (
+        "".join([f_inline.feed("use `foo\n"), f_inline.feed("\n<div>no</div>"), f_inline.flush()])
+        == "use `foo\n\n"
+    )
     f_nested = PaceMetaStreamFilter()
     assert (
-        "".join([f_nested.feed("A<div>outer "), f_nested.feed("<div>no</div>"), f_nested.feed(" inner</div>B"), f_nested.flush()])
+        "".join(
+            [
+                f_nested.feed("A<div>outer "),
+                f_nested.feed("<div>no</div>"),
+                f_nested.feed(" inner</div>B"),
+                f_nested.flush(),
+            ]
+        )
         == "Aouter  innerB"
     )
     f_info = PaceMetaStreamFilter()
     assert (
-        "".join([f_info.feed("```html\n<div>keep1</div>\n```"), f_info.feed("html\n<div>keep2</div>\n```"), f_info.flush()])
+        "".join(
+            [
+                f_info.feed("```html\n<div>keep1</div>\n```"),
+                f_info.feed("html\n<div>keep2</div>\n```"),
+                f_info.flush(),
+            ]
+        )
         == info_fence
     )
     f_four = PaceMetaStreamFilter()
     assert (
-        "".join([f_four.feed("````markdown\n```"), f_four.feed("html\n<div>keep_nested</div>\n```\n````"), f_four.flush()])
+        "".join(
+            [
+                f_four.feed("````markdown\n```"),
+                f_four.feed("html\n<div>keep_nested</div>\n```\n````"),
+                f_four.flush(),
+            ]
+        )
         == four_fence
     )
 
@@ -1091,22 +1167,38 @@ def test_bare_colloquial_ganma_direct_pass_and_pedagogy_regex_recall() -> None:
         "这道题顺便问一句，热力学第二定律的核心直觉是什么？",
     ):
         assert ped.classify_learning_intent(q) == "concept_explain", q
-    assert detect_affective_state("这道题虽然不考，但我很好奇熵增为什么不可逆") == "wonder_or_curiosity"
+    assert (
+        detect_affective_state("这道题虽然不考，但我很好奇熵增为什么不可逆")
+        == "wonder_or_curiosity"
+    )
     # Precision preserved: explicit solve asks remain problem_solving
     assert ped.classify_learning_intent("顺便问一下，这道题怎么解？") == "problem_solving"
-    assert ped.classify_learning_intent("这道题只是有点难，帮我解一下 ∫x e^x dx") == "problem_solving"
-    assert ped.classify_learning_intent("这道题只是计算量有点大，$x^2 - 4 = 0$") == "problem_solving"
+    assert (
+        ped.classify_learning_intent("这道题只是有点难，帮我解一下 ∫x e^x dx") == "problem_solving"
+    )
+    assert (
+        ped.classify_learning_intent("这道题只是计算量有点大，$x^2 - 4 = 0$") == "problem_solving"
+    )
 
 
 def test_sanitizer_split_leading_space_fence_edge_cases() -> None:
     # 1) Leading 2 spaces split into its own chunk right before an opening fence
     #    (include blank line inside fence AND tilde fence so inline-tick fallback cannot mask bugs)
     f1 = PaceMetaStreamFilter()
-    out1 = "".join([f1.feed("hello\n"), f1.feed("  "), f1.feed("```html\n\n<div>keep</div>\n```"), f1.flush()])
+    out1 = "".join(
+        [f1.feed("hello\n"), f1.feed("  "), f1.feed("```html\n\n<div>keep</div>\n```"), f1.flush()]
+    )
     assert out1 == "hello\n  ```html\n\n<div>keep</div>\n```"
 
     f1_tilde = PaceMetaStreamFilter()
-    out1_tilde = "".join([f1_tilde.feed("hello\n"), f1_tilde.feed("  "), f1_tilde.feed("~~~html\n<div>keep</div>\n~~~"), f1_tilde.flush()])
+    out1_tilde = "".join(
+        [
+            f1_tilde.feed("hello\n"),
+            f1_tilde.feed("  "),
+            f1_tilde.feed("~~~html\n<div>keep</div>\n~~~"),
+            f1_tilde.flush(),
+        ]
+    )
     assert out1_tilde == "hello\n  ~~~html\n<div>keep</div>\n~~~"
 
     # 2) Leading 2 spaces attached to the end of the previous chunk
@@ -1117,7 +1209,14 @@ def test_sanitizer_split_leading_space_fence_edge_cases() -> None:
     # 3) Leading 3 spaces delivered one space per chunk
     f3 = PaceMetaStreamFilter()
     out3 = "".join(
-        [f3.feed("hello\n"), f3.feed(" "), f3.feed(" "), f3.feed(" "), f3.feed("```html\n\n<div>keep</div>\n```"), f3.flush()]
+        [
+            f3.feed("hello\n"),
+            f3.feed(" "),
+            f3.feed(" "),
+            f3.feed(" "),
+            f3.feed("```html\n\n<div>keep</div>\n```"),
+            f3.flush(),
+        ]
     )
     assert out3 == "hello\n   ```html\n\n<div>keep</div>\n```"
 
@@ -1142,10 +1241,19 @@ def test_sanitizer_split_leading_space_fence_edge_cases() -> None:
 
     # 6) 4 leading spaces do NOT open a CommonMark fenced code block
     f6 = PaceMetaStreamFilter()
-    out6 = "".join([f6.feed("hello\n"), f6.feed("    "), f6.feed("~~~html\n<div>no</div>\n~~~"), f6.flush()])
+    out6 = "".join(
+        [f6.feed("hello\n"), f6.feed("    "), f6.feed("~~~html\n<div>no</div>\n~~~"), f6.flush()]
+    )
     assert "<div>no</div>" not in out6
     f6_bt = PaceMetaStreamFilter()
-    out6_bt = "".join([f6_bt.feed("hello\n"), f6_bt.feed("    "), f6_bt.feed("```html\n\n<div>no</div>\n```"), f6_bt.flush()])
+    out6_bt = "".join(
+        [
+            f6_bt.feed("hello\n"),
+            f6_bt.feed("    "),
+            f6_bt.feed("```html\n\n<div>no</div>\n```"),
+            f6_bt.flush(),
+        ]
+    )
     assert "<div>no</div>" not in out6_bt
 
 
@@ -1185,7 +1293,11 @@ def test_consolidated_prompt_zones_and_peer_pedagogy_guidance_adaptation() -> No
         },
     )
     msgs = pipe._build_loop_messages(context=ctx, enabled_tools=[])
-    ped_msg = next(m["content"] for m in msgs if "[Runtime context: pedagogy_guidance]" in str(m.get("content") or ""))
+    ped_msg = next(
+        m["content"]
+        for m in msgs
+        if "[Runtime context: pedagogy_guidance]" in str(m.get("content") or "")
+    )
     assert "真人老师" not in ped_msg
     assert "同龄学友" in ped_msg
 
@@ -1245,7 +1357,7 @@ async def test_fast_path_live_stream_strips_bare_div_while_preserving_code_block
     events = [e async for e in runtime.subscribe_turn(turn["id"], after_seq=0)]
     live_text = "".join(str(e.get("content") or "") for e in events if e.get("type") == "content")
     assert "核心直觉很简单。" in live_text
-    assert 'text-align: center' not in live_text
+    assert "text-align: center" not in live_text
     assert ">no<" not in live_text
     assert "```html\n<div>keep</div>\n```" in live_text
     assert "看懂了吗？" in live_text
@@ -1295,7 +1407,9 @@ async def test_fast_path_post_flush_spoiler_followup_emits_without_buffering(
 
     handled = await fp.try_run_teaching_fast_path(
         store=SimpleNamespace(db_path=None),
-        execution=SimpleNamespace(cancel_requested=False, shutdown_requested=False, lease_lost=False),
+        execution=SimpleNamespace(
+            cancel_requested=False, shutdown_requested=False, lease_lost=False
+        ),
         session_id="sess-fp-postflush",
         turn_id="turn-fp-postflush",
         capability_name="chat",
@@ -1304,7 +1418,9 @@ async def test_fast_path_post_flush_spoiler_followup_emits_without_buffering(
         turn_lang="zh",
         raw_user_content="求解 x+1=43",
         conversation_history=[],
-        llm_config=SimpleNamespace(provider_name="openai", binding="openai", model="gpt-4o", base_url=None),
+        llm_config=SimpleNamespace(
+            provider_name="openai", binding="openai", model="gpt-4o", base_url=None
+        ),
         persist_user_fn=AsyncMock(return_value="u1"),
         branch_parent_explicit=False,
         branch_parent_id=None,
@@ -1557,7 +1673,36 @@ def test_late_night_word_problem_does_not_falsely_trigger_exam_panic() -> None:
     assert detect_affective_state(neutral) == "none"
     assert detect_affective_state("凌晨两点的航班准点率怎么算概率？") == "none"
     # Genuine late-night study/exam panic still triggers immediately on Turn 1.
-    assert detect_affective_state("凌晨两点还在复习线性代数，明天要考矩阵对角化我好心慌……") == "exam_panic_or_burnout"
+    assert (
+        detect_affective_state("凌晨两点还在复习线性代数，明天要考矩阵对角化我好心慌……")
+        == "exam_panic_or_burnout"
+    )
     assert detect_affective_state("现在凌晨三点了，怎么还是背不下来公式") == "exam_panic_or_burnout"
     assert detect_affective_state("凌晨还在刷题，头都昏了") == "exam_panic_or_burnout"
 
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "我还是不懂，为什么要定义极限？",
+        "完全看不懂，为什么要引入负数？",
+    ],
+)
+def test_resolved_support_reaches_feynman_router(question: str) -> None:
+    controls = _run_guard_controls(question)
+    assert controls["affective_state"] != "none"
+    assert controls["fsm_decision"].stage == "direct"
+
+
+def test_anxious_hint_respects_guardian_lock() -> None:
+    question = "明天考试，这道题我卡住了，只给一步提示。"
+    assert ped.classify_learning_intent(question) == "stuck_hint"
+    controls = _run_guard_controls(question, focus_spoiler_lock=True)
+    assert controls["strict_lock_problem_guard"]
+    assert controls["fsm_decision"].stage in {"try_first", "coach"}
+    assert controls["is_problem_turn"]
+
+
+def test_request_to_check_without_work_is_not_a_submitted_solution() -> None:
+    assert not ped.has_user_submitted_solution("我算出来了，你能帮我检查一下吗？")
+    assert ped.has_user_submitted_solution("我算出来了，极限为 1，帮我检查一下。")

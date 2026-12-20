@@ -1,5 +1,6 @@
 "use client";
 
+import { displaySessionTitle } from "@/lib/session-title";
 import { navigateTask } from "@/lib/workspace-scope";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -861,7 +862,10 @@ export function ClassicSidebarShell({
                 >
                   <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]" />
                   <span className="min-w-0 flex-1 truncate">
-                    {runningSessions[0]?.title?.trim() || t("studio.tasksRunning", { count: runningCount })}
+                    {displaySessionTitle(
+                      runningSessions[0]?.title,
+                      t("studio.tasksRunning", { count: runningCount }),
+                    )}
                   </span>
                   {runningCount > 1 && (
                     <span className="shrink-0 text-[12px] tabular-nums text-[var(--muted-foreground)]">

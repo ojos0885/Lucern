@@ -36,8 +36,14 @@ def test_get_ui_language_reads_per_user_interface_json(mu_isolated_root, as_user
 
 def test_get_ui_language_defaults_when_no_file(mu_isolated_root, as_user):
     with as_user("u_alice", role="user"):
-        # Bob has nothing on disk yet — falls back to the default "en".
-        assert get_ui_language() == "en"
+        # A fresh desktop profile starts in Chinese. A saved supported
+        # language or retired locale follows its separate migration policy.
+        assert get_ui_language() == "zh"
+        assert get_response_language() == "zh"
+        assert resolve_languages({"language": "fr"}) == {
+            "language": "en",
+            "response_language": "en",
+        }
 
 
 def test_response_language_is_scoped_independently_per_user(mu_isolated_root, as_user):

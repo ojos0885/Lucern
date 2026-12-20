@@ -505,17 +505,17 @@
               "prompt_zh": "检验 $2\\times 2$ 离散联合表是否独立时，等价于检验四个单元格满足什么交叉乘积恒等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$p_{00}p_{11} = p_{01}p_{10}$（即行列式为零、两行成比例！）",
+                "$p_{00}p_{11} = p_{01}p_{10}$",
                 "$p_{00} + p_{11} = p_{01} + p_{10}$"
               ],
-              "sub_expected": "$p_{00}p_{11} = p_{01}p_{10}$（即行列式为零、两行成比例！）",
+              "sub_expected": "$p_{00}p_{11} = p_{01}p_{10}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P(X=1)$ 已求出。",
-              "prompt_zh": "$P(X=1)$ 已求出。"
+              "text_zh": "$P(X=1)$ 已求出。\n\n追问中应选“$p_{00}p_{11} = p_{01}p_{10}$”，即行列式为零、两行成比例。",
+              "prompt_zh": "$P(X=1)$ 已求出。\n\n追问中应选“$p_{00}p_{11} = p_{01}p_{10}$”，即行列式为零、两行成比例。"
             }
           ]
         },
@@ -771,16 +771,16 @@
               "prompt_zh": "若 $(X, Y)$ 均匀分布在旋转 $45^\\circ$ 的菱形 $|x| + |y| \\le 1$ 上，它虽然是几何正方形，那 $X$ 与 $Y$ 独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不独立！（必须是边**平行于坐标轴**的矩形！在菱形上已知 $x = 0.9$ 就把 $|y|$ 限制在 $0.1$ 内，产生强依赖！）",
+                "不独立",
                 "独立，因为菱形也是正方形"
               ],
-              "sub_expected": "不独立！（必须是边**平行于坐标轴**的矩形！在菱形上已知 $x = 0.9$ 就把 $|y|$ 限制在 $0.1$ 内，产生强依赖！）",
+              "sub_expected": "不独立",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：正密度支撑域必须是轴对齐矩形 $I_x \\times I_y$，且域内解析式可拆成纯 $x$ 与纯 $y$ 函数之积 $g(x)h(y)$"
+              "prompt_zh": "核心依据：正密度支撑域必须是轴对齐矩形 $I_x \\times I_y$，且域内解析式可拆成纯 $x$ 与纯 $y$ 函数之积 $g(x)h(y)$。\n\n必须是边平行于坐标轴的矩形。在菱形上已知 $x = 0.9$ 就把 $|y|$ 限制在 $0.1$ 内，产生强依赖。"
             }
           ]
         },
@@ -820,16 +820,16 @@
               "prompt_zh": "对于矩形域 $0<x<1, 0<y<1$ 上的密度 $f(x, y) = x + y$，支撑域是矩形，那 $X$ 与 $Y$ 独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不独立！（支撑域虽是矩形，但解析式 $x + y$ 不能因式分解成 $g(x)h(y)$！）",
+                "不独立",
                 "独立，因为支撑域是矩形"
               ],
-              "sub_expected": "不独立！（支撑域虽是矩形，但解析式 $x + y$ 不能因式分解成 $g(x)h(y)$！）",
+              "sub_expected": "不独立",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n支撑域虽是矩形，但解析式 $x + y$ 不能因式分解成 $g(x)h(y)$。"
             }
           ]
         }
@@ -955,16 +955,16 @@
                 "prompt_zh": "直观验证：因 $X < Y$，$X$ 偏小靠近 $0$、$Y$ 偏大靠近 $1$，所以 $f_X(x)$ 应在 $x = 0$ 处最大而 $f_Y(y)$ 应在 $y = 1$ 处最大，符合 $2(1-x)$ 与 $2y$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全符合！（$f_X(0)=2 > f_X(1)=0$，$f_Y(1)=2 > f_Y(0)=0$，1 秒防反！）",
+                  "完全符合",
                   "正好相反"
                 ],
-                "sub_expected": "完全符合！（$f_X(0)=2 > f_X(1)=0$，$f_Y(1)=2 > f_Y(0)=0$，1 秒防反！）",
+                "sub_expected": "完全符合",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$f_X(x) = 2(1 - x)$ 且 $f_Y(y) = 2y$"
+                "prompt_zh": "判定依据：$f_X(x) = 2(1 - x)$ 且 $f_Y(y) = 2y$。\n\n$f_X(0)=2 > f_X(1)=0$，$f_Y(1)=2 > f_Y(0)=0$，1 秒防反。"
               }
             ]
           },
@@ -1004,16 +1004,16 @@
                 "prompt_zh": "在此分布下，给定 $Y = y$ 时 $X$ 的条件密度 $f_{X\\mid Y}(x \\mid y) = \\frac{2}{2y} = \\frac{1}{y}$（$0 < x < y$）是什么分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "均匀分布 $U(0, y)$（强烈依赖于 $y$，再次印证不独立！）",
+                  "均匀分布 $U(0, y)$",
                   "均匀分布 $U(0, 1)$"
                 ],
-                "sub_expected": "均匀分布 $U(0, y)$（强烈依赖于 $y$，再次印证不独立！）",
+                "sub_expected": "均匀分布 $U(0, y)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：在 $(0, 1)$ 上 $f_X(x) = 2(1 - x)$ 且 $f_Y(y) = 2y$，乘积 $4y(1 - x) \\neq 2 = f(x, y)$，确证不独立"
+                "prompt_zh": "正确结论：在 $(0, 1)$ 上 $f_X(x) = 2(1 - x)$ 且 $f_Y(y) = 2y$，乘积 $4y(1 - x) \\neq 2 = f(x, y)$，确证不独立。\n\n强烈依赖于 $y$，再次印证不独立。"
               }
             ]
           }
@@ -2359,17 +2359,17 @@
               "prompt_zh": "失效率越大的元件，其平均寿命 $1/\\lambda$ 越短，先失效的概率是越大还是越小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "越大！（所以 $P(X < Y) = \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}$ 分子是 $\\lambda_1$ 而非 $\\lambda_2$！）",
+                "越大",
                 "越小"
               ],
-              "sub_expected": "越大！（所以 $P(X < Y) = \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}$ 分子是 $\\lambda_1$ 而非 $\\lambda_2$！）",
+              "sub_expected": "越大",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "内层积分为 $e^{-{l2}x}$。",
-              "prompt_zh": "内层积分为 $e^{-{l2}x}$。"
+              "text_zh": "内层积分为 $e^{-{l2}x}$。\n\n所以 $P(X < Y) = \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}$ 分子是 $\\lambda_1$ 而非 $\\lambda_2$。",
+              "prompt_zh": "内层积分为 $e^{-{l2}x}$。\n\n所以 $P(X < Y) = \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}$ 分子是 $\\lambda_1$ 而非 $\\lambda_2$。"
             }
           ]
         },
@@ -2402,17 +2402,17 @@
               "prompt_zh": "若将参数换成以**平均寿命** $\\theta_1 = 1/\\lambda_1,\\ \\theta_2 = 1/\\lambda_2$ 给出，则 $P(X < Y)$ 写成 $\\theta_1, \\theta_2$ 是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{\\theta_2}{\\theta_1 + \\theta_2}$（平均寿命越短越容易先坏，分子反而是 $\\theta_2$！）",
+                "$\\frac{\\theta_2}{\\theta_1 + \\theta_2}$",
                 "$\\frac{\\theta_1}{\\theta_1 + \\theta_2}$"
               ],
-              "sub_expected": "$\\frac{\\theta_2}{\\theta_1 + \\theta_2}$（平均寿命越短越容易先坏，分子反而是 $\\theta_2$！）",
+              "sub_expected": "$\\frac{\\theta_2}{\\theta_1 + \\theta_2}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "概率为 $\\textstyle {ans}$。"
+              "text_zh": "概率为 $\\textstyle {ans}$。\n\n平均寿命越短越容易先坏，分子反而是 $\\theta_2$。",
+              "prompt_zh": "概率为 $\\textstyle {ans}$。\n\n平均寿命越短越容易先坏，分子反而是 $\\theta_2$。"
             }
           ]
         }
@@ -2486,17 +2486,17 @@
                 "prompt_zh": "两独立指数变量的**最大值** $M = \\max(X, Y)$ 还服从指数分布吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不服从指数分布！（其分布函数为 $(1-e^{-\\lambda_1 x})(1-e^{-\\lambda_2 x})$，不再是指数形式！）",
+                  "不服从指数分布",
                   "同样服从指数分布"
                 ],
-                "sub_expected": "不服从指数分布！（其分布函数为 $(1-e^{-\\lambda_1 x})(1-e^{-\\lambda_2 x})$，不再是指数形式！）",
+                "sub_expected": "不服从指数分布",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "合并失效率为 $5$。",
-                "prompt_zh": "合并失效率为 $5$。"
+                "text_zh": "合并失效率为 $5$。\n\n其分布函数为 $(1-e^{-\\lambda_1 x})(1-e^{-\\lambda_2 x})$，不再是指数形式。",
+                "prompt_zh": "合并失效率为 $5$。\n\n其分布函数为 $(1-e^{-\\lambda_1 x})(1-e^{-\\lambda_2 x})$，不再是指数形式。"
               }
             ]
           },
@@ -2654,17 +2654,17 @@
               "prompt_zh": "如果 $X \\sim \\text{Poisson}({l1})$ 与 $Y \\sim \\text{Poisson}({l2})$ **不独立**（例如 $Y = X$），那么 $X + Y = 2X$ 还服从泊松分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不服从！（$2X$ 只取偶数且方差 $D(2X) = 4{l1} \\neq E(2X) = 2{l1}$，独立性是可加性的绝对前提！）",
+                "绝对不服从",
                 "依然服从泊松分布"
               ],
-              "sub_expected": "绝对不服从！（$2X$ 只取偶数且方差 $D(2X) = 4{l1} \\neq E(2X) = 2{l1}$，独立性是可加性的绝对前提！）",
+              "sub_expected": "绝对不服从",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "参数 $\\lambda_Z = {lsum}$。",
-              "prompt_zh": "参数 $\\lambda_Z = {lsum}$。"
+              "text_zh": "参数 $\\lambda_Z = {lsum}$。\n\n$2X$ 只取偶数且方差 $D(2X) = 4{l1} \\neq E(2X) = 2{l1}$，独立性是可加性的绝对前提。",
+              "prompt_zh": "参数 $\\lambda_Z = {lsum}$。\n\n$2X$ 只取偶数且方差 $D(2X) = 4{l1} \\neq E(2X) = 2{l1}$，独立性是可加性的绝对前提。"
             }
           ]
         },
@@ -2697,17 +2697,17 @@
               "prompt_zh": "独立泊松变量之**差** $X - Y$ 还服从泊松分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从！（$X - Y$ 可以取负整数，而泊松分布仅取非负整数！）",
+                "不服从",
                 "服从 $\\text{Poisson}(|{l1}-{l2}|)$"
               ],
-              "sub_expected": "不服从！（$X - Y$ 可以取负整数，而泊松分布仅取非负整数！）",
+              "sub_expected": "不服从",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "结果为 $\\textstyle {lsum}$。",
-              "prompt_zh": "结果为 $\\textstyle {lsum}$。"
+              "text_zh": "结果为 $\\textstyle {lsum}$。\n\n$X - Y$ 可以取负整数，而泊松分布仅取非负整数。",
+              "prompt_zh": "结果为 $\\textstyle {lsum}$。\n\n$X - Y$ 可以取负整数，而泊松分布仅取非负整数。"
             }
           ]
         }
@@ -2824,17 +2824,17 @@
                 "prompt_zh": "两独立泊松变量在已知和 $X + Y = n$ 的条件下，$X$ 的条件分布是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二项分布 $B\\left(n,\\ \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}\\right)$（超级经典的考研条件分布结论！）",
+                  "二项分布 $B\\left(n,\\ \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}\\right)$",
                   "泊松分布"
                 ],
-                "sub_expected": "二项分布 $B\\left(n,\\ \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}\\right)$（超级经典的考研条件分布结论！）",
+                "sub_expected": "二项分布 $B\\left(n,\\ \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}\\right)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $\\frac{9}{2}e^{-3}$。",
-                "prompt_zh": "概率为 $\\frac{9}{2}e^{-3}$。"
+                "text_zh": "概率为 $\\frac{9}{2}e^{-3}$。\n\n超级经典的考研条件分布结论。",
+                "prompt_zh": "概率为 $\\frac{9}{2}e^{-3}$。\n\n超级经典的考研条件分布结论。"
               }
             ]
           }
@@ -2953,17 +2953,17 @@
               "prompt_zh": "对于独立变量之差 $X - Y$，方差 $D(X - Y)$ 是 $D(X) - D(Y)$ 还是 $D(X) + D(Y)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**$D(X) + D(Y)$**（随机波动绝不会因为相减而互相抵消，$(-1)^2 = +1$！）",
+                "$D(X) + D(Y)$",
                 "$D(X) - D(Y)$"
               ],
-              "sub_expected": "**$D(X) + D(Y)$**（随机波动绝不会因为相减而互相抵消，$(-1)^2 = +1$！）",
+              "sub_expected": "$D(X) + D(Y)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "均值为 $\\textstyle {a} + 2$。",
-              "prompt_zh": "均值为 $\\textstyle {a} + 2$。"
+              "text_zh": "均值为 $\\textstyle {a} + 2$。\n\n随机波动绝不会因为相减而互相抵消，$(-1)^2 = +1$。",
+              "prompt_zh": "均值为 $\\textstyle {a} + 2$。\n\n随机波动绝不会因为相减而互相抵消，$(-1)^2 = +1$。"
             }
           ]
         },
@@ -2996,17 +2996,17 @@
               "prompt_zh": "如果独立二项变量 $X \\sim B(5, 0.3)$ 与 $Y \\sim B(5, 0.6)$（参数 $p$ 不同！），那么 $X + Y$ 还服从二项分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从！（二项可加性严格要求成功概率 $p_1 = p_2$ 相同！）",
+                "不服从",
                 "服从 $B(10, 0.45)$"
               ],
-              "sub_expected": "不服从！（二项可加性严格要求成功概率 $p_1 = p_2$ 相同！）",
+              "sub_expected": "不服从",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方差为 $\\textstyle {ans}$。",
-              "prompt_zh": "方差为 $\\textstyle {ans}$。"
+              "text_zh": "方差为 $\\textstyle {ans}$。\n\n二项可加性严格要求成功概率 $p_1 = p_2$ 相同。",
+              "prompt_zh": "方差为 $\\textstyle {ans}$。\n\n二项可加性严格要求成功概率 $p_1 = p_2$ 相同。"
             }
           ]
         }
@@ -3080,17 +3080,17 @@
                 "prompt_zh": "若把标准差 $3$ 和 $4$ 直接相加得 $7$，对应的是什么情形（相关系数 $\\rho = ?$）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全正相关 $\\rho = +1$ 的和 $X+Y$（而非独立！）",
+                  "完全正相关 $\\rho = +1$ 的和 $X+Y$",
                   "独立情形"
                 ],
-                "sub_expected": "完全正相关 $\\rho = +1$ 的和 $X+Y$（而非独立！）",
+                "sub_expected": "完全正相关 $\\rho = +1$ 的和 $X+Y$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "方差为 $25$。",
-                "prompt_zh": "方差为 $25$。"
+                "text_zh": "方差为 $25$。\n\n追问中应选“完全正相关 $\\rho = +1$ 的和 $X+Y$”，而非独立。",
+                "prompt_zh": "方差为 $25$。\n\n追问中应选“完全正相关 $\\rho = +1$ 的和 $X+Y$”，而非独立。"
               }
             ]
           },
@@ -3238,7 +3238,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先写出给定 $X + Y = {k}$ 时，条件二项分布 $B({k}, p)$ 的单次归属概率 $p = \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}$。",
           "action_zh": "$p = \\frac{{l1}}{{l1} + {l2}} = {p_val}$。",
-          "why_zh": "由定义直接推导：$P(X=j \\mid X+Y=k) = \\frac{\\frac{\\lambda_1^j}{j!}e^{-\\lambda_1}\\cdot\\frac{\\lambda_2^{k-j}}{(k-j)!}e^{-\\lambda_2}}{\\frac{(\\lambda_1+\\lambda_2)^k}{k!}e^{-(\\lambda_1+\\lambda_2)}} = \\binom{k}{j}p^j(1-p)^{k-j}$！",
+          "why_zh": "给定总次数后，第一次计数对应的归属概率是它的平均发生率占总发生率的比例。因此 $P(X=j\\mid X+Y=k)=\\binom{k}{j}p^j(1-p)^{k-j}$，其中 $p=\\lambda_1/(\\lambda_1+\\lambda_2)$。",
           "checker": "check_binom_poisson",
           "expected_answer": "{p_val}",
           "distractor_misconceptions": {},
@@ -3256,17 +3256,17 @@
               "prompt_zh": "推导过程中分子分母中的指数因子 $e^{-\\lambda_1} e^{-\\lambda_2}$ 与 $e^{-(\\lambda_1+\\lambda_2)}$ 发生什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全约去！（且需用到 $X, Y$ 相互独立才能拆成乘积并得 $X + Y \\sim P(\\lambda_1 + \\lambda_2)$！）",
+                "完全约去",
                 "留在了最终公式中"
               ],
-              "sub_expected": "完全约去！（且需用到 $X, Y$ 相互独立才能拆成乘积并得 $X + Y \\sim P(\\lambda_1 + \\lambda_2)$！）",
+              "sub_expected": "完全约去",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件二项参数 $p = {p_val}$。",
-              "prompt_zh": "条件二项参数 $p = {p_val}$。"
+              "text_zh": "条件二项参数 $p = {p_val}$。\n\n且需用到 $X, Y$ 相互独立才能拆成乘积并得 $X + Y \\sim P(\\lambda_1 + \\lambda_2)$。",
+              "prompt_zh": "条件二项参数 $p = {p_val}$。\n\n且需用到 $X, Y$ 相互独立才能拆成乘积并得 $X + Y \\sim P(\\lambda_1 + \\lambda_2)$。"
             }
           ]
         },
@@ -3299,17 +3299,17 @@
               "prompt_zh": "同一条件下，条件方差 $\\mathrm{Var}(X \\mid X + Y = {k})$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k} p (1 - p) = {k} \\cdot \\frac{{l1}}{{lsum}} \\cdot \\frac{{l2}}{{lsum}}$（二项方差，严格小于无条件泊松方差 $\\textstyle {l1}$ 当 $\\textstyle {k}$ 不太大时！）",
-                "$\\textstyle {l1}$"
+                "$\\textstyle {k} p (1 - p) = {k} \\cdot \\frac{{l1}}{{lsum}} \\cdot \\frac{{l2}}{{lsum}}$",
+                "$\\textstyle {k}p$"
               ],
-              "sub_expected": "$\\textstyle {k} p (1 - p) = {k} \\cdot \\frac{{l1}}{{lsum}} \\cdot \\frac{{l2}}{{lsum}}$（二项方差，严格小于无条件泊松方差 $\\textstyle {l1}$ 当 $\\textstyle {k}$ 不太大时！）",
+              "sub_expected": "$\\textstyle {k} p (1 - p) = {k} \\cdot \\frac{{l1}}{{lsum}} \\cdot \\frac{{l2}}{{lsum}}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件期望为 $\\textstyle {ans}$。",
-              "prompt_zh": "条件期望为 $\\textstyle {ans}$。"
+              "text_zh": "条件期望为 $\\textstyle {ans}$。\n\n总数固定为 $\\textstyle {k}$，条件分布为二项分布。$kp$ 是条件均值，条件方差还要乘 $1-p$。",
+              "prompt_zh": "条件期望为 $\\textstyle {ans}$。\n\n总数固定为 $\\textstyle {k}$，条件分布为二项分布。$kp$ 是条件均值，条件方差还要乘 $1-p$。"
             }
           ]
         }
@@ -3383,17 +3383,17 @@
                 "prompt_zh": "若去掉 $X$ 与 $Y$ 相互独立的条件，$X + Y$ 还一定服从 $P(\\lambda_1 + \\lambda_2)$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定！（泊松可加性与条件二项定理都以独立性为前提！）",
+                  "不一定",
                   "依然一定服从"
                 ],
-                "sub_expected": "不一定！（泊松可加性与条件二项定理都以独立性为前提！）",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$p = 3/4$。",
-                "prompt_zh": "$p = 3/4$。"
+                "text_zh": "$p = 3/4$。\n\n泊松可加性与条件二项定理都以独立性为前提。",
+                "prompt_zh": "$p = 3/4$。\n\n泊松可加性与条件二项定理都以独立性为前提。"
               }
             ]
           },
@@ -3426,17 +3426,17 @@
                 "prompt_zh": "逆向思考（泊松分裂定理）：若总到达流 $N \\sim P(4)$，每位顾客独立以 $3/4$ 概率为男性、$1/4$ 为女性，则男、女到达数 $X, Y$ 竟然？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相互独立且分别服从 $P(3)$ 与 $P(1)$！（泊松分裂的神奇独立性！）",
+                  "相互独立且分别服从 $P(3)$ 与 $P(1)$",
                   "一定负相关不独立"
                 ],
-                "sub_expected": "相互独立且分别服从 $P(3)$ 与 $P(1)$！（泊松分裂的神奇独立性！）",
+                "sub_expected": "相互独立且分别服从 $P(3)$ 与 $P(1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "条件概率为 $27/64$。",
-                "prompt_zh": "条件概率为 $27/64$。"
+                "text_zh": "条件概率为 $27/64$。\n\n泊松分裂的神奇独立性。",
+                "prompt_zh": "条件概率为 $27/64$。\n\n泊松分裂的神奇独立性。"
               }
             ]
           }
@@ -4329,17 +4329,17 @@
               "prompt_zh": "当 $z < 0$ 时，要使 $f_X(z + y)f_Y(y) > 0$（即 $z + y > 0$ 且 $y > 0$），$y$ 的积分下限应是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$y > -z$（即 $\\max(0, -z) = -z$，积出拉普拉斯双指数密度 $\\frac{{lam}}{2}e^{-{lam}|z|}$！）",
+                "$y > -z$",
                 "仍从 $y = 0$ 积起"
               ],
-              "sub_expected": "$y > -z$（即 $\\max(0, -z) = -z$，积出拉普拉斯双指数密度 $\\frac{{lam}}{2}e^{-{lam}|z|}$！）",
+              "sub_expected": "$y > -z$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "系数为 $\\textstyle {lam}^2$。",
-              "prompt_zh": "系数为 $\\textstyle {lam}^2$。"
+              "text_zh": "系数为 $\\textstyle {lam}^2$。\n\n追问中应选“$y > -z$”，即 $\\max(0, -z) = -z$，积出拉普拉斯双指数密度 $\\frac{{lam}}{2}e^{-{lam}|z|}$。",
+              "prompt_zh": "系数为 $\\textstyle {lam}^2$。\n\n追问中应选“$y > -z$”，即 $\\max(0, -z) = -z$，积出拉普拉斯双指数密度 $\\frac{{lam}}{2}e^{-{lam}|z|}$。"
             }
           ]
         },
@@ -4372,17 +4372,17 @@
               "prompt_zh": "检验拉普拉斯密度 $\\int_{-\\infty}^{+\\infty} \\frac{{lam}}{2}e^{-{lam}|z|}\\,dz$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（严格归一！）",
+                "$1$",
                 "$2$"
               ],
-              "sub_expected": "$1$（严格归一！）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$f_Z(0) = {ans}$。",
-              "prompt_zh": "$f_Z(0) = {ans}$。"
+              "text_zh": "$f_Z(0) = {ans}$。\n\n追问中应选“$1$”，严格归一。",
+              "prompt_zh": "$f_Z(0) = {ans}$。\n\n追问中应选“$1$”，严格归一。"
             }
           ]
         }
@@ -4499,17 +4499,17 @@
                 "prompt_zh": "对 $Z = 2X + Y$（含倍系数 $2$）求密度时，卷积换元必须额外乘以雅可比因子多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$（即 $f_{2X+Y}(z) = \\frac{1}{2}\\int f_X(\\frac{z-y}{2})f_Y(y)\\,dy$！）",
+                  "$1/2$",
                   "不需要乘因子"
                 ],
-                "sub_expected": "$1/2$（即 $f_{2X+Y}(z) = \\frac{1}{2}\\int f_X(\\frac{z-y}{2})f_Y(y)\\,dy$！）",
+                "sub_expected": "$1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $3/4$。",
-                "prompt_zh": "概率为 $3/4$。"
+                "text_zh": "概率为 $3/4$。\n\n追问中应选“$1/2$”，即 $f_{2X+Y}(z) = \\frac{1}{2}\\int f_X(\\frac{z-y}{2})f_Y(y)\\,dy$。",
+                "prompt_zh": "概率为 $3/4$。\n\n追问中应选“$1/2$”，即 $f_{2X+Y}(z) = \\frac{1}{2}\\int f_X(\\frac{z-y}{2})f_Y(y)\\,dy$。"
               }
             ]
           }
@@ -4623,17 +4623,17 @@
               "prompt_zh": "混合随机变量 $Z = X + Y$（离散加连续）自身是离散型、连续型还是混合型？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**连续型**！（只要加项中有一个独立连续型变量，卷积平滑效应会使 $Z$ 成为连续型随机变量！）",
-                "混合型（含跳跃点）"
+                "连续型",
+                "混合型"
               ],
-              "sub_expected": "**连续型**！（只要加项中有一个独立连续型变量，卷积平滑效应会使 $Z$ 成为连续型随机变量！）",
+              "sub_expected": "连续型",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$f_Y(-1) = 0$。",
-              "prompt_zh": "$f_Y(-1) = 0$。"
+              "text_zh": "$f_Y(-1) = 0$。\n\n只要加项中有一个独立连续型变量，卷积平滑效应会使 $Z$ 成为连续型随机变量。",
+              "prompt_zh": "$f_Y(-1) = 0$。\n\n只要加项中有一个独立连续型变量，卷积平滑效应会使 $Z$ 成为连续型随机变量。"
             }
           ]
         },
@@ -4666,17 +4666,17 @@
               "prompt_zh": "由此立得 $P(0 < Z < 2)$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\int_0^2 ({ans})\\,dz = {q}$（等价于事件 $X = 0$！）",
+                "$\\int_0^2 ({ans})\\,dz = {q}$",
                 "$1/2$"
               ],
-              "sub_expected": "$\\int_0^2 ({ans})\\,dz = {q}$（等价于事件 $X = 0$！）",
+              "sub_expected": "$\\int_0^2 ({ans})\\,dz = {q}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$f_Z(1) = {ans}$。",
-              "prompt_zh": "$f_Z(1) = {ans}$。"
+              "text_zh": "$f_Z(1) = {ans}$。\n\n等价于事件 $X = 0$。",
+              "prompt_zh": "$f_Z(1) = {ans}$。\n\n等价于事件 $X = 0$。"
             }
           ]
         }
@@ -4793,17 +4793,17 @@
                 "prompt_zh": "若把 $Y$ 换成 $N(0, 1)$，则 $Z = X + Y$ 的密度是两个正态密度的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "加权混合（高斯混合模型 GMM：$0.4\\varphi(z) + 0.6\\varphi(z-1)$）",
+                  "加权混合",
                   "单个正态分布"
                 ],
-                "sub_expected": "加权混合（高斯混合模型 GMM：$0.4\\varphi(z) + 0.6\\varphi(z-1)$）",
+                "sub_expected": "加权混合",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$f_Z(1.5) = 1/2$。",
-                "prompt_zh": "$f_Z(1.5) = 1/2$。"
+                "text_zh": "$f_Z(1.5) = 1/2$。\n\n高斯混合模型 GMM：$0.4\\varphi(z) + 0.6\\varphi(z-1)$。",
+                "prompt_zh": "$f_Z(1.5) = 1/2$。\n\n高斯混合模型 GMM：$0.4\\varphi(z) + 0.6\\varphi(z-1)$。"
               }
             ]
           }
@@ -5279,16 +5279,16 @@
               "prompt_zh": "检验 $X, Y \\sim U(0, 1)$ 独立之和 $Z = X + Y$ 的对称三角密度（$0<z\\le 1$ 为 $z$，$1<z<2$ 为 $2-z$），其总积分面积等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "底 $2 \\times$ 高 $1 \\div 2 = 1$（且在 $z = 1$ 处达到峰值 $1$，完美直观解释两骰子点数和中间高两头低！）",
+                "底 $2 \\times$ 高 $1 \\div 2 = 1$",
                 "$2$"
               ],
-              "sub_expected": "底 $2 \\times$ 高 $1 \\div 2 = 1$（且在 $z = 1$ 处达到峰值 $1$，完美直观解释两骰子点数和中间高两头低！）",
+              "sub_expected": "底 $2 \\times$ 高 $1 \\div 2 = 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：将 $f_X(x)>0$ 与 $f_Y(z-x)>0$ 转化为关于 $x$ 的双不等式求交集，再按交集端点顺序对 $z$ 分段讨论"
+              "prompt_zh": "核心依据：将 $f_X(x)>0$ 与 $f_Y(z-x)>0$ 转化为关于 $x$ 的双不等式求交集，再按交集端点顺序对 $z$ 分段讨论。\n\n且在 $z = 1$ 处达到峰值 $1$，完美直观解释两骰子点数和中间高两头低。"
             }
           ]
         },
@@ -5328,16 +5328,16 @@
               "prompt_zh": "对于独立同参指数 $X_1, \\dots, X_n \\sim E(\\lambda)$，推广其和 $S_n = X_1 + \\dots + X_n$ 服从什么分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "伽马分布 $\\Gamma(n, \\lambda)$（亦称爱尔朗分布，密度 $\\frac{\\lambda^n}{(n-1)!} z^{n-1} e^{-\\lambda z}$，$z > 0$！）",
+                "伽马分布 $\\Gamma(n, \\lambda)$",
                 "指数分布 $E(n\\lambda)$"
               ],
-              "sub_expected": "伽马分布 $\\Gamma(n, \\lambda)$（亦称爱尔朗分布，密度 $\\frac{\\lambda^n}{(n-1)!} z^{n-1} e^{-\\lambda z}$，$z > 0$！）",
+              "sub_expected": "伽马分布 $\\Gamma(n, \\lambda)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n亦称爱尔朗分布，密度 $\\frac{\\lambda^n}{(n-1)!} z^{n-1} e^{-\\lambda z}$，$z > 0$。"
             }
           ]
         }
@@ -5463,16 +5463,16 @@
                 "prompt_zh": "若改求 $z = 0.5$（落在 $0 < z < 1$ 段）处的密度 $f_Z(0.5)$，积分区间变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(0, 0.5)$（$x \\in (0, 1)$ 与 $x < 0.5$ 的交集！算得 $1 - e^{-0.5}$！）",
+                  "$(0, 0.5)$",
                   "仍是 $(0, 1)$"
                 ],
-                "sub_expected": "$(0, 0.5)$（$x \\in (0, 1)$ 与 $x < 0.5$ 的交集！算得 $1 - e^{-0.5}$！）",
+                "sub_expected": "$(0, 0.5)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$0 < x < 1$，因此 $f_Z(2) = \\int_0^1 e^{-(2 - x)}\\,dx$"
+                "prompt_zh": "判定依据：$0 < x < 1$，因此 $f_Z(2) = \\int_0^1 e^{-(2 - x)}\\,dx$。\n\n$x \\in (0, 1)$ 与 $x < 0.5$ 的交集。算得 $1 - e^{-0.5}$。"
               }
             ]
           },
@@ -5512,16 +5512,16 @@
                 "prompt_zh": "检验 $e^{-1} - e^{-2} \\approx 0.368 - 0.135 = 0.233 > 0$，它满足密度非负性吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全满足！（且 $e^{-z}(e - 1)$ 在 $[1, +\\infty)$ 上积分加上 $[0, 1]$ 上积分恰好等于 $1$！）",
+                  "完全满足",
                   "不满足"
                 ],
-                "sub_expected": "完全满足！（且 $e^{-z}(e - 1)$ 在 $[1, +\\infty)$ 上积分加上 $[0, 1]$ 上积分恰好等于 $1$！）",
+                "sub_expected": "完全满足",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：对 $z > 0$ 在 $[0, z]$ 上积分得 $f_Z(z) = \\frac{\\lambda_1 \\lambda_2}{\\lambda_2 - \\lambda_1}(e^{-\\lambda_1 z} - e^{-\\lambda_2 z})$，它不再服从伽马分布"
+                "prompt_zh": "正确结论：对 $z > 0$ 在 $[0, z]$ 上积分得 $f_Z(z) = \\frac{\\lambda_1 \\lambda_2}{\\lambda_2 - \\lambda_1}(e^{-\\lambda_1 z} - e^{-\\lambda_2 z})$，它不再服从伽马分布。\n\n且 $e^{-z}(e - 1)$ 在 $[1, +\\infty)$ 上积分加上 $[0, 1]$ 上积分恰好等于 $1$。"
               }
             ]
           }
@@ -6475,17 +6475,17 @@
               "prompt_zh": "求最小值分布函数 $F_N(x) = P(\\min X_i \\le x)$ 时，能否错写成 $1 - [F(x)]^{n}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！正确公式是 **$1 - [1 - F(x)]^{n}$**（切勿把对立事件写反！）",
+                "绝对不能。正确公式是 $1 - [1 - F(x)]^{n}$",
                 "可以写成 $1 - [F(x)]^{n}$"
               ],
-              "sub_expected": "绝对不能！正确公式是 **$1 - [1 - F(x)]^{n}$**（切勿把对立事件写反！）",
+              "sub_expected": "绝对不能。正确公式是 $1 - [1 - F(x)]^{n}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F(1/2) = 1/2$。",
-              "prompt_zh": "$F(1/2) = 1/2$。"
+              "text_zh": "$F(1/2) = 1/2$。\n\n切勿把对立事件写反。",
+              "prompt_zh": "$F(1/2) = 1/2$。\n\n切勿把对立事件写反。"
             }
           ]
         },
@@ -7544,17 +7544,17 @@
               "prompt_zh": "若 $X$ 既可取正也可取负（如 $X, Y \\sim N(0,1)$ 独立），将 $Y/X \\le z$ 去分母化为线性不等式时必须怎么分情况？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "分 $X > 0$（得 $Y \\le zX$）与 $X < 0$（不等号**反向**得 $Y \\ge zX$！）两块分别积分相加！",
+                "分 $X > 0$与 $X < 0$两块分别积分相加",
                 "直接写 $Y \\le zX$ 即可"
               ],
-              "sub_expected": "分 $X > 0$（得 $Y \\le zX$）与 $X < 0$（不等号**反向**得 $Y \\ge zX$！）两块分别积分相加！",
+              "sub_expected": "分 $X > 0$与 $X < 0$两块分别积分相加",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "对立三角形面积为 $\\textstyle {w1}$。",
-              "prompt_zh": "对立三角形面积为 $\\textstyle {w1}$。"
+              "text_zh": "对立三角形面积为 $\\textstyle {w1}$。\n\n得 $Y \\le zX$。不等号反向得 $Y \\ge zX$。",
+              "prompt_zh": "对立三角形面积为 $\\textstyle {w1}$。\n\n得 $Y \\le zX$。不等号反向得 $Y \\ge zX$。"
             }
           ]
         },
@@ -7587,17 +7587,17 @@
               "prompt_zh": "验算分段密度在 $z = 1$ 处衔接，且总积分 $\\int_0^1 \\frac{1}{2}dz + \\int_1^{+\\infty} \\frac{1}{2z^2}dz$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2 + 1/2 = 1$（完美归一！）",
+                "$1/2 + 1/2 = 1$",
                 "$1/2$"
               ],
-              "sub_expected": "$1/2 + 1/2 = 1$（完美归一！）",
+              "sub_expected": "$1/2 + 1/2 = 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F_Z({z}) = {ans}$。",
-              "prompt_zh": "$F_Z({z}) = {ans}$。"
+              "text_zh": "$F_Z({z}) = {ans}$。\n\n追问中应选“$1/2 + 1/2 = 1$”，完美归一。",
+              "prompt_zh": "$F_Z({z}) = {ans}$。\n\n追问中应选“$1/2 + 1/2 = 1$”，完美归一。"
             }
           ]
         }
@@ -7671,17 +7671,17 @@
                 "prompt_zh": "在 $x \\in [1/2, 1]$ 上，$y$ 的积分上限是 $1$ 还是 $\\frac{1}{2x}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{1}{2x}$（因为 $xy \\le 1/2$）",
+                  "$\\frac{1}{2x}$",
                   "$1$"
                 ],
-                "sub_expected": "$\\frac{1}{2x}$（因为 $xy \\le 1/2$）",
+                "sub_expected": "$\\frac{1}{2x}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "左侧矩形面积为 $1/2$。",
-                "prompt_zh": "左侧矩形面积为 $1/2$。"
+                "text_zh": "左侧矩形面积为 $1/2$。\n\n因为 $xy \\le 1/2$。",
+                "prompt_zh": "左侧矩形面积为 $1/2$。\n\n因为 $xy \\le 1/2$。"
               }
             ]
           },
@@ -7714,17 +7714,17 @@
                 "prompt_zh": "商分布通用公式 $f_{Y/X}(z) = \\int_{-\\infty}^{+\\infty} |x| f_{X,Y}(x, xz)\\,dx$ 中的雅可比因子是 $|x|$ 还是 $x$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$|x|$（带绝对值！当 $X < 0$ 时漏绝对值会算错符号！）",
+                  "$|x|$",
                   "$x$"
                 ],
-                "sub_expected": "$|x|$（带绝对值！当 $X < 0$ 时漏绝对值会算错符号！）",
+                "sub_expected": "$|x|$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $\\frac{1}{2} + \\frac{1}{2}\\ln 2$。",
-                "prompt_zh": "概率为 $\\frac{1}{2} + \\frac{1}{2}\\ln 2$。"
+                "text_zh": "概率为 $\\frac{1}{2} + \\frac{1}{2}\\ln 2$。\n\n带绝对值。当 $X < 0$ 时漏绝对值会算错符号。",
+                "prompt_zh": "概率为 $\\frac{1}{2} + \\frac{1}{2}\\ln 2$。\n\n带绝对值。当 $X < 0$ 时漏绝对值会算错符号。"
               }
             ]
           }
@@ -7891,17 +7891,17 @@
               "prompt_zh": "此例中 $Z = X + Y$ 的期望 $E(Z) = \\int_0^1 z(2z)\\,dz$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2/3$（也可由线性性 $E(X)+E(Y) = 1/3 + 1/3 = 2/3$ 印证！）",
+                "$2/3$",
                 "$1/2$"
               ],
-              "sub_expected": "$2/3$（也可由线性性 $E(X)+E(Y) = 1/3 + 1/3 = 2/3$ 印证！）",
+              "sub_expected": "$2/3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F_Z({z_val}) = {ans}$。",
-              "prompt_zh": "$F_Z({z_val}) = {ans}$。"
+              "text_zh": "$F_Z({z_val}) = {ans}$。\n\n也可由线性性 $E(X)+E(Y) = 1/3 + 1/3 = 2/3$ 印证。",
+              "prompt_zh": "$F_Z({z_val}) = {ans}$。\n\n也可由线性性 $E(X)+E(Y) = 1/3 + 1/3 = 2/3$ 印证。"
             }
           ]
         }
@@ -7944,7 +7944,7 @@
             "misconception_code": "up_event_op_demorgan_err"
           },
           {
-            "text": "$1/8$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "up_joint_pdf_region_lim"
           }
@@ -7975,17 +7975,17 @@
                 "prompt_zh": "再对外层 $y \\in (0, 1)$ 积分 $\\int_0^1 2zy\\,dy$ 得到 $F_Z(z) = z$，说明 $Z = X / Y$ 服从什么分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "标准均匀分布 $U(0, 1)$（且进一步可知 $X/Y$ 竟与 $Y$ 相互独立！）",
+                  "标准均匀分布 $U(0, 1)$",
                   "三角分布"
                 ],
-                "sub_expected": "标准均匀分布 $U(0, 1)$（且进一步可知 $X/Y$ 竟与 $Y$ 相互独立！）",
+                "sub_expected": "标准均匀分布 $U(0, 1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "内层积分为 $2zy$。",
-                "prompt_zh": "内层积分为 $2zy$。"
+                "text_zh": "内层积分为 $2zy$。\n\n且进一步可知 $X/Y$ 竟与 $Y$ 相互独立。",
+                "prompt_zh": "内层积分为 $2zy$。\n\n且进一步可知 $X/Y$ 竟与 $Y$ 相互独立。"
               }
             ]
           },
@@ -8002,7 +8002,7 @@
             "distractor_misconceptions": {
               "$1/4$": "up_pmf_pdf_norm_const",
               "$3/4$": "up_event_op_demorgan_err",
-              "$1/8$": "up_joint_pdf_region_lim"
+              "$1$": "up_joint_pdf_region_lim"
             },
             "hints": [
               {
@@ -8018,17 +8018,17 @@
                 "prompt_zh": "若题目改成求 $P(Y / X \\ge 2)$，它与刚才的 $P(X / Y \\le 1/2)$ 相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全相等！（因 $X > 0, Y > 0$，两不等式完全等价！）",
+                  "完全相等",
                   "不相等"
                 ],
-                "sub_expected": "完全相等！（因 $X > 0, Y > 0$，两不等式完全等价！）",
+                "sub_expected": "完全相等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率为 $1/2$。",
-                "prompt_zh": "概率为 $1/2$。"
+                "text_zh": "概率为 $1/2$。\n\n因 $X > 0, Y > 0$，两不等式完全等价。",
+                "prompt_zh": "概率为 $1/2$。\n\n因 $X > 0, Y > 0$，两不等式完全等价。"
               }
             ]
           }
@@ -8891,16 +8891,16 @@
               "prompt_zh": "如果 $X \\sim N(0, 1)$，令 $Y = X^2$，则 $X$ 与 $Y$ 的协方差 $\\mathrm{Cov}(X, X^2)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E(X^3) - E(X)E(X^2) = 0 - 0 = 0$（同样是不相关但强非线性依赖的经典反例！）",
+                "$E(X^3) - E(X)E(X^2) = 0 - 0 = 0$",
                 "$1$"
               ],
-              "sub_expected": "$E(X^3) - E(X)E(X^2) = 0 - 0 = 0$（同样是不相关但强非线性依赖的经典反例！）",
+              "sub_expected": "$E(X^3) - E(X)E(X^2) = 0 - 0 = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：相关系数仅刻画线性关联，对称非线性关系可使协方差抵消为零但仍强依赖，唯联合二维正态或两 0-1 变量下不相关等价于独立"
+              "prompt_zh": "核心依据：相关系数仅刻画线性关联，对称非线性关系可使协方差抵消为零但仍强依赖，唯联合二维正态或两 0-1 变量下不相关等价于独立。\n\n同样是不相关但强非线性依赖的经典反例。"
             }
           ]
         },
@@ -9075,16 +9075,16 @@
                 "prompt_zh": "已知 $X = 1$ 时，$Y$ 的值被唯一锁死为多少？这直接说明了什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$Y$ 必等于 $0$（$Y$ 的条件分布随 $X$ 剧烈改变，一秒证伪独立性！）",
+                  "$Y$ 必等于 $0$",
                   "$Y$ 仍可在 $[-1, 1]$ 任取"
                 ],
-                "sub_expected": "$Y$ 必等于 $0$（$Y$ 的条件分布随 $X$ 剧烈改变，一秒证伪独立性！）",
+                "sub_expected": "$Y$ 必等于 $0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$0 - 0 = 0$，即 $X$ 与 $Y$ 严格不相关"
+                "prompt_zh": "判定依据：$0 - 0 = 0$，即 $X$ 与 $Y$ 严格不相关。\n\n$Y$ 的条件分布随 $X$ 剧烈改变，一秒证伪独立性。"
               }
             ]
           },
@@ -9124,16 +9124,16 @@
                 "prompt_zh": "该例中 $X^2$ 与 $Y^2$ 之间的相关系数 $\\rho(X^2, Y^2)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1$！（因 $Y^2 = 1 - X^2$ 是严格负斜率线性关系，再次见证平方后隐藏的强依赖立刻暴露！）",
+                  "$-1$",
                   "$0$"
                 ],
-                "sub_expected": "$-1$！（因 $Y^2 = 1 - X^2$ 是严格负斜率线性关系，再次见证平方后隐藏的强依赖立刻暴露！）",
+                "sub_expected": "$-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$X$ 与 $Y$ 边缘均为 $N(0, 1)$ 且 $\\mathrm{Cov}(X, Y) = 0$ 不相关，但 $|Y| = |X|$ 明显不独立，其联合分布并非二维正态分布"
+                "prompt_zh": "正确结论：$X$ 与 $Y$ 边缘均为 $N(0, 1)$ 且 $\\mathrm{Cov}(X, Y) = 0$ 不相关，但 $|Y| = |X|$ 明显不独立，其联合分布并非二维正态分布。\n\n因 $Y^2 = 1 - X^2$ 是严格负斜率线性关系，再次见证平方后隐藏的强依赖立刻暴露。"
               }
             ]
           }
@@ -9235,7 +9235,7 @@
           "w3": "对任意独立同分布非正态变量 $X, Y$，$X + Y$ 与 $X - Y$ 也恒相互独立"
         },
         {
-          "sc": "从二维正态密度指数项 $-\\frac{1}{2(1-\\rho^2)}\\left[\\frac{(x-\\mu_1)^2}{\\sigma_1^2} - 2\\rho\\frac{(x-\\mu_1)(y-\\mu_2)}{\\sigma_1\\sigma_2} + \\frac{(y-\\mu_2)^2}{\\sigma_2^2}\\right]$ 读取参数",
+          "sc": "从二维正态密度指数项 $-\\frac{1}{2(1-\\rho^2)}\\left[\\frac{(x-\\mu_1)^2}{\\sigma_1^2} - 2\\rho\\frac{(x-\\mu_1)(y-\\mu_2)}{\\sigma_1\\sigma_2} + \\frac{(y-\\mu_2)^2}{\\sigma_2^2}\\right]$ 识别各个参数",
           "ok": "当 $\\rho = 0$ 时交叉项系数为零，指数函数严格裂解为两一元正态密度的乘积",
           "w1": "当 $\\rho = 0$ 时二次型分母 $1 - \\rho^2$ 变为零导致密度不存在",
           "w2": "当 $\\rho = 1$ 时二维正态密度仍处处光滑存在",

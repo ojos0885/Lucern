@@ -10,6 +10,7 @@ const IDB_NAME = "lucern-formula-anatomy-db";
 const IDB_STORE = "cards";
 
 interface CachedFormulaRecord {
+  schema: 2;
   key: string;
   storedAt: number;
   response: FormulaAnatomyResponse;
@@ -60,6 +61,7 @@ function hydrateFromLocalStorage(): void {
         for (const item of parsed) {
           if (
             item &&
+            item.schema === 2 &&
             typeof item.key === "string" &&
             typeof item.storedAt === "number" &&
             now - item.storedAt <= TTL_MS &&
@@ -207,7 +209,10 @@ export function writeCachedFormulaAnatomy(
     workspaceId?: string;
   },
 ): void {
-  if (TRANSIENT_DEGRADED_REASONS.has(response.degraded_reason || "")) {
+  if (
+    response.verification.status === "degraded" ||
+    TRANSIENT_DEGRADED_REASONS.has(response.degraded_reason || "")
+  ) {
     return;
   }
   hydrateFromLocalStorage();
@@ -218,6 +223,7 @@ export function writeCachedFormulaAnatomy(
   const wsId = options?.workspaceId || "";
   const key = buildFormulaCacheKey(norm, response.domain_signature, response.locale, matId, page, wsId);
   const record: CachedFormulaRecord = {
+    schema: 2,
     key,
     storedAt: Date.now(),
     response,

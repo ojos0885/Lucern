@@ -86,7 +86,8 @@ def test_r7_high01_med01_med02_and_low01_to_low05_invariants() -> None:
 
     # R7-LOW-04: Repository update check UA purity
     upd_src = (DT_SRC / "deeptutor/services/repository_updates.py").read_text(encoding="utf-8")
-    assert "Lucern-Private-Update-Check" in upd_src and "TARN-Private-Update-Check" not in upd_src
+    assert '"User-Agent": "Lucern-Update-Check"' in upd_src
+    assert "TARN-Private-Update-Check" not in upd_src
 
     # R7-LOW-05: SYN-09 worksheet photo parser validates image magic & parses Vision JSON into prefill lines
     fake_png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32

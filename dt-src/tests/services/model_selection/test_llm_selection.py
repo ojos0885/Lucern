@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 from deeptutor.services.llm.capabilities import set_catalog_capability_overrides
@@ -15,6 +17,16 @@ def _clear_overrides():
     set_catalog_capability_overrides([])
     yield
     set_catalog_capability_overrides([])
+
+
+@pytest.mark.parametrize(
+    "profiles", [[], [{"id": "draft", "models": []}], [{"id": "draft", "models": [{}]}]]
+)
+def test_empty_model_picker_needs_no_llm_runtime(monkeypatch, profiles):
+    # A blank or in-progress first-run setup needs no capability resolver.
+    monkeypatch.setitem(sys.modules, "deeptutor.services.llm.capabilities", None)
+    catalog = {"services": {"llm": {"profiles": profiles}}}
+    assert list_llm_options(catalog) == {"active": None, "options": []}
 
 
 def _catalog():

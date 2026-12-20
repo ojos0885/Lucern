@@ -3077,7 +3077,7 @@
           "kc_id": "j_phys.u05.t03.s2",
           "answer_type": "short",
           "prompt_zh": "按 $1\\text{ g/cm}^3 = 1000\\text{ kg/m}^3$ 换算水（$1.0\\text{ g/cm}^3$）与铝（$2.7\\text{ g/cm}^3$）的国际单位制密度（单位 $\\text{kg/m}^3$），补全矩阵：$\\begin{bmatrix}1.0 & {{w1}} \\\\ 2.7 & {{a1}}\\end{bmatrix}$",
-          "action_zh": "乘以换算因子 $1000$，得水 $1000$、铝 $2700$。",
+          "action_zh": "乘以换算因子 $1000$，得水 $1000$、铝 $2700$。填入后得到 $\\begin{bmatrix}1.0 & 1000 \\\\ 2.7 & 2700\\end{bmatrix}$。",
           "why_zh": "从 $\\text{g/cm}^3$ 换到 $\\text{kg/m}^3$ 数值扩大 $10^3$ 倍，切忌反向缩小。",
           "checker": "",
           "enforce_target_unit": false,
@@ -3093,17 +3093,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$1\\text{ g/cm}^3 = 10^3\\text{ kg/m}^3$。"
+              "prompt_zh": "质量和体积的单位要一起换。想一想一立方米里有多少立方厘米。",
+              "text_zh": "质量和体积的单位要一起换。想一想一立方米里有多少立方厘米。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "$1.0\\times 1000=1000$，$2.7\\times 1000=2700$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "边长扩大一百倍，立方体的体积扩大多少倍？",
+              "text_zh": "边长扩大一百倍，立方体的体积扩大多少倍？",
+              "sub_expected": "一百万倍",
+              "sub_options": [
+                "一百万倍",
+                "一百倍"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "换算矩阵：$\\begin{bmatrix}1.0 & 1000 \\\\ 2.7 & 2700\\end{bmatrix}$。"
+              "prompt_zh": "乘以换算因子 $1000$，得水 $1000$、铝 $2700$。填入后得到 $\\begin{bmatrix}1.0 & 1000 \\\\ 2.7 & 2700\\end{bmatrix}$。",
+              "text_zh": "乘以换算因子 $1000$，得水 $1000$、铝 $2700$。填入后得到 $\\begin{bmatrix}1.0 & 1000 \\\\ 2.7 & 2700\\end{bmatrix}$。"
             }
           ]
         }
@@ -5046,7 +5056,7 @@
           "rho_gcm3": "round(rho_10 / 10, 1)",
           "rho_kgm3": "rho_10 * 100",
           "s1_w1": "rho_10 * 100",
-          "s1_w2": "round((int(rho_10 * v_ml / 10) + 10) / v_ml, 2)",
+          "s1_w2": "round(rho_10 / 10000, 5)",
           "s1_w3": "round(v_ml / int(rho_10 * v_ml / 10), 2)",
           "w1": "round(rho_10 / 10, 1)",
           "w2": "rho_10 * 10",
@@ -5071,8 +5081,8 @@
           "expected_answer": "{rho_gcm3}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_density_mass_unit_mix",
-            "{s1_w2}": "jp_density_exp_order_bias",
-            "{s1_w3}": "jp_density_exp_order_bias"
+            "{s1_w2}": "jp_si_area_vol_unit_err",
+            "{s1_w3}": "jp_density_inverse"
           },
           "hints": [
             {
@@ -5114,8 +5124,8 @@
           "expected_answer": "{rho_kgm3}",
           "distractor_misconceptions": {
             "{w1}": "jp_density_mass_unit_mix",
-            "{w2}": "jp_density_exp_order_bias",
-            "{w3}": "jp_density_exp_order_bias"
+            "{w2}": "jp_si_area_vol_unit_err",
+            "{w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
@@ -5160,13 +5170,13 @@
           "is_correct": false,
           "text_zh": "{w2} kg/m^3",
           "answer_value": "C",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3} kg/m^3",
           "answer_value": "D",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
       "unseen_transfer": {
@@ -5334,12 +5344,12 @@
         {
           "key": "C",
           "text": "{w2} kg/m^3",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "key": "D",
           "text": "{w3} kg/m^3",
-          "misconception_code": "jp_density_exp_order_bias"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ]
     },

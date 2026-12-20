@@ -102,8 +102,6 @@ def list_llm_options(catalog: dict[str, Any]) -> dict[str, Any]:
     from deeptutor.services.provider_registry import retired_catalog_model
 
     options: list[dict[str, Any]] = []
-    # Local import: the llm package imports back into this module at load time.
-    from deeptutor.services.llm.capabilities import supports_vision_declared
 
     for profile in service.get("profiles", []) or []:
         if not isinstance(profile, dict):
@@ -166,6 +164,10 @@ def list_llm_options(catalog: dict[str, Any]) -> dict[str, Any]:
                 option["supported_reasoning_efforts"] = [
                     str(level).strip().lower() for level in supported_levels if str(level).strip()
                 ]
+            # Resolve capabilities only for selectable models. Importing llm
+            # during an empty first-run setup initializes the full client stack.
+            from deeptutor.services.llm.capabilities import supports_vision_declared
+
             declared = model.get("capabilities") or {}
             for capability in ("reasoning", "vision"):
                 if type(declared.get(capability)) is bool:

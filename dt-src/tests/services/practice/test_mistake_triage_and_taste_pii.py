@@ -256,16 +256,16 @@ def test_triage_compiles_wiki_and_isolates_tenants(tmp_path: Path) -> None:
         err_a = get_wiki_page_detail(
             conn, "errors/index", user_id="user_a", workspace_id="ws_a", wiki_root=wiki_a
         )
-        assert "公式定理漏洞 (`formula_theorem_gap`)：1" in err_a["compiled_md"]
-        assert "第 k 步思路想偏 (`reasoning_derail_step_k`)：1" in err_a["compiled_md"]
-        assert "纯粹计算失误 (`calculation_slip`)：1" in err_a["compiled_md"]
+        assert "公式定理不熟：1 题" in err_a["compiled_md"]
+        assert "第 k 步思路跑偏：1 题" in err_a["compiled_md"]
+        assert "计算粗心：1 题" in err_a["compiled_md"]
 
         err_b = get_wiki_page_detail(
             conn, "errors/index", user_id="user_b", workspace_id="ws_b", wiki_root=wiki_b
         )
-        assert "公式定理漏洞 (`formula_theorem_gap`)：0" in err_b["compiled_md"]
-        assert "第 k 步思路想偏 (`reasoning_derail_step_k`)：0" in err_b["compiled_md"]
-        assert "纯粹计算失误 (`calculation_slip`)：1" in err_b["compiled_md"]
+        assert "公式定理不熟：0 题" in err_b["compiled_md"]
+        assert "第 k 步思路跑偏：0 题" in err_b["compiled_md"]
+        assert "计算粗心：1 题" in err_b["compiled_md"]
 
         # Validation guards
         with pytest.raises(ValueError):

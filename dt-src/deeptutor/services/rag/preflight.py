@@ -7,6 +7,8 @@ import sqlite3
 import sys
 from typing import Any
 
+from deeptutor.services.storage.sqlite_conn import connect_sqlite
+
 from .factory import (
     DEFAULT_PROVIDER,
     PAGEINDEX_OSS_PROVIDER,
@@ -44,7 +46,7 @@ def probe_bm25_available() -> bool:
         if callable(importer):
             return importer() is not None
     try:
-        with closing(sqlite3.connect(":memory:")) as db:
+        with closing(connect_sqlite(":memory:", wal=False, pooled=False)) as db:
             db.execute("CREATE VIRTUAL TABLE _bm25_probe USING fts5(text)")
         return True
     except sqlite3.Error:
@@ -79,7 +81,7 @@ def _llamaindex_preflight() -> dict:
 
 def _pageindex_oss_preflight() -> dict:
     try:
-        with closing(sqlite3.connect(":memory:")) as db:
+        with closing(connect_sqlite(":memory:", wal=False, pooled=False)) as db:
             db.execute("CREATE VIRTUAL TABLE probe USING fts5(text)")
         return _finalize([_check("document_ir", "Local document index", True)])
     except sqlite3.Error as exc:

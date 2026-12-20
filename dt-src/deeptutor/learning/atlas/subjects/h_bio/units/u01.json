@@ -31,10 +31,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "细胞学说的证据与适用范围",
-          "subtitle_zh": "细胞学说与生命系统的结构层次"
+          "lesson": "u01.t01.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -71,10 +70,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "生命系统的结构层次",
-          "subtitle_zh": "细胞学说与生命系统的结构层次"
+          "lesson": "u01.t01.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -111,10 +109,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "病毒与细胞的边界",
-          "subtitle_zh": "细胞学说与生命系统的结构层次"
+          "lesson": "u01.t01.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -151,10 +148,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "原核细胞与真核细胞的核膜、细胞器和代谢能力",
-          "subtitle_zh": "细胞类型与显微视野"
+          "lesson": "u01.t02.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -191,10 +187,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "高倍显微镜的换镜与调焦",
-          "subtitle_zh": "细胞类型与显微视野"
+          "lesson": "u01.t02.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -231,10 +226,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "倒像与视野细胞数",
-          "subtitle_zh": "细胞类型与显微视野"
+          "lesson": "u01.t02.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -294,10 +288,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "元素种类与鲜、干重占比",
-          "subtitle_zh": "细胞中的元素、水和无机盐"
+          "lesson": "u01.t03.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -337,10 +330,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "自由水与结合水的相对含量及代谢关系",
-          "subtitle_zh": "细胞中的元素、水和无机盐"
+          "lesson": "u01.t03.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -380,10 +372,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "无机盐功能的缺素对照",
-          "subtitle_zh": "细胞中的元素、水和无机盐"
+          "lesson": "u01.t03.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -422,10 +413,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "糖的种类与还原性",
-          "subtitle_zh": "糖类、脂质与种子物质变化"
+          "lesson": "u01.t04.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -464,10 +454,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "脂质的结构与功能",
-          "subtitle_zh": "糖类、脂质与种子物质变化"
+          "lesson": "u01.t04.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -506,10 +495,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "萌发和成熟中的物质变化",
-          "subtitle_zh": "糖类、脂质与种子物质变化"
+          "lesson": "u01.t04.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -546,10 +534,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "显色反应的检测对象",
-          "subtitle_zh": "生物组织成分的显色与对照"
+          "lesson": "u01.t05.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -586,10 +573,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "材料本色与显色条件",
-          "subtitle_zh": "生物组织成分的显色与对照"
+          "lesson": "u01.t05.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -626,10 +612,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "脂肪观察与异常显色",
-          "subtitle_zh": "生物组织成分的显色与对照"
+          "lesson": "u01.t05.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -667,10 +652,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "组合显色与对照证据",
-          "subtitle_zh": "生物组织成分的显色与对照"
+          "lesson": "u01.t05.s4"
         }
       },
       "template_quality": "dedicated_verified"
@@ -709,10 +693,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "组成蛋白质的氨基酸",
-          "subtitle_zh": "氨基酸、肽键和原子守恒"
+          "lesson": "u01.t06.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -783,10 +766,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "直链多肽的脱水缩合、肽键数与相对分子质量",
-          "subtitle_zh": "氨基酸、肽键和原子守恒"
+          "lesson": "u01.t06.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -825,10 +807,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "环状多肽的肽键数与二硫键形成时的质量变化",
-          "subtitle_zh": "氨基酸、肽键和原子守恒"
+          "lesson": "u01.t06.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -867,10 +848,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "由主链和侧链的氮、氧原子守恒推算残基数",
-          "subtitle_zh": "氨基酸、肽键和原子守恒"
+          "lesson": "u01.t06.s4"
         }
       },
       "template_quality": "dedicated_verified"
@@ -907,10 +887,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "蛋白质结构多样性的来源",
-          "subtitle_zh": "蛋白质的结构变化与水解"
+          "lesson": "u01.t07.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -947,10 +926,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "变性、盐析与水解",
-          "subtitle_zh": "蛋白质的结构变化与水解"
+          "lesson": "u01.t07.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -988,10 +966,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_cell_evidence_v1",
         "default_params": {
-          "title_zh": "肽链切段与水解耗水",
-          "subtitle_zh": "蛋白质的结构变化与水解"
+          "lesson": "u01.t07.s3"
         }
       },
       "template_quality": "dedicated_verified"

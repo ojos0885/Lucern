@@ -913,7 +913,27 @@ class RevealFeedbackFolderRequest(BaseModel):
     feedback_id: str
 
 
-@router.post("/feedback")
+class SubmitFeedbackReceipt(BaseModel):
+    feedback_id: str
+    delivered: Literal["remote_branch", "github_issue_handoff"]
+    branch_url: str
+    github_issue_url: str
+    local_dir: str
+    screenshot_count: int
+    accepted_count: int
+    uploaded_count: int
+    omitted_count: int
+    oversize_count: int
+    markdown: str
+    remote_error: str = ""
+
+
+class RevealFeedbackFolderReceipt(BaseModel):
+    ok: bool
+    path: str
+
+
+@router.post("/feedback", response_model=SubmitFeedbackReceipt, response_model_exclude_unset=True)
 async def submit_feedback(payload: SubmitFeedbackRequest):
     """Persist redacted user feedback + screenshots locally and route to the feedback branch."""
     from deeptutor.services.feedback_intake import submit_user_feedback
@@ -935,7 +955,7 @@ async def submit_feedback(payload: SubmitFeedbackRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@router.post("/feedback/reveal")
+@router.post("/feedback/reveal", response_model=RevealFeedbackFolderReceipt)
 def reveal_feedback_folder(payload: RevealFeedbackFolderRequest):
     """Open the local archived feedback folder so users can drag saved screenshots."""
     import platform as _platform

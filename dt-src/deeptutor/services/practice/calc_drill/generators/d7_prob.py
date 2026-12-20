@@ -35,7 +35,8 @@ class ProbCommonMomentsGenerator:
                 dx = n * p * (1 - p)
                 ans = dx + ex**2
                 prompt_latex = rf"X \sim B\!\left({n},\, {sp.latex(p)}\right),\; E(X^2)"
-                hint_zh = "牢记 E(X^2) = D(X) + [E(X)]^2 = np(1-p) + (np)^2，切勿漏掉 D(X) 或平方。"
+                hint_zh = "用方差的定义把二阶矩和均值、方差联系起来，再代入二项分布的参数。"
+                hint_en = "Relate the second moment to the mean and variance of the binomial distribution."
                 p_code = "up_expect_var_e_x2_err"
                 checker = "check_expect_var"
                 ctx: dict[str, Any] = {}
@@ -44,7 +45,8 @@ class ProbCommonMomentsGenerator:
                 lam = sp.Rational(rng.randint(1, 12), rng.choice([1, 2, 3]))
                 ans = lam + lam**2
                 prompt_latex = rf"X \sim P({sp.latex(lam)}),\; E(X^2)"
-                hint_zh = "泊松分布 E(X) = D(X) = lambda，因此 E(X^2) = D(X) + [E(X)]^2 = lambda + lambda^2。"
+                hint_zh = "先回想泊松分布的均值和方差有什么关系，再用方差的定义。"
+                hint_en = "Recall how the mean and variance are related for a Poisson variable. Use the definition of variance."
                 p_code = "up_expect_var_e_x2_err"
                 checker = "check_expect_var"
                 ctx = {}
@@ -57,7 +59,8 @@ class ProbCommonMomentsGenerator:
                 ans = sp.Integer(a * a * sig2)
                 b_str = f"+ {b}" if b > 0 else f"- {-b}"
                 prompt_latex = rf"X \sim N({mu}, {sig2}),\; Y = {a}X {b_str},\; D(Y)"
-                hint_zh = "方差性质 D(aX + b) = a^2 D(X)，常数项 b 不影响方差且系数 a 必须平方！"
+                hint_zh = "平移不改变方差。离均差平方时，伸缩系数会怎样变化？"
+                hint_en = "A shift has no effect on variance. Check what happens to the scale factor when the deviation is squared."
                 p_code = "up_var_scale_no_square"
                 checker = "check_var_linear_scale"
                 ctx = {"a": str(a), "var_x": str(sig2)}
@@ -66,7 +69,8 @@ class ProbCommonMomentsGenerator:
                 lam = rng.randint(1, 12)
                 ans = sp.Rational(2, lam * lam)
                 prompt_latex = rf"X \sim E({lam}),\; E(X^2)"
-                hint_zh = "参数为 lambda 的指数分布 E(X) = 1/lambda, D(X) = 1/lambda^2，故 E(X^2) = 2/lambda^2。"
+                hint_zh = "先分清指数分布的参数表示速率还是尺度，再联系均值和方差。"
+                hint_en = "Check whether the exponential parameter is a rate or a scale before combining the mean and variance."
                 p_code = "up_expect_var_e_x2_err"
                 checker = "check_expect_var"
                 ctx = {}
@@ -80,9 +84,12 @@ class ProbCommonMomentsGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="计算下列随机变量的数字特征：",
+                prompt_en="Compute the requested moment or summary of the random variable.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="number",
                 expected_format_hint_zh="请输入最简分数或整数",
+                expected_format_hint_en="Enter an integer or a reduced fraction.",
                 expected_answer=ans_tex,
                 expected_latex=ans_tex,
                 checker=checker,
@@ -123,10 +130,12 @@ class Prob2dMarginalIndepGenerator:
                 ans = sp.Rational(1, 1) / mass
                 kern = sp.latex(x_s**m * y_s**n) if (m or n) else ""
                 c_kern = f"c {kern}" if kern else "c"
-                prompt_latex = rf"f(x,y) = {c_kern}\; (0 < x < y < {a}),\; \text{{归一化常数 }}c"
-                hint_zh = "利用全概率归一化 int_0^a dx int_x^a f(x,y) dy = 1，切勿将积分限误作矩形域。"
+                prompt_latex = rf"f(x,y) = {c_kern}\; (0 < x < y < {a}),\; c=?"
+                hint_zh = "先画出三角形取值区域，再把这个区域上的总概率写成 1。"
+                hint_en = "Sketch the triangular support before setting the total probability equal to one."
                 in_kind = "number"
                 fmt_hint = "请输入最简分数或整数"
+                fmt_hint_en = "Enter an integer or a reduced fraction."
                 p_code = "up_joint_pdf_region_lim"
                 checker = "check_joint_pdf"
             elif variant == 1:
@@ -139,9 +148,11 @@ class Prob2dMarginalIndepGenerator:
                 ans = sp.simplify(sp.integrate(c_val * y_s**m, (y_s, x, a)))
                 f_tex = sp.latex(c_val * y_s**m)
                 prompt_latex = rf"f(x,y) = {f_tex}\; (0 < x < y < {a}),\; f_X(x)\; (0<x<{a})"
-                hint_zh = "求 f_X(x) 需固定 x 对 y 在 [x, a] 上积分，注意下限是 x 而非 0！"
+                hint_zh = "固定 x，从联合分布的取值范围读出 y 的上下限。"
+                hint_en = "Hold x fixed and read off the range of y from the joint support."
                 in_kind = "expr"
                 fmt_hint = "请输入关于 x 的表达式"
+                fmt_hint_en = "Write your answer in terms of x."
                 p_code = "up_marginal_int_var_swap"
                 checker = "check_marginal_pdf"
             elif variant == 2:
@@ -153,9 +164,11 @@ class Prob2dMarginalIndepGenerator:
                 mass = sp.integrate(sp.integrate(x_s + k * y_s, (y_s, 0, b)), (x_s, 0, a))
                 ans = sp.Rational(1, 1) / mass
                 prompt_latex = rf"f(x,y) = c({sp.latex(x_s + k * y_s)})\; (0\le x\le {a},\; 0\le y\le {b}),\; c"
-                hint_zh = "在矩形区域 [0, a] x [0, b] 上求二重积分令其等于 1，解出 c。"
+                hint_zh = "在整个矩形区域上积分，再利用总概率为 1 的条件。"
+                hint_en = "Integrate over the full rectangle and use the normalization condition."
                 in_kind = "number"
                 fmt_hint = "请输入最简分数或整数"
+                fmt_hint_en = "Enter an integer or a reduced fraction."
                 p_code = "up_pmf_pdf_norm_const"
                 checker = "check_norm_constant"
             else:
@@ -167,10 +180,12 @@ class Prob2dMarginalIndepGenerator:
                 c = rng.choice([-3, -2, -1, 1, 2, 3])
                 d = rng.choice([-3, -2, -1, 1, 2, 3])
                 ans = sp.Integer(a * c * dx + b * d * dy)
-                prompt_latex = rf"X,Y\text{{ 独立 }},\; D(X)={dx}, D(Y)={dy},\; \mathrm{{Cov}}({a}X{'+' if b>0 else ''}{b}Y,\, {c}X{'+' if d>0 else ''}{d}Y)"
-                hint_zh = "独立随机变量 Cov(X,Y)=0，利用双线性性展开为 ac D(X) + bd D(Y)。"
+                prompt_latex = rf"X\perp\!\!\!\perp Y,\; D(X)={dx}, D(Y)={dy},\; \mathrm{{Cov}}({a}X{'+' if b > 0 else ''}{b}Y,\, {c}X{'+' if d > 0 else ''}{d}Y)"
+                hint_zh = "对两个位置分别展开协方差，找出因独立性而消失的交叉项。"
+                hint_en = "Expand the covariance in both arguments. Identify which cross terms disappear by independence."
                 in_kind = "number"
                 fmt_hint = "请输入整数"
+                fmt_hint_en = "Enter an integer."
                 p_code = "up_var_sum_drop_cov"
                 checker = "check_var_sum_cov"
 
@@ -183,9 +198,12 @@ class Prob2dMarginalIndepGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="计算二维随机变量的归一化常数、边缘密度或协方差：",
+                prompt_en="Find the indicated quantity for the joint distribution.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind=in_kind,  # type: ignore[arg-type]
                 expected_format_hint_zh=fmt_hint,
+                expected_format_hint_en=fmt_hint_en,
                 expected_answer=ans_tex,
                 expected_latex=ans_tex,
                 checker=checker,
@@ -219,7 +237,8 @@ class ProbMleMomEstGenerator:
                 S = rng.randint(2, 20)
                 ans = sp.Rational(n, S)
                 prompt_latex = rf"X_i \stackrel{{iid}}{{\sim}} E(\lambda),\; n={n},\; \sum_{{i=1}}^{{n}} X_i = {S},\; \hat{{\lambda}}_{{\text{{MLE}}}}"
-                hint_zh = "写出对数似然 l(lam) = n ln(lam) - lam sum X_i，对 lam 求导置零解得 n / sum X_i。"
+                hint_zh = "先把似然函数取对数，留下与速率参数有关的项，再对它求导。"
+                hint_en = "Take the logarithm of the likelihood before differentiating with respect to the rate."
                 p_code = "up_mle_log_deriv_miss"
                 checker = "check_mle"
             elif variant == 1:
@@ -228,7 +247,10 @@ class ProbMleMomEstGenerator:
                 K = rng.randint(2, 15)
                 ans = sp.Rational(n, K)
                 prompt_latex = rf"f(x;\theta)=\theta x^{{\theta-1}}\; (0<x<1),\; n={n},\; \sum_{{i=1}}^{{n}}\ln X_i = -{K},\; \hat{{\theta}}_{{\text{{MLE}}}}"
-                hint_zh = "似然函数取对数得 n ln(theta) + (theta - 1) sum ln X_i，对 theta 求导置零。"
+                hint_zh = "把对数似然中含参数的部分单独列出，再求导。"
+                hint_en = (
+                    "Separate the parameter terms in the log-likelihood before taking a derivative."
+                )
                 p_code = "up_mle_log_deriv_miss"
                 checker = "check_mle"
             elif variant == 2:
@@ -238,7 +260,8 @@ class ProbMleMomEstGenerator:
                 x_bar = sp.Rational(p, q)
                 ans = 2 * x_bar
                 prompt_latex = rf"X_i \stackrel{{iid}}{{\sim}} U(0, \theta),\; \bar{{X}} = {sp.latex(x_bar)},\; \hat{{\theta}}_{{\text{{MOM}}}}"
-                hint_zh = "一阶矩方程 E(X) = theta / 2 = X_bar，因此矩估计量 hat_theta = 2 * X_bar。"
+                hint_zh = "先找均匀分布区间的中点，再把它与样本均值联系起来。"
+                hint_en = "Set the sample mean equal to the midpoint of the uniform distribution’s support."
                 p_code = "up_mom_sample_moment_err"
                 checker = "check_mom_estimator"
             else:
@@ -248,7 +271,8 @@ class ProbMleMomEstGenerator:
                 x_bar = sp.Rational(p, q)
                 ans = sp.Rational(p, q - p)
                 prompt_latex = rf"f(x;\theta)=\theta x^{{\theta-1}}\; (0<x<1),\; \bar{{X}} = {sp.latex(x_bar)},\; \hat{{\theta}}_{{\text{{MOM}}}}"
-                hint_zh = "先算 E(X) = int_0^1 theta x^theta dx = theta / (theta + 1)，令其等于样本均值解出 theta。"
+                hint_zh = "将 x 与密度的乘积积分，再把这个总体矩与样本均值配对。"
+                hint_en = "Integrate x times the density and match the result to the sample mean."
                 p_code = "up_mom_sample_moment_err"
                 checker = "check_mom_estimator"
 
@@ -261,9 +285,12 @@ class ProbMleMomEstGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="求参数的极大似然估计或矩估计值：",
+                prompt_en="Find the requested estimate using maximum likelihood or moments.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="number",
                 expected_format_hint_zh="请输入最简分数或整数",
+                expected_format_hint_en="Enter an integer or a reduced fraction.",
                 expected_answer=ans_tex,
                 expected_latex=ans_tex,
                 checker=checker,
@@ -299,7 +326,8 @@ class ProbSamplingChiTFGenerator:
                 ans = sp.Rational(1, sig2)
                 mu_s = f"- {mu}" if mu > 0 else (f"+ {-mu}" if mu < 0 else "")
                 prompt_latex = rf"X_i \stackrel{{iid}}{{\sim}} N({mu}, {sig2}),\; c\sum_{{i=1}}^{{{n}}}(X_i {mu_s})^2 \sim \chi^2({n}),\; c"
-                hint_zh = "先将 (X_i - mu) 除以标准差 sigma 化为标准正态平方和，即除方差 sigma^2。"
+                hint_zh = "先把每个观测值标准化，再写平方和。"
+                hint_en = "Standardize each observation before forming the sum of squares."
             elif variant == 1:
                 # Sample variance chi2 scaling: c * S^2 ~ chi2(n - 1) -> c = (n - 1) / sigma^2
                 n = rng.randint(5, 20)
@@ -307,7 +335,8 @@ class ProbSamplingChiTFGenerator:
                 mu = rng.randint(-3, 3)
                 ans = sp.Rational(n - 1, sig2)
                 prompt_latex = rf"X_i \stackrel{{iid}}{{\sim}} N({mu}, {sig2})\; (n={n}),\; c S^2 \sim \chi^2({n-1}),\; c"
-                hint_zh = "牢记抽样分布核心定理：(n-1)S^2 / sigma^2 ~ chi^2(n-1)，切勿把自由度 n-1 误写为 n。"
+                hint_zh = "样本均值已经用掉一个自由度，检查还剩几个自由度。"
+                hint_en = "Check the degrees of freedom after estimating the mean from the sample."
             elif variant == 2:
                 # F-distribution scaling: c * (sum_{i=1}^m X_i^2) / (sum_{j=1}^n Y_j^2) ~ F(m, n)
                 m = rng.randint(2, 8)
@@ -315,8 +344,11 @@ class ProbSamplingChiTFGenerator:
                 s1_sq = rng.randint(2, 6)
                 s2_sq = rng.randint(2, 6)
                 ans = sp.Rational(n * s2_sq, m * s1_sq)
-                prompt_latex = rf"X_i\sim N(0,{s1_sq})\; (i\le {m}),\; Y_j\sim N(0,{s2_sq})\; (j\le {n})\text{{ 独立}},\; c\frac{{\sum X_i^2}}{{\sum Y_j^2}}\sim F({m},{n}),\; c"
-                hint_zh = "F(m,n) 定义为 (chi^2(m)/m) / (chi^2(n)/n)，先各自除方差再各自除自由度。"
+                prompt_latex = rf"X_i\sim N(0,{s1_sq})\; (i\le {m}),\; Y_j\sim N(0,{s2_sq})\; (j\le {n}),\; X_i,Y_j\ \mathrm{{indep.}},\; c\frac{{\sum X_i^2}}{{\sum Y_j^2}}\sim F({m},{n}),\; c"
+                hint_zh = "分别把两个平方和标准化，再各自除以相应的自由度。"
+                hint_en = (
+                    "Standardize each sum of squares, then scale it by its own degrees of freedom."
+                )
             else:
                 # Chi2 moments: Y ~ chi2(n) -> D(a Y + b) = 2 * a^2 * n
                 n = rng.randint(3, 15)
@@ -325,7 +357,8 @@ class ProbSamplingChiTFGenerator:
                 ans = sp.Integer(2 * a * a * n)
                 b_s = f"+ {b}" if b > 0 else (f"- {-b}" if b < 0 else "")
                 prompt_latex = rf"Y \sim \chi^2({n}),\; D({a if abs(a) != 1 else ('-' if a == -1 else '')}Y {b_s})"
-                hint_zh = "卡方分布 chi^2(n) 满足 E(Y) = n, D(Y) = 2n，再套用 D(aY+b) = a^2 D(Y)。"
+                hint_zh = "先分清平移和伸缩各自对方差的影响，再用卡方分布的方差。"
+                hint_en = "Separate the shift from the scale factor before using the variance of a chi-square variable."
 
             ans_tex = sp.latex(ans)
             prob = CalcProblem(
@@ -336,9 +369,12 @@ class ProbSamplingChiTFGenerator:
                 seed=s,
                 prompt_latex=prompt_latex,
                 prompt_zh="根据三大抽样分布构造与性质求常数系数或方差：",
+                prompt_en="Use the sampling distribution to find the indicated quantity.",
                 hint_zh=hint_zh,
+                hint_en=hint_en,
                 input_kind="number",
                 expected_format_hint_zh="请输入最简分数或整数",
+                expected_format_hint_en="Enter an integer or a reduced fraction.",
                 expected_answer=ans_tex,
                 expected_latex=ans_tex,
                 checker="check_sampling_dist",

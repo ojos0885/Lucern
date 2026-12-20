@@ -23,7 +23,10 @@ export function normalizeClientLatex(raw: string): string {
       s = s.slice(left.length, -right.length).trim();
     }
   }
-  return s.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").trim();
+  return s
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .trim();
 }
 
 const DISPLAY_MATH_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/;
@@ -35,8 +38,7 @@ const URL_OR_HTML_ATTR_RE =
   /(?:https?:\/\/|www\.|\b(?:class|href|src|style|id|data-[a-z-]+)\s*=\s*["'])/i;
 const EQUATION_STRUCTURE_RE =
   /(?<![A-Za-z0-9/?&_-])[A-Za-zα-ωΑ-Ω][A-Za-z0-9_()|,\s']{0,24}=\s*[^=\n"'&]{1,120}/;
-const BIG_DISPLAY_OPERATOR_RE =
-  /^\\(?:oint|iint|iiint|int|sum|prod|lim|frac|dfrac)(?![A-Za-z])/;
+const BIG_DISPLAY_OPERATOR_RE = /^\\(?:oint|iint|iiint|int|sum|prod|lim|frac|dfrac)(?![A-Za-z])/;
 
 /**
  * Detect whether a selected PDF quote/annotation or OCR text contains a mathematical
@@ -71,9 +73,7 @@ export function extractFormulaFromSelection(raw: string): string | null {
   if (cjkCount <= 16 && text.length <= 220) {
     const colonParts = text.split(/[：:]/);
     const candidate =
-      cjkCount > 6 && colonParts.length > 1
-        ? colonParts[colonParts.length - 1].trim()
-        : text;
+      cjkCount > 6 && colonParts.length > 1 ? colonParts[colonParts.length - 1].trim() : text;
     const candCjk = (candidate.match(/[\u4e00-\u9fff]/g) ?? []).length;
     if (candCjk <= 6 && candidate.length >= 2) {
       if (UNICODE_MATH_SIGNAL_RE.test(candidate)) {
@@ -112,7 +112,7 @@ export function extractPrimaryDisplayFormula(markdown: string): string | null {
       line.indexOf("$", 1) === line.length - 1
     ) {
       const inner = normalizeClientLatex(line);
-      if (inner.length >= 3 && (/[=<>]|\\[a-zA-Z]+/.test(inner))) {
+      if (inner.length >= 3 && /[=<>]|\\[a-zA-Z]+/.test(inner)) {
         return inner;
       }
     }
@@ -187,14 +187,53 @@ export function buildHighlightedHeroLatex(
   return out;
 }
 
-/**
- * Normalize a learner's self-derivation attempt for lenient step matching.
- */
+/** Compare notation, never mathematical equivalence. Preserve case, numbers and
+ * TeX command boundaries. The two tokens in 2 0 must not silently become 20. */
+const STEP_NOTATION = new Map([
+  ["−", "-"],
+  ["\\times", "×"],
+  ["\\cdot", "·"],
+  ["\\le", "≤"],
+  ["\\leq", "≤"],
+  ["<=", "≤"],
+  ["\\ge", "≥"],
+  ["\\geq", "≥"],
+  [">=", "≥"],
+  ["\\ne", "≠"],
+  ["\\neq", "≠"],
+  ["!=", "≠"],
+  ["\\dfrac", "\\frac"],
+  ["\\tfrac", "\\frac"],
+]);
+const STEP_LAYOUT = /^\\(?:left|right|displaystyle|quad|qquad|[,;:! ])$/;
+
 export function normalizeStepAttempt(raw: string): string {
-  return normalizeClientLatex(raw)
-    .replace(/\\(?:left|right|displaystyle|quad|qquad|[,;:! ])/g, "")
-    .replace(/\\cdot/g, "*")
-    .replace(/\\times/g, "*")
-    .replace(/\s+/g, "")
-    .toLowerCase();
+  const tokens = normalizeClientLatex(raw).match(
+    /\\[A-Za-z]+|\\.|(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)|[<>!]=|[^\s]/gu,
+  );
+  return (tokens ?? [])
+    .filter((token) => !STEP_LAYOUT.test(token))
+    .map((token) => STEP_NOTATION.get(token) ?? token)
+    .join(" ");
+}
+
+export function matchesWrittenStep(input: string, reference: string): boolean {
+  const attempt = normalizeStepAttempt(input);
+  const target = normalizeStepAttempt(reference);
+  if (!attempt || !target) return false;
+  if (attempt === target) return true;
+
+  // A named quantity may introduce a chain, as in L = b - c = 0.
+  // A complete final equality counts. A fragment of a subscript does not.
+  const terms = target.split(" = ");
+  if (terms.length < 3 || terms.some((term) => !term || /[<>≤≥≠]/.test(term))) return false;
+  if (attempt !== terms.slice(-2).join(" = ")) return false;
+  return terms.every((term) => {
+    let depth = 0;
+    for (const token of term.split(" ")) {
+      if ("([{".includes(token)) depth++;
+      if (")]}".includes(token) && --depth < 0) return false;
+    }
+    return depth === 0;
+  });
 }

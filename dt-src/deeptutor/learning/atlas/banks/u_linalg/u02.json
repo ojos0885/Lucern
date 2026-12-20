@@ -150,7 +150,7 @@
           "kc_id": "u_linalg.u02.t01.s1",
           "answer_type": "short",
           "prompt_zh": "补全二阶矩阵线性组合 $2\\begin{bmatrix}1 & -2 \\\\ 3 & 0\\end{bmatrix} - \\begin{bmatrix}-1 & 1 \\\\ 2 & 4\\end{bmatrix} = \\begin{bmatrix}{{c11}} & {{c12}} \\\\ {{c21}} & {{c22}}\\end{bmatrix}$：",
-          "action_zh": "按同型矩阵逐元运算：$c_{ij}=2a_{ij}-b_{ij}$，依次填入 $(1,1)=3,(1,2)=-5,(2,1)=4,(2,2)=-4$。",
+          "action_zh": "按同型矩阵逐元运算：$c_{ij}=2a_{ij}-b_{ij}$，依次填入 $(1,1)=3,(1,2)=-5,(2,1)=4,(2,2)=-4$。填入后得到 $\\begin{bmatrix}3 & -5 \\\\ 4 & -4\\end{bmatrix}$。",
           "why_zh": "矩阵数乘须乘到每一个元素，减法须逐元做差并特别留意负号叠加。",
           "checker": "",
           "enforce_target_unit": false,
@@ -168,17 +168,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算 $2A$ 的每个元素，再减去 $B$ 对应位置的元素。"
+              "prompt_zh": "先圈出两个矩阵的同一位置。这里只需要这两个元素。",
+              "text_zh": "先圈出两个矩阵的同一位置。这里只需要这两个元素。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "检查 $(1,1)$ 处 $2\\times 1 - (-1)=3$，$(1,2)$ 处 $2\\times(-2)-1=-5$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "求结果的第一行第二列时，要用哪些元素？",
+              "text_zh": "求结果的第一行第二列时，要用哪些元素？",
+              "sub_expected": "两矩阵各自的第一行第二列",
+              "sub_options": [
+                "两矩阵各自的第一行第二列",
+                "第一行与第二列的所有元素"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "逐元结果：$\\begin{bmatrix}3 & -5 \\\\ 4 & -4\\end{bmatrix}$。"
+              "prompt_zh": "按同型矩阵逐元运算：$c_{ij}=2a_{ij}-b_{ij}$，依次填入 $(1,1)=3,(1,2)=-5,(2,1)=4,(2,2)=-4$。填入后得到 $\\begin{bmatrix}3 & -5 \\\\ 4 & -4\\end{bmatrix}$。",
+              "text_zh": "按同型矩阵逐元运算：$c_{ij}=2a_{ij}-b_{ij}$，依次填入 $(1,1)=3,(1,2)=-5,(2,1)=4,(2,2)=-4$。填入后得到 $\\begin{bmatrix}3 & -5 \\\\ 4 & -4\\end{bmatrix}$。"
             }
           ]
         }
@@ -563,7 +573,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算线性组合矩阵的迹 $\\textstyle {p}({a} + 2) - {q}({b} + 1)$。",
           "action_zh": "$\\textstyle {ans}$。",
-          "why_zh": "SymPy 矩阵线性组合与求迹独立验证完全一致。",
+          "why_zh": "迹只把主对角线上的数相加。先分别求迹再作同样的线性组合，可以少算两个非对角元素。",
           "checker": "check_matmul_dims",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -585,17 +595,17 @@
               "prompt_zh": "非对角元 $c_{12}$ 的值等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {p}(1) - {q}(2)$（同样逐元素做线性组合！）",
+                "$\\textstyle {p}(1) - {q}(2)$",
                 "$1 - 2 = -1$"
               ],
-              "sub_expected": "$\\textstyle {p}(1) - {q}(2)$（同样逐元素做线性组合！）",
+              "sub_expected": "$\\textstyle {p}(1) - {q}(2)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\operatorname{tr}(C) = {ans}$。",
-              "prompt_zh": "$\\operatorname{tr}(C) = {ans}$。"
+              "text_zh": "$\\operatorname{tr}(C) = {ans}$。\n\n同样逐元素做线性组合。",
+              "prompt_zh": "$\\operatorname{tr}(C) = {ans}$。\n\n同样逐元素做线性组合。"
             }
           ]
         }
@@ -669,17 +679,17 @@
                 "prompt_zh": "矩阵加法与数乘要求两矩阵满足什么维度前提？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必须同型（行数相等且列数相等！）",
+                  "必须同型",
                   "只要左列数等于右行数即可"
                 ],
-                "sub_expected": "必须同型（行数相等且列数相等！）",
+                "sub_expected": "必须同型",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$2X$ 元素和为 $2$。",
-                "prompt_zh": "$2X$ 元素和为 $2$。"
+                "text_zh": "$2X$ 元素和为 $2$。\n\n行数相等且列数相等。",
+                "prompt_zh": "$2X$ 元素和为 $2$。\n\n行数相等且列数相等。"
               }
             ]
           },
@@ -690,7 +700,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将 $2X$ 的元素和除以 $2$（即数乘 $\\frac{1}{2}$ 作用于全部 $4$ 个元素），写出 $X$ 的元素和。",
             "action_zh": "$2 / 2 = 1$。",
-            "why_zh": "SymPy 独立精确核验通过。",
+            "why_zh": "把矩阵等式两边的所有元素分别相加，等式仍成立。左边每个未知元素的系数都是 2，所以最后把总和除以 2。",
             "checker": "check_matmul_dims",
             "expected_answer": "$1$",
             "distractor_misconceptions": {
@@ -842,17 +852,17 @@
               "prompt_zh": "当 $k = -1$ 且阶数 $n = 3$（奇数阶）时，$\\det(-A)$ 等于 $\\det(A)$ 还是 $-\\det(A)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-\\det(A)$（因 $(-1)^3 = -1$；当 $n$ 为偶数时才等于 $+\\det(A)$！）",
+                "$-\\det(A)$",
                 "恒等于 $\\det(A)$"
               ],
-              "sub_expected": "$-\\det(A)$（因 $(-1)^3 = -1$；当 $n$ 为偶数时才等于 $+\\det(A)$！）",
+              "sub_expected": "$-\\det(A)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "缩放幂次已算出。",
-              "prompt_zh": "缩放幂次已算出。"
+              "text_zh": "缩放幂次已算出。\n\n因 $(-1)^3 = -1$；当 $n$ 为偶数时才等于 $+\\det(A)$。",
+              "prompt_zh": "缩放幂次已算出。\n\n因 $(-1)^3 = -1$；当 $n$ 为偶数时才等于 $+\\det(A)$。"
             }
           ]
         },
@@ -863,7 +873,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "乘以 $\\det(A) = {da}$ 写出 $\\det({k} A)$ 的精确值。",
           "action_zh": "$({k})^{{n}} \\cdot ({da}) = {ans}$。",
-          "why_zh": "SymPy 精确验证通过。",
+          "why_zh": "矩阵整体乘 $k$ 时，每一行都乘了 $k$。行列式对每一行分别线性，从 $n$ 行共提出 $n$ 个因子。",
           "checker": "check_det_scalar_pow",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -885,17 +895,17 @@
               "prompt_zh": "对比矩阵的迹：$\\operatorname{tr}({k}A)$ 等于 $\\textstyle {k}\\operatorname{tr}(A)$ 还是 $\\textstyle {k}^{{n}}\\operatorname{tr}(A)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}\\operatorname{tr}(A)$（迹是对角元相加，是线性的；行列式是 $n$ 行乘积，是 $n$ 次齐次的！）",
+                "$\\textstyle {k}\\operatorname{tr}(A)$",
                 "$\\textstyle {k}^{{n}}\\operatorname{tr}(A)$"
               ],
-              "sub_expected": "$\\textstyle {k}\\operatorname{tr}(A)$（迹是对角元相加，是线性的；行列式是 $n$ 行乘积，是 $n$ 次齐次的！）",
+              "sub_expected": "$\\textstyle {k}\\operatorname{tr}(A)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det({k}A) = {ans}$。",
-              "prompt_zh": "$\\det({k}A) = {ans}$。"
+              "text_zh": "$\\det({k}A) = {ans}$。\n\n迹是对角元相加，是线性的；行列式是 $n$ 行乘积，是 $n$ 次齐次的。",
+              "prompt_zh": "$\\det({k}A) = {ans}$。\n\n迹是对角元相加，是线性的；行列式是 $n$ 行乘积，是 $n$ 次齐次的。"
             }
           ]
         }
@@ -969,17 +979,17 @@
                 "prompt_zh": "同理 $\\det(2A) = 2^3 \\det(A)$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$8 \\times 2 = 16$（故 $\\det((2A)^{-1}) = 1/16$！）",
+                  "$8 \\times 2 = 16$",
                   "$2 \\times 2 = 4$"
                 ],
-                "sub_expected": "$8 \\times 2 = 16$（故 $\\det((2A)^{-1}) = 1/16$！）",
+                "sub_expected": "$8 \\times 2 = 16$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(-3A^T) = -54$。",
-                "prompt_zh": "$\\det(-3A^T) = -54$。"
+                "text_zh": "$\\det(-3A^T) = -54$。\n\n故 $\\det((2A)^{-1}) = 1/16$。",
+                "prompt_zh": "$\\det(-3A^T) = -54$。\n\n故 $\\det((2A)^{-1}) = 1/16$。"
               }
             ]
           },
@@ -1478,47 +1488,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u02.t02.s2",
           "answer_type": "choice",
-          "prompt_zh": "将任意方阵唯一拆分为对称阵与反对称阵之和时，其中反对称分量 $K^T=-K$ 在主对角元与奇数阶行列式上有何特征？",
-          "action_zh": "紧扣「方阵的对称与反对称唯一拆分」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "由 A^T = -A 得主对角元 a_ii = -a_ii => 0；取行列式得 |A|=(-1)^n|A|，奇数阶必为 0",
+          "prompt_zh": "实方阵 $A=S+K$，其中 $S$ 对称，$K$ 反对称。如何单独取出 $K$？",
+          "action_zh": "取转置得到 $A^T=S-K$，两式相减得 $A-A^T=2K$。再除以 2 就得到唯一的反对称部分。",
+          "why_zh": "取转置得到 $A^T=S-K$，两式相减得 $A-A^T=2K$。再除以 2 就得到唯一的反对称部分。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "由 A^T = -A 得主对角元 a_ii = -a_ii => 0；取行列式得 |A|=(-1)^n|A|，奇数阶必为 0",
-            "B": "无需考虑 A^T = -A 强制推出 a_ii = 0，或无需考虑奇数阶反对称阵 det(A) = 0",
-            "C": "执行转置 A^T 时无需交换非对角元坐标 (i,j)->(j,i) 或写错镜像元素",
-            "D": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误"
+            "A": "$K=(A-A^T)/2$",
+            "B": "$K=(A+A^T)/2$",
+            "C": "$K=A-A^T$",
+            "D": "$K=(A^T-A)/2$"
           },
           "distractor_misconceptions": {
             "B": "ul_skew_sym_diag_nonzero",
-            "C": "ul_mat_transpose_entry_err",
-            "D": "ul_matmul_dim_mismatch"
+            "C": "ul_mat_scalar_entry_partial",
+            "D": "ul_mat_transpose_entry_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「方阵的对称与反对称唯一拆分」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "把等式两边都转置，找出变号的部分。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「方阵的对称与反对称唯一拆分」，下列哪条数学依据严格成立？",
+              "prompt_zh": "实反对称矩阵的对角元可以不为零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "由 A^T = -A 得主对角元 a_ii = -a_ii => 0；取行列式得 |A|=(-1)^n|A|，奇数阶必为 0",
-                "无需考虑 A^T = -A 强制推出 a_ii = 0，或无需考虑奇数阶反对称阵 det(A) = 0"
+                "不可以",
+                "可以"
               ],
-              "sub_expected": "由 A^T = -A 得主对角元 a_ii = -a_ii => 0；取行列式得 |A|=(-1)^n|A|，奇数阶必为 0",
+              "sub_expected": "不可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：由 A^T = -A 得主对角元 a_ii = -a_ii => 0；取行列式得 |A|=(-1)^n|A|，奇数阶必为 0"
+              "prompt_zh": "取转置得到 $A^T=S-K$，两式相减得 $A-A^T=2K$。再除以 2 就得到唯一的反对称部分。"
             }
           ]
         },
@@ -1893,16 +1903,16 @@
               "prompt_zh": "二阶反对称矩阵 $\\begin{pmatrix} 0 & 2 \\\\ -2 & 0 \\end{pmatrix}$ 的行列式等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0 - (-4) = +4 \\neq 0$（完美说明偶数阶反对称阵完全可以可逆！）",
+                "$0 - (-4) = +4 \\neq 0$",
                 "$0$"
               ],
-              "sub_expected": "$0 - (-4) = +4 \\neq 0$（完美说明偶数阶反对称阵完全可以可逆！）",
+              "sub_expected": "$0 - (-4) = +4 \\neq 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：主对角元必全为 $0$，且仅奇数阶反对称阵必奇异，偶数阶反对称阵可逆"
+              "prompt_zh": "核心依据：主对角元必全为 $0$，且仅奇数阶反对称阵必奇异，偶数阶反对称阵可逆。\n\n说明偶数阶反对称阵完全可以可逆。"
             }
           ]
         },
@@ -2077,16 +2087,16 @@
                 "prompt_zh": "由此立即得出：对于反对称阵 $A, B$，李括号（交换子）$AB - BA$ 必然是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "反对称矩阵！（$(AB - BA)^T = BA - AB = -(AB - BA)$！）",
+                  "反对称矩阵",
                   "对称矩阵"
                 ],
-                "sub_expected": "反对称矩阵！（$(AB - BA)^T = BA - AB = -(AB - BA)$！）",
+                "sub_expected": "反对称矩阵",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$(AB)^T = B^T A^T = (-B)(-A) = BA$"
+                "prompt_zh": "判定依据：$(AB)^T = B^T A^T = (-B)(-A) = BA$。\n\n$(AB - BA)^T = BA - AB = -(AB - BA)$。"
               }
             ]
           },
@@ -2126,16 +2136,16 @@
                 "prompt_zh": "特殊地，当 $A$ 是反对称矩阵时，它的平方 $A^2$ 一定是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对称矩阵！（因 $A$ 与自身可交换，$AA = AA$，故 $(A^2)^T = (-A)^2 = A^2$！）",
+                  "对称矩阵",
                   "反对称矩阵"
                 ],
-                "sub_expected": "对称矩阵！（因 $A$ 与自身可交换，$AA = AA$，故 $(A^2)^T = (-A)^2 = A^2$！）",
+                "sub_expected": "对称矩阵",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$AB = BA$，因 $(AB)^T = B^T A^T = (-B)(-A) = BA$，故对称等价于 $BA = AB$"
+                "prompt_zh": "正确结论：$AB = BA$，因 $(AB)^T = B^T A^T = (-B)(-A) = BA$，故对称等价于 $BA = AB$。\n\n因 $A$ 与自身可交换，$AA = AA$，故 $(A^2)^T = (-A)^2 = A^2$。"
               }
             ]
           }
@@ -2864,17 +2874,17 @@
                 "prompt_zh": "利用 $\\det(AB) = \\det(A)\\det(B)$ 验算矩阵乘法有什么好处？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "快速发现算术错误（若行列式不相等则乘积必错）",
+                  "快速发现算术错误",
                   "行列式相等就 100% 保证每个元素都对"
                 ],
-                "sub_expected": "快速发现算术错误（若行列式不相等则乘积必错）",
+                "sub_expected": "快速发现算术错误",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "乘积矩阵为 $\\begin{pmatrix}4&7\\\\7&1\\end{pmatrix}$。",
-                "prompt_zh": "乘积矩阵为 $\\begin{pmatrix}4&7\\\\7&1\\end{pmatrix}$。"
+                "text_zh": "乘积矩阵为 $\\begin{pmatrix}4&7\\\\7&1\\end{pmatrix}$。\n\n若行列式不相等则乘积必错。",
+                "prompt_zh": "乘积矩阵为 $\\begin{pmatrix}4&7\\\\7&1\\end{pmatrix}$。\n\n若行列式不相等则乘积必错。"
               }
             ]
           }
@@ -4570,17 +4580,17 @@
               "prompt_zh": "若 $A = \\operatorname{diag}(1, 2)$ 为对角元互异的对角阵，所有与 $A$ 可交换的 $2\\times 2$ 矩阵必是什么形状？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必为对角矩阵（非对角元全为零）",
+                "必为对角矩阵",
                 "任意 $2\\times 2$ 矩阵都与 $A$ 可交换"
               ],
-              "sub_expected": "必为对角矩阵（非对角元全为零）",
+              "sub_expected": "必为对角矩阵",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $k = {k_val}$。",
-              "prompt_zh": "故 $k = {k_val}$。"
+              "text_zh": "故 $k = {k_val}$。\n\n追问中应选“必为对角矩阵”，非对角元全为零。",
+              "prompt_zh": "故 $k = {k_val}$。\n\n追问中应选“必为对角矩阵”，非对角元全为零。"
             }
           ]
         }
@@ -4623,7 +4633,7 @@
             "misconception_code": "ul_matmul_dim_mismatch"
           },
           {
-            "text": "$3$",
+            "text": "$5$",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           }
@@ -4681,7 +4691,7 @@
             "distractor_misconceptions": {
               "$1$": "ul_matmul_commute_assume",
               "$2$": "ul_matmul_dim_mismatch",
-              "$3$": "ul_det_perm_inv_sign"
+              "$5$": "ul_det_perm_inv_sign"
             },
             "hints": [
               {
@@ -4697,17 +4707,17 @@
                 "prompt_zh": "若 $A = \\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$ 对角元相等，则 $x$ 可取何值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "任意实数（单位阵与所有二阶阵可交换）",
+                  "任意实数",
                   "依然只能取 $0$"
                 ],
-                "sub_expected": "任意实数（单位阵与所有二阶阵可交换）",
+                "sub_expected": "任意实数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "故 $x = 0$。",
-                "prompt_zh": "故 $x = 0$。"
+                "text_zh": "故 $x = 0$。\n\n单位阵与所有二阶阵可交换。",
+                "prompt_zh": "故 $x = 0$。\n\n单位阵与所有二阶阵可交换。"
               }
             ]
           }
@@ -4826,17 +4836,17 @@
               "prompt_zh": "若 $A, B$ 不是方阵（如 $A$ 为 $3\\times 2$、$B$ 为 $2\\times 3$），能否套用 $\\det(AB) = \\det(A)\\det(B)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！非方阵根本没有行列式（且此例中 $r(AB)\\le 2 < 3$ 必有 $\\det(AB) = 0$！）",
+                "绝对不能。非方阵根本没有行列式",
                 "同样成立"
               ],
-              "sub_expected": "绝对不能！非方阵根本没有行列式（且此例中 $r(AB)\\le 2 < 3$ 必有 $\\det(AB) = 0$！）",
+              "sub_expected": "绝对不能。非方阵根本没有行列式",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "提系数得 $\\textstyle {k}^3$。",
-              "prompt_zh": "提系数得 $\\textstyle {k}^3$。"
+              "text_zh": "提系数得 $\\textstyle {k}^3$。\n\n且此例中 $r(AB)\\le 2 < 3$ 必有 $\\det(AB) = 0$。",
+              "prompt_zh": "提系数得 $\\textstyle {k}^3$。\n\n且此例中 $r(AB)\\le 2 < 3$ 必有 $\\det(AB) = 0$。"
             }
           ]
         },
@@ -5511,17 +5521,17 @@
               "prompt_zh": "在 $A^n = (\\beta^T \\alpha)^m A$ 中，指数 $m$ 是 $n$ 还是 $n - 1$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n - 1$（因为总共 $n$ 个 $\\alpha\\beta^T$ 相乘，中间配出 $n-1$ 对标量 $\\beta^T\\alpha$，首尾留下 1 个 $\\alpha\\beta^T = A$！）",
+                "$n - 1$",
                 "$n$"
               ],
-              "sub_expected": "$n - 1$（因为总共 $n$ 个 $\\alpha\\beta^T$ 相乘，中间配出 $n-1$ 对标量 $\\beta^T\\alpha$，首尾留下 1 个 $\\alpha\\beta^T = A$！）",
+              "sub_expected": "$n - 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\beta^T \\alpha = {tr}$。",
-              "prompt_zh": "$\\beta^T \\alpha = {tr}$。"
+              "text_zh": "$\\beta^T \\alpha = {tr}$。\n\n因为总共 $n$ 个 $\\alpha\\beta^T$ 相乘，中间配出 $n-1$ 对标量 $\\beta^T\\alpha$，首尾留下 1 个 $\\alpha\\beta^T = A$。",
+              "prompt_zh": "$\\beta^T \\alpha = {tr}$。\n\n因为总共 $n$ 个 $\\alpha\\beta^T$ 相乘，中间配出 $n-1$ 对标量 $\\beta^T\\alpha$，首尾留下 1 个 $\\alpha\\beta^T = A$。"
             }
           ]
         },
@@ -5554,17 +5564,17 @@
               "prompt_zh": "若 $\\beta^T \\alpha = 0$（正交外积阵），则 $A^2$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "零矩阵 $O$（幂零矩阵）",
+                "零矩阵 $O$",
                 "$A$"
               ],
-              "sub_expected": "零矩阵 $O$（幂零矩阵）",
+              "sub_expected": "零矩阵 $O$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$(1,1)$ 元为 $\\textstyle {a11_n}$。",
-              "prompt_zh": "$(1,1)$ 元为 $\\textstyle {a11_n}$。"
+              "text_zh": "$(1,1)$ 元为 $\\textstyle {a11_n}$。\n\n追问中应选“零矩阵 $O$”，幂零矩阵。",
+              "prompt_zh": "$(1,1)$ 元为 $\\textstyle {a11_n}$。\n\n追问中应选“零矩阵 $O$”，幂零矩阵。"
             }
           ]
         }
@@ -6579,17 +6589,17 @@
               "prompt_zh": "二阶伴随矩阵 $A^*$ 的口诀是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "主对角元互换位置，副对角元保持位置只变正负号（无需除以行列式）",
+                "主对角元互换位置，副对角元保持位置只变正负号",
                 "主对角元变号，副对角元互换"
               ],
-              "sub_expected": "主对角元互换位置，副对角元保持位置只变正负号（无需除以行列式）",
+              "sub_expected": "主对角元互换位置，副对角元保持位置只变正负号",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det(A) = {detv}$。",
-              "prompt_zh": "$\\det(A) = {detv}$。"
+              "text_zh": "$\\det(A) = {detv}$。\n\n追问中应选“主对角元互换位置，副对角元保持位置只变正负号”，无需除以行列式。",
+              "prompt_zh": "$\\det(A) = {detv}$。\n\n追问中应选“主对角元互换位置，副对角元保持位置只变正负号”，无需除以行列式。"
             }
           ]
         },
@@ -6622,17 +6632,17 @@
               "prompt_zh": "若某 $2\\times 2$ 矩阵的行列式为 $0$，它有逆矩阵吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "没有（奇异矩阵不可逆）",
+                "没有",
                 "仍有逆矩阵"
               ],
-              "sub_expected": "没有（奇异矩阵不可逆）",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "逆矩阵已求得。",
-              "prompt_zh": "逆矩阵已求得。"
+              "text_zh": "逆矩阵已求得。\n\n追问中应选“没有”，奇异矩阵不可逆。",
+              "prompt_zh": "逆矩阵已求得。\n\n追问中应选“没有”，奇异矩阵不可逆。"
             }
           ]
         }
@@ -7582,47 +7592,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u02.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "利用伴随矩阵公式求三阶可逆矩阵的逆阵时，代数余子式排布转置与核心恒等式 $AA^* = |A|E$ 应如何搭配校验？",
-          "action_zh": "紧扣「伴随矩阵法求三阶可逆矩阵逆」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "伴随矩阵 $(A^*)_{ij}=A_{ji}$ 必转置；核心恒等式 $AA^*=A^*A=|A|E$，$A^{-1}=\\frac{1}{|A|}A^*$，且 $|A^*|=|A|^{n-1}$",
+          "prompt_zh": "三阶矩阵的行列式为 $4$，代数余子式 $A_{12}=6,\\ A_{21}=-2$。逆矩阵的第 1 行第 2 列是多少？",
+          "action_zh": "伴随矩阵要把代数余子式组成的矩阵转置，所以该位置取 $A_{21}$。再除以行列式得到 $-2/4=-1/2$。",
+          "why_zh": "伴随矩阵要把代数余子式组成的矩阵转置，所以该位置取 $A_{21}$。再除以行列式得到 $-2/4=-1/2$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "构造伴随矩阵 $A^*$ 时把 $A_{ij}$ 直接放在 $(i,j)$ 位置无需转置为 $(j,i)$，或 $|A^*|=|A|^{n-1}$ 幂次错",
-            "B": "行列式按行展开时直接以余子式 $M_{ij}$ 乘元素 $a_{ij}$ 求和，不必附加代数符号因子 $(-1)^{i+j}$",
-            "C": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误",
-            "D": "伴随矩阵 $(A^*)_{ij}=A_{ji}$ 必转置；核心恒等式 $AA^*=A^*A=|A|E$，$A^{-1}=\\frac{1}{|A|}A^*$，且 $|A^*|=|A|^{n-1}$"
+            "A": "$3/2$",
+            "B": "$1/2$",
+            "C": "$-2$",
+            "D": "$-1/2$"
           },
           "distractor_misconceptions": {
             "A": "ul_adjugate_trans_err",
             "B": "ul_det_cofactor_sign",
-            "C": "ul_matmul_dim_mismatch"
+            "C": "ul_mat_scalar_entry_partial"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「伴随矩阵法求三阶可逆矩阵逆」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先找伴随矩阵中该位置所用的下标。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「伴随矩阵法求三阶可逆矩阵逆」，下列哪条数学依据严格成立？",
+              "prompt_zh": "题中已经给了代数余子式，还需要再乘符号因子吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "伴随矩阵 $(A^*)_{ij}=A_{ji}$ 必转置；核心恒等式 $AA^*=A^*A=|A|E$，$A^{-1}=\\frac{1}{|A|}A^*$，且 $|A^*|=|A|^{n-1}$",
-                "构造伴随矩阵 $A^*$ 时把 $A_{ij}$ 直接放在 $(i,j)$ 位置无需转置为 $(j,i)$，或 $|A^*|=|A|^{n-1}$ 幂次错"
+                "不需要",
+                "需要"
               ],
-              "sub_expected": "伴随矩阵 $(A^*)_{ij}=A_{ji}$ 必转置；核心恒等式 $AA^*=A^*A=|A|E$，$A^{-1}=\\frac{1}{|A|}A^*$，且 $|A^*|=|A|^{n-1}$",
+              "sub_expected": "不需要",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：伴随矩阵 $(A^*)_{ij}=A_{ji}$ 必转置；核心恒等式 $AA^*=A^*A=|A|E$，$A^{-1}=\\frac{1}{|A|}A^*$，且 $|A^*|=|A|^{n-1}$"
+              "prompt_zh": "伴随矩阵要把代数余子式组成的矩阵转置，所以该位置取 $A_{21}$。再除以行列式得到 $-2/4=-1/2$。"
             }
           ]
         },
@@ -9149,16 +9159,16 @@
               "prompt_zh": "对比求逆与行列式：$(kA)^{-1} = \\frac{1}{k} A^{-1}$，而 $\\det((kA)^{-1})$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{k^n \\det(A)}$（矩阵本身只除以一次 $k$，取行列式才除以 $k^n$！）",
+                "$\\frac{1}{k^n \\det(A)}$",
                 "$\\frac{1}{k \\det(A)}$"
               ],
-              "sub_expected": "$\\frac{1}{k^n \\det(A)}$（矩阵本身只除以一次 $k$，取行列式才除以 $k^n$！）",
+              "sub_expected": "$\\frac{1}{k^n \\det(A)}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = E$，反序才能使内侧互逆因子相邻消去"
+              "prompt_zh": "核心依据：$(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = E$，反序才能使内侧互逆因子相邻消去。\n\n矩阵本身只除以一次 $k$，取行列式才除以 $k^n$。"
             }
           ]
         },
@@ -9198,16 +9208,16 @@
               "prompt_zh": "验证 $(k A^T B) \\cdot \\left(\\frac{1}{k} B^{-1} (A^T)^{-1}\\right)$ 的乘积等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\left(k\\cdot\\frac{1}{k}\\right) A^T (B B^{-1}) (A^T)^{-1} = A^T (A^T)^{-1} = E$（100% 精确验证！）",
+                "$\\left(k\\cdot\\frac{1}{k}\\right) A^T (B B^{-1}) (A^T)^{-1} = A^T (A^T)^{-1} = E$",
                 "$k^2 E$"
               ],
-              "sub_expected": "$\\left(k\\cdot\\frac{1}{k}\\right) A^T (B B^{-1}) (A^T)^{-1} = A^T (A^T)^{-1} = E$（100% 精确验证！）",
+              "sub_expected": "$\\left(k\\cdot\\frac{1}{k}\\right) A^T (B B^{-1}) (A^T)^{-1} = A^T (A^T)^{-1} = E$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n100% 精确验证。"
             }
           ]
         }
@@ -9333,16 +9343,16 @@
                 "prompt_zh": "接着化简 $\\left((2A)^{-1}\\right)^{-1}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2A$（两次求逆互相抵消，连同系数 $2$ 一起还原！）",
+                  "$2A$",
                   "$\\frac{1}{2}A$"
                 ],
-                "sub_expected": "$2A$（两次求逆互相抵消，连同系数 $2$ 一起还原！）",
+                "sub_expected": "$2A$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$(B^T)^{-1} \\left((2A)^{-1}\\right)^{-1}$"
+                "prompt_zh": "判定依据：$(B^T)^{-1} \\left((2A)^{-1}\\right)^{-1}$。\n\n两次求逆互相抵消，连同系数 $2$ 一起还原。"
               }
             ]
           },
@@ -9382,16 +9392,16 @@
                 "prompt_zh": "乘积检验：$(2A)^{-1} B^T \\cdot 2(B^T)^{-1} A$ 中，中间的 $B^T (B^T)^{-1}$ 消为 $E$ 后剩余 $\\frac{1}{2}A^{-1} \\cdot 2A$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$E$（单位矩阵，验证绝对正确！）",
+                  "$E$",
                   "$4E$"
                 ],
-                "sub_expected": "$E$（单位矩阵，验证绝对正确！）",
+                "sub_expected": "$E$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$2 (B^T)^{-1} A$，反序后 $(B^T)^{-1}$ 居左而 $((2A)^{-1})^{-1} = 2A$ 居右"
+                "prompt_zh": "正确结论：$2 (B^T)^{-1} A$，反序后 $(B^T)^{-1}$ 居左而 $((2A)^{-1})^{-1} = 2A$ 居右。\n\n单位矩阵，验证绝对正确。"
               }
             ]
           }
@@ -10335,17 +10345,17 @@
               "prompt_zh": "对于双侧矩阵方程 $AXB = C$（$A, B$ 可逆），解 $X$ 的正确表达式是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$X = A^{-1} C B^{-1}$（左乘 $A^{-1}$，右乘 $B^{-1}$）",
+                "$X = A^{-1} C B^{-1}$",
                 "$X = A^{-1} B^{-1} C$"
               ],
-              "sub_expected": "$X = A^{-1} C B^{-1}$（左乘 $A^{-1}$，右乘 $B^{-1}$）",
+              "sub_expected": "$X = A^{-1} C B^{-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$A^{-1} = \\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}$。",
-              "prompt_zh": "$A^{-1} = \\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}$。"
+              "text_zh": "$A^{-1} = \\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}$。\n\n左乘 $A^{-1}$，右乘 $B^{-1}$。",
+              "prompt_zh": "$A^{-1} = \\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}$。\n\n左乘 $A^{-1}$，右乘 $B^{-1}$。"
             }
           ]
         },
@@ -11338,47 +11348,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u02.t10.s1",
           "answer_type": "choice",
-          "prompt_zh": "对两个矩阵执行分块乘法运算前，左矩阵的列分块方式与右矩阵的行分块方式必须满足什么维度对接要求？",
-          "action_zh": "紧扣「分块矩阵乘法子块相容条件」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "只有 $(m\\times k)\\cdot(k\\times n)$ 可乘且得 $m\\times n$；乘前先核对左列数是否等于右行数",
+          "prompt_zh": "$A=[A_1\\ A_2]$ 的两块分别有 2 列和 3 列。要把 $AB$ 算成两个相应分块乘积之和，$B$ 应怎样切分？",
+          "action_zh": "写成 $A_1B_1+A_2B_2$ 后，第一个乘积要求 $B_1$ 有 2 行，第二个要求 $B_2$ 有 3 行。两块要上下叠放。",
+          "why_zh": "写成 $A_1B_1+A_2B_2$ 后，第一个乘积要求 $B_1$ 有 2 行，第二个要求 $B_2$ 有 3 行。两块要上下叠放。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断直接",
-            "B": "只有 $(m\\times k)\\cdot(k\\times n)$ 可乘且得 $m\\times n$；乘前先核对左列数是否等于右行数",
-            "C": "把矩阵乘积 AB 或矩阵幂 A^k 算成对应位置元素直接相乘 a_ij * b_ij",
-            "D": "行列式单行提公因子的规则，仅把矩阵首行或主对角元乘 k"
+            "A": "按行切，上 3 行、下 2 行",
+            "B": "按行切，上 2 行、下 3 行",
+            "C": "按列切，左 2 列、右 3 列",
+            "D": "按列切，左 3 列、右 2 列"
           },
           "distractor_misconceptions": {
             "A": "ul_matmul_dim_mismatch",
-            "C": "ul_matmul_hadamard_entrywise",
-            "D": "ul_mat_scalar_entry_partial"
+            "C": "ul_matmul_dim_mismatch",
+            "D": "ul_matmul_dim_mismatch"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「分块矩阵乘法子块相容条件」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "把每个子块都当作一个普通矩阵，先检查第一个乘积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「分块矩阵乘法子块相容条件」，下列哪条数学依据严格成立？",
+              "prompt_zh": "左块的列数应与右块的什么相等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只有 $(m\\times k)\\cdot(k\\times n)$ 可乘且得 $m\\times n$；乘前先核对左列数是否等于右行数",
-                "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断直接"
+                "行数",
+                "列数"
               ],
-              "sub_expected": "只有 $(m\\times k)\\cdot(k\\times n)$ 可乘且得 $m\\times n$；乘前先核对左列数是否等于右行数",
+              "sub_expected": "行数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：只有 $(m\\times k)\\cdot(k\\times n)$ 可乘且得 $m\\times n$；乘前先核对左列数是否等于右行数"
+              "prompt_zh": "写成 $A_1B_1+A_2B_2$ 后，第一个乘积要求 $B_1$ 有 2 行，第二个要求 $B_2$ 有 3 行。两块要上下叠放。"
             }
           ]
         },
@@ -11784,17 +11794,17 @@
               "prompt_zh": "对分块矩阵 $\\begin{pmatrix}A & C \\\\ O & B\\end{pmatrix}$ 取转置时，正确结果是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\begin{pmatrix}A^T & O \\\\ C^T & B^T\\end{pmatrix}$（子块位置转置，且每个子块内部也必须转置！）",
-                "$\\begin{pmatrix}A & O \\\\ C & B\\end{pmatrix}$（仅转置子块位置，忘了内部转置）"
+                "$\\begin{pmatrix}A^T & O \\\\ C^T & B^T\\end{pmatrix}$",
+                "$\\begin{pmatrix}A & O \\\\ C & B\\end{pmatrix}$"
               ],
-              "sub_expected": "$\\begin{pmatrix}A^T & O \\\\ C^T & B^T\\end{pmatrix}$（子块位置转置，且每个子块内部也必须转置！）",
+              "sub_expected": "$\\begin{pmatrix}A^T & O \\\\ C^T & B^T\\end{pmatrix}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det(A)\\det(B) = {detv}$。",
-              "prompt_zh": "$\\det(A)\\det(B) = {detv}$。"
+              "text_zh": "$\\det(A)\\det(B) = {detv}$。\n\n子块位置转置，且每个子块内部也必须转置。",
+              "prompt_zh": "$\\det(A)\\det(B) = {detv}$。\n\n子块位置转置，且每个子块内部也必须转置。"
             }
           ]
         },
@@ -11827,17 +11837,17 @@
               "prompt_zh": "若某 $4$ 阶分块矩阵为分块**副对角** $\\begin{pmatrix}O & A_{2\\times 2} \\\\ B_{2\\times 2} & O\\end{pmatrix}$，其行列式符号因子 $(-1)^{2\\times 2}$ 是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+1$（一般 $m, n$ 阶副对角分块矩阵符号为 $(-1)^{mn}$！）",
+                "$+1$",
                 "$-1$"
               ],
-              "sub_expected": "$+1$（一般 $m, n$ 阶副对角分块矩阵符号为 $(-1)^{mn}$！）",
+              "sub_expected": "$+1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $\\det(M^T) = {detv}$。",
-              "prompt_zh": "故 $\\det(M^T) = {detv}$。"
+              "text_zh": "故 $\\det(M^T) = {detv}$。\n\n一般 $m, n$ 阶副对角分块矩阵符号为 $(-1)^{mn}$。",
+              "prompt_zh": "故 $\\det(M^T) = {detv}$。\n\n一般 $m, n$ 阶副对角分块矩阵符号为 $(-1)^{mn}$。"
             }
           ]
         }
@@ -12105,7 +12115,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "再右乘一次 $M$ 算 $M^3$ 的 $(1, 2)$ 元素 $A^2 B + ABD + BD^2 = {b}({a}^2 + {ad} + {d}^2)$。",
           "action_zh": "$\\textstyle {ans}$。",
-          "why_zh": "SymPy `Matrix**3` 独立验证 100% 吻合！",
+          "why_zh": "先算平方，第一行的两块是 $A^2$ 和 $AB+BD$。再与原矩阵第二列的 $B,D$ 相乘并相加，得到 $A^2B+ABD+BD^2$。矩阵的顺序要保留。",
           "checker": "check_matmul_dims",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -12127,17 +12137,17 @@
               "prompt_zh": "对照几何级数和公式：当 $A = a,\\ D = d$ 为相异实数时，$(M^n)_{12} = b\\sum_{k=0}^{n-1} a^{n-1-k} d^k$ 还可简写为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$b \\cdot \\frac{d^n - a^n}{d - a}$（当 $a = d$ 时退化为 $n b a^{n-1}$！）",
+                "$b \\cdot \\frac{d^n - a^n}{d - a}$",
                 "$b^n$"
               ],
-              "sub_expected": "$b \\cdot \\frac{d^n - a^n}{d - a}$（当 $a = d$ 时退化为 $n b a^{n-1}$！）",
+              "sub_expected": "$b \\cdot \\frac{d^n - a^n}{d - a}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$(M^3)_{12} = {ans}$。",
-              "prompt_zh": "$(M^3)_{12} = {ans}$。"
+              "text_zh": "$(M^3)_{12} = {ans}$。\n\n当 $a = d$ 时退化为 $n b a^{n-1}$。",
+              "prompt_zh": "$(M^3)_{12} = {ans}$。\n\n当 $a = d$ 时退化为 $n b a^{n-1}$。"
             }
           ]
         }
@@ -12232,7 +12242,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "读出 $N^2 = \\begin{pmatrix} 0&0&1\\\\0&0&0\\\\0&0&0 \\end{pmatrix}$ 在 $(1, 3)$ 位置贡献的最终数值。",
             "action_zh": "$24$。",
-            "why_zh": "SymPy `Matrix**4` 独立验证精确一致。",
+            "why_zh": "看右上角即可。单位阵和 $N$ 在该处都是零，$N^2$ 在该处是 1，更高次幂都为零。四个因子中选两个 $N$ 有 6 种选法，另两个因子各贡献 2。",
             "checker": "check_matmul_dims",
             "expected_answer": "$24$",
             "distractor_misconceptions": {
@@ -12933,17 +12943,17 @@
                 "prompt_zh": "同理 $M^*$ 的右下 $2\\times 2$ 子块等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$12 E_2$（即 $36\\cdot\\frac{1}{3}E_2$）",
+                  "$12 E_2$",
                   "$3 E_2$"
                 ],
-                "sub_expected": "$12 E_2$（即 $36\\cdot\\frac{1}{3}E_2$）",
+                "sub_expected": "$12 E_2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "左上子块为 $\\begin{pmatrix}18&0\\\\0&18\\end{pmatrix}$。",
-                "prompt_zh": "左上子块为 $\\begin{pmatrix}18&0\\\\0&18\\end{pmatrix}$。"
+                "text_zh": "左上子块为 $\\begin{pmatrix}18&0\\\\0&18\\end{pmatrix}$。\n\n追问中应选“$12 E_2$”，即 $36\\cdot\\frac{1}{3}E_2$。",
+                "prompt_zh": "左上子块为 $\\begin{pmatrix}18&0\\\\0&18\\end{pmatrix}$。\n\n追问中应选“$12 E_2$”，即 $36\\cdot\\frac{1}{3}E_2$。"
               }
             ]
           }
@@ -13107,17 +13117,17 @@
               "prompt_zh": "若矩阵改为分块下三角 $\\begin{pmatrix}A&O\\\\C&B\\end{pmatrix}$，其逆矩阵的左下子块应为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-B^{-1} C A^{-1}$（由 $CA^{-1} + BX = O$ 左乘 $B^{-1}$ 推出！）",
+                "$-B^{-1} C A^{-1}$",
                 "$-A^{-1} C B^{-1}$"
               ],
-              "sub_expected": "$-B^{-1} C A^{-1}$（由 $CA^{-1} + BX = O$ 左乘 $B^{-1}$ 推出！）",
+              "sub_expected": "$-B^{-1} C A^{-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "右上子块已求得。",
-              "prompt_zh": "右上子块已求得。"
+              "text_zh": "右上子块已求得。\n\n由 $CA^{-1} + BX = O$ 左乘 $B^{-1}$ 推出。",
+              "prompt_zh": "右上子块已求得。\n\n由 $CA^{-1} + BX = O$ 左乘 $B^{-1}$ 推出。"
             }
           ]
         }
@@ -13683,47 +13693,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u02.t12.s2",
           "answer_type": "choice",
-          "prompt_zh": "借助 $A^TA=O \\Rightarrow A=O$ 与一般零因子 $AB=O$ 做对比时，什么条件下矩阵方程才允许合法消去左因子 $A$？",
-          "action_zh": "紧扣「A^TA=O 推论与消去律边界」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "矩阵世界存在非零零因子：$A\\neq 0$ 不代表 $A$ 可逆。只有当 $A$ 可逆（$|A|\\neq 0$）时，才允许左乘 $A^{-1}$ 消去 $A$",
+          "prompt_zh": "实矩阵 $A$ 满足 $A^TA=O$。只检查对角元，就能得到哪条结论？",
+          "action_zh": "第 $j$ 个对角元就是第 $j$ 列每个实数的平方之和。这些数都非负，总和为零迫使这一列全为零。",
+          "why_zh": "第 $j$ 个对角元就是第 $j$ 列每个实数的平方之和。这些数都非负，总和为零迫使这一列全为零。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "看到 $A\\neq 0$ 且 $AB=0$（或 $AB=AC$）便消去 $A$ 得出 $B=0$（或 $B=C$），无需考虑零因子与不可逆情形",
-            "B": "矩阵世界存在非零零因子：$A\\neq 0$ 不代表 $A$ 可逆。只有当 $A$ 可逆（$|A|\\neq 0$）时，才允许左乘 $A^{-1}$ 消去 $A$",
-            "C": "展开 $(A+B)^2$ 或提公因式时假设了 $AB=BA$",
-            "D": "相乘两矩阵的左列数与右行数不等，或乘积矩阵维度判断错误"
+            "A": "可以有两个非零列恰好互相抵消",
+            "B": "每一列的平方和都为零，故 $A=O$",
+            "C": "只能知道列向量两两正交",
+            "D": "可推出 $A$ 一定是方阵"
           },
           "distractor_misconceptions": {
             "A": "ul_zero_divisor_cancel",
-            "C": "ul_matmul_commute_assume",
+            "C": "ul_ata_rank_posdef_mix",
             "D": "ul_matmul_dim_mismatch"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「A^TA=O 推论与消去律边界」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "把 $A$ 写成几个列向量，观察第一列与自身的内积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「A^TA=O 推论与消去律边界」，下列哪条数学依据严格成立？",
+              "prompt_zh": "非负数相加等于零，能有一项大于零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩阵世界存在非零零因子：$A\\neq 0$ 不代表 $A$ 可逆。只有当 $A$ 可逆（$|A|\\neq 0$）时，才允许左乘 $A^{-1}$ 消去 $A$",
-                "看到 $A\\neq 0$ 且 $AB=0$（或 $AB=AC$）便消去 $A$ 得出 $B=0$（或 $B=C$），无需考虑零因子与不可逆情形"
+                "不能",
+                "能"
               ],
-              "sub_expected": "矩阵世界存在非零零因子：$A\\neq 0$ 不代表 $A$ 可逆。只有当 $A$ 可逆（$|A|\\neq 0$）时，才允许左乘 $A^{-1}$ 消去 $A$",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：矩阵世界存在非零零因子：$A\\neq 0$ 不代表 $A$ 可逆。只有当 $A$ 可逆（$|A|\\neq 0$）时，才允许左乘 $A^{-1}$ 消去 $A$"
+              "prompt_zh": "第 $j$ 个对角元就是第 $j$ 列每个实数的平方之和。这些数都非负，总和为零迫使这一列全为零。"
             }
           ]
         },
@@ -14098,16 +14108,16 @@
               "prompt_zh": "由 $\\begin{pmatrix} A & C \\\\ O & B \\end{pmatrix}\\begin{pmatrix} A^{-1} & X \\\\ O & B^{-1} \\end{pmatrix} = \\begin{pmatrix} E & O \\\\ O & E \\end{pmatrix}$ 的右上角方程 $AX + CB^{-1} = O$，解出 $X$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "左乘 $A^{-1}$ 得 $X = -A^{-1} C B^{-1}$（左 $A^{-1}$ 右 $B^{-1}$，顺序一丝不可乱！）",
+                "左乘 $A^{-1}$ 得 $X = -A^{-1} C B^{-1}$",
                 "$-B^{-1} C A^{-1}$"
               ],
-              "sub_expected": "左乘 $A^{-1}$ 得 $X = -A^{-1} C B^{-1}$（左 $A^{-1}$ 右 $B^{-1}$，顺序一丝不可乱！）",
+              "sub_expected": "左乘 $A^{-1}$ 得 $X = -A^{-1} C B^{-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：将原分块矩阵与候选逆矩阵做分块乘法，检验是否精确还原为单位分块阵 $\\operatorname{diag}(E_m, E_n)$"
+              "prompt_zh": "核心依据：将原分块矩阵与候选逆矩阵做分块乘法，检验是否精确还原为单位分块阵 $\\operatorname{diag}(E_m, E_n)$。\n\n左 $A^{-1}$ 右 $B^{-1}$，顺序一丝不可乱。"
             }
           ]
         },
@@ -14147,16 +14157,16 @@
               "prompt_zh": "对于副对角分块阵 $\\begin{pmatrix} O & A_2 \\\\ B_3 & O \\end{pmatrix}$（$A_2$ 二阶、$B_3$ 三阶），其逆矩阵右上角块是几阶方阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$B_3^{-1}$（三阶方阵！而左下角是二阶方阵 $A_2^{-1}$！）",
+                "$B_3^{-1}$",
                 "二阶方阵 $A_2^{-1}$"
               ],
-              "sub_expected": "$B_3^{-1}$（三阶方阵！而左下角是二阶方阵 $A_2^{-1}$！）",
+              "sub_expected": "$B_3^{-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n三阶方阵。而左下角是二阶方阵 $A_2^{-1}$。"
             }
           ]
         }
@@ -14331,16 +14341,16 @@
                 "prompt_zh": "一般地，分块下三角矩阵的逆矩阵仍是分块下三角矩阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的！（右上角零块保持为零！）",
+                  "是的",
                   "会变成分块上三角矩阵"
                 ],
-                "sub_expected": "是的！（右上角零块保持为零！）",
+                "sub_expected": "是的",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$L^{-1} = \\begin{pmatrix} A^{-1} & O \\\\ -B^{-1} C A^{-1} & B^{-1} \\end{pmatrix}$"
+                "prompt_zh": "正确结论：$L^{-1} = \\begin{pmatrix} A^{-1} & O \\\\ -B^{-1} C A^{-1} & B^{-1} \\end{pmatrix}$。\n\n右上角零块保持为零。"
               }
             ]
           }

@@ -1024,3 +1024,47 @@ def test_cross_column_partial_label_and_sparse_ink_limit_confidence():
     )
     assert set(checked.issues) == {"cross_column", "cut_label", "insufficient_graphics"}
     assert 0.45 <= checked.confidence < 0.78
+
+
+def test_interactive_crop_has_a_bounded_pressure_fallback_and_recovers(tmp_path, monkeypatch):
+    import io
+
+    from deeptutor.reading.page_render import render_studio_region_png
+    from deeptutor.runtime import resource_guard as rg
+
+    path = tmp_path / "pressure.pdf"
+    pdf = Canvas(str(path), pagesize=(600, 800))
+    _vector_plot(pdf, 72, 495, "Fig. 1")
+    pdf.showPage()
+    pdf.save()
+    store = ReadingStore(tmp_path / "reading")
+    mid = store.ingest(path).material_id
+
+    class Guard:
+        level = rg.PRESSURE
+        waits = []
+
+        def wait_background_slot_sync(self, *, timeout=None):
+            self.waits.append(timeout)
+            return False
+
+    guard = Guard()
+    monkeypatch.setattr(rg, "get_resource_guard", lambda: guard)
+    monkeypatch.setattr(
+        "deeptutor.multi_user.learning_access.assert_learning_material", lambda _: None
+    )
+
+    def crop():
+        return render_studio_region_png(mid, 1, clip_norm=(0, 0, 1, 1), dpi=180, store=store)
+
+    guard.level = rg.SUSPENDED
+    assert crop() is None
+    guard.level = rg.CRITICAL
+    assert crop() is None
+    guard.level = rg.PRESSURE
+    with Image.open(io.BytesIO(crop())) as image:
+        assert image.width * image.height <= 1_500_000
+    assert len(guard.waits) == 1 and 0 < guard.waits[0] <= 1.0
+    guard.level = rg.NORMAL
+    with Image.open(io.BytesIO(crop())) as image:
+        assert image.width * image.height == 3_000_000

@@ -4,7 +4,10 @@ import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { PRIMARY_NAV_HREFS, navVisibleUnderPolicy } from "@/components/sidebar/nav-entries";
 import { fetchAuthStatus } from "@/lib/auth";
 
-vi.mock("@/lib/auth", () => ({ fetchAuthStatus: vi.fn() }));
+vi.mock("@/lib/auth", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/auth")>(),
+  fetchAuthStatus: vi.fn(),
+}));
 beforeEach(() => vi.mocked(fetchAuthStatus).mockReset());
 
 it.each([

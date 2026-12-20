@@ -262,7 +262,7 @@
           },
           {
             "key": "C",
-            "text": "3",
+            "text": "0",
             "misconception_code": "jm_ineq_set_union_swap"
           },
           {
@@ -330,7 +330,7 @@
             "options": {
               "A": "5",
               "B": "2",
-              "C": "3",
+              "C": "0",
               "D": "1"
             },
             "expected_answer": "B",
@@ -1234,7 +1234,7 @@
           },
           {
             "key": "B",
-            "text": "2",
+            "text": "4",
             "misconception_code": "jm_tri_side_ineq_eq_ok"
           },
           {
@@ -1306,7 +1306,7 @@
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "0",
-              "B": "2",
+              "B": "4",
               "C": "3",
               "D": "1"
             },
@@ -6762,7 +6762,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "5",
+            "text": "179",
             "misconception_code": "jm_geom_angle_cong_err"
           },
           {
@@ -6838,7 +6838,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "5",
+              "A": "179",
               "B": "-1",
               "C": "1",
               "D": "3"
@@ -7266,7 +7266,7 @@
           },
           {
             "key": "D",
-            "text": "3",
+            "text": "无法确定",
             "misconception_code": "jm_vertical_angle_nonline"
           }
         ],
@@ -7330,7 +7330,7 @@
               "A": "1",
               "B": "2",
               "C": "4",
-              "D": "3"
+              "D": "无法确定"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -8273,7 +8273,7 @@
           },
           {
             "key": "D",
-            "text": "5",
+            "text": "√13",
             "misconception_code": "jm_cong_vertex_order_swap"
           }
         ],
@@ -8337,7 +8337,7 @@
               "A": "1",
               "B": "2",
               "C": "3",
-              "D": "5"
+              "D": "√13"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -9100,7 +9100,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "1",
+            "text": "12",
             "misconception_code": "jm_prop_converse_false_assump"
           },
           {
@@ -9176,7 +9176,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1",
+              "A": "12",
               "B": "2",
               "C": "6",
               "D": "3"
@@ -9233,7 +9233,8 @@
             "required": false
           }
         ],
-        "reference_solver": "sympy:2*3/2"
+        "reference_solver": "sympy:2*3/2",
+        "diagram_svg": "<svg viewBox=\"0 0 540 120\" role=\"img\" aria-label=\"角 AOB 内有点 P，向两边作垂线，垂足为 D 和 E，两段垂线等长\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M480 36.52L32 60L480 83.48\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>\n<path d=\"M32 60H360\" stroke=\"#13837f\" stroke-width=\"1.6\" fill=\"none\"/>\n<path d=\"M359.1 42.86L360 60L359.1 77.14M352.11 43.22l.37 7 6.99-.37M352.11 76.78l.37-7 6.99.37\" stroke=\"#cd662d\" stroke-width=\"1.5\" fill=\"none\"/>\n<circle cx=\"360\" cy=\"60\" r=\"3\" fill=\"#cd662d\"/>\n<text x=\"12\" y=\"65\" fill=\"currentColor\" font-size=\"16\">O</text><text x=\"490\" y=\"40\" fill=\"currentColor\" font-size=\"16\">A</text><text x=\"490\" y=\"88\" fill=\"currentColor\" font-size=\"16\">B</text><text x=\"375\" y=\"65\" fill=\"currentColor\" font-size=\"16\">P</text><text x=\"353\" y=\"32\" fill=\"currentColor\" font-size=\"16\">D</text><text x=\"353\" y=\"100\" fill=\"currentColor\" font-size=\"16\">E</text>\n</svg>"
       },
       "variants_count": 24,
       "verified_50_seeds": true,
@@ -14331,7 +14332,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "6",
+            "text": "无法确定",
             "misconception_code": "jm_perp_bisector_vs_midline"
           },
           {
@@ -14407,7 +14408,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "6",
+              "A": "无法确定",
               "B": "1",
               "C": "2",
               "D": "3"
@@ -14718,7 +14719,7 @@
           },
           {
             "key": "B",
-            "text": "1",
+            "text": "2√2",
             "misconception_code": "jm_parallel_transversal_mix"
           },
           {
@@ -14790,7 +14791,7 @@
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "4",
-              "B": "1",
+              "B": "2√2",
               "C": "2",
               "D": "3"
             },
@@ -16056,7 +16057,7 @@
           "ok": "12",
           "w1": "4",
           "w2": "8",
-          "w3": "24",
+          "w3": "16",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16065,7 +16066,7 @@
           "ok": "15",
           "w1": "5",
           "w2": "10",
-          "w3": "30",
+          "w3": "25",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16083,7 +16084,7 @@
           "ok": "21",
           "w1": "7",
           "w2": "14",
-          "w3": "42",
+          "w3": "49",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16092,7 +16093,7 @@
           "ok": "24",
           "w1": "8",
           "w2": "16",
-          "w3": "48",
+          "w3": "64",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16101,7 +16102,7 @@
           "ok": "27",
           "w1": "9",
           "w2": "18",
-          "w3": "54",
+          "w3": "81",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16110,7 +16111,7 @@
           "ok": "30",
           "w1": "10",
           "w2": "20",
-          "w3": "60",
+          "w3": "100",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16119,7 +16120,7 @@
           "ok": "33",
           "w1": "11",
           "w2": "22",
-          "w3": "66",
+          "w3": "121",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16128,7 +16129,7 @@
           "ok": "36",
           "w1": "12",
           "w2": "24",
-          "w3": "72",
+          "w3": "144",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16137,7 +16138,7 @@
           "ok": "39",
           "w1": "13",
           "w2": "26",
-          "w3": "78",
+          "w3": "169",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16146,7 +16147,7 @@
           "ok": "42",
           "w1": "14",
           "w2": "28",
-          "w3": "84",
+          "w3": "196",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16155,7 +16156,7 @@
           "ok": "45",
           "w1": "15",
           "w2": "30",
-          "w3": "90",
+          "w3": "225",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16164,7 +16165,7 @@
           "ok": "48",
           "w1": "16",
           "w2": "32",
-          "w3": "96",
+          "w3": "256",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16173,7 +16174,7 @@
           "ok": "51",
           "w1": "17",
           "w2": "34",
-          "w3": "102",
+          "w3": "289",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16182,7 +16183,7 @@
           "ok": "54",
           "w1": "18",
           "w2": "36",
-          "w3": "108",
+          "w3": "324",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16191,7 +16192,7 @@
           "ok": "57",
           "w1": "19",
           "w2": "38",
-          "w3": "114",
+          "w3": "361",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16200,7 +16201,7 @@
           "ok": "60",
           "w1": "20",
           "w2": "40",
-          "w3": "120",
+          "w3": "400",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16209,7 +16210,7 @@
           "ok": "63",
           "w1": "21",
           "w2": "42",
-          "w3": "126",
+          "w3": "441",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16218,7 +16219,7 @@
           "ok": "66",
           "w1": "22",
           "w2": "44",
-          "w3": "132",
+          "w3": "484",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16227,7 +16228,7 @@
           "ok": "69",
           "w1": "23",
           "w2": "46",
-          "w3": "138",
+          "w3": "529",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16236,7 +16237,7 @@
           "ok": "72",
           "w1": "24",
           "w2": "48",
-          "w3": "144",
+          "w3": "576",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16245,7 +16246,7 @@
           "ok": "75",
           "w1": "25",
           "w2": "50",
-          "w3": "150",
+          "w3": "625",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         },
         {
@@ -16254,7 +16255,7 @@
           "ok": "78",
           "w1": "26",
           "w2": "52",
-          "w3": "156",
+          "w3": "676",
           "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
         }
       ],
@@ -16461,7 +16462,7 @@
           },
           {
             "key": "D",
-            "text": "120",
+            "text": "15",
             "misconception_code": "jm_perp_bisector_vs_midline"
           }
         ],
@@ -16525,7 +16526,7 @@
               "A": "60",
               "B": "90",
               "C": "30",
-              "D": "120"
+              "D": "15"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
@@ -16637,7 +16638,7 @@
           "part_1": "2*val_v",
           "w1": "2*val_v",
           "w2": "3*val_v",
-          "w3": "ok+1"
+          "w3": "4*val_v"
         }
       },
       "stem_zh_template": "直角三角形 $ABC$ 中 $\\angle C=90^\\circ,\\angle A=30^\\circ,AB={part_1}$，求 $BC$。",
@@ -17513,7 +17514,7 @@
         "derived": {
           "ok": "val_w-val_v",
           "w1": "val_v+val_w",
-          "w2": "val_v-val_w",
+          "w2": "0",
           "w3": "val_w"
         }
       },
@@ -17715,7 +17716,7 @@
           },
           {
             "key": "C",
-            "text": "-1",
+            "text": "5/2",
             "misconception_code": "jm_cong_vertex_order_swap"
           },
           {
@@ -17783,7 +17784,7 @@
             "options": {
               "A": "5",
               "B": "1",
-              "C": "-1",
+              "C": "5/2",
               "D": "6"
             },
             "expected_answer": "A",
@@ -18220,7 +18221,7 @@
           },
           {
             "key": "C",
-            "text": "1",
+            "text": "√8",
             "misconception_code": "jm_tri_side_ineq_eq_ok"
           },
           {
@@ -18288,7 +18289,7 @@
             "options": {
               "A": "4",
               "B": "2",
-              "C": "1",
+              "C": "√8",
               "D": "6"
             },
             "expected_answer": "A",

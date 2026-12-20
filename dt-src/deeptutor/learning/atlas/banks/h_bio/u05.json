@@ -5911,7 +5911,7 @@
           },
           {
             "key": "B",
-            "text": "减数第一次分裂前期",
+            "text": "有丝分裂前期",
             "is_correct": "false",
             "misconception_code": "hb_microscope_move_mag_err"
           },
@@ -5986,7 +5986,7 @@
             "expected_answer": "C",
             "options": {
               "A": "减数第一次分裂后期",
-              "B": "减数第一次分裂前期",
+              "B": "有丝分裂前期",
               "C": "有丝分裂后期",
               "D": "减数第二次分裂后期"
             },
@@ -10931,7 +10931,7 @@
           "checker": "check_closed_choice",
           "expected_answer": "D",
           "options": {
-            "A": "4个",
+            "A": "不确定，取决于两条亲代链的长短",
             "B": "0个",
             "C": "1个",
             "D": "2个"

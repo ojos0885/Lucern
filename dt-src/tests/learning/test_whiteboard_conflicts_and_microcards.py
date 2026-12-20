@@ -625,3 +625,51 @@ class TestWhiteboard2DConflictDetector:
             "Whiteboard 2D SVG layout conflicts for kp=ap_calc.mvt" in rec.getMessage()
             for rec in caplog.records
         )
+
+
+@pytest.mark.parametrize(
+    "hidden", ['display="none"', 'style="fill:blue; display: none !important;"']
+)
+def test_svg_panels_check_only_the_rendered_layer(hidden):
+    def panel(attrs):
+        return (
+            '<svg width="400" height="200" xmlns="http://www.w3.org/2000/svg">'
+            '<text x="50" y="60">Visible</text>'
+            f'<g {attrs}><g><text x="50" y="60">Overlay</text></g></g></svg>'
+        )
+
+    assert not detect_svg_layout_conflicts(panel(hidden)).conflicts
+    for visible in ("", 'display="none" style="display: inline"'):
+        assert any(
+            c.kind == "overlap" for c in detect_svg_layout_conflicts(panel(visible)).conflicts
+        )
+
+
+def test_svg_inline_math_preserves_baseline_and_text_width() -> None:
+    def check(content, x=5):
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">'
+            f'<text x="{x}" y="89" font-size="12">{content}</text></svg>'
+        )
+        return [c.kind for c in detect_svg_layout_conflicts(svg).conflicts]
+
+    inline = 'x<tspan dy="-0.35em" font-size="0.72em">2</tspan><tspan dy="0.25em"> + y</tspan>'
+    assert not check(inline * 3)
+    assert "out_of_canvas" in check(inline + " + a long expression", 154)
+    assert "out_of_canvas" in check('first<tspan x="5" dy="1.5em">second</tspan>')
+    assert "out_of_canvas" in check('<tspan x="5" y="89">a</tspan><tspan x="5" y="118">b</tspan>')
+    assert "out_of_canvas" in check('x<tspan dy="2em">2</tspan>')
+
+
+def test_svg_style_anchor_takes_precedence_over_presentation_attribute() -> None:
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">'
+        '<text x="193" y="62" text-anchor="start" style="text-anchor:end">Taylor expansion</text></svg>'
+    )
+    assert not detect_svg_layout_conflicts(svg).conflicts
+    assert any(
+        c.kind == "out_of_canvas"
+        for c in detect_svg_layout_conflicts(
+            svg.replace("text-anchor:end", "text-anchor:start")
+        ).conflicts
+    )

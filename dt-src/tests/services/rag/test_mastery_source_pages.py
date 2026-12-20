@@ -415,7 +415,8 @@ def _install_preparation(
     material, monkeypatch, *, bad_quote=False, vision_responses=None, rankings=None
 ):
     calls = []
-    vision_responses = list(vision_responses or [])
+    vision_by_pages = vision_responses if isinstance(vision_responses, dict) else None
+    vision_responses = [] if vision_by_pages is not None else list(vision_responses or [])
     rankings = list(rankings or [])
     material.search_queries = []
 
@@ -450,6 +451,10 @@ def _install_preparation(
             .startswith(("data:image/jpeg;base64,", "data:image/png;base64,"))
             for p in images
         )
+        if vision_by_pages is not None:
+            # Pixel rendering can finish in either order for remote vision calls.
+            pages = tuple(item["ref"]["page_index"] for item in payload["sources"])
+            return vision_by_pages[pages]
         if vision_responses:
             return vision_responses.pop(0)
         return {
@@ -880,10 +885,13 @@ def test_unusable_first_batch_does_not_hide_later_readable_page(material, monkey
                 ],
             }
         ],
-        vision_responses=[
-            {"usable": False, "limitations": "First pages do not support the requested detail."},
-            {"usable": True, "observations": "Lipids form a bilayer.", "limitations": ""},
-        ],
+        vision_responses={
+            (68, 69): {
+                "usable": False,
+                "limitations": "First pages do not support the requested detail.",
+            },
+            (70,): {"usable": True, "observations": "Lipids form a bilayer.", "limitations": ""},
+        },
     )
 
     async def search(self, query, kb_name, **kwargs):

@@ -1137,7 +1137,7 @@ def _run_isolated_sympy(payload: dict[str, Any]) -> dict[str, Any] | None:
         return None
     try:
         proc = subprocess.run(
-            [sys.executable, "-I", "-c", _SANDBOX_SCRIPT],
+            [sys.executable, "-I", "-B", "-c", _SANDBOX_SCRIPT],
             input=json.dumps(payload, ensure_ascii=False),
             text=True,
             encoding="utf-8",
@@ -1156,6 +1156,37 @@ def _run_isolated_sympy(payload: dict[str, Any]) -> dict[str, Any] | None:
     finally:
         _WORKERS.release()
     return None
+
+
+def _unsupported_relation(sides: list[str], *, is_zh: bool) -> str:
+    """Do not verify a shorter or different expression after implicit-product conversion."""
+    if len(sides) > 2:
+        return (
+            "连等式需要逐个核对相邻的等号。请分别选中每一对等式验算。"
+            if is_zh
+            else "Check each adjacent pair in the chain separately."
+        )
+
+    for index, side in enumerate(sides):
+        plain = re.sub(r"\\(?:left|right|[bB]igg?[lr]?|[,;:! ])", " ", side)
+        # A definition such as f(x) = x^2 has a supported *label* on the left.
+        # An unknown call inside an expression has no such representation.
+        if (
+            index == 0
+            and len(sides) == 2
+            and (
+                re.fullmatch(r"[fghFGH]\([A-Za-z\\]+\)", side)
+                or re.fullmatch(r"H\((?:j\\omega|\\omega|s)\)", side)
+            )
+        ):
+            continue
+        if re.search(r"(?<![A-Za-z_\\])[fghFGH]\s*\(", plain):
+            return (
+                "括号表示函数的输入。需要知道函数的定义才能代入求值。"
+                if is_zh
+                else "The parentheses mark function inputs. Evaluation needs the function definitions."
+            )
+    return ""
 
 
 def verify_formula_with_sympy(
@@ -1183,6 +1214,31 @@ def verify_formula_with_sympy(
         )
 
     sides = _split_top_level_equals(normalized)
+    note = _unsupported_relation(sides, is_zh=is_zh)
+    if note:
+        label = "保留原式" if is_zh else "Original expression"
+        verification = FormulaSympyVerification(
+            sympy_verified=False,
+            status="partial",
+            summary=note,
+            simplified_form=normalized,
+            checks=[SympyCheckDetail(kind="parse", passed=False, label=label, detail=note)],
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+        )
+        step = FormulaDerivationStep(
+            step_index=1,
+            title=label,
+            latex=normalized,
+            explanation=note,
+            is_key_transform=False,
+            hint=(
+                ("逐个等号核对。" if is_zh else "Check one equality at a time.")
+                if len(sides) > 2
+                else ("从最内层的括号读起。" if is_zh else "Start with the innermost parentheses.")
+            ),
+        )
+        return verification, [step]
+
     checks: list[SympyCheckDetail] = []
     sandbox_payload: dict[str, Any] | None = None
     partial_side: Literal["lhs", "rhs"] | None = None
@@ -1245,23 +1301,23 @@ def verify_formula_with_sympy(
     res = _run_isolated_sympy(sandbox_payload)
     elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
     if res is None or not res.get("ok"):
-        err_msg = (res or {}).get("error") or ("SymPy 子进程超时或不可用" if is_zh else "SymPy subprocess unavailable or timed out")
+        err_msg = (
+            "请稍后重试，或选取更短的式子单独验算。"
+            if is_zh
+            else "Try again shortly or select a shorter expression to check."
+        )
         checks.append(
             SympyCheckDetail(
                 kind="parse",
                 passed=False,
-                label="SymPy 沙箱降级" if is_zh else "SymPy Sandbox Fallback",
-                detail=str(err_msg)[:280],
+                label="本地验算未完成" if is_zh else "Local check incomplete",
+                detail=err_msg,
             )
         )
         verification = FormulaSympyVerification(
             sympy_verified=False,
             status="degraded",
-            summary=(
-                "SymPy 验算超时或遇到非初等记号，已安全降级为符号结构解析。"
-                if is_zh
-                else "SymPy verification timed out or encountered non-elementary notation; safely degraded to symbol structure."
-            ),
+            summary=err_msg,
             parsed_symbols=[],
             simplified_form=normalized,
             checks=checks,
@@ -1309,9 +1365,9 @@ def verify_formula_with_sympy(
             SympyCheckDetail(
                 kind="identity",
                 passed=False,
-                label="等式恒等校验异常" if is_zh else "Equation Identity Mismatch",
+                label="两边并非恒等" if is_zh else "Not an identity",
                 detail=(
-                    "SymPy 符号与多点数值检验显示左右两端并不恒等（仅可能在特定解成立，或存在符号/系数误写）。"
+                    "如果这是待解方程，只有使两边相等的值才是解。若要证明恒等式，请核对符号和系数。"
                     if is_zh
                     else "SymPy symbolic and multi-point numerical checks show LHS and RHS are not identically equal (conditional equation or sign/coefficient error)."
                 ),

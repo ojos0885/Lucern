@@ -111,7 +111,7 @@ def _build_chem_gas_apparatus_chain(params: dict[str, Any]) -> str:
         <text class="ts lk-halo" id="gc-s5" x="571" y="206" text-anchor="middle">防倒吸</text>
       </g>
       <g id="gc-jar">
-        <rect x="255" y="36" width="130" height="72" rx="8" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
+        <rect x="255" y="36" width="130" height="72" rx="8" fill="none" stroke="var(--text)" stroke-width="2"/>
         <rect x="257" y="72" width="126" height="34" rx="6" fill="var(--info)" fill-opacity=".19"/>
         <path d="M256 72 H384" stroke="var(--info)" stroke-width="1.8"/>
         <path id="gc-entry" class="ve-e" d="M204 18 H286 V94" marker-end="url(#gc-ah-acc)"/>

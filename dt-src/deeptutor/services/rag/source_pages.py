@@ -7,13 +7,17 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import tempfile
 import threading
 from types import SimpleNamespace
 from typing import Any
 from urllib.parse import quote, urlencode
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from deeptutor.services.storage.sqlite_conn import (
+    checkpoint_and_close_sqlite_pool,
+    temporary_sqlite_directory,
+)
 
 SOURCE_SCHEMA_VERSION = 1
 CATALOG_FILENAME = "source_pages.json"
@@ -429,7 +433,7 @@ def prepare_page_fts(
     if not build:
         raise SourcePageError("The original-page lookup needs preparation. Retry the lesson.")
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".preparing-", dir=target.parent) as temporary:
+    with temporary_sqlite_directory(prefix=".preparing-", dir=target.parent) as temporary:
         stage = Path(temporary)
         index = DocumentFtsIndex(stage / "page_fts.sqlite3")
         count = 0
@@ -458,6 +462,7 @@ def prepare_page_fts(
             raise SourcePageError(
                 "These PDFs have no searchable page text. Finish their OCR first."
             )
+        checkpoint_and_close_sqlite_pool(stage)
         try:
             os.replace(stage, target)
         except OSError:

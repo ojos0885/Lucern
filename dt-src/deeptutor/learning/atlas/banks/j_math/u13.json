@@ -2338,7 +2338,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "1",
+            "text": "11/2",
             "misconception_code": "jm_linear_slope_int_swap"
           },
           {
@@ -2414,7 +2414,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1",
+              "A": "11/2",
               "B": "2",
               "C": "3",
               "D": "6"

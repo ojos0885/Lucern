@@ -164,12 +164,21 @@ def test_learning_library_lists_its_own_workspace_and_mutations_stay_bound(accou
     )
     assert result.status_code == 200
     rows = result.json()["items"]
+    # Shared reading collections retain their origin. Other subject
+    # workspaces are isolated, even when their titles match.
     assert [(row["title"], row["content_workspace_id"]) for row in rows] == [
-        ("Custom collection", custom)
+        ("Custom collection", custom),
+        ("Original collection", ""),
+    ]
+    general = scoped_client.get(
+        "/api/dashboard/learning-library/reading", params={"dt_workspace": ""}
+    ).json()["items"]
+    assert [(row["title"], row["content_workspace_id"]) for row in general] == [
+        ("Original collection", "")
     ]
 
 
-def test_learning_library_mastery_and_reading_stay_in_their_workspace(account, scoped_client):
+def test_learning_library_shares_general_reading_but_keeps_mastery_private(account, scoped_client):
     from deeptutor.api.routers.dashboard import router
 
     scoped_client.app.include_router(router, prefix="/api/dashboard")
@@ -188,7 +197,12 @@ def test_learning_library_mastery_and_reading_stay_in_their_workspace(account, s
             f"/api/dashboard/learning-library/{kind}", params={"dt_workspace": target}
         )
         assert elsewhere.status_code == 200
-        assert elsewhere.json()["items"] == []
+        if kind == "mastery":
+            assert elsewhere.json()["items"] == []
+        else:
+            assert [
+                (row["title"], row["content_workspace_id"]) for row in elsewhere.json()["items"]
+            ] == [("Original collection", "")]
         home = scoped_client.get(
             f"/api/dashboard/learning-library/{kind}", params={"dt_workspace": ""}
         ).json()["items"]

@@ -214,6 +214,9 @@ function plausibleMathBody(body: string, tight: boolean): boolean {
 
   // `$5-$10`: the closing dollar follows the operator of a price range, not a
   // formula that was never finished.
+  // A standalone sign in an explanation of signs is a complete expression.
+  // Preserve the price-range guard when the next character is a digit.
+  if (tight && /^[+−-]$/.test(value)) return true;
   if (/[+\-*/]$/.test(value)) return false;
 
   // A price followed by a currency word (`$5 USD + TAX OR $10 USD + TAX.`) is

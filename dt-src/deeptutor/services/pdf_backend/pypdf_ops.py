@@ -516,6 +516,15 @@ def scale_pdf_pages(src_path: Path, changes: Sequence[tuple[int, float]], dst_pa
             writer.close()
 
 
+def copy_with_metadata(path: Path, metadata: dict[str, str]) -> bytes:
+    """Copy a bundled document with localized metadata, preserving its page objects."""
+    with PdfWriter(clone_from=str(path)) as writer:
+        writer.add_metadata(metadata)
+        buf = io.BytesIO()
+        writer.write(buf)
+        return buf.getvalue()
+
+
 def _preserve_oc_properties(reader: PdfReader, writer: PdfWriter) -> None:
     """Copy /Root /OCProperties into *writer* so /D /OFF hidden layer rules survive."""
     root = reader.trailer.get("/Root")

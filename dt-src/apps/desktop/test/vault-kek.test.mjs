@@ -153,7 +153,10 @@ test('desktop private log directory and file can be created and hardened before 
     await privateFile(file);
     const check = [
       "$ErrorActionPreference='Stop'",
-      "$acl=Get-Acl -LiteralPath $env:LUCERN_ACL_TEST",
+      // Windows PowerShell inherits PSModulePath from the parent shell. Use
+      // .NET Framework's ACL reader directly even when the parent runs PS 7.
+      "$target=$env:LUCERN_ACL_TEST",
+      "$acl=if([IO.Directory]::Exists($target)){[IO.Directory]::GetAccessControl($target)}else{[IO.File]::GetAccessControl($target)}",
       "$rules=@($acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier]))",
       "if(!$acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or $rules[0].IdentityReference -ne [System.Security.Principal.WindowsIdentity]::GetCurrent().User -or $rules[0].FileSystemRights -ne 'FullControl' -or [int]$rules[0].InheritanceFlags -ne [int]$env:LUCERN_ACL_FLAGS){exit 1}",
     ].join(';');

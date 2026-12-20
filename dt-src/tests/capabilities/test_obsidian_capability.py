@@ -215,8 +215,8 @@ async def test_read_note_with_date_frontmatter(tmp_path: Path) -> None:
 def test_exclusive_compose_drops_builtins_but_keeps_coexisting_rag() -> None:
     # Issue #650: an exclusive capability drops chat built-ins / composer
     # toggles, but the KB built-ins coexist when has_kb is set — co-selected
-    # LlamaIndex KBs the capability does not own stay searchable, enumerable,
-    # and frontier-expandable. Other flags (code/memory) stay dropped.
+    # LlamaIndex KBs the capability does not own remain searchable and enumerable.
+    # Note mutation and frontier expansion stay off. Other flags (code/memory) stay dropped.
     composed = compose_enabled_tools(
         registry=get_tool_registry(),
         requested_tools=["web_search", "reason"],
@@ -230,13 +230,10 @@ def test_exclusive_compose_drops_builtins_but_keeps_coexisting_rag() -> None:
         "workspace_read",
         "workspace_search",
         "workspace_present",
-        "write_note",
-        "search_notes",
         "obsidian_search",
         "obsidian_read",
         "rag",
         "kb_files",
-        "knowledge_frontier",
         "ask_user",
     }
 
@@ -256,8 +253,6 @@ def test_exclusive_compose_pure_vault_mounts_no_rag() -> None:
         "workspace_read",
         "workspace_search",
         "workspace_present",
-        "write_note",
-        "search_notes",
         "obsidian_search",
         "obsidian_read",
         "ask_user",

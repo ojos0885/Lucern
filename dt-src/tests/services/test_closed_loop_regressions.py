@@ -33,13 +33,19 @@ def learning_store(tmp_path, monkeypatch):
     return store
 
 
-@pytest.mark.parametrize("expected,concepts,answer", [
-    ("12", [], "112"),
-    ("12", [], "不是12，答案为15"),
-    ("相互独立", ["相互独立"], "这两个事件不相互独立"),
-    ("P(A|B)=P(AB)/P(B)", ["P(AB)", "P(B)"], "P(A|B)=P(B)/P(AB)"),
-    ("A and B are independent", ["independent"], "A and B are not independent"),
-])
+@pytest.mark.parametrize(
+    "expected,concepts,answer",
+    [
+        ("12", [], "112"),
+        ("12", [], "2x=12"),
+        ("12", [], "x=112"),
+        ("12", [], "x=12 or x=13"),
+        ("12", [], "不是12，答案为15"),
+        ("相互独立", ["相互独立"], "这两个事件不相互独立"),
+        ("P(A|B)=P(AB)/P(B)", ["P(AB)", "P(B)"], "P(A|B)=P(B)/P(AB)"),
+        ("A and B are independent", ["independent"], "A and B are not independent"),
+    ],
+)
 def test_wrong_generative_answer_cannot_pass_by_shared_text(expected, concepts, answer):
     passed, _ = cle._grade_generative_sync(expected_answer=expected, key_concepts=concepts, user_answer=answer)
     assert not passed

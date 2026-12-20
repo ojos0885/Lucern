@@ -140,7 +140,7 @@ async def test_service_isolates_concurrent_kbs_and_preserves_failed_rebuild(cata
             raise RuntimeError("provider failed")
 
     service = RAGService(kb_base_dir=str(tmp_path))
-    service._pipelines["llamaindex"] = Pipeline()
+    service._pipelines["native"] = Pipeline()
     results = await asyncio.gather(service.search("query", "a"), service.search("query", "b"))
     assert [row["answer"] for row in results] == ["embed-a", "embed-b"]
     with pytest.raises(RuntimeError, match="provider failed"):
@@ -191,7 +191,7 @@ async def test_real_llamaindex_create_search_append_and_rebuild_use_bound_model(
 
     write_entry(tmp_path)
     service = RAGService(kb_base_dir=str(tmp_path))
-    service._pipelines["llamaindex"] = LlamaIndexPipeline(str(tmp_path), document_loader=Loader())
+    service._pipelines["native"] = LlamaIndexPipeline(str(tmp_path), document_loader=Loader())
     assert await service.initialize("kb", ["first"])
     original = read_entry(tmp_path)["embedding_signature"]
     catalog["services"]["embedding"]["active_model_id"] = "b"

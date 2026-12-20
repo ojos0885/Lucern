@@ -90,13 +90,14 @@ CANONICAL_WS_DEFAULTS: dict[str, tuple[str, str]] = {
     "workspace_preferences": ("workspace_id", "default"),
 }
 
-# 12 scalar INTEGER columns referencing notebook_entries(id) without SQLite FK.
+# 13 scalar INTEGER columns referencing notebook_entries(id) without SQLite FK.
 UNDECLARED_ENTRY_ID_REFS: dict[str, str] = {
     "assessment_attempts": "notebook_entry_id",
     "cognitive_evidence_log": "entry_id",
     "practice_attempt_artifacts": "entry_id",
     "practice_closed_book_retests": "entry_id",
     "practice_feedback_events": "entry_id",
+    "practice_fsrs_remedy_items": "entry_id",
     "practice_micro_checks": "committed_entry_id",
     "practice_staged_cards": "committed_entry_id",
     "practice_step_diagnoses": "entry_id",
@@ -162,7 +163,9 @@ CHAT_DB_KNOWN_TABLES: frozenset[str] = frozenset(
         "practice_appeals",
         "practice_grade_tokens",
         "practice_review_events",
-        # S7 (13)
+        # S7 (15)
+        "practice_fsrs_remedy_batches",
+        "practice_fsrs_remedy_items",
         "assessment_attempts",
         "cognitive_evidence_log",
         "practice_attempt_artifacts",
@@ -815,6 +818,120 @@ def _bootstrap_chat_db_schema(
         sess_cols = set(_table_columns(conn, "sessions"))
         if "subject_id" not in sess_cols:
             conn.execute("ALTER TABLE sessions ADD COLUMN subject_id TEXT NOT NULL DEFAULT ''")
+
+
+def _merge_remedy_history(
+    src: sqlite3.Connection,
+    dst: sqlite3.Connection,
+    id_map: dict[tuple[str, int], int],
+    rewrite: Callable[[str], str],
+    record: Callable[..., None],
+) -> None:
+    """Keep undo history attached to the same event after notebook id remapping.
+
+    The batch is a parent, item ids and SQLite rowids are local counters.
+    A stale or conflicting event must never gain an undo action in the target.
+    """
+    batches = "practice_fsrs_remedy_batches"
+    items = "practice_fsrs_remedy_items"
+    if not all(_table_exists(c, name) for c in (src, dst) for name in (batches, items)):
+        return
+
+    def insert_plan(table: str) -> tuple[list[str], str]:
+        prefixes = {
+            batches: "INSERT INTO practice_fsrs_remedy_batches (",
+            items: "INSERT INTO practice_fsrs_remedy_items (",
+        }
+        prefix = prefixes[table]
+        source = set(_table_columns(src, table))
+        cols = [c for c in _table_columns(dst, table) if c != "id" and c in source]
+        if "batch_id" not in cols:
+            raise ValueError("Missing batch_id in remedy history")
+        statement = "".join(
+            (
+                prefix,
+                ", ".join(map(_quote, cols)),
+                ") VALUES (",
+                ", ".join("?" for _ in cols),
+                ")",
+            )
+        )
+        return cols, statement
+
+    def entries(raw: Any) -> int | None:
+        return id_map.get(("notebook_entries", raw)) if isinstance(raw, int) else None
+
+    batch_cols, add_batch = insert_plan(batches)
+    item_cols, add_item = insert_plan(items)
+    seen: set[str] = set()
+    nb = ni = skipped = duplicates = 0
+    result = src.execute("SELECT * FROM practice_fsrs_remedy_batches")
+    names = [col[0] for col in result.description]
+    for raw in result:
+        row = dict(zip(names, raw, strict=True))
+        bid = row["batch_id"]
+        nb += 1
+        if dst.execute(
+            "SELECT 1 FROM practice_fsrs_remedy_batches WHERE batch_id=?", (bid,)
+        ).fetchone():
+            continue
+        if row.get("snapshot_meta_json"):
+            meta = json.loads(row["snapshot_meta_json"])
+            if isinstance(meta, dict) and isinstance(meta.get("affected_entry_ids"), list):
+                meta["affected_entry_ids"] = [
+                    mapped
+                    for eid in meta["affected_entry_ids"]
+                    if (mapped := entries(eid)) is not None
+                ]
+                row["snapshot_meta_json"] = json.dumps(meta, ensure_ascii=False)
+        dst.execute(add_batch, [row[k] for k in batch_cols])
+        seen.add(bid)
+    record(batches, src_rows=nb, inserted=len(seen), deduped=nb - len(seen))
+
+    result = src.execute("SELECT * FROM practice_fsrs_remedy_items ORDER BY id")
+    names = [col[0] for col in result.description]
+    for raw in result:
+        row = dict(zip(names, raw, strict=True))
+        ni += 1
+        if row["batch_id"] not in seen:
+            duplicates += 1
+            continue
+        eid = entries(row["entry_id"])
+        if row["entry_id"] is not None and eid is None:
+            skipped += 1
+            continue
+        row["entry_id"] = eid
+        table, key, value = row["table_name"], row["row_key_col"], row["row_key"]
+        target = None
+        if table == "practice_review_events" and key in {"request_id", "rowid"}:
+            if key == "rowid":
+                source = src.execute(
+                    "SELECT request_id FROM practice_review_events WHERE rowid=?",
+                    (value,),
+                ).fetchone()
+                value = source[0] if source else None
+                row["row_key_col"] = "request_id"
+                row["row_key"] = value
+            if value:
+                target = dst.execute(
+                    "SELECT entry_id FROM practice_review_events WHERE request_id=?",
+                    (value,),
+                ).fetchone()
+        elif table == "cognitive_evidence_log" and key == "event_id":
+            target = dst.execute(
+                "SELECT entry_id FROM cognitive_evidence_log WHERE event_id=?",
+                (value,),
+            ).fetchone()
+        if target is None or target[0] != eid:
+            skipped += 1
+            continue
+        for key_name in ("prev_outcome_json", "new_outcome_json"):
+            if isinstance(row.get(key_name), str):
+                row[key_name] = rewrite(row[key_name])
+        dst.execute(add_item, [row[k] for k in item_cols])
+    record(
+        items, src_rows=ni, inserted=ni - skipped - duplicates, deduped=duplicates, skipped=skipped
+    )
 
 
 def _snapshot_and_drop_triggers(
@@ -1627,7 +1744,7 @@ def merge_chat_db(
                         deduped += 1
                 _record_count("practice_review_events", src_rows=len(rows), inserted=inserted, deduped=deduped, skipped=skipped)
 
-            # --- Layer 2: S7 Undeclared entry_id refs (12 scalar + 1 JSON array) ---
+            # --- Layer 2: S7 Undeclared entry_id refs (13 scalar + 1 JSON array) ---
             # First: cognitive_evidence_log (with sync_seq renumbering & kc/path/entry remap)
             cols = _common_cols("cognitive_evidence_log")
             if cols:
@@ -1676,10 +1793,18 @@ def merge_chat_db(
                     inserted += 1
                 _record_count("cognitive_evidence_log", src_rows=len(rows), inserted=inserted, deduped=deduped)
 
+            _merge_remedy_history(
+                src,
+                dst,
+                id_map,
+                lambda value: _rewrite_value(value, rewriter, receipt),
+                _record_count,
+            )
+
             # Remaining 11 scalar undeclared entry_id tables + 1 JSON array table
             s7_other_tables = [
                 t for t in (*UNDECLARED_ENTRY_ID_REFS, *UNDECLARED_ENTRY_ID_JSON_REFS)
-                if t != "cognitive_evidence_log"
+                if t not in {"cognitive_evidence_log", "practice_fsrs_remedy_items"}
             ]
             for tbl in s7_other_tables:
                 cols = _common_cols(tbl)
@@ -2277,7 +2402,7 @@ def merge_chat_db(
                     deduped += int(cur.rowcount == 0)
                 _record_count(tbl, src_rows=len(rows), inserted=inserted, deduped=deduped)
 
-            # --- Layer 5: Recreate 3 triggers, FSRS-6 replay, rebuild_kc_projections, FK & integrity checks ---
+            # --- Layer 5: Recreate saved triggers, FSRS-6 replay, rebuild_kc_projections, FK & integrity checks ---
             for _, trig_sql in saved_triggers:
                 dst.execute(trig_sql)
 

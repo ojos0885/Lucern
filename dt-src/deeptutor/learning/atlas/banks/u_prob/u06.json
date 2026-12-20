@@ -503,17 +503,17 @@
               "prompt_zh": "使用四则运算保收敛（如 $X_n + Y_n \\xrightarrow{P} a + b,\\ X_n Y_n \\xrightarrow{P} ab$）时，需要要求 $X_n$ 与 $Y_n$ 相互独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要！（对任意联合分布序列均恒成立！）",
+                "不需要",
                 "必须相互独立"
               ],
-              "sub_expected": "不需要！（对任意联合分布序列均恒成立！）",
+              "sub_expected": "不需要",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$X_n^2 \\xrightarrow{P} {a}^2$。",
-              "prompt_zh": "$X_n^2 \\xrightarrow{P} {a}^2$。"
+              "text_zh": "$X_n^2 \\xrightarrow{P} {a}^2$。\n\n对任意联合分布序列均恒成立。",
+              "prompt_zh": "$X_n^2 \\xrightarrow{P} {a}^2$。\n\n对任意联合分布序列均恒成立。"
             }
           ]
         },
@@ -546,17 +546,17 @@
               "prompt_zh": "若仅知 $X_n \\xrightarrow{P} {a}$，能否保证均值极限 $\\lim_{n\\to\\infty} E(X_n)$ 必定等于 $\\textstyle {a}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定！（依概率收敛不自动保证期望收敛，须有界或一致可积条件；反之 $E[(X_n-a)^2]\\to 0$ 可推依概率收敛！）",
+                "不一定",
                 "必定相等"
               ],
-              "sub_expected": "不一定！（依概率收敛不自动保证期望收敛，须有界或一致可积条件；反之 $E[(X_n-a)^2]\\to 0$ 可推依概率收敛！）",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "极限常数为 $\\textstyle {ans}$。",
-              "prompt_zh": "极限常数为 $\\textstyle {ans}$。"
+              "text_zh": "极限常数为 $\\textstyle {ans}$。\n\n依概率收敛不自动保证期望收敛，须有界或一致可积条件；反之 $E[(X_n-a)^2]\\to 0$ 可推依概率收敛。",
+              "prompt_zh": "极限常数为 $\\textstyle {ans}$。\n\n依概率收敛不自动保证期望收敛，须有界或一致可积条件；反之 $E[(X_n-a)^2]\\to 0$ 可推依概率收敛。"
             }
           ]
         }
@@ -594,7 +594,7 @@
             "misconception_code": "up_conv_prob_vs_sure"
           },
           {
-            "text": "$6$",
+            "text": "$5/2$",
             "is_correct": "false",
             "misconception_code": "up_lln_vs_clt_confuse"
           },
@@ -630,17 +630,17 @@
                 "prompt_zh": "依概率收敛 $X_n \\xrightarrow{P} a$ 与几乎必然收敛 $X_n \\xrightarrow{\\text{a.s.}} a$ 谁更强？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "几乎必然收敛更强（a.s. $\\Rightarrow$ 依概率收敛，反之一般不成立！）",
+                  "几乎必然收敛更强",
                   "两者完全等价"
                 ],
-                "sub_expected": "几乎必然收敛更强（a.s. $\\Rightarrow$ 依概率收敛，反之一般不成立！）",
+                "sub_expected": "几乎必然收敛更强",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "分子极限为 $6$。",
-                "prompt_zh": "分子极限为 $6$。"
+                "text_zh": "分子极限为 $6$。\n\na.s. $\\Rightarrow$ 依概率收敛，反之一般不成立。",
+                "prompt_zh": "分子极限为 $6$。\n\na.s. $\\Rightarrow$ 依概率收敛，反之一般不成立。"
               }
             ]
           },
@@ -656,7 +656,7 @@
             "expected_answer": "$3$",
             "distractor_misconceptions": {
               "$4$": "up_conv_prob_vs_sure",
-              "$6$": "up_lln_vs_clt_confuse",
+              "$5/2$": "up_lln_vs_clt_confuse",
               "$2$": "up_chebyshev_bound_dir"
             },
             "hints": [
@@ -673,17 +673,17 @@
                 "prompt_zh": "若 $Y_n \\xrightarrow{P} 0$，还能直接把分母代 $0$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能（$1/y$ 在 $y=0$ 处不连续！）",
+                  "绝对不能",
                   "可以"
                 ],
-                "sub_expected": "绝对不能（$1/y$ 在 $y=0$ 处不连续！）",
+                "sub_expected": "绝对不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "极限常数为 $3$。",
-                "prompt_zh": "极限常数为 $3$。"
+                "text_zh": "极限常数为 $3$。\n\n$1/y$ 在 $y=0$ 处不连续。",
+                "prompt_zh": "极限常数为 $3$。\n\n$1/y$ 在 $y=0$ 处不连续。"
               }
             ]
           }
@@ -1972,17 +1972,17 @@
               "prompt_zh": "样本二阶原点矩 $\\frac{1}{n}\\sum X_i^2$ 依概率收敛于总体方差 $D(X)$ 还是总体二阶原点矩 $E(X^2)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总体二阶原点矩 $E(X^2) = D(X) + [E(X)]^2$（只有当 $E(X) = 0$ 时才恰好等于 $D(X)$！）",
+                "总体二阶原点矩 $E(X^2) = D(X) + [E(X)]^2$",
                 "恒收敛于 $D(X)$"
               ],
-              "sub_expected": "总体二阶原点矩 $E(X^2) = D(X) + [E(X)]^2$（只有当 $E(X) = 0$ 时才恰好等于 $D(X)$！）",
+              "sub_expected": "总体二阶原点矩 $E(X^2) = D(X) + [E(X)]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$[E(X)]^2 = {mu}^2$。",
-              "prompt_zh": "$[E(X)]^2 = {mu}^2$。"
+              "text_zh": "$[E(X)]^2 = {mu}^2$。\n\n只有当 $E(X) = 0$ 时才恰好等于 $D(X)$。",
+              "prompt_zh": "$[E(X)]^2 = {mu}^2$。\n\n只有当 $E(X) = 0$ 时才恰好等于 $D(X)$。"
             }
           ]
         },
@@ -2015,17 +2015,17 @@
               "prompt_zh": "辛钦大数定律要求总体具备什么矩条件即可保证 $\\bar{X} \\xrightarrow{P} \\mu$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可（不需要方差有限！）",
+                "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可",
                 "必须方差有限"
               ],
-              "sub_expected": "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可（不需要方差有限！）",
+              "sub_expected": "只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "极限常数为 $\\textstyle {ans}$。",
-              "prompt_zh": "极限常数为 $\\textstyle {ans}$。"
+              "text_zh": "极限常数为 $\\textstyle {ans}$。\n\n追问中应选“只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可”，不需要方差有限。",
+              "prompt_zh": "极限常数为 $\\textstyle {ans}$。\n\n追问中应选“只需 i.i.d. 且一阶矩 $E(|X_1|) < \\infty$ 存在即可”，不需要方差有限。"
             }
           ]
         }
@@ -2207,47 +2207,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t03.s1",
           "answer_type": "choice",
-          "prompt_zh": "伯努利大数定律给出频率依概率收敛于真实概率 $p$，它对极端偏差和独立试验记忆性作何界定？",
-          "action_zh": "紧扣「伯努利大数定律与频率稳定性」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "依概率收敛允许极端小概率偏离存在；独立试验无记忆，大数定律靠稀释而非“事后补偿”生效",
+          "prompt_zh": "独立重复投篮，每次命中率 $0.6$，记前 $n$ 次的命中频率为 $f_n$。伯努利大数定律保证什么？",
+          "action_zh": "大数定律说的是频率偏离命中率超过固定容差的概率越来越小。它不保证某次以后精确相等，也不会改变下一次独立投篮的概率。",
+          "why_zh": "大数定律说的是频率偏离命中率超过固定容差的概率越来越小。它不保证某次以后精确相等，也不会改变下一次独立投篮的概率。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "$n$ 够大时偏差绝对归零，或连出正面后下一次反面概率升高",
-            "B": "大数定律表明样本均值服从正态分布，而中心极限定理表明样本均值依概率收敛到常数 $\\mu$",
-            "C": "依概率收敛允许极端小概率偏离存在；独立试验无记忆，大数定律靠稀释而非“事后补偿”生效",
-            "D": "切比雪夫不等式给出的尾部概率满足下界 $P(|X-\\mu|\\ge\\varepsilon)\\ge\\frac{\\sigma^2}{\\varepsilon^2}$，中心概率满足上界 $P(|X-\\mu|<\\varepsilon)\\le 1-\\frac{\\sigma^2}{\\varepsilon^2}$"
+            "A": "某一次后频率必定永远等于 0.6",
+            "B": "连中几次后下一次更容易投失",
+            "C": "$P(\\lvert f_n-0.6\\rvert>0.05)$ 趋于零",
+            "D": "命中次数与 $0.6n$ 之差必趋于零"
           },
           "distractor_misconceptions": {
             "A": "up_conv_prob_vs_sure",
-            "B": "up_lln_vs_clt_confuse",
-            "D": "up_chebyshev_bound_dir"
+            "B": "up_indep_vs_mut_excl",
+            "D": "up_lln_vs_clt_confuse"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「伯努利大数定律与频率稳定性」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "把“偏离多少”和“发生这种偏离的概率”分开。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「伯努利大数定律与频率稳定性」，下列哪条数学依据严格成立？",
+              "prompt_zh": "当试验次数增加时，命中次数和频率相差哪个因子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "依概率收敛允许极端小概率偏离存在；独立试验无记忆，大数定律靠稀释而非“事后补偿”生效",
-                "$n$ 够大时偏差绝对归零，或连出正面后下一次反面概率升高"
+                "试验次数",
+                "固定的命中率"
               ],
-              "sub_expected": "依概率收敛允许极端小概率偏离存在；独立试验无记忆，大数定律靠稀释而非“事后补偿”生效",
+              "sub_expected": "试验次数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：依概率收敛允许极端小概率偏离存在；独立试验无记忆，大数定律靠稀释而非“事后补偿”生效"
+              "prompt_zh": "大数定律说的是频率偏离命中率超过固定容差的概率越来越小。它不保证某次以后精确相等，也不会改变下一次独立投篮的概率。"
             }
           ]
         },
@@ -3067,16 +3067,16 @@
               "prompt_zh": "在 $n$ 次独立投点估圆周率 $\\pi$（投单位正方形落入四分之一圆比例乘 $4$）中，投点数从 $10^4$ 增到 $10^6$（增大 $100$ 倍），标准误大约缩小到原来的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/10$（$\\frac{1}{\\sqrt{100}} = \\frac{1}{10}$！）",
+                "$1/10$",
                 "$1/100$"
               ],
-              "sub_expected": "$1/10$（$\\frac{1}{\\sqrt{100}} = \\frac{1}{10}$！）",
+              "sub_expected": "$1/10$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n$\\frac{1}{\\sqrt{100}} = \\frac{1}{10}$。"
             }
           ]
         }
@@ -3202,16 +3202,16 @@
                 "prompt_zh": "如果将积分区间推广到 $[a, b]$ 求 $I = \\int_a^b g(x)\\,dx$，使用 $U_i \\sim U(a, b)$ 时估计量必须写成？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(b - a) \\cdot \\frac{1}{n}\\sum_{i=1}^n g(U_i)$（切勿漏乘区间长度 $b - a$！）",
+                  "$(b - a) \\cdot \\frac{1}{n}\\sum_{i=1}^n g(U_i)$",
                   "$\\frac{1}{n}\\sum_{i=1}^n g(U_i)$"
                 ],
-                "sub_expected": "$(b - a) \\cdot \\frac{1}{n}\\sum_{i=1}^n g(U_i)$（切勿漏乘区间长度 $b - a$！）",
+                "sub_expected": "$(b - a) \\cdot \\frac{1}{n}\\sum_{i=1}^n g(U_i)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$\\int_0^1 e^{x^2} \\cdot 1\\,dx = I$，因此样本均值 $\\hat{I}_n$ 对一切 $n \\ge 1$ 严格无偏"
+                "prompt_zh": "判定依据：$\\int_0^1 e^{x^2} \\cdot 1\\,dx = I$，因此样本均值 $\\hat{I}_n$ 对一切 $n \\ge 1$ 严格无偏。\n\n切勿漏乘区间长度 $b - a$。"
               }
             ]
           },
@@ -3409,7 +3409,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似"
               ],
               "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
               "sub_checker": "check_closed_choice"
@@ -3593,7 +3593,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                  "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                  "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似"
                 ],
                 "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
                 "sub_checker": "check_closed_choice"
@@ -4239,21 +4239,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若错把总标准差写成 $n\\sigma$（漏根号）或单人标准差 $\\sigma$，会犯什么致命尺度错误？",
-              "prompt_zh": "若错把总标准差写成 $n\\sigma$（漏根号）或单人标准差 $\\sigma$，会犯什么致命尺度错误？",
+              "text_zh": "独立同分布的 $n$ 个变量各有标准差 $\\sigma$，它们之和的标准差是多少？",
+              "prompt_zh": "独立同分布的 $n$ 个变量各有标准差 $\\sigma$，它们之和的标准差是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "漏根号会把 $z$ 错缩 $\\sqrt{n}$ 倍；漏乘 $\\sqrt{n}$ 会把 $z$ 错放大 $\\sqrt{n}$ 倍！",
-                "两者结果相同"
+                "$\\sqrt{n}\\sigma$",
+                "$n\\sigma$"
               ],
-              "sub_expected": "漏根号会把 $z$ 错缩 $\\sqrt{n}$ 倍；漏乘 $\\sqrt{n}$ 会把 $z$ 错放大 $\\sqrt{n}$ 倍！",
+              "sub_expected": "$\\sqrt{n}\\sigma$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准化值 $z = {z_val}$。",
-              "prompt_zh": "标准化值 $z = {z_val}$。"
+              "text_zh": "标准化值 $z = {z_val}$。\n\n先相加的是方差，合计为 $n\\sigma^2$，开平方后才得到标准差。。",
+              "prompt_zh": "标准化值 $z = {z_val}$。\n\n先相加的是方差，合计为 $n\\sigma^2$，开平方后才得到标准差。。"
             }
           ]
         },
@@ -4286,17 +4286,17 @@
               "prompt_zh": "林德伯格-莱维 CLT 成立是否要求单个乘客体重 $X_i$ 本身服从正态分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要！只要 i.i.d. 且方差 $0 < \\sigma^2 < \\infty$ 有限（如柯西分布方差无穷则不适用！）",
+                "不需要。只要 i.i.d. 且方差 $0 < \\sigma^2 < \\infty$ 有限",
                 "必须服从正态分布"
               ],
-              "sub_expected": "不需要！只要 i.i.d. 且方差 $0 < \\sigma^2 < \\infty$ 有限（如柯西分布方差无穷则不适用！）",
+              "sub_expected": "不需要。只要 i.i.d. 且方差 $0 < \\sigma^2 < \\infty$ 有限",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "超载概率约为 $\\textstyle {ans}$。",
-              "prompt_zh": "超载概率约为 $\\textstyle {ans}$。"
+              "text_zh": "超载概率约为 $\\textstyle {ans}$。\n\n追问中应选“不需要。只要 i.i.d. 且方差 $0 < \\sigma^2 < \\infty$ 有限”，如柯西分布方差无穷则不适用。",
+              "prompt_zh": "超载概率约为 $\\textstyle {ans}$。\n\n追问中应选“不需要。只要 i.i.d. 且方差 $0 < \\sigma^2 < \\infty$ 有限”，如柯西分布方差无穷则不适用。"
             }
           ]
         }
@@ -4313,11 +4313,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "某生产线有 $48$ 个独立同分布零件，单件长度 $X_i \\sim U(9, 11)$（均值 $10$，方差 $1/3$）。用中心极限定理近似计算总长度 $\\sum_{i=1}^{48} X_i$ 落在 $[472, 488]$ 内的概率（已知 $\\Phi(2) = 0.9772$）。",
+        "stem_zh": "某生产线有 $48$ 个独立同分布零件，单件长度 $X_i \\sim U(9, 11)$（均值 $10$，方差 $1/3$）。用中心极限定理近似计算总长度 $\\sum_{i=1}^{48} X_i$ 落在 $[472, 488]$ 内的概率（取 $\\Phi(2)\\approx 0.97725$，结果保留四位小数）。",
         "expected_answer": "$0.9545$",
         "final_answer": "$0.9545$",
-        "action_zh": "总均值 $48\\times 10 = 480$，总方差 $48 \\times \\frac{(11-9)^2}{12} = 16 \\Rightarrow$ 总标准差 $= 4$；标准化 $P\\left(|Z| \\le \\frac{8}{4}\\right) = 2\\Phi(2) - 1 = 0.9545$！",
-        "why_zh": "单件方差 $1/3$，乘 $n = 48$ 得总方差 $16$，开方得总标准差 $4$，对称区 $[472, 488]$ 恰好对应 $\\pm 2\\sigma$！",
+        "action_zh": "总均值 $48\\times 10 = 480$，总方差 $48 \\times \\frac{(11-9)^2}{12} = 16 \\Rightarrow$ 总标准差 $= 4$。标准化 $P\\left(|Z| \\le \\frac{8}{4}\\right) = 2\\Phi(2) - 1 \\approx 0.9545$。",
+        "why_zh": "区间关于均值对称。$\\Phi(2)$ 还包含了左侧 $Z<-2$ 的尾部，减去这部分的概率 $1-\\Phi(2)$ 才是区间内的概率。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_clt_scaling",
         "reference_solver": "prob:2 * normal_cdf((488 - 48*10) / sqrt(48 * Fraction(1, 3))) - 1",
@@ -4370,17 +4370,17 @@
                 "prompt_zh": "边界 $488$ 距离总均值 $480$ 恰好为几个总标准差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$8 / 4 = 2$ 个标准差（即区间 $[-2, 2]$）",
+                  "$8 / 4 = 2$ 个标准差",
                   "$1$ 个标准差"
                 ],
-                "sub_expected": "$8 / 4 = 2$ 个标准差（即区间 $[-2, 2]$）",
+                "sub_expected": "$8 / 4 = 2$ 个标准差",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "总标准差为 $4$。",
-                "prompt_zh": "总标准差为 $4$。"
+                "text_zh": "总标准差为 $4$。\n\n追问中应选“$8 / 4 = 2$ 个标准差”，即区间 $[-2, 2]$。",
+                "prompt_zh": "总标准差为 $4$。\n\n追问中应选“$8 / 4 = 2$ 个标准差”，即区间 $[-2, 2]$。"
               }
             ]
           },
@@ -4390,8 +4390,8 @@
             "kc_id": "u_prob.u06.t04.s3",
             "answer_type": "symbolic",
             "prompt_zh": "由 $2\\Phi(2) - 1$ 算出总长落在 $[472, 488]$ 内的近似概率。",
-            "action_zh": "$2(0.9772) - 1 \\approx 0.9545$。",
-            "why_zh": "精确匹配 exact normal_cdf。",
+            "action_zh": "$2\\times0.97725-1=0.95450$，保留四位小数得 $0.9545$。",
+            "why_zh": "从 $-2$ 到 $2$ 的区间覆盖正态曲线中央的部分，面积为 $\\Phi(2)-\\Phi(-2)$。两端尾部面积相同。",
             "checker": "check_clt_scaling",
             "expected_answer": "$0.9545$",
             "distractor_misconceptions": {
@@ -4413,17 +4413,17 @@
                 "prompt_zh": "若零件本身服从柯西分布（方差不存在），能否对其求和套用该中心极限定理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能！（林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$！）",
+                  "绝对不能",
                   "同样可以套用"
                 ],
-                "sub_expected": "绝对不能！（林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$！）",
+                "sub_expected": "绝对不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "概率约为 $0.9545$。",
-                "prompt_zh": "概率约为 $0.9545$。"
+                "text_zh": "概率约为 $0.9545$。\n\n林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$。",
+                "prompt_zh": "概率约为 $0.9545$。\n\n林德伯格-莱维 CLT 必须要求方差有限 $0 < \\sigma^2 < \\infty$。"
               }
             ]
           }
@@ -4560,17 +4560,17 @@
               "prompt_zh": "若把上界里的 $+{c}\\sqrt{n}$ 改成 $+{c}$（不含 $\\sqrt{n}$！），则 $\\frac{{c}}{{sd}\\sqrt{n}} \\to 0$，此时极限变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\Phi(0) = 0.5$！（看清上界中 $\\sqrt{n}$ 的幂次是考研第一杀招！）",
+                "$\\Phi(0) = 0.5$",
                 "仍为 $\\Phi({c}/{sd})$"
               ],
-              "sub_expected": "$\\Phi(0) = 0.5$！（看清上界中 $\\sqrt{n}$ 的幂次是考研第一杀招！）",
+              "sub_expected": "$\\Phi(0) = 0.5$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "标准化常数为 $\\textstyle {z_val}$。",
-              "prompt_zh": "标准化常数为 $\\textstyle {z_val}$。"
+              "text_zh": "标准化常数为 $\\textstyle {z_val}$。\n\n看清上界中 $\\sqrt{n}$ 的幂次是考研第一杀招。",
+              "prompt_zh": "标准化常数为 $\\textstyle {z_val}$。\n\n看清上界中 $\\sqrt{n}$ 的幂次是考研第一杀招。"
             }
           ]
         },
@@ -4603,17 +4603,17 @@
               "prompt_zh": "如果把上界改成 $({mu} + 0.01)n$（即偏差是 $O(n)$ 而非 $O(\\sqrt{n})$！），则标准化右侧 $0.01\\sqrt{n}/\\sigma \\to +\\infty$，极限为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\Phi(+\\infty) = 1$（这也正是大数定律告诉我们的结果！）",
+                "$\\Phi(+\\infty) = 1$",
                 "$0.5$"
               ],
-              "sub_expected": "$\\Phi(+\\infty) = 1$（这也正是大数定律告诉我们的结果！）",
+              "sub_expected": "$\\Phi(+\\infty) = 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "极限值为 $\\textstyle {ans}$。",
-              "prompt_zh": "极限值为 $\\textstyle {ans}$。"
+              "text_zh": "极限值为 $\\textstyle {ans}$。\n\n这也正是大数定律告诉我们的结果。",
+              "prompt_zh": "极限值为 $\\textstyle {ans}$。\n\n这也正是大数定律告诉我们的结果。"
             }
           ]
         }
@@ -5217,7 +5217,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似"
               ],
               "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
               "sub_checker": "check_closed_choice"
@@ -5401,7 +5401,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                  "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                  "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似"
                 ],
                 "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
                 "sub_checker": "check_closed_choice"
@@ -5575,47 +5575,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "解释偏态总体经抽样均值趋近正态的样本量经验门槛前，经典中心极限定理依赖哪两条总体假设？",
-          "action_zh": "紧扣「偏态母体抽样均值正态化的样本门槛」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
+          "prompt_zh": "反复从同一右偏总体独立抽样。总体方差有限且非零，每组取 $n$ 个观测。随 $n$ 增大，哪个直方图应逐渐接近标准正态？",
+          "action_zh": "中心极限定理描述的是 $\\sqrt n(\\bar X-\\mu)/\\sigma$。各组均值的标准差是 $\\sigma/\\sqrt n$，只平移不缩放，图形会不断收窄。",
+          "why_zh": "中心极限定理描述的是 $\\sqrt n(\\bar X-\\mu)/\\sigma$。各组均值的标准差是 $\\sigma/\\sqrt n$，只平移不缩放，图形会不断收窄。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似",
-            "B": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-            "C": "对样本均值 $\\bar{X}$ 用中心极限定理标准化时分母写了 $\\sigma$ 或 $\\sigma/n$，而非标准误 $\\sigma/\\sqrt{n}$",
-            "D": "$n$ 够大时偏差绝对归零，或连出正面后下一次反面概率升高"
+            "A": "所有原始观测的直方图",
+            "B": "各组标准化样本均值的直方图",
+            "C": "未标准化的各组均值的直方图一定趋于标准正态",
+            "D": "仅把各组均值减去总体均值后的直方图"
           },
           "distractor_misconceptions": {
             "A": "up_clt_finite_var_cond",
             "C": "up_clt_sqrt_n_scale_err",
-            "D": "up_conv_prob_vs_sure"
+            "D": "up_clt_sqrt_n_scale_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「偏态母体抽样均值正态化的样本门槛」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "分清一个柱子里计数的是原始观测还是许多组样本的统计量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「偏态母体抽样均值正态化的样本门槛」，下列哪条数学依据严格成立？",
+              "prompt_zh": "若组内样本量从 25 增到 100，均值的标准差怎样变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                "减半",
+                "变为四分之一"
               ],
-              "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
+              "sub_expected": "减半",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套"
+              "prompt_zh": "中心极限定理描述的是 $\\sqrt n(\\bar X-\\mu)/\\sigma$。各组均值的标准差是 $\\sigma/\\sqrt n$，只平移不缩放，图形会不断收窄。"
             }
           ]
         },
@@ -5791,7 +5791,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
-                  "无论总体是否存在有限方差或样本量大小（如柯西分布或 $n=4$ 偏态总体），均可直接套用正态近似"
+                  "无论总体是否存在有限方差或样本量大小，均可直接套用正态近似"
                 ],
                 "sub_expected": "经典林德伯格-莱维 CLT 必须满足“独立同分布 + 有限非零方差 $\\sigma^2$”，强偏态小样本不可硬套",
                 "sub_checker": "check_closed_choice"
@@ -6437,17 +6437,17 @@
               "prompt_zh": "样本比例 $\\hat{p}$ 的标准误 $\\sqrt{\\frac{p(1-p)}{n}}$ 与样本成功总数 $S_n$ 的标准差 $\\sqrt{np(1-p)}$ 之间差了一个什么因子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "差了因子 $n$（$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同！）",
+                "差了因子 $n$",
                 "差了因子 $\\sqrt{n}$"
               ],
-              "sub_expected": "差了因子 $n$（$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同！）",
+              "sub_expected": "差了因子 $n$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$z = {z_val}$。",
-              "prompt_zh": "$z = {z_val}$。"
+              "text_zh": "$z = {z_val}$。\n\n$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同。",
+              "prompt_zh": "$z = {z_val}$。\n\n$\\hat{p} = S_n / n$，故标准化后 $z$ 值完全相同。"
             }
           ]
         },
@@ -6480,17 +6480,17 @@
               "prompt_zh": "在总体比例 $p$ 未知但需要保守估算最大样本量 $n$ 时，$p(1-p)$ 在 $p \\in [0, 1]$ 上的最大值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/4 = 0.25$（在 $p = 1/2$ 时取到！）",
+                "$1/4 = 0.25$",
                 "$1$"
               ],
-              "sub_expected": "$1/4 = 0.25$（在 $p = 1/2$ 时取到！）",
+              "sub_expected": "$1/4 = 0.25$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "近似概率为 $\\textstyle {ans}$。",
-              "prompt_zh": "近似概率为 $\\textstyle {ans}$。"
+              "text_zh": "近似概率为 $\\textstyle {ans}$。\n\n在 $p = 1/2$ 时取到。",
+              "prompt_zh": "近似概率为 $\\textstyle {ans}$。\n\n在 $p = 1/2$ 时取到。"
             }
           ]
         }
@@ -6507,11 +6507,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "投掷均匀硬币 $400$ 次（$p = 0.5$），用棣莫弗-拉普拉斯中心极限定理近似求正面频率 $\\hat{p} = S_{400}/400$ 与 $0.5$ 之差不超过 $0.05$（即 $P(|\\hat{p} - 0.5| \\le 0.05)$）的概率（已知 $\\Phi(2) = 0.9772$）。",
+        "stem_zh": "投掷均匀硬币 $400$ 次（$p = 0.5$），用棣莫弗-拉普拉斯中心极限定理近似求正面频率 $\\hat{p} = S_{400}/400$ 与 $0.5$ 之差不超过 $0.05$（即 $P(|\\hat{p} - 0.5| \\le 0.05)$）的概率（取 $\\Phi(2)\\approx 0.97725$，结果保留四位小数）。",
         "expected_answer": "$0.9545$",
         "final_answer": "$0.9545$",
-        "action_zh": "标准误 $\\sigma_{\\hat{p}} = \\sqrt{\\frac{0.25}{400}} = \\frac{0.5}{20} = 0.025$；$z = \\frac{0.05}{0.025} = 2$；故 $P(|Z| \\le 2) = 2\\Phi(2) - 1 = 0.9545$！",
-        "why_zh": "双侧区间务必用 $2\\Phi(2) - 1$ 而非单侧 $\\Phi(2)$！",
+        "action_zh": "标准误 $\\sigma_{\\hat{p}} = \\sqrt{\\frac{0.25}{400}} = \\frac{0.5}{20} = 0.025$。$z = \\frac{0.05}{0.025} = 2$。故 $P(|Z| \\le 2) = 2\\Phi(2) - 1 \\approx 0.9545$。",
+        "why_zh": "区间关于均值对称。$\\Phi(2)$ 还包含了左侧 $Z<-2$ 的尾部，减去这部分的概率 $1-\\Phi(2)$ 才是区间内的概率。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_clt_scaling",
         "reference_solver": "prob:2 * normal_cdf(0.05 / sqrt(0.5 * 0.5 / 400)) - 1",
@@ -6528,7 +6528,7 @@
             "misconception_code": "up_normal_sym_quantile_err"
           },
           {
-            "text": "$0.6827$",
+            "text": "$0.3829$",
             "is_correct": "false",
             "misconception_code": "up_de_moivre_npq_sqrt"
           },
@@ -6584,21 +6584,21 @@
             "kc_id": "u_prob.u06.t06.s2",
             "answer_type": "symbolic",
             "prompt_zh": "计算双侧概率 $2\\Phi(2) - 1$。",
-            "action_zh": "$2(0.9772) - 1 \\approx 0.9545$。",
-            "why_zh": "验证次数翻 $4$ 倍（$n=1600$）可把允许误差折半至 $0.025$。",
+            "action_zh": "$2\\times0.97725-1=0.95450$，保留四位小数得 $0.9545$。",
+            "why_zh": "从 $-2$ 到 $2$ 的区间覆盖正态曲线中央的部分，面积为 $\\Phi(2)-\\Phi(-2)$。两端尾部面积相同。",
             "checker": "check_clt_scaling",
             "expected_answer": "$0.9545$",
             "distractor_misconceptions": {
               "$0.9772$": "up_normal_sym_quantile_err",
-              "$0.6827$": "up_de_moivre_npq_sqrt",
+              "$0.3829$": "up_de_moivre_npq_sqrt",
               "$0.0455$": "up_event_op_demorgan_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "计算 $2(0.9772) - 1$。",
-                "prompt_zh": "计算 $2(0.9772) - 1$。"
+                "text_zh": "计算 $2(0.97725) - 1$。",
+                "prompt_zh": "计算 $2(0.97725) - 1$。"
               },
               {
                 "level": 2,
@@ -6729,17 +6729,17 @@
               "prompt_zh": "若题目改成严格不等式 $\\{X > {k}\\}$（**不包含**整数 $\\textstyle {k}$！），修正后的连续积分下限应是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k} + 0.5$（向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外！）",
+                "$\\textstyle {k} + 0.5$",
                 "$\\textstyle {k} - 0.5$"
               ],
-              "sub_expected": "$\\textstyle {k} + 0.5$（向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外！）",
+              "sub_expected": "$\\textstyle {k} + 0.5$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "左移 $-0.5$。",
-              "prompt_zh": "左移 $-0.5$。"
+              "text_zh": "左移 $-0.5$。\n\n向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外。",
+              "prompt_zh": "左移 $-0.5$。\n\n向右退 $0.5$ 把 $\\textstyle {k}$ 的柱子彻底排除在外。"
             }
           ]
         },
@@ -6772,17 +6772,17 @@
               "prompt_zh": "同理对单点概率 $P(X = {k})$ 作连续性修正时，应近似为连续正态在哪一区间上的概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$（绝不是 $0$！）",
+                "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$",
                 "$P(Y = {k}) = 0$"
               ],
-              "sub_expected": "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$（绝不是 $0$！）",
+              "sub_expected": "$P({k} - 0.5 \\le Y \\le {k} + 0.5)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "修正下限为 $\\textstyle {ans}$。",
-              "prompt_zh": "修正下限为 $\\textstyle {ans}$。"
+              "text_zh": "修正下限为 $\\textstyle {ans}$。\n\n追问中应选“$P({k} - 0.5 \\le Y \\le {k} + 0.5)$”，绝不是 $0$。",
+              "prompt_zh": "修正下限为 $\\textstyle {ans}$。\n\n追问中应选“$P({k} - 0.5 \\le Y \\le {k} + 0.5)$”，绝不是 $0$。"
             }
           ]
         }
@@ -6856,17 +6856,17 @@
                 "prompt_zh": "右端点 $X \\le 55$（包含 $55$）修正后的上限 $U$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$55 + 0.5 = 55.5$（把 $55$ 的柱子 $[54.5, 55.5]$ 包进去！）",
+                  "$55 + 0.5 = 55.5$",
                   "$54.5$"
                 ],
-                "sub_expected": "$55 + 0.5 = 55.5$（把 $55$ 的柱子 $[54.5, 55.5]$ 包进去！）",
+                "sub_expected": "$55 + 0.5 = 55.5$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "修正下限 $L = 45.5$。",
-                "prompt_zh": "修正下限 $L = 45.5$。"
+                "text_zh": "修正下限 $L = 45.5$。\n\n把 $55$ 的柱子 $[54.5, 55.5]$ 包进去。",
+                "prompt_zh": "修正下限 $L = 45.5$。\n\n把 $55$ 的柱子 $[54.5, 55.5]$ 包进去。"
               }
             ]
           },
@@ -6995,16 +6995,16 @@
               "prompt_zh": "对 $X \\sim B(400, 0.2)$，计算棣莫弗-拉普拉斯正态近似的均值 $\\mu$ 与分母标准差 $\\sigma$ 分别是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\mu = 80$，$\\sigma = \\sqrt{400\\times 0.2\\times 0.8} = \\sqrt{64} = 8$！（绝不是 $64$ 或 $\\sqrt{80}$！）",
+                "$\\mu = 80$，$\\sigma = \\sqrt{400\\times 0.2\\times 0.8} = \\sqrt{64} = 8$",
                 "$\\mu = 80,\\ \\sigma = 64$"
               ],
-              "sub_expected": "$\\mu = 80$，$\\sigma = \\sqrt{400\\times 0.2\\times 0.8} = \\sqrt{64} = 8$！（绝不是 $64$ 或 $\\sqrt{80}$！）",
+              "sub_expected": "$\\mu = 80$，$\\sigma = \\sqrt{400\\times 0.2\\times 0.8} = \\sqrt{64} = 8$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$np \\ge 5$ 且 $n(1-p) \\ge 5$ 时选正态近似且标准差为 $\\sqrt{np(1-p)}$，$n$ 大 $p$ 极小致 $np$ 较小时选泊松近似且取 $\\lambda = np$"
+              "prompt_zh": "核心依据：$np \\ge 5$ 且 $n(1-p) \\ge 5$ 时选正态近似且标准差为 $\\sqrt{np(1-p)}$，$n$ 大 $p$ 极小致 $np$ 较小时选泊松近似且取 $\\lambda = np$。\n\n绝不是 $64$ 或 $\\sqrt{80}$。"
             }
           ]
         },
@@ -7044,16 +7044,16 @@
               "prompt_zh": "用正态近似配合连续性修正估算离散二项分布的严格小于概率 $P(X < 10)$（等价于 $P(X \\le 9)$）时，修正端点是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$9.5$（即 $P(X \\le 9) \\approx P(Y \\le 9.5)$，先改写成含等号的整数再往外扩 $0.5$！）",
+                "$9.5$",
                 "$10.5$"
               ],
-              "sub_expected": "$9.5$（即 $P(X \\le 9) \\approx P(Y \\le 9.5)$，先改写成含等号的整数再往外扩 $0.5$！）",
+              "sub_expected": "$9.5$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n追问中应选“$9.5$”，即 $P(X \\le 9) \\approx P(Y \\le 9.5)$，先改写成含等号的整数再往外扩 $0.5$。"
             }
           ]
         }
@@ -7228,16 +7228,16 @@
                 "prompt_zh": "当 $\\lambda = np$ 自身也变得很大（例如 $n = 10000, p = 0.01 \\Rightarrow \\lambda = 100$）时，泊松分布 $P(100)$ 与正态分布 $N(100, 100)$ 的关系是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两者趋于高度一致！（因为 $P(100)$ 可视为 $100$ 个独立 $P(1)$ 之和，由 CLT 也渐近正态 $N(100, 100)$！）",
+                  "两者趋于高度一致",
                   "两者越来越远"
                 ],
-                "sub_expected": "两者趋于高度一致！（因为 $P(100)$ 可视为 $100$ 个独立 $P(1)$ 之和，由 CLT 也渐近正态 $N(100, 100)$！）",
+                "sub_expected": "两者趋于高度一致",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：应选用棣莫弗-拉普拉斯正态近似 $N(40, 24)$，标准化变量为 $\\frac{X - 40}{\\sqrt{24}}$"
+                "prompt_zh": "正确结论：应选用棣莫弗-拉普拉斯正态近似 $N(40, 24)$，标准化变量为 $\\frac{X - 40}{\\sqrt{24}}$。\n\n因为 $P(100)$ 可视为 $100$ 个独立 $P(1)$ 之和，由 CLT 也渐近正态 $N(100, 100)$。"
               }
             ]
           }
@@ -7475,17 +7475,17 @@
               "prompt_zh": "如果把允许误差限 $\\varepsilon$ 从 $\\textstyle {eps}$ 缩紧一半至 $\\textstyle {eps}/2$，最小样本量将变为原来的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4$ 倍！（样本量与 $\\varepsilon^2$ 成反比！）",
+                "$4$ 倍",
                 "$2$ 倍"
               ],
-              "sub_expected": "$4$ 倍！（样本量与 $\\varepsilon^2$ 成反比！）",
+              "sub_expected": "$4$ 倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最小整数样本量为 $\\textstyle {ans}$。",
-              "prompt_zh": "最小整数样本量为 $\\textstyle {ans}$。"
+              "text_zh": "最小整数样本量为 $\\textstyle {ans}$。\n\n样本量与 $\\varepsilon^2$ 成反比。",
+              "prompt_zh": "最小整数样本量为 $\\textstyle {ans}$。\n\n样本量与 $\\varepsilon^2$ 成反比。"
             }
           ]
         }
@@ -7555,21 +7555,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果习惯性误套 $z_{0.025} = 1.96$，会多算成 $\\lceil (1.96\\times 4)^2 \\rceil = 62$，原因在于？",
-                "prompt_zh": "如果习惯性误套 $z_{0.025} = 1.96$，会多算成 $\\lceil (1.96\\times 4)^2 \\rceil = 62$，原因在于？",
+                "text_zh": "双侧置信度为 $90\\%$ 时，标准正态曲线右尾应留下多少面积？",
+                "prompt_zh": "双侧置信度为 $90\\%$ 时，标准正态曲线右尾应留下多少面积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把 $90\\%$ 双侧置信度误按 $95\\%$ 查表了！",
-                  "公式本身需要用 $1.96$"
+                  "$0.05$",
+                  "$0.025$"
                 ],
-                "sub_expected": "把 $90\\%$ 双侧置信度误按 $95\\%$ 查表了！",
+                "sub_expected": "$0.05$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "实数下界为 $43.29$。",
-                "prompt_zh": "实数下界为 $43.29$。"
+                "text_zh": "实数下界为 $43.29$。\n\n两侧共留出 $0.10$，对称平分后每侧是 $0.05$。。",
+                "prompt_zh": "实数下界为 $43.29$。\n\n两侧共留出 $0.10$，对称平分后每侧是 $0.05$。。"
               }
             ]
           },

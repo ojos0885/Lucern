@@ -107,11 +107,19 @@ def test_upgrade_paths_share_bundled_python_and_shutdown_deadlines():
     desktop = (ROOT / "apps/desktop/src/main.mjs").read_text(encoding="utf-8")
     assert "await backupForUpgrade(active)" in desktop
     assert "await backupForUpgrade(next)" in desktop
-    assert re.search(
-        r"const \{ pythonPath(?:, sourcePath)? \} = bundleConfig\(installed\.destination, runtimeHome, runtimeId\)",
-        desktop,
+    backup = desktop.split("function backupForUpgrade(installed) {", 1)[1].split("\n}", 1)[0]
+    assert "const { pythonPath, sourcePath } = runtimeBundleConfig(installed)" in backup
+    assert (
+        "createSafeUpgradeBackup({ runtimeHome, userRoot, runtimeId, pythonPath, sourcePath })"
+        in backup
     )
-    force_ms = int(re.search(r"setTimeout\(force, (\d+)\)", desktop)[1])
+    config = desktop.split("function runtimeBundleConfig(installed) {", 1)[1].split("\n}", 1)[0]
+    assert (
+        "bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId," in config
+    )
+    force_ms = int(
+        re.search(r"waitForExit\(exited, previous\.connected \? (\d+) : 1\)", desktop)[1]
+    )
     safety_ms = int(re.search(r"const safetyExit = setTimeout\([^\n]+?, (\d+)\)", desktop)[1])
     assert 36_000 < force_ms < safety_ms
     assert 8 == launcher.BACKEND_GRACEFUL_SHUTDOWN_SECONDS < launcher.SHUTDOWN_GRACE_SECONDS

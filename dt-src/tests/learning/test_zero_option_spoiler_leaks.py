@@ -22,6 +22,7 @@ from deeptutor.services.practice.step_scaffold_runtime import (
     _normalize_raw_transfer_entry,
     _prepare_problem_spec,
 )
+from tests.learning.matrix_steps import check_matrix
 
 _BANKS_DIR = Path(_atlas_pkg.__file__).resolve().parent / "banks"
 
@@ -507,7 +508,10 @@ def test_specific_source_bug_regressions_and_18_collision_rewrites() -> None:
             for txt in (item.prompt_zh, item.prompt_en, item.explanation_zh, *item.options.values(), *item.steps_zh):
                 assert "\t" not in txt, (kid, seed, txt)
             spec = spec_fn(random.Random(seed))
-            assert r"\text" in (spec.stem_zh + spec.correct_zh + spec.explanation_zh), (kid, seed)
+            raw = spec.stem_zh + spec.correct_zh + spec.explanation_zh
+            # Current chemistry generators use mhchem for formulae.
+            assert "\t" not in raw and not re.search(r"(?<!\\)\bext\{", raw)
+            assert re.search(r"\$\\ce\{\s*[A-Z][^{}]*\}\$", raw), (kid, seed, raw)
 
     # 3. h_math.u13.t05.s2 no plaintext misconception leak
     for seed in range(20):
@@ -596,6 +600,11 @@ def test_all_3991_bank_specs_zero_option_spoilers_crashes_or_placeholders() -> N
                     assert not _DOUBLE_SUB_SUPER_RE.search(txt), (
                         f"Double sub/super in {kid} ({label}).{fld}: {txt!r}"
                     )
+                    if fld == "s_matrix_blank.prompt_zh":
+                        check_matrix(
+                            next(step for step in sp_obj.steps if step.step_id == "s_matrix_blank")
+                        )
+                        txt = re.sub(r"\{\{[\w-]+\}\}", "0", txt)
                     stripped = _strip_valid_latex_braces(txt)
                     leftover = _RAW_PLACEHOLDER_RE.findall(stripped)
                     assert not leftover, (

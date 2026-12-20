@@ -165,15 +165,17 @@ def test_no_duplicate_kc_option_sets() -> None:
 
 def test_scene_kc_binding_and_diagram_hygiene() -> None:
     """Assert 0 invalid/duplicate/mismatched bindings, empty shells, stitched minis, or internal IDs."""
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     assert DECORATIVE_KEYS == {}
 
     bank_files = sorted(_BANKS_ROOT.rglob("u*.json"))
     unit_files = sorted(_SUBJECTS_ROOT.glob("*/units/*.json"))
     plan_files = sorted(_SUBJECTS_ROOT.glob("*/curriculum_plan.json"))
     assert len(bank_files) == 121
-    assert len(unit_files) == 121
-    assert len(plan_files) == 10
+    from tests.learning.atlas_scope import check_kcs, check_units
+
+    check_units(unit_files)
+    assert {p.parent.name for p in plan_files} == {u.parent.parent.name for u in unit_files}
 
     param_boiler_hits: list[str] = []
     scenario_tag_hits: list[str] = []
@@ -206,13 +208,14 @@ def test_scene_kc_binding_and_diagram_hygiene() -> None:
     kit_binding_groups: dict[tuple[str, str], list[str]] = defaultdict(list)
     geom_binding_groups: dict[tuple[str, str], list[str]] = defaultdict(list)
     geom_scene_kcs: dict[str, list[str]] = defaultdict(list)
-    total_kcs = 0
+    all_ids: set[str] = set()
 
     for uf in unit_files:
         ud = json.loads(uf.read_text(encoding="utf-8"))
         for kc in ud.get("sub_kcs") or []:
-            total_kcs += 1
             kid = str(kc["sub_kc_id"])
+            assert kid not in all_ids
+            all_ids.add(kid)
             name_zh = str(kc.get("name_zh") or "")
             raw_kc = json.dumps(kc, ensure_ascii=False)
             hits = _INTERNAL_ID_RE.findall(raw_kc) + _INTERNAL_EXTRA_RE.findall(raw_kc)
@@ -263,7 +266,7 @@ def test_scene_kc_binding_and_diagram_hygiene() -> None:
                             continue
                     cross_scene_mismatches.append(f"{kid} ({rule_name}): {tid or sid}")
 
-    assert total_kcs == 3992
+    check_kcs(all_ids)
 
     diagrams_v2_svg_hashes: dict[str, set[str]] = defaultdict(set)
     for gf in sorted((_PACKS_ROOT / "feynman").glob("*.jsonl.gz")):
@@ -285,20 +288,26 @@ def test_scene_kc_binding_and_diagram_hygiene() -> None:
                 h = hashlib.sha256(svg.encode("utf-8")).hexdigest()[:16]
                 diagrams_v2_svg_hashes[h].add(kid)
 
-    # Check empty shells and stitched mini-components across all 100 templates
+    # Use the rendered DOM, not a substring search of the first script.
+    # Check every actual input (including anonymous segment buttons) and
+    # require initially empty paths to acquire geometry during interaction.
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
     empty_shells: list[str] = []
     stitched_minis: list[str] = []
+    cases = []
+    paths_by_id: dict[str, list[str]] = {}
     for tid in KIT_V2_TEMPLATE_IDS:
         html = render_visualizer_template(tid, {})
-        script_m = re.search(r"<script\b[^>]*>([\s\S]*?)</script>", html)
-        script = script_m.group(1) if script_m else ""
-        body = html[: script_m.start()] if script_m else html
-        ctrl_ids = re.findall(r'<(?:input|button|select|div)\b[^>]*id="([^"]+)"', body)
-        unwired = [cid for cid in ctrl_ids if cid not in script and not cid.startswith("fig-")]
-        empty_paths = re.findall(r'<path\b[^>]*id="([^"]+)"[^>]*\bd=""', body)
-        unwired_paths = [pid for pid in empty_paths if pid not in script]
-        if unwired or unwired_paths:
-            empty_shells.append(f"{tid}: unwired={unwired} paths={unwired_paths}")
+        dom, scripts, _ = _parse_html_for_node(html)
+        assert scripts, f"{tid}: missing script"
+        cases.append({"id": tid, "dom": dom, "scripts": scripts, "exerciseAll": True})
+        paths_by_id[tid] = re.findall(
+            r'<path\b(?=[^>]*\bd="")[^>]*\bid="([^"]+)"', html.split("<script")[0]
+        )
 
         if tid == "phys_measure_thermal_lab_v1":
             mode_spec = PARAM_SCHEMAS.get(tid, {}).get("mode")
@@ -312,6 +321,27 @@ def test_scene_kc_binding_and_diagram_hygiene() -> None:
             mode_spec = PARAM_SCHEMAS.get(tid, {}).get("mode")
             if mode_spec and "solid_net_view" in getattr(mode_spec, "choices", ()):
                 stitched_minis.append(tid)
+
+    results = _run_node_templates(cases)
+    assert {r["id"] for r in results} == set(KIT_V2_TEMPLATE_IDS)
+    for run in results:
+        tid = run["id"]
+        assert run["ok"], (tid, run.get("error"))
+        unwired = []
+        for ctrl in run["controls"]:
+            events = {"click"} if ctrl["tag"] == "button" else {"input", "change"}
+            if not events.intersection(ctrl["handlers"]):
+                unwired.append(ctrl["id"] or ctrl["tag"])
+        unpainted = [
+            pid
+            for pid in paths_by_id[tid]
+            if not any(
+                state["elements"].get(pid, {}).get("attrs", {}).get("d", "").strip()
+                for state in run["states"]
+            )
+        ]
+        if unwired or unpainted:
+            empty_shells.append(f"{tid}: unwired={unwired} paths={unpainted}")
 
     # Check analytic2d aspect ratio normalization on all scenes_v1
     unequal_analytic_scenes: list[str] = []

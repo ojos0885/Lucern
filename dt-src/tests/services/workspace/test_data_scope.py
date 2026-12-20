@@ -79,6 +79,7 @@ async def test_chat_attachments_are_searchable_in_selected_workspace(account):
         _legacy_attachment_root,
         get_attachment_store,
     )
+    from deeptutor.utils.filenames import attachment_filename
 
     selected = account.create_workspace("Selected")["workspace_id"]
     for workspace_id in ("", selected):
@@ -94,11 +95,18 @@ async def test_chat_attachments_are_searchable_in_selected_workspace(account):
                 filename="current-notes.txt",
                 data=b"current attachment",
             )
+            key = attachment_filename("new", "current-notes.txt")
+            assert (
+                binding.root / "chat" / "attachments" / "chat-one" / key
+            ).read_bytes() == b"current attachment"
+            assert account.search(binding, "not-current-notes.txt") == []
+            if not workspace_id:
+                assert account.search(account.binding_by_id(selected), "current-notes.txt") == []
             assert account.search(binding, "current-notes.txt") == [
                 {
-                    "path": "chat/attachments/chat-one/new_current-notes.txt",
+                    "path": f"chat/attachments/chat-one/{key}",
                     "line": None,
-                    "preview": "new_current-notes.txt",
+                    "preview": "current-notes.txt",
                 }
             ]
 

@@ -256,6 +256,15 @@ def test_bug42_wildcard_dns_rebinding_blocked_under_fake_ip_proxy():
             "https://sub.lvh.me/",
         ):
             with pytest.raises(ValueError):
-                validate_outbound_url(bad)
-        # Normal public domain under Fake-IP TUN still works
-        assert validate_outbound_url("https://example.com/docs") == "https://example.com/docs"
+                validate_outbound_url(bad, allow_fake_ip=True, lan_whitelist=[])
+        # Exercise both proxy modes without relying on local operator settings.
+        public = "https://example.com/docs"
+        with pytest.raises(ValueError):
+            validate_outbound_url(public, allow_fake_ip=False, lan_whitelist=[])
+        assert validate_outbound_url(public, allow_fake_ip=True, lan_whitelist=[]) == public
+        with pytest.raises(ValueError):
+            validate_outbound_url(
+                "https://198.18.4.118/docs", allow_fake_ip=False, lan_whitelist=[]
+            )
+        with pytest.raises(ValueError):
+            validate_outbound_url("https://10.0.0.1/docs", allow_fake_ip=True, lan_whitelist=[])

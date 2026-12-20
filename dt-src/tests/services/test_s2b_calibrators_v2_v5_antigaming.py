@@ -228,7 +228,14 @@ async def test_rubric_and_staging_l5_blocks_gaming_and_preserves_legit_and_math(
     monkeypatch.delenv("DEEPTUTOR_CALIBRATOR_BUS", raising=False)
 
     db_path = tmp_path / "sessions.db"
-    SQLiteSessionStore(db_path)
+    store = SQLiteSessionStore(db_path)
+    await store.ensure_notebook_session("anti_gaming", "Rubric integrity")
+
+    async def persist(entry):
+        await store.upsert_notebook_entries("anti_gaming", [entry])
+        row = await store.find_notebook_entry("anti_gaming", entry["question_id"])
+        assert row
+        entry["id"] = row["id"]
 
     # 1. Tier 2 LLM rubric path: mock LLM returning full credit (hit=True)
     async def _fake_llm_full_credit(*_args, **_kwargs):
@@ -251,7 +258,7 @@ async def test_rubric_and_staging_l5_blocks_gaming_and_preserves_legit_and_math(
     monkeypatch.setattr(rs_mod, "_call_llm_json", _fake_llm_full_credit)
 
     concept_entry = {
-        "id": 101,
+        "question_id": "concept_entry",
         "question": "请从能量守恒与受力分析角度说明滑块为何在粗糙斜面上停止。",
         "correct_answer": "摩擦力做负功使机械能转化为热能；速度减为零后静摩擦力平衡重力分力。",
         "explanation": "考查能量转化与静摩擦平衡条件。",
@@ -262,6 +269,7 @@ async def test_rubric_and_staging_l5_blocks_gaming_and_preserves_legit_and_math(
             {"point_zh": "速度减为零后静摩擦力平衡重力分力", "required": False},
         ],
     }
+    await persist(concept_entry)
 
     for gaming_ans in (
         "能量守恒、受力分析、重力势能、热能、摩擦力、做负功、机械能、静摩擦力、分力、平衡",
@@ -285,7 +293,7 @@ async def test_rubric_and_staging_l5_blocks_gaming_and_preserves_legit_and_math(
 
     # 2. Deterministic `rubric.*` fast path (`stem_rubric`): blocks keyword stuffing, passes legit answer
     det_rubric_entry = {
-        "id": 102,
+        "question_id": "det_rubric_entry",
         "question": "简述质量守恒定律验证实验为何必须在密闭容器中进行。",
         "correct_answer": "密闭容器防止气体逸出或空气进入；保证反应前后总质量可准确称量",
         "explanation": "有气体参加或生成的反应需密闭装置。",
@@ -293,6 +301,7 @@ async def test_rubric_and_staging_l5_blocks_gaming_and_preserves_legit_and_math(
         "checker": "rubric.exp_design_3pt",
         "kp_type": "design",
     }
+    await persist(det_rubric_entry)
     det_stuffing = "密闭容器、气体逸出、空气进入、反应前后、总质量、准确称量、实验装置、防止、保证"
     det_blocked = await cle.grade_subjective_submission(
         db_path, entry=det_rubric_entry, user_answer=det_stuffing, language="zh"
@@ -312,12 +321,13 @@ async def test_rubric_and_staging_l5_blocks_gaming_and_preserves_legit_and_math(
 
     # 3. Pure math/symbolic answer never triggers anti-gaming false positive
     math_entry = {
-        "id": 103,
+        "question_id": "math_entry",
         "question": "因式分解 x^2 + 2x + 1",
         "correct_answer": "(x+1)^2",
         "explanation": "完全平方公式",
         "subject_id": "j_math",
     }
+    await persist(math_entry)
     math_out = await cle.grade_subjective_submission(
         db_path, entry=math_entry, user_answer="x^2 + 2x + 1", language="zh"
     )

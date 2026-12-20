@@ -371,12 +371,39 @@ def _read_personalized_fsrs_file(db_path, normalize_fn):
         return None
 
 
-def _weights(conn):
+def _weights(conn, *, learner_id: str | None = None):
     from pathlib import Path
 
     from deeptutor.learning.scheduler import DEFAULT_FSRS_WEIGHTS, normalize_fsrs_weights
 
+    # A detached report may describe another learner. Never blend that
+    # learner's state with the calling account's personal forgetting curve.
+    if learner_id is not None:
+        from deeptutor.multi_user.context import current_account_id
+
+        try:
+            if learner_id != current_account_id():
+                return DEFAULT_FSRS_WEIGHTS
+        except PermissionError:
+            return DEFAULT_FSRS_WEIGHTS
+
     local_prof = _read_personalized_fsrs_row(conn, normalize_fsrs_weights)
+
+    if learner_id is not None:
+        from deeptutor.services.workspace import get_content_workspace_service
+        from deeptutor.services.workspace.context import current_workspace_id
+
+        # The estimator is given the learner's active connection. When there
+        # are no sibling workspaces, its profile (including an uncommitted
+        # fit or reset) is authoritative. Query the catalog's WAL-aware
+        # single-workspace predicate, never cache the weights themselves.
+        if (
+            not current_workspace_id()
+            and get_content_workspace_service().is_single_workspace_mode()
+        ):
+            if local_prof is not None and local_prof["weights"] is not None:
+                return local_prof["weights"]
+            return DEFAULT_FSRS_WEIGHTS
 
     db_file = ""
     try:

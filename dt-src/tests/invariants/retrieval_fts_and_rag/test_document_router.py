@@ -88,7 +88,10 @@ def test_lexical_vector_rrf_and_tree_budget(library):
         return asyncio.run(router.retrieve(s, q, b or TurnRetrievalBudget()))
 
     assert ask(scope, "compound interest").stage == 1
-    result = ask(replace(scope, embedding_ready=True), "compound interest")
+    auto = ask(replace(scope, embedding_ready=True), "compound interest")
+    assert auto.stage == 1 and auto.sources[0]["physical_page"] == 2
+    assert not requested  # A verified literal hit needs no vector call in auto mode.
+    result = ask(replace(scope, embedding_ready=True, mode_hint="vector"), "compound interest")
     assert result.stage == 2 and result.sources[0]["chunk_id"] == hit["chunk_id"]
     assert (
         result.sources[0]["rrf_score"] == pytest.approx(2 / 61)

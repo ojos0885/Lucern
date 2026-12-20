@@ -11,6 +11,7 @@ from os import PathLike
 from pathlib import Path
 import sqlite3
 import sys
+import tempfile
 import threading
 import time
 from typing import Any
@@ -542,6 +543,18 @@ def checkpoint_and_close_sqlite_pool(
     return close_thread_local_connections(path_prefix=path_prefix, checkpoint=True)
 
 
+@contextmanager
+def temporary_sqlite_directory(
+    *, prefix: str | None = None, dir: str | PathLike[str] | None = None
+) -> Iterator[str]:
+    """Release pooled handles in this disposable directory before Windows unlinks it."""
+    with tempfile.TemporaryDirectory(prefix=prefix, dir=dir) as directory:
+        try:
+            yield directory
+        finally:
+            checkpoint_and_close_sqlite_pool(directory)
+
+
 def _configure_physical_connection(
     conn: sqlite3.Connection,
     *,
@@ -784,6 +797,27 @@ def connect_sqlite(
     except BaseException:
         conn.close()
         raise
+
+
+@contextmanager
+def open_snapshot_database(
+    path: PathLike[str], *, read_only: bool, timeout: float
+) -> Iterator[sqlite3.Connection]:
+    """Own one handle for backup or integrity check without switching journal modes.
+
+    Never reuse a pooled application transaction or extend a backup lock deadline.
+    Writable targets may need to recover an existing journal before backup.
+    """
+    from contextlib import closing
+    from pathlib import Path
+
+    source = Path(path).resolve()
+    readonly = read_only or (is_readonly_schema_mode() and source.is_file())
+    target = source.as_uri() + "?mode=ro" if readonly else str(source)
+    with closing(sqlite3.connect(target, uri=readonly, timeout=timeout)) as conn:
+        if readonly:
+            conn.execute("PRAGMA query_only=ON")
+        yield conn
 
 
 @contextmanager

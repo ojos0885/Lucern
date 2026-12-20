@@ -618,6 +618,19 @@ describe("M1 TurnPostActionBar C4 Mutual Exclusion, Focus Lock, Transport & Hydr
     );
   });
 
+  it("cannot dispatch step 13 from stale history", () => {
+    render(
+      <TurnPostActionBar
+        userPrompt="继续"
+        assistantAnswer={longAnswer}
+        isLastAssistant
+        turnPedagogyMeta={{ stage: "one_bite_step", one_bite_has_more: true, one_bite_step_index: 12 }}
+        onPedagogyAction={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("one-bite-continue-btn")).toBeNull();
+  });
+
   it("enforces one_bite_has_more [继续下一块] + [一次讲完] mutual exclusion", () => {
     const onPedagogyAction = vi.fn();
     const meta: TurnPedagogyMeta = {
@@ -730,6 +743,43 @@ describe("M1 TurnPostActionBar C4 Mutual Exclusion, Focus Lock, Transport & Hydr
       />,
     );
     expect(screen.getByTestId("pace-tighter-btn")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("keeps the disclosure keyboard accessible without a second task for a short reply", () => {
+    const onToggle = vi.fn();
+    render(
+      <RuntimeTurnGuardBanner
+        guard={{
+          turn_id: "turn_1",
+          session_id: "sess_1",
+          assistant_message_id: 2,
+          pedagogy_mode: "try_first",
+          is_first_turn: true,
+          student_tried_first: false,
+          leaked: true,
+          leak_fold_char_offset: 20,
+          followup_question: "先试着写出第一步？",
+          tutor_consistency: "consistent",
+          student_attempt_graded: false,
+          student_attempt_correct: null,
+          knowledge_point: "积分",
+          full_content: "完整推导",
+        }}
+        unfolded={false}
+        onToggleUnfold={onToggle}
+        onPrefillComposer={vi.fn()}
+        turnPedagogyMeta={{ stage: "coach", suppress_followup_suggestions: true }}
+        trustPostureMeta={{ consistency_status: "mismatch" }}
+      />,
+    );
+    expect(screen.queryByTestId("runtime-leak-try-step-btn")).toBeNull();
+    expect(screen.queryByTestId("runtime-leak-followup")).toBeNull();
+    const toggle = screen.getByTestId("runtime-leak-unfold-btn");
+    expect(toggle.tagName).toBe("BUTTON");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(onToggle).toHaveBeenCalledOnce();
+    expect(screen.getByTestId("tutor-consistency-warning")).toBeInTheDocument();
   });
 
   it("renders Focus Lock card with aria-expanded and triggers mismatch warning on trustPostureMeta.consistency_status === 'mismatch'", () => {

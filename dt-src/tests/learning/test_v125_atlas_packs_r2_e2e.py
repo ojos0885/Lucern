@@ -1040,7 +1040,9 @@ def test_same_path_remount_concurrent_install_r2_corrupt_failover_and_no_islands
 
         # On stripped runtime before install, h_bio_g6._topic_cards() must NOT crash with FileNotFoundError
         h_bio_g6._topic_cards.cache_clear()
-        assert h_bio_g6._topic_cards() == {}
+        from deeptutor.learning.atlas.offline_tutor_store import pack_generation
+
+        assert h_bio_g6._topic_cards(pack_generation()) == {}
 
         mgr = AtlasPackManager(
             packs_root=packs_root,

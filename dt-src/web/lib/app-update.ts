@@ -51,6 +51,9 @@ export interface DesktopUpdateState {
   percent: number;
   installer_path: string;
   manifest_path?: string;
+  delta_manifest_path?: string;
+  delta_base_path?: string;
+  archive_sha256?: string;
   manifest_sha256?: string;
   installer_sha256?: string;
   operation_id?: string;
@@ -88,6 +91,14 @@ interface CandidateIdentity {
 
 interface DesktopUpdatePreloadBridge {
   updateCapabilities?: () => Promise<DesktopUpdateCapabilities>;
+  stageDeltaUpdate?: (input: {
+    operationId?: string;
+    deltaManifestPath: string;
+    baseArchivePath: string;
+    targetFileName: string;
+    expectedSha256: string;
+    localPatch: true;
+  }) => Promise<{ ok: boolean; targetSha256?: string }>;
   stageRuntimeUpdate?: (input: CandidateIdentity & {
     manifestPath: string;
   }) => Promise<{ ok: boolean; runtimeId?: string; coreVersion?: string; code?: string }>;
@@ -423,7 +434,28 @@ function candidateIdentity(state: DesktopUpdateState): CandidateIdentity {
 }
 
 function stagingKey(state: DesktopUpdateState) {
-  return JSON.stringify([state.operation_id, state.manifest_sha256 || state.manifest_path]);
+  return JSON.stringify([state.operation_id, state.manifest_sha256 || state.manifest_path, state.delta_manifest_path]);
+}
+
+async function materializeRuntime(
+  bridge: DesktopUpdatePreloadBridge,
+  state: DesktopUpdateState,
+): Promise<boolean> {
+  if (!state.delta_manifest_path) return true;
+  if (!bridge.stageDeltaUpdate || !state.delta_base_path || !state.archive_sha256) return false;
+  try {
+    const result = await bridge.stageDeltaUpdate({
+      operationId: state.operation_id,
+      deltaManifestPath: state.delta_manifest_path,
+      baseArchivePath: state.delta_base_path,
+      targetFileName: state.installer_name,
+      expectedSha256: state.archive_sha256,
+      localPatch: true,
+    });
+    return result?.ok && result.targetSha256 === state.archive_sha256;
+  } catch {
+    return false;
+  }
 }
 
 /** Single-flight bridge from verified downloaded manifest -> Electron parallel runtime staging. */
@@ -446,6 +478,8 @@ export function ensureDesktopRuntimeStaged(
     let report: Parameters<typeof completeDesktopRuntimeStaging>[0];
     if (!bridge?.stageRuntimeUpdate) {
       report = { ok: false, error: "staging_unsupported", fallback_to_installer: !state.operation_id };
+    } else if (!(await materializeRuntime(bridge, state))) {
+      report = { ok: false, error: "delta_unavailable", fallback_to_installer: false };
     } else {
       try {
         const result = await bridge.stageRuntimeUpdate({

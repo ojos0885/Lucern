@@ -576,8 +576,13 @@ def test_access_log_records_guard_rejections_in_main_app(tmp_path: Path) -> None
     probe = """
 from fastapi.testclient import TestClient
 import deeptutor.api.main as m
+# A remote test peer with the synthetic testserver Host is rejected
+# before the optional limiter. Exercise both layers, without removing
+# any middleware, using the public liveness endpoint for the burst.
 client = TestClient(m.app, client=("203.0.113.9", 5000))
-print([client.get("/api/auth/status").status_code for _ in range(3)])
+assert client.get("/api/auth/status").status_code == 403
+peer = TestClient(m.app, base_url="http://127.0.0.1", client=("203.0.113.9", 5000))
+print([peer.get("/health/live").status_code for _ in range(3)])
 """
     result = _run_python(
         probe,
@@ -586,4 +591,5 @@ print([client.get("/api/auth/status").status_code for _ in range(3)])
         DEEPTUTOR_GUARD_RATE_LIMIT="1",
     )
 
-    assert '203.0.113.9 - "GET /api/auth/status HTTP/1.1" 429' in result.stdout
+    assert json.loads(result.stdout.strip().splitlines()[-1]) == [200, 429, 429]
+    assert '203.0.113.9 - "GET /health/live HTTP/1.1" 429' in result.stdout

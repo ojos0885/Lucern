@@ -1332,6 +1332,14 @@ class GetDesktopUpdateStatusResponse(ResponsePayload):
     installer_path: str
     manifest_path: str = ""
     manifest_sha256: str = ""
+    delta_manifest_path: str = ""
+    delta_base_path: str = ""
+    archive_sha256: str = ""
+    installer_sha256: str = ""
+    runtime_id: str = ""
+    operation_id: str = ""
+    residual_files: tuple[str, ...] = ()
+    failure_cause: str = ""
     error: str
     updated_at: str
 

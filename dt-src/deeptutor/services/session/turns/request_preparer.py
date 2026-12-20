@@ -1774,6 +1774,11 @@ class TurnRequestPreparer:
         }
         if previous_turn_id:
             payload["superseded_turn_id"] = previous_turn_id
+        # Regeneration may change the model, but keeps the learner's explicit
+        # guidance choice. The current parent lock still wins at admission.
+        guidance = overrides.get("guidance_policy", snapshot.get("guidancePolicy"))
+        if guidance in ("strict_lock", "guided_flexible", "direct_walkthrough"):
+            payload["guidance_policy"] = guidance
         if "reply_language_override" in overrides:
             payload["reply_language_override"] = overrides["reply_language_override"]
         if llm_selection:

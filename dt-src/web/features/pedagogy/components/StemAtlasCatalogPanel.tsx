@@ -600,7 +600,7 @@ export function StemAtlasCatalogPanel({
                               )}
                               <span>
                                 {t("pedagogy.stem.fastStart", {
-                                  defaultValue: "Zero-base",
+                                  defaultValue: "Start with the basics",
                                 })}
                               </span>
                             </Button>

@@ -25,6 +25,9 @@ import {
   validateDeltaManifest,
   verifyDeltaManifestSignature,
 } from '../src/delta-update-engine.mjs';
+import {
+  canonicalManifest, criticalPaths, stageDeltaRuntimeUpdate, stageRuntimeUpdate, STAGING_RUNTIME_FILE,
+} from '../src/bundles.mjs';
 import { inspectArchive } from '../src/runtime-archive.mjs';
 import { createDeterministicTarGz } from '../scripts/lib/deterministic-tar.mjs';
 import {
@@ -1948,4 +1951,70 @@ test('probeRangeSupport and downloadFileWithRange handle verb-bound presigned re
   assert.equal(resD2.sha256, payloadSha);
   assert.equal(headOnlyGetCount, 0, 'HEAD-only endpoint must receive zero GET requests across all scenarios');
   assert.equal(getSignedHeadCount, 0, 'GET-signed endpoint must receive zero HEAD requests across all scenarios');
+});
+
+test('desktop stages the reconstructed archive only after checking both release signatures', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'Lucern 增量验收 '));
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
+  const downloads = path.join(root, 'downloads');
+  const sourceDir = path.join(root, 'source');
+  const userRoot = path.join(root, 'user');
+  await mkdir(downloads);
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  for (const [n, rel] of criticalPaths(process.platform).entries()) {
+    const file = path.join(sourceDir, rel);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, makeDeterministicPayload(128 * 1024, 50 + n));
+  }
+  const baseArchivePath = path.join(downloads, 'lucern-core-1.4.1.tar.gz');
+  const archive = 'lucern-core-1.4.2.tar.gz';
+  const full = path.join(root, archive);
+  const targetArchivePath = path.join(downloads, archive);
+  await createDeterministicTarGz({ sourceDir, outFile: baseArchivePath });
+  const original = await sha256File(baseArchivePath);
+  await writeFile(path.join(sourceDir, 'web/server.js'), 'updated server');
+  await createDeterministicTarGz({ sourceDir, outFile: full });
+  const built = await buildDeltaReleaseArtifacts({
+    baseArchivePath, targetArchivePath: full, baseVersion: '1.4.1', targetVersion: '1.4.2',
+    privateKey, publicKeyPath: null, outDir: downloads,
+  });
+  assert.equal(built.skipped, false);
+  const deltaManifest = JSON.parse(await readFile(built.manifestPath, 'utf8'));
+  assert.equal(deltaManifest.patches.length, 1);
+  const runtime = {
+    formatVersion: 1, protocolVersion: 1, platform: process.platform, arch: process.arch,
+    runtimeId: '1.4.2-abcdef012-' + process.arch, coreVersion: '1.4.2',
+    archive, sha256: await sha256File(full),
+  };
+  const signed = sign(null, Buffer.from(canonicalManifest(runtime)), privateKey).toString('base64');
+  const opts = {
+    userRoot, targetArchivePath, baseArchivePath, publicKey, deltaManifest,
+    stageDir: path.join(userRoot, 'delta-staging'),
+    patchProvider: () => built.manifestPath.slice(0, -5),
+  };
+  const invalid = await stageDeltaRuntimeUpdate({
+    ...opts, deltaManifest: { ...deltaManifest, signature: signed },
+  });
+  assert.equal(invalid.ok, false);
+  await assert.rejects(stat(targetArchivePath), { code: 'ENOENT' });
+  const delta = await stageDeltaRuntimeUpdate(opts);
+  assert.equal(delta.ok, true);
+  assert.equal(delta.mode, 'delta');
+  assert.equal(delta.targetSha256, runtime.sha256);
+  assert.deepEqual(await readFile(targetArchivePath), await readFile(full));
+  const manifestFile = path.join(downloads, 'runtime.manifest.json');
+  const install = async signature => {
+    await writeFile(manifestFile, JSON.stringify({ ...runtime, signature }));
+    return stageRuntimeUpdate({
+      manifestFile, userRoot, publicKey, currentManifest: { coreVersion: '1.4.1' },
+      operationId: 'signed-delta', runtimeId: runtime.runtimeId, expectedVersion: '1.4.2',
+      manifestSha256: await sha256File(manifestFile),
+    });
+  };
+  await assert.rejects(install(deltaManifest.signature), /signature/i);
+  await assert.rejects(stat(path.join(userRoot, STAGING_RUNTIME_FILE)), { code: 'ENOENT' });
+  const staged = await install(signed);
+  assert.equal(await readFile(path.join(staged.destination, 'web/server.js'), 'utf8'), 'updated server');
+  assert.equal(JSON.parse(await readFile(staged.stagingPath, 'utf8')).operationId, 'signed-delta');
+  assert.equal(await sha256File(baseArchivePath), original);
 });

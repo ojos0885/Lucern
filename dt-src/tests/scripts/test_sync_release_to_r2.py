@@ -149,3 +149,35 @@ def test_sync_release_to_r2_mirrors_store_msix_without_polluting_latest_json(
     assert "store-submissions/v1.4.1/Lucern-Windows-v1.4.1-Store.msix" in result["uploaded_keys"]
     latest_names = {a["name"] for a in result["latest_manifest"]["assets"]}
     assert "Lucern-Windows-v1.4.1-Store.msix" not in latest_names
+
+
+def test_release_mirror_checks_all_subjects_before_any_upload_and_isolates_latest(
+    tmp_path, monkeypatch
+):
+    out = tmp_path / "out"
+    _seed_windows_release_out(out)
+    folder = out / "curriculum"
+    folder.mkdir()
+    catalog = json.loads(sync_mod._PACK_CATALOG.read_text(encoding="utf-8"))
+    for row in catalog["packs"]:
+        content = row["subject_id"].encode()
+        row.update(size_bytes=len(content), sha256=hashlib.sha256(content).hexdigest())
+        (folder / row["filename"]).write_bytes(content)
+    pinned = tmp_path / "catalog.json"
+    pinned.write_text(json.dumps(catalog))
+    monkeypatch.setattr(sync_mod, "_PACK_CATALOG", pinned)
+    client = _FakeR2S3Client()
+    options = dict(tag="v1.2.5", out_dir=out, s3_client=client, curriculum_dir=folder)
+    last = folder / catalog["packs"][-1]["filename"]
+    last.write_bytes(b"x" * len(content))
+    with pytest.raises(ValueError, match="mismatched curriculum"):
+        sync_mod.sync_release_to_r2(**options)
+    assert not client.calls
+    last.write_bytes(content)
+    (folder / "unlisted.tar.zst").write_bytes(b"not part of this release")
+    result = sync_mod.sync_release_to_r2(**options)
+    uploads = [k for k in result["uploaded_keys"] if k.startswith("packs/")]
+    assert len(uploads) == 10
+    assert all("unlisted" not in k for k in uploads)
+    assert result["uploaded_keys"][-1] == "latest.json"
+    assert b".tar.zst" not in client.objects["latest.json"]

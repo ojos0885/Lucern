@@ -37,7 +37,11 @@ def test_codex_h03_empty_holdout_dir_flagged_incomplete(tmp_path: Path):
 
     res = mod._run_holdout_gap_audit(tmp_path, {}, main_dir=None)
     assert res["incomplete_holdout"] is True
-    assert len(res["missing_subsystems"]) == 4
+    assert set(res["missing_subsystems"]) == {
+        f"{category} ({missing})"
+        for category in ("security_and_decoding", "abstention_adjacent_traps")
+        for missing in ("holdout missing", "main denominator missing")
+    }
 
 
 def test_r18_11_ipynb_long_output_full_unbounded_and_disclosed_head_tail():

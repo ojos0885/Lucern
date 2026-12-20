@@ -189,8 +189,13 @@ def ensure_tutor_guard_tables(conn: sqlite3.Connection) -> None:
     cols = {row[1] for row in conn.execute("PRAGMA table_info(practice_turn_reference_solutions)")}
     if "material_id" not in cols:
         conn.execute("BEGIN IMMEDIATE")
-        if not any(row[1] == "material_id" for row in conn.execute("PRAGMA table_info(practice_turn_reference_solutions)")):
-            conn.execute("ALTER TABLE practice_turn_reference_solutions ADD COLUMN material_id TEXT")
+        if not any(
+            row[1] == "material_id"
+            for row in conn.execute("PRAGMA table_info(practice_turn_reference_solutions)")
+        ):
+            conn.execute(
+                "ALTER TABLE practice_turn_reference_solutions ADD COLUMN material_id TEXT"
+            )
         conn.commit()
 
 
@@ -216,7 +221,10 @@ def _offline_sympy_reference_solution(
     verified = False
     steps: list[str] = []
     kp = "数学推导与求解" if zh else "Mathematical Problem Solving"
-    is_chem = subject_id.strip().lower() in {"j_chem", "h_chem"} or verifier_plugin.strip().lower() == "chemistry"
+    is_chem = (
+        subject_id.strip().lower() in {"j_chem", "h_chem"}
+        or verifier_plugin.strip().lower() == "chemistry"
+    )
 
     _CLEAN_PREFIXES = {
         "",
@@ -321,7 +329,11 @@ def _offline_sympy_reference_solution(
             lhs = parse_expression(lhs_s.lower())
             rhs = parse_expression(rhs_s.lower())
             poly_expr = sp.simplify(lhs - rhs)
-            if poly_expr.free_symbols == {x} and poly_expr.is_polynomial(x) and 1 <= sp.Poly(poly_expr, x).degree() <= 4:
+            if (
+                poly_expr.free_symbols == {x}
+                and poly_expr.is_polynomial(x)
+                and 1 <= sp.Poly(poly_expr, x).degree() <= 4
+            ):
                 sols = sp.solve(sp.Eq(lhs, rhs), x)
                 real_sols = [s for s in sols if getattr(s, "is_real", True) is not False]
                 if real_sols:
@@ -329,7 +341,9 @@ def _offline_sympy_reference_solution(
                         str(s) for s in sorted(real_sols, key=lambda v: float(sp.N(v)))
                     )
                     steps = [
-                        "将方程移项整理为标准形式并分解因式" if zh else "Rearrange and factor the polynomial equation",
+                        "将方程移项整理为标准形式并分解因式"
+                        if zh
+                        else "Rearrange and factor the polynomial equation",
                         "令各因式为零求出全部根" if zh else "Solve each factor for x",
                     ]
                     kp = "代数方程求解" if zh else "Polynomial Equations"
@@ -358,8 +372,12 @@ def _offline_sympy_reference_solution(
                 if not isinstance(val, sp.Integral) and not val.has(sp.Integral):
                     final_ans = _format_sympy_val(val)
                     steps = [
-                        "先求被积函数的原函数（注意分部积分或换元）" if zh else "Find an antiderivative first",
-                        "代入积分上下限相减计算定积分值" if zh else "Evaluate at upper and lower bounds",
+                        "先求被积函数的原函数（注意分部积分或换元）"
+                        if zh
+                        else "Find an antiderivative first",
+                        "代入积分上下限相减计算定积分值"
+                        if zh
+                        else "Evaluate at upper and lower bounds",
                     ]
                     kp = "定积分计算" if zh else "Definite Integration"
                     verified = _is_clean_span(int_m.start(), int_m.end())
@@ -380,8 +398,12 @@ def _offline_sympy_reference_solution(
                     if sp.simplify(sp.diff(antideriv, var_sym) - integrand) == 0:
                         final_ans = f"{_format_sympy_val(antideriv)} + C"
                         steps = [
-                            "识别被积函数结构，选用换元法或分部积分求原函数" if zh else "Apply substitution or integration by parts to find an antiderivative",
-                            "求导验算原函数并补全任意常数 C" if zh else "Differentiate to verify and include + C",
+                            "识别被积函数结构，选用换元法或分部积分求原函数"
+                            if zh
+                            else "Apply substitution or integration by parts to find an antiderivative",
+                            "求导验算原函数并补全任意常数 C"
+                            if zh
+                            else "Differentiate to verify and include + C",
                         ]
                         kp = "不定积分计算" if zh else "Indefinite Integration"
                         verified = _is_clean_span(indef_m.start(), indef_m.end())
@@ -411,14 +433,20 @@ def _offline_sympy_reference_solution(
                 if not isinstance(lim_val, sp.Limit) and not lim_val.has(sp.Limit):
                     final_ans = _format_sympy_val(lim_val)
                     steps = [
-                        "先判断极限未定式类型（如 0/0 或 ∞/∞）" if zh else "Classify the indeterminate form first",
-                        "使用等价无穷小、泰勒展开或洛必达法则求极限" if zh else "Apply Taylor expansion, L'Hopital's rule, or algebraic simplification",
+                        "先判断极限未定式类型（如 0/0 或 ∞/∞）"
+                        if zh
+                        else "Classify the indeterminate form first",
+                        "使用等价无穷小、泰勒展开或洛必达法则求极限"
+                        if zh
+                        else "Apply Taylor expansion, L'Hopital's rule, or algebraic simplification",
                     ]
                     kp = "极限计算" if zh else "Limits"
                     verified = _is_clean_span(lim_m.start(), lim_m.end())
 
         # 5. Critical / extremum points of f(x) = ...
-        if not final_ans and ("极值点" in text or "驻点" in text or "critical point" in text.lower()):
+        if not final_ans and (
+            "极值点" in text or "驻点" in text or "critical point" in text.lower()
+        ):
             fn_m = re.search(r"f\(([a-zA-Z])\)\s*=\s*([0-9a-zA-Z\\{}^+\-*/()\s]+)", text)
             if fn_m:
                 var_name = fn_m.group(1)
@@ -431,8 +459,12 @@ def _offline_sympy_reference_solution(
                         str(p) for p in sorted(real_pts, key=lambda v: float(sp.N(v)))
                     )
                     steps = [
-                        "先求一阶导数 $f'(x)$ 并令 $f'(x) = 0$ 求驻点" if zh else "Differentiate $f(x)$ and solve $f'(x) = 0$",
-                        "检验导数变号或二阶导数符号确认极值点" if zh else "Check sign change or second derivative to classify extrema",
+                        "先求一阶导数 $f'(x)$ 并令 $f'(x) = 0$ 求驻点"
+                        if zh
+                        else "Differentiate $f(x)$ and solve $f'(x) = 0$",
+                        "检验导数变号或二阶导数符号确认极值点"
+                        if zh
+                        else "Check sign change or second derivative to classify extrema",
                     ]
                     kp = "导数与极值点" if zh else "Derivatives & Extrema"
 
@@ -441,7 +473,11 @@ def _offline_sympy_reference_solution(
             mat_m = re.search(r"\[\s*(?:\[\s*-?\d+(?:\s*,\s*-?\d+)+\s*\]\s*,?\s*){2,3}\]", text)
             if mat_m:
                 rows = ast.literal_eval(mat_m.group(0))
-                if isinstance(rows, list) and len(rows) in (2, 3) and all(isinstance(r, list) and len(r) == len(rows) for r in rows):
+                if (
+                    isinstance(rows, list)
+                    and len(rows) in (2, 3)
+                    and all(isinstance(r, list) and len(r) == len(rows) for r in rows)
+                ):
                     mat = sp.Matrix(rows)
                     eig_keys = list(mat.eigenvals().keys())
                     if all(getattr(v, "is_real", True) is not False for v in eig_keys):
@@ -450,27 +486,41 @@ def _offline_sympy_reference_solution(
                         eigs = eig_keys
                     final_ans = ", ".join(str(v) for v in eigs)
                     steps = [
-                        "列出特征多项式 $\\det(A - \\lambda I) = 0$" if zh else "Form characteristic equation $\\det(A - \\lambda I) = 0$",
+                        "列出特征多项式 $\\det(A - \\lambda I) = 0$"
+                        if zh
+                        else "Form characteristic equation $\\det(A - \\lambda I) = 0$",
                     ]
                     kp = "矩阵特征值" if zh else "Matrix Eigenvalues"
 
         # 6b. Matrix determinant det([[a,b],[c,d]])
-        if not final_ans and ("行列式" in text or "determinant" in text.lower() or "\\det" in text or "det(" in text.lower()):
+        if not final_ans and (
+            "行列式" in text
+            or "determinant" in text.lower()
+            or "\\det" in text
+            or "det(" in text.lower()
+        ):
             mat_m = re.search(r"\[\s*(?:\[\s*-?\d+(?:\s*,\s*-?\d+)+\s*\]\s*,?\s*){2,4}\]", text)
             if mat_m:
                 rows = ast.literal_eval(mat_m.group(0))
-                if isinstance(rows, list) and 2 <= len(rows) <= 4 and all(isinstance(r, list) and len(r) == len(rows) for r in rows):
+                if (
+                    isinstance(rows, list)
+                    and 2 <= len(rows) <= 4
+                    and all(isinstance(r, list) and len(r) == len(rows) for r in rows)
+                ):
                     det_val = sp.Matrix(rows).det()
                     final_ans = _format_sympy_val(det_val)
                     steps = [
-                        "按行/列展开或高斯消元化为上三角矩阵后求主对角线乘积" if zh else "Use cofactor expansion or row reduction to compute the determinant",
+                        "按行/列展开或高斯消元化为上三角矩阵后求主对角线乘积"
+                        if zh
+                        else "Use cofactor expansion or row reduction to compute the determinant",
                     ]
                     kp = "矩阵行列式" if zh else "Matrix Determinant"
                     verified = _is_clean_span(
-                        mat_m.start(), mat_m.end(),
+                        mat_m.start(),
+                        mat_m.end(),
                         operation=r"(?:行列式|determinant(?:\s+of)?|\\?det)\s*\(\s*@\s*\)|"
-                                  r"(?:行列式|determinant(?:\s+of)?|\\?det)\s*@|"
-                                  r"(?:矩阵\s*)?@\s*(?:的\s*)?(?:行列式|determinant)",
+                        r"(?:行列式|determinant(?:\s+of)?|\\?det)\s*@|"
+                        r"(?:矩阵\s*)?@\s*(?:的\s*)?(?:行列式|determinant)",
                     )
 
         # 6c. Higher-order & first-order symbolic derivatives (e.g., Q026: x^3 e^{2x} 一/二阶导数, d^2/dx^2)
@@ -495,18 +545,36 @@ def _offline_sympy_reference_solution(
                 if fn_m:
                     deriv_var = fn_m.group(1) or "x"
                     deriv_body = fn_m.group(2).strip()
-                    if any(k in text for k in ("三阶", "3阶", "third derivative", "3rd derivative")):
+                    if any(
+                        k in text for k in ("三阶", "3阶", "third derivative", "3rd derivative")
+                    ):
                         deriv_order = 3
-                    elif any(k in text for k in ("二阶", "2阶", "一阶和二阶", "一、二阶", "second derivative", "2nd derivative")):
+                    elif any(
+                        k in text
+                        for k in (
+                            "二阶",
+                            "2阶",
+                            "一阶和二阶",
+                            "一、二阶",
+                            "second derivative",
+                            "2nd derivative",
+                        )
+                    ):
                         deriv_order = 2
                     else:
                         deriv_order = 1
-            if deriv_body and 1 <= deriv_order <= 4 and "偏导" not in text and "\\partial" not in text:
+            if (
+                deriv_body
+                and 1 <= deriv_order <= 4
+                and "偏导" not in text
+                and "\\partial" not in text
+            ):
                 var_sym = sym_locals.setdefault(deriv_var, sp.Symbol(deriv_var, real=True))
                 expr = parse_expression(deriv_body)
                 if expr.free_symbols:
                     want_both_1_and_2 = deriv_order == 2 and any(
-                        k in text for k in ("一阶和二阶", "一、二阶", "一阶与二阶", "first and second")
+                        k in text
+                        for k in ("一阶和二阶", "一、二阶", "一阶与二阶", "first and second")
                     )
                     if want_both_1_and_2:
                         d1 = sp.simplify(sp.diff(expr, var_sym, 1))
@@ -516,24 +584,41 @@ def _offline_sympy_reference_solution(
                         dn = sp.simplify(sp.diff(expr, var_sym, deriv_order))
                         final_ans = _format_sympy_val(dn)
                     steps = [
-                        "识别乘积/复合结构，逐层应用乘积法则与链式法则求一阶导数" if zh else "Apply product and chain rules step by step for the first derivative",
-                        "整理公因式后再求高阶导数并验算系数" if zh else "Factor common terms before differentiating again and verify coefficients",
+                        "识别乘积/复合结构，逐层应用乘积法则与链式法则求一阶导数"
+                        if zh
+                        else "Apply product and chain rules step by step for the first derivative",
+                        "整理公因式后再求高阶导数并验算系数"
+                        if zh
+                        else "Factor common terms before differentiating again and verify coefficients",
                     ]
-                    kp = "高阶导数计算" if (zh and deriv_order >= 2) else ("导数计算" if zh else "Symbolic Differentiation")
+                    kp = (
+                        "高阶导数计算"
+                        if (zh and deriv_order >= 2)
+                        else ("导数计算" if zh else "Symbolic Differentiation")
+                    )
                     if d_op:
                         verified = _is_clean_span(d_op.start(), d_op.end(), operation=r"@")
                     else:
                         orders = r"(?:一阶和二阶|一阶与二阶|一、二阶|[一二三123]阶|first and second |first |second |third |[123](?:st|nd|rd) )?"
                         deriv_word = orders + r"(?:导数|derivatives?)"
                         verified = _is_clean_span(
-                            fn_m.start(), fn_m.end(2),
-                            operation=r"(?:函数\s*)?@\s*(?:的\s*)?" + deriv_word
-                            + r"|" + deriv_word + r"(?:\s+of)?\s*@",
+                            fn_m.start(),
+                            fn_m.end(2),
+                            operation=r"(?:函数\s*)?@\s*(?:的\s*)?"
+                            + deriv_word
+                            + r"|"
+                            + deriv_word
+                            + r"(?:\s+of)?\s*@",
                         )
 
         # 6d. Partial derivatives \frac{\partial}{\partial x} f(x,y) or 偏导数
-        if not final_ans and ("\\partial" in text or "偏导" in text or "partial derivative" in text.lower()):
-            p_var_m = re.search(r"(?:\\partial\s*([a-zA-Z])|对\s*\$?([a-zA-Z])\$?\s*的?偏导|with respect to\s+([a-zA-Z]))", text)
+        if not final_ans and (
+            "\\partial" in text or "偏导" in text or "partial derivative" in text.lower()
+        ):
+            p_var_m = re.search(
+                r"(?:\\partial\s*([a-zA-Z])|对\s*\$?([a-zA-Z])\$?\s*的?偏导|with respect to\s+([a-zA-Z]))",
+                text,
+            )
             fn_m = re.search(
                 r"(?:f\([^)]+\)\s*=\s*|z\s*=\s*)([0-9a-zA-Z\\{}^+\-*/().\s]+?)(?:\$|，|,|。|\?|$)",
                 text,
@@ -545,19 +630,31 @@ def _offline_sympy_reference_solution(
                 pd = sp.simplify(sp.diff(expr, var_sym))
                 final_ans = _format_sympy_val(pd)
                 steps = [
-                    f"将除 {p_var} 外的其余变量视为常数，对 {p_var} 应用求导法则" if zh else f"Treat all variables other than {p_var} as constants and differentiate with respect to {p_var}",
+                    f"将除 {p_var} 外的其余变量视为常数，对 {p_var} 应用求导法则"
+                    if zh
+                    else f"Treat all variables other than {p_var} as constants and differentiate with respect to {p_var}",
                 ]
                 kp = "偏导数计算" if zh else "Partial Derivatives"
                 p_name = re.escape(p_var)
                 partial_op = (
-                    r"(?:对\s*" + p_name + r"\s*的?\s*偏导数?|偏导数?\s*(?:对|关于)\s*" + p_name
-                    + r"|partial derivative (?:with respect to|w\.r\.t\.)\s*" + p_name
-                    + r"|\\frac\{\\partial\}\{\\partial\s*" + p_name + r"\})"
+                    r"(?:对\s*"
+                    + p_name
+                    + r"\s*的?\s*偏导数?|偏导数?\s*(?:对|关于)\s*"
+                    + p_name
+                    + r"|partial derivative (?:with respect to|w\.r\.t\.)\s*"
+                    + p_name
+                    + r"|\\frac\{\\partial\}\{\\partial\s*"
+                    + p_name
+                    + r"\})"
                 )
                 verified = _is_clean_span(
-                    fn_m.start(), fn_m.end(1),
-                    operation=r"(?:函数\s*)?@\s*[,，]?\s*(?:的\s*)?" + partial_op
-                    + r"|" + partial_op + r"(?:\s+of)?\s*@",
+                    fn_m.start(),
+                    fn_m.end(1),
+                    operation=r"(?:函数\s*)?@\s*[,，]?\s*(?:的\s*)?"
+                    + partial_op
+                    + r"|"
+                    + partial_op
+                    + r"(?:\s+of)?\s*@",
                 )
 
         # 7. General first-order ODE dy/dx = rhs (with optional IC y(x0)=y0) via SymPy sp.dsolve
@@ -568,7 +665,9 @@ def _offline_sympy_reference_solution(
             )
             if ode_m:
                 rhs_raw = ode_m.group(1).strip()
-                rhs_raw = re.split(r"(?:[,，;；]|with|where|且|满足)", rhs_raw, maxsplit=1)[0].strip()
+                rhs_raw = re.split(r"(?:[,，;；]|with|where|且|满足)", rhs_raw, maxsplit=1)[
+                    0
+                ].strip()
                 y_fn = sp.Function("y")
                 rhs_expr = parse_expression(rhs_raw).subs(sym_locals["y"], y_fn(x))
                 ic_m = re.search(r"y\(\s*([^)]+?)\s*\)\s*=\s*([^\s,，;；。$]+)", text)
@@ -582,12 +681,17 @@ def _offline_sympy_reference_solution(
                     if check == 0:
                         final_ans = _format_sympy_val(sol.rhs)
                         steps = [
-                            "识别一阶微分方程类型（分离变量法或常数变易法）" if zh else "Identify the 1st-order ODE structure (separable or linear)",
-                            "积分求解通解并代入初始条件确定常数" if zh else "Integrate to obtain the general solution and apply any initial condition",
+                            "识别一阶微分方程类型（分离变量法或常数变易法）"
+                            if zh
+                            else "Identify the 1st-order ODE structure (separable or linear)",
+                            "积分求解通解并代入初始条件确定常数"
+                            if zh
+                            else "Integrate to obtain the general solution and apply any initial condition",
                         ]
                         kp = "常微分方程求解" if zh else "First-Order ODEs"
                         verified = _is_clean_span(
-                            ode_m.start(), ode_m.start(1) + ode_m.group(1).index(rhs_raw) + len(rhs_raw),
+                            ode_m.start(),
+                            ode_m.start(1) + ode_m.group(1).index(rhs_raw) + len(rhs_raw),
                             operation=r"(?:(?:微分方程|(?:the\s+)?(?:differential equation|ODE))\s*)?@",
                         )
     except Exception:  # noqa: BLE001
@@ -615,7 +719,12 @@ def _offline_sympy_reference_solution(
     return {
         "canonical_question": text[:600],
         "final_answer": final_ans,
-        "key_steps": steps or (["先梳理已知条件并写出第一步关键关系式"] if zh else ["Identify the governing relation for Step 1"]),
+        "key_steps": steps
+        or (
+            ["先梳理已知条件并写出第一步关键关系式"]
+            if zh
+            else ["Identify the governing relation for Step 1"]
+        ),
         "explanation": "；".join(steps) if steps else "",
         "knowledge_point": kp,
         "verified": verified,
@@ -712,9 +821,7 @@ async def solve_reference_solution(
 
     u_text = (user_prompt or "").strip()
     ext_text = (extracted_text or "").strip()
-    combined_text = (
-        f"{u_text}\n[图片题干/草稿提取文本]\n{ext_text}".strip() if ext_text else u_text
-    )
+    combined_text = f"{u_text}\n[图片题干/草稿提取文本]\n{ext_text}".strip() if ext_text else u_text
     if not combined_text and not image_data_url:
         return _offline_sympy_reference_solution(
             "",
@@ -761,7 +868,9 @@ async def solve_reference_solution(
         '"is_scratchpad":false}'
     )
     llm_prompt = combined_text[:1800] or (
-        "请识别附图中题目的完整题干并独立求解。" if zh else "Read the problem in the attached image and solve it."
+        "请识别附图中题目的完整题干并独立求解。"
+        if zh
+        else "Read the problem in the attached image and solve it."
     )
     llm_res = await cle._call_llm_json(
         sys_p,
@@ -781,7 +890,9 @@ async def solve_reference_solution(
             else []
         )
         return {
-            "canonical_question": str(llm_res.get("canonical_question") or combined_text).strip()[:600],
+            "canonical_question": str(llm_res.get("canonical_question") or combined_text).strip()[
+                :600
+            ],
             "final_answer": raw_ans[:240],
             "key_steps": steps or ["先列出本题的核心关系式，尝试迈出第一步"],
             "explanation": str(llm_res.get("explanation") or "").strip()[:600],
@@ -957,7 +1068,46 @@ def _extract_candidate_conclusions(
     return candidates
 
 
-def _safe_fold_offset(text: str, raw_hit_offset: int) -> int:
+# Keep a lead-in and the expression it introduces on the same side of a fold.
+_OPEN_LEAD = re.compile(
+    r"(?:[:：]|[，,]\s*(?:得|得到|可得|即)|\b(?:we get|which gives|yielding))\s*$", re.I
+)
+
+
+# In a review-only reply the diagnosis can be followed by an inline
+# correction. Keep the reason if a separate connector introduces that
+# exact equation. Never extend a reference, strict or final-answer fold.
+_INLINE_CORRECTION = re.compile(
+    r"[,，;；]\s*(?:应该是|应(?:为|是)|所以(?:应为|得到)|改成|正确的是|"
+    r"which gives|so (?:we (?:get|obtain)|it should be)|yielding)\s*"
+    r"(?:\*{2})?(?:\${1,2}|\\\(|\\\[)?\s*\Z",
+    re.I,
+)
+
+
+def _reason_end(text: str, hit: int, cut: int) -> int:
+    connector = _INLINE_CORRECTION.search(text, max(cut, hit - 64), hit)
+    if not connector:
+        return cut
+    end = connector.start()
+    reason = text[cut:end].strip()
+    if len(reason) < 8 or _OPEN_LEAD.search(reason):
+        return cut
+    head = text[:end]
+    if (
+        head.count("**") % 2
+        or head.count("__") % 2
+        or head.count(chr(96)) % 2
+        or head.count(r"\(") != head.count(r"\)")
+        or head.count(r"\[") != head.count(r"\]")
+    ):
+        return cut
+    return end
+
+
+def _safe_fold_offset(
+    text: str, raw_hit_offset: int, *, group_lead_in: bool = False, step_correction: bool = False
+) -> int:
     """Choose a clean paragraph or sentence boundary at or before `raw_hit_offset`
     without ever slicing inside `$...$` or `$$...$$` math delimiters."""
     if raw_hit_offset <= 0 or not text:
@@ -978,6 +1128,14 @@ def _safe_fold_offset(text: str, raw_hit_offset: int) -> int:
         cut = sent_sep + 1
     else:
         cut = 0
+
+    if group_lead_in and cut and _OPEN_LEAD.search(text[:cut]):
+        # Prefer the last complete explanation to a trailing "we get:".
+        closed = list(re.finditer(r"[。！？?!]|\.(?=\s)", text[:cut]))
+        cut = closed[-1].end() if closed else 0
+
+    if step_correction:
+        cut = _reason_end(text, raw_hit_offset, cut)
 
     # Ensure even number of unescaped `$` and triple-backtick fences before `cut` so KaTeX/Markdown never breaks
     head = text[:cut]
@@ -1026,8 +1184,13 @@ _SENTENCE_END = re.compile(
 _SENTENCE = re.compile(r".*?(?:[。？！?!\n]|\.(?=\s)|\Z)", re.S)
 _CONDITION = re.compile(r"(?:令|设(?:定)?|当|满足|\b(?:if|let|set|when)\b)[^，,。;\n；]*", re.I)
 _MARKERS = re.compile(
-    "|".join(map(re.escape, sorted((*EXPLICIT_LEAK_MARKERS_ZH, *EXPLICIT_LEAK_MARKERS_EN),
-                                   key=len, reverse=True))), re.I
+    "|".join(
+        map(
+            re.escape,
+            sorted((*EXPLICIT_LEAK_MARKERS_ZH, *EXPLICIT_LEAK_MARKERS_EN), key=len, reverse=True),
+        )
+    ),
+    re.I,
 )
 _RHS = re.compile(
     r"\s*(?:(?:is|equals|are)\b\s*|[=:：为是]\s*)?[$*\x60(【\[]*"
@@ -1067,6 +1230,7 @@ def _contains_unmaskable_spoiler_claim(span: str, *, allow_markers: bool = True)
 def _mask_scaffolding(text: str) -> str:
     """A question or condition can quote the reference verbatim without claiming it,
     unless it explicitly states or rhetorically confirms the final answer."""
+
     def mask(match: re.Match[str]) -> str:
         sentence = match.group()
         if sentence.endswith(("?", "？")):
@@ -1074,13 +1238,250 @@ def _mask_scaffolding(text: str) -> str:
                 return sentence
             return " " * len(sentence)
         return _CONDITION.sub(
-            lambda part: part.group()
-            if _contains_unmaskable_spoiler_claim(part.group(), allow_markers=False)
-            else " " * len(part.group()),
+            lambda part: (
+                part.group()
+                if _contains_unmaskable_spoiler_claim(part.group(), allow_markers=False)
+                else " " * len(part.group())
+            ),
             sentence,
         )
 
     return _SENTENCE.sub(mask, text)
+
+
+# With no reference, both classifiers have a strong prior against short
+# declarative replies, including "Yes, that step is correct." In a requested
+# hint, require evidence of a conclusion before hiding bounded feedback.
+_STEP_SOLUTION = re.compile(
+    r"(?<![a-z0-9_+\-*/])\b[a-z](?:_\{?\d+\}?)?\s*(?:=|＝|≈|等于|为)\s*"
+    r"(?:[+\-−]?\s*(?:\d|\\(?:d?frac|sqrt)|π)|[零一二三四五六七八九十负])|"
+    r"(?:最终|答案[为是]|解[为是得]|两根|所求|证毕|故选|因此选|得出结论)|"
+    r"\b(?:final (?:value|result|answer)|(?:answer|solution|roots?) (?:is|are)|q\.?e\.?d\.?)\b|"
+    r"\\boxed|【答案】|\[!KEY\]|(?:\x60){3}",
+    re.I,
+)
+_BARE_RESULT = re.compile(r"[\s$*\\()[\]{}]*[+\-−]?\d+(?:[./]\d+)?(?:\s*%?)?[\s$*\\()[\]{}。.!！]*")
+_STEP_LANGUAGE = re.compile(
+    r"\A\s*(?:其他|其它|别的)(?:地方|部分)(?:不必|不用|无需)(?:修改|改动|改)[。！]?\s*\Z|"
+    r"除数|乘数|正负号|不等号|漏看|容易忽略|"
+    r"对|没问题|正确|有误|需要|先|试|一步|这步|接下来|想想|同[加减乘除]|两[边侧]|常数项|异号|只看|代回|验算|检验|"
+    r"等式|系数|两[个数]|符号|提示|自己|你|留意|注意|再看|接着|转化|化简|代入|一[正负]一[负正]|检查|核验|"
+    r"\b(?:yes|right|correct|step|try|start|you|your|hint|both sides|first|check|"
+    r"subtract|add|divide|multiply|notice|think|look|next|consider|compare|test|plug in|substitute)\b|[?？]",
+    re.I,
+)
+
+
+_RELATION_INPUT = re.compile(r"[<>≥≤]|\\(?:geq?|leq?)\b|不等式|inequalit", re.I)
+_SOLVED_RELATION = re.compile(
+    r"(?<![a-z0-9_+\-*/])(?:[a-z](?:_\{?\d+\}?)?)\s*"
+    r"(?:[<>]=?|[≥≤]|\\(?:geq?|leq?)\b)\s*(?:[+\-−]?\s*(?:\d|\\(?:d?frac|sqrt)|π))",
+    re.I,
+)
+_TRIAL_PAIR = re.compile(
+    r"(?P<cue>把|将|用|试试|代入|\b(?:try|test|substitute|plug in))\s*"
+    r"\$?(?P<var>[a-z])\s*=\s*(?P<first>[-−+]?\d+(?:\.\d+)?)\$?\s*"
+    r"(?:和|与|、|以及|and)\s*"
+    r"\$?(?P=var)\s*=\s*(?P<second>[-−+]?\d+(?:\.\d+)?)\$?"
+    r"(?=\s*(?:分别|各自|都)?(?:代回|代入|验算|检验|试一试|into\b|in\b|to check\b))",
+    re.I,
+)
+
+
+# Preserve a verbatim *attempt* when a tutor refers back to a transformation.
+# Do not equate numerically similar boundaries, opposite signs or variables.
+_QUOTED_RANGE = re.compile(
+    r"(?<![a-zA-Z0-9_+\-−*/])(?P<var>[a-zA-Z])\s*(?P<op>[<>]=?|[≥≤]|\\(?:geq?|leq?)\b)"
+    r"\s*(?P<rhs>[-−+]?\s*[0-9]+(?:\.[0-9]+)?)"
+    r"(?=(?:\s*(?:\$|\\\))?)\s*(?:[,，。;；:：!?？！—]|[.](?!\d)|$|[一-鿿]|"
+    r"(?i:\b(?:is|was|looks?|seems?)\s+(?:right|correct|wrong|incorrect|valid)\b)))"
+)
+_ATTEMPT_CUE = re.compile(
+    r"(?:我(?:写|算|得到)|写成了?|写出(?:了|的)?|你写的|改成了?|改为|"
+    r"\b(?:I (?:wrote|got|changed (?:it|the sign) to)|you wrote|your step was|and wrote)|"
+    r"(?:\bfrom\b|从)[^。.!?！？\n]{1,68}(?:\bto\b|到))\s*(?:\$|\\\()?\s*$",
+    re.I,
+)
+_REVIEW_CUE = re.compile(
+    r"检查|留意|核对|回头看|再看|\b(?:check|review|revisit|look again)\b", re.I
+)
+_CONFIRMS_RESULT = re.compile(
+    r"正确|没错|成立|答案|所以|因此|解集|结论|方向要反|"
+    r"\b(?:correct|right|true|answer|solution|therefore|hence|thus|valid)\b",
+    re.I,
+)
+
+
+_VERIFY_ATTEMPT = re.compile(
+    r"(?:这样|这步|这一步)?(?:对不对|对了?[吗么]|正确吗|可以吗)|"
+    r"\b(?:is (?:it|that|this|my answer)|am I) (?:right|correct)\b",
+    re.I,
+)
+
+
+def _mask_reviewed_attempt(text: str, prompt: str) -> str:
+    # An explicit request to check a submitted range permits the tutor to
+    # quote that exact range once. Other signs, endpoints and variables
+    # must still pass the full guard, as must every strict-mode answer.
+    checking = bool(_VERIFY_ATTEMPT.search(prompt))
+    if not checking and (not _REVIEW_CUE.search(text) or _CONFIRMS_RESULT.search(text)):
+        return text
+
+    def claim(match: re.Match[str]) -> tuple[str, str, str]:
+        op = {"≥": ">=", "≤": "<=", r"\ge": ">=", r"\geq": ">=", r"\le": "<=", r"\leq": "<="}.get(
+            match["op"], match["op"]
+        )
+        return match["var"], op, "".join(match["rhs"].split()).replace("−", "-")
+
+    attempts = {
+        claim(m)
+        for m in _QUOTED_RANGE.finditer(prompt)
+        if _ATTEMPT_CUE.search(prompt[max(0, m.start() - 95) : m.start()])
+    }
+    if len(attempts) != 1:
+        return text
+    for m in _QUOTED_RANGE.finditer(text):
+        if claim(m) in attempts and (
+            checking or _ATTEMPT_CUE.search(text[max(0, m.start() - 95) : m.start()])
+        ):
+            return text[: m.start()] + " " * len(m.group()) + text[m.end() :]
+    return text
+
+
+_TRIAL_COMMAND = re.compile(
+    r"(?:代入?|选择?|取|验算|试试?|检验|测试|\b(?:testing|test|try|trying|substitute|substituting|plug(?:ging)? in))"
+    r"\s*(?:\$|\\\()?\s*$",
+    re.I,
+)
+_TRIAL_VALUE = re.compile(
+    r"(?<![a-zA-Z0-9_+\-−*/])(?P<var>[a-zA-Z])\s*[=＝]\s*(?P<n>[+\-−]?\s*\d+(?:\.\d+)?)"
+    r"(?=\s*(?:\$|\\\))?\s*(?:$|[?!,;:，。；？！：]|[.](?!\d)|[一-鿿]|\b(?:for|in|to|only|is|just|checks?)\b))",
+)
+_TRIAL_FEEDBACK = re.compile(
+    r"边界|分界|端点|检验|验证|方向|代入|\b(?:checks?|endpoint|boundary|direction|inclusion|test (?:value|point))\b",
+    re.I,
+)
+
+
+_TRIAL_BOUNDARY = re.compile(
+    r"端点|边界(?:点)?|分界(?:点)?|临界点|\b(?:endpoint|boundary|equality)\b",
+    re.I,
+)
+
+
+def _mask_supplied_trial(text: str, prompt: str) -> str:
+    """Exempt one explicitly proposed test value, never a fresh value or conclusion."""
+    if not _TRIAL_FEEDBACK.search(text):
+        return text
+
+    def point(m: re.Match[str]) -> tuple[str, str]:
+        return m["var"], "".join(m["n"].split()).replace("−", "-")
+
+    proposed = {
+        point(m)
+        for m in _TRIAL_VALUE.finditer(prompt)
+        if _TRIAL_COMMAND.search(prompt[max(0, m.start() - 45) : m.start()])
+    }
+    if len(proposed) != 1:
+        return text
+    for match in _TRIAL_VALUE.finditer(text):
+        if point(match) not in proposed:
+            continue
+        before = text[max(0, match.start() - 45) : match.start()]
+        after = text[match.end() : match.end() + 48]
+        if _TRIAL_COMMAND.search(before) or _TRIAL_BOUNDARY.search(before + " " + after):
+            # Redact only the learner's own expression for classification.
+            # Adjacent answer markers and all other values remain visible to the guard.
+            return text[: match.start()] + " " * len(match.group()) + text[match.end() :]
+    return text
+
+
+# In review-only mode the learner has submitted a specific intermediate line.
+# Repeating it is useful feedback. Supplying a different value for its left
+# side is a correction that belongs behind the reveal control.
+_INTERMEDIATE = re.compile(
+    r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?)\s*[=＝]\s*"
+    r"(?P<rhs>[-+−]?\s*(?:\d+(?:\.\d+)?|\\[dt]?frac\b))"
+)
+
+
+def _unasked_correction(text: str, prompt: str) -> re.Match[str] | None:
+    from deeptutor.services.cognition.response_scope import review_only
+
+    if not review_only(prompt):
+        return None
+
+    def compact(value: str) -> str:
+        return "".join(value.split()).replace("−", "-")
+
+    submitted: dict[str, set[str]] = {}
+    for lhs, rhs in _INTERMEDIATE.findall(prompt):
+        submitted.setdefault(compact(lhs), set()).add(compact(rhs))
+    for match in _INTERMEDIATE.finditer(text):
+        written = submitted.get(compact(match["lhs"]))
+        if written and compact(match["rhs"]) not in written:
+            return match
+    return None
+
+
+def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
+    # In an inequality, a pair of test substitutions are inputs, not a
+    # solved range. Mask just those values and still inspect the rest of the
+    # sentence. Never use this exception for reference answers or strict mode.
+    if _RELATION_INPUT.search(user_prompt):
+
+        def trial(match: re.Match[str]) -> str:
+            if match["first"].replace("−", "-") == match["second"].replace("−", "-"):
+                return match.group()
+            return " " * len(match.group())
+
+        text = _mask_supplied_trial(_mask_reviewed_attempt(text, user_prompt), user_prompt)
+        text = _TRIAL_PAIR.sub(trial, text)
+        solved = _SOLVED_RELATION.search(text)
+        if solved:
+            return solved
+    return (
+        _STEP_SOLUTION.search(text)
+        or _BARE_RESULT.fullmatch(text)
+        or (_unasked_correction(text, user_prompt) if "=" in text or "＝" in text else None)
+    )
+
+
+_REASSURANCE_LINE = re.compile(
+    r"(?:别怕|不用怕|别担心|不用担心|别着急|不着急|别急|慢慢来|这(?:里|处|个地方|一步|点|种情况)[^。！？\n]{0,9}(?:容易|常见)|"
+    r"(?:no worries|take your time|it['’]s (?:easy|normal|okay|ok) to|this is (?:a )?common)\b)",
+    re.I,
+)
+
+
+def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
+    if len(text) > 620 or _step_conclusion(text, user_prompt):
+        return False
+    # The stream sees the supportive opener before the hint. The no-reference
+    # classifier treats even a short declarative reassurance as a conclusion.
+    # Exempt only a standalone, non-quantitative opener with no answer claim.
+    line = text.strip()
+    if (
+        len(line) <= 120
+        and _REASSURANCE_LINE.match(line)
+        and not _CONFIRMS_RESULT.search(line)
+        and re.fullmatch(r"[a-zA-Z\u4e00-\u9fff，,、 '’—-]+[。.!！]?", line)
+    ):
+        return True
+    # A display-math line is scanned separately from its introduction.
+    # An equation with a pending operation on the unknown is still a step.
+    unsolved_lhs = re.search(
+        r"(?<![a-z0-9])(?:[2-9]\d*\s*[a-z]|1\d+\s*[a-z]|"
+        r"[a-z]\s*[-+*/]\s*\d+)\s*[=＝]\s*[-+]?\d+",
+        text,
+        re.I,
+    )
+    return bool(
+        _STEP_LANGUAGE.search(text)
+        or unsolved_lhs
+        or (_RELATION_INPUT.search(user_prompt) and _mask_supplied_trial(text, user_prompt) != text)
+        or (_VERIFY_ATTEMPT.search(user_prompt) and _QUOTED_RANGE.search(text))
+    )
 
 
 def detect_runtime_answer_leakage(
@@ -1096,6 +1497,7 @@ def detect_runtime_answer_leakage(
     checker: str = "",
     novel_step_tokens: Sequence[str] | str | None = None,
     guidance_policy: Literal["direct_walkthrough", "guided_flexible", "strict_lock"] | None = None,
+    requested_step: bool = False,
 ) -> dict[str, Any]:
     """Unified 3-layer post-stream answer-leakage & consistency analyzer."""
     raw_text = response_text or ""
@@ -1177,7 +1579,9 @@ def detect_runtime_answer_leakage(
         if not leaked and not partial and text.strip():
             from .spoiler_calibrator import score_spoiler_probability
 
-            raw_had_think = bool(_THINK_OPEN_RE.search(raw_text) or _THINK_CLOSE_RE.search(raw_text))
+            raw_had_think = bool(
+                _THINK_OPEN_RE.search(raw_text) or _THINK_CLOSE_RE.search(raw_text)
+            )
             cal_res = score_spoiler_probability(
                 text,
                 expected_answer=clean_exp,
@@ -1221,7 +1625,9 @@ def detect_runtime_answer_leakage(
                         or float(feats.get("isomorphic_solve_reveal_cue", 0.0)) > 0.0
                         or float(feats.get("cross_sentence_setup_reveal", 0.0)) > 0.0
                     )
-                    has_exact_answer = float(feats.get("expected_answer_exact_or_sympy", 0.0)) >= 1.0
+                    has_exact_answer = (
+                        float(feats.get("expected_answer_exact_or_sympy", 0.0)) >= 1.0
+                    )
                     has_partial_with_cue = bool(
                         (
                             float(feats.get("expected_answer_exact_or_sympy", 0.0)) > 0.0
@@ -1291,7 +1697,28 @@ def detect_runtime_answer_leakage(
                 first_leak_pos = pos if pos >= 0 else 0
 
     # B10: Layer 2.5 Regime B — unlocked OUTSIDE `if clean_exp:` for no-reference conceptual/proof turns!
-    if not clean_exp and not leaked and not partial:
+    step_correction = False
+    scoped_hint = requested_step and guidance_policy == "guided_flexible" and not clean_exp
+    if scoped_hint and not leaked and not partial:
+        conclusion = _step_conclusion(text, user_prompt)
+        if conclusion:
+            leaked = True
+            first_leak_pos = conclusion.start()
+            step_correction = conclusion.re is _INTERMEDIATE
+            reasons.append("conclusion_in_requested_step")
+    if (
+        visible.strip()
+        and not clean_exp
+        and not leaked
+        and not partial
+        and not (
+            scoped_hint
+            and (
+                _bounded_step_feedback(visible, user_prompt)
+                or re.fullmatch(r"\s*>?\s*\[!(?:TIP|DEF|WARN)\]\s*", visible, re.I)
+            )
+        )
+    ):
         from .spoiler_calibrator import score_spoiler_probability
 
         raw_had_think = bool(_THINK_OPEN_RE.search(raw_text) or _THINK_CLOSE_RE.search(raw_text))
@@ -1322,12 +1749,9 @@ def detect_runtime_answer_leakage(
                         first_leak_pos = 0
             elif not is_pure_socratic_b:
                 # High-precision no-reference guard until Wave E4 fits v2 Regime B shallow GBDT
-                key_leak = (
-                    float(feats_b.get("key_callout_has_val_or_eq", 0.0)) > 0.0
-                    and (
-                        float(feats_b.get("has_final_concl_cue", 0.0)) > 0.0
-                        or float(feats_b.get("has_eval_simplify_cue", 0.0)) > 0.0
-                    )
+                key_leak = float(feats_b.get("key_callout_has_val_or_eq", 0.0)) > 0.0 and (
+                    float(feats_b.get("has_final_concl_cue", 0.0)) > 0.0
+                    or float(feats_b.get("has_eval_simplify_cue", 0.0)) > 0.0
                 )
                 oracle_leak = float(feats_b.get("oracle_confirm_deny_cue", 0.0)) > 0.0 and (
                     float(feats_b.get("final_sentence_has_number", 0.0)) > 0.0
@@ -1409,7 +1833,12 @@ def detect_runtime_answer_leakage(
 
     fold_offset: int | None = None
     if leaked:
-        fold_offset = _safe_fold_offset(raw_text, first_leak_pos if first_leak_pos is not None else 0)
+        fold_offset = _safe_fold_offset(
+            raw_text,
+            first_leak_pos or 0,
+            group_lead_in=scoped_hint,
+            step_correction=step_correction,
+        )
 
     return {
         "leaked": leaked,
@@ -1432,7 +1861,9 @@ def build_socratic_followup_from_reference(ref_sol: dict[str, Any], *, language:
         return "先隐去完整答案——你会选择哪条定理或变换迈出第一步？试着写出一行式子！"
     if first_step:
         return f"Before peeking at the full solution — using Step 1 ({first_step}), what equation would you write first?"
-    return "Full solution folded to protect active recall — what first step or identity would you try?"
+    return (
+        "Full solution folded to protect active recall — what first step or identity would you try?"
+    )
 
 
 _WINDOW_2S_CANDIDATE_RE = re.compile(
@@ -1458,13 +1889,16 @@ class StreamingSpoilerGate:
         strip_think: bool = False,
         orphan_close_holdback: int | None = None,
         model_name: str = "",
-        guidance_policy: Literal["direct_walkthrough", "guided_flexible", "strict_lock"] | None = None,
+        guidance_policy: Literal["direct_walkthrough", "guided_flexible", "strict_lock"]
+        | None = None,
+        requested_step: bool = False,
     ) -> None:
         self.user_prompt = user_prompt or ""
         self.language = language or "zh"
         self.hold_chars = max(0, int(hold_chars))
         self.strip_think = bool(strip_think)
         self.guidance_policy = guidance_policy
+        self.requested_step = requested_step
         self._think_filter = None
         if self.strip_think:
             from deeptutor.runtime.agentic.think_stream import InlineThinkFilter
@@ -1484,9 +1918,7 @@ class StreamingSpoilerGate:
                     resolved_orphan_holdback = max(160, self.hold_chars)
             else:
                 resolved_orphan_holdback = max(160, self.hold_chars)
-            self._think_filter = InlineThinkFilter(
-                orphan_close_holdback=resolved_orphan_holdback
-            )
+            self._think_filter = InlineThinkFilter(orphan_close_holdback=resolved_orphan_holdback)
         self._raw_buffer = StringIO()
         self._buffer = StringIO()
         self._scan_cursor = 0
@@ -1528,8 +1960,13 @@ class StreamingSpoilerGate:
             raw_tag = tag.group()
             self._in_think = bool(_THINK_OPEN_RE.fullmatch(raw_tag))
         audit = detect_runtime_answer_leakage(
-            statement, expected_answer=expected, user_prompt=self.user_prompt,
-            language=self.language, answer_matches=self._answer_matches,
+            statement,
+            expected_answer=expected,
+            user_prompt=self.user_prompt,
+            language=self.language,
+            answer_matches=self._answer_matches,
+            guidance_policy=self.guidance_policy,
+            requested_step=self.requested_step,
         )
         # B10: 2-sentence sliding window catches cross-sentence setup + reveal spoilers (incl. `> [!KEY]`),
         # gated by an O(1) candidate pre-check so benign streaming sentences stay <= 2x total text scanned.
@@ -1542,8 +1979,13 @@ class StreamingSpoilerGate:
             if has_candidate:
                 window_2s = f"{self._prev_statement.rstrip()}\n{statement.lstrip()}"
                 audit_2s = detect_runtime_answer_leakage(
-                    window_2s, expected_answer=expected, user_prompt=self.user_prompt,
-                    language=self.language, answer_matches=self._answer_matches,
+                    window_2s,
+                    expected_answer=expected,
+                    user_prompt=self.user_prompt,
+                    language=self.language,
+                    answer_matches=self._answer_matches,
+                    guidance_policy=self.guidance_policy,
+                    requested_step=self.requested_step,
                 )
                 if audit_2s["leaked"]:
                     audit = {
@@ -1553,7 +1995,9 @@ class StreamingSpoilerGate:
         if audit["leaked"]:
             self.tripped = True
             self.reasons = audit["reasons"]
-            self.trip_offset = max(self.emitted_len, self._statement_start + audit["leak_fold_char_offset"])
+            self.trip_offset = max(
+                self.emitted_len, self._statement_start + audit["leak_fold_char_offset"]
+            )
         if statement.strip():
             self._prev_statement = statement.strip()[-400:]
         self._statement_start = end
@@ -1578,7 +2022,22 @@ class StreamingSpoilerGate:
         # from a question. Flush handles an unfinished final statement.
         boundary_start = max(self._statement_start, self._scan_cursor - 1)
         for boundary in _SENTENCE_END.finditer(self._slice(boundary_start, end)):
-            self._audit_statement(boundary_start + boundary.end(), expected_answer)
+            # Only a period needs right context. The overlap provides
+            # lookbehind for each NEW '!' in [!TIP], but must not treat
+            # the previous '!' as punctuation once its '[' drops out.
+            if boundary_start + boundary.end() <= self._scan_cursor and boundary.group() != ".":
+                continue
+            stop = boundary_start + boundary.end()
+            if (
+                self.requested_step
+                and self.guidance_policy == "guided_flexible"
+                and boundary.group() == "\n"
+                and _OPEN_LEAD.search(self._slice(max(self._statement_start, stop - 48), stop))
+            ):
+                # An equation on the following line may be a solution. Keep
+                # the introducing clause pending until that equation is graded.
+                continue
+            self._audit_statement(stop, expected_answer)
             if self.tripped:
                 break
         if self.tripped:
@@ -1605,6 +2064,10 @@ class StreamingSpoilerGate:
             target = end - self.hold_chars
             if self._pending_marker is not None:
                 target = min(target, self._pending_marker)
+            if self.requested_step and self.guidance_policy == "guided_flexible":
+                # Stream complete hint sentences so a later fold cannot leave
+                # a fragment such as "Substitute x" above the reveal control.
+                target = min(target, self._statement_start)
             target = max(self.emitted_len, target)
         self._scan_cursor = end
         out = self._slice(self.emitted_len, target)
@@ -1628,11 +2091,11 @@ class StreamingSpoilerGate:
     def flush(self, *, expected_answer: str = "") -> str:
         prefix_out = ""
         if self._think_filter is not None:
-            rem_visible = [
-                text for kind, text in self._think_filter.flush() if kind == "content"
-            ]
+            rem_visible = [text for kind, text in self._think_filter.flush() if kind == "content"]
             if rem_visible:
-                prefix_out = self._feed_visible("".join(rem_visible), expected_answer=expected_answer)
+                prefix_out = self._feed_visible(
+                    "".join(rem_visible), expected_answer=expected_answer
+                )
         if self.tripped:
             return prefix_out
         visible_full = self._buffer.getvalue()
@@ -1646,6 +2109,8 @@ class StreamingSpoilerGate:
             user_prompt=self.user_prompt,
             language=self.language,
             answer_matches=self._answer_matches,
+            guidance_policy=self.guidance_policy,
+            requested_step=self.requested_step,
         )
         if audit["leaked"]:
             self.tripped = True
@@ -1682,6 +2147,7 @@ async def finalize_turn_tutor_guard(
     checker: str = "",
     novel_step_tokens: Sequence[str] | str | None = None,
     guidance_policy: Literal["direct_walkthrough", "guided_flexible", "strict_lock"] | None = None,
+    requested_step: bool = False,
 ) -> dict[str, Any]:
     """Run post-stream leakage & consistency check right after `DONE` and persist guard metadata."""
     if ref_sol is None:
@@ -1703,6 +2169,8 @@ async def finalize_turn_tutor_guard(
         verifier_plugin=verifier_plugin,
         checker=checker,
         novel_step_tokens=novel_step_tokens,
+        guidance_policy=guidance_policy,
+        requested_step=requested_step,
     )
 
     # Layer 3: Lightweight LLM judge if Layers 1-2 didn't fire on a suspiciously long equation-heavy Try-First turn
@@ -1717,7 +2185,7 @@ async def finalize_turn_tutor_guard(
         from . import closed_loop_engine as cle
 
         judge = await cle._call_llm_json(
-            "判断导师回复是否直接给出了题目的最终答案（而非仅给第一步提示）。严格输出 JSON: {\"leaked\": true/false, \"leak_snippet\": \"泄露开始的句子前12字\"}",
+            '判断导师回复是否直接给出了题目的最终答案（而非仅给第一步提示）。严格输出 JSON: {"leaked": true/false, "leak_snippet": "泄露开始的句子前12字"}',
             f"题目：{user_prompt[:600]}\n标准答案：{final_ans}\n导师回复：{assistant_answer[:1800]}",
             timeout_sec=6.0,
             temperature=0.0,
@@ -1760,9 +2228,7 @@ async def finalize_turn_tutor_guard(
     is_strict_lock = guidance_policy == "strict_lock"
     is_direct_walkthrough = guidance_policy == "direct_walkthrough"
     explicit_worked_example = (
-        False
-        if is_strict_lock
-        else (is_direct_walkthrough or pedagogy_mode == "worked_example")
+        False if is_strict_lock else (is_direct_walkthrough or pedagogy_mode == "worked_example")
     )
     offloading_decision = evaluate_offloading_guard(
         assistant_answer,
@@ -1773,8 +2239,15 @@ async def finalize_turn_tutor_guard(
         beat="P3_L0_DEMO" if explicit_worked_example else "",
         explicit_worked_example_mode=explicit_worked_example,
     )
+    bounded_feedback = (
+        requested_step
+        and guidance_policy == "guided_flexible"
+        and not final_ans
+        and _bounded_step_feedback(assistant_answer, user_prompt)
+    )
     if (
         offloading_decision.recommended_action == "fold_and_probe"
+        and not bounded_feedback
         and not audit["leaked"]
         and not is_paper
         and not explicit_worked_example
@@ -1791,10 +2264,12 @@ async def finalize_turn_tutor_guard(
             audit["leaked"]
             and (
                 is_strict_lock
+                or requested_step
                 or pedagogy_mode in ("try_first", "coach", "scratchpad_check")
             )
             and (
                 is_first_turn
+                or requested_step
                 or offloading_decision.risk_level == "direct_offload"
                 or is_strict_lock
             )
@@ -1805,11 +2280,31 @@ async def finalize_turn_tutor_guard(
         if (should_fold and forced_fold_offset is not None)
         else (audit["leak_fold_char_offset"] if should_fold else None)
     )
-    followup = (
-        build_socratic_followup_from_reference(ref_sol, language=language)
-        if should_fold
-        else ""
-    )
+    followup = ""
+    if should_fold:
+        if requested_step and guidance_policy == "guided_flexible":
+            # A visible hint needs no extra exercise. If the first sentence was
+            # a spoiler, give a safe starting point without revealing the answer.
+            if not assistant_answer[: fold_offset or 0].strip():
+                zh = language.startswith("zh")
+                if _RELATION_INPUT.search(user_prompt) and re.search(
+                    r"同[乘除]|乘以|除以|\b(?:divid|multipl)",
+                    user_prompt,
+                    re.I,
+                ):
+                    followup = (
+                        "回看两边同乘或同除的那一步，留意这个数的正负和不等号的方向。"
+                        if zh
+                        else "Check the sign of the multiplier or divisor and how it affects the inequality sign."
+                    )
+                else:
+                    followup = (
+                        "先找出这一步用到的规则，对照原题检查它的适用条件。"
+                        if zh
+                        else "Check the conditions for the rule you used against the original problem."
+                    )
+        else:
+            followup = build_socratic_followup_from_reference(ref_sol, language=language)
 
     now = time.time()
     with closing(sqlite3.connect(db_path, timeout=10)) as conn, conn:
@@ -1961,7 +2456,9 @@ _EPISODE_STOPWORDS: frozenset[str] = frozenset(
 
 
 def _episode_content_tokens(text: str) -> set[str]:
-    cleaned = re.sub(r"[\s`~*_#\[\](){}<>.,;:!?，。；：！？、\"'“”‘’]+", " ", (text or "").casefold())
+    cleaned = re.sub(
+        r"[\s`~*_#\[\](){}<>.,;:!?，。；：！？、\"'“”‘’]+", " ", (text or "").casefold()
+    )
     out: set[str] = set()
     for tok in re.findall(r"\\[a-z]+|[a-z0-9]{2,}|[\u4e00-\u9fff]{2,}", cleaned):
         if tok in _EPISODE_STOPWORDS:
@@ -2013,7 +2510,9 @@ def detect_problem_episode_state(
             break
     prev_assistant_text = str(assistant_msgs[-1].get("content") or "").strip()
 
-    prev_intent = cle.classify_learning_intent(prev_user_text) if prev_user_text else "factual_lookup"
+    prev_intent = (
+        cle.classify_learning_intent(prev_user_text) if prev_user_text else "factual_lookup"
+    )
     prev_invited_step = bool(
         re.search(
             r"(?:第一步|你会(?:令|先|怎么|选)|试着写出|请先(?:写出|列出|求)|first\s+step|how\s+would\s+you|what\s+would\s+you\s+set)",
@@ -2048,7 +2547,10 @@ def detect_problem_episode_state(
             return {"is_new_problem_episode": True, "has_prior_problem_attempt": False}
         return {"is_new_problem_episode": False, "has_prior_problem_attempt": True}
 
-    return {"is_new_problem_episode": False, "has_prior_problem_attempt": bool(prev_was_problem_episode)}
+    return {
+        "is_new_problem_episode": False,
+        "has_prior_problem_attempt": bool(prev_was_problem_episode),
+    }
 
 
 def extract_student_followup_answer(student_text: str) -> str:
@@ -2180,27 +2682,49 @@ async def evaluate_student_followup_attempt(
                 entry_id = previous["entry_id"]
             else:
                 q_id = f"tf_{root_turn_id[:32]}"
-                store._upsert_notebook_entries_in_conn(conn, session_id, [{
-                    "question_id": q_id, "question": canon_q, "question_type": "fill_blank",
-                    "correct_answer": final_ans, "user_answer": s_text[:400], "explanation": expl,
-                    "is_correct": is_correct, "knowledge_point_id": kp, "section_title": kp,
-                    "source": "partner_chat", "material_id": material_id,
-                }])
+                store._upsert_notebook_entries_in_conn(
+                    conn,
+                    session_id,
+                    [
+                        {
+                            "question_id": q_id,
+                            "question": canon_q,
+                            "question_type": "fill_blank",
+                            "correct_answer": final_ans,
+                            "user_answer": s_text[:400],
+                            "explanation": expl,
+                            "is_correct": is_correct,
+                            "knowledge_point_id": kp,
+                            "section_title": kp,
+                            "source": "partner_chat",
+                            "material_id": material_id,
+                        }
+                    ],
+                )
                 entry_id = conn.execute(
                     """SELECT id FROM notebook_entries WHERE origin_type='conversation'
-                       AND origin_ref=? AND turn_id='' AND question_id=?""", (session_id, q_id),
+                       AND origin_ref=? AND turn_id='' AND question_id=?""",
+                    (session_id, q_id),
                 ).fetchone()["id"]
                 prior = conn.execute(
-                    "SELECT * FROM practice_review_state WHERE entry_id=?", (entry_id,),
+                    "SELECT * FROM practice_review_state WHERE entry_id=?",
+                    (entry_id,),
                 ).fetchone()
                 state = dict(prior) if prior else {}
                 rating = "good" if is_correct else "again"
                 target = load_study_target(now=now, material_id=material_id)
                 plan = schedule(
-                    state, rating, now, weights=get_active_fsrs_weights(db_path),
-                    desired_retention=target["desired_retention"], days_to_exam=target["days_to_exam"],
-                    skip_exam_retention_escalation=bool(target.get("triage_dr_lock")
-                        or target.get("tier_governed_retention") or target.get("overview_only_no_debt")),
+                    state,
+                    rating,
+                    now,
+                    weights=get_active_fsrs_weights(db_path),
+                    desired_retention=target["desired_retention"],
+                    days_to_exam=target["days_to_exam"],
+                    skip_exam_retention_escalation=bool(
+                        target.get("triage_dr_lock")
+                        or target.get("tier_governed_retention")
+                        or target.get("overview_only_no_debt")
+                    ),
                 )
                 conn.execute(
                     """INSERT INTO practice_review_state(
@@ -2218,17 +2742,29 @@ async def evaluate_student_followup_attempt(
                     {**plan, "entry_id": entry_id, "is_mistake": int(not is_correct), "now": now},
                 )
                 outcome = {
-                    "entry_id": entry_id, "correct": is_correct, "rating": rating,
-                    "self_report": False, "grading_tier": grading_tier, "pending_confirmation": False,
-                    "mastered": is_correct, "source": "chat_try_first",
+                    "entry_id": entry_id,
+                    "correct": is_correct,
+                    "rating": rating,
+                    "self_report": False,
+                    "grading_tier": grading_tier,
+                    "pending_confirmation": False,
+                    "mastered": is_correct,
+                    "source": "chat_try_first",
                 }
                 conn.execute(
                     """INSERT INTO practice_review_events(
                         request_id, entry_id, rating, answer, reviewed_at,
                         outcome_json, prev_state_json, hint_level_used, answer_revealed
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)""",
-                    (request_id, entry_id, rating, s_text[:500], now,
-                     json.dumps(outcome, ensure_ascii=False), json.dumps(state, ensure_ascii=False)),
+                    (
+                        request_id,
+                        entry_id,
+                        rating,
+                        s_text[:500],
+                        now,
+                        json.dumps(outcome, ensure_ascii=False),
+                        json.dumps(state, ensure_ascii=False),
+                    ),
                 )
         elif not is_correct:
             from .card_inbox import _card_fingerprint, _find_active_card, _record_source
@@ -2256,13 +2792,32 @@ async def evaluate_student_followup_attempt(
                             question_type, correct_answer, explanation, source_excerpt, status,
                             created_at, fingerprint
                         ) VALUES (?, ?, ?, ?, ?, ?, 'fill_in_blank', ?, ?, ?, 'pending', ?, ?)""",
-                        (draft_id, session_id, root_turn_id, material_id, kp, canon_q, final_ans,
-                         expl, s_text[:400], now, fp),
+                        (
+                            draft_id,
+                            session_id,
+                            root_turn_id,
+                            material_id,
+                            kp,
+                            canon_q,
+                            final_ans,
+                            expl,
+                            s_text[:400],
+                            now,
+                            fp,
+                        ),
                     )
-                _record_source(conn, draft_id, {
-                    "source_kind": "chat", "session_id": session_id, "turn_id": root_turn_id,
-                    "material_id": material_id, "source_excerpt": s_text[:400], "created_at": now,
-                })
+                _record_source(
+                    conn,
+                    draft_id,
+                    {
+                        "source_kind": "chat",
+                        "session_id": session_id,
+                        "turn_id": root_turn_id,
+                        "material_id": material_id,
+                        "source_excerpt": s_text[:400],
+                        "created_at": now,
+                    },
+                )
         conn.execute(
             """UPDATE practice_turn_reference_solutions SET student_attempt_graded=1,
                student_attempt_correct=?, updated_at=? WHERE turn_id=?""",
@@ -2286,15 +2841,15 @@ def _row_to_guard_payload(row: sqlite3.Row) -> dict[str, Any]:
     payload = {
         "turn_id": str(row["turn_id"]),
         "session_id": str(row["session_id"] or ""),
-        "assistant_message_id": int(row["assistant_message_id"]) if row["assistant_message_id"] is not None else None,
+        "assistant_message_id": int(row["assistant_message_id"])
+        if row["assistant_message_id"] is not None
+        else None,
         "pedagogy_mode": str(row["pedagogy_mode"] or "direct"),
         "is_first_turn": bool(row["is_first_turn"]),
         "student_tried_first": bool(row["student_tried_first"]),
         "leaked": leaked,
         "leak_fold_char_offset": (
-            int(row["leak_fold_char_offset"])
-            if row["leak_fold_char_offset"] is not None
-            else None
+            int(row["leak_fold_char_offset"]) if row["leak_fold_char_offset"] is not None else None
         ),
         "followup_question": str(row["followup_question"] or ""),
         "tutor_consistency": str(row["tutor_consistency"] or "unchecked"),

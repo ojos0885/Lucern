@@ -1743,18 +1743,19 @@ export function AssistantActivity({
     [shownTraceEvents],
   );
   const hasFinalContent = Boolean(content && content.trim().length > 0);
-  const thinkingText = useMemo(
-    () => getTraceText(shownTraceEvents, ["thinking"]),
-    [shownTraceEvents],
-  );
   const { i18n } = useTranslation();
+  const language = i18n?.resolvedLanguage ?? i18n?.language ?? "zh";
+  // Only describe observed tool activity while waiting. Once the answer
+  // starts, leave the full trace behind the expandable status header.
   const reasoningMilestones = useMemo(
     () =>
-      extractTraceAndReasoningMilestones(shownTraceEvents, thinkingText, {
-        closed: !isStreaming || hasFinalContent,
-        language: i18n?.resolvedLanguage ?? i18n?.language ?? "zh",
-      }),
-    [shownTraceEvents, thinkingText, isStreaming, hasFinalContent, i18n?.resolvedLanguage, i18n?.language],
+      isStreaming && !hasFinalContent
+        ? extractTraceAndReasoningMilestones(shownTraceEvents, "", {
+            closed: false,
+            language,
+          })
+        : [],
+    [shownTraceEvents, isStreaming, hasFinalContent, language],
   );
   // The compact live status remains visible; details require a reader action.
   const [userOpen, setUserOpen] = useState<boolean | null>(null);

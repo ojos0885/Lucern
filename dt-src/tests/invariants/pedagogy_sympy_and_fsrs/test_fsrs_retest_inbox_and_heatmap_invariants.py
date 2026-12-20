@@ -288,8 +288,9 @@ def test_spread_cas_keeps_riskiest_cards_and_never_clobbers_a_concurrent_review(
 
     def race(*args, **kwargs):
         if not concurrent:
-            PracticeStore(db).review(7, "racing-review", 4, "good", "4", now=NOW)
+            receipt = PracticeStore(db).review(7, "racing-review", 4, "good", "4", now=NOW)
             concurrent.append(_card(db, 7))
+            assert concurrent[0] == (receipt["version"], receipt["due_at"], receipt["stability"])
             with closing(sqlite3.connect(db)) as conn, conn:
                 conn.execute("UPDATE practice_review_state SET suspended=1 WHERE entry_id=8")
         return original(*args, **kwargs)

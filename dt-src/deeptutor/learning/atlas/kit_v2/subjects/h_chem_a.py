@@ -67,7 +67,7 @@ def _build_chem_equilibrium(params: dict[str, Any]) -> str:
       <g data-s="2" data-ref="qk">
         <rect x="28" y="192" width="278" height="176" rx="8" fill="var(--bg)" fill-opacity="0.55" stroke="var(--border)"/>
         <text class="th lk-halo" x="167" y="218" text-anchor="middle">ΔH = {delta_h:g} kJ/mol</text>
-        <rect x="52" y="236" width="230" height="92" rx="6" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
+        <rect x="52" y="236" width="230" height="92" rx="6" fill="none" stroke="var(--text)" stroke-width="2"/>
         <rect id="eq-gas-fill" x="54" y="238" width="106" height="88" fill="url(#ceq-g-info)"/>
         <rect id="eq-piston" x="160" y="234" width="12" height="96" rx="2" fill="var(--accent)" stroke="var(--text)" stroke-width="1.4"/>
         <text id="eq-pist-lbl" class="ts lk-halo" x="167" y="352" text-anchor="middle">活塞锁定，体积不变</text>
@@ -571,7 +571,7 @@ def _build_chem_aqueous_delta_ph(params: dict[str, Any]) -> str:
       <path id="dp-c0" class="ve-e" d="M80 62 C220 64, 280 272, 560 276" stroke-width="3"></path>
       <path id="dp-c1" fill="none" stroke="var(--info)" stroke-width="2.6" d="M80 276 C220 272, 265 72, 365 72 C455 72, 495 272, 560 276"></path>
       <path id="dp-c2" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-dasharray="6 3" d="M80 276 L355 276 C435 272, 490 64, 560 62"></path>
-      <line id="dp-cur" x1="{ph_x:.1f}" y1="54" x2="{ph_x:.1f}" y2="286" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="4 3"></line>
+      <line id="dp-cur" x1="{ph_x:.1f}" y1="54" x2="{ph_x:.1f}" y2="278" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="4 3"></line>
       <text class="ve-el" id="dp-pka-lbl" x="320" y="33" text-anchor="middle">相邻两种微粒等浓度</text>
       <g id="dp-series0">
         <line x1="58" y1="357" x2="88" y2="357" stroke-width="3" stroke="var(--accent)"/>

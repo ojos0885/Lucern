@@ -271,6 +271,22 @@ def test_r69_p01_fsrs_fuzz_load_balancer_smooths_batch_clumps(tmp_path: Path, mo
 
     # Instead of all 8 landing on 1 identical day spike, fuzz spreads them across >= 3 days!
     assert len(due_day_buckets) >= 3
+    # Independent chat entries on an inferred topic should not silently
+    # move earlier cards out of the dates returned by their review calls.
+    persisted = [repo.state(eid) for eid in eids]
+    assert {round((row["due_at"] - now) / DAY) for row in persisted} == due_day_buckets
+    assert {row["version"] for row in persisted} == {1}
+
+
+def test_chat_topic_requires_provenance_for_automatic_sibling_dispersion():
+    from deeptutor.services.practice.scheduler import _resolve_sibling_group_key
+
+    card = {"origin_type": "conversation", "origin_ref": "thread", "knowledge_point_id": "kc_42"}
+    assert not _resolve_sibling_group_key(card)
+    assert _resolve_sibling_group_key(card, group_strategy="knowledge_point") == "kp::kc_42"
+    assert _resolve_sibling_group_key({**card, "turn_id": "t"}) == "conversation:thread:t"
+    assert _resolve_sibling_group_key({**card, "material_id": "book"}) == "kp:book:kc_42"
+    assert _resolve_sibling_group_key({**card, "sibling_group_id": "pair"}) == "explicit:pair"
 
 
 def test_r69_p01_kc_noise_blocking_umbrella_drilldown_and_cross_source_fusion(tmp_path: Path):

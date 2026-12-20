@@ -136,3 +136,12 @@ def test_subprocess_timeout_becomes_unknown_observation(monkeypatch, tmp_path):
     assert {w["code"] for w in result["warnings"]} >= {
         "gpu_probe_unavailable",
     }
+
+
+@pytest.mark.parametrize(("flags", "expected"), [("sse avx2 bmi2", True), ("avx avx512", False)])
+def test_linux_feature_probe_matches_whole_flags(monkeypatch, flags, expected):
+    import sys
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(Path, "read_text", lambda *args, **kwargs: f"flags : {flags}\n")
+    assert probe._posix_has_avx2() is expected

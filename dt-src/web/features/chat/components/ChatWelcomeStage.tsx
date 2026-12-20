@@ -80,6 +80,9 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
       ? wizardDismissed
       : localDismissedSignal === wizardReopenSignal;
   const effectiveReopenSignal = wizardReopenSignal + localReopenSignal;
+  // A blank profile may switch straight to setup. Do not start a reading
+  // history query for a panel that will unmount before it can be used.
+  const canResume = llmOptionsReady || returningStudent || dismissed;
 
   const handleDismiss = () => {
     setLocalDismissedSignal(wizardReopenSignal);
@@ -215,7 +218,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
               )}
             </div>
           </div>
-          {showReadingHistory && <ContinueLearning resumeOnly />}
+          {showReadingHistory && canResume && <ContinueLearning resumeOnly />}
         </div>
       ) : (
         <ContinueLearning hideDuplicatePicker />

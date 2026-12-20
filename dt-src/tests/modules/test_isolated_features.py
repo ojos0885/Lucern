@@ -110,6 +110,8 @@ with TestClient(app) as client:
         response = client.get(path)
         assert response.status_code == 200, (path, response.status_code, response.text)
     assert client.get("/api/settings/document-parsing").status_code == 404
+    for path in ("/api/whiteboard/custom-lecture", "/api/lab/numeric-curve"):
+        assert client.post(path, json={}).status_code == 404
 """,
 }
 

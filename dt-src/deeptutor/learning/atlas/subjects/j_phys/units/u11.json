@@ -37,11 +37,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "选择正常串联。由电源功率估算相同时间内消耗的电能。"
+          "task": "meter",
+          "power_w": 1000,
+          "minutes": 60
         }
       },
       "template_quality": "dedicated_verified"
@@ -80,11 +80,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 10,
-          "fault": "normal",
-          "subtitle_zh": "选择正常串联。由电源功率估算相同时间内消耗的电能。"
+          "task": "meter",
+          "power_w": 1200,
+          "minutes": 15
         }
       },
       "template_quality": "dedicated_verified"
@@ -122,11 +122,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 15,
-          "fault": "normal",
-          "subtitle_zh": "选择正常串联。由电源功率估算相同时间内消耗的电能。"
+          "task": "meter",
+          "power_w": 500,
+          "minutes": 10
         }
       },
       "template_quality": "dedicated_verified"
@@ -167,11 +167,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "同步读取电压和电流，比较元件功率与电源输出功率。"
+          "task": "meter",
+          "power_w": 1500,
+          "minutes": 20
         }
       },
       "template_quality": "dedicated_verified"
@@ -210,11 +210,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 10,
-          "fault": "normal",
-          "subtitle_zh": "同步读取电压和电流，比较元件功率与电源输出功率。"
+          "task": "heat",
+          "stage": "single",
+          "minutes": 30
         }
       },
       "template_quality": "dedicated_verified"
@@ -253,11 +253,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 15,
-          "fault": "normal",
-          "subtitle_zh": "同步读取电压和电流，比较元件功率与电源输出功率。"
+          "wiring": "series"
         }
       },
       "template_quality": "dedicated_verified"
@@ -295,11 +293,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？"
+          "wiring": "single",
+          "decivolts": 45
         }
       },
       "template_quality": "dedicated_verified"
@@ -337,11 +334,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 10,
-          "fault": "normal",
-          "subtitle_zh": "先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？"
+          "wiring": "parallel"
         }
       },
       "template_quality": "dedicated_verified"
@@ -380,11 +375,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 15,
-          "fault": "normal",
-          "subtitle_zh": "先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？"
+          "wiring": "series",
+          "lamp_b": "four",
+          "decivolts": 70
         }
       },
       "template_quality": "dedicated_verified"
@@ -425,11 +420,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "调节外部电阻，比较定值电阻两端的电压和功率。"
+          "wiring": "single"
         }
       },
       "template_quality": "dedicated_verified"
@@ -478,11 +471,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 10,
-          "fault": "normal",
-          "subtitle_zh": "调节外部电阻，比较定值电阻两端的电压和功率。"
+          "wiring": "single",
+          "decivolts": 30
         }
       },
       "template_quality": "dedicated_verified"
@@ -521,11 +513,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 15,
-          "fault": "normal",
-          "subtitle_zh": "调节外部电阻，比较定值电阻两端的电压和功率。"
+          "wiring": "series",
+          "model": "warm"
         }
       },
       "template_quality": "dedicated_verified"
@@ -566,11 +557,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "把定值电阻当作对照，换用小灯泡时需读哪些表？"
+          "wiring": "single",
+          "model": "warm",
+          "decivolts": 60
         }
       },
       "template_quality": "dedicated_verified"
@@ -610,11 +601,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 10,
-          "fault": "normal",
-          "subtitle_zh": "把定值电阻当作对照，换用小灯泡时需读哪些表？"
+          "wiring": "single",
+          "model": "warm",
+          "decivolts": 35
         }
       },
       "template_quality": "dedicated_verified"
@@ -653,11 +644,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 15,
-          "fault": "normal",
-          "subtitle_zh": "把定值电阻当作对照，换用小灯泡时需读哪些表？"
+          "wiring": "single",
+          "model": "warm",
+          "decivolts": 50
         }
       },
       "template_quality": "dedicated_verified"
@@ -739,11 +730,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_lamp_pair_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "逐步改变滑片位置，同时核对电流、电压和允许功率。"
+          "wiring": "parallel",
+          "decivolts": 40
         }
       },
       "template_quality": "dedicated_verified"
@@ -919,11 +909,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "比较相同电源下串联电阻改变对总功率的影响。"
+          "task": "heat",
+          "stage": "series"
         }
       },
       "template_quality": "dedicated_verified"
@@ -961,11 +950,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 10,
-          "fault": "normal",
-          "subtitle_zh": "比较相同电源下串联电阻改变对总功率的影响。"
+          "task": "heat",
+          "stage": "parallel"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1005,11 +993,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 15,
-          "fault": "normal",
-          "subtitle_zh": "比较相同电源下串联电阻改变对总功率的影响。"
+          "task": "kettle",
+          "power_w": 1400,
+          "efficiency": 80
         }
       },
       "template_quality": "dedicated_verified"
@@ -1498,11 +1486,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_power_energy_v1",
         "default_params": {
-          "r_rh": 5,
-          "fault": "normal",
-          "subtitle_zh": "用低压仿真比较不同故障，实际家庭电路不要自行操作。"
+          "task": "load",
+          "power_w": 2400
         }
       },
       "template_quality": "dedicated_verified"

@@ -70,7 +70,7 @@ def _build_jchem_micro_balance(params: dict[str, Any]) -> str:
       </g>
       <g id="mb-counts" data-s="2">
         {''.join(f'<g id="mb-row{i}"><text id="mb-el{i}" x="320" y="{y-9}" class="th" text-anchor="middle"></text><text id="mb-match{i}" x="320" y="{y+17}" class="th" text-anchor="middle"></text><text id="mb-l{i}" x="264" y="{y+5}" class="th" text-anchor="middle"></text><text id="mb-r{i}" x="376" y="{y+5}" class="th" text-anchor="middle"></text></g>' for i,y in enumerate((149,228,307)))}
-        <g id="mb-dots"></g>
+        <g id="mb-atoms"></g>
       </g>
       <text id="mb-svg-st" class="th" x="320" y="379" text-anchor="middle" data-s="3"></text>
     </svg>
@@ -103,7 +103,7 @@ def _build_jchem_micro_balance(params: dict[str, Any]) -> str:
                 note:'先看钾和锰的原子数，锰酸钾和二氧化锰的系数应相同，图中已联动。反应物是固体，生成的氧气后要标 ↑。'}
         };
         const gcd=(a,b)=>b?gcd(b,a%b):a;
-        const dots=el('dots'),ns=document.querySelector('svg').namespaceURI;
+        const dots=el('atoms'),ns=document.querySelector('svg').namespaceURI;
         function draw(n,row,left){
             for(let i=0;i<n;i++){
                 const dot=document.createElementNS(ns,'circle');
@@ -519,7 +519,7 @@ def _build_jchem_acid_base_salt_wheel(params: dict[str, Any]) -> str:
         <text class="th" x="460" y="40" text-anchor="middle">实验二  盐酸滴入氢氧化钠溶液</text>
         <text class="ts" x="460" y="71" text-anchor="middle">25 ℃，碱液初始体积 15 mL</text>
         <path d="M346 100 V282 H611" stroke="var(--text)" fill="none" stroke-width="1.8"/>
-        <text class="ts" x="310" y="98">pH</text>
+        <text class="ts" x="328" y="78" text-anchor="middle">pH</text>
         {''.join(f'<text x="332" y="{286-13*i}" class="ts" text-anchor="end">{i}</text>' for i in (0,7,14))}
         {''.join(f'<text x="{346+8.5*i}" y="302" text-anchor="middle" class="ts">{i}</text>' for i in (0,5,10,15,20,25,30))}
         <path d="M346 191 H601 M473.5 191 V282" fill="none" stroke="var(--ok)" stroke-dasharray="4 3"/>

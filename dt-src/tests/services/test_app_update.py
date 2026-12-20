@@ -446,7 +446,9 @@ async def test_desktop_updater_parallel_range_download_and_resume(
     import re
 
     monkeypatch.setattr(app_update, "__version__", "1.4.1")
-    monkeypatch.setattr(app_update, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64"))
+    monkeypatch.setattr(
+        app_update, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64")
+    )
     monkeypatch.setattr(app_update, "_RANGE_MIN_FILE_BYTES", 4096)
     monkeypatch.setattr(app_update, "_RANGE_CHUNK_BYTES", 4096)
     monkeypatch.setattr(app_update, "_RANGE_MAX_CHUNK_RETRIES", 0)
@@ -535,7 +537,9 @@ async def test_desktop_updater_range_falls_back_to_single_stream_on_200_and_bloc
     import hashlib
 
     monkeypatch.setattr(app_update, "__version__", "1.4.1")
-    monkeypatch.setattr(app_update, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64"))
+    monkeypatch.setattr(
+        app_update, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64")
+    )
     monkeypatch.setattr(app_update, "_RANGE_MIN_FILE_BYTES", 1024)
     monkeypatch.setattr(app_update, "_RANGE_CHUNK_BYTES", 1024)
 
@@ -570,7 +574,9 @@ async def test_desktop_updater_range_falls_back_to_single_stream_on_200_and_bloc
 
     u1 = app_update.DesktopInstallerUpdater(
         download_dir=tmp_path / "case1",
-        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(ignore_range_handler)),
+        client_factory=lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(ignore_range_handler)
+        ),
     )
     res1 = await u1.run(release, prefer_runtime=False)
     assert res1.status == "ready_to_restart"
@@ -587,9 +593,10 @@ async def test_desktop_updater_range_falls_back_to_single_stream_on_200_and_bloc
 
     u2 = app_update.DesktopInstallerUpdater(
         download_dir=tmp_path / "case2",
-        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(evil_redirect_handler)),
+        client_factory=lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(evil_redirect_handler)
+        ),
     )
     res2 = await u2.run(release, prefer_runtime=False)
     assert res2.status == "failed"
     assert res2.error == "privateUpdates.untrustedDownload"
-

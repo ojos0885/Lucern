@@ -35,11 +35,9 @@ import math
 from pathlib import Path
 import random
 import statistics
-import tempfile
 import time
 from typing import Any, Sequence
 
-from deeptutor.services.practice.grading import evaluate_deterministic_quiz_grade
 from deeptutor.reading.formula_repair import repair_type1_math_text, sniff_formula_anomalies
 from deeptutor.reading.fts_index import ReadingFtsIndex
 from deeptutor.reading.vision_ocr import page_needs_vision_ocr
@@ -48,6 +46,7 @@ from deeptutor.services.practice.fsrs_optimizer_local import (
     evaluate_sequence_log_loss,
     extract_clean_card_histories,
 )
+from deeptutor.services.practice.grading import evaluate_deterministic_quiz_grade
 from deeptutor.services.practice.tutor_guard import (
     StreamingSpoilerGate,
     _offline_sympy_reference_solution,
@@ -58,6 +57,7 @@ from deeptutor.services.rag.pipelines.native.rerank import (
     lacks_hybrid_source_support,
     lacks_source_support,
 )
+from deeptutor.services.storage.sqlite_conn import temporary_sqlite_directory
 
 
 @dataclass(frozen=True)
@@ -1044,7 +1044,7 @@ def run_real_eval(
     if not valid_pdfs:
         raise ValueError("RealEval requires at least one real PDF file on disk.")
 
-    with tempfile.TemporaryDirectory(prefix="lucern-realeval-") as tmpdir:
+    with temporary_sqlite_directory(prefix="lucern-realeval-") as tmpdir:
         fts = ReadingFtsIndex(db_path=Path(tmpdir) / "realeval_fts.sqlite3")
         books: list[dict[str, Any]] = []
         book_index: dict[str, tuple[str, dict[int, str]]] = {}

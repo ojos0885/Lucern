@@ -1503,6 +1503,7 @@ def _normalize_micro_chart_spec(
             update={
                 "title_zh": norm_fn(_clean_student_heading(spec.title_zh)) or spec.title_zh,
                 "subtitle_zh": norm_fn(_clean_student_heading(spec.subtitle_zh)),
+                "unit": norm_fn(spec.unit),
                 "bars": [
                     b.model_copy(
                         update={
@@ -6263,7 +6264,13 @@ def compile_whiteboard_deck(
             topic_id=clean_topic,
             subject_id=clean_subj,
         )
-        return _versioned_deck(enrich_whiteboard_deck_audio(deck), progress)
+        from deeptutor.learning.whiteboard_lab_scope import scope_pinned_lab
+
+        # Initial visibility is a layout preference. It must not invalidate
+        # saved offline progress or change the experiment's parameter values.
+        return scope_pinned_lab(
+            _versioned_deck(enrich_whiteboard_deck_audio(deck), progress), prebaked
+        )
 
     # Source C: custom PDF path (no Atlas subject)
     if progress is not None and (not progress.atlas_subject_id or progress.atlas_subject_id == "general"):
@@ -6362,12 +6369,12 @@ async def compile_ai_whiteboard_deck(
     lang_label = "English" if str(language).lower().startswith("en") else "简体中文"
 
     sys_prompt = (
-        f"你是顶级理科名师，请用{lang_label}为学生编写一堂结构严谨、通俗深刻的 4 帧白板精讲课。"
+        f"请用{lang_label}为学生编写一堂 4 帧白板课。语气自然平实，像在同桌讨论具体问题。"
         "严格输出合法 JSON（不要 markdown 代码块外多余文字；JSON 字符串内的 LaTeX 反斜杠必须双写如 \\\\frac、\\\\times），格式为："
         '{"feynman_intuition": "一句话直觉总纲", "frames": ['
-        '{"frame_index": 1, "lesson_phase": "p1_hook", "keypoint": "本帧标题(<=14字)", "board_markdown": "包含核心定义、关键推导、1个完整具体例题(给出具体函数/数值)与易错辨析的 Markdown 板书，公式必须使用 $...$ 或 $$...$$", '
+        '{"frame_index": 1, "lesson_phase": "p1_hook", "keypoint": "本帧标题(<=14字)", "board_markdown": "只写本帧要解决的问题和判断依据。Markdown 板书，公式使用 $...$ 或 $$...$$", '
         '"spoken_narration": "自然口语讲解(60-120字)", '
-        '"quick_check": {"question": "条件完备、可直接作答的 15 秒小测(可为null)", "expected_answer": "标准答案", "praise": "答对鼓励语", "nudge": "答错温和提示"}'
+        '"quick_check": {"question": "条件完备、可直接作答的 15 秒小测(可为null)", "expected_answer": "标准答案", "praise": "答对鼓励语", "nudge": "答错温和提示"}}'
         "]}"
     )
     user_prompt = (
@@ -6376,9 +6383,11 @@ async def compile_ai_whiteboard_deck(
         f"已有大纲：{' / '.join(outline_lines)}\n"
         f"费曼直觉参考：{base_intuition}\n"
         "要求：\n"
-        "1. 恰好 4 帧，frame_index 从 1 到 4，lesson_phase 依次为 p1_hook、p2_build、p2_build、p3_l0_demo：第 1 帧核心直觉与严格定义；第 2 帧方法拆解与带具体数据的例题；第 3 帧典型易错点与反例辨析；第 4 帧方法总结与迁移口诀。\n"
-        "2. 严禁空泛一句话敷衍，每帧 board_markdown 保持 120–260 字，条理清晰。\n"
-        "3. quick_check 必须自洽（若涉及具体函数或数值，题干中必须明确给出定义）。"
+        "1. 恰好 4 帧，frame_index 从 1 到 4，lesson_phase 依次为 p1_hook、p2_build、p2_build、p3_l0_demo：按给定大纲的顺序与主题逐帧讲解，保证与各页原有图示对应。\n"
+        "2. 第 1 帧从具体现象或矛盾切入，第 2 帧用例子说明关键操作及依据，第 3 帧分析一个容易出错的判断，第 4 帧换情境检验理解。"
+        "板书和口述互补，口述解释为什么，不逐字照读板书。不套用相同小标题，不用口号代替解释。\n"
+        "3. 全课只在合适的一帧给一道可独立作答的 quick_check，其余帧该字段填 null。"
+        "换一个没有在板书中直接解过的例子，给全前提和必要数据，答案应简短、唯一、可核验，nudge 只指出检查方向。"
     )
 
     try:
@@ -6443,13 +6452,34 @@ async def compile_ai_whiteboard_deck(
     # Carry forward high-value interactive visuals from base_deck frames
     preserved_visuals: dict[int, list[WhiteboardBlock]] = {}
     for bf in base_deck.frames:
-        vis = [
-            b
-            for b in bf.blocks
-            if b.kind in {"kit_lab", "micro_chart", "diagram_svg"}
-        ]
-        if vis:
-            preserved_visuals[bf.frame_index] = vis
+        for visual in bf.blocks:
+            if visual.kind not in {"kit_lab", "micro_chart", "diagram_svg"}:
+                continue
+            slot = bf.frame_index
+            # A topic-wide card is often stored on the first frame. Bind it
+            # before the model paraphrases headings, using only unique matches.
+            if (
+                slot == 1
+                and isinstance(visual, MicroChartBlock)
+                and visual.chart_type == "formula_anatomy_card"
+                and visual.title_zh.strip()
+            ):
+                matches = [
+                    f
+                    for f in base_deck.frames[:4]
+                    if f.keypoint_zh.strip() == visual.title_zh.strip()
+                    or any(
+                        isinstance(b, ConceptHeadingBlock)
+                        and b.title.strip() == visual.title_zh.strip()
+                        for b in f.blocks
+                    )
+                ]
+                if len(matches) == 1 and not any(
+                    isinstance(b, MicroChartBlock) and b.chart_type == "formula_anatomy_card"
+                    for b in matches[0].blocks
+                ):
+                    slot = matches[0].frame_index
+            preserved_visuals.setdefault(slot, []).append(visual)
 
     built_frames: list[WhiteboardLessonFrame] = []
     if not all(isinstance(item, Mapping) for item in ai_frames_raw):

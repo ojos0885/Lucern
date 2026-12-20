@@ -16,7 +16,7 @@ import recordedEvents from "./fixtures/provider-trace-events.json";
 import {
   getLatestToolProgress,
   getToolProvider,
-} from "../features/chat/trace/TracePresentation";
+} from "../features/chat/trace/selectors";
 import { describeProviderTool } from "../lib/trace-tools";
 import type { StreamEvent } from "../features/chat/model/protocol";
 

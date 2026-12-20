@@ -162,6 +162,22 @@ def render_studio_region_png(
                 if cached is not None:
                     _REGION_CACHE.move_to_end(key)
                     return cached
+
+        # Interactive crops must not occupy the PDF or a worker indefinitely.
+        # A large resident document can itself keep the host in PRESSURE.
+        if respect_backpressure:
+            from deeptutor.runtime.resource_guard import NORMAL, PRESSURE, get_resource_guard
+
+            guard = get_resource_guard()
+            if guard.level == PRESSURE:
+                guard.wait_background_slot_sync(timeout=0.25)
+            level = guard.level
+            if level == PRESSURE:
+                max_pixels = min(int(max_pixels), 1_500_000)
+                # Never reuse the lower-resolution fallback after memory recovers.
+                key = None
+            elif level != NORMAL:
+                return None
         with open_pdf(raw) as doc:
             if not 1 <= locator <= doc.page_count:
                 return None
@@ -170,7 +186,7 @@ def render_studio_region_png(
                 dpi=float(dpi),
                 clip_norm=clip_rect,
                 max_pixels=int(max_pixels),
-                respect_backpressure=respect_backpressure,
+                respect_backpressure=False,  # already gated before opening the file
             )
         if key is not None and data and len(data) <= 2_000_000:
             with _REGION_LOCK:

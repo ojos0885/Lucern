@@ -2153,7 +2153,15 @@ def _generate_from_declarative_bank(
         def _fmt(val: Any) -> str:
             s = str(val or "")
             if params or raw_env:
-                return AtlasRegistry._format_bank_template_text(s, params, raw_env).strip()
+                s = AtlasRegistry._format_bank_template_text(s, params, raw_env)
+            # The diagnostic stem and answer labels render inline math, not
+            # Markdown emphasis. Preserve powers in formulas and solver syntax.
+            if "**" in s:
+                s = re.sub(
+                    r"\$[^$\n]*\$|\*\*([^*\n]+?)\*\*",
+                    lambda m: m[1] if m[1] is not None else m[0],
+                    s,
+                )
             return s.strip()
 
         stem_zh = _fmt(

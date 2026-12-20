@@ -11892,7 +11892,7 @@
             "A": "胞吐",
             "B": "胞吞",
             "C": "协助扩散",
-            "D": "自由扩散"
+            "D": "主动运输"
           },
           "distractor_misconceptions": {
             "B": "hb_transport_energy_carrier",

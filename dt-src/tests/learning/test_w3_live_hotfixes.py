@@ -43,62 +43,51 @@ _U02_PATH = (
 )
 
 
-def _eval_derived(c: float, expr: str, env: dict[str, float]) -> float:
-    return float(eval(expr, {"__builtins__": {}}, {"c": c, **env}))
-
-
 def test_u_prob_u02_t03_s2_all_60_variants_unseen_transfer_and_left_limit_notation() -> None:
+    from fractions import Fraction
+    from itertools import product
+
+    from deeptutor.learning.atlas import get_atlas_registry
+    from deeptutor.learning.atlas.loader import _safe_ast_eval_expr
+
     raw_text = _U02_PATH.read_text(encoding="utf-8")
-    # 0 remaining F(...-0) left-limit strings across all of u02.json
-    left_limit_hits = re.findall(r"F\([^)]*-0\)", raw_text)
-    assert left_limit_hits == [], f"Found legacy F(...-0) notation: {left_limit_hits}"
-
-    bank = json.loads(raw_text)
-    spec = next(s for s in bank["specs"] if s.get("atlas_kc_id") == "u_prob.u02.t03.s2")
+    assert not re.findall(r"F\([^)]*-0\)", raw_text)
+    kid = "u_prob.u02.t03.s2"
+    spec = next(s for s in json.loads(raw_text)["specs"] if s["sub_kc_id"] == kid)
+    registry = get_atlas_registry()
     pool = spec["variant_pool"]
-    assert len(pool) == 60
-
-    for idx, item in enumerate(pool):
-        c = float(item["c"])
-        d = item["derived"]
-        env: dict[str, float] = {}
-        for key in ("F_a_minus_0", "F_a", "F_b_minus_0", "F_b"):
-            env[key] = _eval_derived(c, str(d[key]), env)
-        for key in ("P_a", "P_ab", "w1", "w2", "w3"):
-            env[key] = _eval_derived(c, str(d[key]), env)
-
-        assert 0.0 < env["F_a_minus_0"] < env["F_a"] < env["F_b_minus_0"] < env["F_b"] < 1.0, (
-            f"Variant {idx} (c={c}) violated CDF strict monotonicity: {env}"
-        )
-        assert env["P_a"] > 0.0
-        assert env["P_ab"] > 0.0
-        assert env["P_ab"] == pytest.approx(env["F_b_minus_0"] - env["F_a_minus_0"], abs=1e-9)
-
-        # All 4 options (P_ab, w1, w2, w3) strictly distinct
-        rounded_opts = [
-            round(env["P_ab"], 6),
-            round(env["w1"], 6),
-            round(env["w2"], 6),
-            round(env["w3"], 6),
-        ]
-        assert len(set(rounded_opts)) == 4, (
-            f"Variant {idx} (c={c}) produced duplicate distractor values: {rounded_opts}"
-        )
-
-    # eedi_choices: 1 correct + 3 strictly distinct distractors
     choices = spec["eedi_choices"]
     assert len(choices) == 4
-    assert sum(1 for ch in choices if ch.get("is_correct")) == 1
-    answer_vals = [str(ch.get("answer_value") or "").strip() for ch in choices]
-    assert len(set(answer_vals)) == 4
-    assert "{P_a} 和 {P_ab}" in answer_vals
-
-    # unseen_transfer math & notation check
-    unseen = spec["unseen_transfer"]
-    assert "^-" in unseen["stem_zh"]
-    assert "-0)" not in json.dumps(unseen, ensure_ascii=False)
-    assert unseen["expected_answer"] == "A"
-    assert "0.15" in unseen["action_zh"] and "0.75" in unseen["action_zh"]
+    assert [c["answer_value"] for c in choices if c["is_correct"]] == ["{ans}"]
+    valid = set()
+    for j, h in product(pool["params"]["j"], pool["params"]["h"]):
+        params = {"j": j, "h": h}
+        if not _safe_ast_eval_expr(pool["constraint"], params):
+            continue
+        _, env, resolved = registry._resolve_variant_derived(pool["derived"], params)
+        assert resolved
+        left, right = env["jv"], env["hv"]
+        assert 0 < left < right < 1
+        valid.add((left, right))
+        assert env["ans"] == right - left == Fraction(h - j, 20)
+        assert left + env["ans"] + (1 - right) == 1
+        options = [env[c["answer_value"].strip("{}")] for c in choices]
+        assert len(set(options)) == 4
+        assert options[1:] == [right, 1 - left, left - right]
+    assert len(valid) >= 60
+    for seed in range(60):
+        exercise = registry.get_sub_kc_bank_spec(kid, seed=seed)
+        assert exercise and "F(1^-)" in exercise.stem_zh
+        assert exercise.steps[-1].expected_answer == exercise.final_answer
+    transfer = spec["unseen_transfer"]
+    assert r"0 \le X < 1" in transfer["stem_zh"]
+    assert "F(1^-)" in transfer["action_zh"] and "F(0^-)" in transfer["action_zh"]
+    assert Fraction(transfer["expected_answer"].strip("$")) == Fraction(3, 10) + Fraction(4, 10)
+    options = transfer["final_options"]
+    assert len(set(c["text"] for c in options)) == 4
+    assert [c["text"] for c in options if c["is_correct"] == "true"] == [
+        transfer["expected_answer"]
+    ]
 
 
 def test_whiteboard_compiler_board_markdown_zh_paren_strip_and_enrichment(
@@ -345,6 +334,11 @@ def test_step_scaffold_runtime_worked_example_formats_numeric_step_ans(
         spec,
         {"kc": None},
     )
+
+    progress.step_scaffold_sessions[session_id] = runtime._sessions[session_id][0].model_copy(
+        deep=True
+    )
+    lstore.save(progress)
 
     res = runtime.reveal_worked_example(
         session_id=session_id,

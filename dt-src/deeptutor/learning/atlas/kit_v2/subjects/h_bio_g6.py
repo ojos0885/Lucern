@@ -123,7 +123,9 @@ def _panel(
 
 
 @lru_cache(maxsize=1)
-def _topic_cards() -> dict[tuple[str, str], tuple[dict[str, Any], list[dict[str, Any]], int]]:
+def _topic_cards(
+    _generation: int,
+) -> dict[tuple[str, str], tuple[dict[str, Any], list[dict[str, Any]], int]]:
     """Index the two curated display names only. Parameters never form paths."""
     from deeptutor.learning.atlas.offline_tutor_store import resolve_pack_file
 
@@ -154,7 +156,9 @@ def _topic_view(params: dict[str, Any], register: str) -> str | None:
     title, topic = params.get("title_zh"), params.get("subtitle_zh")
     if not isinstance(title, str) or not isinstance(topic, str):
         return None
-    found = _topic_cards().get((title, topic))
+    from deeptutor.learning.atlas.offline_tutor_store import pack_generation
+
+    found = _topic_cards(pack_generation()).get((title, topic))
     if not found:
         return None
     chapter, records, current = found
@@ -176,7 +180,13 @@ def _topic_view(params: dict[str, Any], register: str) -> str | None:
     for i, field in enumerate(fields):
         x = (i + 0.5) * 640 / count
         w = 640 / count - 16
-        rows = [field["symbol_latex"].removeprefix(r"\text{").removesuffix("}"), field["label"]]
+        # The metadata stores plain terms inside a text command. SVG accepts
+        # the term, and a descriptive name is safer for other formula types.
+        command, _, term = field["symbol_latex"].partition("{")
+        rows = [
+            term[:-1] if command == r"\text" and term.endswith("}") else field["name"],
+            field["label"],
+        ]
         drawing.append(f"""<g data-s="2">
 <path id="bc-link-{i}" d="M320 64 Q320 88 {x} 114" fill="none" stroke="var(--border-bright)" stroke-width="2"/>
 <rect id="bc-cell-{i}" x="{x-w/2}" y="115" width="{w}" height="100" rx="10" stroke="var(--info)" fill="url(#bc-g-info)"/>

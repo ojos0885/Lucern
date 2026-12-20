@@ -1290,6 +1290,16 @@ class AgentLoop:
             )
             visible_text_parts: list[str] = []
             output_emitted = False
+            hint_body = None
+            if (self.context.metadata or {}).get("reply_scope") == "hint":
+                from deeptutor.services.cognition.response_scope import HintBodyStream
+
+                hint_body = HintBodyStream(str(self.context.user_message or ""))
+
+            def _replay_text() -> str:
+                if hint_body is not None and (hint_body.ended or hint_body.pending):
+                    return "".join(visible_text_parts).rstrip()
+                return "".join(text_parts)
 
             def _add_think_chars(text_piece: str) -> None:
                 nonlocal cjk_chars, non_cjk_chars
@@ -1376,7 +1386,11 @@ class AgentLoop:
                         return True
                 return False
 
-            async def _emit_segments(segments: list[tuple[str, str]]) -> None:
+            async def _emit_segments(
+                segments: list[tuple[str, str]],
+                *,
+                final: bool = False,
+            ) -> None:
                 nonlocal action_started, content_chars, output_emitted
                 nonlocal reasoning_chars
                 for kind, segment in segments:
@@ -1394,6 +1408,10 @@ class AgentLoop:
                         )
                         await _maybe_emit_reasoning_progress()
                         continue
+                    if hint_body is not None:
+                        segment = hint_body.feed(segment, visible_text_parts, final=final)
+                        if not segment:
+                            continue
                     if segment.strip():
                         action_started = True
                         content_chars += len(segment)
@@ -1698,7 +1716,7 @@ class AgentLoop:
                     messages.append(
                         _assistant_round_message(
                             LLMCallResult(
-                                text="".join(text_parts),
+                                text=_replay_text(),
                                 reasoning_content="".join(reasoning_parts),
                                 thinking_blocks=thinking_blocks,
                             )
@@ -1711,7 +1729,7 @@ class AgentLoop:
                         messages.append(
                             _assistant_round_message(
                                 LLMCallResult(
-                                    text="".join(text_parts),
+                                    text=_replay_text(),
                                     reasoning_content="".join(reasoning_parts),
                                     thinking_blocks=thinking_blocks,
                                 )
@@ -1750,7 +1768,7 @@ class AgentLoop:
                     messages.append(
                         _assistant_round_message(
                             LLMCallResult(
-                                text="".join(text_parts),
+                                text=_replay_text(),
                                 reasoning_content="".join(reasoning_parts),
                                 thinking_blocks=thinking_blocks,
                             )
@@ -1807,7 +1825,13 @@ class AgentLoop:
             think_filter._buffer = ""
             await _emit_segments([("thinking", held)])
         await _emit_segments(think_filter.flush())
-        text = "".join(text_parts)
+        if hint_body is not None:
+            if hint_body.pending:
+                await _emit_segments([("content", "")], final=True)
+            if hint_body.ended:
+                # Raw provider items may include the discarded appendix.
+                response_output_items = []
+        text = _replay_text()
         usage_details = usage_breakdown(usage_seen)
         record_streamed_usage(
             self.pipeline.usage,

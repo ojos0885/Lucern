@@ -587,6 +587,21 @@ def get_account_parse_cache_root() -> Path:
     return get_account_path_service().get_parse_cache_root()
 
 
+def _parse_cache_path(candidate: Path) -> Path:
+    """PathService already pins the parent. Avoid resolving a missing final component.
+
+    Use lstat rather than exists so even dangling links go through resolve().
+    A new parse run can create the folder at any time. Never cache a miss.
+    """
+    try:
+        candidate.lstat()
+    except FileNotFoundError:
+        return candidate
+    except OSError:
+        pass
+    return candidate.resolve()
+
+
 def get_parse_cache_roots() -> tuple[Path, ...]:
     """Return deduplicated parse_cache roots: active workspace first, then account global."""
     roots: list[Path] = []
@@ -594,18 +609,20 @@ def get_parse_cache_roots() -> tuple[Path, ...]:
     # distinct path once per lookup, without caching across workspace changes.
     candidates = (get_path_service().get_parse_cache_root(), get_account_parse_cache_root())
     for candidate in dict.fromkeys(candidates):
-        resolved = candidate.resolve()
+        resolved = _parse_cache_path(candidate)
         if resolved not in roots:
             roots.append(resolved)
     try:
         from deeptutor.services import auth as auth_service
 
         if not bool(getattr(auth_service, "AUTH_ENABLED", False)):
-            from deeptutor.multi_user.paths import get_admin_path_service
+            from deeptutor.multi_user.paths import ADMIN_WORKSPACE_ROOT, get_admin_path_service
 
-            admin = get_admin_path_service().get_parse_cache_root()
-            if admin not in candidates and (admin_root := admin.resolve()) not in roots:
-                roots.append(admin_root)
+            if ADMIN_WORKSPACE_ROOT / "parse_cache" not in candidates:
+                admin = get_admin_path_service().get_parse_cache_root()
+                admin_root = _parse_cache_path(admin)
+                if admin_root not in roots:
+                    roots.append(admin_root)
     except Exception:
         pass
     return tuple(roots)

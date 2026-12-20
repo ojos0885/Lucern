@@ -156,6 +156,7 @@ export function Dialog({
     <div data-dialog-layer=""
       data-state={closing ? "closing" : "open"}
       aria-hidden={closing || undefined}
+      inert={closing || undefined}
       className={cn(
         depth > 1 ? "z-confirm" : "z-modal",
         "fixed inset-0 flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-[2px]",

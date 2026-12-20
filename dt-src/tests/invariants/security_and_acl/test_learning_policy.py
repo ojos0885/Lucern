@@ -43,7 +43,7 @@ def test_global_route_registration_requires_admin(module, routes):
     protected = {
         fn.name
         for fn in tree.body
-        if isinstance(fn, ast.AsyncFunctionDef)
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
         for decorator in fn.decorator_list
         if isinstance(decorator, ast.Call)
         for kw in decorator.keywords
@@ -256,7 +256,7 @@ def test_workspace_writes_serialize_through_the_filtered_read_projection():
     filtered = {
         fn.name
         for fn in tree.body
-        if isinstance(fn, ast.AsyncFunctionDef)
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
         for ret in ast.walk(fn)
         if isinstance(ret, ast.Return)
         if "_workspace_payload(row)" in ast.unparse(ret)
@@ -341,7 +341,7 @@ async def test_practice_overview_applies_material_and_session_scope_to_all_count
                 (session, entry["id"], now),
             )
     monkeypatch.setattr(storage, "assigned_reading_material_ids", lambda: {"assigned"})
-    monkeypatch.setattr(storage, "compute_card_retrievability", lambda row, when: 0.3)
+    monkeypatch.setattr(storage, "compute_card_retrievability", lambda row, when, *, weights: 0.3)
     for sessions, expected in [(None, 2), (["one", "two"], 1), (["two"], 0), ([], 0)]:
         result = bank.overview("UTC", sessions, now)
         assert result["total"] == result["due"] == result["reviewed_today"] == expected

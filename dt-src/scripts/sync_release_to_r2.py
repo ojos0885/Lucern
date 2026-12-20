@@ -273,6 +273,48 @@ def _create_r2_s3_client(
     )
 
 
+_PACK_CATALOG = PROJECT_ROOT / "deeptutor/learning/atlas/atlas_catalog.json"
+
+
+def verified_curriculum_assets(directory: Path) -> list[tuple[Path, str]]:
+    """Only the ten immutable subjects pinned in the desktop checkout may be mirrored."""
+    catalog = json.loads(_PACK_CATALOG.read_text(encoding="utf-8"))
+    version = catalog["version"]
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError("Invalid curriculum version")
+    expected = {
+        "j_math",
+        "j_phys",
+        "j_chem",
+        "h_math",
+        "h_phys",
+        "h_chem",
+        "h_bio",
+        "u_calc",
+        "u_linalg",
+        "u_prob",
+    }
+    assets = []
+    for item in catalog["packs"]:
+        sid = item["subject_id"]
+        filename = f"lucern-pack-{sid}-{version}.tar.zst"
+        if sid not in expected or item["filename"] != filename or item["version"] != version:
+            raise ValueError("Unexpected curriculum entry")
+        expected.remove(sid)
+        path = directory / filename
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.stat().st_size != item["size_bytes"]
+            or _sha256_file(path) != item["sha256"]
+        ):
+            raise ValueError(f"Missing or mismatched curriculum asset: {filename}")
+        assets.append((path, f"packs/{version}/{filename}"))
+    if expected:
+        raise ValueError("Incomplete curriculum catalog")
+    return assets
+
+
 def sync_release_to_r2(
     *,
     tag: str,
@@ -285,10 +327,12 @@ def sync_release_to_r2(
     published_at: str = "",
     body: str = "",
     s3_client: Any | None = None,
+    curriculum_dir: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Upload versioned artifacts, latest aliases, and validated ``latest.json`` to R2."""
     versioned_files, latest_files = discover_release_files(out_dir)
+    curriculum = verified_curriculum_assets(curriculum_dir) if curriculum_dir is not None else []
 
     existing_latest = None
     if not dry_run and s3_client is not None:
@@ -324,6 +368,19 @@ def sync_release_to_r2(
                 ExtraArgs={
                     "ContentType": _content_type_for(path.name),
                     "CacheControl": _cache_control_for_versioned(path.name),
+                },
+            )
+            uploaded_keys.append(key)
+
+        # Mirror the pinned data separately from executables and updater metadata.
+        for path, key in curriculum:
+            s3_client.upload_file(
+                str(path),
+                bucket,
+                key,
+                ExtraArgs={
+                    "ContentType": "application/zstd",
+                    "CacheControl": "public, max-age=31536000, immutable",
                 },
             )
             uploaded_keys.append(key)
@@ -408,6 +465,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--published-at", default="")
     parser.add_argument("--body", default="")
     parser.add_argument("--release-meta-json", type=Path, default=None)
+    parser.add_argument(
+        "--curriculum-dir", type=Path, help="Directory of pinned curriculum release assets"
+    )
     parser.add_argument("--write-manifest-out", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
@@ -425,6 +485,7 @@ def main(argv: list[str] | None = None) -> int:
     result = sync_release_to_r2(
         tag=args.tag,
         out_dir=args.out_dir.resolve(),
+        curriculum_dir=args.curriculum_dir,
         bucket=args.bucket,
         public_base_url=args.public_base_url,
         repository=args.repo,

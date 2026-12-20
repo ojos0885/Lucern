@@ -512,7 +512,7 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
           <line x1="210" y1="200" x2="268" y2="258"></line>
           <line x1="268" y1="258" x2="326" y2="316"></line>
         </g>
-        <text class="th" id="le-snap" x="210" y="372" text-anchor="middle">对齐特征方向!</text>
+        <text class="th" id="le-snap" x="210" y="386" text-anchor="middle">对齐特征方向!</text>
       </g>
       <g data-s="3">
         <rect x="394" y="54" width="222" height="288" rx="10" fill="var(--surface,#fff)" stroke="var(--border-bright,#8a8175)" stroke-width="1.6"></rect>
@@ -777,7 +777,7 @@ def _build_linalg_det_cofactor_volume(
         <polygon id="ldv-para" points="170,278 250,278 330,198 250,198" fill="url(#ldv-wash-i)" stroke="var(--info)" stroke-width="2"/>
         <line id="ldv-v1" x1="170" y1="278" x2="250" y2="278" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#ldv-ah-a)"/>
         <line id="ldv-v2" x1="170" y1="278" x2="250" y2="198" stroke="var(--info)" stroke-width="2.4" marker-end="url(#ldv-ah-i)"/>
-        <text class="ve-el lk-halo" id="ldv-det-lbl" x="195" y="42" text-anchor="middle">det = +1.00 (面积不变)</text>
+        <text class="ve-el lk-halo" id="ldv-det-lbl" x="195" y="24" text-anchor="middle">det = +1.00 (面积不变)</text>
       </g>
       <g data-s="2">
         <rect x="372" y="34" width="204" height="366" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.2"/>

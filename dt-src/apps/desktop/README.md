@@ -172,8 +172,13 @@ node scripts/check-startup-metrics.mjs D:/bench/formal/bundled.jsonl D:/bench/fo
 
 For a separate virgin installation, add `--first-install` when preparing a new
 fixture and use `--samples 1 --timeout-seconds 300` for its first launch. The
-bundled home starts empty and extracts its signed archive in the measured launch.
-The attached target starts with its installed services and a new Electron profile.
+bundled home starts empty. Current Windows downloads launch their pre-expanded
+runtime in place. Older archived packages extract the signed core during that
+launch. The fixture records this distinction and verifies the pinned signing key
+and critical entry points. The attached target starts with its installed services
+and a new Electron profile. When the bundle uses Electron as Node, the attached
+launcher alone gets a copy of the fixture preparer's Node executable. Use the
+`--attached-node <node.exe>` option to select the build's pinned version.
 Save these one-off installation readings separately from the process-cold series.
 
 The first session populates the ordinary installed-home caches. Keep its results
@@ -192,7 +197,10 @@ machine/load context, signed runtime identity and the nearest-rank P95 across
 all 20 samples for each host. Acceptance requires splash ≤400 ms, backend
 ≤2500 ms, and both Electron-ready and process-start totals ≤4000 ms.
 The first-frame timestamp also supplies process-to-first-frame and shortcut-to-first-frame timings. The separate shortcut-to-usable P95 includes Windows link dispatch. Retain its timing
-and the full sample files when reporting an exceeded budget.
+and the full sample files when reporting an exceeded budget. Bundled samples
+must also have a clean backend shutdown record from a process in the measured
+Windows job, written during that launch. The attached host has its own stop
+protocol. Both hosts must return to their original process count.
 
 For an additional measurement with a resident shell session, run
 
@@ -206,8 +214,8 @@ requires all product processes to exit between runs. The first link opens in the
 shell session and counts toward the reported P95. Both shell modes invoke the real
 shortcut through ShellExecuteExW.
 
-On an installed Windows home, the native brand window acknowledges its first visible
-paint after drawing the packaged icon and confirming foreground pixels. The Chromium
-status surface takes over on its first frame and owns progress and actions. The
-`splash_source` field identifies the surface that produced the observed first frame.
-A missing managed interpreter or icon leaves the Chromium startup path available.
+Windows uses a single Chromium status window by default. If you opt in with
+`DEEPTUTOR_WIN32_BRAND_SPLASH=1`, a transient native window reports a frame after
+drawing the icon and confirming foreground pixels. The Chromium window then
+owns progress and actions. The `splash_source` field identifies which window
+produced the observed first frame. Benchmark the default configuration for releases.

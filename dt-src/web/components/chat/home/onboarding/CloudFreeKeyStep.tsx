@@ -463,7 +463,6 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
             )}
           </div>
         )}
-        <CloudProviderOptions selection={s} />
         <Button
           data-testid="wizard-apply-apikey-btn"
           loading={busy}
@@ -477,6 +476,7 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
               })
             : t('wizard.autoDetectAndApplyBtn')}
         </Button>
+        <CloudProviderOptions selection={s} />
       </fieldset>
       {s.probeUnavailableWarning && (
         <InlineAlert
@@ -627,9 +627,9 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
                 : ''
               const cleanedHint = stripHint(rawHint)
               return (
-                <li key={preset.id}>
+                <li key={preset.id} className="flex">
                   <a
-                    className="flex min-h-[44px] flex-col justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                    className="flex h-full min-h-[44px] w-full flex-col justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
                     href={preset.keyUrl}
                     data-testid={'wizard-claim-key-' + preset.id}
                     target="_blank"

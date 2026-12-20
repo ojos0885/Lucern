@@ -95,8 +95,10 @@ const BareDropActionChips = dynamic(
   () => import("./BareDropActionChips").then((m) => m.BareDropActionChips),
   { ssr: false },
 );
-const ModelSelector = dynamic(() => import("./ModelSelector"), { ssr: false });
-const ReasoningSelector = dynamic(() => import("./ReasoningSelector"), { ssr: false });
+// Both are visible on the first desktop turn. Loading their code after
+// mount queues the picker behind background requests on the loopback port.
+import ModelSelector from "./ModelSelector";
+import ReasoningSelector from "./ReasoningSelector";
 const PedagogyModeSwitch = dynamic(
   () => import("./PedagogyModeSwitch").then((m) => m.PedagogyModeSwitch),
   { ssr: false },
@@ -1676,6 +1678,7 @@ function ChatComposer({
       if (event.key === "Escape") {
         event.stopPropagation();
         setTuningOpen(false);
+        tuningRef.current?.querySelector("button")?.focus({ preventScroll: true });
       }
     };
     const onPointerDown = (event: PointerEvent) => {
@@ -2246,7 +2249,7 @@ function ChatComposer({
                 )}
                 {(!readingDock || expandedTools) && (
                 <div className={readingDock ? styles.readerOptions : "contents"}>
-                <div ref={tuningRef} className="relative shrink-0">
+                <div ref={tuningRef} data-composer-popup-anchor className="relative shrink-0">
                   <Tooltip
                     label={t("Study & mode options")}
                     suppressed={tuningOpen}

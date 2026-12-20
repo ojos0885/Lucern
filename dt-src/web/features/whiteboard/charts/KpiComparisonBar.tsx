@@ -232,7 +232,9 @@ export function KpiComparisonBar({
                     fill={fill}
                   >
                     {val}
-                    {spec.unit ? ` ${spec.unit}` : ""}
+                    {spec.unit && (
+                      <SvgMathTspans text={" " + formatSvgMathLabel(spec.unit)} />
+                    )}
                   </text>
                   <text
                     x={x + barW / 2}

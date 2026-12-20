@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -539,6 +539,280 @@ function splitAnalogyLines(
     });
 }
 
+// Keep toggling an offline explanation independent of answer inputs,
+// diagrams and the current grading state in the rest of the scaffold.
+function StepConceptCard({ feynmanCard }: {
+  feynmanCard: NonNullable<OfflineKcPackResponse["feynman_card"]>;
+}) {
+  const { t } = useTranslation();
+  const panelId = useId();
+  const [feynmanOpen, setFeynmanOpen] = useState(false);
+  const feynmanPitfalls = useMemo(
+    () =>
+      (feynmanCard?.top3_pitfalls_zh ?? [])
+        .filter((item) => Boolean(item?.tip_zh?.trim()))
+        .slice(0, 3),
+    [feynmanCard],
+  );
+  const hasFeynmanCard = Boolean(
+    (feynmanCard.intuition_30s_zh?.trim() ||
+        feynmanCard.why_invent_zh?.trim() ||
+        feynmanCard.boundary_counterexample_zh?.trim() ||
+        feynmanPitfalls.length > 0),
+  );
+  if (!hasFeynmanCard) return null;
+  return (
+    <div className="overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)]">
+      <button
+        type="button"
+        data-testid="step-feynman-toggle"
+        aria-expanded={feynmanOpen}
+        aria-controls={panelId}
+        onClick={() => setFeynmanOpen((prev) => !prev)}
+        className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--card)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)] sm:min-h-[36px]"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <Lightbulb
+            size={14}
+            aria-hidden="true"
+            className="shrink-0 text-[var(--primary)]"
+          />
+          <span>{t("phase4_5.feynman.toggleLabel")}</span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-[12px] text-[var(--muted-foreground)]">
+          <span>
+            {feynmanOpen
+              ? t("phase4_5.feynman.collapse")
+              : t("phase4_5.feynman.expand")}
+          </span>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className={`transition-transform duration-150 motion-reduce:transition-none ${
+              feynmanOpen ? "rotate-180" : ""
+            }`}
+          />
+        </span>
+      </button>
+      {/* Typeset the short concept card with its asynchronous offline pack.
+          The toggle only changes visibility, without re-parsing formulas. */}
+      <div
+        id={panelId}
+        hidden={!feynmanOpen}
+        data-testid="step-feynman-panel"
+        className="space-y-2.5 border-t border-[var(--border)] bg-[var(--card)] px-3.5 py-3 text-[13px] leading-[1.6] text-[var(--foreground)]"
+      >
+        {feynmanCard.intuition_30s_zh?.trim() ? (
+          <div>
+            <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
+              {t("phase4_5.feynman.intuitionLabel")}
+            </div>
+            <p className="mt-0.5">
+              <InlineMathText
+                text={feynmanCard.intuition_30s_zh}
+                inlineDisplayMath
+              />
+            </p>
+          </div>
+        ) : null}
+        {feynmanCard.why_invent_zh?.trim() ? (
+          <div>
+            <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
+              {t("phase4_5.feynman.whyInventLabel")}
+            </div>
+            <p className="mt-0.5">
+              <InlineMathText
+                text={feynmanCard.why_invent_zh}
+                inlineDisplayMath
+              />
+            </p>
+          </div>
+        ) : null}
+        {feynmanCard.boundary_counterexample_zh?.trim() ? (
+          <div>
+            <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
+              {t("phase4_5.feynman.boundaryLabel")}
+            </div>
+            <p className="mt-0.5">
+              <InlineMathText
+                text={feynmanCard.boundary_counterexample_zh}
+                inlineDisplayMath
+              />
+            </p>
+          </div>
+        ) : null}
+        {feynmanPitfalls.length > 0 ? (
+          <div>
+            <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
+              {t("phase4_5.feynman.pitfallsLabel")}
+            </div>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {feynmanPitfalls.map((item) => (
+                <li key={item.code || item.tip_zh}>
+                  <InlineMathText
+                    text={item.tip_zh}
+                    inlineDisplayMath
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+// An offline explanation is local to this step. Switching it should not
+// render the active exercise, reset its answer or update any remote hint.
+function StepOfflineGuidance({
+  pack,
+  stepId,
+  submit,
+  hint,
+}: {
+  pack: OfflineKcPackResponse | null;
+  stepId: string;
+  submit: ReactNode;
+  hint: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const [offlineChipMode, setOfflineChipMode] = useState<
+    "why" | "analogy" | null
+  >(null);
+  const stepBranch = pack?.step_branches?.[stepId];
+  const branch = stepBranch ?? pack?.step_branches?.s1;
+  const whyStepText = branch?.why_this_step_zh?.trim() || "";
+  const analogyText = branch?.everyday_analogy_zh?.trim() || "";
+  // Older packs sometimes store the lesson introduction under a step ID.
+  // Name that scope accurately and leave the graded per-step hints separate.
+  const card = pack?.feynman_card;
+  const sharedLesson = !stepBranch || (!!whyStepText && (
+    whyStepText === card?.intuition_30s_zh?.trim() ||
+    whyStepText === card?.why_invent_zh?.trim()
+  ));
+  const whyLabel = sharedLesson
+    ? t("phase4_5.stepCard.lessonPrinciple")
+    : t("phase4_5.stepCard.whyThisStepBtn");
+  const analogyLabel = sharedLesson
+    ? t("phase4_5.stepCard.lessonAnalogy")
+    : t("phase4_5.stepCard.analogyBtn");
+  const whyHeading = sharedLesson ? whyLabel : t("phase4_5.stepCard.whyThisStepHeading");
+  const analogyHeading = sharedLesson ? analogyLabel : t("phase4_5.stepCard.analogyHeading");
+  const isContinuedAnalogy =
+    stepId !== "s1" && !!analogyText &&
+    analogyText === pack?.step_branches?.s1?.everyday_analogy_zh?.trim();
+  const analogyParts = useMemo(
+    () => (analogyText ? splitAnalogyLines(analogyText) : []),
+    [analogyText],
+  );
+
+  return (
+    <>
+      {(offlineChipMode === "why" && whyStepText) ||
+      (offlineChipMode === "analogy" && analogyText) ? (
+        <div
+          data-testid="step-offline-guidance-box"
+          className="space-y-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] p-3 text-[13px] leading-[1.6] text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
+              {offlineChipMode === "why"
+                ? whyHeading
+                : analogyHeading}
+            </span>
+            {offlineChipMode === "analogy" && isContinuedAnalogy ? (
+              <span
+                data-testid="step-offline-continued-analogy-badge"
+                className="inline-flex items-center rounded-[var(--dt-radius-sm)] bg-[var(--muted)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--muted-foreground)]"
+              >
+                {t("phase4_5.stepCard.continuedAnalogyBadge")}
+              </span>
+            ) : null}
+          </div>
+          {offlineChipMode === "why" ? (
+            <p>
+              <InlineMathText
+                text={whyStepText}
+                inlineDisplayMath
+              />
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {analogyParts.map((part, idx) =>
+                part.isWarning ? (
+                  <div
+                    key={idx}
+                    data-testid="step-offline-analogy-warning"
+                    className="rounded-[var(--dt-radius-sm)] border border-[var(--warning)] bg-[var(--warning-surface)] px-2.5 py-1.5 text-[12.5px] leading-5 text-[var(--warning-foreground)]"
+                  >
+                    <InlineMathText
+                      text={part.text}
+                      inlineDisplayMath
+                    />
+                  </div>
+                ) : (
+                  <p key={idx}>
+                    <InlineMathText
+                      text={part.text}
+                      inlineDisplayMath
+                    />
+                  </p>
+                ),
+              )}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        {submit}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {whyStepText ? (
+            <button
+              type="button"
+              data-testid="step-offline-why-btn"
+              aria-pressed={offlineChipMode === "why"}
+              onClick={() =>
+                setOfflineChipMode((prev) =>
+                  prev === "why" ? null : "why",
+                )
+              }
+              className={`inline-flex min-h-[44px] items-center rounded-[var(--dt-radius-md)] border px-2.5 py-1 text-[12.5px] font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:min-h-[34px] ${
+                offlineChipMode === "why"
+                  ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                  : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              {whyLabel}
+            </button>
+          ) : null}
+          {analogyText ? (
+            <button
+              type="button"
+              data-testid="step-offline-analogy-btn"
+              aria-pressed={offlineChipMode === "analogy"}
+              onClick={() =>
+                setOfflineChipMode((prev) =>
+                  prev === "analogy" ? null : "analogy",
+                )
+              }
+              className={`inline-flex min-h-[44px] items-center rounded-[var(--dt-radius-md)] border px-2.5 py-1 text-[12.5px] font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:min-h-[34px] ${
+                offlineChipMode === "analogy"
+                  ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                  : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              {analogyLabel}
+            </button>
+          ) : null}
+          {hint}
+        </div>
+      </div>
+    </>
+  );
+}
+
 export function StepScaffoldCard({
   pathId,
   session,
@@ -595,11 +869,7 @@ export function StepScaffoldCard({
   const [offlinePack, setOfflinePack] = useState<OfflineKcPackResponse | null>(
     null,
   );
-  const [feynmanOpen, setFeynmanOpen] = useState(false);
   const [kaoyanMultiOpen, setKaoyanMultiOpen] = useState(false);
-  const [offlineChipMode, setOfflineChipMode] = useState<
-    "why" | "analogy" | null
-  >(null);
   const [error, setError] = useState<string | null>(null);
   const [diagramOpen, setDiagramOpen] = useState<boolean>(
     () => isDesktopViewport() && isTierSGeometryOrSpatial(session),
@@ -638,9 +908,7 @@ export function StepScaffoldCard({
       setCounterexampleParams(null);
       setAppliedCounterexample(null);
       setChallengeBadge(null);
-      setFeynmanOpen(false);
       setKaoyanMultiOpen(false);
-      setOfflineChipMode(null);
       setError(null);
       setWorkedExample(null);
       setWorkedExampleRevealedCount(1);
@@ -697,8 +965,6 @@ export function StepScaffoldCard({
 
   useEffect(() => {
     const kcId = (localSession.atlas_kc_id || "").trim();
-    setFeynmanOpen(false);
-    setOfflineChipMode(null);
     setOfflinePack(null);
     if (!kcId) return;
     let active = true;
@@ -711,7 +977,6 @@ export function StepScaffoldCard({
   }, [localSession.atlas_kc_id, workspaceId]);
 
   useEffect(() => {
-    setOfflineChipMode(null);
     setBlankValues({});
   }, [activeStep?.step_id]);
 
@@ -738,44 +1003,6 @@ export function StepScaffoldCard({
     return resolveIntuitionHookPreset({ subjectId: localSession.subject_id });
   }, [localSession.phase, localSession.subject_id, p1HookPreset]);
 
-  const feynmanCard = offlinePack?.feynman_card ?? null;
-  const feynmanPitfalls = useMemo(
-    () =>
-      (feynmanCard?.top3_pitfalls_zh ?? [])
-        .filter((item) => Boolean(item?.tip_zh?.trim()))
-        .slice(0, 3),
-    [feynmanCard],
-  );
-  const hasFeynmanCard = Boolean(
-    feynmanCard &&
-      (feynmanCard.intuition_30s_zh?.trim() ||
-        feynmanCard.why_invent_zh?.trim() ||
-        feynmanCard.boundary_counterexample_zh?.trim() ||
-        feynmanPitfalls.length > 0),
-  );
-  const activeStepBranch = useMemo(() => {
-    if (!activeStep || !offlinePack?.step_branches) return null;
-    return (
-      offlinePack.step_branches[activeStep.step_id] ??
-      offlinePack.step_branches.s1 ??
-      null
-    );
-  }, [activeStep, offlinePack]);
-  const whyStepText = activeStepBranch?.why_this_step_zh?.trim() || "";
-  const analogyText = activeStepBranch?.everyday_analogy_zh?.trim() || "";
-  const s1AnalogyText =
-    offlinePack?.step_branches?.s1?.everyday_analogy_zh?.trim() || "";
-  const isContinuedAnalogy = Boolean(
-    activeStep &&
-      activeStep.step_id !== "s1" &&
-      s1AnalogyText &&
-      analogyText &&
-      analogyText === s1AnalogyText,
-  );
-  const analogyParts = useMemo(
-    () => (analogyText ? splitAnalogyLines(analogyText) : []),
-    [analogyText],
-  );
 
   const isIndependentCheck =
     localSession.mode === "L2" ||
@@ -988,7 +1215,6 @@ export function StepScaffoldCard({
         setAnswer("");
         setBlankValues({});
         setActiveHint(null);
-        setOfflineChipMode(null);
         setSubAnswer("");
         setConfidence(null);
         setCounterexampleParams(null);
@@ -1409,102 +1635,11 @@ export function StepScaffoldCard({
               </span>
             ) : null}
           </div>
-          {hasFeynmanCard && feynmanCard ? (
-            <div className="overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)]">
-              <button
-                type="button"
-                data-testid="step-feynman-toggle"
-                aria-expanded={feynmanOpen}
-                onClick={() => setFeynmanOpen((prev) => !prev)}
-                className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--card)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)] sm:min-h-[36px]"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Lightbulb
-                    size={14}
-                    aria-hidden="true"
-                    className="shrink-0 text-[var(--primary)]"
-                  />
-                  <span>{t("phase4_5.feynman.toggleLabel")}</span>
-                </span>
-                <span className="inline-flex items-center gap-1 text-[12px] text-[var(--muted-foreground)]">
-                  <span>
-                    {feynmanOpen
-                      ? t("phase4_5.feynman.collapse")
-                      : t("phase4_5.feynman.expand")}
-                  </span>
-                  <ChevronDown
-                    size={14}
-                    aria-hidden="true"
-                    className={`transition-transform duration-150 motion-reduce:transition-none ${
-                      feynmanOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </span>
-              </button>
-              {feynmanOpen ? (
-                <div
-                  data-testid="step-feynman-panel"
-                  className="space-y-2.5 border-t border-[var(--border)] bg-[var(--card)] px-3.5 py-3 text-[13px] leading-[1.6] text-[var(--foreground)]"
-                >
-                  {feynmanCard.intuition_30s_zh?.trim() ? (
-                    <div>
-                      <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
-                        {t("phase4_5.feynman.intuitionLabel")}
-                      </div>
-                      <p className="mt-0.5">
-                        <InlineMathText
-                          text={feynmanCard.intuition_30s_zh}
-                          inlineDisplayMath
-                        />
-                      </p>
-                    </div>
-                  ) : null}
-                  {feynmanCard.why_invent_zh?.trim() ? (
-                    <div>
-                      <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
-                        {t("phase4_5.feynman.whyInventLabel")}
-                      </div>
-                      <p className="mt-0.5">
-                        <InlineMathText
-                          text={feynmanCard.why_invent_zh}
-                          inlineDisplayMath
-                        />
-                      </p>
-                    </div>
-                  ) : null}
-                  {feynmanCard.boundary_counterexample_zh?.trim() ? (
-                    <div>
-                      <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
-                        {t("phase4_5.feynman.boundaryLabel")}
-                      </div>
-                      <p className="mt-0.5">
-                        <InlineMathText
-                          text={feynmanCard.boundary_counterexample_zh}
-                          inlineDisplayMath
-                        />
-                      </p>
-                    </div>
-                  ) : null}
-                  {feynmanPitfalls.length > 0 ? (
-                    <div>
-                      <div className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
-                        {t("phase4_5.feynman.pitfallsLabel")}
-                      </div>
-                      <ul className="mt-1 list-disc space-y-1 pl-4">
-                        {feynmanPitfalls.map((item) => (
-                          <li key={item.code || item.tip_zh}>
-                            <InlineMathText
-                              text={item.tip_zh}
-                              inlineDisplayMath
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
+          {offlinePack?.feynman_card ? (
+            <StepConceptCard
+              key={JSON.stringify([workspaceId, localSession.session_id, localSession.mode, localSession.atlas_kc_id])}
+              feynmanCard={offlinePack.feynman_card}
+            />
           ) : null}
           <div
             data-testid="step-scaffold-stem"
@@ -2615,150 +2750,65 @@ export function StepScaffoldCard({
                     />
                   ) : null}
 
-                  {(offlineChipMode === "why" && whyStepText) ||
-                  (offlineChipMode === "analogy" && analogyText) ? (
-                    <div
-                      data-testid="step-offline-guidance-box"
-                      className="space-y-2 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] p-3 text-[13px] leading-[1.6] text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[12px] font-semibold text-[var(--foreground-secondary)]">
-                          {offlineChipMode === "why"
-                            ? t("phase4_5.stepCard.whyThisStepHeading")
-                            : t("phase4_5.stepCard.analogyHeading")}
-                        </span>
-                        {offlineChipMode === "analogy" && isContinuedAnalogy ? (
-                          <span
-                            data-testid="step-offline-continued-analogy-badge"
-                            className="inline-flex items-center rounded-[var(--dt-radius-sm)] bg-[var(--muted)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--muted-foreground)]"
-                          >
-                            {t("phase4_5.stepCard.continuedAnalogyBadge")}
-                          </span>
-                        ) : null}
-                      </div>
-                      {offlineChipMode === "why" ? (
-                        <p>
-                          <InlineMathText
-                            text={whyStepText}
-                            inlineDisplayMath
+                  <StepOfflineGuidance
+                    key={JSON.stringify([
+                      workspaceId,
+                      localSession.session_id,
+                      localSession.mode,
+                      localSession.atlas_kc_id,
+                      localSession.phase,
+                      step.step_id,
+                    ])}
+                    pack={offlinePack}
+                    stepId={step.step_id}
+                    submit={
+                      <button
+                        type="button"
+                        data-tactile="commit"
+                        data-testid="step-submit-btn"
+                        disabled={
+                          submitting ||
+                          !answer.trim() ||
+                          (Boolean(activeEmbeddedSpec) && !allEmbeddedFilled) ||
+                          (isIndependentCheck && !confidence)
+                        }
+                        onClick={() => void handleSubmitStep()}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-4 py-2 text-[14px] font-semibold text-[var(--primary-foreground)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {submitting ? (
+                          <Loader2
+                            size={15}
+                            className="animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
                           />
-                        </p>
-                      ) : (
-                        <div className="space-y-1.5">
-                          {analogyParts.map((part, idx) =>
-                            part.isWarning ? (
-                              <div
-                                key={idx}
-                                data-testid="step-offline-analogy-warning"
-                                className="rounded-[var(--dt-radius-sm)] border border-[var(--warning)] bg-[var(--warning-surface)] px-2.5 py-1.5 text-[12.5px] leading-5 text-[var(--warning-foreground)]"
-                              >
-                                <InlineMathText
-                                  text={part.text}
-                                  inlineDisplayMath
-                                />
-                              </div>
-                            ) : (
-                              <p key={idx}>
-                                <InlineMathText
-                                  text={part.text}
-                                  inlineDisplayMath
-                                />
-                              </p>
-                            ),
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <button
-                      type="button"
-                      data-tactile="commit"
-                      data-testid="step-submit-btn"
-                      disabled={
-                        submitting ||
-                        !answer.trim() ||
-                        (Boolean(activeEmbeddedSpec) && !allEmbeddedFilled) ||
-                        (isIndependentCheck && !confidence)
-                      }
-                      onClick={() => void handleSubmitStep()}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-4 py-2 text-[14px] font-semibold text-[var(--primary-foreground)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {submitting ? (
-                        <Loader2
-                          size={15}
-                          className="animate-spin motion-reduce:animate-none"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                      <span>
-                        {isIndependentCheck
-                          ? t("phase1_ui.stepCard.submitCheckBtn")
-                          : t("phase1_ui.stepCard.checkStepBtn")}
-                      </span>
-                    </button>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {whyStepText ? (
-                        <button
-                          type="button"
-                          data-testid="step-offline-why-btn"
-                          aria-pressed={offlineChipMode === "why"}
-                          onClick={() =>
-                            setOfflineChipMode((prev) =>
-                              prev === "why" ? null : "why",
-                            )
-                          }
-                          className={`inline-flex min-h-[44px] items-center rounded-[var(--dt-radius-md)] border px-2.5 py-1 text-[12.5px] font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:min-h-[34px] ${
-                            offlineChipMode === "why"
-                              ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                              : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
-                          }`}
-                        >
-                          {t("phase4_5.stepCard.whyThisStepBtn")}
-                        </button>
-                      ) : null}
-                      {analogyText ? (
-                        <button
-                          type="button"
-                          data-testid="step-offline-analogy-btn"
-                          aria-pressed={offlineChipMode === "analogy"}
-                          onClick={() =>
-                            setOfflineChipMode((prev) =>
-                              prev === "analogy" ? null : "analogy",
-                            )
-                          }
-                          className={`inline-flex min-h-[44px] items-center rounded-[var(--dt-radius-md)] border px-2.5 py-1 text-[12.5px] font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:min-h-[34px] ${
-                            offlineChipMode === "analogy"
-                              ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                              : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
-                          }`}
-                        >
-                          {t("phase4_5.stepCard.analogyBtn")}
-                        </button>
-                      ) : null}
-                      {!isIndependentCheck &&
-                      localSession.can_use_hints &&
-                      step.max_hints > 0 ? (
-                        <button
-                          type="button"
-                          data-testid="step-hint-btn"
-                          disabled={hintLoading || submitting || hintsExhausted}
-                          onClick={() => void handleRequestHint()}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <Lightbulb size={14} aria-hidden="true" />
-                          <span>
-                            {t("phase1_ui.stepCard.hintBtn", {
-                              used: step.hint_level_used,
-                              max: step.max_hints,
-                            })}
-                          </span>
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
+                        ) : null}
+                        <span>
+                          {isIndependentCheck
+                            ? t("phase1_ui.stepCard.submitCheckBtn")
+                            : t("phase1_ui.stepCard.checkStepBtn")}
+                        </span>
+                      </button>
+                    }
+                    hint={!isIndependentCheck &&
+                    localSession.can_use_hints &&
+                    step.max_hints > 0 ? (
+                      <button
+                        type="button"
+                        data-testid="step-hint-btn"
+                        disabled={hintLoading || submitting || hintsExhausted}
+                        onClick={() => void handleRequestHint()}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Lightbulb size={14} aria-hidden="true" />
+                        <span>
+                          {t("phase1_ui.stepCard.hintBtn", {
+                            used: step.hint_level_used,
+                            max: step.max_hints,
+                          })}
+                        </span>
+                      </button>
+                    ) : null}
+                  />
                 </div>
               );
             }

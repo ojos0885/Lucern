@@ -90,7 +90,7 @@ def test_t4_exact_zh_en_dict_has_no_raw_asterisks_underscores_carets_or_html() -
 
 
 def test_t4_all_94_templates_zh_and_en_polish_and_node_vm_script() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     js_payloads: list[dict[str, str]] = []
     dup_v0_patterns = (
         "Init v₀ v 0",

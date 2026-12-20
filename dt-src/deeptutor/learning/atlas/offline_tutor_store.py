@@ -245,14 +245,35 @@ def _find_pack_file(subdir: str, stem: str) -> Path | None:
     return None
 
 
-@lru_cache(maxsize=16)
-def _load_feynman_subject(subject_id: str) -> dict[str, dict[str, Any]]:
+# Generated tutor shards put the subject-scoped key first. Index the bytes
+# without constructing hundreds of unrelated nested cards on first open.
+# Alternate formats and user packs with other key layouts keep the full parser.
+_CARD_KEY = re.compile(rb'^\s*\{\s*"sub_kc_id"\s*:\s*"([a-z0-9_.-]+)"\s*[,}]')
+_CardIndex = dict[str, bytes | dict[str, Any]]
+
+
+def _index_tutor_cards(kind: str, subject_id: str) -> _CardIndex:
     if not _SAFE_SUBJECT_RE.fullmatch(subject_id):
         return {}
-    path = _find_pack_file("feynman", subject_id)
+    path = _find_pack_file(kind, subject_id)
     if path is None:
         return {}
-    out: dict[str, dict[str, Any]] = {}
+    out: _CardIndex = {}
+    if path.name.endswith(".jsonl.gz"):
+        try:
+            with gzip.open(path, "rb") as source:
+                for line in source:
+                    if not line.strip():
+                        continue
+                    match = _CARD_KEY.match(line)
+                    if not match:
+                        break
+                    out[match[1].decode("ascii")] = line
+                else:
+                    return out
+        except (OSError, EOFError):
+            return {}
+        out.clear()
     for row in _read_pack_rows(path):
         kid = str(row.get("sub_kc_id") or row.get("kc_id") or "").strip()
         if kid:
@@ -260,19 +281,28 @@ def _load_feynman_subject(subject_id: str) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _lookup_tutor_card(index: _CardIndex, kc_id: str) -> dict[str, Any] | None:
+    key = str(kc_id).strip()
+    row = index.get(key)
+    if not isinstance(row, bytes):
+        return row
+    try:
+        parsed = json.loads(row)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(parsed, dict) or parsed.get("sub_kc_id") != key:
+        return None
+    return parsed
+
+
 @lru_cache(maxsize=16)
-def _load_trees_subject(subject_id: str) -> dict[str, dict[str, Any]]:
-    if not _SAFE_SUBJECT_RE.fullmatch(subject_id):
-        return {}
-    path = _find_pack_file("trees", subject_id)
-    if path is None:
-        return {}
-    out: dict[str, dict[str, Any]] = {}
-    for row in _read_pack_rows(path):
-        kid = str(row.get("sub_kc_id") or row.get("kc_id") or "").strip()
-        if kid:
-            out[kid] = row
-    return out
+def _load_feynman_subject(subject_id: str) -> _CardIndex:
+    return _index_tutor_cards("feynman", subject_id)
+
+
+@lru_cache(maxsize=16)
+def _load_trees_subject(subject_id: str) -> _CardIndex:
+    return _index_tutor_cards("trees", subject_id)
 
 
 @lru_cache(maxsize=16)
@@ -463,8 +493,18 @@ def _load_intl_bindings() -> dict[str, dict[str, Any]]:
     }
 
 
+_pack_generation = 0
+
+
+def pack_generation() -> int:
+    """Monotonic revision for derived views, without importing those views."""
+    return _pack_generation
+
+
 def clear_caches() -> None:
     """Clear LRU shard caches (useful in benchmarks and unit tests)."""
+    global _pack_generation
+    _pack_generation += 1
     _load_feynman_subject.cache_clear()
     _load_trees_subject.cache_clear()
     _load_boss_subject.cache_clear()
@@ -476,12 +516,6 @@ def clear_caches() -> None:
     _load_kaoyan_bilingual_subject.cache_clear()
     _load_international_course_data.cache_clear()
     _load_intl_bindings.cache_clear()
-    import sys
-
-    hbio_mod = sys.modules.get("deeptutor.learning.atlas.kit_v2.subjects.h_bio_g6")
-    topic_cards_fn = getattr(hbio_mod, "_topic_cards", None) if hbio_mod is not None else None
-    if hasattr(topic_cards_fn, "cache_clear"):
-        topic_cards_fn.cache_clear()
 
 
 def get_source_slice_refs(kc_id: str) -> list[dict[str, Any]]:
@@ -780,7 +814,7 @@ def validate_diagram_v2_visual_quality(
     if total_prims < 4:
         reasons.append("insufficient_primitives")
 
-    # Closed shape requirement (blocks open U-shape scatter lines like j_math.u08.t09.s1)
+    # Closed shape requirement (reject open U-shaped scatter lines without a geometric region)
     closed_count = sum(prim_counts.get(t, 0) for t in _CLOSED_SHAPE_TAGS)
     if closed_count == 0 and prim_counts.get("rect", 0) <= 1:
         reasons.append("no_closed_shape")
@@ -1055,7 +1089,7 @@ def get_feynman_card(kc_id: str, *, include_quarantined: bool = False) -> dict[s
     sid = _extract_subject_id(kc_id)
     if not sid:
         return None
-    row = _load_feynman_subject(sid).get(str(kc_id).strip())
+    row = _lookup_tutor_card(_load_feynman_subject(sid), kc_id)
     if not include_quarantined and _is_quarantined_row(row):
         return None
     return row
@@ -1066,7 +1100,7 @@ def get_tutor_tree(kc_id: str, *, include_quarantined: bool = False) -> dict[str
     sid = _extract_subject_id(kc_id)
     if not sid:
         return None
-    row = _load_trees_subject(sid).get(str(kc_id).strip())
+    row = _lookup_tutor_card(_load_trees_subject(sid), kc_id)
     if not include_quarantined and _is_quarantined_row(row):
         return None
     return row
@@ -1323,6 +1357,7 @@ def match_prebaked_reply(
 __all__ = [
     "PREBAKED_INTENT_RE",
     "clear_caches",
+    "pack_generation",
     "clear_registered_pack_roots",
     "find_bridge_micro_lesson",
     "get_bridge_micro_lesson",

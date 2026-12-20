@@ -203,7 +203,7 @@ def expand_bilingual_terms(query: str, *, max_added: int = 10) -> list[str]:
                         return added
 
     for en_key, syns in EN_SYNONYM_LEXICON:
-        if re.search(rf"\b{re.escape(en_key)}\b", lowered):
+        if en_key in lowered and re.search(rf"\b{re.escape(en_key)}\b", lowered):
             for syn in syns:
                 _push(syn)
                 if len(added) >= max_added:

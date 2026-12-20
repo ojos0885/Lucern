@@ -11,10 +11,7 @@ import re
 from typing import Any, Literal
 
 from deeptutor.services.practice.math_verifier import check_symbolic_equivalence
-from deeptutor.services.practice.misconceptions import (
-    MISCONCEPTION_TAXONOMY,
-    get_misconception_meta,
-)
+from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.stem_verifiers.univ_stem import (
     verify_linalg_answer,
     verify_prob_answer,
@@ -193,9 +190,12 @@ def create_session_payload(
                 "seed": item_seed,
                 "prompt_latex": prob.prompt_latex,
                 "prompt_zh": prob.prompt_zh,
+                "prompt_en": prob.prompt_en,
                 "hint_zh": prob.hint_zh,
+                "hint_en": prob.hint_en,
                 "input_kind": prob.input_kind,
                 "expected_format_hint_zh": prob.expected_format_hint_zh,
+                "expected_format_hint_en": prob.expected_format_hint_en,
             }
         )
 
@@ -397,23 +397,30 @@ def grade_attempt(
     passed, raw_code = _verify_problem_answer(prob, answer)
     if passed:
         m_code: str | None = None
-        hint_zh = ""
-        feedback_zh = "计算完全正确！继续保持节奏。"
+        hint_zh = hint_en = ""
+        feedback_zh = "结果与参考值一致。"
+        feedback_en = "Your result agrees with the reference."
     else:
         from ..step_verifier import _scrub_spoiler
 
         cand_code = str(raw_code or prob.primary_misconception_code)
         m_code = cand_code if cand_code in MISCONCEPTION_TAXONOMY else prob.primary_misconception_code
-        meta = get_misconception_meta(m_code)
-        if meta:
-            hint_zh = str(meta.get("bridge_zh") or prob.hint_zh)
-            feedback_zh = f"{meta['tag_zh']}：{meta['reason_zh']}"
-        else:
-            hint_zh = prob.hint_zh
-            feedback_zh = f"请核对解题步骤：{prob.hint_zh}"
+        # The taxonomy is also used to group practice topics. A numeric
+        # mismatch alone cannot establish which step the learner took.
+        hint_zh, hint_en = prob.hint_zh, prob.hint_en
+        feedback_zh = "这次的结果还没对上。可以先检查下面这一步。"
+        feedback_en = "The result doesn’t match. Start with this check."
+        if prob.domain_id == "D3" and not re.search(r"(?<![A-Za-z])[Cc](?![a-zA-Z])", answer or ""):
+            feedback_zh = "式子里还没看到任意常数。把它补上后，再求导检查其余部分。"
+            feedback_en = "The arbitrary constant is missing. Include it, then differentiate to check the other terms."
+        elif m_code == "uc_antideriv_abs_ln_miss" and re.search(r"\b(?:ln|log)\b", answer or ""):
+            feedback_zh = "比较一下对数项和原被积函数的定义域，尤其是真数可能变号的地方。"
+            feedback_en = "Compare the domain of the logarithm with that of the integrand, especially across sign changes."
         for target in (prob.expected_latex, prob.expected_answer):
             hint_zh = _scrub_spoiler(hint_zh, target, zh=True)
             feedback_zh = _scrub_spoiler(feedback_zh, target, zh=True)
+            hint_en = _scrub_spoiler(hint_en, target, zh=False)
+            feedback_en = _scrub_spoiler(feedback_en, target, zh=False)
 
     st = store or CalcDrillStore()
     progress = st.record_attempt(
@@ -439,6 +446,8 @@ def grade_attempt(
         "zero_spoiler_hint_zh": hint_zh,
         "expected_latex": prob.expected_latex if passed else "",
         "feedback_zh": feedback_zh,
+        "feedback_en": feedback_en,
+        "zero_spoiler_hint_en": hint_en,
         "level_progress": progress,
         "mutates_learner_kc_state": False,
     }

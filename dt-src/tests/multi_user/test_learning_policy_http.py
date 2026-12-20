@@ -243,8 +243,9 @@ def test_learning_navigation_index_filters_sources_without_opening_dashboard(
 )
 def test_learning_home_only_reads_granted_surfaces(learner_client, monkeypatch, surfaces):
     """#1987: the aggregate page works without opening a denied source reader."""
+    from types import SimpleNamespace
+
     from deeptutor.api.routers import mastery_path
-    from deeptutor.services.session import organization
 
     client, learner, _current_user, _tmp_path = learner_client
     _save_learner_grant(learner["id"], "assigned", allowed_surfaces=surfaces)
@@ -258,14 +259,15 @@ def test_learning_home_only_reads_granted_surfaces(learner_client, monkeypatch, 
         calls.append("reading")
         return {"workspaces": [{"id": "collection"}]}
 
-    async def watching(_store):
+    async def watching():
         calls.append("reading")
         return [{"id": "video", "preferences": {"workspace_mode": "immersive_watching"}}]
 
     monkeypatch.setattr(mastery_path, "list_topics", mastery)
     monkeypatch.setattr(reading, "list_workspaces", collections)
-    monkeypatch.setattr(organization, "list_all_sessions_snapshot", watching)
-    monkeypatch.setattr(dashboard, "get_session_store", lambda: object())
+    monkeypatch.setattr(
+        dashboard, "get_session_store", lambda: SimpleNamespace(watching_summaries=watching)
+    )
 
     response = client.get("/api/dashboard/learning-index")
     assert response.status_code == 200, response.text

@@ -96,7 +96,7 @@ async def test_kb_files_outline_and_read_pages_with_bounds_and_traversal_defense
     assert "Untrusted source evidence" in pages.content
     assert pages.model_message is None  # No images unless explicitly requested
 
-    # 3. include_page_images attaches at most 2 images when vision_supported=True
+    # 3. The read_pages window allows up to four source images for a vision model.
     visual_pages = await tool.execute(
         kb_name="linear_alg",
         action="read_pages",
@@ -110,8 +110,8 @@ async def test_kb_files_outline_and_read_pages_with_bounds_and_traversal_defense
     image_parts = [
         p for p in visual_pages.model_message["content"] if p.get("type") == "image_url"
     ]
-    assert len(image_parts) == 2
-    assert len(visual_pages.metadata["visual_on_hit_pages"]) == 2
+    assert len(image_parts) == 4
+    assert len(visual_pages.metadata["visual_on_hit_pages"]) == 4
 
     # 4. Path traversal is strictly rejected
     with pytest.raises(ValueError):

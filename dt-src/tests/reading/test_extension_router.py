@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from pathlib import Path
 import threading
 from types import SimpleNamespace
@@ -305,14 +306,23 @@ def test_reading_action_logs_the_cause_of_unavailability(material, monkeypatch, 
     def run(*_args):
         raise RuntimeError("provider unavailable")
 
+    # Other suites configure the root logger and its handlers. Capture at the
+    # source so the assertion is independent of the application's log sinks.
+    captured = logging.Logger(reading_extensions.logger.name, level=logging.ERROR)
+    captured.addHandler(caplog.handler)
+    monkeypatch.setattr(reading_extensions, "logger", captured)
     client = _client(monkeypatch, _extension(run))
     response = client.post(
         f"/api/reading/materials/{material.material_id}/extensions/sample/actions/open",
         json={"locator": 1},
     )
     assert response.status_code == 503
+    assert "provider unavailable" not in response.text
     assert any(
-        record.exc_info and "action open failed" in record.message for record in caplog.records
+        record.exc_info
+        and str(record.exc_info[1]) == "provider unavailable"
+        and "action open failed" in record.getMessage()
+        for record in caplog.records
     )
 
 

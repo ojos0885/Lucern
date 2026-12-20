@@ -211,7 +211,11 @@ def _make_mini_forge_a2(tmp_path: Path) -> Path:
     return forge_root
 
 
-def test_e1_1_and_e1_2_forge_a2_synth_verify_and_fts5_neg_gate(tmp_path: Path) -> None:
+def test_e1_1_and_e1_2_forge_a2_synth_verify_and_fts5_neg_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # These bundled workers own and immediately remove their scratch databases.
+    monkeypatch.setenv("LUCERN_SQLITE_POOL", "0")
     forge_root = _make_mini_forge_a2(tmp_path)
 
     # 1. Verify front-matter page 1 was filtered out and deterministic 2-shard split covers all 4 clean pages
@@ -390,7 +394,11 @@ def test_e1_3_retrieval_pareto_v2_nine_apache_mit_models_and_three_policies(tmp_
     assert "recommended_chunk_policy" in merged_rep["chunk_policy_summary"]
 
 
-def test_e1_4_calib_features_28d_and_monotone_shallow_gbdt_v2_roundtrip(tmp_path: Path) -> None:
+def test_e1_4_calib_features_28d_and_monotone_shallow_gbdt_v2_roundtrip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # These bundled workers own and immediately remove their scratch databases.
+    monkeypatch.setenv("LUCERN_SQLITE_POOL", "0")
     forge_root = _make_mini_forge_a2(tmp_path)
     out_zip = tmp_path / "calib_v2.zip"
     labels_out = tmp_path / "calib_v2.labels.json"
@@ -486,7 +494,10 @@ def test_e1_4_calib_features_28d_and_monotone_shallow_gbdt_v2_roundtrip(tmp_path
         out_artifact=out_art,
         model_version="v2",
     )
-    assert summary["schema_version"] == "lucern.abstention_calibrator.v2"
+    assert summary["schema_version"] == "lucern.calibrator.envelope.v1"
+    envelope = json.loads(out_art.read_text(encoding="utf-8"))
+    assert envelope["feature_schema_version"] == "abstention.v2"
+    assert envelope["model_generation"] == "v2_gbdt"
     assert summary["artifact_bytes"] < 50 * 1024
     assert summary["rerank_28d"]["dev_val_ood_metrics"]["f1"] >= 0.90
     assert summary["hybrid_22d"]["dev_val_ood_metrics"]["f1"] >= 0.90
@@ -586,7 +597,11 @@ def test_e1_5_abstention_onnx_bid_kill_gates_and_dry_run(tmp_path: Path) -> None
 
 def test_colab_requirements_zero_pymupdf_and_task_registration() -> None:
     for req_name in ("b1_requirements.txt", "b3_requirements.txt", "b4_requirements.txt"):
-        text = (COLAB_DIR / req_name).read_text(encoding="utf-8").lower()
+        text = (
+            (Path(flywheel_calib_fit.__file__).parent / req_name)
+            .read_text(encoding="utf-8")
+            .lower()
+        )
         assert "pymupdf" not in text, f"{req_name} still references pymupdf!"
         assert "pypdfium2" in text, f"{req_name} missing pypdfium2!"
     for task_name in ("forge-a2-synth", "forge-a2-verify", "retrieval-pareto", "calib-features", "abstention-onnx-bid"):

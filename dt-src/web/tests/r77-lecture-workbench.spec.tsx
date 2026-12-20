@@ -365,7 +365,7 @@ describe("R77 Phase 4 Multi-Platform Lecture Workbench", () => {
     expect(anchor).not.toBeNull();
     expect(anchor?.seconds).toBe(220);
     expect(anchor?.clock).toBe("03:40");
-    expect(anchor?.href).toContain("/learning/watching?tab=browser");
+    expect(anchor?.href).toContain("/learning/reading/materials?view=video&tab=browser");
     expect(anchor?.href).toContain("t=220");
     expect(anchor?.href).toContain("sidecar=1");
 

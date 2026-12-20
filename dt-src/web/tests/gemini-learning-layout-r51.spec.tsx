@@ -95,6 +95,17 @@ describe("Round 51 Gemini Learning alignment", () => {
     expect(onSend.mock.calls[1][0]).toMatch(/deeper|mechanism/i);
   });
 
+  it("keeps brief or hint-only answers quiet without muting the next normal turn", () => {
+    const props = { isLastAssistant: true, onSendFollowup: vi.fn(), assistantAnswer: SUBSTANTIVE_PROSE };
+    const { rerender } = render(
+      <TurnPostActionBar {...props} turnPedagogyMeta={{ stage: "coach", suppress_followup_suggestions: true }} />,
+    );
+    expect(document.querySelector("[data-study-actions]")).toBeNull();
+    expect(props.onSendFollowup).not.toHaveBeenCalled();
+    rerender(<TurnPostActionBar {...props} turnPedagogyMeta={{ stage: "direct" }} />);
+    expect(screen.getByTestId("turn-post-action-bar")).toBeVisible();
+  });
+
   it("keeps historical study actions in a single keyboard-accessible overflow", () => {
     render(<TurnPostActionBar assistantAnswer={SUBSTANTIVE_PROSE} isLastAssistant={false} onSendFollowup={vi.fn()} />);
     expect(screen.getByTestId("turn-post-action-bar").querySelectorAll("button")).toHaveLength(1);

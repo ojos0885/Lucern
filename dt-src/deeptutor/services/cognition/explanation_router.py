@@ -137,11 +137,22 @@ _PLAIN_TALK_ZH_FAST_CUES: tuple[str, ...] = (
     "不要",
     "不用公式",
     "看不懂",
+    "能听懂",
+    "能看懂",
+    "讲给",
+    "说给",
+    "小学",
+    "年级",
+    "太抽象",
+    "太复杂",
+    "简单点",
     "越看越",
     "懵了",
 )
 _PLAIN_TALK_EN_FAST_CUES: tuple[str, ...] = (
     "plain",
+    "can understand",
+    "explain to",
     "simple",
     "eli5",
     "like i",
@@ -152,6 +163,9 @@ _PLAIN_TALK_EN_FAST_CUES: tuple[str, ...] = (
 _PLAIN_TALK_ZH_RE = re.compile(
     r"(?:"
     r"讲人话|说人话|大白话|人话(?:讲|说|解释)|"
+    r"(?:能听懂|能看懂)的(?:话|语言|方式|例子)|(?:讲给|说给)(?:小学|初中|高中|中学)生听|"
+    r"我(?:是|在读|上|现在读|才上)?(?:小学)?[一二三四五六1-6]年级|"
+    r"太抽象了|(?:别|不要)一次(?:性)?(?:塞|讲|说|给)太多|(?:讲|说)简单点|"
     r"通俗(?:地|一点|易懂|讲|说|解释|聊聊)?|"
     r"零基础|零高数|零数学|小白(?:视角|也能听懂)?|"
     r"干嘛的|干嘛用的|干什么用的|干啥的|干啥用的|"
@@ -163,8 +177,9 @@ _PLAIN_TALK_ZH_RE = re.compile(
 )
 _PLAIN_TALK_EN_RE = re.compile(
     r"(?:"
-    r"\b(?:plain\s+(?:english|language|talk)|in\s+(?:plain|simple)\s+(?:words|terms)|"
-    r"eli5|like\s+i['’]?m\s+(?:5|five)|"
+    r"\b(?:plain\s+(?:english|language|talk)|in\s+(?:plain|simple)\s+(?:english|words|terms|language)|"
+    r"(?:child|kid|beginner|(?:high |middle |elementary )?school (?:student|pupil)) can understand|"
+    r"explain to (?:a |an )?(?:child|kid|beginner)|eli5|like\s+i['’]?m\s+(?:5|five)|"
     r"no\s+(?:formulas?|equations?|jargon|integrals?|scary)|"
     r"without\s+(?:formulas?|equations?|jargon)|"
     r"zero\s+(?:math|calculus|background))\b"
@@ -201,9 +216,7 @@ def _has_plain_talk_cue(
         if _PLAIN_TALK_ZH_RE.search(scan_text):
             return True
     ascii_alpha = (
-        bool(_ASCII_ALPHA_RE.search(scan_text))
-        if has_ascii_alpha is None
-        else has_ascii_alpha
+        bool(_ASCII_ALPHA_RE.search(scan_text)) if has_ascii_alpha is None else has_ascii_alpha
     )
     if ascii_alpha and any(tok in scan_text for tok in _PLAIN_TALK_EN_FAST_CUES):
         if _PLAIN_TALK_EN_RE.search(scan_text):
@@ -219,23 +232,24 @@ def is_plain_talk_request(user_text: str) -> bool:
     window = (cleaned[:700] + "\n" + cleaned[-300:]) if len(cleaned) > 1000 else cleaned
     return _has_plain_talk_cue(window.lower())
 
+
 _PROMPT_BLOCKS_ZH: dict[str, str] = {
     "explain": (
         "[讲解路由: explain] "
         "用自然口语短段讲清：先一句大白话点破直觉，再给一个具体小例子或类比。"
-        "若用了类比，仅在确有易误解处用一句日常话点明适用范围（没用类比就别硬补免责句）；"
-        "常规学习再自然衔接定义与 [p.N]；若用户要求大白话或零公式，把正式符号收进 `<details>` 而非强塞正文。"
+        "类比中先说清比较的量，追问沿用原来的量。若换了量，先分别回答这两种含义。结论依赖的条件别漏掉；"
+        "常规学习再自然衔接定义，有教材依据时附 [p.N]。若用户要求大白话或零公式，把正式符号收进 `<details>` 而非强塞正文。"
     ),
     "explain_plain_talk": (
         "[讲解路由: explain] "
-        "极致讲人话：先用 1 个身边真实画面或小数字把核心直觉讲透，再用日常话说明它有什么用、为什么这样；"
+        "用 1 个身边画面或小数字说明原因。类比前后沿用同一组量和单位，若换了量先指出区别。说清成立条件，不预设总会成立；"
         "正文绝不强塞正式定义或公式，如需展示统一收进 `<details>` 折叠块；"
-        "不可避免的专业词首次出现当场用白话翻译，有教材据再自然附 [p.N]。"
+        "不可避免的专业词首次出现当场用白话翻译，有教材依据时附 [p.N]。"
     ),
     "why_invent": (
         "[讲解路由: why_invent] "
         "用自然叙事讲清来龙去脉：先看旧方法在哪儿卡住失效，再引出为何不得不引入这个新概念，"
-        "最后落回严格定义、成立条件与 [p.N]，把直觉背景和教材结论区分清楚。"
+        "最后落回定义和成立条件。引用教材结论时附 [p.N]，与直觉背景区分清楚。"
     ),
     "why_invent_plain_talk": (
         "[讲解路由: why_invent] "
@@ -245,17 +259,17 @@ _PROMPT_BLOCKS_ZH: dict[str, str] = {
     ),
     "distinguish": (
         "[讲解路由: distinguish] "
-        "用只差一个关键条件的正例与临界反例对照讲透，让学习者一眼看出该条件为何少不得，"
-        "再自然收束到判别准则与教材依据 [p.N]。"
+        "选一个具体例子，只改一个关键条件，说明两个概念各自哪里变了、哪里没变。"
+        "用一句话说明怎么分辨。有教材依据时附 [p.N]。"
     ),
     "misconception": (
         "[讲解路由: misconception] "
         "先不带评判地说出为什么那种错觉听起来很诱人，再从学习者认同的直觉出发用一个小例子温和击穿它，"
-        "最后立起清晰结论、边界条件与 [p.N]。"
+        "最后说明结论和适用条件。有教材依据时附 [p.N]。"
     ),
     "lookup": (
         "[讲解路由: lookup] "
-        "直截了当回答所查定义、公式或位置并附 [p.N]，答完即止，不额外铺垫类比或拓展例题。"
+        "直截了当回答所查定义、公式或位置，有教材依据时附 [p.N]，答完即止，不额外铺垫类比或拓展例题。"
     ),
     "strict_textbook": (
         "[讲解路由: strict_textbook] "
@@ -267,8 +281,8 @@ _PROMPT_BLOCKS_EN: dict[str, str] = {
     "explain": (
         "[Move: explain] "
         "Write in natural short paragraphs: lead with plain intuition and one concrete example or analogy. "
-        "Only if an analogy might mislead, add one everyday note on its scope (skip if no analogy); "
-        "tie to formal notation & [p.N], or fold math into <details>."
+        "Keep the same variables across turns. If the learner switches quantities, distinguish both meanings before concluding. "
+        "Cite [p.N] when grounded."
     ),
     "explain_plain_talk": (
         "[Move: explain] "
@@ -279,7 +293,7 @@ _PROMPT_BLOCKS_EN: dict[str, str] = {
     "why_invent": (
         "[Move: why_invent] "
         "Show where the older tool breaks down and why that forces the new idea, "
-        "then anchor cleanly to the formal definition, conditions, and [p.N]."
+        "then give the definition and conditions. Cite [p.N] when grounded."
     ),
     "why_invent_plain_talk": (
         "[Move: why_invent] "
@@ -289,17 +303,17 @@ _PROMPT_BLOCKS_EN: dict[str, str] = {
     ),
     "distinguish": (
         "[Move: distinguish] "
-        "Contrast one positive example against a boundary counterexample differing in one condition "
-        "so the key assumption jumps out, then cite [p.N]."
+        "Use the same example twice, changing one condition. Show what changes and what stays fixed. "
+        "Say how to tell them apart. Cite [p.N] when grounded."
     ),
     "misconception": (
         "[Move: misconception] "
         "Validate without judgment why the tempting guess feels right, break it gently with a concrete bridge example, "
-        "then state the exact rule, boundary, and [p.N]."
+        "then state the rule and its limits. Cite [p.N] when grounded."
     ),
     "lookup": (
         "[Move: lookup] "
-        "Answer ONLY the requested definition, formula, or location with [p.N] and stop—omit analogies, preamble, and unasked examples."
+        "Give the requested definition, formula, or location directly. Cite [p.N] when grounded. Stop there."
     ),
     "strict_textbook": (
         "[Move: strict_textbook] "
@@ -383,13 +397,10 @@ def route_explanation_move(
             move = "lookup"
             preserve = False
             block_key = "strict_textbook"
-        plain_talk_requested = (
-            block_key != "strict_textbook"
-            and _has_plain_talk_cue(
-                scan_text,
-                has_non_ascii=has_non_ascii,
-                has_ascii_alpha=has_ascii_alpha,
-            )
+        plain_talk_requested = block_key != "strict_textbook" and _has_plain_talk_cue(
+            scan_text,
+            has_non_ascii=has_non_ascii,
+            has_ascii_alpha=has_ascii_alpha,
         )
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return ExplanationRouteDecision(
@@ -449,13 +460,10 @@ def route_explanation_move(
         else:
             move = "explain"
 
-    plain_talk_requested = (
-        move != "lookup"
-        and _has_plain_talk_cue(
-            scan_text,
-            has_non_ascii=has_non_ascii,
-            has_ascii_alpha=has_ascii_alpha,
-        )
+    plain_talk_requested = move != "lookup" and _has_plain_talk_cue(
+        scan_text,
+        has_non_ascii=has_non_ascii,
+        has_ascii_alpha=has_ascii_alpha,
     )
     preserve = move != "lookup"
     elapsed_ms = (time.perf_counter() - t0) * 1000.0

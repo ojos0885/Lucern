@@ -1522,7 +1522,7 @@
           "kc_id": "h_phys.u01.t02.s2",
           "answer_type": "short",
           "prompt_zh": "取初速度方向为正方向：物体 $v_0=4\\text{ m/s}$、$a=-2\\text{ m/s}^2$ 运动 $3\\text{ s}$，补全「速度变化量与末速度」矩阵（单位 $\\text{m/s}$）：$\\begin{bmatrix}\\Delta v & {{dv}} \\\\ v_t & {{vt}}\\end{bmatrix}$",
-          "action_zh": "$\\Delta v = a t = (-2)\\times 3 = -6$，$v_t = v_0 + \\Delta v = 4 + (-6) = -2$。",
+          "action_zh": "$\\Delta v = a t = (-2)\\times 3 = -6$，$v_t = v_0 + \\Delta v = 4 + (-6) = -2$。填入后得到 $\\begin{bmatrix}\\Delta v & -6 \\\\ v_t & -2\\end{bmatrix}$。",
           "why_zh": "矢量运算必须带正负号代入，负号表示末速度方向已与规定正方向相反。",
           "checker": "",
           "enforce_target_unit": false,
@@ -1538,17 +1538,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用 $\\Delta v = a t$ 算速度变化量，注意加速度负号。"
+              "prompt_zh": "先区分速度的变化量和最后的速度。负号只表示与选定正方向相反。",
+              "text_zh": "先区分速度的变化量和最后的速度。负号只表示与选定正方向相反。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "$\\Delta v=-6\\text{ m/s}$，再算 $v_t = 4 - 6 = -2\\text{ m/s}$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "由速度变化量求末速度还需要什么？",
+              "text_zh": "由速度变化量求末速度还需要什么？",
+              "sub_expected": "初速度",
+              "sub_options": [
+                "初速度",
+                "路程"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "结果矩阵：$\\begin{bmatrix}\\Delta v & -6 \\\\ v_t & -2\\end{bmatrix}$。"
+              "prompt_zh": "$\\Delta v = a t = (-2)\\times 3 = -6$，$v_t = v_0 + \\Delta v = 4 + (-6) = -2$。填入后得到 $\\begin{bmatrix}\\Delta v & -6 \\\\ v_t & -2\\end{bmatrix}$。",
+              "text_zh": "$\\Delta v = a t = (-2)\\times 3 = -6$，$v_t = v_0 + \\Delta v = 4 + (-6) = -2$。填入后得到 $\\begin{bmatrix}\\Delta v & -6 \\\\ v_t & -2\\end{bmatrix}$。"
             }
           ]
         }

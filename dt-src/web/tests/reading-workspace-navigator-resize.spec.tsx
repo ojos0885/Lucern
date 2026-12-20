@@ -210,6 +210,23 @@ describe("the production reading route resizes its real outline panel", () => {
     expect(screen.queryByRole("button", { name: "Close panels" })).not.toBeInTheDocument();
   });
 
+  it("keeps a manually opened desktop companion beside the page at 125% zoom", async () => {
+    useViewport(1152);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => 1084);
+    activePdf = true;
+    render(<ReadingWorkspacePage />);
+    const trigger = await screen.findByRole("button", { name: "Reading companion" });
+    expect(screen.queryByTestId("reading-companion")).toBeNull();
+    const user = userEvent.setup();
+    await user.click(trigger);
+    await act(async () => observers.at(-1)?.());
+    expect(screen.getByRole("separator", { name: "Resize reading companion" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Close panels" })).toBeNull();
+    expect(gridColumns()).toMatch(/^minmax\(0,\s*1fr\) 5px \d+px$/);
+    await user.click(trigger);
+    expect(screen.queryByTestId("reading-companion")).toBeNull();
+  });
+
   it("sizes the SourceNavigator column at lg, where it docks and the companion does not", async () => {
     useViewport(1100);
     render(<ReadingWorkspacePage />);
@@ -222,7 +239,7 @@ describe("the production reading route resizes its real outline panel", () => {
     expect(handle).toHaveAttribute("aria-valuenow", "210");
     expect(gridColumns()).toBe("210px 5px minmax(0,1fr)");
 
-    // The companion is still a sheet at this width, so it must not reserve a
+    // The companion starts closed at this width, so it must not reserve a
     // track and must not offer a handle that would drag nothing.
     expect(
       screen.queryByRole("separator", { name: "Resize reading companion" }),

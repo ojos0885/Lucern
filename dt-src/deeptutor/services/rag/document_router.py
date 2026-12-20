@@ -53,13 +53,14 @@ _EXPLICIT_REF_RE = re.compile(
 )
 _QUOTED_PHRASE_RE = re.compile(r"[“「『\"]([^”」』\"]{3,120})[”」』\"]")
 _IMAGE_PLACEHOLDER_RE = re.compile(r"\[图片\s*\d+(?::[^\]]*)?\]")
+_OUTLINE_QUERY_WORDS = re.compile(r"[\u4e00-\u9fff]{2,}|[a-z0-9]{3,}")
 _SYNTH_RANGE_RE = re.compile(r"\d+\s*[–—-]\s*\d+")
 _VECTOR_SOFT_TIMEOUT_SECONDS = 1.5
 _TREE_PLAN_TIMEOUT_SECONDS = 6.0
 
 
 def _norm_phrase(text: str) -> str:
-    return re.sub(r"\s+", " ", (text or "").casefold()).strip()
+    return " ".join((text or "").casefold().split())
 
 
 def _has_literal_phrase_hit(query: str, text: str) -> bool:
@@ -650,11 +651,7 @@ class DocumentRetrievalRouter:
         if genuine_nodes:
             q_toks = query_terms(query, max_terms=16, expand_bilingual=True)
             q_norm = _norm_phrase(query)
-            q_substrings = [
-                seg
-                for seg in re.findall(r"[\u4e00-\u9fff]{2,}|[a-z0-9]{3,}", q_norm)
-                if seg
-            ]
+            q_substrings = [seg for seg in _OUTLINE_QUERY_WORDS.findall(q_norm) if seg]
             doc_tokens: list[Counter[str]] = []
             df: Counter[str] = Counter()
             lengths: list[int] = []

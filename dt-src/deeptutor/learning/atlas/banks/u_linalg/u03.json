@@ -82,16 +82,16 @@
               "prompt_zh": "单位阵 $E_2$ 的特征值是 $1, 1$；交换两行后的 $\\begin{pmatrix} 0&1\\\\1&0 \\end{pmatrix}$ 特征值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$ 和 $-1$（一眼证伪「行变换保特征值」！）",
+                "$1$ 和 $-1$",
                 "仍是 $1$ 和 $1$"
               ],
-              "sub_expected": "$1$ 和 $-1$（一眼证伪「行变换保特征值」！）",
+              "sub_expected": "$1$ 和 $-1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：初等行变换对应左乘 $PA$ 而非相似变换 $P^{-1}AP$，仅保秩与解空间而不保特征值"
+              "prompt_zh": "核心依据：初等行变换对应左乘 $PA$ 而非相似变换 $P^{-1}AP$，仅保秩与解空间而不保特征值。\n\n一眼证伪「行变换保特征值」。"
             }
           ]
         },
@@ -131,16 +131,16 @@
               "prompt_zh": "对矩阵 $A$ 实施初等行变换后，虽然列空间可能改变，但列向量之间的**线性相关性与线性表示系数**会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严格不变！（因 $Ax = 0$ 与 $(PA)x = 0$ 同解，故列向量间一切线性组合关系完全保持！）",
+                "严格不变",
                 "会随之改变"
               ],
-              "sub_expected": "严格不变！（因 $Ax = 0$ 与 $(PA)x = 0$ 同解，故列向量间一切线性组合关系完全保持！）",
+              "sub_expected": "严格不变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n因 $Ax = 0$ 与 $(PA)x = 0$ 同解，故列向量间一切线性组合关系完全保持。"
             }
           ]
         }
@@ -266,16 +266,16 @@
                 "prompt_zh": "将 $A$ 按列分块为 $(\\alpha_1, \\alpha_2, \\alpha_3)$，计算 $(\\alpha_1, \\alpha_2, \\alpha_3)\\begin{pmatrix}1&3&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$ 的第 $2$ 列结果是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3\\alpha_1 + \\alpha_2$（直接按定义乘法验证，绝不死背！）",
+                  "$3\\alpha_1 + \\alpha_2$",
                   "$\\alpha_1 + 3\\alpha_2$"
                 ],
-                "sub_expected": "$3\\alpha_1 + \\alpha_2$（直接按定义乘法验证，绝不死背！）",
+                "sub_expected": "$3\\alpha_1 + \\alpha_2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：把第 $1$ 列的 $3$ 倍加到第 $2$ 列，即 $c_2 + 3c_1$"
+                "prompt_zh": "判定依据：把第 $1$ 列的 $3$ 倍加到第 $2$ 列，即 $c_2 + 3c_1$。\n\n直接按定义乘法验证，绝不死背。"
               }
             ]
           },
@@ -315,16 +315,16 @@
                 "prompt_zh": "该初等矩阵 $E = \\begin{pmatrix}1&3&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$ 的逆矩阵 $E^{-1}$ 是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\begin{pmatrix}1&-3&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$（只需把非对角元 $3$ 变号为 $-3$！）",
+                  "$\\begin{pmatrix}1&-3&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$",
                   "$\\begin{pmatrix}1&1/3&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$"
                 ],
-                "sub_expected": "$\\begin{pmatrix}1&-3&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$（只需把非对角元 $3$ 变号为 $-3$！）",
+                "sub_expected": "$\\begin{pmatrix}1&-3&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：将矩阵 $A$ 的第 $1$ 列的 $3$ 倍加到第 $2$ 列"
+                "prompt_zh": "正确结论：将矩阵 $A$ 的第 $1$ 列的 $3$ 倍加到第 $2$ 列。\n\n只需把非对角元 $3$ 变号为 $-3$。"
               }
             ]
           }
@@ -466,16 +466,16 @@
               "prompt_zh": "三类初等矩阵中，哪一类初等矩阵一定是正交矩阵（满足 $E^T E = E$）？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "互换阵 $E(i, j)$（以及 $k = \\pm 1$ 时的倍乘阵；一般倍加阵 $k\\neq 0$ 绝不正交！）",
+                "互换阵 $E(i, j)$",
                 "倍加阵 $E(i,j(k))$ 总是正交矩阵"
               ],
-              "sub_expected": "互换阵 $E(i, j)$（以及 $k = \\pm 1$ 时的倍乘阵；一般倍加阵 $k\\neq 0$ 绝不正交！）",
+              "sub_expected": "互换阵 $E(i, j)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：撤销倍加操作须减去同倍数的行，故倍加阵的逆是 $E(i,j(-k))$，而倍乘阵的逆才是 $E(i(1/k))$"
+              "prompt_zh": "核心依据：撤销倍加操作须减去同倍数的行，故倍加阵的逆是 $E(i,j(-k))$，而倍乘阵的逆才是 $E(i(1/k))$。\n\n以及 $k = \\pm 1$ 时的倍乘阵；一般倍加阵 $k\\neq 0$ 绝不正交。"
             }
           ]
         },
@@ -515,16 +515,16 @@
               "prompt_zh": "两个同阶初等矩阵的乘积 $E_1 E_2$ 一定还是单个初等矩阵吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定！（例如乘积可包含两次独立变换，但它必定仍是**可逆矩阵**！）",
+                "不一定",
                 "一定仍是单个初等矩阵"
               ],
-              "sub_expected": "不一定！（例如乘积可包含两次独立变换，但它必定仍是**可逆矩阵**！）",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n例如乘积可包含两次独立变换，但它必定仍是可逆矩阵。"
             }
           ]
         }
@@ -650,16 +650,16 @@
                 "prompt_zh": "反序展开 $(PQR)^{-1} = R^{-1} Q^{-1} P^{-1}$，其中 $R^{-1}$ 的 $(1, 3)$ 元素等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$+4$（$-4$ 取相反数！）",
+                  "$+4$",
                   "$-1/4$"
                 ],
-                "sub_expected": "$+4$（$-4$ 取相反数！）",
+                "sub_expected": "$+4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$\\det(P) = -1,\\ \\det(Q) = 2,\\ \\det(R) = 1$"
+                "prompt_zh": "判定依据：$\\det(P) = -1,\\ \\det(Q) = 2,\\ \\det(R) = 1$。\n\n$-4$ 取相反数。"
               }
             ]
           },
@@ -699,16 +699,16 @@
                 "prompt_zh": "若将三个矩阵顺序打乱求 $\\det((RQP)^{-1})$，结果会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变，仍为 $-1/2$（矩阵乘法虽不交换，但标量行列式乘积 $\\det(R)\\det(Q)\\det(P)$ 满足交换律！）",
+                  "不变，仍为 $-1/2$",
                   "会改变符号"
                 ],
-                "sub_expected": "不变，仍为 $-1/2$（矩阵乘法虽不交换，但标量行列式乘积 $\\det(R)\\det(Q)\\det(P)$ 满足交换律！）",
+                "sub_expected": "不变，仍为 $-1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$-1/2$，因 $\\det(P) = -1,\\ \\det(Q) = 2,\\ \\det(R) = 1$，故 $\\det(PQR) = -2$ 而逆矩阵行列式为 $-1/2$"
+                "prompt_zh": "正确结论：$-1/2$，因 $\\det(P) = -1,\\ \\det(Q) = 2,\\ \\det(R) = 1$，故 $\\det(PQR) = -2$ 而逆矩阵行列式为 $-1/2$。\n\n矩阵乘法虽不交换，但标量行列式乘积 $\\det(R)\\det(Q)\\det(P)$ 满足交换律。"
               }
             ]
           }
@@ -850,16 +850,16 @@
               "prompt_zh": "若要改用**初等列变换**求方阵 $A$ 的逆矩阵，应该构造横向拼接 $(A \\mid E)$ 还是纵向拼接 $\\begin{pmatrix} A \\\\ E \\end{pmatrix}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "纵向拼接 $\\begin{pmatrix} A \\\\ E \\end{pmatrix} \\xrightarrow{\\text{列变换}} \\begin{pmatrix} E \\\\ A^{-1} \\end{pmatrix}$（因为右乘 $Q$ 同时作用于上下两块：$AQ=E,\\ EQ=A^{-1}$！）",
+                "纵向拼接 $\\begin{pmatrix} A \\\\ E \\end{pmatrix} \\xrightarrow{\\text{列变换}} \\begin{pmatrix} E \\\\ A^{-1} \\end{pmatrix}$",
                 "仍用横向拼接 $(A \\mid E)$"
               ],
-              "sub_expected": "纵向拼接 $\\begin{pmatrix} A \\\\ E \\end{pmatrix} \\xrightarrow{\\text{列变换}} \\begin{pmatrix} E \\\\ A^{-1} \\end{pmatrix}$（因为右乘 $Q$ 同时作用于上下两块：$AQ=E,\\ EQ=A^{-1}$！）",
+              "sub_expected": "纵向拼接 $\\begin{pmatrix} A \\\\ E \\end{pmatrix} \\xrightarrow{\\text{列变换}} \\begin{pmatrix} E \\\\ A^{-1} \\end{pmatrix}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：$A$ 可逆等价于仅经初等行变换可化为 $E$，即 $P_s\\cdots P_1 A = E$，反序求逆得 $A = P_1^{-1}\\cdots P_s^{-1}$"
+              "prompt_zh": "核心依据：$A$ 可逆等价于仅经初等行变换可化为 $E$，即 $P_s\\cdots P_1 A = E$，反序求逆得 $A = P_1^{-1}\\cdots P_s^{-1}$。\n\n因为右乘 $Q$ 同时作用于上下两块：$AQ=E,\\ EQ=A^{-1}$。"
             }
           ]
         },
@@ -899,16 +899,16 @@
               "prompt_zh": "已知 $A$ 可逆，用初等行变换解矩阵方程 $AX = B$ 时，对 $(A \\mid B)$ 做行变换化为 $(E \\mid C)$，则 $C$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A^{-1} B$（左乘 $A^{-1}$ 同时作用于左右两块！）",
+                "$A^{-1} B$",
                 "$B A^{-1}$"
               ],
-              "sub_expected": "$A^{-1} B$（左乘 $A^{-1}$ 同时作用于左右两块！）",
+              "sub_expected": "$A^{-1} B$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n左乘 $A^{-1}$ 同时作用于左右两块。"
             }
           ]
         }
@@ -1034,16 +1034,16 @@
                 "prompt_zh": "如果对 $(A \\mid B)$ 直接做初等行变换化为 $(E \\mid C)$，得到的 $C$ 实际上是 $A^{-1}B$ 还是 $BA^{-1}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$A^{-1} B$（因为行变换等价于**左乘** $A^{-1}$，一般不等于 $B A^{-1}$！）",
+                  "$A^{-1} B$",
                   "$B A^{-1}$"
                 ],
-                "sub_expected": "$A^{-1} B$（因为行变换等价于**左乘** $A^{-1}$，一般不等于 $B A^{-1}$！）",
+                "sub_expected": "$A^{-1} B$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$A^T X^T = B^T$"
+                "prompt_zh": "判定依据：$A^T X^T = B^T$。\n\n因为行变换等价于左乘 $A^{-1}$，一般不等于 $B A^{-1}$。"
               }
             ]
           },
@@ -1083,16 +1083,16 @@
                 "prompt_zh": "如果改用初等列变换直接解 $XA = B$，应将 $A$ 与 $B$ 如何拼接？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "纵向拼接 $\\begin{pmatrix} A \\\\ B \\end{pmatrix}$ 后同步施以初等列变换（等价于右乘 $A^{-1}$！）",
+                  "纵向拼接 $\\begin{pmatrix} A \\\\ B \\end{pmatrix}$ 后同步施以初等列变换",
                   "横向拼接 $(A \\mid B)$ 后施以初等列变换"
                 ],
-                "sub_expected": "纵向拼接 $\\begin{pmatrix} A \\\\ B \\end{pmatrix}$ 后同步施以初等列变换（等价于右乘 $A^{-1}$！）",
+                "sub_expected": "纵向拼接 $\\begin{pmatrix} A \\\\ B \\end{pmatrix}$ 后同步施以初等列变换",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：先整体转置化为 $A^T X^T = B^T$，对 $(A^T \\mid B^T)$ 作初等行变换化为 $(E \\mid C)$，再取 $X = C^T$"
+                "prompt_zh": "正确结论：先整体转置化为 $A^T X^T = B^T$，对 $(A^T \\mid B^T)$ 作初等行变换化为 $(E \\mid C)$，再取 $X = C^T$。\n\n等价于右乘 $A^{-1}$。"
               }
             ]
           }
@@ -1696,17 +1696,17 @@
               "prompt_zh": "矩阵乘法满足结合律，先算 $(P_1 A)P_2$ 与先算 $P_1(A P_2)$ 结果相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全相同（行变换与列变换互相独立可交换）",
+                "完全相同",
                 "不相同"
               ],
-              "sub_expected": "完全相同（行变换与列变换互相独立可交换）",
+              "sub_expected": "完全相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最终矩阵 $B$ 已求得。",
-              "prompt_zh": "最终矩阵 $B$ 已求得。"
+              "text_zh": "最终矩阵 $B$ 已求得。\n\n行变换与列变换互相独立可交换。",
+              "prompt_zh": "最终矩阵 $B$ 已求得。\n\n行变换与列变换互相独立可交换。"
             }
           ]
         }
@@ -1780,17 +1780,17 @@
                 "prompt_zh": "右乘 $E_2 = \\operatorname{diag}(1, 2)$ 对应哪种变换？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "将第 2 列乘以 $2$（若误当作第 2 行乘以 $2$ 则是左乘！）",
+                  "将第 2 列乘以 $2$",
                   "将第 2 行乘以 $2$"
                 ],
-                "sub_expected": "将第 2 列乘以 $2$（若误当作第 2 行乘以 $2$ 则是左乘！）",
+                "sub_expected": "将第 2 列乘以 $2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E_1 A = \\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$。",
-                "prompt_zh": "$E_1 A = \\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$。"
+                "text_zh": "$E_1 A = \\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$。\n\n若误当作第 2 行乘以 $2$ 则是左乘。",
+                "prompt_zh": "$E_1 A = \\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$。\n\n若误当作第 2 行乘以 $2$ 则是左乘。"
               }
             ]
           },
@@ -1956,17 +1956,17 @@
               "prompt_zh": "从 $E_2 E_1 A = E$ 反解 $A$ 时，逆矩阵乘法顺序应是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A = E_1^{-1} E_2^{-1}$（穿脱反序律：先脱外层的 $E_2$，再脱内层的 $E_1$！）",
+                "$A = E_1^{-1} E_2^{-1}$",
                 "$A = E_2^{-1} E_1^{-1}$"
               ],
-              "sub_expected": "$A = E_1^{-1} E_2^{-1}$（穿脱反序律：先脱外层的 $E_2$，再脱内层的 $E_1$！）",
+              "sub_expected": "$A = E_1^{-1} E_2^{-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$E_2^{-1}$ 已求得。",
-              "prompt_zh": "$E_2^{-1}$ 已求得。"
+              "text_zh": "$E_2^{-1}$ 已求得。\n\n穿脱反序律：先脱外层的 $E_2$，再脱内层的 $E_1$。",
+              "prompt_zh": "$E_2^{-1}$ 已求得。\n\n穿脱反序律：先脱外层的 $E_2$，再脱内层的 $E_1$。"
             }
           ]
         },
@@ -2083,17 +2083,17 @@
                 "prompt_zh": "倍加阵 $E_2 = \\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$ 的逆矩阵是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$（非对角元取相反数）",
+                  "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$",
                   "$\\begin{pmatrix}1&1/2\\\\0&1\\end{pmatrix}$"
                 ],
-                "sub_expected": "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$（非对角元取相反数）",
+                "sub_expected": "$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E_1^{-1}E_2^{-1}$ 已求得。",
-                "prompt_zh": "$E_1^{-1}E_2^{-1}$ 已求得。"
+                "text_zh": "$E_1^{-1}E_2^{-1}$ 已求得。\n\n追问中应选“$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$”，非对角元取相反数。",
+                "prompt_zh": "$E_1^{-1}E_2^{-1}$ 已求得。\n\n追问中应选“$\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$”，非对角元取相反数。"
               }
             ]
           },
@@ -2959,47 +2959,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u03.t03.s2",
           "answer_type": "choice",
-          "prompt_zh": "诊断一个阶梯形矩阵是否尚未达到行最简形（RREF）时，需要逐列检查哪两项主元标准？",
-          "action_zh": "紧扣「识别矩阵主元列、自由列与 RREF 缺陷」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
+          "prompt_zh": "行阶梯形矩阵的两行依次是 $(1,2,3)$、$(0,1,4)$。还需哪一步才能得到行最简形？",
+          "action_zh": "第二列主元上方还有一个 2。作 $R_1\\leftarrow R_1-2R_2$ 后第一行变为 $(1,0,-5)$，两个主元列都已清零到位。",
+          "why_zh": "第二列主元上方还有一个 2。作 $R_1\\leftarrow R_1-2R_2$ 后第一行变为 $(1,0,-5)$，两个主元列都已清零到位。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "行阶梯形中主元尚未化为 1 或主元上方元素尚未清零即当作行最简形 RREF 输出",
-            "B": "求解 $Ax=b$ 对增广矩阵化简时做了初等列变换，或行最简形回代出错",
-            "C": "将初等矩阵 $E$ 左乘 $A$ 直接视作列变换或右乘当作行变换，或求初等矩阵逆矩阵时倍加号未取反",
-            "D": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0"
+            "A": "不用再变换",
+            "B": "第 2 列减去第 1 列的 2 倍",
+            "C": "第 2 行减去第 1 行的 2 倍",
+            "D": "第 1 行减去第 2 行的 2 倍"
           },
           "distractor_misconceptions": {
             "A": "ul_rref_pivot_not_cleared",
             "B": "ul_row_col_ops_mixed",
-            "C": "ul_elem_mat_left_right"
+            "C": "ul_rref_pivot_not_cleared"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「识别矩阵主元列、自由列与 RREF 缺陷」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "只看第二个主元所在的列。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「识别矩阵主元列、自由列与 RREF 缺陷」，下列哪条数学依据严格成立？",
+              "prompt_zh": "化为行最简形时，主元上面的元素有要求吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
-                "行阶梯形中主元尚未化为 1 或主元上方元素尚未清零即当作行最简形 RREF 输出"
+                "有，也要清零",
+                "没有，只看下面"
               ],
-              "sub_expected": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
+              "sub_expected": "有，也要清零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0"
+              "prompt_zh": "第二列主元上方还有一个 2。作 $R_1\\leftarrow R_1-2R_2$ 后第一行变为 $(1,0,-5)$，两个主元列都已清零到位。"
             }
           ]
         },
@@ -3343,47 +3343,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u03.t03.s3",
           "answer_type": "choice",
-          "prompt_zh": "为什么任意矩阵的行最简形（RREF）唯一确定而行阶梯形（REF）不唯一，RREF 的严格定义条件是什么？",
-          "action_zh": "紧扣「RREF 唯一性与 REF 非唯一性辨析」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
+          "prompt_zh": "同一矩阵沿两条合法的初等行变换路径化简。关于两个结果，什么一定成立？",
+          "action_zh": "同一行等价类只有一个行最简形。普通阶梯形还允许变化，例如把非零首行乘以 2，主元所在列没有变。",
+          "why_zh": "同一行等价类只有一个行最简形。普通阶梯形还允许变化，例如把非零首行乘以 2，主元所在列没有变。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "行阶梯形中主元尚未化为 1 或主元上方元素尚未清零即当作行最简形 RREF 输出",
-            "B": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
-            "C": "求解 $Ax=b$ 对增广矩阵化简时做了初等列变换，或行最简形回代出错",
-            "D": "将初等矩阵 $E$ 左乘 $A$ 直接视作列变换或右乘当作行变换，或求初等矩阵逆矩阵时倍加号未取反"
+            "A": "行阶梯形也必逐项相同",
+            "B": "行最简形完全相同",
+            "C": "两种结果的主元列号可能不同",
+            "D": "可以互换列后再比较行最简形"
           },
           "distractor_misconceptions": {
             "A": "ul_rref_pivot_not_cleared",
-            "C": "ul_row_col_ops_mixed",
-            "D": "ul_elem_mat_left_right"
+            "C": "ul_row_ops_row_vs_col_rel",
+            "D": "ul_row_col_ops_mixed"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「RREF 唯一性与 REF 非唯一性辨析」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "想一想把一行非零元素整体加倍会改变哪些条件。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「RREF 唯一性与 REF 非唯一性辨析」，下列哪条数学依据严格成立？",
+              "prompt_zh": "阶梯形首个非零元必须恰为 1 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
-                "行阶梯形中主元尚未化为 1 或主元上方元素尚未清零即当作行最简形 RREF 输出"
+                "不要求",
+                "必须"
               ],
-              "sub_expected": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
+              "sub_expected": "不要求",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0"
+              "prompt_zh": "同一行等价类只有一个行最简形。普通阶梯形还允许变化，例如把非零首行乘以 2，主元所在列没有变。"
             }
           ]
         },
@@ -3832,17 +3832,17 @@
               "prompt_zh": "执行完 $r_3 - 2r_1$ 后，新第 3 行第 3 列元素保持为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3$（因第 1 行第 3 列为 $0$）",
+                "$3$",
                 "$1$"
               ],
-              "sub_expected": "$3$（因第 1 行第 3 列为 $0$）",
+              "sub_expected": "$3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "新 $(3,2)$ 元为 $\\textstyle {piv2}$。",
-              "prompt_zh": "新 $(3,2)$ 元为 $\\textstyle {piv2}$。"
+              "text_zh": "新 $(3,2)$ 元为 $\\textstyle {piv2}$。\n\n因第 1 行第 3 列为 $0$。",
+              "prompt_zh": "新 $(3,2)$ 元为 $\\textstyle {piv2}$。\n\n因第 1 行第 3 列为 $0$。"
             }
           ]
         }
@@ -3959,17 +3959,17 @@
                 "prompt_zh": "行阶梯形矩阵是否唯一？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不唯一（不同缩放倍数可得不同行阶梯形），但最简行阶梯形 RREF 唯一！",
+                  "不唯一，但最简行阶梯形 RREF 唯一",
                   "唯一"
                 ],
-                "sub_expected": "不唯一（不同缩放倍数可得不同行阶梯形），但最简行阶梯形 RREF 唯一！",
+                "sub_expected": "不唯一，但最简行阶梯形 RREF 唯一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "乘积为 $6$。",
-                "prompt_zh": "乘积为 $6$。"
+                "text_zh": "乘积为 $6$。\n\n不同缩放倍数可得不同行阶梯形。",
+                "prompt_zh": "乘积为 $6$。\n\n不同缩放倍数可得不同行阶梯形。"
               }
             ]
           }
@@ -4320,47 +4320,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u03.t04.s3",
           "answer_type": "choice",
-          "prompt_zh": "对含分数的 $3\\times 4$ 或 $4\\times 4$ 矩阵执行高斯-若尔当消元直至终态，达到 RREF 的完整验收标准是什么？",
-          "action_zh": "紧扣「含分数矩阵的精确有理数 RREF 化简」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
+          "prompt_zh": "行化简中主元行是 $(0,\\tfrac12,1,-1)$，它上面的行是 $(1,3,0,2)$。先将主元行乘 2，再消去上方的 3，上行变成什么？",
+          "action_zh": "主元行变为 $(0,1,2,-2)$，上行要整体减去它的 3 倍。最后一项是 $2-3(-2)=8$。",
+          "why_zh": "主元行变为 $(0,1,2,-2)$，上行要整体减去它的 3 倍。最后一项是 $2-3(-2)=8$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
-            "B": "行阶梯形中主元尚未化为 1 或主元上方元素尚未清零即当作行最简形 RREF 输出",
-            "C": "求解 $Ax=b$ 对增广矩阵化简时做了初等列变换，或行最简形回代出错",
-            "D": "将初等矩阵 $E$ 左乘 $A$ 直接视作列变换或右乘当作行变换，或求初等矩阵逆矩阵时倍加号未取反"
+            "A": "$(1,0,-6,8)$",
+            "B": "$(1,0,-3,5)$",
+            "C": "$(1,0,6,-4)$",
+            "D": "$(1,0,-6,2)$"
           },
           "distractor_misconceptions": {
-            "B": "ul_rref_pivot_not_cleared",
-            "C": "ul_row_col_ops_mixed",
-            "D": "ul_elem_mat_left_right"
+            "B": "ul_mat_scalar_entry_partial",
+            "C": "ul_pivot_var_sign_flip_miss",
+            "D": "ul_mat_scalar_entry_partial"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「含分数矩阵的精确有理数 RREF 化简」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先把新主元行写完整，别只修改主元。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「含分数矩阵的精确有理数 RREF 化简」，下列哪条数学依据严格成立？",
+              "prompt_zh": "最后一列也参加这次行变换吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
-                "行阶梯形中主元尚未化为 1 或主元上方元素尚未清零即当作行最简形 RREF 输出"
+                "参加",
+                "保持原样"
               ],
-              "sub_expected": "RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0",
+              "sub_expected": "参加",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：RREF 必须同时满足：每行主元全为 1，且主元所在列其余元素全为 0"
+              "prompt_zh": "主元行变为 $(0,1,2,-2)$，上行要整体减去它的 3 倍。最后一项是 $2-3(-2)=8$。"
             }
           ]
         },
@@ -4807,17 +4807,17 @@
               "prompt_zh": "若 $A$ 本身可逆（$\\operatorname{RREF}(A) = E$），则同步追踪出的 $P$ 恰好是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A^{-1}$（这正是初等行变换求逆 $[A\\mid E] \\to [E\\mid A^{-1}]$ 的原理！）",
+                "$A^{-1}$",
                 "$A^T$"
               ],
-              "sub_expected": "$A^{-1}$（这正是初等行变换求逆 $[A\\mid E] \\to [E\\mid A^{-1}]$ 的原理！）",
+              "sub_expected": "$A^{-1}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "左乘矩阵 $P$ 已求得。",
-              "prompt_zh": "左乘矩阵 $P$ 已求得。"
+              "text_zh": "左乘矩阵 $P$ 已求得。\n\n这正是初等行变换求逆 $[A\\mid E] \\to [E\\mid A^{-1}]$ 的原理。",
+              "prompt_zh": "左乘矩阵 $P$ 已求得。\n\n这正是初等行变换求逆 $[A\\mid E] \\to [E\\mid A^{-1}]$ 的原理。"
             }
           ]
         }
@@ -4891,17 +4891,17 @@
                 "prompt_zh": "两步变换对应左乘初等阵乘积 $E_2 E_1$，哪一个先施加的初等阵靠 $A$ 更近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$E_1$（先做的在右边靠近 $A$，后做的 $E_2$ 在最左边）",
+                  "$E_1$",
                   "$E_2$"
                 ],
-                "sub_expected": "$E_1$（先做的在右边靠近 $A$，后做的 $E_2$ 在最左边）",
+                "sub_expected": "$E_1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "中间矩阵已写出。",
-                "prompt_zh": "中间矩阵已写出。"
+                "text_zh": "中间矩阵已写出。\n\n先做的在右边靠近 $A$，后做的 $E_2$ 在最左边。",
+                "prompt_zh": "中间矩阵已写出。\n\n先做的在右边靠近 $A$，后做的 $E_2$ 在最左边。"
               }
             ]
           },
@@ -4934,17 +4934,17 @@
                 "prompt_zh": "追踪矩阵 $P$ 的行列式 $\\det(P)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1$（一次换行乘 $-1$，倍加不改变行列式）",
+                  "$-1$",
                   "$0$"
                 ],
-                "sub_expected": "$-1$（一次换行乘 $-1$，倍加不改变行列式）",
+                "sub_expected": "$-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$P = \\begin{pmatrix}0&1\\\\1&-2\\end{pmatrix}$。",
-                "prompt_zh": "$P = \\begin{pmatrix}0&1\\\\1&-2\\end{pmatrix}$。"
+                "text_zh": "$P = \\begin{pmatrix}0&1\\\\1&-2\\end{pmatrix}$。\n\n一次换行乘 $-1$，倍加不改变行列式。",
+                "prompt_zh": "$P = \\begin{pmatrix}0&1\\\\1&-2\\end{pmatrix}$。\n\n一次换行乘 $-1$，倍加不改变行列式。"
               }
             ]
           }
@@ -5491,17 +5491,17 @@
               "prompt_zh": "若解 $XA = B$ 时误用水平拼接 $[A\\mid B]$ 做行变换，算出的其实是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A^{-1} B$（那是 $AX = B$ 的解，不是 $XA = B$ 的解！）",
+                "$A^{-1} B$",
                 "$B A^{-1}$"
               ],
-              "sub_expected": "$A^{-1} B$（那是 $AX = B$ 的解，不是 $XA = B$ 的解！）",
+              "sub_expected": "$A^{-1} B$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "矩阵 $X$ 已求得。",
-              "prompt_zh": "矩阵 $X$ 已求得。"
+              "text_zh": "矩阵 $X$ 已求得。\n\n那是 $AX = B$ 的解，不是 $XA = B$ 的解。",
+              "prompt_zh": "矩阵 $X$ 已求得。\n\n那是 $AX = B$ 的解，不是 $XA = B$ 的解。"
             }
           ]
         }
@@ -5683,47 +5683,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u03.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "区分“求秩/求等价标准形”与“解 $Ax=b$”两类任务时，后者为何只能限定使用初等行变换？",
-          "action_zh": "紧扣「初等行变换与列变换的适用任务边界」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
+          "prompt_zh": "只求某个矩阵的秩时，哪种操作组合一定保秩？",
+          "action_zh": "交换列和行倍加都可逆，作用后还能还原。乘零、覆盖整列或删去主元行可能丢掉独立信息。解方程时还要额外跟踪变量次序。",
+          "why_zh": "交换列和行倍加都可逆，作用后还能还原。乘零、覆盖整列或删去主元行可能丢掉独立信息。解方程时还要额外跟踪变量次序。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "求解 $Ax=b$ 对增广矩阵化简时做了初等列变换，或行最简形回代出错",
-            "B": "初等矩阵 $E$ 左乘 $A$ 对应初等列变换、右乘对应初等行变换，且倍加初等阵的逆保持原系数符号不变",
-            "C": "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
-            "D": "行列式单行提公因子的规则，仅把矩阵首行或主对角元乘 k"
+            "A": "把某一行乘 0，再交换两行",
+            "B": "把第二列替换为第一列的两倍",
+            "C": "交换两列，再用一行的倍数加到另一行",
+            "D": "删掉一个非零主元行"
           },
           "distractor_misconceptions": {
             "A": "ul_row_col_ops_mixed",
-            "B": "ul_elem_mat_left_right",
-            "D": "ul_mat_scalar_entry_partial"
+            "B": "ul_rank_ineq_dir_err",
+            "D": "ul_rank_ineq_dir_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「初等行变换与列变换的适用任务边界」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "尝试为每一种操作写逆操作。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「初等行变换与列变换的适用任务边界」，下列哪条数学依据严格成立？",
+              "prompt_zh": "交换两列以后，怎样恢复原矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
-                "求解 $Ax=b$ 对增广矩阵化简时做了初等列变换，或行最简形回代出错"
+                "再次交换这两列",
+                "同时交换同号的两行"
               ],
-              "sub_expected": "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
+              "sub_expected": "再次交换这两列",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系"
+              "prompt_zh": "交换列和行倍加都可逆，作用后还能还原。乘零、覆盖整列或删去主元行可能丢掉独立信息。解方程时还要额外跟踪变量次序。"
             }
           ]
         },
@@ -6451,47 +6451,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u03.t06.s2",
           "answer_type": "choice",
-          "prompt_zh": "对三阶或四阶数值矩阵拼装 $[A\\mid E]$ 执行同步消元求逆时，关于行变换与列变换的核心纪律是什么？",
-          "action_zh": "紧扣「初等行变换求三四阶具体矩阵逆」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
+          "prompt_zh": "用 $[A\\mid I]$ 求逆，左半边已经化到 $I$。若右半边记为 $B$，哪条等式解释了它为什么是逆矩阵？",
+          "action_zh": "把一连串行变换合成左乘矩阵 $E$，两半分别变为 $EA$ 和 $EI$。左边是 $I$，右边就是 $E=A^{-1}$。",
+          "why_zh": "把一连串行变换合成左乘矩阵 $E$，两半分别变为 $EA$ 和 $EI$。左边是 $I$，右边就是 $E=A^{-1}$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
-            "B": "求解 $Ax=b$ 对增广矩阵化简时做了初等列变换，或行最简形回代出错",
-            "C": "行阶梯形中主元尚未化为 1 或主元上方元素尚未清零即当作行最简形 RREF 输出",
-            "D": "将初等矩阵 $E$ 左乘 $A$ 直接视作列变换或右乘当作行变换，或求初等矩阵逆矩阵时倍加号未取反"
+            "A": "相同行变换相当于左乘 $B$，所以 $BA=I$",
+            "B": "只化简左半边也能得到 $B$",
+            "C": "右半边应当再转置一次",
+            "D": "必须在右半边做与左侧相反的列变换"
           },
           "distractor_misconceptions": {
-            "B": "ul_row_col_ops_mixed",
-            "C": "ul_rref_pivot_not_cleared",
+            "B": "ul_row_inv_concat_dir_err",
+            "C": "ul_adjugate_trans_err",
             "D": "ul_elem_mat_left_right"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「初等行变换求三四阶具体矩阵逆」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "对整个增广矩阵同时做一次行交换，看看右边怎样变化。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「初等行变换求三四阶具体矩阵逆」，下列哪条数学依据严格成立？",
+              "prompt_zh": "初等行变换对应在哪边乘初等矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
-                "求解 $Ax=b$ 对增广矩阵化简时做了初等列变换，或行最简形回代出错"
+                "左边",
+                "右边"
               ],
-              "sub_expected": "解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系",
+              "sub_expected": "左边",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：解 $Ax=b$ 只能对增广矩阵 $[A\\mid b]$ 做初等行变换；列变换会改变未知量对应关系"
+              "prompt_zh": "把一连串行变换合成左乘矩阵 $E$，两半分别变为 $EA$ 和 $EI$。左边是 $I$，右边就是 $E=A^{-1}$。"
             }
           ]
         },
@@ -9123,17 +9123,17 @@
               "prompt_zh": "判定 $r(A) = 1$ 时，若只检验了其中**一个**二阶子式为零就下结论，会犯什么错？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必须确保**全部**二阶子式同时为零（本例第 1、3 列已成比例，故只需 $k-{a}{b}=0$）",
+                "必须确保全部二阶子式同时为零",
                 "只要任一个二阶子式为零就足够"
               ],
-              "sub_expected": "必须确保**全部**二阶子式同时为零（本例第 1、3 列已成比例，故只需 $k-{a}{b}=0$）",
+              "sub_expected": "必须确保全部二阶子式同时为零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "元素表达式为 $k - {a}{b}$。",
-              "prompt_zh": "元素表达式为 $k - {ab}$。"
+              "text_zh": "元素表达式为 $k - {ab}$。\n\n本例第 1、3 列已成比例，故只需 $k-{a}{b}=0$。",
+              "prompt_zh": "元素表达式为 $k - {ab}$。\n\n本例第 1、3 列已成比例，故只需 $k-{a}{b}=0$。"
             }
           ]
         },
@@ -9166,17 +9166,17 @@
               "prompt_zh": "当 $k \\neq {k_val}$ 时，该矩阵的秩 $r(A)$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2$（因为第 3 行恒为第 1 行的 $2$ 倍，秩不可能达到 $3$）",
+                "$2$",
                 "$3$"
               ],
-              "sub_expected": "$2$（因为第 3 行恒为第 1 行的 $2$ 倍，秩不可能达到 $3$）",
+              "sub_expected": "$2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $k = {k_val}$。",
-              "prompt_zh": "故 $k = {k_val}$。"
+              "text_zh": "故 $k = {k_val}$。\n\n因为第 3 行恒为第 1 行的 $2$ 倍，秩不可能达到 $3$。",
+              "prompt_zh": "故 $k = {k_val}$。\n\n因为第 3 行恒为第 1 行的 $2$ 倍，秩不可能达到 $3$。"
             }
           ]
         }
@@ -9757,25 +9757,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "1",
+          "text_zh": "$r=1$",
           "answer_value": "1",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "2",
+          "text_zh": "$r=2$",
           "answer_value": "2",
           "misconception_code": "ul_elem_mat_left_right"
         },
         {
           "is_correct": false,
-          "text_zh": "0",
+          "text_zh": "$r=0$",
           "answer_value": "0",
           "misconception_code": "ul_row_col_ops_mixed"
         },
         {
           "is_correct": false,
-          "text_zh": "3",
+          "text_zh": "$r=3$",
           "answer_value": "3",
           "misconception_code": "ul_rank_minor_partial_check"
         }
@@ -9849,17 +9849,17 @@
               "prompt_zh": "两个 $2\\times 3$ 矩阵 $A, B$ 等价（存在可逆 $P, Q$ 使 $PAQ = B$）的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) = r(B)$（同型且秩相等）",
+                "$r(A) = r(B)$",
                 "$A = B$"
               ],
-              "sub_expected": "$r(A) = r(B)$（同型且秩相等）",
+              "sub_expected": "$r(A) = r(B)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "单位块阶数 $r = 1$。",
-              "prompt_zh": "单位块阶数 $r = 1$。"
+              "text_zh": "单位块阶数 $r = 1$。\n\n追问中应选“$r(A) = r(B)$”，同型且秩相等。",
+              "prompt_zh": "单位块阶数 $r = 1$。\n\n追问中应选“$r(A) = r(B)$”，同型且秩相等。"
             }
           ]
         }
@@ -9933,17 +9933,17 @@
                 "prompt_zh": "任意两个 $n$ 阶可逆矩阵是否彼此等价？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的！它们都与 $E_n$ 等价（秩均为 $n$）",
+                  "是的。它们都与 $E_n$ 等价",
                   "不一定等价"
                 ],
-                "sub_expected": "是的！它们都与 $E_n$ 等价（秩均为 $n$）",
+                "sub_expected": "是的。它们都与 $E_n$ 等价",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$r(A) = 2$。",
-                "prompt_zh": "$r(A) = 2$。"
+                "text_zh": "$r(A) = 2$。\n\n追问中应选“是的。它们都与 $E_n$ 等价”，秩均为 $n$。",
+                "prompt_zh": "$r(A) = 2$。\n\n追问中应选“是的。它们都与 $E_n$ 等价”，秩均为 $n$。"
               }
             ]
           },
@@ -11206,25 +11206,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "2",
+          "text_zh": "$r(AA^T)=2$",
           "answer_value": "2",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "1",
+          "text_zh": "$r(AA^T)=1$",
           "answer_value": "1",
           "misconception_code": "ul_rank_ineq_dir_err"
         },
         {
           "is_correct": false,
-          "text_zh": "3",
+          "text_zh": "$r(AA^T)=3$",
           "answer_value": "3",
           "misconception_code": "ul_zero_divisor_cancel"
         },
         {
           "is_correct": false,
-          "text_zh": "0",
+          "text_zh": "$r(AA^T)=0$",
           "answer_value": "0",
           "misconception_code": "ul_rank_minor_partial_check"
         }
@@ -11298,17 +11298,17 @@
               "prompt_zh": "对于 $2\\times 2$ 矩阵 $A^T A$，它是可逆的还是奇异的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可逆！（$r(A^T A) = r(A) = 2$ 满秩，这正是最小二乘法正规方程唯一解的保障）",
+                "可逆",
                 "奇异"
               ],
-              "sub_expected": "可逆！（$r(A^T A) = r(A) = 2$ 满秩，这正是最小二乘法正规方程唯一解的保障）",
+              "sub_expected": "可逆",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $r(AA^T) = 2$。",
-              "prompt_zh": "故 $r(AA^T) = 2$。"
+              "text_zh": "故 $r(AA^T) = 2$。\n\n$r(A^T A) = r(A) = 2$ 满秩，这正是最小二乘法正规方程唯一解的保障。",
+              "prompt_zh": "故 $r(AA^T) = 2$。\n\n$r(A^T A) = r(A) = 2$ 满秩，这正是最小二乘法正规方程唯一解的保障。"
             }
           ]
         }
@@ -11382,17 +11382,17 @@
                 "prompt_zh": "对于一般非对称矩阵 $B$，$r(B^2)$ 是否必然等于 $r(B)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定！（如幂零阵 $B=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ 有 $r(B)=1$ 但 $r(B^2)=0$）；本题因 $M$ 实对称 $M^2=M^T M$ 才恒相等！",
+                  "不一定。本题因 $M$ 实对称 $M^2=M^T M$ 才恒相等",
                   "对所有矩阵恒相等"
                 ],
-                "sub_expected": "不一定！（如幂零阵 $B=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ 有 $r(B)=1$ 但 $r(B^2)=0$）；本题因 $M$ 实对称 $M^2=M^T M$ 才恒相等！",
+                "sub_expected": "不一定。本题因 $M$ 实对称 $M^2=M^T M$ 才恒相等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$r(M) = 1$。",
-                "prompt_zh": "$r(M) = 1$。"
+                "text_zh": "$r(M) = 1$。\n\n追问中应选“不一定。本题因 $M$ 实对称 $M^2=M^T M$ 才恒相等”，如幂零阵 $B=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ 有 $r(B)=1$ 但 $r(B^2)=0$。",
+                "prompt_zh": "$r(M) = 1$。\n\n追问中应选“不一定。本题因 $M$ 实对称 $M^2=M^T M$ 才恒相等”，如幂零阵 $B=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ 有 $r(B)=1$ 但 $r(B^2)=0$。"
               }
             ]
           },
@@ -11425,17 +11425,17 @@
                 "prompt_zh": "若 $\\alpha$ 改为复向量 $(1, i)^T$，则 $(\\alpha\\alpha^T)^2$ 的秩为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省！）",
+                  "$0$",
                   "$1$"
                 ],
-                "sub_expected": "$0$（因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省！）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "总和为 $2$。",
-                "prompt_zh": "总和为 $2$。"
+                "text_zh": "总和为 $2$。\n\n因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省。",
+                "prompt_zh": "总和为 $2$。\n\n因 $\\alpha^T\\alpha = 1 + i^2 = 0$，说明实数域前提不可省。"
               }
             ]
           }
@@ -11507,47 +11507,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u03.t10.s4",
           "answer_type": "choice",
-          "prompt_zh": "研究分块矩阵与矩阵相加的秩界限（包括反例辨析）时，矩阵和的秩 $r(A+B)$ 遵循哪条基本不等式方向？",
-          "action_zh": "紧扣「分块上三角阵秩的下界边界辨析」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "矩阵相加元素可能抵消，故 r(A+B) <= r(A)+r(B)",
+          "prompt_zh": "分块上三角矩阵的两个对角块秩为 2 和 3。右上块任意、左下块为零。整体秩的最佳通用下界是多少？",
+          "action_zh": "分别选出两个非零子式，它们拼成一个五阶分块上三角子式，行列式是二者之积，仍非零。右上块取零时可达 5。",
+          "why_zh": "分别选出两个非零子式，它们拼成一个五阶分块上三角子式，行列式是二者之积，仍非零。右上块取零时可达 5。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "矩阵和的秩恒满足等式 $r(A+B) = r(A) + r(B)$ 或下界 $r(A+B) \\ge r(A) + r(B)$",
-            "B": "矩阵乘积恒满足 $r(AB)\\ge r(A)$，且当 $AB=O$ 时必有等式 $r(A)+r(B)=n$",
-            "C": "将初等矩阵 $E$ 左乘 $A$ 直接视作列变换或右乘当作行变换，或求初等矩阵逆矩阵时倍加号未取反",
-            "D": "矩阵相加元素可能抵消，故 r(A+B) <= r(A)+r(B)"
+            "A": "至少 3，最多 5",
+            "B": "至少 6",
+            "C": "至少 2，最多 3",
+            "D": "至少 5"
           },
           "distractor_misconceptions": {
             "A": "ul_rank_sum_ineq_swap",
             "B": "ul_rank_ineq_dir_err",
-            "C": "ul_elem_mat_left_right"
+            "C": "ul_rank_sum_ineq_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「分块上三角阵秩的下界边界辨析」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "从每个对角块各选一个能体现其秩的非零子式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「分块上三角阵秩的下界边界辨析」，下列哪条数学依据严格成立？",
+              "prompt_zh": "把两组行列同时取出来，拼成的子式左下块是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩阵相加元素可能抵消，故 r(A+B) <= r(A)+r(B)",
-                "矩阵和的秩恒满足等式 $r(A+B) = r(A) + r(B)$ 或下界 $r(A+B) \\ge r(A) + r(B)$"
+                "零块",
+                "未知块"
               ],
-              "sub_expected": "矩阵相加元素可能抵消，故 r(A+B) <= r(A)+r(B)",
+              "sub_expected": "零块",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：矩阵相加元素可能抵消，故 r(A+B) <= r(A)+r(B)"
+              "prompt_zh": "分别选出两个非零子式，它们拼成一个五阶分块上三角子式，行列式是二者之积，仍非零。右上块取零时可达 5。"
             }
           ]
         },
@@ -11891,47 +11891,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u03.t11.s1",
           "answer_type": "choice",
-          "prompt_zh": "运用 Sylvester 不等式推导 $A_{m\\times n}B_{n\\times s}=O$ 的秩和上界时，它与一般乘积秩上界及可逆保秩共同构成哪组结论？",
-          "action_zh": "紧扣「Sylvester 秩不等式与 AB=O 推论」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "矩阵越乘秩越小：$r(AB)\\le \\min(r(A),r(B))$；乘可逆矩阵秩不变；若 $A_{m\\times n}B_{n\\times s}=0$ 则 $r(A)+r(B)\\le n$",
+          "prompt_zh": "$A$ 有 5 列，$B$ 有 5 行，秩分别是 4、3。$r(AB)$ 的最小可能值是多少？",
+          "action_zh": "$A$ 的零空间是一维的。$B$ 的像有三维，最多有一维被 $A$ 消去。让这条直线包含在 $B$ 的像内就能取到 2。",
+          "why_zh": "$A$ 的零空间是一维的。$B$ 的像有三维，最多有一维被 $A$ 消去。让这条直线包含在 $B$ 的像内就能取到 2。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "矩阵乘积恒满足 $r(AB)\\ge r(A)$，且当 $AB=O$ 时必有等式 $r(A)+r(B)=n$",
-            "B": "矩阵越乘秩越小：$r(AB)\\le \\min(r(A),r(B))$；乘可逆矩阵秩不变；若 $A_{m\\times n}B_{n\\times s}=0$ 则 $r(A)+r(B)\\le n$",
-            "C": "看到 $A\\neq 0$ 且 $AB=0$（或 $AB=AC$）便消去 $A$ 得出 $B=0$（或 $B=C$），无需考虑零因子与不可逆情形",
-            "D": "将初等矩阵 $E$ 左乘 $A$ 直接视作列变换或右乘当作行变换，或求初等矩阵逆矩阵时倍加号未取反"
+            "A": "$0$，两个非零矩阵可乘成零",
+            "B": "$2$，像空间最多损失一维",
+            "C": "$3$，总等于较小的秩",
+            "D": "$4$，下界等于较大的秩"
           },
           "distractor_misconceptions": {
-            "A": "ul_rank_ineq_dir_err",
-            "C": "ul_zero_divisor_cancel",
-            "D": "ul_elem_mat_left_right"
+            "A": "ul_zero_divisor_cancel",
+            "C": "ul_rank_ineq_dir_err",
+            "D": "ul_rank_ineq_dir_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「Sylvester 秩不等式与 AB=O 推论」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先数一数 $A$ 最多能消掉几个独立方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「Sylvester 秩不等式与 AB=O 推论」，下列哪条数学依据严格成立？",
+              "prompt_zh": "求 $A$ 的零空间维数应从哪个数减去秩？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩阵越乘秩越小：$r(AB)\\le \\min(r(A),r(B))$；乘可逆矩阵秩不变；若 $A_{m\\times n}B_{n\\times s}=0$ 则 $r(A)+r(B)\\le n$",
-                "矩阵乘积恒满足 $r(AB)\\ge r(A)$，且当 $AB=O$ 时必有等式 $r(A)+r(B)=n$"
+                "列数 5",
+                "矩阵 $B$ 的秩 3"
               ],
-              "sub_expected": "矩阵越乘秩越小：$r(AB)\\le \\min(r(A),r(B))$；乘可逆矩阵秩不变；若 $A_{m\\times n}B_{n\\times s}=0$ 则 $r(A)+r(B)\\le n$",
+              "sub_expected": "列数 5",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：矩阵越乘秩越小：$r(AB)\\le \\min(r(A),r(B))$；乘可逆矩阵秩不变；若 $A_{m\\times n}B_{n\\times s}=0$ 则 $r(A)+r(B)\\le n$"
+              "prompt_zh": "$A$ 的零空间是一维的。$B$ 的像有三维，最多有一维被 $A$ 消去。让这条直线包含在 $B$ 的像内就能取到 2。"
             }
           ]
         },
@@ -12690,16 +12690,16 @@
               "prompt_zh": "对 $n$ 阶方阵 $A$，由 $A^2 = A$ 能否推出 $A = O$ 或 $A = E$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！（反例：投影阵 $A = \\operatorname{diag}(1, 0)$ 满足 $A^2 = A$ 但既非 $O$ 又非 $E$！）",
+                "绝对不能",
                 "可以推出"
               ],
-              "sub_expected": "绝对不能！（反例：投影阵 $A = \\operatorname{diag}(1, 0)$ 满足 $A^2 = A$ 但既非 $O$ 又非 $E$！）",
+              "sub_expected": "绝对不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：先由线性组合凑出可逆阵 $E$ 证 $r(X)+r(Y) \\ge n$，再由乘积为零 $XY = O$ 证 $r(X)+r(Y) \\le n$，双边夹逼取等"
+              "prompt_zh": "核心依据：先由线性组合凑出可逆阵 $E$ 证 $r(X)+r(Y) \\ge n$，再由乘积为零 $XY = O$ 证 $r(X)+r(Y) \\le n$，双边夹逼取等。\n\n反例：投影阵 $A = \\operatorname{diag}(1, 0)$ 满足 $A^2 = A$ 但既非 $O$ 又非 $E$。"
             }
           ]
         },
@@ -12739,16 +12739,16 @@
               "prompt_zh": "对于满足 $A^2 - 3A + 2E = O$ 的 $n$ 阶方阵 $A$，因式分解为 $(A - E)(A - 2E) = O$ 后，可夹逼证明哪一秩等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A - E) + r(A - 2E) = n$（因 $(A - E) - (A - 2E) = E$ 且 $(A-E)(A-2E) = O$！）",
+                "$r(A - E) + r(A - 2E) = n$",
                 "$r(A - E) + r(A - 2E) = 2n$"
               ],
-              "sub_expected": "$r(A - E) + r(A - 2E) = n$（因 $(A - E) - (A - 2E) = E$ 且 $(A-E)(A-2E) = O$！）",
+              "sub_expected": "$r(A - E) + r(A - 2E) = n$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n因 $(A - E) - (A - 2E) = E$ 且 $(A-E)(A-2E) = O$。"
             }
           ]
         }
@@ -12923,16 +12923,16 @@
                 "prompt_zh": "如果方程换成了重根情形 $(A - 2E)^2 = O$，还能通过凑单位阵 $E$ 证明 $2r(A - 2E) = n$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能！相同因子 $A - 2E$ 无法线性组合凑出 $E$，此时只能得到 $2r(A - 2E) \\le n$（例如 $A = 2E$ 时左端为 $0 < n$！）",
+                  "不能。相同因子 $A - 2E$ 无法线性组合凑出 $E$，此时只能得到 $2r(A - 2E) \\le n$",
                   "仍然成立"
                 ],
-                "sub_expected": "不能！相同因子 $A - 2E$ 无法线性组合凑出 $E$，此时只能得到 $2r(A - 2E) \\le n$（例如 $A = 2E$ 时左端为 $0 < n$！）",
+                "sub_expected": "不能。相同因子 $A - 2E$ 无法线性组合凑出 $E$，此时只能得到 $2r(A - 2E) \\le n$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$r(A - 2E) + r(A - 3E) = n$"
+                "prompt_zh": "正确结论：$r(A - 2E) + r(A - 3E) = n$。\n\n例如 $A = 2E$ 时左端为 $0 < n$。"
               }
             ]
           }

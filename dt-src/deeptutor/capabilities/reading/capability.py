@@ -43,13 +43,18 @@ from deeptutor.capabilities.reading.tools import (
     BINDING_KWARG,
     MATERIAL_KWARG,
     READING_TOOL_NAMES,
-    ReadMaterialTool,
     WORKSPACE_KWARG,
+    ReadMaterialTool,
     _selected_scope_refusal,
 )
-from deeptutor.capabilities.reading.viewport_evidence import PAGE_QUESTION, is_page_lookup, viewport_evidence
+from deeptutor.capabilities.reading.viewport_evidence import (
+    PAGE_QUESTION,
+    is_page_lookup,
+    viewport_evidence,
+)
 from deeptutor.core.context import UnifiedContext
 from deeptutor.runtime.stream_bus import StreamBus
+from deeptutor.utils.reading_pages import extract_mentioned_pages as _extract_mentioned_pages
 
 logger = logging.getLogger(__name__)
 
@@ -78,14 +83,6 @@ ONE_HOP_LOCAL_MAX_CHARS = 4_500
 VIEWPORT_CAPTION_ITEMS = 3
 VIEWPORT_CAPTION_CHARS = 600
 
-_MENTIONED_EN_PAGE_RE = re.compile(
-    r"(?<![A-Za-z0-9_])\[?(?:pp?\.|pages?)\s*"
-    r"(\d{1,4}(?:\s*[-–—~～]\s*\d{1,4})?(?:\s*,\s*\d{1,4}(?:\s*[-–—~～]\s*\d{1,4})?)*)\]?",
-    re.IGNORECASE,
-)
-_MENTIONED_ZH_PAGE_RE = re.compile(
-    r"第\s*(\d{1,4}(?:\s*[-–—~～至到]\s*\d{1,4})?(?:\s*[、,，和与及]\s*\d{1,4}(?:\s*[-–—~～至到]\s*\d{1,4})?)*)\s*页"
-)
 _MENTIONED_SECTION_NUM_RE = re.compile(
     r"(?:§\s*(\d+(?:\.\d+)*)|"
     r"(?<![A-Za-z0-9_.])(\d+\.\d+(?:\.\d+)?)(?![A-Za-z0-9_.])|"
@@ -1329,47 +1326,6 @@ def _evaluate_locate_confidence(
             best_matched = matched
     coverage = best_matched / len(q_terms)
     return (best_matched >= 2 and coverage >= 0.55), min(0.95, coverage)
-
-
-def _extract_mentioned_pages(
-    question: str,
-    *,
-    max_unit_count: int,
-    page_window: tuple[int, int] | None = None,
-    limit: int = SYNC_MAX_PAGES,
-) -> list[int]:
-    """Extract explicitly mentioned 1-based physical pages/ranges from the learner's question."""
-    if not question or max_unit_count < 1 or limit <= 0:
-        return []
-    lo_bound = max(1, page_window[0]) if page_window is not None else 1
-    hi_bound = min(max_unit_count, page_window[1]) if page_window is not None else max_unit_count
-    if lo_bound > hi_bound:
-        return []
-    pages: list[int] = []
-    for pattern in (_MENTIONED_EN_PAGE_RE, _MENTIONED_ZH_PAGE_RE):
-        for match in pattern.finditer(question):
-            raw_series = match.group(1) or ""
-            for seg in re.split(r"\s*[、,，和与及]\s*", raw_series):
-                piece = seg.strip()
-                if not piece:
-                    continue
-                range_m = re.match(r"^(\d+)\s*[-–—~～至到]\s*(\d+)$", piece)
-                if range_m:
-                    a, b = int(range_m.group(1)), int(range_m.group(2))
-                    if a > b:
-                        a, b = b, a
-                    for p in range(a, min(b, a + limit - 1) + 1):
-                        if lo_bound <= p <= hi_bound and p not in pages:
-                            pages.append(p)
-                            if len(pages) >= limit:
-                                return pages
-                elif piece.isdigit():
-                    p = int(piece)
-                    if lo_bound <= p <= hi_bound and p not in pages:
-                        pages.append(p)
-                        if len(pages) >= limit:
-                            return pages
-    return pages
 
 
 def _parse_chapter_num(raw: str) -> int | None:

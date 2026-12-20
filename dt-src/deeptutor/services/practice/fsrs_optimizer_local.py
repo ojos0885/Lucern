@@ -219,7 +219,11 @@ def _discover_active_workspace_dbs() -> list[tuple[str, Path]]:
         from deeptutor.services.workspace import get_content_workspace_service
         from deeptutor.services.workspace.context import workspace_context
 
-        catalog = get_content_workspace_service().list_workspaces()
+        service = get_content_workspace_service()
+        # The catalog already invalidates this answer on activation, archival
+        # and WAL changes. Avoid provisioning and walking all built-ins on
+        # every mastery lookup when only the account database can contribute.
+        catalog = [] if service.is_single_workspace_mode() else service.list_workspaces()
         ids = [""] + [
             str(row["workspace_id"])
             for row in catalog

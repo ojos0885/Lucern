@@ -497,17 +497,17 @@
               "prompt_zh": "对于 $m\\times n$（非方阵）齐次方程组 $Ax = 0$，存在非零解的通用充要条件是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) < n$（系数矩阵的秩严格小于未知数个数 $n$）",
+                "$r(A) < n$",
                 "$r(A) = m$"
               ],
-              "sub_expected": "$r(A) < n$（系数矩阵的秩严格小于未知数个数 $n$）",
+              "sub_expected": "$r(A) < n$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "较小解为 $\\textstyle {w1}$。",
-              "prompt_zh": "较小解为 $\\textstyle {w1}$。"
+              "text_zh": "较小解为 $\\textstyle {w1}$。\n\n系数矩阵的秩严格小于未知数个数 $n$。",
+              "prompt_zh": "较小解为 $\\textstyle {w1}$。\n\n系数矩阵的秩严格小于未知数个数 $n$。"
             }
           ]
         },
@@ -593,7 +593,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$1$",
+            "text": "$3$",
             "is_correct": "false",
             "misconception_code": "ul_param_row_div_zero_branch"
           }
@@ -651,7 +651,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_cramer_det_zero_case",
               "$-2$": "ul_det_perm_inv_sign",
-              "$1$": "ul_param_row_div_zero_branch"
+              "$3$": "ul_param_row_div_zero_branch"
             },
             "hints": [
               {
@@ -1562,17 +1562,17 @@
               "prompt_zh": "如果矩阵 $A$ 是 $3\\times 5$ 矩阵且 $r(A) = 2$，解空间维数是用行数 $3$ 减 $2$，还是用列数 $5$ 减 $2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "用**列数**（未知数个数）$5$ 减 $2$ 得 $3$（绝不是用行数 $m$ 减 $r$！）",
+                "用列数$5$ 减 $2$ 得 $3$",
                 "用行数 $3$ 减 $2$ 得 $1$"
               ],
-              "sub_expected": "用**列数**（未知数个数）$5$ 减 $2$ 得 $3$（绝不是用行数 $m$ 减 $r$！）",
+              "sub_expected": "用列数$5$ 减 $2$ 得 $3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "维数为 $\\textstyle {dim}$。",
-              "prompt_zh": "维数为 $\\textstyle {dim}$。"
+              "text_zh": "维数为 $\\textstyle {dim}$。\n\n未知数个数。绝不是用行数 $m$ 减 $r$。",
+              "prompt_zh": "维数为 $\\textstyle {dim}$。\n\n未知数个数。绝不是用行数 $m$ 减 $r$。"
             }
           ]
         },
@@ -1605,17 +1605,17 @@
               "prompt_zh": "自由未知量在构造标准基础解系时通常依次赋值为什么向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$（自动保证线性无关！）",
+                "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$",
                 "全零向量"
               ],
-              "sub_expected": "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$（自动保证线性无关！）",
+              "sub_expected": "单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "向量个数为 $\\textstyle {dim}$。",
-              "prompt_zh": "向量个数为 $\\textstyle {dim}$。"
+              "text_zh": "向量个数为 $\\textstyle {dim}$。\n\n追问中应选“单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$”，自动保证线性无关。",
+              "prompt_zh": "向量个数为 $\\textstyle {dim}$。\n\n追问中应选“单位坐标向量 $(1,0,\\dots,0)^T,\\ (0,1,\\dots,0)^T,\\dots$”，自动保证线性无关。"
             }
           ]
         }
@@ -1653,7 +1653,7 @@
             "misconception_code": "ul_pivot_var_sign_flip_miss"
           },
           {
-            "text": "$1$",
+            "text": "$-3$",
             "is_correct": "false",
             "misconception_code": "ul_free_var_unit_basis_err"
           },
@@ -1715,7 +1715,7 @@
             "expected_answer": "$-2$",
             "distractor_misconceptions": {
               "$2$": "ul_pivot_var_sign_flip_miss",
-              "$1$": "ul_free_var_unit_basis_err",
+              "$-3$": "ul_free_var_unit_basis_err",
               "$0$": "ul_rank_nullity_miss"
             },
             "hints": [
@@ -2596,16 +2596,16 @@
               "prompt_zh": "对 $3\\times 5$ 矩阵 $A$（$3$ 个方程、$5$ 个未知量），已知 $r(A) = 2$，则 $Ax = 0$ 的基础解系含几个向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$5 - 2 = 3$ 个（绝不是 $3 - 2 = 1$ 个！）",
+                "$5 - 2 = 3$ 个",
                 "$1$ 个"
               ],
-              "sub_expected": "$5 - 2 = 3$ 个（绝不是 $3 - 2 = 1$ 个！）",
+              "sub_expected": "$5 - 2 = 3$ 个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：未知量总数等于矩阵列数 $n$，有效独立约束数等于 $r(A)$，故自由未知量必为 $n - r(A)$ 个"
+              "prompt_zh": "核心依据：未知量总数等于矩阵列数 $n$，有效独立约束数等于 $r(A)$，故自由未知量必为 $n - r(A)$ 个。\n\n绝不是 $3 - 2 = 1$ 个。"
             }
           ]
         },
@@ -2645,16 +2645,16 @@
               "prompt_zh": "已知 RREF 方程为 $x_1 + 2x_3 - 3x_4 = 0$（$x_3, x_4$ 为自由变量），令 $x_3 = 1, x_4 = 0$ 时主元 $x_1$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-2$（移项 $x_1 = -2x_3 + 3x_4$，切勿漏变号错填 $+2$！）",
+                "$-2$",
                 "$+2$"
               ],
-              "sub_expected": "$-2$（移项 $x_1 = -2x_3 + 3x_4$，切勿漏变号错填 $+2$！）",
+              "sub_expected": "$-2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n移项 $x_1 = -2x_3 + 3x_4$，切勿漏变号错填 $+2$。"
             }
           ]
         }
@@ -2780,16 +2780,16 @@
                 "prompt_zh": "主元列下标为第 $1, 3$ 列，因此自由未知量是哪两个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x_2$ 与 $x_4$（共 $4 - 2 = 2$ 个！）",
+                  "$x_2$ 与 $x_4$",
                   "$x_3$ 与 $x_4$"
                 ],
-                "sub_expected": "$x_2$ 与 $x_4$（共 $4 - 2 = 2$ 个！）",
+                "sub_expected": "$x_2$ 与 $x_4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$x_1 = -2x_2 + 3x_4$ 且 $x_3 = -4x_4$"
+                "prompt_zh": "判定依据：$x_1 = -2x_2 + 3x_4$ 且 $x_3 = -4x_4$。\n\n共 $4 - 2 = 2$ 个。"
               }
             ]
           },
@@ -2829,16 +2829,16 @@
                 "prompt_zh": "如果把 $R$ 的两非零行 $(1,2,0,-3)^T, (0,0,1,4)^T$ 直接当成基础解系，代回 $R\\xi$ 会等于零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝不等于零！（那两个向量是**行空间**的基，与零空间正交而非零空间本身！）",
+                  "绝不等于零",
                   "等于零"
                 ],
-                "sub_expected": "绝不等于零！（那两个向量是**行空间**的基，与零空间正交而非零空间本身！）",
+                "sub_expected": "绝不等于零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$\\xi_1 = (-2, 1, 0, 0)^T,\\ \\xi_2 = (3, 0, -4, 1)^T$"
+                "prompt_zh": "正确结论：$\\xi_1 = (-2, 1, 0, 0)^T,\\ \\xi_2 = (3, 0, -4, 1)^T$。\n\n那两个向量是行空间的基，与零空间正交而非零空间本身。"
               }
             ]
           }
@@ -3333,47 +3333,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u05.t03.s4",
           "answer_type": "choice",
-          "prompt_zh": "诊断一组针对 $t$ 个自由未知量构造出的候选解是否真构成基础解系，自由变量赋值构成的 $t\\times t$ 方阵须满足什么性质？",
-          "action_zh": "紧扣「基础解系自由变量赋值满秩诊断」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "t 个自由未知量赋值必须构成可逆满秩 t*t 阵才能保证解线性无关",
+          "prompt_zh": "齐次方程组有两个自由变量。两组取值如下，哪一组可以生成一套基础解系？",
+          "action_zh": "第一对组成的取值矩阵行列式为 $-2$，两个取值方向独立。其余各对或者成比例，或者含零向量，不能覆盖全部自由变量取值。",
+          "why_zh": "第一对组成的取值矩阵行列式为 $-2$，两个取值方向独立。其余各对或者成比例，或者含零向量，不能覆盖全部自由变量取值。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "为自由未知量赋值构造基础解系时赋了相同向量或全零，导致解向量线性相关",
-            "B": "整体向量组线性相关必可推出其任意部分组也线性相关",
-            "C": "将齐次方程组 $Ax=0$ 基础解系向量个数直接取为 $r(A)$ 而非 $n-r(A)$",
-            "D": "t 个自由未知量赋值必须构成可逆满秩 t*t 阵才能保证解线性无关"
+            "A": "$(1,0)$ 和 $(2,0)$",
+            "B": "$(1,2)$ 和 $(-1,-2)$",
+            "C": "$(0,0)$ 和 $(0,1)$",
+            "D": "$(1,1)$ 和 $(1,-1)$"
           },
           "distractor_misconceptions": {
             "A": "ul_free_var_unit_basis_err",
             "B": "ul_lin_indep_comb_err",
-            "C": "ul_rank_nullity_miss"
+            "C": "ul_single_zero_vec_indep"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「基础解系自由变量赋值满秩诊断」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "把每一对取值写成一个二阶矩阵，检查它的秩。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「基础解系自由变量赋值满秩诊断」，下列哪条数学依据严格成立？",
+              "prompt_zh": "自由变量非得按标准单位向量赋值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "t 个自由未知量赋值必须构成可逆满秩 t*t 阵才能保证解线性无关",
-                "为自由未知量赋值构造基础解系时赋了相同向量或全零，导致解向量线性相关"
+                "不必，满秩即可",
+                "必须"
               ],
-              "sub_expected": "t 个自由未知量赋值必须构成可逆满秩 t*t 阵才能保证解线性无关",
+              "sub_expected": "不必，满秩即可",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：t 个自由未知量赋值必须构成可逆满秩 t*t 阵才能保证解线性无关"
+              "prompt_zh": "第一对组成的取值矩阵行列式为 $-2$，两个取值方向独立。其余各对或者成比例，或者含零向量，不能覆盖全部自由变量取值。"
             }
           ]
         },
@@ -4132,16 +4132,16 @@
               "prompt_zh": "若构造的矩阵 $A$ 满足 $A\\xi_1 = 0$（$n=3, s=1$），但 $r(A) = 1$（而非 $3 - 1 = 2$），则 $Ax = 0$ 的解空间与 $\\operatorname{span}\\{\\xi_1\\}$ 相比？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "多了额外的无关解（解空间维数 $3 - 1 = 2$ 严格大于 $1$，方程约束不够！）",
+                "多了额外的无关解",
                 "完全相同"
               ],
-              "sub_expected": "多了额外的无关解（解空间维数 $3 - 1 = 2$ 严格大于 $1$，方程约束不够！）",
+              "sub_expected": "多了额外的无关解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：行空间与零空间互为正交补，故反求 $A$ 等价于求对偶方程组 $(\\xi_1, \\dots, \\xi_s)^T a = 0$ 的基础解系并转置排成行"
+              "prompt_zh": "核心依据：行空间与零空间互为正交补，故反求 $A$ 等价于求对偶方程组 $(\\xi_1, \\dots, \\xi_s)^T a = 0$ 的基础解系并转置排成行。\n\n解空间维数 $3 - 1 = 2$ 严格大于 $1$，方程约束不够。"
             }
           ]
         },
@@ -4181,16 +4181,16 @@
               "prompt_zh": "已知 $4$ 元齐次方程组的基础解系含 $3$ 个线性无关向量，则它本质上等价于几个独立的一元线性约束方程？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4 - 3 = 1$ 个独立方程（$r(A) = 1$！）",
+                "$4 - 3 = 1$ 个独立方程",
                 "$3$ 个独立方程"
               ],
-              "sub_expected": "$4 - 3 = 1$ 个独立方程（$r(A) = 1$！）",
+              "sub_expected": "$4 - 3 = 1$ 个独立方程",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n$r(A) = 1$。"
             }
           ]
         }
@@ -4316,16 +4316,16 @@
                 "prompt_zh": "矩阵 $A$ 的秩必须严格等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4 - 2 = 2$（因此两行必须线性无关！）",
+                  "$4 - 2 = 2$",
                   "$1$"
                 ],
-                "sub_expected": "$4 - 2 = 2$（因此两行必须线性无关！）",
+                "sub_expected": "$4 - 2 = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：$a_1 + a_4 = 0$ 且 $a_2 - a_3 + a_4 = 0$"
+                "prompt_zh": "判定依据：$a_1 + a_4 = 0$ 且 $a_2 - a_3 + a_4 = 0$。\n\n因此两行必须线性无关。"
               }
             ]
           },
@@ -4365,16 +4365,16 @@
                 "prompt_zh": "选项中 $\\begin{pmatrix} 0&1&1&0 \\\\ 0&2&2&0 \\end{pmatrix}$ 虽然也满足 $A\\xi_1 = A\\xi_2 = 0$，为什么不合格？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "它的秩仅为 $1 < 2$，导致 $Ax=0$ 的解空间有 $3$ 维（多出无关解 $(1,0,0,0)^T$！）",
+                  "它的秩仅为 $1 < 2$，导致 $Ax=0$ 的解空间有 $3$ 维",
                   "因为它不是方阵"
                 ],
-                "sub_expected": "它的秩仅为 $1 < 2$，导致 $Ax=0$ 的解空间有 $3$ 维（多出无关解 $(1,0,0,0)^T$！）",
+                "sub_expected": "它的秩仅为 $1 < 2$，导致 $Ax=0$ 的解空间有 $3$ 维",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$A = \\begin{pmatrix} 1 & 1 & 0 & -1 \\\\ 0 & 1 & 1 & 0 \\end{pmatrix}$，两行线性无关且满足 $A\\xi_1 = A\\xi_2 = 0$"
+                "prompt_zh": "正确结论：$A = \\begin{pmatrix} 1 & 1 & 0 & -1 \\\\ 0 & 1 & 1 & 0 \\end{pmatrix}$，两行线性无关且满足 $A\\xi_1 = A\\xi_2 = 0$。\n\n多出无关解 $(1,0,0,0)^T$。"
               }
             ]
           }
@@ -5668,16 +5668,16 @@
               "prompt_zh": "若 $A$ 是 $n$ 阶非零方阵，$B$ 是 $n$ 阶非零方阵，且 $AB = O$，则 $A$ 和 $B$ 的行列式必然满足？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(A) = 0$ 且 $\\det(B) = 0$（两者均必奇异！否则左乘 $A^{-1}$ 得 $B=O$ 或右乘 $B^{-1}$ 得 $A=O$ 矛盾！）",
+                "$\\det(A) = 0$ 且 $\\det(B) = 0$",
                 "只需其中一个行列式为零即可"
               ],
-              "sub_expected": "$\\det(A) = 0$ 且 $\\det(B) = 0$（两者均必奇异！否则左乘 $A^{-1}$ 得 $B=O$ 或右乘 $B^{-1}$ 得 $A=O$ 矛盾！）",
+              "sub_expected": "$\\det(A) = 0$ 且 $\\det(B) = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：基础解系必须线性无关，若 $B$ 的列数 $s > r(B)$ 则其列向量线性相关，只能取极大无关组作基础解系"
+              "prompt_zh": "核心依据：基础解系必须线性无关，若 $B$ 的列数 $s > r(B)$ 则其列向量线性相关，只能取极大无关组作基础解系。\n\n两者均必奇异。否则左乘 $A^{-1}$ 得 $B=O$ 或右乘 $B^{-1}$ 得 $A=O$ 矛盾。"
             }
           ]
         },
@@ -5717,16 +5717,16 @@
               "prompt_zh": "已知 $4$ 阶非零阵 $A$ 满足 $A^2 = O$，则 $r(A)$ 最大可能取值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2$（由 $r(A) + r(A) \\le 4 \\Rightarrow r(A) \\le 2$！）",
+                "$2$",
                 "$3$"
               ],
-              "sub_expected": "$2$（由 $r(A) + r(A) \\le 4 \\Rightarrow r(A) \\le 2$！）",
+              "sub_expected": "$2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n由 $r(A) + r(A) \\le 4 \\Rightarrow r(A) \\le 2$。"
             }
           ]
         }
@@ -5852,16 +5852,16 @@
                 "prompt_zh": "若把 $B$ 补添一列 $\\beta_1 + \\beta_2$ 变成 $4\\times 4$ 阵 $\\tilde{B}$（仍有 $A\\tilde{B} = O$ 且 $r(\\tilde{B}) = 3$），则 $\\tilde{B}$ 的全部 $4$ 列还是基础解系吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不再是！（因为 $4$ 个列向量线性相关，只能取其中任意 $3$ 个线性无关列作基础解系！）",
+                  "不再是",
                   "仍然是基础解系"
                 ],
-                "sub_expected": "不再是！（因为 $4$ 个列向量线性相关，只能取其中任意 $3$ 个线性无关列作基础解系！）",
+                "sub_expected": "不再是",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：解空间维数为 $4 - 1 = 3$，且 $B$ 为 $4\\times 3$ 阵秩为 $3$，故 $3$ 个列向量线性无关"
+                "prompt_zh": "判定依据：解空间维数为 $4 - 1 = 3$，且 $B$ 为 $4\\times 3$ 阵秩为 $3$，故 $3$ 个列向量线性无关。\n\n因为 $4$ 个列向量线性相关，只能取其中任意 $3$ 个线性无关列作基础解系。"
               }
             ]
           },
@@ -5901,16 +5901,16 @@
                 "prompt_zh": "若此时给 $Bx = 0$ 求解（$B$ 为 $4\\times 3$ 秩 $3$），方程组 $Bx = 0$ 有非零解吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅有零解！（因 $3 - r(B) = 0$！）",
+                  "仅有零解",
                   "有无穷多非零解"
                 ],
-                "sub_expected": "仅有零解！（因 $3 - r(B) = 0$！）",
+                "sub_expected": "仅有零解",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：因 $r(B) = 3 = 4 - r(A)$ 且 $B$ 列满秩仅含 $3$ 列，故 $B$ 的三个列向量恰好直接构成 $Ax = 0$ 的一个基础解系"
+                "prompt_zh": "正确结论：因 $r(B) = 3 = 4 - r(A)$ 且 $B$ 列满秩仅含 $3$ 列，故 $B$ 的三个列向量恰好直接构成 $Ax = 0$ 的一个基础解系。\n\n因 $3 - r(B) = 0$。"
               }
             ]
           }
@@ -6485,16 +6485,16 @@
               "prompt_zh": "如果 $A$ 是 $m\\times n$ 矩阵且行满秩 $r(A) = m$，那么对**任意**右端 $b \\in \\mathbb{R}^m$，方程组 $Ax = b$ 是否必有解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必有解！（因为 $m = r(A) \\le r(A\\mid b) \\le m$ 强迫 $r(A) = r(A\\mid b) = m$！）",
+                "必有解",
                 "仍可能无解"
               ],
-              "sub_expected": "必有解！（因为 $m = r(A) \\le r(A\\mid b) \\le m$ 强迫 $r(A) = r(A\\mid b) = m$！）",
+              "sub_expected": "必有解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n因为 $m = r(A) \\le r(A\\mid b) \\le m$ 强迫 $r(A) = r(A\\mid b) = m$。"
             }
           ]
         }
@@ -6796,47 +6796,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u05.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "将三维空间中三个平面的相交几何状态（交于一点、一条线、重合或平行无交）翻译为代数判据，依据哪条秩相容定理？",
-          "action_zh": "紧扣「三维三平面交线位置与秩判别对应」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "Rouché-Capelli 定理：$Ax=b$ 有解 $\\iff r(A)=r([A\\mid b])$；相等且 $=n$ 唯一解，相等且 $<n$ 无穷多解，不等则无解",
+          "prompt_zh": "三个平面组成的方程组满足 $r(A)=r([A\\mid b])=2$，未知数为 $x,y,z$。公共部分是什么？",
+          "action_zh": "两秩相同说明方程组有解，三个未知数减去两个主元，留下一个自由参数。因此公共部分是一条直线。",
+          "why_zh": "两秩相同说明方程组有解，三个未知数减去两个主元，留下一个自由参数。因此公共部分是一条直线。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "只看系数矩阵秩 $r(A)$ 是否满秩来判别 $Ax=b$ 是否有解，无需考虑增广矩阵 $[A\\mid b]$ 秩是否升高",
-            "B": "将齐次方程组 $Ax=0$ 基础解系向量个数直接取为 $r(A)$ 而非 $n-r(A)$",
-            "C": "在 $|A|=0$ 时强用克拉默法则，或认为 $|A|=0$ 就一定无解",
-            "D": "Rouché-Capelli 定理：$Ax=b$ 有解 $\\iff r(A)=r([A\\mid b])$；相等且 $=n$ 唯一解，相等且 $<n$ 无穷多解，不等则无解"
+            "A": "一个点",
+            "B": "空集",
+            "C": "一个平面",
+            "D": "一条直线"
           },
           "distractor_misconceptions": {
-            "A": "ul_nonhomog_compat_rank",
-            "B": "ul_rank_nullity_miss",
-            "C": "ul_cramer_det_zero_case"
+            "A": "ul_rank_nullity_miss",
+            "B": "ul_nonhomog_compat_rank",
+            "C": "ul_rank_nullity_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「三维三平面交线位置与秩判别对应」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先根据两秩判断是否相交，再求自由变量个数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「三维三平面交线位置与秩判别对应」，下列哪条数学依据严格成立？",
+              "prompt_zh": "如果增广列多出一个主元，方程组会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "Rouché-Capelli 定理：$Ax=b$ 有解 $\\iff r(A)=r([A\\mid b])$；相等且 $=n$ 唯一解，相等且 $<n$ 无穷多解，不等则无解",
-                "只看系数矩阵秩 $r(A)$ 是否满秩来判别 $Ax=b$ 是否有解，无需考虑增广矩阵 $[A\\mid b]$ 秩是否升高"
+                "无解",
+                "恰有一个解"
               ],
-              "sub_expected": "Rouché-Capelli 定理：$Ax=b$ 有解 $\\iff r(A)=r([A\\mid b])$；相等且 $=n$ 唯一解，相等且 $<n$ 无穷多解，不等则无解",
+              "sub_expected": "无解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：Rouché-Capelli 定理：$Ax=b$ 有解 $\\iff r(A)=r([A\\mid b])$；相等且 $=n$ 唯一解，相等且 $<n$ 无穷多解，不等则无解"
+              "prompt_zh": "两秩相同说明方程组有解，三个未知数减去两个主元，留下一个自由参数。因此公共部分是一条直线。"
             }
           ]
         },
@@ -6960,17 +6960,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "正确理解三平面相交于「{sc}」时，系数矩阵 $A$ 与增广矩阵 $A\\mid b$ 的秩 $r(A)$ 和 $r(A\\mid b)$ 的关系。",
+            "point_zh": "两矩阵秩相等，说明方程组相容。秩为 $1$，说明只有一个独立的平面约束。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "准确判断三平面相交于「{sc}」时，方程组的解的情况。",
+            "point_zh": "三个方程都表示平面，它们的法向量成比例且常数项按相同比例变化，所以三个平面重合。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "避免常见误区，如只看系数阵秩 $r(A)$、混淆约束方程数 $r(A)$、方程个数 $m$ 与未知量个数 $n$ 的角色、忽视系数行列式为零时仍可能存在无穷多解。",
+            "point_zh": "三元方程组有两个自由变量，公共部分是一个平面。",
             "required": false
           }
         ],
@@ -7242,17 +7242,17 @@
               "prompt_zh": "当 $k \\neq {ab}$ 时（$\\det(A) \\neq 0$），该非齐次方程组解的情况是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有唯一解（克拉默法则）",
+                "有唯一解",
                 "无解"
               ],
-              "sub_expected": "有唯一解（克拉默法则）",
+              "sub_expected": "有唯一解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "行列式为 $k - {ab}$。",
-              "prompt_zh": "行列式为 $k - {ab}$。"
+              "text_zh": "行列式为 $k - {ab}$。\n\n追问中应选“有唯一解”，克拉默法则。",
+              "prompt_zh": "行列式为 $k - {ab}$。\n\n追问中应选“有唯一解”，克拉默法则。"
             }
           ]
         },
@@ -7369,17 +7369,17 @@
                 "prompt_zh": "将 $k = 3$ 代回增广阵做 $r_2 - 2r_1$ 后，第二行右侧出现的非零余项是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$5 - 2(2) = 1 \\neq 0$（矛盾方程 $0 = 1$，确证无解！）",
+                  "$5 - 2(2) = 1 \\neq 0$",
                   "$0$"
                 ],
-                "sub_expected": "$5 - 2(2) = 1 \\neq 0$（矛盾方程 $0 = 1$，确证无解！）",
+                "sub_expected": "$5 - 2(2) = 1 \\neq 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "临界参数 $k = 3$。",
-                "prompt_zh": "临界参数 $k = 3$。"
+                "text_zh": "临界参数 $k = 3$。\n\n矛盾方程 $0 = 1$，确证无解。",
+                "prompt_zh": "临界参数 $k = 3$。\n\n矛盾方程 $0 = 1$，确证无解。"
               }
             ]
           },
@@ -7412,17 +7412,17 @@
                 "prompt_zh": "若把第二方程右端 $5$ 改为 $4$，则 $k = 3$ 时方程组变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无穷多解（$0 = 0$ 相容）",
+                  "无穷多解",
                   "依然无解"
                 ],
-                "sub_expected": "无穷多解（$0 = 0$ 相容）",
+                "sub_expected": "无穷多解",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "无解参数为 $k = 3$。",
-                "prompt_zh": "无解参数为 $k = 3$。"
+                "text_zh": "无解参数为 $k = 3$。\n\n$0 = 0$ 相容。",
+                "prompt_zh": "无解参数为 $k = 3$。\n\n$0 = 0$ 相容。"
               }
             ]
           }
@@ -8050,17 +8050,17 @@
                 "prompt_zh": "第二行对应的齐次方程是 $x_3 = 0$，因此 $\\xi$ 的第三分量必为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（切勿误把非齐次右侧的 $-1$ 写进齐次基础解系！）",
+                  "$0$",
                   "$-1$"
                 ],
-                "sub_expected": "$0$（切勿误把非齐次右侧的 $-1$ 写进齐次基础解系！）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$x_1 = -2$。",
-                "prompt_zh": "$x_1 = -2$。"
+                "text_zh": "$x_1 = -2$。\n\n切勿误把非齐次右侧的 $-1$ 写进齐次基础解系。",
+                "prompt_zh": "$x_1 = -2$。\n\n切勿误把非齐次右侧的 $-1$ 写进齐次基础解系。"
               }
             ]
           },
@@ -8206,16 +8206,16 @@
               "prompt_zh": "给 $3\\times 3$ 矩阵 $A$ 增添一列 $b$ 组成增广矩阵 $(A \\mid b)$，秩 $r(A \\mid b)$ 最多比 $r(A)$ 大几？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最多大 $1$！（$r(A) \\le r(A \\mid b) \\le r(A) + 1$，因此 $r(A) = 1$ 时 $r(A\\mid b)$ 绝不可能达到 $3$！）",
+                "最多大 $1$",
                 "可以大 $2$"
               ],
-              "sub_expected": "最多大 $1$！（$r(A) \\le r(A \\mid b) \\le r(A) + 1$，因此 $r(A) = 1$ 时 $r(A\\mid b)$ 绝不可能达到 $3$！）",
+              "sub_expected": "最多大 $1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：三平面互相平行即三法向量全部共线故 $r(A) = 1$，又因无解且仅增一列故必有 $r(A \\mid b) = 2$"
+              "prompt_zh": "核心依据：三平面互相平行即三法向量全部共线故 $r(A) = 1$，又因无解且仅增一列故必有 $r(A \\mid b) = 2$。\n\n$r(A) \\le r(A \\mid b) \\le r(A) + 1$，因此 $r(A) = 1$ 时 $r(A\\mid b)$ 绝不可能达到 $3$。"
             }
           ]
         },
@@ -8255,16 +8255,16 @@
               "prompt_zh": "当 $r(A) = r(A \\mid b) = 1$ 时，这三个平面（方程系数均非零）的空间几何位置是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "三个平面完全重合为同一个平面（解空间维数 $3 - 1 = 2$ 维！）",
+                "三个平面完全重合为同一个平面",
                 "三平面平行无交点"
               ],
-              "sub_expected": "三个平面完全重合为同一个平面（解空间维数 $3 - 1 = 2$ 维！）",
+              "sub_expected": "三个平面完全重合为同一个平面",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n解空间维数 $3 - 1 = 2$ 维。"
             }
           ]
         }
@@ -8439,16 +8439,16 @@
                 "prompt_zh": "若把第三个方程的右端常数 $5$ 改为 $3$（即 $2x + 2z = 3$），此时三平面的几何位置立即变为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "交于同一条公共直线（$r(A) = r(A \\mid b) = 2$！）",
+                  "交于同一条公共直线",
                   "交于唯一一点"
                 ],
-                "sub_expected": "交于同一条公共直线（$r(A) = r(A \\mid b) = 2$！）",
+                "sub_expected": "交于同一条公共直线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$r(A) = 2,\\ r(A \\mid b) = 3$，三法向量共面不共线且方程无解，三平面两两相交围成三棱柱侧面且无公共点"
+                "prompt_zh": "正确结论：$r(A) = 2,\\ r(A \\mid b) = 3$，三法向量共面不共线且方程无解，三平面两两相交围成三棱柱侧面且无公共点。\n\n$r(A) = r(A \\mid b) = 2$。"
               }
             ]
           }
@@ -8561,7 +8561,7 @@
           "answer_type": "choice",
           "prompt_zh": "在非齐次通解 $x = \\eta^* + \\sum k_i \\xi_i$ 中，特解 $\\eta^*$ 前面的系数有何严格限制，能否省略或乘以任意常数 $k$？",
           "action_zh": "紧扣「非齐次通解结构与仿射平移本质」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+          "why_zh": "取特解 $x_0$，有 $Ax_0=b$。所有解与 $x_0$ 的差都在核中，所以解集是 $x_0+\\ker A$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -8587,19 +8587,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「非齐次通解结构与仿射平移本质」，下列哪条数学依据严格成立？",
+              "prompt_zh": "已知 $Ax_0=b\\ne0$ 且 $Av=0$，哪一族向量始终满足 $Ax=b$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不能漏加也不能乘以任意常数 $k$",
-                "非齐次 Ax=b 通解只写齐次部分，或将特解也乘上任意常数 k"
+                "$x_0+tv$",
+                "$tx_0+v$"
               ],
-              "sub_expected": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不能漏加也不能乘以任意常数 $k$",
+              "sub_expected": "$x_0+tv$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k"
+              "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k。\n\n代回去看，前者像为 $b$，后者像为 $tb$。。"
             }
           ]
         },
@@ -8745,7 +8745,7 @@
             "answer_type": "choice",
             "prompt_zh": "写出非齐次线性方程组 $Ax=b$ 的一般通解时，特解项 $\\eta^*$ 与齐次基础解系项的系数规则有何本质差异？",
             "action_zh": "紧扣「非齐次通解结构与仿射平移本质」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-            "why_zh": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+            "why_zh": "取特解 $x_0$，有 $Ax_0=b$。所有解与 $x_0$ 的差都在核中，所以解集是 $x_0+\\ker A$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -8771,19 +8771,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「非齐次通解结构与仿射平移本质」，下列哪条数学依据严格成立？",
+                "prompt_zh": "若 $A$ 的核只有零向量，且 $Ax=b$ 有解，解集是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
-                  "非齐次 Ax=b 通解只写齐次部分，或将特解也乘上任意常数 k"
+                  "一个点",
+                  "一条直线"
                 ],
-                "sub_expected": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+                "sub_expected": "一个点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k"
+                "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k。\n\n任意两个解的差属于核，此时差只能是零向量。。"
               }
             ]
           },
@@ -8945,7 +8945,7 @@
           "answer_type": "choice",
           "prompt_zh": "把 $[A\\mid b]$ 化为 RREF 并组装非齐次通解 $x = \\eta^* + \\sum k_i \\xi_i$ 时，特解 $\\eta^*$ 的系数必须满足什么硬规定？",
           "action_zh": "紧扣「增广阵化 RREF 求非齐次完整通解」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+          "why_zh": "取特解 $x_0$，有 $Ax_0=b$。所有解与 $x_0$ 的差都在核中，所以解集是 $x_0+\\ker A$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -8971,19 +8971,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「增广阵化 RREF 求非齐次完整通解」，下列哪条数学依据严格成立？",
+              "prompt_zh": "行化简得到 $x+2y=3$，令 $y=t$，怎样写出解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不能漏加也不能乘以任意常数 $k$",
-                "非齐次 Ax=b 通解只写齐次部分，或将特解也乘上任意常数 k"
+                "$(x,y)=(3-2t,t)$",
+                "$(x,y)=(-2t,t)$"
               ],
-              "sub_expected": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不能漏加也不能乘以任意常数 $k$",
+              "sub_expected": "$(x,y)=(3-2t,t)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k"
+              "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k。\n\n自由变量为零时仍须满足右端为 3。。"
             }
           ]
         },
@@ -9129,7 +9129,7 @@
             "answer_type": "choice",
             "prompt_zh": "由增广阵 RREF 读出特解与齐次基础解系拼成通解，为何特解前面绝对不能加任意系数 $k_0$？",
             "action_zh": "紧扣「增广阵化 RREF 求非齐次完整通解」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-            "why_zh": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+            "why_zh": "取特解 $x_0$，有 $Ax_0=b$。所有解与 $x_0$ 的差都在核中，所以解集是 $x_0+\\ker A$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -9155,19 +9155,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「增广阵化 RREF 求非齐次完整通解」，下列哪条数学依据严格成立？",
+                "prompt_zh": "增广矩阵化简后出现 $[0,0\\mid 1]$，解集是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
-                  "非齐次 Ax=b 通解只写齐次部分，或将特解也乘上任意常数 k"
+                  "空集",
+                  "一条直线"
                 ],
-                "sub_expected": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+                "sub_expected": "空集",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k"
+                "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k。\n\n这一行要求零等于一，因此方程组不相容。。"
               }
             ]
           },
@@ -9329,7 +9329,7 @@
           "answer_type": "choice",
           "prompt_zh": "验证用两个不同特解 $\\eta_1^*, \\eta_2^*$ 写出的非齐次通解等价时，每个合法通解表达式中特解的系数均须锁定为多少？",
           "action_zh": "紧扣「不同特解表达同一非齐次仿射解集」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+          "why_zh": "取特解 $x_0$，有 $Ax_0=b$。所有解与 $x_0$ 的差都在核中，所以解集是 $x_0+\\ker A$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -9355,19 +9355,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「不同特解表达同一非齐次仿射解集」，下列哪条数学依据严格成立？",
+              "prompt_zh": "若 $Au=Av=b$，哪个向量一定在 $A$ 的核中？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不能漏加也不能乘以任意常数 $k$",
-                "非齐次 Ax=b 通解只写齐次部分，或将特解也乘上任意常数 k"
+                "$u-v$",
+                "$u+v$"
               ],
-              "sub_expected": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不能漏加也不能乘以任意常数 $k$",
+              "sub_expected": "$u-v$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k"
+              "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k。\n\n线性性给出 $A(u-v)=b-b=0$。。"
             }
           ]
         },
@@ -9513,7 +9513,7 @@
             "answer_type": "choice",
             "prompt_zh": "检查两个形式不同的非齐次通解是否合法表达同一仿射解集，特解系数的刚性规范是什么？",
             "action_zh": "紧扣「不同特解表达同一非齐次仿射解集」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-            "why_zh": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+            "why_zh": "取特解 $x_0$，有 $Ax_0=b$。所有解与 $x_0$ 的差都在核中，所以解集是 $x_0+\\ker A$。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -9539,19 +9539,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「不同特解表达同一非齐次仿射解集」，下列哪条数学依据严格成立？",
+                "prompt_zh": "用甲、乙两个特解分别平移同一个齐次解空间，结果怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
-                  "非齐次 Ax=b 通解只写齐次部分，或将特解也乘上任意常数 k"
+                  "两个集合重合",
+                  "两个集合平行且不相交"
                 ],
-                "sub_expected": "非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k",
+                "sub_expected": "两个集合重合",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k"
+                "prompt_zh": "核心依据：非齐次通解 x = eta* + sum k_i*xi_i 中，特解 eta* 前系数锁死为 1，绝不漏加也不能乘 k。\n\n平移量相差一个齐次解，在同一子空间内再平移不会改变集合。。"
               }
             ]
           },
@@ -10894,16 +10894,16 @@
               "prompt_zh": "非齐次线性方程组 $Ax = b$（$b \\neq 0$）的解集是线性子空间吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是！（它不含零向量 $0$，且对加法与数乘不封闭，它是过特解 $\\eta^*$ 的仿射平移子空间 $\\eta^* + \\ker(A)$！）",
+                "不是",
                 "是线性子空间"
               ],
-              "sub_expected": "不是！（它不含零向量 $0$，且对加法与数乘不封闭，它是过特解 $\\eta^*$ 的仿射平移子空间 $\\eta^* + \\ker(A)$！）",
+              "sub_expected": "不是",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：系数之和为 $1$ 时为 $Ax = b$ 的解，系数之和为 $0$ 时为 $Ax = 0$ 的解"
+              "prompt_zh": "核心依据：系数之和为 $1$ 时为 $Ax = b$ 的解，系数之和为 $0$ 时为 $Ax = 0$ 的解。\n\n它不含零向量 $0$，且对加法与数乘不封闭，它是过特解 $\\eta^*$ 的仿射平移子空间 $\\eta^* + \\ker(A)$。"
             }
           ]
         },
@@ -10943,16 +10943,16 @@
               "prompt_zh": "如果 $n$ 元非齐次方程组 $Ax = b$ 恰有 $r(A) = n - 2$，那么它最多能有多少个线性无关的解向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最多 $2 + 1 = 3$ 个！（$1$ 个特解加 $n - r(A) = 2$ 个齐次基础解！）",
+                "最多 $2 + 1 = 3$ 个",
                 "最多 $2$ 个"
               ],
-              "sub_expected": "最多 $2 + 1 = 3$ 个！（$1$ 个特解加 $n - r(A) = 2$ 个齐次基础解！）",
+              "sub_expected": "最多 $2 + 1 = 3$ 个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n$1$ 个特解加 $n - r(A) = 2$ 个齐次基础解。"
             }
           ]
         }
@@ -11078,16 +11078,16 @@
                 "prompt_zh": "若写成通解 $x = c_1\\eta_1 + c_2\\eta_2 + c_3\\eta_3$，这三个系数必须附加什么约束？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$c_1 + c_2 + c_3 = 1$（自动只剩 $2$ 个自由常数，与 $\\eta_1 + k_1(\\eta_2-\\eta_1) + k_2(\\eta_3-\\eta_1)$ 完全等价！）",
+                  "$c_1 + c_2 + c_3 = 1$",
                   "$c_1 + c_2 + c_3 = 0$"
                 ],
-                "sub_expected": "$c_1 + c_2 + c_3 = 1$（自动只剩 $2$ 个自由常数，与 $\\eta_1 + k_1(\\eta_2-\\eta_1) + k_2(\\eta_3-\\eta_1)$ 完全等价！）",
+                "sub_expected": "$c_1 + c_2 + c_3 = 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：取两差向量 $\\eta_2 - \\eta_1$ 与 $\\eta_3 - \\eta_1$，它们全是 $Ax=0$ 的解、线性无关且个数恰等于 $4 - 2 = 2$"
+                "prompt_zh": "判定依据：取两差向量 $\\eta_2 - \\eta_1$ 与 $\\eta_3 - \\eta_1$，它们全是 $Ax=0$ 的解、线性无关且个数恰等于 $4 - 2 = 2$。\n\n自动只剩 $2$ 个自由常数，与 $\\eta_1 + k_1(\\eta_2-\\eta_1) + k_2(\\eta_3-\\eta_1)$ 完全等价。"
               }
             ]
           },
@@ -11127,16 +11127,16 @@
                 "prompt_zh": "检验 $x = \\frac{1}{2}\\eta_1 + \\frac{1}{2}\\eta_2$ 是否是 $Ax = b$ 的解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的！系数和 $\\frac{1}{2} + \\frac{1}{2} = 1$（几何上是解仿射超平面上两解的中点！）",
+                  "是的。系数和 $\\frac{1}{2} + \\frac{1}{2} = 1$",
                   "不是"
                 ],
-                "sub_expected": "是的！系数和 $\\frac{1}{2} + \\frac{1}{2} = 1$（几何上是解仿射超平面上两解的中点！）",
+                "sub_expected": "是的。系数和 $\\frac{1}{2} + \\frac{1}{2} = 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$x = \\eta_1 + k_1(\\eta_2 - \\eta_1) + k_2(\\eta_3 - \\eta_1)$，其中 $k_1, k_2$ 为任意实常数"
+                "prompt_zh": "正确结论：$x = \\eta_1 + k_1(\\eta_2 - \\eta_1) + k_2(\\eta_3 - \\eta_1)$，其中 $k_1, k_2$ 为任意实常数。\n\n几何上是解仿射超平面上两解的中点。"
               }
             ]
           }
@@ -11684,17 +11684,17 @@
               "prompt_zh": "求两方程组 $Ax=0$ 与 $Bx=0$ 的公共解，与判断两方程组“同解”有什么区别？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$（解集交集）；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
+                "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
                 "公共解与同解是同一概念"
               ],
-              "sub_expected": "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$（解集交集）；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
+              "sub_expected": "公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "解得 $c_1 = {b}$。",
-              "prompt_zh": "解得 $c_1 = {b}$。"
+              "text_zh": "解得 $c_1 = {b}$。\n\n追问中应选“公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）”，解集交集。",
+              "prompt_zh": "解得 $c_1 = {b}$。\n\n追问中应选“公共解满足联立方程组 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$；同解要求两解集完全相等（$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）”，解集交集。"
             }
           ]
         },
@@ -11727,17 +11727,17 @@
               "prompt_zh": "两齐次方程组公共解空间的维数等于 $n$ 减去什么矩阵的秩？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n - r\\begin{bmatrix}A\\\\B\\end{bmatrix}$（联立系数矩阵的秩）",
+                "$n - r\\begin{bmatrix}A\\\\B\\end{bmatrix}$",
                 "$n - r(A) - r(B)$"
               ],
-              "sub_expected": "$n - r\\begin{bmatrix}A\\\\B\\end{bmatrix}$（联立系数矩阵的秩）",
+              "sub_expected": "$n - r\\begin{bmatrix}A\\\\B\\end{bmatrix}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第三分量为 $\\textstyle {b} - {a}$。",
-              "prompt_zh": "第三分量为 $\\textstyle {b} - {a}$。"
+              "text_zh": "第三分量为 $\\textstyle {b} - {a}$。\n\n追问中应选“$n - r\\begin{bmatrix}A\\\\B\\end{bmatrix}$”，联立系数矩阵的秩。",
+              "prompt_zh": "第三分量为 $\\textstyle {b} - {a}$。\n\n追问中应选“$n - r\\begin{bmatrix}A\\\\B\\end{bmatrix}$”，联立系数矩阵的秩。"
             }
           ]
         }
@@ -11854,17 +11854,17 @@
                 "prompt_zh": "这两个方程组是同解方程组吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是！（各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等）",
+                  "不是",
                   "是的"
                 ],
-                "sub_expected": "不是！（各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等）",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "公共解为 $(0, 1, 1)$。",
-                "prompt_zh": "公共解为 $(0, 1, 1)$。"
+                "text_zh": "公共解为 $(0, 1, 1)$。\n\n各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等。",
+                "prompt_zh": "公共解为 $(0, 1, 1)$。\n\n各自解空间均为 $2$ 维，但公共解空间仅 $1$ 维，解集不相等。"
               }
             ]
           }
@@ -12753,17 +12753,17 @@
               "prompt_zh": "求解奇异矩阵方程 $AX = B$ 的通解时，每一列 $x_j$ 的通解结构是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "特解 $\\eta_j^*$ 加上 $Ax = 0$ 的基础解系 $c_j (-1, 1)^T$（每列任意常数 $c_1, c_2$ 相互独立！）",
+                "特解 $\\eta_j^*$ 加上 $Ax = 0$ 的基础解系 $c_j (-1, 1)^T$",
                 "两列必须共用同一个任意常数 $c$"
               ],
-              "sub_expected": "特解 $\\eta_j^*$ 加上 $Ax = 0$ 的基础解系 $c_j (-1, 1)^T$（每列任意常数 $c_1, c_2$ 相互独立！）",
+              "sub_expected": "特解 $\\eta_j^*$ 加上 $Ax = 0$ 的基础解系 $c_j (-1, 1)^T$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "公共秩 $r = 1$。",
-              "prompt_zh": "公共秩 $r = 1$。"
+              "text_zh": "公共秩 $r = 1$。\n\n每列任意常数 $c_1, c_2$ 相互独立。",
+              "prompt_zh": "公共秩 $r = 1$。\n\n每列任意常数 $c_1, c_2$ 相互独立。"
             }
           ]
         },
@@ -12796,17 +12796,17 @@
               "prompt_zh": "若 $B$ 改为 $\\begin{pmatrix}{a}&{b}\\\\{two_a}&{two_b}+1\\end{pmatrix}$，矩阵方程 $AX = B$ 还有解吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "无解！（第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$）",
+                "无解",
                 "仍有解"
               ],
-              "sub_expected": "无解！（第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$）",
+              "sub_expected": "无解",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "特解矩阵已求得。",
-              "prompt_zh": "特解矩阵已求得。"
+              "text_zh": "特解矩阵已求得。\n\n第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$。",
+              "prompt_zh": "特解矩阵已求得。\n\n第 2 列出现矛盾方程 $0 = 1$，$r(A,B) = 2 > r(A) = 1$。"
             }
           ]
         }
@@ -12923,17 +12923,17 @@
                 "prompt_zh": "该奇异矩阵方程 $AX = B$ 共有几个解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无穷多个（$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数）",
+                  "无穷多个",
                   "仅有唯一解"
                 ],
-                "sub_expected": "无穷多个（$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数）",
+                "sub_expected": "无穷多个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "解矩阵为 $\\begin{pmatrix}3&4\\\\1&1\\end{pmatrix}$。",
-                "prompt_zh": "解矩阵为 $\\begin{pmatrix}3&4\\\\1&1\\end{pmatrix}$。"
+                "text_zh": "解矩阵为 $\\begin{pmatrix}3&4\\\\1&1\\end{pmatrix}$。\n\n$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数。",
+                "prompt_zh": "解矩阵为 $\\begin{pmatrix}3&4\\\\1&1\\end{pmatrix}$。\n\n$X = \\begin{pmatrix}2+c_1 & 3+c_2\\\\c_1 & c_2\\end{pmatrix}$，$c_1, c_2$ 任取实数。"
               }
             ]
           }

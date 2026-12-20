@@ -46,6 +46,7 @@ from deeptutor.services.practice.step_scaffold_runtime import (
     _normalize_raw_transfer_entry,
 )
 from scripts.audit_mastery_all10 import _enumerate_full_variant_envs
+from tests.learning.matrix_steps import check_matrix, conclusion, matrix_answers
 
 ATLAS = Path(__file__).resolve().parents[2] / "deeptutor" / "learning" / "atlas"
 SUBJECT = ATLAS / "subjects" / "h_bio"
@@ -89,6 +90,17 @@ def _strings(obj, field=""):
     if isinstance(obj, str):
         yield field, obj
     elif isinstance(obj, dict):
+        if obj.get("step_id") == "s_matrix_blank" and "options" in obj:
+            # Cells are inputs in embedded-math-blank.ts. Validate every
+            # slot against the actual answer before checking the two UI
+            # states in KaTeX. Other placeholders still fail the gate.
+            matrix_answers(obj["prompt_zh"], obj["options"], obj["expected_answer"])
+            obj = dict(obj)
+            prompt = obj["prompt_zh"]
+            for slot in obj["options"]:
+                prompt = prompt.replace("{{" + slot + "}}", r"\square ")
+            obj["prompt_zh"] = prompt
+            obj["expected_answer_latex"] = obj.pop("expected_answer")
         for key, value in obj.items():
             yield from _strings(value, key)
     elif isinstance(obj, (list, tuple)):
@@ -126,6 +138,9 @@ def _answers(values, correct, lang="zh"):
 def _worked(st):
     (hint,) = [h for h in st.hints if h.kind == "worked_step"]
     assert hint.prompt_zh == st.action_zh, st
+    if st.step_id == "s_matrix_blank":
+        check_matrix(st)
+        return st.expected_answer
     if st.options:
         assert st.expected_answer in st.options
         answer = st.options[st.expected_answer]
@@ -147,7 +162,7 @@ def _aligned(spec):
     assert [o["text"] for o in spec.final_options if str(o["is_correct"]).lower() == "true"] == [
         answer
     ]
-    last = spec.steps[-1]
+    last = conclusion(spec.steps)
     if last.options:
         assert opts == last.options and opts[last.expected_answer] == answer
     else:
@@ -876,6 +891,9 @@ def _scenario_evidence():
                 record(sc["sc"], sc["ok"], [sc["w1"], sc["w2"], sc["w3"]], sc["reason"])
                 record(sc["follow"], sc["affirm"], [sc["alternate"]])
             for step in s["steps"] + s["unseen_transfer"]["steps"]:
+                if step["step_id"] == "s_matrix_blank":
+                    matrix_answers(step["prompt_zh"], step["options"], step["expected_answer"])
+                    continue
                 if step["options"] and step["prompt_zh"] != "{sc}":
                     correct = step["options"][step["expected_answer"]]
                     suffix = f"因此选择“{correct}”。"
@@ -930,7 +948,10 @@ def test_cartesian_choices_and_worked_transfer_alignment(layer):
         for step in s["steps"] + transfer["steps"]:
             (worked,) = [h for h in step["hints"] if h["kind"] == "worked_step"]
             assert worked["text_zh"] == worked["prompt_zh"] == step["action_zh"]
-            if step["options"]:
+            if step["step_id"] == "s_matrix_blank":
+                matrix_answers(step["prompt_zh"], step["options"], step["expected_answer"])
+                assert step["expected_answer"] in worked["text_zh"]
+            elif step["options"]:
                 assert step["options"][step["expected_answer"]] in worked["text_zh"]
         ut = _normalize_raw_transfer_entry(transfer, atlas_kc_id=kid, subject_id="h_bio")
         assert ut is not None
@@ -942,14 +963,15 @@ def test_cartesian_choices_and_worked_transfer_alignment(layer):
             assert not is_bare_letter_answer(values[0])
             if "follow" in env:
                 _answers([env["affirm"], env["alternate"]], env["affirm"])
-                assert s["steps"][-1]["action_zh"] == "{reason}因此选择“{ok}”。"
+                main = [step for step in s["steps"] if step["step_id"] != "s_matrix_blank"]
+            assert main[-1]["action_zh"] == "{reason}因此选择“{ok}”。"
             count += 1
         reasons = {sc["sc"]: sc["reason"] for sc in s["variant_pool"].get("scenarios", [])}
         for seed in range(N_SEEDS):
             sample = _sample(row, seed)
             _aligned(sample)
             if reasons:
-                step = sample.steps[-1]
+                step = conclusion(sample.steps)
                 assert (
                     step.action_zh == reasons[step.prompt_zh] + f"因此选择“{sample.final_answer}”。"
                 )

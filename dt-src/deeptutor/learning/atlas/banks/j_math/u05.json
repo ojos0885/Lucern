@@ -61,7 +61,7 @@
           "ok": "val_v+val_w",
           "w1": "val_w-val_v",
           "w2": "val_v-val_w",
-          "w3": "-val_v-val_w"
+          "w3": "-val_w"
         }
       },
       "stem_zh_template": "已知 ${val_v}x+y={val_w}$，若 $x=-1$，与它配成方程一个解的 $y$ 是多少？",
@@ -3203,7 +3203,7 @@
           },
           {
             "key": "D",
-            "text": "3",
+            "text": "12",
             "misconception_code": "sign_inversion"
           }
         ],
@@ -3267,7 +3267,7 @@
               "A": "-2",
               "B": "1",
               "C": "2",
-              "D": "3"
+              "D": "12"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -5492,7 +5492,7 @@
           },
           {
             "key": "C",
-            "text": "5",
+            "text": "9",
             "misconception_code": "jm_transposition_no_flip"
           },
           {
@@ -5560,7 +5560,7 @@
             "options": {
               "A": "3",
               "B": "2",
-              "C": "5",
+              "C": "9",
               "D": "1"
             },
             "expected_answer": "B",
@@ -7589,7 +7589,7 @@
           "part_1": "val_v*val_w",
           "w1": "val_w",
           "w2": "val_w-1",
-          "w3": "-val_w"
+          "w3": "-val_w-1"
         }
       },
       "stem_zh_template": "若 $-{val_v}x< -{part_1}$，求满足条件的最小整数 $x$。",
@@ -7790,7 +7790,7 @@
           },
           {
             "key": "C",
-            "text": "-3",
+            "text": "不存在最大值",
             "misconception_code": "sign_inversion"
           },
           {
@@ -7858,7 +7858,7 @@
             "options": {
               "A": "-1",
               "B": "2",
-              "C": "-3",
+              "C": "不存在最大值",
               "D": "-2"
             },
             "expected_answer": "D",
@@ -8195,14 +8195,14 @@
           "step_index": 1,
           "kc_id": "j_math.u05.t05.s3",
           "prompt_zh": "已知 $a<b$，若 $ca=cb$，实数 $c$ 必为何值？",
-          "action_zh": "$0$。",
-          "why_zh": "含参乘数应分正、负、零三类，乘零后两边相等，不能再用原来的严格不等号。",
+          "action_zh": "将两式移到同一边得 $c(a-b)=0$。因为 $a<b$，括号里的差不为零，只有 $c$ 为零。",
+          "why_zh": "将两式移到同一边得 $c(a-b)=0$。因为 $a<b$，括号里的差不为零，只有 $c$ 为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$-1$",
-            "B": "$0$",
-            "C": "$1$"
+            "A": "负数",
+            "B": "零",
+            "C": "正数"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
@@ -8232,8 +8232,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$0$。含参乘数应分正、负、零三类，乘零后两边相等，不能再用原来的严格不等号。",
-              "text_zh": "$0$。含参乘数应分正、负、零三类，乘零后两边相等，不能再用原来的严格不等号。"
+              "prompt_zh": "将两式移到同一边得 $c(a-b)=0$。因为 $a<b$，括号里的差不为零，只有 $c$ 为零。",
+              "text_zh": "将两式移到同一边得 $c(a-b)=0$。因为 $a<b$，括号里的差不为零，只有 $c$ 为零。"
             }
           ]
         },
@@ -10734,7 +10734,7 @@
           },
           {
             "key": "B",
-            "text": "1",
+            "text": "无穷多个",
             "misconception_code": "jm_ineq_neg_no_flip"
           },
           {
@@ -10806,7 +10806,7 @@
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "5",
-              "B": "1",
+              "B": "无穷多个",
               "C": "6",
               "D": "4"
             },
@@ -11299,7 +11299,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "3",
+            "text": "不存在最小值",
             "misconception_code": "jm_ineq_set_union_swap"
           },
           {
@@ -11375,7 +11375,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
+              "A": "不存在最小值",
               "B": "2",
               "C": "1",
               "D": "-2"
@@ -12633,7 +12633,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "5",
+            "text": "7/2",
             "misconception_code": "jm_ineq_set_union_swap"
           },
           {
@@ -12709,7 +12709,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "5",
+              "A": "7/2",
               "B": "3",
               "C": "2",
               "D": "4"

@@ -24,6 +24,7 @@ helper inside ``ws_require_auth``):
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -704,7 +705,14 @@ class LocalOriginHostGuardMiddleware:
         self.app = app
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
-        verdict = _evaluate_scope(scope)
+        # This includes live private settings reads, file locks and device
+        # checks. Keep the event loop responsive during desktop startup. Do
+        # not cache permissions or dispatch the request before the verdict.
+        verdict = (
+            await asyncio.to_thread(_evaluate_scope, scope)
+            if scope.get("type") in {"http", "websocket"}
+            else None
+        )
         if verdict is None:
             import dataclasses
 

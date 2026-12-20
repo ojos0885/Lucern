@@ -2316,8 +2316,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\frac1{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。",
-              "text_zh": "$\\frac1{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。"
+              "prompt_zh": "$\\frac{1}{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。",
+              "text_zh": "$\\frac{1}{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。"
             },
             {
               "level": 2,
@@ -2426,7 +2426,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\frac1{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。",
+          "point_zh": "$\\frac{1}{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。",
           "required": false
         }
       ],
@@ -2493,8 +2493,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\frac1{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$",
-                "text_zh": "$\\frac1{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$"
+                "prompt_zh": "$\\frac{1}{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$",
+                "text_zh": "$\\frac{1}{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$"
               },
               {
                 "level": 2,
@@ -2581,7 +2581,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "$\\frac1{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。",
+            "point_zh": "$\\frac{1}{\\sqrt{x-2}}$ 要求 $x>2$，但 $\\sqrt{x-2}$ 可取 $x=2$。",
             "required": false
           }
         ],
@@ -4305,7 +4305,7 @@
           },
           {
             "key": "D",
-            "text": "0",
+            "text": "1",
             "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
           }
         ],
@@ -4369,7 +4369,7 @@
               "A": "4",
               "B": "-4",
               "C": "2",
-              "D": "0"
+              "D": "1"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -6867,7 +6867,7 @@
           },
           {
             "key": "D",
-            "text": "1",
+            "text": "-1",
             "misconception_code": "jm_coord_translate_sign_flip"
           }
         ],
@@ -6931,7 +6931,7 @@
               "A": "2",
               "B": "3",
               "C": "5",
-              "D": "1"
+              "D": "-1"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
@@ -8905,7 +8905,7 @@
           },
           {
             "key": "D",
-            "text": "1",
+            "text": "8",
             "misconception_code": "jm_linear_sys_elim_err"
           }
         ],
@@ -8969,7 +8969,7 @@
               "A": "3",
               "B": "5",
               "C": "2",
-              "D": "1"
+              "D": "8"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -12409,7 +12409,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "3",
+            "text": "不存在这样的件数",
             "misconception_code": "jm_word_rate_work_unit"
           },
           {
@@ -12485,7 +12485,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
+              "A": "不存在这样的件数",
               "B": "4",
               "C": "2",
               "D": "1"
@@ -15336,7 +15336,7 @@
           },
           {
             "key": "B",
-            "text": "2",
+            "text": "-5",
             "misconception_code": "formula_misapplied"
           },
           {
@@ -15408,7 +15408,7 @@
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "1",
-              "B": "2",
+              "B": "-5",
               "C": "3",
               "D": "5"
             },
@@ -18237,7 +18237,7 @@
           },
           {
             "key": "B",
-            "text": "6",
+            "text": "1/2",
             "misconception_code": "jm_variance_stability_invert"
           },
           {
@@ -18309,7 +18309,7 @@
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "5",
-              "B": "6",
+              "B": "1/2",
               "C": "1",
               "D": "-1"
             },

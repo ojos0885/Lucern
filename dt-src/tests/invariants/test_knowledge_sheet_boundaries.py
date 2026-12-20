@@ -29,16 +29,27 @@ def test_published_cap_and_all_nested_sheet_write_schemas_are_closed():
         for child in value.values():
             walk(child)
 
+    # Keep the main browser/admin cap separate from the explicitly approved
+    # course pilot. A new course route must pass the same method/path list as CI.
+    budget = (ROOT / "web/scripts/contract-domains.mjs").read_text(encoding="utf-8")
+    operations = budget.split("const studyOperations = new Set(", 1)[1].split("]);", 1)[0]
+    course_allowlist = {line.strip().strip('",') for line in operations.splitlines() if '"' in line}
+    assert len(course_allowlist) == 22
+    study = set()
     published = 0
     for path, methods in spec["paths"].items():
         for method, op in methods.items():
             if not isinstance(op, dict):
                 continue
-            if op.get("x-contract-surface") in {"browser", "admin"}:
+            if path.startswith("/api/courses/{course_id}/study"):
+                assert op.get("x-contract-surface") == "browser"
+                study.add(f"{method.upper()} {path}")
+            elif op.get("x-contract-surface") in {"browser", "admin"}:
                 published += 1
             if "knowledge-sheets" in path and method in {"post", "put", "patch"}:
                 walk(op["requestBody"]["content"]["application/json"]["schema"])
-    assert 0 < published <= 692
+    assert 0 < published <= 678
+    assert study == course_allowlist
     assert {"PatchOverridesRequest", "FigureOverrideInput", "RollbackSnapshotRequest"} <= visited
 
 

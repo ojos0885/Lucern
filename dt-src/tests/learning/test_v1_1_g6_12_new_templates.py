@@ -75,16 +75,16 @@ def test_g6_94_catalog_order_line_caps_and_headless_ast() -> None:
     assert G6_12_TEMPLATE_IDS == EXPECTED_G6_12_IDS
     assert len(G6_12_TEMPLATE_IDS) == 12
     assert len(WAVE_B_6_TEMPLATE_IDS) == 6
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
-    assert len(set(KIT_V2_TEMPLATE_IDS)) == 100
-    assert len(TEMPLATE_BUILDERS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
+    assert len(set(KIT_V2_TEMPLATE_IDS)) == 106
+    assert len(TEMPLATE_BUILDERS) == 106
     assert list(TEMPLATE_BUILDERS.keys()) == list(KIT_V2_TEMPLATE_IDS)
     assert KIT_V2_TEMPLATE_IDS[:64] == FIRST_64_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[64:79] == EXTRA_15_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[79:82] == U_PROB_G2_TEMPLATE_IDS
     assert KIT_V2_TEMPLATE_IDS[82:94] == G6_12_TEMPLATE_IDS
-    assert KIT_V2_TEMPLATE_IDS[94:] == WAVE_B_6_TEMPLATE_IDS
-    assert len(PARAM_SCHEMAS) == 100
+    assert KIT_V2_TEMPLATE_IDS[94:100] == WAVE_B_6_TEMPLATE_IDS
+    assert len(PARAM_SCHEMAS) == 106
     assert set(PARAM_SCHEMAS.keys()) == set(KIT_V2_TEMPLATE_IDS)
 
     forbidden_prefixes = (
@@ -158,7 +158,10 @@ def test_g6_12_templates_schema_parity_audit_and_hygiene(tid: str) -> None:
 
     # Zero forbidden tokens
     assert "$" not in html_none
-    assert "^" not in html_none
+    # The shared shell uses two JS regex start anchors. All other carets
+    # remain errors, including exponents leaking into rendered labels.
+    checked = html_none.replace(r"/^(\d*)/", "").replace(r"/^[A-Za-z]\d/", "")
+    assert "^" not in checked
     assert not re.search(r"\b(?:NaN|Infinity)\b", html_none)
     assert not re.search(r"https?://", html_none, re.IGNORECASE)
     for bad in ("eval(", "new Function", "feTurbulence", "<select", "#FFDD00", "#ffdd00", "100vh"):

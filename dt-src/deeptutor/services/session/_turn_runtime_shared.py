@@ -1082,6 +1082,8 @@ def _request_snapshot_metadata(
     create_target = str(payload.get("create_target") or "")
     if create_target:
         snapshot["createTarget"] = create_target
+    if payload.get("guidance_policy") in ("strict_lock", "guided_flexible", "direct_walkthrough"):
+        snapshot["guidancePolicy"] = payload["guidance_policy"]
     pedagogy_turn = payload.get("pedagogy_turn")
     if isinstance(pedagogy_turn, dict) and pedagogy_turn:
         snapshot["pedagogyTurn"] = dict(pedagogy_turn)
@@ -2350,9 +2352,7 @@ class PaceMetaStreamFilter:
                     after = self._buffer[div_open.end() :]
                     if not final and _could_still_be_junk_div_body(after):
                         continue
-                    self._buffer = (
-                        self._buffer[: div_open.start()] + self._buffer[div_open.end() :]
-                    )
+                    self._buffer = self._buffer[: div_open.start()] + self._buffer[div_open.end() :]
                     mutated = True
                     break
                 if mutated:

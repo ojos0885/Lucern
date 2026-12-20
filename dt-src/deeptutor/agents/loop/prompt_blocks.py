@@ -148,9 +148,7 @@ def consolidate_prompt_blocks(blocks: list[PromptBlock]) -> list[PromptBlock]:
     return result
 
 
-_PEER_PERSONA_HEADING_RE = re.compile(
-    r"^###\s+persona:\s*peer\s*$", re.IGNORECASE | re.MULTILINE
-)
+_PEER_PERSONA_HEADING_RE = re.compile(r"^###\s+persona:\s*peer\s*$", re.IGNORECASE | re.MULTILINE)
 
 
 class LoopPromptAssembler:

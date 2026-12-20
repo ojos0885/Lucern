@@ -250,6 +250,32 @@ it("preserves full workspace session route in the header running task pill", () 
   );
 });
 
+it("uses the local running label while the backend is generating a session title", () => {
+  render(
+    <PageChromeProvider>
+      <StudioWorkspaceHeader />
+      <ClassicSidebarShell
+        showSessions
+        sessions={[{ session_id: "untitled", title: "New conversation", status: "running" } as never]}
+        liveSessionIds={new Set(["untitled"])}
+        onSelectSession={vi.fn()}
+        onRenameSession={vi.fn()}
+        onDeleteSession={vi.fn()}
+      />
+    </PageChromeProvider>,
+  );
+  act(() => {
+    publishStudioTaskStatus({
+      activeCount: 1,
+      primaryLabel: "New conversation",
+      activeSessionId: "untitled",
+      activeHref: "/chat/untitled",
+    });
+  });
+  expect(screen.getByRole("status")).toHaveTextContent("studio.tasksRunning");
+  expect(screen.getByTestId("sidebar-live-tasks-row")).toHaveTextContent("studio.tasksRunning");
+});
+
 it("resolves unified 4D partner emblems in PartnerAvatar and preserves initial fallback for custom partners", () => {
   const suheView = render(<PartnerAvatar name="苏禾" emoji="🌿" size={32} />);
   expect(suheView.container.querySelector("img, svg")).not.toBeNull();

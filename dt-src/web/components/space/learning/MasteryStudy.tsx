@@ -64,6 +64,7 @@ import {
 } from "@/features/review/transport/review-workbench-api";
 import {
   commitStemPlacement,
+  fetchStemSubjectOutline,
   type StemPlacementSummary,
 } from "@/features/pedagogy/transport/stem-atlas-api";
 import { fetchTopicKnowledgeMap } from "@/features/pedagogy/transport/knowledge-map-api";
@@ -1212,8 +1213,44 @@ export function MasteryStudy({
   const sessionMatchesPath = Boolean(
     stepScaffoldSession && stepScaffoldSession.path_id === pathId,
   );
+  // The course tree includes optional topics that map_summary omits from
+  // the scheduled path. Validate an explicit lesson against the full outline
+  // before mounting a board. Never substitute the next scheduled topic.
+  const lectureSubject = (topic as StemAwareTopic | null)?.atlas_subject_id;
+  const lectureWorkspace = topic?.content_workspace_id || state.workspaceId || undefined;
+  const previewId =
+    topic?.path_id === pathId && lectureSubject && learningStage === "learn" &&
+    selectedKcId && selectedKcId === initialKcId && !pointById.has(selectedKcId)
+      ? selectedKcId
+      : null;
+  const previewKey = previewId
+    ? JSON.stringify([lectureWorkspace, pathId, lectureSubject, previewId])
+    : "";
+  const [preview, setPreview] = useState<{ key: string; name: string } | null>(null);
+  useEffect(() => {
+    if (!previewId || !lectureSubject) return;
+    const controller = new AbortController();
+    void fetchStemSubjectOutline(lectureSubject, {
+      pathId,
+      includeUnits: true,
+      workspaceId: lectureWorkspace,
+      signal: controller.signal,
+    }).then((outline) => {
+      if (controller.signal.aborted) return;
+      const point = outline.subject_id === lectureSubject
+        ? outline.units.flatMap((unit) => unit.topics)
+            .flatMap((node) => node.sub_kcs)
+            .find((item) => item.sub_kc_id === previewId)
+        : undefined;
+      setPreview({ key: previewKey, name: point?.name_zh || "" });
+    }).catch(() => {
+      if (!controller.signal.aborted) setPreview({ key: previewKey, name: "" });
+    });
+    return () => controller.abort();
+  }, [lectureSubject, lectureWorkspace, pathId, previewId, previewKey]);
+
   const validSelectedKcId =
-    selectedKcId && (pointById.size === 0 || pointById.has(selectedKcId))
+    selectedKcId && (previewId || pointById.size === 0 || pointById.has(selectedKcId))
       ? selectedKcId
       : null;
   const activeKcId =
@@ -1666,7 +1703,7 @@ export function MasteryStudy({
 
   const locationInBar = usePageBarOffers("instance");
 
-  if (!topic && !topicError) {
+  if ((!topic && !topicError) || (previewId && preview?.key !== previewKey)) {
     return (
       <div className="mastery-shell flex h-full items-center justify-center text-[var(--muted-foreground)]">
         <Loader2 className="h-5 w-5 animate-spin" />
@@ -1674,12 +1711,12 @@ export function MasteryStudy({
     );
   }
 
-  if (!topic) {
+  if (!topic || (previewId && !preview?.name)) {
     return (
       <div className="mastery-shell flex h-full flex-col items-center justify-center px-6 text-center">
         <MapIcon className="h-10 w-10 text-[var(--muted-foreground)] opacity-40" />
         <h1 className="mt-4 text-lg font-semibold">
-          {t("This learning map could not be found")}
+          {previewId ? t("learning.lessonMissing") : t("This learning map could not be found")}
         </h1>
         <p className="mt-2 text-sm text-[var(--muted-foreground)]">
           {topicError}
@@ -1738,6 +1775,7 @@ export function MasteryStudy({
   const effectiveWorkspaceId =
     topic.content_workspace_id || state.workspaceId || undefined;
   const activePointName =
+    (previewId && preview?.name) ||
     (activeKcId && kcLabelMap[activeKcId]) ||
     (sessionMatchesPath && stepScaffoldSession?.atlas_kc_id === activeKcId
       ? stepScaffoldSession?.kc_name_zh
@@ -1746,7 +1784,7 @@ export function MasteryStudy({
   const stemStudyStageActive =
     isStemSubject &&
     sessionMode === "study" &&
-    (Boolean(stepScaffoldSession) || Boolean(waypoint.id) || Boolean(stepScaffoldError));
+    (Boolean(stepScaffoldSession) || Boolean(activeKcId) || Boolean(waypoint.id) || Boolean(stepScaffoldError));
   const linkedTextbookName = (state.knowledgeBases ?? [])
     .map((id) => kbDisplayNames[id] || id)
     .filter(Boolean)

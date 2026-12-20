@@ -25,6 +25,7 @@ export interface FastAskTurn {
   question: string;
   contextExcerpt?: string;
   locator: number;
+  referenceLocators?: number[];
   answer: string;
   streaming: boolean;
   prereqConcepts: PrereqConcept[];
@@ -45,6 +46,7 @@ export interface FastAskStreamPayload {
   context_excerpt?: string | null;
   parent_session_id?: string | null;
   material_id?: string | null;
+  search_scope?: { scope: "book" | "section"; page_from?: number; page_to?: number };
   locator?: string | number | null;
   analogy_directive?: string | null;
   image_base64?: string | null;
@@ -54,6 +56,7 @@ export interface FastAskStreamPayload {
 
 export interface FastAskStreamMeta {
   locator: number | null;
+  reference_locators?: number[];
   jump_anchor_id: string | null;
   mode: string;
   analogy_applied: boolean;

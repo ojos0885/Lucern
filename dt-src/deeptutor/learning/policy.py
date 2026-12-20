@@ -27,6 +27,7 @@ from deeptutor.learning.models import (
     UNIV_MATH_SUBJECTS,
     KnowledgePoint,
     KnowledgeType,
+    LearningModule,
     LearningProgress,
     RepetitionState,
     ReviewTask,

@@ -82,16 +82,16 @@
               "prompt_zh": "对任意反对称矩阵 $K$（$K^T = -K$），实标量二次型 $x^T K x$ 恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "恒等于 $0$！（标量转置不变：$x^T K x = (x^T K x)^T = x^T K^T x = -x^T K x \\Rightarrow x^T K x \\equiv 0$！）",
+                "恒等于 $0$",
                 "恒等于 $\\det(K)$"
               ],
-              "sub_expected": "恒等于 $0$！（标量转置不变：$x^T K x = (x^T K x)^T = x^T K^T x = -x^T K x \\Rightarrow x^T K x \\equiv 0$！）",
+              "sub_expected": "恒等于 $0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：平方项系数直接填主对角元 $a_{ii}$，交叉项 $c_{ij} x_i x_j$ 系数折半对称填入 $a_{ij} = a_{ji} = c_{ij}/2$"
+              "prompt_zh": "核心依据：平方项系数直接填主对角元 $a_{ii}$，交叉项 $c_{ij} x_i x_j$ 系数折半对称填入 $a_{ij} = a_{ji} = c_{ij}/2$。\n\n标量转置不变：$x^T K x = (x^T K x)^T = x^T K^T x = -x^T K x \\Rightarrow x^T K x \\equiv 0$。"
             }
           ]
         },
@@ -131,16 +131,16 @@
               "prompt_zh": "若将二次型 $f(x_1, x_2) = x_1^2 + 4x_1 x_2 + x_2^2$ 的矩阵错写为 $\\begin{pmatrix} 1&4\\\\4&1 \\end{pmatrix}$，它实际展开的是哪一二次型？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x_1^2 + 8x_1 x_2 + x_2^2$（交叉项翻倍成 $8$ 而不是 $4$！）",
+                "$x_1^2 + 8x_1 x_2 + x_2^2$",
                 "$x_1^2 + 4x_1 x_2 + x_2^2$"
               ],
-              "sub_expected": "$x_1^2 + 8x_1 x_2 + x_2^2$（交叉项翻倍成 $8$ 而不是 $4$！）",
+              "sub_expected": "$x_1^2 + 8x_1 x_2 + x_2^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n交叉项翻倍成 $8$ 而不是 $4$。"
             }
           ]
         }
@@ -315,16 +315,16 @@
                 "prompt_zh": "顺便判断该二次型 $x^T A x$ 是否为正定二次型（用顺序主子式检验）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是正定！（一阶 $D_1 = 1 > 0$，但二阶 $D_2 = 1\\times 3 - 2^2 = -1 < 0$！）",
+                  "不是正定",
                   "是正定二次型"
                 ],
-                "sub_expected": "不是正定！（一阶 $D_1 = 1 > 0$，但二阶 $D_2 = 1\\times 3 - 2^2 = -1 < 0$！）",
+                "sub_expected": "不是正定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$A = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 3 & 2 \\\\ 1 & 2 & 2 \\end{pmatrix}$"
+                "prompt_zh": "正确结论：$A = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 3 & 2 \\\\ 1 & 2 & 2 \\end{pmatrix}$。\n\n一阶 $D_1 = 1 > 0$，但二阶 $D_2 = 1\\times 3 - 2^2 = -1 < 0$。"
               }
             ]
           }
@@ -593,7 +593,7 @@
             "misconception_code": "ul_rank_minor_partial_check"
           },
           {
-            "text": "$0$",
+            "text": "$6$",
             "is_correct": "false",
             "misconception_code": "ul_quad_congruence_vs_sim"
           }
@@ -651,7 +651,7 @@
             "distractor_misconceptions": {
               "$3$": "ul_quad_form_offdiag_half",
               "$1$": "ul_rank_minor_partial_check",
-              "$0$": "ul_quad_congruence_vs_sim"
+              "$6$": "ul_quad_congruence_vs_sim"
             },
             "hints": [
               {
@@ -667,17 +667,17 @@
                 "prompt_zh": "二次型的秩 $r(f)$ 在任意可逆线性替换 $x = Cy$ 下会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝不改变（合同变换严格保持秩与正负惯性指数不变！）",
+                  "绝不改变",
                   "会改变"
                 ],
-                "sub_expected": "绝不改变（合同变换严格保持秩与正负惯性指数不变！）",
+                "sub_expected": "绝不改变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "二次型的秩为 $2$。",
-                "prompt_zh": "二次型的秩为 $2$。"
+                "text_zh": "二次型的秩为 $2$。\n\n合同变换严格保持秩与正负惯性指数不变。",
+                "prompt_zh": "二次型的秩为 $2$。\n\n合同变换严格保持秩与正负惯性指数不变。"
               }
             ]
           }
@@ -1181,17 +1181,17 @@
               "prompt_zh": "若漏乘因子 $2$ 错展开成 $\\textstyle {a}x_1^2 + {b}x_1 x_2 + {c}x_2^2$，在 $x = (1, 2)^T$ 处会少算多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "少算 $2({b})$（正对应干扰项 $\\textstyle {w1}$！）",
+                "少算 $2({b})$",
                 "完全不影响结果"
               ],
-              "sub_expected": "少算 $2({b})$（正对应干扰项 $\\textstyle {w1}$！）",
+              "sub_expected": "少算 $2({b})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "交叉项系数为 $2({b})$。",
-              "prompt_zh": "交叉项系数为 $2({b})$。"
+              "text_zh": "交叉项系数为 $2({b})$。\n\n正对应干扰项 $\\textstyle {w1}$。",
+              "prompt_zh": "交叉项系数为 $2({b})$。\n\n正对应干扰项 $\\textstyle {w1}$。"
             }
           ]
         },
@@ -1202,7 +1202,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "将 $x_1 = 1,\\ x_2 = 2$ 代入 $\\textstyle {a} x_1^2 + 2({b}) x_1 x_2 + {c} x_2^2$ 算出精确值。",
           "action_zh": "$\\textstyle {a}(1) + 2({b})(2) + {c}(4) = {ans}$。",
-          "why_zh": "SymPy 矩阵连乘 $x^T A x$ 独立验证 100% 吻合。",
+          "why_zh": "矩阵上下两个对称位置都贡献一次交叉项。先把这两项合并，再代入坐标，就能避免把交叉项少算一半。",
           "checker": "check_quad_form_sym",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -1308,17 +1308,17 @@
                 "prompt_zh": "三个交叉项 $-2x_1 x_2 + 6x_1 x_3 + 4x_2 x_3$ 在 $(1, -1, 2)$ 处的值之和为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 + 12 - 8 = 6$（切勿漏乘非对角元的 $2$ 倍！）",
+                  "$2 + 12 - 8 = 6$",
                   "$3$"
                 ],
-                "sub_expected": "$2 + 12 - 8 = 6$（切勿漏乘非对角元的 $2$ 倍！）",
+                "sub_expected": "$2 + 12 - 8 = 6$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "平方项之和为 $-1$。",
-                "prompt_zh": "平方项之和为 $-1$。"
+                "text_zh": "平方项之和为 $-1$。\n\n切勿漏乘非对角元的 $2$ 倍。",
+                "prompt_zh": "平方项之和为 $-1$。\n\n切勿漏乘非对角元的 $2$ 倍。"
               }
             ]
           },
@@ -1329,7 +1329,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将平方项之和 $-1$ 与交叉项之和 $6$ 相加，写出 $f(1, -1, 2)$。",
             "action_zh": "$-1 + 6 = 5$。",
-            "why_zh": "SymPy 独立精确核验通过。",
+            "why_zh": "先算平方项，再单独合并对称位置产生的交叉项。两部分符号不同，最后要带符号相加。",
             "checker": "check_quad_form_sym",
             "expected_answer": "$5$",
             "distractor_misconceptions": {
@@ -1351,17 +1351,17 @@
                 "prompt_zh": "该矩阵 $A$ 是否正定（观察 $a_{33} = -1$ 可一秒判断）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝非正定！（正定阵主对角元必须全部严格为正，而 $f(0,0,1) = a_{33} = -1 < 0$！）",
+                  "绝非正定",
                   "因为 $f(1,-1,2) = 5 > 0$ 所以正定"
                 ],
-                "sub_expected": "绝非正定！（正定阵主对角元必须全部严格为正，而 $f(0,0,1) = a_{33} = -1 < 0$！）",
+                "sub_expected": "绝非正定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$f(1, -1, 2) = 5$。",
-                "prompt_zh": "$f(1, -1, 2) = 5$。"
+                "text_zh": "$f(1, -1, 2) = 5$。\n\n正定阵主对角元必须全部严格为正，而 $f(0,0,1) = a_{33} = -1 < 0$。",
+                "prompt_zh": "$f(1, -1, 2) = 5$。\n\n正定阵主对角元必须全部严格为正，而 $f(0,0,1) = a_{33} = -1 < 0$。"
               }
             ]
           }
@@ -1519,25 +1519,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "{ans}",
+          "text_zh": "$r(f)={ans}$",
           "answer_value": "{ans}",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "{w1}",
+          "text_zh": "$r(f)={w1}$",
           "answer_value": "{w1}",
           "misconception_code": "ul_ata_rank_posdef_mix"
         },
         {
           "is_correct": false,
-          "text_zh": "{w2}",
+          "text_zh": "$r(f)={w2}$",
           "answer_value": "{w2}",
           "misconception_code": "ul_rank_ineq_dir_err"
         },
         {
           "is_correct": false,
-          "text_zh": "{w3}",
+          "text_zh": "$r(f)={w3}$",
           "answer_value": "{w3}",
           "misconception_code": "ul_semidef_leading_minor_trap"
         }
@@ -1568,17 +1568,17 @@
               "prompt_zh": "实矩阵 $B$ 与乘积 $B^T B$ 的秩恒满足什么精确关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(B^T B) = r(B)$（实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩！）",
+                "$r(B^T B) = r(B)$",
                 "$r(B^T B) = \\min\\{r(a_i)\\} = 1$"
               ],
-              "sub_expected": "$r(B^T B) = r(B)$（实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩！）",
+              "sub_expected": "$r(B^T B) = r(B)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "负惯性指数 $q = 0$。",
-              "prompt_zh": "负惯性指数 $q = 0$。"
+              "text_zh": "负惯性指数 $q = 0$。\n\n实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩。",
+              "prompt_zh": "负惯性指数 $q = 0$。\n\n实矩阵 $B^T B x = 0 \\Leftrightarrow \\|Bx\\|^2 = 0 \\Leftrightarrow Bx = 0$，同解故同秩。"
             }
           ]
         },
@@ -1589,7 +1589,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "判定线性形式系数行向量组的秩 $r(B)$，即得二次型矩阵 $A = B^T B$ 的精确秩。",
           "action_zh": "$\\textstyle {ans}$。",
-          "why_zh": "SymPy `(B.T * B).rank()` 独立精确验证 100% 吻合！",
+          "why_zh": "若 $B^TBx=0$，左乘 $x^T$ 就得到 $Bx$ 的长度平方为零，所以 $Bx=0$。反向也成立。两矩阵列数和零空间都相同，由秩与零度的关系可知秩相同。",
           "checker": "check_quad_form_sym",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -1611,17 +1611,17 @@
               "prompt_zh": "何时该平方和二次型 $f(x) = x^T (B^T B) x$ 是**严格正定**的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "当且仅当 $r(B) = n$（系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零！）",
+                "当且仅当 $r(B) = n$",
                 "只要平方项个数 $k \\ge n$ 就必然正定"
               ],
-              "sub_expected": "当且仅当 $r(B) = n$（系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零！）",
+              "sub_expected": "当且仅当 $r(B) = n$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "二次型的秩为 $\\textstyle {ans}$。",
-              "prompt_zh": "二次型的秩为 $\\textstyle {ans}$。"
+              "text_zh": "二次型的秩为 $\\textstyle {ans}$。\n\n系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零。",
+              "prompt_zh": "二次型的秩为 $\\textstyle {ans}$。\n\n系数矩阵 $B$ 列满秩，即仅当 $x = 0$ 时才使全部线性形式同时为零。"
             }
           ]
         }
@@ -1664,7 +1664,7 @@
             "misconception_code": "ul_rank_ineq_dir_err"
           },
           {
-            "text": "$0$",
+            "text": "$\\text{无法确定正惯性指数}$",
             "is_correct": "false",
             "misconception_code": "ul_semidef_leading_minor_trap"
           }
@@ -1695,17 +1695,17 @@
                 "prompt_zh": "该二次型 $f(x_1, x_2, x_3)$ 是正定还是半正定？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "半正定而非正定（秩为 $2 < 3$，存在非零向量如 $x = (1, -1, -1)^T$ 使 $f(x) = 0$！）",
+                  "半正定而非正定",
                   "正定"
                 ],
-                "sub_expected": "半正定而非正定（秩为 $2 < 3$，存在非零向量如 $x = (1, -1, -1)^T$ 使 $f(x) = 0$！）",
+                "sub_expected": "半正定而非正定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(B) = 0$。",
-                "prompt_zh": "$\\det(B) = 0$。"
+                "text_zh": "$\\det(B) = 0$。\n\n秩为 $2 < 3$，存在非零向量如 $x = (1, -1, -1)^T$ 使 $f(x) = 0$。",
+                "prompt_zh": "$\\det(B) = 0$。\n\n秩为 $2 < 3$，存在非零向量如 $x = (1, -1, -1)^T$ 使 $f(x) = 0$。"
               }
             ]
           },
@@ -1716,13 +1716,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "因为前两行 $(1,2,-1)$ 与 $(2,1,1)$ 不成比例，写出 $r(B^T B) = r(B) = p$ 的精确值。",
             "action_zh": "$2$。",
-            "why_zh": "SymPy 精确验证通过。",
+            "why_zh": "先从不成比例的两行得到秩至少为 2，再用第三行等于第二行减第一行排除秩为 3。",
             "checker": "check_quad_form_sym",
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$3$": "ul_ata_rank_posdef_mix",
               "$1$": "ul_rank_ineq_dir_err",
-              "$0$": "ul_semidef_leading_minor_trap"
+              "$\\text{无法确定正惯性指数}$": "ul_semidef_leading_minor_trap"
             },
             "hints": [
               {
@@ -1738,17 +1738,17 @@
                 "prompt_zh": "若只看 $f(x)$ 是三个实平方项之和就直接断定 $f$ 为正定二次型，忽略了什么关键条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提（需要 $Bx = 0$ 仅有零解，即 $r(B) = n$！）",
+                  "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提",
                   "没有任何遗漏"
                 ],
-                "sub_expected": "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提（需要 $Bx = 0$ 仅有零解，即 $r(B) = n$！）",
+                "sub_expected": "忽略了“唯有当 $x = 0$ 时才能使 $f(x) = 0$”的正定核心前提",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "正惯性指数 $p = 2$。",
-                "prompt_zh": "正惯性指数 $p = 2$。"
+                "text_zh": "正惯性指数 $p = 2$。\n\n需要 $Bx = 0$ 仅有零解，即 $r(B) = n$。",
+                "prompt_zh": "正惯性指数 $p = 2$。\n\n需要 $Bx = 0$ 仅有零解，即 $r(B) = n$。"
               }
             ]
           }
@@ -1866,17 +1866,17 @@
               "prompt_zh": "若误把交叉项系数 $\\textstyle {c12}$ 不除以 $2$ 直接填入矩阵，求出的 $k$ 会错放大几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "错放大 $4$ 倍（变成 $\\textstyle {w1}$！）",
+                "错放大 $4$ 倍",
                 "错放大 $2$ 倍"
               ],
-              "sub_expected": "错放大 $4$ 倍（变成 $\\textstyle {w1}$！）",
+              "sub_expected": "错放大 $4$ 倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$a_{12} = {half}$。",
-              "prompt_zh": "$a_{12} = {half}$。"
+              "text_zh": "$a_{12} = {half}$。\n\n变成 $\\textstyle {w1}$。",
+              "prompt_zh": "$a_{12} = {half}$。\n\n变成 $\\textstyle {w1}$。"
             }
           ]
         },
@@ -1909,17 +1909,17 @@
               "prompt_zh": "当 $k \\neq {k_val}$ 时，该二次型的秩 $r(f)$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2$（矩阵满秩）",
+                "$2$",
                 "$0$"
               ],
-              "sub_expected": "$2$（矩阵满秩）",
+              "sub_expected": "$2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "参数 $k = {k_val}$。",
-              "prompt_zh": "参数 $k = {k_val}$。"
+              "text_zh": "参数 $k = {k_val}$。\n\n追问中应选“$2$”，矩阵满秩。",
+              "prompt_zh": "参数 $k = {k_val}$。\n\n追问中应选“$2$”，矩阵满秩。"
             }
           ]
         }
@@ -2132,16 +2132,16 @@
               "prompt_zh": "若实对称矩阵 $A$ 经可逆合同变换变成 $B = C^T A C$，则 $\\det(B)$ 与 $\\det(A)$ 满足什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(B) = [\\det(C)]^2 \\det(A)$（因 $[\\det(C)]^2 > 0$，行列式**正负号不变**，但数值被缩放了 $[\\det(C)]^2$ 倍！）",
+                "$\\det(B) = [\\det(C)]^2 \\det(A)$",
                 "$\\det(B) = \\det(A)$"
               ],
-              "sub_expected": "$\\det(B) = [\\det(C)]^2 \\det(A)$（因 $[\\det(C)]^2 > 0$，行列式**正负号不变**，但数值被缩放了 $[\\det(C)]^2$ 倍！）",
+              "sub_expected": "$\\det(B) = [\\det(C)]^2 \\det(A)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：合同变换一般改变特征值、迹与行列式数值，但严格保持正负惯性指数与秩不变"
+              "prompt_zh": "核心依据：合同变换一般改变特征值、迹与行列式数值，但严格保持正负惯性指数与秩不变。\n\n因 $[\\det(C)]^2 > 0$，行列式正负号不变，但数值被缩放了 $[\\det(C)]^2$ 倍。"
             }
           ]
         },
@@ -2181,16 +2181,16 @@
               "prompt_zh": "两个实对称矩阵 $A = \\operatorname{diag}(1, -1)$ 与 $B = \\operatorname{diag}(1, 1)$ 秩均为 $2$，它们合同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不合同！（$A$ 的惯性指数为 $(1,1)$，$B$ 为 $(2,0)$，秩同但惯性指数不同！）",
+                "不合同",
                 "同秩故合同"
               ],
-              "sub_expected": "不合同！（$A$ 的惯性指数为 $(1,1)$，$B$ 为 $(2,0)$，秩同但惯性指数不同！）",
+              "sub_expected": "不合同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n$A$ 的惯性指数为 $(1,1)$，$B$ 为 $(2,0)$，秩同但惯性指数不同。"
             }
           ]
         }
@@ -2316,16 +2316,16 @@
                 "prompt_zh": "两者所得标准形系数的**正数个数与负数个数**一定完全一致吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对一致！（西尔维斯特惯性定理保证任意可逆实替换下 $(p, q)$ 刚性不变！）",
+                  "绝对一致",
                   "不一定一致"
                 ],
-                "sub_expected": "绝对一致！（西尔维斯特惯性定理保证任意可逆实替换下 $(p, q)$ 刚性不变！）",
+                "sub_expected": "绝对一致",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：仅正交变换 $Q^T A Q = Q^{-1} A Q$ 保证 $\\sum \\lambda_i = \\operatorname{tr}(A)$，一般配方法不保证 $\\sum d_i = \\operatorname{tr}(A)$"
+                "prompt_zh": "判定依据：仅正交变换 $Q^T A Q = Q^{-1} A Q$ 保证 $\\sum \\lambda_i = \\operatorname{tr}(A)$，一般配方法不保证 $\\sum d_i = \\operatorname{tr}(A)$。\n\n西尔维斯特惯性定理保证任意可逆实替换下 $(p, q)$ 刚性不变。"
               }
             ]
           },
@@ -2365,16 +2365,16 @@
                 "prompt_zh": "若二次型经配方法化为 $2y_1^2 + 5y_2^2 - 3y_3^2$，能否立刻断定原矩阵 $A$ 有两个正特征值和一个负特征值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以立刻断定！（正惯性指数 $p = 2$、负惯性指数 $q = 1$，与特征值正负个数严格同步！）",
+                  "可以立刻断定",
                   "不能，必须把特征值全算出来才能知道正负个数"
                 ],
-                "sub_expected": "可以立刻断定！（正惯性指数 $p = 2$、负惯性指数 $q = 1$，与特征值正负个数严格同步！）",
+                "sub_expected": "可以立刻断定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：两组系数中正数、负数与零的个数完全一致，但仅 $\\lambda_1, \\lambda_2, \\lambda_3$ 必为 $A$ 的特征值，$d_i$ 一般不是特征值"
+                "prompt_zh": "正确结论：两组系数中正数、负数与零的个数完全一致，但仅 $\\lambda_1, \\lambda_2, \\lambda_3$ 必为 $A$ 的特征值，$d_i$ 一般不是特征值。\n\n正惯性指数 $p = 2$、负惯性指数 $q = 1$，与特征值正负个数严格同步。"
               }
             ]
           }
@@ -2931,17 +2931,17 @@
               "prompt_zh": "若未反解 $x = B^{-1}y$ 而直接错算 $B^T A B$，右下角会错得什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4{b}$（把分母 $1/4$ 错算成乘 $4$！）",
+                "$4{b}$",
                 "结果一样"
               ],
-              "sub_expected": "$4{b}$（把分母 $1/4$ 错算成乘 $4$！）",
+              "sub_expected": "$4{b}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$C = \\begin{pmatrix}1&0\\\\0&1/2\\end{pmatrix}$。",
-              "prompt_zh": "$C = \\begin{pmatrix}1&0\\\\0&1/2\\end{pmatrix}$。"
+              "text_zh": "$C = \\begin{pmatrix}1&0\\\\0&1/2\\end{pmatrix}$。\n\n把分母 $1/4$ 错算成乘 $4$。",
+              "prompt_zh": "$C = \\begin{pmatrix}1&0\\\\0&1/2\\end{pmatrix}$。\n\n把分母 $1/4$ 错算成乘 $4$。"
             }
           ]
         },
@@ -2974,17 +2974,17 @@
               "prompt_zh": "合同矩阵 $C^T A C$ 与原矩阵 $A$ 是否具有相同的特征值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不相同！（$C$ 不是正交阵，合同保正负惯性指数与秩，绝不保特征值！）",
+                "一般不相同",
                 "必然特征值相同"
               ],
-              "sub_expected": "一般不相同！（$C$ 不是正交阵，合同保正负惯性指数与秩，绝不保特征值！）",
+              "sub_expected": "一般不相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "右下元为 $\\textstyle {c11}$。",
-              "prompt_zh": "右下元为 $\\textstyle {c11}$。"
+              "text_zh": "右下元为 $\\textstyle {c11}$。\n\n$C$ 不是正交阵，合同保正负惯性指数与秩，绝不保特征值。",
+              "prompt_zh": "右下元为 $\\textstyle {c11}$。\n\n$C$ 不是正交阵，合同保正负惯性指数与秩，绝不保特征值。"
             }
           ]
         }
@@ -4011,7 +4011,7 @@
             "misconception_code": "ul_norm_triangle_sq_drop"
           },
           {
-            "text": "$5$",
+            "text": "$\\sqrt{2}$",
             "is_correct": "false",
             "misconception_code": "ul_quad_orthog_vs_congruence_eigen"
           }
@@ -4069,7 +4069,7 @@
             "distractor_misconceptions": {
               "$1$": "ul_quad_form_offdiag_half",
               "$4$": "ul_norm_triangle_sq_drop",
-              "$5$": "ul_quad_orthog_vs_congruence_eigen"
+              "$\\sqrt{2}$": "ul_quad_orthog_vs_congruence_eigen"
             },
             "hints": [
               {
@@ -4085,17 +4085,17 @@
                 "prompt_zh": "原二次型中交叉项 $2b x_1 x_2$ 的完整系数是 $2$ 还是 $4$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2b = 4$（题干已写明 $2b x_1 x_2$，故对称阵非对角元就是 $b = 2$）",
+                  "$2b = 4$",
                   "$2$"
                 ],
-                "sub_expected": "$2b = 4$（题干已写明 $2b x_1 x_2$，故对称阵非对角元就是 $b = 2$）",
+                "sub_expected": "$2b = 4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "故 $b = 2$。",
-                "prompt_zh": "故 $b = 2$。"
+                "text_zh": "故 $b = 2$。\n\n题干已写明 $2b x_1 x_2$，故对称阵非对角元就是 $b = 2$。",
+                "prompt_zh": "故 $b = 2$。\n\n题干已写明 $2b x_1 x_2$，故对称阵非对角元就是 $b = 2$。"
               }
             ]
           }
@@ -4255,17 +4255,17 @@
               "prompt_zh": "若交换 $y_1, y_2$ 顺序写成 $({l2})y_1^2 + ({l1})y_2^2$，它还是合法的正交标准形吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是的（只需同步交换 $Q$ 的两列即可）",
+                "是的",
                 "不合法"
               ],
-              "sub_expected": "是的（只需同步交换 $Q$ 的两列即可）",
+              "sub_expected": "是的",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "正交标准形已写出。",
-              "prompt_zh": "正交标准形已写出。"
+              "text_zh": "正交标准形已写出。\n\n只需同步交换 $Q$ 的两列即可。",
+              "prompt_zh": "正交标准形已写出。\n\n只需同步交换 $Q$ 的两列即可。"
             }
           ]
         }
@@ -4339,17 +4339,17 @@
                 "prompt_zh": "为什么不能直接拿主对角元 $5, 2$ 写标准形 $5y_1^2 + 2y_2^2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "非对角元 $2 \\neq 0$，主对角元不是矩阵 $A$ 的特征值（且 $5\\times 2 = 10 \\neq \\det(A) = 6$！）",
+                  "非对角元 $2 \\neq 0$，主对角元不是矩阵 $A$ 的特征值",
                   "只是习惯不同"
                 ],
-                "sub_expected": "非对角元 $2 \\neq 0$，主对角元不是矩阵 $A$ 的特征值（且 $5\\times 2 = 10 \\neq \\det(A) = 6$！）",
+                "sub_expected": "非对角元 $2 \\neq 0$，主对角元不是矩阵 $A$ 的特征值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\lambda_1 = 6$。",
-                "prompt_zh": "$\\lambda_1 = 6$。"
+                "text_zh": "$\\lambda_1 = 6$。\n\n且 $5\\times 2 = 10 \\neq \\det(A) = 6$。",
+                "prompt_zh": "$\\lambda_1 = 6$。\n\n且 $5\\times 2 = 10 \\neq \\det(A) = 6$。"
               }
             ]
           },
@@ -4382,17 +4382,17 @@
                 "prompt_zh": "由此还可立即判断该二次型的定性为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正定（全部特征值 $6 > 0,\\ 1 > 0$）",
+                  "正定",
                   "不定"
                 ],
-                "sub_expected": "正定（全部特征值 $6 > 0,\\ 1 > 0$）",
+                "sub_expected": "正定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "标准形为 $6y_1^2 + y_2^2$。",
-                "prompt_zh": "标准形为 $6y_1^2 + y_2^2$。"
+                "text_zh": "标准形为 $6y_1^2 + y_2^2$。\n\n全部特征值 $6 > 0,\\ 1 > 0$。",
+                "prompt_zh": "标准形为 $6y_1^2 + y_2^2$。\n\n全部特征值 $6 > 0,\\ 1 > 0$。"
               }
             ]
           }
@@ -4511,17 +4511,17 @@
               "prompt_zh": "检验可逆线性替换 $y_1 = x_1 + {a}x_2,\\ y_2 = x_2$ 反解出的变换矩阵 $x = Cy$ 的行列式 $\\det(C)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 \\neq 0$（三角阵满秩可逆，保证合同变换合法！）",
+                "$1 \\neq 0$",
                 "$0$"
               ],
-              "sub_expected": "$1 \\neq 0$（三角阵满秩可逆，保证合同变换合法！）",
+              "sub_expected": "$1 \\neq 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "补减系数为 $\\textstyle {a}^2$。",
-              "prompt_zh": "补减系数为 $\\textstyle {a}^2$。"
+              "text_zh": "补减系数为 $\\textstyle {a}^2$。\n\n三角阵满秩可逆，保证合同变换合法。",
+              "prompt_zh": "补减系数为 $\\textstyle {a}^2$。\n\n三角阵满秩可逆，保证合同变换合法。"
             }
           ]
         },
@@ -4554,17 +4554,17 @@
               "prompt_zh": "拉格朗日配方法得到的标准形系数 $1, {b}$ 与原二次型矩阵 $A$ 的特征值相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般不相等！（仅正、负系数的**个数**即惯性指数严格一致）",
+                "一般不相等",
                 "必定相等"
               ],
-              "sub_expected": "一般不相等！（仅正、负系数的**个数**即惯性指数严格一致）",
+              "sub_expected": "一般不相等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "系数 $d_2 = {d2}$。",
-              "prompt_zh": "系数 $d_2 = {d2}$。"
+              "text_zh": "系数 $d_2 = {d2}$。\n\n仅正、负系数的个数即惯性指数严格一致。",
+              "prompt_zh": "系数 $d_2 = {d2}$。\n\n仅正、负系数的个数即惯性指数严格一致。"
             }
           ]
         }
@@ -4854,17 +4854,17 @@
               "prompt_zh": "检验 $C^T A C = \\Lambda$ 中，$C$ 的列对应的是 $x = Cy$ 还是 $y = Cx$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x = Cy$（从新坐标 $y$ 映射回原坐标 $x$！）",
+                "$x = Cy$",
                 "$y = Cx$"
               ],
-              "sub_expected": "$x = Cy$（从新坐标 $y$ 映射回原坐标 $x$！）",
+              "sub_expected": "$x = Cy$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det(C) = 1$。",
-              "prompt_zh": "$\\det(C) = 1$。"
+              "text_zh": "$\\det(C) = 1$。\n\n从新坐标 $y$ 映射回原坐标 $x$。",
+              "prompt_zh": "$\\det(C) = 1$。\n\n从新坐标 $y$ 映射回原坐标 $x$。"
             }
           ]
         }
@@ -4907,7 +4907,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$2$",
+            "text": "$3/2$",
             "is_correct": "false",
             "misconception_code": "ul_quad_congruence_vs_sim"
           }
@@ -4938,17 +4938,17 @@
                 "prompt_zh": "若不慎选了 $k = 1$，则 $y_3$ 与 $y_1, y_2$ 之间满足什么线性关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y_3 = y_1 + y_2$（线性相关，导致无法反解出 $x_1, x_2, x_3$！）",
+                  "$y_3 = y_1 + y_2$",
                   "三者线性无关"
                 ],
-                "sub_expected": "$y_3 = y_1 + y_2$（线性相关，导致无法反解出 $x_1, x_2, x_3$！）",
+                "sub_expected": "$y_3 = y_1 + y_2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(B) = k - 1$。",
-                "prompt_zh": "$\\det(B) = k - 1$。"
+                "text_zh": "$\\det(B) = k - 1$。\n\n线性相关，导致无法反解出 $x_1, x_2, x_3$。",
+                "prompt_zh": "$\\det(B) = k - 1$。\n\n线性相关，导致无法反解出 $x_1, x_2, x_3$。"
               }
             ]
           },
@@ -4965,7 +4965,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_lagrange_transform_singular",
               "$-1$": "ul_det_perm_inv_sign",
-              "$2$": "ul_quad_congruence_vs_sim"
+              "$3/2$": "ul_quad_congruence_vs_sim"
             },
             "hints": [
               {
@@ -5046,47 +5046,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u08.t05.s3",
           "answer_type": "choice",
-          "prompt_zh": "判断配方法化出的平方项系数 $d_i$ 是否必然等于二次型矩阵 $A$ 的特征值，配方法系数与特征值真正守恒的关系是什么？",
-          "action_zh": "紧扣「配方法标准形系数的非唯一性辨析」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
+          "prompt_zh": "在 $q=x^2+2y^2$ 中令 $x=3u,\\ y=v$，得到 $9u^2+2v^2$。为什么不能直接把 9 当成原矩阵的特征值？",
+          "action_zh": "变换矩阵为 $\\operatorname{diag}(3,1)$，第一列长度是 3。合同变换得到的系数是 9 和 2，原矩阵的特征值仍为 1 和 2。",
+          "why_zh": "变换矩阵为 $\\operatorname{diag}(3,1)$，第一列长度是 3。合同变换得到的系数是 9 和 2，原矩阵的特征值仍为 1 和 2。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
-            "B": "配方法 C^TAC 所得对角系数 d_i 等于矩阵 A 的特征值",
-            "C": "合同变换与相似变换等价，因此合同矩阵的特征值必然完全相同",
-            "D": "由二次型多项式构造对称矩阵时，交叉项系数 $c_{ij}$ 直接分别填入 $(i,j)$ 与 $(j,i)$ 位置而不平分"
+            "A": "这次缩放可逆但不保长度",
+            "B": "因为求特征值要把 9 再平方",
+            "C": "任何对角化都保留特征值，所以 9 一定是",
+            "D": "因为缩放把正惯性指数改了"
           },
           "distractor_misconceptions": {
-            "B": "ul_quad_orthog_vs_congruence_eigen",
-            "C": "ul_quad_congruence_vs_sim",
-            "D": "ul_quad_form_offdiag_half"
+            "B": "ul_quad_form_offdiag_half",
+            "C": "ul_quad_orthog_vs_congruence_eigen",
+            "D": "ul_quad_canonical_vs_standard"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「配方法标准形系数的非唯一性辨析」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "考察单位向量 $(1,0)$ 在这次变换后的长度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「配方法标准形系数的非唯一性辨析」，下列哪条数学依据严格成立？",
+              "prompt_zh": "这个变换矩阵满足 $P^TP=I$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
-                "配方法 C^TAC 所得对角系数 d_i 等于矩阵 A 的特征值"
+                "不满足",
+                "满足"
               ],
-              "sub_expected": "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
+              "sub_expected": "不满足",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等"
+              "prompt_zh": "变换矩阵为 $\\operatorname{diag}(3,1)$，第一列长度是 3。合同变换得到的系数是 9 和 2，原矩阵的特征值仍为 1 和 2。"
             }
           ]
         },
@@ -5877,17 +5877,17 @@
               "prompt_zh": "垂直拼接 $\\begin{pmatrix}A\\\\E\\end{pmatrix}$ 追踪合同阵 $C$ 时，下方单位阵 $E$ 应该跟着做行变换还是列变换？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只跟着做**列变换**（因为右乘 $C$ 对应列变换：$E \\to E C = C$，绝不能对下方 $E$ 也做行变换！）",
+                "只跟着做列变换",
                 "行变换和列变换都要跟着做"
               ],
-              "sub_expected": "只跟着做**列变换**（因为右乘 $C$ 对应列变换：$E \\to E C = C$，绝不能对下方 $E$ 也做行变换！）",
+              "sub_expected": "只跟着做列变换",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$(2,2)$ 元为 $\\textstyle {d2}$。",
-              "prompt_zh": "$(2,2)$ 元为 $\\textstyle {d2}$。"
+              "text_zh": "$(2,2)$ 元为 $\\textstyle {d2}$。\n\n因为右乘 $C$ 对应列变换：$E \\to E C = C$，不能对下方 $E$ 也做行变换。",
+              "prompt_zh": "$(2,2)$ 元为 $\\textstyle {d2}$。\n\n因为右乘 $C$ 对应列变换：$E \\to E C = C$，不能对下方 $E$ 也做行变换。"
             }
           ]
         },
@@ -5920,17 +5920,17 @@
               "prompt_zh": "若误把初等合同变换做成水平拼接 $[A \\mid E]$ 同步做行变换，结果得到的是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$[P A \\mid P]$（不是对称合同阵，破坏了 $C^T A C$ 对称性！）",
+                "$[P A \\mid P]$",
                 "一样的合同矩阵 $C$"
               ],
-              "sub_expected": "$[P A \\mid P]$（不是对称合同阵，破坏了 $C^T A C$ 对称性！）",
+              "sub_expected": "$[P A \\mid P]$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$C_{12} = {c01}$。",
-              "prompt_zh": "$C_{12} = {c01}$。"
+              "text_zh": "$C_{12} = {c01}$。\n\n不是对称合同阵，破坏了 $C^T A C$ 对称性。",
+              "prompt_zh": "$C_{12} = {c01}$。\n\n不是对称合同阵，破坏了 $C^T A C$ 对称性。"
             }
           ]
         }
@@ -6004,17 +6004,17 @@
                 "prompt_zh": "如果只对 $A$ 做了 $r_2 - 2r_1$ 而忘了配对做 $c_2 - 2c_1$，矩阵还对称吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不再对称（得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换！）",
+                  "不再对称",
                   "依然对称"
                 ],
-                "sub_expected": "不再对称（得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换！）",
+                "sub_expected": "不再对称",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "对角元为 $3$。",
-                "prompt_zh": "对角元为 $3$。"
+                "text_zh": "对角元为 $3$。\n\n得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换。",
+                "prompt_zh": "对角元为 $3$。\n\n得到 $\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，不是合同变换。"
               }
             ]
           },
@@ -6112,47 +6112,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u08.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "在正交变换法、配方法与初等合同法之间做方法决策时，哪一种方法给出的对角系数严格等于特征值、其余方法只保什么？",
-          "action_zh": "紧扣「三种化二次型标准形方法对比决策」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
+          "prompt_zh": "若目标是既去掉实二次型的交叉项，又保持每个向量的欧氏长度，应该限制使用哪种变换？",
+          "action_zh": "长度平方变成 $y^TP^TPy$，要求对一切 $y$ 都等于 $y^Ty$，就要有 $P^TP=I$。实对称矩阵可用这样的正交矩阵对角化。",
+          "why_zh": "长度平方变成 $y^TP^TPy$，要求对一切 $y$ 都等于 $y^Ty$，就要有 $P^TP=I$。实对称矩阵可用这样的正交矩阵对角化。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "配方法 C^TAC 所得对角系数 d_i 等于矩阵 A 的特征值",
-            "B": "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
-            "C": "合同变换与相似变换等价，因此合同矩阵的特征值必然完全相同",
-            "D": "由二次型多项式构造对称矩阵时，交叉项系数 $c_{ij}$ 直接分别填入 $(i,j)$ 与 $(j,i)$ 位置而不平分"
+            "A": "任意可逆变量代换",
+            "B": "正交变换",
+            "C": "只要配方后没有交叉项就行",
+            "D": "任意非零倍数的整体缩放"
           },
           "distractor_misconceptions": {
-            "A": "ul_quad_orthog_vs_congruence_eigen",
-            "C": "ul_quad_congruence_vs_sim",
-            "D": "ul_quad_form_offdiag_half"
+            "A": "ul_quad_congruence_vs_sim",
+            "C": "ul_quad_orthog_vs_congruence_eigen",
+            "D": "ul_quad_canonical_vs_standard"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「三种化二次型标准形方法对比决策」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "把 $x=Py$ 代入 $x^Tx$。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「三种化二次型标准形方法对比决策」，下列哪条数学依据严格成立？",
+              "prompt_zh": "判断保长时，比较的是 $P^TP$ 还是仅看行列式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
-                "配方法 C^TAC 所得对角系数 d_i 等于矩阵 A 的特征值"
+                "比较 $P^TP$",
+                "只看行列式"
               ],
-              "sub_expected": "仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等",
+              "sub_expected": "比较 $P^TP$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：仅正交变换 Q^TAQ=Lambda 对角元才是特征值；配方法系数仅与特征值同号，数值一般不等"
+              "prompt_zh": "长度平方变成 $y^TP^TPy$，要求对一切 $y$ 都等于 $y^Ty$，就要有 $P^TP=I$。实对称矩阵可用这样的正交矩阵对角化。"
             }
           ]
         },
@@ -6947,17 +6947,17 @@
               "prompt_zh": "在实数域上，能否通过实可逆缩放把 $-{c}y_3^2$ 里的负号也消成 $+z_3^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！实数平方非负，实可逆变换绝不能改变正负号个数（复数域才可以全化为 $+1$）",
+                "绝对不能。实数平方非负，实可逆变换不能改变正负号个数",
                 "可以通过令 $z_3 = \\sqrt{-{c}}y_3$ 消掉负号"
               ],
-              "sub_expected": "绝对不能！实数平方非负，实可逆变换绝不能改变正负号个数（复数域才可以全化为 $+1$）",
+              "sub_expected": "绝对不能。实数平方非负，实可逆变换不能改变正负号个数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "实规范形为 $z_1^2 + z_2^2 - z_3^2$。",
-              "prompt_zh": "实规范形为 $z_1^2 + z_2^2 - z_3^2$。"
+              "text_zh": "实规范形为 $z_1^2 + z_2^2 - z_3^2$。\n\n复数域才可以全化为 $+1$。",
+              "prompt_zh": "实规范形为 $z_1^2 + z_2^2 - z_3^2$。\n\n复数域才可以全化为 $+1$。"
             }
           ]
         },
@@ -6990,17 +6990,17 @@
               "prompt_zh": "若把该二次型在**复数域**下化规范形，其复规范形是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$w_1^2 + w_2^2 + w_3^2$（复规范形只由秩 $r = 3$ 唯一决定）",
+                "$w_1^2 + w_2^2 + w_3^2$",
                 "仍为 $z_1^2 + z_2^2 - z_3^2$"
               ],
-              "sub_expected": "$w_1^2 + w_2^2 + w_3^2$（复规范形只由秩 $r = 3$ 唯一决定）",
+              "sub_expected": "$w_1^2 + w_2^2 + w_3^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "符号差 $p - q = 1$。",
-              "prompt_zh": "符号差 $p - q = 1$。"
+              "text_zh": "符号差 $p - q = 1$。\n\n复规范形只由秩 $r = 3$ 唯一决定。",
+              "prompt_zh": "符号差 $p - q = 1$。\n\n复规范形只由秩 $r = 3$ 唯一决定。"
             }
           ]
         }
@@ -7074,17 +7074,17 @@
                 "prompt_zh": "为什么不能把 $2z_1^2 - 3z_2^2 - 4z_3^2$ 称为“规范形”？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$（$2, -3, -4$ 只是普通标准形）",
+                  "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$",
                   "可以称为规范形"
                 ],
-                "sub_expected": "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$（$2, -3, -4$ 只是普通标准形）",
+                "sub_expected": "因为规范形要求每个非零平方项系数严格是 $+1$ 或 $-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "负惯性指数 $q = 2$。",
-                "prompt_zh": "负惯性指数 $q = 2$。"
+                "text_zh": "负惯性指数 $q = 2$。\n\n$2, -3, -4$ 只是普通标准形。",
+                "prompt_zh": "负惯性指数 $q = 2$。\n\n$2, -3, -4$ 只是普通标准形。"
               }
             ]
           },
@@ -7117,17 +7117,17 @@
                 "prompt_zh": "任何与该二次型合同的四元实二次型，其正负惯性指数 $(p, q)$ 必是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(1, 2)$（西尔维斯特惯性定理！）",
+                  "$(1, 2)$",
                   "只要求秩为 $3$ 即可"
                 ],
-                "sub_expected": "$(1, 2)$（西尔维斯特惯性定理！）",
+                "sub_expected": "$(1, 2)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "规范形为 $z_1^2 - z_2^2 - z_3^2$。",
-                "prompt_zh": "规范形为 $z_1^2 - z_2^2 - z_3^2$。"
+                "text_zh": "规范形为 $z_1^2 - z_2^2 - z_3^2$。\n\n西尔维斯特惯性定理。",
+                "prompt_zh": "规范形为 $z_1^2 - z_2^2 - z_3^2$。\n\n西尔维斯特惯性定理。"
               }
             ]
           }
@@ -7182,47 +7182,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u08.t07.s3",
           "answer_type": "choice",
-          "prompt_zh": "判定两个同阶实对称矩阵是否合同，需要验证特征值完全相等还是只需正负惯性指数 $(p,q)$ 相同？",
-          "action_zh": "紧扣「实对称矩阵合同的惯性指数充要条件」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "合同变换 C^TAC 不保特征值/迹/行列式数值，仅保秩与正负惯性指数 (p,q)",
+          "prompt_zh": "两个同阶实对称矩阵的正、负惯性指数分别都为 $(2,1)$。哪些关系一定成立？",
+          "action_zh": "两者化成规范形都有两个 $+1$、一个 $-1$，剩余全是 0，故合同。把一个坐标放大可以改变某个系数的大小而保留符号。",
+          "why_zh": "两者化成规范形都有两个 $+1$、一个 $-1$，剩余全是 0，故合同。把一个坐标放大可以改变某个系数的大小而保留符号。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "将相似不变量套用到合同变换 C^TAC，以为特征值与行列式值均不变",
-            "B": "合同变换与相似变换等价，因此合同矩阵的特征值必然完全相同",
-            "C": "由二次型多项式构造对称矩阵时，交叉项系数 $c_{ij}$ 直接分别填入 $(i,j)$ 与 $(j,i)$ 位置而不平分",
-            "D": "合同变换 C^TAC 不保特征值/迹/行列式数值，仅保秩与正负惯性指数 (p,q)"
+            "A": "相似，特征值逐个相同",
+            "B": "正交相似，特征值只需同号",
+            "C": "只要秩相等就一定合同，与正负无关",
+            "D": "合同，特征值的具体数值可以不同"
           },
           "distractor_misconceptions": {
             "A": "ul_congruence_preserves_eigval_err",
             "B": "ul_quad_congruence_vs_sim",
-            "C": "ul_quad_form_offdiag_half"
+            "C": "ul_quad_canonical_vs_standard"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「实对称矩阵合同的惯性指数充要条件」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "区分变量缩放能改变的量和不能改变的量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「实对称矩阵合同的惯性指数充要条件」，下列哪条数学依据严格成立？",
+              "prompt_zh": "把变量换为原来的两倍能否改变其平方项系数的符号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "合同变换 C^TAC 不保特征值/迹/行列式数值，仅保秩与正负惯性指数 (p,q)",
-                "将相似不变量套用到合同变换 C^TAC，以为特征值与行列式值均不变"
+                "不能",
+                "能"
               ],
-              "sub_expected": "合同变换 C^TAC 不保特征值/迹/行列式数值，仅保秩与正负惯性指数 (p,q)",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：合同变换 C^TAC 不保特征值/迹/行列式数值，仅保秩与正负惯性指数 (p,q)"
+              "prompt_zh": "两者化成规范形都有两个 $+1$、一个 $-1$，剩余全是 0，故合同。把一个坐标放大可以改变某个系数的大小而保留符号。"
             }
           ]
         },
@@ -9545,17 +9545,17 @@
               "prompt_zh": "三个不等式 $t > 0$、$t^2 - {b}^2 > 0$（即 $t > {b}$ 或 $t < -{b}$）与 $(t + {two_b})(t - {b})^2 > 0$（即 $t > -{two_b}$ 且 $t \\neq {b}$）取**交集**后是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t > {b}$（三者必须同时严格大于 $0$！）",
+                "$t > {b}$",
                 "$t > 0$"
               ],
-              "sub_expected": "$t > {b}$（三者必须同时严格大于 $0$！）",
+              "sub_expected": "$t > {b}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\Delta_2 = {d2_at_2b}$。",
-              "prompt_zh": "$\\Delta_2 = {d2_at_2b}$。"
+              "text_zh": "$\\Delta_2 = {d2_at_2b}$。\n\n三者必须同时严格大于 $0$。",
+              "prompt_zh": "$\\Delta_2 = {d2_at_2b}$。\n\n三者必须同时严格大于 $0$。"
             }
           ]
         },
@@ -9588,17 +9588,17 @@
               "prompt_zh": "当 $t = {b}$ 时，$A$ 是正定的还是半正定的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "半正定（特征值为 $3{b}, 0, 0 \\ge 0$，含零特征值故非正定！）",
+                "半正定",
                 "正定"
               ],
-              "sub_expected": "半正定（特征值为 $3{b}, 0, 0 \\ge 0$，含零特征值故非正定！）",
+              "sub_expected": "半正定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "临界下界 $t_0 = {lb}$。",
-              "prompt_zh": "临界下界 $t_0 = {lb}$。"
+              "text_zh": "临界下界 $t_0 = {lb}$。\n\n特征值为 $3{b}, 0, 0 \\ge 0$，含零特征值故非正定。",
+              "prompt_zh": "临界下界 $t_0 = {lb}$。\n\n特征值为 $3{b}, 0, 0 \\ge 0$，含零特征值故非正定。"
             }
           ]
         }
@@ -9715,17 +9715,17 @@
                 "prompt_zh": "若已知某三阶实对称阵 $\\Delta_1 > 0, \\Delta_2 > 0$ 但 $\\Delta_3 = 0$，能用顺序主子式 $\\ge 0$ 就断定任意矩阵半正定吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能！半正定必须要求**所有主子式**（不仅是顺序主子式！）全 $\\ge 0$（如 $\\operatorname{diag}(0, -1)$ 顺序主子式全为 $0$ 却半负定！）",
+                  "不能。半正定必须要求所有主子式全 $\\ge 0$",
                   "只要顺序主子式全 $\\ge 0$ 就必半正定"
                 ],
-                "sub_expected": "不能！半正定必须要求**所有主子式**（不仅是顺序主子式！）全 $\\ge 0$（如 $\\operatorname{diag}(0, -1)$ 顺序主子式全为 $0$ 却半负定！）",
+                "sub_expected": "不能。半正定必须要求所有主子式全 $\\ge 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "临界下界 $t_0 = 2$。",
-                "prompt_zh": "临界下界 $t_0 = 2$。"
+                "text_zh": "临界下界 $t_0 = 2$。\n\n不仅是顺序主子式。。如 $\\operatorname{diag}(0, -1)$ 顺序主子式全为 $0$ 却半负定。",
+                "prompt_zh": "临界下界 $t_0 = 2$。\n\n不仅是顺序主子式。。如 $\\operatorname{diag}(0, -1)$ 顺序主子式全为 $0$ 却半负定。"
               }
             ]
           }
@@ -9792,47 +9792,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u08.t09.s3",
           "answer_type": "choice",
-          "prompt_zh": "求解使含参实对称矩阵正定的参数取值范围时，必须联立哪一套顺序主子式严格不等式组？",
-          "action_zh": "紧扣「含双参数正定矩阵的参数可行域求解」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$",
+          "prompt_zh": "实对称矩阵第一行是 $(a,1)$，第二行是 $(1,b)$。什么条件恰好保证它正定？",
+          "action_zh": "顺序主子式依次是 $a$ 和 $ab-1$，必须同时为正。只检查对角元会漏掉交叉项的影响。",
+          "why_zh": "顺序主子式依次是 $a$ 和 $ab-1$，必须同时为正。只检查对角元会漏掉交叉项的影响。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$",
-            "B": "只验证矩阵整体行列式 $|A|>0$ 或对角元全正便断定正定，无需检验了中间各阶顺序主子式 $\\Delta_k>0$",
-            "C": "见主对角元全正便判正定，无需考虑交叉项过大仍会使某些方向取负值",
-            "D": "由二次型多项式构造对称矩阵时，交叉项系数 $c_{ij}$ 直接分别填入 $(i,j)$ 与 $(j,i)$ 位置而不平分"
+            "A": "$a>0$ 且 $ab>1$",
+            "B": "只需 $a,b$ 都为正",
+            "C": "只需 $ab>1$",
+            "D": "$a>0$ 且 $ab>2$"
           },
           "distractor_misconceptions": {
-            "B": "ul_pos_def_sylvester_err",
-            "C": "ul_pos_def_diag_only_suff",
+            "B": "ul_pos_def_diag_only_suff",
+            "C": "ul_pos_def_sylvester_err",
             "D": "ul_quad_form_offdiag_half"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「含双参数正定矩阵的参数可行域求解」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "分别写出左上角一阶和二阶行列式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「含双参数正定矩阵的参数可行域求解」，下列哪条数学依据严格成立？",
+              "prompt_zh": "当 $a=b=1$，向量 $(1,-1)$ 对应的二次型值为正吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$",
-                "只验证矩阵整体行列式 $|A|>0$ 或对角元全正便断定正定，无需检验了中间各阶顺序主子式 $\\Delta_k>0$"
+                "等于零",
+                "大于零"
               ],
-              "sub_expected": "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$",
+              "sub_expected": "等于零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$"
+              "prompt_zh": "顺序主子式依次是 $a$ 和 $ab-1$，必须同时为正。只检查对角元会漏掉交叉项的影响。"
             }
           ]
         },
@@ -11009,17 +11009,17 @@
               "prompt_zh": "二阶实对称矩阵负定的顺序主子式符号条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$（偶阶必须大于 $0$！）",
+                "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$",
                 "$\\Delta_1 < 0$ 且 $\\Delta_2 < 0$"
               ],
-              "sub_expected": "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$（偶阶必须大于 $0$！）",
+              "sub_expected": "$\\Delta_1 < 0$ 且 $\\Delta_2 > 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\Delta_2 = {a}t - ({a}{b})^2$。",
-              "prompt_zh": "$\\Delta_2 = {a}t - ({ab})^2$。"
+              "text_zh": "$\\Delta_2 = {a}t - ({ab})^2$。\n\n偶阶必须大于 $0$。",
+              "prompt_zh": "$\\Delta_2 = {a}t - ({ab})^2$。\n\n偶阶必须大于 $0$。"
             }
           ]
         },
@@ -11136,17 +11136,17 @@
                 "prompt_zh": "判断实对称矩阵**半正定**的正确主子式充要条件是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "**所有**各阶主子式全部 $\\ge 0$（不仅仅是顺序主子式！）",
+                  "所有各阶主子式全部 $\\ge 0$",
                   "只需全部顺序主子式 $\\ge 0$ 即可"
                 ],
-                "sub_expected": "**所有**各阶主子式全部 $\\ge 0$（不仅仅是顺序主子式！）",
+                "sub_expected": "所有各阶主子式全部 $\\ge 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$a_{22} = -2$。",
-                "prompt_zh": "$a_{22} = -2$。"
+                "text_zh": "$a_{22} = -2$。\n\n不仅仅是顺序主子式。",
+                "prompt_zh": "$a_{22} = -2$。\n\n不仅仅是顺序主子式。"
               }
             ]
           },
@@ -11179,17 +11179,17 @@
                 "prompt_zh": "该矩阵 $A$ 属于五类二次型中的哪一类？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "半负定（$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$）",
+                  "半负定",
                   "半正定"
                 ],
-                "sub_expected": "半负定（$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$）",
+                "sub_expected": "半负定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "特征值和为 $-2$。",
-                "prompt_zh": "特征值和为 $-2$。"
+                "text_zh": "特征值和为 $-2$。\n\n$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$。",
+                "prompt_zh": "特征值和为 $-2$。\n\n$f(x_1, x_2) = -2x_2^2 \\le 0$ 且存在非零向量 $(1,0)^T$ 使 $f = 0$。"
               }
             ]
           }
@@ -11692,17 +11692,17 @@
               "prompt_zh": "为什么在单位球面最值问题中，绝不能把行列式 $\\det(A)$ 或迹 $\\operatorname{tr}(A)$ 当成最大值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最大值是最大特征值 $\\lambda_{\\max}$（仅当所有能量集中到 $\\lambda_{\\max}$ 的单位特征向量上时取到！）",
+                "最大值是最大特征值 $\\lambda_{\\max}$",
                 "行列式就是最大值"
               ],
-              "sub_expected": "最大值是最大特征值 $\\lambda_{\\max}$（仅当所有能量集中到 $\\lambda_{\\max}$ 的单位特征向量上时取到！）",
+              "sub_expected": "最大值是最大特征值 $\\lambda_{\\max}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最小特征值为 $\\textstyle {lmin}$。",
-              "prompt_zh": "最小特征值为 $\\textstyle {lmin}$。"
+              "text_zh": "最小特征值为 $\\textstyle {lmin}$。\n\n仅当所有能量集中到 $\\lambda_{\\max}$ 的单位特征向量上时取到。",
+              "prompt_zh": "最小特征值为 $\\textstyle {lmin}$。\n\n仅当所有能量集中到 $\\lambda_{\\max}$ 的单位特征向量上时取到。"
             }
           ]
         },
@@ -11735,17 +11735,17 @@
               "prompt_zh": "若约束球面改为 $x^2 + y^2 + z^2 = 4$（半径 $r = 2$），则最大值变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4\\lambda_{\\max} = 4({lmax})$（二次齐次性乘 $r^2 = 4$！）",
+                "$4\\lambda_{\\max} = 4({lmax})$",
                 "$2\\lambda_{\\max}$"
               ],
-              "sub_expected": "$4\\lambda_{\\max} = 4({lmax})$（二次齐次性乘 $r^2 = 4$！）",
+              "sub_expected": "$4\\lambda_{\\max} = 4({lmax})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最大值为 $\\textstyle {lmax}$。",
-              "prompt_zh": "最大值为 $\\textstyle {lmax}$。"
+              "text_zh": "最大值为 $\\textstyle {lmax}$。\n\n二次齐次性乘 $r^2 = 4$。",
+              "prompt_zh": "最大值为 $\\textstyle {lmax}$。\n\n二次齐次性乘 $r^2 = 4$。"
             }
           ]
         }
@@ -11819,17 +11819,17 @@
                 "prompt_zh": "在旋转后的标准方程 $\\frac{x'^2}{6/\\lambda_{\\max}} + \\frac{y'^2}{6/\\lambda_{\\min}} = 1$ 中，长半轴平方对应较大特征值还是较小特征值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "较小特征值 $\\lambda_{\\min}$（因为特征值在分母上，越小分式越大！）",
+                  "较小特征值 $\\lambda_{\\min}$",
                   "较大特征值 $\\lambda_{\\max}$"
                 ],
-                "sub_expected": "较小特征值 $\\lambda_{\\min}$（因为特征值在分母上，越小分式越大！）",
+                "sub_expected": "较小特征值 $\\lambda_{\\min}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\lambda_{\\min} = 1$。",
-                "prompt_zh": "$\\lambda_{\\min} = 1$。"
+                "text_zh": "$\\lambda_{\\min} = 1$。\n\n因为特征值在分母上，越小分式越大。",
+                "prompt_zh": "$\\lambda_{\\min} = 1$。\n\n因为特征值在分母上，越小分式越大。"
               }
             ]
           },
@@ -11862,17 +11862,17 @@
                 "prompt_zh": "正交旋转矩阵 $Q$ 的行列式应取 $+1$ 还是 $-1$ 才代表刚体纯旋转（无镜像翻转）？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\det(Q) = +1$（若算出 $-1$ 只需将其中一列变号即可）",
+                  "$\\det(Q) = +1$",
                   "无所谓"
                 ],
-                "sub_expected": "$\\det(Q) = +1$（若算出 $-1$ 只需将其中一列变号即可）",
+                "sub_expected": "$\\det(Q) = +1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "长半轴平方 $a^2 = 6$。",
-                "prompt_zh": "长半轴平方 $a^2 = 6$。"
+                "text_zh": "长半轴平方 $a^2 = 6$。\n\n若算出 $-1$ 只需将其中一列变号即可。",
+                "prompt_zh": "长半轴平方 $a^2 = 6$。\n\n若算出 $-1$ 只需将其中一列变号即可。"
               }
             ]
           }
@@ -12695,47 +12695,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u08.t12.s2",
           "answer_type": "choice",
-          "prompt_zh": "对二元或三元函数驻点处的实对称 Hessian 矩阵作定性分类时，判定正定（严格极小值）必须检验哪些顺序主子式？",
-          "action_zh": "紧扣「用 Hessian 顺序主子式判极值与鞍点」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$",
+          "prompt_zh": "二元函数在驻点附近二阶连续可导。该点 Hessian 的对角元为 $-2,-4$，非对角元为 1。这个驻点是什么类型？",
+          "action_zh": "首个顺序主子式为 $-2$，二阶行列式为 $8-1=7$。Hessian 负定，各非零方向二阶变化都向下，故为严格局部极大点。",
+          "why_zh": "首个顺序主子式为 $-2$，二阶行列式为 $8-1=7$。Hessian 负定，各非零方向二阶变化都向下，故为严格局部极大点。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "只验证矩阵整体行列式 $|A|>0$ 或对角元全正便断定正定，无需检验了中间各阶顺序主子式 $\\Delta_k>0$",
-            "B": "按正定“全 >0”类比把负定判据按对称式记为全部顺序主子式 < 0 而未交替变号",
-            "C": "由二次型多项式构造对称矩阵时，交叉项系数 $c_{ij}$ 直接分别填入 $(i,j)$ 与 $(j,i)$ 位置而不平分",
-            "D": "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$"
+            "A": "严格局部极小点",
+            "B": "鞍点",
+            "C": "行列式为零，二阶判别失效",
+            "D": "严格局部极大点"
           },
           "distractor_misconceptions": {
-            "A": "ul_pos_def_sylvester_err",
-            "B": "ul_neg_def_sylvester_sign_err",
+            "A": "ul_neg_def_sylvester_sign_err",
+            "B": "ul_pos_def_sylvester_err",
             "C": "ul_quad_form_offdiag_half"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「用 Hessian 顺序主子式判极值与鞍点」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "先算二维行列式，再判断第一条坐标轴上是向上弯还是向下弯。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「用 Hessian 顺序主子式判极值与鞍点」，下列哪条数学依据严格成立？",
+              "prompt_zh": "两个特征值的乘积为正，能否一正一负？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$",
-                "只验证矩阵整体行列式 $|A|>0$ 或对角元全正便断定正定，无需检验了中间各阶顺序主子式 $\\Delta_k>0$"
+                "不能",
+                "能"
               ],
-              "sub_expected": "对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：对称矩阵正定 $\\iff$ 所有 $1,2,\\dots,n$ 阶顺序主子式严格大于 $0$"
+              "prompt_zh": "首个顺序主子式为 $-2$，二阶行列式为 $8-1=7$。Hessian 负定，各非零方向二阶变化都向下，故为严格局部极大点。"
             }
           ]
         },

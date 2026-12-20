@@ -891,6 +891,10 @@ class MasteryLoopPipeline(AgenticLoopPipeline):
             )
         except LessonUnavailable as exc:
             failure = str(exc)
+        if failure is not None or not evidence:
+            # A preparation retry may publish verified pages before a tool
+            # message is appended. Do not pin a negative result for this turn.
+            self._turn_mastery_cache.pop(path_id, None)
         if failure is not None:
             self._lesson_pixels = None
             import json

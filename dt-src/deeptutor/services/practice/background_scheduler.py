@@ -66,6 +66,7 @@ class PracticeBackgroundScheduler:
         self._loop_task: asyncio.Task[None] | None = None
         self._push_task: asyncio.Task[None] | None = None
         self._dirty_db_path: Path | None = None
+        self._mutation_revision = 0
         self._sync_lock: asyncio.Lock | None = None
         self._stats: dict[str, Any] = {
             "started_at": None,
@@ -220,6 +221,7 @@ class PracticeBackgroundScheduler:
             return False
 
         target_db = db_path or self._resolve_db_path()
+        self._mutation_revision += 1
         self._dirty_db_path = target_db
 
         try:
@@ -260,13 +262,17 @@ class PracticeBackgroundScheduler:
             async with self._lock():
                 from .webdav_sync import push_webdav_snapshot
 
+                if self._dirty_db_path != target_db:
+                    return {"pushed": False, "reason": "superseded"}
+                revision = self._mutation_revision
                 res = await push_webdav_snapshot(
                     target_db,
                     config_path=self._webdav_config_path,
+                    backup_dir=self._webdav_backup_dir,
                     transport=transport,
                 )
-            # Clear dirty flag ONLY after remote push has durably succeeded!
-            if self._dirty_db_path == target_db:
+            # A new review on the same path may arrive during the upload.
+            if self._dirty_db_path == target_db and self._mutation_revision == revision:
                 self._dirty_db_path = None
             self._stats["auto_pushes"] += 1
             logger.info(

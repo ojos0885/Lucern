@@ -2858,7 +2858,7 @@
           },
           {
             "key": "C",
-            "text": "5",
+            "text": "9",
             "misconception_code": "jm_solid_face_edge_mix"
           },
           {
@@ -2926,7 +2926,7 @@
             "options": {
               "A": "6",
               "B": "2",
-              "C": "5",
+              "C": "9",
               "D": "4"
             },
             "expected_answer": "D",
@@ -3229,7 +3229,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "2",
+            "text": "3/2",
             "misconception_code": "sign_inversion"
           },
           {
@@ -3305,7 +3305,7 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "2",
+              "A": "3/2",
               "B": "4",
               "C": "1",
               "D": "3"
@@ -5532,7 +5532,7 @@
           },
           {
             "key": "C",
-            "text": "-1",
+            "text": "355",
             "misconception_code": "jm_angle_dms_base100"
           },
           {
@@ -5600,7 +5600,7 @@
             "options": {
               "A": "6",
               "B": "1",
-              "C": "-1",
+              "C": "355",
               "D": "5"
             },
             "expected_answer": "D",
@@ -9063,14 +9063,14 @@
           "step_index": 1,
           "kc_id": "j_math.u02.t06.s4",
           "prompt_zh": "射线绕端点转动，最小的正回转角是多少？",
-          "action_zh": "$360^\\circ$。",
-          "why_zh": "先确定角平分线的具体方向，首次到达按角差除以角速度，以后每转满一周再到达一次。",
+          "action_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。",
+          "why_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$90^\\circ$",
-            "B": "$180^\\circ$",
-            "C": "$360^\\circ$"
+            "A": "四分之一圈，$90^\\circ$",
+            "B": "半圈，$180^\\circ$",
+            "C": "一整圈，$360^\\circ$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
@@ -9100,8 +9100,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$360^\\circ$。先确定角平分线的具体方向，首次到达按角差除以角速度，以后每转满一周再到达一次。",
-              "text_zh": "$360^\\circ$。先确定角平分线的具体方向，首次到达按角差除以角速度，以后每转满一周再到达一次。"
+              "prompt_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。",
+              "text_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。"
             }
           ]
         },
@@ -9258,7 +9258,7 @@
           },
           {
             "key": "D",
-            "text": "45",
+            "text": "720",
             "misconception_code": "jm_angle_dms_base100"
           }
         ],
@@ -9322,7 +9322,7 @@
               "A": "180",
               "B": "360",
               "C": "90",
-              "D": "45"
+              "D": "720"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {

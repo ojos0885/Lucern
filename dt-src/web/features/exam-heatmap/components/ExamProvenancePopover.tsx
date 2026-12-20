@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
+import { Dialog } from "@/shared/ui/Dialog";
 import { ExamPageLink, useExamPages } from "./ExamPageLink";
 import { BookOpen, FileCheck2, Info, ScanLine, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -69,18 +68,6 @@ export function ExamProvenancePopover({
   const userEvidence = kcHeat.user_evidence ?? [];
   const pages = useExamPages(kcHeat.user_evidence);
 
-  useEffect(() => {
-    if (!modal) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [modal, onClose]);
-
   const quadrantLabel = (() => {
     switch (kcHeat.quadrant) {
       case "Q1_goldmine":
@@ -113,7 +100,7 @@ export function ExamProvenancePopover({
       data-testid={`exam-provenance-popover-${kcHeat.kc_id}`}
       className={
         modal
-          ? "flex max-h-[82vh] w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] p-4 text-[13px] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+          ? "flex flex-col gap-3 text-[13px] text-[var(--popover-foreground)]"
           : "flex flex-col gap-3 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] p-4 text-[13px] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
       }
     >
@@ -156,15 +143,17 @@ export function ExamProvenancePopover({
             })}
           </p>
         </div>
-        <button
-          type="button"
-          data-testid="exam-provenance-close-btn"
-          aria-label={t("examHeatmap.common.close", { defaultValue: "Close" })}
-          onClick={onClose}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
-        >
-          <X size={15} aria-hidden="true" />
-        </button>
+        {!modal && (
+          <button
+            type="button"
+            data-testid="exam-provenance-close-btn"
+            aria-label={t("examHeatmap.common.close", { defaultValue: "Close" })}
+            onClick={onClose}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {hasOcrReview ? (
@@ -339,21 +328,16 @@ export function ExamProvenancePopover({
     </section>
   );
 
-  if (modal && typeof document !== "undefined") {
-    return createPortal(
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("examHeatmap.evidence.records")}
-        data-testid="exam-provenance-modal-backdrop"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) onClose();
-        }}
-        className="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 p-4"
+  if (modal) {
+    return (
+      <Dialog
+        open
+        title={t("examHeatmap.evidence.records")}
+        closeLabel={t("examHeatmap.common.close", { defaultValue: "Close" })}
+        onClose={onClose}
       >
         {card}
-      </div>,
-      document.body,
+      </Dialog>
     );
   }
 

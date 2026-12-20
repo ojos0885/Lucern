@@ -437,7 +437,9 @@ async def _run_flight(
                     workspace_id=workspace_id,
                 )
                 etag_raw = f"{meta['deck_id']}:{meta['active_ai_rev']}:{meta['material_revision']}"
-                etag = hashlib.sha1(etag_raw.encode("utf-8")).hexdigest()[:16]
+                etag = hashlib.sha1(etag_raw.encode("utf-8"), usedforsecurity=False).hexdigest()[
+                    :16
+                ]
                 elapsed_ms = int((time.perf_counter() - started) * 1000)
                 await flight.publish(
                     "done",
@@ -715,8 +717,12 @@ async def stream_knowledge_sheet_endpoint(
                                 ),
                             },
                         )
-                        etag_raw = f"{meta['deck_id']}:{meta['active_ai_rev']}:{meta['material_revision']}"
-                        etag = hashlib.sha1(etag_raw.encode("utf-8")).hexdigest()[:16]
+                        etag_raw = (
+                            f"{meta['deck_id']}:{meta['active_ai_rev']}:{meta['material_revision']}"
+                        )
+                        etag = hashlib.sha1(
+                            etag_raw.encode("utf-8"), usedforsecurity=False
+                        ).hexdigest()[:16]
                         yield _format_sse(
                             "done",
                             {

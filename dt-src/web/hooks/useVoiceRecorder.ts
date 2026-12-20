@@ -279,6 +279,13 @@ export function useVoiceRecorder(
   }, []);
 
   useEffect(() => {
+    // Avoid queuing an optional three-second probe behind desktop startup.
+    // Hover, focus and start() can still request capabilities immediately.
+    const delay = "deeptutorDesktop" in window ? 6_000 - performance.now() : 0;
+    if (delay > 0) {
+      const timer = window.setTimeout(prewarm, delay);
+      return () => window.clearTimeout(timer);
+    }
     prewarm();
   }, [prewarm]);
 

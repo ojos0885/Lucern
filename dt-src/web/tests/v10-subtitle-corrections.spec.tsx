@@ -247,7 +247,7 @@ const transcript: TranscriptRow[] = [
 
 beforeEach(() => {
   cleanup();
-  updateRecoveryPrincipal({ enabled: false, authenticated: false });
+  updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: "local-owner" });
   vi.resetAllMocks();
   clearTranscriptCache();
   mocks.seeks = [];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { isImeComposing } from "@/lib/ime";
 import { isTopLayerOverlayActive } from "@/lib/practice-keyboard";
@@ -56,14 +56,15 @@ export function CbmConfidenceBar({
   testIdPrefix = "cbm-confidence",
 }: CbmConfidenceBarProps) {
   const { t } = useTranslation();
+  const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!enableHotkeys || disabled) return;
+    if (!enableHotkeys || disabled || !visible) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
         isImeComposing(event) ||
-        isTopLayerOverlayActive(event.target) ||
+        isTopLayerOverlayActive(event.target, host.current) ||
         !event.altKey ||
         event.ctrlKey ||
         event.metaKey
@@ -91,10 +92,11 @@ export function CbmConfidenceBar({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [disabled, enableHotkeys, onChange, required, value]);
+  }, [disabled, enableHotkeys, onChange, required, value, visible]);
 
   return (
     <div
+      ref={host}
       data-testid={testIdPrefix}
       aria-hidden={!visible || undefined}
       className={`flex flex-col gap-1.5 transition-[opacity,max-height] duration-200 motion-reduce:transition-none ${

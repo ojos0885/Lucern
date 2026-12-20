@@ -12,6 +12,7 @@ from typing import Any
 from deeptutor.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
     is_forced_thinking_model,
+    supports_siliconflow_effort,
 )
 from deeptutor.services.provider_registry import find_by_name
 
@@ -39,6 +40,10 @@ def supported_reasoning_efforts(
             return ["low", "medium", "high", "xhigh", "max"]
         if model.lower() == "minimax-m3":
             return ["none", "adaptive"]
+    if supports_siliconflow_effort(provider, model):
+        if capabilities.get("reasoning") is False:
+            return []
+        return [k for k in ("high", "max") if not isinstance(declared, list) or k in declared]
     binary_choices = None
     if spec is None or spec.backend in {"openai_compat", "azure_openai"}:
         # Use the actual wire mapper, including custom model-family inference.

@@ -18,7 +18,9 @@ COLAB_DIR = DT_SRC / "scripts" / "colab_gpu"
 if str(COLAB_DIR) not in sys.path:
     sys.path.insert(0, str(COLAB_DIR))
 
+import calibrator_pack  # noqa: E402
 from calibrator_pack import pack_calibrator_envelope, write_calibrator_envelope  # noqa: E402
+
 from deeptutor.reading import ocr_bucket_calibrator as ocr_mod  # noqa: E402
 from deeptutor.reading.pdf_geometry import compute_pdf_geometry_summary  # noqa: E402
 from deeptutor.services.calibrator_bus import (  # noqa: E402
@@ -602,7 +604,7 @@ def test_ast_zero_heavy_deps_and_forbidden_imports() -> None:
         DT_SRC / "deeptutor/services/calibrator_bus/schema.py",
         DT_SRC / "deeptutor/services/calibrator_bus/kernels.py",
         DT_SRC / "deeptutor/services/calibrator_bus/loader.py",
-        DT_SRC / "scripts/colab_gpu/calibrator_pack.py",
+        Path(calibrator_pack.__file__),
         DT_SRC / "deeptutor/reading/pdf_geometry.py",
         DT_SRC / "deeptutor/services/practice/offloading_guard.py",
         DT_SRC / "deeptutor/services/rag/abstention_calibrator.py",

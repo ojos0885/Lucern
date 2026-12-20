@@ -501,17 +501,17 @@
               "prompt_zh": "两实向量的标准欧氏内积 $[\\alpha, \\beta] = \\alpha^T \\beta$ 的结果类型是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "实数（标量）",
+                "实数",
                 "同维列向量"
               ],
-              "sub_expected": "实数（标量）",
+              "sub_expected": "实数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\|\\alpha\\| = {norm_a}$。",
-              "prompt_zh": "$\\|\\alpha\\| = {norm_a}$。"
+              "text_zh": "$\\|\\alpha\\| = {norm_a}$。\n\n追问中应选“实数”，标量。",
+              "prompt_zh": "$\\|\\alpha\\| = {norm_a}$。\n\n追问中应选“实数”，标量。"
             }
           ]
         },
@@ -671,17 +671,17 @@
                 "prompt_zh": "若 $\\alpha^T\\beta = 0$，两非零向量满足什么几何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相互正交（夹角 $\\pi/2$）",
+                  "相互正交",
                   "相互平行"
                 ],
-                "sub_expected": "相互正交（夹角 $\\pi/2$）",
+                "sub_expected": "相互正交",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\cos\\theta = \\frac{\\sqrt{2}}{2}$。",
-                "prompt_zh": "$\\cos\\theta = \\frac{\\sqrt{2}}{2}$。"
+                "text_zh": "$\\cos\\theta = \\frac{\\sqrt{2}}{2}$。\n\n夹角 $\\pi/2$。",
+                "prompt_zh": "$\\cos\\theta = \\frac{\\sqrt{2}}{2}$。\n\n夹角 $\\pi/2$。"
               }
             ]
           }
@@ -1954,17 +1954,17 @@
               "prompt_zh": "柯西-施瓦茨不等式 $|[\\alpha, \\beta]| \\le \\|\\alpha\\|\\|\\beta\\|$ 取等号的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\alpha$ 与 $\\beta$ 线性相关（成比例，即 $(x, y)$ 与 $({a}, {b})$ 同向取最大）",
+                "$\\alpha$ 与 $\\beta$ 线性相关",
                 "$\\alpha$ 与 $\\beta$ 相互正交"
               ],
-              "sub_expected": "$\\alpha$ 与 $\\beta$ 线性相关（成比例，即 $(x, y)$ 与 $({a}, {b})$ 同向取最大）",
+              "sub_expected": "$\\alpha$ 与 $\\beta$ 线性相关",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\|\\alpha\\| = {norm_c}$。",
-              "prompt_zh": "$\\|\\alpha\\| = {norm_c}$。"
+              "text_zh": "$\\|\\alpha\\| = {norm_c}$。\n\n成比例，即 $(x, y)$ 与 $({a}, {b})$ 同向取最大。",
+              "prompt_zh": "$\\|\\alpha\\| = {norm_c}$。\n\n成比例，即 $(x, y)$ 与 $({a}, {b})$ 同向取最大。"
             }
           ]
         },
@@ -1997,17 +1997,17 @@
               "prompt_zh": "同一约束下 $\\textstyle {a}x + {b}y$ 的最小值等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-{maxv}$（当 $(x, y)$ 与 $({a}, {b})$ 反向时取到）",
+                "$-{maxv}$",
                 "$0$"
               ],
-              "sub_expected": "$-{maxv}$（当 $(x, y)$ 与 $({a}, {b})$ 反向时取到）",
+              "sub_expected": "$-{maxv}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最大值为 $\\textstyle {maxv}$。",
-              "prompt_zh": "最大值为 $\\textstyle {maxv}$。"
+              "text_zh": "最大值为 $\\textstyle {maxv}$。\n\n当 $(x, y)$ 与 $({a}, {b})$ 反向时取到。",
+              "prompt_zh": "最大值为 $\\textstyle {maxv}$。\n\n当 $(x, y)$ 与 $({a}, {b})$ 反向时取到。"
             }
           ]
         }
@@ -2081,17 +2081,17 @@
                 "prompt_zh": "半径约束 $x^2+y^2+z^2 = 9$ 对应的向量范数 $\\|\\beta\\|$ 是 $9$ 还是 $3$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3$（$\\sqrt{9}=3$，切忌直接乘 $9$！）",
+                  "$3$",
                   "$9$"
                 ],
-                "sub_expected": "$3$（$\\sqrt{9}=3$，切忌直接乘 $9$！）",
+                "sub_expected": "$3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\|\\alpha\\| = 3$。",
-                "prompt_zh": "$\\|\\alpha\\| = 3$。"
+                "text_zh": "$\\|\\alpha\\| = 3$。\n\n$\\sqrt{9}=3$，注意避免直接乘 $9$。",
+                "prompt_zh": "$\\|\\alpha\\| = 3$。\n\n$\\sqrt{9}=3$，注意避免直接乘 $9$。"
               }
             ]
           },
@@ -2577,7 +2577,7 @@
           "answer_type": "choice",
           "prompt_zh": "构成标准正交基或正交矩阵（$Q^TQ=I$）的列向量组，除两两内积为零外还必须满足哪一项模长要求？",
           "action_zh": "紧扣「标准正交基与正交矩阵列条件」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+          "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -2603,19 +2603,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「标准正交基与正交矩阵列条件」，下列哪条数学依据严格成立？",
+              "prompt_zh": "两列向量正交，长度分别为 1 和 2。它们组成的矩阵 $Q$ 满足什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
-                "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                "$Q^TQ=\\operatorname{diag}(1,4)$",
+                "$Q^TQ=I$"
               ],
-              "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
+              "sub_expected": "$Q^TQ=\\operatorname{diag}(1,4)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n对角元素是各列与自身的内积，等于长度的平方。。"
             }
           ]
         },
@@ -2761,7 +2761,7 @@
             "answer_type": "choice",
             "prompt_zh": "在标准正交基下直接用内积速算坐标 $c_i=[\\alpha, e_i]$ 前，基向量必须同时满足哪两条正交矩阵列条件？",
             "action_zh": "紧扣「标准正交基与正交矩阵列条件」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-            "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+            "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -2787,19 +2787,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「标准正交基与正交矩阵列条件」，下列哪条数学依据严格成立？",
+                "prompt_zh": "若实方阵满足 $Q^TQ=I$，从矩阵的非对角元能读出什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
-                  "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                  "不同列的内积为零",
+                  "每列元素之和为零"
                 ],
-                "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+                "sub_expected": "不同列的内积为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n第 $i,j$ 个元素就是第 $i$ 列与第 $j$ 列的内积。。"
               }
             ]
           },
@@ -3022,17 +3022,17 @@
               "prompt_zh": "在标准正交基（既正交又单位化）下，坐标公式的分母 $[\\beta_i, \\beta_i]$ 恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（只有此时才简化为 $c_i = [\\alpha, \\beta_i]$）",
+                "$1$",
                 "$2$"
               ],
-              "sub_expected": "$1$（只有此时才简化为 $c_i = [\\alpha, \\beta_i]$）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$[\\alpha, \\beta_1] = {dot1}$。",
-              "prompt_zh": "$[\\alpha, \\beta_1] = {dot1}$。"
+              "text_zh": "$[\\alpha, \\beta_1] = {dot1}$。\n\n只有此时才简化为 $c_i = [\\alpha, \\beta_i]$。",
+              "prompt_zh": "$[\\alpha, \\beta_1] = {dot1}$。\n\n只有此时才简化为 $c_i = [\\alpha, \\beta_i]$。"
             }
           ]
         },
@@ -3065,17 +3065,17 @@
               "prompt_zh": "若忘了除以 $[\\beta_1, \\beta_1] = 2$ 而误答 $c_1 = {dot1}$，会造成坐标放大几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "放大了 $2$ 倍（即 $\\|\\beta_1\\|^2$ 倍）",
+                "放大了 $2$ 倍",
                 "不会有误差"
               ],
-              "sub_expected": "放大了 $2$ 倍（即 $\\|\\beta_1\\|^2$ 倍）",
+              "sub_expected": "放大了 $2$ 倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一坐标 $c_1 = {c1}$。",
-              "prompt_zh": "第一坐标 $c_1 = {c1}$。"
+              "text_zh": "第一坐标 $c_1 = {c1}$。\n\n追问中应选“放大了 $2$ 倍”，即 $\\|\\beta_1\\|^2$ 倍。",
+              "prompt_zh": "第一坐标 $c_1 = {c1}$。\n\n追问中应选“放大了 $2$ 倍”，即 $\\|\\beta_1\\|^2$ 倍。"
             }
           ]
         }
@@ -4795,7 +4795,7 @@
           "answer_type": "choice",
           "prompt_zh": "在施密特正交化中途乘非零整数消分母以简化算术后，最终输出标准正交基或正交矩阵时为什么仍必须执行单位化？",
           "action_zh": "紧扣「正交化中途消分母与终态单位化」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+          "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4821,19 +4821,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「正交化中途消分母与终态单位化」，下列哪条数学依据严格成立？",
+              "prompt_zh": "正交化中把非零向量乘 3 后，它与原先正交的向量之间有什么变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
-                "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                "仍正交，长度变为原来的 3 倍",
+                "不再正交，长度不变"
               ],
-              "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
+              "sub_expected": "仍正交，长度变为原来的 3 倍",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n原内积为零，乘以 3 后仍为零。最后需按新长度归一化。。"
             }
           ]
         },
@@ -4979,7 +4979,7 @@
             "answer_type": "choice",
             "prompt_zh": "验证由正交向量组拼成的矩阵是否满足 $Q^TQ=I$，两两正交之外还必须补做哪一步？",
             "action_zh": "紧扣「正交化中途消分母与终态单位化」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-            "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+            "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -5005,19 +5005,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「正交化中途消分母与终态单位化」，下列哪条数学依据严格成立？",
+                "prompt_zh": "正交向量 $(3,4)$ 要作为单位列，分母应取多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
-                  "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                  "$5$",
+                  "$25$"
                 ],
-                "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+                "sub_expected": "$5$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n向量长度为 $\\sqrt{3^2+4^2}=5$。。"
               }
             ]
           },
@@ -5624,17 +5624,17 @@
               "prompt_zh": "求第三个正交向量 $\\beta_3$ 时，应减去 $\\alpha_3$ 在哪组向量上的投影？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "在已正交化的 $\\beta_1, \\beta_2$ 上的投影（绝不可投影到未正交化的原向量 $\\alpha_2$ 上！）",
+                "在已正交化的 $\\beta_1, \\beta_2$ 上的投影",
                 "在原向量 $\\alpha_1, \\alpha_2$ 上的投影"
               ],
-              "sub_expected": "在已正交化的 $\\beta_1, \\beta_2$ 上的投影（绝不可投影到未正交化的原向量 $\\alpha_2$ 上！）",
+              "sub_expected": "在已正交化的 $\\beta_1, \\beta_2$ 上的投影",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "投影系数 $k = {proj_c}$。",
-              "prompt_zh": "投影系数 $k = {proj_c}$。"
+              "text_zh": "投影系数 $k = {proj_c}$。\n\n绝不可投影到未正交化的原向量 $\\alpha_2$ 上。",
+              "prompt_zh": "投影系数 $k = {proj_c}$。\n\n绝不可投影到未正交化的原向量 $\\alpha_2$ 上。"
             }
           ]
         },
@@ -5667,17 +5667,17 @@
               "prompt_zh": "将 $\\beta_1, \\beta_2$ 全部正交化完毕后再分别除以各自范数 $\\|\\beta_i\\|$，得到的向量组称为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "标准正交基（规范正交向量组）",
+                "标准正交基",
                 "仅仅是线性无关组"
               ],
-              "sub_expected": "标准正交基（规范正交向量组）",
+              "sub_expected": "标准正交基",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\beta_2 = ({b2_1}, {b2_2}, {b}, 0)$。",
-              "prompt_zh": "$\\beta_2 = ({b2_1}, {b2_2}, {b}, 0)$。"
+              "text_zh": "$\\beta_2 = ({b2_1}, {b2_2}, {b}, 0)$。\n\n追问中应选“标准正交基”，规范正交向量组。",
+              "prompt_zh": "$\\beta_2 = ({b2_1}, {b2_2}, {b}, 0)$。\n\n追问中应选“标准正交基”，规范正交向量组。"
             }
           ]
         }
@@ -5794,17 +5794,17 @@
                 "prompt_zh": "施密特规范正交化会改变原向量组所张成的子空间 $\\operatorname{span}\\{\\alpha_1,\\alpha_2,\\alpha_3\\}$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
+                  "完全不改变",
                   "会缩小子空间维数"
                 ],
-                "sub_expected": "完全不改变（只是在同一个子空间里换了一组更好的标准正交基）",
+                "sub_expected": "完全不改变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\eta_3 = (0, 0, 1, 0)$。",
-                "prompt_zh": "$\\eta_3 = (0, 0, 1, 0)$。"
+                "text_zh": "$\\eta_3 = (0, 0, 1, 0)$。\n\n只是在同一个子空间里换了一组更好的标准正交基。",
+                "prompt_zh": "$\\eta_3 = (0, 0, 1, 0)$。\n\n只是在同一个子空间里换了一组更好的标准正交基。"
               }
             ]
           }
@@ -5861,7 +5861,7 @@
           "answer_type": "choice",
           "prompt_zh": "检验一个实方阵 $Q$ 是否为正交矩阵（满足 $Q^TQ=I$）时，其各列向量必须同时满足哪两条缺一不可的条件？",
           "action_zh": "紧扣「正交矩阵定义与列向量双条件」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+          "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -5887,19 +5887,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「正交矩阵定义与列向量双条件」，下列哪条数学依据严格成立？",
+              "prompt_zh": "实方阵 $Q$ 满足 $Q^TQ=I$，它的逆等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
-                "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                "$Q^T$",
+                "任意情况下都等于 $Q$"
               ],
-              "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
+              "sub_expected": "$Q^T$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n逆矩阵与原矩阵相乘得单位矩阵，转置矩阵在这里满足这个条件。。"
             }
           ]
         },
@@ -6045,7 +6045,7 @@
             "answer_type": "choice",
             "prompt_zh": "为什么各列两两正交的实方阵未必是正交矩阵，还须检验哪一项归一化条件？",
             "action_zh": "紧扣「正交矩阵定义与列向量双条件」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-            "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+            "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6071,19 +6071,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「正交矩阵定义与列向量双条件」，下列哪条数学依据严格成立？",
+                "prompt_zh": "把正交矩阵的一列乘以 $-1$，结果如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
-                  "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                  "仍是正交矩阵",
+                  "一定不再正交"
                 ],
-                "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+                "sub_expected": "仍是正交矩阵",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n长度保持为 1，所有与其他列的内积仍为零。。"
               }
             ]
           },
@@ -6629,7 +6629,7 @@
           "answer_type": "choice",
           "prompt_zh": "利用正交矩阵条件反求矩阵中未知参数时，须从 $Q^TQ=I$ 列出哪两类关于列向量的方程？",
           "action_zh": "紧扣「含参正交矩阵反求未知元素」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+          "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6655,19 +6655,19 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「含参正交矩阵反求未知元素」，下列哪条数学依据严格成立？",
+              "prompt_zh": "已知单位列向量为 $(3/5,a)^T$，仅凭长度可得到什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
-                "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                "$a=\\pm4/5$",
+                "$a=4/5$"
               ],
-              "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除以模长即不是正交矩阵",
+              "sub_expected": "$a=\\pm4/5$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+              "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n由 $9/25+a^2=1$ 只能确定绝对值。。"
             }
           ]
         },
@@ -6813,7 +6813,7 @@
             "answer_type": "choice",
             "prompt_zh": "根据正交矩阵列向量约束确定未知元素，单靠列间内积为零为何不够，还需联立哪类模长方程？",
             "action_zh": "紧扣「含参正交矩阵反求未知元素」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-            "why_zh": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+            "why_zh": "矩阵 $Q^TQ$ 的第 $i,j$ 个元素等于第 $i$ 列和第 $j$ 列的内积。要得到单位矩阵，各列既要两两正交，又要长度为 1。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -6839,19 +6839,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "针对「含参正交矩阵反求未知元素」，下列哪条数学依据严格成立？",
+                "prompt_zh": "若 $(a,b)^T$ 与 $(1,1)^T$ 正交，未知量满足哪个条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
-                  "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1"
+                  "$a+b=0$",
+                  "$a-b=0$"
                 ],
-                "sub_expected": "正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错",
+                "sub_expected": "$a+b=0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错"
+                "prompt_zh": "核心依据：正交矩阵 Q^TQ=I 要求各列既两两正交又模长全为 1，漏除模长即错。\n\n两个向量的内积是 $a+b$，令其为零。。"
               }
             ]
           },
@@ -7042,16 +7042,16 @@
               "prompt_zh": "若取正交矩阵的任意一列乘以 $-1$，所得矩阵还是正交矩阵吗？行列式怎么变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仍是正交矩阵！但行列式符号在 $+1$ 与 $-1$ 之间翻转（故正交阵 $\\det(Q) = \\pm 1$，绝非只能为 $+1$！）",
+                "仍是正交矩阵。但行列式符号在 $+1$ 与 $-1$ 之间翻转",
                 "不再是正交矩阵"
               ],
-              "sub_expected": "仍是正交矩阵！但行列式符号在 $+1$ 与 $-1$ 之间翻转（故正交阵 $\\det(Q) = \\pm 1$，绝非只能为 $+1$！）",
+              "sub_expected": "仍是正交矩阵。但行列式符号在 $+1$ 与 $-1$ 之间翻转",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：基础解系仅保证与已知前 $k$ 列正交，彼此之间未必正交且模长未必为 $1$，故须再施密特正交化并单位化"
+              "prompt_zh": "核心依据：基础解系仅保证与已知前 $k$ 列正交，彼此之间未必正交且模长未必为 $1$，故须再施密特正交化并单位化。\n\n故正交阵 $\\det(Q) = \\pm 1$，绝非只能为 $+1$。"
             }
           ]
         },
@@ -7091,16 +7091,16 @@
               "prompt_zh": "若 $Q$ 是正交矩阵（$Q^T Q = E$），则 $Q$ 的行向量组是否也必为标准正交基？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是的！（由方阵左逆即右逆得 $Q Q^T = E$，故行向量组同样标准正交！）",
+                "是的",
                 "不一定，只保证列向量标准正交"
               ],
-              "sub_expected": "是的！（由方阵左逆即右逆得 $Q Q^T = E$，故行向量组同样标准正交！）",
+              "sub_expected": "是的",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "正确结论：{ok}"
+              "prompt_zh": "正确结论：{ok}。\n\n由方阵左逆即右逆得 $Q Q^T = E$，故行向量组同样标准正交。"
             }
           ]
         }
@@ -7275,16 +7275,16 @@
                 "prompt_zh": "如果题目进一步要求补出的正交矩阵是**纯旋转矩阵**（即 $\\det(Q) = +1$），正负号 $\\pm$ 还都合法吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅其中一个符号使 $\\det(Q) = +1$（另一个使 $\\det(Q) = -1$ 对应含反射变换！）",
+                  "仅其中一个符号使 $\\det(Q) = +1$",
                   "两个符号都满足 $\\det(Q) = +1$"
                 ],
-                "sub_expected": "仅其中一个符号使 $\\det(Q) = +1$（另一个使 $\\det(Q) = -1$ 对应含反射变换！）",
+                "sub_expected": "仅其中一个符号使 $\\det(Q) = +1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：$q_3 = \\pm \\frac{1}{\\sqrt{3}}(1, -1, 1)^T$，与 $q_1, q_2$ 均正交且模长为 $1$"
+                "prompt_zh": "正确结论：$q_3 = \\pm \\frac{1}{\\sqrt{3}}(1, -1, 1)^T$，与 $q_1, q_2$ 均正交且模长为 $1$。\n\n另一个使 $\\det(Q) = -1$ 对应含反射变换。"
               }
             ]
           }
@@ -7778,47 +7778,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u06.t07.s2",
           "answer_type": "choice",
-          "prompt_zh": "对 $3\\times 2$ 或 $3\\times 3$ 列满秩矩阵手算 $QR$ 分解时，求正交列 $Q$ 必须遵守哪一套施密特投影与检验流程？",
-          "action_zh": "紧扣「列满秩矩阵精确 QR 分解手算」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
+          "prompt_zh": "对满列秩的 $3\\times2$ 实矩阵作薄 QR 分解。第一列已经单位化为 $q_1$，第二列是 $a_2$。第二步怎样得到 $q_2$？",
+          "action_zh": "先扣掉 $a_2$ 沿 $q_1$ 的分量，余量与 $q_1$ 垂直。满列秩保证余量非零，再除以它的长度得到 $q_2$。",
+          "why_zh": "先扣掉 $a_2$ 沿 $q_1$ 的分量，余量与 $q_1$ 垂直。满列秩保证余量非零，再除以它的长度得到 $q_2$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "施密特正交化投影项可简写为 $(\\alpha_2,\\beta_1)\\beta_1$ 而省去归一化分母 $(\\beta_1,\\beta_1)$，或直接用原向量 $\\alpha_i$ 替代已正交化的 $\\beta_i$",
-            "B": "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
-            "C": "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1",
-            "D": "把内积 alpha^T*beta与外积 alpha*beta^T或同维向量混为一谈"
+            "A": "直接把 $a_2$ 单位化",
+            "B": "把 $a_2-(q_1^Ta_2)q_1$ 单位化",
+            "C": "直接取 $a_2-(q_1^Ta_2)q_1$，无需检查长度",
+            "D": "把 $a_2+(q_1^Ta_2)q_1$ 单位化"
           },
           "distractor_misconceptions": {
             "A": "ul_gram_schmidt_proj_err",
             "C": "ul_orthog_vec_norm_not_unit",
-            "D": "ul_inner_prod_vec_vs_scalar"
+            "D": "ul_gram_schmidt_proj_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「列满秩矩阵精确 QR 分解手算」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "把第二列拆成平行和垂直于第一列的两部分。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「列满秩矩阵精确 QR 分解手算」，下列哪条数学依据严格成立？",
+              "prompt_zh": "内积为零能保证两个向量长度都是 1 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
-                "施密特正交化投影项可简写为 $(\\alpha_2,\\beta_1)\\beta_1$ 而省去归一化分母 $(\\beta_1,\\beta_1)$，或直接用原向量 $\\alpha_i$ 替代已正交化的 $\\beta_i$"
+                "不能",
+                "能"
               ],
-              "sub_expected": "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$"
+              "prompt_zh": "先扣掉 $a_2$ 沿 $q_1$ 的分量，余量与 $q_1$ 垂直。满列秩保证余量非零，再除以它的长度得到 $q_2$。"
             }
           ]
         },
@@ -8544,47 +8544,47 @@
           "step_index": 1,
           "kc_id": "u_linalg.u06.t08.s1",
           "answer_type": "choice",
-          "prompt_zh": "把向量 $b$ 正交投影到由线性无关列张成的子空间时，求正交基投影与残差正交核验遵循哪条投影规范？",
-          "action_zh": "紧扣「向量向子空间的正交投影与残差正交」的教材定义与定理前提，锁定唯一严谨的核心依据。",
-          "why_zh": "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
+          "prompt_zh": "把 $b=(3,1)$ 正交投影到方向 $u=(1,1)$ 张成的直线上，投影向量是什么？",
+          "action_zh": "设投影为 $(t,t)$，残差 $(3-t,1-t)$ 与 $(1,1)$ 垂直。因此 $4-2t=0$，得到 $t=2$，投影为 $(2,2)$。",
+          "why_zh": "设投影为 $(t,t)$，残差 $(3-t,1-t)$ 与 $(1,1)$ 垂直。因此 $4-2t=0$，得到 $t=2$，投影为 $(2,2)$。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
-            "B": "施密特正交化投影项可简写为 $(\\alpha_2,\\beta_1)\\beta_1$ 而省去归一化分母 $(\\beta_1,\\beta_1)$，或直接用原向量 $\\alpha_i$ 替代已正交化的 $\\beta_i$",
-            "C": "只验证各列向量内积为 0 就当成正交矩阵，无需每个列向量模长必须单位化为 1",
-            "D": "把内积 alpha^T*beta与外积 alpha*beta^T或同维向量混为一谈"
+            "A": "$(2,2)$",
+            "B": "$(4,4)$",
+            "C": "$(1,-1)$",
+            "D": "标量 $2$"
           },
           "distractor_misconceptions": {
-            "B": "ul_gram_schmidt_proj_err",
-            "C": "ul_orthog_vec_norm_not_unit",
+            "B": "ul_orthog_vec_norm_not_unit",
+            "C": "ul_gram_schmidt_proj_err",
             "D": "ul_inner_prod_vec_vs_scalar"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「向量向子空间的正交投影与残差正交」的定理前提与适用边界，逐项检验反例。"
+              "prompt_zh": "画出从投影点到原向量终点的线段。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「向量向子空间的正交投影与残差正交」，下列哪条数学依据严格成立？",
+              "prompt_zh": "这条线段与投影直线应成什么角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
-                "施密特正交化投影项可简写为 $(\\alpha_2,\\beta_1)\\beta_1$ 而省去归一化分母 $(\\beta_1,\\beta_1)$，或直接用原向量 $\\alpha_i$ 替代已正交化的 $\\beta_i$"
+                "直角",
+                "零度角"
               ],
-              "sub_expected": "每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$",
+              "sub_expected": "直角",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：每步只向已正交的 $\\beta_1,\\dots,\\beta_{k-1}$ 投影，且每项必除以 $(\\beta_i,\\beta_i)$；正交完毕后再统一单位化，检验内积为 $0$"
+              "prompt_zh": "设投影为 $(t,t)$，残差 $(3-t,1-t)$ 与 $(1,1)$ 垂直。因此 $4-2t=0$，得到 $t=2$，投影为 $(2,2)$。"
             }
           ]
         },
@@ -10947,17 +10947,17 @@
               "prompt_zh": "正规方程 $A^T A\\hat{x} = A^T b$ 有唯一最小二乘解的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
+                "$A$ 列满秩",
                 "$A$ 必须是方阵"
               ],
-              "sub_expected": "$A$ 列满秩（各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零）",
+              "sub_expected": "$A$ 列满秩",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最小二乘解为 $({x1}, {x2})$。",
-              "prompt_zh": "最小二乘解为 $({x1}, {x2})$。"
+              "text_zh": "最小二乘解为 $({x1}, {x2})$。\n\n各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零。",
+              "prompt_zh": "最小二乘解为 $({x1}, {x2})$。\n\n各列线性无关，从而 $A^T A$ 正定可逆且 $R$ 对角元全非零。"
             }
           ]
         }

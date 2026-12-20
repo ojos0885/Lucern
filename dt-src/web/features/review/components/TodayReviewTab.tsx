@@ -286,6 +286,9 @@ export function TodayReviewTab({
       ? Math.max(1, Math.round((remainingQuestions * 45) / 60))
       : 0;
   const reviewedToday = summary?.reviewed_today ?? 0;
+  const emptyStudySet =
+    summary?.total === 0 && reviewedToday === 0 && remainingQuestions === 0 &&
+    totalTodayDue === 0 && !isVacationActive && !isGentleNoDebtView;
   const totalPlannedToday =
     typeof remainingQuestions === "number" ? reviewedToday + remainingQuestions : 0;
   const todayDoneRatio =
@@ -714,16 +717,16 @@ export function TodayReviewTab({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-5 px-5 py-6 md:px-6">
-          <div className="min-w-[260px] flex-1">
+          <div className="min-w-0 grow basis-[260px]">
             <div className="flex items-start gap-3.5 sm:items-center">
-              <ProgressRing value={todayDoneRatio} size={52} stroke={3} showLabel />
+              {!emptyStudySet && <ProgressRing value={todayDoneRatio} size={52} stroke={3} showLabel />}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-2.5">
                   <span
                     data-testid="review-hero-remaining-summary"
                     className="text-[20px] font-semibold tracking-tight tabular-nums text-[var(--foreground)] sm:text-[24px]"
                   >
-                    {typeof remainingQuestions === "number"
+                    {emptyStudySet ? t("reviewWorkbench.hero.emptyTitle") : typeof remainingQuestions === "number"
                       ? t("reviewWorkbench.hero.remainingAndMinutes", {
                           count: remainingQuestions,
                           minutes: estimatedMinutes,
@@ -743,7 +746,7 @@ export function TodayReviewTab({
                   )}
                 </div>
                 <p className="mt-1.5 max-w-lg text-[13.5px] leading-5 text-[var(--muted-foreground)]">
-                  {isVacationActive
+                  {emptyStudySet ? t("reviewWorkbench.hero.emptyHint") : isVacationActive
                     ? t("reviewWorkbench.hero.vacationMicroNote", {
                         defaultValue:
                           "休假缓冲保护已开启：记忆曲线按真实时间记录，不制造逾期焦虑。",
@@ -774,7 +777,7 @@ export function TodayReviewTab({
               </div>
             )}
 
-            {summary && !isFocusedStudySurface && (
+            {summary && !isFocusedStudySurface && (!emptyStudySet || fireSavedCount > 0) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <div
                   data-testid="review-fire-saved-pill"

@@ -712,3 +712,51 @@ def test_json_escape_set_ops_plain_title_prose_sanitizer_and_fast_reasoning_effo
             assert _resolve_fast_reasoning_effort() == expected
         finally:
             reset_scoped_llm_config(tok)
+
+
+@pytest.mark.parametrize(
+    "latex",
+    [
+        "f(g(x))",
+        r"f\left(g\left(x\right)\right)",
+        "f(2x + 1) = 2",
+        "f(x) + g(x)",
+        "h(x)=f(g(x))",
+        "2f(x)",
+        "a f(x)",
+        r"\frac{f(x)}{g(x)}",
+        "f(g(x)) = f g x",
+    ],
+)
+def test_opaque_function_calls_are_not_verified_as_products(latex):
+    result, steps = verify_formula_with_sympy(latex, locale="zh")
+    assert result.status == "partial"
+    assert not result.sympy_verified
+    assert result.checks and "函数" in result.checks[0].detail
+    assert all(item.kind != "numerical_probe" for item in result.checks)
+    assert steps and steps[0].latex == result.simplified_form
+    assert "24" not in str(steps)
+
+
+def test_entire_equality_must_be_checked():
+    result, steps = verify_formula_with_sympy("2+2=4=7", locale="en")
+    assert result.status == "partial" and not result.sympy_verified
+    assert len(steps) == 1 and steps[0].latex == "2+2=4=7"
+
+
+@pytest.mark.asyncio
+async def test_retry_after_local_formula_timeout(tmp_path):
+    req = FormulaAnatomyRequest(latex="3+3=6", locale="en")
+    with patch(
+        "deeptutor.services.formula_anatomy.service._has_configured_llm", return_value=False
+    ):
+        with patch(
+            "deeptutor.services.formula_anatomy.sympy_sandbox._run_isolated_sympy",
+            return_value=None,
+        ):
+            first = await analyze_formula_anatomy(req, settings_dir=tmp_path)
+        assert first.verification.status == "degraded"
+        assert not first.sympy_verified
+        next_try = await analyze_formula_anatomy(req, settings_dir=tmp_path)
+    assert not next_try.cache_hit
+    assert next_try.sympy_verified

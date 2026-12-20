@@ -1557,9 +1557,19 @@ class AgenticLoopPipeline:
                 user_text=context.user_message,
             )
         )
+        # A limited tutoring reply must not become a blocking quiz through
+        # the model's generic clarification tool. Runtime consent and
+        # capability-owned approval flows are independent of this tool.
+        quiet_chat = (
+            not is_partner
+            and (context.active_capability or "chat") == "chat"
+            and (context.metadata or {}).get("reply_scope")
+            in {"hint", "explain_only", "brief", "quiz_only"}
+        )
         suppressed: tuple[str, ...] = (
             (_PARTNER_SUPPRESSED_TOOLS if is_partner else ())
             + (grounding.WITHHELD_TOOL_NAMES if withhold_local_tools else ())
+            + (("ask_user",) if quiet_chat else ())
         )
 
         def has_book_authoring():

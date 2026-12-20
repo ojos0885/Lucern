@@ -888,17 +888,17 @@
               "prompt_zh": "对于均匀分布 $U(0, \\theta)$，其**极大似然估计** $\\hat{\\theta}_{\\text{MLE}}$ 与矩估计 $2\\bar{X}$ 相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不同！$U(0, \\theta)$ 的 MLE 是样本最大值 $X_{(n)} = \\max X_i$（而非 $2\\bar{X}$！）",
+                "不同。$U(0, \\theta)$ 的 MLE 是样本最大值 $X_{(n)} = \\max X_i$",
                 "完全相同"
               ],
-              "sub_expected": "不同！$U(0, \\theta)$ 的 MLE 是样本最大值 $X_{(n)} = \\max X_i$（而非 $2\\bar{X}$！）",
+              "sub_expected": "不同。$U(0, \\theta)$ 的 MLE 是样本最大值 $X_{(n)} = \\max X_i$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "一阶总体矩为 $t/2$。",
-              "prompt_zh": "一阶总体矩为 $t/2$。"
+              "text_zh": "一阶总体矩为 $t/2$。\n\n而非 $2\\bar{X}$。",
+              "prompt_zh": "一阶总体矩为 $t/2$。\n\n而非 $2\\bar{X}$。"
             }
           ]
         },
@@ -1058,17 +1058,17 @@
                 "prompt_zh": "若改求该分布的极大似然估计 $\\hat{\\theta}_{\\text{MLE}}$，公式应为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-\\frac{n}{\\sum \\ln X_i}$（与矩估计 $\\frac{\\bar{X}}{1-\\bar{X}}$ 不同！）",
+                  "$-\\frac{n}{\\sum \\ln X_i}$",
                   "$\\frac{\\bar{X}}{1-\\bar{X}}$"
                 ],
-                "sub_expected": "$-\\frac{n}{\\sum \\ln X_i}$（与矩估计 $\\frac{\\bar{X}}{1-\\bar{X}}$ 不同！）",
+                "sub_expected": "$-\\frac{n}{\\sum \\ln X_i}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "矩估计值为 $2$。",
-                "prompt_zh": "矩估计值为 $2$。"
+                "text_zh": "矩估计值为 $2$。\n\n与矩估计 $\\frac{\\bar{X}}{1-\\bar{X}}$ 不同。",
+                "prompt_zh": "矩估计值为 $2$。\n\n与矩估计 $\\frac{\\bar{X}}{1-\\bar{X}}$ 不同。"
               }
             ]
           }
@@ -1575,17 +1575,17 @@
               "prompt_zh": "对 $U(-\\theta, \\theta)$ 而言，样本二阶矩 $A_2 = \\frac{1}{n}\\sum X_i^2$ 与样本方差 $S^2$ 相比，矩估计按定义使用的是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A_2 = \\frac{1}{n}\\sum X_i^2$（样本二阶原点矩，除以 $n$ 而非 $n-1$！）",
+                "$A_2 = \\frac{1}{n}\\sum X_i^2$",
                 "必须除以 $n-1$"
               ],
-              "sub_expected": "$A_2 = \\frac{1}{n}\\sum X_i^2$（样本二阶原点矩，除以 $n$ 而非 $n-1$！）",
+              "sub_expected": "$A_2 = \\frac{1}{n}\\sum X_i^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "二阶总体矩为 $t^2 / 3$。",
-              "prompt_zh": "二阶总体矩为 $t^2 / 3$。"
+              "text_zh": "二阶总体矩为 $t^2 / 3$。\n\n样本二阶原点矩，除以 $n$ 而非 $n-1$。",
+              "prompt_zh": "二阶总体矩为 $t^2 / 3$。\n\n样本二阶原点矩，除以 $n$ 而非 $n-1$。"
             }
           ]
         },
@@ -1618,17 +1618,17 @@
               "prompt_zh": "若改求 $U(-\\theta, \\theta)$ 的极大似然估计 $\\hat{\\theta}_{\\text{MLE}}$，它是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\max_{1\\le i\\le n} |X_i|$（样本绝对值的最大值！）",
+                "$\\max_{1\\le i\\le n} |X_i|$",
                 "$\\sqrt{3 A_2}$"
               ],
-              "sub_expected": "$\\max_{1\\le i\\le n} |X_i|$（样本绝对值的最大值！）",
+              "sub_expected": "$\\max_{1\\le i\\le n} |X_i|$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "矩估计值为 $\\textstyle {ans}$。",
-              "prompt_zh": "矩估计值为 $\\textstyle {ans}$。"
+              "text_zh": "矩估计值为 $\\textstyle {ans}$。\n\n样本绝对值的最大值。",
+              "prompt_zh": "矩估计值为 $\\textstyle {ans}$。\n\n样本绝对值的最大值。"
             }
           ]
         }
@@ -1702,17 +1702,17 @@
                 "prompt_zh": "此处均值 $\\mu = 0$ 已知，$A_2 = \\frac{1}{n}\\sum X_i^2$ 的期望 $E(A_2)$ 等于 $\\sigma^2$ 还是 $\\frac{n-1}{n}\\sigma^2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恰好等于 $\\sigma^2$（均值已知时除以 $n$ 本身就严格无偏！）",
+                  "恰好等于 $\\sigma^2$",
                   "$\\frac{n-1}{n}\\sigma^2$"
                 ],
-                "sub_expected": "恰好等于 $\\sigma^2$（均值已知时除以 $n$ 本身就严格无偏！）",
+                "sub_expected": "恰好等于 $\\sigma^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "平方和为 $40$。",
-                "prompt_zh": "平方和为 $40$。"
+                "text_zh": "平方和为 $40$。\n\n均值已知时除以 $n$ 本身就严格无偏。",
+                "prompt_zh": "平方和为 $40$。\n\n均值已知时除以 $n$ 本身就严格无偏。"
               }
             ]
           },
@@ -1842,7 +1842,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量"
               ],
               "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
               "sub_checker": "check_closed_choice"
@@ -2026,7 +2026,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量"
                 ],
                 "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
                 "sub_checker": "check_closed_choice"
@@ -2262,17 +2262,17 @@
               "prompt_zh": "为什么这里方程右侧必须用 $B_2 = \\frac{1}{n}\\sum(X_i - \\bar{X})^2 = A_2 - A_1^2$，而不是样本方差 $S^2 = \\frac{1}{n-1}\\sum(X_i - \\bar{X})^2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩估计由 $E(X)=A_1,\\ E(X^2)=A_2$ 导出，相减得 $D(X) = A_2 - A_1^2 = B_2$（分母是 $n$，而非 $n-1$！）",
+                "矩估计由 $E(X)=A_1,\\ E(X^2)=A_2$ 导出，相减得 $D(X) = A_2 - A_1^2 = B_2$",
                 "两者在矩估计中完全等价"
               ],
-              "sub_expected": "矩估计由 $E(X)=A_1,\\ E(X^2)=A_2$ 导出，相减得 $D(X) = A_2 - A_1^2 = B_2$（分母是 $n$，而非 $n-1$！）",
+              "sub_expected": "矩估计由 $E(X)=A_1,\\ E(X^2)=A_2$ 导出，相减得 $D(X) = A_2 - A_1^2 = B_2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "半区间宽为 $\\textstyle {half_w}$。",
-              "prompt_zh": "半区间宽为 $\\textstyle {half_w}$。"
+              "text_zh": "半区间宽为 $\\textstyle {half_w}$。\n\n分母是 $n$，而非 $n-1$。",
+              "prompt_zh": "半区间宽为 $\\textstyle {half_w}$。\n\n分母是 $n$，而非 $n-1$。"
             }
           ]
         },
@@ -2305,17 +2305,17 @@
               "prompt_zh": "若改求 $U(a, b)$ 的极大似然估计 $(\\hat{a}_{\\text{MLE}}, \\hat{b}_{\\text{MLE}})$，它们是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(X_{(1)},\\ X_{(n)})$（样本最小值与样本最大值！）",
+                "$(X_{(1)},\\ X_{(n)})$",
                 "$(\\bar{X} - \\sqrt{3B_2},\\ \\bar{X} + \\sqrt{3B_2})$"
               ],
-              "sub_expected": "$(X_{(1)},\\ X_{(n)})$（样本最小值与样本最大值！）",
+              "sub_expected": "$(X_{(1)},\\ X_{(n)})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "上界估计 $\\hat{b} = {b_hat}$。",
-              "prompt_zh": "上界估计 $\\hat{b} = {b_hat}$。"
+              "text_zh": "上界估计 $\\hat{b} = {b_hat}$。\n\n样本最小值与样本最大值。",
+              "prompt_zh": "上界估计 $\\hat{b} = {b_hat}$。\n\n样本最小值与样本最大值。"
             }
           ]
         }
@@ -2389,17 +2389,17 @@
                 "prompt_zh": "若题设只给 $A_1 = 6$ 与样本二阶**原点矩** $A_2 = 48$，第一步必须先算什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先算 $B_2 = A_2 - A_1^2 = 48 - 36 = 12$（绝不可拿 $A_2 = 48$ 直接当 $D(X)$！）",
+                  "先算 $B_2 = A_2 - A_1^2 = 48 - 36 = 12$",
                   "直接拿 $A_2 = 48$ 当 $D(X)$"
                 ],
-                "sub_expected": "先算 $B_2 = A_2 - A_1^2 = 48 - 36 = 12$（绝不可拿 $A_2 = 48$ 直接当 $D(X)$！）",
+                "sub_expected": "先算 $B_2 = A_2 - A_1^2 = 48 - 36 = 12$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\hat{\\lambda} = 1/2$。",
-                "prompt_zh": "$\\hat{\\lambda} = 1/2$。"
+                "text_zh": "$\\hat{\\lambda} = 1/2$。\n\n绝不可拿 $A_2 = 48$ 直接当 $D(X)$。",
+                "prompt_zh": "$\\hat{\\lambda} = 1/2$。\n\n绝不可拿 $A_2 = 48$ 直接当 $D(X)$。"
               }
             ]
           },
@@ -3077,17 +3077,17 @@
                 "prompt_zh": "消元求出 $\\hat{\\theta} = 6$ 后代回 $E(X) = (1-p)\\cdot 3 = 1$，反解出的混合权重 $\\hat{p}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2/3$（验证落入合法区间 $(0, 1)$！）",
+                  "$2/3$",
                   "$1/3$"
                 ],
-                "sub_expected": "$2/3$（验证落入合法区间 $(0, 1)$！）",
+                "sub_expected": "$2/3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "系数 $k = 2/3$。",
-                "prompt_zh": "系数 $k = 2/3$。"
+                "text_zh": "系数 $k = 2/3$。\n\n验证落入合法区间 $(0, 1)$。",
+                "prompt_zh": "系数 $k = 2/3$。\n\n验证落入合法区间 $(0, 1)$。"
               }
             ]
           },
@@ -3217,7 +3217,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
-                "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$（前置因子保留 $\\lambda$ 的一次幂）"
+                "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$"
               ],
               "sub_expected": "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
               "sub_checker": "check_closed_choice"
@@ -3401,7 +3401,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
-                  "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$（前置因子保留 $\\lambda$ 的一次幂）"
+                  "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$"
                 ],
                 "sub_expected": "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
                 "sub_checker": "check_closed_choice"
@@ -3607,7 +3607,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
-                "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$（前置因子保留 $\\lambda$ 的一次幂）"
+                "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$"
               ],
               "sub_expected": "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
               "sub_checker": "check_closed_choice"
@@ -3791,7 +3791,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
-                  "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$（前置因子保留 $\\lambda$ 的一次幂）"
+                  "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$"
                 ],
                 "sub_expected": "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
                 "sub_checker": "check_closed_choice"
@@ -4387,7 +4387,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量"
               ],
               "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
               "sub_checker": "check_closed_choice"
@@ -4571,7 +4571,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量"
                 ],
                 "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
                 "sub_checker": "check_closed_choice"
@@ -4809,17 +4809,17 @@
               "prompt_zh": "正态方差的极大似然估计 $\\hat{\\sigma}^2_{\\text{MLE}} = \\frac{1}{n}\\sum(X_i - \\bar{X})^2$ 是无偏估计吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**有偏估计**！（$E(\\hat{\\sigma}^2_{\\text{MLE}}) = \\frac{n-1}{n}\\sigma^2 < \\sigma^2$，略微低估，但渐近无偏且相合！）",
+                "有偏估计",
                 "无偏估计"
               ],
-              "sub_expected": "**有偏估计**！（$E(\\hat{\\sigma}^2_{\\text{MLE}}) = \\frac{n-1}{n}\\sigma^2 < \\sigma^2$，略微低估，但渐近无偏且相合！）",
+              "sub_expected": "有偏估计",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\bar{x} = {m}$。",
-              "prompt_zh": "$\\bar{x} = {m}$。"
+              "text_zh": "$\\bar{x} = {m}$。\n\n$E(\\hat{\\sigma}^2_{\\text{MLE}}) = \\frac{n-1}{n}\\sigma^2 < \\sigma^2$，略微低估，但渐近无偏且相合。",
+              "prompt_zh": "$\\bar{x} = {m}$。\n\n$E(\\hat{\\sigma}^2_{\\text{MLE}}) = \\frac{n-1}{n}\\sigma^2 < \\sigma^2$，略微低估，但渐近无偏且相合。"
             }
           ]
         },
@@ -4936,17 +4936,17 @@
                 "prompt_zh": "由此得 $s^2 = 40/4 = 10$ 与 $\\hat{\\sigma}^2_{\\text{MLE}} = 40/5 = 8$，哪一个更偏向低估真实方差 $\\sigma^2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\hat{\\sigma}^2_{\\text{MLE}}$（系统偏低 $\\frac{1}{n}\\sigma^2$）",
+                  "$\\hat{\\sigma}^2_{\\text{MLE}}$",
                   "$s^2$"
                 ],
-                "sub_expected": "$\\hat{\\sigma}^2_{\\text{MLE}}$（系统偏低 $\\frac{1}{n}\\sigma^2$）",
+                "sub_expected": "$\\hat{\\sigma}^2_{\\text{MLE}}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "离差平方和为 $40$。",
-                "prompt_zh": "离差平方和为 $40$。"
+                "text_zh": "离差平方和为 $40$。\n\n系统偏低 $\\frac{1}{n}\\sigma^2$。",
+                "prompt_zh": "离差平方和为 $40$。\n\n系统偏低 $\\frac{1}{n}\\sigma^2$。"
               }
             ]
           },
@@ -4979,17 +4979,17 @@
                 "prompt_zh": "用对数似然求极值时，把似然乘积 $\\prod f(x_i;\\theta)$ 取对数化成？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "求和 $\\sum \\ln f(x_i;\\theta)$（极大方便求导！）",
+                  "求和 $\\sum \\ln f(x_i;\\theta)$",
                   "仍为乘积"
                 ],
-                "sub_expected": "求和 $\\sum \\ln f(x_i;\\theta)$（极大方便求导！）",
+                "sub_expected": "求和 $\\sum \\ln f(x_i;\\theta)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "差值为 $2$。",
-                "prompt_zh": "差值为 $2$。"
+                "text_zh": "差值为 $2$。\n\n追问中应选“求和 $\\sum \\ln f(x_i;\\theta)$”，极大方便求导。",
+                "prompt_zh": "差值为 $2$。\n\n追问中应选“求和 $\\sum \\ln f(x_i;\\theta)$”，极大方便求导。"
               }
             ]
           }
@@ -5667,17 +5667,17 @@
                 "prompt_zh": "若把 $\\hat{\\mu}_{\\text{MLE}}$ 错算成 $\\ln\\left(\\frac{1}{n}\\sum x_i\\right)$，它比真实 $\\frac{1}{n}\\sum \\ln x_i$ 偏大还是偏小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格偏大！（由琴生不等式 $\\ln(\\bar{x}) \\ge \\overline{\\ln x}$！）",
+                  "严格偏大",
                   "相等"
                 ],
-                "sub_expected": "严格偏大！（由琴生不等式 $\\ln(\\bar{x}) \\ge \\overline{\\ln x}$！）",
+                "sub_expected": "严格偏大",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\hat{\\mu}_{\\text{MLE}} = 4$。",
-                "prompt_zh": "$\\hat{\\mu}_{\\text{MLE}} = 4$。"
+                "text_zh": "$\\hat{\\mu}_{\\text{MLE}} = 4$。\n\n由琴生不等式 $\\ln(\\bar{x}) \\ge \\overline{\\ln x}$。",
+                "prompt_zh": "$\\hat{\\mu}_{\\text{MLE}} = 4$。\n\n由琴生不等式 $\\ln(\\bar{x}) \\ge \\overline{\\ln x}$。"
               }
             ]
           }
@@ -6934,7 +6934,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
-                "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$（前置因子保留 $\\lambda$ 的一次幂）"
+                "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$"
               ],
               "sub_expected": "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
               "sub_checker": "check_closed_choice"
@@ -7118,7 +7118,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
-                  "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$（前置因子保留 $\\lambda$ 的一次幂）"
+                  "指数分布样本似然函数连乘化简为 $L(\\lambda) = \\lambda e^{-\\lambda\\sum_{i=1}^n x_i}$"
                 ],
                 "sub_expected": "独立样本连乘有 $n$ 份密度，每个不含 $x_i$ 的系数都要升 $n$ 次幂，取对数后变为 $n\\ln\\lambda$",
                 "sub_checker": "check_closed_choice"
@@ -8069,47 +8069,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u08.t07.s3",
           "answer_type": "choice",
-          "prompt_zh": "为何 $U(0,\\theta)$ 的矩估计 $2\\bar{X}$ 可能小于最大观测值而违背可行域，这说明矩估计与 MLE 有何本质区别？",
-          "action_zh": "紧扣「矩估计越界风险与 MLE 对比」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
+          "prompt_zh": "从 $U(0,\\theta)$ 抽得 $1,1,10$。用一阶矩估计 $\\theta$，结果与样本是否相容？",
+          "action_zh": "用 $\\theta/2=\\bar X$，样本均值是 4，得到矩估计 8。若上界真是 8，就不可能观测到 10。这说明矩估计可能和样本的取值范围矛盾。",
+          "why_zh": "用 $\\theta/2=\\bar X$，样本均值是 4，得到矩估计 8。若上界真是 8，就不可能观测到 10。这说明矩估计可能和样本的取值范围矛盾。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "A",
           "options": {
-            "A": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-            "B": "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量",
-            "C": "对分布支集含待估参数强行求导令 $\\frac{d\\ell}{d\\theta}=0$，无需考虑似然函数关于 $\\theta$ 单调减应取最大样本 $X_{(n)}$",
-            "D": "把含未知 $\\mu,\\sigma$ 的表达式当成统计量，或以为 $\\bar{X}$ 是定值"
+            "A": "估计为 8，小于已观测的最大值",
+            "B": "估计为 10，等于最大值",
+            "C": "估计为 4，等于样本均值",
+            "D": "估计为 8，已大于全部观测"
           },
           "distractor_misconceptions": {
             "B": "up_mom_vs_mle_confuse",
-            "C": "up_mle_log_deriv_miss",
-            "D": "up_param_vs_stat_confuse"
+            "C": "up_mom_sample_moment_err",
+            "D": "up_rv_func_support_drop"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「矩估计越界风险与 MLE 对比」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "一边根据总体均值列方程，一边单独检查最大观测值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「矩估计越界风险与 MLE 对比」，下列哪条数学依据严格成立？",
+              "prompt_zh": "如果 $\\theta=6$，模型能产生 10 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                "不能",
+                "能"
               ],
-              "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同"
+              "prompt_zh": "用 $\\theta/2=\\bar X$，样本均值是 4，得到矩估计 8。若上界真是 8，就不可能观测到 10。这说明矩估计可能和样本的取值范围矛盾。"
             }
           ]
         },
@@ -8285,7 +8285,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量"
                 ],
                 "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
                 "sub_checker": "check_closed_choice"
@@ -8456,47 +8456,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u08.t08.s1",
           "answer_type": "choice",
-          "prompt_zh": "检验估计量无偏性并以样本方差作为经典范例时，为何离差平方和除以 $n-1$ 才能消除偏差？",
-          "action_zh": "紧扣「无偏性检验与有偏估计常数纠偏」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "样本均值占用 1 个自由度，无偏样本方差 $S^2=\\frac{1}{n-1}\\sum(X_i-\\bar{X})^2$ 分母必为 $n-1$",
+          "prompt_zh": "估计量 $T$ 满足 $E(T)=2\\theta$，其中 $\\theta$ 是未知参数。怎样改造它才能对所有 $\\theta$ 都无偏？",
+          "action_zh": "若用 $cT$，期望就是 $2c\\theta$。要使它恒等于 $\\theta$，需取 $c=1/2$。这里不涉及样本量趋于无穷。",
+          "why_zh": "若用 $cT$，期望就是 $2c\\theta$。要使它恒等于 $\\theta$，需取 $c=1/2$。这里不涉及样本量趋于无穷。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "计算无偏样本方差 $S^2$ 时分母用了 $n$ 而非自由度 $n-1$",
-            "B": "样本均值占用 1 个自由度，无偏样本方差 $S^2=\\frac{1}{n-1}\\sum(X_i-\\bar{X})^2$ 分母必为 $n-1$",
-            "C": "极大似然估计量必然无偏，故正态方差的极大似然估计 $\\hat{\\sigma}^2_{\\text{MLE}}$ 与样本方差 $S^2$ 完全一致",
-            "D": "把含未知 $\\mu,\\sigma$ 的表达式当成统计量，或以为 $\\bar{X}$ 是定值"
+            "A": "使用 $2T$",
+            "B": "使用 $T/2$",
+            "C": "使用 $T-2$",
+            "D": "只有样本量无限大时才无偏"
           },
           "distractor_misconceptions": {
-            "A": "up_sample_var_n_vs_n1",
-            "C": "up_mle_var_biased_n",
-            "D": "up_param_vs_stat_confuse"
+            "A": "up_unbiased_lin_comb_sum1",
+            "C": "up_unbiased_lin_comb_sum1",
+            "D": "up_consistency_vs_unbiased"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「无偏性检验与有偏估计常数纠偏」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "先写出常数乘随机变量的期望。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「无偏性检验与有偏估计常数纠偏」，下列哪条数学依据严格成立？",
+              "prompt_zh": "参数不变时，把估计量缩小一半，其期望也缩小一半吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "样本均值占用 1 个自由度，无偏样本方差 $S^2=\\frac{1}{n-1}\\sum(X_i-\\bar{X})^2$ 分母必为 $n-1$",
-                "计算无偏样本方差 $S^2$ 时分母用了 $n$ 而非自由度 $n-1$"
+                "会",
+                "不会"
               ],
-              "sub_expected": "样本均值占用 1 个自由度，无偏样本方差 $S^2=\\frac{1}{n-1}\\sum(X_i-\\bar{X})^2$ 分母必为 $n-1$",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：样本均值占用 1 个自由度，无偏样本方差 $S^2=\\frac{1}{n-1}\\sum(X_i-\\bar{X})^2$ 分母必为 $n-1$"
+              "prompt_zh": "若用 $cT$，期望就是 $2c\\theta$。要使它恒等于 $\\theta$，需取 $c=1/2$。这里不涉及样本量趋于无穷。"
             }
           ]
         },
@@ -8906,17 +8906,17 @@
               "prompt_zh": "在所有满足 $c_1 + c_2 + c_3 = 1$ 的独立同分布样本线性无偏估计中，哪一组权重方差最小（最有效）？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等权样本均值 $c_1 = c_2 = c_3 = 1/3$（由柯西不等式 $\\sum c_i^2 \\ge \\frac{(\\sum c_i)^2}{n} = \\frac{1}{n}$！）",
+                "等权样本均值 $c_1 = c_2 = c_3 = 1/3$",
                 "权重全给 $X_1$（$c_1=1, c_2=c_3=0$）"
               ],
-              "sub_expected": "等权样本均值 $c_1 = c_2 = c_3 = 1/3$（由柯西不等式 $\\sum c_i^2 \\ge \\frac{(\\sum c_i)^2}{n} = \\frac{1}{n}$！）",
+              "sub_expected": "等权样本均值 $c_1 = c_2 = c_3 = 1/3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "前两系数和为 $\\textstyle {w1}$。",
-              "prompt_zh": "前两系数和为 $\\textstyle {w1}$。"
+              "text_zh": "前两系数和为 $\\textstyle {w1}$。\n\n由柯西不等式 $\\sum c_i^2 \\ge \\frac{(\\sum c_i)^2}{n} = \\frac{1}{n}$。",
+              "prompt_zh": "前两系数和为 $\\textstyle {w1}$。\n\n由柯西不等式 $\\sum c_i^2 \\ge \\frac{(\\sum c_i)^2}{n} = \\frac{1}{n}$。"
             }
           ]
         },
@@ -8949,17 +8949,17 @@
               "prompt_zh": "若某个无偏估计量 $\\hat{\\mu}_n = X_1$（只用第一个样本，恒有 $E(X_1) = \\mu$），它是**相合**估计吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是相合估计！（当 $n \\to \\infty$ 时 $D(X_1) = \\sigma^2$ 不趋于 $0$，说明无偏与相合互不包含！）",
+                "不是相合估计",
                 "是相合估计"
               ],
-              "sub_expected": "不是相合估计！（当 $n \\to \\infty$ 时 $D(X_1) = \\sigma^2$ 不趋于 $0$，说明无偏与相合互不包含！）",
+              "sub_expected": "不是相合估计",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$c_3 = {ans}$。",
-              "prompt_zh": "$c_3 = {ans}$。"
+              "text_zh": "$c_3 = {ans}$。\n\n当 $n \\to \\infty$ 时 $D(X_1) = \\sigma^2$ 不趋于 $0$，说明无偏与相合互不包含。",
+              "prompt_zh": "$c_3 = {ans}$。\n\n当 $n \\to \\infty$ 时 $D(X_1) = \\sigma^2$ 不趋于 $0$，说明无偏与相合互不包含。"
             }
           ]
         }
@@ -9033,17 +9033,17 @@
                 "prompt_zh": "该无偏估计量 $\\frac{1}{10}(X_1+2X_2+3X_3+4X_4)$ 的方差是 $\\frac{1+4+9+16}{100}\\sigma^2 = 0.30\\sigma^2$，它比等权均值 $\\bar{X}$（方差 $0.25\\sigma^2$）更有效吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更差！（$0.30\\sigma^2 > 0.25\\sigma^2$，等权 $\\bar{X}$ 才是线性无偏最有效估计！）",
+                  "更差",
                   "更有效"
                 ],
-                "sub_expected": "更差！（$0.30\\sigma^2 > 0.25\\sigma^2$，等权 $\\bar{X}$ 才是线性无偏最有效估计！）",
+                "sub_expected": "更差",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "系数和为 $10$。",
-                "prompt_zh": "系数和为 $10$。"
+                "text_zh": "系数和为 $10$。\n\n$0.30\\sigma^2 > 0.25\\sigma^2$，等权 $\\bar{X}$ 才是线性无偏最有效估计。",
+                "prompt_zh": "系数和为 $10$。\n\n$0.30\\sigma^2 > 0.25\\sigma^2$，等权 $\\bar{X}$ 才是线性无偏最有效估计。"
               }
             ]
           },
@@ -9076,17 +9076,17 @@
                 "prompt_zh": "如果将系数组改成含负权重的 $2X_1 - X_2$，它依然是 $\\mu$ 的无偏估计吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的！（$2 + (-1) = 1$，无偏并不要求权重非负，只是负权重会让方差高达 $5\\sigma^2$ 极低效！）",
+                  "是的",
                   "不是无偏估计"
                 ],
-                "sub_expected": "是的！（$2 + (-1) = 1$，无偏并不要求权重非负，只是负权重会让方差高达 $5\\sigma^2$ 极低效！）",
+                "sub_expected": "是的",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$k = 1/10$。",
-                "prompt_zh": "$k = 1/10$。"
+                "text_zh": "$k = 1/10$。\n\n$2 + (-1) = 1$，无偏并不要求权重非负，只是负权重会让方差高达 $5\\sigma^2$ 极低效。",
+                "prompt_zh": "$k = 1/10$。\n\n$2 + (-1) = 1$，无偏并不要求权重非负，只是负权重会让方差高达 $5\\sigma^2$ 极低效。"
               }
             ]
           }
@@ -9205,17 +9205,17 @@
               "prompt_zh": "最优最小方差无偏线性组合 $c_1^* S_1^2 + c_2^* S_2^2$ 恰好就是哪一个熟知统计量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$！（这从最优化角度解释了为何 $S_w^2$ 必须按自由度加权！）",
+                "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$",
                 "简单平均 $(S_1^2+S_2^2)/2$"
               ],
-              "sub_expected": "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$！（这从最优化角度解释了为何 $S_w^2$ 必须按自由度加权！）",
+              "sub_expected": "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总自由度已算出。",
-              "prompt_zh": "总自由度已算出。"
+              "text_zh": "总自由度已算出。\n\n这从最优化角度解释了为何 $S_w^2$ 必须按自由度加权。",
+              "prompt_zh": "总自由度已算出。\n\n这从最优化角度解释了为何 $S_w^2$ 必须按自由度加权。"
             }
           ]
         },
@@ -9248,17 +9248,17 @@
               "prompt_zh": "样本量越大的那一批，$S_i^2$ 的方差越小，因此分到的最优权重 $c_i$ 应该越大还是越小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "越大！（精度越高权重越大！）",
+                "越大",
                 "越小"
               ],
-              "sub_expected": "越大！（精度越高权重越大！）",
+              "sub_expected": "越大",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最优权重 $c_1 = {ans}$。",
-              "prompt_zh": "最优权重 $c_1 = {ans}$。"
+              "text_zh": "最优权重 $c_1 = {ans}$。\n\n追问中应选“越大”，精度越高权重越大。",
+              "prompt_zh": "最优权重 $c_1 = {ans}$。\n\n追问中应选“越大”，精度越高权重越大。"
             }
           ]
         }
@@ -9332,17 +9332,17 @@
                 "prompt_zh": "最优组合的最小方差 $3/2 = 1.5$ 与较好的单估计量方差 $2$ 相比？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格更小（$1.5 < 2$，合理加权信息融合必定降方差！）",
+                  "严格更小",
                   "介于 $2$ 和 $6$ 之间"
                 ],
-                "sub_expected": "严格更小（$1.5 < 2$，合理加权信息融合必定降方差！）",
+                "sub_expected": "严格更小",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "最优权重 $c = 3/4$。",
-                "prompt_zh": "最优权重 $c = 3/4$。"
+                "text_zh": "最优权重 $c = 3/4$。\n\n$1.5 < 2$，合理加权信息融合必定降方差。",
+                "prompt_zh": "最优权重 $c = 3/4$。\n\n$1.5 < 2$，合理加权信息融合必定降方差。"
               }
             ]
           },
@@ -9516,17 +9516,17 @@
               "prompt_zh": "求和 $\\sum_{i=1}^{{n}-1} (X_{i+1} - X_i)^2$ 共有多少项（$\\textstyle {n}$ 项还是 $\\textstyle {n} - 1$ 项）？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {n} - 1$ 项（因此总期望为 $2({n} - 1)\\sigma^2$！）",
+                "$\\textstyle {n} - 1$ 项",
                 "$\\textstyle {n}$ 项"
               ],
-              "sub_expected": "$\\textstyle {n} - 1$ 项（因此总期望为 $2({n} - 1)\\sigma^2$！）",
+              "sub_expected": "$\\textstyle {n} - 1$ 项",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "倍数 $m = 2$。",
-              "prompt_zh": "倍数 $m = 2$。"
+              "text_zh": "倍数 $m = 2$。\n\n因此总期望为 $2({n} - 1)\\sigma^2$。",
+              "prompt_zh": "倍数 $m = 2$。\n\n因此总期望为 $2({n} - 1)\\sigma^2$。"
             }
           ]
         },
@@ -9686,17 +9686,17 @@
                 "prompt_zh": "这说明：即使 $\\hat{\\theta}$ 是 $\\theta$ 的无偏估计，非线性变换 $g(\\hat{\\theta})$（如 $\\hat{\\theta}^2$）一般还是 $g(\\theta)$ 的无偏估计吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般**不再无偏**！（无偏性**不具有**非线性变换不变性，而 MLE 才具有功能不变性！）",
+                  "一般不再无偏",
                   "必然仍然无偏"
                 ],
-                "sub_expected": "一般**不再无偏**！（无偏性**不具有**非线性变换不变性，而 MLE 才具有功能不变性！）",
+                "sub_expected": "一般不再无偏",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "校正系数 $c = 1/10$。",
-                "prompt_zh": "校正系数 $c = 1/10$。"
+                "text_zh": "校正系数 $c = 1/10$。\n\n无偏性不具有非线性变换不变性，而 MLE 才具有功能不变性。",
+                "prompt_zh": "校正系数 $c = 1/10$。\n\n无偏性不具有非线性变换不变性，而 MLE 才具有功能不变性。"
               }
             ]
           }
@@ -9810,17 +9810,17 @@
               "prompt_zh": "比较两个估计量谁更有效时，第一步必须先核验什么前提？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两者都是待估参数的**无偏估计**（例如常数 $0$ 方差为 $0$ 但严重有偏，不能说它比 $\\bar{X}$ 有效！）",
+                "两者都是待估参数的无偏估计",
                 "直接比方差大小即可，无需管是否有偏"
               ],
-              "sub_expected": "两者都是待估参数的**无偏估计**（例如常数 $0$ 方差为 $0$ 但严重有偏，不能说它比 $\\bar{X}$ 有效！）",
+              "sub_expected": "两者都是待估参数的无偏估计",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方差系数为 $\\textstyle {v2_coef}$。",
-              "prompt_zh": "方差系数为 $\\textstyle {v2_coef}$。"
+              "text_zh": "方差系数为 $\\textstyle {v2_coef}$。\n\n例如常数 $0$ 方差为 $0$ 但严重有偏，不能说它比 $\\bar{X}$ 有效。",
+              "prompt_zh": "方差系数为 $\\textstyle {v2_coef}$。\n\n例如常数 $0$ 方差为 $0$ 但严重有偏，不能说它比 $\\bar{X}$ 有效。"
             }
           ]
         },
@@ -9853,17 +9853,17 @@
               "prompt_zh": "对于非对称分布如 $U(0, \\theta)$，其样本均值 $2\\bar{X}$ 与修正最大值 $\\frac{n+1}{n}X_{(n)}$ 同为 $\\theta$ 的无偏估计，哪一个更有效？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{n+1}{n}X_{(n)}$ 远更有效！（方差量级 $O(1/n^2)$ 远小于 $2\\bar{X}$ 的 $O(1/n)$！）",
+                "$\\frac{n+1}{n}X_{(n)}$ 远更有效",
                 "$2\\bar{X}$ 一定更有效"
               ],
-              "sub_expected": "$\\frac{n+1}{n}X_{(n)}$ 远更有效！（方差量级 $O(1/n^2)$ 远小于 $2\\bar{X}$ 的 $O(1/n)$！）",
+              "sub_expected": "$\\frac{n+1}{n}X_{(n)}$ 远更有效",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方差比为 $\\textstyle {ratio}$。",
-              "prompt_zh": "方差比为 $\\textstyle {ratio}$。"
+              "text_zh": "方差比为 $\\textstyle {ratio}$。\n\n方差量级 $O(1/n^2)$ 远小于 $2\\bar{X}$ 的 $O(1/n)$。",
+              "prompt_zh": "方差比为 $\\textstyle {ratio}$。\n\n方差量级 $O(1/n^2)$ 远小于 $2\\bar{X}$ 的 $O(1/n)$。"
             }
           ]
         }
@@ -9937,17 +9937,17 @@
                 "prompt_zh": "由于 $1/15 < 1/9$，两个无偏估计量中哪一个更有效？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\hat{\\theta}_2 = \\frac{4}{3}X_{(3)}$（利用了充分统计量 $X_{(3)}$，是 UMVUE！）",
+                  "$\\hat{\\theta}_2 = \\frac{4}{3}X_{(3)}$",
                   "$\\hat{\\theta}_1 = 2\\bar{X}$"
                 ],
-                "sub_expected": "$\\hat{\\theta}_2 = \\frac{4}{3}X_{(3)}$（利用了充分统计量 $X_{(3)}$，是 UMVUE！）",
+                "sub_expected": "$\\hat{\\theta}_2 = \\frac{4}{3}X_{(3)}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "方差系数为 $1/15$。",
-                "prompt_zh": "方差系数为 $1/15$。"
+                "text_zh": "方差系数为 $1/15$。\n\n利用了充分统计量 $X_{(3)}$，是 UMVUE。",
+                "prompt_zh": "方差系数为 $1/15$。\n\n利用了充分统计量 $X_{(3)}$，是 UMVUE。"
               }
             ]
           },
@@ -9980,17 +9980,17 @@
                 "prompt_zh": "当样本量 $n$ 增大到 $n = 100$ 时，两者的方差比将从 $5/3$ 飙升至约？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "约 $n/3 \\approx 34$ 倍（$O(1/n)$ vs $O(1/n^2)$ 降维打击！）",
+                  "约 $n/3 \\approx 34$ 倍",
                   "保持 $5/3$ 不变"
                 ],
-                "sub_expected": "约 $n/3 \\approx 34$ 倍（$O(1/n)$ vs $O(1/n^2)$ 降维打击！）",
+                "sub_expected": "约 $n/3 \\approx 34$ 倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "方差比为 $5/3$。",
-                "prompt_zh": "方差比为 $5/3$。"
+                "text_zh": "方差比为 $5/3$。\n\n$O(1/n)$ vs $O(1/n^2)$ 降维打击。",
+                "prompt_zh": "方差比为 $5/3$。\n\n$O(1/n)$ vs $O(1/n^2)$ 降维打击。"
               }
             ]
           }
@@ -10464,7 +10464,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量"
               ],
               "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
               "sub_checker": "check_closed_choice"
@@ -10648,7 +10648,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
-                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量（如 $U(0,\\theta)$ 的 MLE 也是 $2\\bar{X}$）"
+                  "对任意总体分布，矩估计与极大似然估计必然给出完全相同的估计量"
                 ],
                 "sub_expected": "矩估计与 MLE 是两种不同原理：正态/泊松/指数恰巧重合，但 $U(0,\\theta)$ 中矩估计 $2\\bar{X}$ 与 MLE $\\max X_i$ 截然不同",
                 "sub_checker": "check_closed_choice"

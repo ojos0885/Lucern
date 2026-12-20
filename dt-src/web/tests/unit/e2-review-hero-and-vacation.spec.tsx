@@ -244,6 +244,24 @@ describe("E2 T4: TodayReviewTab Hero, Honest-R Vacation Protection & Unified Exa
     expect(calls[1].body).toMatchObject({ spread_days: 4, keep_today: 12 });
   });
 
+  it("gives an empty study set a next step instead of a zero-minute assignment", () => {
+    render(
+      <TodayReviewTab
+        {...makeTodayTabProps({
+          summary: makeSummary({
+            total: 0, due: 0, overdue: 0, reviewed_today: 0,
+            new_available: 0, unseen_bank_total: 0, fire_saved_reviews_7d: 0,
+          }),
+          unifiedQueue: makeUnifiedQueue({ total_due: 0, new_available: 0 }),
+        })}
+      />,
+    );
+    expect(screen.getByTestId("review-hero-remaining-summary").textContent)
+      .toBe("No questions to review yet");
+    expect(screen.getByText(/Import your own questions/)).toBeInTheDocument();
+    expect(screen.queryByTestId("review-fire-saved-pill")).toBeNull();
+  });
+
   it("renders decluttered TodayReviewTab Hero with lazy director, ProgressRing, 45s/q estimate, 3 action tiers + customize & vacation toggle", async () => {
     const onStart = vi.fn();
     render(

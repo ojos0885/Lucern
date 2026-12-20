@@ -55,9 +55,12 @@ class CalcProblem:
     seed: int
     prompt_latex: str
     prompt_zh: str
+    prompt_en: str
     hint_zh: str
+    hint_en: str
     input_kind: InputKind
     expected_format_hint_zh: str
+    expected_format_hint_en: str
     expected_answer: str
     expected_latex: str
     checker: str

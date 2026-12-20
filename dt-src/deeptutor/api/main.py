@@ -709,15 +709,16 @@ async def json_error_boundary(request: Request, call_next):
             "true",
             "yes",
         }
-        def _redacted_detail() -> str:
+
+        def _redacted_detail(error: Exception) -> str:
             from deeptutor.logging.redaction import redact_text
 
-            return redact_text(f"{type(exc).__name__}: {exc}")
+            return redact_text(f"{type(error).__name__}: {error}")
 
         return JSONResponse(
             status_code=500,
             content={
-                "detail": _redacted_detail()
+                "detail": _redacted_detail(exc)
                 if expose_detail
                 else f"Internal server error (trace_id={trace_id})",
                 "type": type(exc).__name__ if expose_detail else "InternalServerError",

@@ -250,6 +250,7 @@ export function Calc300Arena({
 
   const itemShownAtRef = useRef<number>(Date.now());
   const firstInputAtRef = useRef<number | null>(null);
+  const gradingEpoch = useRef(0);
 
   useEffect(() => {
     if (
@@ -311,6 +312,7 @@ export function Calc300Arena({
   useEffect(() => {
     if (!selectedLevelNo) return;
     let active = true;
+    setSubmitting(false);
     setSessionLoading(true);
     setSessionError(null);
     setGradeResult(null);
@@ -349,6 +351,8 @@ export function Calc300Arena({
       });
     return () => {
       active = false;
+      // An earlier grade belongs to its original question, track and workspace.
+      gradingEpoch.current += 1;
     };
   }, [selectedLevelNo, track, customSeed, seedNonce, workspaceId, t]);
 
@@ -401,6 +405,13 @@ export function Calc300Arena({
   }, [allTrackLevels, selectedLevelNo]);
 
   const activeItem = session?.items[0] ?? null;
+  // Older runtimes only supplied Chinese text. Prefer the requested language
+  // when present while keeping those sessions readable after an upgrade.
+  const promptText = (!zh && activeItem?.prompt_en) || activeItem?.prompt_zh;
+  const strategyHint = (!zh && activeItem?.hint_en) || activeItem?.hint_zh;
+  const formatHint = (!zh && activeItem?.expected_format_hint_en) || activeItem?.expected_format_hint_zh;
+  const feedback = (!zh && gradeResult?.feedback_en) || gradeResult?.feedback_zh;
+  const correction = (!zh && gradeResult?.zero_spoiler_hint_en) || gradeResult?.zero_spoiler_hint_zh;
 
   const handleTrackSwitch = useCallback(
     (nextTrack: CalcTrack) => {
@@ -434,6 +445,7 @@ export function Calc300Arena({
     if (!activeItem || selectedLevelNo === null || submitting || !answer.trim()) {
       return;
     }
+    const epoch = ++gradingEpoch.current;
     setSubmitting(true);
     setGradeError(null);
     const nowMs = Date.now();
@@ -459,6 +471,8 @@ export function Calc300Arena({
         },
         workspaceId,
       );
+      if (epoch !== gradingEpoch.current) return;
+      setShowHint(false);
       setGradeResult(result);
       setCurriculum((prev) => {
         if (!prev) return prev;
@@ -504,6 +518,7 @@ export function Calc300Arena({
       });
       onAttemptGraded?.(result);
     } catch (err) {
+      if (epoch !== gradingEpoch.current) return;
       setGradeError(
         err instanceof Error
           ? err.message
@@ -512,7 +527,7 @@ export function Calc300Arena({
             }),
       );
     } finally {
-      setSubmitting(false);
+      if (epoch === gradingEpoch.current) setSubmitting(false);
     }
   }, [activeItem, answer, onAttemptGraded, selectedLevelNo, submitting, t, track, workspaceId]);
 
@@ -601,7 +616,7 @@ export function Calc300Arena({
                 onClick={() => handleTrackSwitch(opt.id)}
                 className={`min-h-[34px] rounded-full px-3 text-[12.5px] font-semibold transition-colors ${
                   active
-                    ? "bg-[#a84b18] text-white"
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                     : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 }`}
               >
@@ -624,7 +639,7 @@ export function Calc300Arena({
           onClick={() => setActiveDomainId("ALL")}
           className={`min-h-[32px] rounded-full border px-3 text-[12px] font-medium transition-colors ${
             activeDomainId === "ALL"
-              ? "border-[#a84b18] bg-[var(--accent)] text-[var(--accent-foreground)]"
+              ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
               : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           }`}
         >
@@ -641,7 +656,7 @@ export function Calc300Arena({
               onClick={() => setActiveDomainId(dom.domain_id)}
               className={`min-h-[32px] rounded-full border px-3 text-[12px] font-medium transition-colors ${
                 active
-                  ? "border-[#a84b18] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                  ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                   : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
@@ -667,9 +682,9 @@ export function Calc300Arena({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid min-w-0 grid-cols-1 gap-4 min-[1140px]:grid-cols-12">
         {/* Level selector list */}
-        <div className="max-h-[360px] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 lg:col-span-5">
+        <div className="max-h-[200px] min-w-0 overflow-y-auto min-[1140px]:max-h-[420px] rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 min-[1140px]:col-span-5">
           {curriculumLoading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-[var(--muted-foreground)]">
               <Loader2 size={15} className="animate-spin" aria-hidden="true" />
@@ -691,10 +706,10 @@ export function Calc300Arena({
                 const selected = lv.level_no === selectedLevelNo;
                 const statusColor =
                   lv.status === "mastered"
-                    ? "#1e6f43"
+                    ? "var(--success)"
                     : lv.status === "completed"
-                      ? "#9a5700"
-                      : "#6e665d";
+                      ? "var(--warning)"
+                      : "var(--muted-foreground)";
                 return (
                   <button
                     key={lv.level_no}
@@ -704,36 +719,29 @@ export function Calc300Arena({
                     onClick={() => handleSelectLevel(lv.level_no)}
                     className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
                       selected
-                        ? "border-[#a84b18] bg-[var(--card)]"
+                        ? "border-[var(--primary)] bg-[var(--card)]"
                         : "border-transparent hover:border-[var(--border)] hover:bg-[var(--card)]"
                     }`}
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
+                    <span className="flex w-full min-w-0 flex-col gap-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-1.5">
                         <span className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-[var(--primary)]">
                           {lv.code}
                         </span>
-                        <span className="truncate text-[13px] font-medium text-[var(--foreground)]">
-                          <InlineMathText
-                            text={delimitBareLevelMath(zh ? lv.title_zh : lv.title_en)}
-                            inlineDisplayMath
-                          />
+                        <span className="text-xs font-medium" style={{ color: statusColor }}>
+                          {lv.status === "mastered"
+                            ? t("calcDrill.statusMastered", { defaultValue: "Fluent" })
+                            : lv.status === "completed"
+                              ? t("calcDrill.statusCompleted", { defaultValue: "Passed" })
+                              : t("calcDrill.statusAvailable", { defaultValue: "Ready" })}
                         </span>
-                      </div>
-                    </div>
-                    <span
-                      className="shrink-0 text-[12px] font-medium tabular-nums"
-                      style={{ color: statusColor }}
-                    >
-                      {lv.status === "mastered"
-                        ? t("calcDrill.statusMastered", { defaultValue: "Fluent" })
-                        : lv.status === "completed"
-                          ? t("calcDrill.statusCompleted", {
-                              defaultValue: "Passed",
-                            })
-                          : t("calcDrill.statusAvailable", {
-                              defaultValue: "Ready",
-                            })}
+                      </span>
+                      <span className="text-[13px] font-medium leading-snug text-[var(--foreground)] [overflow-wrap:anywhere]">
+                        <InlineMathText
+                          text={delimitBareLevelMath(zh ? lv.title_zh : lv.title_en)}
+                          inlineDisplayMath
+                        />
+                      </span>
                     </span>
                   </button>
                 );
@@ -761,15 +769,15 @@ export function Calc300Arena({
         </div>
 
         {/* Active problem & grading panel */}
-        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 lg:col-span-7">
+        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--background)] min-w-0 p-4 min-[1140px]:col-span-7">
           {currentLevelMeta ? (
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-baseline gap-2">
                   <span className="shrink-0 whitespace-nowrap rounded-md bg-[var(--secondary)] px-2 py-0.5 text-xs font-semibold tabular-nums text-[var(--primary)]">
                     {currentLevelMeta.code}
                   </span>
-                  <h3 className="truncate text-[15px] font-semibold text-[var(--foreground)]">
+                  <h3 className="min-w-0 break-words text-[15px] font-semibold text-[var(--foreground)]">
                     <InlineMathText
                       text={delimitBareLevelMath(
                         zh
@@ -795,7 +803,7 @@ export function Calc300Arena({
                 data-testid="calc300-reroll-btn"
                 onClick={handleRerollSeed}
                 disabled={sessionLoading}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-[12px] font-medium text-[var(--foreground)] transition-colors hover:border-[#a84b18] disabled:opacity-50"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-[12px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] disabled:opacity-50"
               >
                 <RefreshCw size={13} aria-hidden="true" />
                 <span>
@@ -827,31 +835,33 @@ export function Calc300Arena({
                 data-testid="calc300-prompt"
                 className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
               >
-                {activeItem.prompt_zh ? (
+                {promptText ? (
                   <p className="mb-2 text-[13.5px] leading-relaxed text-[var(--foreground)]">
-                    <InlineMathText text={activeItem.prompt_zh} />
+                    <InlineMathText text={promptText} />
                   </p>
                 ) : null}
                 <div
                   data-testid="calc300-prompt-formula"
-                  className="my-2 flex min-h-[56px] w-full items-center justify-center overflow-x-auto rounded-lg bg-[var(--background)] px-3 py-3 text-center text-[20px] leading-relaxed text-[var(--foreground)]"
+                  className="my-2 flex min-h-[56px] w-full min-w-0 items-center justify-center overflow-x-auto rounded-lg bg-[var(--background)] px-3 py-3 text-center text-[20px] leading-relaxed text-[var(--foreground)]"
                 >
-                  <InlineMathText text={wrapDisplayLatex(activeItem.prompt_latex)} />
+                  <div className="min-w-0 max-w-full overflow-x-auto">
+                    <InlineMathText text={wrapDisplayLatex(activeItem.prompt_latex)} />
+                  </div>
                 </div>
-                {activeItem.expected_format_hint_zh ? (
+                {formatHint ? (
                   <p className="mt-2 text-[12px] text-[var(--muted-foreground)]">
-                    {activeItem.expected_format_hint_zh}
+                    {formatHint}
                   </p>
                 ) : null}
               </div>
 
-              {activeItem.hint_zh ? (
+              {strategyHint ? (
                 <div>
                   <button
                     type="button"
                     data-testid="calc300-hint-toggle"
                     onClick={() => setShowHint((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#9a5700] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--warning)] hover:underline"
                   >
                     <HelpCircle size={14} aria-hidden="true" />
                     <span>
@@ -862,7 +872,7 @@ export function Calc300Arena({
                   </button>
                   {showHint ? (
                     <div className="mt-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-[12.5px] text-[var(--foreground)]">
-                      <InlineMathText text={activeItem.hint_zh} />
+                      <InlineMathText text={strategyHint} />
                     </div>
                   ) : null}
                 </div>
@@ -893,13 +903,13 @@ export function Calc300Arena({
                     placeholder={t("calcDrill.answerPlaceholder", {
                       defaultValue: "Enter symbolic expression or number, e.g. 1/2 or ln|x| + C",
                     })}
-                    className="min-h-[40px] min-w-[200px] flex-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-[13.5px] text-[var(--foreground)] outline-none focus:border-[#a84b18]"
+                    className="min-h-[40px] min-w-0 flex-[1_1_12.5rem] rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-[13.5px] text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
                   />
                   <button
                     type="submit"
                     data-testid="calc300-submit-btn"
                     disabled={submitting || !answer.trim()}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#a84b18] px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-50"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 text-[13px] font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-95 disabled:opacity-50"
                   >
                     {submitting ? (
                       <Loader2 size={14} className="animate-spin" aria-hidden="true" />
@@ -925,19 +935,24 @@ export function Calc300Arena({
               {gradeResult ? (
                 <div
                   data-testid="calc300-feedback"
+                  role="status"
                   className="space-y-2 rounded-xl border bg-[var(--card)] p-3.5"
                   style={{
-                    borderColor: gradeResult.passed ? "#1e6f43" : "#a84b18",
+                    borderColor: gradeResult.passed ? "var(--success)" : "var(--primary)",
                   }}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div
                       className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold"
                       style={{
-                        color: gradeResult.passed ? "#1e6f43" : "#a84b18",
+                        color: gradeResult.passed ? "var(--success)" : "var(--primary)",
                       }}
                     >
-                      <CheckCircle2 size={15} aria-hidden="true" />
+                      {gradeResult.passed ? (
+                        <CheckCircle2 size={15} aria-hidden="true" />
+                      ) : (
+                        <HelpCircle size={15} aria-hidden="true" />
+                      )}
                       <span>
                         {gradeResult.passed
                           ? t("calcDrill.passedHeading", {
@@ -949,29 +964,32 @@ export function Calc300Arena({
                       </span>
                     </div>
                     {gradeResult.misconception_code ? (
-                      <span
-                        data-testid="calc300-misconception-code"
-                        data-misconception-code={gradeResult.misconception_code}
-                        className="rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2.5 py-0.5 text-[12px] font-medium text-[#9a5700]"
-                      >
-                        {formatStudentMisconceptionLabel(
-                          gradeResult.misconception_code,
-                          t,
-                        )}
+                      <span className="inline-flex min-w-0 flex-wrap items-baseline gap-1.5 text-xs text-[var(--muted-foreground)]">
+                        {t("calcDrill.reviewFocus")}
+                        <span
+                          data-testid="calc300-misconception-code"
+                          data-misconception-code={gradeResult.misconception_code}
+                          className="rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--warning)]"
+                        >
+                          {formatStudentMisconceptionLabel(
+                            gradeResult.misconception_code,
+                            t,
+                          )}
+                        </span>
                       </span>
                     ) : null}
                   </div>
 
                   <p className="text-[13px] leading-relaxed text-[var(--foreground)]">
-                    <InlineMathText text={gradeResult.feedback_zh} />
+                    <InlineMathText text={feedback ?? ""} />
                   </p>
 
-                  {!gradeResult.passed && gradeResult.zero_spoiler_hint_zh ? (
+                  {!gradeResult.passed && correction && (!showHint || correction !== strategyHint) ? (
                     <p
                       data-testid="calc300-zero-spoiler-hint"
                       className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-[12.5px] text-[var(--foreground)]"
                     >
-                      <InlineMathText text={gradeResult.zero_spoiler_hint_zh} />
+                      <InlineMathText text={correction} />
                     </p>
                   ) : null}
 
@@ -996,7 +1014,7 @@ export function Calc300Arena({
                           type="button"
                           data-testid="calc300-next-level-btn"
                           onClick={() => handleSelectLevel(nextLevelNo)}
-                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#1e6f43] px-3 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-95"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-[12.5px] font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-95"
                         >
                           <span>
                             {t("calcDrill.nextLevelBtn", {

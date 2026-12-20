@@ -508,3 +508,43 @@ def test_d1_rationalize_and_squeeze_preserve_specific_misconception_codes(
     r_sq = grade_attempt(level_no=49, seed=1, answer="99999", track="M1", store=store)
     assert r_sq["passed"] is False
     assert r_sq["misconception_code"] == "uc_squeeze_mono_bound_miss"
+
+
+def test_every_drill_delivers_bilingual_instructions_without_an_answer_label() -> None:
+    import re
+
+    for level in load_curriculum():
+        problem = generate_problem(level.level_no, level.canonical_seed)
+        assert problem.prompt_en.strip() and problem.expected_format_hint_en.strip()
+        assert problem.hint_en.strip() and problem.hint_zh.strip()
+        assert not re.search(
+            r"[\u4e00-\u9fff]",
+            " ".join(
+                (
+                    problem.prompt_latex,
+                    problem.prompt_en,
+                    problem.hint_en,
+                    problem.expected_format_hint_en,
+                )
+            ),
+        ), level.code
+        assert not re.search(
+            r"答案[为是]|解得|直接.*得 pi/4|therefore the result|the answer is",
+            problem.hint_zh + problem.hint_en,
+            re.I,
+        )
+
+
+def test_unexplained_numeric_miss_recommends_a_check_without_inventing_steps(
+    isolated_home: Path,
+) -> None:
+    level = load_curriculum()[0]
+    problem = generate_problem(level.level_no, level.canonical_seed)
+    attempt = grade_attempt(level_no=level.level_no, seed=level.canonical_seed, answer="1234567")
+    assert not attempt["passed"]
+    assert attempt["misconception_code"]
+    assert attempt["expected_latex"] == ""
+    assert attempt["zero_spoiler_hint_en"] == problem.hint_en
+    assert attempt["zero_spoiler_hint_zh"] == problem.hint_zh
+    assert "拆极限" not in attempt["feedback_zh"]
+    assert "you split" not in attempt["feedback_en"].lower()

@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import threading
 import time
-from typing import Literal
+from typing import Annotated, Literal
 import uuid
 
 from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconnect
@@ -2665,7 +2665,8 @@ class StemPlacementAnswerRequest(BaseModel):
     user_answer: str = Field(default="", max_length=2000)
     skipped: bool = False
     confidence: CbmConfidence | None = None
-    language: Literal["zh", "en"] | None = None
+    # Keep placement order independent of the UI language union cache.
+    language: Annotated[Literal["zh", "en"], "placement-language"] | None = None
 
 
 class StemPlacementCommitRequest(BaseModel):

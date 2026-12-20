@@ -87,7 +87,7 @@ async def test_webdav_push_pull_merge_and_rolling_backup_rollback(tmp_path: Path
     db_device_b = tmp_path / "device_b.sqlite3"
 
     # Metadata SSRF IP must be rejected
-    with pytest.raises(ValueError, match="not allowed"):
+    with pytest.raises(ValueError, match="metadata.*permanently blocked"):
         save_webdav_config({"base_url": "http://169.254.169.254/latest/"}, config_path=cfg_path)
 
     pub = save_webdav_config(

@@ -82,10 +82,10 @@
               "prompt_zh": "针对「特征值与特征向量的共线保直线本质」，下列哪条数学依据严格成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                 "Av = lambda*v 对 v=0 成立即算特征向量，无需考虑定义要求 v != 0"
               ],
-              "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+              "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -266,10 +266,10 @@
                 "prompt_zh": "针对「特征值与特征向量的共线保直线本质」，下列哪条数学依据严格成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                  "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                   "Av = lambda*v 对 v=0 成立即算特征向量，无需考虑定义要求 v != 0"
                 ],
-                "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -540,17 +540,17 @@
               "prompt_zh": "若把特征向量 $x=(1,1)^T$ 改为 $-3x = (-3,-3)^T$，它对应的特征值会变成 $-3\\lambda$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会！仍为 $\\lambda = {lam}$（特征向量的非零数乘仍属同一特征值）",
+                "不会。仍为 $\\lambda = {lam}$",
                 "会变成 $-3\\lambda$"
               ],
-              "sub_expected": "不会！仍为 $\\lambda = {lam}$（特征向量的非零数乘仍属同一特征值）",
+              "sub_expected": "不会。仍为 $\\lambda = {lam}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "特征值 $\\lambda = {lam}$。",
-              "prompt_zh": "特征值 $\\lambda = {lam}$。"
+              "text_zh": "特征值 $\\lambda = {lam}$。\n\n特征向量的非零数乘仍属同一特征值。",
+              "prompt_zh": "特征值 $\\lambda = {lam}$。\n\n特征向量的非零数乘仍属同一特征值。"
             }
           ]
         }
@@ -583,7 +583,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$2$",
+            "text": "$-3$",
             "is_correct": "false",
             "misconception_code": "ul_eigen_char_sign"
           },
@@ -649,7 +649,7 @@
             "checker": "check_eigen_pair_and_diag_equiv",
             "expected_answer": "$3$",
             "distractor_misconceptions": {
-              "$2$": "ul_eigen_char_sign",
+              "$-3$": "ul_eigen_char_sign",
               "$6$": "ul_eigvec_zero_accepted",
               "$4$": "ul_char_poly_det_expand_err"
             },
@@ -667,17 +667,17 @@
                 "prompt_zh": "若某非零向量 $y$ 算得 $Ay = (4, 1)^T$ 而 $y = (1, 1)^T$，则 $y$ 是特征向量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是（$4/1 \\neq 1/1$，不成比例）",
+                  "不是",
                   "是，取平均值 $2.5$"
                 ],
-                "sub_expected": "不是（$4/1 \\neq 1/1$，不成比例）",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "特征值 $\\lambda = 3$。",
-                "prompt_zh": "特征值 $\\lambda = 3$。"
+                "text_zh": "特征值 $\\lambda = 3$。\n\n$4/1 \\neq 1/1$，不成比例。",
+                "prompt_zh": "特征值 $\\lambda = 3$。\n\n$4/1 \\neq 1/1$，不成比例。"
               }
             ]
           }
@@ -1732,17 +1732,17 @@
                 "prompt_zh": "该特征值 $4$ 对应的显式特征向量是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(1, 1, 1)^T$（每行和全为 $4$！）",
+                  "$(1, 1, 1)^T$",
                   "$(1, 0, 0)^T$"
                 ],
-                "sub_expected": "$(1, 1, 1)^T$（每行和全为 $4$！）",
+                "sub_expected": "$(1, 1, 1)^T$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "最大特征值为 $4$。",
-                "prompt_zh": "最大特征值为 $4$。"
+                "text_zh": "最大特征值为 $4$。\n\n每行和全为 $4$。",
+                "prompt_zh": "最大特征值为 $4$。\n\n每行和全为 $4$。"
               }
             ]
           }
@@ -2291,17 +2291,17 @@
               "prompt_zh": "若再补充已知 $b = 1, c = 1$，能否利用行列式 $\\det(A) = {d1}x - bc = \\lambda_1\\lambda_2$ 检验一致性？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可以（行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$）",
+                "可以",
                 "不能"
               ],
-              "sub_expected": "可以（行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$）",
+              "sub_expected": "可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $x = {d2}$。",
-              "prompt_zh": "故 $x = {d2}$。"
+              "text_zh": "故 $x = {d2}$。\n\n行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$。",
+              "prompt_zh": "故 $x = {d2}$。\n\n行列式必须等于 $\\lambda_1\\lambda_2 = {detv}$。"
             }
           ]
         }
@@ -2375,17 +2375,17 @@
                 "prompt_zh": "若一秩一矩阵满足 $\\operatorname{tr}(A) = 0$，则它的全部三个特征值是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0, 0, 0$（此时该秩一矩阵不可对角化！）",
+                  "$0, 0, 0$",
                   "$1, 0, 0$"
                 ],
-                "sub_expected": "$0, 0, 0$（此时该秩一矩阵不可对角化！）",
+                "sub_expected": "$0, 0, 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "至少为 $2$ 重。",
-                "prompt_zh": "至少为 $2$ 重。"
+                "text_zh": "至少为 $2$ 重。\n\n此时该秩一矩阵不可对角化。",
+                "prompt_zh": "至少为 $2$ 重。\n\n此时该秩一矩阵不可对角化。"
               }
             ]
           },
@@ -2418,17 +2418,17 @@
                 "prompt_zh": "该矩阵 $\\operatorname{tr}(A) = 9 \\neq 0$，它能否相似对角化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以！（$\\lambda=0$ 几何重数 $2$ 等于代数重数 $2$，$\\lambda=9$ 为单根）",
+                  "可以",
                   "不能对角化"
                 ],
-                "sub_expected": "可以！（$\\lambda=0$ 几何重数 $2$ 等于代数重数 $2$，$\\lambda=9$ 为单根）",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "非零特征值为 $9$。",
-                "prompt_zh": "非零特征值为 $9$。"
+                "text_zh": "非零特征值为 $9$。\n\n$\\lambda=0$ 几何重数 $2$ 等于代数重数 $2$，$\\lambda=9$ 为单根。",
+                "prompt_zh": "非零特征值为 $9$。\n\n$\\lambda=0$ 几何重数 $2$ 等于代数重数 $2$，$\\lambda=9$ 为单根。"
               }
             ]
           }
@@ -2514,10 +2514,10 @@
               "prompt_zh": "针对「解齐次方程求特征向量与非零标注」，下列哪条数学依据严格成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                 "Av = lambda*v 对 v=0 成立即算特征向量，无需考虑定义要求 v != 0"
               ],
-              "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+              "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2698,10 +2698,10 @@
                 "prompt_zh": "针对「解齐次方程求特征向量与非零标注」，下列哪条数学依据严格成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                  "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                   "Av = lambda*v 对 v=0 成立即算特征向量，无需考虑定义要求 v != 0"
                 ],
-                "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2972,17 +2972,17 @@
               "prompt_zh": "若特征向量改为 $v = (1, -1)^T$，则第一行与第二行分别给出什么方程？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {a} - {b} = \\lambda$ 与 $\\textstyle {b} - k = -\\lambda$（仍解得 $k = {a}$）",
+                "$\\textstyle {a} - {b} = \\lambda$ 与 $\\textstyle {b} - k = -\\lambda$",
                 "$\\textstyle {a} + {b} = \\lambda$"
               ],
-              "sub_expected": "$\\textstyle {a} - {b} = \\lambda$ 与 $\\textstyle {b} - k = -\\lambda$（仍解得 $k = {a}$）",
+              "sub_expected": "$\\textstyle {a} - {b} = \\lambda$ 与 $\\textstyle {b} - k = -\\lambda$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "未知元 $k = {a}$。",
-              "prompt_zh": "未知元 $k = {a}$。"
+              "text_zh": "未知元 $k = {a}$。\n\n仍解得 $k = {a}$。",
+              "prompt_zh": "未知元 $k = {a}$。\n\n仍解得 $k = {a}$。"
             }
           ]
         }
@@ -3020,7 +3020,7 @@
             "misconception_code": "ul_eigen_char_sign"
           },
           {
-            "text": "$4$",
+            "text": "$-4$",
             "is_correct": "false",
             "misconception_code": "ul_eigvec_col_lambda_misalign"
           },
@@ -3082,7 +3082,7 @@
             "expected_answer": "$1$",
             "distractor_misconceptions": {
               "$2$": "ul_eigen_char_sign",
-              "$4$": "ul_eigvec_col_lambda_misalign",
+              "$-4$": "ul_eigvec_col_lambda_misalign",
               "$0$": "ul_char_poly_det_expand_err"
             },
             "hints": [
@@ -3099,17 +3099,17 @@
                 "prompt_zh": "如果特征向量换成 $v = (2, 1, 1)^T$，第 1 行右侧应写为 $4\\times 1$ 还是 $4\\times 2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4\\times 2 = 8$（必须乘该行对应分量 $v_1 = 2$！）",
+                  "$4\\times 2 = 8$",
                   "$4\\times 1 = 4$"
                 ],
-                "sub_expected": "$4\\times 2 = 8$（必须乘该行对应分量 $v_1 = 2$！）",
+                "sub_expected": "$4\\times 2 = 8$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "参数 $a = 1$。",
-                "prompt_zh": "参数 $a = 1$。"
+                "text_zh": "参数 $a = 1$。\n\n必须乘该行对应分量 $v_1 = 2$。",
+                "prompt_zh": "参数 $a = 1$。\n\n必须乘该行对应分量 $v_1 = 2$。"
               }
             ]
           }
@@ -3195,10 +3195,10 @@
               "prompt_zh": "针对「特征子空间与特征向量集合的零元差异」，下列哪条数学依据严格成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                 "Av = lambda*v 对 v=0 成立即算特征向量，无需考虑定义要求 v != 0"
               ],
-              "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+              "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3379,10 +3379,10 @@
                 "prompt_zh": "针对「特征子空间与特征向量集合的零元差异」，下列哪条数学依据严格成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                  "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                   "Av = lambda*v 对 v=0 成立即算特征向量，无需考虑定义要求 v != 0"
                 ],
-                "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$（共线保直线，$\\lambda < 0$ 时反向）",
+                "sub_expected": "特征向量非零（$v \\neq 0$）且满足 $Av = \\lambda v$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5530,17 +5530,17 @@
               "prompt_zh": "若 $P^{-1} A P = B$ 且 $v_A$ 是 $A$ 属于 $\\lambda$ 的特征向量，则 $B$ 属于 $\\lambda$ 的对应特征向量 $v_B$ 是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$v_B = P^{-1} v_A$（验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$！）",
+                "$v_B = P^{-1} v_A$",
                 "$v_B = P v_A$"
               ],
-              "sub_expected": "$v_B = P^{-1} v_A$（验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$！）",
+              "sub_expected": "$v_B = P^{-1} v_A$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "迹为 $\\textstyle {a}+{b}$。",
-              "prompt_zh": "迹为 $\\textstyle {a}+{b}$。"
+              "text_zh": "迹为 $\\textstyle {a}+{b}$。\n\n验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$。",
+              "prompt_zh": "迹为 $\\textstyle {a}+{b}$。\n\n验证 $B(P^{-1}v_A) = P^{-1}A v_A = \\lambda P^{-1}v_A$。"
             }
           ]
         },
@@ -5573,17 +5573,17 @@
               "prompt_zh": "仅仅满足“迹相等且行列式相等”，能否反推出两矩阵必然相似？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能！这只是必要条件，不充分（如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似！）",
+                "不能。这只是必要条件，不充分",
                 "必然相似"
               ],
-              "sub_expected": "不能！这只是必要条件，不充分（如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似！）",
+              "sub_expected": "不能。这只是必要条件，不充分",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $x = {x_val}$。",
-              "prompt_zh": "故 $x = {x_val}$。"
+              "text_zh": "故 $x = {x_val}$。\n\n追问中应选“不能。这只是必要条件，不充分”，如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似。",
+              "prompt_zh": "故 $x = {x_val}$。\n\n追问中应选“不能。这只是必要条件，不充分”，如 $E_2$ 与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 迹、行列式、特征值全相同却不相似。"
             }
           ]
         }
@@ -7315,25 +7315,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "1",
+          "text_zh": "$m_g=1$",
           "answer_value": "1",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "2",
+          "text_zh": "$m_g=2$",
           "answer_value": "2",
           "misconception_code": "ul_diag_geom_mult_miss"
         },
         {
           "is_correct": false,
-          "text_zh": "3",
+          "text_zh": "$m_g=3$",
           "answer_value": "3",
           "misconception_code": "ul_rank_nullity_miss"
         },
         {
           "is_correct": false,
-          "text_zh": "0",
+          "text_zh": "$m_g=0$",
           "answer_value": "0",
           "misconception_code": "ul_eigen_zero_rank_confusion"
         }
@@ -7407,17 +7407,17 @@
               "prompt_zh": "若把右上角 $(1,2)$ 元的 $1$ 改为 $0$（变成对角阵），此时几何重数 $m_g({a})$ 将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3 - 1 = 2 = m_a$（可相似对角化）",
+                "$3 - 1 = 2 = m_a$",
                 "仍为 $1$"
               ],
-              "sub_expected": "$3 - 1 = 2 = m_a$（可相似对角化）",
+              "sub_expected": "$3 - 1 = 2 = m_a$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "几何重数为 $1$。",
-              "prompt_zh": "几何重数为 $1$。"
+              "text_zh": "几何重数为 $1$。\n\n追问中应选“$3 - 1 = 2 = m_a$”，可相似对角化。",
+              "prompt_zh": "几何重数为 $1$。\n\n追问中应选“$3 - 1 = 2 = m_a$”，可相似对角化。"
             }
           ]
         }
@@ -7460,7 +7460,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$0$",
+            "text": "$\\text{不是特征值}$",
             "is_correct": "false",
             "misconception_code": "ul_eigen_zero_rank_confusion"
           }
@@ -7518,7 +7518,7 @@
             "distractor_misconceptions": {
               "$1$": "ul_diag_geom_mult_miss",
               "$3$": "ul_rank_nullity_miss",
-              "$0$": "ul_eigen_zero_rank_confusion"
+              "$\\text{不是特征值}$": "ul_eigen_zero_rank_confusion"
             },
             "hints": [
               {
@@ -8446,17 +8446,17 @@
               "prompt_zh": "因 $\\textstyle {a} \\neq {b}$，第三行 $(0, 0, {a}-{b})$ 已贡献了多少秩？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "已经贡献了秩 $1$（因此第一行 $(0, -x, 0)$ 必须全为零，否则秩将升至 $2$！）",
+                "已经贡献了秩 $1$",
                 "贡献了秩 $0$"
               ],
-              "sub_expected": "已经贡献了秩 $1$（因此第一行 $(0, -x, 0)$ 必须全为零，否则秩将升至 $2$！）",
+              "sub_expected": "已经贡献了秩 $1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "所需秩为 $1$。",
-              "prompt_zh": "所需秩为 $1$。"
+              "text_zh": "所需秩为 $1$。\n\n因此第一行 $(0, -x, 0)$ 必须全为零，否则秩将升至 $2$。",
+              "prompt_zh": "所需秩为 $1$。\n\n因此第一行 $(0, -x, 0)$ 必须全为零，否则秩将升至 $2$。"
             }
           ]
         },
@@ -8489,17 +8489,17 @@
               "prompt_zh": "若矩阵改为 $A = \\begin{pmatrix}{a}&0&x\\\\0&{a}&0\\\\0&0&{b}\\end{pmatrix}$（$x$ 位于单根列），则对任意实数 $x$，$r({a}E - A)$ 都等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "恒等于 $1$（对任意实数 $x$ 均可对角化！）",
+                "恒等于 $1$",
                 "必须 $x = 0$"
               ],
-              "sub_expected": "恒等于 $1$（对任意实数 $x$ 均可对角化！）",
+              "sub_expected": "恒等于 $1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $x = 0$。",
-              "prompt_zh": "故 $x = 0$。"
+              "text_zh": "故 $x = 0$。\n\n对任意实数 $x$ 均可对角化。",
+              "prompt_zh": "故 $x = 0$。\n\n对任意实数 $x$ 均可对角化。"
             }
           ]
         }
@@ -8573,17 +8573,17 @@
                 "prompt_zh": "若 $k = 0$，此时 $r(2E - A)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$（几何重数 $3-2=1 < 2$，不可对角化）",
+                  "$2$",
                   "$1$"
                 ],
-                "sub_expected": "$2$（几何重数 $3-2=1 < 2$，不可对角化）",
+                "sub_expected": "$2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "表达式为 $2 - k$。",
-                "prompt_zh": "表达式为 $2 - k$。"
+                "text_zh": "表达式为 $2 - k$。\n\n几何重数 $3-2=1 < 2$，不可对角化。",
+                "prompt_zh": "表达式为 $2 - k$。\n\n几何重数 $3-2=1 < 2$，不可对角化。"
               }
             ]
           },
@@ -8616,17 +8616,17 @@
                 "prompt_zh": "矩阵 $A$ 在 $k = 2$ 时是实对称阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是实对称阵，但它依然可以相似对角化（实对称只是可对角化的充分非必要条件！）",
+                  "不是实对称阵，但它依然可以相似对角化",
                   "是实对称阵"
                 ],
-                "sub_expected": "不是实对称阵，但它依然可以相似对角化（实对称只是可对角化的充分非必要条件！）",
+                "sub_expected": "不是实对称阵，但它依然可以相似对角化",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "故 $k = 2$。",
-                "prompt_zh": "故 $k = 2$。"
+                "text_zh": "故 $k = 2$。\n\n实对称只是可对角化的充分非必要条件。",
+                "prompt_zh": "故 $k = 2$。\n\n实对称只是可对角化的充分非必要条件。"
               }
             ]
           }
@@ -8745,17 +8745,17 @@
               "prompt_zh": "若交换 $\\Lambda$ 的两对角元顺序为 $\\operatorname{diag}({l2}, {l1})$，要保持 $A$ 不变，必须同步对 $P$ 做什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同步交换 $P$ 的第 1 列与第 2 列（列向量与特征值必须严格一一对齐！）",
+                "同步交换 $P$ 的第 1 列与第 2 列",
                 "不需要变动 $P$"
               ],
-              "sub_expected": "同步交换 $P$ 的第 1 列与第 2 列（列向量与特征值必须严格一一对齐！）",
+              "sub_expected": "同步交换 $P$ 的第 1 列与第 2 列",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$(P\\Lambda)_{12} = {l2}$。",
-              "prompt_zh": "$(P\\Lambda)_{12} = {l2}$。"
+              "text_zh": "$(P\\Lambda)_{12} = {l2}$。\n\n列向量与特征值必须严格一一对齐。",
+              "prompt_zh": "$(P\\Lambda)_{12} = {l2}$。\n\n列向量与特征值必须严格一一对齐。"
             }
           ]
         },
@@ -9023,16 +9023,16 @@
               "prompt_zh": "零矩阵 $O_n$ 虽然有 $n$ 重特征值 $0$ 且不可逆，它可对角化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可对角化！（它本身就是对角阵，$r(0E - O) = 0 = n - n$，完美说明奇异重根阵也可对角化！）",
+                "可对角化",
                 "不可对角化"
               ],
-              "sub_expected": "可对角化！（它本身就是对角阵，$r(0E - O) = 0 = n - n$，完美说明奇异重根阵也可对角化！）",
+              "sub_expected": "可对角化",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：检验每个 $k$ 重特征值是否满足 $r(\\lambda_0 E - A) = n - k$，即几何重数严格等于代数重数"
+              "prompt_zh": "核心依据：检验每个 $k$ 重特征值是否满足 $r(\\lambda_0 E - A) = n - k$，即几何重数严格等于代数重数。\n\n它本身就是对角阵，$r(0E - O) = 0 = n - n$，说明奇异重根阵也可对角化。"
             }
           ]
         },
@@ -9207,16 +9207,16 @@
                 "prompt_zh": "矩阵 $\\begin{pmatrix}0&-1&0\\\\0&0&-c\\\\0&0&0\\end{pmatrix}$ 的秩在 $c = 0$ 时等于几？能降到 $0$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "秩为 $1$（永远 $\\ge 1$，因为 $(1,2)$ 元恒为 $-1 \\neq 0$！）",
+                  "秩为 $1$",
                   "秩降为 $0$"
                 ],
-                "sub_expected": "秩为 $1$（永远 $\\ge 1$，因为 $(1,2)$ 元恒为 $-1 \\neq 0$！）",
+                "sub_expected": "秩为 $1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "判定依据：必须等于 $3 - 3 = 0$，即要求 $2E - A$ 为零矩阵"
+                "prompt_zh": "判定依据：必须等于 $3 - 3 = 0$，即要求 $2E - A$ 为零矩阵。\n\n永远 $\\ge 1$，因为 $(1,2)$ 元恒为 $-1 \\neq 0$。"
               }
             ]
           },
@@ -9256,16 +9256,16 @@
                 "prompt_zh": "一般地，如果 $n$ 阶矩阵 $A$ 可对角化且所有特征值全部等于同一个数 $\\lambda_0$，则 $A$ 必然等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$A = P(\\lambda_0 E)P^{-1} = \\lambda_0 E$（唯一只能是数量矩阵！）",
+                  "$A = P(\\lambda_0 E)P^{-1} = \\lambda_0 E$",
                   "可以是任意主对角元全为 $\\lambda_0$ 的上三角矩阵"
                 ],
-                "sub_expected": "$A = P(\\lambda_0 E)P^{-1} = \\lambda_0 E$（唯一只能是数量矩阵！）",
+                "sub_expected": "$A = P(\\lambda_0 E)P^{-1} = \\lambda_0 E$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正确结论：无论 $c$ 取何值，$A$ 都**不可对角化**，因为 $(1,2)$ 元固定为 $1$ 导致 $r(2E - A) \\ge 1 > 0$"
+                "prompt_zh": "正确结论：无论 $c$ 取何值，$A$ 都不可对角化，因为 $(1,2)$ 元固定为 $1$ 导致 $r(2E - A) \\ge 1 > 0$。\n\n唯一只能是数量矩阵。"
               }
             ]
           }
@@ -10590,17 +10590,17 @@
               "prompt_zh": "对三异根实对称阵构造正交矩阵 $Q$（使 $Q^T A Q = \\Lambda$）时，还需要做施密特正交化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要！只需把每个特征向量直接单位化（仅当出现重特征值时，才需在该重根的特征子空间内部做施密特正交化）",
+                "不需要。只需把每个特征向量直接单位化",
                 "必须对三个向量全程做施密特正交化"
               ],
-              "sub_expected": "不需要！只需把每个特征向量直接单位化（仅当出现重特征值时，才需在该重根的特征子空间内部做施密特正交化）",
+              "sub_expected": "不需要。只需把每个特征向量直接单位化",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\|\\xi_1\\|^2 = 3{a}^2$。",
-              "prompt_zh": "$\\|\\xi_1\\|^2 = 3{a}^2$。"
+              "text_zh": "$\\|\\xi_1\\|^2 = 3{a}^2$。\n\n仅当出现重特征值时，才需在该重根的特征子空间内部做施密特正交化。",
+              "prompt_zh": "$\\|\\xi_1\\|^2 = 3{a}^2$。\n\n仅当出现重特征值时，才需在该重根的特征子空间内部做施密特正交化。"
             }
           ]
         },
@@ -10760,17 +10760,17 @@
                 "prompt_zh": "把 $q_1$ 替换为 $-q_1$（全体变号），所得新矩阵还是使 $Q^T A Q = \\operatorname{diag}(6, 1)$ 的正交矩阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的（正交阵各列均可独立乘 $\\pm 1$）",
+                  "是的",
                   "不是"
                 ],
-                "sub_expected": "是的（正交阵各列均可独立乘 $\\pm 1$）",
+                "sub_expected": "是的",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$q_{11} = \\frac{2}{\\sqrt{5}}$。",
-                "prompt_zh": "$q_{11} = \\frac{2}{\\sqrt{5}}$。"
+                "text_zh": "$q_{11} = \\frac{2}{\\sqrt{5}}$。\n\n正交阵各列均可独立乘 $\\pm 1$。",
+                "prompt_zh": "$q_{11} = \\frac{2}{\\sqrt{5}}$。\n\n正交阵各列均可独立乘 $\\pm 1$。"
               }
             ]
           }
@@ -10947,17 +10947,17 @@
               "prompt_zh": "重根内部施密特正交化所得向量 $\\beta_2 = \\xi_2 - \\frac{1}{2}\\xi_1 = (-\\frac{1}{2}, -\\frac{1}{2}, 1)^T$ 是否依然与单根特征向量 $(1,1,1)^T$ 正交？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必然依然正交！（重根特征子空间中任意线性组合仍垂直于异根特征向量）",
+                "必然依然正交",
                 "可能失去与 $(1,1,1)^T$ 的正交性"
               ],
-              "sub_expected": "必然依然正交！（重根特征子空间中任意线性组合仍垂直于异根特征向量）",
+              "sub_expected": "必然依然正交",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最大特征值为 $\\textstyle {lam_single}$。",
-              "prompt_zh": "最大特征值为 $\\textstyle {lam_single}$。"
+              "text_zh": "最大特征值为 $\\textstyle {lam_single}$。\n\n重根特征子空间中任意线性组合仍垂直于异根特征向量。",
+              "prompt_zh": "最大特征值为 $\\textstyle {lam_single}$。\n\n重根特征子空间中任意线性组合仍垂直于异根特征向量。"
             }
           ]
         }
@@ -11262,17 +11262,17 @@
               "prompt_zh": "求得 $v_2 = (-{b}, {a})^T$ 后，若已知具体矩阵 $A$，如何一秒读出 $\\lambda_2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "直接算 $Av_2 = \\lambda_2 v_2$ 对比比例（无需展开特征多项式！）",
+                "直接算 $Av_2 = \\lambda_2 v_2$ 对比比例",
                 "必须展开 $|\\lambda E - A| = 0$"
               ],
-              "sub_expected": "直接算 $Av_2 = \\lambda_2 v_2$ 对比比例（无需展开特征多项式！）",
+              "sub_expected": "直接算 $Av_2 = \\lambda_2 v_2$ 对比比例",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "特征向量为 $({v2_1}, {v2_2})$。",
-              "prompt_zh": "特征向量为 $({v2_1}, {v2_2})$。"
+              "text_zh": "特征向量为 $({v2_1}, {v2_2})$。\n\n无需展开特征多项式。",
+              "prompt_zh": "特征向量为 $({v2_1}, {v2_2})$。\n\n无需展开特征多项式。"
             }
           ]
         }
@@ -11385,21 +11385,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "该技巧（用正交方程组求剩余特征向量）对三阶非对称阵有效吗？",
-                "prompt_zh": "该技巧（用正交方程组求剩余特征向量）对三阶非对称阵有效吗？",
+                "text_zh": "对任意实三阶矩阵，只知道两个特征向量，是否总能用正交补得到第三个特征向量？",
+                "prompt_zh": "对任意实三阶矩阵，只知道两个特征向量，是否总能用正交补得到第三个特征向量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无效！仅对实对称阵（或正规阵）成立",
-                  "同样有效"
+                  "不能保证",
+                  "总能得到"
                 ],
-                "sub_expected": "无效！仅对实对称阵（或正规阵）成立",
+                "sub_expected": "不能保证",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\xi_3 = (1, 1, 1)$。",
-                "prompt_zh": "$\\xi_3 = (1, 1, 1)$。"
+                "text_zh": "$\\xi_3 = (1, 1, 1)$。\n\n实对称矩阵允许选取标准正交的特征基。一般实矩阵的不同特征空间未必相互正交。",
+                "prompt_zh": "$\\xi_3 = (1, 1, 1)$。\n\n实对称矩阵允许选取标准正交的特征基。一般实矩阵的不同特征空间未必相互正交。"
               }
             ]
           }
@@ -11903,17 +11903,17 @@
               "prompt_zh": "$A^{-1}$ 与 $A^T$ 的特征值分别是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A^{-1}$ 为 $1/\\lambda_i$（同特征向量）；$A^T$ 仍为 $\\lambda_i$（但特征向量一般改变！）",
+                "$A^{-1}$ 为 $1/\\lambda_i$；$A^T$ 仍为 $\\lambda_i$",
                 "$A^{-1}$ 与 $A^T$ 特征向量均保持不变"
               ],
-              "sub_expected": "$A^{-1}$ 为 $1/\\lambda_i$（同特征向量）；$A^T$ 仍为 $\\lambda_i$（但特征向量一般改变！）",
+              "sub_expected": "$A^{-1}$ 为 $1/\\lambda_i$；$A^T$ 仍为 $\\lambda_i$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det(A) = {detA}$。",
-              "prompt_zh": "$\\det(A) = {detA}$。"
+              "text_zh": "$\\det(A) = {detA}$。\n\n同特征向量。但特征向量一般改变。",
+              "prompt_zh": "$\\det(A) = {detA}$。\n\n同特征向量。但特征向量一般改变。"
             }
           ]
         },
@@ -11946,17 +11946,17 @@
               "prompt_zh": "对于多项式矩阵 $f(A) = A^2 + 2A + 3E$，它对应的特征值是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$（切勿漏掉常数项 $3E$ 变成 $3$！）",
+                "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$",
                 "$\\lambda_i^2 + 2\\lambda_i$"
               ],
-              "sub_expected": "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$（切勿漏掉常数项 $3E$ 变成 $3$！）",
+              "sub_expected": "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "对应特征值为 $\\textstyle {adj_l1}$。",
-              "prompt_zh": "对应特征值为 $\\textstyle {adj_l1}$。"
+              "text_zh": "对应特征值为 $\\textstyle {adj_l1}$。\n\n切勿漏掉常数项 $3E$ 变成 $3$。",
+              "prompt_zh": "对应特征值为 $\\textstyle {adj_l1}$。\n\n切勿漏掉常数项 $3E$ 变成 $3$。"
             }
           ]
         }
@@ -12030,17 +12030,17 @@
                 "prompt_zh": "若题目把 $A^*$ 换成 $A^T$，组成 $A^T + 2A^{-1}$，还能直接把特征值相加吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不能！因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量（仅当 $A$ 为对称阵等特殊阵时才行）",
+                  "一般不能。因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量",
                   "任何矩阵都可直接相加"
                 ],
-                "sub_expected": "一般不能！因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量（仅当 $A$ 为对称阵等特殊阵时才行）",
+                "sub_expected": "一般不能。因为 $A^T$ 与 $A$ 的特征向量一般不同，不能保证共特征向量",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$g(-2) = 4$。",
-                "prompt_zh": "$g(-2) = 4$。"
+                "text_zh": "$g(-2) = 4$。\n\n仅当 $A$ 为对称阵等特殊阵时才行。",
+                "prompt_zh": "$g(-2) = 4$。\n\n仅当 $A$ 为对称阵等特殊阵时才行。"
               }
             ]
           },
@@ -12222,17 +12222,17 @@
               "prompt_zh": "若 $3$ 阶矩阵 $M$ 仅已知满足 $M^2 = M$（幂等阵），能断定它的三个特征值必是 $0, 1$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件（如秩或迹）确定，不可盲猜！",
+                "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件确定，不可盲猜",
                 "必是两个 $1$ 一个 $0$"
               ],
-              "sub_expected": "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件（如秩或迹）确定，不可盲猜！",
+              "sub_expected": "候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件确定，不可盲猜",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "较大特征值为 $\\textstyle {b} + {c}$。",
-              "prompt_zh": "较大特征值为 $\\textstyle {b} + {c}$。"
+              "text_zh": "较大特征值为 $\\textstyle {b} + {c}$。\n\n追问中应选“候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件确定，不可盲猜”，如秩或迹。",
+              "prompt_zh": "较大特征值为 $\\textstyle {b} + {c}$。\n\n追问中应选“候选集为 $\\{0, 1\\}$，具体几个 $0$ 几个 $1$ 还须额外条件确定，不可盲猜”，如秩或迹。"
             }
           ]
         },
@@ -12392,17 +12392,17 @@
                 "prompt_zh": "该矩阵 $A$ 满足无重根一次因式乘积 $(A-E)(A-2E)=O$，它一定可以相似对角化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定可以！（零化多项式无重根 $\\Leftrightarrow$ 最小多项式无重根 $\\Leftrightarrow$ 必可相似对角化！）",
+                  "一定可以",
                   "不一定"
                 ],
-                "sub_expected": "一定可以！（零化多项式无重根 $\\Leftrightarrow$ 最小多项式无重根 $\\Leftrightarrow$ 必可相似对角化！）",
+                "sub_expected": "一定可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "故 $|A + 2E| = 48$。",
-                "prompt_zh": "故 $|A + 2E| = 48$。"
+                "text_zh": "故 $|A + 2E| = 48$。\n\n零化多项式无重根 $\\Leftrightarrow$ 最小多项式无重根 $\\Leftrightarrow$ 必可相似对角化。",
+                "prompt_zh": "故 $|A + 2E| = 48$。\n\n零化多项式无重根 $\\Leftrightarrow$ 最小多项式无重根 $\\Leftrightarrow$ 必可相似对角化。"
               }
             ]
           }
@@ -13413,17 +13413,17 @@
                 "prompt_zh": "$P = \\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$ 的逆矩阵 $P^{-1}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$（切勿忘了分母 $2$！）",
+                  "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$",
                   "$\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$"
                 ],
-                "sub_expected": "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$（切勿忘了分母 $2$！）",
+                "sub_expected": "$\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "左上元为 $16$。",
-                "prompt_zh": "左上元为 $16$。"
+                "text_zh": "左上元为 $16$。\n\n切勿忘了分母 $2$。",
+                "prompt_zh": "左上元为 $16$。\n\n切勿忘了分母 $2$。"
               }
             ]
           },

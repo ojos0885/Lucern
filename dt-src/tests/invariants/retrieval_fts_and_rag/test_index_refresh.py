@@ -198,14 +198,40 @@ def test_r11_high05_refresh_syn23_and_whisper_syn28(
         ).fetchall()
     assert any(int(r[0]) == 911 for r in flagged), "SYN-23 refresh hook failed to flag stale card!"
 
-    # Also verify SYN-28 video_subtitles.py indentation fix: kind="local_whisper" is NOT trapped inside except: pass!
-    import inspect
 
-    from deeptutor.reading import video_subtitles as vs_mod
+    # Verify the normal path with and without optional glossary data. The
+    # transcript language and provider must survive a failed glossary lookup.
+    from types import SimpleNamespace
 
-    vs_src = inspect.getsource(vs_mod)
-    assert 'kind, language = "local_whisper", detected' in vs_src
-    for ln in vs_src.splitlines():
-        if 'kind, language = "local_whisper", detected' in ln:
-            # Must be indented at 12 spaces (same block as `if cues:`), NOT 20 spaces inside `except:`!
-            assert len(ln) - len(ln.lstrip(" ")) <= 16, f"Bad indentation on SYN-28 line: {ln!r}"
+    from deeptutor.reading import video_subtitles as subtitles
+
+    manifest = SimpleNamespace(extractor="local-whisper", outline=[])
+    monkeypatch.setattr(subtitles, "_revision", lambda *_: manifest)
+    monkeypatch.setattr(subtitles, "_transcript_source", lambda _: "local_whisper")
+    monkeypatch.setattr(subtitles, "_json", lambda *_: {})
+    monkeypatch.setattr(
+        subtitles,
+        "read_transcript_timing",
+        lambda *_: {"language": "zh", "segments": [{"start": 0, "end": 1, "text": "条件概率"}]},
+    )
+    for extractor, provider in (
+        ("local-whisper", "local_whisper"),
+        ("sensevoice-onnx", "sensevoice_onnx"),
+    ):
+        manifest.extractor = extractor
+        for fail in (False, True):
+            requests = []
+
+            def glossary(book_store, material_id, *, unavailable=fail):
+                requests.append((book_store, material_id))
+                if unavailable:
+                    raise OSError("unavailable")
+                return {"entries": []}
+
+            monkeypatch.setattr("deeptutor.reading.symbol_glossary.get_symbol_glossary", glossary)
+            video = SimpleNamespace(material_id=mat.material_id, source_kind="video")
+            track = asyncio.run(subtitles.chinese_subtitles(r_store, video, mat.revision))
+            assert track["provider_source"] == track["display_source"] == provider
+            assert track["track_language"] == "zh"
+            assert requests == [(r_store, mat.material_id)]
+            assert track["cues"][0]["text"] == "条件概率"

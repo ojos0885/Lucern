@@ -16,11 +16,13 @@ from fastapi import APIRouter
 from deeptutor.tarn_core._facade import export_submodule_symbols, install_facade_module
 
 from . import (
+    analytics_routes,
     closed_loop_routes,
     core_routes,
     ecosystem_routes,
     growth_routes,
     review_workbench_routes,
+    session_and_fsrs_routes,
     shared,
     worksheet_routes,
 )
@@ -39,6 +41,8 @@ if hasattr(router, "_mark_routes_changed"):
     router._mark_routes_changed()
 
 _SUBMODULES = (
+    analytics_routes,
+    session_and_fsrs_routes,
     shared,
     core_routes,
     growth_routes,

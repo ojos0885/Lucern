@@ -36,11 +36,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 5,
-          "subtitle_zh": "观察线圈通电和断电时的磁极变化，指出外部磁场方向。"
+          "source": "magnet",
+          "probe": "left"
         }
       },
       "template_quality": "dedicated_verified"
@@ -78,11 +77,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 10,
-          "subtitle_zh": "观察线圈通电和断电时的磁极变化，指出外部磁场方向。"
+          "source": "magnet",
+          "probe": "above"
         }
       },
       "template_quality": "dedicated_verified"
@@ -120,11 +118,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 15,
-          "subtitle_zh": "观察线圈通电和断电时的磁极变化，指出外部磁场方向。"
+          "source": "magnet",
+          "probe": "right"
         }
       },
       "template_quality": "dedicated_verified"
@@ -165,11 +162,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 5,
-          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+          "source": "coil",
+          "current_ma": 0
         }
       },
       "template_quality": "dedicated_verified"
@@ -207,11 +203,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 10,
-          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+          "source": "coil",
+          "sense": "ccw"
         }
       },
       "template_quality": "dedicated_verified"
@@ -249,11 +244,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 15,
-          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+          "source": "coil",
+          "sense": "cw"
         }
       },
       "template_quality": "dedicated_verified"
@@ -292,11 +286,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 20,
-          "subtitle_zh": "反接演示线圈，观察正面电流方向和两端磁极。"
+          "source": "coil",
+          "turns": 150
         }
       },
       "template_quality": "dedicated_verified"
@@ -336,11 +329,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "open_r0",
-          "r_rh": 5,
-          "subtitle_zh": "模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？"
+          "source": "coil",
+          "core": "iron"
         }
       },
       "template_quality": "dedicated_verified"
@@ -379,11 +371,10 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 10,
-          "subtitle_zh": "模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？"
+          "source": "relay",
+          "core": "iron"
         }
       },
       "template_quality": "dedicated_verified"
@@ -422,11 +413,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_junior_circuit_em_v1",
+        "template_id": "phys_j_coil_field_v1",
         "default_params": {
-          "fault": "normal",
-          "r_rh": 15,
-          "subtitle_zh": "模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？"
+          "source": "relay",
+          "core": "iron",
+          "current_ma": 180
         }
       },
       "template_quality": "dedicated_verified"

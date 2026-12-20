@@ -142,9 +142,19 @@ def test_required_ci_gate_and_signed_release_use_the_reviewed_artifact():
     release = yaml.safe_load((workflows / "desktop-release.yml").read_bytes())["jobs"]["build"]
     steps = release["steps"]
     inventory = next(i for i, s in enumerate(steps) if s.get("id") == "inventory")
-    attest = next(i for i, s in enumerate(steps) if s.get("uses") == "actions/attest-sbom@v2")
+    attempts = [
+        i
+        for i, s in enumerate(steps)
+        if s.get("uses") == "actions/attest@v4" and s.get("id", "").startswith("attest_sbom_")
+    ]
+    assert len(attempts) == 3
+    attest = attempts[0]
+    assert not steps[attempts[-1]].get("continue-on-error", False)
+    for index in attempts:
+        assert "steps.inventory.outputs.name" in steps[index]["with"]["sbom-path"]
+        assert "*-Setup.exe" in steps[index]["with"]["subject-path"]
     upload = next(i for i, s in enumerate(steps) if "gh release upload" in s.get("run", ""))
-    assert inventory < attest < upload
+    assert inventory < attest <= attempts[-1] < upload
     assert "--verify-binary --electron-binary" in steps[inventory]["run"]
     assert "steps.inventory.outputs.name" in steps[attest]["with"]["sbom-path"]
     assert steps[attest]["if"] == steps[upload]["if"] == "env.PUBLISH == 'true'"

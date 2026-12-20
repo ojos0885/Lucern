@@ -4731,7 +4731,7 @@
           "expected_answer": "{s_total}",
           "distractor_misconceptions": {
             "{s_m}": "jp_echo_roundtrip_half_miss",
-            "{w_double}": "jp_speed_unit_unconverted"
+            "{w_double}": "jp_echo_double_path"
           },
           "hints": [
             {
@@ -4763,9 +4763,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t05.s1",
           "answer_type": "numeric",
-          "prompt_zh": "第二步将往返总路程除以 2，求人与山崖间的单程距离（单位：$\\text{m}$，填数值）。",
+          "prompt_zh": "声音从人到山崖走了多远？请用米为单位填数值。",
           "action_zh": "往返总路程除以 2 得单程距离",
-          "why_zh": "静止声源测距中，障碍物距离等于声音往返总路程的一半。",
+          "why_zh": "人在原地，去程和回程同样长。刚才算出的是两段路程的总和，只需要平分一次。",
           "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -4773,8 +4773,8 @@
           "expected_answer": "{s_m}",
           "distractor_misconceptions": {
             "{s_total}": "jp_echo_roundtrip_half_miss",
-            "{w_double}": "jp_speed_unit_unconverted",
-            "{w_quarter}": "jp_echo_roundtrip_half_miss"
+            "{w_double}": "jp_echo_double_path",
+            "{w_quarter}": "jp_echo_halved_twice"
           },
           "hints": [
             {
@@ -4819,13 +4819,13 @@
           "is_correct": false,
           "text_zh": "{w_double} m",
           "answer_value": "C",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_echo_double_path"
         },
         {
           "is_correct": false,
           "text_zh": "{w_quarter} m",
           "answer_value": "D",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "jp_echo_halved_twice"
         }
       ],
       "unseen_transfer": {
@@ -4995,12 +4995,12 @@
         {
           "key": "C",
           "text": "{w_double} m",
-          "misconception_code": "jp_speed_unit_unconverted"
+          "misconception_code": "jp_echo_double_path"
         },
         {
           "key": "D",
           "text": "{w_quarter} m",
-          "misconception_code": "jp_echo_roundtrip_half_miss"
+          "misconception_code": "jp_echo_halved_twice"
         }
       ]
     },

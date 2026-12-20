@@ -23,7 +23,8 @@ import time
 from typing import TYPE_CHECKING, Any
 import uuid
 
-from deeptutor.multi_user.context import get_current_user
+from deeptutor.multi_user.context import get_current_user_or_none
+from deeptutor.multi_user.models import LOCAL_ADMIN_ID
 from deeptutor.runtime.process import probe_process_liveness
 from deeptutor.services.settings.interface_settings import atomic_update
 from deeptutor.services.storage.sqlite_conn import connect_sqlite
@@ -75,7 +76,10 @@ def _invalidate_single_workspace_cache(catalog_path: Path | None = None) -> None
 def _owner_id() -> str:
     # Administrators share the same runtime settings and scope directory.
     # Token/account IDs must not create different system roots in that scope.
-    return get_current_user().scope.user_id
+    # Match get_current_user() without resolving the admin's physical
+    # workspace root solely to read this constant ID on every lookup.
+    actor = get_current_user_or_none()
+    return actor.scope.user_id if actor is not None else LOCAL_ADMIN_ID
 
 
 def _utc_now() -> str:
@@ -158,6 +162,43 @@ class WorkspaceCatalogMixin:
         with self._catalog_connection() as conn:
             return conn.execute(query, params).fetchall()
 
+    def _restored_registration(self, row: dict[str, Any]) -> dict[str, Any]:
+        """Resolve a managed directory after a profile was restored elsewhere.
+
+        The catalog stores absolute paths. Only rebase a missing standard
+        location onto a pre-existing directory with the same identity under
+        this owner's home. Never create an empty replacement, follow a
+        redirect, rewrite the catalog on a read, or move a chosen workspace.
+        """
+        wid = str(row.get("workspace_id") or "")
+        kind = row.get("kind")
+        if (
+            row.get("follows_root") is not True
+            or kind not in ("general", "system", "workspace")
+            or not re.fullmatch(r"ws_[0-9a-f]{32}", wid)
+            or (kind != "workspace" and wid != self._builtin_id(kind))
+        ):
+            return row
+        original = Path(str(row.get("path") or ""))
+        if original.name != wid or original.parent.name != "workspaces":
+            return row
+        local = self._default_root().parent / "workspaces"
+        restored = local / wid
+        if restored == original or os.path.lexists(original) or self._managed_root() != local:
+            return row
+        try:
+            if not restored.is_dir() or restored.resolve(strict=True) != restored:
+                return row
+            for part in (local, restored):
+                if (
+                    getattr(part.lstat(), "st_file_attributes", 0)
+                    & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                ):
+                    return row
+        except (OSError, RuntimeError):
+            return row
+        return {**row, "path": str(restored)}
+
     def _catalog(self) -> list[dict[str, Any]]:
         try:
             rows = [json.loads(value) for (value,) in self._read_catalog(
@@ -166,7 +207,7 @@ class WorkspaceCatalogMixin:
         except (sqlite3.Error, ValueError) as exc:
             raise WorkspaceError("The workspace registry could not be read.") from exc
         owner = _owner_id()
-        return [row for row in rows if row.get("owner_id") == owner]
+        return [self._restored_registration(row) for row in rows if row.get("owner_id") == owner]
 
     def _registration(self, workspace_id: str) -> dict[str, Any] | None:
         try:
@@ -175,7 +216,7 @@ class WorkspaceCatalogMixin:
         except (sqlite3.Error, ValueError) as exc:
             raise WorkspaceError("The workspace registry could not be read.") from exc
         if row and row.get("workspace_id") == workspace_id and row.get("owner_id") == _owner_id():
-            return row
+            return self._restored_registration(row)
         return None
 
     def _save_registration(self, row: dict[str, Any]) -> dict[str, Any]:

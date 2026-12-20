@@ -190,22 +190,16 @@ def test_deepseek_v4_flash_is_left_to_its_own_default(binding: str) -> None:
     assert "extra_body" not in kwargs
 
 
-def test_openai_binding_deepseek_v4_pro_enables_thinking_by_default() -> None:
-    kwargs = _build_services_kwargs(
-        "openai",
-        None,
-        model="deepseek-v4-pro",
-    )
-
-    assert kwargs["reasoning_effort"] == "high"
-    assert kwargs["extra_body"] == {"thinking": {"type": "enabled"}}
-
-
-def test_services_deepseek_v4_pro_enables_thinking_by_default() -> None:
-    kwargs = _build_services_kwargs("deepseek", None)
-
-    assert kwargs["reasoning_effort"] == "high"
-    assert kwargs["extra_body"] == {"thinking": {"type": "enabled"}}
+@pytest.mark.parametrize("provider", ["openai", "deepseek"])
+def test_deepseek_v4_pro_distinguishes_unrouted_from_explicit_high(provider: str) -> None:
+    # Match the agentic adapter. A service call without a query is not a
+    # routed tutoring request and has no implicit high override.
+    direct = _build_services_kwargs(provider, None, model="deepseek-v4-pro")
+    assert "reasoning_effort" not in direct
+    assert direct["extra_body"] == {"thinking": {"type": "disabled"}}
+    high = _build_services_kwargs(provider, "high", model="deepseek-v4-pro")
+    assert high["reasoning_effort"] == "high"
+    assert high["extra_body"] == {"thinking": {"type": "enabled"}}
 
 
 def test_services_deepseek_replays_persisted_reasoning_content() -> None:
@@ -322,9 +316,11 @@ def test_services_dashscope_minimal_reasoning_uses_enable_thinking_only() -> Non
 
 
 def test_services_custom_qwen_enables_thinking_without_top_level_effort() -> None:
+    direct = _build_services_kwargs("custom", None, model="qwen3.6-plus")
+    assert direct["extra_body"] == {"enable_thinking": False}
     kwargs = _build_services_kwargs(
         "custom",
-        None,
+        "high",
         model="qwen3.6-plus",
     )
 

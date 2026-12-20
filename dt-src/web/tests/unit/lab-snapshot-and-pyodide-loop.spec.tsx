@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   get: vi.fn(),
   create: vi.fn(),
   notify: vi.fn(),
+  copy: vi.fn(),
   run: vi.fn(),
   kernel: vi.fn(),
 }));
@@ -28,6 +29,7 @@ vi.mock("@/components/learning/LearningShell", () => ({
 vi.mock("@/features/lab/transport/lab-client", () => ({
   getLabSnapshot: api.get, createLabSnapshot: api.create, getLabRuntimeStatus: vi.fn(),
 }));
+vi.mock("@/lib/clipboard", () => ({ copyText: api.copy }));
 vi.mock("@/lib/notifications", () => ({ notify: api.notify }));
 vi.mock("@/lib/pyodide-runtime", async original => ({
   ...await original<typeof import("@/lib/pyodide-runtime")>(),
@@ -189,6 +191,40 @@ describe("Snapshot navigation and live save", () => {
     expect(saved.svg_preview).toContain(`points="${points}"`);
   });
 
+  it("can save the first interactive frame before passive replay effects settle", async () => {
+    api.get.mockResolvedValueOnce(record(A));
+    let submitted = false;
+    render(
+      <React.Profiler id="lab" onRender={() => {
+        const button = screen.queryByTestId("lab-save-snapshot-btn");
+        if (button && !submitted) {
+          submitted = true;
+          button.click();
+        }
+      }}>
+        <LabPage />
+      </React.Profiler>,
+    );
+    await waitFor(() => expect(api.create).toHaveBeenCalledOnce());
+    expect(window.location.search).toBe("?snapshot=" + B);
+    expect(api.get).toHaveBeenCalledOnce();
+  });
+
+  it("does not replace the new location after navigating away during a save", async () => {
+    const pending = deferred<{ snapshot_id: string; replay_url: string }>();
+    api.get.mockResolvedValueOnce(record(A));
+    api.create.mockReturnValueOnce(pending.promise);
+    const ui = render(<LabPage />);
+    fireEvent.click(await screen.findByTestId("lab-save-snapshot-btn"));
+    expect(api.create).toHaveBeenCalledOnce();
+    api.search = "";
+    window.history.replaceState(null, "", "/learning/lab");
+    ui.rerender(<LabPage />);
+    await act(async () => pending.resolve({ snapshot_id: B, replay_url: "/learning/lab?snapshot=" + B }));
+    expect(window.location.search).toBe("");
+    expect(api.get).toHaveBeenCalledOnce();
+  });
+
   it("keeps edits made during a save when history updates to the new ID", async () => {
     const pending = deferred<{ snapshot_id: string; replay_url: string }>();
     api.get.mockResolvedValueOnce(record(A));
@@ -203,6 +239,31 @@ describe("Snapshot navigation and live save", () => {
     ui.rerender(<LabPage />);
     expect(screen.getByRole("slider", { name: "a" })).toHaveValue("1.9");
     expect(api.get).toHaveBeenCalledOnce();
+  });
+
+  it.each([true, false])("keeps the snapshot ID available on demand (clipboard available: %s)", async (canCopy) => {
+    api.get.mockResolvedValueOnce(record(A));
+    if (canCopy) api.copy.mockResolvedValueOnce(undefined);
+    else api.copy.mockRejectedValueOnce(new Error("blocked"));
+    render(<LabPage />);
+    fireEvent.click(await screen.findByTestId("lab-save-snapshot-btn"));
+    await waitFor(() => expect(api.notify).toHaveBeenCalledOnce());
+    const [notice, options] = api.notify.mock.calls[0];
+    expect(notice).not.toContain(B);
+    expect(options.tone).toBe("success");
+    expect(options.action.label).toMatch(/copy/i);
+    expect(api.copy).not.toHaveBeenCalled();
+    await act(async () => options.action.onClick());
+    expect(api.copy).toHaveBeenCalledWith(B);
+    const [result, feedback] = api.notify.mock.calls[1];
+    if (canCopy) {
+      expect(feedback.tone).toBe("success");
+      expect(result).not.toContain(B);
+    } else {
+      expect(feedback.tone).toBe("error");
+      expect(result).toContain(B);
+    }
+    expect(window.location.search).toBe("?snapshot=" + B);
   });
 
   it("reports quota rejection without claiming a saved URL", async () => {

@@ -1,5 +1,7 @@
 from contextlib import contextmanager
 from dataclasses import replace
+from functools import partial
+import inspect
 import json
 from pathlib import Path
 
@@ -256,16 +258,19 @@ async def test_new_routes_and_archives_enforce_material_access(monkeypatch):
     monkeypatch.setattr(reading, "assert_learning_material", denied)
     monkeypatch.setattr(reading, "assert_learning_material_mutation", denied)
     for request in [
-        reading.page_image("abcdef0123456789", 1),
-        reading.page_repairs("abcdef0123456789", 1),
-        reading.list_material_revisions("abcdef0123456789"),
-        reading.create_page_repair(
+        partial(reading.page_image, "abcdef0123456789", 1),
+        partial(reading.page_repairs, "abcdef0123456789", 1),
+        partial(reading.list_material_revisions, "abcdef0123456789"),
+        partial(
+            reading.create_page_repair,
             "abcdef0123456789",
             reading.PageRepairRequest(locator=1, base_revision=1),
             BackgroundTasks(),
         ),
-        reading.apply_page_repair("abcdef0123456789", "1" * 32),
+        partial(reading.apply_page_repair, "abcdef0123456789", "1" * 32),
     ]:
         with pytest.raises(HTTPException) as exc:
-            await request
+            result = request()
+            if inspect.isawaitable(result):
+                await result
         assert exc.value.status_code == 403

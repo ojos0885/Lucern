@@ -100,6 +100,9 @@ async def stream_btw(payload: BtwStreamRequest, request: Request) -> StreamingRe
     async def event_stream() -> AsyncGenerator[str, None]:
         gen = stream_btw_question(
             question=payload.question,
+            search_scope=payload.search_scope.model_dump(exclude_none=True)
+            if payload.search_scope
+            else None,
             context_excerpt=payload.context_excerpt,
             parent_session_id=payload.parent_session_id,
             material_id=payload.material_id,

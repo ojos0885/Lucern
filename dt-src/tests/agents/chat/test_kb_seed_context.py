@@ -39,7 +39,11 @@ async def _collect_bus_events(bus: StreamBus) -> tuple[list[StreamEvent], asynci
 
 def _llm_chunk(*, content: str | None = None) -> SimpleNamespace:
     return SimpleNamespace(
-        choices=[SimpleNamespace(delta=SimpleNamespace(content=content, tool_calls=None))]
+        choices=[
+            SimpleNamespace(
+                delta=SimpleNamespace(content=content, tool_calls=None), finish_reason="stop"
+            )
+        ]
     )
 
 
@@ -571,6 +575,8 @@ _SHORT_PAGE = "For the rest of this book, a trial means a random trial. " * 4
 @pytest.mark.parametrize("language", ["en", "zh"])
 @pytest.mark.parametrize("layout", ["short", "long", "short-preview", "two-pages"])
 async def test_verified_complete_page_hint_reaches_first_request(monkeypatch, language, layout):
+    # Exercise both the initial request and the blocking review request.
+    monkeypatch.setenv("DEEPTUTOR_ANSWER_REVIEW_MODE", "tier2_strict_blocking")
     from deeptutor.agents.loop.pipeline import KB_SEED_CHARS_PER_KB
 
     pages = {7: _SHORT_PAGE}
@@ -702,6 +708,8 @@ async def test_incomplete_or_unavailable_page_seed_has_no_complete_hint(monkeypa
 @pytest.mark.asyncio
 @pytest.mark.parametrize("next_result", ["new-page", "new-revision", "no-match", "failed", "no-kb"])
 async def test_complete_page_hint_and_anchors_are_current_turn_only(monkeypatch, next_result):
+    # Exercise both the initial request and the blocking review request.
+    monkeypatch.setenv("DEEPTUTOR_ANSWER_REVIEW_MODE", "tier2_strict_blocking")
     from copy import deepcopy
 
     registry = _PageSeedRegistry(metadata=_complete_page_seed({7: _SHORT_PAGE}))

@@ -635,17 +635,17 @@
                 "prompt_zh": "写出部分和 $S_n$ 抵消后，括号内首端共留下几项未被消去？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$ 项（$n=1$ 的 $1$ 与 $n=2$ 的 $\\frac{1}{2}$）",
+                  "$2$ 项",
                   "只留 $1$ 项"
                 ],
-                "sub_expected": "$2$ 项（$n=1$ 的 $1$ 与 $n=2$ 的 $\\frac{1}{2}$）",
+                "sub_expected": "$2$ 项",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "前置系数 $c = 1/2$。",
-                "prompt_zh": "前置系数 $c = 1/2$。"
+                "text_zh": "前置系数 $c = 1/2$。\n\n$n=1$ 的 $1$ 与 $n=2$ 的 $\\frac{1}{2}$。",
+                "prompt_zh": "前置系数 $c = 1/2$。\n\n$n=1$ 的 $1$ 与 $n=2$ 的 $\\frac{1}{2}$。"
               }
             ]
           },
@@ -3173,17 +3173,17 @@
               "prompt_zh": "标准 $p$-级数 $\\sum_{n=1}^{\\infty} \\frac{1}{n^q}$ 收敛的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$q > 1$（严格大于 $1$；$q = 1$ 为发散调和级数！）",
+                "$q > 1$",
                 "$q \\ge 1$"
               ],
-              "sub_expected": "$q > 1$（严格大于 $1$；$q = 1$ 为发散调和级数！）",
+              "sub_expected": "$q > 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总幂次 $q = p + {k}$。",
-              "prompt_zh": "总幂次 $q = p + {k}$。"
+              "text_zh": "总幂次 $q = p + {k}$。\n\n严格大于 $1$；$q = 1$ 为发散调和级数。",
+              "prompt_zh": "总幂次 $q = p + {k}$。\n\n严格大于 $1$；$q = 1$ 为发散调和级数。"
             }
           ]
         },
@@ -3343,17 +3343,17 @@
                 "prompt_zh": "对于正项级数 $\\sum (\\frac{1}{n} - \\ln(1+\\frac{1}{n}))$，用泰勒展开定阶得通项等价于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{1}{2n^2}$（故收敛！绝不能用 $\\ln(1+1/n)\\sim 1/n$ 减成 $0$！）",
+                  "$\\frac{1}{2n^2}$",
                   "$0$"
                 ],
-                "sub_expected": "$\\frac{1}{2n^2}$（故收敛！绝不能用 $\\ln(1+1/n)\\sim 1/n$ 减成 $0$！）",
+                "sub_expected": "$\\frac{1}{2n^2}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "通项等价于 $1/(2n^{p+2})$，故须 $p+2>1$。 因此得到 $-1$。",
-                "prompt_zh": "通项等价于 $1/(2n^{p+2})$，故须 $p+2>1$。 因此得到 $-1$。"
+                "text_zh": "通项等价于 $1/(2n^{p+2})$，故须 $p+2>1$。 因此得到 $-1$。\n\n故收敛。不能用 $\\ln(1+1/n)\\sim 1/n$ 减成 $0$。",
+                "prompt_zh": "通项等价于 $1/(2n^{p+2})$，故须 $p+2>1$。 因此得到 $-1$。\n\n故收敛。不能用 $\\ln(1+1/n)\\sim 1/n$ 减成 $0$。"
               }
             ]
           }
@@ -11256,17 +11256,17 @@
               "prompt_zh": "为什么本题中绝对不能把展开中心选在 $x_0 = 1$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x = 1$ 是 $f(x) = \\frac{1}{1 - x}$ 的极点（无定义且不解析），根本不存在以 $x_0 = 1$ 为中心的泰勒幂级数！",
+                "$x = 1$ 是 $f(x) = \\frac{1}{1 - x}$ 的极点，根本不存在以 $x_0 = 1$ 为中心的泰勒幂级数",
                 "可以选在 $x_0 = 1$"
               ],
-              "sub_expected": "$x = 1$ 是 $f(x) = \\frac{1}{1 - x}$ 的极点（无定义且不解析），根本不存在以 $x_0 = 1$ 为中心的泰勒幂级数！",
+              "sub_expected": "$x = 1$ 是 $f(x) = \\frac{1}{1 - x}$ 的极点，根本不存在以 $x_0 = 1$ 为中心的泰勒幂级数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "收敛半径 $R = {R}$。",
-              "prompt_zh": "收敛半径 $R = {R}$。"
+              "text_zh": "收敛半径 $R = {R}$。\n\n追问中应选“$x = 1$ 是 $f(x) = \\frac{1}{1 - x}$ 的极点，根本不存在以 $x_0 = 1$ 为中心的泰勒幂级数”，无定义且不解析。",
+              "prompt_zh": "收敛半径 $R = {R}$。\n\n追问中应选“$x = 1$ 是 $f(x) = \\frac{1}{1 - x}$ 的极点，根本不存在以 $x_0 = 1$ 为中心的泰勒幂级数”，无定义且不解析。"
             }
           ]
         },
@@ -11299,17 +11299,17 @@
               "prompt_zh": "检验该幂级数在两个端点 $x = {a} \\pm {R}$ 处的敛散性：通项绝对值均为 $1/|{d}| \\neq 0$，因此收敛域是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "开区间 $({a} - {R},\\ {a} + {R})$（两端点均发散，绝不含等号 $|x - x_0| \\le R$！）",
+                "开区间 $({a} - {R},\\ {a} + {R})$",
                 "闭区间 $[{a} - {R},\\ {a} + {R}]$"
               ],
-              "sub_expected": "开区间 $({a} - {R},\\ {a} + {R})$（两端点均发散，绝不含等号 $|x - x_0| \\le R$！）",
+              "sub_expected": "开区间 $({a} - {R},\\ {a} + {R})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "系数 $c_2 = {ans}$。",
-              "prompt_zh": "系数 $c_2 = {ans}$。"
+              "text_zh": "系数 $c_2 = {ans}$。\n\n两端点均发散，绝不含等号 $|x - x_0| \\le R$。",
+              "prompt_zh": "系数 $c_2 = {ans}$。\n\n两端点均发散，绝不含等号 $|x - x_0| \\le R$。"
             }
           ]
         }
@@ -11383,17 +11383,17 @@
                 "prompt_zh": "将 $\\ln(1 + u) = u - \\frac{u^2}{2} + \\frac{u^3}{3} - \\cdots$ 中代入 $u = \\frac{x - 1}{2}$，$u^3$ 项前的符号是正还是负？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "正号（$(-1)^{3-1} = +1$！）",
+                  "正号",
                   "负号"
                 ],
-                "sub_expected": "正号（$(-1)^{3-1} = +1$！）",
+                "sub_expected": "正号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "收敛半径为 $2$。",
-                "prompt_zh": "收敛半径为 $2$。"
+                "text_zh": "收敛半径为 $2$。\n\n$(-1)^{3-1} = +1$。",
+                "prompt_zh": "收敛半径为 $2$。\n\n$(-1)^{3-1} = +1$。"
               }
             ]
           },
@@ -12388,17 +12388,17 @@
               "prompt_zh": "若所代特值 $x_0$ 恰落在收敛区间端点（如 $\\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n}$ 在 $x=1$），需要依据哪一定理保证端点代入合法？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "阿贝尔第二定理（端点处级数收敛则和函数在该端点单侧连续）",
+                "阿贝尔第二定理",
                 "无需任何定理，端点总可直接代入"
               ],
-              "sub_expected": "阿贝尔第二定理（端点处级数收敛则和函数在该端点单侧连续）",
+              "sub_expected": "阿贝尔第二定理",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "级数和为 $\\textstyle {ans}$。",
-              "prompt_zh": "级数和为 $\\textstyle {ans}$。"
+              "text_zh": "级数和为 $\\textstyle {ans}$。\n\n端点处级数收敛则和函数在该端点单侧连续。",
+              "prompt_zh": "级数和为 $\\textstyle {ans}$。\n\n端点处级数收敛则和函数在该端点单侧连续。"
             }
           ]
         }
@@ -13953,17 +13953,17 @@
                 "prompt_zh": "偶延拓后该函数在 $x = 0$ 与 $x = 2$ 处均连续（呈周期三角波），故余弦级数在 $x = 2$ 处收敛于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$f(2) = 2$（连续点处直接收敛于函数值本身！）",
+                  "$f(2) = 2$",
                   "$0$"
                 ],
-                "sub_expected": "$f(2) = 2$（连续点处直接收敛于函数值本身！）",
+                "sub_expected": "$f(2) = 2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$a_0=\\int_0^2 x\\,dx=2$，所以常数项是 1。",
-                "prompt_zh": "$a_0=\\int_0^2 x\\,dx=2$，所以常数项是 1。"
+                "text_zh": "$a_0=\\int_0^2 x\\,dx=2$，所以常数项是 1。\n\n连续点处直接收敛于函数值本身。",
+                "prompt_zh": "$a_0=\\int_0^2 x\\,dx=2$，所以常数项是 1。\n\n连续点处直接收敛于函数值本身。"
               }
             ]
           },
@@ -13996,17 +13996,17 @@
                 "prompt_zh": "对一般周期 $2l$ 的函数，展开式常数项 $\\frac{a_0}{2}$ 的物理/几何意义是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "函数在一个完整周期 $[-l, l]$ 上的平均值（直流分量！）",
+                  "函数在一个完整周期 $[-l, l]$ 上的平均值",
                   "函数在 $x = 0$ 处的取值"
                 ],
-                "sub_expected": "函数在一个完整周期 $[-l, l]$ 上的平均值（直流分量！）",
+                "sub_expected": "函数在一个完整周期 $[-l, l]$ 上的平均值",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\int_0^2x\\cos(\\pi x/2)\\,dx=-8/\\pi^2$，斜率为正的直线与递减的第一余弦基给出负系数。",
-                "prompt_zh": "$\\int_0^2x\\cos(\\pi x/2)\\,dx=-8/\\pi^2$，斜率为正的直线与递减的第一余弦基给出负系数。"
+                "text_zh": "$\\int_0^2x\\cos(\\pi x/2)\\,dx=-8/\\pi^2$，斜率为正的直线与递减的第一余弦基给出负系数。\n\n追问中应选“函数在一个完整周期 $[-l, l]$ 上的平均值”，直流分量。",
+                "prompt_zh": "$\\int_0^2x\\cos(\\pi x/2)\\,dx=-8/\\pi^2$，斜率为正的直线与递减的第一余弦基给出负系数。\n\n追问中应选“函数在一个完整周期 $[-l, l]$ 上的平均值”，直流分量。"
               }
             ]
           }
@@ -14908,17 +14908,17 @@
               "prompt_zh": "常函数 $f(x)={c}$ 在 $(0,\\pi)$ 上作奇延拓并在端点取零后，在端点 $x = 0$ 处出现跳跃间断（左极限 $-{c}$、右极限 $+{c}$），由狄利克雷收敛定理该正弦级数在 $x = 0$ 处收敛于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（两端点 $0$ 与 $\\pi$ 处正弦级数均收敛于 $0$，而偶延拓余弦级数在端点收敛于 $\\textstyle {c}$！）",
+                "$0$",
                 "$\\textstyle {c}$"
               ],
-              "sub_expected": "$0$（两端点 $0$ 与 $\\pi$ 处正弦级数均收敛于 $0$，而偶延拓余弦级数在端点收敛于 $\\textstyle {c}$！）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "积分值等于 $2\\cdot {c}$。",
-              "prompt_zh": "积分值等于 $2\\cdot {c}$。"
+              "text_zh": "积分值等于 $2\\cdot {c}$。\n\n两端点 $0$ 与 $\\pi$ 处正弦级数均收敛于 $0$，而偶延拓余弦级数在端点收敛于 $\\textstyle {c}$。",
+              "prompt_zh": "积分值等于 $2\\cdot {c}$。\n\n两端点 $0$ 与 $\\pi$ 处正弦级数均收敛于 $0$，而偶延拓余弦级数在端点收敛于 $\\textstyle {c}$。"
             }
           ]
         },
@@ -15078,17 +15078,17 @@
                 "prompt_zh": "若改作奇延拓展开为正弦级数，则新延拓函数在 $x = \\pi$ 处有从 $+\\pi$ 到 $-\\pi$ 的跳跃，正弦级数在 $x = \\pi$ 处收敛于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（左右极限平均 $\\frac{\\pi + (-\\pi)}{2} = 0$）",
+                  "$0$",
                   "$\\pi$"
                 ],
-                "sub_expected": "$0$（左右极限平均 $\\frac{\\pi + (-\\pi)}{2} = 0$）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "常数项等于半区间上平均值，即 $\\pi^2/(2\\pi)$。 因此得到 $\\pi/2$。",
-                "prompt_zh": "常数项等于半区间上平均值，即 $\\pi^2/(2\\pi)$。 因此得到 $\\pi/2$。"
+                "text_zh": "常数项等于半区间上平均值，即 $\\pi^2/(2\\pi)$。 因此得到 $\\pi/2$。\n\n左右极限平均 $\\frac{\\pi + (-\\pi)}{2} = 0$。",
+                "prompt_zh": "常数项等于半区间上平均值，即 $\\pi^2/(2\\pi)$。 因此得到 $\\pi/2$。\n\n左右极限平均 $\\frac{\\pi + (-\\pi)}{2} = 0$。"
               }
             ]
           }

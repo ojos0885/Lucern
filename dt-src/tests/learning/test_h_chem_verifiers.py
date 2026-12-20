@@ -12,15 +12,15 @@ import pytest
 
 from deeptutor.learning.atlas.kc_templates import KC_TEMPLATE_REGISTRY
 from deeptutor.learning.atlas.kc_templates import h_chem as h_chem_templates
-from deeptutor.services.practice.stem_verifiers.colloquial_normalizer import normalize_colloquial_math
+from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.stem_verifiers import CHECKER_TO_PLUGIN, dispatch_stem_answer
 from deeptutor.services.practice.stem_verifiers import chemistry as chem
 from deeptutor.services.practice.stem_verifiers.chemistry import (
-    CHEMISTRY_CHECKER_NAMES,
     _CHECKER_TO_MISCONCEPTIONS,
     _CHECKER_TO_PRIMARY_CODE,
     _CHEMISTRY_HANDLERS,
     _HCHEM_ONLY_CHECKERS,
+    CHEMISTRY_CHECKER_NAMES,
     _chem_ast_to_sympy,
     _compare_decimal_tracks,
     _is_chem_structural_formula,
@@ -29,6 +29,10 @@ from deeptutor.services.practice.stem_verifiers.chemistry import (
     verify_chemistry_answer,
     verify_chemistry_steps,
 )
+from deeptutor.services.practice.stem_verifiers.colloquial_normalizer import (
+    normalize_colloquial_math,
+)
+from tests.learning.hs_cb_exemplars import FLAGSHIP_32_IDS
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DT_SRC_ROOT = Path(__file__).resolve().parents[2]
@@ -47,8 +51,12 @@ def _mc(res: object) -> str:
 
 
 def _load_all_120_hc_codes() -> set[str]:
+    # The shipped taxonomy is independent of the verifier registry. Compare
+    # it with the private authoring snapshot as well when it is available.
+    public = {code for code in MISCONCEPTION_TAXONOMY if code.startswith("hc_")}
+    assert len(public) == 120
     if not S2B_MISC_V2.exists():
-        pytest.skip(f"S2B misconceptions file not found: {S2B_MISC_V2}")
+        return public
     data = json.loads(S2B_MISC_V2.read_text(encoding="utf-8"))
     found: set[str] = set()
 
@@ -68,6 +76,7 @@ def _load_all_120_hc_codes() -> set[str]:
                     _walk(item)
 
     _walk(data)
+    assert public == found
     return found
 
 
@@ -416,9 +425,13 @@ def test_kc_templates_hchem_46_v1_plus_45_v2_union() -> None:
         for sk in u.get("sub_kcs", []):
             disk_kcs[sk["sub_kc_id"]] = sk
     anchors = {k for k, v in disk_kcs.items() if v.get("is_placement_anchor")}
-    ex_raw = json.loads(S2B_EXEMPLARS.read_text(encoding="utf-8"))
-    ex_list = ex_raw if isinstance(ex_raw, list) else ex_raw.get("exemplars", [])
-    flagships = {x["sub_kc_id"] for x in ex_list if str(x.get("sub_kc_id", "")).startswith("h_chem.")}
+    flagships = {kid for kid in FLAGSHIP_32_IDS if kid.startswith("h_chem.")}
+    if S2B_EXEMPLARS.exists():
+        ex_raw = json.loads(S2B_EXEMPLARS.read_text(encoding="utf-8"))
+        ex_list = ex_raw if isinstance(ex_raw, list) else ex_raw.get("exemplars", [])
+        assert flagships == {
+            x["sub_kc_id"] for x in ex_list if str(x.get("sub_kc_id", "")).startswith("h_chem.")
+        }
     expected_union = anchors | flagships
     assert len(anchors) == 35 and len(flagships) == 16 and len(expected_union) == 45
     assert set(v2_keys) == expected_union

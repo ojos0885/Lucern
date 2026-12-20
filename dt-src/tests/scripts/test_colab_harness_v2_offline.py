@@ -143,8 +143,8 @@ def test_03_cross_branch_compat_adapters_zero_dead_imports():
     assert isinstance(hit, _CrossEncoderHit)
 
     # Zero dead references in b3_pack / b3_worker / b3_prepare
-    b3_pack_src = (COLAB_DIR / "b3_pack.py").read_text(encoding="utf-8")
-    b3_worker_src = (COLAB_DIR / "b3_worker.py").read_text(encoding="utf-8")
+    b3_pack_src = Path(b3_pack.__file__).read_text(encoding="utf-8")
+    b3_worker_src = Path(b3_worker.__file__).read_text(encoding="utf-8")
     assert "book_permission" not in b3_pack_src
     assert "pocketbase_client" not in b3_pack_src
     assert "GuidedDecodingParams" not in b3_worker_src

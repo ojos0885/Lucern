@@ -92,6 +92,37 @@ test('concurrent service exits recover independently and notify the page once bo
   assert.equal(runtime.services.backend.healthy, false);
 });
 
+test('startup logging stays redacted and waits for permission checks before writing', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'log-admission-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = path.join(root, 'runtime.log');
+  let unlock, started;
+  const checking = new Promise(resolve => { started = resolve; });
+  const permitted = new Promise(resolve => { unlock = resolve; });
+  const writer = new RotatingLogWriter(file, {
+    hardenDir: async () => {},
+    hardenFile: async () => { started(); await permitted; },
+    redact: line => line.replaceAll('fixture-secret', '[REDACTED]'),
+  });
+  void writer.write('boot\n');
+  void writer.write('fixture-secret\n');
+  await checking;
+  const closing = writer.close();
+  await assert.rejects(readFile(file), { code: 'ENOENT' });
+  unlock();
+  await closing;
+  assert.equal(await readFile(file, 'utf8'), 'boot\n[REDACTED]\n');
+  const denied = new RotatingLogWriter(file, {
+    hardenDir: async () => { throw new Error('permission denied'); },
+    redact: line => line.replaceAll('fixture-secret', '[REDACTED]'),
+  });
+  void denied.write('fixture-secret');
+  await denied.close();
+  assert.equal(denied.degraded, true);
+  assert.equal(denied.tail.toString(), '[REDACTED]');
+  assert.equal(await readFile(file, 'utf8'), 'boot\n[REDACTED]\n');
+});
+
 test('log close drains queued writes and sharing failures degrade to a bounded redacted tail', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'tail-'));
   t.after(() => rm(root, {recursive: true, force: true}));
@@ -138,4 +169,71 @@ test('frontend recovery reconnects a live page and navigates only a stale page o
   let active = true;
   await recoverFrontendPage({ ...options, current: () => active, inspect: async () => { active = false; return false; } });
   assert.equal(events.length, 2);
+});
+
+test('handoff retries one late readiness probe on the same live backend only', async t => {
+  const runtime = new SourceRuntime();
+  runtime.config = { runtimeId: 'test-runtime' };
+  runtime.state.phase = 'ready';
+  runtime.settlement = { port: 41119, instance: 'local-test' };
+  runtime.backend = { exitCode: null, signalCode: null };
+  runtime.frontend = { exitCode: null, signalCode: null };
+  const challenges = [];
+  let mode = 'late';
+  t.mock.method(globalThis, 'fetch', async (_url, { headers }) => {
+    const nonce = headers['x-lucern-health-challenge'];
+    challenges.push(nonce);
+    if (mode === 'replaced') runtime.backend = { exitCode: null, signalCode: null };
+    if (mode === 'timeout' || mode === 'replaced' || challenges.length === 1) {
+      throw new DOMException('slow local process', 'TimeoutError');
+    }
+    const proof = createHmac('sha256', 'local-test').update('lucern-health-v1:' + nonce).digest('hex');
+    return Response.json({ status: 'ready' }, {
+      headers: { 'x-lucern-health-proof': mode === 'invalid' ? 'invalid' : proof },
+    });
+  });
+  assert.equal((await runtime.runtimeHealth()).healthy, true);
+  assert.equal(challenges.length, 2);
+  assert.notEqual(challenges[0], challenges[1]);
+  mode = 'invalid';
+  assert.equal((await runtime.runtimeHealth()).healthy, false);
+  assert.equal(challenges.length, 3);
+  mode = 'timeout';
+  assert.equal((await runtime.runtimeHealth()).healthy, false);
+  assert.equal(challenges.length, 5);
+  mode = 'replaced';
+  assert.equal((await runtime.runtimeHealth()).healthy, false);
+  assert.equal(challenges.length, 6);
+});
+
+test('an inconclusive first settlement probe does not cut off a busy owned backend', async t => {
+  const requests = [];
+  let running = true;
+  const server = http.createServer((req, res) => {
+    assert.equal(req.headers['x-deeptutor-instance'], 'local-test');
+    requests.push(req.url);
+    res.setHeader('Connection', 'close');
+    if (req.url === '/health/desktop-settlement') {
+      if (requests.length === 1) return req.socket.destroy();
+      res.writeHead(requests.length === 2 ? 202 : 204).end();
+    } else {
+      assert.equal(req.method, 'POST');
+      assert.equal(req.url, '/internal/maintenance/shutdown');
+      res.writeHead(202).end();
+      running = false;
+    }
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const runtime = new SourceRuntime();
+  runtime.backend = {};
+  runtime.settlement = { port: server.address().port, instance: 'local-test' };
+  runtime.group = { alive: child => child === runtime.backend && running, stop: async () => {} };
+  await runtime.stop();
+  assert.deepEqual(requests, [
+    '/health/desktop-settlement', '/health/desktop-settlement', '/health/desktop-settlement',
+    '/internal/maintenance/shutdown',
+  ]);
+  assert.equal(runtime.state.phase, 'stopped');
 });

@@ -5,7 +5,6 @@ from __future__ import annotations
 import base64
 import io
 from pathlib import Path
-import tempfile
 import unittest
 
 import numpy as np
@@ -22,6 +21,7 @@ from deeptutor.reading.video_keyframes import (
     save_captured_keyframe,
     select_sharp_unique_slides,
 )
+from deeptutor.services.storage.sqlite_conn import temporary_sqlite_directory
 
 
 def _make_slide(pattern_kind: str) -> np.ndarray:
@@ -74,7 +74,7 @@ class TestVideoKeyframesPipeline(unittest.TestCase):
     def test_semantic_milestones_and_captured_frame_persistence(self) -> None:
         from deeptutor.reading.models import UnitReference
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temporary_sqlite_directory() as tmp:
             store = ReadingStore(Path(tmp))
             mid = "a1b2c3d4e5f60001"
             manifest = store.ingest_units(

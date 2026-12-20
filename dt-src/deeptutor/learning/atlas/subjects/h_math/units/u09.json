@@ -307,7 +307,7 @@
       ],
       "verifier_binding": {
         "plugin": "math_school",
-        "checker": "check_space_normal_vec"
+        "checker": "check_vec_coord"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

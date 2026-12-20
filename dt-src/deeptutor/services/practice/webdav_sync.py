@@ -279,20 +279,17 @@ def _clean_remote_folder(folder: str) -> str:
 
 def _default_raw_config() -> dict[str, Any]:
     remote_folder = "Lucern"
-    try:
-        from deeptutor.multi_user.context import get_current_user_or_none
-        from deeptutor.services.auth import AUTH_ENABLED
+    from deeptutor.multi_user.context import get_current_user_or_none
+    from deeptutor.services.auth import AUTH_ENABLED
 
-        if not AUTH_ENABLED:
-            cur_user = get_current_user_or_none()
-            if (
-                cur_user is not None
-                and getattr(cur_user, "is_local_family_profile", False)
-                and cur_user.id
-            ):
-                remote_folder = f"Lucern/{cur_user.id}"
-    except Exception:  # noqa: BLE001
-        pass
+    if not AUTH_ENABLED:
+        cur_user = get_current_user_or_none()
+        if (
+            cur_user is not None
+            and getattr(cur_user, "is_local_family_profile", False)
+            and cur_user.id
+        ):
+            remote_folder = f"Lucern/{cur_user.id}"
     return {
         "enabled": False,
         "auto_sync": True,

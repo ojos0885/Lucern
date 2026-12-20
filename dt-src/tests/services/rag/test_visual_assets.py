@@ -735,10 +735,15 @@ def test_visual_message_reaches_next_model_request_without_stream_leak(tmp_path:
     assert stream.events[0]["result"] == "Source visual found"
     assert "base64" not in str(stream.events)
     capped = _collect_outcome(
-        prepared=[(f"tool-{index}", "rag", {}) for index in range(3)],
-        results=[result] * 3,
+        prepared=[(f"tool-{index}", "rag", {}) for index in range(5)],
+        results=[result] * 5,
     )
-    assert len(capped.model_messages) == 2
+    assert [m["_after_tool_call_id"] for m in capped.model_messages] == [
+        "tool-0",
+        "tool-1",
+        "tool-2",
+        "tool-3",
+    ]
 
     captured = []
 
@@ -847,7 +852,7 @@ def test_visual_images_are_bounded_across_tool_rounds(monkeypatch):
 
     async def fake_step(**kwargs):
         requests.append(kwargs["messages"])
-        if len(requests) <= 2:
+        if len(requests) <= 4:
             tool_id = f"tool-{len(requests)}"
             return LabeledStepResult(
                 label="CALL_TOOLS",
@@ -905,17 +910,20 @@ def test_visual_images_are_bounded_across_tool_rounds(monkeypatch):
             stream=object(),
             source="chat",
             stage="exploring",
-            max_iterations=3,
+            max_iterations=5,
             host=Host(),
         )
     )
     assert result.completed
     images = [
         part["image_url"]["url"]
-        for message in requests[2]
+        for message in requests[4]
         for part in (message.get("content") or [])
         if isinstance(part, dict) and part.get("type") == "image_url"
     ]
-    assert images == ["data:image/png;base64,10", "data:image/png;base64,11"]
-    assert guard_estimates[2] >= 2 * IMAGE_TOKEN_GUARD_RESERVE
+    # After eight images across four calls, retain the latest six.
+    assert images == [
+        f"data:image/png;base64,{round_id}{index}" for round_id in (1, 2, 3) for index in (0, 1)
+    ]
+    assert guard_estimates[4] >= 6 * IMAGE_TOKEN_GUARD_RESERVE
     assert "base64" not in str(result.messages)

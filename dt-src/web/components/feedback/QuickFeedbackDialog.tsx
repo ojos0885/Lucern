@@ -27,7 +27,11 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Dialog } from "@/shared/ui/Dialog";
-import { apiFetch, apiUrl } from "@/lib/api";
+import {
+  revealFeedbackFolder,
+  submitSystemFeedback,
+  type FeedbackSubmitResult,
+} from "@/features/feedback/transport/system-feedback-api";
 import { copyText } from "@/lib/clipboard";
 import { brandVersionLabel, clientEdition } from "@/lib/version";
 
@@ -38,21 +42,6 @@ interface AttachedScreenshot {
   filename: string;
   sizeBytes: number;
   dataUrl: string;
-}
-
-interface FeedbackSubmitResult {
-  feedback_id: string;
-  delivered: "remote_branch" | "github_issue_handoff";
-  branch_url: string;
-  github_issue_url: string;
-  local_dir: string;
-  screenshot_count: number;
-  accepted_count?: number;
-  uploaded_count?: number;
-  omitted_count?: number;
-  oversize_count?: number;
-  markdown: string;
-  remote_error?: string;
 }
 
 const MAX_SCREENSHOTS = 3;
@@ -291,32 +280,18 @@ export function QuickFeedbackDialog({
     setSubmitting(true);
     setSubmitError("");
     try {
-      const res = await apiFetch(apiUrl("/api/system/feedback"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          category,
-          title: title.trim(),
-          description: trimmedDesc,
-          contact: contact.trim(),
-          include_diagnostics: includeDiagnostics,
-          diagnostics: includeDiagnostics ? diagnosticsPreview : null,
-          screenshots: screenshots.map((item) => ({
-            filename: item.filename,
-            data_url: item.dataUrl,
-          })),
-        }),
+      const data = await submitSystemFeedback({
+        category,
+        title: title.trim(),
+        description: trimmedDesc,
+        contact: contact.trim(),
+        include_diagnostics: includeDiagnostics,
+        diagnostics: includeDiagnostics ? diagnosticsPreview : null,
+        screenshots: screenshots.map((item) => ({
+          filename: item.filename,
+          data_url: item.dataUrl,
+        })),
       });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { detail?: string } | null;
-        throw new Error(
-          body?.detail ||
-            t("feedback.submitFailed", {
-              defaultValue: "反馈提交失败，请稍后重试。",
-            }),
-        );
-      }
-      const data = (await res.json()) as FeedbackSubmitResult;
       setResult(data);
     } catch (err) {
       setSubmitError(
@@ -344,11 +319,7 @@ export function QuickFeedbackDialog({
     if (!result?.feedback_id || revealingFolder) return;
     setRevealingFolder(true);
     try {
-      await apiFetch(apiUrl("/api/system/feedback/reveal"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ feedback_id: result.feedback_id }),
-      });
+      await revealFeedbackFolder({ feedback_id: result.feedback_id });
     } catch {
       // Ignore if host environment forbids opening explorer
     } finally {

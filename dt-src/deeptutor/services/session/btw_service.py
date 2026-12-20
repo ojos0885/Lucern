@@ -25,16 +25,14 @@ import sqlite3
 import time
 from typing import Any, Literal, TypedDict
 
+from deeptutor.core.response_languages import resolve_reply_language
 from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.atlas.loader import get_atlas_registry
 from deeptutor.learning.migration import mastery_v2_root
 from deeptutor.learning.models import StepScaffoldProblemSpec, StepScaffoldSessionState
 from deeptutor.reading.store import (
-    _CONTENT_ID_RE,
     _MATERIAL_ID_RE,
     MANIFEST_NAME,
-    UNITS_DIR,
-    MaterialManifest,
 )
 from deeptutor.services.hint_context import transcript_excerpt
 from deeptutor.services.llm import LLMConfigError, complete, stream
@@ -50,6 +48,7 @@ from deeptutor.services.practice.step_scaffold_runtime import (
     _resolve_choice_selection,
 )
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
+from deeptutor.services.session.btw_pages import PageSet, read_pages
 from deeptutor.services.storage.sqlite_conn import connect_sqlite
 
 logger = logging.getLogger(__name__)
@@ -70,7 +69,6 @@ _TEMPERATURE = 0.35
 _HISTORY_TURN_LIMIT = 4
 _HISTORY_MESSAGE_LIMIT = _HISTORY_TURN_LIMIT * 2
 _MESSAGE_EXCERPT_LIMIT = 500
-_UNIT_EXCERPT_LIMIT = 1500
 _CONTEXT_EXCERPT_LIMIT = 3000
 _ANCHOR_LABEL_LIMIT = 240
 _ANCHOR_EXCERPT_LIMIT = 1500
@@ -88,6 +86,10 @@ _ORIGINAL_SCORE_SPOILER = score_spoiler_probability
 _PREREQ_MARKER = "[[PREREQ]]"
 _FAST_STREAM_MAX_TOKENS = 380
 _FAST_STREAM_TIMEOUT_SEC = 14.5
+# Reasoning providers can spend >45 s before the first visible word. Keep a
+# finite total budget, with a short grace period to finish a late answer.
+_REASONING_STREAM_TIMEOUT_SEC = 90.0
+_STREAM_FINISH_GRACE_SEC = 15.0
 _FAST_STREAM_COALESCE_CHARS = 8
 _FAST_STREAM_COALESCE_SEC = 0.02
 
@@ -326,72 +328,31 @@ def _read_parent_session_summary(
     return "\n".join(lines)
 
 
+def _resolve_pages(
+    material_id: str | None,
+    locator: str | int | None,
+    question: str,
+    *,
+    reading_root: Path | None = None,
+    scope: dict[str, Any] | None = None,
+    anchored: bool = False,
+) -> PageSet:
+    if not material_id and not scope:
+        return PageSet("", _normalize_locator(locator))
+    root = Path(reading_root) if reading_root is not None else get_path_service().get_reading_dir()
+    return read_pages(
+        root, material_id, _normalize_locator(locator), question, scope, anchored=anchored
+    )
+
+
 def _read_material_page_context(
     material_id: str | None,
     locator: str | int | None,
     *,
     reading_root: Path | None = None,
 ) -> tuple[str, int | None]:
-    """Read unit text for material_id/locator without instantiating ReadingStore or touching disk."""
-    page_num = _normalize_locator(locator)
-    raw_mid = str(material_id or "").strip().lower()
-    if not raw_mid or page_num is None:
-        return ("", page_num)
-    if not _MATERIAL_ID_RE.match(raw_mid):
-        return ("", page_num)
-
-    root = Path(reading_root) if reading_root is not None else get_path_service().get_reading_dir()
-    if not root.is_dir():
-        return ("", page_num)
-
-    try:
-        content_id = raw_mid
-        catalog_db = root / "_catalog.sqlite3"
-        if catalog_db.is_file():
-            with closing(_connect_readonly(catalog_db)) as conn:
-                row = conn.execute(
-                    "SELECT content_id FROM reading_materials WHERE material_id = ?",
-                    (raw_mid,),
-                ).fetchone()
-                if row is not None and row["content_id"]:
-                    content_id = str(row["content_id"]).strip().lower()
-
-        if not _CONTENT_ID_RE.fullmatch(content_id):
-            if not (content_id.startswith(("bili_", "lec_")) and _MATERIAL_ID_RE.match(content_id)):
-                return ("", page_num)
-
-        material_dir = root / content_id
-        if not material_dir.is_dir():
-            return ("", page_num)
-
-        unit_root = material_dir
-        manifest_path = material_dir / MANIFEST_NAME
-        if manifest_path.is_file():
-            data = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                manifest = MaterialManifest.from_dict(data)
-                if manifest.text_revision:
-                    if manifest.text_revision != manifest.revision or not re.fullmatch(
-                        r"[0-9a-f]{32}", manifest.page_repair_id
-                    ):
-                        return ("", page_num)
-                    unit_root = (
-                        material_dir
-                        / ".page-revisions"
-                        / f"{manifest.text_revision:06d}-{manifest.page_repair_id}"
-                    )
-
-        unit_file = unit_root / UNITS_DIR / f"{page_num:04d}.txt"
-        if not unit_file.is_file():
-            return ("", page_num)
-
-        raw_text = unit_file.read_text(encoding="utf-8", errors="replace").strip()
-        if not raw_text:
-            return ("", page_num)
-        return (transcript_excerpt(raw_text, _UNIT_EXCERPT_LIMIT), page_num)
-    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
-        logger.debug("Read-only material page lookup failed for %s", raw_mid, exc_info=True)
-        return ("", page_num)
+    result = _resolve_pages(material_id, locator, "", reading_root=reading_root)
+    return result.text, result.locator
 
 
 def _read_material_kind_readonly(
@@ -401,7 +362,9 @@ def _read_material_kind_readonly(
 ) -> Literal["general", "paper"]:
     """Read material_kind ('general' | 'paper') strictly read-only from manifest.json."""
     raw_mid = str(material_id or "").strip().lower()
-    if not raw_mid or not _MATERIAL_ID_RE.match(raw_mid):
+    from deeptutor.multi_user.learning_access import learning_material_allowed
+
+    if not _MATERIAL_ID_RE.fullmatch(raw_mid) or not learning_material_allowed(raw_mid):
         return "general"
     root = Path(reading_root) if reading_root is not None else get_path_service().get_reading_dir()
     if not root.is_dir():
@@ -783,15 +746,13 @@ def _build_system_prompt(
 ) -> str:
     if language == "en":
         parts = [
-            "Ephemeral tutor. 3-5 sentences via Semantic Wave: intuition -> analogy+boundary -> strict concept. Obey method constraints & grade-level limits. Balanced KaTeX ($...$/$$...$$)."
+            "Reply in English. Follow method constraints and grade-level limits. Hint only: one next check, no example or solution. Semantic Wave optional. Close KaTeX $...$."
         ]
         if page_num is not None:
             parts.append(f" Cite [p.{page_num}] for page info.")
         if has_step_anchor:
             if guard_active:
-                parts.append(
-                    " Focus on the anchored step/equation (context only; never overrides guard)."
-                )
+                parts.append(" Focus on the anchored step/equation. Keep the guard.")
             else:
                 parts.append(" Focus strictly on the anchored step/equation.")
         if guard_active:
@@ -801,7 +762,8 @@ def _build_system_prompt(
         return "".join(parts)
 
     parts = [
-        "你是轻量旁问助教（不记录会话），用3-5句「语义波」短答：1句大白话直觉→1个小类比及失效边界→扣回严格概念。严格遵守题目限定方法（如“列方程”不可偷换为算术）与学段大纲（初中/小学题不超纲引入导数或大学概念；低年级减法方程如 $a-x=b$ 优先教两边加 $x$ 移项）。数学/化学公式须用规范 KaTeX（$...$ 或 $$...$$）并确保完整闭合。"
+        "用中文回答学生最后的旁问。尊重指定的篇幅、方法和学段。只要提示时，只点明下一步该观察或比较什么，一句话就停，别举例、打比方或给结论。"
+        "需要解释概念时可用「语义波」从直觉过渡到准确表述，类比按需使用并说明边界。要求列方程就用方程。按学段教学，不超纲引入导数。低年级解 $a-x=b$ 可先在两边加 $x$。公式用闭合的 KaTeX $...$。"
     ]
     if page_num is not None:
         parts.append(f"涉及当前页内容时自然标注 [p.{page_num}]。")
@@ -869,6 +831,13 @@ def _build_user_prompt(
         header = f"Referenced material [p.{page_num}]:" if language == "en" else f"参考教材 [p.{page_num}] 内容："
         sections.append(f"{header}\n{page_excerpt}")
 
+    elif page_num is not None:
+        sections.append(
+            "No page text was retrieved. Do not imply that you read it or cite it as a source."
+            if language == "en"
+            else "未取到该页正文。不要声称已读到该页，也不要把它当作引文来源。"
+        )
+
     if history_summary:
         header = "Recent conversation context (read-only):" if language == "en" else "近期对话参考（仅只读摘要）："
         sections.append(f"{header}\n{history_summary}")
@@ -896,7 +865,8 @@ def _build_copyable_prompt(
 ) -> str:
     if language == "en":
         lines = [
-            "Please answer this quick side-question in 3-5 concise sentences (plain intuition -> tiny analogy + boundary -> strict concept with KaTeX $...$)."
+            "Answer the side-question in English. Respect the requested length, method and grade level. "
+            "For a hint, suggest one next check and stop before examples or solutions. Use balanced KaTeX $...$."
         ]
         if page_num is not None:
             lines.append(f"Reference locator: [p.{page_num}].")
@@ -908,7 +878,7 @@ def _build_copyable_prompt(
             )
     else:
         lines = [
-            "请用 3-5 句简短回答下面的旁问（大白话直觉 → 小类比及边界 → 严格概念，公式用 KaTeX $...$）："
+            "请用中文回答下面的旁问，遵守指定的篇幅、方法和学段。只要提示时，只给下一步观察方向，不举例、不揭晓结论。公式用闭合的 KaTeX $...$。"
         ]
         if page_num is not None:
             lines.append(f"参考页码：[p.{page_num}]。")
@@ -1572,6 +1542,9 @@ async def answer_btw_question(
     clean_question = str(question or "").strip()
     if not clean_question:
         raise ValueError("question must not be empty")
+    # Only the student's own question can override the selected language.
+    # A Chinese excerpt or an imported profile must not switch an English answer.
+    language = "en" if resolve_reply_language(language, clean_question) == "en" else "zh"
     clean_frame_id = str(frame_id or "").strip() or None
     if clean_frame_id == _VISUAL_REPAIR_FRAME_ID:
         return await _handle_visual_runtime_repair(
@@ -1597,11 +1570,8 @@ async def answer_btw_question(
         parent_session_id,
         chat_db_path=chat_db_path,
     )
-    page_excerpt, page_num = _read_material_page_context(
-        material_id,
-        locator,
-        reading_root=reading_root,
-    )
+    pages = _resolve_pages(material_id, locator, clean_question, reading_root=reading_root)
+    page_excerpt, page_num = pages.text, pages.locator
     core_card_text = _read_core_memory_card_text_readonly(
         language=language,
         memory_db_path=memory_db_path,
@@ -2069,6 +2039,26 @@ def _parse_prereq_concepts(
     return items[:3]
 
 
+def _asks_for_evidence_judgment(question: str) -> bool:
+    """Keep a sufficiency check distinct from a request to model or estimate."""
+    if re.search(
+        r"估算|估计|推算|插值|假设|假如|如果|举例|详细|展开|"
+        r"\b(?:estimate|approximate|interpolate|assum\w*|suppose|if|example|detail\w*)\b",
+        question,
+        re.I,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"(?:能|可否|可以|足以|是否).{0,20}(?:断定|确定|判断|认定|推出|推断|证明)|"
+            r"\b(?:can|could)\s+(?:we|you|I)\s+(?:\w+\s+){0,2}(?:tell|conclude|determine|infer|prove)\b|"
+            r"\benough (?:data|evidence|information)\b",
+            question,
+            re.I,
+        )
+    )
+
+
 def _build_fast_stream_system_prompt(
     *,
     language: Literal["zh", "en"],
@@ -2080,10 +2070,10 @@ def _build_fast_stream_system_prompt(
     clean_analogy = " ".join(str(analogy_directive or "").split())[:500].strip()
     if language == "en":
         parts = [
-            "Ultra-fast reading intuition tutor (zero history write). Reply directly to the sticking point in 80-140 words: crisp core intuition + 1 concrete takeaway sentence. Use KaTeX ($...$) for math.",
+            "Ultra-fast reading intuition tutor (zero history write). Answer the sticking point directly, within 140 words. For a lookup, cite only the supplied text. Cite only relevant observations. If the answer is unavailable, name the missing fact. Use assumptions only for requested estimates. Use KaTeX ($...$) for math.",
         ]
         if page_num is not None:
-            parts.append(f" Cite [p.{page_num}] when referencing the open page.")
+            parts.append(f" Cite [p.{page_num}] when using the provided page text.")
         if clean_analogy:
             parts.append(f" Analogy directive: {clean_analogy}")
         if has_step_anchor:
@@ -2098,10 +2088,10 @@ def _build_fast_stream_system_prompt(
         return "".join(parts)
 
     parts = [
-        "你是阅读器「快速直觉」旁问助教（不写主历史、不改掌握度）。正文严格精炼在 150-250 字：直奔卡点核心 + 1 句一针见血的直观理解，数学符号用规范 KaTeX（$...$）。",
+        "你是阅读器「快速直觉」旁问助教（不写主历史、不改掌握度）。正文不超过 250 字，直答卡点。查原文只引给出的资料。只保留回答问题所需的数据，没问到的项目省略。材料不足时说明缺哪条记录。只有用户要求估算时才引入假设。数学符号用规范 KaTeX（$...$）。",
     ]
     if page_num is not None:
-        parts.append(f"涉及当前页时自然标注 [p.{page_num}]。")
+        parts.append(f"引用给定的页文时自然标注 [p.{page_num}]。")
     if clean_analogy:
         parts.append(f"类比指引：{clean_analogy}")
     if has_step_anchor:
@@ -2255,6 +2245,7 @@ def _normalize_inline_image_base64(
 async def stream_btw_question(
     *,
     question: str,
+    search_scope: dict[str, Any] | None = None,
     context_excerpt: str | None = None,
     parent_session_id: str | None = None,
     material_id: str | None = None,
@@ -2287,6 +2278,9 @@ async def stream_btw_question(
     if not clean_question:
         raise ValueError("question must not be empty")
 
+    # Only the student's own question can override the selected language.
+    # A Chinese excerpt or an imported profile must not switch an English answer.
+    language = "en" if resolve_reply_language(language, clean_question) == "en" else "zh"
     clean_frame_id = str(frame_id or "").strip() or None
     norm_step_index = _normalize_step_index(step_index)
     step_anchor_section, step_jump_anchor = _format_step_branch_context(
@@ -2302,11 +2296,48 @@ async def stream_btw_question(
         parent_session_id,
         chat_db_path=chat_db_path,
     )
-    page_excerpt, page_num = _read_material_page_context(
+    pages = await asyncio.to_thread(
+        _resolve_pages,
         material_id,
         locator,
+        clean_question,
         reading_root=reading_root,
+        scope=search_scope,
+        anchored=bool(context_excerpt or image_base64 or has_step_anchor),
     )
+    page_excerpt, page_num = pages.text, pages.locator
+    if pages.clarify:
+        message = (
+            "Which pages should I use? Select the section or switch to This book for a wider search."
+            if language == "en"
+            else "需要查哪几页？请选定本节的页码范围，或切换到「本书」再问。"
+        )
+        yield {
+            "event": "meta",
+            "data": {
+                "locator": None,
+                "reference_locators": [],
+                "mode": "fast_intuition",
+                "jump_anchor_id": None,
+                "analogy_applied": False,
+            },
+        }
+        yield {"event": "delta", "data": {"text": message}}
+        yield {
+            "event": "done",
+            "data": {
+                "answer": message,
+                "prereq_concepts": [],
+                "spoiler_guarded": False,
+                "spoiler_notice": "",
+                "status": "ok",
+                "source": "fallback",
+                "jump_anchor_id": None,
+                "copyable_prompt": "",
+                "latency_ms": max(0, int((time.perf_counter() - started) * 1000)),
+            },
+        }
+        return
     core_card_text = _read_core_memory_card_text_readonly(
         language=language,
         memory_db_path=memory_db_path,
@@ -2345,6 +2376,7 @@ async def stream_btw_question(
         "event": "meta",
         "data": {
             "locator": page_num,
+            "reference_locators": list(pages.references),
             "jump_anchor_id": resolved_jump_anchor,
             "mode": "fast_intuition",
             "analogy_applied": bool(resolved_analogy_directive) and (not is_unconfigured_real_llm),
@@ -2434,11 +2466,46 @@ async def stream_btw_question(
 
     system_prompt = _build_fast_stream_system_prompt(
         language=language,
-        page_num=page_num,
+        page_num=page_num if len(pages.references) <= 1 else None,
         guard_active=guard_active,
         has_step_anchor=has_step_anchor,
         analogy_directive=resolved_analogy_directive,
     )
+    if (
+        material_id
+        and not guard_active
+        and not has_step_anchor
+        and _asks_for_evidence_judgment(clean_question)
+    ):
+        system_prompt += (
+            " Answer only whether the evidence suffices. Give the verdict, then one sentence"
+            " identifying the decisive fact or missing observation with a page citation."
+            " Stop there and emit the prerequisite line. Omit hypothetical values."
+            if language == "en"
+            else "本题用两句话。先判断能否确定，再指出依据或缺少的观测并标注页码。"
+            "缺少证据时直接说还需要哪条记录，保留实际过程的各种可能。"
+        )
+    if len(pages.references) > 1:
+        system_prompt += (
+            " Cite each figure with its own [p.N] label."
+            if language == "en"
+            else "各条数据分别用原段的 [p.N] 标明出处。"
+        )
+    elif (
+        material_id
+        and not guard_active
+        and not has_step_anchor
+        and re.search(
+            r"不要猜|只据文献|只看原文|不要推断|\b(?:do not guess|without guessing|no speculation)\b",
+            clean_question,
+            re.I,
+        )
+    ):
+        system_prompt += (
+            " Answer this lookup with the requested fact and source. If absent, mention only the gap and page."
+            if language == "en"
+            else "这是原文查找题。给出所问事实和页码。找不到就用一句话说明缺项和依据，省去其他时段的计算。"
+        )
     user_prompt = _build_user_prompt(
         question=clean_question,
         context_excerpt=context_excerpt,
@@ -2450,11 +2517,11 @@ async def stream_btw_question(
         step_anchor_section=step_anchor_section,
     )
 
-    eff_max_tokens, eff_timeout, effort_override, _ = _resolve_btw_generation_budget(
+    eff_max_tokens, eff_timeout, effort_override, reasoning = _resolve_btw_generation_budget(
         base_max_tokens=_FAST_STREAM_MAX_TOKENS,
         reasoning_max_tokens=_REASONING_BTW_MAX_TOKENS,
         base_timeout=_FAST_STREAM_TIMEOUT_SEC,
-        reasoning_timeout=_REASONING_BTW_TIMEOUT_SEC,
+        reasoning_timeout=_REASONING_STREAM_TIMEOUT_SEC,
     )
     stream_kwargs: dict[str, Any] = {
         "tools": None,
@@ -2503,6 +2570,10 @@ async def stream_btw_question(
                     if visible:
                         answer_parts.append(visible)
                         if not guard_active:
+                            if reasoning and not emitted_any_visible:
+                                deadline = max(
+                                    deadline, time.perf_counter() + _STREAM_FINISH_GRACE_SEC
+                                )
                             emitted_any_visible = True
                             yield {"event": "delta", "data": {"text": visible}}
 
@@ -2539,7 +2610,7 @@ async def stream_btw_question(
                     err_msg = (
                         "Connection interrupted mid-stream. Already streamed content has been preserved."
                         if language == "en"
-                        else "流式传输中途连接中断，已保留当前已生成的全部内容。"
+                        else "回答中途断开。已保留上面的内容。"
                     )
                     yield {
                         "event": "error",
@@ -2640,7 +2711,7 @@ async def stream_btw_question(
                         err_msg = (
                             "Connection interrupted mid-stream. Already streamed content has been preserved."
                             if language == "en"
-                            else "流式传输中途连接中断，已保留当前已生成的全部内容。"
+                            else "回答中途断开。已保留上面的内容。"
                         )
                         yield {
                             "event": "error",
@@ -2797,13 +2868,19 @@ async def stream_btw_question(
             },
         }
     except Exception as exc:
-        logger.warning("Ephemeral /btw/stream request failed: %s", exc)
+        logger.warning("Ephemeral /btw/stream request failed (%s)", type(exc).__name__)
         elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
         err_msg = (
             "Could not complete the quick intuition stream just now. Please retry or switch to Deep Derivation."
             if language == "en"
             else "快速直觉流式响应暂时未能完成，请重试或切换「深度推导」。"
         )
+        if isinstance(exc, TimeoutError):
+            err_msg = (
+                "The model took too long to respond. You can retry this question."
+                if language == "en"
+                else "等待模型回答超时。可以用原问题重试。"
+            )
         yield {
             "event": "error",
             "data": {

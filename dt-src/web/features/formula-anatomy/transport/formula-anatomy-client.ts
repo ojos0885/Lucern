@@ -95,19 +95,34 @@ export interface FormulaAnatomyResponse {
   degraded_reason: string;
 }
 
-export function analyzeFormulaAnatomy(
+// The server can wait 35 seconds for the teaching response. A caller signal
+// supersedes requestJson's default header timeout, so bound the whole card here.
+const FORMULA_DEADLINE_MS = 42_000;
+
+export async function analyzeFormulaAnatomy(
   payload: FormulaAnatomyRequest,
   workspaceId?: string,
   signal?: AbortSignal,
 ): Promise<FormulaAnatomyResponse> {
-  return requestJson<FormulaAnatomyResponse>(
-    scopedUrl("/api/formula-anatomy/analyze", workspaceId),
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      timeoutMs: 25_000,
-      signal,
-    },
-  );
+  const controller = new AbortController();
+  const cancel = () => controller.abort(signal?.reason);
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener("abort", cancel, { once: true });
+  const deadline = setTimeout(() => {
+    controller.abort(new DOMException("Formula analysis timed out", "TimeoutError"));
+  }, FORMULA_DEADLINE_MS);
+  try {
+    return await requestJson<FormulaAnatomyResponse>(
+      scopedUrl("/api/formula-anatomy/analyze", workspaceId),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      },
+    );
+  } finally {
+    clearTimeout(deadline);
+    signal?.removeEventListener("abort", cancel);
+  }
 }

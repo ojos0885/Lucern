@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from contextlib import closing
+import json
 import logging
 from pathlib import Path
 import re
@@ -180,6 +181,11 @@ def has_user_submitted_solution(user_text: str) -> bool:
         return False
     if _INCOMPLETE_ATTEMPT_GUARD_RE.search(raw):
         return False
+    # A request to check work that has not been shown is not a worked solution.
+    if re.search(
+        r"(?:算|解|做|写|求)出来了?[，,。！!\s]*(?:你能|可以|请|能不能)?帮我(?:检查|核对|看看)", raw
+    ) and not re.search(r"[=＝\d√π∞]|(?:答案|结果|极限|导数|解)(?:是|为)\S", raw):
+        return False
     return bool(_USER_SOLUTION_CLAIM_RE.search(raw) and _USER_SOLUTION_VERIFY_RE.search(raw))
 
 
@@ -198,6 +204,16 @@ def classify_learning_intent(
     lowered = raw.casefold()
     if not lowered:
         return "factual_lookup"
+
+    from deeptutor.services.cognition.response_scope import (
+        has_explicit_quick_check_request,
+        reply_scope,
+    )
+
+    if has_explicit_quick_check_request(raw) and not has_scratchpad_image:
+        return "concept_explain"
+    if reply_scope(raw) == "hint":
+        return "stuck_hint"
 
     direct_escapes = (
         "直接给",
@@ -262,9 +278,13 @@ def classify_learning_intent(
 
     # v1.4.2 Fix 1 (P10): "这道题/这题" followed by "考试不考/不考/只是好奇" is NOT a problem_solving drill.
     is_non_exam_mention = bool(_NON_EXAM_PROBLEM_MENTION_RE.search(raw))
-    real_problem_re = _REAL_PROBLEM_SIGNAL_NO_DEMO_RE if is_non_exam_mention else _REAL_PROBLEM_SIGNAL_RE
+    real_problem_re = (
+        _REAL_PROBLEM_SIGNAL_NO_DEMO_RE if is_non_exam_mention else _REAL_PROBLEM_SIGNAL_RE
+    )
     has_math_expr = bool(
-        re.search(r"(\\int|\\lim|\\frac|\\sum|\\det|∫|∑|lim_|d/dx|\bdet\s*\(|\b[a-z]\^2\b|\s=\s)", raw)
+        re.search(
+            r"(\\int|\\lim|\\frac|\\sum|\\det|∫|∑|lim_|d/dx|\bdet\s*\(|\b[a-z]\^2\b|\s=\s)", raw
+        )
     )
     has_explicit_compute_ask = bool(_EXPLICIT_COMPUTE_ASK_RE.search(raw))
 
@@ -723,6 +743,8 @@ def decide_feynman_one_bite_stage(
     material_kind: Literal["general", "paper"] = "general",
     is_page_lookup: bool = False,
     recent_assistant_metas: Sequence[Mapping[str, Any]] = (),
+    resolved_affective_state: str | None = None,
+    resolved_reply_scope: str | None = None,
 ) -> FeynmanOneBiteDecision:
     """Zero-LLM 6-gate Feynman-First + One-Bite state machine (S2 §2.1)."""
     resolved_intent = intent if intent is not None else classify_learning_intent(user_text)
@@ -768,13 +790,36 @@ def decide_feynman_one_bite_stage(
     )
     matched_intuition = is_zh_en and bool(
         (
-            _INTUITION_ZH_RE.search(user_text) and not _SELF_DOUBT_RHETORICAL_ZH_RE.search(user_text)
+            _INTUITION_ZH_RE.search(user_text)
+            and not _SELF_DOUBT_RHETORICAL_ZH_RE.search(user_text)
             if lang_family == "zh"
             else _INTUITION_EN_RE.search(user_text)
         )
     )
-    affective_state = detect_affective_state(user_text)
+    affective_state = resolved_affective_state or detect_affective_state(user_text)
     plain_talk_requested = is_plain_talk_request(user_text)
+
+    from deeptutor.services.cognition.response_scope import turn_reply_scope
+
+    scope = (
+        resolved_reply_scope if resolved_reply_scope is not None else turn_reply_scope(user_text)
+    )
+    if scope == "hint" and prior_stage == "feynman_invite" and feynman_action == "auto":
+        return FeynmanOneBiteDecision(
+            stage="coach",
+            suppress_micro_check_bar=True,
+            gate_reason="hint_after_invite",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
+        )
+    if scope in ("explain_only", "brief", "quiz_only") and feynman_action == "auto":
+        return FeynmanOneBiteDecision(
+            stage="direct",
+            suppress_micro_check_bar=True,
+            gate_reason="explicit_reply_limit",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
+        )
 
     # Direct mode / page_lookup bypass
     if configured_mode == "direct" or is_page_lookup:
@@ -866,6 +911,25 @@ def decide_feynman_one_bite_stage(
             session_skip_count=session_skip_count,
         )
 
+    # A new topic or a declined guess supplies nothing to diagnose.
+    if (
+        prior_stage == "feynman_invite"
+        and feynman_action == "auto"
+        and re.search(
+            r"换(?:个|一个)?(?:问题|话题)|新问题|另一个问题|问个别的|没(?:有)?(?:想法|思路|头绪)|不想猜|"
+            r"(?:先|直接)举(?:个|一个)(?:具体的?)?小?例子|"
+            r"\b(?:different question|new (?:topic|question|problem)|no idea|no guess|show me an example)\b",
+            user_text,
+            re.IGNORECASE,
+        )
+    ):
+        return FeynmanOneBiteDecision(
+            stage="direct",
+            gate_reason="no_guess_or_topic_change",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
+        )
+
     # Continuation from feynman_invite -> feynman_diagnose (runs before factual_lookup)
     if prior_stage == "feynman_invite" or feynman_action == "submit_intuition":
         has_more = one_bite != "off"
@@ -880,12 +944,15 @@ def decide_feynman_one_bite_stage(
         )
 
     # Continuation from one_bite_step -> next one_bite_step (runs before factual_lookup)
-    if prior_stage == "one_bite_step" and (one_bite_action == "continue" or matched_continue_phrase):
-        next_step = min(12, max(1, max(int(one_bite_step_index), prior_step_index) + 1))
+    if prior_stage in ("one_bite_step", "feynman_diagnose") and (
+        one_bite_action == "continue" or matched_continue_phrase
+    ):
+        # TurnPostActionBar sends the destination. Typed continuations send zero.
+        next_step = min(12, max(1, prior_step_index + 1, int(one_bite_step_index)))
         return FeynmanOneBiteDecision(
             stage="one_bite_step",
             one_bite_step_index=next_step,
-            one_bite_has_more=True,
+            one_bite_has_more=next_step < 12,
             suppress_micro_check_bar=True,
             gate_reason="one_bite_continue",
             cooldown_active=cooldown_active,
@@ -1337,7 +1404,8 @@ def _extract_entry_rubric_points(
                 j_pts = obj.get("points") or obj.get("rubric") or obj.get("criteria") or obj.get("keywords")
                 if isinstance(j_pts, list) and j_pts:
                     return j_pts
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, RecursionError):
+            # A free-text answer can itself be a brace-delimited math set.
             pass
     if kp_checklist:
         return list(kp_checklist)

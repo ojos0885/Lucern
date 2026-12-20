@@ -364,41 +364,30 @@ def extract_text_layer_pdf_markdown(
     data: bytes, *, max_pages: int = _PDF_MAX_PAGES
 ) -> tuple[str, int]:
     """Extract editable Markdown from a PDF that carries an embedded text layer."""
-    try:
-        from pypdf import PdfReader
-    except ImportError as exc:
-        raise NoteDocumentImportError(
-            "PDF text-layer extraction requires pypdf to be installed",
-            code="dependency_missing",
-        ) from exc
+    from deeptutor.services.pdf_backend import open_pdf_bytes
+    from deeptutor.services.pdf_backend.types import PdfEncryptedError
 
     try:
-        reader = PdfReader(io.BytesIO(data))
+        document = open_pdf_bytes(data)
+    except ImportError as exc:
+        raise NoteDocumentImportError(
+            "PDF text-layer extraction requires the PDF backend", code="dependency_missing"
+        ) from exc
+    except PdfEncryptedError as exc:
+        raise NoteDocumentImportError(
+            "Encrypted PDF cannot be imported into notes directly", code="invalid_archive"
+        ) from exc
     except Exception as exc:
         raise NoteDocumentImportError(
             f"Unable to open PDF document: {exc}", code="invalid_archive"
         ) from exc
 
-    if getattr(reader, "is_encrypted", False):
-        try:
-            decrypted = reader.decrypt("")
-        except Exception as exc:
-            raise NoteDocumentImportError(
-                "Encrypted PDF cannot be imported into notes directly",
-                code="invalid_archive",
-            ) from exc
-        if not decrypted:
-            raise NoteDocumentImportError(
-                "Encrypted PDF cannot be imported into notes directly",
-                code="invalid_archive",
-            )
+    with document:
+        return _pdf_text_markdown(document, max_pages=max_pages)
 
-    try:
-        total_pages = len(reader.pages)
-    except Exception as exc:
-        raise NoteDocumentImportError(
-            f"Unable to read PDF pages: {exc}", code="invalid_archive"
-        ) from exc
+
+def _pdf_text_markdown(document, *, max_pages: int) -> tuple[str, int]:
+    total_pages = document.page_count
     if total_pages == 0:
         raise NoteDocumentImportError("PDF contains no pages", code="empty_document")
 
@@ -408,7 +397,7 @@ def extract_text_layer_pdf_markdown(
 
     for idx in range(pages_to_read):
         try:
-            raw_page_text = reader.pages[idx].extract_text() or ""
+            raw_page_text = document[idx].extract_text(safe=True) or ""
         except Exception as exc:
             raise NoteDocumentImportError(
                 f"Unable to extract text from PDF page {idx + 1}: {exc}",

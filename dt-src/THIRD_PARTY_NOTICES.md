@@ -2,7 +2,7 @@
 
 ## PDF reading
 
-- pypdfium2 provides the Python bindings. Its distribution includes Apache-2.0 and BSD-3-Clause license texts, the PDFium notice, and licenses for the libraries compiled into the native binary. The corresponding texts are retained under `pypdfium2-*.dist-info/licenses/` in the Python runtime. [Bindings and build sources](https://github.com/pypdfium2-team/pypdfium2), [PDFium source and license](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE).
+- pypdfium2 provides the Python bindings. Its distribution includes Apache-2.0, BSD-3-Clause, and CC-BY-4.0 (documentation/auxiliary material) notices, the PDFium notice, and licenses for the libraries compiled into the native binary. The corresponding texts are retained under `pypdfium2-*.dist-info/licenses/` in the Python runtime. [Bindings and build sources](https://github.com/pypdfium2-team/pypdfium2), [PDFium source and license](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE), [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
 - pypdf reads and writes PDF structure under BSD-3-Clause. [Source and license](https://github.com/py-pdf/pypdf).
 - pdfplumber is available for layout extraction under the MIT license. Its PDF parser, pdfminer.six, is also MIT-licensed. [pdfplumber source](https://github.com/jsvine/pdfplumber), [pdfminer.six source](https://github.com/pdfminer/pdfminer.six).
 
@@ -148,3 +148,17 @@ The independent `deeptutor_video_vendor` directory retains each distribution’s
 ## Optional browser scientific runtime (Interactive Learning Lab 2.0)
 
 - Pyodide 0.27.5 (`MPL-2.0`): https://github.com/pyodide/pyodide, [MPL-2.0](https://www.mozilla.org/MPL/2.0/). Pyodide is NOT bundled in Lucern's default `lean` desktop installer (+0 MB bundle impact). It is loaded optionally at runtime inside an opaque-origin sandboxed browser Worker either from an allowlisted CDN mirror (`cdn.jsdelivr.net` / `fastly.jsdelivr.net`) or from an operator-provided local `/pyodide/` static directory.
+
+## Open-source textbook experience chapter excerpts
+
+Unedited page excerpts are bundled under `dt-src/deeptutor/services/practice/assets/experience_chapters/` (with full provenance in `ATTRIBUTION.md`) for offline PDF reading demonstrations:
+
+- Dale Hoffman & Jeff Eldridge, *Contemporary Calculus*, Section 3.2 (pp. 229–233) — `CC-BY-SA-3.0` US (<https://www.contemporarycalculus.com/>, <https://creativecommons.org/licenses/by-sa/3.0/us/>).
+- Ken Kuttler (Lyryx Learning Open Texts), *A First Course in Linear Algebra* (2017 Revision A), Chapter 7 excerpts (pp. 347, 349, 350, 364, 368) — `CC-BY-4.0` (<https://archive.org/details/2017AFirstCourseInLinearAlgebra>, <https://creativecommons.org/licenses/by/4.0/>).
+- Nathan Favero (adapted from David M. Lane, *Online Statistics Education*), *Statistics Minus The Math* (2026 Edition), Section 6.2 (pp. 91–93) — `CC-BY-4.0` (<https://minusthemath.com/>, <https://creativecommons.org/licenses/by/4.0/>).
+
+## Provider icons
+
+ModelScope and other LobeHub icons come from [LobeHub Icons](https://github.com/lobehub/lobe-icons)
+under the MIT license. The copyright notice and permission text ship in
+`public/provider-icons/LICENSE.lobehub` with the web assets. Brand marks belong to their respective owners.

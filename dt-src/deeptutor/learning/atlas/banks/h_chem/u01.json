@@ -26997,7 +26997,7 @@
           "kc_id": "h_chem.u01.t10.s1",
           "answer_type": "short",
           "prompt_zh": "用化合价升降法配平 $c_1\\text{Cu} + c_2\\text{HNO}_3(\\text{稀}) = 3\\text{Cu(NO}_3)_2 + c_3\\text{NO}\\uparrow + c_4\\text{H}_2\\text{O}$，补全系数矩阵：$\\begin{bmatrix}{{c1}} & {{c2}} \\\\ {{c3}} & {{c4}}\\end{bmatrix}$",
-          "action_zh": "$\\text{Cu}$ 升 2 价、$\\text{N}$ 降 3 价，最小公倍数 6，故 $c_1=3,c_3=2$；再由 N 与 H 原子守恒得 $c_2=8,c_4=4$。",
+          "action_zh": "$\\text{Cu}$ 升 2 价、$\\text{N}$ 降 3 价，最小公倍数 6，故 $c_1=3,c_3=2$。再由 N 与 H 原子守恒得 $c_2=8,c_4=4$。填入后得到 $\\begin{bmatrix}3 & 8 \\\\ 2 & 4\\end{bmatrix}$。",
           "why_zh": "稀硝酸既作氧化剂又起酸性作用，配平 $c_2$ 时务必把硝酸盐中未变价的 $\\text{NO}_3^-$ 计入。",
           "checker": "",
           "enforce_target_unit": false,
@@ -27015,17 +27015,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "电子得失守恒先定 $\\text{Cu}$ 与 $\\text{NO}$ 系数比 $3:2$。"
+              "prompt_zh": "先标出铜和被还原的氮各转移几个电子，再找最小公倍数。",
+              "text_zh": "先标出铜和被还原的氮各转移几个电子，再找最小公倍数。"
             },
             {
               "level": 2,
-              "kind": "text_hint",
-              "prompt_zh": "产物共含 $3\\times 2 + 2 = 8$ 个 N 原子，故 $c_2=8$，进而 $c_4=4$。"
+              "kind": "sub_scaffold",
+              "prompt_zh": "配平硝酸时，除了变成一氧化氮的氮，还应算上哪部分？",
+              "text_zh": "配平硝酸时，除了变成一氧化氮的氮，还应算上哪部分？",
+              "sub_expected": "硝酸铜中的氮",
+              "sub_options": [
+                "硝酸铜中的氮",
+                "水中的氮"
+              ],
+              "sub_answer_type": "choice",
+              "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "系数矩阵：$\\begin{bmatrix}3 & 8 \\\\ 2 & 4\\end{bmatrix}$。"
+              "prompt_zh": "$\\text{Cu}$ 升 2 价、$\\text{N}$ 降 3 价，最小公倍数 6，故 $c_1=3,c_3=2$。再由 N 与 H 原子守恒得 $c_2=8,c_4=4$。填入后得到 $\\begin{bmatrix}3 & 8 \\\\ 2 & 4\\end{bmatrix}$。",
+              "text_zh": "$\\text{Cu}$ 升 2 价、$\\text{N}$ 降 3 价，最小公倍数 6，故 $c_1=3,c_3=2$。再由 N 与 H 原子守恒得 $c_2=8,c_4=4$。填入后得到 $\\begin{bmatrix}3 & 8 \\\\ 2 & 4\\end{bmatrix}$。"
             }
           ]
         }

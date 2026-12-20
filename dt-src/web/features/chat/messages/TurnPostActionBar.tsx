@@ -592,7 +592,10 @@ export function TurnPostActionBar({
       );
     }
 
-    if (turnPedagogyMeta.one_bite_has_more === true) {
+    if (
+    turnPedagogyMeta.one_bite_has_more === true &&
+    (turnPedagogyMeta.one_bite_step_index ?? 0) < 12
+  ) {
       if (!isLastAssistant || !cleanAnswer || !hasActionHandler) {
         return null;
       }
@@ -641,6 +644,11 @@ export function TurnPostActionBar({
         </div>
       );
     }
+
+    // Guided steps above retain their required controls. Respect an explicit
+    // stopping point on both new and restored answers without hiding copy,
+    // citations, feedback or the composer.
+    if (turnPedagogyMeta.suppress_followup_suggestions) return null;
 
     const showMicroCheck =
       !compactActions &&

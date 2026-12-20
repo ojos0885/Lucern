@@ -581,7 +581,7 @@ def _build_hmath_deriv_param(params: dict[str, Any]) -> str:
       </g>
       <g data-s="2" data-ref="dfx">
         <path id="dp-dfx" fill="none" stroke="var(--accent)" stroke-width="2.4" d="M120 304"/>
-        <text class="ve-el lk-var lk-halo" x="76" y="246">f'(x)</text>
+        <text class="ve-el lk-var lk-halo" x="60" y="246">f'(x)</text>
         <line id="dp-cursor" x1="275" y1="28" x2="275" y2="394" stroke="var(--info)" stroke-width="1.3" stroke-dasharray="4 3"/>
         <defs><clipPath id="dp-top"><rect x="110" y="34" width="440" height="170"/></clipPath></defs>
         <g clip-path="url(#dp-top)">
@@ -722,8 +722,8 @@ def _build_hmath_normal_hist(params: dict[str, Any]) -> str:
         <rect x="269" y="96" width="92" height="210" fill="url(#nh-g-acc)" stroke="var(--accent)" stroke-width="2.2" filter="url(#nh-glow)"></rect>
         <rect x="361" y="186" width="92" height="120" fill="url(#nh-g-info)" stroke="var(--text)" stroke-width="1.8"></rect>
         <rect x="453" y="261" width="92" height="45" fill="url(#nh-g-info)" stroke="var(--text)" stroke-width="1.8"></rect>
-        {''.join(f'<text class="ts" x="{85 + index * 92}" y="338" text-anchor="middle">{50 + 10 * index}</text>' for index in range(6))}
-        {''.join(f'<text class="ts lk-halo" x="{131 + index * 92}" y="{296-height}" text-anchor="middle">{height / 600:.3f}</text>' for index, height in enumerate([75, 150, 210, 120, 45]))}
+        {"".join(f'<text class="ts" x="{85 + index * 92}" y="338" text-anchor="middle">{50 + 10 * index}</text>' for index in range(6))}
+        {"".join(f'<text class="ts lk-halo" data-nh-freq="{index}" x="{131 + index * 92 + (24 if index == 2 else 0)}" y="{296 - height}" text-anchor="middle">{height / 600:.3f}</text>' for index, height in enumerate([75, 150, 210, 120, 45]))}
         <line id="nh-pline" x1="315" y1="68" x2="315" y2="322" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 4"></line>
         <text class="ve-el" id="nh-plbl" x="324" y="52">p=50% 分位线</text>
         <text class="th" x="320" y="362" text-anchor="middle">柱顶数字表示各组频率</text>
@@ -735,7 +735,7 @@ def _build_hmath_normal_hist(params: dict[str, Any]) -> str:
           <line id="nh-muline" x1="320" y1="54" x2="320" y2="306" stroke="var(--text)" stroke-dasharray="4 3" stroke-width="1.6"></line>
         </g>
         {''.join(f'<text class="ts" x="{320 + 30 * tick}" y="326" text-anchor="middle">{tick}</text>' for tick in range(-8, 9, 2))}
-        <text class="ve-el lk-var" id="nh-nprob" x="320" y="54" text-anchor="middle">P(|X−μ|≤σ) ≈ 0.6827</text>
+        <text class="ve-el lk-var" id="nh-nprob" x="320" y="29" text-anchor="middle">P(|X−μ|≤σ) ≈ 0.6827</text>
         <text class="th" x="320" y="362" text-anchor="middle">N(μ, σ<tspan dy="-0.35em" font-size="0.72em">2</tspan><tspan dy="0.35em">) 总面积 ∫f(x)dx = 1</tspan></text>
       </g>
     </svg>
@@ -770,6 +770,9 @@ def _build_hmath_normal_hist(params: dict[str, Any]) -> str:
         "var target=pp/100,acc=0,px=85,val=50;"
         "for(var i=0;i<5;i++){if(acc+freqs[i]>=target){var frac=(target-acc)/freqs[i];px=85+i*92+frac*92;val=50+i*10+frac*10;break;}acc+=freqs[i];}"
         "if(pl){pl.setAttribute('x1',px.toFixed(1));pl.setAttribute('x2',px.toFixed(1));}"
+        "document.querySelectorAll('[data-nh-freq]').forEach(function(label){"
+        "var center=131+Number(label.dataset.nhFreq)*92,offset=px-center;"
+        "label.setAttribute('x',center+(Math.abs(offset)<23?(offset>0?-24:24):0));});"
         "if(plb){plb.setAttribute('x',(Math.min(460,px+8)).toFixed(1));plb.textContent='p='+pp+'% -> '+val.toFixed(1);}"
         "var scX=30,densH=255,normC=1/(sg*Math.sqrt(2*Math.PI));"
         "function pdfY(xv){var z=(xv-muV)/sg;return 306-normC*Math.exp(-0.5*z*z)*densH;}"

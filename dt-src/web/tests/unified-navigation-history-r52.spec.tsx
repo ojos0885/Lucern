@@ -535,9 +535,9 @@ describe("unified navigation shortcuts and history engine (r52 + overhaul)", () 
     expect(screen.getByText("Open Formula & Interactive Lab")).toBeInTheDocument();
     expect(screen.getAllByText("studio.learningLab").length).toBeGreaterThanOrEqual(2);
 
-    // Retired primary nav routes remain discoverable via ⌘K CommandPalette
+    // Do not navigate to the removed Co-Writer route. Outputs remain available.
     fireEvent.change(searchInput, { target: { value: "Co-Writer" } });
-    expect(screen.getByText("Co-Writer")).toBeInTheDocument();
+    expect(screen.queryByText("Co-Writer")).not.toBeInTheDocument();
     fireEvent.change(searchInput, { target: { value: "outputs.title" } });
     expect(screen.getByText("outputs.title")).toBeInTheDocument();
   });

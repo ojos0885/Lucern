@@ -33,10 +33,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "transport",
-          "conc": 50
+          "lesson": "u01.t01.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -73,10 +72,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "transport",
-          "conc": 60
+          "lesson": "u01.t01.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -113,10 +111,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "transport",
-          "conc": 35
+          "lesson": "u01.t01.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -153,10 +150,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "transport",
-          "atp_on": true
+          "lesson": "u01.t02.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -193,11 +189,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "mode": "transport",
-          "conc": 70,
-          "atp_on": true
+          "lesson": "u01.t02.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -234,10 +228,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "div_type": "mitosis",
-          "stage": 1
+          "lesson": "u01.t02.s3"
         }
       },
       "template_quality": "dedicated_verified"
@@ -274,10 +267,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "div_type": "mitosis",
-          "stage": 4
+          "lesson": "u01.t03.s1"
         }
       },
       "template_quality": "dedicated_verified"
@@ -314,10 +306,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "div_type": "mitosis",
-          "stage": 6
+          "lesson": "u01.t03.s2"
         }
       },
       "template_quality": "dedicated_verified"
@@ -354,10 +345,9 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
+        "template_id": "bio_junior_evidence_v1",
         "default_params": {
-          "div_type": "mitosis",
-          "stage": 8
+          "lesson": "u01.t03.s3"
         }
       },
       "template_quality": "dedicated_verified"

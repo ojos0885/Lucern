@@ -502,17 +502,17 @@ def test_section_header_without_per_item_points_resets_previous_section_points()
 
 
 def test_worker_concurrency_resource_guard_pause_resume_and_cancel(tmp_path: Path) -> None:
+    # Create a real 3-page PDF using pypdf inside test fixture setup
+    from pypdf import PdfWriter
+
     from deeptutor.services.exam_heatmap.store import ExamHeatmapStore, ParseJobConflictError
     from deeptutor.services.exam_heatmap.worker import ExamParseWorker
 
-    # Create a real 3-page PDF using pypdfium2 inside test fixture setup
-    import pypdfium2 as pdfium
-
     pdf_path = tmp_path / "sample_exam.pdf"
-    doc = pdfium.PdfDocument.new()
+    doc = PdfWriter()
     for _ in range(3):
-        doc.new_page(595, 842)
-    doc.save(pdf_path)
+        doc.add_blank_page(595, 842)
+    doc.write(str(pdf_path))
     doc.close()
 
     store = ExamHeatmapStore(tmp_path / "exam_heatmap.sqlite3")
@@ -568,15 +568,17 @@ def test_worker_page_timeout_does_not_hang_and_records_failed_checkpoint(
     tmp_path: Path, monkeypatch
 ) -> None:
     import threading
-    import pypdfium2 as pdfium
+
+    from pypdf import PdfWriter
+
     from deeptutor.services.exam_heatmap.pdf_segmenter import PdfExamSegmenter
     from deeptutor.services.exam_heatmap.store import ExamHeatmapStore
     from deeptutor.services.exam_heatmap.worker import ExamParseWorker
 
     pdf_path = tmp_path / "slow_exam.pdf"
-    doc = pdfium.PdfDocument.new()
-    doc.new_page(595, 842)
-    doc.save(pdf_path)
+    doc = PdfWriter()
+    doc.add_blank_page(595, 842)
+    doc.write(str(pdf_path))
     doc.close()
 
     store = ExamHeatmapStore(tmp_path / "exam_heatmap_timeout.sqlite3")
@@ -874,4 +876,6 @@ def test_atlas_zero_dev_text_leaks_and_preserve_jacobian() -> None:
         assert not leak_re.search(text), f"Dev text leak found in {subj}/curriculum_plan.json"
 
     u_calc_text = (ATLAS_ROOT / "subjects" / "u_calc" / "curriculum_plan.json").read_text(encoding="utf-8")
-    assert "并补齐雅可比" in u_calc_text
+    # The current calculus unit states the actual substitution conditions.
+    assert "雅可比绝对值" in u_calc_text
+    assert "雅可比因子 $r$" in u_calc_text

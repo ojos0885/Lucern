@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import tempfile
-import unittest
 from pathlib import Path
+import unittest
 
 from deeptutor.reading.models import UnitReference
 from deeptutor.reading.store import ReadingStore
@@ -13,6 +12,7 @@ from deeptutor.reading.symbol_glossary import (
     get_symbol_glossary,
     normalize_math_symbol,
 )
+from deeptutor.services.storage.sqlite_conn import temporary_sqlite_directory
 
 
 class SymbolGlossaryTests(unittest.TestCase):
@@ -68,7 +68,7 @@ class SymbolGlossaryTests(unittest.TestCase):
         self.assertEqual(by_plain["Cross-Entropy Loss"]["kind"], "term")
 
     def test_store_caching_and_rebuild(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
+        with temporary_sqlite_directory() as tmp:
             store = ReadingStore(Path(tmp))
             manifest = store.ingest_units(
                 "abcdef0123456789",

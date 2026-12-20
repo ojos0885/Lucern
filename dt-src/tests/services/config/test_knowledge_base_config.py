@@ -24,18 +24,18 @@ def fresh_service(tmp_path: Path) -> KnowledgeBaseConfigService:
 
 
 class TestProviderApi:
-    def test_get_rag_provider_defaults_to_llamaindex(self, fresh_service) -> None:
-        assert fresh_service.get_rag_provider("any-kb") == "llamaindex"
+    def test_get_rag_provider_defaults_to_native(self, fresh_service) -> None:
+        assert fresh_service.get_rag_provider("any-kb") == "native"
 
     def test_set_rag_provider_preserves_known_engine(self, fresh_service) -> None:
         fresh_service.set_rag_provider("kb-1", "pageindex-oss")
         cfg = fresh_service.get_kb_config("kb-1")
         assert cfg["rag_provider"] == "pageindex-oss"
 
-    def test_set_rag_provider_coerces_unknown_to_llamaindex(self, fresh_service) -> None:
+    def test_set_rag_provider_coerces_unknown_to_native(self, fresh_service) -> None:
         fresh_service.set_rag_provider("kb-2", "totally-unknown")
         cfg = fresh_service.get_kb_config("kb-2")
-        assert cfg["rag_provider"] == "llamaindex"
+        assert cfg["rag_provider"] == "native"
 
     def test_get_kb_config_preserves_known_provider_field(self, fresh_service) -> None:
         _write_kb_config(
@@ -59,7 +59,7 @@ class TestProviderApi:
             },
         )
         cfg = fresh_service.get_kb_config("kb-4")
-        assert cfg["rag_provider"] == "llamaindex"
+        assert cfg["rag_provider"] == "native"
 
     def test_provider_mode_roundtrip(self, fresh_service) -> None:
         assert fresh_service.get_provider_mode("lightrag") == ""
@@ -86,13 +86,13 @@ class TestPayloadNormalizationOnLoad:
 
         service = KnowledgeBaseConfigService(config_path=config_path)
         kb = service._config["knowledge_bases"]["old-kb"]
-        assert kb["rag_provider"] == "llamaindex"
+        assert kb["rag_provider"] == "native"
         assert kb["needs_reindex"] is True
 
         defaults = service._config["defaults"]
-        assert defaults["rag_provider"] == "llamaindex"
+        assert defaults["rag_provider"] == "native"
 
-    def test_existing_llamaindex_kb_is_left_alone(self, tmp_path: Path) -> None:
+    def test_legacy_llamaindex_alias_normalized_without_reindex(self, tmp_path: Path) -> None:
         config_path = tmp_path / "kb_config.json"
         _write_kb_config(
             config_path,
@@ -106,7 +106,7 @@ class TestPayloadNormalizationOnLoad:
 
         service = KnowledgeBaseConfigService(config_path=config_path)
         kb = service._config["knowledge_bases"]["fresh-kb"]
-        assert kb["rag_provider"] == "llamaindex"
+        assert kb["rag_provider"] == "native"
         assert kb.get("needs_reindex", False) is False
 
     def test_existing_known_nondefault_kb_is_left_alone(self, tmp_path: Path) -> None:
@@ -176,7 +176,7 @@ class TestPersistence:
         service.set_kb_config("new-kb", {"rag_provider": "raganything", "description": "x"})
 
         on_disk = json.loads(config_path.read_text(encoding="utf-8"))
-        assert on_disk["knowledge_bases"]["new-kb"]["rag_provider"] == "llamaindex"
+        assert on_disk["knowledge_bases"]["new-kb"]["rag_provider"] == "native"
         assert on_disk["knowledge_bases"]["new-kb"]["description"] == "x"
 
     def test_set_kb_config_preserves_known_provider_on_save(self, tmp_path: Path) -> None:

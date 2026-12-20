@@ -225,7 +225,8 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
         <line id="cir-wire" class="ve-e" x1="172" y1="124" x2="458" y2="124" stroke-width="3"></line>
         <line class="ve-e" x1="172" y1="192" x2="458" y2="192" stroke-width="3"></line>
         <line class="ve-e" x1="458" y1="124" x2="458" y2="192" stroke-width="3"></line>
-        <line id="cir-vwire" x1="502" y1="124" x2="502" y2="192" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"></line>
+        <line id="cir-vwire" x1="502" y1="124" x2="502" y2="138" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"></line>
+        <line id="cir-vwire-bottom" x1="502" y1="178" x2="502" y2="192" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"></line>
         <rect id="cir-b1" x="322" y="100" width="96" height="46" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"></rect>
         <text class="t lk-var lk-halo" id="cir-t1" x="370" y="90" text-anchor="middle">R<tspan dy="0.25em" font-size="0.72em">1</tspan><tspan dy="-0.25em">={r1:.0f}Ω</tspan></text>
         <rect id="cir-b2" x="322" y="168" width="96" height="46" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"></rect>
@@ -236,7 +237,7 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
         <text class="th lk-halo" id="cir-ma-t" x="238" y="98" text-anchor="middle">A</text>
       </g>
       <g data-s="3" class="ve-vals">
-        <rect x="148" y="260" width="332" height="22" rx="6" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.4"></rect>
+        <rect x="148" y="260" width="332" height="22" rx="6" fill="none" stroke="var(--border-bright)" stroke-width="1.4"></rect>
         <rect id="cir-u-bar" x="148" y="260" width="220" height="22" rx="6" fill="var(--ok)" fill-opacity="0.78"></rect>
         <text class="ts lk-var lk-halo" id="cir-u-lbl" x="494" y="276">U/E = 67%</text>
         <text class="th lk-halo" id="cir-svg-note" x="320" y="344" text-anchor="middle">I = E/(R<tspan dy="0.25em" font-size="0.72em">外</tspan><tspan dy="-0.25em">+r) · 大内偏大 小外偏小</tspan></text>
@@ -263,7 +264,7 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
         "kr=document.getElementById('cir-k-r'),ki=document.getElementById('cir-k-i'),ku=document.getElementById('cir-k-u'),"
         "outR=document.getElementById('cir-req'),outI=document.getElementById('cir-i'),"
         "outU=document.getElementById('cir-u'),outB=document.getElementById('cir-bias'),"
-        "wr=document.getElementById('cir-wire'),vw=document.getElementById('cir-vwire'),b1=document.getElementById('cir-b1'),b2=document.getElementById('cir-b2'),"
+        "wr=document.getElementById('cir-wire'),vw=document.getElementById('cir-vwire'),vwb=document.getElementById('cir-vwire-bottom'),b1=document.getElementById('cir-b1'),b2=document.getElementById('cir-b2'),"
         "t1=document.getElementById('cir-t1'),t2=document.getElementById('cir-t2'),"
         "mvC=document.getElementById('cir-m-v'),mvT=document.getElementById('cir-mv-t'),"
         "maC=document.getElementById('cir-m-a'),maT=document.getElementById('cir-ma-t'),"
@@ -287,7 +288,7 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
         "else{if(wr)wr.setAttribute('d','M172 124 H502 M172 192 H502 M472 124 V192');if(b1){b1.setAttribute('x','290');b1.setAttribute('y','100');b1.setAttribute('width','80');}if(t1){t1.setAttribute('x','330');t1.setAttribute('y','90');}"
         "if(b2){b2.setAttribute('x','382');b2.setAttribute('y','100');b2.setAttribute('width','80');}if(t2){t2.setAttribute('x','422');t2.setAttribute('y','90');}}"
         "var vx=(md==='er_out'||md==='inner')?204:(md==='er_in'?252:502),ax=(md==='er_in')?204:252;"
-        "if(vw){vw.setAttribute('x1',String(vx));vw.setAttribute('x2',String(vx));}"
+        "[vw,vwb].forEach(function(w){if(w){w.setAttribute('x1',vx);w.setAttribute('x2',vx);}});"
         "if(mvC)mvC.setAttribute('cx',String(vx));if(mvT)mvT.setAttribute('x',String(vx));"
         "if(maC)maC.setAttribute('cx',String(ax));if(maT)maT.setAttribute('x',String(ax));"
         "var req=parallel?(a*b)/(a+b):(a+b),cur=E/(req+rint),u=E-cur*rint;"

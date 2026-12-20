@@ -162,12 +162,19 @@ def test_e2_03_phys_vs_chem_change_and_gas_testing_multi_seed() -> None:
                 if isinstance(st.options, dict) and st.options:
                     vals = [str(v).strip() for v in st.options.values()]
                     assert len(vals) == len(set(vals)), (kc_id, seed, st.options)
-            if kc_id == "j_chem.u01.t02.s1":
-                if any(tok in prep.stem_zh for tok in ("干冰", "冰块", "酒精挥发", "水沸腾", "活性炭")):
-                    assert "物理变化" in prep.final_answer
-                    assert "化学变化" not in prep.final_answer
-                else:
-                    assert "化学变化" in prep.final_answer
+            if kc_id in {"j_chem.u01.t01.s2", "j_chem.u01.t02.s1"}:
+                from tests.learning.chemistry_pairs import check_pair
+
+                final = prep.steps[-1]
+                check_pair(
+                    kc_id, prep.stem_zh, prep.final_answer, final.options, final.expected_answer
+                )
+
+    from tests.learning.chemistry_pairs import check_all_scenarios
+
+    raw = json.loads((_BANKS_ROOT / "j_chem/u01.json").read_text(encoding="utf-8"))
+    key = "j_chem.u01.t02.s1"
+    check_all_scenarios(key, next(x for x in raw["specs"] if x["sub_kc_id"] == key))
 
     for kc_id in ("h_chem.u04.t01.s3", "j_chem.u06.t05.s2", "h_chem.u13.t02.s1"):
         for seed in range(15):

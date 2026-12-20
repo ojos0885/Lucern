@@ -19,10 +19,12 @@ from . import (
     course_bootstrap,
     diagnostics,
     llm_helpers,
+    mastery_placement,
     micro_checks,
     pedagogy,
     rubric_and_staging,
     staging_ops,
+    subjective_grading,
 )
 
 _SUBMODULES = (
@@ -30,9 +32,11 @@ _SUBMODULES = (
     llm_helpers,
     diagnostics,
     micro_checks,
+    mastery_placement,
     capture_and_remediation,
     course_bootstrap,
     rubric_and_staging,
+    subjective_grading,
     staging_ops,
 )
 __all__ = export_submodule_symbols(globals(), _SUBMODULES)

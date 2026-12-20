@@ -151,7 +151,9 @@ _NORM_STRIP_RE = re.compile(r"[\s\u3000,，。.;；:：!！?？'\"`“”‘’(
 def _safe_slug(raw: str, *, max_len: int = 16, fallback: str = "node") -> str:
     ascii_only = re.sub(r"[^A-Za-z0-9]+", "_", str(raw or "")).strip("_").lower()
     if not ascii_only:
-        ascii_only = hashlib.sha1(str(raw or fallback).encode("utf-8")).hexdigest()[:6]
+        ascii_only = hashlib.sha1(
+            str(raw or fallback).encode("utf-8"), usedforsecurity=False
+        ).hexdigest()[:6]
     return ascii_only[:max_len] or fallback
 
 
@@ -169,13 +171,17 @@ def make_node_id(
         t_ch = "c"
     norm_title = re.sub(r"\s+", " ", str(title or "").strip()).lower()
     loc_str = str(primary_locator if primary_locator is not None else 0)
-    digest = hashlib.sha1(f"{parent_slug}|{norm_title}|{loc_str}".encode("utf-8")).hexdigest()[:8]
+    digest = hashlib.sha1(
+        f"{parent_slug}|{norm_title}|{loc_str}".encode("utf-8"), usedforsecurity=False
+    ).hexdigest()[:8]
     raw_id = f"ks_{p_slug}_{t_ch}_{digest}"
     return raw_id[:64]
 
 
 def make_deck_id(material_id: str, scope_hash: str) -> str:
-    digest = hashlib.sha1(f"{material_id}|{scope_hash}|{time.time_ns()}".encode("utf-8")).hexdigest()[:12]
+    digest = hashlib.sha1(
+        f"{material_id}|{scope_hash}|{time.time_ns()}".encode("utf-8"), usedforsecurity=False
+    ).hexdigest()[:12]
     return f"ksd_{digest}"
 
 
@@ -195,7 +201,7 @@ def compute_scope_hash(
         "extra_sources": [dict(s) for s in extra_sources],
     }
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False)
-    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha1(raw.encode("utf-8"), usedforsecurity=False).hexdigest()[:16]
 
 
 # ---------------------------------------------------------------------------

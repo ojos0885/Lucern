@@ -334,6 +334,7 @@ export type Stage1 =
   | "one_bite_step";
 export type SuggestDefaultUpdate = boolean;
 export type SuggestedDirection = ("simpler" | "tighter") | null;
+export type SuppressFollowupSuggestions = boolean;
 export type SuppressMicroCheckBar = boolean;
 export type TopicMasteryLevel = "novice" | "intermediate" | "proficient";
 
@@ -832,6 +833,7 @@ export interface TurnPedagogyMeta {
   stage?: Stage1;
   suggest_default_update?: SuggestDefaultUpdate;
   suggested_direction?: SuggestedDirection;
+  suppress_followup_suggestions?: SuppressFollowupSuggestions;
   suppress_micro_check_bar?: SuppressMicroCheckBar;
   topic_mastery_level?: TopicMasteryLevel;
 }

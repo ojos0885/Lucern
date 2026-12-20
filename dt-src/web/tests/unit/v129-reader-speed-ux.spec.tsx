@@ -105,10 +105,11 @@ vi.mock("@/hooks/useWorkspaceChatActions", () => ({
 }));
 
 vi.mock("@/components/chat/home/StandaloneComposer", () => ({
-  default: (props: { onSubmit: typeof composerCapture.onSubmit; inputPlaceholder?: string; onCancelStreaming?: () => void; isStreaming?: boolean }) => {
+  default: (props: { scopeSelector?: React.ReactNode; onSubmit: typeof composerCapture.onSubmit; inputPlaceholder?: string; onCancelStreaming?: () => void; isStreaming?: boolean }) => {
     composerCapture.onSubmit = props.onSubmit;
     return (
       <div data-testid="mock-standalone-composer" data-placeholder={props.inputPlaceholder ?? ""}>
+        {props.scopeSelector}
         <button
           type="button"
           data-testid="mock-submit-btn"
@@ -197,8 +198,17 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
       question: "为什么闭区间连续？",
       quote: "拉格朗日中值定理",
       locator: 2,
+      includeBook: true,
     });
     expect(composerCapture.sendMessage).not.toHaveBeenCalled();
+
+    // Web requests must show the tool-capable mode before sending anything.
+    const webScope = document.querySelector('[data-scope="web"]')!;
+    fireEvent.click(webScope);
+    expect(deepBtn.getAttribute("aria-checked")).toBe("true");
+    expect(composerCapture.sendMessage).not.toHaveBeenCalled();
+    fireEvent.click(fastBtn);
+    expect(document.querySelector('[data-scope="book"]')?.getAttribute("aria-checked")).toBe("true");
 
     // Switch to deep gear -> persisted & routes to sendMessage
     fireEvent.click(deepBtn);
@@ -221,10 +231,11 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
 
     const turn: FastAskTurn = {
       id: "turn-1",
+      referenceLocators: [2, 3, 4],
       question: "为什么必须闭区间连续？",
       contextExcerpt: "在闭区间 [a, b] 上连续",
       locator: 2,
-      answer: "闭区间 $[a,b]$ 连续保证端点不跳变，内部切线斜率 $f'(\\xi)$ 必与割线平行 [p.2]。",
+      answer: "闭区间 $[a,b]$ 连续保证端点不跳变，内部切线斜率 $f'(\\xi)$ 必与割线平行 [p.2]。另见 [p.3] 和未核实的 [p.9]。",
       streaming: false,
       prereqConcepts: [
         { id: "p1", label: "罗尔定理", question: "讲讲罗尔定理" },
@@ -276,6 +287,12 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
     // Clicking anchor badge jumps back to PDF amber anchor
     fireEvent.click(screen.getByTestId("fast-ask-anchor-btn-turn-1"));
     expect(onJumpToAnchor).toHaveBeenCalledWith(turn.anchor);
+    fireEvent.click(screen.getByTestId("fast-ask-anchor-btn-turn-1-p3"));
+    expect(onJumpToAnchor).toHaveBeenLastCalledWith({
+      anchorId: "", materialId: "mat-1", locator: 3, rects: [], quote: "",
+    });
+    expect(screen.queryByTestId("fast-ask-anchor-btn-turn-1-p4")).toBeNull();
+    expect(screen.queryByTestId("fast-ask-anchor-btn-turn-1-p9")).toBeNull();
 
     // Local self-rating: 懂了 never calls FSRS/network
     fireEvent.click(screen.getByTestId("fast-ask-rate-understood-turn-1"));
@@ -579,7 +596,7 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
     );
     expect(screen.getByTestId("experience-quick-hooks-calculus_mvt")).toBeTruthy();
     expect(screen.getByTestId("experience-hook-btn-mvt-hypotheses").textContent).toContain(
-      "为什么必须闭区间连续、开区间可导？",
+      "为什么中值定理切线一定平行于两端割线？",
     );
     act(() => {
       fireEvent.click(screen.getByTestId("experience-hook-btn-mvt-hypotheses"));
@@ -595,6 +612,52 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
     );
     expect(readLocalSelfRatings("mat-a")).toEqual({ "turn-1": "understood" });
     expect(readLocalSelfRatings("mat-b")).toEqual({});
+  });
+
+  it.each([false, true])("retries a failed reading question with its original evidence (partial=%s)", async (partial) => {
+    const payloads: unknown[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation((_url, init) => {
+      payloads.push(JSON.parse(String(init?.body)));
+      const body = payloads.length === 1
+        ? 'event: meta\ndata: {"locator":3}\n\n' +
+          (partial ? 'event: delta\ndata: {"text":"已有片段"}\n\n' : "") +
+          'event: error\ndata: {"message":"等待超时"}\n\n'
+        : 'event: done\ndata: {"answer":"恢复后的回答","prereq_concepts":[],"status":"ok"}\n\n';
+      return Promise.resolve(new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+    });
+    function RetryHarness() {
+      const api = useReadingFastAsk({
+        materialId: "book-id", parentSessionId: "reading-session",
+        language: "zh", sampleKind: null, fallbackErrorText: "出错了",
+      });
+      return (
+        <div>
+          <button onClick={() => void api.submitFastAsk({
+            question: "能确定中间值吗？", includeBook: false,
+            contextExcerpt: "这次只使用选中的文字", locator: 7,
+          })}>测试原题</button>
+          <output data-testid="retry-count">{api.turns.length}</output>
+          <FastAskThread
+            turns={api.turns} onRetryTurn={api.retryFastAsk} onAskPrereq={vi.fn()}
+            onUpgrade={vi.fn()} onRate={vi.fn()} onRephrase={vi.fn()}
+            onCancel={api.cancelFastAsk} onClear={api.clearTurns}
+          />
+        </div>
+      );
+    }
+    render(<RetryHarness />);
+    fireEvent.click(screen.getByText("测试原题"));
+    const retry = await screen.findByTestId("fast-ask-retry");
+    expect(screen.queryByTestId("fast-ask-self-rating")).toBeNull();
+    fireEvent.click(retry);
+    await screen.findByText("恢复后的回答");
+    expect(payloads).toHaveLength(2);
+    expect(payloads[1]).toEqual(payloads[0]);
+    expect(payloads[1]).toMatchObject({ locator: null, material_id: null });
+    expect(screen.getByTestId("retry-count").textContent).toBe(partial ? "2" : "1");
+    if (partial) expect(screen.getByText("已有片段")).toBeTruthy();
+    else expect(screen.queryByTestId("fast-ask-retry")).toBeNull();
+    expect(screen.getAllByTestId("fast-ask-self-rating")).toHaveLength(1);
   });
 
   it("8. useReadingFastAsk streams SSE deltas, aborts cleanly on cancel/material-switch/gear-switch without race leaks", async () => {
@@ -646,13 +709,14 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
           <span data-testid="hook-gear">{api.gear}</span>
           <span data-testid="hook-turns-count">{api.turns.length}</span>
           <span data-testid="hook-answer">{api.turns[0]?.answer ?? ""}</span>
+          <span data-testid="hook-locator">{api.turns[0]?.locator}</span>
           <button
             type="button"
             data-testid="hook-ask"
             onClick={() =>
               void api.submitFastAsk({
-                question: "为什么闭区间连续？",
-                locator: 2,
+                question: "为什么第 2 页的例子在闭区间连续？",
+                locator: 1,
               })
             }
           >
@@ -675,6 +739,8 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
       expect(screen.getByTestId("hook-answer").textContent).toContain("闭区间连续锁定两端"),
     );
     expect(screen.getByTestId("hook-turns-count").textContent).toBe("1");
+
+    expect(screen.getByTestId("hook-locator").textContent).toBe("2");
 
     // Switching material clears prior material turns cleanly with zero cross-material bleed
     rerender(<FastAskHookHarness materialId="mat-2" />);

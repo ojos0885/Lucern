@@ -68,7 +68,7 @@ def _strip_tags(s: str) -> str:
 
 
 def test_kit_v2_registry_counts_and_no_11th_plugin() -> None:
-    assert len(KIT_V2_TEMPLATE_IDS) == 100
+    assert len(KIT_V2_TEMPLATE_IDS) == 106
     assert set(KIT_V2_TEMPLATE_IDS) == set(TEMPLATE_BUILDERS)
     for jid in EXPECTED_17_JUNIOR_IDS:
         assert jid in KIT_V2_TEMPLATE_IDS, f"Missing junior Kit v2 template: {jid}"

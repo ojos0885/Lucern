@@ -439,7 +439,7 @@ export class SourceRuntime extends EventEmitter {
     await this.group.stop();
   }
 
-  async ownedBackendReady() {
+  async ownedBackendReady({ retryTimeout = false } = {}) {
     const owner = this.settlement;
     const child = this.backend;
     if (!owner || !this.group.alive(child)) return false;
@@ -466,12 +466,22 @@ export class SourceRuntime extends EventEmitter {
         if (!legacy.ok || typeof (await legacy.json()).auth_enabled !== 'boolean') return false;
       }
       return this.settlement === owner && child === this.backend && this.group.alive(child);
-    } catch { return false; }
+    } catch (error) {
+      // The first view can be loading a large course when handoff probes the
+      // loopback server. Allow one fresh challenge for a timeout only. A bad
+      // proof, HTTP failure, cancellation or worker replacement always fails.
+      if (retryTimeout && error?.name === 'TimeoutError' && !this.controller.signal.aborted &&
+          this.state.phase === 'ready' && this.settlement === owner && child === this.backend &&
+          !this.services.backend.recovering && this.group.alive(child)) {
+        return this.ownedBackendReady();
+      }
+      return false;
+    }
   }
 
   async runtimeHealth() {
     const frontend = this.frontend;
-    const healthy = await this.ownedBackendReady() && this.state.phase === 'ready' &&
+    const healthy = await this.ownedBackendReady({ retryTimeout: true }) && this.state.phase === 'ready' &&
       frontend === this.frontend && this.group.alive(frontend);
     return { healthy, runtimeId: this.config.runtimeId };
   }
@@ -498,18 +508,22 @@ export class SourceRuntime extends EventEmitter {
       const { port, instance } = this.settlement;
       const deadline = Date.now() + 23000;
       let status = await settlementStatus(port, instance);
-      if (status === 202) {
-        while ((status === 202 || status === null) && Date.now() < deadline && this.group.alive(this.backend)) {
-          await delay(120);
-          status = await settlementStatus(port, instance);
-        }
+      // A busy first page can postpone the very first probe. A timeout
+      // is not an affirmative answer about pending model usage.
+      let until = status === 202 ? deadline : Date.now() + 3000;
+      while ((status === 202 || status === null) && Date.now() < until && this.group.alive(this.backend)) {
+        await delay(120);
+        status = await settlementStatus(port, instance);
+        if (status === 202) until = deadline;
       }
     }
-    if (this.settlement) {
-      const {port, instance} = this.settlement;
+    if (this.settlement && this.backend && this.group.alive(this.backend)) {
+      const { port, instance } = this.settlement;
+      // Lazy imports can still be in flight on an immediate quit. Keep the
+      // entire drain within the supervisor's existing 39 second window.
       const shutdown = await fetch('http://127.0.0.1:' + port + '/internal/maintenance/shutdown', {
         method:'POST', redirect:'error', headers:{'X-DeepTutor-Instance':instance},
-        signal:AbortSignal.timeout(1500),
+        signal:AbortSignal.timeout(4000),
       }).catch(() => {});
       const deadline = Date.now() + 8000;
       while (shutdown?.status === 202 && this.backend && this.group.alive(this.backend) && Date.now() < deadline) await delay(100);

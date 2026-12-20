@@ -50,9 +50,12 @@ class CalcSessionItem(BaseModel):
     seed: int
     prompt_latex: str
     prompt_zh: str
+    prompt_en: str = ""
     hint_zh: str
+    hint_en: str = ""
     input_kind: Literal["expr", "number", "matrix", "equation", "tuple"]
     expected_format_hint_zh: str
+    expected_format_hint_en: str = ""
 
 
 class CalcSessionResponse(BaseModel):
@@ -83,8 +86,10 @@ class CalcGradeResponse(ResponsePayload):
     seed: int
     misconception_code: str | None = None
     zero_spoiler_hint_zh: str
+    zero_spoiler_hint_en: str = ""
     expected_latex: str
     feedback_zh: str
+    feedback_en: str = ""
     level_progress: CalcLevelProgressOut
     mutates_learner_kc_state: Literal[False] = False
 
@@ -102,6 +107,7 @@ class CalcDomainRadar(ResponsePayload):
 class CalcSlipSummary(ResponsePayload):
     misconception_code: str
     tag_zh: str
+    tag_en: str = ""
     hit_count: int
     recommended_levels: list[int]
 

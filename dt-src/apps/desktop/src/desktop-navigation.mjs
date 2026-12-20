@@ -108,12 +108,26 @@ export async function captureControlPixels(contents, rect, decode) {
   }
 }
 
+// Keep background readers out of the first six loopback connections. They
+// share the same host as auth, appearance, the workspace and the model picker.
+// Only the initial chat page's non-interactive reads can wait, never mutations.
+const CHAT_BACKGROUND_READS = new Set([
+  '/api/system/update/desktop', '/api/sessions', '/api/settings/page-customization',
+  '/api/settings/learning-profile', '/api/reading/workspaces/index', '/api/mastery-paths/topics/index',
+  '/api/question-notebook/practice/sync/webdav/config', '/api/question-notebook/practice/today-queue',
+  '/api/question-notebook/practice/reminder-prefs', '/api/question-notebook/practice/pedagogy-mode',
+  '/api/dashboard/suggestions', '/api/settings/workspace/resources', '/api/courses',
+  '/api/settings/chat-attachments', '/api/knowledge-bases/list', '/api/settings/billing/budget-status',
+]);
+
 /** Load local app JS behind the splash while the real backend initializes.
  * Only release the renderer's API calls once the native host admits the page.
  * External websites and the learning browser have their own session partitions.
  */
 export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSignal.timeout(15000)) {
-  const frontend = new URL(url).origin;
+  const entry = new URL(url);
+  const frontend = entry.origin;
+  const prioritizeChat = entry.pathname === '/chat' && !entry.search && !entry.hash;
   const api = new URL(backend).origin;
   const requests = contents.session.webRequest;
   const id = randomUUID();
@@ -127,8 +141,14 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     event.senderFrame?.url.startsWith(frontend + '/');
   const observe = (event, nonce) => {
     if (!trusted(event, nonce)) return;
+    // From this point forward the only remaining dependency is the host's
+    // identity challenge. Keep the background queue out of its way until
+    // handoff completes or the observation signal is cancelled.
+    clearTimeout(readsTimer);
     painted(true);
-    dispose();
+    // Keep the background reads queued until the host also completes
+    // its health check and hands the visible window to the learner.
+    stopObserving();
   };
   let capturing = false;
   const verifyControl = async (event, nonce, rect) => {
@@ -151,6 +171,12 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     finally { capturing = false; }
   };
   function dispose() {
+    if (pending) { release(false); return; }
+    finishReads(!signal.aborted && !contents.isDestroyed());
+    signal.removeEventListener('abort', dispose);
+    stopObserving();
+  }
+  function stopObserving() {
     if (!observing) return;
     painted(false);
     if (observing && !contents.isDestroyed()) contents.send('desktop:end-content-observation', id);
@@ -158,7 +184,6 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     ipc.removeListener('desktop:visible-control', verifyControl);
     contents.removeListener('dom-ready', watch);
     ipc.removeListener('desktop:usable-frame', observe);
-    signal.removeEventListener('abort', dispose);
   }
   contents.on('dom-ready', watch);
   ipc.on('desktop:usable-frame', observe);
@@ -168,10 +193,25 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   let navigating = false;
   let settle;
   const admission = new Promise(resolve => { settle = resolve; });
-  function release(allowed) {
-    if (!pending) return;
-    pending = false;
+  let readsTimer, settleReads;
+  const reads = new Promise(resolve => { settleReads = resolve; });
+  function finishReads(allowed) {
+    if (!settleReads) return;
+    clearTimeout(readsTimer);
     requests.onBeforeRequest(null);
+    settleReads(allowed);
+    settleReads = null;
+  }
+  function release(allowed) {
+    if (!pending) {
+      if (!allowed) finishReads(false);
+      return;
+    }
+    pending = false;
+    if (allowed && prioritizeChat) {
+      // A redirect or failed picker must never stall the rest of the shell.
+      readsTimer = setTimeout(() => finishReads(true), 6000);
+    } else finishReads(allowed);
     signal.removeEventListener('abort', cancel);
     if (!allowed) {
       dispose();
@@ -187,7 +227,8 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     const origin = request.origin.replace(/^ws:/, 'http:');
     const serviceCall = origin === api || (origin === frontend && /^\/(?:api|ws|health)(?:\/|$)/.test(request.pathname));
     if (details.webContentsId !== contents.id || !serviceCall) return done({ cancel: false });
-    void admission.then(allowed => done({ cancel: !allowed }));
+    const background = prioritizeChat && details.method === 'GET' && CHAT_BACKGROUND_READS.has(request.pathname);
+    void (background ? reads : admission).then(allowed => done({ cancel: !allowed || contents.isDestroyed() }));
   });
   if (signal.aborted) cancel();
   const available = waitForFrontend(url, controller.signal);

@@ -396,9 +396,15 @@ async def test_deep_question_mimic_parses_a_closed_copy_of_the_uploaded_pdf(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("tier", ["frontier", "mid"])
 async def test_visualize_capability_reuses_chat_loop_and_preserves_attachments(
     monkeypatch: pytest.MonkeyPatch,
+    tier: str,
 ) -> None:
+    monkeypatch.setattr(
+        "deeptutor.agents.visualize.capability._resolve_visualize_tier",
+        lambda _context: (tier, False, True),
+    )
     captured: dict[str, Any] = {}
 
     class FakeAgenticChatPipeline:
@@ -456,14 +462,17 @@ async def test_visualize_capability_reuses_chat_loop_and_preserves_attachments(
     events = await _collect_events(lambda bus: capability.run(context, bus))
 
     assert captured["attachments"][0].filename == "figure.png"
-    assert "web_fetch" in context.allowed_builtin_tools
+    if tier == "frontier":
+        assert "web_fetch" in context.allowed_builtin_tools
+    else:
+        assert set(context.allowed_builtin_tools) == {"rag", "read_source"}
     assert "exec" not in context.allowed_builtin_tools
     assert "write_memory" not in context.allowed_builtin_tools
     assert captured["init"] == {
         "language": "en",
-        "max_rounds": 5,
+        "max_rounds": 5 if tier == "frontier" else 3,
         "temperature": 0.23,
-        "max_tokens": 12345,
+        "max_tokens": 12345 if tier == "frontier" else 8192,
         "event_source": "visualize",
         "event_stage": "generating",
         "emit_result": False,

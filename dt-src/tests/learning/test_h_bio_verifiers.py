@@ -57,6 +57,7 @@ HBIO_TEMPLATES_PY = REPO_ROOT / "deeptutor" / "learning" / "atlas" / "kc_templat
 S2B_DIR = Path(r"D:\Lucern-Dev-Forge\gpu_runs\s2b_content_factory")
 
 EXPECTED_KIT_V2_IDS = {
+    "bio_cell_evidence_v1",
     "bio_photo_resp_v1",
     "bio_punnett_pedigree_v1",
     "bio_action_potential_v1",
@@ -148,10 +149,8 @@ def test_hbio_split_atlas_schema_counts_and_sizes() -> None:
             if p in kc_by_id
         )
 
-    # template_quality split: 376 dedicated_verified + 3 generic
-    tq_counts = Counter(kc.template_quality for kc in sub_kcs)
-    assert tq_counts["dedicated_verified"] == 376
-    assert tq_counts["generic"] == 3
+    # All three previously generic entries have dedicated templates now.
+    assert Counter(kc.template_quality for kc in sub_kcs) == {"dedicated_verified": 379}
 
 
 def test_hbio_split_atlas_dag_misconceptions_checkers_and_visualizers() -> None:

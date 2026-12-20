@@ -3,7 +3,39 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Any
+
+# Require publication metadata *and* an abstract on page one. A bare
+# arXiv citation/DOI in course notes is not a reason to disable practice.
+_ABSTRACT_HEADER = re.compile(
+    r"(?im)^[ \t]*(?:abstract\b|摘[ \t]*要)(?:[ \t]*[:：.−–—-]|[ \t]*$|[ \t]+)"
+)
+_ARXIV_STAMP = re.compile(
+    r"(?im)^[ \t]*arxiv\s*:\s*(\d{2}(?:0[1-9]|1[0-2])\.\d{4,5})(?:v[1-9]\d*)?(?=\s|$)"
+)
+_DOI_STAMP = re.compile(r"(?im)^[ \t]*doi\s*[:：]\s*(10\.\d{4,9}/[-._;()/a-z0-9]{2,150})(?=\s|$)")
+_REFERENCES_HEADER = re.compile(
+    r"(?im)^[ \t]*(?:references|bibliography|参考文献)[ \t]*[:：]?[ \t]*$"
+)
+
+
+def paper_front_matter(first_page: str) -> dict[str, str]:
+    """Read strong identifiers from local text without contacting the publisher."""
+    text = first_page[:12000].replace("\r\n", "\n").replace("\r", "\n")
+    text = _REFERENCES_HEADER.split(text, maxsplit=1)[0]
+    abstract = _ABSTRACT_HEADER.search(text)
+    if not abstract or abstract.start() > 5000:
+        return {}
+    ids = set(_ARXIV_STAMP.findall(text))
+    if len(ids) == 1:
+        return {"arxiv_id": ids.pop()}
+    # Journal DOI lines are usually in the front matter above the abstract.
+    dois = set(_DOI_STAMP.findall(text[: abstract.start()]))
+    if not ids and len(dois) == 1:
+        return {"doi": dois.pop().rstrip(".")}
+    return {}
+
 
 _PAPER_KIND_ALIASES = frozenset(
     {

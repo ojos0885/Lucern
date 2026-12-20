@@ -445,47 +445,47 @@
           "step_index": 1,
           "kc_id": "u_prob.u05.t01.s2",
           "answer_type": "choice",
-          "prompt_zh": "计算常见离散与连续分布的期望并衔接二阶矩计算时，$E(X^2)$ 与 $[E(X)]^2$ 之间的精确等式是什么？",
-          "action_zh": "紧扣「离散与分段连续分布的数学期望计算」的教材定义与适用前提，锁定唯一严谨的核心依据。",
-          "why_zh": "一般 $E(X^2)\\neq [E(X)]^2$，二者之差恰好是方差：$\\mathrm{Var}(X)=E(X^2)-[E(X)]^2\\ge 0$",
+          "prompt_zh": "随机变量 $X$ 取 $-1,0,2$ 的概率依次为 $1/2,1/4,1/4$。$E(X)$ 是多少？",
+          "action_zh": "负值贡献 $-1/2$，正值贡献 $2\\times1/4=1/2$，而零值贡献为零。加权后两边正好抵消。",
+          "why_zh": "负值贡献 $-1/2$，正值贡献 $2\\times1/4=1/2$，而零值贡献为零。加权后两边正好抵消。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
           "expected_answer": "B",
           "options": {
-            "A": "算 $\\mathrm{Var}(X)=E(X^2)-[E(X)]^2$ 时漏减 $[E(X)]^2$，或以为 $E(X^2)=[E(X)]^2$ 导致方差为 $0$",
-            "B": "一般 $E(X^2)\\neq [E(X)]^2$，二者之差恰好是方差：$\\mathrm{Var}(X)=E(X^2)-[E(X)]^2\\ge 0$",
-            "C": "因为柯西分布密度关于 $x = 0$ 严格对称，所以其数学期望存在且等于 $0$",
-            "D": "求密度函数待定系数无需用 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$，或认为连续型随机变量单点概率 $P(X=a)=f(a)>0$"
+            "A": "$1/3$，三个取值直接平均",
+            "B": "$0$，正负贡献抵消",
+            "C": "$1$，先取绝对值再平均",
+            "D": "$3/2$，先平方再平均"
           },
           "distractor_misconceptions": {
-            "A": "up_expect_var_e_x2_err",
+            "A": "up_pmf_pdf_norm_const",
             "C": "up_expect_abs_conv_miss",
-            "D": "up_pmf_pdf_norm_const"
+            "D": "up_expect_var_e_x2_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "回溯教材中关于「离散与分段连续分布的数学期望计算」的定理前提与边界条件，逐项检验反例。"
+              "prompt_zh": "分别计算每个取值乘它的概率。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "针对「离散与分段连续分布的数学期望计算」，下列哪条数学依据严格成立？",
+              "prompt_zh": "取值为零的那一项对期望贡献多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般 $E(X^2)\\neq [E(X)]^2$，二者之差恰好是方差：$\\mathrm{Var}(X)=E(X^2)-[E(X)]^2\\ge 0$",
-                "算 $\\mathrm{Var}(X)=E(X^2)-[E(X)]^2$ 时漏减 $[E(X)]^2$，或以为 $E(X^2)=[E(X)]^2$ 导致方差为 $0$"
+                "零",
+                "四分之一"
               ],
-              "sub_expected": "一般 $E(X^2)\\neq [E(X)]^2$，二者之差恰好是方差：$\\mathrm{Var}(X)=E(X^2)-[E(X)]^2\\ge 0$",
+              "sub_expected": "零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "核心依据：一般 $E(X^2)\\neq [E(X)]^2$，二者之差恰好是方差：$\\mathrm{Var}(X)=E(X^2)-[E(X)]^2\\ge 0$"
+              "prompt_zh": "负值贡献 $-1/2$，正值贡献 $2\\times1/4=1/2$，而零值贡献为零。加权后两边正好抵消。"
             }
           ]
         },
@@ -868,7 +868,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
-                "因为柯西分布密度关于 $x = 0$ 严格对称（$x f(x)$ 为奇函数），所以其数学期望存在且等于 $0$"
+                "因为柯西分布密度关于 $x = 0$ 严格对称，所以其数学期望存在且等于 $0$"
               ],
               "sub_expected": "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
               "sub_checker": "check_closed_choice"
@@ -1052,7 +1052,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
-                  "因为柯西分布密度关于 $x = 0$ 严格对称（$x f(x)$ 为奇函数），所以其数学期望存在且等于 $0$"
+                  "因为柯西分布密度关于 $x = 0$ 严格对称，所以其数学期望存在且等于 $0$"
                 ],
                 "sub_expected": "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
                 "sub_checker": "check_closed_choice"
@@ -1258,7 +1258,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
-                "因为柯西分布密度关于 $x = 0$ 严格对称（$x f(x)$ 为奇函数），所以其数学期望存在且等于 $0$"
+                "因为柯西分布密度关于 $x = 0$ 严格对称，所以其数学期望存在且等于 $0$"
               ],
               "sub_expected": "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
               "sub_checker": "check_closed_choice"
@@ -1442,7 +1442,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
-                  "因为柯西分布密度关于 $x = 0$ 严格对称（$x f(x)$ 为奇函数），所以其数学期望存在且等于 $0$"
+                  "因为柯西分布密度关于 $x = 0$ 严格对称，所以其数学期望存在且等于 $0$"
                 ],
                 "sub_expected": "数学期望存在必须满足 $\\int_{-\\infty}^{+\\infty}\\lvert x\\rvert f(x)\\,dx<\\infty$，柯西分布期望不存在",
                 "sub_checker": "check_closed_choice"
@@ -1645,7 +1645,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
-                "对任意非线性函数 $g$（如 $1/X, X^2, e^X$），均满足 $E[g(X)] = g(E[X])$"
+                "对任意非线性函数 $g$，均满足 $E[g(X)] = g(E[X])$"
               ],
               "sub_expected": "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
               "sub_checker": "check_closed_choice"
@@ -1829,7 +1829,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
-                  "对任意非线性函数 $g$（如 $1/X, X^2, e^X$），均满足 $E[g(X)] = g(E[X])$"
+                  "对任意非线性函数 $g$，均满足 $E[g(X)] = g(E[X])$"
                 ],
                 "sub_expected": "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
                 "sub_checker": "check_closed_choice"
@@ -2116,17 +2116,17 @@
               "prompt_zh": "若把常数 $+5$ 放在方差 $D({a}X - {b}Y + 5)$ 中，它会被保留还是消去？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全消去（平移不改变方差）",
+                "完全消去",
                 "加上 $25$"
               ],
-              "sub_expected": "完全消去（平移不改变方差）",
+              "sub_expected": "完全消去",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "期望为 $\\textstyle {ans}$。",
-              "prompt_zh": "期望为 $\\textstyle {ans}$。"
+              "text_zh": "期望为 $\\textstyle {ans}$。\n\n追问中应选“完全消去”，平移不改变方差。",
+              "prompt_zh": "期望为 $\\textstyle {ans}$。\n\n追问中应选“完全消去”，平移不改变方差。"
             }
           ]
         }
@@ -2243,17 +2243,17 @@
                 "prompt_zh": "对于非线性函数 $E(X^2)$，一般是否等于 $[E(X)]^2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于！$E(X^2) = [E(X)]^2 + D(X) \\ge [E(X)]^2$（仅当 $X$ 为常数时才相等！）",
+                  "不等于。$E(X^2) = [E(X)]^2 + D(X) \\ge [E(X)]^2$",
                   "恒相等"
                 ],
-                "sub_expected": "不等于！$E(X^2) = [E(X)]^2 + D(X) \\ge [E(X)]^2$（仅当 $X$ 为常数时才相等！）",
+                "sub_expected": "不等于。$E(X^2) = [E(X)]^2 + D(X) \\ge [E(X)]^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "期望为 $14$。",
-                "prompt_zh": "期望为 $14$。"
+                "text_zh": "期望为 $14$。\n\n仅当 $X$ 为常数时才相等。",
+                "prompt_zh": "期望为 $14$。\n\n仅当 $X$ 为常数时才相等。"
               }
             ]
           }
@@ -2340,7 +2340,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
-                "对任意非线性函数 $g$（如 $1/X, X^2, e^X$），均满足 $E[g(X)] = g(E[X])$"
+                "对任意非线性函数 $g$，均满足 $E[g(X)] = g(E[X])$"
               ],
               "sub_expected": "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
               "sub_checker": "check_closed_choice"
@@ -2524,7 +2524,7 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
-                  "对任意非线性函数 $g$（如 $1/X, X^2, e^X$），均满足 $E[g(X)] = g(E[X])$"
+                  "对任意非线性函数 $g$，均满足 $E[g(X)] = g(E[X])$"
                 ],
                 "sub_expected": "期望仅对线性函数可穿过；非线性函数 $g(X)$ 必须先变换取值再加权求和/积分（LOTUS）",
                 "sub_checker": "check_closed_choice"
@@ -3543,17 +3543,17 @@
               "prompt_zh": "各指示变量 $I_1, \\dots, I_n$ 不独立，会影响用 $E(\\sum I_k) = \\sum E(I_k)$ 求期望吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "毫无影响！期望线性性完全不需要独立性（但求方差时必须计入两两负协方差！）",
+                "毫无影响。期望线性性完全不需要独立性",
                 "不能直接相加，必须用独立性"
               ],
-              "sub_expected": "毫无影响！期望线性性完全不需要独立性（但求方差时必须计入两两负协方差！）",
+              "sub_expected": "毫无影响。期望线性性完全不需要独立性",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$E(I_k) = {w1}$。",
-              "prompt_zh": "$E(I_k) = {w1}$。"
+              "text_zh": "$E(I_k) = {w1}$。\n\n但求方差时必须计入两两负协方差。",
+              "prompt_zh": "$E(I_k) = {w1}$。\n\n但求方差时必须计入两两负协方差。"
             }
           ]
         },
@@ -3670,17 +3670,17 @@
                 "prompt_zh": "如果把信件数量从 $10$ 封扩大到 $1000$ 封，装对信件总数的期望 $E(X)$ 变为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "依然恒等于 $1$！（$1000 \\times \\frac{1}{1000} = 1$！）",
+                  "依然恒等于 $1$",
                   "变为 $100$"
                 ],
-                "sub_expected": "依然恒等于 $1$！（$1000 \\times \\frac{1}{1000} = 1$！）",
+                "sub_expected": "依然恒等于 $1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E(I_k) = 1/10$。",
-                "prompt_zh": "$E(I_k) = 1/10$。"
+                "text_zh": "$E(I_k) = 1/10$。\n\n$1000 \\times \\frac{1}{1000} = 1$。",
+                "prompt_zh": "$E(I_k) = 1/10$。\n\n$1000 \\times \\frac{1}{1000} = 1$。"
               }
             ]
           },
@@ -3713,17 +3713,17 @@
                 "prompt_zh": "顺便记牢，这 $n$ 封装对数的方差 $D(X)$（对任意 $n \\ge 2$）竟然也恒等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$（$E(I_j I_k) = \\frac{1}{n(n-1)}$ 恰好使总方差恒等于 $1$！）",
+                  "$1$",
                   "$1/10$"
                 ],
-                "sub_expected": "$1$（$E(I_j I_k) = \\frac{1}{n(n-1)}$ 恰好使总方差恒等于 $1$！）",
+                "sub_expected": "$1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "期望 $E(X) = 1$。",
-                "prompt_zh": "期望 $E(X) = 1$。"
+                "text_zh": "期望 $E(X) = 1$。\n\n$E(I_j I_k) = \\frac{1}{n(n-1)}$ 恰好使总方差恒等于 $1$。",
+                "prompt_zh": "期望 $E(X) = 1$。\n\n$E(I_j I_k) = \\frac{1}{n(n-1)}$ 恰好使总方差恒等于 $1$。"
               }
             ]
           }
@@ -4721,7 +4721,7 @@
           },
           {
             "key": "D",
-            "text": "$8$",
+            "text": "$12$",
             "misconception_code": "up_pmf_pdf_norm_const"
           }
         ],
@@ -4811,7 +4811,7 @@
               "A": "$4$",
               "B": "$6$",
               "C": "$2$",
-              "D": "$8$"
+              "D": "$12$"
             },
             "distractor_misconceptions": {
               "A": "up_expect_var_e_x2_err",
@@ -5411,17 +5411,17 @@
               "prompt_zh": "已知某随机变量 $E(X) = 3,\\ E(X^2) = 13$，那么它的方差 $D(X)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$13 - 3^2 = 4$（而非 $13 - 3 = 10$！）",
+                "$13 - 3^2 = 4$",
                 "$13 - 3 = 10$"
               ],
-              "sub_expected": "$13 - 3^2 = 4$（而非 $13 - 3 = 10$！）",
+              "sub_expected": "$13 - 3^2 = 4$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$E(X^2) = {ex2}$。",
-              "prompt_zh": "$E(X^2) = {ex2}$。"
+              "text_zh": "$E(X^2) = {ex2}$。\n\n而非 $13 - 3 = 10$。",
+              "prompt_zh": "$E(X^2) = {ex2}$。\n\n而非 $13 - 3 = 10$。"
             }
           ]
         },
@@ -5454,17 +5454,17 @@
               "prompt_zh": "方差恒满足非负性 $D(X) \\ge 0$，由此反过来可立得二阶矩不等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E(X^2) \\ge [E(X)]^2$（仅当 $X$ 几乎必然为常数时取等号！）",
+                "$E(X^2) \\ge [E(X)]^2$",
                 "$E(X^2) \\le [E(X)]^2$"
               ],
-              "sub_expected": "$E(X^2) \\ge [E(X)]^2$（仅当 $X$ 几乎必然为常数时取等号！）",
+              "sub_expected": "$E(X^2) \\ge [E(X)]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方差 $D(X) = {varv}$。",
-              "prompt_zh": "方差 $D(X) = {varv}$。"
+              "text_zh": "方差 $D(X) = {varv}$。\n\n仅当 $X$ 几乎必然为常数时取等号。",
+              "prompt_zh": "方差 $D(X) = {varv}$。\n\n仅当 $X$ 几乎必然为常数时取等号。"
             }
           ]
         }
@@ -5538,17 +5538,17 @@
                 "prompt_zh": "如果把 $E(X^2)$ 误算成 $[E(X)]^2 = 4/9$，算出的方差会错成？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（任何非常数随机变量方差必严格大于 $0$！）",
+                  "$0$",
                   "$1/18$"
                 ],
-                "sub_expected": "$0$（任何非常数随机变量方差必严格大于 $0$！）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E(X) = 2/3$。",
-                "prompt_zh": "$E(X) = 2/3$。"
+                "text_zh": "$E(X) = 2/3$。\n\n任何非常数随机变量方差必严格大于 $0$。",
+                "prompt_zh": "$E(X) = 2/3$。\n\n任何非常数随机变量方差必严格大于 $0$。"
               }
             ]
           },
@@ -6490,17 +6490,17 @@
               "prompt_zh": "在 $D({a}X + {b})$ 中，加上的平移常数 $+{b}$ 对方差有何影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "毫无影响（直接消去！因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消！）",
+                "毫无影响",
                 "方差增加 $\\textstyle {b}^2$"
               ],
-              "sub_expected": "毫无影响（直接消去！因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消！）",
+              "sub_expected": "毫无影响",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D(X) = {var_x}$。",
-              "prompt_zh": "$D(X) = {var_x}$。"
+              "text_zh": "$D(X) = {var_x}$。\n\n直接消去。因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消。",
+              "prompt_zh": "$D(X) = {var_x}$。\n\n直接消去。因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消。"
             }
           ]
         },
@@ -6533,17 +6533,17 @@
               "prompt_zh": "相应地，标准差 $\\sigma(Y) = \\sqrt{D(Y)}$ 等于 $|{a}|\\sigma(X)$ 还是 $\\textstyle {a}^2\\sigma(X)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$|{a}|\\sigma(X)$（标准差是一次齐次，方差是二次齐次！）",
+                "$|{a}|\\sigma(X)$",
                 "$\\textstyle {a}^2\\sigma(X)$"
               ],
-              "sub_expected": "$|{a}|\\sigma(X)$（标准差是一次齐次，方差是二次齐次！）",
+              "sub_expected": "$|{a}|\\sigma(X)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方差 $D(Y) = {ans}$。",
-              "prompt_zh": "方差 $D(Y) = {ans}$。"
+              "text_zh": "方差 $D(Y) = {ans}$。\n\n标准差是一次齐次，方差是二次齐次。",
+              "prompt_zh": "方差 $D(Y) = {ans}$。\n\n标准差是一次齐次，方差是二次齐次。"
             }
           ]
         }
@@ -6617,17 +6617,17 @@
                 "prompt_zh": "将 $X$ 整体缩小为 $\\frac{X}{2}$ 时，方差 $D(X/2)$ 变为原来的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/4$（即 $(1/2)^2 D(X)$！）",
+                  "$1/4$",
                   "$1/2$"
                 ],
-                "sub_expected": "$1/4$（即 $(1/2)^2 D(X)$！）",
+                "sub_expected": "$1/4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$D(10) = 0$。",
-                "prompt_zh": "$D(10) = 0$。"
+                "text_zh": "$D(10) = 0$。\n\n追问中应选“$1/4$”，即 $(1/2)^2 D(X)$。",
+                "prompt_zh": "$D(10) = 0$。\n\n追问中应选“$1/4$”，即 $(1/2)^2 D(X)$。"
               }
             ]
           },
@@ -7220,17 +7220,17 @@
               "prompt_zh": "对于 $Y = -{a}X + 9$，它与原变量 $X$ 的相关系数 $\\rho_{XY}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$（因斜率 $-{a} < 0$，完全负线性相关！）",
+                "$-1$",
                 "$+1$"
               ],
-              "sub_expected": "$-1$（因斜率 $-{a} < 0$，完全负线性相关！）",
+              "sub_expected": "$-1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方差为 $\\textstyle {vy}$。",
-              "prompt_zh": "方差为 $\\textstyle {vy}$。"
+              "text_zh": "方差为 $\\textstyle {vy}$。\n\n因斜率 $-{a} < 0$，完全负线性相关。",
+              "prompt_zh": "方差为 $\\textstyle {vy}$。\n\n因斜率 $-{a} < 0$，完全负线性相关。"
             }
           ]
         }
@@ -8299,17 +8299,17 @@
               "prompt_zh": "若题设额外告知 $X, Y$ 相互独立，则 $\\mathrm{Cov}(2X+3Y, X-Y)$ 化简等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2D(X) - 3D(Y)$（交叉项消失，但各自方差项依然保留！）",
+                "$2D(X) - 3D(Y)$",
                 "$0$"
               ],
-              "sub_expected": "$2D(X) - 3D(Y)$（交叉项消失，但各自方差项依然保留！）",
+              "sub_expected": "$2D(X) - 3D(Y)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "协方差为 $\\textstyle {ans}$。",
-              "prompt_zh": "协方差为 $\\textstyle {ans}$。"
+              "text_zh": "协方差为 $\\textstyle {ans}$。\n\n交叉项消失，但各自方差项依然保留。",
+              "prompt_zh": "协方差为 $\\textstyle {ans}$。\n\n交叉项消失，但各自方差项依然保留。"
             }
           ]
         }
@@ -8426,17 +8426,17 @@
                 "prompt_zh": "如果 $X, Y$ 仅是普通非正态独立分布，算出 $\\mathrm{Cov}(3X-2Y, X+2Y) = 0$ 能推出它们相互独立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定！（不相关推独立仅在联合正态分布等特殊族中成立！）",
+                  "不一定",
                   "必然相互独立"
                 ],
-                "sub_expected": "不一定！（不相关推独立仅在联合正态分布等特殊族中成立！）",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "协方差为 $0$。",
-                "prompt_zh": "协方差为 $0$。"
+                "text_zh": "协方差为 $0$。\n\n不相关推独立仅在联合正态分布等特殊族中成立。",
+                "prompt_zh": "协方差为 $0$。\n\n不相关推独立仅在联合正态分布等特殊族中成立。"
               }
             ]
           }
@@ -8553,17 +8553,17 @@
               "prompt_zh": "即便 $X, Y$ **不独立**（$\\mathrm{Cov}(X, Y) \\neq 0$），$\\mathrm{Cov}(X + Y, X - Y)$ 依然恒等于 $D(X) - D(Y)$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "依然恒等于 $D(X) - D(Y)$！（交叉项 $+\\mathrm{Cov}(Y,X) - \\mathrm{Cov}(X,Y) = 0$ 恒消！）",
+                "依然恒等于 $D(X) - D(Y)$",
                 "必须独立才成立"
               ],
-              "sub_expected": "依然恒等于 $D(X) - D(Y)$！（交叉项 $+\\mathrm{Cov}(Y,X) - \\mathrm{Cov}(X,Y) = 0$ 恒消！）",
+              "sub_expected": "依然恒等于 $D(X) - D(Y)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "展开式为 $\\textstyle {a}^2({vx}) - t$。",
-              "prompt_zh": "展开式为 $\\textstyle {a}^2({vx}) - t$。"
+              "text_zh": "展开式为 $\\textstyle {a}^2({vx}) - t$。\n\n交叉项 $+\\mathrm{Cov}(Y,X) - \\mathrm{Cov}(X,Y) = 0$ 恒消。",
+              "prompt_zh": "展开式为 $\\textstyle {a}^2({vx}) - t$。\n\n交叉项 $+\\mathrm{Cov}(Y,X) - \\mathrm{Cov}(X,Y) = 0$ 恒消。"
             }
           ]
         },
@@ -8596,17 +8596,17 @@
               "prompt_zh": "若 $X, Y$ 同分布（$D(X) = D(Y)$）且独立正态，则 $X + Y$ 与 $X - Y$ 必定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相互独立！（这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型！）",
+                "相互独立",
                 "一定相关"
               ],
-              "sub_expected": "相互独立！（这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型！）",
+              "sub_expected": "相互独立",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "故 $\\sigma_Y^2 = {vy}$。",
-              "prompt_zh": "故 $\\sigma_Y^2 = {vy}$。"
+              "text_zh": "故 $\\sigma_Y^2 = {vy}$。\n\n这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型。",
+              "prompt_zh": "故 $\\sigma_Y^2 = {vy}$。\n\n这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型。"
             }
           ]
         }
@@ -8680,17 +8680,17 @@
                 "prompt_zh": "因此 $X + Y$ 与 $X - Y$ 不相关的充要条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$D(X) = D(Y)$（等方差！）",
+                  "$D(X) = D(Y)$",
                   "$X$ 与 $Y$ 相互独立"
                 ],
-                "sub_expected": "$D(X) = D(Y)$（等方差！）",
+                "sub_expected": "$D(X) = D(Y)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "交叉项之和为 $0$。",
-                "prompt_zh": "交叉项之和为 $0$。"
+                "text_zh": "交叉项之和为 $0$。\n\n追问中应选“$D(X) = D(Y)$”，等方差。",
+                "prompt_zh": "交叉项之和为 $0$。\n\n追问中应选“$D(X) = D(Y)$”，等方差。"
               }
             ]
           },
@@ -8723,17 +8723,17 @@
                 "prompt_zh": "若 $(X, Y)$ 联合服从二维正态且 $D(X) = D(Y)$，即使 $\\rho_{XY} = 0.8$，$X+Y$ 与 $X-Y$ 也相互独立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的！（只要联合正态且协方差为 $0$ 即独立！）",
+                  "是的",
                   "不独立"
                 ],
-                "sub_expected": "是的！（只要联合正态且协方差为 $0$ 即独立！）",
+                "sub_expected": "是的",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "协方差为 $0$。",
-                "prompt_zh": "协方差为 $0$。"
+                "text_zh": "协方差为 $0$。\n\n只要联合正态且协方差为 $0$ 即独立。",
+                "prompt_zh": "协方差为 $0$。\n\n只要联合正态且协方差为 $0$ 即独立。"
               }
             ]
           }
@@ -8871,17 +8871,17 @@
               "prompt_zh": "在 $D(X - Y)$ 中，$D(Y)$ 前面的符号是加号还是减号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**加号**（$+D(Y)$！减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中！）",
+                "加号",
                 "减号（$-D(Y)$）"
               ],
-              "sub_expected": "**加号**（$+D(Y)$！减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中！）",
+              "sub_expected": "加号",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "交叉项为 $-2({cxy})$。",
-              "prompt_zh": "交叉项为 $-2({cxy})$。"
+              "text_zh": "交叉项为 $-2({cxy})$。\n\n$+D(Y)$。减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中。",
+              "prompt_zh": "交叉项为 $-2({cxy})$。\n\n$+D(Y)$。减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中。"
             }
           ]
         },
@@ -9170,17 +9170,17 @@
               "prompt_zh": "展开式中 $D(Y)$ 前面的系数是 $+9$ 还是 $-9$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+9$（$(-3)^2 = +9$，每个单变量方差前永远是正平方系数！）",
+                "$+9$",
                 "$-9$"
               ],
-              "sub_expected": "$+9$（$(-3)^2 = +9$，每个单变量方差前永远是正平方系数！）",
+              "sub_expected": "$+9$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "交叉系数为 $-12$。",
-              "prompt_zh": "交叉系数为 $-12$。"
+              "text_zh": "交叉系数为 $-12$。\n\n$(-3)^2 = +9$，每个单变量方差前永远是正平方系数。",
+              "prompt_zh": "交叉系数为 $-12$。\n\n$(-3)^2 = +9$，每个单变量方差前永远是正平方系数。"
             }
           ]
         },
@@ -9468,17 +9468,17 @@
               "prompt_zh": "若总体本身**不是**正态分布，那么在任意有限样本量 $n$ 下，恒等式 $D(\\bar{X}) = \\sigma^2 / n$ 是否仍然严格精确成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "**严格精确成立**！（只需样本两两不相关且方差为 $\\sigma^2$；而标准化 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}$ 服从 $N(0,1)$ 在非正态总体下才只是大样本渐近近似！）",
+                "严格精确成立",
                 "只有正态总体才成立"
               ],
-              "sub_expected": "**严格精确成立**！（只需样本两两不相关且方差为 $\\sigma^2$；而标准化 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}$ 服从 $N(0,1)$ 在非正态总体下才只是大样本渐近近似！）",
+              "sub_expected": "严格精确成立",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "样本和方差已算出。",
-              "prompt_zh": "样本和方差已算出。"
+              "text_zh": "样本和方差已算出。\n\n只需样本两两不相关且方差为 $\\sigma^2$；而标准化 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}$ 服从 $N(0,1)$ 在非正态总体下才只是大样本渐近近似。",
+              "prompt_zh": "样本和方差已算出。\n\n只需样本两两不相关且方差为 $\\sigma^2$；而标准化 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}$ 服从 $N(0,1)$ 在非正态总体下才只是大样本渐近近似。"
             }
           ]
         },
@@ -9489,7 +9489,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "乘以系数 $\\left(\\frac{1}{{n}}\\right)^2$ 算出样本均值方差 $D(\\bar{X}) = \\frac{{var}}{{n}}$。",
           "action_zh": "$\\textstyle {ans}$（对应样本均值标准误 $\\mathrm{SE}(\\bar{X}) = \\frac{{sd}}{\\sqrt{{n}}}$！）。",
-          "why_zh": "SymPy 独立精确验证完全匹配。",
+          "why_zh": "独立样本相加时方差相加，得到 $n\\sigma^2$。取平均还要乘 $1/n$，这个系数对方差的影响要平方，所以结果是 $\\sigma^2/n$。",
           "checker": "check_var_linear_scale",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -9511,17 +9511,17 @@
               "prompt_zh": "对比方差与标准差：样本量 $n$ 扩大到原来的 $4$ 倍时，$D(\\bar{X})$ 变为原来的 $1/4$，而标准误 $\\sqrt{D(\\bar{X})}$ 变为原来的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2$（标准误按 $1/\\sqrt{n}$ 缩减！）",
+                "$1/2$",
                 "$1/4$"
               ],
-              "sub_expected": "$1/2$（标准误按 $1/\\sqrt{n}$ 缩减！）",
+              "sub_expected": "$1/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D(\\bar{X}) = {ans}$。",
-              "prompt_zh": "$D(\\bar{X}) = {ans}$。"
+              "text_zh": "$D(\\bar{X}) = {ans}$。\n\n标准误按 $1/\\sqrt{n}$ 缩减。",
+              "prompt_zh": "$D(\\bar{X}) = {ans}$。\n\n标准误按 $1/\\sqrt{n}$ 缩减。"
             }
           ]
         }
@@ -9595,17 +9595,17 @@
                 "prompt_zh": "常数平移项 $+5$ 对方差 $D(2\\bar{X} + 5)$ 的贡献是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差！）",
+                  "$0$",
                   "$+5$ 或 $+25$"
                 ],
-                "sub_expected": "$0$（平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差！）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$D(\\bar{X}) = 9/25$。",
-                "prompt_zh": "$D(\\bar{X}) = 9/25$。"
+                "text_zh": "$D(\\bar{X}) = 9/25$。\n\n平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差。",
+                "prompt_zh": "$D(\\bar{X}) = 9/25$。\n\n平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差。"
               }
             ]
           },
@@ -9616,7 +9616,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "乘以 $2^2 = 4$ 写出 $D(Y)$ 的精确分数。",
             "action_zh": "$4 \\times \\frac{9}{25} = \\frac{36}{25}$。",
-            "why_zh": "SymPy 精确验证通过。",
+            "why_zh": "加上 5 只平移中心，各点到中心的距离不变。乘以 2 让距离翻倍，平方距离变成四倍，所以方差也变成四倍。",
             "checker": "check_var_linear_scale",
             "expected_answer": "$36/25$",
             "distractor_misconceptions": {
@@ -9638,17 +9638,17 @@
                 "prompt_zh": "同期随机变量 $Y = 2\\bar{X} + 5$ 的标准差 $\\sqrt{D(Y)}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$6/5 = 1.2$（恰等于 $|2| \\cdot \\frac{3}{5}$！）",
+                  "$6/5 = 1.2$",
                   "$36/25$"
                 ],
-                "sub_expected": "$6/5 = 1.2$（恰等于 $|2| \\cdot \\frac{3}{5}$！）",
+                "sub_expected": "$6/5 = 1.2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$D(Y) = 36/25$。",
-                "prompt_zh": "$D(Y) = 36/25$。"
+                "text_zh": "$D(Y) = 36/25$。\n\n恰等于 $|2| \\cdot \\frac{3}{5}$。",
+                "prompt_zh": "$D(Y) = 36/25$。\n\n恰等于 $|2| \\cdot \\frac{3}{5}$。"
               }
             ]
           }
@@ -10287,17 +10287,17 @@
                 "prompt_zh": "本例中 $\\rho_{XY} = 0$，但 $Y = X^2$ 与 $X$ 相互独立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "**完全不独立**！（知道 $X$ 就 100% 确定 $Y = X^2$！证明“不相关”一般不能推出“独立”！）",
+                  "完全不独立",
                   "相互独立"
                 ],
-                "sub_expected": "**完全不独立**！（知道 $X$ 就 100% 确定 $Y = X^2$！证明“不相关”一般不能推出“独立”！）",
+                "sub_expected": "完全不独立",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E(XY) = 0$。",
-                "prompt_zh": "$E(XY) = 0$。"
+                "text_zh": "$E(XY) = 0$。\n\n知道 $X$ 就 100% 确定 $Y = X^2$。证明“不相关”一般不能推出“独立”。",
+                "prompt_zh": "$E(XY) = 0$。\n\n知道 $X$ 就 100% 确定 $Y = X^2$。证明“不相关”一般不能推出“独立”。"
               }
             ]
           },
@@ -10330,17 +10330,17 @@
                 "prompt_zh": "如果把 $X$ 的区间改为 $U(0, 1)$（不再关于原点对称），$Y = X^2$ 与 $X$ 的相关系数还等于 $0$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于 $0$！（在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$！）",
+                  "不等于 $0$",
                   "仍等于 $0$"
                 ],
-                "sub_expected": "不等于 $0$！（在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$！）",
+                "sub_expected": "不等于 $0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "相关系数为 $0$。",
-                "prompt_zh": "相关系数为 $0$。"
+                "text_zh": "相关系数为 $0$。\n\n在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$。",
+                "prompt_zh": "相关系数为 $0$。\n\n在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$。"
               }
             ]
           }
@@ -10461,17 +10461,17 @@
               "prompt_zh": "若把变量 $X, Y$ 的计量单位从“米”换算成“厘米”（乘以 $+100$），相关系数 $\\rho_{XY}$ 会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全不变！（同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力！）",
+                "完全不变",
                 "放大 $10000$ 倍"
               ],
-              "sub_expected": "完全不变！（同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力！）",
+              "sub_expected": "完全不变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "符号因子为 $-1$。",
-              "prompt_zh": "符号因子为 $-1$。"
+              "text_zh": "符号因子为 $-1$。\n\n同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力。",
+              "prompt_zh": "符号因子为 $-1$。\n\n同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力。"
             }
           ]
         },
@@ -10504,17 +10504,17 @@
               "prompt_zh": "若 $a$ 与 $c$ **同时为负数**（如 $U = -2X + 1,\\ V = -5Y + 3$），则 $\\rho_{UV}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+\\rho_{XY} = {rho}$（负负得正！）",
+                "$+\\rho_{XY} = {rho}$",
                 "$-\\rho_{XY}$"
               ],
-              "sub_expected": "$+\\rho_{XY} = {rho}$（负负得正！）",
+              "sub_expected": "$+\\rho_{XY} = {rho}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\rho_{UV} = {ans}$。",
-              "prompt_zh": "$\\rho_{UV} = {ans}$。"
+              "text_zh": "$\\rho_{UV} = {ans}$。\n\n追问中应选“$+\\rho_{XY} = {rho}$”，负负得正。",
+              "prompt_zh": "$\\rho_{UV} = {ans}$。\n\n追问中应选“$+\\rho_{XY} = {rho}$”，负负得正。"
             }
           ]
         }
@@ -10552,7 +10552,7 @@
             "misconception_code": "up_corr_linear_scale_sign"
           },
           {
-            "text": "$-3$",
+            "text": "$-1/3$",
             "is_correct": "false",
             "misconception_code": "up_prob_out_of_bounds"
           },
@@ -10588,17 +10588,17 @@
                 "prompt_zh": "分母 $\\sqrt{D(X)D(-3X+5)} = \\sqrt{4 \\times 36}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$12$（恒正！）",
+                  "$12$",
                   "$-12$"
                 ],
-                "sub_expected": "$12$（恒正！）",
+                "sub_expected": "$12$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "协方差为 $-12$。",
-                "prompt_zh": "协方差为 $-12$。"
+                "text_zh": "协方差为 $-12$。\n\n追问中应选“$12$”，恒正。",
+                "prompt_zh": "协方差为 $-12$。\n\n追问中应选“$12$”，恒正。"
               }
             ]
           },
@@ -10614,7 +10614,7 @@
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
               "$1$": "up_corr_linear_scale_sign",
-              "$-3$": "up_prob_out_of_bounds",
+              "$-1/3$": "up_prob_out_of_bounds",
               "$0$": "up_uncorr_vs_indep_trap"
             },
             "hints": [
@@ -10631,17 +10631,17 @@
                 "prompt_zh": "如果把 $Y = -3X + 5$ 改成 $Y = 100X - 999$，相关系数为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$+1$（与斜率大小无关，只看斜率正负！）",
+                  "$+1$",
                   "$100$"
                 ],
-                "sub_expected": "$+1$（与斜率大小无关，只看斜率正负！）",
+                "sub_expected": "$+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "相关系数为 $-1$。",
-                "prompt_zh": "相关系数为 $-1$。"
+                "text_zh": "相关系数为 $-1$。\n\n与斜率大小无关，只看斜率正负。",
+                "prompt_zh": "相关系数为 $-1$。\n\n与斜率大小无关，只看斜率正负。"
               }
             ]
           }
@@ -11149,17 +11149,17 @@
               "prompt_zh": "对于任何对称分布（均值 $\\mu \\neq 0$），三阶**中心矩** $B_3$ 为 $0$，但三阶**原点矩** $A_3 = E(X^3)$ 是否也为 $0$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一般**不为 $0$**！（展开多出 $3\\mu\\sigma^2 + \\mu^3$！）",
+                "一般不为 $0$",
                 "也必然为 $0$"
               ],
-              "sub_expected": "一般**不为 $0$**！（展开多出 $3\\mu\\sigma^2 + \\mu^3$！）",
+              "sub_expected": "一般不为 $0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$B_2 = {var}$。",
-              "prompt_zh": "$B_2 = {var}$。"
+              "text_zh": "$B_2 = {var}$。\n\n展开多出 $3\\mu\\sigma^2 + \\mu^3$。",
+              "prompt_zh": "$B_2 = {var}$。\n\n展开多出 $3\\mu\\sigma^2 + \\mu^3$。"
             }
           ]
         },
@@ -11192,17 +11192,17 @@
               "prompt_zh": "同理标准正态 $Z \\sim N(0, 1)$ 的四阶中心矩 $E(Z^4)$ 等于？（记住正态峰度常数！）",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3$（从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$！）",
+                "$3$",
                 "$1$"
               ],
-              "sub_expected": "$3$（从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$！）",
+              "sub_expected": "$3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "三阶原点矩 $A_3 = {a3}$。",
-              "prompt_zh": "三阶原点矩 $A_3 = {a3}$。"
+              "text_zh": "三阶原点矩 $A_3 = {a3}$。\n\n从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$。",
+              "prompt_zh": "三阶原点矩 $A_3 = {a3}$。\n\n从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$。"
             }
           ]
         }
@@ -11276,17 +11276,17 @@
                 "prompt_zh": "为什么 $\\text{Exp}(1)$ 的三阶中心矩 $B_3$ 不等于 $0$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "指数分布是非对称的**右偏**分布（偏度 $B_3 / \\sigma^3 = 2 > 0$！）",
+                  "指数分布是非对称的右偏分布",
                   "因为算错了均值"
                 ],
-                "sub_expected": "指数分布是非对称的**右偏**分布（偏度 $B_3 / \\sigma^3 = 2 > 0$！）",
+                "sub_expected": "指数分布是非对称的右偏分布",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$A_3 = 6$。",
-                "prompt_zh": "$A_3 = 6$。"
+                "text_zh": "$A_3 = 6$。\n\n偏度 $B_3 / \\sigma^3 = 2 > 0$。",
+                "prompt_zh": "$A_3 = 6$。\n\n偏度 $B_3 / \\sigma^3 = 2 > 0$。"
               }
             ]
           },
@@ -13022,17 +13022,17 @@
               "prompt_zh": "与中心极限定理（CLT）算出的样本量 $n_{\\text{CLT}} = \\left(\\frac{z_{\\alpha/2}\\sigma}{\\varepsilon}\\right)^2$ 相比，切比雪夫不等式算出的样本量 $n_{\\text{Cheb}} = \\frac{\\sigma^2}{\\alpha\\varepsilon^2}$ 更保守（更大）还是更小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "保守得多！（例如 $\\alpha = 0.05$ 时切比雪夫系数 $1/0.05 = 20$，而 CLT 系数 $1.96^2 \\approx 3.84$，前者大出 $5$ 倍多，换取的是对**任何有限方差分布均 100% 严格无近似成立**！）",
+                "保守得多",
                 "更小"
               ],
-              "sub_expected": "保守得多！（例如 $\\alpha = 0.05$ 时切比雪夫系数 $1/0.05 = 20$，而 CLT 系数 $1.96^2 \\approx 3.84$，前者大出 $5$ 倍多，换取的是对**任何有限方差分布均 100% 严格无近似成立**！）",
+              "sub_expected": "保守得多",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "分子 $\\sigma^2 / \\varepsilon^2$ 已算出。",
-              "prompt_zh": "分子 $\\sigma^2 / \\varepsilon^2$ 已算出。"
+              "text_zh": "分子 $\\sigma^2 / \\varepsilon^2$ 已算出。\n\n例如 $\\alpha = 0.05$ 时切比雪夫系数 $1/0.05 = 20$，而 CLT 系数 $1.96^2 \\approx 3.84$，前者大出 $5$ 倍多，换取的是对任何有限方差分布均 100% 严格无近似成立。",
+              "prompt_zh": "分子 $\\sigma^2 / \\varepsilon^2$ 已算出。\n\n例如 $\\alpha = 0.05$ 时切比雪夫系数 $1/0.05 = 20$，而 CLT 系数 $1.96^2 \\approx 3.84$，前者大出 $5$ 倍多，换取的是对任何有限方差分布均 100% 严格无近似成立。"
             }
           ]
         },
@@ -13043,7 +13043,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "令 $\\frac{\\sigma^2}{n\\varepsilon^2} \\le {alpha}$ 反解出最小样本量 $n = \\frac{\\sigma^2}{{alpha}\\varepsilon^2}$。",
           "action_zh": "$\\textstyle {ans}$。",
-          "why_zh": "SymPy 独立精确检验完全吻合。",
+          "why_zh": "把允许的误差概率放在不等式右侧，解出样本量的下界。若下界有小数，要向上取整，再把这个整数代回检查。",
           "checker": "check_chebyshev",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -13065,17 +13065,17 @@
               "prompt_zh": "如果已知总体是正态分布或允许大样本 CLT 近似，当 $\\alpha = 0.05$ 时样本量可大约缩小为切比雪夫样本量的几分之几？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "约 $3.84 / 20 \\approx 1/5$（因为利用了更强的正态渐近分布信息！）",
+                "约 $3.84 / 20 \\approx 1/5$",
                 "完全一样"
               ],
-              "sub_expected": "约 $3.84 / 20 \\approx 1/5$（因为利用了更强的正态渐近分布信息！）",
+              "sub_expected": "约 $3.84 / 20 \\approx 1/5$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "最小样本量 $n = {ans}$。",
-              "prompt_zh": "最小样本量 $n = {ans}$。"
+              "text_zh": "最小样本量 $n = {ans}$。\n\n因为利用了更强的正态渐近分布信息。",
+              "prompt_zh": "最小样本量 $n = {ans}$。\n\n因为利用了更强的正态渐近分布信息。"
             }
           ]
         }
@@ -13149,17 +13149,17 @@
                 "prompt_zh": "若把 $0.90$ 误代作尾部上界，算出的 $n = \\lceil 100 / 0.90 \\rceil = 112$ 为什么严重不达标？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n = 112$ 仅保证尾部概率 $\\le 0.90$（中心保证率 $\\ge 0.10$），把 $0.90$ 和 $0.10$ 搞反了！",
+                  "$n = 112$ 仅保证尾部概率 $\\le 0.90$，把 $0.90$ 和 $0.10$ 搞反了",
                   "同样达标"
                 ],
-                "sub_expected": "$n = 112$ 仅保证尾部概率 $\\le 0.90$（中心保证率 $\\ge 0.10$），把 $0.90$ 和 $0.10$ 搞反了！",
+                "sub_expected": "$n = 112$ 仅保证尾部概率 $\\le 0.90$，把 $0.90$ 和 $0.10$ 搞反了",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "尾部上界 $\\alpha = 0.1$。",
-                "prompt_zh": "尾部上界 $\\alpha = 0.1$。"
+                "text_zh": "尾部上界 $\\alpha = 0.1$。\n\n中心保证率 $\\ge 0.10$。",
+                "prompt_zh": "尾部上界 $\\alpha = 0.1$。\n\n中心保证率 $\\ge 0.10$。"
               }
             ]
           },
@@ -13170,7 +13170,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "解 $\\frac{0.25}{n(0.05)^2} \\le 0.10$ 算出最小样本量 $n$。",
             "action_zh": "$100 / 0.10 = 1000$。",
-            "why_zh": "SymPy 独立检验完美通过。",
+            "why_zh": "真实比例未知时，用伯努利方差的最大值四分之一。这样即便真实比例恰好是一半，算出的样本量也足以达到题设保证。",
             "checker": "check_chebyshev",
             "expected_answer": "$1000$",
             "distractor_misconceptions": {
