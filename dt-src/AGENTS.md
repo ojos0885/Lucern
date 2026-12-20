@@ -3,10 +3,8 @@
 ## Frontend design and UX
 
 For learning-workspace UI changes, read `.agents/skills/deeptutor-ui/SKILL.md` and
-the repository `DESIGN.md`, and follow the 4-layer UI design guidance rule in
-`../.agents/rules/ui-design-guidance.md` (`impeccable` for design language & commands,
-`skills-for-design-engineers` for judgment principles, `gsap-skills` for targeted
-complex implementations, `transitions-dev` for small, precise micro-interaction polish).
+the repository DESIGN.md. Use the current CSS, WAAPI and Framer Motion stack.
+Do not introduce GSAP. Use optional design references only for the affected surface.
 Run `npm run design:generate` after editing its tokens;
 `npm run design:check` verifies generated CSS/JS, references and theme text contrast.
 Preserve existing reading preferences, durable turn events and user scroll/citation context.
@@ -19,13 +17,13 @@ For shared terms use [CONTEXT.md](CONTEXT.md). Pick the entry that matches the f
 
 | Work | Entry | Owner |
 | --- | --- | --- |
-| End-to-end regression, wrong resource or upgrade | [Debug](.agents/skills/deeptutor-debug/SKILL.md) | Codex, Gemini for the observed UI |
+| End-to-end regression, wrong resource or upgrade | [Debug](.agents/skills/deeptutor-debug/SKILL.md) | Implementation owner and UI verifier |
 | Textbook retrieval, support and final ranking | [Retrieval](.agents/skills/deeptutor-retrieval/SKILL.md) | Codex |
-| PDF page, highlight or return context | [Reader](.agents/skills/deeptutor-reader/SKILL.md) | Codex + Gemini |
+| PDF page, highlight or return context | [Reader](.agents/skills/deeptutor-reader/SKILL.md) | Reader implementation and UI verification |
 | Provider retry, cancellation and usage | [Network](.agents/skills/deeptutor-network/SKILL.md) | Codex |
 | Outbound payload and credential review | [Security](.agents/skills/deeptutor-security/SKILL.md) | Codex |
-| Layout, theme and accessible interaction | [UI](.agents/skills/deeptutor-ui/SKILL.md) | Gemini, reviewed by Codex |
-| Post-milestone deep user, AI, UX, security & sync evaluation | [Milestone Audit](.agents/skills/deeptutor-milestone-audit/SKILL.md) | Codex + Gemini / Antigravity |
+| Layout, theme and accessible interaction | [UI](.agents/skills/deeptutor-ui/SKILL.md) | UI implementer and independent reviewer |
+| Post-milestone deep user, AI, UX, security & sync evaluation | [Milestone Audit](.agents/skills/deeptutor-milestone-audit/SKILL.md) | Independent reviewer with a fresh context |
 
 Use the [existing acceptance record](../docs/DeepTutor-审查包/templates/验收记录模板.md)
 for applicable evidence. Release gates and residual defects follow the user's current priorities.
@@ -210,7 +208,7 @@ with `python -m pip check`, `deeptutor module list`, and the setup readiness che
 After completing any **major development phase** (Milestone, multi-round feature sprint, new subsystem rollout, sync/security overhaul, or release candidate) and **before declaring completion or starting the next major phase**, agents MUST execute the repository's post-milestone evaluation gate:
 
 1. **Follow the full rule and skill**:
-   - Mandatory rule & 6 red-line vetoes: [../.agents/rules/post-milestone-audit.md](../.agents/rules/post-milestone-audit.md)
+   - Mandatory rule & 6 red-line vetoes: [../AGENTS.md](../AGENTS.md)
    - Execution playbook & 8-dimension rubric: [.agents/skills/deeptutor-milestone-audit/SKILL.md](.agents/skills/deeptutor-milestone-audit/SKILL.md)
 2. **Evidence-first, zero-synthetic-lies discipline**:
    - Audit actual production call paths across all 4 tracks (AI/RAG/FSRS authenticity & LLM call fan-out; UX/IA/brand/cold-start friction; security perimeter/sync integrity/multi-platform completeness/code debt; evolution & benchmark truthfulness) — never trust README claims, comments, or synthetic toy/mock benchmarks.
@@ -233,10 +231,13 @@ After completing every development round (and after all CI gates, red-team self-
 
 ## Desktop Release Requirement
 
-Starting with the release after v1.7.1, publish the Intel Mac (`macos-x64`)
-DMG together with the Apple Silicon (`macos-arm64`) DMG and Windows installer
-and portable ZIP for every version. Wait for the Desktop Release workflow,
-including `verify-release`, and verify the downloads on the actual GitHub
-Release before reporting completion. If any platform fails, fix and rerun it;
-do not silently omit Intel Mac or treat a partial desktop release as complete.
-See `apps/desktop/README.md` for the build and publication flow.
+Record the platforms enabled for the release before building. Verify all of
+them for the same tag. Windows x64 requires the installer and portable ZIP.
+Each enabled Mac target (Apple Silicon or Intel) requires its signed and
+notarized DMG. Record disabled targets and the reason for each omission in
+the release notes. Do not drop an enabled target after a build failure.
+
+Wait for Desktop Release and its `verify-release` job. Check that the actual
+GitHub Release includes every required download, then verify the downloaded
+files against the release checksums. Fix and rerun failed jobs before
+reporting completion. See `apps/desktop/README.md` for the publication flow.

@@ -5,7 +5,7 @@ description: Mandatory post-milestone deep evaluation standard combining 4-track
 
 # Post-Milestone Deep Evaluation Standard（大阶段开发后极致深度评估规程）
 
-本技能是仓库根规则 [post-milestone-audit.md](../../../../.agents/rules/post-milestone-audit.md) 的唯一标准执行手册。每当完成一个大阶段开发（Milestone / 多轮冲刺合入 / 新子系统上线 / 发布候选前），必须严格按本规程执行全面深度评估，防止功能堆砌、断链空转、安全回归与脱离真实用户痛点。
+本技能是仓库根规则 [AGENTS.md](../../../../AGENTS.md) 的唯一标准执行手册。每当完成一个大阶段开发（Milestone / 多轮冲刺合入 / 新子系统上线 / 发布候选前），必须严格按本规程执行全面深度评估，防止功能堆砌、断链空转、安全回归与脱离真实用户痛点。
 
 ---
 
@@ -131,7 +131,7 @@ description: Mandatory post-milestone deep evaluation standard combining 4-track
   - **`NO-GO`**：命中任意 `1` 条工程红线、全量门禁标红、或存在任意未修复 Critical/High 安全/丢数据漏洞——**立即冻结新功能开发，先以“红灯不变量测试 → 修复转绿”执行 P0 整改，再交冷启动独立红队复验**。
 
 9. **基于调研资料与学习科学的可执行整改方案（P0–P3）与下阶段高复利演进建议**：
-   - 拆分为具体工作包（WP），明确前后端分工（后端 Codex / 前端与桌面 Antigravity）、精确改动文件与符号、以及不可作弊的自动化 DoD 验收指标；
+   - 拆分为具体工作包（WP），明确前后端分工（按改动范围分配实现者，独立复验者不参与该处实现）、精确改动文件与符号、以及不可作弊的自动化 DoD 验收指标；
    - 附 **「下阶段良性闭环扩展优先级排序表」**：将第 7 模块经无污染源码核验胜出的 `1+1>2` 扩展项，按「实施前置依赖 / 预计工作量 / 对四大护城河放大倍数 / 验收红线」编入下阶段演进建议，供产品决策者直接拍板。
 
 ---
