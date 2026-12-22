@@ -18,6 +18,8 @@
     "deeptutor/reading/models.py",
     "deeptutor/reading/headings.py",
     "deeptutor/reading/cached_ocr.py",
+    "deeptutor/reading/ocr_evidence.py",
+    "deeptutor/reading/ocr_bucket_calibrator.py",
     "deeptutor/reading/formula_repair.py",
     "deeptutor/reading/vision_ocr.py",
     "deeptutor/reading/page_snapshots.py",

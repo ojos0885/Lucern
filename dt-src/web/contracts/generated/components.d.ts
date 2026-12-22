@@ -2606,14 +2606,20 @@ export interface components {
     };
     /** Body_admin_import_users_api_auth_users_import_post */
     readonly Body_admin_import_users_api_auth_users_import_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_cloud_transcribe_material_api_reading_materials__material_id__cloud_transcribe_post */
     readonly Body_cloud_transcribe_material_api_reading_materials__material_id__cloud_transcribe_post: {
       /** Base Revision */
       readonly base_revision: number;
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /** Language */
       readonly language?: string | null;
@@ -2659,7 +2665,10 @@ export interface components {
     };
     /** Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post */
     readonly Body_import_encrypted_sync_pack_api_sync_encrypted_pack_import_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /** Passphrase */
       readonly passphrase: string;
@@ -2671,7 +2680,10 @@ export interface components {
        * @default
        */
       readonly course_id?: string;
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /**
        * Target
@@ -2682,7 +2694,10 @@ export interface components {
     };
     /** Body_ingest_book_api_books_ingest_post */
     readonly Body_ingest_book_api_books_ingest_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /** Kb Name */
       readonly kb_name?: string | null;
@@ -2695,6 +2710,7 @@ export interface components {
     readonly Body_library_add: {
       /**
        * File
+       * Format: binary
        * @description Raw file bytes
        */
       readonly file: string;
@@ -2711,12 +2727,18 @@ export interface components {
     };
     /** Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post */
     readonly Body_parse_a4_worksheet_photo_endpoint_api_question_notebook_practice_worksheet_parse_photo_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_preview_office_upload_api_file_preview_pdf_post */
     readonly Body_preview_office_upload_api_file_preview_pdf_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_reindex_knowledge_base_api_knowledge_bases__kb_name__reindex_post */
@@ -2739,7 +2761,10 @@ export interface components {
     };
     /** Body_speech_to_text_api_voice_stt_post */
     readonly Body_speech_to_text_api_voice_stt_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /**
        * Include Cues
@@ -2751,7 +2776,10 @@ export interface components {
     };
     /** Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post */
     readonly Body_transcribe_browser_sidecar_wav_api_reading_browser_sidecar_transcribe_wav_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
       /**
        * Language
@@ -2776,7 +2804,10 @@ export interface components {
     };
     /** Body_upload_avatar_api_auth_profile_avatar_put */
     readonly Body_upload_avatar_api_auth_profile_avatar_put: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** Body_upload_files_api_knowledge_bases__kb_name__upload_post */
@@ -2813,7 +2844,10 @@ export interface components {
     };
     /** Body_upload_reading_audio_chunk */
     readonly Body_upload_reading_audio_chunk: {
-      /** Audio Chunk */
+      /**
+       * Audio Chunk
+       * Format: binary
+       */
       readonly audio_chunk: string;
       /**
        * Channels
@@ -2852,7 +2886,10 @@ export interface components {
     };
     /** Body_upload_sync_blob_api_sync_blobs_post */
     readonly Body_upload_sync_blob_api_sync_blobs_post: {
-      /** File */
+      /**
+       * File
+       * Format: binary
+       */
       readonly file: string;
     };
     /** BookmarkInfo */

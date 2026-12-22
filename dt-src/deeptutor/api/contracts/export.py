@@ -60,11 +60,44 @@ def _assert_unique_operation_ids(openapi: dict[str, Any]) -> None:
         raise RuntimeError("Duplicate OpenAPI operation IDs:\n" + "\n".join(duplicates))
 
 
+def _complete_binary_uploads(schema: dict[str, Any]) -> None:
+    """Keep the binary marker on unencoded multipart file fields across FastAPI versions."""
+    if (
+        schema.get("type") == "string"
+        and schema.get("contentMediaType") == "application/octet-stream"
+        and "contentEncoding" not in schema
+    ):
+        schema.setdefault("format", "binary")
+    for child in schema.get("properties", {}).values():
+        _complete_binary_uploads(child)
+    if isinstance(schema.get("items"), dict):
+        _complete_binary_uploads(schema["items"])
+    for key in ("anyOf", "oneOf", "allOf"):
+        for variant in schema.get(key, []):
+            _complete_binary_uploads(variant)
+
+
+def _complete_multipart_contracts(document: dict[str, Any]) -> None:
+    schemas = document.get("components", {}).get("schemas", {})
+    for item in document["paths"].values():
+        for method in HTTP_METHODS.intersection(item):
+            body = item[method].get("requestBody", {})
+            media = body.get("content", {}).get("multipart/form-data", {})
+            schema = media.get("schema")
+            if not isinstance(schema, dict):
+                continue
+            ref = schema.get("$ref", "")
+            if ref.startswith("#/components/schemas/"):
+                schema = schemas[ref.removeprefix("#/components/schemas/")]
+            _complete_binary_uploads(schema)
+
+
 def render_contracts() -> dict[str, str]:
     from deeptutor.api.main import app
 
     openapi = deepcopy(app.openapi())
     _assert_unique_operation_ids(openapi)
+    _complete_multipart_contracts(openapi)
     schemas = openapi.setdefault("components", {}).setdefault("schemas", {})
     for model in (
         TurnRequest,

@@ -1,6 +1,7 @@
 """Exercise native retrieval from a clean installation of the release wheels."""
 
 import asyncio
+from contextlib import ExitStack
 from importlib.metadata import distribution, distributions
 import json
 import os
@@ -17,6 +18,7 @@ from deeptutor.services.rag.doc_fts import DocumentFtsIndex
 from deeptutor.services.rag.document_primitives import RetrievalScope, TurnRetrievalBudget
 from deeptutor.services.rag.document_router import DocumentRetrievalRouter
 from deeptutor.services.rag.source_pages import prepare_page_fts, search_page_fts
+from deeptutor.services.storage.sqlite_conn import close_thread_local_connections
 
 
 def check_installed_cli(root):
@@ -35,11 +37,25 @@ def check_installed_cli(root):
         "PYTHONPATH": "",
     }
     kb = data / "knowledge_bases" / "science"
+    notes = kb.parent / "notes"
     (kb / "raw").mkdir(parents=True)
-    (kb / "raw" / "lesson.md").write_text("A pendulum swings under gravity.", encoding="utf-8")
+    (notes / "raw").mkdir(parents=True)
+    # Only the PDF has numbered physical pages. Its second page is a
+    # negative control for a lookup scoped to the first.
+    pdf = Canvas(str(kb / "raw" / "lesson.pdf"), pagesize=(595, 842))
+    pdf.drawString(72, 770, "A pendulum swings under gravity.")
+    pdf.showPage()
+    pdf.drawString(72, 770, "A gyroscope can maintain its orientation.")
+    pdf.save()
+    (notes / "raw" / "lesson.md").write_text("A pendulum swings under gravity.", encoding="utf-8")
     (kb.parent / "kb_config.json").write_text(
         json.dumps(
-            {"knowledge_bases": {"science": {"path": "science", "rag_provider": "pageindex-oss"}}}
+            {
+                "knowledge_bases": {
+                    name: {"path": name, "rag_provider": "pageindex-oss"}
+                    for name in ("science", "notes")
+                }
+            }
         ),
         encoding="utf-8",
     )
@@ -57,17 +73,34 @@ def check_installed_cli(root):
             timeout=90,
         ).stdout
 
-    assert [entry["name"] for entry in json.loads(run("kb", "list", "--format", "json"))] == [
-        "science"
-    ]
+    entries = json.loads(run("kb", "list", "--format", "json"))
+    assert sorted(entry["name"] for entry in entries) == ["notes", "science"]
     for _ in range(2):
         run("migrate-doc-ir")
-        receipt = json.loads((kb / "doc-ir-index.json").read_text(encoding="utf-8"))
-        assert receipt["ready"] and len(receipt["documents"]) == 1
+        for directory in (kb, notes):
+            receipt = json.loads((directory / "doc-ir-index.json").read_text(encoding="utf-8"))
+            assert receipt["ready"] and len(receipt["documents"]) == 1
+
     evidence = json.loads(run("kb", "search", "science", "Read page 1", "--format", "json"))
     assert evidence["provider"] == "document_ir"
     assert evidence["sources"][0]["locator"] == 1
     assert "pendulum" in evidence["sources"][0]["evidence_text"]
+    assert evidence["sources"][0]["physical_page"] == 1
+    assert all(
+        src["locator"] == 1 and "gyroscope" not in src["evidence_text"]
+        for src in evidence["sources"]
+    )
+    second = json.loads(run("kb", "search", "science", "Read page 2", "--format", "json"))
+    assert second["sources"][0]["physical_page"] == 2
+    assert "gyroscope" in second["sources"][0]["evidence_text"]
+
+    section = json.loads(run("kb", "search", "notes", "pendulum", "--format", "json"))
+    assert section["provider"] == "document_ir"
+    hit = section["sources"][0]
+    assert hit["locator_kind"] == "section" and hit["locator"] == 1
+    assert "pendulum" in hit["evidence_text"] and hit.get("physical_page") is None
+    unpaged = json.loads(run("kb", "search", "notes", "Read page 1", "--format", "json"))
+    assert unpaged["provider"] == "document_ir" and not unpaged["sources"]
 
 
 def check_installed_server():
@@ -103,8 +136,9 @@ def main():
     }
     installed = {d.metadata["Name"].lower().replace("_", "-") for d in distributions()}
     assert not (installed & retired), sorted(installed & retired)
-    with TemporaryDirectory() as temporary:
+    with TemporaryDirectory() as temporary, ExitStack() as cleanup:
         root = Path(temporary)
+        cleanup.callback(close_thread_local_connections, root)
         check_installed_cli(root)
         kb = root / "course"
         (kb / "raw").mkdir(parents=True)
