@@ -160,6 +160,7 @@ export function CommandPalette({
   const desktopPopoutAvailable = useDesktopOsPopoutAvailable()
   const [query, setQuery] = useState('')
   const [quickFilter, setQuickFilter] = useState<PaletteQuickFilterId>('all')
+  const [filterStop, setFilterStop] = useState<PaletteQuickFilterId>('all')
   const [activeIndex, setActiveIndex] = useState(0)
   const [workspaces, setWorkspaces] = useState<ChatWorkspaceRegistration[]>([])
   const [deepHits, setDeepHits] = useState<{
@@ -718,6 +719,7 @@ export function CommandPalette({
       setPaletteExiting(false)
       setQuery('')
       setQuickFilter('all')
+      setFilterStop('all')
       setActiveIndex(0)
       setDeepHits({ sessions: [], reading: [], questions: [] })
     } else {
@@ -753,6 +755,23 @@ export function CommandPalette({
     <div
       data-testid="palette-quick-filters"
       role="toolbar"
+      onKeyDown={event => {
+        if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+        const buttons = Array.from(event.currentTarget.querySelectorAll('button'))
+        const index = buttons.findIndex(button => button === event.target)
+        if (index < 0) return
+        let next: number
+        switch (event.key) {
+          case 'ArrowRight': next = (index + 1) % buttons.length; break
+          case 'ArrowLeft': next = (index + buttons.length - 1) % buttons.length; break
+          case 'Home': next = 0; break
+          case 'End': next = buttons.length - 1; break
+          default: return
+        }
+        event.preventDefault()
+        event.stopPropagation()
+        buttons[next]?.focus()
+      }}
       aria-label={t('navigation.learningFilter', { defaultValue: 'Quick filters' })}
       className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--background)] px-2.5 py-2"
     >
@@ -765,16 +784,13 @@ export function CommandPalette({
             type="button"
             data-testid={`palette-filter-${pill.id}`}
             aria-pressed={active}
+            tabIndex={filterStop === pill.id ? 0 : -1}
+            onFocus={() => setFilterStop(pill.id)}
             onClick={() => {
-              if (pill.id === 'all') {
-                setQuickFilter('all')
-                setQuery('')
-              } else if (query.trim()) {
-                setQuery('')
-                setQuickFilter(pill.id)
-              } else {
-                setQuickFilter((prev) => (prev === pill.id ? 'all' : pill.id))
-              }
+              const next = active && !query.trim() ? 'all' : pill.id
+              setQuery('')
+              setQuickFilter(next)
+              setFilterStop(next)
               setActiveIndex(0)
               inputRef.current?.focus()
             }}
@@ -855,7 +871,8 @@ export function CommandPalette({
           />
         </div>
         {showQuickFilters && renderQuickFilterPills()}
-        <div ref={listRef} id="dt-palette-results" role="listbox" className="dt-palette-results">
+        {/* The combobox owns result navigation via aria-activedescendant. */}
+        <div ref={listRef} id="dt-palette-results" role="listbox" tabIndex={-1} className="dt-palette-results">
           {groups.map(group => (
             <div key={group.title} role="group" aria-label={group.title}>
               <div className="dt-palette-group">{group.title}</div>

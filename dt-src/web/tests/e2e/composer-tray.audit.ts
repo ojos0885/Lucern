@@ -143,13 +143,24 @@ test('upward tray menus keep their final option reachable above the composer', a
   const trigger = page.getByRole('button', { name: 'Study & mode options' })
   await trigger.click()
   const panel = page.getByRole('dialog', { name: 'Study & mode options' })
-  await expect(panel.getByText('Mode', { exact: true })).toBeVisible()
+  await expect(panel.getByText('Teaching style', { exact: true })).toBeVisible()
+  await expect(panel.getByTestId('pedagogy-mode-switch').getByRole('button')).toHaveCount(3)
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  const composer = page.locator('.dt-composer-surface').first()
+  await expect.poll(async () => {
+    const [popup, surface] = await Promise.all([panel.boundingBox(), composer.boundingBox()])
+    return !!popup && !!surface && popup.y >= 0 && popup.y + popup.height <= surface.y
+  }, { message: 'Keep the open study menu above the draft' }).toBe(true)
   const last = panel.getByRole('button').last()
   await last.scrollIntoViewIfNeeded()
   // A visible box alone does not prove it is above the composer: hit testing does.
   await expect(last).toBeInViewport()
   await last.click({ trial: true, timeout: 3000 })
   await page.screenshot({ path: test.info().outputPath('tray-mode.png') })
+  await page.keyboard.press('Escape')
+  await expect(panel).not.toBeVisible()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(trigger).toBeFocused()
 })
 
 for (const theme of ['light', 'dark']) {

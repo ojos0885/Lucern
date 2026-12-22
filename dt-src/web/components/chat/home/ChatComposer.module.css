@@ -59,6 +59,18 @@
   }
 }
 
+/* Place the study controls above the entire draft. The trigger lives in
+   the bottom row, so anchoring to it would cover the last lines of text. */
+@container chat-composer (width > 680px) {
+  .toolbar .tuningAnchor { position: static; }
+  .tuningAnchor > [role="dialog"] {
+    right: max(0px, 50% - 166px);
+    max-block-size: min(52dvh, 26rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* In a narrow composer the tuning and budget triggers can be nearer the
    left edge than their popovers are wide. Anchor both to the toolbar. */
 @container chat-composer (max-width: 680px) {

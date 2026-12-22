@@ -2249,7 +2249,7 @@ function ChatComposer({
                 )}
                 {(!readingDock || expandedTools) && (
                 <div className={readingDock ? styles.readerOptions : "contents"}>
-                <div ref={tuningRef} data-composer-popup-anchor className="relative shrink-0">
+                <div ref={tuningRef} data-composer-popup-anchor className={`${styles.tuningAnchor} relative shrink-0`}>
                   <Tooltip
                     label={t("Study & mode options")}
                     suppressed={tuningOpen}
