@@ -38,6 +38,17 @@ async function findFileRecursive(rootDir, fileName) {
   return matches[0] ?? null;
 }
 
+// Linux runners use GNU tar, which cannot read ZIP. Use the same Python
+// standard library used to build portable ZIPs there. Keep native bsdtar
+// on Windows/macOS and respect explicit archive-tool overrides.
+function extractSignPathZip(zipPath, target, tarCommand) {
+  if (process.platform === 'linux' && tarCommand === systemTar()) {
+    execFileSync('python3', ['-I', '-B', '-m', 'zipfile', '-e', zipPath, target], { stdio: 'inherit' });
+    return;
+  }
+  execFileSync(tarCommand, ['-xf', zipPath, '-C', target], { stdio: 'inherit' });
+}
+
 async function resolveSignedInnerBinaries(signedInnerDir, tarCommand) {
   let signedLucernExe = await findFileRecursive(signedInnerDir, 'Lucern.exe');
   let signedUninstallerExe = await findFileRecursive(signedInnerDir, 'Uninstall Lucern.exe');
@@ -50,7 +61,7 @@ async function resolveSignedInnerBinaries(signedInnerDir, tarCommand) {
       if (zipFiles.length > 0) {
         extractedDir = await mkdtemp(path.join(os.tmpdir(), 'lucern-signpath-extract-'));
         for (const zipPath of zipFiles) {
-          execFileSync(tarCommand, ['-xf', zipPath, '-C', extractedDir], { stdio: 'inherit' });
+          extractSignPathZip(zipPath, extractedDir, tarCommand);
         }
         signedLucernExe = signedLucernExe || (await findFileRecursive(extractedDir, 'Lucern.exe'));
         signedUninstallerExe = signedUninstallerExe || (await findFileRecursive(extractedDir, 'Uninstall Lucern.exe'));
@@ -101,7 +112,7 @@ export async function resolveSignedSetupInstaller(signedDir, tarCommand = system
       if (zipFiles.length > 0) {
         extractedDir = await mkdtemp(path.join(os.tmpdir(), 'lucern-signpath-setup-extract-'));
         for (const zipPath of zipFiles) {
-          execFileSync(tarCommand, ['-xf', zipPath, '-C', extractedDir], { stdio: 'inherit' });
+          extractSignPathZip(zipPath, extractedDir, tarCommand);
         }
         signedSetup = await pickSetupExeInDir(extractedDir);
       }

@@ -374,7 +374,7 @@ async function prunePython(pythonDir) {
     if (await exists(pilDir)) {
       for (const entry of await readdir(pilDir, { withFileTypes: true })) {
         if (!entry.isFile()) continue;
-        if (/^_avif.*\.(?:pyd|so|dylib)$/i.test(entry.name)) {
+        if (/^_avif.*\.(?:pyd|pyi|so|dylib)$/i.test(entry.name)) {
           await removePath(path.join(pilDir, entry.name));
           removed += 1;
         }

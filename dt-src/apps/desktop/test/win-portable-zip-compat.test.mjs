@@ -260,6 +260,7 @@ test('pruneRuntime strips pip, PIL/_avif, and deep litellm/proxy bloat while pre
   await writeFile(path.join(sp, 'PIL', 'Image.py'), 'keep');
   await writeFile(path.join(sp, 'PIL', '_imaging.cp312-win_amd64.pyd'), 'keep');
   await writeFile(path.join(sp, 'PIL', '_avif.cp312-win_amd64.pyd'), 'avif-bloat');
+  await writeFile(path.join(sp, 'PIL', '_avif.pyi'), 'stale AVIF declarations');
 
   // 3. Deep litellm/proxy server/endpoint/UI/DB bloat pruned while every real litellm==1.106.4
   //    core-imported helper (spend_tracking/savings, cold_storage_handler, typesafe_passthrough_logging_handler,
@@ -310,6 +311,7 @@ test('pruneRuntime strips pip, PIL/_avif, and deep litellm/proxy bloat while pre
   assert.equal(existsSync(path.join(pyDir, 'Scripts', 'pip3.12.exe')), false);
   assert.equal(existsSync(path.join(pyDir, 'Scripts', 'uvicorn.exe')), true);
   assert.equal(existsSync(path.join(sp, 'PIL', '_avif.cp312-win_amd64.pyd')), false);
+  assert.equal(existsSync(path.join(sp, 'PIL', '_avif.pyi')), false);
   assert.equal(existsSync(path.join(sp, 'PIL', 'Image.py')), true);
   assert.equal(existsSync(path.join(sp, 'PIL', '_imaging.cp312-win_amd64.pyd')), true);
   assert.equal(existsSync(path.join(sp, 'litellm', 'proxy', 'management_endpoints')), false);

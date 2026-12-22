@@ -14,6 +14,15 @@ import { computeSha256 } from '../scripts/sign-windows.mjs';
 const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(desktopRoot, '../../..');
 
+async function createSignPathZip(zipPath, dir, entry) {
+  if (process.platform === 'linux') {
+    execFileSync('python3', ['-I', '-B', '-m', 'zipfile', '-c', zipPath, entry], { cwd: dir });
+  } else {
+    execFileSync(systemTar(), ['--format', 'zip', '-cf', zipPath, '-C', dir, entry], { stdio: 'inherit' });
+  }
+  assert.equal((await readFile(zipPath)).readUInt32LE(), 0x04034b50, 'requires an actual ZIP');
+}
+
 async function exists(p) {
   try {
     await access(p);
@@ -276,6 +285,27 @@ test('repackSignedWindowsArtifacts handles flat, nested, and ZIP SignPath output
   const portableHash = await computeSha256(portable);
   assert.ok(sums.includes(`${installerHash}  Lucern-Windows-v1.3.2-Setup.exe`));
   assert.ok(sums.includes(`${portableHash}  Lucern-Windows-v1.3.2-Portable.zip`));
+
+  // Use distinct contents so stale files from the first repack cannot pass.
+  const fromArchive = path.join(dir, 'signed-archive');
+  await mkdir(fromArchive);
+  await writeFile(path.join(nestedInnerDir, 'Lucern.exe'), 'ZIP-LUCERN');
+  await writeFile(path.join(nestedInnerDir, 'Uninstall Lucern.exe'), 'ZIP-UNINSTALLER');
+  await createSignPathZip(path.join(fromArchive, 'inner.zip'), signedInnerDir, 'signpath-inner');
+  const zipped = await repackSignedWindowsArtifacts({
+    metaPath,
+    signedInnerDir: fromArchive,
+    rebuildInstaller: async opts => {
+      assert.equal(opts.signUninstaller, false);
+      const inner = await readFile(path.join(opts.sourceDir, 'Lucern.exe'), 'utf8');
+      const uninstaller = await readFile(opts.prebuiltUninstallerPath, 'utf8');
+      await writeFile(opts.outFile, [inner, uninstaller].join('+'));
+    },
+  });
+  assert.equal(await readFile(installer, 'utf8'), 'ZIP-LUCERN+ZIP-UNINSTALLER');
+  const newSums = await readFile(zipped.sha256Sums, 'utf8');
+  assert.ok(newSums.includes(`${await computeSha256(installer)}  Lucern-Windows-v1.3.2-Setup.exe`));
+  assert.ok(newSums.includes(`${await computeSha256(portable)}  Lucern-Windows-v1.3.2-Portable.zip`));
 });
 
 test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) before sending desktop:pdf-handoff after navigation', async t => {
@@ -554,7 +584,7 @@ test('promoteSignedWindowsInstaller promotes direct *-Setup.exe and falls back t
   // 2. ZIP archive fallback in out/signed (when SignPath delivers a .zip output artifact)
   await writeFile(path.join(zipStageDir, setupName), 'SIGNED-SETUP-FROM-ZIP', 'utf8');
   const zipArtifact = path.join(signedZipDir, 'signpath-output.zip');
-  execFileSync(systemTar(), ['--format', 'zip', '-cf', zipArtifact, '-C', path.join(dir, 'zip-stage'), 'nested'], { stdio: 'inherit' });
+  await createSignPathZip(zipArtifact, path.join(dir, 'zip-stage'), 'nested');
 
   const zipRes = await promoteSignedWindowsInstaller({ signedDir: signedZipDir, outDir });
   assert.equal(await readFile(path.join(outDir, setupName), 'utf8'), 'SIGNED-SETUP-FROM-ZIP');
@@ -571,7 +601,7 @@ test('promoteSignedWindowsInstaller promotes direct *-Setup.exe and falls back t
   await mkdir(renamedStageDir, { recursive: true });
   await writeFile(path.join(renamedStageDir, 'signed-artifact.exe'), 'SIGNED-RENAMED-EXE', 'utf8');
   const renamedZip = path.join(signedRenamedDir, 'artifact.zip');
-  execFileSync(systemTar(), ['--format', 'zip', '-cf', renamedZip, '-C', renamedStageDir, 'signed-artifact.exe'], { stdio: 'inherit' });
+  await createSignPathZip(renamedZip, renamedStageDir, 'signed-artifact.exe');
   const metaPath = path.join(dir, 'repack-meta.json');
   await writeFile(metaPath, JSON.stringify({ installer: path.join(outDir, setupName) }), 'utf8');
 
