@@ -310,6 +310,8 @@ describe("Lucern v1.3.1 Boost #4C — Wave 2 frontend stability & security", () 
     expect(isSafeLocalImage("https://evil.example/pic.png")).toBe(false);
     expect(isSafeLocalImage("http://evil.example/pic.png")).toBe(false);
     expect(isSafeLocalImage("//evil.example/pic.png")).toBe(false);
+    expect(isSafeLocalImage("https://canary.invalid/p.png")).toBe(false);
+    expect(isSafeLocalImage("/api/media/fig1.png")).toBe(true);
   });
 
   it("renders only locally verified RagSourceFigures, blocks external URLs, and supports Escape lightbox", async () => {
