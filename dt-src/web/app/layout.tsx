@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Lora, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/lora/index.css";
+import "@fontsource-variable/noto-sans-sc/index.css";
+import "@fontsource-variable/noto-serif-sc/index.css";
 import "./globals.css";
 import "@/features/ui-layout/classic/classic.css";
 import "./workspace-surfaces.css";
@@ -14,34 +17,6 @@ import MotionProvider from "@/components/common/MotionProvider";
 import { WorkspaceNavigation } from "@/components/workspaces/WorkspaceNavigation";
 import { AppShellProvider } from "@/context/AppShellContext";
 import { I18nClientBridge } from "@/i18n/I18nClientBridge";
-
-// Geist matches the public site (deeptutor.info) and stays crisp at the
-// small UI sizes the composer/toolbars use, unlike the rounder Jakarta.
-const fontSans = Geist({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-sans",
-});
-
-const fontSerif = Lora({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-serif",
-});
-
-const fontSansSc = Noto_Sans_SC({
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-  variable: "--font-sans-sc",
-});
-
-const fontSerifSc = Noto_Serif_SC({
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-  variable: "--font-serif-sc",
-});
 
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
@@ -76,7 +51,7 @@ export default function RootLayout({
       translate="no"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`notranslate ${fontSans.variable} ${fontSerif.variable} ${fontSansSc.variable} ${fontSerifSc.variable}`}
+      className="notranslate"
     >
       <head>
         <ThemeScript />

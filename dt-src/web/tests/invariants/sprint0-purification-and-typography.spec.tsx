@@ -149,7 +149,7 @@ describe("Whole-Repo Purification, Streamlined Settings & Editorial Typography I
     expect(silicon?.defaultModel).toBe("deepseek-ai/DeepSeek-V4.1-Flash");
 
     expect(detectPresetFromApiKey("AIzaSyA1234567890123456789012345")).toBe("gemini");
-    expect(detectPresetFromApiKey("sk-proj-abcdefghijklmnopqrstuvwxyz1234")).toBe("openai");
+    expect(detectPresetFromApiKey("sk-proj-" + "abcdefghijklmnopqrstuvwxyz1234")).toBe("openai");
     expect(
       detectPresetFromApiKey("0123456789abcdef0123456789abcdef.AbCdEfGhIjKlMnOp"),
     ).toBe("zhipu");
@@ -181,8 +181,34 @@ describe("Whole-Repo Purification, Streamlined Settings & Editorial Typography I
 
   it("enforces CJK font stack, 740px golden measure, zero-flash first-frame KaTeX, ZH+EN clickable citation pills & Lucern prompt voice", () => {
     const layoutSrc = readWeb("app/layout.tsx");
-    expect(layoutSrc).toContain("Noto_Sans_SC");
-    expect(layoutSrc).toContain("Noto_Serif_SC");
+    expect(layoutSrc).not.toContain("next/font/google");
+    const typography = readWeb("app/globals.css");
+    const locks = JSON.parse(readWeb("package-lock.json")).packages;
+    const notices = readRepo("dt-src/THIRD_PARTY_NOTICES.md");
+    for (const [slug, family, role] of [
+      ["geist", "Geist", "sans"],
+      ["lora", "Lora", "serif"],
+      ["noto-sans-sc", "Noto Sans SC", "sans-sc"],
+      ["noto-serif-sc", "Noto Serif SC", "serif-sc"],
+    ]) {
+      const name = "@fontsource-variable/" + slug;
+      expect(layoutSrc).toContain('import "' + name + '/index.css"');
+      expect(typography).toContain('--font-' + role + ': "' + family + ' Variable"');
+      const lock = locks["node_modules/" + name];
+      expect(lock.version).toBe(locks[""].dependencies[name]);
+      expect(lock.license).toBe("OFL-1.1");
+      expect(lock.integrity).toMatch(/^sha512-/);
+      const fontCss = readWeb("node_modules/" + name + "/index.css");
+      expect(fontCss).toContain("font-family: '" + family + " Variable'");
+      expect(fontCss).toContain("unicode-range:");
+      expect(fontCss).not.toMatch(/url\(\s*["']?https?:/i);
+      expect(notices).toContain(name);
+      const license = readWeb("node_modules/" + name + "/LICENSE").replace(/\r\n/g, "\n").trim();
+      const split = license.indexOf("\n\n");
+      expect(split).toBeGreaterThan(0);
+      expect(notices).toContain(license.slice(0, split));
+      expect(notices).toContain(license.slice(split).trim());
+    }
 
     const i18nSrc = readWeb("i18n/I18nProvider.tsx");
     expect(i18nSrc).toContain('"zh-CN"');

@@ -10,6 +10,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keep the same type families in web and disconnected desktop builds.
+   The bundled stylesheets select the required Unicode ranges on demand. */
+:root {
+  --font-sans: "Geist Variable";
+  --font-serif: "Lora Variable";
+  --font-sans-sc: "Noto Sans SC Variable";
+  --font-serif-sc: "Noto Serif SC Variable";
+}
+
 /* Feature-page standards. Queries measure usable content after the sidebar
    and gutters, so the same cards behave consistently in both route groups. */
 .dt-page-container {
