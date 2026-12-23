@@ -218,12 +218,15 @@ def inspect_objects(page, textpage, geometry, *, structure_page=None):
                     raise PdfReadError("PDF page exceeds text inspection budget")
                 if text:
                     box = _bounds(obj.get_bounds(), matrix, geometry)
-                    size = (
-                        obj.get_font_size()
-                        * math.hypot(composed.a, composed.b)
-                        * geometry.user_unit
-                    )
-                    state = _visibility(obj, size)
+                    font_size = obj.get_font_size()
+                    size = font_size * math.hypot(composed.a, composed.b) * geometry.user_unit
+                    v_size = font_size * math.hypot(composed.c, composed.d) * geometry.user_unit
+                    state = _visibility(obj, min(size, v_size))
+                    if state == "visible" and v_size >= 1.5 and any(ord(ch) > 127 for ch in text):
+                        if box.width > 0 and box.height == 0:
+                            box = PdfRect(box.x0, box.y0 - v_size, box.x1, box.y0)
+                        elif box.height > 0 and box.width == 0:
+                            box = PdfRect(box.x0 - v_size, box.y0, box.x0, box.y1)
                     runs.append(_Run(text, box, size, _pointer(obj.raw), clip, state, count))
 
     visit(None, pdfium.PdfMatrix(), viewport, 0)

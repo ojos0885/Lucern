@@ -7,6 +7,7 @@ import json
 import sqlite3
 
 from deeptutor.services.path_service import get_path_service
+from deeptutor.services.storage.sqlite_conn import connect_sqlite
 from deeptutor.services.workspace.context import current_workspace_id, workspace_context
 from deeptutor.services.workspace.data_migration import (
     _journal_root,
@@ -43,7 +44,7 @@ def _has_legacy_session_bindings(db) -> bool:
     if not db.exists():
         return False
     try:
-        with closing(sqlite3.connect(f"{db.as_uri()}?mode=ro", uri=True)) as conn:
+        with closing(connect_sqlite(f"{db.as_uri()}?mode=ro", uri=True, pooled=False)) as conn:
             for _sid, raw in conn.execute("SELECT id,preferences_json FROM sessions"):
                 prefs = json.loads(raw or "{}")
                 if prefs.get("workspace_id"):

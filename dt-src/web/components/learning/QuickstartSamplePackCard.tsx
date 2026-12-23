@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, CheckCircle2, Loader2, Sparkles, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -53,13 +53,22 @@ export function QuickstartSamplePackCard({
   const [featuredPacks, setFeaturedPacks] = useState<ExtendedSamplePackItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [busyPack, setBusyPack] = useState<string | null>(null);
+  const mountedRef = useRef(true);
   const [dismissed, setDismissed] = useState(
     () => browserStorage.readRaw("local", DISMISS_STORAGE_KEY) === "1",
   );
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const refresh = useCallback(async () => {
     try {
       const status = await getSamplePacksStatus(lang);
+      if (!mountedRef.current) return;
       setInstalled(Array.isArray(status?.installed) ? status.installed : []);
       const allPacks = Array.isArray(status?.packs)
         ? (status.packs as ExtendedSamplePackItem[])
@@ -71,6 +80,7 @@ export function QuickstartSamplePackCard({
       setLoaded(true);
     } catch {
       // Keep UI quiet when endpoint is unavailable in isolated unit tests.
+      if (!mountedRef.current) return;
       setLoaded(false);
     }
   }, [lang]);
