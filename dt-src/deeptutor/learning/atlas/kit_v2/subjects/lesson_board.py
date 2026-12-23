@@ -13,15 +13,17 @@ from ..shell import _defs_4layer_extra, _doc, _js_str, _safe_int, _slider
 
 
 def build_biology_cases(params: dict[str, Any]) -> str:
-    from .biology_examples import CASES
+    from .biology_examples_a import CASES as cases_a
+    from .biology_examples_b import CASES as cases_b
 
-    return _board(params, CASES, "bio")
+    return _board(params, {**cases_a, **cases_b}, "bio")
 
 
 def build_discrete_cases(params: dict[str, Any]) -> str:
-    from .discrete_examples import CASES
+    from .discrete_examples_a import CASES as cases_a
+    from .discrete_examples_b import CASES as cases_b
 
-    return _board(params, CASES, "discrete")
+    return _board(params, {**cases_a, **cases_b}, "discrete")
 
 
 def _board(params: dict[str, Any], cases: dict, subject: str) -> str:

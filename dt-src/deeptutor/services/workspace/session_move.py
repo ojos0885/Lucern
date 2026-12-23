@@ -39,6 +39,22 @@ def move_chat(session_id: str, target_id: str) -> dict:
         )
 
 
+def _has_legacy_session_bindings(db) -> bool:
+    if not db.exists():
+        return False
+    try:
+        with closing(sqlite3.connect(f"{db.as_uri()}?mode=ro", uri=True)) as conn:
+            for _sid, raw in conn.execute("SELECT id,preferences_json FROM sessions"):
+                prefs = json.loads(raw or "{}")
+                if prefs.get("workspace_id"):
+                    return True
+    except sqlite3.OperationalError as exc:
+        if "no such table" in str(exc).lower():
+            return False
+        raise
+    return False
+
+
 def migrate_legacy_bindings() -> int:
     """Adopt pre-isolation history in the default workspace, without moving files.
 
@@ -48,13 +64,22 @@ def migrate_legacy_bindings() -> int:
     """
     from deeptutor.services.file_io import atomic_write_json, read_text
     from deeptutor.services.workspace.activity import data_activity
+    from deeptutor.services.workspace.data_migration import assert_no_pending_recovery
 
     marker = _journal_root() / "default-adoption-v1.json"
     if marker.exists():
         return 0
+    # Deferred empty-home startup migrations run concurrently with live HTTP
+    # requests. Probe under a shared lease first so clean/modern homes never
+    # acquire an exclusive workspace lock and reject early requests as busy.
+    with data_activity(exclusive=False), workspace_context():
+        assert_no_pending_recovery(reject_unreadable=True)
+        if marker.exists():
+            return 0
+        if not _has_legacy_session_bindings(get_path_service().get_chat_history_db()):
+            atomic_write_json(marker, {"version": 1, "sessions": 0})
+            return 0
     with data_activity(exclusive=True), workspace_context():
-        from deeptutor.services.workspace.data_migration import assert_no_pending_recovery
-
         assert_no_pending_recovery(reject_unreadable=True)
         if marker.exists():
             return 0
@@ -77,7 +102,8 @@ def migrate_legacy_bindings() -> int:
                     prefs = json.loads(raw or "{}")
                     if prefs.get("workspace_id"):
                         original.append({"id": sid, "preferences": prefs})
-                save_original(original)
+                if original:
+                    save_original(original)
                 for row in original:
                     prefs = row["preferences"]
                     conn.execute(

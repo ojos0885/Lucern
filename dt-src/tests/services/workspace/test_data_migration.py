@@ -493,6 +493,31 @@ def test_legacy_adoption_waits_for_recovery(account):
 
 
 @pytest.mark.asyncio
+async def test_legacy_adoption_noop_does_not_block_shared_requests(account):  # noqa: F811
+    from deeptutor.services.workspace.activity import data_activity
+    from deeptutor.services.workspace.data_migration import _journal_root
+    from deeptutor.services.workspace.session_move import migrate_legacy_bindings
+
+    # Fresh/modern home: no-op adoption must succeed under an active shared lease
+    # so deferred startup migration never rejects early HTTP requests as busy.
+    with data_activity():
+        assert migrate_legacy_bindings() == 0
+    assert (_journal_root() / "default-adoption-v1.json").exists()
+
+    # Legacy home with actual workspace_id bindings must still require exclusion.
+    (_journal_root() / "default-adoption-v1.json").unlink()
+    target = account.create_workspace("LegacyBusy")["workspace_id"]
+    store = get_sqlite_session_store()
+    session = await store.create_session()
+    await store.update_session_preferences(session["id"], {"workspace_id": target})
+    with data_activity():
+        with pytest.raises(WorkspaceError, match="busy"):
+            migrate_legacy_bindings()
+    assert not (_journal_root() / "default-adoption-v1.json").exists()
+    assert migrate_legacy_bindings() == 1
+
+
+@pytest.mark.asyncio
 async def test_old_request_snapshot_keeps_cited_material(account):
     from deeptutor.services.workspace.data_migration import _sessions
     from deeptutor.services.workspace.dependencies import dependency_closure
