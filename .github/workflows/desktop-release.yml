@@ -616,10 +616,14 @@ jobs:
           fi
 
       - name: Upload Microsoft Store MSIX package artifact
-        if: runner.os == 'Windows'
+        if: >-
+          runner.os == 'Windows'
+          && ((github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v')
+            && !contains(github.event.release.body, '<!-- lucern:windows-downloads-only -->'))
+          || (github.event_name == 'workflow_dispatch' && inputs.publish && inputs.publish_store))
         uses: actions/upload-artifact@v4
         with:
-          name: windows-store-msix-${{ github.ref_name }}
+          name: windows-store-msix-${{ github.run_id }}
           retention-days: 30
           path: dt-src/apps/desktop/out/*-Store.msix
           if-no-files-found: ignore
@@ -730,7 +734,7 @@ jobs:
         if: env.HAS_MSSTORE == 'true'
         uses: actions/download-artifact@v4
         with:
-          name: windows-store-msix-${{ github.ref_name }}
+          name: windows-store-msix-${{ github.run_id }}
           path: msix-artifact
 
       - name: Setup Microsoft Store Developer CLI

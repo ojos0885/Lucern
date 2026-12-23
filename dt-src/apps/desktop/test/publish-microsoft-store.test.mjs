@@ -203,6 +203,13 @@ test('a Windows downloads-only release cannot auto-submit to Store or expand the
   assert.match(plan, /if \[ "\$WINDOWS_DOWNLOADS_ONLY" = "true" \]; then\s+MATRIX="\[\$WIN\]"\s+TARGETS="windows-x64"/);
   assert.ok(store.includes("&& !" + flag));
   assert.ok(store.includes("inputs.publish && inputs.publish_store"));
+  const upload = plan.split("- name: Upload Microsoft Store MSIX package artifact")[1].split("- name:")[0];
+  assert.ok(upload.includes("&& !" + flag));
+  assert.ok(upload.includes("inputs.publish && inputs.publish_store"));
+  // A validation branch can contain '/', which is invalid in an artifact name.
+  assert.ok(!upload.includes("github.ref_name"));
+  const artifact = "name: windows-store-msix-${{ github.run_id }}";
+  assert.ok(upload.includes(artifact) && store.includes(artifact));
 });
 
 test('Windows downloads are attached only after checking the companion course archives', async () => {
