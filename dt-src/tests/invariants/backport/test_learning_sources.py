@@ -406,7 +406,7 @@ def test_r9_redteam_all_blockers_majors_and_minors(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     mu_isolated_root: Path,
-    isolated_vault_paths: Path,
+    unlocked_test_vault,
 ) -> None:
     """R9 certification regressions covering ALL 4 Blockers, 4 Majors, and 3 Minors."""
     import deeptutor.api.routers.dashboard as dash_router
