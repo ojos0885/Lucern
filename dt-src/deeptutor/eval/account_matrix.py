@@ -101,7 +101,10 @@ def account_matrix():
         )
         output = root / "acl.json"
         proc = subprocess.run(
-            [sys.executable, str(Path(__file__).resolve()), str(root), str(output)],
+            # File execution only exposes the eval subdirectory. Resolve the
+            # package from this installation, even if the caller changed cwd.
+            [sys.executable, "-m", "deeptutor.eval.account_matrix", str(root), str(output)],
+            cwd=Path(__file__).resolve().parents[2],
             env=env,
             capture_output=True,
             timeout=60,
