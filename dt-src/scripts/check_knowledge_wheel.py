@@ -116,8 +116,26 @@ def check_installed_server():
     directory = get_path_service().get_knowledge_bases_root()
     (directory / "wheel-science" / "raw").mkdir(parents=True, exist_ok=True)
     KnowledgeBaseManager(base_dir=directory).register_knowledge_base("wheel-science")
-    with TestClient(app, base_url="http://127.0.0.1:8000") as client:
+    # Distinguish a missing route from a mounted handler or middleware
+    # returning 404 without publishing any request, header or response body.
+    observed = {}
+
+    async def installed(scope, receive, send):
+        await app(scope, receive, send)
+        if scope["type"] == "http":
+            observed["endpoint"] = getattr(scope.get("endpoint"), "__name__", None)
+            observed["route"] = getattr(scope.get("route"), "path", None)
+
+    with TestClient(installed, base_url="http://127.0.0.1:8000") as client:
         libraries = client.get("/api/knowledge-bases")
+        if libraries.status_code != 200:
+            from starlette.routing import NoMatchFound
+
+            try:
+                observed["registered"] = str(app.url_path_for("list_knowledge_bases"))
+            except NoMatchFound:
+                observed["registered"] = False
+            raise AssertionError(f"Knowledge listing returned {libraries.status_code}: {observed}")
         libraries.raise_for_status()
         assert "wheel-science" in libraries.text
         assert client.get("/api/reading/materials").status_code == 404
