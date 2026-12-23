@@ -132,9 +132,7 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: |
           python_bin="$RUNNER_TEMP/knowledge-env/bin/python"
-          version=$("$python_bin" -I -c "from importlib.metadata import version; print(version('deeptutor'))")
-          "$python_bin" -m pip install --find-links "$RUNNER_TEMP/wheels" "deeptutor[rag-eval]==$version"
-          "$python_bin" -I -m deeptutor.services.rag.eval.hybrid_ab tests/fixtures/retrieval_hybrid.json --require-all --output "$RUNNER_TEMP/hybrid-ab.json"
+          "$python_bin" -I scripts/check_installed_retrieval.py tests/fixtures/retrieval_hybrid.json --require-all --output "$RUNNER_TEMP/hybrid-ab.json"
 
   web:
     runs-on: ubuntu-24.04
