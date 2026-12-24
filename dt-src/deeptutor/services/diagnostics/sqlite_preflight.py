@@ -659,9 +659,9 @@ def _pending_incident(directory: Path, home: Path, ext_roots=None) -> tuple[dict
     for tier in ("tier1", "tier2"):
         record = incident.get(tier) or {}
         if not isinstance(record, dict) or (
-            record.get("ok") and (
-                _no_links(Path(record.get("path") or "")).resolve() != directory / f"recovered-{tier}-{original.name}"
-            )
+            record.get("ok")
+            and _no_links(Path(record.get("path") or "")).resolve()
+            != directory / f"recovered-{tier}-{original.name}"
         ):
             raise ValueError("Unverified recovery path.")
     return incident, original
