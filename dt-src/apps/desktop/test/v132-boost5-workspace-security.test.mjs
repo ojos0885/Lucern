@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { realpathSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -174,7 +175,10 @@ test('Upstream #3652: both main.mjs and attached.mjs register desktop:pick-direc
 });
 
 test('Upstream #3652: readRegisteredWorkspaceRoots reads real Lucern workspaces.sqlite3 and content_workspace.json catalogs', async t => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-catalog-'));
+  const realpath = process.platform === 'win32' && typeof realpathSync.native === 'function'
+    ? realpathSync.native
+    : realpathSync;
+  const root = realpath(await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-catalog-')));
   t.after(() => rm(root, { recursive: true, force: true }));
 
   const runtimeHome = path.join(root, 'workspace');
