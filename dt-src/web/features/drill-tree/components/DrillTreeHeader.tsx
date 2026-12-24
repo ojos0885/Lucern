@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Tooltip from "@/shared/ui/Tooltip";
 import {
   BookmarkPlus,
@@ -38,6 +39,23 @@ export function DrillTreeHeader({
   onClear,
 }: DrillTreeHeaderProps) {
   const { t } = useTranslation();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const confirmTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
+    };
+  }, []);
+
+  const armConfirmClear = () => {
+    setConfirmClear(true);
+    if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
+    confirmTimerRef.current = window.setTimeout(() => {
+      setConfirmClear(false);
+      confirmTimerRef.current = null;
+    }, 4000);
+  };
 
   return (
     <div className="space-y-1">
@@ -121,15 +139,40 @@ export function DrillTreeHeader({
             </>
           )}
 
-          <button
-            type="button"
-            data-testid="reading-fast-ask-clear-btn"
-            onClick={onClear}
-            className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-          >
-            <X size={12} aria-hidden="true" />
-            <span>{t("readingSpeed.fastAsk.clear")}</span>
-          </button>
+          {confirmClear ? (
+            <span className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                data-testid="reading-fast-ask-clear-confirm-btn"
+                onClick={() => {
+                  setConfirmClear(false);
+                  onClear();
+                }}
+                className="inline-flex h-6 items-center gap-1 rounded-md bg-[var(--destructive)] px-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+              >
+                <span>
+                  {t("readingSpeed.fastAsk.clearConfirm", { defaultValue: "Confirm clear" })}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="inline-flex h-6 items-center rounded-md px-1.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+              >
+                {t("Cancel", { defaultValue: "Cancel" })}
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              data-testid="reading-fast-ask-clear-btn"
+              onClick={armConfirmClear}
+              className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--danger-text)]"
+            >
+              <X size={12} aria-hidden="true" />
+              <span>{t("readingSpeed.fastAsk.clear")}</span>
+            </button>
+          )}
         </div>
       </div>
 

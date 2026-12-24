@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -133,15 +133,30 @@ export function WikiPageViewer({
 }: WikiPageViewerProps) {
   const { t } = useTranslation();
   const router = useRouter();
+  const pageKey = detail.page_meta.page_key;
+  const currentPageKeyRef = useRef(pageKey);
+  useEffect(() => {
+    currentPageKeyRef.current = pageKey;
+  }, [pageKey]);
+  const [unsavedDrafts, setUnsavedDrafts] = useState<Record<string, string>>({});
   const [editingUser, setEditingUser] = useState(false);
   const [userDraft, setUserDraft] = useState(detail.user_section_md);
-  const syncKey = `${detail.page_meta.page_key}:${detail.user_section_hash}`;
+  const [restoredDraftNotice, setRestoredDraftNotice] = useState(false);
+  const syncKey = `${pageKey}:${detail.user_section_hash}`;
   const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
 
   if (syncKey !== prevSyncKey) {
     setPrevSyncKey(syncKey);
-    setEditingUser(false);
-    setUserDraft(detail.user_section_md);
+    const cached = unsavedDrafts[pageKey];
+    if (cached !== undefined && cached !== detail.user_section_md) {
+      setUserDraft(cached);
+      setEditingUser(true);
+      setRestoredDraftNotice(true);
+    } else {
+      setEditingUser(false);
+      setUserDraft(detail.user_section_md);
+      setRestoredDraftNotice(false);
+    }
   }
 
   const blocks = useMemo(() => {
@@ -201,9 +216,24 @@ export function WikiPageViewer({
   };
 
   const handleSaveUser = async () => {
-    const ok = await onSaveUserSection(userDraft, detail.user_section_hash);
+    const savedKey = pageKey;
+    const savedDraft = userDraft;
+    setUnsavedDrafts((prev) => {
+      if (!(savedKey in prev)) return prev;
+      const next = { ...prev };
+      delete next[savedKey];
+      return next;
+    });
+    const ok = await onSaveUserSection(savedDraft, detail.user_section_hash);
     if (ok) {
-      setEditingUser(false);
+      if (currentPageKeyRef.current === savedKey) {
+        setRestoredDraftNotice(false);
+        setEditingUser(false);
+      }
+    } else {
+      setUnsavedDrafts((prev) =>
+        savedKey in prev ? prev : { ...prev, [savedKey]: savedDraft },
+      );
     }
   };
 
@@ -710,13 +740,41 @@ export function WikiPageViewer({
 
         {editingUser ? (
           <div className="space-y-3">
+            {restoredDraftNotice && (
+              <p
+                role="status"
+                className="text-xs font-medium text-[var(--primary)]"
+              >
+                {t("v1_1_wiki.viewer.restoredUnsavedDraft", {
+                  defaultValue: "Restored unsaved draft — press Ctrl+S / ⌘S or click Save Notes.",
+                })}
+              </p>
+            )}
             <textarea
               data-testid="wiki-user-editor"
               aria-label={t("v1_1_wiki.viewer.userEditorAria", {
                 defaultValue: "Personal wiki notes markdown editor",
               })}
               value={userDraft}
-              onChange={(event) => setUserDraft(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                setUserDraft(next);
+                setUnsavedDrafts((prev) => {
+                  if (next !== detail.user_section_md) {
+                    return { ...prev, [pageKey]: next };
+                  }
+                  if (!(pageKey in prev)) return prev;
+                  const copy = { ...prev };
+                  delete copy[pageKey];
+                  return copy;
+                });
+              }}
+              onKeyDown={(event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+                  event.preventDefault();
+                  if (!savingUserSection) void handleSaveUser();
+                }
+              }}
               rows={8}
               className="min-h-[180px] w-full max-w-[68ch] rounded-xl border border-[var(--input)] bg-[var(--background)] p-3.5 font-mono text-[13px] leading-relaxed text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
             />
@@ -724,6 +782,13 @@ export function WikiPageViewer({
               <button
                 type="button"
                 onClick={() => {
+                  setUnsavedDrafts((prev) => {
+                    if (!(pageKey in prev)) return prev;
+                    const copy = { ...prev };
+                    delete copy[pageKey];
+                    return copy;
+                  });
+                  setRestoredDraftNotice(false);
                   setUserDraft(detail.user_section_md);
                   setEditingUser(false);
                 }}

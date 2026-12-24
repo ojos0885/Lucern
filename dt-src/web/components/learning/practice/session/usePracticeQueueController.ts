@@ -30,6 +30,7 @@ export function usePracticeQueueController({
   const [total, setTotal] = useState(queue.length)
   const [skipped, setSkipped] = useState(0)
   const [againCount, setAgainCount] = useState(0)
+  const [roundAgainCount, setRoundAgainCount] = useState(0)
   const { t, i18n } = useTranslation()
   const { mode, soundEnabled, partnerId } = useFeedbackPrefs()
   const [momentum, setMomentum] = useState<MomentumState>({
@@ -149,8 +150,10 @@ export function usePracticeQueueController({
       }
       if (lastSavedToast.appendedAgain) {
         setQueue(curr => curr.slice(0, -1))
+        setRoundAgainCount(v => Math.max(0, v - 1))
       } else if (lastSavedToast.wasFixedAgain) {
         setAgainCount(v => Math.max(0, v - 1))
+        setRoundAgainCount(v => Math.max(0, v - 1))
       } else {
         setSaved(v => Math.max(0, v - 1))
       }
@@ -276,6 +279,7 @@ export function usePracticeQueueController({
     setSaved(0)
     setSkipped(0)
     setAgainCount(0)
+    setRoundAgainCount(0)
   }
 
   function toggleExamMode() {
@@ -340,6 +344,7 @@ export function usePracticeQueueController({
     setSaved(0)
     setSkipped(0)
     setAgainCount(0)
+    setRoundAgainCount(0)
     setNextDue(null)
     setRoundRecaps([])
     setRecapFailed(false)
@@ -432,6 +437,7 @@ export function usePracticeQueueController({
     recordAnswer,
     restoredTurn,
     retryMistakes,
+    roundAgainCount,
     roundRecaps,
     saved,
     saving,
@@ -451,6 +457,7 @@ export function usePracticeQueueController({
     setQueue,
     setRecapAttempt,
     setRestoredTurn,
+    setRoundAgainCount,
     setSaved,
     setSaving,
     setSkipped,

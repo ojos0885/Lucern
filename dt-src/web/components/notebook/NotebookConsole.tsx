@@ -7,6 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import {
   AlertTriangle,
   ArrowLeft,
+  ChevronDown,
   Cloud,
   Download,
   FileText,
@@ -283,6 +284,25 @@ export default function NotebookConsole({
   const [prevInitialSection, setPrevInitialSection] = useState(initialSection);
   const [wikiPageOverride, setWikiPageOverride] = useState<string | null>(null);
   const [wikiKcOverride, setWikiKcOverride] = useState<string | null>(null);
+  const sectionTabsRef = useRef<HTMLDivElement>(null);
+  const exportMenuRef = useRef<HTMLDetailsElement>(null);
+
+  const selectSection = useCallback(
+    (next: NotebookConsoleSection) => {
+      if (next === "wiki") {
+        setWikiPageOverride(null);
+        setWikiKcOverride(null);
+      }
+      setActiveSection(next);
+      if (typeof window !== "undefined" && window.location.pathname === "/notebooks") {
+        const params = new URLSearchParams(window.location.search);
+        params.set("tab", next);
+        const query = params.toString();
+        router?.replace?.(`/notebooks${query ? `?${query}` : ""}`, { scroll: false });
+      }
+    },
+    [router],
+  );
   if (initialSection !== prevInitialSection) {
     setPrevInitialSection(initialSection);
     setActiveSection(normalizeSection(initialSection));
@@ -622,85 +642,161 @@ export default function NotebookConsole({
     );
   }
 
+  const sectionTabs: ReadonlyArray<{
+    id: NotebookConsoleSection;
+    testId: string;
+    label: string;
+  }> = [
+    {
+      id: "wiki",
+      testId: "notebooks-tab-wiki",
+      label: t("v1_1_wiki.tabs.wiki", { defaultValue: "Knowledge Wiki" }),
+    },
+    {
+      id: "cheatsheets",
+      testId: "notebooks-tab-highlights",
+      label: t("v1_1_wiki.tabs.cheatsheets", {
+        defaultValue: "Cheatsheets & Keypoints",
+      }),
+    },
+    {
+      id: "mistakes",
+      testId: "notebooks-tab-mistakes",
+      label: t("v1_1_wiki.tabs.mistakes", {
+        defaultValue: "Mistake Archive",
+      }),
+    },
+    {
+      id: "notebooks",
+      testId: "notebooks-tab-notebooks",
+      label: t("v1_1_wiki.tabs.notebooks", {
+        defaultValue: "Inspiration Clips",
+      }),
+    },
+    {
+      id: "journal",
+      testId: "notebooks-tab-journal",
+      label: t("Learning journal"),
+    },
+  ];
+
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col bg-[var(--background)]">
       {/* ── Top unified notes workspace switch ────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3 py-2 sm:px-4">
         <div
+          ref={sectionTabsRef}
           role="radiogroup"
           aria-label={t("Notebook section switch", {
             defaultValue: "笔记与重点视图切换",
           })}
           className="lk-seg flex-wrap"
         >
-          <button
-            type="button"
-            role="radio"
-            data-testid="notebooks-tab-wiki"
-            aria-checked={activeSection === "wiki"}
-            onClick={() => {
-              setWikiPageOverride(null);
-              setWikiKcOverride(null);
-              setActiveSection("wiki");
-            }}
-            className="min-h-[44px] px-3 text-[13px]"
-          >
-            {t("v1_1_wiki.tabs.wiki", { defaultValue: "Knowledge Wiki" })}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            data-testid="notebooks-tab-highlights"
-            aria-checked={activeSection === "cheatsheets"}
-            onClick={() => setActiveSection("cheatsheets")}
-            className="min-h-[44px] px-3 text-[13px]"
-          >
-            {t("v1_1_wiki.tabs.cheatsheets", {
-              defaultValue: "Cheatsheets & Keypoints",
-            })}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            data-testid="notebooks-tab-mistakes"
-            aria-checked={activeSection === "mistakes"}
-            onClick={() => setActiveSection("mistakes")}
-            className="min-h-[44px] px-3 text-[13px]"
-          >
-            {t("v1_1_wiki.tabs.mistakes", {
-              defaultValue: "Mistake Archive",
-            })}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            data-testid="notebooks-tab-notebooks"
-            aria-checked={activeSection === "notebooks"}
-            onClick={() => setActiveSection("notebooks")}
-            className="min-h-[44px] px-3 text-[13px]"
-          >
-            {t("v1_1_wiki.tabs.notebooks", {
-              defaultValue: "Inspiration Clips",
-            })}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            data-testid="notebooks-tab-journal"
-            aria-checked={activeSection === "journal"}
-            onClick={() => setActiveSection("journal")}
-            className="min-h-[44px] px-3 text-[13px]"
-          >
-            {t("Learning journal")}
-          </button>
+          {sectionTabs.map((tab, idx) => {
+            const checked = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="radio"
+                data-testid={tab.testId}
+                aria-checked={checked}
+                tabIndex={checked ? 0 : -1}
+                onClick={() => selectSection(tab.id)}
+                onKeyDown={(event) => {
+                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+                    return;
+                  }
+                  event.preventDefault();
+                  const nextIdx =
+                    event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? sectionTabs.length - 1
+                        : event.key === "ArrowRight"
+                          ? (idx + 1) % sectionTabs.length
+                          : (idx - 1 + sectionTabs.length) % sectionTabs.length;
+                  const nextTab = sectionTabs[nextIdx];
+                  selectSection(nextTab.id);
+                  sectionTabsRef.current
+                    ?.querySelector<HTMLButtonElement>(`[data-testid="${nextTab.testId}"]`)
+                    ?.focus();
+                }}
+                className="min-h-[40px] px-3 text-[13px]"
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
+
+        <details ref={exportMenuRef} className="relative" data-testid="notebooks-export-sync-menu">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]">
+            <Download size={13} aria-hidden="true" />
+            <span>{t("notebooks.exportAndSync", { defaultValue: "导出与同步" })}</span>
+            <ChevronDown size={13} aria-hidden="true" className="opacity-70" />
+          </summary>
+          <div
+            role="menu"
+            className="absolute right-0 top-[calc(100%+6px)] z-30 min-w-[210px] rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="notebooks-export-infographic-btn"
+              onMouseEnter={() => {
+                void import("@/components/learning/InfographicExportModal");
+              }}
+              onClick={() => {
+                exportMenuRef.current?.removeAttribute("open");
+                setInfographicOpen(true);
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+            >
+              <ImageIcon size={14} aria-hidden="true" className="shrink-0 text-[var(--muted-foreground)]" />
+              <span>{t("Export 2x Infographic")}</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="notebooks-export-anki-btn"
+              onMouseEnter={() => {
+                void import("@/components/learning/practice/PracticeExportModal");
+              }}
+              onClick={() => {
+                exportMenuRef.current?.removeAttribute("open");
+                setAnkiExportOpen(true);
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+            >
+              <Package size={14} aria-hidden="true" className="shrink-0 text-[var(--muted-foreground)]" />
+              <span>{t("Export Anki (.apkg)")}</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="notebooks-webdav-sync-btn"
+              onMouseEnter={() => {
+                void import("@/features/settings/sections/mobile-sync/WebDavSettings");
+              }}
+              onClick={() => {
+                exportMenuRef.current?.removeAttribute("open");
+                setWebdavOpen(true);
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+            >
+              <Cloud size={14} aria-hidden="true" className="shrink-0 text-[var(--muted-foreground)]" />
+              <span>{t("WebDAV Encrypted Sync")}</span>
+            </button>
+          </div>
+        </details>
       </div>
 
       {activeSection === "wiki" ? (
         <LazyWikiConsoleView
           initialKcId={wikiKcOverride ?? initialKcId}
           initialPageKey={wikiPageOverride}
-          onOpenMistakeArchive={() => setActiveSection("mistakes")}
+          onOpenMistakeArchive={() => selectSection("mistakes")}
         />
       ) : activeSection === "mistakes" ? (
         <LazyMistakeArchiveView
@@ -709,6 +805,11 @@ export default function NotebookConsole({
             setWikiPageOverride(pageKey?.trim() || null);
             setWikiKcOverride(kcId?.trim() || null);
             setActiveSection("wiki");
+            if (typeof window !== "undefined" && window.location.pathname === "/notebooks") {
+              const params = new URLSearchParams(window.location.search);
+              params.set("tab", "wiki");
+              router?.replace?.(`/notebooks?${params.toString()}`, { scroll: false });
+            }
           }}
         />
       ) : activeSection === "journal" ? (
@@ -1041,45 +1142,6 @@ export default function NotebookConsole({
 
       {/* ── Records ───────────────────────────────────────── */}
       <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[var(--border)] bg-[var(--card)] px-4 py-2">
-          <button
-            type="button"
-            data-testid="notebooks-export-infographic-btn"
-            onMouseEnter={() => {
-              void import("@/components/learning/InfographicExportModal");
-            }}
-            onClick={() => setInfographicOpen(true)}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-          >
-            <ImageIcon size={13} aria-hidden="true" />
-            <span>{t("Export 2x Infographic")}</span>
-          </button>
-          <button
-            type="button"
-            data-testid="notebooks-export-anki-btn"
-            onMouseEnter={() => {
-              void import("@/components/learning/practice/PracticeExportModal");
-            }}
-            onClick={() => setAnkiExportOpen(true)}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-          >
-            <Package size={13} aria-hidden="true" />
-            <span>{t("Export Anki (.apkg)")}</span>
-          </button>
-          <button
-            type="button"
-            data-testid="notebooks-webdav-sync-btn"
-            onMouseEnter={() => {
-              void import("@/features/settings/sections/mobile-sync/WebDavSettings");
-            }}
-            onClick={() => setWebdavOpen(true)}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-          >
-            <Cloud size={13} aria-hidden="true" />
-            <span>{t("WebDAV Encrypted Sync")}</span>
-          </button>
-        </div>
-
         {banner && (
           <div
             role="alert"

@@ -34,6 +34,7 @@ import {
   PlayCircle,
   Search,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -318,6 +319,8 @@ export function MaterialLibraryPage() {
     }
   }, [defaultTextbook, savingDefault, t]);
 
+  const [dropActive, setDropActive] = useState(false);
+  const dropDepthRef = useRef(0);
   const hasRows = useRef(materials.length > 0);
   const lastRefresh = useRef(0);
   const refresh = useCallback(async (force = false) => {
@@ -546,11 +549,32 @@ export function MaterialLibraryPage() {
   ];
 
   return (
-    <div className="h-full" data-testid="library-drop-area"
+    <div
+      className={`h-full transition-colors ${
+        dropActive ? "rounded-xl ring-2 ring-inset ring-primary/50 bg-accent/25" : ""
+      }`}
+      data-testid="library-drop-area"
+      onDragEnter={event => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        dropDepthRef.current += 1;
+        setDropActive(true);
+      }}
       onDragOver={event => {
-        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        setDropActive(true);
+      }}
+      onDragLeave={event => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        dropDepthRef.current = Math.max(0, dropDepthRef.current - 1);
+        if (dropDepthRef.current === 0) setDropActive(false);
       }}
       onDrop={event => {
+        dropDepthRef.current = 0;
+        setDropActive(false);
         if (event.defaultPrevented || !event.dataTransfer.files.length) return;
         event.preventDefault();
         if (showUpload || assignFor || deleteFor || examSetsOpen) return;
@@ -758,6 +782,35 @@ export function MaterialLibraryPage() {
                 search || category !== "all" || filter !== "all"
                   ? t("Nothing matches that.")
                   : t("Everything you upload shows up here.")
+              }
+              action={
+                !search && category === "all" && filter === "all" ? (
+                  <button
+                    type="button"
+                    data-testid="material-library-empty-upload-btn"
+                    onClick={() => {
+                      setMenuFor(null);
+                      setUploadScope(activeWorkspaceId());
+                      setShowUpload(true);
+                    }}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-2 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+                  >
+                    <Upload size={14} aria-hidden="true" />
+                    <span>{t("Upload material")}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setCategory("all");
+                      setFilter("all");
+                    }}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3.5 py-2 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  >
+                    <span>{t("Clear filters", { defaultValue: "清除筛选" })}</span>
+                  </button>
+                )
               }
             />
             {!search && category === "all" && filter === "all" && (

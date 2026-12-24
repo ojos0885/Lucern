@@ -225,9 +225,9 @@ export function OfflineSympyVerifierCard({
       </div>
 
       {tab === "equation" ? (
-        <div className="space-y-2.5">
-          {/* Two native WYSIWYG formula editors separated by a clean `=?` badge (no duplicate preview box) */}
-          <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="space-y-2">
+          {/* Single architectural row: [exprA] [=?] [exprB] [Verify] */}
+          <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]">
             <LabFormulaInput
               value={exprA}
               onChange={(value) => {
@@ -254,20 +254,20 @@ export function OfflineSympyVerifierCard({
               ariaLabel={t("lab.sympy.exprBLabel")}
               placeholder={t("lab.sympy.exprBLabel")}
             />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               data-testid="lab-sympy-verify-eq-btn"
               disabled={busy || !exprA.trim() || !exprB.trim()}
               onClick={() => void runEqCheck()}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
+              className="dt-lab-pressable inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border)] bg-secondary/65 px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)] disabled:opacity-50"
             >
-              <CheckCircle2 size={13} aria-hidden="true" />
+              <CheckCircle2 size={13} aria-hidden="true" className="text-[var(--primary)]" />
               <span>{t("lab.sympy.verifyEqBtn")}</span>
             </button>
-            {eqResult && (
+          </div>
+
+          {eqResult && (
+            <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
               <StatusChip
                 tone={
                   eqResult.equivalent === true
@@ -283,18 +283,18 @@ export function OfflineSympyVerifierCard({
                     ? t("lab.sympy.verdictInequivalent")
                     : t("lab.sympy.verdictInconclusive")}
               </StatusChip>
-            )}
-          </div>
-          {eqResult?.reason && (
-            <p
-              data-testid="lab-sympy-eq-reason"
-              className="text-xs leading-relaxed text-[var(--muted-foreground)]"
-            >
-              <InlineMathText
-                text={formatEquationReason(eqResult.reason, t)}
-                inlineDisplayMath
-              />
-            </p>
+              {eqResult.reason && (
+                <p
+                  data-testid="lab-sympy-eq-reason"
+                  className="text-xs leading-relaxed text-[var(--muted-foreground)]"
+                >
+                  <InlineMathText
+                    text={formatEquationReason(eqResult.reason, t)}
+                    inlineDisplayMath
+                  />
+                </p>
+              )}
+            </div>
           )}
         </div>
       ) : (

@@ -1,18 +1,24 @@
-/* Interactive Learning Lab 2.0 warm-paper layout, 44px touch targets & narrow-rail queries (ADR-LAB-2.0). */
+/* Interactive Learning Lab 2.0 warm-paper instrument layout, 44px touch targets & narrow-rail queries (ADR-LAB-2.0). */
 
 .dt-lab-stage {
   container-type: inline-size;
   container-name: lab-stage;
 }
 
-/* Override warm-paper.css [data-level="1"] header spacing/divider on the compact Lab workbench */
+/* Visually hide the redundant Lab page header (the global app bar already shows "互动实验室")
+   while preserving the semantic <h1> landmark for assistive technologies. */
 .theme-light .dt-lab-page .dt-page-header[data-level="1"],
 .dark .dt-lab-page .dt-page-header[data-level="1"],
 .dt-lab-page .dt-page-header[data-level="1"] {
-  margin-block-end: 0.625rem;
-  padding-block-end: 0;
-  border-block-end: none;
-  gap: 0.25rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .dt-lab-plot-box {
@@ -21,14 +27,86 @@
   min-height: 260px;
 }
 
-/* Bulletproof numeric input centering across Windows 100%/125%/150%/200% DPI */
+/* Harmonized archival drafting surface vs quiet recessed inspector rail (light & dark) */
+.dt-lab-canvas-surface {
+  --lab-canvas-bg: var(--card);
+  background-color: var(--lab-canvas-bg);
+}
+
+.dark .dt-lab-canvas-surface {
+  --lab-canvas-bg: color-mix(in srgb, var(--background) 55%, var(--card));
+  background-color: var(--lab-canvas-bg);
+}
+
+.dt-lab-inspector-surface {
+  background-color: color-mix(in srgb, var(--background) 62%, var(--card));
+}
+
+.dark .dt-lab-inspector-surface {
+  background-color: var(--card);
+}
+
+/* Tactile Emil-style press feedback for studio controls (compositor-only transform) */
+.dt-lab-pressable {
+  transition:
+    transform var(--dt-duration-short) cubic-bezier(0.23, 1, 0.32, 1),
+    color var(--dt-duration-short) ease,
+    background-color var(--dt-duration-short) ease,
+    border-color var(--dt-duration-short) ease,
+    opacity var(--dt-duration-short) ease;
+}
+
+.dt-lab-pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-lab-pressable {
+    transition: none;
+  }
+  .dt-lab-pressable:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Clean single-row underline tablist (Modern Web Guidance: aria-selected shape indicator, zero layout shift) */
+.dt-lab-preset-tabs {
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+}
+
+.dt-lab-preset-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.dt-lab-preset-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.dt-lab-preset-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 2px 0;
+  border-block-end: 2px solid var(--primary);
+  border-radius: 1px;
+}
+
+@media (forced-colors: active) {
+  .dt-lab-preset-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Bulletproof inline numeric input centering across Windows 100%/125%/150%/200% DPI */
 .dt-lab-num-input {
   appearance: textfield;
   -moz-appearance: textfield;
-  height: 34px;
-  padding: 0 10px;
-  line-height: 32px;
-  font-size: 13px;
+  height: 26px;
+  padding: 0 6px;
+  line-height: 24px;
+  font-size: 12.5px;
   box-sizing: border-box;
 }
 
@@ -49,22 +127,40 @@
   }
 }
 
-/* 44px accessible touch target with crisp 4px warm-paper visual track */
+/* Accessible touch target with crisp warm-paper visual track */
 .dt-lab-slider-wrap {
   display: flex;
   align-items: center;
-  min-block-size: 44px;
+  min-block-size: 32px;
   width: 100%;
 }
 
+@media (pointer: coarse) {
+  .dt-lab-slider-wrap {
+    min-block-size: 44px;
+  }
+}
+
 .dt-lab-workbench {
-  --lab-height: clamp(320px, calc(100dvh - var(--lab-top, 280px) - var(--dt-space-lg)), 680px);
+  --lab-height: clamp(440px, calc(100dvh - var(--lab-top, 148px) - 18px), 820px);
 }
 
 .dt-lab-workbench .dt-lab-plot-box {
   height: var(--lab-height);
   min-height: 0;
   aspect-ratio: auto;
+}
+
+/* Single unified borderless-split studio frame (replaces nested double-card boxes) */
+.dt-lab-studio-frame {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--card);
+  overflow: hidden;
+}
+
+.dt-lab-parameters {
+  border-top: 1px solid var(--border);
 }
 
 .dt-lab-parameters > * {
@@ -77,11 +173,13 @@
 
 @container lab-stage (min-width: 800px) {
   .dt-lab-columns {
-    grid-template-columns: minmax(0, 1fr) clamp(320px, 32%, 380px);
+    grid-template-columns: minmax(0, 1fr) clamp(310px, 28%, 364px);
     height: var(--lab-height);
     grid-template-rows: minmax(0, 1fr);
   }
   .dt-lab-parameters {
+    border-top: 0;
+    border-left: 1px solid var(--border);
     min-height: 0;
     overflow-y: auto;
     scrollbar-gutter: stable;

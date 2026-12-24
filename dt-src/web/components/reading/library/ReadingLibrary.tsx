@@ -16,7 +16,6 @@ import { readingCollectionRoute, readingFolderRoute } from "@/lib/learning-route
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import InvidiousAccountFeedback from "./InvidiousAccountFeedback";
-import VideoLearningEntry from "./VideoLearningEntry";
 
 const LazyQuickstartSamplePackCard = dynamic(
   () =>
@@ -183,7 +182,6 @@ export function ReadingLibraryPage() {
       scopeChip={scope ? <CourseScopeChip scope={scope} /> : null}
     >
       <QuickPdfDropEntry />
-      <VideoLearningEntry />
       <InvidiousAccountFeedback />
       <div className="mt-5 flex flex-col gap-3 border-b border-[var(--border)] pb-3 sm:flex-row sm:items-center">
         <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border)] px-2.5 sm:max-w-[330px]">

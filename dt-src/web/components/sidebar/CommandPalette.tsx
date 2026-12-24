@@ -132,6 +132,7 @@ export function CommandPalette({
   sessions,
   onSelectSession,
   onNewChat,
+  onNavigate,
 }: {
   open: boolean
   onClose: () => void
@@ -140,6 +141,7 @@ export function CommandPalette({
   sessions: SessionSummary[]
   onSelectSession?: (sessionId: string, row?: SessionSummary) => void | Promise<void>
   onNewChat: () => void
+  onNavigate?: (proceed: () => void) => void
 }) {
   const { t, i18n } = useTranslation()
   const router = useRouter()
@@ -268,7 +270,8 @@ export function CommandPalette({
   }, [open])
 
   const groups = useMemo<PaletteGroup[]>(() => {
-    const go = (href: string) => () => navigateTask(href, router.push)
+    const runNav = (action: () => void) => (onNavigate ? onNavigate(action) : action())
+    const go = (href: string) => () => runNav(() => navigateTask(href, router.push))
     const q = query.trim().toLocaleLowerCase()
     const visibleDomains = visibleStudioDomains({
       allowedSurfaces,
@@ -295,16 +298,31 @@ export function CommandPalette({
               uiSurfacePreset: effectiveUiPreset,
             }) === 'folded'
           const baseDetail = t(domain.labelKey)
+          const label =
+            entry.href === '/chat'
+              ? t('b2b.nav.home', { defaultValue: 'Home' })
+              : t(entry.labelKey)
+          const aliasKeywords =
+            entry.href === '/learning/lab'
+              ? 'formula lab math visualization plot function derivative integral slider sympy pyodide stem 公式实验室 公式 可视化 互动实验室 函数 图像 滑块 导数 积分'
+              : entry.href === '/chat'
+                ? 'home chat 首页 聊天 对话 问答'
+                : entry.href === '/learning/mastery'
+                  ? 'courses mastery path 课程 精通之路 学习路径 知识图谱'
+                  : entry.href === '/learning/practice'
+                    ? 'review practice fsrs 复习 练习 刷题 错题'
+                    : entry.href === '/learning/reading/materials'
+                      ? 'library materials immersive reading pdf 资料库 资料 教材 沉浸式阅读 阅读'
+                      : entry.href === '/notebooks'
+                        ? 'notes notebooks wiki 笔记 笔记本 知识维基 收藏夹'
+                        : undefined
           return {
             id: `domain:${entry.href}`,
-            label: t(entry.labelKey),
+            label,
             detail: isFoldedPro
               ? `${baseDetail} · ${t('cognitive.paletteProSuffix')}`
               : baseDetail,
-            keywords:
-              entry.href === '/learning/lab'
-                ? 'formula lab math visualization plot function derivative integral slider sympy pyodide stem 公式实验室 公式 可视化 互动实验室 函数 图像 滑块 导数 积分'
-                : undefined,
+            keywords: aliasKeywords,
             icon: glyph(entry.href === '/learning/lab' ? FlaskConical : DOMAIN_PALETTE_ICONS[domain.id]),
             run: go(entry.href),
           }
@@ -336,30 +354,15 @@ export function CommandPalette({
     )
     const canChat = allowedSurfaces === null || allowedSurfaces.includes('chat')
     const stemPlaces: PaletteItem[] =
-      canChat && modules.available(MASTERY_HOME)
+      canChat && modules.available(MASTERY_HOME) && !seenPlaceHrefs.has(MASTERY_HOME)
         ? [
-            ...(seenPlaceHrefs.has(MASTERY_HOME)
-              ? []
-              : [
-                  {
-                    id: 'place:mastery-path',
-                    label: t('Mastery Path'),
-                    detail: t('studio.domain.practice'),
-                    keywords: 'mastery path 精通之路 学习路径 知识图谱',
-                    icon: glyph(GraduationCap),
-                    run: go(MASTERY_HOME),
-                  },
-                ]),
             {
-              id: 'place:stem-atlas',
-              label: t('pedagogy.stem.catalogTitle', {
-                defaultValue: '10-Subject STEM Mastery',
-              }),
-              detail: t('Mastery Path'),
-              keywords:
-                'stem 10 subjects mastery atlas math physics chemistry biology calculus linear algebra probability 十科 强化学习 精通之路 初中 高中 大学 数学 物理 化学 生物 高数 线代 概统',
+              id: 'place:mastery-path',
+              label: t('Mastery Path'),
+              detail: t('studio.domain.practice'),
+              keywords: 'courses mastery path 课程 精通之路 学习路径 知识图谱',
               icon: glyph(GraduationCap),
-              run: go(`${LEARNING_HUB}/new#stem-atlas`),
+              run: go(MASTERY_HOME),
             },
           ]
         : []
@@ -490,7 +493,7 @@ export function CommandPalette({
         })),
       ...buildStudioActions({
         t,
-        navigate: (href) => navigateTask(href, router.push),
+        navigate: (href) => runNav(() => navigateTask(href, router.push)),
         allowedSurfaces,
         labsExtensions,
         studyStyle,
@@ -509,7 +512,7 @@ export function CommandPalette({
       detail: t('Switch workspace'),
       keywords: 'workspace 空间 切换 学科',
       icon: glyph(FolderKanban),
-      run: () => void selectWorkspace(ws.workspace_id, '/chat'),
+      run: () => runNav(() => void selectWorkspace(ws.workspace_id, '/chat')),
     }))
     const desktopWindowItems: PaletteItem[] = desktopPopoutAvailable
       ? [
@@ -698,7 +701,7 @@ export function CommandPalette({
       { title: t('navigation.learning'), items: pick(learning, q || quickFilter !== 'all' ? 6 : 0) },
     ]
     return baseGroups.filter(group => group.items.length > 0)
-  }, [query, quickFilter, allowedSurfaces, available, effectiveUiPreset, hideGeekExtensions, labsExtensions, modules, studyStyle, zh, sessions, sources, workspaces, deepHits, contextActions, desktopPopoutAvailable, onSelectSession, onNewChat, router.push, t])
+  }, [query, quickFilter, allowedSurfaces, available, effectiveUiPreset, hideGeekExtensions, labsExtensions, modules, studyStyle, zh, sessions, sources, workspaces, deepHits, contextActions, desktopPopoutAvailable, onNavigate, onSelectSession, onNewChat, router.push, t])
 
   const flat = groups.flatMap(group => group.items)
   const current = Math.min(activeIndex, Math.max(0, flat.length - 1))

@@ -59,7 +59,7 @@ export function SettingsToolbar() {
               ? t("Draft not applied yet")
               : t("Unsaved changes")}
           </p>
-          <p className="mt-0.5 text-[11px] text-[var(--muted-foreground)]">
+          <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
             {toast || t("Applies pending changes across all settings pages.")}
           </p>
         </div>

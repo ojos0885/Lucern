@@ -83,6 +83,7 @@ export function useReadingWorkspace(
     material,
     annotations,
     openMaterial,
+    refreshMaterial,
     closeMaterial,
     updateMaterialRevision,
     reportViewport,
@@ -173,7 +174,6 @@ export function useReadingWorkspace(
   useEffect(() => {
     let cancelled = false;
     // The async refresh owns the initial network hydration for this route.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh()
       .catch((caught) => {
         if (!cancelled)
@@ -1160,6 +1160,7 @@ export function useReadingWorkspace(
     organizedNotes,
     setOrganizedNotes,
     refresh,
+    refreshMaterial,
     switchMaterial,
     removeMaterial,
     newConversation,

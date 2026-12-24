@@ -687,17 +687,56 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     if (!element) return;
 
     let ctrlWheelAttached = false;
+    let pinchAcc = 0;
+    let pinchResetTimer: number | null = null;
+
+    const normalizeWheelDeltaY = (event: WheelEvent) => {
+      if (event.deltaMode === 1) return event.deltaY * 32;
+      if (event.deltaMode === 2) return event.deltaY * 400;
+      return event.deltaY;
+    };
+
+    const applyZoomDelta = (event: WheelEvent) => {
+      const normalizedDeltaY = normalizeWheelDeltaY(event);
+      if (normalizedDeltaY === 0) return;
+
+      const absDelta = Math.abs(normalizedDeltaY);
+      if (absDelta >= 40) {
+        // Discrete mouse wheel notch or full synthetic pinch tick: step immediately.
+        pinchAcc = 0;
+        onZoomChange(stepPdfZoom(safeZoomRef.current, normalizedDeltaY < 0 ? 1 : -1));
+        return;
+      }
+
+      // Smooth high-frequency trackpad pinch: accumulate until crossing step threshold.
+      if (Math.sign(pinchAcc) !== 0 && Math.sign(pinchAcc) !== Math.sign(normalizedDeltaY)) {
+        pinchAcc = 0;
+      }
+      pinchAcc += normalizedDeltaY;
+      if (pinchResetTimer !== null) window.clearTimeout(pinchResetTimer);
+      pinchResetTimer = window.setTimeout(() => {
+        pinchAcc = 0;
+        pinchResetTimer = null;
+      }, 220);
+
+      const PINCH_STEP_THRESHOLD = 38;
+      if (Math.abs(pinchAcc) >= PINCH_STEP_THRESHOLD) {
+        const direction = pinchAcc < 0 ? 1 : -1;
+        pinchAcc -= Math.sign(pinchAcc) * PINCH_STEP_THRESHOLD;
+        onZoomChange(stepPdfZoom(safeZoomRef.current, direction));
+      }
+    };
 
     const onCtrlWheel = (event: WheelEvent) => {
       if ((!event.ctrlKey && !event.metaKey) || event.deltaY === 0) return;
       event.preventDefault();
-      onZoomChange(stepPdfZoom(safeZoomRef.current, event.deltaY < 0 ? 1 : -1));
+      applyZoomDelta(event);
     };
 
     const onPinchWheel = (event: WheelEvent) => {
       if (modifierHeldRef.current) return;
       if ((!event.ctrlKey && !event.metaKey) || event.deltaY === 0) return;
-      onZoomChange(stepPdfZoom(safeZoomRef.current, event.deltaY < 0 ? 1 : -1));
+      applyZoomDelta(event);
     };
 
     const attachCtrlWheel = () => {
@@ -723,8 +762,10 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     };
 
     const onKeyUp = (event: KeyboardEvent) => {
-      if (!event.ctrlKey && !event.metaKey) {
-        detachCtrlWheel();
+      if (event.key === "Control" || event.key === "Meta") {
+        if (!event.ctrlKey && !event.metaKey) {
+          detachCtrlWheel();
+        }
       }
     };
 
@@ -733,11 +774,11 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     };
 
     const onVisibilityChange = () => {
-      if (document.hidden) {
-        detachCtrlWheel();
-      }
+      if (document.hidden) detachCtrlWheel();
     };
 
+    // Keep zero passive:false wheel listeners on mount for true 60fps scrolling;
+    // attach passive:false only while physical Control/Meta is held.
     element.addEventListener("wheel", onPinchWheel, { passive: true });
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -751,6 +792,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (pinchResetTimer !== null) window.clearTimeout(pinchResetTimer);
     };
   }, [onZoomChange]);
 

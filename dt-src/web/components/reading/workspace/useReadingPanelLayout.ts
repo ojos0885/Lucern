@@ -203,7 +203,7 @@ export function useReadingFocusKey(
   useEffect(() => {
     if (!enabled) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.isComposing || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      if (event.repeat || event.isComposing || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || !event.shiftKey) return
       if (event.key.toLowerCase() !== 'f') return
       const target = event.target
       if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return

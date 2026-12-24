@@ -138,7 +138,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
           />
         </>
       ) : minimalHome || returningStudent ? (
-        <div className="mx-auto w-full max-w-[960px] px-6 pt-[var(--dt-space-xl)] pb-[var(--dt-space-sm)] lg:pr-56">
+        <div className="mx-auto w-full max-w-[960px] px-6 pt-[var(--dt-space-xl)] pb-[var(--dt-space-sm)]">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h1
               id="learning-start-title"

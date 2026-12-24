@@ -73,6 +73,11 @@ export interface PracticeTurnProps {
   onUndoMomentum?: (nextState: MomentumState | undefined) => void
   onSaved: (due: number | null, rating: PracticeRating, toastMeta?: SavedToastMeta) => void
   onSkip: () => void
+  onDeferCard?: () => void
   onBusy: (busy: boolean) => void
   onRecord?: (rating: PracticeRating | null, replaceLast?: boolean) => void
+  canGoPrev?: boolean
+  onPrevCard?: () => void
+  sessionCorrectCount?: number
+  sessionIncorrectCount?: number
 }

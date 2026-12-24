@@ -185,6 +185,7 @@ export function ProvidersWorkspace() {
     draft,
     catalogEditable,
     applying,
+    hasUnsavedChanges,
     providers,
     connectionTargets,
     mutateCatalog,
@@ -818,6 +819,108 @@ export function ProvidersWorkspace() {
                             }
                           }}
                         />
+
+                        {connection.discovery?.status === "connected" &&
+                          catalogEditable && (() => {
+                            const supportsLlm = providerServiceSupport(
+                              source,
+                              "llm",
+                              connectionTargets,
+                              providers,
+                            ).enabled;
+                            const needsModel = providerModels.length === 0 && supportsLlm;
+                            const discoveredModel =
+                              connection.discovery?.models?.find(
+                                (m) =>
+                                  Boolean(m?.id?.trim()) &&
+                                  (!m.services?.length || m.services.includes("llm")),
+                              )?.id.trim() || "";
+                            const recommendedModelId =
+                              discoveredModel ||
+                              defaultModelFor(source, "llm", connectionTargets, providers);
+                            const canEnableRecommended = needsModel && Boolean(recommendedModelId);
+                            if (!canEnableRecommended && !hasUnsavedChanges) return null;
+                            const focusApplyToolbar = () => {
+                              const btn = document.querySelector<HTMLButtonElement>(
+                                '[data-tour="tour-actions"] button[data-liquid-control="primary"]',
+                              );
+                              btn?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+                              btn?.focus();
+                            };
+                            const handleQuickStageModel = () => {
+                              if (canEnableRecommended) {
+                                const ref = providerAdapter(
+                                  source,
+                                  "llm",
+                                  connectionTargets,
+                                  providers,
+                                );
+                                const profileId = `llm-profile-${randomUuid()}`;
+                                const modelId = `llm-model-${randomUuid()}`;
+                                mutateCatalog((next) => {
+                                  next.services.llm.profiles.push({
+                                    id: profileId,
+                                    name: source.name,
+                                    binding: ref.binding,
+                                    provider_ref: ref,
+                                    api_key: "",
+                                    base_url: "",
+                                    api_version: "",
+                                    models: [
+                                      {
+                                        id: modelId,
+                                        model: recommendedModelId,
+                                        name: recommendedModelId,
+                                        provider_ref: ref,
+                                      },
+                                    ],
+                                  });
+                                  next.services.llm.active_profile_id = profileId;
+                                  next.services.llm.active_model_id = modelId;
+                                });
+                                requestAnimationFrame(focusApplyToolbar);
+                                return;
+                              }
+                              focusApplyToolbar();
+                            };
+                            return (
+                              <div
+                                data-testid="provider-connected-quick-save"
+                                className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-primary/30 bg-accent/60 px-3.5 py-2.5 text-xs"
+                              >
+                                <span className="text-[var(--foreground)]">
+                                  {canEnableRecommended
+                                    ? t("settings.aiModelCenter.connectedEnableHint", {
+                                        model: recommendedModelId,
+                                        defaultValue:
+                                          "Connected — enable {{model}} and click Apply below to start chatting.",
+                                      })
+                                    : t("settings.aiModelCenter.connectedSaveHint", {
+                                        defaultValue:
+                                          "Connected — click Apply changes below (Ctrl+S) so this connection takes effect.",
+                                      })}
+                                </span>
+                                <button
+                                  type="button"
+                                  data-testid="provider-connected-quick-save-btn"
+                                  disabled={applying}
+                                  onClick={handleQuickStageModel}
+                                  className={registryPrimary}
+                                >
+                                  <Check size={13} aria-hidden="true" />
+                                  <span>
+                                    {canEnableRecommended
+                                      ? t("settings.aiModelCenter.enableModelBtn", {
+                                          defaultValue: "Enable recommended model",
+                                        })
+                                      : t("settings.aiModelCenter.jumpToApplyBtn", {
+                                          defaultValue: "Apply changes below",
+                                        })}
+                                  </span>
+                                </button>
+                              </div>
+                            );
+                          })()}
 
                         <details
                           data-testid="provider-advanced-connection"

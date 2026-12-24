@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { type CSSProperties, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import {
   CONTENT_FONT_SCALES,
   CONTENT_LINE_SPACING,
@@ -28,6 +29,51 @@ import {
   selectClass,
   selectOptionClass,
 } from "@/components/settings/shared";
+
+function EmbeddedAppearanceGroup({
+  embedded,
+  testId,
+  title,
+  description,
+  children,
+}: {
+  embedded: boolean;
+  testId: string;
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  if (!embedded) {
+    return (
+      <SettingSection title={title} description={description}>
+        {children}
+      </SettingSection>
+    );
+  }
+  return (
+    <details
+      data-testid={testId}
+      className="group mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-[13.5px] font-medium text-[var(--foreground)]">
+        <div className="min-w-0">
+          <span>{title}</span>
+          <span className="ml-2 hidden text-[12px] font-normal text-[var(--muted-foreground)] sm:inline">
+            {description}
+          </span>
+        </div>
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className="shrink-0 text-[var(--muted-foreground)] transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="border-t border-[var(--border)] px-5 pb-2">
+        {children}
+      </div>
+    </details>
+  );
+}
 
 const CODE_BLOCK_PREVIEW_SNIPPET = `def fibonacci(n):
     """Generate the first n Fibonacci numbers."""
@@ -234,39 +280,9 @@ export default function AppearanceSettingsPage({
         </SettingSection>
       ) : null}
 
-      <SettingSection
-        title={t("Study companion")}
-        description={t(
-          "A small pixel owl perches on the chat composer and reacts while you type and while answers are written.",
-        )}
-      >
-        <SettingRow
-          title={t("Show the study owl")}
-          description={t("Saved in this browser. Click the owl to pat it, or drag it along the composer edge.")}
-          control={
-            <Toggle
-              checked={composerPetEnabled}
-              onChange={writeComposerPetEnabled}
-              aria-label={t("Show the study owl")}
-            />
-          }
-        />
-        <SettingRow
-          title={t("Perch position")}
-          description={t("Put the owl back on its default spot at the right of the composer.")}
-          control={
-            <button
-              type="button"
-              onClick={() => writeComposerPetPosition(null)}
-              className="rounded-md border border-[var(--border)] px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-[var(--muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-            >
-              {t("Reset position")}
-            </button>
-          }
-        />
-      </SettingSection>
-
-      <SettingSection
+      <EmbeddedAppearanceGroup
+        embedded={embedded}
+        testId="appearance-learning-text-drawer"
         title={t("Learning text")}
         description={t(
           "Adjust messages, lessons, and practice text. Changes save and apply immediately. Immersive Reading has its own display controls.",
@@ -372,9 +388,11 @@ export default function AppearanceSettingsPage({
             <p><MixedText text={t("settings.studyPreview.sequence")} /></p>
           </div>
         </div>
-      </SettingSection>
+      </EmbeddedAppearanceGroup>
 
-      <SettingSection
+      <EmbeddedAppearanceGroup
+        embedded={embedded}
+        testId="appearance-code-blocks-drawer"
         title={t("Code blocks")}
         description={t(
           "Choose how code snippets look across the app. Changes apply immediately.",
@@ -449,7 +467,41 @@ export default function AppearanceSettingsPage({
             />
           }
         />
-      </SettingSection>
+      </EmbeddedAppearanceGroup>
+
+      <EmbeddedAppearanceGroup
+        embedded={embedded}
+        testId="appearance-study-companion-drawer"
+        title={t("Study companion")}
+        description={t(
+          "A small pixel owl perches on the chat composer and reacts while you type and while answers are written.",
+        )}
+      >
+        <SettingRow
+          title={t("Show the study owl")}
+          description={t("Saved in this browser. Click the owl to pat it, or drag it along the composer edge.")}
+          control={
+            <Toggle
+              checked={composerPetEnabled}
+              onChange={writeComposerPetEnabled}
+              aria-label={t("Show the study owl")}
+            />
+          }
+        />
+        <SettingRow
+          title={t("Perch position")}
+          description={t("Put the owl back on its default spot at the right of the composer.")}
+          control={
+            <button
+              type="button"
+              onClick={() => writeComposerPetPosition(null)}
+              className="rounded-md border border-[var(--border)] px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-[var(--muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              {t("Reset position")}
+            </button>
+          }
+        />
+      </EmbeddedAppearanceGroup>
 
       {!embedded && (
         <div className="mt-6">

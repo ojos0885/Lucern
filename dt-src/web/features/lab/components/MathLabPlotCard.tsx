@@ -13,6 +13,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   compileSafeMathExprDetailed,
@@ -27,6 +28,7 @@ import { formatLabLegendForInline } from "@/features/lab/model/lab-math-format";
 import { SvgMathTspans } from "@/features/whiteboard/charts/WbChartHeader";
 import { SVG_MATH_TEXT_STYLE } from "@/features/whiteboard/lib/exportSvgAsset";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import Tooltip from "@/shared/ui/Tooltip";
 import { exportStaticLabSvg } from "@/features/lab/model/export-lab-svg";
 export { exportStaticLabSvg };
 import "@/components/visualize/svg-theme.css";
@@ -78,6 +80,10 @@ export interface MathLabPlotCardProps {
   dragHint?: string;
   topRightAction?: ReactNode;
   integratedHeader?: boolean;
+  /** Full-height frameless drafting canvas when paired with the right Inspector rail. */
+  framelessWorkbench?: boolean;
+  /** Increments on explicit reset so interactive pan/zoom camera returns to origin. */
+  resetNonce?: number;
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -216,16 +222,43 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
   dragHint,
   topRightAction,
   integratedHeader = false,
+  framelessWorkbench = false,
+  resetNonce = 0,
 }: MathLabPlotCardProps) {
   const { t } = useTranslation();
   const clipId = useId();
   const internalSvgRef = useRef<SVGSVGElement | null>(null);
   const plotBoxRef = useRef<HTMLDivElement | null>(null);
   const [draggingTangent, setDraggingTangent] = useState(false);
+  const [panning, setPanning] = useState(false);
+  const panAnchorRef = useRef<{
+    clientX: number;
+    clientY: number;
+    startDx: number;
+    startDy: number;
+  } | null>(null);
+  const [cameraState, setCameraState] = useState<{
+    key: string;
+    dx: number;
+    dy: number;
+    zoom: number;
+  }>({ key: "", dx: 0, dy: 0, zoom: 1 });
   const [boxSize, setBoxSize] = useState<{ w: number; h: number }>({
     w: compact ? 380 : 680,
     h: compact ? 285 : 360,
   });
+
+  const payloadViewKey = useMemo(
+    () =>
+      `${resetNonce}|${payload.view.x_min}|${payload.view.x_max}|${payload.view.y_min}|${payload.view.y_max}|${(payload.functions ?? []).map((f) => f.expr).join(";")}`,
+    [payload.functions, payload.view.x_max, payload.view.x_min, payload.view.y_max, payload.view.y_min, resetNonce],
+  );
+  const camera =
+    cameraState.key === payloadViewKey
+      ? { dx: cameraState.dx, dy: cameraState.dy, zoom: cameraState.zoom }
+      : { dx: 0, dy: 0, zoom: 1 };
+  const isViewTransformed =
+    Math.abs(camera.dx) > 1e-4 || Math.abs(camera.dy) > 1e-4 || Math.abs(camera.zoom - 1) > 1e-4;
 
   // Subscribe ONLY inside this memoized plot leaf -> 60fps drag with 0 outer shell re-renders
   const live = useSyncExternalStore(
@@ -384,22 +417,22 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
     return env;
   }, [payload.params, live.params]);
 
-  // Safe viewport math with zero-span protection (`xMax === xMin` guard) & dynamic Y auto-framing
+  // Safe viewport math with zero-span protection (`xMax === xMin` guard) & curated-first hybrid Y framing
   const rawView = payload.view;
-  const xMin = Number.isFinite(rawView.x_min) ? rawView.x_min : -5;
-  const xMax =
-    Number.isFinite(rawView.x_max) && rawView.x_max > xMin
+  const baseXMin = Number.isFinite(rawView.x_min) ? rawView.x_min : -5;
+  const baseXMax =
+    Number.isFinite(rawView.x_max) && rawView.x_max > baseXMin
       ? rawView.x_max
-      : xMin + 10;
+      : baseXMin + 10;
   const rawYMin = Number.isFinite(rawView.y_min) ? rawView.y_min : -5;
   const rawYMax =
     Number.isFinite(rawView.y_max) && rawView.y_max > rawYMin
       ? rawView.y_max
       : rawYMin + 10;
-  const xSpan = xMax - xMin;
-  const tangentX = clamp(live.tangentX, xMin, xMax);
+  const baseXSpan = baseXMax - baseXMin;
+  const baseTangentX = clamp(live.tangentX, baseXMin, baseXMax);
 
-  const [yMin, yMax] = useMemo<[number, number]>(() => {
+  const [baseYMin, baseYMax] = useMemo<[number, number]>(() => {
     const shouldAutoFrame =
       compiledFunctions.length > 0 &&
       compiledPolar.length === 0 &&
@@ -411,6 +444,9 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
 
     const scratch: Record<string, number> = Object.assign(Object.create(null), evalEnv);
     const allSamples: number[] = [];
+    const focalSamples: number[] = [];
+    const focalLo = baseXMin + baseXSpan * 0.18;
+    const focalHi = baseXMax - baseXSpan * 0.18;
     const safeSample = (fn: CompiledMathFn, x: number): number | null => {
       scratch.x = x;
       const y = fn(scratch);
@@ -421,7 +457,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
     for (const item of compiledFunctions) {
       const pts: Array<{ x: number; y: number }> = [];
       for (let i = 0; i <= STEPS; i++) {
-        const x = xMin + (xSpan * i) / STEPS;
+        const x = baseXMin + (baseXSpan * i) / STEPS;
         const y = safeSample(item.evalFn, x);
         if (y !== null) pts.push({ x, y });
       }
@@ -444,6 +480,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
         if (!isSpike) {
           filtered.push(p);
           allSamples.push(p.y);
+          if (p.x >= focalLo && p.x <= focalHi) focalSamples.push(p.y);
         }
       }
 
@@ -457,20 +494,28 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
           const xR = filtered[i + 1].x;
           for (const f of [0.25, 0.5, 0.75]) {
             const yr = safeSample(item.evalFn, xL + (xR - xL) * f);
-            if (yr !== null && yr >= loFence && yr <= hiFence) allSamples.push(yr);
+            if (yr !== null && yr >= loFence && yr <= hiFence) {
+              allSamples.push(yr);
+              const xr = xL + (xR - xL) * f;
+              if (xr >= focalLo && xr <= focalHi) focalSamples.push(yr);
+            }
           }
         }
       }
     }
 
+    let tangentY: number | null = null;
     if (payload.tangent?.enabled && compiledFunctions.length > 0) {
       const fIdx = clamp(payload.tangent.func_index ?? 0, 0, compiledFunctions.length - 1);
       const target = compiledFunctions[fIdx];
-      const yt = safeSample(target.evalFn, tangentX);
-      if (yt !== null) allSamples.push(yt);
+      tangentY = safeSample(target.evalFn, baseTangentX);
+      if (tangentY !== null) {
+        allSamples.push(tangentY);
+        focalSamples.push(tangentY);
+      }
       const secH = payload.tangent.secant_h;
       if (typeof secH === "number" && Number.isFinite(secH) && Math.abs(secH) > 1e-4) {
-        const yh = safeSample(target.evalFn, clamp(tangentX + secH, xMin, xMax));
+        const yh = safeSample(target.evalFn, clamp(baseTangentX + secH, baseXMin, baseXMax));
         if (yh !== null) allSamples.push(yh);
       }
     }
@@ -479,42 +524,78 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
       return [rawYMin, rawYMax];
     }
 
+    // Prefer authored preset viewport when focal curve & tangent sit cleanly inside it
+    // with healthy vertical occupancy (prevents far-edge values from squashing the focal region).
+    const hasExplicitView =
+      Number.isFinite(rawView.y_min) &&
+      Number.isFinite(rawView.y_max) &&
+      rawView.y_max > rawView.y_min;
+    const rawSpan = rawYMax - rawYMin;
+    if (hasExplicitView && focalSamples.length > 0) {
+      const fMin = Math.min(...focalSamples);
+      const fMax = Math.max(...focalSamples);
+      const tangentInside =
+        tangentY === null ||
+        (tangentY >= rawYMin + rawSpan * 0.08 && tangentY <= rawYMax - rawSpan * 0.08);
+      const focalInside =
+        fMin >= rawYMin - rawSpan * 0.1 && fMax <= rawYMax + rawSpan * 0.1;
+      const verticalOccupancy = (fMax - fMin) / rawSpan;
+      if (tangentInside && focalInside && verticalOccupancy >= 0.36) {
+        return [rawYMin, rawYMax];
+      }
+    }
+
     let minY = Math.min(...allSamples);
     let maxY = Math.max(...allSamples);
     if (minY > 0 && minY <= (maxY - minY) * 0.6 + 1.5) minY = 0;
     if (maxY < 0 && -maxY <= (maxY - minY) * 0.6 + 1.5) maxY = 0;
 
     const span = Math.max(1e-3, maxY - minY);
-    const pad = Math.max(0.5, span * 0.14);
-    const lowerBound =
-      minY < 0
-        ? Math.min(minY - pad, -Math.max(2, span * 0.16))
-        : minY - pad;
+    const pad = Math.max(0.22, span * 0.18);
+    const needsNegativeBreathingRoom = minY < 0 || (payload.tangent?.enabled && minY <= span * 0.08);
+    const lowerBound = needsNegativeBreathingRoom
+      ? Math.min(minY - pad, -Math.max(0.25, span * 0.25))
+      : minY - pad;
     const framedMin = Math.floor(lowerBound * 4) / 4;
     const framedMax = Math.ceil((maxY + pad) * 4) / 4;
     return framedMax > framedMin ? [framedMin, framedMax] : [rawYMin, rawYMax];
   }, [
+    baseXMax,
+    baseXMin,
+    baseXSpan,
     compiledFunctions,
     compiledMatrix,
     compiledPolar.length,
     compiledVectorField,
     evalEnv,
     payload.tangent,
+    rawView.y_max,
+    rawView.y_min,
     rawYMax,
     rawYMin,
-    tangentX,
-    xMax,
-    xMin,
-    xSpan,
+    baseTangentX,
   ]);
+  const baseYSpan = baseYMax - baseYMin;
+
+  // Apply live interactive pan/zoom camera (identity {dx:0, dy:0, zoom:1} on initial mount & snapshot replay)
+  const xHalf = (baseXSpan * 0.5) / camera.zoom;
+  const yHalf = (baseYSpan * 0.5) / camera.zoom;
+  const xCenter = (baseXMin + baseXMax) * 0.5 + camera.dx;
+  const yCenter = (baseYMin + baseYMax) * 0.5 + camera.dy;
+  const xMin = xCenter - xHalf;
+  const xMax = xCenter + xHalf;
+  const yMin = yCenter - yHalf;
+  const yMax = yCenter + yHalf;
+  const xSpan = xMax - xMin;
   const ySpan = yMax - yMin;
+  const tangentX = clamp(live.tangentX, xMin, xMax);
 
   const W = boxSize.w;
   const H = boxSize.h;
-  const PAD_L = W <= 420 ? 38 : 44;
-  const PAD_R = W <= 420 ? 14 : 18;
-  const PAD_T = W <= 420 ? 14 : 16;
-  const PAD_B = W <= 420 ? 28 : 30;
+  const PAD_L = framelessWorkbench ? 18 : W <= 420 ? 38 : 44;
+  const PAD_R = framelessWorkbench ? 26 : W <= 420 ? 18 : 26;
+  const PAD_T = framelessWorkbench ? 22 : W <= 420 ? 18 : 24;
+  const PAD_B = framelessWorkbench ? 20 : W <= 420 ? 28 : 30;
   const plotW = Math.max(40, W - PAD_L - PAD_R);
   const plotH = Math.max(40, H - PAD_T - PAD_B);
 
@@ -528,13 +609,98 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
   );
 
   const xTicks = useMemo(
-    () => computeNiceTicks(xMin, xMax, W <= 420 ? 5 : 8),
+    () => computeNiceTicks(xMin, xMax, W <= 420 ? 5 : 9),
     [xMin, xMax, W],
   );
   const yTicks = useMemo(
-    () => computeNiceTicks(yMin, yMax, W <= 420 ? 5 : 6),
+    () => computeNiceTicks(yMin, yMax, W <= 420 ? 5 : 7),
     [yMin, yMax, W],
   );
+
+  // Subtle half-step minor gridlines for archival graph-paper clarity
+  const minorXTicks = useMemo(() => {
+    if (xTicks.length < 2) return [];
+    const step = xTicks[1] - xTicks[0];
+    const half = step * 0.5;
+    const out: number[] = [];
+    for (let v = xTicks[0] - half; v <= xMax + half * 0.01; v += step) {
+      if (v > xMin && v < xMax) out.push(Number(v.toPrecision(8)));
+    }
+    return out;
+  }, [xMax, xMin, xTicks]);
+
+  const minorYTicks = useMemo(() => {
+    if (yTicks.length < 2) return [];
+    const step = yTicks[1] - yTicks[0];
+    const half = step * 0.5;
+    const out: number[] = [];
+    for (let v = yTicks[0] - half; v <= yMax + half * 0.01; v += step) {
+      if (v > yMin && v < yMax) out.push(Number(v.toPrecision(8)));
+    }
+    return out;
+  }, [yMax, yMin, yTicks]);
+
+  // Smooth wheel zoom anchored around cursor (only on desktop workbench canvas)
+  useEffect(() => {
+    const node = plotBoxRef.current;
+    if (!node || !framelessWorkbench || compact) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY === 0) return;
+      e.preventDefault();
+      const svg = internalSvgRef.current;
+      const rawDelta =
+        e.deltaMode === 1
+          ? e.deltaY * 32
+          : e.deltaMode === 2
+            ? e.deltaY * 400
+            : e.deltaY;
+      const clampedDelta = clamp(rawDelta, -240, 240);
+      const factor = Math.pow(1.0014, -clampedDelta);
+      setCameraState((prev) => {
+        const cur =
+          prev.key === payloadViewKey ? prev : { key: payloadViewKey, dx: 0, dy: 0, zoom: 1 };
+        const nextZoom = clamp(cur.zoom * factor, 0.25, 12);
+        if (!svg || Math.abs(nextZoom - cur.zoom) < 1e-6) {
+          return { ...cur, zoom: nextZoom };
+        }
+        const rect = svg.getBoundingClientRect();
+        const fracX = clamp((e.clientX - rect.left - PAD_L) / Math.max(1, plotW), 0, 1);
+        const fracY = clamp((e.clientY - rect.top - PAD_T) / Math.max(1, plotH), 0, 1);
+        const curXSpan = baseXSpan / cur.zoom;
+        const curYSpan = baseYSpan / cur.zoom;
+        const curXMin = (baseXMin + baseXMax) * 0.5 + cur.dx - curXSpan * 0.5;
+        const curYMax = (baseYMin + baseYMax) * 0.5 + cur.dy + curYSpan * 0.5;
+        const anchorX = curXMin + fracX * curXSpan;
+        const anchorY = curYMax - fracY * curYSpan;
+        const nextXSpan = baseXSpan / nextZoom;
+        const nextYSpan = baseYSpan / nextZoom;
+        const nextXCenter = anchorX - (fracX - 0.5) * nextXSpan;
+        const nextYCenter = anchorY + (fracY - 0.5) * nextYSpan;
+        return {
+          key: payloadViewKey,
+          dx: nextXCenter - (baseXMin + baseXMax) * 0.5,
+          dy: nextYCenter - (baseYMin + baseYMax) * 0.5,
+          zoom: nextZoom,
+        };
+      });
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [
+    PAD_L,
+    PAD_T,
+    baseXMax,
+    baseXMin,
+    baseXSpan,
+    baseYMax,
+    baseYMin,
+    baseYSpan,
+    compact,
+    framelessWorkbench,
+    payloadViewKey,
+    plotH,
+    plotW,
+  ]);
 
   const fromClientToMathX = useCallback(
     (clientX: number): number => {
@@ -796,13 +962,50 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
       }
     }
 
+    // Build an intuitive rise-over-run slope triangle at (x0, y0)
+    const rawStep = xSpan <= 4 ? 0.5 : xSpan <= 12 ? 1 : Math.round(xSpan / 10);
+    const dx = tangentX + rawStep <= xMax - xSpan * 0.14 ? rawStep : -rawStep;
+    const dy = slope * dx;
+    const triX0 = toSvgX(tangentX);
+    const triY0 = toSvgY(y0);
+    const triX1 = toSvgX(tangentX + dx);
+    const triY1 = toSvgY(y0 + dy);
+    const legPxW = Math.abs(triX1 - triX0);
+    const legPxH = Math.abs(triY1 - triY0);
+    const showSlopeTriangle =
+      triX0 >= PAD_L + 4 &&
+      triX0 <= PAD_L + plotW - 4 &&
+      triY0 >= PAD_T + 4 &&
+      triY0 <= PAD_T + plotH - 4 &&
+      legPxW >= 24 &&
+      legPxH >= 28 &&
+      legPxH <= plotH * 0.65;
+
     return {
-      px: toSvgX(tangentX),
-      py: toSvgY(y0),
+      px: triX0,
+      py: triY0,
+      y0,
       x1: toSvgX(xMin),
       y1: toSvgY(y0 + slope * (xMin - tangentX)),
       x2: toSvgX(xMax),
       y2: toSvgY(y0 + slope * (xMax - tangentX)),
+      slope,
+      slopeTriangle: showSlopeTriangle
+        ? {
+            x0: triX0,
+            y0: triY0,
+            x1: triX1,
+            y1: triY1,
+            dx,
+            dy,
+            dirX: triX1 >= triX0 ? 1 : -1,
+            dirY: triY1 >= triY0 ? 1 : -1,
+            showLabel: legPxH >= 24,
+            labelX: triX1 + (triX1 >= triX0 ? 8 : -8),
+            labelY: (triY0 + triY1) * 0.5,
+            labelAnchor: (triX1 >= triX0 ? "start" : "end") as "start" | "end",
+          }
+        : null,
       derivativePolylines,
       secantLine,
       readout: t("lab.plot.tangentReadout", {
@@ -811,7 +1014,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
         slope: slope.toFixed(2),
       }),
     };
-  }, [payload.tangent, compiledFunctions, evalEnv, samplePolyline, t, tangentX, toSvgX, toSvgY, xMax, xMin]);
+  }, [PAD_L, PAD_T, payload.tangent, compiledFunctions, evalEnv, plotH, plotW, samplePolyline, t, tangentX, toSvgX, toSvgY, xMax, xMin, xSpan]);
 
   // 2x2 Matrix linear transformation grid + det(A) + real eigenvectors
   const matrixOverlay = useMemo(() => {
@@ -830,18 +1033,19 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
 
     const gridLines: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
     if (compiledMatrix.showGrid) {
-      for (let k = -3; k <= 3; k++) {
+      const extent = 10;
+      for (let k = -extent; k <= extent; k++) {
         gridLines.push({
-          x1: toSvgX(tx(k, -3)),
-          y1: toSvgY(ty(k, -3)),
-          x2: toSvgX(tx(k, 3)),
-          y2: toSvgY(ty(k, 3)),
+          x1: toSvgX(tx(k, -extent)),
+          y1: toSvgY(ty(k, -extent)),
+          x2: toSvgX(tx(k, extent)),
+          y2: toSvgY(ty(k, extent)),
         });
         gridLines.push({
-          x1: toSvgX(tx(-3, k)),
-          y1: toSvgY(ty(-3, k)),
-          x2: toSvgX(tx(3, k)),
-          y2: toSvgY(ty(3, k)),
+          x1: toSvgX(tx(-extent, k)),
+          y1: toSvgY(ty(-extent, k)),
+          x2: toSvgX(tx(extent, k)),
+          y2: toSvgY(ty(extent, k)),
         });
       }
     }
@@ -869,8 +1073,9 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
         }
         const norm = Math.hypot(vx, vy);
         if (norm > 1e-6) {
-          const ux = (vx / norm) * 3.5;
-          const uy = (vy / norm) * 3.5;
+          const rayLen = Math.max(xSpan, ySpan) * 1.4;
+          const ux = (vx / norm) * rayLen;
+          const uy = (vy / norm) * rayLen;
           eigenLines.push({
             x1: toSvgX(-ux),
             y1: toSvgY(-uy),
@@ -889,7 +1094,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
       eigenLines,
       readout: `$\\det(A) = ${det.toFixed(2)}$ · $\\operatorname{tr}(A) = ${trace.toFixed(2)}$`,
     };
-  }, [compiledMatrix, evalEnv, toSvgX, toSvgY]);
+  }, [compiledMatrix, evalEnv, toSvgX, toSvgY, xSpan, ySpan]);
 
   // 2D Vector field (strictly capped at 11x11 = 121 arrows)
   const vectorFieldArrows = useMemo(() => {
@@ -937,30 +1142,92 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
     return out;
   }, [compiledVectorField, evalEnv, plotH, plotW, toSvgX, toSvgY, xMin, xSpan, yMin, ySpan]);
 
+  const handleSvgPointerDown = useCallback(
+    (e: PointerEvent<SVGSVGElement>) => {
+      if (!framelessWorkbench || compact || draggingTangent || e.button !== 0) return;
+      panAnchorRef.current = {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        startDx: camera.dx,
+        startDy: camera.dy,
+      };
+      try {
+        internalSvgRef.current?.setPointerCapture?.(e.pointerId);
+      } catch {
+        // ignore
+      }
+      setPanning(true);
+    },
+    [camera.dx, camera.dy, compact, draggingTangent, framelessWorkbench],
+  );
+
   const handleSvgPointerMove = useCallback(
     (e: PointerEvent<SVGSVGElement>) => {
-      if (!draggingTangent) return;
-      store.setTangentX(fromClientToMathX(e.clientX));
+      if (draggingTangent) {
+        store.setTangentX(fromClientToMathX(e.clientX));
+        return;
+      }
+      if (panning && panAnchorRef.current) {
+        const svg = internalSvgRef.current;
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        const scaleX = xSpan / Math.max(1, (plotW / Math.max(1, W)) * rect.width);
+        const scaleY = ySpan / Math.max(1, (plotH / Math.max(1, H)) * rect.height);
+        const moveX = (e.clientX - panAnchorRef.current.clientX) * scaleX;
+        const moveY = (e.clientY - panAnchorRef.current.clientY) * scaleY;
+        const anchor = panAnchorRef.current;
+        setCameraState({
+          key: payloadViewKey,
+          dx: anchor.startDx - moveX,
+          dy: anchor.startDy + moveY,
+          zoom: camera.zoom,
+        });
+      }
     },
-    [draggingTangent, fromClientToMathX, store],
+    [
+      H,
+      W,
+      camera.zoom,
+      draggingTangent,
+      fromClientToMathX,
+      panning,
+      payloadViewKey,
+      plotH,
+      plotW,
+      store,
+      xSpan,
+      ySpan,
+    ],
   );
 
   const handleSvgPointerUp = useCallback(
     (e: PointerEvent<SVGSVGElement>) => {
-      if (!draggingTangent) return;
-      try {
-        internalSvgRef.current?.releasePointerCapture?.(e.pointerId);
-      } catch {
-        // ignore if pointer capture was not active
+      if (draggingTangent) {
+        try {
+          internalSvgRef.current?.releasePointerCapture?.(e.pointerId);
+        } catch {
+          // ignore if pointer capture was not active
+        }
+        setDraggingTangent(false);
+        store.commit();
+        return;
       }
-      setDraggingTangent(false);
-      store.commit();
+      if (panning) {
+        try {
+          internalSvgRef.current?.releasePointerCapture?.(e.pointerId);
+        } catch {
+          // ignore
+        }
+        panAnchorRef.current = null;
+        setPanning(false);
+      }
     },
-    [draggingTangent, store],
+    [draggingTangent, panning, store],
   );
 
   const handleStartDrag = useCallback(
     (e: PointerEvent<SVGGElement>) => {
+      e.stopPropagation();
       onInteractionStart?.();
       try {
         internalSvgRef.current?.setPointerCapture?.(e.pointerId);
@@ -971,6 +1238,21 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
     },
     [onInteractionStart],
   );
+
+  const zoomBy = useCallback(
+    (factor: number) => {
+      setCameraState((prev) => {
+        const cur =
+          prev.key === payloadViewKey ? prev : { key: payloadViewKey, dx: 0, dy: 0, zoom: 1 };
+        return { ...cur, zoom: clamp(cur.zoom * factor, 0.25, 12) };
+      });
+    },
+    [payloadViewKey],
+  );
+
+  const resetCamera = useCallback(() => {
+    setCameraState({ key: payloadViewKey, dx: 0, dy: 0, zoom: 1 });
+  }, [payloadViewKey]);
 
   const handleHandleKeyDown = useCallback(
     (e: KeyboardEvent<SVGGElement>) => {
@@ -1082,10 +1364,40 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
     </div>
   );
 
+  const xAxisVisible = yMin <= 0 && yMax >= 0;
+  const yAxisVisible = xMin <= 0 && xMax >= 0;
+  const xAxisY = xAxisVisible ? toSvgY(0) : null;
+  const yAxisX = yAxisVisible ? toSvgX(0) : null;
+  const fullHeightCard = integratedHeader || framelessWorkbench;
+
+  // Axis-hugging label anchors (Desmos / textbook style: numbers sit right next to real axes, falling back cleanly when axes leave view)
+  const xTickLabelY = framelessWorkbench
+    ? xAxisY !== null
+      ? xAxisY + 14 <= PAD_T + plotH - 4
+        ? xAxisY + 14
+        : xAxisY - 12
+      : yMin > 0
+        ? PAD_T + plotH - 6
+        : PAD_T + 14
+    : PAD_T + plotH + 16;
+
+  const yTickLabelX = framelessWorkbench
+    ? yAxisX !== null
+      ? yAxisX - 9 >= PAD_L + 22
+        ? yAxisX - 9
+        : yAxisX + 9
+      : xMin > 0
+        ? PAD_L + 26
+        : PAD_L + plotW - 6
+    : PAD_L - 8;
+
+  const yTickLabelAnchor: "start" | "end" =
+    framelessWorkbench && yAxisX !== null && yAxisX - 9 < PAD_L + 22 ? "start" : "end";
+
   return (
-    <div className={integratedHeader ? "dt-lab-stage flex h-full min-h-0 flex-col tabular-nums" : "dt-lab-stage space-y-2"}>
+    <div className={fullHeightCard ? "dt-lab-stage flex h-full min-h-0 flex-col tabular-nums" : "dt-lab-stage space-y-2"}>
       {/* Standalone readout strip for inline/compact cards */}
-      {!integratedHeader && (tangentOverlay || integralOverlay || matrixOverlay || topRightAction) && (
+      {!fullHeightCard && (tangentOverlay || integralOverlay || matrixOverlay || topRightAction) && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           {readoutBadges}
           {topRightAction ? (
@@ -1099,12 +1411,14 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
       {/* Responsive Warm-Paper Coordinate Plane (keep .dt-svg-root scoped ONLY to the plot canvas, never wrapping the HTML legend!) */}
       <div
         className={
-          integratedHeader
-            ? "flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]"
-            : "overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]"
+          framelessWorkbench
+            ? "dt-lab-canvas-surface relative flex h-full flex-col overflow-hidden"
+            : fullHeightCard
+              ? "dt-lab-canvas-surface relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]"
+              : "dt-lab-canvas-surface relative overflow-hidden rounded-xl border border-[var(--border)]"
         }
       >
-        {integratedHeader && (
+        {integratedHeader && !framelessWorkbench && (
           <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-[var(--border)] bg-[var(--secondary)] px-3.5 py-2 text-xs">
             {legendBadges}
             {(tangentOverlay || integralOverlay || matrixOverlay || topRightAction) && (
@@ -1118,9 +1432,9 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
         <div
           ref={plotBoxRef}
           className={
-            integratedHeader
-              ? "dt-svg-root dt-lab-plot-box flex-1 px-1.5 py-1"
-              : "dt-svg-root dt-lab-plot-box"
+            fullHeightCard
+              ? "dt-svg-root dt-lab-plot-box relative flex-1"
+              : "dt-svg-root dt-lab-plot-box relative"
           }
         >
           <svg
@@ -1128,10 +1442,17 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
             viewBox={`0 0 ${W} ${H}`}
             role="img"
             aria-label={t("lab.plot.planeAria")}
+            onPointerDown={handleSvgPointerDown}
             onPointerMove={handleSvgPointerMove}
             onPointerUp={handleSvgPointerUp}
             onPointerCancel={handleSvgPointerUp}
-            className="block h-full w-full select-none touch-none"
+            className={`block h-full w-full select-none touch-none ${
+              framelessWorkbench && !compact
+                ? panning
+                  ? "cursor-grabbing"
+                  : "cursor-grab"
+                : ""
+            }`}
           >
             <defs>
               <clipPath id={clipId} data-mathlab-plot-clip="">
@@ -1139,7 +1460,43 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
               </clipPath>
             </defs>
 
-            {/* Grid & Axes (WCAG AA var(--muted-foreground) 5.64:1 / 6.04:1) */}
+            {/* Subtle half-step minor gridlines */}
+            {framelessWorkbench && (
+              <g aria-hidden="true">
+                {minorXTicks.map((mx) => {
+                  const sx = toSvgX(mx);
+                  return (
+                    <line
+                      key={`mgx-${mx}`}
+                      x1={sx}
+                      y1={PAD_T}
+                      x2={sx}
+                      y2={PAD_T + plotH}
+                      className="dt-lab-grid"
+                      strokeWidth={0.75}
+                      strokeOpacity={0.22}
+                    />
+                  );
+                })}
+                {minorYTicks.map((my) => {
+                  const sy = toSvgY(my);
+                  return (
+                    <line
+                      key={`mgy-${my}`}
+                      x1={PAD_L}
+                      y1={sy}
+                      x2={PAD_L + plotW}
+                      y2={sy}
+                      className="dt-lab-grid"
+                      strokeWidth={0.75}
+                      strokeOpacity={0.22}
+                    />
+                  );
+                })}
+              </g>
+            )}
+
+            {/* Major Grid Lines & Axis Tick Hairlines (labels render ABOVE curves/areas in dt-lab-tick-layer) */}
             {xTicks.map((tx) => {
               const sx = toSvgX(tx);
               const isAxis = tx === 0;
@@ -1151,19 +1508,19 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                     x2={sx}
                     y2={PAD_T + plotH}
                     className={isAxis ? "dt-lab-axis" : "dt-lab-grid"}
-                    strokeWidth={isAxis ? 1.5 : 1}
-                    strokeOpacity={isAxis ? 0.9 : 0.65}
+                    strokeWidth={isAxis ? 1.4 : 1}
+                    strokeOpacity={isAxis ? 0.88 : 0.48}
                   />
-                  {!isAxis && (
-                    <text
-                      x={sx}
-                      y={PAD_T + plotH + 17}
-                      textAnchor="middle"
-                      style={SVG_MATH_TEXT_STYLE}
-                      className="ts"
-                    >
-                      {tx}
-                    </text>
+                  {!isAxis && framelessWorkbench && xAxisY !== null && (
+                    <line
+                      x1={sx}
+                      y1={xAxisY - 3}
+                      x2={sx}
+                      y2={xAxisY + 3}
+                      className="dt-lab-axis"
+                      strokeWidth={1.1}
+                      strokeOpacity={0.65}
+                    />
                   )}
                 </g>
               );
@@ -1179,23 +1536,57 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                     x2={PAD_L + plotW}
                     y2={sy}
                     className={isAxis ? "dt-lab-axis" : "dt-lab-grid"}
-                    strokeWidth={isAxis ? 1.5 : 1}
-                    strokeOpacity={isAxis ? 0.9 : 0.65}
+                    strokeWidth={isAxis ? 1.4 : 1}
+                    strokeOpacity={isAxis ? 0.88 : 0.48}
                   />
-                  {!isAxis && (
-                    <text
-                      x={PAD_L - 8}
-                      y={sy}
-                      textAnchor="end"
-                      style={SVG_MATH_TEXT_STYLE}
-                      className="ts"
-                    >
-                      {ty}
-                    </text>
+                  {!isAxis && framelessWorkbench && yAxisX !== null && (
+                    <line
+                      x1={yAxisX - 3}
+                      y1={sy}
+                      x2={yAxisX + 3}
+                      y2={sy}
+                      className="dt-lab-axis"
+                      strokeWidth={1.1}
+                      strokeOpacity={0.65}
+                    />
                   )}
                 </g>
               );
             })}
+
+            {/* Axis Arrowheads & Italic x/y Labels */}
+            {xAxisY !== null && (
+              <g aria-hidden="true">
+                <polygon
+                  points={`${PAD_L + plotW + 6},${xAxisY} ${PAD_L + plotW - 1},${xAxisY - 3.5} ${PAD_L + plotW - 1},${xAxisY + 3.5}`}
+                  className="dt-lab-axis-arrow"
+                />
+                <text
+                  x={PAD_L + plotW + 13}
+                  y={xAxisY}
+                  textAnchor="start"
+                  className="dt-lab-axis-label"
+                >
+                  x
+                </text>
+              </g>
+            )}
+            {yAxisX !== null && (
+              <g aria-hidden="true">
+                <polygon
+                  points={`${yAxisX},${PAD_T - 6} ${yAxisX - 3.5},${PAD_T + 1} ${yAxisX + 3.5},${PAD_T + 1}`}
+                  className="dt-lab-axis-arrow"
+                />
+                <text
+                  x={yAxisX + 10}
+                  y={PAD_T - 4}
+                  textAnchor="start"
+                  className="dt-lab-axis-label"
+                >
+                  y
+                </text>
+              </g>
+            )}
 
             <g clipPath={`url(#${clipId})`}>
               {/* 2x2 Matrix Transformed Unit Grid & Area */}
@@ -1264,15 +1655,15 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                 </g>
               )}
 
-              {/* Cartesian Curves */}
+              {/* Cartesian Curves (Primary curve idx === 0 is always crisp solid ink; secondary curves carry distinct dashes) */}
               {curves.map((curve, idx) => (
                 <g key={`fn-g-${idx}`} className={curve.slot.className}>
                   {curve.polylines.map((pts, sIdx) => (
                     <polyline
                       key={`fn-${idx}-${sIdx}`}
                       className="dt-lab-curve"
-                      strokeWidth={2.4}
-                      strokeDasharray={curve.slot.dashArray}
+                      strokeWidth={idx === 0 ? 2.5 : 2.1}
+                      strokeDasharray={idx === 0 ? undefined : curve.slot.dashArray}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       points={pts}
@@ -1367,7 +1758,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                       y={ly}
                       textAnchor={Math.cos(angle) >= 0 ? "start" : "end"}
                       style={SVG_MATH_TEXT_STYLE}
-                      className="ts"
+                      className="ts dt-lab-vector-label"
                       fontWeight={600}
                     >
                       <SvgMathTspans text={vec.label} />
@@ -1422,47 +1813,224 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
                     strokeWidth={1.85}
                     strokeDasharray="6 4"
                   />
+                  {/* Geometric rise-over-run slope triangle (uses .dt-lab-slope-guide so .dt-lab-curve geometry invariants stay untouched) */}
+                  {tangentOverlay.slopeTriangle && (() => {
+                    const st = tangentOverlay.slopeTriangle;
+                    const corner = 6;
+                    const cx = st.x1 - st.dirX * corner;
+                    const cy = st.y0 + st.dirY * corner;
+                    return (
+                      <g aria-hidden="true">
+                        <polygon
+                          points={`${st.x0.toFixed(1)},${st.y0.toFixed(1)} ${st.x1.toFixed(1)},${st.y0.toFixed(1)} ${st.x1.toFixed(1)},${st.y1.toFixed(1)}`}
+                          className="dt-lab-slope-fill"
+                        />
+                        <polyline
+                          points={`${st.x0.toFixed(1)},${st.y0.toFixed(1)} ${st.x1.toFixed(1)},${st.y0.toFixed(1)} ${st.x1.toFixed(1)},${st.y1.toFixed(1)}`}
+                          className="dt-lab-slope-guide"
+                          strokeWidth={1.15}
+                          strokeDasharray="2.5 2.5"
+                        />
+                        {Math.abs(st.y1 - st.y0) >= 22 && (
+                          <polyline
+                            points={`${cx.toFixed(1)},${st.y0.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)} ${st.x1.toFixed(1)},${cy.toFixed(1)}`}
+                            className="dt-lab-slope-guide"
+                            strokeWidth={1}
+                          />
+                        )}
+                        {st.showLabel && (
+                          <text
+                            x={st.labelX}
+                            y={st.labelY}
+                            textAnchor={st.labelAnchor}
+                            style={SVG_MATH_TEXT_STYLE}
+                            fontSize={11}
+                            fontWeight={600}
+                          >
+                            {`k = ${tangentOverlay.slope.toFixed(2)}`}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })()}
                   {/* Interactive 44x44px hit-target handle (stripped during static SVG snapshot export) */}
-                  <g
-                    data-lab-interactive-only="true"
-                    role="slider"
-                    tabIndex={0}
-                    aria-label={t("lab.plot.tangentAria")}
-                    aria-valuemin={xMin}
-                    aria-valuemax={xMax}
-                    aria-valuenow={Number(tangentX.toFixed(2))}
-                    onPointerDown={handleStartDrag}
-                    onKeyDown={handleHandleKeyDown}
-                    className="dt-lab-handle-focus cursor-grab active:cursor-grabbing"
-                  >
-                    <circle
-                      cx={clamp(tangentOverlay.px, PAD_L, PAD_L + plotW)}
-                      cy={clamp(tangentOverlay.py, PAD_T, PAD_T + plotH)}
-                      r={hitRadius}
-                      fill="transparent"
-                    />
-                    <circle
-                      cx={clamp(tangentOverlay.px, PAD_L, PAD_L + plotW)}
-                      cy={clamp(tangentOverlay.py, PAD_T, PAD_T + plotH)}
-                      r={12}
-                      className="dt-lab-handle-halo"
-                    />
-                    <circle
-                      cx={clamp(tangentOverlay.px, PAD_L, PAD_L + plotW)}
-                      cy={clamp(tangentOverlay.py, PAD_T, PAD_T + plotH)}
-                      r={6}
-                      className="dt-lab-handle-dot"
-                      strokeWidth={2}
-                    />
-                  </g>
+                  {/* Static tangent curves stay inside clipPath; interactive handle & pill render above tick labels below */}
                 </g>
               )}
             </g>
+
+            {/* Axis Tick Labels Layer (rendered ABOVE shaded areas & curves so numbers never get buried) */}
+            <g className="dt-lab-tick-layer" pointerEvents="none">
+              {xTicks.map((tx) => {
+                if (tx === 0) return null;
+                const sx = toSvgX(tx);
+                const tooCloseToYAxis =
+                  framelessWorkbench && yAxisX !== null && Math.abs(sx - yAxisX) < 16;
+                if (tooCloseToYAxis) return null;
+                return (
+                  <text
+                    key={`tx-${tx}`}
+                    x={sx}
+                    y={xTickLabelY}
+                    textAnchor="middle"
+                    style={SVG_MATH_TEXT_STYLE}
+                    className="ts dt-lab-tick-text"
+                  >
+                    {tx}
+                  </text>
+                );
+              })}
+              {yTicks.map((ty) => {
+                if (ty === 0) return null;
+                const sy = toSvgY(ty);
+                const tooCloseToXAxis =
+                  framelessWorkbench && xAxisY !== null && Math.abs(sy - xAxisY) < 14;
+                if (tooCloseToXAxis) return null;
+                return (
+                  <text
+                    key={`ty-${ty}`}
+                    x={yTickLabelX}
+                    y={sy}
+                    textAnchor={yTickLabelAnchor}
+                    style={SVG_MATH_TEXT_STYLE}
+                    className="ts dt-lab-tick-text"
+                  >
+                    {ty}
+                  </text>
+                );
+              })}
+              {xAxisY !== null && yAxisX !== null && (
+                <text
+                  x={yAxisX - 8}
+                  y={xAxisY + 13}
+                  textAnchor="end"
+                  style={SVG_MATH_TEXT_STYLE}
+                  className="ts dt-lab-tick-text"
+                  aria-hidden="true"
+                >
+                  0
+                </text>
+              )}
+            </g>
+
+            {/* Interactive 44x44px hit-target handle + collision-aware floating coordinate pill (stripped during static SVG export) */}
+            {tangentOverlay && (
+              <g className="c-coral">
+                <g
+                  data-lab-interactive-only="true"
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={t("lab.plot.tangentAria")}
+                  aria-valuemin={xMin}
+                  aria-valuemax={xMax}
+                  aria-valuenow={Number(tangentX.toFixed(2))}
+                  onPointerDown={handleStartDrag}
+                  onKeyDown={handleHandleKeyDown}
+                  className="dt-lab-handle-focus cursor-grab active:cursor-grabbing"
+                >
+                  <circle
+                    cx={clamp(tangentOverlay.px, PAD_L, PAD_L + plotW)}
+                    cy={clamp(tangentOverlay.py, PAD_T, PAD_T + plotH)}
+                    r={hitRadius}
+                    fill="transparent"
+                  />
+                  <circle
+                    cx={clamp(tangentOverlay.px, PAD_L, PAD_L + plotW)}
+                    cy={clamp(tangentOverlay.py, PAD_T, PAD_T + plotH)}
+                    r={12}
+                    className="dt-lab-handle-halo"
+                  />
+                  <circle
+                    cx={clamp(tangentOverlay.px, PAD_L, PAD_L + plotW)}
+                    cy={clamp(tangentOverlay.py, PAD_T, PAD_T + plotH)}
+                    r={6}
+                    className="dt-lab-handle-dot"
+                    strokeWidth={2}
+                  />
+                  {framelessWorkbench && (() => {
+                    const hx = clamp(tangentOverlay.px, PAD_L + 48, PAD_L + plotW - 48);
+                    const aboveY = tangentOverlay.py - 24;
+                    const belowY = tangentOverlay.py + 24;
+                    const aboveFits = aboveY >= PAD_T + 14;
+                    const belowFits = belowY <= PAD_T + plotH - 14;
+                    const aboveHitsAxis =
+                      xAxisY !== null && Math.abs(aboveY - xAxisY) < 16;
+                    const placeBelow = (!aboveFits || aboveHitsAxis) && belowFits;
+                    const hy = placeBelow ? belowY : aboveY;
+                    const pillLabel = `(${tangentX.toFixed(2)}, ${tangentOverlay.y0.toFixed(2)})`;
+                    const pillW = Math.max(76, pillLabel.length * 6.4 + 14);
+                    return (
+                      <g aria-hidden="true" pointerEvents="none">
+                        <rect
+                          x={hx - pillW / 2}
+                          y={hy - 10}
+                          width={pillW}
+                          height={20}
+                          rx={10}
+                          className="dt-lab-point-pill"
+                        />
+                        <text
+                          x={hx}
+                          y={hy}
+                          textAnchor="middle"
+                          className="dt-lab-point-pill-text"
+                        >
+                          {pillLabel}
+                        </text>
+                      </g>
+                    );
+                  })()}
+                </g>
+              </g>
+            )}
           </svg>
+
+          {/* Subtle floating pan/zoom controls (workbench canvas only, excluded from SVG snapshot) */}
+          {framelessWorkbench && !compact && (
+            <div
+              className="pointer-events-auto absolute bottom-3 right-3 z-10 inline-flex items-center gap-0.5 rounded-lg border border-[var(--border)] bg-card/90 p-0.5 shadow-sm backdrop-blur-sm"
+              role="group"
+              aria-label={t("lab.math.zoomControls", { defaultValue: "Canvas zoom controls" })}
+            >
+              <Tooltip label={t("Zoom in")} side="top">
+                <button
+                  type="button"
+                  onClick={() => zoomBy(1.25)}
+                  aria-label={t("Zoom in")}
+                  className="dt-lab-pressable inline-flex size-7 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+                >
+                  <Plus size={13} aria-hidden="true" />
+                </button>
+              </Tooltip>
+              <Tooltip label={t("Zoom out")} side="top">
+                <button
+                  type="button"
+                  onClick={() => zoomBy(1 / 1.25)}
+                  aria-label={t("Zoom out")}
+                  className="dt-lab-pressable inline-flex size-7 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+                >
+                  <Minus size={13} aria-hidden="true" />
+                </button>
+              </Tooltip>
+              {isViewTransformed && (
+                <Tooltip label={t("lab.math.resetView", { defaultValue: "Reset view" })} side="top">
+                  <button
+                    type="button"
+                    onClick={resetCamera}
+                    aria-label={t("lab.math.resetView", { defaultValue: "Reset view" })}
+                    className="dt-lab-pressable inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border-l border-[var(--border)] px-2 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+                  >
+                    <RotateCcw size={11} aria-hidden="true" />
+                    <span>{t("Reset")}</span>
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Accessible Curve Legend Strip (only rendered in bottom bar when header is not integrated) */}
-        {!integratedHeader && (
+        {/* Accessible Curve Legend Strip (only rendered in bottom bar when header is not integrated/frameless) */}
+        {!fullHeightCard && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs">
             {legendBadges}
             {dragHint && (

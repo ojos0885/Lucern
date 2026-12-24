@@ -281,6 +281,12 @@ export function ReviewRatings({
                 }`}
               >
                 <span>{t('Mastered · Next question')}</span>
+                <kbd
+                  aria-hidden="true"
+                  className="hidden rounded border border-primary-foreground/30 bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-xs text-primary-foreground/90 sm:inline-block"
+                >
+                  3
+                </kbd>
               </button>
               <button
                 type="button"
@@ -412,7 +418,11 @@ export function ReviewRatings({
             data-testid="review-bar-primary-btn"
             disabled={isPrimaryDisabled}
             onClick={handleMinimalPrimary}
-            className="inline-flex min-h-8 items-center rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground transition-opacity duration-short hover:opacity-90 motion-reduce:transition-none disabled:opacity-45"
+            className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-short motion-reduce:transition-none disabled:opacity-45 ${
+              showReferenceBody
+                ? 'border border-border bg-card text-foreground hover:bg-muted'
+                : 'bg-primary text-primary-foreground hover:opacity-90'
+            }`}
           >
             {!showReferenceBody
               ? t('boost7c.reviewBar.submitOrFlip', {

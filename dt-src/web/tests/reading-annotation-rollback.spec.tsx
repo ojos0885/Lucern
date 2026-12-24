@@ -114,4 +114,61 @@ describe("Reading document open races", () => {
     expect(result.current.loading).toBe(false);
     expect(result.current.material).toBeNull();
   });
+
+  it("refreshMaterial reloads updated Smart TOC outline for the active material without setting loading", async () => {
+    const { result } = renderHook(useReading, { wrapper: ReadingProvider });
+    await open(result, "scan-book-1", []);
+    expect(result.current.material?.outline).toEqual([]);
+
+    const updatedDetail = {
+      material_id: "scan-book-1",
+      revision: 1,
+      outline: [
+        { locator: 12, title: "第一章 概率论的基本概念", level: 1, synthesised: false },
+        { locator: 48, title: "第二章 随机变量及其分布", level: 1, synthesised: false },
+      ],
+      uncalibrated_toc_count: 0,
+    };
+    api.fetch.mockResolvedValueOnce(new Response(JSON.stringify(updatedDetail)));
+
+    let refreshed = false;
+    await act(async () => {
+      refreshed = (await result.current.refreshMaterial?.("scan-book-1")) ?? false;
+    });
+    expect(refreshed).toBe(true);
+    expect(result.current.loading).toBe(false);
+    expect(result.current.material?.outline).toHaveLength(2);
+    expect(result.current.material?.outline[0]?.title).toBe("第一章 概率论的基本概念");
+  });
+
+  it("refreshMaterial ignores stale responses if closeMaterial runs before the fetch resolves", async () => {
+    const { result } = renderHook(useReading, { wrapper: ReadingProvider });
+    await open(result, "scan-book-2", []);
+
+    let resolveFetch!: (res: Response) => void;
+    api.fetch.mockImplementationOnce(
+      () => new Promise<Response>((resolve) => { resolveFetch = resolve; }),
+    );
+
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.refreshMaterial?.("scan-book-2") ?? Promise.resolve(false);
+    });
+    act(() => {
+      result.current.closeMaterial();
+    });
+    await act(async () => {
+      resolveFetch(
+        new Response(
+          JSON.stringify({
+            material_id: "scan-book-2",
+            revision: 1,
+            outline: [{ locator: 5, title: "Ch 1", level: 1, synthesised: false }],
+          }),
+        ),
+      );
+      expect(await pending).toBe(false);
+    });
+    expect(result.current.material).toBeNull();
+  });
 });

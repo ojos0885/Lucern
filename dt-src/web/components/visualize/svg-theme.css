@@ -296,19 +296,74 @@
 .dt-svg-root .dt-lab-vector {
   stroke: var(--stroke, var(--primary));
 }
+.dt-svg-root :is(.c-gray, .c-blue, .c-teal, .c-coral, .c-pink, .c-purple, .c-green, .c-amber, .c-red) > polygon.dt-lab-vector-head,
 .dt-svg-root .dt-lab-vector-head {
   fill: var(--stroke, var(--primary));
+  stroke: none;
 }
 .dt-svg-root .dt-lab-handle-halo {
   fill: var(--stroke, var(--primary));
-  fill-opacity: 0.2;
+  fill-opacity: 0.16;
+  transition: fill-opacity var(--dt-duration-short) ease, r var(--dt-duration-short) ease;
+}
+.dt-svg-root .dt-lab-handle-focus:hover .dt-lab-handle-halo,
+.dt-svg-root .dt-lab-handle-focus:focus-visible .dt-lab-handle-halo {
+  fill-opacity: 0.28;
 }
 .dt-svg-root .dt-lab-handle-dot {
   fill: var(--stroke, var(--primary));
-  stroke: var(--card);
+  stroke: var(--lab-canvas-bg, var(--card));
+}
+.dt-svg-root .dt-lab-slope-fill {
+  fill: var(--stroke, var(--primary));
+  fill-opacity: 0.08;
+  stroke: none;
+}
+.dt-svg-root .dt-lab-slope-guide {
+  fill: none;
+  stroke: var(--stroke, var(--primary));
+  stroke-opacity: 0.62;
 }
 .dt-svg-root .dt-lab-axis {
   stroke: var(--muted-foreground);
+}
+.dt-svg-root .dt-lab-axis-arrow {
+  fill: var(--muted-foreground);
+}
+.dt-svg-root text.dt-lab-axis-label {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--foreground);
+  fill-opacity: 0.72;
+}
+.dt-svg-root text.dt-lab-tick-text {
+  font-size: 12px;
+  fill: var(--muted-foreground);
+  paint-order: stroke;
+  stroke: var(--lab-canvas-bg, var(--card));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.dt-svg-root text.dt-lab-vector-label {
+  paint-order: stroke;
+  stroke: var(--lab-canvas-bg, var(--card));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.dt-svg-root .dt-lab-point-pill {
+  fill: var(--card);
+  fill-opacity: 0.92;
+  stroke: var(--stroke, var(--primary));
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+.dt-svg-root text.dt-lab-point-pill-text {
+  font-family: var(--dt-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--foreground);
 }
 .dt-svg-root .dt-lab-grid {
   stroke: var(--border);
@@ -316,6 +371,11 @@
 .dt-svg-root .dt-lab-handle-focus:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-svg-root .dt-lab-handle-halo {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {

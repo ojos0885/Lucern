@@ -742,7 +742,7 @@ function MasteryPathRoute() {
 
         {filter === "courses" ? (
           <div className="mt-6" data-testid="course-hub-study-courses">
-            <LazyCoursesShelf />
+            <LazyCoursesShelf embedded />
           </div>
         ) : (
         <>
@@ -1000,7 +1000,7 @@ function MasteryPathRoute() {
                               );
                             });
                           }}
-                          className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                          className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
                         >
                           <Download size={13} aria-hidden="true" />
                           <span>
@@ -1035,25 +1035,47 @@ function MasteryPathRoute() {
           <div className="mt-6">
             <LearningEmptyState
               icon={<Compass size={28} />}
-              title={t("b2b.courseHub.emptyTitle", {
-                defaultValue: "尚未建立课程，导入教材或选择 10 科标准体系立即开启",
-              })}
+              title={
+                filter === "active"
+                  ? t("b2b.courseHub.emptyActiveTitle", {
+                      defaultValue: "当前暂无进行中的课程",
+                    })
+                  : filter === "custom"
+                    ? t("b2b.courseHub.emptyCustomTitle", {
+                        defaultValue: "还没有自传教材课程",
+                      })
+                    : t("b2b.courseHub.emptyTitle", {
+                        defaultValue: "尚未建立课程，导入教材或选择 10 科标准体系立即开启",
+                      })
+              }
               description={t(
                 "Tell Lucern what you want to learn, mix in your books, notes, and knowledge bases, and it will draft the first outline.",
               )}
               action={
-                <button
-                  type="button"
-                  onClick={() => setBootstrapOpen(true)}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-[13px] font-medium text-[var(--primary-foreground)]"
-                >
-                  <Sparkles size={14} aria-hidden="true" />
-                  <span>
-                    {t("b2b.courseHub.importPdf", {
-                      defaultValue: "+ 导入 PDF 定制课",
-                    })}
-                  </span>
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {filter !== "all" ? (
+                    <button
+                      type="button"
+                      data-testid="course-hub-reset-filter-btn"
+                      onClick={() => selectFilter("all")}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 text-[13px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    >
+                      <span>{t("b2b.courseHub.showAllCourses", { defaultValue: "查看全部课程" })}</span>
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setBootstrapOpen(true)}
+                    className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-[13px] font-medium text-[var(--primary-foreground)]"
+                  >
+                    <Sparkles size={14} aria-hidden="true" />
+                    <span>
+                      {t("b2b.courseHub.importPdf", {
+                        defaultValue: "+ 导入 PDF 定制课",
+                      })}
+                    </span>
+                  </button>
+                </div>
               }
             />
           </div>

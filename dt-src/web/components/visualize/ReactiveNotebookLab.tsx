@@ -101,10 +101,14 @@ function MiniSeriesChart({
   const spanX = maxX - minX || 1;
   const spanY = maxY - minY || 1;
 
-  const w = 340;
-  const h = 96;
-  const padX = 12;
-  const padY = 12;
+  const w = 640;
+  const h = 156;
+  const padL = 42;
+  const padR = 14;
+  const padT = 12;
+  const padB = 22;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
 
   // Break polylines at vertical asymptote jumps (> 1.5 * spanY)
   const segments: string[][] = [[]];
@@ -113,19 +117,22 @@ function MiniSeriesChart({
     if (prevY !== null && Math.abs(pt.y - prevY) > spanY * 0.95) {
       if (segments[segments.length - 1].length > 0) segments.push([]);
     }
-    const px = padX + ((pt.x - minX) / spanX) * (w - padX * 2);
-    const py = h - padY - ((pt.y - minY) / spanY) * (h - padY * 2);
+    const px = padL + ((pt.x - minX) / spanX) * plotW;
+    const py = padT + plotH - ((pt.y - minY) / spanY) * plotH;
     segments[segments.length - 1].push(`${px.toFixed(1)},${py.toFixed(1)}`);
     prevY = pt.y;
   }
 
+  const midY = (minY + maxY) * 0.5;
+  const fmtAxis = (v: number) => (Math.abs(v) >= 100 || Number.isInteger(v) ? String(Math.round(v)) : v.toFixed(2));
+
   return (
-    <div className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2">
+    <div className="mt-3 pt-2">
       <div className="mb-1 flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-        <span className="truncate">
+        <span className="truncate font-medium">
           <InlineMathText text={formatLabLegendForInline(label || "Reactive Curve")} inlineDisplayMath />
         </span>
-        <span className="shrink-0 tabular-nums">
+        <span className="shrink-0 font-mono text-xs tabular-nums">
           <InlineMathText text={`$y \\in [${minY.toFixed(2)},\\, ${maxY.toFixed(2)}]$`} inlineDisplayMath />
         </span>
       </div>
@@ -135,8 +142,33 @@ function MiniSeriesChart({
           viewBox={`0 0 ${w} ${h}`}
           role="img"
           aria-label={label || "Reactive curve chart"}
-          className="h-[88px] w-full"
+          className="h-[144px] w-full"
         >
+          {/* Subtle horizontal gridlines + y-axis boundary ticks */}
+          <line x1={padL} y1={padT} x2={w - padR} y2={padT} className="dt-lab-grid" strokeWidth={0.8} strokeOpacity={0.35} />
+          <line x1={padL} y1={padT + plotH / 2} x2={w - padR} y2={padT + plotH / 2} className="dt-lab-grid" strokeWidth={0.8} strokeOpacity={0.45} />
+          <line x1={padL} y1={padT + plotH} x2={w - padR} y2={padT + plotH} className="dt-lab-axis" strokeWidth={1.1} strokeOpacity={0.6} />
+          <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} className="dt-lab-axis" strokeWidth={1.1} strokeOpacity={0.5} />
+
+          <text x={padL - 7} y={padT} textAnchor="end" className="ts dt-lab-tick-text">
+            {fmtAxis(maxY)}
+          </text>
+          <text x={padL - 7} y={padT + plotH / 2} textAnchor="end" className="ts dt-lab-tick-text">
+            {fmtAxis(midY)}
+          </text>
+          <text x={padL - 7} y={padT + plotH} textAnchor="end" className="ts dt-lab-tick-text">
+            {fmtAxis(minY)}
+          </text>
+          <text x={padL} y={h - 6} textAnchor="start" className="ts dt-lab-tick-text">
+            {fmtAxis(minX)}
+          </text>
+          <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" className="ts dt-lab-tick-text">
+            {fmtAxis((minX + maxX) * 0.5)}
+          </text>
+          <text x={w - padR} y={h - 6} textAnchor="end" className="ts dt-lab-tick-text">
+            {fmtAxis(maxX)}
+          </text>
+
           <g className="c-blue">
             {segments
               .filter((s) => s.length >= 2)
@@ -146,6 +178,7 @@ function MiniSeriesChart({
                   points={seg.join(" ")}
                   className="dt-lab-curve"
                   strokeWidth={2.2}
+                  vectorEffect="non-scaling-stroke"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -316,6 +349,23 @@ export default function ReactiveNotebookLab({
   }, [inputKey, runHybridPyodideCell]);
 
   const stage = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = stage.current;
+    if (!node || !embeddedInShell) return;
+    const fit = () => {
+      const top = Math.max(0, node.getBoundingClientRect().top);
+      node.style.setProperty("--lab-top", `${Math.ceil(top)}px`);
+    };
+    fit();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    if (node.parentElement) observer?.observe(node.parentElement);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [embeddedInShell]);
+
   useLabSampler(() => {
     if (!payload || !evaluation) return null;
     return {
@@ -392,16 +442,347 @@ export default function ReactiveNotebookLab({
     });
   };
 
+  const cellsContent = (
+    <div className={embeddedInShell ? "divide-y divide-border/75" : "grid gap-3 md:grid-cols-2"}>
+      {payload.cells.map((cell, idx) => {
+        const res = evaluation.cells[idx];
+        const inCycle = Boolean(res?.inCycle);
+        const isPy = cell.kind === "pyodide";
+        const pySource = evaluation.pyInputs[cell.id];
+        const pyResult = pyOutputs?.[cell.id];
+        const pyBusy = Boolean(pyResult?.busy && pyResult.source === pySource);
+        return (
+          <div
+            key={cell.id}
+            data-testid={`reactive-cell-${cell.id}`}
+            className={
+              embeddedInShell
+                ? `group px-5 py-4 ${inCycle ? "bg-destructive/5" : ""}`
+                : `group rounded-xl border bg-[var(--card)] p-3.5 ${
+                    inCycle ? "border-[var(--danger-text)]" : "border-[var(--border)]"
+                  }`
+            }
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary/10 font-mono text-xs font-semibold text-[var(--primary)]">
+                  {idx + 1}
+                </span>
+                <span className="text-[13.5px] font-semibold text-[var(--foreground)]">
+                  <InlineMathText text={cell.title ?? cell.outputVar} />
+                </span>
+                {res && res.dependsOn.length > 0 && (
+                  <span className="text-xs text-[var(--muted-foreground)]">
+                    <InlineMathText
+                      text={`← ${res.dependsOn.map((d) => `$${formatLabVarLatex(d)}$`).join(", ")}`}
+                    />
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1">
+                {res && (
+                  <span
+                    data-testid={`reactive-output-${cell.id}`}
+                    className={`mr-2 font-mono text-[15px] font-bold tabular-nums ${
+                      inCycle || res.error ? "text-[var(--danger-text)]" : "text-[var(--primary)]"
+                    }`}
+                  >
+                    {res.formattedValue}
+                    {cell.unit ? (
+                      <span className="ml-0.5 text-xs font-medium text-[var(--muted-foreground)]">
+                        <InlineMathText text={cell.unit} />
+                      </span>
+                    ) : null}
+                  </span>
+                )}
+                <div className="inline-flex items-center gap-0.5 opacity-35 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                  {editable && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateCell(idx, {
+                          kind: isPy ? "expr" : "pyodide",
+                          pyCode: isPy ? undefined : cell.pyCode || cell.code || cell.expr,
+                        })
+                      }
+                      className="dt-lab-pressable rounded-md px-2 py-0.5 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+                    >
+                      {isPy ? copy.modePython : copy.modeFormula}
+                    </button>
+                  )}
+                  {editable && !isPy && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditingCellId((cur) => (cur === cell.id ? null : cell.id))
+                      }
+                      aria-expanded={editingCellId === cell.id}
+                      className={`dt-lab-pressable inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${
+                        editingCellId === cell.id
+                          ? "bg-[var(--secondary)] text-[var(--primary)]"
+                          : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <Pencil size={11} aria-hidden="true" />
+                      <span>{editingCellId === cell.id ? copy.doneEdit : copy.editFormula}</span>
+                    </button>
+                  )}
+                  {editable && payload.cells.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeCell(idx)}
+                      aria-label={copy.removeCellAria}
+                      className="dt-lab-pressable rounded-md p-1 text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--danger-text)]"
+                    >
+                      <Trash2 size={12} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {!isPy && editingCellId !== cell.id && cell.expr.trim() && (
+              <div
+                className={`mt-1.5 pl-7 ${editable ? "cursor-pointer" : ""}`}
+                onClick={editable ? () => setEditingCellId(cell.id) : undefined}
+              >
+                <LabMathFormula
+                  tex={`${formatLabVarLatex(cell.outputVar)} = ${labExprToLatex(cell.expr)}`}
+                  display
+                  frameless={embeddedInShell}
+                  copyable={false}
+                  className="text-[14px]"
+                />
+              </div>
+            )}
+
+            {editable && !isPy && editingCellId === cell.id && (
+              <div className="mt-2 flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={cell.outputVar}
+                  onChange={(e) =>
+                    updateCell(idx, {
+                      outputVar: e.target.value.replace(/[^A-Za-z0-9_]/g, ""),
+                    })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !isImeComposing(e)) e.currentTarget.blur();
+                  }}
+                  aria-label={copy.outputVarAria}
+                  className="w-20 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 font-mono text-xs text-[var(--foreground)]"
+                />
+                <span className="font-mono text-xs text-[var(--muted-foreground)]">=</span>
+                <LabFormulaInput
+                  value={cell.expr}
+                  onChange={(next) =>
+                    updateCell(idx, { expr: next, code: `${cell.outputVar} = ${next}` })
+                  }
+                  onCommit={() => setEditingCellId(null)}
+                  ariaLabel={copy.cellExprAria}
+                />
+              </div>
+            )}
+
+            {editable && isPy ? (
+              <div className="mt-2 space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={cell.outputVar}
+                    onChange={(e) =>
+                      updateCell(idx, {
+                        outputVar: e.target.value.replace(/[^A-Za-z0-9_]/g, ""),
+                      })
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !isImeComposing(e)) e.currentTarget.blur();
+                    }}
+                    aria-label={copy.outputVarAria}
+                    className="w-24 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1 font-mono text-xs text-[var(--foreground)]"
+                  />
+                  <span className="font-mono text-xs text-[var(--muted-foreground)]">=</span>
+                  <input
+                    type="text"
+                    value={cell.pyCode ?? cell.expr}
+                    onChange={(e) =>
+                      updateCell(idx, {
+                        pyCode: e.target.value,
+                        code: `${cell.outputVar} = ${e.target.value}`,
+                      })
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !isImeComposing(e)) e.currentTarget.blur();
+                    }}
+                    aria-label={copy.cellExprAria}
+                    spellCheck={false}
+                    className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 font-mono text-xs text-[var(--foreground)]"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={pyBusy || !pySource}
+                    onClick={() => void runHybridPyodideCell(cell.id)}
+                    className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--primary)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50"
+                  >
+                    <Play size={12} aria-hidden="true" />
+                    <span>{pyBusy ? copy.runningPy : copy.runPyCell}</span>
+                  </button>
+                  <span className="text-xs text-[var(--muted-foreground)]">{copy.pyHint}</span>
+                </div>
+              </div>
+            ) : !editable && isPy ? (
+              <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 font-mono text-xs leading-relaxed text-[var(--foreground)]">
+                <code>{cell.code}</code>
+              </pre>
+            ) : null}
+
+            {res && res.seriesPoints.length >= 2 && (
+              <MiniSeriesChart points={res.seriesPoints} label={cell.series?.label} />
+            )}
+
+            {cell.note && (
+              <p className="mt-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
+                <InlineMathText text={cell.note} inlineDisplayMath />
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  if (embeddedInShell) {
+    return (
+      <div ref={stage} data-testid="reactive-notebook-lab" className="dt-lab-stage dt-lab-workbench">
+        {evaluation.hasCycle && (
+          <div
+            role="alert"
+            data-testid="reactive-cycle-alert"
+            className="mb-2 flex items-center gap-2 rounded-lg border border-[var(--danger-text)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--danger-text)]"
+          >
+            <AlertTriangle size={15} aria-hidden="true" className="shrink-0" />
+            <span>{copy.cycleWarning(evaluation.cycleChain.join(" → "))}</span>
+          </div>
+        )}
+
+        <div className="dt-lab-studio-frame dt-lab-columns grid min-w-0 grid-cols-1 items-stretch">
+          <div className="dt-lab-canvas-surface min-h-0 overflow-y-auto">
+            {cellsContent}
+          </div>
+
+          <aside
+            aria-label={resolvedTitle}
+            className="dt-lab-parameters dt-lab-inspector-surface flex min-w-0 flex-col"
+          >
+            <div className="space-y-2 border-b border-[var(--border)] px-4 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block truncate text-[13px] font-semibold text-[var(--foreground)]">
+                    <InlineMathText text={resolvedTitle} inlineDisplayMath />
+                  </span>
+                  <span className="block text-xs text-[var(--muted-foreground)]">
+                    {copy.dagBadge(payload.cells.length)}
+                  </span>
+                </div>
+                {editable && payload.cells.length < 8 && (
+                  <button
+                    type="button"
+                    onClick={addCell}
+                    className="dt-lab-pressable inline-flex min-h-[26px] items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-[var(--primary)] hover:bg-[var(--secondary)]"
+                  >
+                    <Plus size={12} aria-hidden="true" />
+                    <span>{copy.addCell}</span>
+                  </button>
+                )}
+              </div>
+              {payload.summary && (
+                <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                  <InlineMathText text={payload.summary} inlineDisplayMath />
+                </p>
+              )}
+            </div>
+
+            {/* Live Computed Output Summary Strip (mirrors Math Lab KPI cadence) */}
+            {payload.cells.length > 0 && (
+              <div className="grid grid-cols-2 divide-x divide-border/75 border-b border-[var(--border)] px-4 py-3 tabular-nums">
+                {payload.cells.slice(0, 4).map((cell, idx) => {
+                  const res = evaluation.cells[idx];
+                  if (!res) return null;
+                  return (
+                    <div
+                      key={`kpi-${cell.id}`}
+                      className={`${idx % 2 === 0 ? "pr-3" : "pl-3"} ${idx >= 2 ? "mt-2.5 pt-2.5 border-t border-border/60" : ""}`}
+                    >
+                      <div className="truncate text-xs text-[var(--muted-foreground)]">
+                        <InlineMathText text={`$${formatLabVarLatex(cell.outputVar)}$`} />
+                      </div>
+                      <div className="mt-0.5 font-mono text-[15px] font-semibold tracking-tight text-[var(--foreground)]">
+                        {res.formattedValue}
+                        {cell.unit ? (
+                          <span className="ml-0.5 text-xs font-normal text-[var(--muted-foreground)]">
+                            <InlineMathText text={cell.unit} />
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {payload.controls.length > 0 && (
+              <div className="divide-y divide-border/55">
+                {payload.controls.map((ctrl) => {
+                  const val = values[ctrl.name] ?? ctrl.initial;
+                  return (
+                    <label key={ctrl.name} className="group block px-4 py-2.5 text-xs tabular-nums">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-semibold text-[var(--foreground)]">
+                          <InlineMathText text={formatLabSymbolForInline(ctrl.label, ctrl.name)} />
+                          <span className="text-xs font-normal text-[var(--muted-foreground)] opacity-0 transition-opacity group-focus-within:opacity-75 group-hover:opacity-75">
+                            {`${ctrl.min} ~ ${ctrl.max}`}
+                          </span>
+                        </span>
+                        <span className="inline-flex shrink-0 items-baseline gap-0.5 font-mono text-[12.5px] font-semibold text-[var(--primary)]">
+                          <span>{val.toFixed(ctrl.step < 1 ? 2 : 0)}</span>
+                          {ctrl.unit ? (
+                            <span className="text-xs font-medium text-[var(--muted-foreground)]">
+                              <InlineMathText text={ctrl.unit} />
+                            </span>
+                          ) : null}
+                        </span>
+                      </div>
+                      <div className="dt-lab-slider-wrap">
+                        <Slider
+                          data-testid={`reactive-slider-${ctrl.name}`}
+                          min={ctrl.min}
+                          max={ctrl.max}
+                          step={ctrl.step}
+                          value={val}
+                          onChange={(e) => setControlValue(ctrl.name, Number(e.target.value))}
+                        />
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div ref={stage} data-testid="reactive-notebook-lab" className="dt-lab-stage space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          {!embeddedInShell && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-3 py-1 text-xs font-semibold text-[var(--primary)]">
-              <Cpu size={13} aria-hidden="true" />
-              <span>{resolvedTitle}</span>
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-3 py-1 text-xs font-semibold text-[var(--primary)]">
+            <Cpu size={13} aria-hidden="true" />
+            <span>{resolvedTitle}</span>
+          </span>
           <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)]">
             <GitBranch size={12} aria-hidden="true" />
             <span>
@@ -424,7 +805,7 @@ export default function ReactiveNotebookLab({
               <span>{copy.addCell}</span>
             </button>
           )}
-          {!hideResetButton && !embeddedInShell && (
+          {!hideResetButton && (
             <button
               type="button"
               onClick={() => setOverrideState({ key: stateKey, values: {} })}
@@ -434,7 +815,7 @@ export default function ReactiveNotebookLab({
               <span>{copy.resetBtn}</span>
             </button>
           )}
-          {!hideFollowupButton && !embeddedInShell && (
+          {!hideFollowupButton && (
             <button
               type="button"
               data-testid="reactive-lab-ask-partner"
@@ -500,226 +881,7 @@ export default function ReactiveNotebookLab({
         </div>
       )}
 
-      {/* Formula Cell Cards */}
-      <div className="grid gap-3 md:grid-cols-2">
-        {payload.cells.map((cell, idx) => {
-          const res = evaluation.cells[idx];
-          const inCycle = Boolean(res?.inCycle);
-          const isPy = cell.kind === "pyodide";
-          const pySource = evaluation.pyInputs[cell.id];
-          const pyResult = pyOutputs?.[cell.id];
-          const pyBusy = Boolean(pyResult?.busy && pyResult.source === pySource);
-          return (
-            <div
-              key={cell.id}
-              data-testid={`reactive-cell-${cell.id}`}
-              className={`rounded-xl border bg-[var(--card)] p-3.5 ${
-                inCycle ? "border-[var(--danger-text)]" : "border-[var(--border)]"
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[var(--secondary)] text-xs font-bold text-[var(--primary)]">
-                    {idx + 1}
-                  </span>
-                  <span className="text-xs font-semibold text-[var(--foreground)]">
-                    <InlineMathText text={cell.title ?? cell.outputVar} />
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {res && res.dependsOn.length > 0 && (
-                    <span className="rounded-full bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--muted-foreground)]">
-                      <InlineMathText
-                        text={`← ${res.dependsOn.map((d) => `$${formatLabVarLatex(d)}$`).join(", ")}`}
-                      />
-                    </span>
-                  )}
-                  {editable && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateCell(idx, {
-                          kind: isPy ? "expr" : "pyodide",
-                          pyCode: isPy ? undefined : cell.pyCode || cell.code || cell.expr,
-                        })
-                      }
-                      className="rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                    >
-                      {isPy ? copy.modePython : copy.modeFormula}
-                    </button>
-                  )}
-                  {editable && !isPy && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditingCellId((cur) => (cur === cell.id ? null : cell.id))
-                      }
-                      aria-expanded={editingCellId === cell.id}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors ${
-                        editingCellId === cell.id
-                          ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                          : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                      }`}
-                    >
-                      <Pencil size={11} aria-hidden="true" />
-                      <span>{editingCellId === cell.id ? copy.doneEdit : copy.editFormula}</span>
-                    </button>
-                  )}
-                  {editable && payload.cells.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removeCell(idx)}
-                      aria-label={copy.removeCellAria}
-                      className="rounded-md border border-[var(--border)] bg-[var(--background)] p-1 text-[var(--muted-foreground)] hover:text-[var(--danger-text)]"
-                    >
-                      <Trash2 size={12} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {!isPy && editingCellId !== cell.id && cell.expr.trim() && (
-                <div
-                  className={`mt-2 ${editable ? "cursor-pointer" : ""}`}
-                  onClick={editable ? () => setEditingCellId(cell.id) : undefined}
-                >
-                  <LabMathFormula
-                    tex={`${formatLabVarLatex(cell.outputVar)} = ${labExprToLatex(cell.expr)}`}
-                    display
-                    copyable={false}
-                    className="py-1.5 text-xs"
-                  />
-                </div>
-              )}
-
-              {editable && !isPy && editingCellId === cell.id && (
-                <div className="mt-2 flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value={cell.outputVar}
-                    onChange={(e) =>
-                      updateCell(idx, {
-                        outputVar: e.target.value.replace(/[^A-Za-z0-9_]/g, ""),
-                      })
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !isImeComposing(e)) e.currentTarget.blur();
-                    }}
-                    aria-label={copy.outputVarAria}
-                    className="w-20 rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-2 font-mono text-xs text-[var(--foreground)]"
-                  />
-                  <span className="font-mono text-xs text-[var(--muted-foreground)]">=</span>
-                  <LabFormulaInput
-                    value={cell.expr}
-                    onChange={(next) =>
-                      updateCell(idx, { expr: next, code: `${cell.outputVar} = ${next}` })
-                    }
-                    onCommit={() => setEditingCellId(null)}
-                    ariaLabel={copy.cellExprAria}
-                  />
-                </div>
-              )}
-
-              {editable && isPy ? (
-                <div className="mt-2 space-y-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="text"
-                      value={cell.outputVar}
-                      onChange={(e) =>
-                        updateCell(idx, {
-                          outputVar: e.target.value.replace(/[^A-Za-z0-9_]/g, ""),
-                        })
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !isImeComposing(e)) e.currentTarget.blur();
-                      }}
-                      aria-label={copy.outputVarAria}
-                      className="w-24 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1 font-mono text-xs text-[var(--foreground)]"
-                    />
-                    <span className="font-mono text-xs text-[var(--muted-foreground)]">=</span>
-                    <input
-                      type="text"
-                      value={cell.pyCode ?? cell.expr}
-                      onChange={(e) =>
-                        updateCell(idx, {
-                          pyCode: e.target.value,
-                          code: `${cell.outputVar} = ${e.target.value}`,
-                        })
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !isImeComposing(e)) e.currentTarget.blur();
-                      }}
-                      aria-label={copy.cellExprAria}
-                      spellCheck={false}
-                      className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 font-mono text-xs text-[var(--foreground)]"
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      disabled={pyBusy || !pySource}
-                      onClick={() => void runHybridPyodideCell(cell.id)}
-                      className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-[var(--primary)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50"
-                    >
-                      <Play size={12} aria-hidden="true" />
-                      <span>{pyBusy ? copy.runningPy : copy.runPyCell}</span>
-                    </button>
-                    <span className="text-xs text-[var(--muted-foreground)]">{copy.pyHint}</span>
-                  </div>
-                </div>
-              ) : !editable && isPy ? (
-                <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 font-mono text-xs leading-relaxed text-[var(--foreground)]">
-                  <code>{cell.code}</code>
-                </pre>
-              ) : null}
-
-              {res && (
-                <div
-                  className={`mt-2.5 flex items-center justify-between rounded-lg border px-3 py-2 ${
-                    inCycle || res.error
-                      ? "border-[var(--danger-text)] bg-[var(--background)]"
-                      : "border-[var(--border)] bg-[var(--secondary)]"
-                  }`}
-                >
-                  <span
-                    className={`inline-flex items-center gap-1 text-xs ${
-                      inCycle || res.error
-                        ? "text-[var(--danger-text)]"
-                        : "text-[var(--primary)]"
-                    }`}
-                  >
-                    <Play size={11} aria-hidden="true" />
-                    <InlineMathText text={`$${formatLabVarLatex(cell.outputVar)}$`} />
-                  </span>
-                  <span
-                    data-testid={`reactive-output-${cell.id}`}
-                    className="font-mono text-sm font-bold tabular-nums text-[var(--foreground)]"
-                  >
-                    {res.formattedValue}
-                    {cell.unit ? (
-                      <>
-                        {" "}
-                        <InlineMathText text={cell.unit} />
-                      </>
-                    ) : null}
-                  </span>
-                </div>
-              )}
-
-              {res && res.seriesPoints.length >= 2 && (
-                <MiniSeriesChart points={res.seriesPoints} label={cell.series?.label} />
-              )}
-
-              {cell.note && (
-                <p className="mt-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
-                  <InlineMathText text={cell.note} inlineDisplayMath />
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {cellsContent}
     </div>
   );
 }

@@ -1049,7 +1049,10 @@ export function WikiConsoleView({
       </aside>
 
       {/* Main Warm-Paper Wiki Viewer */}
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+      <section
+        aria-label={t("v1_1_wiki.tabs.wiki", { defaultValue: "Knowledge Wiki" })}
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8"
+      >
         {pageLoading && !pageDetail ? (
           <div className="flex h-full items-center justify-center gap-2 text-[13px] text-[var(--muted-foreground)]">
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -1104,7 +1107,7 @@ export function WikiConsoleView({
             })}
           </div>
         )}
-      </main>
+      </section>
 
       {diffModalOpen && pageDetail ? (
         <LazyWikiDiffReviewModal

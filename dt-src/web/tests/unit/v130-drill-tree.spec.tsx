@@ -334,7 +334,7 @@ describe("v1.3.0 Boost #2: In-Place Drill-Down Tree & Bidirectional Export", () 
     fireEvent.mouseUp(answerEl);
 
     // Verify all 3 selection-to-branch actions appear cleanly in the popover
-    expect(screen.getByTestId("answer-selection-drill-branch").textContent).toContain("原地钻取");
+    expect(screen.getByTestId("answer-selection-drill-branch").textContent).toContain("展开追问");
     expect(screen.getByTestId("answer-selection-drill-counterexample").textContent).toContain("举个反例");
     expect(screen.getByTestId("answer-selection-drill-plain").textContent).toContain("用更白话讲");
 
@@ -526,7 +526,7 @@ describe("v1.3.0 Boost #2: In-Place Drill-Down Tree & Bidirectional Export", () 
     // Attempt 1 -> HTTP 429
     fireEvent.click(screen.getByTestId("drill-prereq-dn_existing_safe-c1"));
     const alert429 = await screen.findByRole("alert");
-    expect(alert429.textContent).toContain("429");
+    expect(alert429.textContent).toMatch(/频繁|429/);
     // Root and previously generated child MUST remain completely intact
     expect(screen.getByTestId("fast-ask-turn-turn-root-1")).toBeTruthy();
     expect(screen.getByTestId("drill-answer-text-dn_existing_safe").textContent).toContain("绝不能因为后续");

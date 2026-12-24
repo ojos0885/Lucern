@@ -328,11 +328,11 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
    shifts while the sheet does. */
 .dt-composer-tray {
   --dt-tray-tuck: 20px;
-  /* Full exposed height is 3px gap + 26px row + 4px edge; folding tucks it
-     flush behind the rounded composer card so zero strip peeks out. */
+  /* Full exposed height is 3px gap + 26px row + 11px dedicated grip gutter;
+     folding tucks it flush behind the rounded composer card (opacity: 0). */
   --dt-tray-travel: 34px;
   position: relative; top: calc((var(--dt-tray-reveal, 1) - 1) * var(--dt-tray-travel));
-  margin-top: calc(-1 * var(--dt-tray-tuck)); margin-inline: 10px; padding: calc(var(--dt-tray-tuck) + 3px) 8px 4px; border-radius: var(--dt-radius-2xl, 16px);
+  margin-top: calc(-1 * var(--dt-tray-tuck)); margin-inline: 10px; padding: calc(var(--dt-tray-tuck) + 3px) 8px 11px; border-radius: var(--dt-radius-2xl, 16px);
   background: color-mix(in srgb, var(--secondary) 55%, var(--background));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent);
   container: dt-tray / inline-size;
@@ -359,11 +359,11 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
    comes before the row, so where the two meet the row's buttons win. */
 .dt-tray-grip-anchor {
   position: absolute; left: calc(50% - 20px);
-  bottom: calc(var(--dt-tray-reveal, 1) * 3px - 2px);
+  bottom: 0;
 }
 .dt-tray-grip {
-  display: grid; place-items: center; width: 40px; height: 14px;
-  border-radius: 7px; cursor: grab; touch-action: none; outline: none;
+  display: grid; place-items: center; width: 40px; height: 12px;
+  border-radius: 6px; cursor: grab; touch-action: none; outline: none;
 }
 .dt-tray-grip::before {
   content: ""; width: 32px; height: 3px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 35%, transparent);
@@ -680,7 +680,14 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
 main:has(.dt-page-bar[data-exact]) [data-page-header][data-level="1"] > :first-child {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-main:has(.dt-page-bar[data-exact]) [data-page-header][data-level="1"]:not(:has(> [data-page-actions])) { margin-bottom: 0; }
+main:has(.dt-page-bar[data-exact]) [data-page-header][data-level="1"]:not(:has(> [data-page-actions])) {
+  margin-bottom: 0;
+  margin-block-end: 0;
+  padding-block-end: 0;
+  border-block-end: 0;
+  gap: 0;
+  min-height: 0;
+}
 /* The bar replaces each section's "← back" link; detail pages without the
    bar keep theirs. */
 @media (min-width: 768px) {

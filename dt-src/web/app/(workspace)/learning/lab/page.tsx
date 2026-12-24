@@ -306,7 +306,7 @@ function LabPageContent() {
       title={t("studio.learningLab")}
       subtitle={null}
       icon={FlaskConical}
-      className="dt-lab-page [&_[data-page-container]]:py-3 [&_[data-page-container]]:lg:py-4 [&_[data-page-header]]:mb-3 [&_.dt-page-title]:text-[20px] [&_.dt-page-title]:leading-tight"
+      className="dt-lab-page [&_[data-page-container]]:max-w-[1440px] [&_[data-page-container]]:px-4 [&_[data-page-container]]:py-2.5 [&_[data-page-container]]:md:px-6 [&_[data-page-container]]:lg:py-3 [&_[data-page-header]]:mb-0"
     >
       <div
         data-testid="interactive-math-lab-page"

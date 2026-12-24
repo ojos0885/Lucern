@@ -343,7 +343,15 @@ export default function KnowledgePage() {
         setStoredKbSubject(createdRef, subject);
         setStoredKbSubject(candidateName, subject);
         void updateKnowledgeBaseSubject(createdRef, subject).catch(() => undefined);
-      } catch {
+      } catch (err) {
+        notify(
+          err instanceof Error && err.message
+            ? err.message
+            : t("materialsLibrary.quickImportFailed", {
+                defaultValue: "自动导入失败，请检查配置后手动导入。",
+              }),
+          { tone: "error" },
+        );
         setCreatePreset(null);
         setDroppedFiles(nonEmptyFiles);
         setManualCreateOpen(true);
@@ -485,19 +493,21 @@ export default function KnowledgePage() {
   );
 
   const handleDelete = useCallback(
-    async (name: string) => {
+    async (name: string, skipConfirm = false) => {
       try {
-        const workspaces = await resourceUsage("knowledge_bases", name);
-        const ok = await confirmAction({
-          title: t('Delete knowledge base "{{name}}"?', { name }),
-          description: workspaces.length
-            ? t("Used by workspaces: {{names}}", { names: workspaces.join(", ") })
-            : undefined,
-          confirmLabel: t("Delete"),
-          tone: "danger",
-        });
-        if (!ok) {
-          return;
+        if (!skipConfirm) {
+          const workspaces = await resourceUsage("knowledge_bases", name);
+          const ok = await confirmAction({
+            title: t('Delete knowledge base "{{name}}"?', { name }),
+            description: workspaces.length
+              ? t("Used by workspaces: {{names}}", { names: workspaces.join(", ") })
+              : undefined,
+            confirmLabel: t("Delete"),
+            tone: "danger",
+          });
+          if (!ok) {
+            return;
+          }
         }
         await deleteKb(name);
         if (explicitSelection === name) {
@@ -600,7 +610,18 @@ export default function KnowledgePage() {
                 defaultValue:
                   "Extracted {{count}} TOC entries, but body page offset calibration is still needed in the reader.",
               }),
-            { tone: "info" },
+            {
+              tone: "info",
+              durationMs: 8000,
+              action: {
+                label: t("materialsLibrary.openReaderToCalibrate", {
+                  defaultValue: "去阅读器校准",
+                }),
+                onClick: () => {
+                  void handleOpenReader(kb, summary);
+                },
+              },
+            },
           );
         } else if (res.vision_required) {
           notify(
@@ -608,7 +629,18 @@ export default function KnowledgePage() {
               defaultValue:
                 "Configure a vision-capable model in Settings to extract a scanned PDF table of contents.",
             }),
-            { tone: "info" },
+            {
+              tone: "info",
+              durationMs: 8000,
+              action: {
+                label: t("materialsLibrary.openModelSettings", {
+                  defaultValue: "去配置模型",
+                }),
+                onClick: () => {
+                  router.push("/settings/llm");
+                },
+              },
+            },
           );
         } else {
           notify(
@@ -631,7 +663,7 @@ export default function KnowledgePage() {
         );
       }
     },
-    [refresh, t],
+    [handleOpenReader, refresh, router, t],
   );
 
   const handleRetry = useCallback(
@@ -713,7 +745,7 @@ export default function KnowledgePage() {
               onExtractSmartToc={handleExtractSmartToc}
               onAskBook={handleAskBook}
               onRepair={handleRepair}
-              onDeleteKb={handleDelete}
+              onDeleteKb={(name) => handleDelete(name, true)}
             />
           ) : (
             <KnowledgeBaseDetail

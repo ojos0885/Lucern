@@ -477,7 +477,7 @@ export function PdfSnipActions({
         setWikiSavedIngestId(res.ingest_id);
         notify(
           t("offlineOcr.savedToWikiToast", {
-            defaultValue: "已存入个人知识库（不影响掌握度与复习计划）",
+            defaultValue: "已存入笔记",
           }),
           { tone: "success" },
         );
@@ -485,7 +485,7 @@ export function PdfSnipActions({
         setOcrError(
           res.reason ||
             t("offlineOcr.saveWikiFailed", {
-              defaultValue: "保存到个人知识库失败，请稍后重试。",
+              defaultValue: "存入笔记失败，请稍后重试。",
             }),
         );
       }
@@ -755,7 +755,7 @@ export function PdfSnipActions({
 
           <Tooltip
             label={t("offlineOcr.snipActionTooltip", {
-              defaultValue: "离线识别公式或文字 ($0)",
+              defaultValue: "离线识别公式或文字",
             })}
             side="top"
           >
@@ -772,13 +772,13 @@ export function PdfSnipActions({
               {extractingOcr ? (
                 <Loader2
                   size={13}
-                  className="shrink-0 animate-spin text-[#a84b18]"
+                  className="shrink-0 animate-spin text-[var(--primary)]"
                   aria-hidden="true"
                 />
               ) : (
                 <ScanText
                   size={13}
-                  className="shrink-0 text-[#a84b18]"
+                  className="shrink-0 text-[var(--primary)]"
                   aria-hidden="true"
                 />
               )}
@@ -1023,8 +1023,8 @@ export function PdfSnipActions({
                       }
                       className={`inline-flex min-h-[32px] items-center rounded-lg border px-2.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                         active
-                          ? "border-[#a84b18] bg-[#a84b18] text-white"
-                          : "border-[var(--border)] bg-[#FAF8F5] text-[var(--foreground)] hover:bg-[var(--secondary)]"
+                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                          : "border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:bg-[var(--accent)]"
                       }`}
                     >
                       {item.label}
@@ -1037,7 +1037,7 @@ export function PdfSnipActions({
                 {ocrResult.engine ? (
                   <span
                     data-testid="snip-ocr-engine-badge"
-                    className="rounded-full border border-[#1e6f43]/30 bg-[#FAF8F5] px-2.5 py-0.5 font-medium text-[#1e6f43]"
+                    className="rounded-full border border-success/30 bg-[var(--secondary)] px-2.5 py-0.5 font-medium text-[var(--success)]"
                   >
                     {ocrResult.engine}
                   </span>
@@ -1054,7 +1054,7 @@ export function PdfSnipActions({
                 !ocrCaps.local_formula_ocr_available &&
                 !ocrCaps.umi_ocr_available &&
                 !ocrCaps.vlm_available ? (
-                  <span className="text-[#9a5700]">
+                  <span className="text-[var(--warning)]">
                     {t("offlineOcr.noEngineHint", {
                       defaultValue: "请在设置中安装离线识别包或启动 Umi-OCR",
                     })}
@@ -1072,7 +1072,7 @@ export function PdfSnipActions({
               </p>
             ) : null}
 
-            <div className="rounded-xl border border-[var(--border)] bg-[#FAF8F5] p-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
               <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[var(--muted-foreground)]">
                 <span>
                   {t("offlineOcr.katexPreviewHeading", {
@@ -1080,7 +1080,7 @@ export function PdfSnipActions({
                   })}
                 </span>
                 {extractingOcr ? (
-                  <span className="inline-flex items-center gap-1 text-[#a84b18]">
+                  <span className="inline-flex items-center gap-1 text-[var(--primary)]">
                     <Loader2 size={12} className="animate-spin" aria-hidden="true" />
                     {t("offlineOcr.recognizing", { defaultValue: "识别中…" })}
                   </span>
@@ -1199,11 +1199,11 @@ export function PdfSnipActions({
                 {wikiSavedIngestId ? (
                   <span
                     data-testid="snip-ocr-wiki-saved"
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#1e6f43]/10 px-2.5 py-1 text-xs font-medium text-[#1e6f43]"
+                    className="inline-flex items-center gap-1 rounded-lg bg-success-surface px-2.5 py-1 text-xs font-medium text-success-foreground"
                   >
                     <Check size={13} aria-hidden="true" />
                     {t("offlineOcr.savedToWikiBadge", {
-                      defaultValue: "已存个人 Wiki",
+                      defaultValue: "已存笔记",
                     })}
                   </span>
                 ) : (
@@ -1222,7 +1222,7 @@ export function PdfSnipActions({
                     onClick={() => void handleSaveOcrToWiki()}
                   >
                     {t("offlineOcr.saveToWikiBtn", {
-                      defaultValue: "保存到个人 Wiki",
+                      defaultValue: "存入笔记",
                     })}
                   </Button>
                 )}

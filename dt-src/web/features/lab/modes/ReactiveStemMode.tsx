@@ -31,9 +31,9 @@ export default function ReactiveStemMode({
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-2.5" data-testid="lab-mode-reactive">
+    <div className="space-y-2" data-testid="lab-mode-reactive">
       <div
-        className="flex flex-wrap gap-1.5"
+        className="dt-lab-preset-tabs flex items-center gap-1 overflow-x-auto border-b border-[var(--border)]"
         role="tablist"
         aria-label={t("lab.reactive.presetsAria")}
       >
@@ -46,10 +46,10 @@ export default function ReactiveStemMode({
               role="tab"
               aria-selected={active}
               onClick={() => onSelectPreset(item.id)}
-              className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              className={`dt-lab-preset-tab dt-lab-pressable inline-flex min-h-[32px] items-center whitespace-nowrap px-2.5 pb-2 pt-0.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
                 active
-                  ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                  : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  ? "font-semibold text-[var(--foreground)]"
+                  : "font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
               {t(item.labelKey)}

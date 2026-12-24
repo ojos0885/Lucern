@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
-  Cpu,
   Play,
   RotateCcw,
   Settings2,
@@ -29,6 +28,7 @@ import {
   type PyodideStageEvent,
 } from "@/lib/pyodide-runtime";
 import { LiveProgressChecklist } from "@/shared/ui/LiveProgressChecklist";
+import Tooltip from "@/shared/ui/Tooltip";
 import { StatusChip } from "@/shared/ui/StatusChip";
 import type { ProgressRecoveryActionKind } from "@/shared/ui/progress-checklist-types";
 import type { LabRuntimePressureLevel } from "@/features/lab/model/lab-contracts";
@@ -175,62 +175,94 @@ export default function PyodideLabMode({
     [t],
   );
 
-  const kernelTone =
+  const activeTemplateId =
+    PYODIDE_LAB_PRESETS.find((tpl) => tpl.code.trim() === code.trim())?.id ?? "";
+
+  const kernelDotClass =
     kernelState.status === "ready"
-      ? "success"
+      ? "bg-[var(--success)]"
       : kernelState.status === "booting" || kernelState.status === "running"
-        ? "warning"
-        : "neutral";
+        ? "bg-[var(--warning)] animate-pulse motion-reduce:animate-none"
+        : "bg-muted-foreground/45";
 
   return (
-    <div className="space-y-3.5" data-testid="lab-mode-pyodide">
-      {/* Kernel Status & Mirror Governance Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--foreground)]">
-            <Cpu size={14} aria-hidden="true" className="text-[var(--primary)]" />
-            <span>{t("lab.pyodide.title")}</span>
+    <div className="space-y-2.5" data-testid="lab-mode-pyodide">
+      {/* Unified Single-Row Underline Preset Tabs + Quiet Kernel Utilities */}
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)]">
+        <div
+          className="dt-lab-preset-tabs flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+          role="tablist"
+          aria-label={t("lab.pyodide.title")}
+        >
+          {PYODIDE_LAB_PRESETS.map((tpl) => {
+            const active = tpl.id === activeTemplateId;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onCodeChange(tpl.code)}
+                className={`dt-lab-preset-tab dt-lab-pressable inline-flex min-h-[32px] items-center whitespace-nowrap px-2.5 pb-2 pt-0.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
+                  active
+                    ? "font-semibold text-[var(--foreground)]"
+                    : "font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {t(tpl.labelKey)}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 pb-1 text-xs">
+          <span className="inline-flex items-center gap-1.5 px-1.5 text-xs text-[var(--muted-foreground)]">
+            <span aria-hidden="true" className={`inline-block size-1.5 rounded-full ${kernelDotClass}`} />
+            <span>
+              {kernelState.status === "ready"
+                ? t("lab.pyodide.statusReady")
+                : kernelState.status === "running"
+                  ? t("lab.pyodide.statusRunning")
+                  : kernelState.status === "booting"
+                    ? t("lab.pyodide.statusBooting")
+                    : t("lab.pyodide.statusIdle")}
+            </span>
           </span>
-          <StatusChip tone={kernelTone}>
-            {kernelState.status === "ready"
-              ? t("lab.pyodide.statusReady")
-              : kernelState.status === "running"
-                ? t("lab.pyodide.statusRunning")
-                : kernelState.status === "booting"
-                  ? t("lab.pyodide.statusBooting")
-                  : t("lab.pyodide.statusIdle")}
-          </StatusChip>
           {pressureLevel !== "NORMAL" && (
             <StatusChip tone={pressureLevel === "PRESSURE" ? "warning" : "danger"}>
               {t("lab.pyodide.pressureBadge", { level: pressureLevel })}
             </StatusChip>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setShowMirrorDrawer((v) => !v)}
             aria-expanded={showMirrorDrawer}
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            className={`dt-lab-pressable inline-flex min-h-[26px] items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${
+              showMirrorDrawer
+                ? "bg-[var(--secondary)] text-[var(--primary)]"
+                : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+            }`}
           >
-            <Settings2 size={13} aria-hidden="true" />
+            <Settings2 size={12} aria-hidden="true" />
             <span>{t("lab.pyodide.mirrorSettings")}</span>
           </button>
-          <button
-            type="button"
-            onClick={handleResetMemory}
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-          >
-            <RotateCcw size={13} aria-hidden="true" />
-            <span>{t("lab.pyodide.releaseMemory")}</span>
-          </button>
+          <Tooltip label={t("lab.pyodide.releaseMemory")} side="bottom">
+            <button
+              type="button"
+              onClick={handleResetMemory}
+              aria-label={t("lab.pyodide.releaseMemory")}
+              className="dt-lab-pressable inline-flex min-h-[26px] items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+              <span>{t("lab.pyodide.freeMemoryShort", { defaultValue: "Free memory" })}</span>
+            </button>
+          </Tooltip>
         </div>
       </div>
 
       {/* Mirror & Offline Asset Source Selector */}
       {showMirrorDrawer && (
-        <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-xs">
+        <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-xs">
           <p className="text-[var(--muted-foreground)]">{t("lab.pyodide.isolationNotice")}</p>
           <div className="flex flex-wrap gap-1.5">
             {[
@@ -242,9 +274,9 @@ export default function PyodideLabMode({
                 key={opt.url}
                 type="button"
                 onClick={() => void handleSelectMirror(opt.url)}
-                className={`min-h-[32px] rounded-lg border px-2.5 py-1 font-medium ${
+                className={`dt-lab-pressable min-h-[28px] rounded-md border px-2.5 py-1 font-medium ${
                   mirrorUrl === opt.url
-                    ? "border-[var(--primary)] bg-[var(--card)] text-[var(--primary)]"
+                    ? "border-primary/40 bg-primary/10 text-[var(--primary)]"
                     : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
                 }`}
               >
@@ -259,7 +291,7 @@ export default function PyodideLabMode({
               onChange={(e) => setMirrorUrl(e.target.value)}
               onBlur={() => setMirrorUrl(setPyodideIndexUrl(mirrorUrl))}
               aria-label={t("lab.pyodide.mirrorInputAria")}
-              className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-xs text-[var(--foreground)]"
+              className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 font-mono text-xs text-[var(--foreground)]"
             />
             {mirrorProbeStatus && (
               <span className="shrink-0 text-xs text-[var(--muted-foreground)]">
@@ -270,223 +302,218 @@ export default function PyodideLabMode({
         </div>
       )}
 
-      {/* Template Pills */}
-      <div className="flex flex-wrap gap-1.5">
-        {PYODIDE_LAB_PRESETS.map((tpl) => (
-          <button
-            key={tpl.id}
-            type="button"
-            onClick={() => onCodeChange(tpl.code)}
-            className="min-h-[32px] rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]"
-          >
-            {t(tpl.labelKey)}
-          </button>
-        ))}
-      </div>
-
-      {/* Python Code Editor */}
-      <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-            <Terminal size={13} aria-hidden="true" />
-            <span>{t("lab.pyodide.editorLabel")}</span>
-          </span>
-          <span className="font-mono">
-            {detectedPackages.length > 0
-              ? t("lab.pyodide.detectedPackages", { list: detectedPackages.join(", ") })
-              : t("lab.pyodide.stdlibOnly")}
-          </span>
-        </div>
-
-        <textarea
-          value={code}
-          onChange={(e) => onCodeChange(e.target.value)}
-          rows={9}
-          spellCheck={false}
-          aria-label={t("lab.pyodide.editorLabel")}
-          className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 font-mono text-xs leading-relaxed text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              data-testid="lab-pyodide-run-btn"
-              disabled={busy || !code.trim()}
-              onClick={() => void handleRun()}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50"
-            >
-              <Play size={13} aria-hidden="true" />
-              <span>{busy ? t("lab.pyodide.running") : t("lab.pyodide.runBtn")}</span>
-            </button>
-            {busy && (
-              <button
-                type="button"
-                data-testid="lab-pyodide-stop-btn"
-                onClick={handleStop}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--danger-text)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--danger-text)] hover:bg-[var(--accent)]"
-              >
-                <Square size={12} aria-hidden="true" />
-                <span>{t("lab.pyodide.stopBtn")}</span>
-              </button>
-            )}
-          </div>
-          <span className="text-xs text-[var(--muted-foreground)]">
-            {t("lab.pyodide.manualRunGuard")}
-          </span>
-        </div>
-      </div>
-
-      {/* Cold-Start Honest LiveProgressChecklist (hasDownstreamContent=true -> Δh=0, zero CLS) */}
-      {showColdChecklist && checklist.visible && checklist.steps.length > 0 && (
-        <LiveProgressChecklist
-          mode="execution"
-          variant="card-compact"
-          hasDownstreamContent
-          steps={checklist.steps}
-          live={busy}
-          onAction={handleChecklistAction}
-          dataTestId="lab-pyodide-checklist"
-        />
-      )}
-
-      {/* Rich Sanitized Output Surface */}
-      <div
-        data-testid="lab-pyodide-output-surface"
-        className="min-h-[96px] space-y-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3"
-      >
-        {!result ? (
-          <p className="text-xs text-[var(--muted-foreground)]">
-            {busy ? t("lab.pyodide.awaitingOutput") : t("lab.pyodide.outputEmptyHint")}
-          </p>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2 text-xs">
-              <StatusChip tone={result.ok ? "success" : "danger"}>
-                {result.ok ? t("lab.pyodide.runSucceeded") : t("lab.pyodide.runFailed")}
-              </StatusChip>
-              <span className="font-mono tabular-nums text-[var(--muted-foreground)]">
-                {`${Math.round(result.elapsedMs)} ms`}
+      {/* Unified Split Workbench: Left Editor | Right Output Console */}
+      <div className="dt-lab-studio-frame grid min-h-[380px] grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        {/* Python Code Editor Pane */}
+        <div className="dt-lab-canvas-surface flex min-w-0 flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2 text-xs">
+            <div className="flex min-w-0 items-center gap-2">
+              <Terminal size={13} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+              <span className="font-semibold text-[var(--foreground)]">
+                {t("lab.pyodide.editorLabel")}
+              </span>
+              <span className="truncate font-mono text-xs text-[var(--muted-foreground)]">
+                {detectedPackages.length > 0
+                  ? t("lab.pyodide.detectedPackages", { list: detectedPackages.join(", ") })
+                  : t("lab.pyodide.stdlibOnly")}
               </span>
             </div>
 
-            {result.error && (
-              <div className="space-y-2 rounded-lg border border-[var(--danger-text)] bg-[var(--background)] p-3 text-xs text-[var(--danger-text)]">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
-                  <span className="whitespace-pre-wrap font-mono">{result.error}</span>
-                </div>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {onSwitchToMathMode && (
-                    <button
-                      type="button"
-                      onClick={onSwitchToMathMode}
-                      className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)]"
-                    >
-                      {t("lab.pyodide.fallbackToMath")}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setShowMirrorDrawer(true)}
-                    className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)]"
-                  >
-                    {t("lab.pyodide.fallbackMirror")}
-                  </button>
-                </div>
+            <div className="flex items-center gap-1.5">
+              {busy && (
+                <button
+                  type="button"
+                  data-testid="lab-pyodide-stop-btn"
+                  onClick={handleStop}
+                  className="dt-lab-pressable inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--danger-text)] px-2.5 py-1 text-xs font-semibold text-[var(--danger-text)] hover:bg-[var(--accent)]"
+                >
+                  <Square size={11} aria-hidden="true" />
+                  <span>{t("lab.pyodide.stopBtn")}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                data-testid="lab-pyodide-run-btn"
+                disabled={busy || !code.trim()}
+                onClick={() => void handleRun()}
+                className="dt-lab-pressable inline-flex min-h-[28px] items-center gap-1.5 rounded-md bg-[var(--foreground)] px-3 py-1 text-xs font-semibold text-[var(--background)] hover:opacity-90 disabled:opacity-50"
+              >
+                <Play size={11} fill="currentColor" aria-hidden="true" />
+                <span>{busy ? t("lab.pyodide.running") : t("lab.pyodide.runBtn")}</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            value={code}
+            onChange={(e) => onCodeChange(e.target.value)}
+            rows={13}
+            spellCheck={false}
+            aria-label={t("lab.pyodide.editorLabel")}
+            className="min-h-[300px] w-full flex-1 resize-none bg-transparent px-4 py-3 font-mono text-[12.5px] leading-relaxed text-[var(--foreground)] outline-none"
+          />
+        </div>
+
+        {/* Rich Sanitized Output Console */}
+        <div
+          data-testid="lab-pyodide-output-surface"
+          className="dt-lab-inspector-surface flex min-w-0 flex-col border-t border-[var(--border)] lg:border-l lg:border-t-0"
+        >
+          <div className="flex min-h-[45px] items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2 text-xs">
+            <span className="font-semibold text-[var(--foreground)]">
+              {t("lab.pyodide.outputHeading", { defaultValue: "Output" })}
+            </span>
+            {result ? (
+              <div className="flex items-center gap-2">
+                <StatusChip tone={result.ok ? "success" : "danger"}>
+                  {result.ok ? t("lab.pyodide.runSucceeded") : t("lab.pyodide.runFailed")}
+                </StatusChip>
+                <span className="font-mono text-xs tabular-nums text-[var(--muted-foreground)]">
+                  {`${Math.round(result.elapsedMs)} ms`}
+                </span>
               </div>
+            ) : null}
+          </div>
+
+          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            {/* Cold-Start Honest LiveProgressChecklist (hasDownstreamContent=true -> Δh=0, zero CLS) */}
+            {showColdChecklist && checklist.visible && checklist.steps.length > 0 && (
+              <LiveProgressChecklist
+                mode="execution"
+                variant="card-compact"
+                hasDownstreamContent
+                steps={checklist.steps}
+                live={busy}
+                onAction={handleChecklistAction}
+                dataTestId="lab-pyodide-checklist"
+              />
             )}
 
-            {result.stdout && (
-              <pre className="max-h-64 overflow-auto rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 font-mono text-xs leading-relaxed text-[var(--foreground)]">
-                <code>{result.stdout}</code>
-              </pre>
-            )}
-
-            {result.result && (
-              <div className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 font-mono text-xs text-[var(--primary)]">
-                {`=> ${result.result}`}
-              </div>
-            )}
-
-            {result.stderr && (
-              <pre className="max-h-40 overflow-auto rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 font-mono text-xs text-[var(--warning)]">
-                <code>{result.stderr}</code>
-              </pre>
-            )}
-
-            {result.truncated && (
-              <p className="text-xs text-[var(--muted-foreground)]">
-                {t("lab.pyodide.outputTruncated")}
+            {!result ? (
+              <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                {busy ? t("lab.pyodide.awaitingOutput") : t("lab.pyodide.outputEmptyHint")}
               </p>
-            )}
-
-            {/* KaTeX LaTeX Output */}
-            {result.latexBlocks && result.latexBlocks.length > 0 && (
-              <div className="space-y-2">
-                {result.latexBlocks.map((tex, idx) => (
-                  <LatexOutputBlock key={`tex-${idx}`} tex={tex} />
-                ))}
-              </div>
-            )}
-
-            {/* Sanitized Warm-Paper SVGs (lucern_plot / Matplotlib) */}
-            {result.svgs && result.svgs.length > 0 && (
-              <div className="space-y-2">
-                {result.svgs.map((svg, idx) => (
-                  <div
-                    key={`svg-${idx}`}
-                    className="dt-svg-root overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)] p-2"
-                    dangerouslySetInnerHTML={{ __html: svg }}
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* Structured Tabular Outputs */}
-            {result.tables && result.tables.length > 0 && (
-              <div className="space-y-2">
-                {result.tables.map((tbl, idx) => (
-                  <div
-                    key={`tbl-${idx}`}
-                    className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)]"
-                  >
-                    {tbl.title && (
-                      <div className="border-b border-[var(--border)] bg-[var(--secondary)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)]">
-                        {tbl.title}
-                      </div>
-                    )}
-                    <table className="w-full border-collapse text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[var(--border)] bg-[var(--secondary)]">
-                          {tbl.headers.map((h, hIdx) => (
-                            <th key={hIdx} className="px-3 py-1.5 font-semibold text-[var(--foreground)]">
-                              <InlineMathText text={h} inlineDisplayMath />
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tbl.rows.map((row, rIdx) => (
-                          <tr key={rIdx} className="border-b border-[var(--border)] last:border-b-0">
-                            {row.map((cell, cIdx) => (
-                              <td
-                                key={cIdx}
-                                className="px-3 py-1.5 font-mono tabular-nums text-[var(--foreground)]"
-                              >
-                                <InlineMathText text={cell} inlineDisplayMath />
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+            ) : (
+              <>
+                {result.error && (
+                  <div className="space-y-2 rounded-lg border border-[var(--danger-text)] bg-[var(--background)] p-3 text-xs text-[var(--danger-text)]">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+                      <span className="whitespace-pre-wrap font-mono">{result.error}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {onSwitchToMathMode && (
+                        <button
+                          type="button"
+                          onClick={onSwitchToMathMode}
+                          className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)]"
+                        >
+                          {t("lab.pyodide.fallbackToMath")}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowMirrorDrawer(true)}
+                        className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)]"
+                      >
+                        {t("lab.pyodide.fallbackMirror")}
+                      </button>
+                    </div>
                   </div>
-                ))}
-              </div>
+                )}
+
+                {result.stdout && (
+                  <pre className="max-h-64 overflow-auto rounded-lg bg-[var(--background)] p-3 font-mono text-xs leading-relaxed text-[var(--foreground)]">
+                    <code>{result.stdout}</code>
+                  </pre>
+                )}
+
+                {result.result && (
+                  <div className="rounded-lg bg-[var(--secondary)] px-3 py-2 font-mono text-xs text-[var(--primary)]">
+                    {`=> ${result.result}`}
+                  </div>
+                )}
+
+                {result.stderr && (
+                  <pre className="max-h-40 overflow-auto rounded-lg bg-[var(--background)] p-3 font-mono text-xs text-[var(--warning)]">
+                    <code>{result.stderr}</code>
+                  </pre>
+                )}
+
+                {result.truncated && (
+                  <p className="text-xs text-[var(--muted-foreground)]">
+                    {t("lab.pyodide.outputTruncated")}
+                  </p>
+                )}
+
+                {/* KaTeX LaTeX Output */}
+                {result.latexBlocks && result.latexBlocks.length > 0 && (
+                  <div className="space-y-2">
+                    {result.latexBlocks.map((tex, idx) => (
+                      <LatexOutputBlock key={`tex-${idx}`} tex={tex} />
+                    ))}
+                  </div>
+                )}
+
+                {/* Sanitized Warm-Paper SVGs (lucern_plot / Matplotlib) */}
+                {result.svgs && result.svgs.length > 0 && (
+                  <div className="space-y-2">
+                    {result.svgs.map((svg, idx) => (
+                      <div
+                        key={`svg-${idx}`}
+                        className="dt-svg-root overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)] p-2"
+                        dangerouslySetInnerHTML={{ __html: svg }}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Structured Tabular Outputs */}
+                {result.tables && result.tables.length > 0 && (
+                  <div className="space-y-2">
+                    {result.tables.map((tbl, idx) => (
+                      <div
+                        key={`tbl-${idx}`}
+                        className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)]"
+                      >
+                        {tbl.title && (
+                          <div className="border-b border-[var(--border)] bg-[var(--secondary)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)]">
+                            {tbl.title}
+                          </div>
+                        )}
+                        <table className="w-full border-collapse text-left text-xs">
+                          <thead>
+                            <tr className="border-b border-[var(--border)] bg-[var(--secondary)]">
+                              {tbl.headers.map((h, hIdx) => (
+                                <th key={hIdx} className="px-3 py-1.5 font-semibold text-[var(--foreground)]">
+                                  <InlineMathText text={h} inlineDisplayMath />
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {tbl.rows.map((row, rIdx) => (
+                              <tr key={rIdx} className="border-b border-[var(--border)] last:border-b-0">
+                                {row.map((cell, cIdx) => (
+                                  <td
+                                    key={cIdx}
+                                    className="px-3 py-1.5 font-mono tabular-nums text-[var(--foreground)]"
+                                  >
+                                    <InlineMathText text={cell} inlineDisplayMath />
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
-          </>
-        )}
+          </div>
+        </div>
       </div>
 
       {/* Optional Offline SymPy Verifier Slot (wired in Phase 2) */}

@@ -9,7 +9,6 @@ import {
   GitBranch,
   MessageSquarePlus,
   RotateCcw,
-  ShieldCheck,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { MathLabPayloadV2 } from "@/lib/math-lab-eval";
@@ -32,6 +31,7 @@ import {
 } from "@/features/lab/model/lab-presets";
 import { LabSamplerContext, type LabSampler } from "@/features/lab/model/lab-live-store";
 import { notify } from "@/lib/notifications";
+import Tooltip from "@/shared/ui/Tooltip";
 import { exportStaticLabSvg } from "@/features/lab/model/export-lab-svg";
 
 function snapshotSvg(svg: SVGSVGElement | null): string {
@@ -336,13 +336,13 @@ export function LabWorkspaceShell({
   ];
 
   return (
-    <div data-testid="lab-workspace-shell" data-lab-shell="" className="min-w-0 space-y-2.5">
-      {/* Unified Warm-Paper Top Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5">
+    <div data-testid="lab-workspace-shell" data-lab-shell="" className="min-w-0 space-y-1.5">
+      {/* Unified Studio Instrument Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           role="tablist"
           aria-label={t("lab.modes.switcherAria")}
-          className="inline-flex flex-wrap gap-1 rounded-lg bg-[var(--secondary)] p-0.5"
+          className="inline-flex flex-wrap gap-0.5 rounded-lg bg-[var(--secondary)] p-0.5"
         >
           {modeTabs.map((tab) => {
             const Icon = tab.icon;
@@ -355,71 +355,107 @@ export function LabWorkspaceShell({
                 data-testid={`lab-tab-${tab.id}`}
                 aria-selected={active}
                 onClick={() => setMode(tab.id)}
-                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`dt-lab-pressable inline-flex min-h-[30px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
                   active
-                    ? "bg-[var(--card)] text-[var(--primary)] border border-[var(--border)]"
+                    ? "bg-[var(--card)] font-semibold text-[var(--foreground)] shadow-sm"
                     : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 }`}
               >
-                <Icon size={14} aria-hidden="true" />
+                <Icon
+                  size={13}
+                  aria-hidden="true"
+                  className={active ? "text-[var(--primary)]" : undefined}
+                />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/* Socratic Anti-Spoiler Toggle (D-LAB-3) */}
-          <button
-            type="button"
-            disabled={lockedAntiSpoiler}
-            onClick={() => setSocraticAntiSpoiler((v) => !v)}
-            aria-pressed={lockedAntiSpoiler ? true : socraticAntiSpoiler}
-            className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium ${
-              lockedAntiSpoiler || socraticAntiSpoiler
-                ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-            } disabled:opacity-75`}
-          >
-            <ShieldCheck size={13} aria-hidden="true" />
-            <span>
-              {lockedAntiSpoiler || socraticAntiSpoiler
-                ? t("lab.followup.socraticOn")
-                : t("lab.followup.directOn")}
-            </span>
-          </button>
-
+        <div
+          role="toolbar"
+          aria-label={t("studio.learningLab")}
+          className="flex flex-wrap items-center gap-1"
+        >
           {onSaveSnapshot && (
-            <button
-              type="button"
-              data-testid="lab-save-snapshot-btn"
-              disabled={savingSnapshot}
-              onClick={() => void handleSave()}
-              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
-            >
-              <BookmarkPlus size={13} aria-hidden="true" />
-              <span>{t("lab.actions.saveSnapshot")}</span>
-            </button>
+            <Tooltip label={t("lab.actions.saveSnapshot")} side="bottom">
+              <button
+                type="button"
+                data-testid="lab-save-snapshot-btn"
+                disabled={savingSnapshot}
+                onClick={() => void handleSave()}
+                className="dt-lab-pressable inline-flex min-h-[30px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:opacity-50"
+              >
+                <BookmarkPlus size={13} aria-hidden="true" />
+                <span>{t("lab.actions.saveSnapshot")}</span>
+              </button>
+            </Tooltip>
           )}
 
-          <button
-            type="button"
-            onClick={handleResetActiveMode}
-            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-          >
-            <RotateCcw size={13} aria-hidden="true" />
-            <span>{t("lab.actions.reset")}</span>
-          </button>
+          <Tooltip label={t("lab.actions.reset")} side="bottom">
+            <button
+              type="button"
+              onClick={handleResetActiveMode}
+              className="dt-lab-pressable inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>{t("lab.actions.reset")}</span>
+            </button>
+          </Tooltip>
 
-          <button
-            type="button"
-            data-testid="lab-shell-ask-btn"
-            onClick={handleHeaderAsk}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1 text-xs font-semibold text-[var(--primary-foreground)] hover:opacity-90"
-          >
-            <MessageSquarePlus size={13} aria-hidden="true" />
-            <span>{t("lab.actions.askTutor")}</span>
-          </button>
+          <span
+            role="separator"
+            aria-orientation="vertical"
+            className="mx-1 hidden h-4 border-l border-[var(--border)] sm:inline-block"
+          />
+
+          {/* Cohesive Tutor Intent Group: single status-dot toggle paired directly beside the primary CTA */}
+          <div className="inline-flex items-center gap-1">
+            <Tooltip
+              label={
+                lockedAntiSpoiler || socraticAntiSpoiler
+                  ? t("lab.followup.socraticOn")
+                  : t("lab.followup.directOn")
+              }
+              side="bottom"
+            >
+              <button
+                type="button"
+                disabled={lockedAntiSpoiler}
+                onClick={() => setSocraticAntiSpoiler((v) => !v)}
+                aria-pressed={lockedAntiSpoiler ? true : socraticAntiSpoiler}
+                className={`dt-lab-pressable inline-flex min-h-[30px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
+                  lockedAntiSpoiler || socraticAntiSpoiler
+                    ? "text-[var(--foreground)] hover:bg-[var(--secondary)]"
+                    : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+                } disabled:opacity-75`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`inline-block size-2 rounded-full transition-colors ${
+                    lockedAntiSpoiler || socraticAntiSpoiler
+                      ? "bg-[var(--primary)]"
+                      : "border border-muted-foreground/60 bg-transparent"
+                  }`}
+                />
+                <span>
+                  {lockedAntiSpoiler || socraticAntiSpoiler
+                    ? t("lab.followup.socraticOn")
+                    : t("lab.followup.directOn")}
+                </span>
+              </button>
+            </Tooltip>
+
+            <button
+              type="button"
+              data-testid="lab-shell-ask-btn"
+              onClick={handleHeaderAsk}
+              className="dt-lab-pressable inline-flex min-h-[30px] items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1 text-xs font-semibold text-[var(--primary-foreground)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+            >
+              <MessageSquarePlus size={13} aria-hidden="true" />
+              <span>{t("lab.actions.askTutor")}</span>
+            </button>
+          </div>
 
           {extraHeaderAction}
         </div>

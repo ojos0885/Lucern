@@ -729,6 +729,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     useMeasuredHeight<HTMLDivElement>();
   const lastMessage = state.messages[state.messages.length - 1];
   const lastFastTurn = fastTurns[fastTurns.length - 1];
+  const chatListEndRef = useRef<HTMLDivElement | null>(null);
   const {
     containerRef: messagesContainerRef,
     endRef: messagesEndRef,
@@ -741,22 +742,79 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     isStreaming: state.isStreaming || isFastStreaming,
     composerHeight,
     messageCount: state.messages.length + fastTurns.length,
-    lastMessageContent: lastFastTurn ? lastFastTurn.answer : lastMessage?.content,
+    lastMessageContent: `${lastMessage?.content ?? ""}::${lastFastTurn?.answer ?? ""}`,
     lastEventCount: lastMessage?.events?.length,
   });
 
-  // Binding a session id mid-answer changes the URL from `/reading/<ws>` to
-  // `/reading/<ws>/sessions/<id>`, which remounts this panel: the new instance
-  // inherits a turn that is already streaming, but its scrollport starts at
-  // the top, so the reply the learner just asked for renders below the fold.
-  // Arming the pin at the start of every turn is right on its own terms too —
-  // asking a question is the clearest possible "show me the answer".
-  useEffect(() => {
-    if (!state.isStreaming && !isFastStreaming) return;
-    shouldAutoScrollRef.current = true;
+  const followDeepStreamRef = useRef(false);
+  const computeDeepStreamTargetTop = useCallback((): number | null => {
     const container = messagesContainerRef.current;
-    if (container) container.scrollTop = container.scrollHeight;
-  }, [isFastStreaming, messagesContainerRef, shouldAutoScrollRef, state.isStreaming]);
+    const endNode = chatListEndRef.current;
+    if (!container || !endNode) return null;
+    const containerRect = container.getBoundingClientRect();
+    const endRect = endNode.getBoundingClientRect();
+    return Math.max(
+      0,
+      container.scrollTop + (endRect.bottom - containerRect.bottom) + 72,
+    );
+  }, [messagesContainerRef]);
+
+  const handleCompanionScroll = useCallback(() => {
+    handleMessagesScroll();
+    if (!followDeepStreamRef.current) return;
+    const container = messagesContainerRef.current;
+    const targetTop = computeDeepStreamTargetTop();
+    if (!container || targetTop === null) return;
+    // Release deep-stream auto-follow immediately if the user scrolls upward to read earlier turns.
+    if (container.scrollTop < targetTop - 48) {
+      followDeepStreamRef.current = false;
+    }
+  }, [computeDeepStreamTargetTop, handleMessagesScroll, messagesContainerRef]);
+
+  // Arm auto-scroll ONCE at stream start so manual scroll-up is always respected.
+  useEffect(() => {
+    if (!state.isStreaming && !isFastStreaming) {
+      followDeepStreamRef.current = false;
+      return;
+    }
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    if (state.isStreaming && fastTurns.length > 0 && chatListEndRef.current) {
+      // Keep the deep answer in view above older FastAskThread cards without fighting useChatAutoScroll.
+      shouldAutoScrollRef.current = false;
+      followDeepStreamRef.current = true;
+      const targetTop = computeDeepStreamTargetTop();
+      if (targetTop !== null) container.scrollTop = targetTop;
+      return;
+    }
+    followDeepStreamRef.current = false;
+    shouldAutoScrollRef.current = true;
+    container.scrollTop = container.scrollHeight;
+  }, [
+    computeDeepStreamTargetTop,
+    fastTurns.length,
+    isFastStreaming,
+    messagesContainerRef,
+    shouldAutoScrollRef,
+    state.isStreaming,
+  ]);
+
+  // Follow newly streamed deep-derivation tokens only while the user hasn't scrolled away.
+  useEffect(() => {
+    if (!state.isStreaming || !followDeepStreamRef.current || fastTurns.length === 0) {
+      return;
+    }
+    const container = messagesContainerRef.current;
+    const targetTop = computeDeepStreamTargetTop();
+    if (!container || targetTop === null) return;
+    container.scrollTop = targetTop;
+  }, [
+    computeDeepStreamTargetTop,
+    fastTurns.length,
+    lastMessage?.content,
+    messagesContainerRef,
+    state.isStreaming,
+  ]);
 
   const handleUpgradeFastTurn = useCallback(
     (action: FastAskUpgradeAction, turn: FastAskTurn) => {
@@ -1198,8 +1256,8 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             // without it the browser's own scroll anchoring fights the pin every
             // time a code block or KaTeX span reflows.
             data-chat-scroll-root="true"
-            onScroll={handleMessagesScroll}
-            className="min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-4 [scrollbar-gutter:stable]"
+            onScroll={handleCompanionScroll}
+            className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-4 [scrollbar-gutter:stable]"
             style={{
               WebkitMaskImage: COMPOSER_FADE,
               maskImage: COMPOSER_FADE,
@@ -1288,6 +1346,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                 />
               )
             )}
+            <div ref={chatListEndRef} aria-hidden="true" />
             <ReadingActionCards
               sessionId={state.sessionId}
               onFollowUp={followUpCard}

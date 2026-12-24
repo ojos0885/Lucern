@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowRight, BookOpen, RotateCcw } from "lucide-react";
+import { ArrowRight, BookOpen, MessageSquare, PlayCircle, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   clearContinueDismissed,
@@ -18,6 +18,7 @@ import {
 import { readClientCache } from "@/lib/client-cache";
 import { recoveryPrincipal, RECOVERY_PRINCIPAL_CHANGED } from "@/lib/recovery-principal";
 import { subscribeSessionChanges } from "@/lib/session-events";
+import { useUnifiedDueCount } from "@/lib/closed-loop-events";
 import { useScholarIdentity } from "@/hooks/useScholarIdentity";
 import { resolveScholarGreeting } from "@/lib/scholar-greeting";
 const StudyResume = dynamic(() => import("@/features/course-study/StudyResume"), { ssr: false });
@@ -81,6 +82,7 @@ function ContinueLearningForOwner({
 }) {
   const { t } = useTranslation();
   const { preferredName } = useScholarIdentity();
+  const unifiedDueCount = useUnifiedDueCount();
   const startHeadline = resolveScholarGreeting(preferredName, t) ?? t("Start with a book");
   const [payload, setPayload] = useState<ContinueLearningResponse | null>(() =>
     owner ? readClientCache<ContinueLearningResponse>(continueCacheKey(owner)) ?? null : null,
@@ -123,21 +125,81 @@ function ContinueLearningForOwner({
     status === "error" || hidden || Boolean(resume) || Boolean(session) || !hideNetworkWelcome;
 
   if (resumeOnly) {
-    const page = resume?.progress?.kind === "page"
-      ? resume.progress.page
-      : resume?.progress === undefined && resume?.saved_at != null &&
-          (!resume.material.render_mode || resume.material.render_mode === "pdf")
-        ? resume.material.page : 0;
-    const fallback = !resume?.workspace_id || !resume.material.material_id || hidden ||
-        status !== "ready" || !Number.isSafeInteger(page) || page <= 0 ? null : (
-      <Link className="inline-flex min-h-11 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
-        href={bookHref} data-resume-reading="">
-        <BookOpen size={15} aria-hidden="true" className="shrink-0" />
-        <span className="min-w-0 truncate">{t("home.continueBook", { title: resume.material.title })}</span>
-        <span className="shrink-0 tabular-nums">{t("Page {{page}}", { page })}</span>
+    const progress = resume?.progress;
+    const isSavedPage =
+      progress?.kind === "page"
+        ? Number.isSafeInteger(progress.page) && progress.page > 0
+        : progress === undefined &&
+            resume?.saved_at != null &&
+            (!resume.material.render_mode || resume.material.render_mode === "pdf") &&
+            Number.isSafeInteger(resume.material.page) &&
+            resume.material.page > 0;
+    const isSavedTime = progress?.kind === "time" && resume?.saved_at != null;
+    const isSavedUnit = progress?.kind === "unit" && Number.isSafeInteger(progress.locator) && progress.locator > 0;
+    const hasSavedMaterial =
+      Boolean(resume?.workspace_id && resume.material.material_id && !hidden && status === "ready") &&
+      (isSavedPage || isSavedTime || isSavedUnit);
+    const pageNumber =
+      progress?.kind === "page" ? progress.page : (resume?.material.page ?? 0);
+    const ResumeIcon = isSavedTime ? PlayCircle : BookOpen;
+    const resumeDetail = isSavedPage
+      ? t("Page {{page}}", { page: pageNumber })
+      : progressText;
+
+    const primaryResume = hasSavedMaterial && resume ? (
+      <Link
+        className="inline-flex min-h-11 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
+        href={bookHref}
+        data-resume-reading=""
+      >
+        <ResumeIcon size={15} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 truncate">
+          {t("home.continueBook", { title: resume.material.title })}
+        </span>
+        {resumeDetail ? <span className="shrink-0 tabular-nums">{resumeDetail}</span> : null}
       </Link>
+    ) : !hidden && status === "ready" && session?.session_id ? (
+      <Link
+        className="inline-flex min-h-11 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
+        href={`/chat/${encodeURIComponent(session.session_id)}`}
+        data-resume-session=""
+      >
+        <MessageSquare size={15} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 truncate">{session.title || t("Continue conversation")}</span>
+        <span className="shrink-0 text-xs text-[var(--muted-foreground)]">{t("Continue conversation")}</span>
+      </Link>
+    ) : null;
+
+    const dueChip = unifiedDueCount > 0 ? (
+      <Link
+        href="/learning/practice"
+        data-testid="home-resume-due-chip"
+        className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-3 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+      >
+        <RotateCcw size={12.5} aria-hidden="true" />
+        <span className="tabular-nums">
+          {t("home.dueReviewChip", {
+            count: unifiedDueCount,
+            defaultValue: "{{count}} due today",
+          })}
+        </span>
+        <ArrowRight size={12} aria-hidden="true" />
+      </Link>
+    ) : null;
+
+    const studyOrFallback = owner ? (
+      <StudyResume fallback={primaryResume} newerThan={resume?.saved_at ?? 0} />
+    ) : (
+      primaryResume
     );
-    return owner ? <StudyResume fallback={fallback} newerThan={resume?.saved_at ?? 0} /> : fallback;
+
+    if (!dueChip) return studyOrFallback;
+    return (
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        {studyOrFallback}
+        {dueChip}
+      </div>
+    );
   }
   if (compact) {
     return (

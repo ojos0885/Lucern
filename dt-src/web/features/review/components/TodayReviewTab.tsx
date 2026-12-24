@@ -695,24 +695,26 @@ export function TodayReviewTab({
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-[12.5px] text-[var(--muted-foreground)]">
-              <span>{t("Review scope")}</span>
-              <WarmSelect
-                ariaLabel={t("Review scope")}
-                value={scope}
-                disabled={starting}
-                onChange={onChangeWorkspaceScope}
-                options={[
-                  { value: "*", label: t("All workspaces") },
-                  { value: "", label: t("Default workspace") },
-                  ...workspaces.map((row) => ({
-                    value: row.workspace_id,
-                    label: row.display_name,
-                  })),
-                ]}
-                className="min-w-[136px] max-w-56"
-              />
-            </div>
+            {(!emptyStudySet || workspaces.length > 0 || scope !== "*") && (
+              <div className="flex items-center gap-2 text-[12.5px] text-[var(--muted-foreground)]">
+                <span>{t("Review scope")}</span>
+                <WarmSelect
+                  ariaLabel={t("Review scope")}
+                  value={scope}
+                  disabled={starting}
+                  onChange={onChangeWorkspaceScope}
+                  options={[
+                    { value: "*", label: t("All workspaces") },
+                    { value: "", label: t("Default workspace") },
+                    ...workspaces.map((row) => ({
+                      value: row.workspace_id,
+                      label: row.display_name,
+                    })),
+                  ]}
+                  className="min-w-[136px] max-w-56"
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -1017,22 +1019,24 @@ export function TodayReviewTab({
                       : t("Continue learning")}
               </button>
 
-              <button
-                type="button"
-                data-testid="start-quick-5min-btn"
-                onClick={() => onStart(scope, 7, isVacationActive)}
-                disabled={starting || !summary}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-transparent px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted/60 active:scale-[0.98] disabled:opacity-40"
-              >
-                <Clock size={14} className="text-[var(--primary)]" aria-hidden="true" />
-                <span>
-                  {t("reviewWorkbench.hero.quick5MinBtn", {
-                    defaultValue: "轻量 5 分钟",
-                  })}
-                </span>
-              </button>
+              {summary && !emptyStudySet && (
+                <button
+                  type="button"
+                  data-testid="start-quick-5min-btn"
+                  onClick={() => onStart(scope, 7, isVacationActive)}
+                  disabled={starting || !summary}
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-transparent px-3.5 text-[13px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted/60 active:scale-[0.98] disabled:opacity-40"
+                >
+                  <Clock size={14} className="text-[var(--primary)]" aria-hidden="true" />
+                  <span>
+                    {t("reviewWorkbench.hero.quick5MinBtn", {
+                      defaultValue: "轻量 5 分钟",
+                    })}
+                  </span>
+                </button>
+              )}
 
-              {!isFocusedStudySurface && (
+              {summary && !isFocusedStudySurface && !emptyStudySet && (
                 <button
                   type="button"
                   data-testid="vacation-mode-toggle"
@@ -1053,7 +1057,7 @@ export function TodayReviewTab({
               )}
             </div>
 
-            {summary && !isFocusedStudySurface && (
+            {summary && !isFocusedStudySurface && !emptyStudySet && (
               <div
                 data-testid="review-customize-group"
                 className="flex flex-wrap items-center gap-1.5 text-[12.5px]"
@@ -1087,7 +1091,7 @@ export function TodayReviewTab({
                       className="rounded-[var(--dt-radius-sm)] bg-primary/10 px-1.5 py-0.5 text-[12px] font-medium text-[var(--primary)]"
                     >
                       {t("reviewWorkbench.hero.safeDrGuardTag", {
-                        defaultValue: "DR 安全护栏",
+                        defaultValue: "稳态复习保护",
                       })}
                     </span>
                   )}
@@ -1380,7 +1384,7 @@ export function TodayReviewTab({
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-[12.5px] text-[var(--muted-foreground)]">
         <p>{t("Recall first, then check. Forgotten questions come back in this round.")}</p>
         <div className="flex flex-wrap items-center gap-4">
-          {onOpenExport ? (
+          {onOpenExport && summary && !emptyStudySet ? (
             <Tooltip
               label={t("export_btn_apkg")}
               description={t("export_modal_subtitle")}
@@ -1404,14 +1408,14 @@ export function TodayReviewTab({
             className="inline-flex items-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:underline"
           >
             <Library size={14} />
-            <span>{t("Immersive Reading")}</span>
+            <span>{t("b2b.nav.library", { defaultValue: "Library" })}</span>
             <ArrowRight size={13} />
           </Link>
           <Link
             href={scopedUrl("/notebooks", scope === "*" ? activeWorkspaceId() : scope)}
             className="inline-flex items-center gap-1.5 text-[var(--foreground)] hover:underline"
           >
-            <span>{t("Notebooks")}</span>
+            <span>{t("b2b.nav.notebooks", { defaultValue: "Notes" })}</span>
             <ArrowRight size={13} />
           </Link>
         </div>

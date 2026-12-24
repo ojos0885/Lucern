@@ -118,7 +118,7 @@ function HeaderSectionLabel({ pathname }: { pathname: string }) {
   if (pathname === "/chat" || pathname.startsWith("/chat/")) {
     return (
       <span className="truncate px-1.5 text-[12.5px] font-medium text-[var(--foreground)]">
-        {t("Chat")}
+        {t("b2b.nav.home", { defaultValue: "Home" })}
       </span>
     );
   }

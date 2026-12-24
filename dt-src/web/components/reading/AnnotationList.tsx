@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Bookmark,
@@ -61,6 +61,23 @@ export function AnnotationList({
   const [batchSelected, setBatchSelected] = useState<Set<string>>(() => new Set());
   const [batchStatus, setBatchStatus] = useState("");
   const [batchError, setBatchError] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const confirmTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
+    };
+  }, []);
+
+  const armConfirmDelete = useCallback((id: string) => {
+    setConfirmDeleteId(id);
+    if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
+    confirmTimerRef.current = window.setTimeout(() => {
+      setConfirmDeleteId((cur) => (cur === id ? null : cur));
+      confirmTimerRef.current = null;
+    }, 3500);
+  }, []);
 
   const visibleAnnotations = useMemo(
     () =>
@@ -282,7 +299,7 @@ export function AnnotationList({
         <div className="dt-reader-scroll min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
           {groups.map(([locator, rows]) => (
             <section key={locator} className="mb-3 last:mb-1">
-              <h4 className="sticky top-0 z-10 mb-1 bg-[var(--background)] px-1 py-1 font-mono text-xs text-[var(--muted-foreground)]">
+              <h4 className="sticky top-0 z-10 mb-1 bg-[var(--card)] px-1 py-1 font-mono text-xs text-[var(--muted-foreground)]">
                 {t(unitLabel(unit))} {locator}
               </h4>
               <ul className="space-y-1">
@@ -355,20 +372,44 @@ export function AnnotationList({
                           </span>
                         )}
                       </div>
-                      <span className="absolute right-1.5 top-1.5 opacity-0 transition focus-within:opacity-100 group-hover/anno:opacity-100">
-                        <Tooltip label={t("Delete annotation")}>
+                      <span
+                        className={`absolute right-1.5 top-1.5 transition ${
+                          confirmDeleteId === annotation.annotation_id
+                            ? "opacity-100"
+                            : "opacity-0 focus-within:opacity-100 group-hover/anno:opacity-100"
+                        }`}
+                      >
+                        {confirmDeleteId === annotation.annotation_id ? (
                           <button
                             type="button"
-                            aria-label={t("Delete annotation")}
+                            aria-label={t("Confirm delete annotation", {
+                              defaultValue: "确认删除批注",
+                            })}
                             onClick={(event) => {
                               event.stopPropagation();
+                              setConfirmDeleteId(null);
                               onDelete(annotation);
                             }}
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)] hover:text-[var(--destructive)]"
+                            onBlur={() => setConfirmDeleteId(null)}
+                            className="inline-flex h-6 items-center gap-1 rounded-md bg-[var(--destructive)] px-2 text-xs font-medium text-white shadow-sm transition hover:opacity-90"
                           >
-                            <Trash2 size={12} />
+                            {t("Confirm delete", { defaultValue: "确认删除" })}
                           </button>
-                        </Tooltip>
+                        ) : (
+                          <Tooltip label={t("Delete annotation")}>
+                            <button
+                              type="button"
+                              aria-label={t("Delete annotation")}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                armConfirmDelete(annotation.annotation_id);
+                              }}
+                              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)] hover:text-[var(--destructive)]"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </Tooltip>
+                        )}
                       </span>
                     </div>
                   </li>
@@ -399,7 +440,7 @@ function ViewTab({
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`inline-flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${
+      className={`inline-flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition ${
         active
           ? "bg-[var(--muted)] text-[var(--foreground)]"
           : "text-[var(--muted-foreground)] hover:bg-[color-mix(in_srgb,var(--muted)_60%,transparent)] hover:text-[var(--foreground)]"

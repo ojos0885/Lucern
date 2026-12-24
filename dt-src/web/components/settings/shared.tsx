@@ -126,7 +126,7 @@ export function labelClass(
   language: AppLanguage,
 ): string {
   void language;
-  if (size === "sm") return "text-[11px] font-medium";
+  if (size === "sm") return "text-[12px] font-medium";
   if (size === "lg") return "text-xs font-medium";
   return "text-xs font-medium";
 }

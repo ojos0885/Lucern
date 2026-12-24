@@ -522,8 +522,8 @@ describe("P2.5 Reader Workspace 2-Column Layout, Re-render Firewall & UX Cleanup
     });
     const aside = container.querySelector("aside.dt-studio-aside");
     expect(aside).not.toBeNull();
-    expect(aside?.className).toContain("md:!w-[62px]");
-    expect(aside?.className).not.toContain("md:max-[1600px]:!w-[62px]");
+    expect(aside?.className).toContain("md:!w-[68px]");
+    expect(aside?.className).not.toContain("md:max-[1600px]:!w-[68px]");
 
     const panel = container.querySelector(".dt-studio-panel");
     expect(panel).not.toBeNull();

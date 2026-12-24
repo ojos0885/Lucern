@@ -288,7 +288,7 @@ export function QuickstartSamplePackCard({
 
       <div
         data-testid="quickstart-experience-chapters"
-        className="mt-3 space-y-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"
+        className="mt-3 space-y-2 border-t border-[var(--border)] pt-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -311,7 +311,7 @@ export function QuickstartSamplePackCard({
               <div
                 key={chapter.packId}
                 data-testid={`quickstart-exp-card-${chapter.packId}`}
-                className="flex flex-col justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5"
+                className="flex flex-col justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5"
               >
                 <div className="space-y-1">
                   <span className="inline-flex rounded-full bg-[var(--secondary)] px-2 py-0.5 text-xs font-medium text-[var(--primary)]">
@@ -329,7 +329,7 @@ export function QuickstartSamplePackCard({
                   data-testid={`quickstart-exp-launch-${chapter.packId}`}
                   disabled={busyPack !== null}
                   onClick={() => void handleLaunchFeatured(chapter.packId)}
-                  className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-2.5 py-1.5 text-xs font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isBusy ? (
                     <Loader2 size={12} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
@@ -362,23 +362,16 @@ export function QuickstartSamplePackCard({
       </div>
 
       {featuredPacks.length > 0 && (
-        <div
+        <details
           data-testid="quickstart-dual-sample-strip"
           className="mt-3 border-t border-[var(--border)] pt-3"
         >
-          <div className="mb-2">
-            <h4 className="text-[13px] font-semibold text-[var(--foreground)]">
-              {t("m9Flow.samples.dualTitle", {
-                defaultValue: "60 秒双样板免等待试读",
-              })}
-            </h4>
-            <p className="mt-0.5 text-[12.5px] text-[var(--muted-foreground)]">
-              {t("m9Flow.samples.dualSubtitle", {
-                defaultValue: "预索引开源理科教材，无需自备 PDF 即可体验。",
-              })}
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <summary className="cursor-pointer list-none text-[12.5px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
+            {t("m9Flow.samples.dualTitle", {
+              defaultValue: "更多开源理科样书（免自备 PDF）",
+            })}
+          </summary>
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {featuredPacks.map((pack) => {
               const packId = String(pack.pack_id);
               const isBusy = busyPack === packId;
@@ -427,7 +420,7 @@ export function QuickstartSamplePackCard({
               );
             })}
           </div>
-        </div>
+        </details>
       )}
     </section>
   );

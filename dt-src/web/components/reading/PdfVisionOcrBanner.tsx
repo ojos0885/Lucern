@@ -430,10 +430,10 @@ export function PdfVisionOcrBanner({
                 {offlineEngineLabels
                   ? t("offlineOcr.bannerReadyDetail", {
                       engines: offlineEngineLabels,
-                      defaultValue: "离线 OCR 已就绪（{{engines}} · $0）",
+                      defaultValue: "本地离线识图已就绪（{{engines}}）",
                     })
                   : t("offlineOcr.bannerReadyBadge", {
-                      defaultValue: "离线 OCR 已就绪 ($0)",
+                      defaultValue: "本地离线识图已就绪",
                     })}
               </span>
             </span>

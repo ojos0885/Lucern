@@ -13,8 +13,10 @@ export function CurrentPracticeQuestion({
   examMode,
   examStartedAtMs,
   fixedRound,
+  handleUndoToast,
   i18n,
   index,
+  lastSavedToast,
   linkFor,
   mode,
   partnerId,
@@ -24,6 +26,8 @@ export function CurrentPracticeQuestion({
   queue,
   recordAnswer,
   restoredTurn,
+  roundAgainCount,
+  saved,
   saving,
   sessionSourceCounts,
   setAgainCount,
@@ -37,6 +41,7 @@ export function CurrentPracticeQuestion({
   setNextDue,
   setQueue,
   setRestoredTurn,
+  setRoundAgainCount,
   setSaved,
   setSaving,
   setSkipped,
@@ -45,7 +50,8 @@ export function CurrentPracticeQuestion({
   solvedChallenges,
   soundEnabled,
   t,
-}: Pick<PracticeQueueState, 'armToastTimer' | 'cramOnly' | 'dueDates' | 'examMode' | 'examStartedAtMs' | 'fixedRound' | 'i18n' | 'index' | 'linkFor' | 'mode' | 'partnerId' | 'phase2NewLesson' | 'pocket' | 'questionWorkspaceId' | 'queue' | 'recordAnswer' | 'restoredTurn' | 'saving' | 'sessionSourceCounts' | 'setAgainCount' | 'setExamFinalSec' | 'setExamFinished' | 'setExamRecords' | 'setIndex' | 'setLastSavedToast' | 'setLatestPulse' | 'setMomentum' | 'setNextDue' | 'setQueue' | 'setRestoredTurn' | 'setSaved' | 'setSaving' | 'setSkipped' | 'setSolvedChallenges' | 'setToastError' | 'solvedChallenges' | 'soundEnabled' | 't'>) {
+  toastBusy,
+}: Pick<PracticeQueueState, 'armToastTimer' | 'cramOnly' | 'dueDates' | 'examMode' | 'examStartedAtMs' | 'fixedRound' | 'handleUndoToast' | 'i18n' | 'index' | 'lastSavedToast' | 'linkFor' | 'mode' | 'partnerId' | 'phase2NewLesson' | 'pocket' | 'questionWorkspaceId' | 'queue' | 'recordAnswer' | 'restoredTurn' | 'roundAgainCount' | 'saved' | 'saving' | 'sessionSourceCounts' | 'setAgainCount' | 'setExamFinalSec' | 'setExamFinished' | 'setExamRecords' | 'setIndex' | 'setLastSavedToast' | 'setLatestPulse' | 'setMomentum' | 'setNextDue' | 'setQueue' | 'setRestoredTurn' | 'setRoundAgainCount' | 'setSaved' | 'setSaving' | 'setSkipped' | 'setSolvedChallenges' | 'setToastError' | 'solvedChallenges' | 'soundEnabled' | 't' | 'toastBusy'>) {
   return (
     <>
       <>
@@ -171,13 +177,26 @@ export function CurrentPracticeQuestion({
           if (nextState) setMomentum(nextState)
         }}
         cramOnly={cramOnly}
+        canGoPrev={Boolean(lastSavedToast && lastSavedToast.queueIndex === index - 1) && !saving && !toastBusy}
+        onPrevCard={() => {
+          if (!lastSavedToast || lastSavedToast.queueIndex !== index - 1 || saving || toastBusy) return
+          void handleUndoToast()
+        }}
+        sessionCorrectCount={saved}
+        sessionIncorrectCount={roundAgainCount}
         onBusy={setSaving}
         onRecord={recordAnswer}
         onSaved={(due, rating, toastMeta) => {
           const { appendedAgain, wasFixedAgain } = reviewTransition(rating, fixedRound)
-          if (appendedAgain) setQueue(current => [...current, current[index]])
-          else if (wasFixedAgain) setAgainCount(value => value + 1)
-          else setSaved(value => value + 1)
+          if (appendedAgain) {
+            setQueue(current => [...current, current[index]])
+            setRoundAgainCount(value => value + 1)
+          } else if (wasFixedAgain) {
+            setAgainCount(value => value + 1)
+            setRoundAgainCount(value => value + 1)
+          } else {
+            setSaved(value => value + 1)
+          }
           if (due !== null) {
             dueDates.current.set(
               JSON.stringify([queue[index].content_workspace_id, queue[index].id]),
@@ -199,6 +218,19 @@ export function CurrentPracticeQuestion({
             armToastTimer(8000)
           }
           setIndex(value => value + 1)
+        }}
+        onDeferCard={() => {
+          setRestoredTurn(null)
+          if (index < queue.length - 1) {
+            const currentCard = queue[index]
+            if (currentCard) {
+              setQueue(current => [...current, currentCard])
+            }
+            setIndex(value => value + 1)
+          } else {
+            setSkipped(value => value + 1)
+            setIndex(value => value + 1)
+          }
         }}
         onSkip={() => {
           setRestoredTurn(null)

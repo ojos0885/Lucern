@@ -630,7 +630,7 @@ export function ClassicSidebarShell({
   const asideWidth = collapsed
     ? undefined
     : ({
-        "--sidebar-width": `${62 + resize.width}px`,
+        "--sidebar-width": `${68 + resize.width}px`,
       } as CSSProperties);
 
   return (
@@ -640,13 +640,13 @@ export function ClassicSidebarShell({
         readingAutoPreCollapse ? "" : "transition-[width] duration-150 "
       }${
         collapsed
-          ? "w-[62px]"
+          ? "w-[68px]"
           : readingAutoPreCollapse
-            ? "w-[var(--sidebar-width,302px)] max-w-[45vw] md:!w-[62px] max-md:w-[300px] max-md:max-w-[88vw]"
+            ? "w-[var(--sidebar-width,308px)] max-w-[45vw] md:!w-[68px] max-md:w-[300px] max-md:max-w-[88vw]"
             : "w-[var(--sidebar-width)] max-w-[45vw] max-md:w-[300px] max-md:max-w-[88vw]"
       }`}
     >
-      {/* Layer 1: 62px Fixed Domain Icon Rail with micro-labels */}
+      {/* Layer 1: 68px Fixed Domain Icon Rail with micro-labels */}
       <div className="dt-studio-rail">
         <Tooltip label="Lucern" side="right">
           <Link

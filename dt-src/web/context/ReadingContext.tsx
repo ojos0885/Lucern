@@ -56,6 +56,8 @@ export interface ReadingContextValue {
   openMaterial: (
     candidate: MaterialDetail | MaterialInfo | string,
   ) => Promise<boolean>;
+  /** Silently re-fetch the active material detail (e.g. after Smart TOC or OCR) without resetting reader state. */
+  refreshMaterial?: (materialId?: string) => Promise<boolean>;
   closeMaterial: () => void;
   /** Insert or update an annotation, optimistically. */
   saveMark: (
@@ -88,6 +90,7 @@ const ReadingContext = createContext<ReadingContextValue>({
   openFailedFor: null,
   error: null,
   openMaterial: async () => false,
+  refreshMaterial: async () => false,
   closeMaterial: noop,
   saveMark: async () => false,
   removeMark: async () => false,
@@ -183,6 +186,23 @@ export function ReadingProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  const refreshMaterial = useCallback(async (targetId?: string) => {
+    const resolvedId = targetId ?? materialRef.current?.material_id;
+    if (!resolvedId) return false;
+    const token = openTokenRef.current;
+    try {
+      const detail = await getMaterial(resolvedId);
+      if (token !== openTokenRef.current) return false;
+      if (!materialRef.current || materialRef.current.material_id !== resolvedId) {
+        return false;
+      }
+      setMaterial(detail);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 
   const closeMaterial = useCallback(() => {
     // Bump the token so an open still in flight cannot resurrect the document.
@@ -415,6 +435,7 @@ export function ReadingProvider({ children }: { children: ReactNode }) {
       openFailedFor,
       error,
       openMaterial,
+      refreshMaterial,
       closeMaterial,
       saveMark,
       removeMark,
@@ -431,6 +452,7 @@ export function ReadingProvider({ children }: { children: ReactNode }) {
       openFailedFor,
       error,
       openMaterial,
+      refreshMaterial,
       closeMaterial,
       saveMark,
       removeMark,

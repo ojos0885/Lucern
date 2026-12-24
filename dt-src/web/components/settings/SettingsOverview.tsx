@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { APP_LANGUAGES, isAppLanguage, type AppLanguage } from "@/i18n/init";
 import { Toggle } from "@/components/settings/Toggle";
@@ -241,6 +241,45 @@ export default function SettingsOverview() {
         )}
       />
 
+      {catalogEditable && (
+        <div
+          data-testid="general-model-status-card"
+          className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-5 py-4"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                llmReady
+                  ? "bg-[var(--success-surface)] text-[var(--success)]"
+                  : "bg-[var(--accent)] text-[var(--primary)]"
+              }`}
+            >
+              {llmReady ? <CheckCircle2 size={17} /> : <Sparkles size={17} />}
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[var(--foreground)]">
+                {llmReady
+                  ? t("AI model ready")
+                  : t("Connect an AI model in 30 seconds")}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                {llmReady
+                  ? t("Manage cloud API keys or local Ollama models in one screen.")
+                  : t("Paste a cloud API key or auto-detect local Ollama to start learning.")}
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/settings/llm"
+            data-liquid-control="button"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-95"
+          >
+            <span>{t("settings.aiModelCenter.title", { defaultValue: "AI Models" })}</span>
+            <ArrowRight size={13.5} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+
       <div id="appearance" data-testid="general-inline-theme-shelf">
         <SettingSection
           title={t("Theme")}
@@ -260,7 +299,6 @@ export default function SettingsOverview() {
             }
           />
         </SettingSection>
-        <LazyAppearanceSettingsSection embedded />
       </div>
 
       <SettingSection title={t("Language")}>
@@ -295,7 +333,7 @@ export default function SettingsOverview() {
             >
               {RESPONSE_LANGUAGE_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value} className={selectOptionClass}>
-                  {option.label}
+                  {t(option.label)}
                 </option>
               ))}
             </select>
@@ -338,97 +376,72 @@ export default function SettingsOverview() {
         />
       </SettingSection>
 
-      <SettingSection
-        title={t("settings.sound.sectionTitle", { defaultValue: "Sound cues" })}
-        data-testid="general-sound-section"
-      >
-        <SettingRow
-          title={t("settings.sound.toggleLabel", {
-            defaultValue: "Answer & completion sound cues",
-          })}
-          description={t("settings.sound.toggleDesc", {
-            defaultValue: "Play subtle audio feedback when checking answers or finishing background tasks.",
-          })}
-          control={
-            <Toggle
-              data-testid="general-sound-toggle"
-              checked={soundEnabled}
-              onChange={setSoundEnabled}
-              aria-label={t("settings.sound.toggleLabel", {
-                defaultValue: "Answer & completion sound cues",
-              })}
-            />
-          }
-        />
-        <SettingRow
-          title={t("settings.sound.volumeLabel", { defaultValue: "Cue volume" })}
-          control={
-            <div className="flex items-center gap-3">
-              <Slider
-                data-testid="general-sound-volume-slider"
-                min={0}
-                max={100}
-                step={5}
-                disabled={!soundEnabled}
-                value={Math.round(sfxVolume * 100)}
-                onChange={(event) =>
-                  setSfxVolume(Number(event.currentTarget.value) / 100)
-                }
-                aria-label={t("settings.sound.volumeLabel", {
-                  defaultValue: "Cue volume",
-                })}
-                className="max-w-36 disabled:opacity-40"
-              />
-              <span className="w-10 text-right text-xs tabular-nums text-[var(--muted-foreground)]">
-                {Math.round(sfxVolume * 100)}%
-              </span>
-            </div>
-          }
-        />
-      </SettingSection>
+      <LearningProfileSettingsSection compact />
 
-      <LearningProfileSettingsSection />
+      <div className="mt-4">
+        <LazyAppearanceSettingsSection embedded />
+      </div>
+
+      <details
+        data-testid="general-sound-section"
+        className="group mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]"
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-[13.5px] font-medium text-[var(--foreground)]">
+          <span>{t("settings.sound.sectionTitle", { defaultValue: "Sound cues" })}</span>
+          <ChevronDown
+            size={15}
+            aria-hidden="true"
+            className="text-[var(--muted-foreground)] transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <div className="border-t border-[var(--border)] px-5 pb-2">
+          <SettingRow
+            title={t("settings.sound.toggleLabel", {
+              defaultValue: "Answer & completion sound cues",
+            })}
+            description={t("settings.sound.toggleDesc", {
+              defaultValue: "Play subtle audio feedback when checking answers or finishing background tasks.",
+            })}
+            control={
+              <Toggle
+                data-testid="general-sound-toggle"
+                checked={soundEnabled}
+                onChange={setSoundEnabled}
+                aria-label={t("settings.sound.toggleLabel", {
+                  defaultValue: "Answer & completion sound cues",
+                })}
+              />
+            }
+          />
+          <SettingRow
+            title={t("settings.sound.volumeLabel", { defaultValue: "Cue volume" })}
+            control={
+              <div className="flex items-center gap-3">
+                <Slider
+                  data-testid="general-sound-volume-slider"
+                  min={0}
+                  max={100}
+                  step={5}
+                  disabled={!soundEnabled}
+                  value={Math.round(sfxVolume * 100)}
+                  onChange={(event) =>
+                    setSfxVolume(Number(event.currentTarget.value) / 100)
+                  }
+                  aria-label={t("settings.sound.volumeLabel", {
+                    defaultValue: "Cue volume",
+                  })}
+                  className="max-w-36 disabled:opacity-40"
+                />
+                <span className="w-10 text-right text-xs tabular-nums text-[var(--muted-foreground)]">
+                  {Math.round(sfxVolume * 100)}%
+                </span>
+              </div>
+            }
+          />
+        </div>
+      </details>
 
       <LazyFamilyProfilesSettingsCard />
-
-      {catalogEditable && (
-        <div
-          data-testid="general-model-status-card"
-          className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-5 py-4"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                llmReady
-                  ? "bg-[var(--success-surface)] text-[var(--success)]"
-                  : "bg-[var(--accent)] text-[var(--primary)]"
-              }`}
-            >
-              {llmReady ? <CheckCircle2 size={17} /> : <Sparkles size={17} />}
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[var(--foreground)]">
-                {llmReady
-                  ? t("AI model ready")
-                  : t("Connect an AI model in 30 seconds")}
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
-                {llmReady
-                  ? t("Manage cloud API keys or local Ollama models in one screen.")
-                  : t("Paste a cloud API key or auto-detect local Ollama to start learning.")}
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/settings/llm"
-            data-liquid-control="button"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-95"
-          >
-            <span>{t("settings.aiModelCenter.title", { defaultValue: "AI Models" })}</span>
-            <ArrowRight size={13.5} aria-hidden="true" />
-          </Link>
-        </div>
-      )}
     </div>
   );
 }

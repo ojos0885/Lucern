@@ -167,6 +167,11 @@ export function SourceNavigator({
         setUncalibratedState(null);
         setShowManualOffset(false);
         setManualPageInput("");
+        if (onRefreshOutline) {
+          await onRefreshOutline();
+        } else {
+          await reading.refreshMaterial?.(targetId);
+        }
         notify(
           t("materialsLibrary.smartTocSuccess", {
             count: res.outline_count,
@@ -174,7 +179,6 @@ export function SourceNavigator({
           }),
           { tone: "success" },
         );
-        await onRefreshOutline?.();
       } else if (res.calibration_required && (res.uncalibrated_count ?? 0) > 0) {
         setUncalibratedState({
           materialId: targetId,

@@ -283,6 +283,7 @@ export function ReaderPane({
     openFailedFor,
     error: notice,
     openMaterial,
+    refreshMaterial,
     closeMaterial,
     saveMark,
     removeMark,
@@ -341,6 +342,7 @@ export function ReaderPane({
   const [pageJumpEditing, setPageJumpEditing] = useState(false);
   const [pageJumpDraft, setPageJumpDraft] = useState("");
   const [pageJumpInvalid, setPageJumpInvalid] = useState(false);
+  const pageJumpInitialRef = useRef("");
   const pageJumpInputRef = useRef<HTMLInputElement | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchFocusNonce, setSearchFocusNonce] = useState(0);
@@ -577,10 +579,18 @@ export function ReaderPane({
       const mod = event.ctrlKey || event.metaKey;
       if (mod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "f") {
         const target = event.target;
+        const inModalOverlay =
+          target instanceof Element &&
+          Boolean(target.closest('[role="dialog"], [aria-modal="true"], .dt-palette'));
+        const inReaderContext =
+          target instanceof Element &&
+          !inModalOverlay &&
+          (Boolean(paneRef.current?.contains(target)) ||
+            Boolean(target.closest("[data-reading-workspace]")));
         if (
           event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
           !(target instanceof Element) || isEditable(target) ||
-          !target.closest(".dt-reader-desk") || !paneRef.current?.contains(target)
+          !inReaderContext
         ) return;
         const isSplit = splitModeRef.current !== "single";
         const paneAttr = target
@@ -2355,6 +2365,7 @@ export function ReaderPane({
     if (!material || isEpub) return;
     const initial =
       logicalPageDisplay?.logicalLabel ?? String(activePaneLocator);
+    pageJumpInitialRef.current = initial;
     setPageJumpDraft(initial);
     setPageJumpInvalid(false);
     setPageJumpEditing(true);
@@ -2764,6 +2775,19 @@ export function ReaderPane({
                     if (pageJumpInvalid) setPageJumpInvalid(false);
                   }}
                   onBlur={() => {
+                    const trimmed = pageJumpDraft.trim();
+                    if (
+                      trimmed &&
+                      trimmed !== pageJumpInitialRef.current.trim() &&
+                      resolvePageJumpInput(
+                        trimmed,
+                        material.unit_count,
+                        effectivePageLabels,
+                      ) !== null
+                    ) {
+                      commitPageJump();
+                      return;
+                    }
                     setPageJumpEditing(false);
                     setPageJumpInvalid(false);
                   }}
@@ -2781,8 +2805,14 @@ export function ReaderPane({
                       : "border-[var(--primary)] focus:ring-[var(--primary)]"
                   }`}
                 />
-                <span className="dt-caption text-[var(--muted-foreground)]">
-                  / {material.unit_count}
+                <span
+                  className={`dt-caption ${
+                    pageJumpInvalid
+                      ? "font-medium text-[var(--destructive)]"
+                      : "text-[var(--muted-foreground)]"
+                  }`}
+                >
+                  {pageJumpInvalid ? `1–${material.unit_count}` : `/ ${material.unit_count}`}
                 </span>
               </form>
             ) : (
@@ -3165,7 +3195,8 @@ export function ReaderPane({
               onConnectModel={() => setModelDialogOpen(true)}
               onEnableSnip={() => setSnipMode(true)}
               onApplied={() => {
-                void openMaterial(material.material_id);
+                if (refreshMaterial) void refreshMaterial(material.material_id);
+                else void openMaterial(material.material_id);
               }}
             />
           </div>
@@ -3768,7 +3799,11 @@ export function ReaderPane({
             if (next >= 1 && next <= material.unit_count) requestJump({ locator: next });
           }}
           onClose={() => setShowParseCompare(false)}
-          onApplied={() => openMaterial(material.material_id)}
+          onApplied={() =>
+            refreshMaterial
+              ? refreshMaterial(material.material_id)
+              : openMaterial(material.material_id)
+          }
         />
       )}
     </div>

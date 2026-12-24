@@ -20,7 +20,7 @@ import {
   type MaterialWorkSummary,
 } from "@/lib/materials-library-meta";
 import type { ReadingLibraryMaterial } from "@/lib/reading-workspace-api";
-import { BookOpen, Plus, Search, Upload } from "lucide-react";
+import { BookOpen, Loader2, Plus, Search, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import TextbookWorkCard from "./TextbookWorkCard";
@@ -61,6 +61,7 @@ export default function KnowledgeHome({
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>("all");
   const [showAllSubjects, setShowAllSubjects] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [importingNames, setImportingNames] = useState<string[]>([]);
   const dragDepthRef = useRef(0);
 
   const [readingMaterials, setReadingMaterials] = useState<
@@ -248,7 +249,7 @@ export default function KnowledgeHome({
   }, []);
 
   const handleDrop = useCallback(
-    (event: DragEvent<HTMLElement>) => {
+    async (event: DragEvent<HTMLElement>) => {
       if (!Array.from(event.dataTransfer.types).includes("Files")) return;
       event.preventDefault();
       event.stopPropagation();
@@ -256,7 +257,13 @@ export default function KnowledgeHome({
       setDragActive(false);
       const dropped = Array.from(event.dataTransfer.files || []);
       if (dropped.length > 0) {
-        void onQuickImportFiles(dropped);
+        const names = dropped.map((f) => f.name).filter(Boolean);
+        setImportingNames(names);
+        try {
+          await onQuickImportFiles(dropped);
+        } finally {
+          setImportingNames([]);
+        }
       }
     },
     [onQuickImportFiles],
@@ -282,6 +289,17 @@ export default function KnowledgeHome({
       setExtractingTocKbRef(ref);
       try {
         await onExtractSmartToc(kb, summary);
+        const [{ listReadingLibraryMaterials }, files] = await Promise.all([
+          import("@/lib/reading-workspace-api"),
+          listKnowledgeBaseFiles(ref).catch(() => null),
+        ]);
+        const lib = await listReadingLibraryMaterials().catch(() => null);
+        if (lib?.materials) {
+          setReadingMaterials(lib.materials);
+        }
+        if (files !== null) {
+          setFilesByKb((prev) => ({ ...prev, [ref]: files }));
+        }
       } finally {
         setExtractingTocKbRef((current) => (current === ref ? null : current));
       }
@@ -343,6 +361,26 @@ export default function KnowledgeHome({
             </button>
           }
         />
+
+        {importingNames.length > 0 && (
+          <div
+            role="status"
+            data-testid="materials-importing-banner"
+            className="flex items-center gap-2.5 rounded-xl border border-primary/35 bg-accent/60 px-4 py-3 text-xs font-medium text-[var(--foreground)]"
+          >
+            <Loader2 size={15} className="shrink-0 animate-spin motion-reduce:animate-none text-[var(--primary)]" aria-hidden="true" />
+            <span className="min-w-0 truncate">
+              {t("materialsLibrary.importingFiles", {
+                name: importingNames[0],
+                count: importingNames.length,
+                defaultValue:
+                  importingNames.length > 1
+                    ? `正在导入 ${importingNames[0]} 等 ${importingNames.length} 份资料…`
+                    : `正在导入「${importingNames[0]}」…`,
+              })}
+            </span>
+          </div>
+        )}
 
         {kbs.length > 0 && (
           <div data-testid="materials-drop-banner" className={dragActive
@@ -442,14 +480,26 @@ export default function KnowledgeHome({
 
         {/* Library content */}
         {kbs.length === 0 ? (
-          <div className="rounded-[var(--dt-radius-xl)] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-12 text-center">
+          <div
+            className={`rounded-[var(--dt-radius-xl)] border border-dashed px-6 py-12 text-center transition-colors ${
+              dragActive
+                ? "border-[var(--primary)] bg-accent/60"
+                : "border-[var(--border)] bg-[var(--card)]"
+            }`}
+          >
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--primary)]">
-              <BookOpen className="h-5 w-5" aria-hidden="true" />
+              {dragActive ? (
+                <Upload className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <BookOpen className="h-5 w-5" aria-hidden="true" />
+              )}
             </div>
             <h2 className="text-[15px] font-semibold text-[var(--foreground)]">
-              {t("materialsLibrary.emptyTitle", {
-                defaultValue: "No textbooks or materials yet",
-              })}
+              {dragActive
+                ? t("materialsLibrary.dropActive", { defaultValue: "松开以导入教材" })
+                : t("materialsLibrary.emptyTitle", {
+                    defaultValue: "No textbooks or materials yet",
+                  })}
             </h2>
             <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-[var(--muted-foreground)]">
               {t("materialsLibrary.emptyDesc", {
@@ -457,6 +507,16 @@ export default function KnowledgeHome({
                   "Drop a PDF textbook here or click Import to read with citations and ask grounded questions.",
               })}
             </p>
+            <button
+              type="button"
+              onClick={onCreate}
+              className={`mt-4 ${pageActionClass("primary")}`}
+            >
+              <Plus size={14} aria-hidden="true" />
+              {t("materialsLibrary.importBtn", {
+                defaultValue: "Import textbook / pack",
+              })}
+            </button>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="rounded-[var(--dt-radius-xl)] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-10 text-center">

@@ -31,7 +31,7 @@ type Change = { course: StudyCourse; undone: boolean; focus: boolean }
 const action =
   'inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait'
 
-export default function CoursesShelf() {
+export default function CoursesShelf({ embedded = false }: { embedded?: boolean } = {}) {
   const workspaceId = useActiveWorkspaceId()
   const owner = useRecoveryPrincipal()
   return (
@@ -39,6 +39,7 @@ export default function CoursesShelf() {
       key={JSON.stringify([workspaceId, owner])}
       workspaceId={workspaceId}
       recent={owner ? recentCourse(owner, workspaceId, 'all') : null}
+      embedded={embedded}
     />
   )
 }
@@ -46,7 +47,15 @@ export default function CoursesShelf() {
 // The ordinary reference list includes notebooks, workspaces and paths.
 // It cannot answer how many originals are available to read or practice.
 // Fetch one answer-free overview only for the course in focus.
-function Shelf({ workspaceId, recent }: { workspaceId: string; recent: string | null }) {
+function Shelf({
+  workspaceId,
+  recent,
+  embedded = false,
+}: {
+  workspaceId: string
+  recent: string | null
+  embedded?: boolean
+}) {
   const { t, i18n } = useTranslation()
   const [courses, setCourses] = useState<StudyCourse[]>()
   const [sessions, setSessions] = useState<SessionSummary[] | null>([])
@@ -247,25 +256,45 @@ function Shelf({ workspaceId, recent }: { workspaceId: string; recent: string | 
     )
   }
 
+  const createAction = courses ? (
+    <button
+      type="button"
+      onClick={() => setCreating(true)}
+      className={pageActionClass(courses.length ? 'secondary' : 'primary') + ' min-h-11'}
+    >
+      <Plus aria-hidden size={16} />
+      {t(courses.length ? 'New course' : 'Create your first course')}
+    </button>
+  ) : null
+
   return (
     <section aria-labelledby="courses-shelf-title">
-      <PageHeader
-        titleId="courses-shelf-title"
-        title={t('My courses')}
-        description={t('study.shelfHint')}
-        action={
-          courses && (
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              className={pageActionClass(courses.length ? 'secondary' : 'primary') + ' min-h-11'}
+      {embedded ? (
+        <div
+          data-testid="courses-shelf-embedded-header"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="min-w-0">
+            <h2
+              id="courses-shelf-title"
+              className="text-[15px] font-semibold text-[var(--foreground)]"
             >
-              <Plus aria-hidden size={16} />
-              {t(courses.length ? 'New course' : 'Create your first course')}
-            </button>
-          )
-        }
-      />
+              {t('My courses')}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--muted-foreground)]">
+              {t('study.shelfHint')}
+            </p>
+          </div>
+          {createAction}
+        </div>
+      ) : (
+        <PageHeader
+          titleId="courses-shelf-title"
+          title={t('My courses')}
+          description={t('study.shelfHint')}
+          action={createAction}
+        />
+      )}
       {loadError !== null ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
           <CircleAlert size={18} aria-hidden />

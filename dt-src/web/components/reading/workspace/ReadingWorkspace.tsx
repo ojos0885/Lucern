@@ -224,6 +224,7 @@ export function ReadingWorkspacePage() {
     organizedNotes,
     setOrganizedNotes,
     refresh,
+    refreshMaterial,
     switchMaterial,
     removeMaterial,
     newConversation,
@@ -489,8 +490,12 @@ export function ReadingWorkspacePage() {
   }, [closeReaderExclusivePanels, companionOpen, toggleCompanion]);
 
   const handleStageRefresh = useCallback(async () => {
-    await refresh();
-  }, [refresh]);
+    const targetId = activeTab?.material?.material_id ?? material?.material_id;
+    await Promise.all([
+      refresh(),
+      targetId ? refreshMaterial?.(targetId) : Promise.resolve(false),
+    ]);
+  }, [activeTab?.material?.material_id, material?.material_id, refresh, refreshMaterial]);
   const handleReportViewportLocator = useCallback(
     (loc: number) => reportViewport({ locator: loc }),
     [reportViewport],

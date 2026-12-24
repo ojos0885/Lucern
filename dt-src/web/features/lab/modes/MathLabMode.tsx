@@ -41,9 +41,13 @@ export default function MathLabMode({
   onPayloadChange,
   onFollowup,
 }: MathLabModeProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const zh = String(i18n?.resolvedLanguage || i18n?.language || "zh").toLowerCase().startsWith("zh");
   const [showEditor, setShowEditor] = useState(false);
-  const [showLayers, setShowLayers] = useState(false);
+  const [layersOverride, setLayersOverride] = useState<boolean | null>(null);
+  const dockedLayersInRail = embeddedInShell && !compact;
+  const showLayers =
+    layersOverride !== null ? layersOverride : dockedLayersInRail && !payload.matrix?.enabled;
 
   const toggleTangent = () => {
     const enabled = !payload.tangent?.enabled;
@@ -122,11 +126,249 @@ export default function MathLabMode({
     });
   };
 
+  const activeLayerCount = [
+    payload.tangent?.show_derivative,
+    payload.tangent?.secant_h != null,
+    payload.integral?.enabled,
+    payload.series?.enabled,
+  ].filter(Boolean).length;
+
+  const layersPanel = showLayers ? (
+    <div className="space-y-3 px-4 py-3 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[var(--muted-foreground)]">
+          <Layers size={11} className="text-[var(--primary)]" aria-hidden="true" />
+          <span>{t("lab.math.layersBtn")}</span>
+        </span>
+        {activeLayerCount > 0 && (
+          <span className="font-mono text-xs tabular-nums text-[var(--primary)]">
+            {activeLayerCount}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={toggleTangent}
+          aria-pressed={Boolean(payload.tangent?.enabled)}
+          className={`dt-lab-pressable min-h-[28px] rounded-md border px-2.5 py-1 text-xs font-medium ${
+            payload.tangent?.enabled
+              ? "border-primary/35 bg-primary/10 text-[var(--primary)]"
+              : "border-[var(--border)] bg-card/70 text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          {zh ? "切线" : t("lab.math.layerTangent")}
+        </button>
+        <button
+          type="button"
+          onClick={toggleDerivativeCurve}
+          aria-pressed={Boolean(payload.tangent?.show_derivative)}
+          aria-label={zh ? "导函数 f'(x)" : t("lab.math.layerDerivativePlain", { defaultValue: "Derivative f'(x)" })}
+          className={`dt-lab-pressable min-h-[28px] rounded-md border px-2.5 py-1 text-xs font-medium ${
+            payload.tangent?.show_derivative
+              ? "border-primary/35 bg-primary/10 text-[var(--primary)]"
+              : "border-[var(--border)] bg-card/70 text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          <InlineMathText text={zh ? "导函数 $f'(x)$" : t("lab.math.layerDerivative")} />
+        </button>
+        <button
+          type="button"
+          onClick={toggleSecant}
+          aria-pressed={Boolean(payload.tangent?.secant_h)}
+          className={`dt-lab-pressable min-h-[28px] rounded-md border px-2.5 py-1 text-xs font-medium ${
+            payload.tangent?.secant_h
+              ? "border-primary/35 bg-primary/10 text-[var(--primary)]"
+              : "border-[var(--border)] bg-card/70 text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          {zh ? "割线" : t("lab.math.layerSecant")}
+        </button>
+        <button
+          type="button"
+          onClick={toggleIntegral}
+          aria-pressed={Boolean(payload.integral?.enabled)}
+          className={`dt-lab-pressable min-h-[28px] rounded-md border px-2.5 py-1 text-xs font-medium ${
+            payload.integral?.enabled
+              ? "border-primary/35 bg-primary/10 text-[var(--primary)]"
+              : "border-[var(--border)] bg-card/70 text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          {zh ? "定积分" : t("lab.math.layerIntegral")}
+        </button>
+        <button
+          type="button"
+          onClick={toggleSeries}
+          aria-pressed={Boolean(payload.series?.enabled)}
+          className={`dt-lab-pressable min-h-[28px] rounded-md border px-2.5 py-1 text-xs font-medium ${
+            payload.series?.enabled
+              ? "border-primary/35 bg-primary/10 text-[var(--primary)]"
+              : "border-[var(--border)] bg-card/70 text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          {zh ? "级数" : t("lab.math.layerSeries")}
+        </button>
+      </div>
+
+      {/* Fine controls for active overlays */}
+      {payload.tangent?.secant_h != null && (
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--border)] pt-2">
+          <label className="inline-flex items-center gap-2">
+            <span className="text-[var(--muted-foreground)]">{t("lab.math.secantStep")}</span>
+            <Slider
+              min={0.05}
+              max={2.5}
+              step={0.05}
+              value={payload.tangent.secant_h}
+              onChange={(e) =>
+                onPayloadChange({
+                  ...payload,
+                  tangent: {
+                    ...payload.tangent!,
+                    secant_h: Number(e.target.value),
+                  },
+                })
+              }
+              className="max-w-32"
+            />
+            <span className="tabular-nums text-[var(--primary)]">
+              <InlineMathText text={`$h = ${payload.tangent.secant_h.toFixed(2)}$`} />
+            </span>
+          </label>
+        </div>
+      )}
+
+      {payload.integral?.enabled && (
+        <div className="space-y-2.5 border-t border-border/65 pt-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex items-center justify-between gap-2 rounded-md bg-[var(--background)] px-2.5 py-1">
+              <span className="text-[var(--muted-foreground)]">
+                <InlineMathText text="$a$" />
+              </span>
+              <input
+                type="number"
+                step="0.25"
+                value={payload.integral.from ?? -1}
+                onChange={(e) =>
+                  onPayloadChange({
+                    ...payload,
+                    integral: { ...payload.integral!, from: Number(e.target.value) },
+                  })
+                }
+                className="w-14 bg-transparent text-right font-mono tabular-nums text-xs font-medium text-[var(--foreground)] outline-none"
+              />
+            </label>
+            <label className="flex items-center justify-between gap-2 rounded-md bg-[var(--background)] px-2.5 py-1">
+              <span className="text-[var(--muted-foreground)]">
+                <InlineMathText text="$b$" />
+              </span>
+              <input
+                type="number"
+                step="0.25"
+                value={payload.integral.to ?? 1}
+                onChange={(e) =>
+                  onPayloadChange({
+                    ...payload,
+                    integral: { ...payload.integral!, to: Number(e.target.value) },
+                  })
+                }
+                className="w-14 bg-transparent text-right font-mono tabular-nums text-xs font-medium text-[var(--foreground)] outline-none"
+              />
+            </label>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[var(--muted-foreground)]">{t("lab.math.riemannRule")}</span>
+            <WarmSelect ariaLabel={t("lab.math.riemannRule")} sizeVariant="sm"
+              value={payload.integral.riemann_rule ?? "none"}
+              options={[
+                { value: "none", label: t("lab.math.riemannNone") },
+                { value: "left", label: t("lab.math.riemannLeft") },
+                { value: "mid", label: t("lab.math.riemannMid") },
+                { value: "right", label: t("lab.math.riemannRight") },
+                { value: "trapezoid", label: t("lab.math.riemannTrapezoid") },
+              ]}
+              onChange={rule => onPayloadChange({
+                ...payload,
+                integral: { ...payload.integral!, riemann_rule: rule as NonNullable<MathLabPayloadV2["integral"]>["riemann_rule"] },
+              })}
+            />
+          </div>
+          {payload.integral.riemann_rule && payload.integral.riemann_rule !== "none" && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[var(--muted-foreground)]">
+                  <InlineMathText text="$n$" />
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--primary)]">
+                  {payload.integral.riemann_n ?? 12}
+                </span>
+              </div>
+              <Slider
+                min={2}
+                max={60}
+                step={1}
+                aria-label={t("lab.math.riemannSubdivisions", {
+                  defaultValue: "Subdivisions (n)",
+                })}
+                value={payload.integral.riemann_n ?? 12}
+                onChange={(e) =>
+                  onPayloadChange({
+                    ...payload,
+                    integral: {
+                      ...payload.integral!,
+                      riemann_n: Math.min(80, Math.max(2, Number(e.target.value))),
+                    },
+                  })
+                }
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {payload.series?.enabled && (
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--border)] pt-2">
+          <SegmentedChoice<"taylor" | "fourier">
+            label={t("lab.math.seriesKind")} value={payload.series.kind}
+            options={[
+              { value: "taylor", label: t("lab.math.seriesTaylor") },
+              { value: "fourier", label: t("lab.math.seriesFourier") },
+            ]}
+            onChange={kind => onPayloadChange({ ...payload, series: { ...payload.series!, kind } })}
+          />
+          <label className="inline-flex items-center gap-2">
+            <span className="text-[var(--muted-foreground)]">{t("lab.math.seriesOrder")}</span>
+            <Slider
+              min={1}
+              max={12}
+              step={1}
+              value={payload.series.order}
+              onChange={(e) =>
+                onPayloadChange({
+                  ...payload,
+                  series: { ...payload.series!, order: Number(e.target.value) },
+                })
+              }
+              className="max-w-28"
+            />
+            <span className="tabular-nums text-[var(--primary)]">
+              <InlineMathText text={`$N = ${payload.series.order}$`} />
+            </span>
+          </label>
+        </div>
+      )}
+    </div>
+  ) : null;
+
   return (
-    <div className="space-y-2.5" data-testid="lab-mode-math">
-      {/* Preset Pills + Progressive Layer Controls (D-LAB-1) */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={t("lab.math.presetsAria")}>
+    <div className="space-y-2" data-testid="lab-mode-math">
+      {/* Single-Row Underline Preset Tabs + Quiet Secondary Toggles */}
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)]">
+        <div
+          className="dt-lab-preset-tabs flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+          role="tablist"
+          aria-label={t("lab.math.presetsAria")}
+        >
           {MATH_LAB_PRESETS.map((item) => {
             const active = item.id === presetId;
             return (
@@ -135,11 +377,14 @@ export default function MathLabMode({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => onSelectPreset(item.id)}
-                className={`min-h-[32px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                onClick={() => {
+                  setLayersOverride(null);
+                  onSelectPreset(item.id);
+                }}
+                className={`dt-lab-preset-tab dt-lab-pressable inline-flex min-h-[32px] items-center whitespace-nowrap px-2.5 pb-2 pt-0.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
                   active
-                    ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                    : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    ? "font-semibold text-[var(--foreground)]"
+                    : "font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 }`}
               >
                 {t(item.labelKey)}
@@ -148,238 +393,47 @@ export default function MathLabMode({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 pb-1">
           <button
             type="button"
             onClick={() => setShowEditor((v) => !v)}
             aria-expanded={showEditor}
-            className="min-h-[32px] rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)]"
+            className={`dt-lab-pressable min-h-[26px] rounded-md px-2 py-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
+              showEditor
+                ? "bg-[var(--secondary)] text-[var(--primary)]"
+                : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+            }`}
           >
             {showEditor ? t("lab.math.hideEditor") : t("lab.math.editFormulas")}
           </button>
-          <button
-            type="button"
-            onClick={() => setShowLayers((v) => !v)}
-            aria-expanded={showLayers}
-            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)]"
-          >
-            <Layers size={13} aria-hidden="true" />
-            <span>{t("lab.math.layersBtn")}</span>
-          </button>
+          {!dockedLayersInRail && (
+            <button
+              type="button"
+              onClick={() => setLayersOverride(!showLayers)}
+              aria-expanded={showLayers}
+              className={`dt-lab-pressable inline-flex min-h-[26px] items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
+                showLayers
+                  ? "bg-[var(--secondary)] text-[var(--primary)]"
+                  : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <Layers size={12} aria-hidden="true" />
+              <span>{t("lab.math.layersBtn")}</span>
+              {activeLayerCount > 0 && (
+                <span className="ml-0.5 inline-flex size-4 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold tabular-nums text-[var(--primary)]">
+                  {activeLayerCount}
+                </span>
+              )}
+            </button>
+          )}
         </div>
       </div>
-
-      {/* Progressive Opt-In Math Exploration Layers */}
-      {showLayers && (
-        <div className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-xs">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={toggleTangent}
-              aria-pressed={Boolean(payload.tangent?.enabled)}
-              className={`min-h-[34px] rounded-lg border px-2.5 py-1 font-medium ${
-                payload.tangent?.enabled
-                  ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-              }`}
-            >
-              {t("lab.math.layerTangent")}
-            </button>
-            <button
-              type="button"
-              onClick={toggleDerivativeCurve}
-              aria-pressed={Boolean(payload.tangent?.show_derivative)}
-              className={`min-h-[34px] rounded-lg border px-2.5 py-1 font-medium ${
-                payload.tangent?.show_derivative
-                  ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-              }`}
-            >
-              <InlineMathText text={t("lab.math.layerDerivative")} />
-            </button>
-            <button
-              type="button"
-              onClick={toggleSecant}
-              aria-pressed={Boolean(payload.tangent?.secant_h)}
-              className={`min-h-[34px] rounded-lg border px-2.5 py-1 font-medium ${
-                payload.tangent?.secant_h
-                  ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-              }`}
-            >
-              {t("lab.math.layerSecant")}
-            </button>
-            <button
-              type="button"
-              onClick={toggleIntegral}
-              aria-pressed={Boolean(payload.integral?.enabled)}
-              className={`min-h-[34px] rounded-lg border px-2.5 py-1 font-medium ${
-                payload.integral?.enabled
-                  ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-              }`}
-            >
-              {t("lab.math.layerIntegral")}
-            </button>
-            <button
-              type="button"
-              onClick={toggleSeries}
-              aria-pressed={Boolean(payload.series?.enabled)}
-              className={`min-h-[34px] rounded-lg border px-2.5 py-1 font-medium ${
-                payload.series?.enabled
-                  ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
-                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-              }`}
-            >
-              {t("lab.math.layerSeries")}
-            </button>
-          </div>
-
-          {/* Fine controls for active overlays */}
-          {payload.tangent?.secant_h != null && (
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2">
-              <label className="inline-flex items-center gap-2">
-                <span className="text-[var(--muted-foreground)]">{t("lab.math.secantStep")}</span>
-                <Slider
-                  min={0.05}
-                  max={2.5}
-                  step={0.05}
-                  value={payload.tangent.secant_h}
-                  onChange={(e) =>
-                    onPayloadChange({
-                      ...payload,
-                      tangent: {
-                        ...payload.tangent!,
-                        secant_h: Number(e.target.value),
-                      },
-                    })
-                  }
-                  className="max-w-36"
-                />
-                <span className="tabular-nums text-[var(--primary)]">
-                  <InlineMathText text={`$h = ${payload.tangent.secant_h.toFixed(2)}$`} />
-                </span>
-              </label>
-            </div>
-          )}
-
-          {payload.integral?.enabled && (
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2">
-              <label className="inline-flex items-center gap-1.5">
-                <span className="text-[var(--muted-foreground)]">
-                  <InlineMathText text="$a$" />
-                </span>
-                <input
-                  type="number"
-                  step="0.25"
-                  value={payload.integral.from ?? -1}
-                  onChange={(e) =>
-                    onPayloadChange({
-                      ...payload,
-                      integral: { ...payload.integral!, from: Number(e.target.value) },
-                    })
-                  }
-                  className="w-20 rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 font-mono tabular-nums text-xs"
-                />
-              </label>
-              <label className="inline-flex items-center gap-1.5">
-                <span className="text-[var(--muted-foreground)]">
-                  <InlineMathText text="$b$" />
-                </span>
-                <input
-                  type="number"
-                  step="0.25"
-                  value={payload.integral.to ?? 1}
-                  onChange={(e) =>
-                    onPayloadChange({
-                      ...payload,
-                      integral: { ...payload.integral!, to: Number(e.target.value) },
-                    })
-                  }
-                  className="w-20 rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 font-mono tabular-nums text-xs"
-                />
-              </label>
-              <div className="inline-flex items-center gap-1.5">
-                <span className="text-muted-foreground">{t("lab.math.riemannRule")}</span>
-                <WarmSelect ariaLabel={t("lab.math.riemannRule")} sizeVariant="sm"
-                  value={payload.integral.riemann_rule ?? "none"}
-                  options={[
-                    { value: "none", label: t("lab.math.riemannNone") },
-                    { value: "left", label: t("lab.math.riemannLeft") },
-                    { value: "mid", label: t("lab.math.riemannMid") },
-                    { value: "right", label: t("lab.math.riemannRight") },
-                    { value: "trapezoid", label: t("lab.math.riemannTrapezoid") },
-                  ]}
-                  onChange={rule => onPayloadChange({
-                    ...payload,
-                    integral: { ...payload.integral!, riemann_rule: rule as NonNullable<MathLabPayloadV2["integral"]>["riemann_rule"] },
-                  })}
-                />
-              </div>
-              {payload.integral.riemann_rule && payload.integral.riemann_rule !== "none" && (
-                <label className="inline-flex items-center gap-1.5">
-                  <span className="text-[var(--muted-foreground)]">
-                    <InlineMathText text="$n$" />
-                  </span>
-                  <input
-                    type="number"
-                    min={2}
-                    max={80}
-                    step={1}
-                    value={payload.integral.riemann_n ?? 12}
-                    onChange={(e) =>
-                      onPayloadChange({
-                        ...payload,
-                        integral: {
-                          ...payload.integral!,
-                          riemann_n: Math.min(80, Math.max(2, Number(e.target.value))),
-                        },
-                      })
-                    }
-                    className="w-16 rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 font-mono tabular-nums text-xs"
-                  />
-                </label>
-              )}
-            </div>
-          )}
-
-          {payload.series?.enabled && (
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2">
-              <SegmentedChoice<"taylor" | "fourier">
-                label={t("lab.math.seriesKind")} value={payload.series.kind}
-                options={[
-                  { value: "taylor", label: t("lab.math.seriesTaylor") },
-                  { value: "fourier", label: t("lab.math.seriesFourier") },
-                ]}
-                onChange={kind => onPayloadChange({ ...payload, series: { ...payload.series!, kind } })}
-              />
-              <label className="inline-flex items-center gap-2">
-                <span className="text-[var(--muted-foreground)]">{t("lab.math.seriesOrder")}</span>
-                <Slider
-                  min={1}
-                  max={12}
-                  step={1}
-                  value={payload.series.order}
-                  onChange={(e) =>
-                    onPayloadChange({
-                      ...payload,
-                      series: { ...payload.series!, order: Number(e.target.value) },
-                    })
-                  }
-                  className="max-w-32"
-                />
-                <span className="tabular-nums text-[var(--primary)]">
-                  <InlineMathText text={`$N = ${payload.series.order}$`} />
-                </span>
-              </label>
-            </div>
-          )}
-        </div>
-      )}
 
       <InteractiveMathLab
         payload={payload}
         editor={showEditor ? <MathExprEditor payload={payload} onChange={onPayloadChange} /> : null}
+        layersPanel={layersPanel}
+        onToggleEditor={() => setShowEditor((v) => !v)}
         title={title}
         compact={compact}
         hideFollowupButton={hideFollowupButton}

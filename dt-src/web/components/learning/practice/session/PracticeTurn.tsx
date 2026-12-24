@@ -100,9 +100,15 @@ export function PracticeTurn(props: PracticeTurnProps) {
                 data-practice-enter-target="true"
                 disabled={busy}
                 onClick={() => void reveal()}
-                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
               >
-                {busy && !rubricBusy ? t('Checking…') : t('Check answer')}
+                <span>{busy && !rubricBusy ? t('Checking…') : t('Check answer')}</span>
+                <kbd
+                  aria-hidden="true"
+                  className="hidden rounded border border-primary-foreground/30 bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-xs font-normal text-primary-foreground/90 sm:inline-block"
+                >
+                  ↵
+                </kbd>
               </button>
               {choices.length === 0 && (
                 <button
@@ -145,7 +151,14 @@ export function PracticeTurn(props: PracticeTurnProps) {
             )
           ) : (
             <div className="mt-6 space-y-5">
-              <ReviewRatings {...model} />
+              <ReviewRatings
+                {...model}
+                canGoPrev={props.canGoPrev}
+                onPrevCard={props.onPrevCard}
+                onDeferCard={props.onDeferCard ?? props.onSkip}
+                sessionCorrectCount={props.sessionCorrectCount}
+                sessionIncorrectCount={props.sessionIncorrectCount}
+              />
               <ReviewFeedback {...model} entry={entry} />
             </div>
           )}

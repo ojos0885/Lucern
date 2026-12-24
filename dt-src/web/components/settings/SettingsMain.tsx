@@ -1,13 +1,15 @@
 'use client'
 
 import { PageContainer } from '@/components/layout/FeaturePage'
+import dynamic from 'next/dynamic'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { browserStorage } from '@/shared/storage'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, CircleHelp, Menu, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, CircleHelp, Menu, Search, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { helpHref } from '@/lib/feature-help-routes'
+import { SHORTCUTS, matchesShortcut } from '@/lib/shortcuts'
 import Tooltip from '@/shared/ui/Tooltip'
 import SettingsNav from './SettingsNav'
 import { SettingsToolbar } from './SettingsToolbar'
@@ -18,12 +20,24 @@ import {
   NavigationHistoryButtons,
 } from '@/components/layout/NavigationHistoryButtons'
 import { registerNavigationGuard } from '@/lib/navigation-history'
-import { hydrateDesktopShellBridge } from '@/lib/studio-chrome'
+import {
+  hydrateDesktopShellBridge,
+  subscribePaletteCommand,
+  triggerStudioPalette,
+} from '@/lib/studio-chrome'
 import Modal from '@/components/common/Modal'
 import { useSettings } from '@/features/settings/store/SettingsStore'
 import { useSettingsAccess } from '@/features/settings/navigation/SettingsAccessProvider'
 import { resolveSettingsKey } from '@/features/settings/navigation/settings-nav'
 import { isWideSettingsPage, settingsPageLabel, visibleSettingsPages } from '@/features/settings/navigation/settings-pages'
+
+const CommandPalette = dynamic(
+  () =>
+    import('@/components/sidebar/CommandPalette').then(
+      (module) => module.CommandPalette,
+    ),
+  { ssr: false },
+)
 
 function getSettingsReturnDestination(): string {
   try {
@@ -52,6 +66,11 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
   const [mobileOpen, setMobileOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [leaveFailed, setLeaveFailed] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [paletteLoaded, setPaletteLoaded] = useState(false)
+  if (paletteOpen && !paletteLoaded) {
+    setPaletteLoaded(true)
+  }
   const scroller = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const priorPath = useRef(pathname)
@@ -67,6 +86,27 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
 
   // Direct settings routes mount outside the workspace AppShell.
   useLayoutEffect(() => { hydrateDesktopShellBridge() }, [])
+
+  // Keep global Ctrl/Cmd+K CommandPalette working seamlessly inside Settings.
+  useEffect(() => {
+    const unsubscribe = subscribePaletteCommand((action) => {
+      if (action === 'open') setPaletteOpen(true)
+      else if (action === 'close') setPaletteOpen(false)
+      else setPaletteOpen((current) => !current)
+    })
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229 || event.defaultPrevented) return
+      if (matchesShortcut(event, SHORTCUTS.search)) {
+        event.preventDefault()
+        setPaletteOpen((current) => !current)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      unsubscribe()
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
 
   useEffect(() => {
     setActiveSection(section)
@@ -148,6 +188,18 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
             </span>
           </div>
           <div className="flex items-center gap-1">
+            <Tooltip label={t('navigation.search')} shortcut={SHORTCUTS.search}>
+              <button
+                type="button"
+                data-testid="settings-search-trigger"
+                aria-label={t('navigation.search')}
+                aria-haspopup="dialog"
+                onClick={() => triggerStudioPalette('open')}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+              >
+                <Search size={15} strokeWidth={1.7} aria-hidden="true" />
+              </button>
+            </Tooltip>
             <Tooltip label={t('How to use this page')}>
               <Link
                 href={helpHref(pathname)}
@@ -257,6 +309,34 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
           </button>
         </div>
       </Modal>
+      {(paletteOpen || paletteLoaded) && (
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          allowedSurfaces={null}
+          sessions={[]}
+          onNavigate={(proceed) => {
+            setPaletteOpen(false)
+            if (hasUnsavedChanges) {
+              pendingLeaveRef.current = proceed
+              setLeaveFailed(false)
+              setLeaving(true)
+            } else {
+              proceed()
+            }
+          }}
+          onNewChat={() => {
+            setPaletteOpen(false)
+            if (hasUnsavedChanges) {
+              pendingLeaveRef.current = () => router.push('/chat')
+              setLeaveFailed(false)
+              setLeaving(true)
+            } else {
+              router.push('/chat')
+            }
+          }}
+        />
+      )}
     </div>
   )
 }

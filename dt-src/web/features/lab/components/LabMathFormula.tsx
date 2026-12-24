@@ -13,6 +13,8 @@ export interface LabMathFormulaProps {
   display?: boolean;
   /** Show hover Copy LaTeX action on display equations (default: true). */
   copyable?: boolean;
+  /** Strip the outer card box for frameless editorial display inside workbench panes. */
+  frameless?: boolean;
   className?: string;
 }
 
@@ -36,6 +38,7 @@ export const LabMathFormula = memo(function LabMathFormula({
   tex,
   display = false,
   copyable = true,
+  frameless = false,
   className = "",
 }: LabMathFormulaProps) {
   const { t } = useTranslation();
@@ -62,13 +65,19 @@ export const LabMathFormula = memo(function LabMathFormula({
       <div
         data-testid="lab-math-display"
         data-tex={cleaned}
-        className={`dt-math-display group relative max-w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[var(--foreground)] ${className}`.trim()}
+        className={
+          frameless
+            ? `dt-math-display group relative max-w-full py-1 text-[var(--foreground)] ${className}`.trim()
+            : `dt-math-display group relative max-w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[var(--foreground)] ${className}`.trim()
+        }
       >
         <div
           role="group"
           tabIndex={0}
           aria-label={t("Scrollable formula")}
-          className="block max-w-full overflow-x-auto overflow-y-hidden py-0.5 text-center [&_.katex-display]:!my-0"
+          className={`block max-w-full overflow-x-auto overflow-y-hidden py-0.5 [&_.katex-display]:!my-0 ${
+            frameless ? "text-left [&_.katex-display]:!text-left" : "text-center"
+          }`}
           dangerouslySetInnerHTML={{ __html: rendered }}
         />
         {copyable ? <MathCopyButton tex={cleaned} /> : null}

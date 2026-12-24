@@ -69,9 +69,9 @@ export function LibraryShell({
     <LearningShell
       className="reading-v2"
       scopeChip={scopeChip}
-      hideSubbar={view === 'materials'}
+      hideSubbar={view === 'materials' || view === 'collections'}
       title={view === 'materials' ? t('Material library') : t('Immersive Reading')}
-      subtitle={view === 'materials' ? undefined : t(
+      subtitle={view === 'materials' || view === 'collections' ? undefined : t(
         'Put PDFs, web pages and lectures into one collection and read them with an AI companion that can always point back to the source.'
       )}
       action={
