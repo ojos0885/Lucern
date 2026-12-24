@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { translate } from './i18n.mjs';
 import { BackupOrchestrator } from './backup-orchestrator.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
+import { targetKey } from './upgrade-rollback.mjs';
 
 const execute = promisify(execFile);
 const operations = new Set([
@@ -237,7 +238,9 @@ export function createBackupHost(options) {
       if (!['full', 'compact-learning'].includes(profile)) throw new Error('Unknown backup profile.');
       const result = await rpc('quiesce', { profile, max_hold_ms: 15000 });
       const stage = path.resolve(home, '.backup-stage', result.snapshot_epoch_id);
-      if (!/^[0-9a-f]{32}$/.test(result.snapshot_epoch_id) || path.resolve(result.stage_dir) !== stage)
+      if (!/^[0-9a-f]{32}$/.test(result.snapshot_epoch_id)
+          || typeof result.stage_dir !== 'string'
+          || targetKey(result.stage_dir) !== targetKey(stage))
         throw new Error('Unexpected capture location.');
       try {
         const kid = await unlockedKid();

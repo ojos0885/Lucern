@@ -4,6 +4,13 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.4.3] — 2026-12-24
+
+### Microsoft Store MSIX 升级启动与沙箱路径兼容性热修
+- **修复商店版跨版本升级无法启动（`Unexpected upgrade snapshot identity`）**：统一 Windows 桌面端 `targetKey()` 路径规范化逻辑，对无符号链接的常规路径始终经由 `realpathSync.native()`（`GetFinalPathNameByHandleW`）解析，使微软商店 MSIX AppContainer 虚拟路径（`%LOCALAPPDATA%\Lucern`）与 Python 升级快照返回的物理重定向路径（`Packages\Lucern.Lucern_*\LocalCache\Local\Lucern`）完全一致，同时保留严格的符号链接/目录联接防护。
+- **同步补齐商店版 4 处同源路径校验**：修复升级快照 pin 保护比对、手动备份导出捕获目录校验（`backup-host.mjs`）、安全模式 SQLite 自愈隔离目录与回写确认（`main.mjs` + `sqlite_preflight.py`），以及工作区文件安全守卫（`workspace-file-guard.mjs`）在 MSIX VFS 下的路径对齐，彻底消除商店版升级、备份导出与打开本地文件的误拦截。
+- **完整继承 `v1.4.2` 全站改版**：包含书桌式极简首启与审美降噪、Chat 讲人话与人文关怀升级、研读溯源与课程包 `1.2.8`、Solid LZMA2 瘦身与续传更新。
+
 ## [v1.4.2] — 2026-12-23
 
 ### 全站极简书桌审美重塑与文案排毒

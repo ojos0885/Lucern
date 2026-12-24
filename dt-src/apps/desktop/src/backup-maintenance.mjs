@@ -1,5 +1,5 @@
 import { inspectUpgradeBackup, sealFullSnapshot, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
-export { recoverCoreStateV2Backup, recoverUpgradeBackup, snapshotIdentity } from './upgrade-rollback.mjs';
+export { recoverCoreStateV2Backup, recoverUpgradeBackup, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { execFile } from 'node:child_process';
 import { cp, mkdir, readdir, readFile, rename, rm, rmdir, stat } from 'node:fs/promises';
@@ -167,7 +167,9 @@ export async function pruneUpgradeBackups(backupsDir, keep = 2, { pinned = [] } 
   const kept = [], removed = [];
   let count = 0, verified = 0;
   for (const item of snapshots) {
-    const justPublished = newest.get(targetKey(backupsDir)) === item.full || publishing.has(targetKey(item.full));
+    const newestBackup = newest.get(targetKey(backupsDir));
+    const justPublished = (newestBackup !== undefined && targetKey(newestBackup) === targetKey(item.full))
+      || publishing.has(targetKey(item.full));
     if (item.pinned || justPublished || !verified || count < budget || (!item.valid && !item.empty)) {
       kept.push(item.name);
       if (item.valid) { verified++; count++; }

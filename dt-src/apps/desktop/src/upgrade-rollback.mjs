@@ -10,23 +10,33 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const isHash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const suffixes = kind => kind === 'sqlite' ? ['', '-wal', '-shm', '-journal'] : [''];
 
-function expandWin32ShortPath(resolved) {
-  if (!resolved.includes('~')) return resolved;
+const defaultWin32Fs = { lstatSync, realpathNative: realpathSync.native };
+
+function stripWin32ExtendedPrefix(value) {
+  return value.replace(/^\\\\\?\\(?=[A-Za-z]:\\)/, '');
+}
+
+/**
+ * Canonicalize a Windows path via `realpathSync.native` (`GetFinalPathNameByHandleW`)
+ * without following symlinks or NTFS junctions. Aligns virtualized MSIX AppContainer
+ * VFS paths and 8.3 short paths with Python `Path.resolve()`.
+ */
+export function canonicalizeWin32Path(resolved, fsOps = defaultWin32Fs) {
   let cur = resolved;
   const tail = [];
   while (true) {
     try {
-      const info = lstatSync(cur);
+      const info = fsOps.lstatSync(cur);
       if (info.isSymbolicLink()) return resolved;
-      for (let p = path.dirname(cur); p !== path.dirname(p); p = path.dirname(p)) {
-        if (lstatSync(p).isSymbolicLink()) return resolved;
+      for (let p = path.win32.dirname(cur); p !== path.win32.dirname(p); p = path.win32.dirname(p)) {
+        if (fsOps.lstatSync(p).isSymbolicLink()) return resolved;
       }
-      const native = realpathSync.native(cur);
-      return tail.length ? path.join(native, ...tail.reverse()) : native;
+      const native = stripWin32ExtendedPrefix(fsOps.realpathNative(cur));
+      return tail.length ? path.win32.join(native, ...tail.reverse()) : native;
     } catch {
-      const parent = path.dirname(cur);
+      const parent = path.win32.dirname(cur);
       if (parent === cur) return resolved;
-      tail.push(path.basename(cur));
+      tail.push(path.win32.basename(cur));
       cur = parent;
     }
   }
@@ -34,7 +44,7 @@ function expandWin32ShortPath(resolved) {
 
 export function targetKey(file) {
   const normalized = path.resolve(file);
-  return process.platform === 'win32' ? expandWin32ShortPath(normalized).toLowerCase() : normalized;
+  return process.platform === 'win32' ? canonicalizeWin32Path(normalized).toLowerCase() : normalized;
 }
 
 function child(root, relative) {

@@ -314,3 +314,57 @@ test('Upstream #3652: context-menu remains resilient on null/empty state, zero-w
   assert.equal(popupArgs, 'no-window');
   detach();
 });
+
+test('MSIX VFS: workspaceFileGuard uses realpathSync.native on win32 so physical LocalCache targets match virtual roots', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-msix-guard-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const virtualRoot = path.join(root, 'AppData', 'Local', 'Lucern', 'workspace');
+  const physicalRoot = path.join(root, 'AppData', 'Local', 'Packages', 'Lucern.Lucern_5xq01d6hjh0rg', 'LocalCache', 'Local', 'Lucern', 'workspace');
+  const noteFile = path.join(physicalRoot, 'note.md');
+  const outsideFile = path.join(root, 'outside.txt');
+  await mkdir(physicalRoot, { recursive: true });
+  await writeFile(noteFile, '# hello', 'utf8');
+  await writeFile(outsideFile, 'secret', 'utf8');
+
+  const fsReal = await import('node:fs');
+  const mapVirtual = p => {
+    const resolved = path.resolve(p);
+    const normV = path.resolve(virtualRoot).toLowerCase();
+    if (resolved.toLowerCase() === normV || resolved.toLowerCase().startsWith(normV + path.sep)) {
+      return path.resolve(physicalRoot) + resolved.slice(path.resolve(virtualRoot).length);
+    }
+    return resolved;
+  };
+  const realpathSync = Object.assign(
+    p => path.resolve(p),
+    { native: p => mapVirtual(p) },
+  );
+  const fsOps = {
+    existsSync: p => fsReal.existsSync(mapVirtual(p)),
+    lstatSync: p => fsReal.lstatSync(mapVirtual(p)),
+    statSync: p => fsReal.statSync(mapVirtual(p)),
+    realpathSync,
+    readFileSync: (...a) => fsReal.readFileSync(mapVirtual(a[0]), ...a.slice(1)),
+    readdirSync: (...a) => fsReal.readdirSync(mapVirtual(a[0]), ...a.slice(1)),
+    openSync: (p, ...a) => fsReal.openSync(mapVirtual(p), ...a),
+    readSync: (...a) => fsReal.readSync(...a),
+    closeSync: (...a) => fsReal.closeSync(...a),
+  };
+
+  const guard = createWorkspaceFileGuard({
+    allowedRoots: [virtualRoot],
+    fsOps,
+    platform: 'win32',
+  });
+  const opened = [];
+  const mockShell = {
+    openPath: async p => { opened.push(p); return ''; },
+    showItemInFolder: () => {},
+  };
+
+  assert.equal((await guard.safeOpenPath(mockShell, noteFile)).ok, true);
+  assert.equal(guard.safeShowItemInFolder(mockShell, noteFile).ok, true);
+  assert.equal((await guard.safeOpenPath(mockShell, outsideFile)).reason, 'outside_allowed_workspace');
+  assert.equal(opened.length, 1);
+});

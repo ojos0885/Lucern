@@ -11,6 +11,7 @@ import {
   createSafeUpgradeBackup, pruneUpgradeBackups, recoverCoreStateV2Backup,
   recoverUpgradeBackup, snapshotIdentity,
 } from '../src/backup-maintenance.mjs';
+import { canonicalizeWin32Path } from '../src/upgrade-rollback.mjs';
 import { BackupOrchestrator } from '../src/backup-orchestrator.mjs';
 import { gcUpgradeBackups } from '../src/disk-gc.mjs';
 
@@ -347,3 +348,59 @@ for (const profile of ['full', 'compact-learning']) {
     assert.equal(await read(path.join(ctx.data, 'not-in-snapshot.pdf')), 'retain');
   });
 }
+
+test('MSIX VFS: canonicalizeWin32Path aligns virtual and physical AppData paths without following symlinks', () => {
+  const virtualRoot = 'C:\\Users\\gao\\AppData\\Local\\Lucern';
+  const physicalRoot = 'C:\\Users\\gao\\AppData\\Local\\Packages\\Lucern.Lucern_5xq01d6hjh0rg\\LocalCache\\Local\\Lucern';
+  const virtualSnap = `${virtualRoot}\\backups\\before-1.4.3-x64-1798105590968`;
+  const physicalSnap = `${physicalRoot}\\backups\\before-1.4.3-x64-1798105590968`;
+  const existing = new Set([
+    'c:\\', 'c:\\users', 'c:\\users\\gao', 'c:\\users\\gao\\appdata', 'c:\\users\\gao\\appdata\\local',
+    virtualRoot.toLowerCase(), `${virtualRoot}\\backups`.toLowerCase(), virtualSnap.toLowerCase(),
+    'c:\\users\\gao\\appdata\\local\\packages',
+    'c:\\users\\gao\\appdata\\local\\packages\\lucern.lucern_5xq01d6hjh0rg',
+    'c:\\users\\gao\\appdata\\local\\packages\\lucern.lucern_5xq01d6hjh0rg\\localcache',
+    'c:\\users\\gao\\appdata\\local\\packages\\lucern.lucern_5xq01d6hjh0rg\\localcache\\local',
+    physicalRoot.toLowerCase(), `${physicalRoot}\\backups`.toLowerCase(), physicalSnap.toLowerCase(),
+    'c:\\users\\gao\\evil-link', 'c:\\users\\gao\\evil-link\\before-1.4.3-x64-1798105590968',
+  ]);
+  const fsOps = {
+    lstatSync(p) {
+      const key = p.toLowerCase();
+      if (!existing.has(key)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+      return { isSymbolicLink: () => key === 'c:\\users\\gao\\evil-link' };
+    },
+    realpathNative(p) {
+      const lower = p.toLowerCase();
+      if (lower.startsWith(virtualRoot.toLowerCase())) {
+        return `\\\\?\\${physicalRoot}${p.slice(virtualRoot.length)}`;
+      }
+      if (lower.startsWith('c:\\users\\gao\\evil-link')) {
+        return `${physicalRoot}\\backups${p.slice('c:\\users\\gao\\evil-link'.length)}`;
+      }
+      return p;
+    },
+  };
+
+  // Existing MSIX virtual path and physical path must canonicalize to the exact same key.
+  assert.equal(
+    canonicalizeWin32Path(virtualSnap, fsOps).toLowerCase(),
+    canonicalizeWin32Path(physicalSnap, fsOps).toLowerCase(),
+  );
+  assert.equal(canonicalizeWin32Path(virtualSnap, fsOps), physicalSnap);
+
+  // Non-existent child under an existing MSIX virtual ancestor still canonicalizes cleanly.
+  const futureChild = `${virtualRoot}\\backups\\before-1.4.3-x64-9999999999999`;
+  assert.equal(
+    canonicalizeWin32Path(futureChild, fsOps),
+    `${physicalRoot}\\backups\\before-1.4.3-x64-9999999999999`,
+  );
+
+  // Symlink / NTFS junction ancestor must NOT be followed to the real target.
+  const symlinked = 'C:\\Users\\gao\\evil-link\\before-1.4.3-x64-1798105590968';
+  assert.equal(canonicalizeWin32Path(symlinked, fsOps), symlinked);
+  assert.notEqual(
+    canonicalizeWin32Path(symlinked, fsOps).toLowerCase(),
+    canonicalizeWin32Path(physicalSnap, fsOps).toLowerCase(),
+  );
+});

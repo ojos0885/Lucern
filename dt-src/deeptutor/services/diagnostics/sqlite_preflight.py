@@ -18,15 +18,17 @@ import time
 from typing import Any
 
 from deeptutor.runtime.runtime_lock import read_clean_shutdown
-from deeptutor.services.file_io import atomic_write_json, file_write_lock
-from deeptutor.services.storage.store_registry import (
-    SUPPORTED_STORE_VERSIONS as SUPPORTED_STORE_VERSIONS,
-    newer_store_schema,
-)
 from deeptutor.services.backup.engine import _no_links, _requires_index_backup
 from deeptutor.services.diagnostics.cloud_sync_detector import (
     downgrade_cloud_dir_sqlite_to_delete,
     scan_cloud_sync_roots,
+)
+from deeptutor.services.file_io import atomic_write_json, file_write_lock
+from deeptutor.services.storage.store_registry import (
+    SUPPORTED_STORE_VERSIONS as SUPPORTED_STORE_VERSIONS,
+)
+from deeptutor.services.storage.store_registry import (
+    newer_store_schema,
 )
 
 SQLITE_MAGIC = b"SQLite format 3\x00"
@@ -637,7 +639,7 @@ def _pending_incident(directory: Path, home: Path, ext_roots=None) -> tuple[dict
     raw = Path(incident.get("original_path") or "")
     if not raw.is_absolute() or ".." in raw.parts:
         raise ValueError("Invalid original database path.")
-    original = _no_links(raw)
+    original = _no_links(raw).resolve()
     data = home / "data"
     if original.is_relative_to(data / ".quarantine"):
         raise ValueError("Invalid quarantine destination.")
@@ -647,7 +649,7 @@ def _pending_incident(directory: Path, home: Path, ext_roots=None) -> tuple[dict
         if not any(original.is_relative_to(root) for root in ext_roots):
             raise ValueError("Unregistered recovery destination.")
     _require_vacant(original)
-    quarantined = _no_links(directory / original.name)
+    quarantined = _no_links(directory / original.name).resolve()
     if (
         str(quarantined) != incident.get("quarantined_path")
         or not quarantined.is_file()
@@ -658,7 +660,7 @@ def _pending_incident(directory: Path, home: Path, ext_roots=None) -> tuple[dict
         record = incident.get(tier) or {}
         if not isinstance(record, dict) or (
             record.get("ok") and (
-                _no_links(Path(record.get("path") or "")) != directory / f"recovered-{tier}-{original.name}"
+                _no_links(Path(record.get("path") or "")).resolve() != directory / f"recovered-{tier}-{original.name}"
             )
         ):
             raise ValueError("Unverified recovery path.")
@@ -671,15 +673,15 @@ def apply_recovered_database(
     """Consume a pending incident once. An occupied destination always wins."""
     from tempfile import NamedTemporaryFile
 
-    directory = _no_links(incident_dir)
-    home = _no_links(home) if home is not None else directory.parent.parent.parent
+    directory = _no_links(incident_dir).resolve()
+    home = _no_links(home).resolve() if home is not None else directory.parent.parent.parent
     if directory.parent != home / "data" / ".quarantine" or not directory.is_dir():
         raise ValueError("Recovery incident does not belong to this home.")
     # Serialize across incidents as well as threads/processes: two different
     # quarantines can name the same original database.
     with file_write_lock(_no_links(directory.parent / ".apply.lock")):
         incident, original = _pending_incident(directory, home)
-        candidate = _no_links(recovered_path)
+        candidate = _no_links(recovered_path).resolve()
         for tier in ("tier1", "tier2"):
             record = incident.get(tier) or {}
             if record.get("ok") is True and candidate == directory / f"recovered-{tier}-{original.name}":

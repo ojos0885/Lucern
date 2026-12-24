@@ -47,7 +47,7 @@ import { attachLearningBrowser } from './learning-browser.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
 import { createSheetPdfExportHandler } from './sheet-pdf-export.mjs';
 import { inspectClipboardKey, confirmClipboardKey } from './clipboard-key.mjs';
-import { createSafeUpgradeBackup, recoverUpgradeBackup, snapshotIdentity } from './backup-maintenance.mjs';
+import { createSafeUpgradeBackup, recoverUpgradeBackup, snapshotIdentity, targetKey } from './backup-maintenance.mjs';
 import { CrashLoopBreaker, isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
 import { runDesktopDiskGc } from './disk-gc.mjs';
 import { adjustViewZoom, createContentZoom, reloadViewSafely } from './view-zoom.mjs';
@@ -870,7 +870,7 @@ async function resolveSafeModePreflight(installed, report) {
         cancelId: buttons.length - 1,
       });
       const incidentDir = path.dirname(incident.quarantined_path);
-      if (path.dirname(incidentDir) !== path.join(runtimeHome, 'data', '.quarantine')) {
+      if (targetKey(path.dirname(incidentDir)) !== targetKey(path.join(runtimeHome, 'data', '.quarantine'))) {
         throw new Error('Invalid SQLite recovery location.');
       }
       if (bestTier && choice.response === 0) {
@@ -880,7 +880,7 @@ async function resolveSafeModePreflight(installed, report) {
           { timeout: 30000, windowsHide: true, env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }) },
         );
         const result = JSON.parse(stdout);
-        if (result.applied !== true || result.original_path !== incident.original_path) {
+        if (result.applied !== true || targetKey(result.original_path) !== targetKey(incident.original_path)) {
           throw new Error('SQLite recovery was not confirmed.');
         }
       } else if (choice.response === buttons.length - 2) {

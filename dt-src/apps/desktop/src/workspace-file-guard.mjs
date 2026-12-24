@@ -41,6 +41,13 @@ export const BLOCKED_OPEN_EXTENSIONS = new Set([
   '.inf', '.scf', '.settingcontent-ms', '.appref-ms', '.library-ms', '.searchconnector-ms',
 ]);
 
+function realpathCanonical(targetPath, fsOps, platform = process.platform) {
+  const fn = platform === 'win32' && typeof fsOps?.realpathSync?.native === 'function'
+    ? fsOps.realpathSync.native
+    : fsOps.realpathSync;
+  return fn(targetPath).replace(/^\\\\\?\\(?=[A-Za-z]:\\)/, '');
+}
+
 function normalizeComparePath(rawPath, platform = process.platform) {
   const resolved = path.resolve(rawPath);
   const trimmed = resolved.replace(/[\\/]+$/, '');
@@ -107,7 +114,7 @@ function addValidatedWorkspaceRoot(rawDir, fsOps, seen, roots, platform = proces
   const cleaned = rawDir.trim();
   if (!path.isAbsolute(cleaned)) return;
   try {
-    const realDir = fsOps.realpathSync(cleaned);
+    const realDir = realpathCanonical(cleaned, fsOps, platform);
     if (!fsOps.statSync(realDir).isDirectory()) return;
     const key = normalizeComparePath(realDir, platform);
     if (!seen.has(key)) {
@@ -227,7 +234,7 @@ export function validatePdfHandoffPath(rawPath, options = {}) {
   try {
     // Reject dangling symlinks and resolve real target path
     fsOps.lstatSync(cleaned);
-    realPath = fsOps.realpathSync(cleaned);
+    realPath = realpathCanonical(cleaned, fsOps, options.platform ?? process.platform);
     stat = fsOps.statSync(realPath);
   } catch {
     return { ok: false, reason: 'not_found' };
@@ -273,10 +280,10 @@ export function validatePdfHandoffPath(rawPath, options = {}) {
   };
 }
 
-function resolveRealOrAncestor(rawPath, fsOps) {
+function resolveRealOrAncestor(rawPath, fsOps, platform = process.platform) {
   const normalized = path.resolve(rawPath);
   try {
-    return fsOps.realpathSync(normalized);
+    return realpathCanonical(normalized, fsOps, platform);
   } catch {
     // Walk up to the closest existing ancestor and resolve symlinks there before re-attaching tail segments.
     let current = normalized;
@@ -287,7 +294,7 @@ function resolveRealOrAncestor(rawPath, fsOps) {
       tail.unshift(path.basename(current));
       current = parent;
       try {
-        const realAncestor = fsOps.realpathSync(current);
+        const realAncestor = realpathCanonical(current, fsOps, platform);
         return path.join(realAncestor, ...tail);
       } catch {
         // Keep walking up.
@@ -337,7 +344,7 @@ export function createWorkspaceFileGuard({
     for (const candidate of rawList) {
       if (typeof candidate !== 'string' || !candidate.trim() || hasUnsafePathSyntax(candidate)) continue;
       if (!path.isAbsolute(candidate.trim())) continue;
-      const real = resolveRealOrAncestor(candidate.trim(), fsOps);
+      const real = resolveRealOrAncestor(candidate.trim(), fsOps, platform);
       const key = normalizeComparePath(real, platform);
       if (!seen.has(key)) {
         seen.add(key);
@@ -357,14 +364,14 @@ export function createWorkspaceFileGuard({
     let realPath;
 
     if (rawExt === '.pdf') {
-      const checked = validatePdfHandoffPath(cleaned, { fsOps });
+      const checked = validatePdfHandoffPath(cleaned, { fsOps, platform });
       if (!checked.ok) return false;
       realPath = checked.path;
     } else if (rawExt === '.png') {
       let stat;
       try {
         fsOps.lstatSync(cleaned);
-        realPath = fsOps.realpathSync(cleaned);
+        realPath = realpathCanonical(cleaned, fsOps, platform);
         stat = fsOps.statSync(realPath);
       } catch {
         return false;
@@ -410,7 +417,7 @@ export function createWorkspaceFileGuard({
     let stat;
     try {
       fsOps.lstatSync(cleaned);
-      realTarget = fsOps.realpathSync(cleaned);
+      realTarget = realpathCanonical(cleaned, fsOps, platform);
       stat = fsOps.statSync(realTarget);
     } catch {
       return { ok: false, reason: 'target_not_found' };
@@ -484,7 +491,7 @@ export function createWorkspaceFileGuard({
     isApprovedFile,
     resolveEffectiveRoots,
     validateTarget,
-    validatePdfHandoffPath: (p, opts) => validatePdfHandoffPath(p, { fsOps, ...opts }),
+    validatePdfHandoffPath: (p, opts) => validatePdfHandoffPath(p, { fsOps, platform, ...opts }),
     safeOpenPath,
     safeShowItemInFolder,
   };
