@@ -74,6 +74,7 @@ export interface DesktopUpdateCapabilities {
   silentInstaller: boolean;
   canDiscardUpdate?: boolean;
   storeManaged?: boolean;
+  storeUpdatesUri?: string | null;
   lastUpdate?: {
     expectedRuntimeId: string;
     actualRuntimeId: string;
@@ -91,6 +92,7 @@ interface CandidateIdentity {
 
 interface DesktopUpdatePreloadBridge {
   updateCapabilities?: () => Promise<DesktopUpdateCapabilities>;
+  openStoreUpdates?: () => Promise<{ ok: boolean; uri?: string; code?: string }>;
   stageDeltaUpdate?: (input: {
     operationId?: string;
     deltaManifestPath: string;
@@ -197,7 +199,14 @@ export function desktopReleaseStatus(
 }
 
 /** A release tag alone cannot identify a locally adapted private build. */
-export function appUpdateIndicator(status: AppUpdateStatus | null, error = "") {
+export function appUpdateIndicator(
+  status: AppUpdateStatus | null,
+  error = "",
+  options?: { storeManaged?: boolean },
+) {
+  if (options?.storeManaged) {
+    return { kind: "current", label: "privateUpdates.storeManagedStatus" } as const;
+  }
   if (error || status?.check_error) return { kind: "error", label: "Status check failed" } as const;
   const source = status?.repository;
   if (source?.checked) {
@@ -334,6 +343,17 @@ export function getDesktopUpdateBridge(): DesktopUpdatePreloadBridge | null {
     window as unknown as { deeptutorDesktop?: DesktopUpdatePreloadBridge }
   ).deeptutorDesktop;
   return candidate && typeof candidate === "object" ? candidate : null;
+}
+
+export async function openMicrosoftStoreUpdates(): Promise<boolean> {
+  const bridge = getDesktopUpdateBridge();
+  if (!bridge?.openStoreUpdates) return false;
+  try {
+    const result = await bridge.openStoreUpdates();
+    return Boolean(result?.ok);
+  } catch {
+    return false;
+  }
 }
 
 type DesktopUpdateStateListener = (state: DesktopUpdateState) => void;

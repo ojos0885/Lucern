@@ -38,6 +38,7 @@ import {
   fetchAppUpdateJob,
   fetchAppUpdateStatus,
   fetchDesktopUpdateStatus,
+  openMicrosoftStoreUpdates,
   requestAppUpdate,
   restartDesktopForUpdate,
   subscribeDesktopUpdateState,
@@ -100,6 +101,8 @@ export default function AboutSettingsPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmedRelease, setConfirmedRelease] = useState<UpdateRelease | null>(null);
   const [capabilities, setCapabilities] = useState<DesktopUpdateCapabilities | null>();
+  const [openingStore, setOpeningStore] = useState(false);
+  const [storeOpenError, setStoreOpenError] = useState("");
   const confirmedVersion = normalizeVersionTag(confirmedRelease?.version) ?? "";
   const [error, setError] = useState("");
 
@@ -299,6 +302,19 @@ export default function AboutSettingsPage() {
     }
   }, [desktopUpdate, restartingDesktop, t]);
 
+  const handleOpenStoreUpdates = useCallback(async () => {
+    setOpeningStore(true);
+    setStoreOpenError("");
+    try {
+      const opened = await openMicrosoftStoreUpdates();
+      if (!opened) {
+        setStoreOpenError("privateUpdates.storeOpenFailed");
+      }
+    } finally {
+      setOpeningStore(false);
+    }
+  }, []);
+
   const currentVersion =
     normalizeVersionTag(status?.current_version) ??
     normalizeVersionTag(process.env.NEXT_PUBLIC_APP_VERSION) ??
@@ -351,7 +367,7 @@ export default function AboutSettingsPage() {
     !activeDesktopUpdate &&
     !desktopUpdateReadyToRestart,
   );
-  const indicator = appUpdateIndicator(status, error);
+  const indicator = appUpdateIndicator(status, error, { storeManaged: isStoreManaged });
   const upToDate = indicator.kind === "current";
 
   return (
@@ -359,7 +375,7 @@ export default function AboutSettingsPage() {
       <SettingsPageHeader
         title={t("About")}
         description={t(
-          "privateUpdates.description",
+          isStoreManaged ? "privateUpdates.storeDescription" : "privateUpdates.description",
         )}
       />
 
@@ -392,66 +408,87 @@ export default function AboutSettingsPage() {
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
-            {status?.is_admin && (
+            {isStoreManaged ? (
               <Button
                 type="button"
                 size="sm"
-                variant="secondary"
-                loading={checking}
-                disabled={activeJob}
-                icon={<RefreshCw className="h-3.5 w-3.5" />}
-                onClick={() => void check()}
+                data-testid="about-store-updates-btn"
+                loading={openingStore}
+                icon={<ArrowUpRight className="h-3.5 w-3.5" />}
+                onClick={() => void handleOpenStoreUpdates()}
               >
-                {t("Check now")}
+                {t("privateUpdates.storeCheckBtn")}
               </Button>
-            )}
-            {desktopUpdateReadyToRestart && desktopUpdate && (
-              <Button
-                type="button"
-                size="sm"
-                data-testid="about-desktop-restart-update-btn"
-                loading={restartingDesktop}
-                icon={<RotateCw className="h-3.5 w-3.5" />}
-                onClick={() => void restartForDesktopUpdate()}
-              >
-                {t("privateUpdates.restartToApply", {
-                  version: normalizeVersionTag(desktopUpdate.version) ?? desktopUpdate.version,
-                  defaultValue: "Restart to apply {{version}}",
-                })}
-              </Button>
-            )}
-            {canDesktopInstallUpdate && (
-              <Button
-                type="button"
-                size="sm"
-                data-testid="about-desktop-install-update-btn"
-                icon={<Download className="h-3.5 w-3.5" />}
-                onClick={() => setConfirmedRelease(status?.release ?? null)}
-              >
-                {t("privateUpdates.downloadAndInstall", {
-                  version: latestVersion ?? "",
-                  defaultValue: "Download & install {{version}}",
-                })}
-              </Button>
-            )}
-            {canUpdate && !canDesktopInstallUpdate && (
-              <Button
-                type="button"
-                size="sm"
-                icon={<Download className="h-3.5 w-3.5" />}
-                onClick={() => setConfirmOpen(true)}
-              >
-                {t("Update to {{version}}", { version: latestVersion ?? "" })}
-              </Button>
+            ) : (
+              <>
+                {status?.is_admin && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    loading={checking}
+                    disabled={activeJob}
+                    icon={<RefreshCw className="h-3.5 w-3.5" />}
+                    onClick={() => void check()}
+                  >
+                    {t("Check now")}
+                  </Button>
+                )}
+                {desktopUpdateReadyToRestart && desktopUpdate && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid="about-desktop-restart-update-btn"
+                    loading={restartingDesktop}
+                    icon={<RotateCw className="h-3.5 w-3.5" />}
+                    onClick={() => void restartForDesktopUpdate()}
+                  >
+                    {t("privateUpdates.restartToApply", {
+                      version: normalizeVersionTag(desktopUpdate.version) ?? desktopUpdate.version,
+                      defaultValue: "Restart to apply {{version}}",
+                    })}
+                  </Button>
+                )}
+                {canDesktopInstallUpdate && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid="about-desktop-install-update-btn"
+                    icon={<Download className="h-3.5 w-3.5" />}
+                    onClick={() => setConfirmedRelease(status?.release ?? null)}
+                  >
+                    {t("privateUpdates.downloadAndInstall", {
+                      version: latestVersion ?? "",
+                      defaultValue: "Download & install {{version}}",
+                    })}
+                  </Button>
+                )}
+                {canUpdate && !canDesktopInstallUpdate && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    icon={<Download className="h-3.5 w-3.5" />}
+                    onClick={() => setConfirmOpen(true)}
+                  >
+                    {t("Update to {{version}}", { version: latestVersion ?? "" })}
+                  </Button>
+                )}
+              </>
             )}
           </div>
         </div>
       </section>
 
-      {error && (
+      {!isStoreManaged && error && (
         <div role="alert" className="mb-7 flex items-start gap-2 text-sm leading-relaxed text-[var(--destructive)]">
           <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{t(error)}</span>
+        </div>
+      )}
+      {isStoreManaged && storeOpenError && (
+        <div role="alert" className="mb-7 flex items-start gap-2 text-sm leading-relaxed text-[var(--destructive)]">
+          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{t(storeOpenError)}</span>
         </div>
       )}
 
@@ -469,23 +506,49 @@ export default function AboutSettingsPage() {
             </span>
           }
         />
-        <SettingRow
-          title={t("privateUpdates.source")}
-          description={t("privateUpdates.sourceHelp")}
-          control={
-            <span className="text-[12.5px] text-[var(--foreground)]">
-              Lucern Desktop · main
-            </span>
-          }
-        />
+        {!isStoreManaged && (
+          <SettingRow
+            title={t("privateUpdates.source")}
+            description={t("privateUpdates.sourceHelp")}
+            control={
+              <span className="text-[12.5px] text-[var(--foreground)]">
+                Lucern Desktop · main
+              </span>
+            }
+          />
+        )}
       </SettingSection>
 
-      <SettingSection
-        title={t("Updates")}
-        description={t(
-          "privateUpdates.checkHelp",
-        )}
-      >
+      {isStoreManaged ? (
+        <SettingSection
+          title={t("Updates")}
+          description={t("privateUpdates.storeCheckHelp")}
+        >
+          <SettingRow
+            title={t("privateUpdates.storeUpdatesRowTitle")}
+            description={t("privateUpdates.storeUpdatesRowDesc")}
+            control={
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                data-testid="about-store-updates-row-btn"
+                loading={openingStore}
+                icon={<ArrowUpRight className="h-3.5 w-3.5" />}
+                onClick={() => void handleOpenStoreUpdates()}
+              >
+                {t("privateUpdates.storeCheckBtn")}
+              </Button>
+            }
+          />
+        </SettingSection>
+      ) : (
+        <SettingSection
+          title={t("Updates")}
+          description={t(
+            "privateUpdates.checkHelp",
+          )}
+        >
         <SettingRow
           title={t("privateUpdates.autoCheck")}
           description={t(
@@ -683,6 +746,7 @@ export default function AboutSettingsPage() {
           </div>
         )}
       </SettingSection>
+      )}
 
       {status?.is_admin && <BetaHealthExportCard />}
 

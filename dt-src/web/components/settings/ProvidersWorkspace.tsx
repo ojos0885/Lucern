@@ -110,6 +110,49 @@ interface DeepTutorSetupHandoffBridge {
   consumePendingSetupLink?: () => Promise<string | null>;
 }
 
+const EMPTY_QUICKSTART_PROVIDERS = [
+  {
+    id: "deepseek",
+    aliases: ["deepseek"],
+    zhName: "DeepSeek",
+    enName: "DeepSeek",
+    zhHint: "高性价比数理推理与日常辅导",
+    enHint: "High-value STEM reasoning and chat",
+  },
+  {
+    id: "siliconflow",
+    aliases: ["siliconflow"],
+    zhName: "硅基流动 SiliconFlow",
+    enName: "SiliconFlow",
+    zhHint: "国内直连多模型聚合（支持 DeepSeek / Qwen）",
+    enHint: "Fast domestic multi-model gateway",
+  },
+  {
+    id: "dashscope",
+    aliases: ["dashscope", "qwen", "alibaba"],
+    zhName: "通义千问 DashScope",
+    enName: "Qwen / DashScope",
+    zhHint: "阿里云百炼文本与视觉多模态模型",
+    enHint: "Alibaba Qwen text and vision models",
+  },
+  {
+    id: "openrouter",
+    aliases: ["openrouter"],
+    zhName: "OpenRouter",
+    enName: "OpenRouter",
+    zhHint: "一站接入海外主流模型与免费体验额度",
+    enHint: "Global model router with free-tier options",
+  },
+  {
+    id: "ollama",
+    aliases: ["ollama"],
+    zhName: "Ollama（本机离线）",
+    enName: "Ollama (Local)",
+    zhHint: "零 API 费用，完全本机离线运行",
+    enHint: "Run private models locally at zero API cost",
+  },
+] as const;
+
 function isServiceName(value: string | null): value is ServiceName {
   return Boolean(
     value && (REGISTRY_SERVICES as readonly string[]).includes(value),
@@ -1322,6 +1365,82 @@ export function ProvidersWorkspace() {
                       </ul>
                     )}
                   </div>
+                </div>
+              </section>
+            ) : sources.length === 0 ? (
+              <section
+                data-testid="providers-empty-quickstart"
+                aria-label={t("settings.providers.quickStartTitle", {
+                  defaultValue: "快速选择模型服务商",
+                })}
+                className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6"
+              >
+                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-[15px] font-semibold text-[var(--foreground)]">
+                      {t("settings.providers.quickStartTitle", {
+                        defaultValue: "选择常用模型服务商快速开始",
+                      })}
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+                      {t("settings.providers.quickStartHint", {
+                        defaultValue:
+                          "点击下方任意服务商即可填入 API Key 或本机地址，30 秒内完成连通测试。",
+                      })}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAdding(true);
+                      syncQuery({ add: "1", provider: effectiveSelected });
+                    }}
+                    className={registryButton}
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    {t("Other provider", { defaultValue: "自定义 / 其他" })}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {EMPTY_QUICKSTART_PROVIDERS.map((preset) => {
+                    const isZh = uiLanguage.toLowerCase().startsWith("zh");
+                    const matched = addableOptions.find((o) =>
+                      (preset.aliases as readonly string[]).includes(o.value),
+                    );
+                    const targetValue = matched?.value ?? preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        data-testid={`providers-quickstart-${preset.id}`}
+                        onClick={() => {
+                          if (matched?.value) {
+                            setVendor(matched.value);
+                          } else {
+                            setVendor(targetValue);
+                          }
+                          setAdding(true);
+                          syncQuery({ add: "1", provider: effectiveSelected });
+                        }}
+                        className="group flex min-h-[60px] items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-3 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                      >
+                        <ProviderIcon provider={targetValue} size={20} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] font-medium text-[var(--foreground)]">
+                            {isZh ? preset.zhName : preset.enName}
+                          </span>
+                          <span className="mt-0.5 block truncate text-xs text-[var(--muted-foreground)]">
+                            {isZh ? preset.zhHint : preset.enHint}
+                          </span>
+                        </span>
+                        <ArrowRight
+                          size={14}
+                          aria-hidden="true"
+                          className="shrink-0 text-[var(--muted-foreground)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             ) : (

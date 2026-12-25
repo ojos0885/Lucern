@@ -38,7 +38,11 @@ import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, resolveDesktopUserRoot, targetId } from './platform.mjs';
-import { isStorePackage, resolveUpdateCapabilities } from './store-channel.mjs';
+import {
+  STORE_UPDATES_URI,
+  isStorePackage,
+  resolveUpdateCapabilities,
+} from './store-channel.mjs';
 import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
 import { attachCloseChoices } from './window-lifecycle.mjs';
 import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from './theme-palettes.mjs';
@@ -1842,6 +1846,18 @@ if (singleInstanceAction === 'exit-immediately') {
       lastUpdate: updateOutcome(await readJSON(transactionFile)),
       storeManaged: storePackage,
     });
+  });
+  ipcMain.handle('desktop:open-store-updates', async event => {
+    pathPicker.assertTrustedContent(event);
+    if (!storePackage || process.platform !== 'win32') {
+      return { ok: false, code: 'not_store_managed' };
+    }
+    try {
+      await shell.openExternal(STORE_UPDATES_URI);
+      return { ok: true, uri: STORE_UPDATES_URI };
+    } catch {
+      return { ok: false, code: 'open_failed' };
+    }
   });
   ipcMain.handle('desktop:download-update-artifact', async (event, input) => {
     pathPicker.assertTrustedContent(event);

@@ -296,7 +296,7 @@ export function SampleWalkthroughPicker({
       <article
         lang={lang}
         aria-labelledby={headingId}
-        className="prose max-h-[52vh] max-w-none overflow-y-auto rounded-[12px] border border-border bg-card px-5 py-4 text-foreground sm:px-7 sm:py-5"
+        className="prose max-h-[38vh] max-w-none overflow-y-auto rounded-[12px] border border-border bg-card px-5 py-4 text-foreground sm:px-7 sm:py-5"
       >
         <p className="mb-2 text-xs text-muted-foreground">
           {page.title} · {t('samplePreview.firstPage')}

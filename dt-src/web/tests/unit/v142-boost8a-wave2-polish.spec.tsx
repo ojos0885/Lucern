@@ -362,11 +362,16 @@ describe("v1.4.2 Boost 8A Wave 2 — Copy Detox, Token Convergence & Tactile Pol
       );
       expect(browserLeak).toEqual([]);
 
-      const legacyBrandZh = Object.entries(zh).filter(([, v]) =>
-        /\bDeepTutor\b|\bTARN\b/.test(v),
+      const UPSTREAM_ATTRIBUTION_KEYS = new Set([
+        "about.upstreamCreditTitle",
+        "about.upstreamCreditDescription",
+        "e.g. HKUDS/DeepTutor",
+      ]);
+      const legacyBrandZh = Object.entries(zh).filter(
+        ([k, v]) => !UPSTREAM_ATTRIBUTION_KEYS.has(k) && /\bDeepTutor\b|\bTARN\b/.test(v),
       );
-      const legacyBrandEn = Object.entries(en).filter(([, v]) =>
-        /\bDeepTutor\b|\bTARN\b/.test(v),
+      const legacyBrandEn = Object.entries(en).filter(
+        ([k, v]) => !UPSTREAM_ATTRIBUTION_KEYS.has(k) && /\bDeepTutor\b|\bTARN\b/.test(v),
       );
       expect(legacyBrandZh).toEqual([]);
       expect(legacyBrandEn).toEqual([]);

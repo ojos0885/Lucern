@@ -267,46 +267,55 @@ export function LocalModelAdvisorStep({ probe, hardware, refresh, onReady }: {
         <p className="text-sm text-muted-foreground">{t(`onboarding.localLlama.tier${hwTier}Hint`)}</p>
       )}
       {hwTier !== 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="space-y-2">
+          <div className="flex flex-wrap gap-2">
+            {!targetPackReady && (
+              <Button
+                data-testid="wizard-llama-install-btn"
+                variant="primary"
+                size="md"
+                className="min-h-[44px]"
+                loading={llamaBusy === "installing"}
+                disabled={llamaBusy !== null || busy !== null}
+                onClick={() => void installBuiltinPack(targetPackId)}
+              >
+                {llamaBusy === "installing"
+                  ? t("onboarding.localLlama.installingPack")
+                  : t("onboarding.localLlama.installPack", { pack: targetPackLabel })}
+              </Button>
+            )}
+            {supervisorState !== "ready" ? (
+              <Button
+                data-testid="wizard-llama-start-btn"
+                variant={targetPackReady ? "primary" : "secondary"}
+                size="md"
+                className="min-h-[44px]"
+                loading={llamaBusy === "starting"}
+                disabled={!targetPackReady || llamaBusy !== null || busy !== null}
+                onClick={() => void startBuiltinLlama(targetPackId)}
+              >
+                {t("onboarding.localLlama.startEngine")}
+              </Button>
+            ) : (
+              <Button
+                data-testid="wizard-llama-stop-btn"
+                variant="secondary"
+                size="md"
+                className="min-h-[44px]"
+                loading={llamaBusy === "stopping"}
+                disabled={llamaBusy !== null || busy !== null}
+                onClick={() => void stopBuiltinLlama()}
+              >
+                {t("onboarding.localLlama.stopEngine")}
+              </Button>
+            )}
+          </div>
           {!targetPackReady && (
-            <Button
-              data-testid="wizard-llama-install-btn"
-              variant="secondary"
-              size="md"
-              className="min-h-[44px]"
-              loading={llamaBusy === "installing"}
-              disabled={llamaBusy !== null || busy !== null}
-              onClick={() => void installBuiltinPack(targetPackId)}
-            >
-              {llamaBusy === "installing"
-                ? t("onboarding.localLlama.installingPack")
-                : t("onboarding.localLlama.installPack", { pack: targetPackLabel })}
-            </Button>
-          )}
-          {supervisorState !== "ready" ? (
-            <Button
-              data-testid="wizard-llama-start-btn"
-              variant="primary"
-              size="md"
-              className="min-h-[44px]"
-              loading={llamaBusy === "starting"}
-              disabled={llamaBusy !== null || busy !== null}
-              onClick={() => void startBuiltinLlama(targetPackId)}
-            >
-              {t("onboarding.localLlama.startEngine")}
-            </Button>
-          ) : (
-            <Button
-              data-testid="wizard-llama-stop-btn"
-              variant="secondary"
-              size="md"
-              className="min-h-[44px]"
-              loading={llamaBusy === "stopping"}
-              disabled={llamaBusy !== null || busy !== null}
-              onClick={() => void stopBuiltinLlama()}
-            >
-              {t("onboarding.localLlama.stopEngine")}
-            </Button>
+            <p className="text-xs text-[var(--muted-foreground)]">
+              {t("onboarding.localLlama.downloadFirstHint", {
+                defaultValue: "请先下载本地模型包，下载完成后即可一键启动引擎。",
+              })}
+            </p>
           )}
         </div>
       )}

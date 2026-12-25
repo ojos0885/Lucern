@@ -44,7 +44,7 @@ import "@/features/lab/lab.css";
 const LAB_COPY = {
   zh: {
     defaultTitle: "交互实验台",
-    dagBadge: (count: number) => `参数实时联动（${count} 单元 · 离线即时重算）`,
+    dagBadge: (count: number) => `${count} 单元 · 离线实时重算`,
     resetBtn: "重置参数",
     askBtn: "带实验结果追问",
     invalidConfig: "无效的交互实验台配置。",
@@ -690,7 +690,7 @@ export default function ReactiveNotebookLab({
                   <button
                     type="button"
                     onClick={addCell}
-                    className="dt-lab-pressable inline-flex min-h-[26px] items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-[var(--primary)] hover:bg-[var(--secondary)]"
+                    className="dt-lab-pressable inline-flex min-h-[26px] shrink-0 whitespace-nowrap items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-[var(--primary)] hover:bg-[var(--secondary)]"
                   >
                     <Plus size={12} aria-hidden="true" />
                     <span>{copy.addCell}</span>

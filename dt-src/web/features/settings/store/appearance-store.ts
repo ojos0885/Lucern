@@ -543,9 +543,9 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
   stageUiRef.current = persistUiImmediatePatch;
   const updateTheme = useCallback(
     async (theme: UiSettings["theme"], origin?: RevealOrigin) => {
-      if (!serverThemeLoadedRef.current) {
-        return;
-      }
+      // An explicit user click always supersedes unconfirmed initial load state
+      // so clicking Dark/Warm Paper never gets silently dropped on early interaction.
+      serverThemeLoadedRef.current = true;
       pendingThemeOriginRef.current = undefined;
       // Apply DOM palette & React state synchronously before queueing persistence
       // so clicking Dark/Warm Paper responds on the current frame (<16ms).

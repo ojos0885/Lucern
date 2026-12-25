@@ -128,8 +128,8 @@ describe("WP-06 Unified 3-Core IA, Friends Renaming & Dead Shell Pruning", () =>
         onNewChat={vi.fn()}
       />,
     );
-    expect(screen.getAllByText(/Read & Ask|研读室/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Write & Cite|笔记与写作/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Library|教材与讲义/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Notes|知识维基/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/Civil service exam practice|公考刷题/)).toBeNull();
     expect(screen.queryByText(/Task Board|任务看板/)).toBeNull();
   });

@@ -446,6 +446,7 @@ function LaunchpadContent({
             {tab === "apikey" ? (
               <CloudFreeKeyStep
                 embedded={embedded}
+                suppressLocalDiscoveryBanner={Boolean(probe?.recommended?.chat_model)}
                 onReady={() => void ready()}
                 onSelectLocal={() => navigate("local")}
                 onSelectSample={() => navigate("sample")}

@@ -316,6 +316,7 @@ export function WikiBookOverview({
             aria-hidden="true"
           />
           <h2 className="font-serif text-[16px] font-semibold text-[var(--foreground)]">
+            ①{" "}
             {t("wiki.bookOverview.title", {
               defaultValue: "教材章节目录",
             })}

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ContextMenu, type ContextMenuItem } from "@/components/common/ContextMenu";
 
 const InlineStripSkeleton = () => (
@@ -2447,14 +2448,22 @@ function ErrorSelfHealActions({
     httpStatus === 401 ||
     httpStatus === 403 ||
     /\b(401|403)\b|invalid.?api.?key|unauthorized|authentication_error|incorrect api key/i.test(rawError);
+  const isRateLimitOrQuotaError =
+    !isAuthError &&
+    (httpStatus === 429 ||
+      httpStatus === 402 ||
+      /\b(429|402)\b|rate.?limit|too many requests|quota|insufficient.?balance|insufficient.?quota|credit|billing|额度|余额不足|请求过于频繁|限流/i.test(
+        rawError,
+      ));
   const isNetworkError =
     !isAuthError &&
+    !isRateLimitOrQuotaError &&
     ((typeof httpStatus === "number" && httpStatus >= 502) ||
       /timeout|timed out|econnrefused|econnreset|connect|proxy|network|socket|fetch failed|ssl|certificate|gateway_not_running|unreachable|无法连接|超时|代理/i.test(
         rawError,
       ));
 
-  if (!isAuthError && !isNetworkError) return null;
+  if (!isAuthError && !isRateLimitOrQuotaError && !isNetworkError) return null;
 
   const switchDirectAndRetry = async () => {
     setHealing("direct");
@@ -2557,14 +2566,47 @@ function ErrorSelfHealActions({
           </button>
         </>
       )}
+      {isRateLimitOrQuotaError && (
+        <>
+          <span className="w-full text-xs text-[var(--muted-foreground)]">
+            {httpStatus === 402 || /\b402\b|balance|quota|credit|billing|额度|余额不足/i.test(rawError)
+              ? t("Model account quota or balance may be exhausted. Switch to a backup model or check your billing console.", {
+                  defaultValue: "当前模型额度或余额可能已用尽，建议切换备用模型或前往服务商控制台检查余额。",
+                })
+              : t("Model provider rate limit reached (HTTP 429). Retry shortly or switch to a backup model.", {
+                  defaultValue: "当前模型接口触发限流（HTTP 429），可稍后重试或在设置中切换备用模型。",
+                })}
+          </span>
+          {onRetry && (
+            <button
+              type="button"
+              data-testid="chat-error-retry-ratelimit"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground hover:bg-muted"
+            >
+              <RefreshCcw size={12} aria-hidden="true" />
+              {t("Retry", { defaultValue: "稍后重试" })}
+            </button>
+          )}
+          <Link
+            href="/settings/llm"
+            data-testid="chat-error-switch-model-link"
+            className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-background px-2 py-0.5 text-xs font-medium text-destructive hover:bg-destructive/10"
+          >
+            <KeyRound size={12} aria-hidden="true" />
+            {t("Switch model / check quota", { defaultValue: "切换备用模型 / 检查额度" })}
+          </Link>
+        </>
+      )}
       {isAuthError && (
-        <a
+        <Link
           href="/settings/llm"
-          className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-background px-2 py-0.5 text-[11px] font-medium text-destructive hover:bg-destructive/10"
+          data-testid="chat-error-update-key-link"
+          className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-background px-2 py-0.5 text-xs font-medium text-destructive hover:bg-destructive/10"
         >
           <KeyRound size={12} aria-hidden="true" />
           {t("Update API key", { defaultValue: "原地去换 API Key" })}
-        </a>
+        </Link>
       )}
       {healNote && (
         <span className="w-full text-[11px] text-muted-foreground">{healNote}</span>

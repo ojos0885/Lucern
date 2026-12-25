@@ -8,6 +8,7 @@ import Tooltip from "@/shared/ui/Tooltip";
 import {
   fetchAppUpdateStatus,
   appUpdateIndicator,
+  getDesktopUpdateBridge,
   subscribeAppUpdateStatus,
   type AppUpdateStatus,
 } from "@/lib/app-update";
@@ -20,9 +21,16 @@ export function VersionBadge({ onNavigate }: VersionBadgeProps) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<AppUpdateStatus | null>(null);
   const [error, setError] = useState("");
+  const [storeManaged, setStoreManaged] = useState(false);
 
   useEffect(() => {
     let active = true;
+    const bridge = getDesktopUpdateBridge();
+    if (bridge?.updateCapabilities) {
+      void bridge.updateCapabilities().then((caps) => {
+        if (active) setStoreManaged(Boolean(caps?.storeManaged));
+      }).catch(() => {});
+    }
     const controller = new AbortController();
     const unsubscribe = subscribeAppUpdateStatus((signal) => {
       if (!active) return;
@@ -44,7 +52,10 @@ export function VersionBadge({ onNavigate }: VersionBadgeProps) {
     };
   }, []);
 
-  const indicator = appUpdateIndicator(status, error);
+  const rawIndicator = appUpdateIndicator(status, error);
+  const indicator = storeManaged
+    ? ({ kind: "current", label: "privateUpdates.storeManagedStatus" } as const)
+    : rawIndicator;
   const state = {
     label: t(indicator.label),
     dot: indicator.kind === "current"

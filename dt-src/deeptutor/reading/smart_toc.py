@@ -83,11 +83,124 @@ class SmartTocResult:
     """Outcome of Smart TOC extraction and physical offset calibration."""
 
     entries: tuple[SmartTocEntry, ...]
-    toc_source: Literal["vision_smart_toc", "none"]
+    toc_source: Literal["vision_smart_toc", "parse_cache", "none"]
     printed_page_offset: int | None
     candidate_pages: tuple[int, ...] = ()
     error_reason: str | None = None
     calibration_error: str | None = None
+
+
+_TEXT_TOC_LEADER_RE = re.compile(r"(?:\.{2,}|…+|·{2,})\s*[0-9ivxlcdm]+\s*$", re.I)
+_TEXT_L1_HEADING_RE = re.compile(
+    r"^\s*(?:"
+    r"第\s*[一二三四五六七八九十百零〇两0-9]+\s*(?:章|部分|篇|讲)(?:\s*[:：.\-—]?\s*\S.*)?"
+    r"|Chapter\s+\d+(?:\s*[:：.\-—]?\s*\S.*)?"
+    r"|Part\s+[IVXLCDM0-9]+(?:\s*[:：.\-—]?\s*\S.*)?"
+    r"|Appendix\s+[A-Z0-9]+(?:\s*[:：.\-—]?\s*\S.*)?"
+    r"|附录\s*[A-Z0-9一二三四五六七八九十]*(?:\s*[:：.\-—]?\s*\S.*)?"
+    r")$",
+    re.I,
+)
+_TEXT_L2_HEADING_RE = re.compile(
+    r"^\s*(?:"
+    r"§\s*\d+(?:\.\d+)*(?:\s+\S.*)?"
+    r"|第\s*[一二三四五六七八九十0-9]+\s*节(?:\s*[:：.\-—]?\s*\S.*)?"
+    r"|\d{1,2}\.\d{1,2}(?!\.\d)\s+\S.*"
+    r")$",
+    re.I,
+)
+
+
+def extract_text_layer_smart_toc(extraction: Any) -> SmartTocResult:
+    """Extract a calibrated chapter/section TOC directly from a digital-text PDF layer.
+
+    Unlike scanned PDFs, digital-text PDFs (even ones whose math symbols triggered
+    ``formula_review_pages``) carry clean extractable text headings and must never
+    block on a vision model just to build a table of contents.
+    """
+    empty = SmartTocResult(entries=(), toc_source="none", printed_page_offset=None)
+    if getattr(extraction, "render_mode", "") != "pdf" or getattr(extraction, "unit", "page") != "page":
+        return empty
+    units = tuple(getattr(extraction, "units", ()) or ())
+    unit_count = len(units)
+    if unit_count <= 0:
+        return empty
+
+    scan_empty = set(getattr(extraction, "scan_empty_pages", ()) or ())
+    garbled = set(getattr(extraction, "garbled_text_pages", ()) or ())
+    unreadable_ratio = len(scan_empty | garbled) / max(1, unit_count)
+    if unreadable_ratio >= 0.35:
+        return empty
+
+    non_empty = sum(
+        1 for unit in units if _IMAGE_PLACEHOLDER_RE.sub("", str(unit or "")).strip()
+    )
+    if non_empty / max(1, unit_count) < 0.40:
+        return empty
+
+    raw_entries: list[dict[str, Any]] = []
+    last_title_cf = ""
+    for page_no, unit in enumerate(units, start=1):
+        clean_page = _IMAGE_PLACEHOLDER_RE.sub("", str(unit or ""))
+        lines = [" ".join(ln.split()).strip() for ln in clean_page.splitlines()]
+        lines = [ln for ln in lines if ln]
+        if not lines:
+            continue
+
+        # Skip printed Table of Contents pages with dotted leaders or dense chapter lists.
+        leader_hits = sum(1 for ln in lines[:40] if _TEXT_TOC_LEADER_RE.search(ln))
+        if leader_hits >= 4:
+            continue
+        l1_on_page = sum(
+            1 for ln in lines[:35] if len(ln) <= 95 and _TEXT_L1_HEADING_RE.match(ln)
+        )
+        if l1_on_page >= 4:
+            continue
+
+        page_seen_cf: set[str] = set()
+        for ln in lines[:25]:
+            if len(ln) < 3 or len(ln) > 95:
+                continue
+            if _TEXT_TOC_LEADER_RE.search(ln) or ln.endswith(("。", "！", "？", ";")):
+                continue
+            level: Literal[1, 2, 3] | None = None
+            if _TEXT_L1_HEADING_RE.match(ln):
+                level = 1
+            elif _TEXT_L2_HEADING_RE.match(ln) and "=" not in ln:
+                level = 2
+            if level is None:
+                continue
+            title_cf = ln.casefold()
+            if title_cf == last_title_cf or title_cf in page_seen_cf:
+                continue
+            page_seen_cf.add(title_cf)
+            last_title_cf = title_cf
+            raw_entries.append(
+                {
+                    "level": level,
+                    "title": ln[:160],
+                    "printed_page": page_no,
+                    "printed_label": str(page_no),
+                }
+            )
+            if len(raw_entries) >= 400:
+                break
+        if len(raw_entries) >= 400:
+            break
+
+    if not raw_entries:
+        return empty
+    if len(raw_entries) < 2 and not (unit_count <= 10 and raw_entries[0]["level"] == 1):
+        return empty
+
+    entries = _finalize_entries(raw_entries, offset=0, unit_count=unit_count)
+    if not entries:
+        return empty
+    return SmartTocResult(
+        entries=entries,
+        toc_source="parse_cache",
+        printed_page_offset=0,
+    )
 
 
 def is_scanned_without_toc(extraction: Any) -> bool:
@@ -1075,6 +1188,7 @@ __all__ = [
     "calibrate_printed_page_offset",
     "estimate_toc_max_page",
     "extract_smart_toc",
+    "extract_text_layer_smart_toc",
     "finalize_smart_toc_entries",
     "is_scanned_without_toc",
     "normalize_cached_toc_hints",

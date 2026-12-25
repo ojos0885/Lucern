@@ -1843,7 +1843,7 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
 }
 ::view-transition-new(root) {
   animation-name: var(--dt-theme-anim, none);
-  animation-duration: 300ms;
+  animation-duration: var(--dt-duration-short);
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
   mix-blend-mode: normal;
 }

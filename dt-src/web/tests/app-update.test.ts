@@ -372,7 +372,26 @@ test("Microsoft Store managed capabilities suppress in-app installable status", 
       silentInstaller: false,
       canDiscardUpdate: false,
       storeManaged: true,
+      storeUpdatesUri: "ms-windows-store://downloadsandupdates",
     }),
     "current",
   );
+  const behindStatus = {
+    ...status,
+    repository: {
+      repository: "ojos0885/Lucern",
+      url: "https://github.com/ojos0885/Lucern",
+      branch: "main",
+      current_revision: "a".repeat(40),
+      latest_revision: "b".repeat(40),
+      comparison: "behind" as const,
+      dirty: false,
+      compare_url: "",
+      checked: true,
+    },
+  };
+  assert.deepEqual(appUpdateIndicator(behindStatus, "", { storeManaged: true }), {
+    kind: "current",
+    label: "privateUpdates.storeManagedStatus",
+  });
 });

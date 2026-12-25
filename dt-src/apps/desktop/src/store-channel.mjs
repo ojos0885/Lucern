@@ -12,6 +12,10 @@ export const STORE_PACKAGE_IDENTITY = Object.freeze({
   appId: 'Lucern',
 });
 
+/** Official Microsoft Store URI to jump directly to Downloads & Updates. */
+export const STORE_UPDATES_URI = 'ms-windows-store://downloadsandupdates';
+export const STORE_PRODUCT_URI = `ms-windows-store://pdp/?productid=${STORE_PACKAGE_IDENTITY.storeId}`;
+
 /**
  * Detect whether the Windows desktop shell is running from a Microsoft Store
  * MSIX package (either via Electron's windowsStore flag or our packaged
@@ -65,6 +69,7 @@ export function resolveUpdateCapabilities({
     rangeDownload: !managed,
     deltaPatch: !managed,
     storeManaged: managed,
+    storeUpdatesUri: managed ? STORE_UPDATES_URI : null,
     lastUpdate,
   };
 }

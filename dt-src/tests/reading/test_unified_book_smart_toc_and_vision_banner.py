@@ -1097,3 +1097,79 @@ def test_smart_toc_reuses_cached_hints_and_supports_manual_body_page_one_calibra
     assert _material_uncalibrated_toc_count(ingested.material_id) == 0
 
 
+def test_digital_text_pdf_smart_toc_extracts_headings_without_vision_model(
+    isolated_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Digital-text PDFs with extractable headings must not falsely block on vision_required=True."""
+    from deeptutor.reading.smart_toc import extract_text_layer_smart_toc
+    from deeptutor.services.doc_hub.unified_book import extract_smart_toc_for_target
+    import deeptutor.services.llm.vision_bridge as vision_bridge
+
+    monkeypatch.setattr(vision_bridge, "resolve_vision_client", lambda: (None, "none"))
+
+    # Even when formula_review_pages flags math formulas, clean text pages still extract headings.
+    fake_extraction = SimpleNamespace(
+        render_mode="pdf",
+        unit="page",
+        units=(
+            "Chapter 1: Limits and Continuity\nLet f(x) = sin(x)/x as x -> 0.\n1.1 Epsilon-Delta Definition\nFor every epsilon > 0.",
+            "Chapter 2: Derivatives and Mean Value Theorem\nSuppose f is continuous on [a, b].\n2.1 Rolle's Theorem\nThere exists c in (a, b).",
+        ),
+        scan_empty_pages=(),
+        garbled_text_pages=(),
+        formula_review_pages=(1, 2),
+        outline=(),
+    )
+    direct = extract_text_layer_smart_toc(fake_extraction)
+    assert direct.toc_source == "parse_cache"
+    assert direct.printed_page_offset == 0
+    assert [e.title for e in direct.entries] == [
+        "Chapter 1: Limits and Continuity",
+        "1.1 Epsilon-Delta Definition",
+        "Chapter 2: Derivatives and Mean Value Theorem",
+        "2.1 Rolle's Theorem",
+    ]
+    assert [e.level for e in direct.entries] == [1, 2, 1, 2]
+    assert [e.start_page for e in direct.entries] == [1, 1, 2, 2]
+
+    # End-to-end via unified_book_ingest + extract_smart_toc_for_target with 0 vision models configured
+    pdf_path = _make_text_pdf(
+        isolated_env / "calc_digital_no_bookmarks.pdf",
+        [
+            "Chapter 1: Limits and Continuity\n1.1 Epsilon-Delta Definition\nFor every epsilon > 0 there exists delta > 0.",
+            "Chapter 2: Derivatives\n2.1 Mean Value Theorem\nIf f is continuous on [a,b] and differentiable on (a,b).",
+        ],
+        bookmarks=None,
+    )
+    ingested = asyncio.run(
+        unified_book_ingest(
+            pdf_path,
+            filename="calc_digital_no_bookmarks.pdf",
+            kb_name="calc_digital_kb",
+        )
+    )
+    assert ingested.readiness_state == "full_text_ready"
+    assert ingested.outline_count == 0
+
+    toc = asyncio.run(
+        extract_smart_toc_for_target(
+            material_id=ingested.material_id,
+            kb_name="calc_digital_kb",
+            force=True,
+        )
+    )
+    assert toc.ok is True
+    assert toc.vision_required is False
+    assert toc.toc_source == "parse_cache"
+    assert toc.readiness_state == "full_text_ready"
+    assert toc.outline_count >= 4
+    assert toc.outline_preview[0].title == "Chapter 1: Limits and Continuity"
+    assert toc.outline_preview[0].start_page == 1
+
+    r_store = ReadingStore()
+    saved_outline = r_store.outline(ingested.material_id)
+    assert len(saved_outline) >= 4
+    assert saved_outline[0].title == "Chapter 1: Limits and Continuity"
+
+
+

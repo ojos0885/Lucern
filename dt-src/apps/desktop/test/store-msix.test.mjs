@@ -8,6 +8,7 @@ import {
   resolveUpdateCapabilities,
   STORE_PACKAGE_IDENTITY,
   STORE_SENTINEL_FILE,
+  STORE_UPDATES_URI,
   toMsixVersion,
 } from '../src/store-channel.mjs';
 import {
@@ -58,6 +59,7 @@ test('resolveUpdateCapabilities disables out-of-band self-updating only for Stor
   assert.equal(standardWin.silentInstaller, true);
   assert.equal(standardWin.canDiscardUpdate, true);
   assert.equal(standardWin.storeManaged, false);
+  assert.equal(standardWin.storeUpdatesUri, null);
 
   const storeWin = resolveUpdateCapabilities({
     platform: 'win32',
@@ -70,6 +72,8 @@ test('resolveUpdateCapabilities disables out-of-band self-updating only for Stor
   assert.equal(storeWin.silentInstaller, false);
   assert.equal(storeWin.canDiscardUpdate, false);
   assert.equal(storeWin.storeManaged, true);
+  assert.equal(storeWin.storeUpdatesUri, STORE_UPDATES_URI);
+  assert.equal(storeWin.storeUpdatesUri, 'ms-windows-store://downloadsandupdates');
 });
 
 test('toMsixVersion normalizes semver to Store-required 4-part version ending in .0', () => {

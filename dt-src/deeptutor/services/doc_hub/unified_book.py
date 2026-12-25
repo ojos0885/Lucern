@@ -33,6 +33,7 @@ from deeptutor.reading.smart_toc import (
     calibrate_printed_page_offset,
     estimate_toc_max_page,
     extract_smart_toc,
+    extract_text_layer_smart_toc,
     finalize_smart_toc_entries,
     is_scanned_without_toc,
     normalize_cached_toc_hints,
@@ -1217,7 +1218,7 @@ async def extract_smart_toc_for_target(
         else 0
     )
 
-    smart_res: SmartTocResult
+    smart_res: SmartTocResult | None = None
     resolved_max_toc_page = saved_max_toc_page
     if cached_hints and manual_offset is not None:
         # Offline instant calibration from already-extracted hints (0 VLM calls).
@@ -1231,7 +1232,14 @@ async def extract_smart_toc_for_target(
             toc_source="vision_smart_toc",
             printed_page_offset=manual_offset,
         )
-    else:
+    elif not cached_hints and not is_scanned_without_toc(extraction):
+        # Clean digital-text PDFs (even when formula_review_pages flags math symbols)
+        # can extract headings deterministically from their text layer without a VLM.
+        text_toc = await asyncio.to_thread(extract_text_layer_smart_toc, extraction)
+        if text_toc.entries:
+            smart_res = text_toc
+
+    if smart_res is None:
         client = vision_client
         if client is None:
             try:
@@ -1323,6 +1331,11 @@ async def extract_smart_toc_for_target(
         )
 
     outline_tuple, smart_entries, hints = _project_smart_toc(smart_res, unit_count)
+    resolved_toc_source: TocSource = (
+        smart_res.toc_source
+        if smart_res.toc_source in {"pdf_bookmarks", "parse_cache", "vision_smart_toc"}
+        else "vision_smart_toc"
+    )
     readiness_state: DocReadinessState = (
         "full_text_ready" if searchable_text_ratio >= 0.05 else
         "smart_toc_ready" if smart_entries else "scan_unindexed"
@@ -1335,7 +1348,7 @@ async def extract_smart_toc_for_target(
             resolved_doc_id,
             smart_entries,
             outline_tuple,
-            toc_source="vision_smart_toc",
+            toc_source=resolved_toc_source,
             printed_page_offset=smart_res.printed_page_offset,
             readiness_state=readiness_state,
             navigation_hints=hints,
@@ -1349,7 +1362,7 @@ async def extract_smart_toc_for_target(
                     manifest = store.update_outline(
                         resolved_material_id,
                         outline_tuple,
-                        toc_source="vision_smart_toc",
+                        toc_source=resolved_toc_source,
                         printed_page_offset=smart_res.printed_page_offset,
                     )
                     ReadingCatalogStore(store.root).register_manifest(manifest)
@@ -1382,7 +1395,7 @@ async def extract_smart_toc_for_target(
             material_id=resolved_material_id,
             kb_id=primary_kb_id,
             readiness_state=readiness_state,
-            toc_source="vision_smart_toc",
+            toc_source=resolved_toc_source,
             printed_page_offset=None,
             outline_count=0,
             uncalibrated_count=len(hints),
@@ -1399,7 +1412,7 @@ async def extract_smart_toc_for_target(
         material_id=resolved_material_id,
         kb_id=primary_kb_id,
         readiness_state=readiness_state,
-        toc_source="vision_smart_toc",
+        toc_source=resolved_toc_source,
         printed_page_offset=smart_res.printed_page_offset,
         outline_count=len(smart_entries),
         uncalibrated_count=len(hints),
@@ -1408,8 +1421,12 @@ async def extract_smart_toc_for_target(
         outline_preview=smart_entries[:50],
         vision_required=False,
         message=(
-            f"已校准 {len(smart_entries)} 条章节目录。"
-            + (f"另有 {len(hints)} 条未校准，仅供导航。" if hints else "")
+            f"已从教材文本层提取 {len(smart_entries)} 条章节目录。"
+            if resolved_toc_source == "parse_cache"
+            else (
+                f"已校准 {len(smart_entries)} 条章节目录。"
+                + (f"另有 {len(hints)} 条未校准，仅供导航。" if hints else "")
+            )
         ),
     )
 

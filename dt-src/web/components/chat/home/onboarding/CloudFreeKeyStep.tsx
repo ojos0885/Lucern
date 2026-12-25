@@ -41,6 +41,8 @@ interface Props {
   onConsumed?: () => void
   onSuggestionAllowed?: (allowed: boolean) => void
   embedded?: boolean
+  /** Suppress duplicate local runtime banner when parent OnboardingLaunchpad already shows one. */
+  suppressLocalDiscoveryBanner?: boolean
 }
 
 const SHARED_DISCLAIMER_PATTERNS = [
@@ -91,7 +93,16 @@ function extractSharedVendorDisclaimer(rawHints: readonly string[]): {
   return { sharedNote, stripHint }
 }
 
-export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllowed, onReady, onSelectLocal, onSelectSample, embedded = false }: Props) {
+export function CloudFreeKeyStep({
+  confirmedInput,
+  onConsumed,
+  onSuggestionAllowed,
+  onReady,
+  onSelectLocal,
+  onSelectSample,
+  embedded = false,
+  suppressLocalDiscoveryBanner = false,
+}: Props) {
   const { t, i18n } = useTranslation()
   const access = useModelSetupAccess()
   const lang = i18n?.language?.toLowerCase().startsWith('en') ? 'en' : 'zh'
@@ -111,11 +122,8 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
   const oauthPollRef = useRef<number | null>(null)
   const mountedRef = useRef(true)
   const consumedRef = useRef('')
-  const autoEnteredKeyRef = useRef('')
   const handleSmartPasteRef = useRef(s.handleSmartPasteInput)
   handleSmartPasteRef.current = s.handleSmartPasteInput
-  const applyPresetRef = useRef(applyApiKeyPreset)
-  applyPresetRef.current = applyApiKeyPreset
 
   const stopOauthPoll = useCallback(() => {
     if (oauthPollRef.current !== null) {
@@ -164,8 +172,6 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
     }
   }, [admin, busy, confirmedInput, embedded, onConsumed, s.apiKey])
 
-  // Direct auto-enter: as soon as the API key's provider is auto-detected &
-  // verified on first-run onboarding, bind and enter Lucern with zero extra clicks.
   const trimmedApiKey = s.apiKey.trim()
   const keyMatchesVerified = Boolean(
     trimmedApiKey &&
@@ -173,12 +179,6 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
       s.autoDetectVerified &&
       s.matchesDetectedKey(trimmedApiKey)
   )
-  useEffect(() => {
-    if (embedded || !admin || busy || s.error || !keyMatchesVerified) return
-    if (autoEnteredKeyRef.current === trimmedApiKey) return
-    autoEnteredKeyRef.current = trimmedApiKey
-    void applyPresetRef.current({ skipProbe: true })
-  }, [admin, busy, embedded, keyMatchesVerified, s.error, trimmedApiKey])
 
   const handleUseDetectedLocal = async () => {
     if (!silentDiscovery || localBusy) return
@@ -350,7 +350,7 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
       data-testid="wizard-cloud-step"
       aria-label={t('wizard.pasteAnyKeyLabel')}
     >
-      {silentDiscovery?.detected_any && detectedLocalLabel && (
+      {!suppressLocalDiscoveryBanner && silentDiscovery?.detected_any && detectedLocalLabel && (
         <div
           data-testid="wizard-silent-local-banner"
           role="status"
@@ -417,14 +417,6 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
             {t('wizard.autoDetectingHint')}
           </p>
         )}
-        {!embedded && keyMatchesVerified && !s.error && (
-          <p role="status" data-testid="wizard-auto-entering-note" className="text-xs font-medium text-[var(--primary)]">
-            {t('wizard.autoEnteringHint', {
-              provider: s.activePreset.label,
-              defaultValue: '已自动识别 {{provider}}，正在配置并进入 Lucern…',
-            })}
-          </p>
-        )}
         {s.autoDetectState === 'unmatched' && !s.providerManualOverride && (
           <p role="status" data-testid="wizard-autodetect-unmatched">
             {t('wizard.autoDetectUnmatchedInline')}
@@ -467,9 +459,9 @@ export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllow
           data-testid="wizard-apply-apikey-btn"
           loading={busy}
           disabled={!canApply}
-          onClick={() => void applyApiKeyPreset()}
+          onClick={() => void applyApiKeyPreset({ skipProbe: keyMatchesVerified })}
         >
-          {s.providerManualOverride
+          {s.providerManualOverride || keyMatchesVerified
             ? t('wizard.applySelectedProviderBtn', {
                 provider: s.activePreset.label,
                 defaultValue: '启用 {{provider}}',

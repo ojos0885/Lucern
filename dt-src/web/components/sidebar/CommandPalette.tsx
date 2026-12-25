@@ -269,6 +269,24 @@ export function CommandPalette({
     }
   }, [open])
 
+  // Global Escape dismissal while open so Escape works reliably even inside
+  // Settings or when focus moves outside the palette dialog.
+  useEffect(() => {
+    if (!open) return
+    const onGlobalKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onGlobalKeyDown, true)
+    return () => {
+      window.removeEventListener('keydown', onGlobalKeyDown, true)
+    }
+  }, [open, onClose])
+
   const groups = useMemo<PaletteGroup[]>(() => {
     const runNav = (action: () => void) => (onNavigate ? onNavigate(action) : action())
     const go = (href: string) => () => runNav(() => navigateTask(href, router.push))
@@ -297,7 +315,20 @@ export function CommandPalette({
             isSurfaceVisible(surfaceId, {
               uiSurfacePreset: effectiveUiPreset,
             }) === 'folded'
-          const baseDetail = t(domain.labelKey)
+          const baseDetail =
+            entry.href === '/chat'
+              ? t('navigation.paletteDetailHome', { defaultValue: 'Home' })
+              : entry.href === '/learning/reading/materials'
+                ? t('navigation.paletteDetailLibrary', { defaultValue: 'Library' })
+                : entry.href === '/learning/mastery'
+                  ? t('navigation.paletteDetailCourses', { defaultValue: 'Courses' })
+                  : entry.href === '/learning/practice'
+                    ? t('navigation.paletteDetailReview', { defaultValue: 'Review' })
+                    : entry.href === '/learning/lab'
+                      ? t('navigation.paletteDetailLab', { defaultValue: 'Lab' })
+                      : entry.href === '/notebooks'
+                        ? t('navigation.paletteDetailNotes', { defaultValue: 'Notes' })
+                        : t(domain.labelKey)
           const label =
             entry.href === '/chat'
               ? t('b2b.nav.home', { defaultValue: 'Home' })
@@ -359,7 +390,7 @@ export function CommandPalette({
             {
               id: 'place:mastery-path',
               label: t('Mastery Path'),
-              detail: t('studio.domain.practice'),
+              detail: t('navigation.paletteDetailCourses', { defaultValue: 'Courses' }),
               keywords: 'courses mastery path 课程 精通之路 学习路径 知识图谱',
               icon: glyph(GraduationCap),
               run: go(MASTERY_HOME),
@@ -371,7 +402,7 @@ export function CommandPalette({
         href: '/notebooks?tab=cheatsheets',
         id: 'retired:outcomes',
         label: t('outputs.title'),
-        detail: t('studio.domain.knowledge'),
+        detail: t('navigation.paletteDetailNotes', { defaultValue: 'Notes' }),
         keywords: 'outcomes 学习成果 导出',
         icon: glyph(ClipboardList),
       },
@@ -662,7 +693,7 @@ export function CommandPalette({
           {
             id: 'quick-filter:wiki',
             label: t('navigation.paletteJumpWiki', { defaultValue: 'Open Knowledge Wiki' }),
-            detail: t('studio.domain.knowledge'),
+            detail: t('navigation.paletteDetailNotes', { defaultValue: 'Notes' }),
             icon: glyph(NotebookPen),
             run: go('/notebooks?tab=wiki'),
           },
@@ -675,7 +706,7 @@ export function CommandPalette({
           {
             id: 'quick-filter:mistakes',
             label: t('navigation.paletteJumpMistakes', { defaultValue: 'Open Mistake Notebook' }),
-            detail: t('studio.domain.practice'),
+            detail: t('navigation.paletteDetailReview', { defaultValue: 'Review' }),
             icon: glyph(ClipboardList),
             run: go('/learning/practice?tab=mistakes'),
           },

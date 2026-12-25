@@ -87,6 +87,7 @@ contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
   },
   readClipboardKeyCandidate:()=>ipcRenderer.invoke('desktop:read-clipboard-key-candidate'),
   updateCapabilities:()=>ipcRenderer.invoke('desktop:update-capabilities'),
+  openStoreUpdates:()=>ipcRenderer.invoke('desktop:open-store-updates'),
   downloadUpdateArtifact:input=>ipcRenderer.invoke('desktop:download-update-artifact',input),
   stageDeltaUpdate:input=>ipcRenderer.invoke('desktop:stage-delta-update',input),
   onUpdateDownloadProgress:callback=>{if(typeof callback!=='function')return()=>{};const handler=(_event,progress)=>callback(progress);ipcRenderer.on('desktop:update-download-progress',handler);return()=>ipcRenderer.removeListener('desktop:update-download-progress',handler);},
