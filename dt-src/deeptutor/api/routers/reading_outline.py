@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from pathlib import Path
+import re
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
@@ -136,6 +137,71 @@ async def get_outline_bilinks(
     return await asyncio.to_thread(_run)
 
 
+def _section_evidence(text: str, heading: str, page_titles: frozenset[str] = frozenset()) -> str:
+    """Return a complete sentence immediately below one unambiguous heading."""
+    title = heading.strip().rstrip(".。")
+    if not title or re.fullmatch(
+        r"references|bibliography|(?:table of )?contents|目录|参考文献", title, re.I
+    ):
+        return ""
+    anchor = r"\s+".join(re.escape(token) for token in title.split())
+    matches = list(re.finditer(rf"^[ \t]*(?:#{{1,6}}[ \t]+)?{anchor}[.。]?[ \t]*$", text, re.M))
+    if len(matches) != 1:
+        return ""
+    start = matches[0].end()
+    tail = text[start : start + 900].strip()
+    lines = re.split(r"\n[ \t]*\n|\n[ \t]*#{1,6}[ \t]", tail, maxsplit=1)[0]
+    # A PDF often omits both Markdown markers and paragraph breaks.
+    # Stop at any other bookmark on this page, even for a title-only section.
+    body = []
+    for line in lines.splitlines():
+        if line.strip().rstrip(".。") in page_titles:
+            break
+        body.append(line)
+    paragraph = " ".join(" ".join(body).split())
+    end = re.search(r"[。！？]|[.!?](?=\s|$)", paragraph)
+    if not end or not 12 <= end.end() <= 360:
+        return ""
+    sentence = paragraph[: end.end()]
+    if (
+        sentence.endswith(("?", "？", "..."))
+        or re.search(r"^[#>|]|(?:\.\s*){3}|https?://|[<>]|\\(?:begin|end)\b", sentence)
+        or sentence.count("$") % 2
+        or sum(ch.isalpha() for ch in sentence) < 8
+    ):
+        return ""
+    return sentence
+
+
+def _verified_outline_quote(payload: OutlineNodeToCardRequest) -> str:
+    """Only read the selected, authorized unit if its real outline matches."""
+    if payload.summary.strip() or not payload.material_id.strip() or not payload.heading.strip():
+        return ""
+    from deeptutor.reading import ReadingError, ReadingStore
+    from deeptutor.services.path_service import get_path_service
+
+    store = ReadingStore(get_path_service().get_reading_dir())
+    try:
+        if not store.exists(payload.material_id):
+            return ""
+        label = payload.heading.strip()
+        titles = [
+            row.title.strip()
+            for row in store.outline(payload.material_id)
+            if row.locator == payload.locator
+        ]
+        if titles.count(label) != 1:
+            return ""
+        return _section_evidence(
+            store.unit_text(payload.material_id, payload.locator),
+            label,
+            frozenset(title.rstrip(".。") for title in titles if title),
+        )
+    except (OSError, ReadingError):
+        # A missing page must never turn a different page into a reference.
+        return ""
+
+
 @router.post(
     "/outline/node-to-card",
     response_model=library_responses.PostOutlineNodeToCardResponse,
@@ -144,18 +210,22 @@ async def get_outline_bilinks(
 async def post_outline_node_to_card(payload: OutlineNodeToCardRequest):
     """RemNote-style 1-click Outline Node -> page-anchored FSRS-6 flashcard in CardInbox (0 LLM tokens)."""
     _assert_material_access(payload.material_id)
-    try:
-        return await asyncio.to_thread(
-            stage_outline_node_to_fsrs_card,
+
+    def stage():
+        return stage_outline_node_to_fsrs_card(
             _db_path(),
             heading=payload.heading,
             summary=payload.summary,
+            verified_quote=_verified_outline_quote(payload),
             material_id=payload.material_id,
             material_title=payload.material_title,
             locator=payload.locator,
             source_doc_id=payload.source_doc_id,
             language=payload.language,
         )
+
+    try:
+        return await asyncio.to_thread(stage)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

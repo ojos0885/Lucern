@@ -252,6 +252,7 @@ def stage_card_to_inbox(
     locator: int = 0,
     knowledge_point_id: str = "",
     occlusion: dict[str, Any] | None = None,
+    previous_outline_pair: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     """Validate via SAQUET, deduplicate, and stage one candidate card into Card Inbox."""
     q_clean = (question or "").strip()
@@ -305,6 +306,9 @@ def stage_card_to_inbox(
             "source_excerpt": source_excerpt, "created_at": now,
         }
         existing = _find_active_card(conn, fp, material_id, question_type)
+        if existing is None and source_kind == "outline_bilink" and previous_outline_pair:
+            old_fp = _card_fingerprint(*previous_outline_pair, material_id, source_kind)
+            existing = _find_active_card(conn, old_fp, material_id, "fill_in_blank")
         if existing is not None:
             _record_source(conn, existing["draft_id"], source)
             return {

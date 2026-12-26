@@ -648,6 +648,7 @@ def stage_outline_node_to_fsrs_card(
     *,
     heading: str,
     summary: str = "",
+    verified_quote: str = "",
     material_id: str = "",
     material_title: str = "",
     locator: int = 1,
@@ -662,25 +663,46 @@ def stage_outline_node_to_fsrs_card(
     clean_summary = str(summary or "").strip()
     loc = max(1, int(locator or 1))
     src_label = f"{material_title} p.{loc}".strip() if material_title else f"p.{loc}"
-    question = (
+    # Keep existing drafts and accepted cards addressable across the wording change.
+    previous_question = (
         f"【大纲主干 · {src_label}】请用自己的话复述「{clean_heading}」的核心定义与关键结论："
         if zh
         else f"[Outline · {src_label}] Recall the core definition and key takeaway of '{clean_heading}':"
     )
-    answer = clean_summary or (
+    previous_answer = clean_summary or (
         f"参见原文 {src_label}（{clean_heading}）"
         if zh
         else f"See source {src_label} ({clean_heading})"
     )
-    explanation = f"Source: {src_label}" + (
-        f" · Note: /co-writer/{source_doc_id}" if source_doc_id else ""
+    question = (
+        f"第 {loc} 页的「{clean_heading}」讲了什么？用一句话概括，再说一个文中的细节。"
+        if zh
+        else f"What's the main idea of '{clean_heading}' on page {loc}? Give one detail from the text."
     )
+    answer = clean_summary or (
+        f"对照第 {loc} 页，检查你的概括是否符合原意，再找出能支持它的细节。只记得标题时，合上书再试一次。"
+        if zh
+        else f"Check page {loc}. Does your summary match the text? Find one detail that supports it."
+    )
+    if verified_quote:
+        explanation = (
+            f"第 {loc} 页原文摘录\n{verified_quote}"
+            if zh
+            else f"Excerpt from page {loc}\n{verified_quote}"
+        )
+    else:
+        explanation = f"原文 · {src_label}" if zh else f"Source · {src_label}"
+    if source_doc_id:
+        explanation += f" · /co-writer/{source_doc_id}"
     staged = stage_card_to_inbox(
         db_path,
         question=question,
         correct_answer=answer[:500],
         explanation=explanation[:800],
+        source_excerpt=verified_quote,
         source_kind="outline_bilink",
+        question_type="free_response",
+        previous_outline_pair=(previous_question, previous_answer[:500]),
         material_id=material_id,
         material_title=material_title or clean_heading,
         locator=loc,
