@@ -2320,6 +2320,15 @@ def motion_quantity_note(user_text: str, language: str = "zh") -> str:
     """Preserve axis semantics for motion questions without forcing a calculation."""
     if not (_POSITION.search(user_text) and _MOTION.search(user_text)):
         return ""
+    # A spatial axis alone does not make a gradient a velocity. Require
+    # evidence that time, speed or velocity is part of the question.
+    if not re.search(
+        r"速度|速率|时间|时刻|用时|秒|\b(?:velocity|speed|time|seconds|minutes|hours)\b|"
+        r"\b(?:per|each|every)\s+(?:second|minute|hour)\b",
+        user_text,
+        re.I,
+    ):
+        return ""
     if language.lower().startswith("zh"):
         return (
             "沿用题设的坐标和正方向。平均速度用有符号的位移除以用时，位置对时间的导数是速度。"

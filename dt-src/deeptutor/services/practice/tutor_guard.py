@@ -1402,7 +1402,7 @@ def _mask_supplied_trial(text: str, prompt: str) -> str:
 # Repeating it is useful feedback. Supplying a different value for its left
 # side is a correction that belongs behind the reveal control.
 _INTERMEDIATE = re.compile(
-    r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?)\s*[=＝]\s*"
+    r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>(?:\d{1,8}\s*)?[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?)\s*[=＝]\s*"
     r"(?P<rhs>[-+−]?\s*(?:\d+(?:\.\d+)?|\\[dt]?frac\b))"
 )
 
@@ -1426,10 +1426,27 @@ def _unasked_correction(text: str, prompt: str) -> re.Match[str] | None:
     return None
 
 
+# A convention like "east is positive" is a clue. A net direction or
+# magnitude is already a result, even when a quantity was spelled out.
+_DIRECTION = r"(?:east|west|north|south|up|down)(?:wards?)?\b"
+_DISPLACEMENT_RESULT = re.compile(
+    r"\b(?:displacement|net (?:change|motion|movement|direction))\s+"
+    r"(?:is|comes to|points|ends up|=)\s+(?:towards?\s+|due\s+)?"
+    r"(?P<value>(?:[+\-−]?\d+(?:\.\d+)?\s*|"
+    r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"[a-z]+(?:teen|ty)(?:[ -][a-z]+)?)\s+)"
+    r"(?:[ckm]?m|(?:kilo|centi)?met(?:res?|ers?)|feet|ft|miles?)\b"
+    rf"(?:\s+(?:to the |due )?{_DIRECTION})?|{_DIRECTION}|zero\b)",
+    re.I,
+)
+
+
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
-    # In an inequality, a pair of test substitutions are inputs, not a
-    # solved range. Mask just those values and still inspect the rest of the
-    # sentence. Never use this exception for reference answers or strict mode.
+    for result in _DISPLACEMENT_RESULT.finditer(text):
+        if not _VERIFY_ATTEMPT.search(user_prompt) or not re.search(
+            rf"(?<![\w.]){re.escape(result['value'])}\b", user_prompt, re.I
+        ):
+            return result
     if _RELATION_INPUT.search(user_prompt):
 
         def trial(match: re.Match[str]) -> str:
@@ -1541,6 +1558,22 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
         and re.fullmatch(r"[a-zA-Z\u4e00-\u9fff，,、 '’—-]+[。.!！]?", line)
     ):
         return True
+    # Restating a product with its multiplication sign made explicit
+    # is diagnostic feedback, provided every factor was already submitted.
+    if (
+        len(line) <= 200
+        and re.search(r"相乘|乘在|乘以|\bmultipl(?:ies|ying)\b", line, re.I)
+        and (term := _submitted_group(user_prompt))
+    ):
+        product = rf"(?<![\d.])(\d{{1,8}})\({re.escape(term)}\)"
+        prompt = "".join(user_prompt.split()).replace("−", "-")
+        compact = "".join(line.split()).replace("−", "-").replace(r"\times", "×")
+        for factor in re.findall(product, prompt):
+            written = rf"(?<![\d.]){factor}[×*]?\({re.escape(term)}\)"
+            rest, count = re.subn(written, "", compact)
+            rest = re.sub(rf"(?<![\d.]){factor}(?![\d.])", "", rest)
+            if count and re.fullmatch(r"[a-zA-Z\u4e00-\u9fff$，,：:、。.!！'’—-]+", rest):
+                return True
     # A learner may have kept a whole group intact even if their arithmetic
     # is wrong. Let that specific observation through without a new value.
     if (
@@ -1558,7 +1591,7 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     # an explicit result still has to pass the normal answer checks.
     if (
         len(line) <= 220
-        and re.search(r"\b(?:opposite signs|ask (?:what|how|whether|which))\b", line, re.I)
+        and re.search(r"\b(?:opposite signs?|ask (?:what|how|whether|which))\b", line, re.I)
         and not re.search(r"[=<>±→≤≥]|(?:\b(?:therefore|thus|hence|equals)\b)", line, re.I)
     ):
         numbers = r"[-+−]?\d+(?:\.\d+)?"

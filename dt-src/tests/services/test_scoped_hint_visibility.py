@@ -67,6 +67,19 @@ from deeptutor.services.practice.tutor_guard import (
         ("Is subtracting 7 right?", "Yes, that step is correct. Now $x = 5$.", False, True),
         ("只核对这一步", r"没问题。\(\boxed{5}\)", False, True),
         (
+            "3(2n+1)=24，我写成 2n+1=21。先只帮我看这一步，别接着解。",
+            r"那个 3 是乘在括号上的，不是加在括号上的：$3(2n+1)$ 就是 $3\times(2n+1)$。"
+            "所以，你写出的 $2n+1=21$ 实际对应的是 “$3+(2n+1)=24$” 这样的方程，和这道题不符。",
+            True,
+            False,
+        ),
+        (
+            "我将 7(4z−3)=42 写成 4z−3=35。只核对这一步。",
+            "核对完了，你应该改成 $4z-3=6$。",
+            True,
+            True,
+        ),
+        (
             "“她在明信片的第二页只写了‘路过’，却在旧校门前把鞋上的泥擦了又擦。”我想自己推断情绪，只指出最值得对照的两个细节。",
             "值得对照的两处细节：\n\n- 纸面上的：“只写了‘路过’”\n- 动作上的：“把鞋上的泥擦了又擦”\n\n",
             True,
@@ -198,6 +211,42 @@ from deeptutor.services.practice.tutor_guard import (
         ("I changed it to x ≤ −4. Is it right?", r"Yes. That gives $x \le -41$.", False, True),
         ("I changed it to x ≤ −4. Is it right?", r"Yes. That gives $y \le -4$.", False, True),
         ("I changed it to x ≤ −4. Is it right?", r"Yes, $x \le -4$. Now $y=5$.", False, True),
+        (
+            "I'm embarrassed to ask. I walked 60 m east and 20 m west and wrote 80 m as the displacement. Just one hint, please. No answer.",
+            "Both legs lie on the same line, so give west the opposite sign to east, then combine the two signed segments — and keep the direction.",
+            True,
+            False,
+        ),
+        (
+            "A submarine rises 30 m, then sinks 8 m. Just a hint on displacement.",
+            "Treat upward as positive and downward as negative.",
+            True,
+            False,
+        ),
+        (
+            "Just a hint for 60 m east and 20 m west. No answer.",
+            "Give the legs opposite signs. Your net displacement is 40 m east.",
+            True,
+            True,
+        ),
+        (
+            "I walked 60 m east and 20 m west. Just one hint on my displacement.",
+            "Use opposite signs and the displacement points east.",
+            True,
+            True,
+        ),
+        (
+            "I walked 60 m east and 20 m west. Just one hint on my displacement.",
+            "The net displacement is forty metres east.",
+            True,
+            True,
+        ),
+        (
+            "My displacement came to 40 m east. Is that correct?",
+            "Yes, the net displacement is 40 m east. You kept the direction.",
+            False,
+            False,
+        ),
         (
             "I walked 60 m east then 20 m west and got 80 m. One hint on displacement.",
             "Displacement is a single vector that adds with sign: give east and west opposite "
@@ -589,3 +638,33 @@ def test_supplied_clue_exemption_rejects_extra_claims(claim: str) -> None:
 
     assert not supplied_clues_only(claim, "“他笑笑，把车票叠了两次。”只指出两个细节。")
     assert not supplied_clues_only("“他笑笑”", "“他笑笑，把车票叠了两次。”他的心情怎样？")
+
+
+@pytest.mark.parametrize(
+    ("prompt", "text", "blocked"),
+    [
+        (
+            "Give me a hint about displacement.",
+            "Displacement is from the starting point to the end.",
+            False,
+        ),
+        ("Give me a hint about displacement.", "The displacement is measured in m.", False),
+        ("Just one hint on displacement.", "Your net displacement is 12 m to the west.", True),
+        ("Just one hint on displacement.", "The net displacement is twenty-two metres east.", True),
+        ("I got 16 m west. Is that right?", "The displacement is 8 m west.", True),
+        ("I got 8 m east. Is that right?", "The displacement is 8 m east.", False),
+        ("I got 8 m east. Is that right?", "The displacement is 8 m west.", True),
+    ],
+)
+def test_a_sign_convention_may_not_introduce_a_new_displacement(prompt, text, blocked):
+    from deeptutor.services.practice.tutor_guard import _step_conclusion
+
+    assert bool(_step_conclusion(text, prompt)) is blocked
+
+
+def test_product_exemption_does_not_allow_a_longer_coefficient_or_new_value():
+    from deeptutor.services.practice.tutor_guard import _bounded_step_feedback
+
+    prompt = "3(2n+1)=24，我写成 2n+1=21。只检查这一步。"
+    assert not _bounded_step_feedback("33 是乘在括号上的：$33(2n+1)$。", prompt)
+    assert not _bounded_step_feedback("3 是乘在括号上的：$3(2n+1)$ 等于 33。", prompt)

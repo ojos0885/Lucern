@@ -59,7 +59,11 @@ def has_explicit_quick_check_request(text: str) -> bool:
 # the answer" cannot be mistaken for asking for one. Later corrections win.
 _CHECK_ONLY = (
     r"(?:只|仅|就)(?:要|需|帮我)?(?:核对|检查|确认|判断|看|告诉我|说)(?:一下)?(?:我(?:的)?)?(?:这|上|第[一二三四五六七八九0-9])一?步|"
-    r"\b(?:just|only)\s+(?:check|verify|review)\s+(?:this|my|the last)\s+step\b"
+    r"(?<!不要)(?<!别)(?<!不)(?:只|仅)(?:想|要|需)?(?:指出|告诉我|知道|看)(?:我)?(?:哪里错了|错在(?:哪|什么)|哪一步错)|"
+    r"(?:别|不要|不用)(?:再)?(?:往下|往后|接着|继续)(?:算|解)(?!释|读|析)|"
+    r"\b(?:just|only)\s+(?:(?:check|verify|review)\s+(?:this|my|the last)\s+step|"
+    r"(?:show|tell) me (?:where I went wrong|what I did wrong))\b|"
+    r"\b(?:do not|don['’]t) (?:solve|work out) the rest\b"
 )
 _EVIDENCE_CUE = (
     r"(?:只|仅)(?:需|要)?(?:请)?(?:提醒|指出|圈出|标出|告诉)(?:我)?"
@@ -269,12 +273,12 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
         if zh:
             return (
                 f"{'最多' if ceiling else '用'} {limit} 句话回答，每句只讲一个意思。"
-                "先给直观含义，用题里的单位和条件。每句写短，省去重复换说、枝节和追问。"
+                "直接用题里的量说清含义和必要条件。每句只用一个短句，不用分号串联。省去题外术语、引申和追问。"
             )
         noun = "sentence" if str(limit) == "1" else "sentences"
         return (
             f"Use {'at most ' if ceiling else ''}{limit} {noun}. One short idea per sentence. "
-            "Use the given units and essential conditions. Skip restatements and follow-up questions."
+            "Use the given quantities, units and essential conditions. Skip extra terminology, side topics, and follow-up questions."
         )
     return (
         "遵守指定的篇幅和形式。短反例只给取值和比较。说清就停。"
@@ -307,10 +311,10 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
         )
     if checks_own_step(text):
         return (
-            "根据学生写出的变化判断这一步，给一个能当场核对的理由，算式尽量写在句内。"
+            "用一两句短话核对学生写出的这一步。直接判断，给一个可当场检验的理由，算式写在句内。"
             "学生主动要鼓励时，点出做对的具体动作。别推测用时、掌握程度或情绪。说到这里就停，订正留给学生。"
             if zh
-            else "Give a verdict on the written step and one checkable reason, with short math inline. "
+            else "In one or two short sentences, give a verdict on the written step and one checkable reason, with math inline. "
             "If asked for encouragement, name one thing the learner did well. "
             "Leave out guesses about time spent, mastery or feelings. Stop before corrections and further steps."
         )
@@ -408,7 +412,12 @@ class HintBodyStream:
         "下一步就",
         "订正的话",
         "要订正",
+        "要拿掉",
+        "要消去",
+        "要去掉",
         "接下来，",
+        "接下来解",
+        "接下来只需",
         "to correct it,",
         "to fix this,",
         "from here, the remaining",
@@ -420,7 +429,8 @@ class HintBodyStream:
         "your next step is to ",
         "next, ",
     )
-    _LINE_MOVES = _CONTINUATIONS + _INLINE_MOVES
+    _RECAP = ("也就是说，", "in other words,")
+    _LINE_MOVES = _CONTINUATIONS + _INLINE_MOVES + ("[!key]",) + _RECAP
     # After a complete hint a comma can introduce a second operation in the
     # same sentence. Match specific instructions, not temporal clauses in general.
     _EXTRA_ACTIONS = (
@@ -498,6 +508,25 @@ class HintBodyStream:
                         break
                     continue
                 before = "".join(published) + text[: line.start()]
+                # A recap can be the first mention of the unit. Stop only
+                # after a completed, unit-bearing display has answered it.
+                if suffix.startswith(self._RECAP) and not (
+                    before.rstrip().endswith("$$")
+                    and re.search(
+                        r"\\(?:text|mathrm)\{[^}]+\}",
+                        before.rsplit("$$", 2)[-2].rsplit("=", 1)[-1],
+                    )
+                ):
+                    continue
+                if suffix.startswith("[!key]") and not (
+                    before.rstrip().endswith(("。", ".", "!", "！", "$$"))
+                    and re.search(
+                        r"正确|不对|没错|没问题|成立|对的|\b(?:correct|right|valid|wrong)\b",
+                        before,
+                        re.I,
+                    )
+                ):
+                    continue
                 if suffix.startswith(self._LATER_MATH) and not re.search(
                     r"\b(?:divide|undo|subtract|multiply|add|isolate|expand|simplify)\b",
                     before.rsplit("\n", 1)[-1],

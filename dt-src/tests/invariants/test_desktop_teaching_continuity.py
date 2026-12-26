@@ -425,3 +425,106 @@ def test_no_extra_steering_when_the_learner_requests_a_verdict_only():
     reply = check + continuation
     assert _stream_check("Just check this step.", list(reply)).strip() == check
     assert _stream_check("Just check this step and give me the next step.", list(reply)) == reply
+
+
+@pytest.mark.parametrize(
+    "text,language",
+    [
+        ("What does the slope of elevation against horizontal distance tell us?", "en"),
+        ("The second graph plots height against distance. What does its slope mean?", "en"),
+        (
+            "The horizontal axis is distance and the vertical axis is pressure. Why is this slope negative?",
+            "en",
+        ),
+        ("一张图的横轴是沿管道的位置，纵轴是水温。斜率的含义是什么？", "zh"),
+    ],
+)
+def test_a_spatial_gradient_is_not_velocity(text, language):
+    from deeptutor.services.practice.math_verifier import motion_quantity_note
+
+    assert motion_quantity_note(text, language) == ""
+
+
+def test_a_review_does_not_continue_after_the_reason():
+    q = "那我改成 2a−1=7，这一步可以吗？"
+    a = "这一步可以。等式两边除以同一个非零数，不会改变等式成立的条件"
+    body = a + "；接下来解 2a−1=7 就行。"
+    for i in range(len(body) + 1):
+        assert _stream_check(q, [body[:i], body[i:]]).strip() == a + "。"
+    assert _stream_check("请检查后再告诉我下一步。", list(body)) == body
+
+
+@pytest.mark.parametrize(
+    "question,review,tail",
+    [
+        (
+            "我把 3(2n+1)=24 写成 2n+1=21。先只帮我看这一步，别接着解。",
+            "3 乘的是整个括号。你的式子和这道题不符。",
+            r"要拿掉外面这层 3，应当两边都除以 3，于是 $24\div 3=8$。",
+        ),
+        (
+            "我写 900÷15=60，只核对这一步和单位。",
+            "数值成立。单位是距离除以时间。\n\n"
+            + r"$$900\text{ 米} \div 15\text{ 分} = 60\text{ 米/分}$$",
+            "\n\n也就是说，60 后面要带“米/分”。",
+        ),
+        (
+            "Just check this step and the unit.",
+            "That step is correct: $23-5=18$ L. Subtracting volumes leaves litres.",
+            "\n\n> [!KEY]\n> Divide those 18 L by the rate next.",
+        ),
+    ],
+)
+def test_review_only_stops_at_its_completed_check(question, review, tail):
+    text = review + tail
+    for i in range(len(text) + 1):
+        assert _stream_check(question, [text[:i], text[i:]]).strip() == review
+    assert _stream_check(question, list(text)).strip() == review
+    assert _stream_check("Please show the whole solution.", list(text)) == text
+
+
+def test_restating_a_unit_can_be_the_first_answer_to_that_part():
+    body = "计算对了。\n\n$$18\\div 3=6$$\n\n也就是说，答案要带上米/秒。"
+    assert _stream_check("我写 18÷3=6，只检查这一步和单位。", list(body)) == body
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "核对一下。\n\n> [!KEY]\n> 数值要乘回去检查。",
+        "数值对了。\n\n$$18\\text{米} \\div 3=6$$\n\n也就是说，要补上米/秒。",
+    ],
+)
+def test_review_does_not_stop_at_an_intro_or_unit_on_the_input_quantity(body):
+    assert _stream_check("我写 18÷3=6，只检查这一步和单位。", list(body)) == body
+
+
+@pytest.mark.parametrize(
+    "review",
+    [
+        "这是我的推导，先只指出错在哪，我想自己改。",
+        "3x=12 变成了 x=9，帮我看看，别往下算了。",
+        "Only show me where I went wrong with this proof.",
+        "Here is my attempt. Please check it, but don't solve the rest.",
+    ],
+)
+def test_identifying_a_mistake_is_a_review_until_the_student_asks_for_more(review):
+    from deeptutor.services.cognition.response_scope import checks_own_step, review_only
+
+    assert turn_reply_scope(review) == "hint"
+    assert checks_own_step(review) and review_only(review)
+    assert turn_reply_scope(review + " Now give me the answer.") != "hint"
+
+
+@pytest.mark.parametrize(
+    "topic",
+    [
+        "别往下翻页，直接给出这一段的意思。",
+        "How do I solve the rest?",
+        "只想知道错误率是多少。",
+        "不要只指出错在哪，告诉我答案。",
+        "不要只指出错在哪。",
+    ],
+)
+def test_nearby_phrases_do_not_turn_a_full_request_into_a_review(topic):
+    assert turn_reply_scope(topic) != "hint"
