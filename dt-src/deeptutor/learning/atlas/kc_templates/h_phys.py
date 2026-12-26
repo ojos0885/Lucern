@@ -257,7 +257,7 @@ def _hp_m3_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{m*(10+a)} N",
             distractors_en=[rf"{n_val} N", rf"{m*10} N", r"0 N"],
             explanation_en=rf"The downward speed is decreasing, so acceleration points up. The normal force exceeds the weight by {m*a} N and reads {m*(10+a)} N.",
-            misc_codes=("hp_over_under_weight_v_a", "hp_accel_dir_vel_dir_mix", "concept_boundary_confusion"),
+            misc_codes=('hp_vector_sign_unassigned', 'hp_accel_dir_vel_dir_mix', 'hp_over_under_weight_v_a'),
         )
     return kc_spec(stem_zh=f'质量为 ${m}\\text{{ kg}}$ 的人站在电梯内的台秤上，当电梯以 $a = {a}\\text{{ m/s}}^2$ 加速下降时（$g=10\\text{{ m/s}}^2$），台秤示数及人所处状态为：', stem_en=f'A ${m}\\text{{ kg}}$ person stands on a scale in an elevator accelerating downward at $a={a}\\text{{ m/s}}^2$ ($g=10\\text{{ m/s}}^2$). Scale reading and state:', correct_zh=f'${n_val}\\text{{ N}}$，失重状态', correct_en=f'${n_val}\\text{{ N}}$, reduced apparent weight', distractors_zh=[f'${m * (10 + a)}\\text{{ N}}$，超重状态', f'${m * 10}\\text{{ N}}$，平衡状态', f'${m * a}\\text{{ N}}$，完全失重'], distractors_en=[f'${m * (10 + a)}\\text{{ N}}$, increased apparent weight', f'${m * 10}\\text{{ N}}$, equilibrium', f'${m * a}\\text{{ N}}$, free fall'], explanation_zh=f'加速度向下，由牛顿第二定律 $mg - F_N = ma \\implies F_N = {m}(10-{a}) = {n_val}\\text{{ N}} < mg$，处于失重状态。', explanation_en=f'Downward acceleration gives $mg - N = ma \\implies N = {n_val}\\text{{ N}} < mg$ (reduced apparent weight).', misc_codes=('hp_over_under_weight_v_a', 'hp_newton_action_pair', 'hp_spring_vs_rope_cut'))
 
@@ -277,9 +277,9 @@ def _hp_m3_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{f_tot} N",
             distractors_en=[rf"{m1*f_tot//(m1+m2)} N", rf"{f_internal} N", rf"{f_tot+f_internal} N"],
             explanation_en=rf"The lighter cart accelerates at {f_tot//(m1+m2)} m/s² under the tension alone. Tension is internal to the pair, so the pull equals total mass times this acceleration.",
-            misc_codes=("hp_fbd_missing_force", "quantitative_setup_error", "hp_newton_action_pair"),
+            misc_codes=('hp_fbd_missing_force', 'hp_newton_action_pair', 'formula_misapplied'),
         )
-    return kc_spec(stem_zh=f'光滑水平面上质量分别为 $m_1={m1}\\text{{ kg}}$ 与 $m_2={m2}\\text{{ kg}}$ 的两木块从左到右依次紧挨着放置，用水平推力 $F={f_tot}\\text{{ N}}$ 向右推 $m_1$，则 $m_1$ 与 $m_2$ 间的弹力为：', stem_en=f'Blocks $m_1={m1}\\text{{ kg}}$ and $m_2={m2}\\text{{ kg}}$ touch on a frictionless table. Pushing $m_1$ toward $m_2$ horizontally with ${f_tot}\\text{{ N}}$ gives what contact force?', correct_zh=f'${f_internal}\\text{{ N}}$', correct_en=f'${f_internal}\\text{{ N}}$', distractors_zh=[f'${f_tot - f_internal}\\text{{ N}}$', f'${f_tot}\\text{{ N}}$', f'${2*f_tot}\\text{{ N}}$'], distractors_en=[f'${f_tot - f_internal}\\text{{ N}}$', f'${f_tot}\\text{{ N}}$', f'${2*f_tot}\\text{{ N}}$'], explanation_zh=f'整体法求加速度 $a = \\frac{{{f_tot}}}{{{m1}+{m2}}} = {f_tot // (m1 + m2)}\\text{{ m/s}}^2$，隔离 $m_2$ 得弹力 $N = m_2 a = {f_internal}\\text{{ N}}$。', explanation_en=f'System acceleration $a = {f_tot}/({m1}+{m2})$; isolating $m_2$ gives $N = m_2 a = {f_internal}\\text{{ N}}$.', misc_codes=('hp_newton_action_pair', 'hp_fbd_missing_force', 'logic_chain_gap'))
+    return kc_spec(stem_zh=f'光滑水平面上质量分别为 $m_1={m1}\\text{{ kg}}$ 与 $m_2={m2}\\text{{ kg}}$ 的两木块从左到右依次紧挨着放置，用水平推力 $F={f_tot}\\text{{ N}}$ 向右推 $m_1$，则 $m_1$ 与 $m_2$ 间的弹力为：', stem_en=f'Blocks $m_1={m1}\\text{{ kg}}$ and $m_2={m2}\\text{{ kg}}$ touch on a frictionless table. Pushing $m_1$ toward $m_2$ horizontally with ${f_tot}\\text{{ N}}$ gives what contact force?', correct_zh=f'${f_internal}\\text{{ N}}$', correct_en=f'${f_internal}\\text{{ N}}$', distractors_zh=[f'${f_tot - f_internal}\\text{{ N}}$', f'${f_tot}\\text{{ N}}$', f'${2*f_tot}\\text{{ N}}$'], distractors_en=[f'${f_tot - f_internal}\\text{{ N}}$', f'${f_tot}\\text{{ N}}$', f'${2*f_tot}\\text{{ N}}$'], explanation_zh=f'整体法求加速度 $a = \\frac{{{f_tot}}}{{{m1}+{m2}}} = {f_tot // (m1 + m2)}\\text{{ m/s}}^2$，隔离 $m_2$ 得弹力 $N = m_2 a = {f_internal}\\text{{ N}}$。', explanation_en=f'System acceleration $a = {f_tot}/({m1}+{m2})$; isolating $m_2$ gives $N = m_2 a = {f_internal}\\text{{ N}}$.', misc_codes=('hp_newton_action_pair', 'hp_fbd_missing_force', 'formula_misapplied'))
 
 
 def _hp_m3_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -329,7 +329,7 @@ def _hp_m4_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{v0} m/s",
             distractors_en=[rf"{v0*2} m/s", rf"{v0/2:g} m/s", rf"$\sqrt{{{v0*v0+100*t*t}}}\,\mathrm{{m/s}}$"],
             explanation_en=rf"Vertical motion starts from rest, so the flight lasts {t} s. Dividing the range by this time gives {v0} m/s.",
-            misc_codes=("hp_kinematics_avg_v_err", "coefficient_dropped", "hp_projectile_vx_vy_mix"),
+            misc_codes=('hp_projectile_vx_vy_mix', 'formula_misapplied', 'hp_kinematics_avg_v_err'),
         )
     return kc_spec(stem_zh=f'从高 $h = {h}\\text{{ m}}$ 处以初速度 $v_0 = {v0}\\text{{ m/s}}$ 水平抛出小球（$g=10\\text{{ m/s}}^2$，不计空气阻力），小球落地时的水平射程为：', stem_en=f'A ball is launched horizontally at $v_0={v0}\\text{{ m/s}}$ from height $h={h}\\text{{ m}}$ ($g=10\\text{{ m/s}}^2$, no air resistance). Horizontal range:', correct_zh=f'${x}\\text{{ m}}$', correct_en=f'${x}\\text{{ m}}$', distractors_zh=[f'${v0 * (t + 1)}\\text{{ m}}$', f'${x * 2}\\text{{ m}}$', f'${v0 * (t - 1)}\\text{{ m}}$'], distractors_en=[f'${v0 * (t + 1)}\\text{{ m}}$', f'${x * 2}\\text{{ m}}$', f'${v0 * (t - 1)}\\text{{ m}}$'], explanation_zh=f'竖直自由落体 $t = \\sqrt{{\\frac{{2h}}{{g}}}} = \\sqrt{{\\frac{{{2 * h}}}{{10}}}} = {t}\\text{{ s}}$，水平射程 $x = v_0 t = {v0}\\times {t} = {x}\\text{{ m}}$。', explanation_en=f'Flight time $t = \\sqrt{{2h/g}} = {t}\\text{{ s}}$, so horizontal range $x = v_0 t = {x}\\text{{ m}}$.', misc_codes=('hp_projectile_vx_vy_mix', 'hp_incline_sin_cos_swap', 'hp_centripetal_extra_force'))
 
@@ -370,7 +370,7 @@ def _hp_m4_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=r"4",
             distractors_en=[r"8", r"2", r"64"],
             explanation_en=r"Use the semimajor axis in Kepler's third law. The period ratio is 8, so the cube of the length ratio is 64. The length ratio is 4.",
-            misc_codes=("hp_orbit_r_v_energy_err", "coefficient_dropped", "formula_misapplied"),
+            misc_codes=('hp_orbit_r_v_energy_err', 'domain_boundary_omitted', 'formula_misapplied'),
         )
     return kc_spec(stem_zh=f'质量可忽略的两颗行星绕同一恒星做匀速圆周运动，轨道半径之比 $r_1 : r_2 = 1 : 4$。已知内侧行星周期 $T_1 = {t1}\\text{{ 年}}$，则外侧行星周期 $T_2$ 为：', stem_en=f'Two planets of negligible mass orbit the same star in circles with radii $r_1:r_2 = 1:4$. If $T_1 = {t1}\\text{{ yr}}$, find $T_2$:', correct_zh=f'${t2}\\text{{ 年}}$', correct_en=f'${t2}\\text{{ yr}}$', distractors_zh=[f'${4 * t1}\\text{{ 年}}$', f'${16 * t1}\\text{{ 年}}$', f'${2 * t1}\\text{{ 年}}$'], distractors_en=[f'${4 * t1}\\text{{ yr}}$', f'${16 * t1}\\text{{ yr}}$', f'${2 * t1}\\text{{ yr}}$'], explanation_zh=f'由开普勒第三定律 $\\frac{{r^3}}{{T^2}} = k$ 得 $\\frac{{T_2}}{{T_1}} = \\left(\\frac{{r_2}}{{r_1}}\\right)^{{3/2}} = 4^{{3/2}} = 8$，故 $T_2 = {t2}\\text{{ 年}}$。', explanation_en=f"Kepler's third law gives $T_2/T_1 = (r_2/r_1)^{{3/2}} = 4^{{3/2}} = 8$, so $T_2 = {t2}\\text{{ yr}}$.", misc_codes=('hp_orbit_r_v_energy_err', 'hp_centripetal_extra_force', 'hp_projectile_vx_vy_mix'))
 
@@ -405,7 +405,7 @@ def _hp_m5_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"−{w} J",
             distractors_en=[rf"+{w} J", rf"−{2*w} J", r"0 J"],
             explanation_en=rf"The component along the motion is −{f//2} N. Its work is −{w} J. The perpendicular component does no work.",
-            misc_codes=("sign_inversion", "hp_work_angle_cos_omitted", "trig_function_swap"),
+            misc_codes=('hp_vector_sign_unassigned', 'hp_work_angle_cos_omitted', 'formula_misapplied'),
         )
     return kc_spec(stem_zh=f'恒力 $F = {f}\\text{{ N}}$ 与水平位移方向成 $60^\\circ$ 斜向上拉物块沿水平面移动 $s = {s}\\text{{ m}}$，该力对物块做的功为：', stem_en=f'A constant force $F={f}\\text{{ N}}$ at $60^\\circ$ above horizontal pulls a block $s={s}\\text{{ m}}$ horizontally. Work done by $F$:', correct_zh=f'${w}\\text{{ J}}$', correct_en=f'${w}\\text{{ J}}$', distractors_zh=[f'${f * s}\\text{{ J}}$', f'${-w}\\text{{ J}}$', f'${w}\\sqrt{{3}}\\text{{ J}}$'], distractors_en=[f'${f * s}\\text{{ J}}$', f'${-w}\\text{{ J}}$', f'${w}\\sqrt{{3}}\\text{{ J}}$'], explanation_zh=f'恒力做功公式 $W = Fs\\cos\\theta = {f}\\times {s}\\times \\cos 60^\\circ = {w}\\text{{ J}}$。', explanation_en=f'$W = Fs\\cos 60^\\circ = {f}({s})(0.5) = {w}\\text{{ J}}$.', misc_codes=('hp_work_angle_cos_omitted', 'hp_kinetic_thm_frame_err', 'hp_energy_conserv_noncons'))
 
@@ -484,7 +484,7 @@ def _hp_m5_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{drop} m",
             distractors_en=[rf"{2*drop} m", rf"{drop/2:g} m", rf"{drop+3} m"],
             explanation_en=rf"Kinetic energy becomes gravitational potential energy. The mass cancels in $mgh=mv^2/2$, giving a rise of {drop} m.",
-            misc_codes=("coefficient_dropped", "formula_misapplied", "hp_grav_pe_zero_ref_err"),
+            misc_codes=('formula_misapplied', 'hp_kinetic_thm_frame_err', 'hp_grav_pe_zero_ref_err'),
         )
     return kc_spec(stem_zh=f'质量为 ${m}\\text{{ kg}}$ 的小球从离地高 ${drop + 5}\\text{{ m}}$ 处由静止下落（不计空气阻力，$g=10\\text{{ m/s}}^2$），当它下落了 ${drop}\\text{{ m}}$ 高度时的速度大小为：', stem_en=f'A ${m}\\text{{ kg}}$ ball is dropped from rest ($g=10\\text{{ m/s}}^2$, no drag). Speed after falling ${drop}\\text{{ m}}$:', correct_zh=f'${v_ok}\\text{{ m/s}}$', correct_en=f'${v_ok}\\text{{ m/s}}$', distractors_zh=[f'${v_ok // 2}\\text{{ m/s}}$', f'${v_ok * 2}\\text{{ m/s}}$', f'${10 * drop}\\text{{ m/s}}$'], distractors_en=[f'${v_ok // 2}\\text{{ m/s}}$', f'${v_ok * 2}\\text{{ m/s}}$', f'${10 * drop}\\text{{ m/s}}$'], explanation_zh=f'机械能守恒：$mg\\Delta h = \\frac{{1}}{{2}}mv^2 \\implies v = \\sqrt{{2g\\Delta h}} = \\sqrt{{2\\times 10\\times {drop}}} = {v_ok}\\text{{ m/s}}$。', explanation_en=f'Energy conservation gives $v = \\sqrt{{2g\\Delta h}} = \\sqrt{{20\\times {drop}}} = {v_ok}\\text{{ m/s}}$.', misc_codes=('hp_elastic_pe_work_err', 'hp_hooke_x_len_swap', 'hp_work_angle_cos_omitted'))
 
@@ -556,7 +556,7 @@ def _hp_m6_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{6*m*v0*v0} J",
             distractors_en=[r"0 J", rf"{m*9*v0*v0//2} J", rf"{m*3*v0*v0//2} J"],
             explanation_en=rf"The incoming momenta cancel. The joined carts stop and lose the sum of both initial kinetic energies, {6*m*v0*v0} J.",
-            misc_codes=("hp_inelastic_loss_err", "quantitative_setup_error", "logic_chain_gap"),
+            misc_codes=('hp_inelastic_loss_err', 'hp_sys_mom_dir_component_miss', 'formula_misapplied'),
         )
     return kc_spec(stem_zh=f'光滑水平面上质量均为 ${m}\\text{{ kg}}$ 的两滑块，$A$ 以 ${v0}\\text{{ m/s}}$ 撞上静止的 $B$ 后粘在一起运动，碰撞损失的机械能为：', stem_en=f'Two ${m}\\text{{ kg}}$ gliders on a frictionless track stick together after $A$ (at ${v0}\\text{{ m/s}}$) hits stationary $B$. Mechanical energy lost:', correct_zh=f'${loss}\\text{{ J}}$', correct_en=f'${loss}\\text{{ J}}$', distractors_zh=[f'${2 * loss}\\text{{ J}}$', '$0\\text{ J}$', f'${loss/2:g}\\text{{ J}}$'], distractors_en=[f'${2 * loss}\\text{{ J}}$', '$0\\text{ J}$', f'${loss/2:g}\\text{{ J}}$'], explanation_zh=f'动量守恒得共速 $v = \\frac{{{v0}}}{{2}} = {v0 // 2}\\text{{ m/s}}$；损失的动能 $-\\Delta E_k = \\frac{{1}}{{2}}m v_0^2 - \\frac{{1}}{{2}}(2m)v^2 = {loss}\\text{{ J}}$。', explanation_en=f'Common speed $v = v_0/2 = {v0 // 2}\\text{{ m/s}}$; kinetic energy lost is $\\frac{{1}}{{4}}mv_0^2 = {loss}\\text{{ J}}$.', misc_codes=('hp_inelastic_loss_err', 'hp_energy_conserv_noncons', 'hp_momentum_scalar_add'))
 
@@ -594,7 +594,7 @@ def _hp_m7_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"Attraction, {f0//2} N",
             distractors_en=[rf"Repulsion, {f0//2} N", rf"Attraction, {f_new} N", rf"Attraction, {f0} N"],
             explanation_en=r"Reversing one sign gives attraction. The magnitude of the charge product doubles and the squared distance quadruples, halving the force.",
-            misc_codes=("hp_coulomb_field_dir_err", "coefficient_dropped", "formula_misapplied"),
+            misc_codes=('hp_coulomb_field_dir_err', 'formula_misapplied', 'domain_boundary_omitted'),
         )
     return kc_spec(stem_zh=f'真空中两个点电荷相距 $r$ 时库仑力大小为 $F = {f0}\\text{{ N}}$。若保持两电荷带电量不变，将距离增大到 $2r$，则库仑力大小变为：', stem_en=f'Two point charges in vacuum exert ${f0}\\text{{ N}}$ at distance $r$. If separation doubles to $2r$, the Coulomb force becomes:', correct_zh=f'${f_new}\\text{{ N}}$', correct_en=f'${f_new}\\text{{ N}}$', distractors_zh=[f'${f0 // 2}\\text{{ N}}$', f'${f0 * 4}\\text{{ N}}$', f'${f0 * 2}\\text{{ N}}$'], distractors_en=[f'${f0 // 2}\\text{{ N}}$', f'${f0 * 4}\\text{{ N}}$', f'${f0 * 2}\\text{{ N}}$'], explanation_zh=f'由库仑定律 $F = k\\frac{{|q_1 q_2|}}{{r^2}}$，距离加倍使力变为原来的 $1/4$，即 ${f0}/4 = {f_new}\\text{{ N}}$。', explanation_en=f"Coulomb's law varies as $1/r^2$, so doubling $r$ quarters the force to ${f_new}\\text{{ N}}$.", misc_codes=('hp_coulomb_field_dir_err', 'hp_force_parallelogram_err', 'hp_internal_res_omitted'))
 
@@ -668,7 +668,7 @@ def _hp_m7_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{r_int*2} Ω",
             distractors_en=[rf"{r_int} Ω", rf"{r_int*4} Ω", rf"{r_int*3} Ω"],
             explanation_en=rf"The whole interval lies above the internal resistance. There $P=E^2/(R+2r+r^2/R)$ decreases with R, so the lower limit {r_int*2} Ω is optimal.",
-            misc_codes=("domain_boundary_omitted", "hp_internal_res_omitted", "quantitative_setup_error"),
+            misc_codes=('domain_boundary_omitted', 'hp_internal_res_omitted', 'formula_misapplied'),
         )
     return kc_spec(stem_zh=f'电动势 $E = {e_val}\\text{{ V}}$、内阻 $r = {r_int}\\,\\Omega$ 的电源接可变外电阻 $R$，电源输出功率的最大值及此时 $R$ 的阻值分别是：', stem_en=f'Battery $E={e_val}\\text{{ V}}, r={r_int}\\,\\Omega$ feeds variable $R$. Maximum output power and optimal $R$:', correct_zh=f'${fmt_frac(p_max)}\\text{{ W}}$，$R = {r_int}\\,\\Omega$', correct_en=f'${fmt_frac(p_max)}\\text{{ W}}$, $R = {r_int}\\,\\Omega$', distractors_zh=[f'${fmt_frac(p_max * 2)}\\text{{ W}}$，$R = {r_int}\\,\\Omega$', f'${fmt_frac(p_max)}\\text{{ W}}$，$R = {2 * r_int}\\,\\Omega$', f'${fmt_frac(p_max * 4)}\\text{{ W}}$，$R = 0\\,\\Omega$'], distractors_en=[f'${fmt_frac(p_max * 2)}\\text{{ W}}$, $R = {r_int}\\,\\Omega$', f'${fmt_frac(p_max)}\\text{{ W}}$, $R = {2 * r_int}\\,\\Omega$', f'${fmt_frac(p_max * 4)}\\text{{ W}}$, $R = 0\\,\\Omega$'], explanation_zh=f'当外电阻等于内阻 $R = r = {r_int}\\,\\Omega$ 时电源输出功率最大，$P_{{\\max}} = \\frac{{E^2}}{{4r}} = {fmt_frac(p_max)}\\text{{ W}}$。', explanation_en=f'Output power peaks at $R = r = {r_int}\\,\\Omega$, giving $P_{{\\max}} = E^2/(4r) = {fmt_frac(p_max)}\\text{{ W}}$.', misc_codes=('hp_internal_res_omitted', 'hp_startup_const_p_vs_a', 'hp_coulomb_field_dir_err'))
 
@@ -688,7 +688,7 @@ def _hp_m8_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{f_amp/2:g} N",
             distractors_en=[rf"{f_amp:g} N", rf"${f_amp/2:g}\sqrt{{3}}\,\mathrm{{N}}$", r"0 N"],
             explanation_en=rf"Use the component perpendicular to the field. The force is $F=BIL\sin30^\circ={f_amp/2:g}\,\mathrm{{N}}$.",
-            misc_codes=("hp_ampere_lhr_angle_err", "trig_function_swap", "concept_boundary_confusion"),
+            misc_codes=('hp_ampere_lhr_angle_err', 'formula_misapplied', 'domain_boundary_omitted'),
         )
     return kc_spec(stem_zh=f'长为 $L = {l_val:g}\\text{{ m}}$ 的直导线通有 $I = {i_val}\\text{{ A}}$ 电流，垂直放入磁感应强度 $B = {b_val:g}\\text{{ T}}$ 的匀强磁场中，导线所受安培力大小为：', stem_en=f'A ${l_val:g}\\text{{ m}}$ wire carrying ${i_val}\\text{{ A}}$ sits perpendicular to a ${b_val:g}\\text{{ T}}$ uniform field. Magnetic force on wire:', correct_zh=f'${f_amp:g}\\text{{ N}}$', correct_en=f'${f_amp:g}\\text{{ N}}$', distractors_zh=['$0\\text{ N}$', f'${round(f_amp * 2, 2):g}\\text{{ N}}$', f'${round(b_val * i_val / l_val, 2):g}\\text{{ N}}$'], distractors_en=['$0\\text{ N}$', f'${round(f_amp * 2, 2):g}\\text{{ N}}$', f'${round(b_val * i_val / l_val, 2):g}\\text{{ N}}$'], explanation_zh=f'垂直放置 $\\sin 90^\\circ=1$，由安培力公式 $F = BIL = {b_val:g}\\times {i_val}\\times {l_val:g} = {f_amp:g}\\text{{ N}}$。', explanation_en=f'With $\\theta=90^\\circ$, $F = BIL = {f_amp:g}\\text{{ N}}$.', misc_codes=('hp_ampere_lhr_angle_err', 'hp_lorentz_work_nonzero', 'hp_faraday_turns_n_drop'))
 
@@ -720,7 +720,7 @@ def _hp_m8_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=r"Straight ahead with unchanged velocity",
             distractors_en=[r"Slows to rest on a straight path", r"Immediately enters a circle at fixed speed", r"Follows a helix of nonzero radius"],
             explanation_en=r"An antiparallel velocity has no perpendicular component. The magnetic force is zero, so neither speed nor direction changes.",
-            misc_codes=("hp_lorentz_work_nonzero", "hp_mag_circle_center_geom_err", "quantitative_setup_error"),
+            misc_codes=('hp_lorentz_work_nonzero', 'hp_mag_circle_center_geom_err', 'domain_boundary_omitted'),
         )
     return kc_spec(stem_zh='带电粒子斜射入匀强磁场，只受磁场力。关于磁场中的洛伦兹力对运动电荷做功及速度变化的影响，下列说法正确的是：', stem_en="A charge enters a uniform magnetic field obliquely and no other force acts. How does the magnetic force affect a moving charge's velocity and kinetic energy?", correct_zh='洛伦兹力对电荷不做功，只改变速度方向', correct_en='Magnetic Lorentz force does zero work and only changes velocity direction', distractors_zh=['洛伦兹力对正电荷做正功，增大粒子动能', '洛伦兹力对负电荷做负功，减小粒子速率', '洛伦兹力大小随速度方向偏转而单调增大'], distractors_en=['It does positive work on positive charges, increasing speed', 'It does negative work on negative charges, slowing them', 'Its magnitude grows as the particle curves'], explanation_zh='洛伦兹力 $\\vec{F} = q\\vec{v}\\times\\vec{B}$ 与瞬时速度 $\\vec{v}$ 垂直，因此功率 $\\vec{F}\\cdot\\vec{v} = 0$，只改方向不改速率。', explanation_en='Because $q\\vec{v}\\times\\vec{B}$ is perpendicular to $\\vec{v}$, power is zero and speed stays constant.', misc_codes=('hp_lorentz_work_nonzero', 'hp_ampere_lhr_angle_err', 'hp_faraday_turns_n_drop'))
 
@@ -739,7 +739,7 @@ def _hp_m8_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{dphi*2} V",
             distractors_en=[rf"{emf*2} V", rf"{dphi} V", rf"${fmt_frac(Fraction(2*dphi, n_turns))}\,\mathrm{{V}}$"],
             explanation_en=rf"Flux linkage already sums all turns. Divide the change by elapsed time to obtain {dphi*2} V without counting turns again.",
-            misc_codes=("hp_faraday_turns_n_drop", "formula_misapplied", "quantitative_setup_error"),
+            misc_codes=('hp_faraday_turns_n_drop', 'formula_misapplied', 'domain_boundary_omitted'),
         )
     return kc_spec(stem_zh=f'某 ${n_turns}$ 匝闭合线圈中，每匝磁通量都在均匀增加，变化率均为 $\\frac{{\\Delta\\Phi}}{{\\Delta t}} = {dphi}\\text{{ Wb/s}}$，线圈产生的感应电动势大小为：', stem_en=f'A ${n_turns}$-turn coil has a constant rate of flux change per turn of ${dphi}\\text{{ Wb/s}}$. Induced EMF:', correct_zh=f'${emf}\\text{{ V}}$', correct_en=f'${emf}\\text{{ V}}$', distractors_zh=[f'${dphi}\\text{{ V}}$', f'${n_turns + dphi}\\text{{ V}}$', f'${emf // 2}\\text{{ V}}$'], distractors_en=[f'${dphi}\\text{{ V}}$', f'${n_turns + dphi}\\text{{ V}}$', f'${emf // 2}\\text{{ V}}$'], explanation_zh=f'由法拉第电磁感应定律 $E = N\\left|\\frac{{\\Delta\\Phi}}{{\\Delta t}}\\right| = {n_turns}\\times {dphi} = {emf}\\text{{ V}}$（切勿漏乘匝数 $N$）。', explanation_en=f"Faraday's law gives $E = N|\\Delta\\Phi/\\Delta t| = {n_turns}\\times {dphi} = {emf}\\text{{ V}}$.", misc_codes=('hp_faraday_turns_n_drop', 'hp_lenz_induce_b_dir_err', 'hp_lorentz_work_nonzero'))
 
@@ -773,7 +773,7 @@ def _hp_m9_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"{amp} cm, {1/t_s:g} Hz",
             distractors_en=[rf"{2*amp} cm, {1/t_s:g} Hz", rf"{amp} cm, {4/t_s:g} Hz", rf"{amp} cm, {2/t_s:g} Hz"],
             explanation_en=rf"The amplitude is half the end-to-end distance. Reaching equilibrium takes a quarter cycle, so the period is {t_s} s and the frequency is {1/t_s:g} Hz.",
-            misc_codes=("coefficient_dropped", "hp_shm_phase_quarter_t_err", "quantitative_setup_error"),
+            misc_codes=('hp_disp_vs_dist_scalar_err', 'hp_shm_phase_quarter_t_err', 'formula_misapplied'),
         )
     return kc_spec(stem_zh=f'某简谐振动的位移方程为 $x = {amp}\\sin\\left(\\frac{{2\\pi}}{{{t_s}}}t\\right)\\text{{ cm}}$，其中 $t$ 以秒计。该振动的振幅 $A$ 与周期 $T$ 分别是：', stem_en=f'A simple harmonic oscillator follows $x = {amp}\\sin\\left(\\frac{{2\\pi}}{{{t_s}}}t\\right)\\text{{ cm}}$, with time in seconds. Find amplitude $A$ and period $T$:', correct_zh=f'$A = {amp}\\text{{ cm}},\\; T = {t_s}\\text{{ s}}$', correct_en=f'$A = {amp}\\text{{ cm}},\\; T = {t_s}\\text{{ s}}$', distractors_zh=[f'$A = {2 * amp}\\text{{ cm}},\\; T = {t_s}\\text{{ s}}$', f'$A = {amp}\\text{{ cm}},\\; T = \\frac{{2\\pi}}{{{t_s}}}\\text{{ s}}$', f'$A = {amp}\\text{{ cm}},\\; T = {2 * t_s}\\text{{ s}}$'], distractors_en=[f'$A = {2 * amp}\\text{{ cm}},\\; T = {t_s}\\text{{ s}}$', f'$A = {amp}\\text{{ cm}},\\; T = \\frac{{2\\pi}}{{{t_s}}}\\text{{ s}}$', f'$A = {amp}\\text{{ cm}},\\; T = {2 * t_s}\\text{{ s}}$'], explanation_zh=f'对比标准式 $x = A\\sin(\\omega t)$，振幅 $A = {amp}\\text{{ cm}}$，角频率 $\\omega = \\frac{{2\\pi}}{{{t_s}}} \\implies T = \\frac{{2\\pi}}{{\\omega}} = {t_s}\\text{{ s}}$。', explanation_en=f'Matching $A\\sin(\\omega t)$ gives $A={amp}\\text{{ cm}}$ and $T = 2\\pi/\\omega = {t_s}\\text{{ s}}$.', misc_codes=('hp_spring_vs_rope_cut', 'hp_wave_multi_sol_dir_err', 'hp_thermo_first_law_sign'))
 
@@ -815,7 +815,7 @@ def _hp_m9_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=rf"+{du} J, warms",
             distractors_en=[rf"−{du} J, cools", rf"+{q_in+w_out} J, warms", rf"−{w_out} J, cools"],
             explanation_en=rf"Count work on the gas as positive. Then $\Delta U={q_in}-{w_out}={du}\,\mathrm{{J}}$. For a fixed amount of ideal gas the temperature rises.",
-            misc_codes=("hp_thermo_first_law_sign", "sign_inversion", "logic_chain_gap"),
+            misc_codes=('hp_thermo_first_law_sign', 'sign_inversion', 'formula_misapplied'),
         )
     return kc_spec(stem_zh=f'一定质量的理想气体从外界吸收热量 ${q_in}\\text{{ J}}$，同时对外膨胀做功 ${w_out}\\text{{ J}}$，则该气体内能的变化量 $\\Delta U$ 为：', stem_en=f'An ideal gas absorbs ${q_in}\\text{{ J}}$ of heat while doing ${w_out}\\text{{ J}}$ of work on its surroundings. Change in internal energy $\\Delta U$:', correct_zh=f'增加 ${du}\\text{{ J}}$', correct_en=f'$+{du}\\text{{ J}}$', distractors_zh=[f'增加 ${q_in + w_out}\\text{{ J}}$', f'减少 ${du}\\text{{ J}}$', f'增加 ${w_out}\\text{{ J}}$'], distractors_en=[f'$+{q_in + w_out}\\text{{ J}}$', f'$-{du}\\text{{ J}}$', f'$+{w_out}\\text{{ J}}$'], explanation_zh=f'热力学第一定律 $\\Delta U = Q + W$，吸热 $Q=+{q_in}\\text{{ J}}$、外界对气体做功 $W=-{w_out}\\text{{ J}}$，故 $\\Delta U = +{du}\\text{{ J}}$。', explanation_en=f'With work on the gas positive, the first law gives $\\Delta U = Q + W = +{q_in} - {w_out} = +{du}\\text{{ J}}$.', misc_codes=('hp_thermo_first_law_sign', 'hp_elastic_pe_work_err', 'hp_wave_multi_sol_dir_err'))
 
@@ -834,7 +834,7 @@ def _hp_m9_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_en=r"No photoelectrons are emitted",
             distractors_en=[r"Emission with maximum kinetic energy 0.2 eV", rf"Emission with maximum kinetic energy still {ek:.1f} eV", r"Emission with maximum kinetic energy rising with intensity"],
             explanation_en=rf"The first measurement gives a work function of {w0:.1f} eV. The new photons are below threshold and none individually supplies the energy needed.",
-            misc_codes=("hp_photoelectric_hnu_err", "hp_photoelectric_uc_nu_intercept", "concept_boundary_confusion"),
+            misc_codes=('domain_boundary_omitted', 'hp_photoelectric_uc_nu_intercept', 'hp_photoelectric_hnu_err'),
         )
     return kc_spec(stem_zh=f'某金属逸出功为 $W_0 = {w0:g}\\text{{ eV}}$，用光子能量 $h\\nu = {hf:g}\\text{{ eV}}$ 的单色光照射该金属，光电子的最大初动能与遏止电压数值上分别是：', stem_en=f'A metal has work function $W_0={w0:g}\\text{{ eV}}$ and is illuminated by ${hf:g}\\text{{ eV}}$ photons. Max kinetic energy and stopping voltage:', correct_zh=f'${ek:g}\\text{{ eV}}$，${ek:g}\\text{{ V}}$', correct_en=f'${ek:g}\\text{{ eV}}$, ${ek:g}\\text{{ V}}$', distractors_zh=[f'${round(hf + w0, 1):g}\\text{{ eV}}$，${round(hf + w0, 1):g}\\text{{ V}}$', f'${hf:g}\\text{{ eV}}$，${hf:g}\\text{{ V}}$', f'${w0:g}\\text{{ eV}}$，${w0:g}\\text{{ V}}$'], distractors_en=[f'${round(hf + w0, 1):g}\\text{{ eV}}$, ${round(hf + w0, 1):g}\\text{{ V}}$', f'${hf:g}\\text{{ eV}}$, ${hf:g}\\text{{ V}}$', f'${w0:g}\\text{{ eV}}$, ${w0:g}\\text{{ V}}$'], explanation_zh=f'由爱因斯坦光电效应方程 $E_{{km}} = h\\nu - W_0 = {hf:g} - {w0:g} = {ek:g}\\text{{ eV}}$，又 $e U_c = E_{{km}}$ 得 $U_c = {ek:g}\\text{{ V}}$。', explanation_en=f'$E_{{km}} = h\\nu - W_0 = {ek:g}\\text{{ eV}}$, so stopping voltage $U_c = {ek:g}\\text{{ V}}$.', misc_codes=('hp_photoelectric_hnu_err', 'hp_thermo_first_law_sign', 'hp_wave_multi_sol_dir_err'))
 
@@ -3225,7 +3225,7 @@ def _hp_u09_t08_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "Neither undergoes total internal reflection",
                 "Both undergo total internal reflection",
             ],
-            misc_codes=("hp_tir_dense_to_rare_invert", "hp_refract_angle_interface_mix", "concept_boundary_confusion"),
+            misc_codes=('hp_tir_dense_to_rare_invert', 'hp_refract_angle_interface_mix', 'domain_boundary_omitted'),
             explanation_zh=rf"甲从光密介质射向光疏介质。由 $\sin C=1/n$ 得 $C={deg}$，小于入射角。乙的入射方向相反，即使入射角相同也不满足条件。",
             explanation_en=rf"For A the critical angle $C={deg}$ is below the incidence angle. B travels toward the higher index and cannot undergo total internal reflection.",
             steps_zh=(

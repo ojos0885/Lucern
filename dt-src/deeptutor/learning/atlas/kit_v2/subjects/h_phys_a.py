@@ -728,8 +728,8 @@ def _build_phys_conveyor_plank(params: dict[str, Any]) -> str:
   function render(){
     var u=val('cp-v0'),b=(rev?-1:1)*val('cp-vb'),L=val('cp-len'),mu=val('cp-mu')/100;
     var f=10*mu,a=Math.sign(b-u)*f,eq=Math.abs(b-u)/f,disc=u*u+2*a*L;
-    var right=disc<-1e-10?Infinity:2*L/(u+Math.sqrt(Math.max(0,disc)));
-    var left=a<0?-2*u/a:Infinity,end=Math.min(right,left);
+    var reachesRight=disc>=-1e-10;
+    var end=reachesRight?2*L/(u+Math.sqrt(Math.max(0,disc))):-2*u/a;
     var slip=Math.min(end,eq),meets=eq<=end+1e-9,xs=slip*(u+0.5*a*slip),vs=u+a*slip;
     var T=slip+(meets?Math.max(0,((b>0?L:0)-xs)/b):0),ds=Math.abs(b*slip-xs);
     var t=T*val('cp-p')/100,h=Math.min(t,slip),v=u+a*h,x=h*(u+0.5*a*h)+v*(t-h);
@@ -743,7 +743,7 @@ def _build_phys_conveyor_plank(params: dict[str, Any]) -> str:
       eq===0?say('始终共速','Matched throughout'):
       T-slip<1e-9?say('恰在端点共速','Matches at edge'):say('先共速再匀速','Matches then coasts');
     txt('cp-note',T===0?say('刚放上就到达左边界','At left edge immediately'):event);
-    txt('cp-total',(b>0||right<=slip?say('到右端','Right edge'):say('回到左端','Left edge'))+'   T = '+num(T,3)+' s');
+    txt('cp-total',(b>0||(reachesRight&&end<=slip)?say('到右端','Right edge'):say('回到左端','Left edge'))+'   T = '+num(T,3)+' s');
     function X(time){return T>0?76+480*time/T:76;}
     function Y(speed){return 251-9*speed;}
     var y=Y(b),xt=X(t);

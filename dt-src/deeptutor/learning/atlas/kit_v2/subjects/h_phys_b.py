@@ -109,7 +109,7 @@ def _experiment(
     heading = labels.get(str(params.get("title_zh") or title))
     terms = """var labEnglish = !!(document.documentElement && document.documentElement.lang === 'en');
 document.querySelectorAll('.frame').forEach(function(frame, i) {
-  if (!frame.querySelector('.ve-svg')) return;
+  if (!document.createElement || !frame.parentNode || !frame.querySelector('.ve-svg')) return;
   var button = document.createElement('button');
   button.type = 'button';
   button.className = 'lab-zoom';
@@ -261,7 +261,7 @@ _LAB_TERMS = {
     "比较同一物理量在不同状态的读数。": "Compare one quantity at different settings.",
     "正对面积 0.04 m²，板间均匀填满介质，忽略边缘效应。取真空介电常数 8.85 pF/m，C = ε₀εᵣS/d。若初始断开，预置电荷量为 354 pC。": "The overlapping area is 0.04 m². A uniform dielectric fills the gap. Neglect fringing. Use 8.85 pF/m for vacuum permittivity and C = ε₀εᵣS/d. If initially disconnected, the charge starts at 354 pC.",
     "接通后电压恒为 4 V。断开时保留当时的电荷量。若只改板距，断开时板间场强不变。改变介质则应重新计算。": "While connected, voltage stays at 4 V. Disconnect to retain the charge at that instant. Then changing only separation leaves the field unchanged. Recalculate if the dielectric changes.",
-    "真空中点电荷场取无穷远电势为零，k 取 9 × 10⁹ N·m²/C²。试探电荷足够小，忽略它对场源的影响。负电荷电势能随电势降低而增大。": "In vacuum set zero potential at infinity and use k = 9 × 10⁹ N·m²/C². The test charge has negligible influence on the source. A negative charge gains potential energy as potential falls.",
+    "真空中点电荷场取无穷远电势为零，k 取 9 × 10⁹ N·m²/C²。试探电荷足够小，忽略它对场源的影响。负电荷电势能随电势降低而增大。": "In vacuum let the potential approach zero as distance grows without bound. Use k = 9 × 10⁹ N·m²/C². The test charge has negligible influence on the source. A negative charge gains potential energy as potential falls.",
     "电荷与能量": "Charge and energy", "做功与条件": "Work and constraints", "切换电容器与静电场模式": "Select a capacitor or point charge",
     "调整电容器板间距": "Set plate separation", "调节相对介电常数": "Set relative permittivity", "调整到场源的距离": "Set distance from the source",
     "平行板电容器和点电荷的等势面": "Parallel plates and equipotential surfaces of a point charge",

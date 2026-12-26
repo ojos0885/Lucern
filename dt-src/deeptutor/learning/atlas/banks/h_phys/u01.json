@@ -6343,7 +6343,7 @@
           "step_index": 1,
           "kc_id": "h_phys.u01.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求中间时刻的速度（单位为 m/s）。",
+          "prompt_zh": "求中间时刻的速度 $v_{t/2}$（单位为 m/s）。",
           "action_zh": "初速度 $v_0=0$，末速度 $v_t = aT$，故 $v_{t/2} = \\frac{1}{2}aT = {v_t2}\\text{ m/s}$。",
           "why_zh": "匀变速直线运动中间时刻速度等于全程平均速度 $\\frac{v_0 + v_t}{2}$。",
           "checker": "check_uniform_accel",
@@ -6386,7 +6386,7 @@
           "step_index": 2,
           "kc_id": "h_phys.u01.t06.s2",
           "answer_type": "numeric",
-          "prompt_zh": "求中间位置的速度（m/s，保留六位有效数字）。",
+          "prompt_zh": "求中间位置的速度 $v_{x/2}$（m/s，保留六位有效数字）。",
           "action_zh": "$v=\\sqrt{a x}=\\sqrt{ {a}\\times{x_tot} }\\approx{v_x2}$ m/s，x 表示全程位移。",
           "why_zh": "全程位移为 {x_tot} m。速度平方的增量与位移成正比，中间位置的速度平方等于末速度平方的一半。",
           "checker": "check_uniform_accel",
@@ -9637,7 +9637,7 @@
           "w3": "a*(t1+t2)"
         }
       },
-      "stem_zh_template": "直线运动中，从 $t_1={t1}$ s 到 $t_2={t2}$ s，加速度 a 恒为 {a} m/s²。先写出这段的速度变化量表达式，再求数值。",
+      "stem_zh_template": "直线运动中，从 $t_1={t1}$ s 到 $t_2={t2}$ s，加速度 $a$ 恒为 {a} m/s²。先写出这段的速度变化量表达式，再求数值。",
       "final_answer_template": "{delta_v} m/s",
       "steps": [
         {
