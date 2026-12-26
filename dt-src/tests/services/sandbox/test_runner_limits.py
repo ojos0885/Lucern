@@ -15,6 +15,7 @@ import pytest
 from deeptutor.runtime import worker_ipc
 from deeptutor.services.sandbox.runner import server
 from deeptutor.services.sandbox.runner.process_io import capture_limited
+from deeptutor.services.sandbox.spec import ExecRequest
 from deeptutor.utils.subprocess_env import build_sanitized_env
 
 
@@ -37,18 +38,29 @@ def test_runner_requires_token_before_dispatch(monkeypatch):
             thread.join()
 
 
+def test_runner_requires_the_command_field_even_for_an_argument_list():
+    request = ExecRequest.of_argv([sys.executable, "--version"])
+    result = server.execute({"argv": list(request.argv)})
+    assert result["error"] == "missing or empty 'command'"
+    assert not result["stdout"]
+
+
 @pytest.mark.skipif(os.name != "posix", reason="Sidecar runs with POSIX resource limits")
 def test_runner_child_observes_limits_and_private_scratch(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "_ALLOWED_WORKDIR_ROOTS", [str(tmp_path)])
+    request = ExecRequest.of_argv(
+        [
+            sys.executable,
+            "-c",
+            "import json, os, resource; print(json.dumps([os.getcwd(),"
+            "resource.getrlimit(resource.RLIMIT_AS), resource.getrlimit(resource.RLIMIT_CPU),"
+            "os.environ.get('DEEPTUTOR_SANDBOX_RUNNER_TOKEN')]))",
+        ]
+    )
     result = server.execute(
         {
-            "argv": [
-                sys.executable,
-                "-c",
-                "import json, os, resource; print(json.dumps([os.getcwd(),"
-                "resource.getrlimit(resource.RLIMIT_AS), resource.getrlimit(resource.RLIMIT_CPU),"
-                "os.environ.get('DEEPTUTOR_SANDBOX_RUNNER_TOKEN')]))",
-            ],
+            "command": request.command,
+            "argv": list(request.argv),
             "env": {"DEEPTUTOR_SANDBOX_RUNNER_TOKEN": "private-fixture"},
             "limits": {"memory_mb": 128, "cpu_seconds": 3},
         }
