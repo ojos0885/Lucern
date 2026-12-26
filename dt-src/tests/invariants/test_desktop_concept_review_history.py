@@ -87,3 +87,66 @@ async def test_a_recorded_mistake_needs_attention_but_is_not_an_fsrs_measurement
     assert node["mistake_count"] == 1
     assert node["heat_tier"] == "warning"
     assert node["exam_retrievability"] is None
+
+
+def _plan(book):
+    from deeptutor.services.practice.exam_triage import analyze_exam_triage
+
+    day = (datetime.now(timezone.utc) + timedelta(days=7)).date().isoformat()
+    return analyze_exam_triage(book[2], exam_date=day, material_id=book[1])
+
+
+@pytest.mark.asyncio
+async def test_the_exam_plan_can_prioritize_a_card_without_claiming_to_predict_it(book):
+    await _accept(book, "Practice")
+    plan = _plan(book)
+    assert plan["workload"]["focus_cram_limit"] == 1
+    assert plan["reviewed_card_count"] == 0
+    assert plan["reviewed_exam_recall_pct"] is None
+    assert all("提分" not in action["detail"] for action in plan["actions"])
+
+
+@pytest.mark.asyncio
+async def test_a_plan_reports_only_observed_cards_and_avoids_empty_cram_actions(book):
+    _, _, db, _ = book
+    eid = await _accept(book, "Reviewed first")
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute(
+            """UPDATE practice_review_state
+            SET review_count=1, last_review_at=?, stability=60.0, is_mistake=0
+            WHERE entry_id=?""",
+            (time.time(), eid),
+        )
+
+    before = _plan(book)
+    assert before["workload"]["focus_cram_limit"] == 0
+    assert not any(x["id"] == "launch_cram_deck" for x in before["actions"])
+    assert before["reviewed_exam_recall_pct"] > 90
+    await _accept(book, "Still new")
+    after = _plan(book)
+    assert after["total_active_cards"] == 2
+    assert after["reviewed_card_count"] == 1
+    assert after["reviewed_exam_recall_pct"] == before["reviewed_exam_recall_pct"]
+
+
+def test_the_plan_honors_the_cram_queue_limit_and_counts_beyond_the_preview(book, monkeypatch):
+    from deeptutor.services.practice import exam_triage
+
+    def load_cards(*args, **kwargs):
+        return [{"entry_id": number, "review_count": 0} for number in range(128)]
+
+    monkeypatch.setattr(exam_triage, "_load_active_cards_for_triage", load_cards)
+    plan = _plan(book)
+    assert len(plan["top_risk_cards"]) == 40
+    assert plan["counts"]["high_risk_total"] == 128
+    limit = plan["workload"]["focus_cram_limit"]
+    assert limit == 100
+    queue = exam_triage.build_exam_cram_queue(book[2], exam_date=plan["exam_date"], limit=limit)
+    assert len(queue["entry_ids"]) == limit
+    assert plan["reviewed_exam_recall_pct"] is None
+
+    monkeypatch.setattr(exam_triage, "_load_active_cards_for_triage", lambda *a, **kw: [])
+    empty = _plan(book)
+    assert empty["reviewed_card_count"] == 0
+    assert empty["reviewed_exam_recall_pct"] is None
+    assert empty["actions"] == []

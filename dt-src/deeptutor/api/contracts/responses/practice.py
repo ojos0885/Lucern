@@ -1682,6 +1682,8 @@ class AnalyzeExamTriageEndpointResponseWorkload(ResponsePayload):
 class AnalyzeExamTriageEndpointResponse(ResponsePayload):
     actions: list[AnalyzeExamTriageEndpointResponseActionsItem]
     avg_exam_readiness_pct: int | float
+    reviewed_card_count: int | None = None
+    reviewed_exam_recall_pct: float | None = None
     counts: AnalyzeExamTriageEndpointResponseCounts
     current_study_target: AnalyzeExamTriageEndpointResponseCurrentStudyTarget
     daily_minutes: int

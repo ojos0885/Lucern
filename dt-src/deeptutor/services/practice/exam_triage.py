@@ -2,7 +2,8 @@
 
 Design invariants (Jarrett Ye FSRS workload/retention curve):
 1. Pure local computation — **0 LLM tokens**, works 100% offline.
-2. Predicts each active card's exact FSRS-6 retrievability on ``exam_date``:
+2. Estimate recall for reviewed cards only. Priorities for first study are
+   scheduling defaults, not predictions of what a learner will remember on ``exam_date``:
    ``R(t_exam, S) = (1 + F * elapsed_to_exam / S)^(-w20)``.
 3. **Workload Circuit Breaker**: NEVER recommends or auto-sets global
    ``desired_retention > 0.90`` (which causes exponential review explosion).
@@ -39,6 +40,7 @@ MAX_SAFE_DR = 0.90
 PEAK_SHAVE_DR = 0.85
 RISK_CRITICAL_THRESHOLD = 0.65
 RISK_AT_RISK_THRESHOLD = 0.78
+MAX_CRAM_CARDS = 100
 SECONDS_PER_CARD_ESTIMATE = 25.0
 
 
@@ -159,11 +161,14 @@ def _load_active_cards_for_triage(
     return [dict(r) for r in rows]
 
 
+def _has_review(row: dict[str, Any]) -> bool:
+    return int(row.get("review_count") or 0) > 0 and float(row.get("last_review_at") or 0) > 0
+
+
 def _predict_card_exam_retrievability(row: dict[str, Any], exam_ts: float, now_ts: float) -> float:
-    review_count = int(row.get("review_count") or 0)
     last_review_at = row.get("last_review_at")
-    if review_count <= 0 or last_review_at is None:
-        # Unreviewed cards / fresh mistakes have low exam-day certainty unless practiced
+    if not _has_review(row):
+        # Preserve the existing queue order for unstudied cards and fresh mistakes.
         return 0.35 if int(row.get("is_mistake") or 0) else 0.45
     elapsed_days = max(0.0, (float(exam_ts) - float(last_review_at)) / DAY)
     stability = _resolve_stability(row)
@@ -205,11 +210,18 @@ def analyze_exam_triage(
     critical_n = 0
     at_risk_n = 0
     safe_n = 0
+    # Keep the legacy priority-weighted field for existing consumers. A forecast
+    # needs a separate denominator over all reviewed cards, before preview limits.
     r_sum = 0.0
+    reviewed_sum = 0.0
+    reviewed_count = 0
 
     for row in cards:
         r_exam = _predict_card_exam_retrievability(row, exam_ts, now)
         r_sum += r_exam
+        if _has_review(row):
+            reviewed_count += 1
+            reviewed_sum += r_exam
         if r_exam < RISK_CRITICAL_THRESHOLD:
             bucket = "critical"
             critical_n += 1
@@ -256,64 +268,48 @@ def analyze_exam_triage(
     # Workload circuit breaker: NEVER recommend DR > 0.90; shave to 0.85 when overloaded
     recommended_dr = PEAK_SHAVE_DR if overloaded else safe_dr
     recommended_new_per_day = 0 if (overloaded or days_left <= 14) else 10
-    focus_cap = min(len(high_risk_cards), max(10, total_capacity_cards))
+    focus_cap = min(MAX_CRAM_CARDS, len(high_risk_cards), max(10, total_capacity_cards))
 
     actions: list[dict[str, str]] = []
     if overloaded:
         actions.append(
             {
                 "id": "pause_new_cards",
-                "label": "立刻将每日新卡清零止血" if zh else "Set daily new cards to 0 immediately",
+                "label": "先安排现有卡片" if zh else "Start with the current queue",
                 "detail": (
-                    f"距考试仅 {days_left} 天，预计高危复习需 {required_daily_minutes} 分钟/天，超过你的 {budget_minutes} 分钟预算。"
+                    f"每天可用 {budget_minutes} 分钟，预计需要 {required_daily_minutes} 分钟。"
+                    "可以先暂停新增卡片，把时间留给最需要练习的内容。"
                     if zh
-                    else f"{days_left} days left; high-risk load needs ~{required_daily_minutes} min/day vs your {budget_minutes} min budget."
+                    else f"You have {budget_minutes} minutes a day. The plan needs about "
+                    f"{required_daily_minutes}. Consider pausing new cards to make time."
                 ),
             }
         )
         actions.append(
             {
                 "id": "shave_retention",
-                "label": f"保持目标记忆率在安全甜区 {int(recommended_dr * 100)}%（绝不盲目拉超 90%）"
-                if zh
-                else f"Hold desired retention at safe {int(recommended_dr * 100)}% peak-shave (never > 90%)",
+                "label": "调整复习目标" if zh else "Adjust the review target",
                 "detail": (
-                    "依据 FSRS 工作量曲线，考前拉高目标保留率超 90% 会引发复习量指数爆炸；稳住 85% 反而覆盖更多必考点。"
+                    f"减负计划会把目标记忆率设为 {recommended_dr:.0%}，减少短期内的重复复习。"
                     if zh
-                    else "Per the FSRS workload curve, pushing DR > 90% causes exponential overload; 85% covers more exam points."
+                    else f"The lighter plan sets target retention to {recommended_dr:.0%} "
+                    "to reduce repeat reviews."
                 ),
             }
         )
-    elif days_left <= 14 and high_risk_cards:
+    if focus_cap:
         actions.append(
             {
-                "id": "pause_new_cards",
-                "label": "考前两周建议停止收新卡，专注巩固高危卡"
-                if zh
-                else "Pause new cards within 14 days of exam and consolidate at-risk items",
+                "id": "launch_cram_deck",
+                "label": "先回想，再核对" if zh else "Recall first, then check",
                 "detail": (
-                    f"当前共有 {len(high_risk_cards)} 张考前可能遗忘的卡片，按每天 {budget_minutes} 分钟可从容覆盖。"
+                    "先合上资料说出要点，再用原文核对一个细节。专项练习不改变常规复习间隔。"
                     if zh
-                    else f"{len(high_risk_cards)} cards are predicted below 78% retention on exam day; fits comfortably in {budget_minutes} min/day."
+                    else "Close your notes, state the main idea, then check one detail. "
+                    "This practice leaves your regular review intervals unchanged."
                 ),
             }
         )
-    actions.append(
-        {
-            "id": "launch_cram_deck",
-            "label": (
-                f"启动独立「考前急救卡组」（Top {focus_cap} 高危卡 · 不污染底层 FSRS 参数）"
-                if zh
-                else f"Launch isolated Exam Cram Deck (Top {focus_cap} at-risk cards · FSRS-safe)"
-            ),
-            "detail": (
-                "仅捞取考试当天预测保留率 < 78% 的高危卡，刷完直接提分且可一键导出 1 页 A4 速查单。"
-                if zh
-                else "Filters strictly to cards with R(exam_date) < 78% without perturbing long-term FSRS stability."
-            ),
-        }
-    )
-
     current_target = load_study_target(
         material_id=material_id or None,
         subject_id=subject_id or None,
@@ -326,6 +322,10 @@ def analyze_exam_triage(
         "daily_minutes": budget_minutes,
         "total_active_cards": total_cards,
         "avg_exam_readiness_pct": avg_readiness,
+        "reviewed_card_count": reviewed_count,
+        "reviewed_exam_recall_pct": (
+            round(reviewed_sum / reviewed_count * 100.0, 1) if reviewed_count else None
+        ),
         "counts": {
             "critical": critical_n,
             "at_risk": at_risk_n,
@@ -432,7 +432,7 @@ def build_exam_cram_queue(
                 }
             )
     scored.sort(key=lambda x: (x["predicted_exam_retrievability"], -x["lapses"]))
-    cap = max(1, min(100, int(limit)))
+    cap = max(1, min(MAX_CRAM_CARDS, int(limit)))
     selected = scored[:cap]
     return {
         "exam_date": target_date.isoformat(),

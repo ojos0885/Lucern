@@ -1030,6 +1030,28 @@
             "title": "Module Id",
             "type": "string"
           },
+          "reviewed_card_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed Card Count"
+          },
+          "reviewed_exam_recall_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed Exam Recall Pct"
+          },
           "subject_id": {
             "title": "Subject Id",
             "type": "string"

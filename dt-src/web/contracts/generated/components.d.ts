@@ -474,6 +474,10 @@ export interface components {
       readonly exam_date: string;
       /** Module Id */
       readonly module_id?: string;
+      /** Reviewed Card Count */
+      readonly reviewed_card_count?: number | null;
+      /** Reviewed Exam Recall Pct */
+      readonly reviewed_exam_recall_pct?: number | null;
       /** Subject Id */
       readonly subject_id?: string;
       /** Top Risk Cards */
