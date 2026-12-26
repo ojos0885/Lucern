@@ -644,6 +644,18 @@ def test_height_difference_alone_does_not_specify_the_direction_of_travel():
     assert "方向" in brief_reply_goal(zh, [], "zh")
     assert "direction" in explain_only_goal(en, "en")
     assert "direction" not in brief_reply_goal("Define distance in one sentence.", [], "en")
+    for question in (
+        "The ends of a bridge differ in height by 45 cm and are 9 m apart horizontally. "
+        "Explain what 45 divided by 9 means in two sentences.",
+        "Two supports have different heights and are 6 m apart horizontally. Explain in two sentences.",
+    ):
+        note = brief_reply_goal(question, [], "en")
+        assert "direction" in note and "difference" in note
+    generic = brief_reply_goal(
+        "A trail has slope 0.2. What does this mean? Use two sentences.", [], "en"
+    )
+    assert "given interval" in generic and "endpoints" not in generic
+    assert "给出区间" in brief_reply_goal("已知坡度为 0.2，表示什么？用两句话。", [], "zh")
 
 
 def test_average_rate_is_not_a_uniformity_assumption():
@@ -799,3 +811,96 @@ def test_no_invented_length_for_money_negative_values_or_unrequested_analogies()
         "0.4 和 0.35 哪个大？",
     ):
         assert "厘米" not in decimal_comparison_note(task, [], "zh")
+
+
+@pytest.mark.parametrize(
+    "ask, language",
+    [
+        ("Now solve for a and check by substitution.", "en"),
+        ("Work it out and verify the result in the original equation.", "en"),
+        ("现在请完整解出未知数并代回检查。", "zh"),
+    ],
+)
+@pytest.mark.parametrize("policy", ["guided_flexible", "direct_walkthrough", "strict_lock"])
+def test_solution_check_wins_over_default_example_but_keeps_guard(ask, language, policy):
+    from deeptutor.services.cognition.pedagogy_policy import ContextOverrideSignal
+    from deeptutor.services.cognition.topic_mastery import TopicMasterySignal
+    from deeptutor.services.session.turns.executor import (
+        _format_answer_bands,
+        _resolve_turn_pedagogy_and_guard_controls,
+    )
+    from deeptutor.services.settings.cognitive_profile import (
+        UnifiedLearningProfile,
+        resolve_effective_learning_profile,
+    )
+
+    prior = [
+        {"role": "user", "content": "A hint for 8(3a + 2)=88, please."},
+        {"role": "user", "content": "Just check this step: 3a+2=11."},
+    ]
+    scope = turn_reply_scope(ask, prior)
+    strict = policy == "strict_lock"
+    controls = _resolve_turn_pedagogy_and_guard_controls(
+        effective_guidance_policy=policy,
+        is_mastery_cap=False,
+        mm_mode="none",
+        turn_intent="problem_solving",
+        has_prior_attempt=True,
+        effective_pedagogy="worked_example",
+        configured_pedagogy_mode="auto",
+        context_override_sig=ContextOverrideSignal(user_text=ask),
+        effective_profile=resolve_effective_learning_profile(
+            account=UnifiedLearningProfile(cognitive_band="undergrad_exam")
+        ),
+        topic_mastery_signal=TopicMasterySignal(level="novice"),
+        turn_lang=language,
+        raw_user_content=ask,
+        cognitive_lens=None,
+        prior_overflow=False,
+        consecutive_pace_clicks=0,
+        needs_tail_anchor=False,
+        explanation_move=None,
+        feynman_action="auto",
+        one_bite_action="auto",
+        one_bite_step_index_req=0,
+        material_kind="general",
+        is_page_lookup_stage1=False,
+        recent_pedagogy_metas=(),
+        resolved_reply_scope=scope,
+        conversation_history=prior,
+    )
+    expected = "coach" if strict else "direct"
+    assert controls["fsm_decision"].stage == expected
+    assert controls["effective_pedagogy_for_guard"] == expected
+    if strict:
+        assert controls["should_run_reference"]
+        assert controls["interaction_policy"].enable_spoiler_gate
+    else:
+        assert controls["fsm_decision"].suppress_micro_check_bar
+    guidance = _format_answer_bands(
+        has_material=False,
+        user_text=ask,
+        language=language,
+        resolved_reply_scope=scope,
+        strict_lock=strict,
+    )
+    assert (
+        ("只解这一题" if language == "zh" else "Solve only this problem") in guidance
+    ) is not strict
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Solve and check, then give me a quiz.",
+        "Show a worked example, then solve and check.",
+        "请完整解出并检查，再给我一道练习题。",
+        "Check the units, don't solve it.",
+        "请检查单位，不要求解。",
+        "Only give me a hint, do not solve the problem or check my result.",
+    ],
+)
+def test_solution_check_never_overrides_a_different_request(q):
+    from deeptutor.services.cognition.response_scope import solution_with_check
+
+    assert not solution_with_check(q)

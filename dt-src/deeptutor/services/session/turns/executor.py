@@ -3143,6 +3143,7 @@ class TurnExecutor:
                 user_text=raw_user_content,
                 language=turn_lang,
                 resolved_reply_scope=_reply_scope,
+                strict_lock=_strict_lock_problem_guard,
                 enable_details_fold=interaction_policy.enable_answer_bands_details_fold,
                 suppress_all=(
                     interaction_policy.effective_band == "research_pro"
@@ -4441,6 +4442,7 @@ def _format_answer_bands(
     enable_details_fold: bool = True,
     suppress_all: bool = False,
     resolved_reply_scope: str | None = None,
+    strict_lock: bool = False,
 ) -> str:
     """Deterministic per-turn instruction for T12 (原文 / 推导 / 补充 三分).
 
@@ -4479,7 +4481,7 @@ def _format_answer_bands(
                 if zh
                 else "Never invent [原文] excerpts or page citations without a book."
             )
-            if scope in {"hint", "quiz_only", "brief"} or not check_solution:
+            if strict_lock or scope in {"hint", "quiz_only", "brief"} or not check_solution:
                 return no_book
             return no_book + (
                 "只解这一题。按题设单位推算，代回原条件验算后结束。同一过程只写一次。"

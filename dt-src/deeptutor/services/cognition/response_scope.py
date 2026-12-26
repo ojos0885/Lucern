@@ -196,6 +196,10 @@ def turn_reply_scope(text: str, history: Sequence[Mapping] = ()) -> str:
     scope = reply_scope(text, history)
     if scope == "hint" and has_explicit_quick_check_request(text):
         return "quiz_only"
+    # A complete solution with verification is one explanation. Use the same
+    # boundary for the tutor stage, optional examples and follow-up controls.
+    if not scope and solution_with_check(text):
+        return "explain_only"
     return scope
 
 
@@ -218,20 +222,23 @@ _MORE_HELP = re.compile(
 
 def solution_with_check(text: str) -> bool:
     """The requested output is one solution and verification, not another worked example."""
-    if re.search(
-        r"举例|例题|类比|另(?:一|两)种(?:方法|解法)|再练|\b(?:examples?|analog(?:y|ies)|practice)\b",
+    if not re.search(
+        r"求解|解出|算出|完整解|完整计算|"
+        r"\b(?:solve|full (?:solution|calculation)|work (?:it|this) out)\b",
         text,
         re.I,
-    ):
+    ) or not re.search(r"验算|代回|检验|检查|核对|\b(?:check|verify|verification)\b", text, re.I):
         return False
-    return bool(
-        re.search(
-            r"求解|解出|算出|完整解|完整计算|"
-            r"\b(?:solve|full (?:solution|calculation)|work (?:it|this) out)\b",
-            text,
-            re.I,
-        )
-        and re.search(r"验算|代回|检验|检查|核对|\b(?:check|verify|verification)\b", text, re.I)
+    if has_explicit_quick_check_request(text) or review_only(text):
+        return False
+    return not re.search(
+        r"举例|例题|类比|另(?:一|两)种(?:方法|解法)|再练|(?:再|另|还|然后|顺便).{0,10}(?:练习|变式|道题)|"
+        r"\b(?:examples?|analog(?:y|ies)|practice)\b|"
+        r"(?:别|不要|不用|不必|无需)(?:再|替我|帮我|直接|完整)?(?:求解|解出|算出|计算|代回|验算|检查)|"
+        r"\b(?:do not|don['’]t|never|without|no)\s+(?:actually |fully |directly )?"
+        r"(?:solve|solving|check|checking|verify|verifying|(?:a |the )?(?:full )?solution)\b",
+        text,
+        re.I,
     )
 
 
@@ -271,15 +278,15 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
         limit = {"一": 1, "one": 1, "二": 2, "两": 2, "two": 2, "三": 3, "three": 3}.get(word, word)
         ceiling = bool(re.search(r"最多|at most", match[0], re.I))
         slope = re.search(r"斜率|坡度|\b(?:slope|gradient)\b", text, re.I) or (
-            re.search(r"高[度差]|升高|上升|下降|\b(?:height|rise|elevation)\b", text, re.I)
-            and re.search(r"横向|距离|水平|前进|\b(?:horizontal|distance|run)\b", text, re.I)
+            re.search(r"高[度差]|升高|上升|下降|\b(?:heights?|rise|elevations?)\b", text, re.I)
+            and re.search(r"横向|距离|水平|前进|\b(?:horizontal(?:ly)?|distance|run)\b", text, re.I)
         )
         if zh:
             return (
                 f"{'最多' if ceiling else '用'} {limit} 句话回答，每句只讲一个意思。"
                 "用题里的量和单位说明含义。每句只用一个短句，不用分号串联。省去题外术语、引申和追问。"
                 + (
-                    "用两端数据算出的是这段的平均变化率，不要求中间笔直或匀速。只有高度差而未给方向时，说每单位水平距离相差多少，别猜升降。"
+                    "按题中两轴解释变化。只有给出区间时才谈这段的平均变化，不假定各处相同。若只知高度差，说每单位水平距离相差多少，不能确定升降方向。"
                     if slope
                     else ""
                 )
@@ -289,8 +296,9 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
             f"Use {'at most ' if ceiling else ''}{limit} {noun}. One short idea per sentence. "
             "Use the given quantities and units. Skip extra terminology, side topics and follow-up questions."
             + (
-                " Rates from two endpoints are averages. Do not assume a straight path or a constant speed. "
-                "If only the height difference is given, report its size per horizontal unit without assuming a direction."
+                " Use the stated axes. Discuss an average only over a given interval, without assuming uniform change. "
+                "If only a height difference is known, give its magnitude per horizontal unit. "
+                "Its direction (up or down) is unknown."
                 if slope
                 else ""
             )
