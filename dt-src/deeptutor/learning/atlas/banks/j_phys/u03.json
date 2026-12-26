@@ -259,18 +259,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找零刻度和刻度增大的方向，再判断液柱顶端在哪一边。"
+                "prompt_zh": "找到液泡与细管相接处，考虑冷却时液柱能否自由回流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用沸点作校准参考时，应记录什么环境量？",
+                "prompt_zh": "要让离开人体后的液柱保留原有高度，需限制哪一个过程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "气压",
-                  "日照时长"
+                  "液体回流",
+                  "被测物升温"
                 ],
-                "sub_expected": "气压",
+                "sub_expected": "液体回流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -313,13 +313,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零下温度计示数向零刻度靠近，表示升温还是降温？",
+                "prompt_zh": "如果一件仪器只能保留前后最高值，测较低温度前是否要先复位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "降温",
-                  "升温"
+                  "不需要",
+                  "需要"
                 ],
-                "sub_expected": "升温",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -540,13 +540,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零下温度升高时应如何计算？",
+              "prompt_zh": "从零下三摄氏度到零上两摄氏度，共跨过多少个一摄氏度的间隔？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加上升高量，如 -6 + 20 = 14",
-                "忽略负号直接相加"
+                "五个",
+                "一个"
               ],
-              "sub_expected": "加上升高量，如 -6 + 20 = 14",
+              "sub_expected": "五个",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -643,18 +643,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找零刻度和刻度增大的方向，再判断液柱顶端在哪一边。"
+                "prompt_zh": "先想清楚要测液体还是容器本身，玻璃泡应放在哪里？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零下六摄氏度升高两摄氏度，末温是多少？",
+                "prompt_zh": "热水倒进冷杯不久，杯壁温度一定等于水温吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零下八摄氏度",
-                  "零下四摄氏度"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "零下四摄氏度",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1215,18 +1215,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用实际温差 $100^\\circ\\text{C}$ 除以对应总格数 $t_{100} - t_0$。"
+              "prompt_zh": "把两个标定点的真实温差和刻度间隔数分别记下。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "总格数应怎样计算？",
+              "prompt_zh": "两条标线之间另有三条均匀刻线，共分成几格？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "t100 - t0",
-                "直接取 t100"
+                "四格",
+                "五格"
               ],
-              "sub_expected": "t100 - t0",
+              "sub_expected": "四格",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1263,13 +1263,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能否直接把示数 $t_\\text{测}$ 乘以每格温度？",
+              "prompt_zh": "若冰水共存时仪器不指零，计算时能直接从印刷的零刻度开始数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能，必须先减去零点偏移 t0",
-                "可以，直接相乘"
+                "不能",
+                "能"
               ],
-              "sub_expected": "不能，必须先减去零点偏移 t0",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1366,7 +1366,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "找零刻度和刻度增大的方向，再判断液柱顶端在哪一边。"
+                "prompt_zh": "在两行分别写出标定时的真实温度与示数，比较它们的变化范围。"
               },
               {
                 "level": 2,
@@ -1420,13 +1420,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零下温度计示数向零刻度靠近，表示升温还是降温？",
+                "prompt_zh": "把候选温度代入标定关系，得到的示数应与哪个值比较？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "降温",
-                  "升温"
+                  "两个标定点的平均值",
+                  "代入的温度"
                 ],
-                "sub_expected": "升温",
+                "sub_expected": "代入的温度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1738,18 +1738,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出改变前后的两种物态，再看热量向哪里转移。"
+                "prompt_zh": "烧杯里的成分和物态决定了它在这段时间内的温度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "蜡状混合物逐渐软化能证明存在唯一熔点吗？",
+                "prompt_zh": "纯冰在恒定气压下熔化，温度会随供热持续升高吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1792,13 +1792,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一对物态的相反转变，吸放热方向相同吗？",
+                "prompt_zh": "两个温度一样的物体接触，单靠这次接触能持续从一个向另一个传热吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "相反"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2209,13 +2209,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同样是数值 5，横轴以 min 为单位时表示什么？",
+                "prompt_zh": "只记录温度而没观察物态，能排除温控装置使温度保持不变的可能吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "温度",
-                  "时间"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "时间",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2469,7 +2469,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "设外压为标准大气压，忽略汽化、升华及题设以外的热交换。在 $1$ 标准大气压下，把一块质量为 $100\\text{ g}$、温度为 $0^\\circ\\text{C}$ 的冰放进温度恒定为 $0^\\circ\\text{C}$ 的冷库中存放 $24$ 小时，则冰块会发生什么变化？",
+        "stem_zh": "在 $1$ 标准大气压下，将 $100\\text{ g}$ 的纯冰放入恒温冷库，冰的初温与冷库温度均为 $0^\\circ\\text{C}$。忽略升华及其他能量转移，只考虑冰与冷库环境之间的热传递。经过 $24$ 小时，冰的状态和质量怎样变化？",
         "expected_answer": "冰块不熔化，仍保持 $0^\\circ\\text{C}$ 固态且质量为 $100\\text{ g}$ 不变",
         "final_answer": "冰块不熔化，仍保持 $0^\\circ\\text{C}$ 固态且质量为 $100\\text{ g}$ 不变",
         "action_zh": "冰块不熔化，仍保持 $0^\\circ\\text{C}$ 固态且质量为 $100\\text{ g}$ 不变",
@@ -2527,18 +2527,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在温度曲线上标出相变的起点和终点。"
+                "prompt_zh": "分别标出冰的温度和冷库的温度，比较它们之间的温差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "冰水共存且继续熔化时，冰的质量怎样变化？",
+                "prompt_zh": "判断有没有自发热传递，应先看哪两个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减小",
-                  "增大"
+                  "接触双方的温度",
+                  "接触双方的体积"
                 ],
-                "sub_expected": "减小",
+                "sub_expected": "接触双方的温度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2553,7 +2553,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u03.t02.s3",
             "answer_type": "choice",
-            "prompt_zh": "据此选出 $24$ 小时后冰块状态的",
+            "prompt_zh": "存放 $24$ 小时后，冰的状态和质量怎样？",
             "action_zh": "冰块不熔化，仍保持 $0^\\circ\\text{C}$ 固态且质量为 $100\\text{ g}$ 不变",
             "why_zh": "只有温度条件而没有净吸热，原有的冰不会持续熔化。",
             "checker": "choice.exact_with_misconception",
@@ -2581,13 +2581,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "加热功率不为零时，温度曲线能有水平段吗？",
+                "prompt_zh": "若无其他供能途径，延长一段没有热量传入的时间能否增加吸热量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以",
-                  "不可以"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "可以",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2925,13 +2925,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同温的冰和水能同时存在吗？",
+                "prompt_zh": "当已经放出的热量小于完全凝固所需放出的热量时，水都结成冰了吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "已经",
+                  "没有"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3676,18 +3676,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出改变前后的两种物态，再看热量向哪里转移。"
+                "prompt_zh": "比较纯水和加入其他物质后的溶液，先找要改变的物性。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "菜窖里的水变成冰时能量向哪里传？",
+                "prompt_zh": "防冻液要在寒冷天气中保持流动性，最好使哪一温度降低？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "周围环境",
-                  "从周围进入水中"
+                  "凝固点",
+                  "沸点"
                 ],
-                "sub_expected": "周围环境",
+                "sub_expected": "凝固点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3730,13 +3730,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一对物态的相反转变，吸放热方向相同吗？",
+                "prompt_zh": "实际温度比某种溶液开始结冰的温度还高，在平衡条件下会结冰吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "相反"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3923,7 +3923,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "写出改变前后的两种物态，再看热量向哪里转移。"
+              "prompt_zh": "对照两次液体表面、周围空气和温度，圈出发生变化的因素。"
             },
             {
               "level": 2,
@@ -3977,13 +3977,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一对物态的相反转变，吸放热方向相同吗？",
+              "prompt_zh": "若要研究表面积对蒸发的影响，能让其中一组单独吹风吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "相反"
+                "能",
+                "不能"
               ],
-              "sub_expected": "相反",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4080,7 +4080,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出改变前后的两种物态，再看热量向哪里转移。"
+                "prompt_zh": "对照两次液体表面、周围空气和温度，圈出发生变化的因素。"
               },
               {
                 "level": 2,
@@ -4134,13 +4134,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一对物态的相反转变，吸放热方向相同吗？",
+                "prompt_zh": "若要研究表面积对蒸发的影响，能让其中一组单独吹风吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "相反"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4858,18 +4858,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写出改变前后的两种物态，再看热量向哪里转移。"
+                "prompt_zh": "比较玻璃泡外面的条件，哪些位置有液体可以蒸发？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "为什么湿纱布干透后示数趋近干球？",
+                "prompt_zh": "风扇没有制冷功能时，气流加快是否一定降低室内空气温度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "热量传递停止",
-                  "蒸发冷却停止"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "蒸发冷却停止",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4912,13 +4912,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一对物态的相反转变，吸放热方向相同吗？",
+                "prompt_zh": "湿纱布上的水持续蒸发，附近哪些物体可以为它供热？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "相反"
+                  "只有远处的风扇电机",
+                  "玻璃泡和空气"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "玻璃泡和空气",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5094,7 +5094,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确认测温部分的位置，以及仪器能否保留离开后的示数。"
+              "prompt_zh": "把测温部位、容器、气体通道逐一与实验目的对照。"
             },
             {
               "level": 2,
@@ -5148,13 +5148,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "普通实验室液体温度计离开热水后读数可能变化吗？",
+              "prompt_zh": "温度计的玻璃泡压着锅底，记录的就一定是水温吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可能",
-                "不可能"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "可能",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5251,18 +5251,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认测温部分的位置，以及仪器能否保留离开后的示数。"
+                "prompt_zh": "看容器是否敞口，与水面直接接触的气体来自什么地方？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "盖子留孔主要为了维持哪种条件？",
+                "prompt_zh": "和海平面相比，高原地区大气压一般怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "与外界相通",
-                  "完全隔绝空气"
+                  "较低",
+                  "较高"
                 ],
-                "sub_expected": "与外界相通",
+                "sub_expected": "较低",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5305,13 +5305,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "普通实验室液体温度计离开热水后读数可能变化吗？",
+                "prompt_zh": "同一食物和相同加热时间，水温能达到更高还是更低更有利于煮熟？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可能",
-                  "不可能"
+                  "更高",
+                  "更低"
                 ],
-                "sub_expected": "可能",
+                "sub_expected": "更高",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5466,18 +5466,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分气泡规律：沸前“下大上小”，沸时“下小上大”。"
+              "prompt_zh": "沿气泡上升路径比较周围水温，想想气泡中的水蒸气会增加还是减少。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水面和内部同时剧烈汽化属于什么现象？",
+              "prompt_zh": "水蒸气遇到温度较低的水，可能转变为什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "沸腾",
-                "仅有表面蒸发"
+                "液态水",
+                "更多水蒸气"
               ],
-              "sub_expected": "沸腾",
+              "sub_expected": "液态水",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5677,7 +5677,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只看见气泡就能判定整杯水正在沸腾吗？",
+                "prompt_zh": "内外水温一样时，若只靠温差供热，碗外还能持续向碗内传热吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "不能",
@@ -5924,7 +5924,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只看见气泡就能判定整杯水正在沸腾吗？",
+              "prompt_zh": "当液体温度还低于新沸点时，能否保持内部剧烈汽化？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不能",
@@ -6032,13 +6032,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "其他条件相同，增大液面上方气压，沸点怎样变？",
+                "prompt_zh": "密闭容器的温度和气体体积近似不变，向里面补充空气，气压怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "降低",
-                  "升高"
+                  "减小",
+                  "增大"
                 ],
-                "sub_expected": "升高",
+                "sub_expected": "增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6081,7 +6081,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只看见气泡就能判定整杯水正在沸腾吗？",
+                "prompt_zh": "当液体温度还低于新沸点时，能否保持内部剧烈汽化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "不能",
@@ -6341,13 +6341,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只看见气泡就能判定整杯水正在沸腾吗？",
+              "prompt_zh": "内层液体已经到沸点，要让它继续汽化还需要什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "持续吸热",
+                "先停止供热"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "持续吸热",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6498,13 +6498,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只看见气泡就能判定整杯水正在沸腾吗？",
+                "prompt_zh": "内层液体已经到沸点，要让它继续汽化还需要什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "持续吸热",
+                  "先停止供热"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "持续吸热",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6837,13 +6837,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水蒸气变成露珠时是吸热还是放热？",
+                "prompt_zh": "即使空气里没有可见白雾，其中还可能有水蒸气吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "吸热",
-                  "放热"
+                  "不可能",
+                  "可能"
                 ],
-                "sub_expected": "放热",
+                "sub_expected": "可能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7285,13 +7285,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "无色的水蒸气能否与散射光的小液滴直接等同？",
+                "prompt_zh": "若表面要使附近空气中的水蒸气冷却，这个表面应比空气热还是冷？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "热",
+                  "冷"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "冷",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8038,13 +8038,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "气态碘直接变成固态叫什么？",
+                "prompt_zh": "从固体变成气体的过程中若没有出现液体，能把它称作先熔化再汽化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "凝华",
-                  "凝固"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "凝华",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8087,13 +8087,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一对物态的相反转变，吸放热方向相同吗？",
+                "prompt_zh": "凝华与升华相比，变化前后的物态有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "相反"
+                  "初态和末态都一样",
+                  "初态和末态互换"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "初态和末态互换",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8475,13 +8475,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一对物态的相反转变，吸放热方向相同吗？",
+                "prompt_zh": "过冷水滴与水蒸气最后都变成冰晶，这两个过程的名称一定一样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "相反"
+                  "一样",
+                  "不一样"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "不一样",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9216,13 +9216,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "云里看得见的主要是水蒸气吗？",
+                "prompt_zh": "包装外表面出现的霜一定来自包装里面的冰吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "不是"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {

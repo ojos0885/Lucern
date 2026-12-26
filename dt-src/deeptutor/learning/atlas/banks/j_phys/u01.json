@@ -252,13 +252,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从零开始，经过半小时，分针走过多大的圆周？",
+                "prompt_zh": "分针走过一小格的时间等于多少秒？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "半圈",
-                  "四分之一圈"
+                  "60 秒",
+                  "100 秒"
                 ],
-                "sub_expected": "半圈",
+                "sub_expected": "60 秒",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -301,13 +301,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用一小时的分钟数去除给定分钟数，单位最后是什么？",
+                "prompt_zh": "将分钟数换成小时数，数值应怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "秒",
-                  "小时"
+                  "放大",
+                  "缩小"
                 ],
-                "sub_expected": "小时",
+                "sub_expected": "缩小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -462,13 +462,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "起始刻度不是 0 时应如何处理？",
+              "prompt_zh": "让被测物相对刻度尺平移一厘米，两端读数都增加一厘米，读数差怎样变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "末端刻度减去起始刻度",
-                "直接取末端刻度作为长度"
+                "不变",
+                "增加一厘米"
               ],
-              "sub_expected": "末端刻度减去起始刻度",
+              "sub_expected": "不变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -608,18 +608,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两条带数值的刻线，再看它们之间的间隔数。"
+                "prompt_zh": "观察尺面与笔尖的位置，想想换个视角会产生哪种误差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "数分度值时，两端在内共六条等距线分几格？",
+                "prompt_zh": "视线倾斜，读数可能受什么影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "六格",
-                  "五格"
+                  "铅笔真实长度变化",
+                  "视差"
                 ],
-                "sub_expected": "五格",
+                "sub_expected": "视差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -662,13 +662,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+                "prompt_zh": "分度值为一毫米的刻度尺按估读一位记录，厘米数应写到哪一位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十格",
-                  "九格"
+                  "百分位",
+                  "十分位"
                 ],
-                "sub_expected": "十格",
+                "sub_expected": "百分位",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1003,13 +1003,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果尺的两端读数都多了同样的量，长度差变吗？",
+                "prompt_zh": "停表长针每半分钟转一圈，只读长针能知道经过的整分钟数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "也增加"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1186,18 +1186,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对照分度值，分开能直接读出的位数和估读位。"
+              "prompt_zh": "核对原始记录，把已证实的读数错误和正常估读差异分开。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+              "prompt_zh": "已查明是记录错误的数据，应不应直接放入平均值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "十格",
-                "九格"
+                "不应",
+                "应该"
               ],
-              "sub_expected": "十格",
+              "sub_expected": "不应",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1294,18 +1294,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两条带数值的刻线，再看它们之间的间隔数。"
+                "prompt_zh": "核对原始记录，把已证实的读数错误和正常估读差异分开。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只因一次结果和其他结果差得远，就能断定抄错了吗？",
+                "prompt_zh": "已查明是记录错误的数据，应不应直接放入平均值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "不应",
+                  "应该"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不应",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1348,13 +1348,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+                "prompt_zh": "平均后的长度值能否因为计算器显示了更多位就把它们全部写下？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十格",
-                  "九格"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "十格",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1951,7 +1951,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较所选的两者之间有没有相对位移。"
+              "prompt_zh": "把同一时间内两物体的初末位置标在直路旁。"
             },
             {
               "level": 2,
@@ -2113,13 +2113,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "站台上的人和行驶车厢里的乘客，对座椅运动的描述相同吗？",
+                "prompt_zh": "甲相对乙向左，乙相对甲朝哪边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同",
-                  "相同"
+                  "右边",
+                  "左边"
                 ],
-                "sub_expected": "不同",
+                "sub_expected": "右边",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2349,13 +2349,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "站台上的人和行驶车厢里的乘客，对座椅运动的描述相同吗？",
+              "prompt_zh": "两架飞机的地速大小一样但航向相反，能否保持彼此相对静止？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不同",
-                "相同"
+                "不能",
+                "能"
               ],
-              "sub_expected": "不同",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2506,13 +2506,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "站台上的人和行驶车厢里的乘客，对座椅运动的描述相同吗？",
+                "prompt_zh": "与空气一起向前运动的物体加快到比空气快时，相对它的气流来自哪边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同",
-                  "相同"
+                  "前方",
+                  "后方"
                 ],
-                "sub_expected": "不同",
+                "sub_expected": "前方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2841,18 +2841,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看等式描述的是定义还是有条件的变化规律。"
+                "prompt_zh": "读数表示单位时间内的路程，先核对计时单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两人用时相等，怎样比较平均快慢？",
+                "prompt_zh": "每秒走两米且速度不变，三秒走几米？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "比出发时刻",
-                  "比路程"
+                  "两米",
+                  "六米"
                 ],
-                "sub_expected": "比路程",
+                "sub_expected": "六米",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2895,7 +2895,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+                "prompt_zh": "两段用时不同，能只比较路程来判断谁的平均速度更大吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -3098,13 +3098,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "计算路程的公式是？",
+              "prompt_zh": "速度用米每秒表示，要算走了多少米，所乘时间要以什么为单位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "s = v * t",
-                "s = v / t"
+                "秒",
+                "小时"
               ],
-              "sub_expected": "s = v * t",
+              "sub_expected": "秒",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3533,7 +3533,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看等式描述的是定义还是有条件的变化规律。"
+                "prompt_zh": "把两车的路程都写成同一单位，再比较各自的行驶时间。"
               },
               {
                 "level": 2,
@@ -3587,13 +3587,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+                "prompt_zh": "快者多走的路程等于两段总路程还是路程差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "总路程",
+                  "路程差"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "路程差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3737,7 +3737,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先看等式描述的是定义还是有条件的变化规律。"
+              "prompt_zh": "对照相邻两次曝光的时刻和同一标记的位置。"
             },
             {
               "level": 2,
@@ -3791,13 +3791,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+              "prompt_zh": "两段用时相同，路程较长那一段的平均速度怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "较小",
+                "较大"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "较大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3894,7 +3894,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看等式描述的是定义还是有条件的变化规律。"
+                "prompt_zh": "对照相邻两次曝光的时刻和同一标记的位置。"
               },
               {
                 "level": 2,
@@ -3948,13 +3948,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+                "prompt_zh": "两段用时相同，路程较长那一段的平均速度怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "较小",
+                  "较大"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "较大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4114,13 +4114,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$s$-$t$ 图像的斜率表示什么物理量？",
+              "prompt_zh": "路程随时间的图上，纵坐标差用米、横坐标差用秒，二者相除是什么单位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "表示速度 v",
-                "表示路程 s"
+                "米每秒",
+                "米秒"
               ],
-              "sub_expected": "表示速度 v",
+              "sub_expected": "米每秒",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4152,18 +4152,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "图线两点的横、纵坐标各相差多少？"
+              "prompt_zh": "沿时间轴标出所求区间，再看这一段水平线的高度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "时间间隔 $\\Delta t$ 应如何计算？",
+              "prompt_zh": "求一个矩形的面积，底长与高应如何组合？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "t2 - t1",
-                "t2 + t1"
+                "相乘",
+                "相除"
               ],
-              "sub_expected": "t2 - t1",
+              "sub_expected": "相乘",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4265,13 +4265,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "速率乘时间得到什么量？",
+                "prompt_zh": "速度图中的水平线向右延伸，表示哪个量保持不变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "加速度",
-                  "路程"
+                  "时间",
+                  "速度"
                 ],
-                "sub_expected": "路程",
+                "sub_expected": "速度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4314,13 +4314,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "纵轴单位是米、横轴是秒，纵向差除以横向差的单位是什么？",
+                "prompt_zh": "恒定速度乘以经过的时间，所得量用哪个单位表示？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "米秒",
-                  "米每秒"
+                  "米每秒",
+                  "米"
                 ],
-                "sub_expected": "米每秒",
+                "sub_expected": "米",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4459,13 +4459,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若纵轴是米，读出两个点的纵坐标之差，得到什么？",
+              "prompt_zh": "路程随时间的图线上，两时刻的纵坐标之差是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一段路程",
-                "一段时间"
+                "这段时间内走过的路程",
+                "这段时间的平均速度"
               ],
-              "sub_expected": "一段路程",
+              "sub_expected": "这段时间内走过的路程",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4881,13 +4881,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "平均速度的严格定义式是？",
+              "prompt_zh": "沿公路分段行驶，算整趟平均速度时分母用最长一段的时间吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总路程除以总时间",
-                "两段速度相加除以 2"
+                "用全部用时",
+                "只取最长一段"
               ],
-              "sub_expected": "总路程除以总时间",
+              "sub_expected": "用全部用时",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5033,18 +5033,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "哪些时间属于题目指定的全程？"
+                "prompt_zh": "先看已求出的速度单位，分别换算其中的长度和时间。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "中途短暂停车会计入全程用时吗？",
+                "prompt_zh": "每秒走一米，一小时走几千米？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "计入",
-                  "不计入"
+                  "3.6 千米",
+                  "36 千米"
                 ],
-                "sub_expected": "计入",
+                "sub_expected": "3.6 千米",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5362,18 +5362,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在时间线上划出所问区段，注意有没有停留。"
+                "prompt_zh": "相等时间内两次走了多远，先分别标在数轴上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "等路程往返，哪段用时更长？",
+                "prompt_zh": "行驶时间相同，速度大的一段路程怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "较快的一段",
-                  "较慢的一段"
+                  "较短",
+                  "较长"
                 ],
-                "sub_expected": "较慢的一段",
+                "sub_expected": "较长",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5416,13 +5416,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "走同一路程先快后慢，两个等长路段用时一定相等吗？",
+                "prompt_zh": "等路程而速度不同，两段用时能否直接取其中一段代表另一段？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5759,13 +5759,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "走同一路程先快后慢，两个等长路段用时一定相等吗？",
+                "prompt_zh": "已知两站之间的里程和时刻差，计算平均速度需要单独扣除停站时长吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6033,18 +6033,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两条带数值的刻线，再看它们之间的间隔数。"
+                "prompt_zh": "比较缓坡和陡坡上完成同样距离的用时，再想想秒表操作的难度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "金属片主要帮助确定什么？",
+                "prompt_zh": "若按表的时间误差相近，计时较长时这项误差占比怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "斜面长度",
-                  "到达时刻"
+                  "较大",
+                  "较小"
                 ],
-                "sub_expected": "到达时刻",
+                "sub_expected": "较小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6087,13 +6087,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+                "prompt_zh": "同样长的两段路程，走得快的一段用时怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十格",
-                  "九格"
+                  "较短",
+                  "较长"
                 ],
-                "sub_expected": "十格",
+                "sub_expected": "较短",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6440,13 +6440,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "走同一路程先快后慢，两个等长路段用时一定相等吗？",
+                "prompt_zh": "小车连续滑到中点和在中点刚由静止释放时，速度相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "相同",
+                  "不同"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6629,13 +6629,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "走同一路程先快后慢，两个等长路段用时一定相等吗？",
+              "prompt_zh": "研究连续下滑时，能把下半程改成在中点重新静止释放吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一定",
-                "不一定"
+                "能",
+                "不能"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6732,18 +6732,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在时间线上划出所问区段，注意有没有停留。"
+                "prompt_zh": "在时间轴上分别标出按表、释放和到达的时刻。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "记录的路程不变而时间偏长，计算值如何变化？",
+                "prompt_zh": "起止读数做差时，其他条件不变，起始读数小一秒会使时长怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偏大",
-                  "偏小"
+                  "减少一秒",
+                  "增加一秒"
                 ],
-                "sub_expected": "偏小",
+                "sub_expected": "增加一秒",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6786,13 +6786,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "走同一路程先快后慢，两个等长路段用时一定相等吗？",
+                "prompt_zh": "路程固定时，若用时恰好变为两倍，算出的平均速度变为几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "二",
+                  "二分之一"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "二分之一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6990,7 +6990,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看清横纵坐标和单位，检查斜率或面积的单位。"
+              "prompt_zh": "每次传感器开始和结束计时，是物体的哪个部位经过了哪里？"
             },
             {
               "level": 2,
@@ -7039,18 +7039,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "看图前先读纵坐标表示什么。"
+              "prompt_zh": "先标明每段记录所对应的路程和时间，再用同一单位比较。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "纵轴单位是米、横轴是秒，纵向差除以横向差的单位是什么？",
+              "prompt_zh": "测得两段平均速度不同，能否说明整个过程始终匀速？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "米秒",
-                "米每秒"
+                "能",
+                "不能"
               ],
-              "sub_expected": "米每秒",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7152,13 +7152,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较相同时间内的运动，需看什么？",
+                "prompt_zh": "挡光片宽度一定，挡光时间越短，经过光电门时平均速度怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "各自走过的路程",
-                  "出发日期"
+                  "越大",
+                  "越小"
                 ],
-                "sub_expected": "各自走过的路程",
+                "sub_expected": "越大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7451,13 +7451,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "车尾刚上桥时，车头已走了多远？",
+              "prompt_zh": "从车头刚出桥到车尾刚出桥，车头共移动了多远？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一个桥长",
-                "一个车长"
+                "一段桥长",
+                "一段车长"
               ],
-              "sub_expected": "一个车长",
+              "sub_expected": "一段车长",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7981,13 +7981,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两人同向直行且始终一样快，间距怎样？",
+                "prompt_zh": "车头已出隧道而车尾还在隧道里，可以说整列车通过了吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不断增大",
-                  "保持不变"
+                  "可以",
+                  "还不能"
                 ],
-                "sub_expected": "保持不变",
+                "sub_expected": "还不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8651,13 +8651,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两人同向直行且始终一样快，间距怎样？",
+                "prompt_zh": "两人间隔六米，每秒靠近两米，还需几秒相遇？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不断增大",
-                  "保持不变"
+                  "十二秒",
+                  "三秒"
                 ],
-                "sub_expected": "保持不变",
+                "sub_expected": "三秒",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9335,18 +9335,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分时间段更新位置，再检查第一次重合的时刻。"
+                "prompt_zh": "分时间段更新两车位置，检查间距由减小转为增大的时刻。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "间距开始减小时，是按每秒缩小的距离还是每秒走得最远的距离计算相遇时间？",
+                "prompt_zh": "若始终没有相遇，间距先变小再变大，比较最近位置要检查哪一刻？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每秒缩小的距离",
-                  "每秒走得最远的距离"
+                  "变化趋势转折时",
+                  "最后一刻"
                 ],
-                "sub_expected": "每秒缩小的距离",
+                "sub_expected": "变化趋势转折时",
                 "sub_checker": "check_closed_choice"
               },
               {

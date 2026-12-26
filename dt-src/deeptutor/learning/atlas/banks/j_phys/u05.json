@@ -155,13 +155,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "砝码和物体互换位置，游码相当于加在天平的哪边？",
+              "prompt_zh": "一块完整金属从教室带到操场，它所含物质的多少会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "随砝码到左侧",
-                "仍在右侧"
+                "会",
+                "不会"
               ],
-              "sub_expected": "仍在右侧",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -312,13 +312,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "砝码和物体互换位置，游码相当于加在天平的哪边？",
+                "prompt_zh": "一本普通教科书的质量更接近几百克还是几百千克？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "随砝码到左侧",
-                  "仍在右侧"
+                  "几百千克",
+                  "几百克"
                 ],
-                "sub_expected": "仍在右侧",
+                "sub_expected": "几百克",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -495,7 +495,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "相邻质量单位 $\\text{t}, \\text{kg}, \\text{g}, \\text{mg}$ 进率均为 $1000$。"
+              "prompt_zh": "把题涉及的几个单位按大小排好，想想换成大单位后数值怎样变。"
             },
             {
               "level": 2,
@@ -700,13 +700,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正方形的每条边都扩大三倍，面积变成几倍？",
+                "prompt_zh": "把同一质量从毫克换成千克，数值应变大还是变小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三倍",
-                  "九倍"
+                  "变大",
+                  "变小"
                 ],
-                "sub_expected": "九倍",
+                "sub_expected": "变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1731,18 +1731,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把天平两边列成等式，游码要按实际所在的作用侧计算。"
+                "prompt_zh": "先按空载时的指针判断哪边偏重，再考虑怎样减弱偏重一侧的作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺的分度值控制哪部分读数？",
+                "prompt_zh": "空载调平前应把游码放在哪儿？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "砝码标称值",
-                  "游码"
+                  "标尺的正中央",
+                  "标尺的零刻线处"
                 ],
-                "sub_expected": "游码",
+                "sub_expected": "标尺的零刻线处",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1785,13 +1785,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "砝码和物体互换位置，游码相当于加在天平的哪边？",
+                "prompt_zh": "游码从某个非零位置出发，新增作用对应最后的刻度还是两次刻度之差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "随砝码到左侧",
-                  "仍在右侧"
+                  "最后的刻度",
+                  "两次刻度之差"
                 ],
-                "sub_expected": "仍在右侧",
+                "sub_expected": "两次刻度之差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1963,13 +1963,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如果物码放反但恰好没移动游码（$m_\\text{游}=0$），测得结果会出错吗？",
+              "prompt_zh": "物码放反时，游码的等效作用与右盘被测物在同一侧吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会出错，此时 m_物 = m_码",
-                "仍会偏大"
+                "同侧",
+                "不同侧"
               ],
-              "sub_expected": "不会出错，此时 m_物 = m_码",
+              "sub_expected": "同侧",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2071,13 +2071,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只左右交换物体和砝码，游码的等效作用侧改变吗？",
+                "prompt_zh": "若一枚砝码有少量磨损，按照标注值读数会把这枚砝码的质量怎样估计？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "改变"
+                  "高估",
+                  "低估"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "高估",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2120,13 +2120,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "称未知物时调整平衡螺母会改变原来的零点吗？",
+                "prompt_zh": "设想同样一组砝码，其中一组变轻、另一组变重，两次偏差方向会相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "相同",
+                  "不同"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2411,18 +2411,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分空载调平、称未知物和称指定质量这三种任务。"
+                "prompt_zh": "观察附着锈层后有没有丢失物质，题目怎样规定质量变化？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "目标总质量已设好，指针偏向左侧，应怎样调整粉末？",
+                "prompt_zh": "同一枚砝码表面增加一层附着物后，原来的标称数字会自动改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减去少许",
-                  "加上少许"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "减去少许",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2465,13 +2465,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "称未知物时调整平衡螺母会改变原来的零点吗？",
+                "prompt_zh": "天平平衡时，被测物实际平衡的是砝码的哪一种质量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "一定是标称质量",
+                  "实际质量"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "实际质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2696,13 +2696,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若取原样品的三分之一，质量与体积的比值怎样变？",
+              "prompt_zh": "从同一均匀材料中取走一部分，质量、体积会按同一比例变化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "减为三分之一",
-                "不变"
+                "不会",
+                "会"
               ],
-              "sub_expected": "不变",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3163,13 +3163,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一立方米含多少升？",
+                "prompt_zh": "把一立方厘米换成以立方米作单位，长度进率要使用几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一百升",
-                  "一千升"
+                  "一次",
+                  "三次"
                 ],
-                "sub_expected": "一千升",
+                "sub_expected": "三次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3212,13 +3212,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "用克每立方厘米乘立方厘米，结果是什么单位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "克",
+                  "千克"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "克",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3339,7 +3339,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直接用质量（$\\text{g}$）除以体积（$\\text{cm}^3$）。"
+              "prompt_zh": "把样品的质量与体积单位分别写出，找到能表示每立方厘米质量的算法。"
             },
             {
               "level": 2,
@@ -3495,13 +3495,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用密度表比较前，除了单位还需核对什么？",
+                "prompt_zh": "瓶的容积以毫升计，数值可以直接当作多少立方厘米来用吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "物态与温度",
-                  "样品颜色"
+                  "可以",
+                  "不可以"
                 ],
-                "sub_expected": "物态与温度",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3544,13 +3544,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "同一瓶子装满不同液体，若容积相同，密度大者的质量怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "较大",
+                  "较小"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "较大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4044,7 +4044,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用总质量减去 $V=0$ 时的空烧杯质量。"
+              "prompt_zh": "把横坐标从右往左看到零，想想此时还有哪些东西放在秤上。"
             },
             {
               "level": 2,
@@ -4195,7 +4195,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "让质量和体积单位与所用密度的分子、分母一致。"
+                "prompt_zh": "比较两次称量，列出始终在秤上的部分和后来新增的部分。"
               },
               {
                 "level": 2,
@@ -4249,13 +4249,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "已知液体密度和这次加入的液体体积，可以先从总质量中扣除什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "液体质量",
+                  "总质量"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "液体质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4581,13 +4581,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+                "prompt_zh": "相除的两个分数都非零，若要把除法改成乘法，应把哪个分数取倒数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "被除数",
+                  "除数"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "除数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4859,18 +4859,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两条带数值的刻线，再看它们之间的间隔数。"
+                "prompt_zh": "把湿石块与干石块放在天平上，比较实际称量的物质。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固体表面附有气泡，排水法测得体积怎样？",
+                "prompt_zh": "石块浸入水里取出后，表面附着的水是否也会压在天平上？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偏大",
-                  "偏小"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "偏大",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4913,13 +4913,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+                "prompt_zh": "当体积不变而称得质量偏大时，单位体积的质量会被怎样估计？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十格",
-                  "九格"
+                  "高估",
+                  "低估"
                 ],
-                "sub_expected": "十格",
+                "sub_expected": "高估",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5085,7 +5085,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每次读数里都包括哪些体积？检查是否混入气泡。"
+              "prompt_zh": "把质量和体积两部分各自换算，特别注意体积单位中的三次方。"
             },
             {
               "level": 2,
@@ -5196,13 +5196,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "1 mL 等于多少立方厘米？",
+                "prompt_zh": "黏在石块上的气泡也在液面下，会多挤开一部分水吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "1000",
-                  "1"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "1",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5585,13 +5585,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "密度小于水的蜡块单独放入水中会怎样？",
+                "prompt_zh": "由质量计算蜡块密度时，分母能否包括沉坠的体积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "沉底",
-                  "漂浮"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "漂浮",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6158,18 +6158,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用倒前总质量减去倒后总质量。"
+              "prompt_zh": "列出倒出前和倒出后各自由哪几部分组成。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "差值法能否消除烧杯内壁残留液体引起的误差？",
+              "prompt_zh": "只有倒入量筒的那部分离开杯子，杯壁上残留的液体还在第二次称量中吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能完全消除，因为只研究倒出的那部分液体",
-                "不能消除"
+                "在",
+                "不在"
               ],
-              "sub_expected": "能完全消除，因为只研究倒出的那部分液体",
+              "sub_expected": "在",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6363,13 +6363,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取出浸水物体后未擦干就称量，秤上还多了什么？",
+                "prompt_zh": "若质量记录包含挂在杯壁的油，但体积读数不包含它，哪一项相对偏小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "附着的水",
-                  "排开的全部水"
+                  "体积",
+                  "质量"
                 ],
-                "sub_expected": "附着的水",
+                "sub_expected": "体积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6551,13 +6551,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "取出浸水物体后未擦干就称量，秤上还多了什么？",
+              "prompt_zh": "倒出后还把容器和剩余液体一起称量，挂在杯壁上的液体会计入哪次读数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "附着的水",
-                "排开的全部水"
+                "两次都计入",
+                "只计入第一次"
               ],
-              "sub_expected": "附着的水",
+              "sub_expected": "两次都计入",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6708,13 +6708,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取出浸水物体后未擦干就称量，秤上还多了什么？",
+                "prompt_zh": "倒出后还把容器和剩余液体一起称量，挂在杯壁上的液体会计入哪次读数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "附着的水",
-                  "排开的全部水"
+                  "两次都计入",
+                  "只计入第一次"
                 ],
-                "sub_expected": "附着的水",
+                "sub_expected": "两次都计入",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7251,18 +7251,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用铜球质量除以纯铜密度 $8.9\\text{ g/cm}^3$。"
+              "prompt_zh": "先想象把全部铜料熔成无孔隙的实心块，再找需要的体积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如何用体积法判断金属球是否空心？",
+              "prompt_zh": "质量给定时，要确定金属材料本身的体积，应使用哪一个密度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "若 V_实 < V_球 则为空心",
-                "若 V_实 < V_球 则为实心"
+                "实心材料的密度",
+                "整个空心球的平均密度"
               ],
-              "sub_expected": "若 V_实 < V_球 则为空心",
+              "sub_expected": "实心材料的密度",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7299,13 +7299,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若向该空心腔注满水（$\\rho_\\text{水}=1\\text{ g/cm}^3$），注入水的质量数值上等于？",
+              "prompt_zh": "外部体积不变时，实心材料的体积越小，空腔体积怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等于空心体积 V_空 的克数",
-                "等于球的总体积克数"
+                "越大",
+                "越小"
               ],
-              "sub_expected": "等于空心体积 V_空 的克数",
+              "sub_expected": "越大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7402,7 +7402,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "让质量和体积单位与所用密度的分子、分母一致。"
+                "prompt_zh": "把等质量的材料各自堆成没有空隙的实心块，再按材料密度比较。"
               },
               {
                 "level": 2,
@@ -7456,13 +7456,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "比较外部体积相同的空心球，材料体积越大时空腔怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "越小",
+                  "越大"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "越小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7585,18 +7585,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单位已是 $\\text{g/cm}^3$ 和 $\\text{cm}^3$，直接相乘得克。"
+              "prompt_zh": "先分清容器外围的体积和里面能容纳液体的体积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "注满液体时，液体体积等于球的外体积还是空心体积？",
+              "prompt_zh": "求注满时液体质量，要看内部哪一部分原来没有被材料占用？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等于空心部分体积 V_空",
-                "等于球的外体积"
+                "空腔",
+                "球壁"
               ],
-              "sub_expected": "等于空心部分体积 V_空",
+              "sub_expected": "空腔",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7741,13 +7741,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "体积混合后缩小时，应使用哪一个体积？",
+                "prompt_zh": "若混合后总体积没有变化，两份等体积材料合起来是其中一份体积的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "混合前体积和",
-                  "实际混合体积"
+                  "一倍",
+                  "两倍"
                 ],
-                "sub_expected": "实际混合体积",
+                "sub_expected": "两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7790,13 +7790,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "等体积的两种材料密度不同，它们有相等的质量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7913,18 +7913,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "纯冰密度 $\\rho_\\text{冰} = 0.9\\text{ g/cm}^3$。"
+              "prompt_zh": "先确定计算的是哪一种物态下的体积，选择对应的密度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "冰熔化成水后，质量变不变？体积怎么变？",
+              "prompt_zh": "冰完全变成水且没有损失时，用来计算两次体积的质量需要改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "质量不变，体积减小",
-                "质量变小，体积不变"
+                "不用",
+                "要改变"
               ],
-              "sub_expected": "质量不变，体积减小",
+              "sub_expected": "不用",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8118,13 +8118,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "计算体积比原来增加的百分比时，分母应是哪一个体积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "原来的体积",
+                  "变化后的体积"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "原来的体积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8258,21 +8258,21 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "密度定义为质量除以体积，而不是质量乘以体积。",
-              "prompt_zh": "比较质量相同的两份物质，哪一份占的空间较大？"
+              "text_zh": "在密度的单位中，表示体积的部分位于分子还是分母？",
+              "prompt_zh": "在密度的单位中，表示体积的部分位于分子还是分母？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "密度与质量的关系是什么？",
-              "sub_expected": "质量越大，体积不变时，密度越大。",
+              "text_zh": "比较相同体积的两份样品，质量较大的那份单位体积质量怎样？",
+              "sub_expected": "较大",
               "sub_checker": "check_closed_choice",
               "sub_answer_type": "choice",
               "sub_options": [
-                "质量越大，体积不变时，密度越大。",
-                "质量越大，密度越小。"
+                "较大",
+                "较小"
               ],
-              "prompt_zh": "密度与质量的关系是什么？"
+              "prompt_zh": "比较相同体积的两份样品，质量较大的那份单位体积质量怎样？"
             },
             {
               "level": 3,
@@ -8452,7 +8452,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较气体占据的整个空间与取出后剩余的质量。"
+                "prompt_zh": "将密封气体升温前后的质量和占据的体积，按两种容器分别写出。"
               },
               {
                 "level": 2,
@@ -8684,13 +8684,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一毫升对应多少立方厘米？",
+              "prompt_zh": "相同质量的水样密度达到最大时，体积应处于什么状态？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一立方厘米",
-                "一百立方厘米"
+                "最小",
+                "最大"
               ],
-              "sub_expected": "一立方厘米",
+              "sub_expected": "最小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8787,7 +8787,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "让质量和体积单位与所用密度的分子、分母一致。"
+                "prompt_zh": "以淡水密度最大的温度为界，分别比较两边的体积变化。"
               },
               {
                 "level": 2,
@@ -8841,13 +8841,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "相同质量的水样密度达到最大时，体积应处于什么状态？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "最小",
+                  "最大"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "最小",
                 "sub_checker": "check_closed_choice"
               },
               {

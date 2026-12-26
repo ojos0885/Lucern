@@ -634,18 +634,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分实物移动的电荷和规定的正电荷方向，再检查是否有闭合通路。"
+                "prompt_zh": "判断接触前哪一侧有多余电子，再跟踪刚接通时的短暂移动。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断电路图上电流箭头，应依据哪种电荷的约定方向？",
+                "prompt_zh": "金属中可以在两个验电器之间转移的是哪种带电粒子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "金属电子",
-                  "正电荷"
+                  "原子核",
+                  "自由电子"
                 ],
-                "sub_expected": "正电荷",
+                "sub_expected": "自由电子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1307,13 +1307,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两只灯接在完全相同的一对节点间，属于什么连接？",
+              "prompt_zh": "一个总开关能同时控制两灯，就能断定它们串联吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "串联",
-                "并联"
+                "能",
+                "不能"
               ],
-              "sub_expected": "并联",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1464,13 +1464,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只灯接在完全相同的一对节点间，属于什么连接？",
+                "prompt_zh": "一个总开关能同时控制两灯，就能断定它们串联吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "串联",
-                  "并联"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "并联",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1774,18 +1774,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从电源一端沿导线追踪每条路，标出分流和汇合点。"
+                "prompt_zh": "分别看理想表的内阻能否让显著电流流过。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "理想电压表在化简主回路时相当于什么？",
+                "prompt_zh": "若把理想电流表换成导线，原来的通路会断开吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "断开",
-                  "导线"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "断开",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1828,13 +1828,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只灯接在完全相同的一对节点间，属于什么连接？",
+                "prompt_zh": "多个电阻的一端都接在同一点，另一端还要检查什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "串联",
-                  "并联"
+                  "图上各电阻一样长吗",
+                  "是否也共用一个节点"
                 ],
-                "sub_expected": "并联",
+                "sub_expected": "是否也共用一个节点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2023,13 +2023,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个开关串联，其中一个打开，灯还有闭合通路吗？",
+              "prompt_zh": "两个开关串在灯的唯一通路上，其中一个断开，还能构成闭合回路吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有",
-                "没有"
+                "能",
+                "不能"
               ],
-              "sub_expected": "没有",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3039,13 +3039,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$3 / 0.6$ 等于几？",
+              "prompt_zh": "两排数字共用同一根指针，指针偏转一半时，各读数占各自量程的多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$5$",
-                "$10$"
+                "二分之一",
+                "五分之一"
               ],
-              "sub_expected": "$5$",
+              "sub_expected": "二分之一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3077,18 +3077,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开判断反向、超量程和偏转过小这三种现象。"
+              "prompt_zh": "辨清误读的是哪一档与实际应读哪一档，再看数值应增大还是减小。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若试触发现电流表指针反向偏转至零刻度左侧，原因是什么？",
+              "prompt_zh": "若用大量程那一排数字代替小量程读数，非零电流会被怎样估计？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "电流表正负接线柱接反了",
-                "所选量程太大了"
+                "高估",
+                "低估"
               ],
-              "sub_expected": "电流表正负接线柱接反了",
+              "sub_expected": "高估",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3185,18 +3185,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认接入端子对应哪排数字，数清从零到满量程的间隔。"
+                "prompt_zh": "指针向零线左边偏和向右超过满刻度是相同的现象吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "读成五倍偏大，复原时应乘五还是除以五？",
+                "prompt_zh": "直流指针表的偏转方向与流过仪表的电流方向有关系吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乘五",
-                  "除以五"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "除以五",
+                "sub_expected": "有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3239,13 +3239,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "满量程值增为五倍而格数不变，每格的读数怎样变？",
+                "prompt_zh": "确认待测电流不超量程后，同一个电流在哪一档会偏转更多格？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变为五分之一",
-                  "变为五倍"
+                  "大量程",
+                  "小量程"
                 ],
-                "sub_expected": "变为五倍",
+                "sub_expected": "小量程",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3569,13 +3569,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只灯接在完全相同的一对节点间，属于什么连接？",
+                "prompt_zh": "理想恒压电源下两支路独立并联，一支断路，另一支两端电压怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "串联",
-                  "并联"
+                  "降为零",
+                  "保持不变"
                 ],
-                "sub_expected": "并联",
+                "sub_expected": "保持不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3925,7 +3925,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一次电流相等能否排除其他接法？试画出反例。"
+                "prompt_zh": "将不同电流值代入同一串联电路，能否满足连接点的电流关系？"
               },
               {
                 "level": 2,
@@ -4318,13 +4318,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果两个条件同时改变，能把结果差异归给其中一个吗？",
+                "prompt_zh": "测同一只定值电阻且温度不变，读数有小幅波动时多测取平均能减小偶然误差吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4508,13 +4508,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "满量程值增为五倍而格数不变，每格的读数怎样变？",
+              "prompt_zh": "若干路只分成两条支路，已知一条支路和干路电流，求另一条应怎样做？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "变为五分之一",
-                "变为五倍"
+                "干路加已知支路",
+                "干路减已知支路"
               ],
-              "sub_expected": "变为五倍",
+              "sub_expected": "干路减已知支路",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4665,13 +4665,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "满量程值增为五倍而格数不变，每格的读数怎样变？",
+                "prompt_zh": "若干路只分成两条支路，已知一条支路和干路电流，求另一条应怎样做？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变为五分之一",
-                  "变为五倍"
+                  "干路加已知支路",
+                  "干路减已知支路"
                 ],
-                "sub_expected": "变为五倍",
+                "sub_expected": "干路减已知支路",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4869,13 +4869,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "满量程值增为五倍而格数不变，每格的读数怎样变？",
+              "prompt_zh": "欲测灯泡两端电压，能把同一只表的两根线都接在灯的一端吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "变为五分之一",
-                "变为五倍"
+                "能",
+                "不能"
               ],
-              "sub_expected": "变为五倍",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4914,11 +4914,11 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "只讨论量程合适且端子接法正确的指针式直流电表和低压学生电源。将电流表和电压表的使用规范进行对比，辨别两者最易混淆的两项操作差异。",
+        "stem_zh": "只在有保护的低压直流仿真中比较两种指针式电表。按正确接法测量时，预计值只确认在较大量程内，不能确定小量程是否够用。请比较电流表与电压表的接法、极性和量程选择。",
         "expected_answer": "共同点：均须正接线柱进电流、负接线柱出电流且先大量程试触；不同点：电流表串联、电压表并联",
         "final_answer": "共同点：均须正接线柱进电流、负接线柱出电流且先大量程试触；不同点：电流表串联、电压表并联",
         "action_zh": "共同点：均须正接线柱进电流、负接线柱出电流且先大量程试触；不同点：电流表串联、电压表并联",
-        "why_zh": "两种指针式直流表都有量程和极性要求，电流表串入通路，电压表并在被测段两端。",
+        "why_zh": "预估值可能超过较小量程，所以这里先用大量程。指针式直流表都要注意极性，电流表串入被测路径，电压表跨接在被测段的两端。",
         "final_options": [
           {
             "key": "A",
@@ -4949,7 +4949,7 @@
             "step_index": 1,
             "kc_id": "j_phys.u10.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "哪只电表允许直接接在干电池正负极两端而不烧毁，原因是什么？",
+            "prompt_zh": "在量程允许、极性正确的模型中，哪种表可以跨接干电池两极测量，理由是什么？",
             "action_zh": "电压表允许直接接在干电池两极，因其内阻极大几乎无电流通过；电流表内阻极小严禁直连电源",
             "why_zh": "电压表内阻较大，在量程允许的低压模型中跨接电源时通过表的电流很小。",
             "checker": "choice.exact_with_misconception",
@@ -4972,18 +4972,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认接入端子对应哪排数字，数清从零到满量程的间隔。"
+                "prompt_zh": "假设表的内阻很小，用笔在低压电路图上找有无负载限制电流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "测灯泡电压要连接它的几个端点？",
+                "prompt_zh": "在相同电压下，通路总电阻越小，电流怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一个",
-                  "两个"
+                  "越小",
+                  "越大"
                 ],
-                "sub_expected": "两个",
+                "sub_expected": "越大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4998,9 +4998,9 @@
             "step_index": 2,
             "kc_id": "j_phys.u10.t05.s1",
             "answer_type": "choice",
-            "prompt_zh": "两表在接入电路方式与电流流向上的共同点和不同点分别是？",
+            "prompt_zh": "在上述量程条件下，两表在选择量程、接线极性和接入方式上有哪些共性和区别？",
             "action_zh": "共同点：均须正接线柱进电流、负接线柱出电流且先大量程试触；不同点：电流表串联、电压表并联",
-            "why_zh": "两种指针式直流表都有量程和极性要求，电流表串入通路，电压表并在被测段两端。",
+            "why_zh": "预估值可能超过较小量程，所以这里先用大量程。指针式直流表都要注意极性，电流表串入被测路径，电压表跨接在被测段的两端。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -5026,19 +5026,19 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "满量程值增为五倍而格数不变，每格的读数怎样变？",
+                "prompt_zh": "若待测值只确认在最大量程内，能直接选最小量程测量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变为五分之一",
-                  "变为五倍"
+                  "可以",
+                  "不能"
                 ],
-                "sub_expected": "变为五倍",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两种指针式直流表都有量程和极性要求，电流表串入通路，电压表并在被测段两端。由此可得“共同点：均须正接线柱进电流、负接线柱出电流且先大量程试触；不同点：电流表串联、电压表并联”。"
+                "prompt_zh": "预估值可能超过较小量程，所以这里先用大量程。指针式直流表都要注意极性，电流表串入被测路径，电压表跨接在被测段的两端。由此可得“共同点：均须正接线柱进电流、负接线柱出电流且先大量程试触；不同点：电流表串联、电压表并联”。"
               }
             ]
           }
@@ -5316,13 +5316,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "接点沿理想导线移动而不跨元件，示数怎样？",
+                "prompt_zh": "共用同一个表盘时，接入不同量程会影响每格所代表的电压吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "加倍",
-                  "不变"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5630,13 +5630,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "误串的电压表在理想模型中接近哪种状态？",
+                "prompt_zh": "串联电路中若唯一通路内有一处断开，电流表还会有明显读数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "断路",
-                  "短路"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "断路",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6229,14 +6229,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "探究串联电压规律时为什么要选用不同规格的小灯泡？",
+              "prompt_zh": "从电源正极依次经过两盏串联灯泡走回负极，要确定总电压应记录哪些分压？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "使实验结论具有普遍规律性而非偶然特例",
-                "增大电路中的总电流便于读数",
-                "减小小灯泡的额定电压"
+                "两灯各自的分压",
+                "只记第一盏分压",
+                "只记后一盏分压"
               ],
-              "sub_expected": "使实验结论具有普遍规律性而非偶然特例",
+              "sub_expected": "两灯各自的分压",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6273,13 +6273,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若改为把 $L_1, L_2$ 并联在同一电源 $U$ 两端，两灯电压各是多少？",
+              "prompt_zh": "若已知两盏串联灯的总电压和第一盏电压，求第二盏电压应做什么运算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两灯电压均等于电源电压 $U$",
-                "两灯电压仍满足相加等于 $U$"
+                "减法",
+                "乘法"
               ],
-              "sub_expected": "两灯电压均等于电源电压 $U$",
+              "sub_expected": "减法",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6570,13 +6570,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在这段串联灯路中，指针式直流电压表正接线柱应靠近电源哪一极？",
+              "prompt_zh": "若两只表都偏到正中间，但量程不同，能由偏角相同断定电压相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "负极一侧",
-                "正极一侧"
+                "能",
+                "不能"
               ],
-              "sub_expected": "正极一侧",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6716,7 +6716,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从电源一端沿导线追踪每条路，标出分流和汇合点。"
+                "prompt_zh": "顺着串联电流方向，标出每盏灯两端哪一侧靠近电源正极。"
               },
               {
                 "level": 2,
@@ -6770,13 +6770,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只灯接在完全相同的一对节点间，属于什么连接？",
+                "prompt_zh": "直流指针电压表两根表线接反，指针偏转方向会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "串联",
-                  "并联"
+                  "不变",
+                  "反过来"
                 ],
-                "sub_expected": "并联",
+                "sub_expected": "反过来",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7048,18 +7048,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从电源一端沿导线追踪每条路，标出分流和汇合点。"
+                "prompt_zh": "把三盏灯串联电压画成三段，标明两只表各覆盖哪几段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两表读数之和比总电压多算了哪一盏？",
+                "prompt_zh": "某只表只测后两盏灯的总电压，包含第一盏吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "乙",
-                  "丙"
+                  "不包含",
+                  "包含"
                 ],
-                "sub_expected": "乙",
+                "sub_expected": "不包含",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7102,13 +7102,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只灯接在完全相同的一对节点间，属于什么连接？",
+                "prompt_zh": "两个测量区间各包含中间一盏灯，读数相加会计入它几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "串联",
-                  "并联"
+                  "一次",
+                  "两次"
                 ],
-                "sub_expected": "并联",
+                "sub_expected": "两次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7694,13 +7694,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+              "prompt_zh": "同材质、同长度、同温度下增大导体的横截面积，电阻会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会",
-                "会"
+                "减小",
+                "增大"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "减小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7851,13 +7851,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+                "prompt_zh": "同材质、同长度、同温度下增大导体的横截面积，电阻会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "减小",
+                  "增大"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "减小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8930,18 +8930,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用笔描出从已接固定端到滑片触点的电阻丝。"
+                "prompt_zh": "分清铭牌数字后面的电阻单位和电流单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当接入左下端时，滑片离它越远，阻值怎样？",
+                "prompt_zh": "允许通过的最大电流是电路每次都必须达到的值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "越小",
-                  "越大"
+                  "是",
+                  "不是"
                 ],
-                "sub_expected": "越大",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9190,18 +9190,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先读各挡倍率，另把滑片与两个固定端的连接画出来。"
+              "prompt_zh": "把四个旋钮各自的数字和倍率分开记录。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若四位旋盘电阻箱四个旋钮全拧到 $9$，最大阻值是多少？",
+              "prompt_zh": "电阻箱十欧挡指向二，仅这一挡贡献多少欧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$9999\\ \\Omega$",
-                "$10000\\ \\Omega$"
+                "二十欧",
+                "两欧"
               ],
-              "sub_expected": "$9999\\ \\Omega$",
+              "sub_expected": "二十欧",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9298,7 +9298,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两条带数值的刻线，再看它们之间的间隔数。"
+                "prompt_zh": "将每个旋钮的指示数与倍率对应，再把各挡贡献相加。"
               },
               {
                 "level": 2,
@@ -9347,18 +9347,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先读各挡倍率，另把滑片与两个固定端的连接画出来。"
+                "prompt_zh": "画出滑片与两固定端间的电阻段，比较旋转前后的有效长度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+                "prompt_zh": "若仅接两只固定端而未接滑片，转动旋钮还能改变整段阻值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十格",
-                  "九格"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "十格",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9556,13 +9556,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+              "prompt_zh": "若在相同温度下测同一定值电阻，计算各组电压和电流之比可以检验什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会",
-                "会"
+                "比值是否近似稳定",
+                "测量时间是否相同"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "比值是否近似稳定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9659,7 +9659,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先列出材料、长度、横截面积和工作温度，检查哪些在改变。"
+                "prompt_zh": "分别写出每个实验要改变和需要控制的量。"
               },
               {
                 "level": 2,
@@ -9713,13 +9713,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+                "prompt_zh": "更换电阻时，只保持电源电压不变能保证被测电阻两端电压不变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "不能保证",
+                  "一定能保证"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不能保证",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10299,13 +10299,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不要把分子分母写反成 $U_0 / U_{\\text{滑}}$。",
+              "prompt_zh": "两只正电阻串联时，分得较多电压的元件阻值怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "滑变分压比定值大时，滑变阻值比 $R_{\\max}$ 更大",
-                "滑变阻值永远小于 $R_{\\max}$"
+                "较大",
+                "较小"
               ],
-              "sub_expected": "滑变分压比定值大时，滑变阻值比 $R_{\\max}$ 更大",
+              "sub_expected": "较大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11045,13 +11045,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+              "prompt_zh": "只知道一段串联电路的总电压，能直接把它当作其中一只电阻的电压吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "总能",
+                "通常不能"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "通常不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11202,13 +11202,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "只知道一段串联电路的总电压，能直接把它当作其中一只电阻的电压吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "总能",
+                  "通常不能"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "通常不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11493,13 +11493,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个不同正电阻串联，总阻值与较大者比怎样？",
+                "prompt_zh": "两个有限正电阻并联后，两支路电流相加得到谁的电流？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更大",
-                  "更小"
+                  "干路",
+                  "任意一条支路"
                 ],
-                "sub_expected": "更大",
+                "sub_expected": "干路",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11647,13 +11647,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "串联电路中两电阻分得的电压之比 $U_1 : U_2$ 等于电阻的？",
+              "prompt_zh": "将一只正电阻和另一只正电阻串联，通路总电阻比原来如何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正比（$U_1 : U_2 = R_1 : R_2$）",
-                "反比（$R_2 : R_1$）"
+                "增大",
+                "减小"
               ],
-              "sub_expected": "正比（$U_1 : U_2 = R_1 : R_2$）",
+              "sub_expected": "增大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11793,18 +11793,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给电压、电流和电阻写上元件编号和测量时刻。"
+                "prompt_zh": "在串联图上给两个电阻各标一次电流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在图中比较并联支路，先固定哪根轴的读数？",
+                "prompt_zh": "两只电阻串联且电流不为零，要比较分压，哪个量可以共用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "电压轴",
-                  "电流轴"
+                  "电流",
+                  "各电阻端电压"
                 ],
-                "sub_expected": "电压轴",
+                "sub_expected": "电流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11847,13 +11847,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "两只电阻分接在同一对电源端点，计算各自电流时什么量相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "电阻",
+                  "电压"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "电压",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11976,7 +11976,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "伏安法用电压表测 $U$、电流表测 $I$，按 $R = U/I$ 间接求电阻。"
+              "prompt_zh": "观察两只表各自测量的对象，列出两者可以间接确定的量。"
             },
             {
               "level": 2,
@@ -12019,18 +12019,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把各次电压和电流分组配好，再检查异常的表针偏转。"
+              "prompt_zh": "将这一组同时测得的电压、电流配对，检查电流单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "算完一组数据后要不要再调滑变多测两组求平均？",
+              "prompt_zh": "要使伏特除以电流直接得到欧姆，电流应以什么单位表示？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "测定值电阻时应多测几组求电阻平均值以减小误差",
-                "绝对不能求平均"
+                "安培",
+                "毫安"
               ],
-              "sub_expected": "测定值电阻时应多测几组求电阻平均值以减小误差",
+              "sub_expected": "安培",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12176,12 +12176,12 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把各次电压和电流分组配好，再检查异常的表针偏转。"
+                "prompt_zh": "将两只表的接线柱顺序分别沿电流方向核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "指针反偏时还能继续接通电路尝试读数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -12385,13 +12385,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+              "prompt_zh": "若灯丝温度明显改变，两次测得的阻值差异能全归因于读数不准吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会",
-                "会"
+                "不能",
+                "能"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12542,13 +12542,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+                "prompt_zh": "若灯丝温度明显改变，两次测得的阻值差异能全归因于读数不准吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13158,13 +13158,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+              "prompt_zh": "由电压、电流计算电阻可以用哪个单位关系检查？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "伏特乘以安培",
+                "伏特除以安培"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "伏特除以安培",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13266,13 +13266,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用两只并联电阻和单只电流表比较时，哪一项可共用？",
+                "prompt_zh": "两只电阻首尾串联，已知其中一只的电流，能否得到另一只的电流？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两端电压",
-                  "支路电流"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "两端电压",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13315,13 +13315,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "知道两只串联电阻的总电压与一只的分压，能确定另一只的分压吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13477,13 +13477,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当滑动变阻器阻值 $R_{\\text{滑}}$ 增大时，$V_1$（测 $R_1$）和 $V_2$（测 $R_{\\text{滑}}$）示数如何变化？",
+              "prompt_zh": "定值电阻与变阻器串联，若已知电源电压，求回路电流时需要用哪个电阻？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$V_1$ 变小，$V_2$ 变大",
-                "$V_1$ 和 $V_2$ 同时变大"
+                "串联总电阻",
+                "只用变阻器阻值"
               ],
-              "sub_expected": "$V_1$ 变小，$V_2$ 变大",
+              "sub_expected": "串联总电阻",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13515,18 +13515,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开看单个读数、两次读数之差和同次电压电流的比值。"
+              "prompt_zh": "沿电流方向标出定值电阻两个接点，用这个电阻与本次电流配对。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较两次电源端电压，电压变化量是多少？",
+              "prompt_zh": "若已知串联电流，各电阻上的分压还和什么量有关？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "为零",
-                "等于两个电阻实际电压之和"
+                "相应的阻值",
+                "表盘的颜色"
               ],
-              "sub_expected": "为零",
+              "sub_expected": "相应的阻值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13623,7 +13623,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用笔描出从已接固定端到滑片触点的电阻丝。"
+                "prompt_zh": "在图上标出哪一个量变大，沿总电阻、总电流和两段电压的顺序推理。"
               },
               {
                 "level": 2,
@@ -13677,13 +13677,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "滑片离固定端更远时，接入的电阻丝更长还是更短？",
+                "prompt_zh": "恒压源只给两只串联电阻供电，一只分压增加量和另一只分压减少量有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更短",
-                  "更长"
+                  "前者一定较大",
+                  "大小相等"
                 ],
-                "sub_expected": "更长",
+                "sub_expected": "大小相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13955,7 +13955,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从电源一端沿导线追踪每条路，标出分流和汇合点。"
+                "prompt_zh": "标出油量增加后滑片靠近哪个端点，再看实际接入长度。"
               },
               {
                 "level": 2,
@@ -14009,13 +14009,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只灯接在完全相同的一对节点间，属于什么连接？",
+                "prompt_zh": "当可变电阻接入值接近零时，若没有其他电阻，恒压供电的回路有什么风险？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "串联",
-                  "并联"
+                  "没有电流",
+                  "电流过大"
                 ],
-                "sub_expected": "并联",
+                "sub_expected": "电流过大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14141,13 +14141,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若超过灯泡额定电流但没超电流表量程，安全吗？",
+              "prompt_zh": "某元件电流超过允许值，但没超电流表量程，是否违反限制？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不安全，会烧毁灯泡",
-                "安全，只要电流表不坏就行"
+                "已经违反",
+                "没有违反"
               ],
-              "sub_expected": "不安全，会烧毁灯泡",
+              "sub_expected": "已经违反",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14184,13 +14184,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "注意不要忘记减去串联的灯泡电阻 $R_L$。",
+              "prompt_zh": "从串联总电阻中求变阻器接入值，应找出哪一项固定不变的贡献？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "减去 $R_L$ 才是滑变自身阻值",
-                "最小总电阻直接就是滑变阻值"
+                "串联灯泡的电阻",
+                "电流表的量程"
               ],
-              "sub_expected": "减去 $R_L$ 才是滑变自身阻值",
+              "sub_expected": "串联灯泡的电阻",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14287,7 +14287,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给电压、电流和电阻写上元件编号和测量时刻。"
+                "prompt_zh": "先确定电压表读的是哪段电压，再由串联分压确定限制。"
               },
               {
                 "level": 2,
@@ -14341,7 +14341,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "若允许的下限高于上限，能找到同时满足两个限制的值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -14718,13 +14718,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "观察到灯不亮，能唯一确定是灯丝断了吗？",
+                "prompt_zh": "电流为零的完好电阻在理想模型中会分走明显电压吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14949,13 +14949,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "观察到灯不亮，能唯一确定是灯丝断了吗？",
+              "prompt_zh": "理想并联电路中，若一条支路断开，其他完好支路还有无通路？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "仍有",
+                "全部断开"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "仍有",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -15106,13 +15106,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "观察到灯不亮，能唯一确定是灯丝断了吗？",
+                "prompt_zh": "一盏灯实际端电压与自身状态都没有改变，实际功率会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {

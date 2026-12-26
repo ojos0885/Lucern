@@ -1160,11 +1160,11 @@
           "sc": "某同学说：“$-20\\ ^\\circ\\text{C}$ 的冰块温度很低，所以它没有内能；而 $100\\ ^\\circ\\text{C}$ 的沸水含有很多热量。”",
           "s1_ok": "零摄氏度以下的冰仍有内能。热量描述热传递过程中转移的能量",
           "s1_w1": "温度低于 $0\\ ^\\circ\\text{C}$ 时物体内能归零",
-          "s1_w2": "温度越高的物体含有的热量越多",
+          "s1_w2": "冰熔化时只要温度不变，就不可能吸热",
           "s1_w3": "内能和热量完全是同一个物理量",
           "ok": "两句均错：$-20\\ ^\\circ\\text{C}$ 的冰块依然具有内能，且热量是过程量绝不能说物体“含有”或“具有”热量",
           "w1": "$-20\\ ^\\circ\\text{C}$ 的冰块没有内能，沸水含有很多热量",
-          "w2": "冰块有内能，且高温沸水含有大量热量",
+          "w2": "冰有内能，但冰在熔化时吸收热量就必须一直升温",
           "w3": "只有物体温度升高时才具有内能"
         },
         {
@@ -1389,18 +1389,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把描述物体状态的量与变化过程中转移的能量分开。"
+                "prompt_zh": "双手互相用力摩擦时，机械作用造成了什么变化？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给一杯水加热，热量描述过程还是初始状态？",
+                "prompt_zh": "即使双手初始温度相同，它们互相摩擦时还能都变热吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "过程",
-                  "初始状态"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "过程",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1443,13 +1443,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一大杯水与一小杯水温度相同，能确定内能也相等吗？",
+                "prompt_zh": "水在一定气压下持续沸腾，仍有一部分在汽化吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "有",
+                  "没有"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2079,13 +2079,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一大杯水与一小杯水温度相同，能确定内能也相等吗？",
+              "prompt_zh": "在与外界不传热的短时间内，气体若对外做功，能量来自哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "气体的内能",
+                "外界传入的热量"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "气体的内能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2182,18 +2182,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把描述物体状态的量与变化过程中转移的能量分开。"
+                "prompt_zh": "把气体和外界分开画，标出能量因做功流向了哪一侧。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "快速膨胀后看见白雾，雾滴出现前发生了什么？",
+                "prompt_zh": "压缩气体和气体膨胀对外做功，做功的双方角色一样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "气体冷却",
-                  "气体质量必然增加"
+                  "不一样",
+                  "一样"
                 ],
-                "sub_expected": "气体冷却",
+                "sub_expected": "不一样",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2231,18 +2231,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "可见雾滴和瓶中原有气体是同一种物质吗？"
+                "prompt_zh": "根据潮湿空气中的成分和温度变化，追查雾滴从哪里来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一大杯水与一小杯水温度相同，能确定内能也相等吗？",
+                "prompt_zh": "空气中的水蒸气是肉眼直接看到的小水滴吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "不是",
+                  "是"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3012,13 +3012,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同加热时间能否自动保证两种物质吸热相等？",
+                "prompt_zh": "若两份相同的冰都刚好在熔点，熔化更多冰需要怎样的热量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "更多",
+                  "更少"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "更多",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3351,13 +3351,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较海陆温差时，若只谈比热容，应先控制质量和什么？",
+                "prompt_zh": "同种物质降温的幅度一样，质量多一倍时放出的热量如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "吸放热量",
-                  "颜色"
+                  "变为两倍",
+                  "不变"
                 ],
-                "sub_expected": "吸放热量",
+                "sub_expected": "变为两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3400,13 +3400,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同加热时间能否自动保证两种物质吸热相等？",
+                "prompt_zh": "一定的热量分给较少的水，每千克所分到的热量怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "较多",
+                  "较少"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "较多",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3763,7 +3763,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两个量筒读数相同，天平示数就一定相同吗？"
+                "prompt_zh": "先把质量换成千克，将两份样品的质量和各自的温升分别配对。"
               },
               {
                 "level": 2,
@@ -4476,13 +4476,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只看见气泡就能判定整杯水正在沸腾吗？",
+                "prompt_zh": "若水从二十五摄氏度升到同一气压下的沸点，应把初温算入实际升高的度数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "不算",
+                  "要算"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4614,13 +4614,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在 $T$-$t$ 图像上，比热容与图线斜率成正比还是成反比？",
+              "prompt_zh": "两次质量和实际吸热功率相同，画温度随时间的图时，斜率越大表示什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "成反比，图线越陡比热容越小",
-                "成正比，图线越陡比热容越大"
+                "每分钟升温越多",
+                "升高一度用时越长"
               ],
-              "sub_expected": "成反比，图线越陡比热容越小",
+              "sub_expected": "每分钟升温越多",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4814,13 +4814,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同加热时间能否自动保证两种物质吸热相等？",
+                "prompt_zh": "冰和水质量相同，温升也相同，吸热量之比与哪一个比相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "比热容之比",
+                  "密度之比"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "比热容之比",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4952,13 +4952,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两份不等质量的水混合，末温偏向质量大还是质量小的一方？",
+              "prompt_zh": "只混合不同温度的水且不散热时，热水降温和冷水升温的终点温度怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偏向质量大的一方，须按质量加权平均",
-                "永远取两温度的中点"
+                "相同",
+                "必然不同"
               ],
-              "sub_expected": "偏向质量大的一方，须按质量加权平均",
+              "sub_expected": "相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5098,18 +5098,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出初温、末温和可能出现的物态变化。"
+                "prompt_zh": "比较金属块的初温与共同末温，再比较水的初温与共同末温。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若最终温度高于原来热水的温度，是否符合上述模型？",
+                "prompt_zh": "金属与水达到同一温度，两者的温度变化幅度必定一样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "符合",
-                  "不符合"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "不符合",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5152,13 +5152,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从二十摄氏度升到三十摄氏度，温升为多少摄氏度？",
+                "prompt_zh": "若金属只给水放热且没有其他能量交换，算出水的吸热量能确定金属放热量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十",
-                  "三十"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "十",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5278,7 +5278,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算温升 $\\Delta t = t_2 - 20$，再代入 $cm\\Delta t$。"
+              "prompt_zh": "温度计给出末温时，先找出水温实际变化了多少。"
             },
             {
               "level": 2,
@@ -5321,7 +5321,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从热物体放出的热量出发，追踪有哪些部分获得了能量。"
+              "prompt_zh": "从设备消耗的电能出发，把水得到的部分与总能量对照。"
             },
             {
               "level": 2,
@@ -5483,13 +5483,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从二十摄氏度升到三十摄氏度，温升为多少摄氏度？",
+                "prompt_zh": "若另有热量传给杯子和环境，冷水吸收的是热水释放的全部能量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十",
-                  "三十"
+                  "不是",
+                  "是"
                 ],
-                "sub_expected": "十",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5607,18 +5607,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用目标温水温度减去冷水初温 $20\\ ^\\circ\\text{C}$。"
+              "prompt_zh": "在温标上标出冷水的起点以及混合后两份水到达的同一终点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "配制偏凉的温水，需要冷水多还是热水多？",
+              "prompt_zh": "算冷水温升时，起点用冷水还是热水的初温？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "冷水多，质量与各自温变幅度成反比",
-                "热水多"
+                "冷水的初温",
+                "热水的初温"
               ],
-              "sub_expected": "冷水多，质量与各自温变幅度成反比",
+              "sub_expected": "冷水的初温",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5650,18 +5650,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每次混合前，先更新已经留在容器里的水量和水温。"
+              "prompt_zh": "总质量给定时，用热水质量表示冷水质量，再单独写出两者的温度变化。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "别把冷水和热水的质量算反了。当目标温度高于 $50\\ ^\\circ\\text{C}$ 时谁多？",
+              "prompt_zh": "无热损失时，要让两份水的吸放热量相等，温度变化幅度较大的一份质量怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "热水质量大于冷水质量",
-                "冷水质量大于热水质量"
+                "较小",
+                "较大"
               ],
-              "sub_expected": "热水质量大于冷水质量",
+              "sub_expected": "较小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6470,7 +6470,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对进排气门的开闭，再看活塞正在上行还是下行。"
+                "prompt_zh": "按每分钟转数和一次完整循环所需的转数，逐步换成每秒循环数。"
               },
               {
                 "level": 2,
@@ -6524,13 +6524,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在理想四冲程图上，单凭活塞运动方向能区分四个冲程吗？",
+                "prompt_zh": "知道一次对外做的功，要得到功率还需知道哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "每个活塞的颜色",
+                  "每秒的做功次数"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "每秒的做功次数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6801,18 +6801,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先核对进排气门的开闭，再看活塞正在上行还是下行。"
+                "prompt_zh": "比较普通四冲程汽油机与柴油机吸入气体的成分和点火装置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知整机功率，还要再乘气缸数吗？",
+                "prompt_zh": "在常见压燃式柴油机中，压缩期间升温的是空气还是已经喷入的大量柴油？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "需要",
-                  "不需要"
+                  "已喷入的大量柴油",
+                  "空气"
                 ],
-                "sub_expected": "不需要",
+                "sub_expected": "空气",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6855,13 +6855,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在理想四冲程图上，单凭活塞运动方向能区分四个冲程吗？",
+                "prompt_zh": "快速压缩空气主要通过哪种途径使其内能增大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "对外放热",
+                  "外界做功"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "外界做功",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7022,7 +7022,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "由热值单位确定燃料质量要用什么单位。"
+              "prompt_zh": "由体积热值的单位确定对应的燃料用量应该以什么单位表示。"
             },
             {
               "level": 2,
@@ -7130,18 +7130,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先看等式描述的是定义还是有条件的变化规律。"
+                "prompt_zh": "比较单位质量燃料完全燃烧的放热量，同时注意火箭携带燃料的质量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "热值单位为焦每立方米，需乘哪个量？",
+                "prompt_zh": "热值按焦每千克给出，能直接由它比较等质量燃料完全燃烧的放热量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相应体积",
-                  "质量"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "相应体积",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7184,13 +7184,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+                "prompt_zh": "热值按焦每千克计，若燃料用量以克给出，需要先换成什么单位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "立方米",
+                  "千克"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "千克",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7642,7 +7642,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先将 km/h 除以 3.6 化为 m/s，再算 $W_{\\text{有}} = F \\times v \\times t$。"
+              "prompt_zh": "结合行驶时间的单位选择速度单位，先算出匀速经过的路程。"
             },
             {
               "level": 2,
@@ -7690,13 +7690,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "热机效率公式中分子和分母的单位必须统一为什么？",
+              "prompt_zh": "求效率时，分子和分母都改用千焦表示，所得的比值会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "焦耳（$\\text{J}$）",
-                "分子用瓦特、分母用焦耳"
+                "不会",
+                "会"
               ],
-              "sub_expected": "焦耳（$\\text{J}$）",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7793,18 +7793,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从燃料输入出发，将各分支沿能量传递方向列出来。"
+                "prompt_zh": "把发动机的恒定输出功率与对应的运行时间配对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "测一段行程的平均有用功率，除了功还需什么？",
+                "prompt_zh": "用千瓦乘秒，所得的能量单位是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "用时",
-                  "油箱容量"
+                  "千焦",
+                  "千瓦时"
                 ],
-                "sub_expected": "用时",
+                "sub_expected": "千焦",
                 "sub_checker": "check_closed_choice"
               },
               {
