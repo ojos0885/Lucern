@@ -1,13 +1,38 @@
 {
-  "sha256": "be1c61b66063d53730f750e9fb1e8b61bf3eab7757f0d16b0ade4a0535bf3dd5",
+  "sha256": "9b03ed34517e50da7390f0df4a0acfeab1738875d865aa974144d74aa7714d8d",
   "units": [
-    "Guided Sample · Probability & Bayesian Inference · Page 1 of 3\nWhy a 99%-Accurate Test Can Still Be Mostly False\nAlarms\nConsider a rare condition aﬀecting 1 in 1,000 people in the general population. A well-validated\nscreening test is 99% accurate: it catches 99% of true cases and correctly clears 99% of healthy\nindividuals (a 1% false-positive rate).\nSuppose you take the test during a routine checkup and receive a positive result. In a famous\nHarvard Medical School survey, nearly 80% of practicing physicians estimated the chance of\nactually having the condition at 95%–99%.\nYet the true probability is under 10%.\nPause for 5 seconds before turning the page\nSkip the formulas for now. Picture 1,000 ordinary people taking this test: roughly how\nmany actually have the condition, and how many healthy people receive a false positive?\nHold your estimate and turn to Page 2 →\nLucern Guided Sample · Probability & Bayesian Inference · Page 1\n",
-    "Guided Sample · Probability & Bayesian Inference · Page 2 of 3\nFrom Natural Frequencies to Bayes' Theorem\nOut of 1,000 people, roughly 1 truly has the condition (and tests positive). Among the remaining\n999 healthy individuals, a 1% false-positive rate produces about 10 false alarms. That leaves 11\npositive results in total — only 1 of them real (1 / 11 ≈ 9.0%).\nIn probability textbooks, this exact reasoning is compressed into the formal expression below:\nEq. (1) Bayes' Theorem with Law of Total Probability\nUnfamiliar symbols? Unpack them directly inside Lucern\nDense notation is where most readers stall when working through textbooks or papers.\nTry it now: click the Snip tool in the top bar (or the guided button above), drag a box over the\nequation, and choose Ask AI — Lucern maps each symbol straight back to the 1,000-person case\non Page 1 without switching tabs or retyping LaTeX.\nAfter trying the formula snip, turn to Page 3 →\nLucern Guided Sample · Probability & Bayesian Inference · Page 2\n\n[图片 1: image-01.png]",
-    "Guided Sample · Probability & Bayesian Inference · Page 3 of 3\nFramework: Base-Rate Neglect & Bayesian Updating\nHuman intuition naturally locks onto salient test accuracy (99%) while ignoring the background\nbase rate. Whenever healthy cases vastly outnumber true cases, even a small false-alarm rate\nmultiplies across a huge pool and overwhelms real positives.\nTwo real-world applications\n•  Conﬁrmatory re-testing: The ﬁrst positive updates your prior from 0.1% to 9.0%. A second\nindependent positive test immediately lifts the posterior from 9.0% to 90.8% — explaining why\nmedicine separates screening from conﬁrmation.\n•  Spam ﬁlters & anomaly detection: Classiﬁers start from historical priors and apply the same\nBayesian update rule as each new signal arrives.\nYou have moved cleanly from case intuition to formal notation to transferable principle. Use the 3\npaired drills below to lock it in.\nLucern Guided Sample · Probability & Bayesian Inference · Page 3 of 3\n"
+    "Guided Sample · Probability & Bayesian Inference · Page 1 of 3\nWhich group does a positive result put you in?\nIn this hypothetical screening exercise, 1 person in 1,000 has a condition.\nThe test flags 99% of people who have the condition. It also flags 1% of people who do not\nhave it.\nChoose one report at random. It is positive. How likely is a true case?\nMake a prediction\nDraw a circle for all the positive reports. Who gets into the circle? Write down your\nestimate before turning the page.\nHold your estimate and turn to Page 2 →\nLucern Guided Sample · Probability & Bayesian Inference · Page 1\n",
+    "Guided Sample · Probability & Bayesian Inference · Page 2 of 3\nCount the positive reports\nPicture 100,000 people. Of the 100 who have the condition, about 99 test positive. Of the\n99,900 who do not, about 999 also test positive.\nOf the 1,098 positive reports, 99 are true positives. That gives 99 ÷ 1,098 ≈ 9.0%. The\noriginal 99% used a different denominator, the people who have the condition.\nEq. (1) Bayes' Theorem with Law of Total Probability\nRead the denominator\nD stands for the condition and + for a positive result. The two terms below the line\ncorrespond to true and false positives as shares of the whole group.\nWhich term would shrink if the false-positive rate fell by half? Select the formula to check.\nTest the assumptions on Page 3 →\nLucern Guided Sample · Probability & Bayesian Inference · Page 2\n\n[图片 1: image-01.png]",
+    "Guided Sample · Probability & Bayesian Inference · Page 3 of 3\nWhat changes after a second test?\nThe first positive puts us in a group of 1,098 people. That group is the starting point for\nanother calculation.\nCheck the assumption before multiplying\nIndependent errors. Suppose the rates stay the same and results are independent\nwithin each of the two groups. Among those positive twice, the expected counts give\n98.01 ÷ (98.01 + 9.99) ≈ 90.8%.\nShared errors. If the same interference can trigger both false alarms, a second positive\nprovides less new evidence. The calculation above no longer applies.\nThink of a spam filter that flags the same email twice. What would you check before\ntrusting the second warning?\nLucern Guided Sample · Probability & Bayesian Inference · Page 3 of 3\n"
   ],
   "title": "",
   "extractor": "pdfbackend",
-  "outline": [],
+  "outline": [
+    {
+      "locator": 1,
+      "title": "Which group does a positive result put you in?",
+      "level": 1,
+      "synthesised": false,
+      "source_href": "",
+      "source_anchor": ""
+    },
+    {
+      "locator": 2,
+      "title": "Count the positive reports",
+      "level": 1,
+      "synthesised": false,
+      "source_href": "",
+      "source_anchor": ""
+    },
+    {
+      "locator": 3,
+      "title": "What changes after a second test?",
+      "level": 1,
+      "synthesised": false,
+      "source_href": "",
+      "source_anchor": ""
+    }
+  ],
   "unit_refs": [],
   "scan_empty_pages": [],
   "garbled_text_pages": [],

@@ -92,6 +92,7 @@ export interface MaterialDetail extends MaterialInfo {
   page_labels?: string[];
   /** Count of persisted Smart TOC hints waiting for body-page offset calibration. */
   uncalibrated_toc_count?: number;
+  can_refresh_text_toc?: boolean;
 }
 
 export interface UnitReference {

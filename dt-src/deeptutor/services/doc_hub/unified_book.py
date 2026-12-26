@@ -36,6 +36,7 @@ from deeptutor.reading.smart_toc import (
     extract_text_layer_smart_toc,
     finalize_smart_toc_entries,
     is_scanned_without_toc,
+    is_text_layer_toc,
     normalize_cached_toc_hints,
 )
 from deeptutor.reading.store import ReadingStore, _safe_filename
@@ -292,7 +293,13 @@ def _persist_smart_toc_to_hub(
             return
         rev = int(row["active_rev"])
         conn.execute("BEGIN IMMEDIATE")
-        if toc_source == "vision_smart_toc":
+        # A generated text outline must replace the page stubs in the same
+        # transaction as its metadata. A reused parse with PDF bookmarks
+        # passes no smart entries and keeps its original navigation.
+        write_outline = toc_source == "vision_smart_toc" or (
+            bool(smart_entries) and is_text_layer_toc(toc_source, printed_page_offset)
+        )
+        if write_outline:
             conn.execute("DELETE FROM ir_outline WHERE doc_id=? AND rev=?", (doc_id, rev))
             conn.executemany(
                 "INSERT INTO ir_outline VALUES(?,?,?,?,?,?,?)",
@@ -317,7 +324,7 @@ def _persist_smart_toc_to_hub(
             meta["smart_toc_hints"] = navigation_hints
         if max_toc_page is not None and max_toc_page > 0:
             meta["smart_toc_max_toc_page"] = int(max_toc_page)
-        if toc_source == "vision_smart_toc":
+        if write_outline:
             meta["outline"] = [entry.to_dict() for entry in outline_entries]
         meta["toc_source"] = toc_source
         meta["printed_page_offset"] = printed_page_offset
@@ -860,6 +867,15 @@ async def unified_book_ingest(
         smart_entries = _outline_to_smart_entries(
             extraction.outline, len(extraction.units), existing_ir_rows=existing_ir_rows
         )
+    elif (
+        already_in_hub
+        and extraction.outline
+        and is_text_layer_toc(
+            existing_meta.get("toc_source"), existing_meta.get("printed_page_offset")
+        )
+    ):
+        toc_source = "parse_cache"
+        printed_page_offset = 0
     elif is_scanned_without_toc(extraction):
         try:
             smart_res = await extract_smart_toc(
@@ -1097,6 +1113,7 @@ async def extract_smart_toc_for_target(
     doc_id: str | None = None,
     force: bool = False,
     reextract_toc: bool = False,
+    refresh_text_toc: bool = False,
     body_page_one_physical_page: int | None = None,
     manual_printed_page_offset: int | None = None,
     vision_client: Any | None = None,
@@ -1177,7 +1194,7 @@ async def extract_smart_toc_for_target(
             unit_count, existing_meta.get("toc_source", ""), existing_meta.get("printed_page_offset")
         )
     )
-    if real_existing and not force and not reextract_toc and manual_offset is None:
+    if real_existing and not (force or reextract_toc or refresh_text_toc) and manual_offset is None:
         toc_src_raw = str(existing_meta.get("toc_source") or "pdf_bookmarks")
         toc_source: TocSource = (
             toc_src_raw
@@ -1214,13 +1231,38 @@ async def extract_smart_toc_for_target(
     raw_saved_max_toc = existing_meta.get("smart_toc_max_toc_page")
     saved_max_toc_page = (
         int(raw_saved_max_toc)
-        if isinstance(raw_saved_max_toc, int) and not isinstance(raw_saved_max_toc, bool) and raw_saved_max_toc > 0
+        if isinstance(raw_saved_max_toc, int)
+        and not isinstance(raw_saved_max_toc, bool)
+        and raw_saved_max_toc > 0
         else 0
     )
 
     smart_res: SmartTocResult | None = None
     resolved_max_toc_page = saved_max_toc_page
-    if cached_hints and manual_offset is not None:
+    if refresh_text_toc:
+        # Explicit local repair of a previous text extraction. Never fall
+        # through to a model, even if no heading survives the new filters.
+        if is_text_layer_toc(
+            existing_meta.get("toc_source"), existing_meta.get("printed_page_offset")
+        ):
+            smart_res = await asyncio.to_thread(extract_text_layer_smart_toc, extraction)
+        if not smart_res or not smart_res.entries:
+            return SmartTocExtractResponse(
+                ok=False,
+                doc_id=resolved_doc_id or "",
+                material_id=resolved_material_id,
+                kb_id=primary_kb_id,
+                readiness_state="full_text_ready"
+                if searchable_text_ratio >= 0.05
+                else "scan_unindexed",
+                toc_source="none",
+                outline_count=0,
+                outline_preview=[],
+                vision_required=False,
+                error_reason="text_outline_unchanged",
+                message="未识别到可替换的正文标题，已保留原目录。",
+            )
+    elif cached_hints and manual_offset is not None:
         # Offline instant calibration from already-extracted hints (0 VLM calls).
         calibrated_entries = finalize_smart_toc_entries(
             cached_hints,

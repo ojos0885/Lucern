@@ -24291,6 +24291,11 @@ export interface components {
        */
       readonly byte_size?: number;
       /**
+       * Can Refresh Text Toc
+       * @default false
+       */
+      readonly can_refresh_text_toc?: boolean;
+      /**
        * Char Count
        * @default 0
        */
@@ -35493,6 +35498,11 @@ export interface components {
        * @default false
        */
       readonly reextract_toc?: boolean;
+      /**
+       * Refresh Text Toc
+       * @default false
+       */
+      readonly refresh_text_toc?: boolean;
     } & {
       readonly [key: string]: unknown;
     };

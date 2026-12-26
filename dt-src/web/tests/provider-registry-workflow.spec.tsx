@@ -192,6 +192,34 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
 });
 
+it.each([
+  ["deepseek", "deepseek"],
+  ["siliconflow", "siliconflow"],
+  ["dashscope", "qwen"],
+  ["openrouter", "openrouter"],
+  ["ollama", "ollama"],
+])("starts %s in the matching editor without saving or a second vendor picker", (shortcut, vendor) => {
+  live.services.llm = { active_profile_id: null, active_model_id: null, profiles: [] };
+  live.services.search = { active_profile_id: null, active_model_id: null, profiles: [] };
+  render(
+    <Harness
+      page="providers"
+      providerOptions={{
+        llm: [
+          { value: "other", label: "Other", base_url: "" },
+          { value: vendor, label: vendor, base_url: "https://example.test/v1" },
+        ],
+      }}
+    />,
+  );
+  fireEvent.click(screen.getByTestId("providers-quickstart-" + shortcut));
+  expect(mocks.settings.draft.connections).toHaveLength(1);
+  expect(mocks.settings.draft.connections?.[0]).toMatchObject({ provider: vendor, api_key: "" });
+  expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+  expect(live.connections).toEqual([]);
+  expect(mocks.save).not.toHaveBeenCalled();
+});
+
 it("keeps network settings accessible for linked models when new language services are disabled", () => {
   live.connections = [{ id: "used", name: "Existing model account", provider: "custom", api_key: "***", base_url: "https://example.test/v1", api_version: "", service_overrides: { llm: { enabled: false } } }];
   live.services.llm.profiles[0].provider_ref = { connection_id: "used" };

@@ -8,6 +8,7 @@ import {
   Highlighter,
   ListTree,
   Loader2,
+  RefreshCw,
   Search,
   Sparkles,
   Trash2,
@@ -79,6 +80,7 @@ export function SourceNavigator({
   onOpenAnnotation,
   onRefreshOutline,
   uncalibratedTocCount = 0,
+  canRefreshTextToc = false,
 }: {
   material: ReadingLibraryMaterial | null;
   materials: ReadingWorkspaceTab[];
@@ -115,6 +117,7 @@ export function SourceNavigator({
   onOpenAnnotation?: (locator: number, quote?: string) => void;
   onRefreshOutline?: () => Promise<void> | void;
   uncalibratedTocCount?: number;
+  canRefreshTextToc?: boolean;
 }) {
   const { t } = useTranslation();
   const chapterRead = useChapterReadState(material?.material_id ?? "unscoped");
@@ -149,7 +152,7 @@ export function SourceNavigator({
 
   const handleExtractSmartToc = async (options?: {
     bodyPageOnePhysicalPage?: number;
-    reextractToc?: boolean;
+    refreshTextToc?: boolean;
   }) => {
     const targetId = material?.material_id;
     if (!targetId || extractingSmartToc) return;
@@ -161,7 +164,7 @@ export function SourceNavigator({
         ...(options?.bodyPageOnePhysicalPage !== undefined
           ? { body_page_one_physical_page: options.bodyPageOnePhysicalPage }
           : {}),
-        ...(options?.reextractToc ? { reextract_toc: true } : {}),
+        ...(options?.refreshTextToc ? { refresh_text_toc: true } : {}),
       });
       if (res.ok && res.outline_count > 0) {
         setUncalibratedState(null);
@@ -194,6 +197,8 @@ export function SourceNavigator({
             }),
           { tone: "info" },
         );
+      } else if (options?.refreshTextToc) {
+        notify(t("reader.smartTocTextUnchanged"), { tone: "info" });
       } else if (res.vision_required) {
         notify(
           t("materialsLibrary.smartTocVisionRequired", {
@@ -260,6 +265,7 @@ export function SourceNavigator({
     ? outline.filter((row) => !row.synthesised)
     : outline;
   const pageFallback = isPdf && reliableOutline.length === 0 && unitCount > 0;
+  const showTextRefresh = isPdf && canRefreshTextToc && reliableOutline.length > 0;
   const documentOutline: OutlineRow[] = pageFallback
     ? Array.from({ length: unitCount }, (_, index) => ({
         locator: index + 1,
@@ -689,7 +695,22 @@ export function SourceNavigator({
                             </div>
                           ) : documentOutline.length > 0 ? (
                             <>
-                              {pageFallback && onRefreshOutline ? (
+                              {showTextRefresh && onRefreshOutline ? (
+                                <button
+                                  type="button"
+                                  data-testid="reader-refresh-text-toc-btn"
+                                  disabled={extractingSmartToc}
+                                  onClick={() => void handleExtractSmartToc({ refreshTextToc: true })}
+                                  className="mb-1 inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:cursor-wait disabled:opacity-65"
+                                >
+                                  <RefreshCw
+                                    size={12}
+                                    aria-hidden="true"
+                                    className={extractingSmartToc ? "animate-spin motion-reduce:animate-none" : ""}
+                                  />
+                                  {t("reader.smartTocRefreshText")}
+                                </button>
+                              ) : pageFallback && onRefreshOutline ? (
                                 <div className="mb-2 px-1 pt-0.5">
                                   {effectiveUncalibratedCount > 0 ? (
                                     <div

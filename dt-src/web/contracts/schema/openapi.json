@@ -56627,6 +56627,11 @@
             "title": "Byte Size",
             "type": "integer"
           },
+          "can_refresh_text_toc": {
+            "default": false,
+            "title": "Can Refresh Text Toc",
+            "type": "boolean"
+          },
           "char_count": {
             "default": 0,
             "title": "Char Count",
@@ -81834,6 +81839,11 @@
           "reextract_toc": {
             "default": false,
             "title": "Reextract Toc",
+            "type": "boolean"
+          },
+          "refresh_text_toc": {
+            "default": false,
+            "title": "Refresh Text Toc",
             "type": "boolean"
           }
         },

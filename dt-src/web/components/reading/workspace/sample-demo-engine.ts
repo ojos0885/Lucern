@@ -57,14 +57,14 @@ export function getSampleDemoStarters(
     return lang === "zh"
       ? [
           {
-            label: "为什么 99% 准确率还会不到 10%？",
-            prompt: "为什么 99% 准确的体检报告，测出阳性后真正患病的概率还不到 10%？",
+            label: "阳性报告里有多少真阳性？",
+            prompt: "请用第 2 页的两组人数，解释为什么检出率和阳性报告中的真阳性比例不同。",
             locator: 1,
             action: "explain",
           },
           {
             label: "用苏格拉底方式带我推一遍二次复检",
-            prompt: "用引导式提问带我一步步推导：第二次独立复检阳性后，概率怎么跃升到 90.8%？",
+            prompt: "请一步步引导我，看看第二次阳性提供了多少新信息。什么条件下能把两次概率相乘？",
             locator: 3,
             action: "guide",
           },
@@ -77,14 +77,14 @@ export function getSampleDemoStarters(
         ]
       : [
           {
-            label: "Why is a 99%-accurate positive under 10%?",
-            prompt: "Explain why a 99%-accurate screening test still yields under 10% true disease probability.",
+            label: "What fraction of positives are true cases?",
+            prompt: "Use the counts on page 2 to explain the difference between detection and the share of true cases among positive reports.",
             locator: 1,
             action: "explain",
           },
           {
             label: "Guide me through the second-test update",
-            prompt: "Guide me step by step through how an independent second positive updates 9.0% to 90.8%.",
+            prompt: "Walk me through the second positive. What assumption lets us multiply the two rates?",
             locator: 3,
             action: "guide",
           },
@@ -101,8 +101,8 @@ export function getSampleDemoStarters(
     return lang === "zh"
       ? [
           {
-            label: "为什么冰淇淋销量和病例强相关却不是因果？",
-            prompt: "请解释为什么 1949 年冰淇淋销量和小儿麻痹病例同步上涨，禁售却毫无效果？",
+            label: "销量和救援次数为什么会一起变？",
+            prompt: "小城的冰淇淋销量和海滩救援次数一起升高。怎样区分共同原因和直接影响？",
             locator: 1,
             action: "explain",
           },
@@ -121,8 +121,8 @@ export function getSampleDemoStarters(
         ]
       : [
           {
-            label: "Why aren't ice cream sales causing drownings?",
-            prompt: "Explain why ice cream sales correlate strongly with drownings without causing them.",
+            label: "Why might sales and rescues rise together?",
+            prompt: "How could we distinguish a common cause from a direct effect of ice cream sales on beach rescues?",
             locator: 1,
             action: "explain",
           },
@@ -144,7 +144,7 @@ export function getSampleDemoStarters(
   return lang === "zh"
     ? [
         {
-          label: "为什么亏本价卖临起飞空座反而更赚？",
+          label: "卖掉空座，多收和多花的各是多少？",
           prompt: "为什么航空公司在起飞前以低于平均成本的价格卖空座，反而能提升利润？",
           locator: 1,
           action: "explain",
@@ -214,28 +214,28 @@ export function buildSampleDemoReply({
             text: "基于当前样书的「基率效应与贝叶斯更新」，先用 1 道微测检验直觉：",
             citations: [1, 2],
             quiz: {
-              prompt: "某罕见病在人群中基率仅为 0.1%，筛查准确率为 99%。若首次检测为阳性，换用另一项独立且同样 99% 准确的复检再次测出阳性，此时患病概率最接近？",
+              prompt: "在这道假设题中，患病比例为 0.1%。两次筛查在患病、未患病两组内分别独立，检出率均为 99%，误报率均为 1%。两次都呈阳性时，患病的概率约是多少？",
               options: ["仍不到 10%", "约 50%", "约 90.8%", "100% 确诊"],
               correctIndex: 2,
-              explanation: "首次阳性已把先验基率从 0.1% 更新到约 9.0%。以 9.0% 为新先验再乘 99% 独立复检，后验概率跃升至 90.8%（见第 3 页）。",
+              explanation: "跟踪第 2 页的两组人。第二次阳性中，预计真阳性有 99 × 99% = 98.01 人，误报有 999 × 1% = 9.99 人。前者占 98.01 ÷ 108 ≈ 90.8%。",
             },
             cardPayload: {
-              question: "为什么医院对罕见病总是「初筛阳性后再做独立复检」？",
-              answer: "初筛阳性先将极低的先验基率（如 0.1%）更新为较高的新先验（约 9.0%）；再经独立复检迭代更新后，后验概率会跃升至 90% 以上。",
+              question: "为什么要检查两次筛查的误差是否独立？",
+              answer: "如果同一干扰会导致两次误报，就不能直接把两次误报率相乘。第 3 页的计算需要两组内分别满足条件独立。",
             },
           }
         : {
             text: "Quick micro-check grounded in this sample's Bayesian updating arc:",
             citations: [1, 2],
             quiz: {
-              prompt: "With a 0.1% base rate and a 99%-accurate test, a first positive updates the probability to ~9.0%. After a second independent 99%-accurate positive, the probability is closest to:",
+              prompt: "Assume a 0.1% base rate. Each test detects 99% of cases with 1% false alarms. Results are independent within each group. What proportion of those positive twice are true cases?",
               options: ["Still under 10%", "About 50%", "About 90.8%", "100% certain"],
               correctIndex: 2,
-              explanation: "Using ~9.0% as the updated prior for an independent second test raises the posterior probability to ~90.8% (Page 3).",
+              explanation: "The expected counts are 99 × 0.99 = 98.01 true positives and 999 × 0.01 = 9.99 false positives. The share is 98.01 ÷ 108, about 90.8%.",
             },
             cardPayload: {
-              question: "Why do clinics follow a positive rare-disease screen with an independent confirmatory test?",
-              answer: "The first positive raises the prior from ~0.1% to ~9.0%, allowing an independent second test to push the posterior above 90%.",
+              question: "Why does the example require independence within each group?",
+              answer: "A shared error can cause both false alarms. Multiplying the two rates would then understate the chance of two false alarms.",
             },
           };
     }
@@ -307,7 +307,7 @@ export function buildSampleDemoReply({
       return hasChinese
         ? {
             text:
-              `**English Rendering:** Even with a 99%-accurate diagnostic screening, a positive result still implies a posterior disease probability under 10% whenever the population base rate $P(D)$ is rare (0.1%), because false alarms from the vast healthy cohort ($P(+ \\mid \\neg D) \\cdot P(\\neg D)$) outnumber true positives.\n\n` +
+              `**English:** In this example, 99 of the 1,098 positive reports are true positives. A 99% detection rate uses all true cases as its denominator.\n\n` +
               `**关键术语对照：** 先验基率 = *base rate / prior probability* · 假阳性 = *false positive* · 后验概率 = *posterior probability*。`,
             citations: [page, 2],
             cardPayload: {
@@ -317,7 +317,7 @@ export function buildSampleDemoReply({
           }
         : {
             text:
-              `**中文释义：** 即使医学筛查准确率达到 99%，当疾病在人群中的先验基率 $P(D)$ 极低（0.1%）时，单次阳性后的真实患病后验概率仍不足 10%——原因在于庞大健康群体产生的假阳性数量远超真实患者。\n\n` +
+              `**中文释义**　1,098 份阳性报告中约有 99 份来自患病者。检出率 99% 用的是另一个分母，即所有患病者。\n\n` +
               `**术语对应：** *base rate* = 先验基率 · *false positive* = 假阳性 · *posterior* = 后验概率。`,
             citations: [page, 2],
           };
@@ -355,33 +355,33 @@ export function buildSampleDemoReply({
       return lang === "zh"
         ? {
             text:
-              `我们不急着套公式，分 2 步一起把直觉推出来：\n\n` +
-              `**第 1 步（先看人数，不看百分比）：** 回到第 1 页的 1,000 人体检队列。按 0.1% 发病率，队列里大约有 **1 名真实患者** 和 **999 名健康人**。\n\n` +
-              `**第 2 步（追问你一步）：** 1% 误报率作用在 999 名健康人身上会产生约 10 个假阳性——现在请你试想：如果对这 **11 个初筛阳性者** 再做一次完全独立的 99% 复检，那 10 名健康人里大概还会剩下几个误报？真患者和假阳性的比例会变成多少？\n\n` +
-              `想好后可以翻到第 3 页核对「9.0% → 90.8%」的跃迁。`,
-            citations: [1, 3],
+              `第 2 页给了我们两组人。\n\n` +
+              `99 人患病且第一次阳性，另有 999 人未患病却也收到了阳性报告。\n\n` +
+              `假设两次筛查在各组内独立，对这两组分别应用 99% 和 1%。预计各有多少人会再次拿到阳性报告？\n\n` +
+              `先把两组预计人数加起来，得到新的分母，再翻到第 3 页核对。`,
+            citations: [2, 3],
             cardPayload: {
-              question: "用「1,000 人自然频数法」如何一句话算清 0.1% 基率 + 99% 准确率的阳性后验概率？",
-              answer: "1 个真患者必阳性，999 个健康人出 ~10 个假阳性；11 份阳性报告里只有 1 份为真，故真实患病率仅约 1/11 ≈ 9.0%。",
+              question: "第 2 页中，为什么要把 99 和 999 相加？",
+              answer: "这两组都拿到了阳性报告。1,098 份阳性报告中，真阳性占 99 ÷ 1,098，约 9%。",
             },
           }
         : {
             text:
-              `Let's build the intuition in 2 steps without jumping straight to the answer:\n\n` +
-              `**Step 1 (Natural frequencies):** In 1,000 people, 0.1% base rate gives ~**1 true case** and **999 healthy people**.\n\n` +
-              `**Step 2 (Your turn):** The 1% false-alarm rate creates ~10 false positives among the 999 healthy people. Now suppose those 11 positive individuals take a *second* independent 99%-accurate test — roughly how many of the 10 healthy people will falsely test positive *again*?\n\n` +
-              `Check Page 3 once you have your estimate to see why the probability jumps from 9.0% to 90.8%.`,
-            citations: [1, 3],
+              `Start with the two groups on page 2.\n\n` +
+              `Of those who tested positive, 99 have the condition and 999 do not.\n\n` +
+              `Assume independence within each group. Apply 99% to the first group and 1% to the second. How many positive results would you expect in each?\n\n` +
+              `Add those counts for the new denominator. Check your estimate on page 3.`,
+            citations: [2, 3],
           };
     }
     if (kind === "humanities") {
       return lang === "zh"
         ? {
             text:
-              `按因果推断的「反事实思维」分 2 步检验这段论述：\n\n` +
-              `**第 1 步（找共同源头）：** 先问自己：有没有一个隐藏变量 $Z$，既让 $X$ 变大、又让 $Y$ 变大？（在 1949 年案例里，$Z$ 是夏季高温。）\n\n` +
-              `**第 2 步（做思想实验）：** 如果你人为强制把街角冷饮摊全部撤空（也就是执行 $\\mathrm{do}(X=0)$），病房里的新增病例会真的下降吗？为什么？\n\n` +
-              `把这 2 步套进任何新闻头条，你就能瞬间区分「相关」与「因果」。`,
+              `先把观察和干预分开看。\n\n` +
+              `**找一个共同原因。** 天热时，买冰淇淋和下海的人都可能增多。还有哪些因素也能同时影响这两件事？\n\n` +
+              `**只改一个条件。** 假设气温和游客数量不变，只暂停销售冰淇淋。海滩救援次数就一定会下降吗？\n\n` +
+              `用第 2 页的分组思路想一想，需要哪些对照数据才能判断。`,
             citations: [1, 2],
             cardPayload: {
               question: "遇到「$A$ 与 $B$ 高度相关」的新闻结论时，快速检验是否伪因果的 2 步自查法是什么？",
@@ -392,7 +392,7 @@ export function buildSampleDemoReply({
             text:
               `Test this claim in 2 counterfactual steps:\n\n` +
               `**Step 1 (Hunt the shared cause):** Could a hidden variable $Z$ drive *both* $X$ and $Y$ simultaneously?\n\n` +
-              `**Step 2 (Intervention thought experiment):** If you forcibly banned ice cream sales tomorrow ($\\mathrm{do}(X=0)$), would beach drownings actually fall? Why or why not?`,
+              `**Change one thing.** If the stands close while temperature and attendance stay the same, must rescue counts fall? What comparisons would help you decide?`,
             citations: [1, 2],
           };
     }
@@ -424,7 +424,7 @@ export function buildSampleDemoReply({
   );
   const isHumanitiesTopic = matchesAny(
     combined,
-    /因果|相关|混杂|冰淇淋|溺水|温度|高温|干预|do\(|随机|对照|后门|实证|论文|公式|causal|correlat|confound|ice.?cream|drown|rct|back.?door|intervention/i,
+    /因果|相关|混杂|冰淇淋|溺水|救援|温度|高温|干预|do\(|随机|对照|后门|实证|论文|公式|causal|correlat|confound|ice.?cream|drown|rescue|rct|back.?door|intervention/i,
   );
   const isBusinessTopic = matchesAny(
     combined,
@@ -460,10 +460,10 @@ export function buildSampleDemoReply({
     return lang === "zh"
       ? {
           text:
-            `**核心直觉：** 绝大多数人之所以误判，是因为把「患病条件下测出阳性」$P(+ \\mid D) = 99\\%$ 混同成了「测出阳性后真正患病」$P(D \\mid +)$。\n\n` +
-            `- **先看基数差：** 健康人（999 人）是患者（1 人）的近 **1,000 倍**。\n` +
-            `- **误报被基数放大：** 999 位健康人 × 1% 误报 ≈ 10 份假阳性，直接淹没了那 1 份真阳性，所以 $P(D \\mid +) \\approx 1 / 11 \\approx 9.0\\%$。\n` +
-            `- **如何逆转：** 第 1 次阳性把先验从 0.1% 抬升到 9.0%，再做第 2 次独立复检，后验立刻跃升至 **90.8%**。`,
+            `先看这两个问题分别在数谁。\n\n` +
+            `- **检出率**从患病的 100 人开始数，99 人检出阳性。\n` +
+            `- **阳性报告中的真阳性比例**从全部 1,098 份阳性报告开始数。加上 999 份误报，真阳性占 $99/1098 \\approx 9.0\\%$。\n` +
+            `两次结果在各组内分别独立、检出率和误报率不变时，两次均阳性后的比例约为 **90.8%**。`,
           citations: [1, 2, 3],
           cardPayload: {
             question: "为什么不能把 $P(+ \\mid D) = 99\\%$ 直接当成 $P(D \\mid +) = 99\\%$？",
@@ -472,10 +472,10 @@ export function buildSampleDemoReply({
         }
       : {
           text:
-            `**Core intuition:** Most readers confuse test sensitivity $P(+ \\mid D) = 99\\%$ with posterior disease risk $P(D \\mid +)$.\n\n` +
-            `- **Base-rate skew:** Healthy individuals (999) outnumber true cases (1) by nearly **1,000 to 1**.\n` +
-            `- **False alarms dominate:** 1% of 999 healthy people yields ~10 false positives against 1 true positive, leaving $P(D \\mid +) \\approx 1/11 \\approx 9.0\\%$.\n` +
-            `- **Updating with evidence:** Once 9.0% becomes the new prior, an independent second positive lifts the probability to **90.8%**.`,
+            `The two questions use different denominators.\n\n` +
+            `- **Detection** starts with the 100 people who have the condition. Of these, 99 test positive.\n` +
+            `- **The share of true positives** starts with all 1,098 positive reports, including 999 false alarms. That gives $99/1098 \\approx 9.0\\%$.\n` +
+            `With the same rates and independent results within each group, the share after two positive results is about **90.8%**.`,
           citations: [1, 2, 3],
           cardPayload: {
             question: "Why does $P(+ \\mid D) = 99\\%$ not imply $P(D \\mid +) = 99\\%$?",

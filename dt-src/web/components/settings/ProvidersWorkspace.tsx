@@ -426,8 +426,8 @@ export function ProvidersWorkspace() {
       });
   };
 
-  const create = (custom?: CustomProviderInput) => {
-    const selectedOption = addableOptions.find((o) => o.value === vendor);
+  const create = (custom?: CustomProviderInput, vendorId = vendor) => {
+    const selectedOption = addableOptions.find((o) => o.value === vendorId);
     if (!selectedOption) return;
     const id = `conn-${randomUuid()}`;
     const entry: CatalogConnection = {
@@ -1371,7 +1371,7 @@ export function ProvidersWorkspace() {
               <section
                 data-testid="providers-empty-quickstart"
                 aria-label={t("settings.providers.quickStartTitle", {
-                  defaultValue: "快速选择模型服务商",
+                  defaultValue: "选择模型服务商",
                 })}
                 className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6"
               >
@@ -1379,13 +1379,13 @@ export function ProvidersWorkspace() {
                   <div className="min-w-0">
                     <h2 className="text-[15px] font-semibold text-[var(--foreground)]">
                       {t("settings.providers.quickStartTitle", {
-                        defaultValue: "选择常用模型服务商快速开始",
+                        defaultValue: "选择模型服务商",
                       })}
                     </h2>
                     <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
                       {t("settings.providers.quickStartHint", {
                         defaultValue:
-                          "点击下方任意服务商即可填入 API Key 或本机地址，30 秒内完成连通测试。",
+                          "选择服务商，填写 API Key 或本机地址，再测试连接。",
                       })}
                     </p>
                   </div>
@@ -1407,24 +1407,16 @@ export function ProvidersWorkspace() {
                     const matched = addableOptions.find((o) =>
                       (preset.aliases as readonly string[]).includes(o.value),
                     );
-                    const targetValue = matched?.value ?? preset.id;
+                    if (!matched) return null;
                     return (
                       <button
                         key={preset.id}
                         type="button"
                         data-testid={`providers-quickstart-${preset.id}`}
-                        onClick={() => {
-                          if (matched?.value) {
-                            setVendor(matched.value);
-                          } else {
-                            setVendor(targetValue);
-                          }
-                          setAdding(true);
-                          syncQuery({ add: "1", provider: effectiveSelected });
-                        }}
+                        onClick={() => create(undefined, matched.value)}
                         className="group flex min-h-[60px] items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-3 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
                       >
-                        <ProviderIcon provider={targetValue} size={20} />
+                        <ProviderIcon provider={matched.value} size={20} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13.5px] font-medium text-[var(--foreground)]">
                             {isZh ? preset.zhName : preset.enName}

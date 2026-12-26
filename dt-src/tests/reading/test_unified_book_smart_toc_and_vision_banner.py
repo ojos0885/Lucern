@@ -1170,6 +1170,33 @@ def test_digital_text_pdf_smart_toc_extracts_headings_without_vision_model(
     saved_outline = r_store.outline(ingested.material_id)
     assert len(saved_outline) >= 4
     assert saved_outline[0].title == "Chapter 1: Limits and Continuity"
+    # Reader and document hub must agree even after reopening. A local
+    # refresh must never escalate to vision or wipe a usable outline.
+    hub = DocumentHub(isolated_env / "data" / "user")
+    expected = [row.title for row in saved_outline]
+    assert [row.title for row in hub.extraction(ingested.doc_id).outline] == expected
+    with hub.connect(read_only=True) as conn:
+        count = conn.execute(
+            "SELECT count(*) FROM ir_outline WHERE doc_id = ?", (ingested.doc_id,)
+        ).fetchone()[0]
+        assert count == len(expected)
 
+    def no_vision():
+        pytest.fail("local refresh must not resolve a vision provider")
 
+    monkeypatch.setattr(vision_bridge, "resolve_vision_client", no_vision)
+    refreshed = asyncio.run(
+        extract_smart_toc_for_target(material_id=ingested.material_id, refresh_text_toc=True)
+    )
+    assert refreshed.ok and [row.title for row in refreshed.outline_preview] == expected
 
+    monkeypatch.setattr(
+        "deeptutor.services.doc_hub.unified_book.extract_text_layer_smart_toc",
+        lambda _doc: extract_text_layer_smart_toc(SimpleNamespace(render_mode="pdf", units=())),
+    )
+    unchanged = asyncio.run(
+        extract_smart_toc_for_target(material_id=ingested.material_id, refresh_text_toc=True)
+    )
+    assert not unchanged.ok and not unchanged.vision_required
+    assert [row.title for row in hub.extraction(ingested.doc_id).outline] == expected
+    assert [row.title for row in r_store.outline(ingested.material_id)] == expected

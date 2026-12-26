@@ -1,13 +1,38 @@
 {
-  "sha256": "bae15a5371aa6a919b6459e6f62220e3e8fae89a186c2bd435bc5e2a42f45c96",
+  "sha256": "051bb39f2fd23ec6bc71b0fdd237fb0124a5ec2fe064b9f7cb7327538dfad39e",
   "units": [
-    "Guided Sample · Causal Inference & Empirical Reasoning · Page 1 of 3\nWhen Ice Cream Sales Track Drownings: What Went\nWrong?\nA coastal city audits ten years of monthly municipal records and uncovers a remarkably tight\nstatistical pattern: whenever ice cream sales spike, beach drowning rescues climb in lockstep, with\na correlation of r = 0.89.\nThe numbers are accurate and the sample spans a decade. Yet if someone waved this chart at a\ncity council hearing and proposed restricting beachside ice cream stands to save lives, you would\nimmediately sense a ﬂaw.\nThe data are real and the correlation is strong — so why does the policy conclusion collapse?\nPause for 5 seconds before turning the page\nBefore naming any statistical term, ask what hidden third factor in the real world pushes up\nboth ice cream consumption and swimming at the exact same time.\nHold your answer and turn to Page 2 →\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 1\n",
-    "Guided Sample · Causal Inference & Empirical Reasoning · Page 2 of 3\nFrom Summer Heat to Causal Adjustment\nThe hidden driver is ambient temperature. Hot summer days push up both ice cream demand\nand beach attendance. Once you compare only days with the same temperature (say, 30°C), the\nlink between ice cream and drownings disappears.\nIn modern causal inference, Judea Pearl formalized this separation between passive observation\nand active intervention with the backdoor adjustment formula:\nEq. (1) Pearl's Backdoor Adjustment Formula\nFirst time seeing do(X) notation? Unpack it in place\nCross-disciplinary reading slows down most when unfamiliar notation interrupts your ﬂow.\nTry it now: click Snip in the top bar, drag over the formula above, and click Ask AI — Lucern maps\nX, Y, Z, and do(X) straight back to the Page 1 ice-cream case without leaving the page.\nAfter trying the formula snip, turn to Page 3 →\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 2\n\n[图片 1: image-01.png]",
-    "Guided Sample · Causal Inference & Empirical Reasoning · Page 3 of 3\nFramework: Confounders & Controlled Comparison\nA third factor like temperature that inﬂuences both the candidate cause (X) and the outcome (Y) is\na confounder. Treating raw correlation as causal leverage is one of the most common errors in\nmedia headlines and business reports.\nTwo checkpoints when reading empirical claims\n•  Ask what sits upstream: When studies link home library size to exam scores, family\nresources and habits often drive both.\n•  Look for stratiﬁcation or randomization: Only after adjusting for Z (or randomizing X) does\nan observed gap measure real causal impact.\nUse the 3 paired self-check drills below to test your causal reasoning right away.\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 3 of 3\n"
+    "Guided Sample · Causal Inference & Empirical Reasoning · Page 1 of 3\nCan ice cream sales predict beach rescues?\nImagine a seaside town recording daily ice cream sales and beach rescues. The two lines on\nits chart often rise together.\nIn these fictional data, the correlation is r = 0.89. Someone suggests closing the ice cream\nstands to reduce rescues.\nIf the stands close tomorrow, what can the chart alone tell us about the number of rescues?\nAdd one column\nWhat might make people want both an ice cream and a swim? Add that factor as a\nthird column.\nHold your answer and turn to Page 2 →\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 1\n",
+    "Guided Sample · Causal Inference & Empirical Reasoning · Page 2 of 3\nCompare similar days\nSuppose heat draws people to the stands and into the sea. The two counts can rise\ntogether even if sales have no direct effect on rescues. Temperature is a possible\nconfounder.\nGroup days by temperature. Compare sales levels within each group, then weight the\ngroups by their original frequencies. A causal reading requires adequate control of\nconfounding, comparable observations and a well-defined intervention.\nEq. (1) Pearl's Backdoor Adjustment Formula\nRead do(X)\nX is sales, Y is rescues and Z is temperature. Selecting days with no sales might select mostly\ncold days.\nSetting sales to zero does not change the weather. Which term in the formula keeps the\noriginal distribution of temperatures?\nTest the assumptions on Page 3 →\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 2\n\n[图片 1: image-01.png]",
+    "Guided Sample · Causal Inference & Empirical Reasoning · Page 3 of 3\nWhat would make the comparison convincing?\nIn the simulation, temperature drives both totals and there is no link from sales to rescues.\nClosing the stands leaves rescues unchanged. That is an assumption of the simulation. The\nchart alone cannot establish it.\nLook for two gaps\nOther common causes. Holidays can increase the number of shoppers and swimmers.\nMatching days on temperature alone may leave a difference in crowd size.\nMissing comparisons. If the stands were open on every hot day, the records have no\nhot days with closed stands for comparison.\nTry a new example. Students with more books at home have higher average scores. Which\nextra column would you ask for?\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 3 of 3\n"
   ],
   "title": "",
   "extractor": "pdfbackend",
-  "outline": [],
+  "outline": [
+    {
+      "locator": 1,
+      "title": "Can ice cream sales predict beach rescues?",
+      "level": 1,
+      "synthesised": false,
+      "source_href": "",
+      "source_anchor": ""
+    },
+    {
+      "locator": 2,
+      "title": "Compare similar days",
+      "level": 1,
+      "synthesised": false,
+      "source_href": "",
+      "source_anchor": ""
+    },
+    {
+      "locator": 3,
+      "title": "What would make the comparison convincing?",
+      "level": 1,
+      "synthesised": false,
+      "source_href": "",
+      "source_anchor": ""
+    }
+  ],
   "unit_refs": [],
   "scan_empty_pages": [],
   "garbled_text_pages": [],

@@ -79,10 +79,14 @@ const headings: ReaderHeading[] = [
 ]
 
 function renderNavigator({
+  pdf = false,
+  canRefreshTextToc = false,
   outlineRows = outline,
   pageHeadings = [],
   onNavigateHeading = vi.fn(),
 }: {
+  pdf?: boolean
+  canRefreshTextToc?: boolean
   outlineRows?: OutlineRow[]
   pageHeadings?: ReaderHeading[]
   onNavigateHeading?: (heading: ReaderHeading) => void
@@ -91,7 +95,9 @@ function renderNavigator({
   const onRemoveMaterial = vi.fn()
   render(
     <SourceNavigator
-      material={materials[0].material}
+      material={pdf ? { ...materials[0].material, render_mode: 'pdf' } : materials[0].material}
+      onRefreshOutline={vi.fn()}
+      canRefreshTextToc={canRefreshTextToc}
       materials={materials}
       activeMaterialId="material-1"
       onSelectMaterial={onSelectMaterial}
@@ -120,6 +126,23 @@ function renderNavigator({
 }
 
 describe('reading source navigator', () => {
+  it('refreshes a generated text outline without invoking scanned-page recognition', async () => {
+    const user = userEvent.setup()
+    smartTocMocks.extractBookSmartToc.mockReset().mockResolvedValue({ ok: false })
+    renderNavigator({ pdf: true, canRefreshTextToc: true })
+    await user.click(screen.getByTestId('reader-refresh-text-toc-btn'))
+    expect(smartTocMocks.extractBookSmartToc).toHaveBeenCalledWith({
+      material_id: 'material-1', force: true, refresh_text_toc: true,
+    })
+    expect(screen.getByText('Introduction')).toBeVisible()
+  })
+
+  it('keeps publisher bookmarks separate from local outline repair', () => {
+    renderNavigator({ pdf: true })
+    expect(screen.queryByTestId('reader-refresh-text-toc-btn')).toBeNull()
+    expect(screen.queryByTestId('reader-extract-smart-toc-btn')).toBeNull()
+  })
+
   it('shows collection materials as top-level nodes and selects one', async () => {
     const user = userEvent.setup()
     const { onSelectMaterial } = renderNavigator()

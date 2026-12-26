@@ -107,7 +107,6 @@ it("does not apply the placeholder system theme when a later UI change is saved"
 
   await act(async () => {
     await settings.updateLanguage("zh");
-    await settings.updateTheme("dark");
   });
 
   expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
@@ -171,7 +170,6 @@ it("applies and persists theme immediately once settings reload succeeds", async
 
   await act(async () => {
     await settings.updateLanguage("zh");
-    await settings.updateTheme("dark");
   });
 
   installFetch(true, "gemini");
@@ -188,4 +186,31 @@ it("applies and persists theme immediately once settings reload succeeds", async
   expect(document.documentElement.classList.contains("dark")).toBe(true);
   const lastBody = JSON.parse(String((uiPuts().at(-1)![1] as RequestInit).body));
   expect(lastBody).toEqual({ theme: "dark" });
+});
+
+it("keeps an explicit palette picked during a settings outage across reload", async () => {
+  localStorage.setItem(THEME_STORAGE_KEY, "light");
+  installFetch(false, "system");
+  await ready();
+  expect(settings.settingsError).toBeTruthy();
+
+  await act(async () => {
+    await settings.updateLanguage("zh");
+    await settings.updateTheme("dark");
+  });
+  expect(uiPuts().map(([, init]) => JSON.parse(String((init as RequestInit).body)))).toEqual([
+    { language: "zh" },
+    { theme: "dark" },
+  ]);
+  expect(settings.theme).toBe("dark");
+  expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+  expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+  installFetch(true, "light");
+  await act(async () => {
+    await settings.reloadSettings();
+  });
+  expect(settings.theme).toBe("dark");
+  expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+  expect(uiPuts()).toHaveLength(2);
 });

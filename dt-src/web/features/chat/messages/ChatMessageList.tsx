@@ -2431,37 +2431,39 @@ function ReadingPassageQuote({ quote, href }: { quote: string; href?: string }) 
   );
 }
 
-/** R73 P0-5: In-place self-healing buttons for network/proxy/auth error bubbles. */
+type RecoveryKind = "auth" | "network" | "rate" | "balance" | "free" | null;
+
+// Match status fields first. A duration such as "429 ms" is not an HTTP response.
+function terminalRecovery(raw: string, status?: number, code?: string): RecoveryKind {
+  const httpStatus = status ?? Number(raw.match(/\b(?:http(?:\/[\d.]+)?|status(?:_code)?|error code)[:=\s]+(401|403|402|429)\b/i)?.[1] || 0);
+  if (httpStatus === 401 || httpStatus === 403) return "auth";
+  if (httpStatus === 402) return "balance";
+  if (httpStatus >= 502) return "network";
+  if (code === "free_rate_limit" || /free_upstream.*429|kilo.*429|local_rate_limit/i.test(raw)) return "free";
+  if (code === "insufficient_balance" || code === "insufficient_quota") return "balance";
+  if (code === "rate_limit") return "rate";
+  if (/insufficient[ _-]?(?:balance|quota|credits?)|no credits left|billing_hard_limit|余额不足|额度已用尽/i.test(raw)) return "balance";
+  if (httpStatus === 429) return "rate";
+  if (code === "authentication_error" || /invalid.?api.?key|unauthorized|authentication_error|incorrect api key/i.test(raw)) return "auth";
+  if (/rate[ _-]?limit|too many requests|请求过于频繁|限流/i.test(raw)) return "rate";
+  if (/timeout|timed out|econnrefused|econnreset|connect|proxy|network|socket|fetch failed|ssl|certificate|gateway_not_running|unreachable|无法连接|超时|代理/i.test(raw)) return "network";
+  return null;
+}
+
+/** In-place recovery actions for provider, network and proxy errors. */
 function ErrorSelfHealActions({
-  httpStatus,
-  rawError,
+  kind,
   onRetry,
 }: {
-  httpStatus?: number;
-  rawError: string;
+  kind: RecoveryKind;
   onRetry?: () => void;
 }) {
   const { t } = useTranslation();
   const [healing, setHealing] = useState<"" | "direct" | "proxy">("");
   const [healNote, setHealNote] = useState("");
-  const isAuthError =
-    httpStatus === 401 ||
-    httpStatus === 403 ||
-    /\b(401|403)\b|invalid.?api.?key|unauthorized|authentication_error|incorrect api key/i.test(rawError);
-  const isRateLimitOrQuotaError =
-    !isAuthError &&
-    (httpStatus === 429 ||
-      httpStatus === 402 ||
-      /\b(429|402)\b|rate.?limit|too many requests|quota|insufficient.?balance|insufficient.?quota|credit|billing|额度|余额不足|请求过于频繁|限流/i.test(
-        rawError,
-      ));
-  const isNetworkError =
-    !isAuthError &&
-    !isRateLimitOrQuotaError &&
-    ((typeof httpStatus === "number" && httpStatus >= 502) ||
-      /timeout|timed out|econnrefused|econnreset|connect|proxy|network|socket|fetch failed|ssl|certificate|gateway_not_running|unreachable|无法连接|超时|代理/i.test(
-        rawError,
-      ));
+  const isAuthError = kind === "auth";
+  const isRateLimitOrQuotaError = kind === "rate" || kind === "balance";
+  const isNetworkError = kind === "network";
 
   if (!isAuthError && !isRateLimitOrQuotaError && !isNetworkError) return null;
 
@@ -2567,36 +2569,15 @@ function ErrorSelfHealActions({
         </>
       )}
       {isRateLimitOrQuotaError && (
-        <>
-          <span className="w-full text-xs text-[var(--muted-foreground)]">
-            {httpStatus === 402 || /\b402\b|balance|quota|credit|billing|额度|余额不足/i.test(rawError)
-              ? t("Model account quota or balance may be exhausted. Switch to a backup model or check your billing console.", {
-                  defaultValue: "当前模型额度或余额可能已用尽，建议切换备用模型或前往服务商控制台检查余额。",
-                })
-              : t("Model provider rate limit reached (HTTP 429). Retry shortly or switch to a backup model.", {
-                  defaultValue: "当前模型接口触发限流（HTTP 429），可稍后重试或在设置中切换备用模型。",
-                })}
-          </span>
-          {onRetry && (
-            <button
-              type="button"
-              data-testid="chat-error-retry-ratelimit"
-              onClick={onRetry}
-              className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground hover:bg-muted"
-            >
-              <RefreshCcw size={12} aria-hidden="true" />
-              {t("Retry", { defaultValue: "稍后重试" })}
-            </button>
-          )}
-          <Link
-            href="/settings/llm"
-            data-testid="chat-error-switch-model-link"
-            className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-background px-2 py-0.5 text-xs font-medium text-destructive hover:bg-destructive/10"
-          >
-            <KeyRound size={12} aria-hidden="true" />
-            {t("Switch model / check quota", { defaultValue: "切换备用模型 / 检查额度" })}
-          </Link>
-        </>
+        <Link
+          href="/settings/llm"
+          data-testid="chat-error-switch-model-link"
+          className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-background px-2 py-0.5 text-xs font-medium text-destructive hover:bg-destructive/10"
+        >
+          <KeyRound size={12} aria-hidden="true" />
+          {t("Switch model")}
+        </Link>
+
       )}
       {isAuthError && (
         <Link
@@ -3494,14 +3475,7 @@ export const ChatMessageList = memo(function ChatMessageList({
                 error_code?: string;
               };
               const rawErr = String(terminalError?.content ?? "");
-              const isFreeRateLimited =
-                errMeta.error_code === "free_rate_limit" ||
-                /free_upstream.*429|kilo.*429|local_rate_limit/i.test(rawErr);
-              const isProviderRateLimited =
-                !isFreeRateLimited &&
-                (errMeta.http_status === 429 ||
-                  errMeta.error_code === "rate_limit" ||
-                  /\b429\b|rate.?limit|too many requests/i.test(rawErr));
+              const recovery = terminalRecovery(rawErr, errMeta.http_status, errMeta.error_code);
               const isBrokenStream =
                 /free_upstream_(invalid_stream|stream_interrupted|stream_start_timeout)/i.test(
                   rawErr,
@@ -3523,13 +3497,13 @@ export const ChatMessageList = memo(function ChatMessageList({
                 emptyResponse &&
                 hitLengthLimit &&
                 (costSummary?.reasoning_tokens ?? 0) > 0;
-              const alertMessage = isFreeRateLimited
+              const alertMessage = recovery === "free"
                 ? errMeta.retry_after_seconds && errMeta.retry_after_seconds > 0
                   ? t("Free model is temporarily busy. Retry after {{seconds}}s.", {
                       seconds: Math.ceil(errMeta.retry_after_seconds),
                     })
                   : t("Free model is temporarily busy.")
-                : isProviderRateLimited
+                : recovery === "rate"
                   ? errMeta.retry_after_seconds && errMeta.retry_after_seconds > 0
                     ? t("Model service rate limit reached (429). Retry after {{seconds}}s.", {
                         seconds: Math.ceil(errMeta.retry_after_seconds),
@@ -3538,6 +3512,8 @@ export const ChatMessageList = memo(function ChatMessageList({
                     : t("Model service rate limit reached (429). Please wait a moment and retry.", {
                         defaultValue: "模型服务请求频率超限（429），请稍等片刻后重试。",
                       })
+                  : recovery === "balance"
+                    ? t("chat.providerBalanceHint")
                   : isBrokenStream
                     ? t("Response reception was interrupted.")
                     : reasoningExhausted
@@ -3590,8 +3566,7 @@ export const ChatMessageList = memo(function ChatMessageList({
                   </div>
                   {terminalError && (
                     <ErrorSelfHealActions
-                      httpStatus={errMeta.http_status}
-                      rawError={rawErr}
+                      kind={recovery}
                       onRetry={retryCallback}
                     />
                   )}

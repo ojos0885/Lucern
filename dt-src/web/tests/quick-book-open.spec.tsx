@@ -26,5 +26,8 @@ it("P1-03 imports a book with its chosen subject and retries opening without reu
   const dest = new URL(mocks.push.mock.calls[0][0], "http://localhost");
   expect(dest.pathname).toBe("/learning/reading/shelf");
   expect(dest.searchParams.get("material")).toBe("book1");
+  // A routine open must not replay a page-one citation on every refresh.
+  expect(dest.searchParams.has("unit")).toBe(false);
+  expect(dest.searchParams.has("page")).toBe(false);
   expect(onBusy).toHaveBeenLastCalledWith(false);
 });

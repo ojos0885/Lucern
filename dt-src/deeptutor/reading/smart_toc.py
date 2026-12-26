@@ -95,8 +95,8 @@ _TEXT_L1_HEADING_RE = re.compile(
     r"^\s*(?:"
     r"第\s*[一二三四五六七八九十百零〇两0-9]+\s*(?:章|部分|篇|讲)(?:\s*[:：.\-—]?\s*\S.*)?"
     r"|Chapter\s+\d+(?:\s*[:：.\-—]?\s*\S.*)?"
-    r"|Part\s+[IVXLCDM0-9]+(?:\s*[:：.\-—]?\s*\S.*)?"
-    r"|Appendix\s+[A-Z0-9]+(?:\s*[:：.\-—]?\s*\S.*)?"
+    r"|Part\s+[IVXLCDM0-9]+(?![A-Za-z])(?:\s*[:：.\-—]?\s*\S.*)?"
+    r"|Appendix\s+[A-Z0-9]{1,3}(?![A-Za-z0-9])(?:\s*[:：.\-—]?\s*\S.*)?"
     r"|附录\s*[A-Z0-9一二三四五六七八九十]*(?:\s*[:：.\-—]?\s*\S.*)?"
     r")$",
     re.I,
@@ -109,6 +109,48 @@ _TEXT_L2_HEADING_RE = re.compile(
     r")$",
     re.I,
 )
+
+
+_CONTENTS_LABEL_RE = re.compile(r"(?:目\s*录|(?:table\s+of\s+)?contents)\s*[:：]?", re.I)
+_INDEX_PAGE_NUMBER_RE = re.compile(r"\s+\d{1,5}$")
+_DECIMAL_BODY_RE = re.compile(
+    r"^\d{1,2}\.\d{1,2}\s+(?:[+\-−*/×÷<=>≤≥%°\d]|"
+    r"(?:is|was|are|equals?|kg|mg|g|km|cm|mm|m|ml|mph|hz|kwh)\b)",
+    re.I,
+)
+
+
+def _is_text_index(lines: list[str]) -> bool:
+    """Even a short contents leaf may list titles without dotted leaders."""
+    if any(_CONTENTS_LABEL_RE.fullmatch(line) for line in lines[:4]):
+        return True
+    if sum(bool(_TEXT_TOC_LEADER_RE.search(line)) for line in lines[:40]) >= 4:
+        return True
+    chapters = [line for line in lines[:35] if len(line) <= 95 and _TEXT_L1_HEADING_RE.match(line)]
+    return (
+        len(chapters) >= 4
+        or sum(bool(_INDEX_PAGE_NUMBER_RE.search(line)) for line in chapters) >= 2
+    )
+
+
+def _text_heading_level(line: str) -> Literal[1, 2] | None:
+    if not 3 <= len(line) <= 95 or line.endswith(("。", "！", "？", ";", "；", ".")):
+        return None
+    if _TEXT_TOC_LEADER_RE.search(line):
+        return None
+    if _TEXT_L1_HEADING_RE.match(line):
+        return 1
+    if _TEXT_L2_HEADING_RE.match(line) and "=" not in line and not _DECIMAL_BODY_RE.match(line):
+        return 2
+    return None
+
+
+def is_text_layer_toc(source: object, offset: object) -> bool:
+    """Only text-inferred outlines have offset zero and a parse-cache source.
+
+    Bookmarks reused through the parse cache have no printed page offset.
+    """
+    return source == "parse_cache" and type(offset) is int and offset == 0
 
 
 def extract_text_layer_smart_toc(extraction: Any) -> SmartTocResult:
@@ -139,42 +181,28 @@ def extract_text_layer_smart_toc(extraction: Any) -> SmartTocResult:
         return empty
 
     raw_entries: list[dict[str, Any]] = []
-    last_title_cf = ""
+    # Running heads recur between sections. Keep the first physical occurrence
+    # and never reparent a later section beneath the repeated header.
+    chapters_seen: set[str] = set()
+    sections_seen: set[str] = set()
     for page_no, unit in enumerate(units, start=1):
         clean_page = _IMAGE_PLACEHOLDER_RE.sub("", str(unit or ""))
         lines = [" ".join(ln.split()).strip() for ln in clean_page.splitlines()]
         lines = [ln for ln in lines if ln]
-        if not lines:
+        if not lines or _is_text_index(lines):
             continue
 
-        # Skip printed Table of Contents pages with dotted leaders or dense chapter lists.
-        leader_hits = sum(1 for ln in lines[:40] if _TEXT_TOC_LEADER_RE.search(ln))
-        if leader_hits >= 4:
-            continue
-        l1_on_page = sum(
-            1 for ln in lines[:35] if len(ln) <= 95 and _TEXT_L1_HEADING_RE.match(ln)
-        )
-        if l1_on_page >= 4:
-            continue
-
-        page_seen_cf: set[str] = set()
         for ln in lines[:25]:
-            if len(ln) < 3 or len(ln) > 95:
-                continue
-            if _TEXT_TOC_LEADER_RE.search(ln) or ln.endswith(("。", "！", "？", ";")):
-                continue
-            level: Literal[1, 2, 3] | None = None
-            if _TEXT_L1_HEADING_RE.match(ln):
-                level = 1
-            elif _TEXT_L2_HEADING_RE.match(ln) and "=" not in ln:
-                level = 2
+            level = _text_heading_level(ln)
             if level is None:
                 continue
             title_cf = ln.casefold()
-            if title_cf == last_title_cf or title_cf in page_seen_cf:
+            seen = chapters_seen if level == 1 else sections_seen
+            if title_cf in seen:
                 continue
-            page_seen_cf.add(title_cf)
-            last_title_cf = title_cf
+            seen.add(title_cf)
+            if level == 1:
+                sections_seen.clear()
             raw_entries.append(
                 {
                     "level": level,
@@ -1191,6 +1219,7 @@ __all__ = [
     "extract_text_layer_smart_toc",
     "finalize_smart_toc_entries",
     "is_scanned_without_toc",
+    "is_text_layer_toc",
     "normalize_cached_toc_hints",
     "select_toc_candidate_pages",
 ]

@@ -821,6 +821,7 @@ export interface SmartTocExtractRequest {
   doc_id?: string;
   force?: boolean;
   reextract_toc?: boolean;
+  refresh_text_toc?: boolean;
   body_page_one_physical_page?: number;
   manual_printed_page_offset?: number;
 }

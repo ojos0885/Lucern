@@ -86,7 +86,7 @@ export function QuickPdfDropEntry({
       void recordBetaEvent("first_material_imported", { meta: { surface } });
       const dest = new URL(readingCollectionRoute(collection.workspace_id, scope), window.location.origin);
       dest.searchParams.set("material", material.material_id);
-      dest.searchParams.set("unit", "1");
+      // The reader opens new books at page one and restores progress on reload.
       if (selectedBook && new URLSearchParams(window.location.search).get("create") === "textbook") {
         router.replace(dest.pathname + dest.search);
       } else {

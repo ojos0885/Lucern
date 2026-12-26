@@ -2,79 +2,79 @@
   "stem_math": {
     "en": {
       "title": "Probability & Bayesian Inference",
-      "heading": "Why a 99%-Accurate Test Can Still Be Mostly False Alarms",
+      "heading": "Which group does a positive result put you in?",
       "paragraphs": [
-        "Consider a rare condition affecting 1 in 1,000 people in the general population. A well-validated screening test is 99% accurate: it catches 99% of true cases and correctly clears 99% of healthy individuals (a 1% false-positive rate).",
-        "Suppose you take the test during a routine checkup and receive a positive result. In a famous Harvard Medical School survey, nearly 80% of practicing physicians estimated the chance of actually having the condition at 95%–99%.",
-        "Yet the true probability is under 10%."
+        "In this hypothetical screening exercise, 1 person in 1,000 has a condition.",
+        "The test flags 99% of people who have the condition. It also flags 1% of people who do not have it.",
+        "Choose one report at random. It is positive. How likely is a true case?"
       ],
-      "highlight": "Yet the true probability is under 10%.",
-      "reflection": "Skip the formulas for now. Picture 1,000 ordinary people taking this test: roughly how many actually have the condition, and how many healthy people receive a false positive?",
-      "sha256": "be1c61b66063d53730f750e9fb1e8b61bf3eab7757f0d16b0ade4a0535bf3dd5"
+      "highlight": "How likely is a true case?",
+      "reflection": "Draw a circle for all the positive reports. Who gets into the circle? Write down your estimate before turning the page.",
+      "sha256": "9b03ed34517e50da7390f0df4a0acfeab1738875d865aa974144d74aa7714d8d"
     },
     "zh": {
       "title": "概率直觉与贝叶斯推断",
-      "heading": "1978 年，60 位哈佛顶尖医生一起答错的一张化验单",
+      "heading": "筛查呈阳性，该看哪一群人？",
       "paragraphs": [
-        "1978 年春，波士顿哈佛医学院的阶梯教室里，三位研究者向 60 位经验老到的临床医生与高年级医学生发下一张单页病例：一种罕见病在普通人群中发病率为千分之一（0.1%），现有筛查技术的准确率高达 99%（真正患病者 99% 测出阳性，健康人 99% 测出阴性，仅 1% 误报）。",
-        "此刻，一位参加常规体检的普通人刚拿到「阳性」报告单，焦急地坐在诊室对面。研究者请大家用三分钟写下：这位受检者真正患病的概率有多大？",
-        "收卷结果令在场所有人震惊——近半数一线医生毫不犹豫写下了 95%，还有人直接写了 99%。直到研究者转身在黑板上写下真正的数字：不到 10%，整间教室瞬间安静下来。"
+        "这是一道用假设数据做的概率题。每 1,000 人中有 1 人患有某种疾病。",
+        "筛查有两种表现。患病的人中，99% 会检出阳性。未患病的人中，也有 1% 会被误报为阳性。",
+        "随机抽出一张化验单，翻开看到阳性。这位受检者真正患病的概率有多大？"
       ],
       "highlight": "这位受检者真正患病的概率有多大？",
-      "reflection": "每天都在看化验单的顶尖临床医生，为什么会被「99% 准确」四个字集体晃晕？先在下方互动卡片里完成直觉测一测，再点击「进入阅读器继续」打开完整双栏伴读，把 1,000 张化验单摊在桌面。",
-      "sha256": "22ad84a4bd8c41c92ce4c64f2752570323da0267daf787a7dfef9c13ac08af9d"
+      "reflection": "在纸上画一个圈，代表所有阳性报告。哪些人会进入这个圈？先记下你的猜想，再翻页核对。",
+      "sha256": "e37c2d0d5e18c160d5fcedf086075b9d47abb8f79ad4d2a634fe34992106b190"
     }
   },
   "humanities_reading": {
     "en": {
       "title": "Causal Inference & Empirical Reasoning",
-      "heading": "When Ice Cream Sales Track Drownings: What Went Wrong?",
+      "heading": "Can ice cream sales predict beach rescues?",
       "paragraphs": [
-        "A coastal city audits ten years of monthly municipal records and uncovers a remarkably tight statistical pattern: whenever ice cream sales spike, beach drowning rescues climb in lockstep, with a correlation of r = 0.89.",
-        "The numbers are accurate and the sample spans a decade. Yet if someone waved this chart at a city council hearing and proposed restricting beachside ice cream stands to save lives, you would immediately sense a flaw.",
-        "The data are real and the correlation is strong — so why does the policy conclusion collapse?"
+        "Imagine a seaside town recording daily ice cream sales and beach rescues. The two lines on its chart often rise together.",
+        "In these fictional data, the correlation is r = 0.89. Someone suggests closing the ice cream stands to reduce rescues.",
+        "If the stands close tomorrow, what can the chart alone tell us about the number of rescues?"
       ],
-      "highlight": "The data are real and the correlation is strong — so why does the policy conclusion collapse?",
-      "reflection": "Before naming any statistical term, ask what hidden third factor in the real world pushes up both ice cream consumption and swimming at the exact same time.",
-      "sha256": "bae15a5371aa6a919b6459e6f62220e3e8fae89a186c2bd435bc5e2a42f45c96"
+      "highlight": "the correlation is r = 0.89.",
+      "reflection": "What might make people want both an ice cream and a swim? Add that factor as a third column.",
+      "sha256": "051bb39f2fd23ec6bc71b0fdd237fb0124a5ec2fe064b9f7cb7327538dfad39e"
     },
     "zh": {
       "title": "因果推断与实证思辨",
-      "heading": "1949 年全美疯传「吃冰淇淋致小儿麻痹」：数据曲线几乎重合，真相却藏在别处",
+      "heading": "冰淇淋卖得多，海滩救援也多？",
       "paragraphs": [
-        "1949 年盛夏，全美爆发严重的小儿麻痹症（脊髓灰质炎）疫情。纽约卫生部门公布的一张统计图让无数家长毛骨悚然：每当全城冰淇淋销量飙升，儿童新增住院人数就同步冲顶，两条曲线几乎严丝合缝，相关系数高达 r = 0.89。",
-        "一时间，「吃冷饮会诱发小儿麻痹」的说法在报纸和社区里迅速发酵。不少家长严令孩子远离冷饮，部分街区甚至施压撤掉了街角冰淇淋摊，指望靠禁售冷饮压下疫情。",
-        "然而几周后新一批医院报表送回，所有人都愣住了——冷饮销量大幅回落，病房里的新增患儿曲线却丝毫没有下降。"
+        "假设一座海滨小城记录了每天的冰淇淋销量和海滩救援次数。把两列数字画出来，两条曲线常在同一天抬头。",
+        "样本里，两者的相关系数为 r = 0.89。有人据此提议暂停销售冰淇淋，看看能不能减少救援。",
+        "如果明天暂停销售，只凭这份表格，能判断救援次数会怎样变化吗？"
       ],
-      "highlight": "相关系数高达 r = 0.89。",
-      "reflection": "两条几乎严丝合缝贴在一起的真实统计曲线，为什么强行压低其中一条，另一条却纹丝不动？先在下方互动卡片里做一次直觉判断，再点击「进入阅读器继续」打开完整双栏伴读，看因果科学如何拆穿假象。",
-      "sha256": "450334cba662db375fb5f933559854ef8c9ca94665f4369a9aab523773c31f8c"
+      "highlight": "相关系数为 r = 0.89。",
+      "reflection": "想一想，什么情况会让人既想买冰淇淋，又想下海游泳？把这个因素写在第三列。",
+      "sha256": "e9c334ca492470ed63c4a5b4c9e732cae592fc14ec028b735ecc127bcf14b998"
     }
   },
   "exam_cert": {
     "en": {
       "title": "Marginal Decisions & Commercial Logic",
-      "heading": "Why Airlines Sell $800-Average Seats for $199 Before Takeoff",
+      "heading": "Would you sell the last 12 seats for $199 each?",
       "paragraphs": [
-        "A 200-seat commercial flight costs $160,000 to operate in fuel, crew, landing fees, and aircraft depreciation — an average cost of $800 per seat.",
-        "One hour before boarding, 12 seats remain empty. A standby channel offers to fill all 12 seats at $199 each. Carrying one additional passenger adds only $50 in catering, handling, and marginal fuel burn.",
-        "Everyday intuition says selling below $800 loses $601 per ticket — yet airlines routinely accept the offer."
+        "Imagine a 200-seat plane that will fly as scheduled. The original operating bill is $160,000. That averages $800 per seat.",
+        "An hour before boarding, 12 seats are empty. Twelve standby passengers will pay $199 each. Meals and extra fuel cost $50 per additional passenger.",
+        "Assume no more full-fare customers will arrive and existing fares are unaffected. How would taking this offer change profit compared with leaving those seats empty?"
       ],
-      "highlight": "Everyday intuition says selling below $800 loses $601 per ticket",
-      "reflection": "If those 12 seats depart empty, does the $160,000 operating bill shrink by a single dollar? Does selling the 12 tickets raise or lower the flight's total net profit?",
-      "sha256": "a0d28b99ccc95d0f215db9386fc52bc0dc228d6cae09f17ba5d27c83212330d0"
+      "highlight": "That averages $800 per seat.",
+      "reflection": "List the costs if the seats stay empty. Now list them if the plane fills up. Which numbers appear on both bills?",
+      "sha256": "cebc4d86a5ae3e30c96652b0b550ee616b047153c4a508d182a4c7e82751a925"
     },
     "zh": {
       "title": "边际决策与商业逻辑",
-      "heading": "1962 年，一家航司靠「每张倒贴 601 元的票」反超全美同行",
+      "heading": "还有 12 个空座，要卖 199 元的候补票吗？",
       "paragraphs": [
-        "1962 年冬，丹佛总部会议室里爆发了一场激烈的争吵。美国大陆航空（Continental Airlines）半数夜间红眼航班空着大片座位，总裁罗伯特·西克斯决定在起飞前一小时，把最后 12 个空位按 199 元/张 的极低价放给候补乘客。",
-        "财务总监当场拍桌反对，摊开厚厚的总成本表：一架 200 座客机执飞单程，航油、机组、起降费与折旧固定高达 16 万元——折算每个座位均摊成本 800 元。「放 199 元的票，岂不是每卖一张就倒贴 601 元，越飞越亏？」",
-        "西克斯盯着停机坪上即将滑行的波音 707，只确认了一个数字：多载一位乘客，实际新增的配餐与微量航油只有 50 元。他力排众议签了字——次年全美同行大面积亏损，大陆航空却凭这批「账面必亏的机票」多挣出数百万美元利润，震惊华尔街。"
+        "假设一架 200 座客机已经确定起飞。这趟航班原有的支出为 16 万元，折算每个座位均摊成本 800 元。",
+        "离登机还有一小时，剩下 12 个座位无人预订。现在有 12 位乘客愿意各付 199 元候补。多载一人会多花 50 元，用于配餐和额外航油。",
+        "假定不会再有人买全价票，候补也不影响已售票价。和让座位空着相比，接下这笔订单会让这趟航班多赚还是少赚？"
       ],
       "highlight": "折算每个座位均摊成本 800 元。",
-      "reflection": "财务总监的成本表算得一分不差，为什么现实账本却狠狠打了他的脸？先在下方互动卡片里替西克斯拍一次板，再点击「进入阅读器继续」打开完整双栏伴读与票价滑块。",
-      "sha256": "89d3fe3114ad0c42ed8da4b5a4e10c320f8b4f46588f9e9bc2767d5543ef3460"
+      "reflection": "先写下空着飞时要付的钱，再写下坐满时要付的钱。哪些数字两边都有？",
+      "sha256": "ea4ade0dbe3ea131f50cd952e77c60267fdc4932bfa0906a3d9808faac4a765c"
     }
   }
 }

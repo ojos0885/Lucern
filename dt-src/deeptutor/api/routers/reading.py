@@ -879,6 +879,7 @@ class MaterialDetail(MaterialInfo):
     unit_refs: list[dict[str, Any]] = Field(default_factory=list)
     page_labels: list[str] = Field(default_factory=list)
     uncalibrated_toc_count: int = 0
+    can_refresh_text_toc: bool = False
 
 
 class UnitText(BaseModel):
@@ -3616,6 +3617,8 @@ def _material_uncalibrated_toc_count(material_id: str) -> int:
 
 
 def _detail(store: ReadingStore, manifest: Any) -> MaterialDetail:
+    from deeptutor.reading.smart_toc import is_text_layer_toc
+
     outline = store.outline(manifest.material_id)
     uncalibrated_toc_count = (
         0
@@ -3636,6 +3639,11 @@ def _detail(store: ReadingStore, manifest: Any) -> MaterialDetail:
             "unit_refs": [entry.to_dict() for entry in store.unit_references(manifest.material_id)],
             "page_labels": list(store.page_labels(manifest.material_id)),
             "uncalibrated_toc_count": uncalibrated_toc_count,
+            "can_refresh_text_toc": bool(outline)
+            and is_text_layer_toc(
+                getattr(manifest, "toc_source", None),
+                getattr(manifest, "printed_page_offset", None),
+            ),
         }
     )
 

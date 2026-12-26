@@ -732,6 +732,7 @@ export function ReadingWorkspacePage() {
           }
           onRefreshOutline={handleStageRefresh}
           uncalibratedTocCount={material?.uncalibrated_toc_count ?? 0}
+          canRefreshTextToc={material?.can_refresh_text_toc === true}
           annotationCount={annotations.length}
           unitCount={material?.unit_count ?? 0}
           open={navigatorOpen} overlay={panels.navigatorOverlay}

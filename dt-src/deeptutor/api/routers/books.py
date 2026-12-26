@@ -136,6 +136,7 @@ async def extract_book_smart_toc(
             doc_id=payload.doc_id,
             force=payload.force,
             reextract_toc=payload.reextract_toc,
+            refresh_text_toc=payload.refresh_text_toc,
             body_page_one_physical_page=payload.body_page_one_physical_page,
             manual_printed_page_offset=payload.manual_printed_page_offset,
         )

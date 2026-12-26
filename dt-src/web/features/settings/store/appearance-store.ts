@@ -415,7 +415,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
     async (patch: Partial<UiSettings>, options?: { themeAlreadyApplied?: boolean }) => {
       const sanitized: Partial<UiSettings> = { ...patch };
       // Guard against persisting an unconfirmed theme placeholder if initial load failed.
-      if ("theme" in sanitized && !serverThemeLoadedRef.current) {
+      if ("theme" in sanitized && !serverThemeLoadedRef.current && !options?.themeAlreadyApplied) {
         delete sanitized.theme;
       }
       if (Object.keys(sanitized).length === 0) return;
@@ -543,9 +543,8 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
   stageUiRef.current = persistUiImmediatePatch;
   const updateTheme = useCallback(
     async (theme: UiSettings["theme"], origin?: RevealOrigin) => {
-      // An explicit user click always supersedes unconfirmed initial load state
-      // so clicking Dark/Warm Paper never gets silently dropped on early interaction.
-      serverThemeLoadedRef.current = true;
+      // Explicit selection is authoritative even while GET is unavailable.
+      // It does not confirm the server's placeholder or the rest of its UI draft.
       pendingThemeOriginRef.current = undefined;
       // Apply DOM palette & React state synchronously before queueing persistence
       // so clicking Dark/Warm Paper responds on the current frame (<16ms).
@@ -554,7 +553,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
       else applyThemePreference(theme);
       return persistUiImmediatePatch({ theme }, { themeAlreadyApplied: true });
     },
-    [pendingThemeOriginRef, persistUiImmediatePatch, serverThemeLoadedRef, setTheme],
+    [pendingThemeOriginRef, persistUiImmediatePatch, setTheme],
   );
   const updateSystemLightTheme = useCallback(
     async (system_light_theme: Theme) => persistUiImmediatePatch({ system_light_theme }),

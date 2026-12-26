@@ -391,21 +391,21 @@ export function SampleExperienceShowcase({
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[var(--primary)]">
                   <Sparkles size={11} aria-hidden="true" />
-                  <span>{t("1962 Denver Boardroom · Your Call")}</span>
+                  <span>{t("sampleShowcase.plane.title")}</span>
                 </span>
                 <h4 className="text-[13px] font-semibold leading-snug text-[var(--foreground)]">
-                  {t("12 seats left 1 hour before takeoff — approve $199 standby tickets?")}
+                  {t("sampleShowcase.plane.question")}
                 </h4>
               </div>
               <div className="space-y-1.5">
                 {[
                   {
                     id: "cfo",
-                    label: t("Side with CFO: Reject (below $800 average cost)"),
+                    label: t("sampleShowcase.plane.decline"),
                   },
                   {
                     id: "ceo",
-                    label: t("Side with CEO: Approve (fuel & crew already sunk)"),
+                    label: t("sampleShowcase.plane.accept"),
                   },
                 ].map((opt) => {
                   const selected = pickedChoice === opt.id;
@@ -429,13 +429,13 @@ export function SampleExperienceShowcase({
                 <div className="space-y-2.5 rounded-lg border border-border/80 bg-secondary/45 p-3">
                   <p className="text-[11.5px] leading-relaxed text-[var(--foreground)]">
                     {pickedChoice === "ceo"
-                      ? t("Spot on! The $160k flight bill is sunk — those 12 seats add +$1,788 pure net cash.")
-                      : t("The spreadsheet looks tidy, but those 12 empty seats just flew away — leaving $1,788 on the table!")}
+                      ? t("sampleShowcase.plane.gain")
+                      : t("sampleShowcase.plane.review")}
                   </p>
                   <div className="space-y-1 border-t border-border/60 pt-2">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-[var(--muted-foreground)]">
-                        {t("Drag standby fare (MC = $50)")}
+                        {t("sampleShowcase.plane.price")}
                       </span>
                       <span className="font-mono font-semibold text-[var(--foreground)]">
                         {flightCurrency.format(simTicketPrice)}
@@ -445,14 +445,15 @@ export function SampleExperienceShowcase({
                       type="range"
                       min={20}
                       max={350}
-                      step={5}
+                      step={1}
+                      aria-label={t("sampleShowcase.plane.price")}
                       value={simTicketPrice}
                       onChange={(e) => setSimTicketPrice(Number(e.target.value))}
                       className="w-full accent-[var(--primary)]"
                     />
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-[var(--muted-foreground)]">
-                        {t("Net profit change (12 seats)")}
+                        {t("sampleShowcase.plane.profit")}
                       </span>
                       <span
                         className={`font-mono font-semibold ${
@@ -473,10 +474,10 @@ export function SampleExperienceShowcase({
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[var(--primary)]">
                   <Sparkles size={11} aria-hidden="true" />
-                  <span>{t("1978 Harvard Room · Test Your Gut")}</span>
+                  <span>{t("sampleShowcase.test.title")}</span>
                 </span>
                 <h4 className="text-[13px] font-semibold leading-snug text-[var(--foreground)]">
-                  {t("0.1% rare condition, 99%-accurate test comes back positive — real odds?")}
+                  {t("sampleShowcase.test.question")}
                 </h4>
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -503,13 +504,13 @@ export function SampleExperienceShowcase({
                 <div className="space-y-2.5 rounded-lg border border-border/80 bg-secondary/45 p-3">
                   <p className="text-[11.5px] leading-relaxed text-[var(--foreground)]">
                     {pickedChoice === "low"
-                      ? t("Sharp! You beat most of Harvard's doctors — 1 true case vs 10 false alarms = 9.0%.")
-                      : t("Same trap as ~80% of Harvard physicians! Out of 1,000 people, 1 true case faces ~10 false positives (9.0%).")}
+                      ? t("sampleShowcase.test.match")
+                      : t("sampleShowcase.test.review")}
                   </p>
                   <div className="space-y-1 border-t border-border/60 pt-2">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-[var(--muted-foreground)]">
-                        {t("Drag population base rate")}
+                        {t("sampleShowcase.test.rate")}
                       </span>
                       <span className="font-mono font-semibold text-[var(--foreground)]">
                         {simBaseRate.toFixed(1)}%
@@ -520,18 +521,21 @@ export function SampleExperienceShowcase({
                       min={0.1}
                       max={10}
                       step={0.1}
+                      aria-label={t("sampleShowcase.test.rate")}
                       value={simBaseRate}
                       onChange={(e) => setSimBaseRate(Number(e.target.value))}
                       className="w-full accent-[var(--primary)]"
                     />
                     {(() => {
-                      const tp = 1000 * (simBaseRate / 100) * 0.99;
-                      const fp = 1000 * (1 - simBaseRate / 100) * 0.01;
+                      // Use the workbook population so that even a 0.1% step has whole counts.
+                      const cases = Math.round(100_000 * (simBaseRate / 100));
+                      const tp = Math.round(cases * 0.99);
+                      const fp = Math.round((100_000 - cases) * 0.01);
                       const post = (tp / (tp + fp)) * 100;
                       return (
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-[var(--muted-foreground)]">
-                            {t("True {{truePositive}} vs False {{falsePositive}}", { truePositive: tp.toFixed(1), falsePositive: fp.toFixed(1) })}
+                            {t("sampleShowcase.test.counts", { truePositive: String(tp), falsePositive: String(fp) })}
                           </span>
                           <span className="font-mono font-semibold text-[var(--primary)]">
                             {post.toFixed(1)}%
@@ -548,21 +552,21 @@ export function SampleExperienceShowcase({
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[var(--primary)]">
                   <Sparkles size={11} aria-hidden="true" />
-                  <span>{t("1949 New York · Test the Ban")}</span>
+                  <span>{t("sampleShowcase.beach.title")}</span>
                 </span>
                 <h4 className="text-[13px] font-semibold leading-snug text-[var(--foreground)]">
-                  {t("Correlation is 0.89 — would you ban ice cream stands?")}
+                  {t("sampleShowcase.beach.question")}
                 </h4>
               </div>
               <div className="space-y-1.5">
                 {[
                   {
                     id: "ban",
-                    label: t("Ban sales: r = 0.89 is too high to ignore"),
+                    label: t("sampleShowcase.beach.ban"),
                   },
                   {
                     id: "check",
-                    label: t("Hold off: check for a hidden common driver"),
+                    label: t("sampleShowcase.beach.compare"),
                   },
                 ].map((opt) => (
                   <button
@@ -570,7 +574,7 @@ export function SampleExperienceShowcase({
                     type="button"
                     onClick={() => {
                       setPickedChoice(opt.id);
-                      if (opt.id === "ban") setSimBanIceCream(true);
+                      setSimBanIceCream(opt.id === "ban");
                     }}
                     className={`w-full rounded-lg border px-3 py-2 text-left text-[11.5px] font-medium transition ${
                       pickedChoice === opt.id
@@ -586,10 +590,11 @@ export function SampleExperienceShowcase({
                 <div className="space-y-2.5 rounded-lg border border-border/80 bg-secondary/45 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-medium text-[var(--foreground)]">
-                      {t("Summer heat: {{temperature}}°C", { temperature: simHeatC })}
+                      {t("sampleShowcase.beach.temperature", { temperature: simHeatC })}
                     </span>
                     <button
                       type="button"
+                      aria-pressed={simBanIceCream}
                       onClick={() => setSimBanIceCream((v) => !v)}
                       className={`rounded-md border px-2 py-0.5 text-[10.5px] font-medium transition ${
                         simBanIceCream
@@ -598,28 +603,32 @@ export function SampleExperienceShowcase({
                       }`}
                     >
                       {simBanIceCream
-                        ? t("✓ do(Ban Ice Cream)")
-                        : t("Run do(Ban)")}
+                        ? t("sampleShowcase.beach.open")
+                        : t("sampleShowcase.beach.close")}
                     </button>
                   </div>
+                  <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                    {t("sampleShowcase.beach.hint")}
+                  </p>
                   <input
                     type="range"
                     min={18}
                     max={38}
                     step={1}
+                    aria-label={t("sampleShowcase.beach.temperature", { temperature: simHeatC })}
                     value={simHeatC}
                     onChange={(e) => setSimHeatC(Number(e.target.value))}
                     className="w-full accent-[var(--primary)]"
                   />
                   <div className="flex items-center justify-between font-mono text-[11px]">
                     <span className="text-[var(--muted-foreground)]">
-                      {t("Ice cream")}:{" "}
+                      {t("sampleShowcase.beach.sales")}:{" "}
                       <strong className="text-[var(--foreground)]">
                         {simBanIceCream ? 0 : Math.round(20 + ((simHeatC - 18) / 20) * 140)}
                       </strong>
                     </span>
                     <span className="text-[var(--muted-foreground)]">
-                      {t("Incidents")}:{" "}
+                      {t("sampleShowcase.beach.rescues")}:{" "}
                       <strong className="text-[var(--primary)]">
                         {Math.round(5 + ((simHeatC - 18) / 20) * 27)}
                       </strong>
