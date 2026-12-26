@@ -88,7 +88,7 @@ class PathService:
         self._package_root = PACKAGE_ROOT
         self._uses_default_workspace_root = workspace_root is None
         self._workspace_root = (workspace_root or get_runtime_data_root()).resolve()
-        self._project_root = self._workspace_root.parent.resolve()
+        self._project_root = self._workspace_root.parent
         self._user_data_dir = (self._workspace_root / "user").resolve()
 
     @classmethod
@@ -613,12 +613,14 @@ def get_parse_cache_roots() -> tuple[Path, ...]:
         if resolved not in roots:
             roots.append(resolved)
     try:
-        from deeptutor.services import auth as auth_service
+        from deeptutor.multi_user.paths import ADMIN_WORKSPACE_ROOT, get_admin_path_service
 
-        if not bool(getattr(auth_service, "AUTH_ENABLED", False)):
-            from deeptutor.multi_user.paths import ADMIN_WORKSPACE_ROOT, get_admin_path_service
+        # No extra grant is needed to deduplicate an already-authorized path.
+        # Bootstrapping auth here on a cold desktop also initializes the vault.
+        if ADMIN_WORKSPACE_ROOT / "parse_cache" not in candidates:
+            from deeptutor.services import auth as auth_service
 
-            if ADMIN_WORKSPACE_ROOT / "parse_cache" not in candidates:
+            if not bool(getattr(auth_service, "AUTH_ENABLED", False)):
                 admin = get_admin_path_service().get_parse_cache_root()
                 admin_root = _parse_cache_path(admin)
                 if admin_root not in roots:

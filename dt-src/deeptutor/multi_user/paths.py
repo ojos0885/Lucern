@@ -26,6 +26,7 @@ from typing import Iterator
 
 from deeptutor.runtime.home import get_runtime_home
 from deeptutor.services.path_service import PathService
+from deeptutor.services.workspace.context import scoped_path_service
 from deeptutor.utils.secret_files import ensure_private_directory
 
 from .models import LOCAL_ADMIN_ID, LOCAL_ADMIN_USERNAME, CurrentUser, UserScope
@@ -169,8 +170,6 @@ def get_account_path_service() -> PathService:
 
 
 def get_current_path_service() -> PathService:
-    from deeptutor.services.workspace.context import scoped_path_service
-
     return scoped_path_service(get_account_path_service())
 
 

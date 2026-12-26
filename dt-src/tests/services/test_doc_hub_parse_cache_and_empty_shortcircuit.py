@@ -438,3 +438,32 @@ def test_dangling_parse_cache_link_still_uses_physical_root(tmp_path):
     assert _parse_cache_path(link) == target.resolve()
     target.mkdir()
     assert _parse_cache_path(link) == target.resolve()
+
+
+def test_local_parse_cache_does_not_bootstrap_auth_for_an_already_allowed_root(
+    tmp_path, monkeypatch
+):
+    import builtins
+
+    from deeptutor.multi_user import paths as multi_paths
+    from deeptutor.services import path_service
+
+    local = path_service.PathService(tmp_path)
+    monkeypatch.setattr(path_service, "get_path_service", lambda: local)
+    monkeypatch.setattr(multi_paths, "get_account_path_service", lambda: local)
+    monkeypatch.setattr(multi_paths, "ADMIN_WORKSPACE_ROOT", local.workspace_root)
+    original_import = builtins.__import__
+    imports = []
+
+    def track_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "deeptutor.services.auth" or (
+            name == "deeptutor.services" and "auth" in (fromlist or ())
+        ):
+            imports.append(name)
+        return original_import(name, globals, locals, fromlist, level)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(builtins, "__import__", track_import)
+        roots = path_service.get_parse_cache_roots()
+    assert roots == (local.get_parse_cache_root(),)
+    assert not imports
