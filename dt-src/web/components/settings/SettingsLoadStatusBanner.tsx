@@ -42,13 +42,10 @@ export function SettingsLoadStatusBanner() {
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 flex-1">
-        <div className="font-medium">
-          {t("Could not load settings from the backend.")}
-        </div>
-        <div className="mt-1 text-xs opacity-90">{settingsError}</div>
+        <div className="font-medium">{settingsError}</div>
         <div className="mt-1 text-xs opacity-75">
           {t(
-            "Check that the local Lucern service engine is running, then click Retry.",
+            "Try again. If the problem continues, check that the local Lucern service is running.",
           )}
         </div>
       </div>

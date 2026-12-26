@@ -1,11 +1,13 @@
 import React, { useEffect } from "react";
-import { act, render, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import {
   SettingsProvider,
   useSettings,
 } from "@/features/settings/store/SettingsStore";
+import { SettingsLoadStatusBanner } from "@/components/settings/SettingsLoadStatusBanner";
+import { LANGUAGE_STORAGE_KEY, RESPONSE_LANGUAGE_STORAGE_KEY } from "@/lib/app-shell-storage";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
@@ -72,6 +74,7 @@ async function ready() {
   render(
     <SettingsProvider>
       <Capture />
+      <SettingsLoadStatusBanner />
     </SettingsProvider>,
   );
   await waitFor(() => expect(settings.settingsLoading).toBe(false));
@@ -213,4 +216,43 @@ it("keeps an explicit palette picked during a settings outage across reload", as
   expect(settings.theme).toBe("dark");
   expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
   expect(uiPuts()).toHaveLength(2);
+});
+
+it("keeps both local language choices visible on settings failure without writing a fallback", async () => {
+  localStorage.setItem(LANGUAGE_STORAGE_KEY, "zh");
+  installFetch(false, "system");
+  await ready();
+  expect(settings.language).toBe("zh");
+  expect(settings.responseLanguage).toBe("zh");
+  expect(localStorage.getItem(RESPONSE_LANGUAGE_STORAGE_KEY)).toBeNull();
+  expect(uiPuts()).toHaveLength(0);
+});
+
+it("honours a separate reply language while settings are unavailable and after retry", async () => {
+  localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
+  localStorage.setItem(RESPONSE_LANGUAGE_STORAGE_KEY, "zh");
+  installFetch(false, "system");
+  await ready();
+  expect(settings.language).toBe("en");
+  expect(settings.responseLanguage).toBe("zh");
+  installFetch(true, "system");
+  await act(async () => { await settings.reloadSettings(); });
+  expect(settings.responseLanguage).toBe("zh");
+  expect(settings.settingsError).toBeNull();
+});
+
+it("shows the settings HTTP status once and keeps implementation text out of the alert", async () => {
+  installFetch(false, "system");
+  await ready();
+  const alert = screen.getByRole("alert");
+  expect(alert.textContent?.match(/HTTP 503/g)).toHaveLength(1);
+  expect(alert).not.toHaveTextContent("Settings fetch failed");
+  expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+});
+
+it("keeps arbitrary request failure details out of the settings banner", async () => {
+  mocks.fetch.mockRejectedValue(new Error("private fixture detail"));
+  await ready();
+  expect(screen.getByRole("alert")).not.toHaveTextContent("private fixture detail");
+  expect(settings.settingsError).not.toContain("private fixture detail");
 });

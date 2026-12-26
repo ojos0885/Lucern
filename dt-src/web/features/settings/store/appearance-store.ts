@@ -135,11 +135,13 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
     const quickThemeSaving = hasPendingQuickThemeSave();
     setSettingsError(null);
     let settingsLoaded = false;
+    let failureStatus: number | undefined;
     try {
       const settingsResponse = await apiFetch(apiUrl("/api/settings"));
       if (!isCurrent()) return;
       if (!settingsResponse.ok) {
-        throw new Error(`Settings fetch failed: HTTP ${settingsResponse.status}`);
+        failureStatus = settingsResponse.status;
+        throw new Error("Settings request failed");
       }
       const payload = (await settingsResponse.json()) as SettingsPayload;
       if (!isCurrent()) return;
@@ -281,9 +283,10 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
       settingsLoaded = true;
     } catch (err) {
       if (!isCurrent()) return;
-      console.error("Failed to load settings:", err);
-      const message = err instanceof Error ? err.message : String(err);
-      setSettingsError(message);
+      // Transport errors can include the request URL and response details.
+      console.error("Failed to load settings:", failureStatus ?? (err instanceof Error ? err.name : "Error"));
+      const message = t("Could not load settings.");
+      setSettingsError(failureStatus ? `${message} (HTTP ${failureStatus})` : message);
       // Resolve the loading gate so the page can render the error UI instead
       // of staying in an infinite skeleton state.
       setCatalogEditable((current) => (current === null ? false : current));
@@ -299,19 +302,11 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
       }
     } catch (err) {
       if (!isCurrent()) return;
-      console.error("Failed to load system status:", err);
+      console.error("Failed to load system status:", err instanceof Error ? err.name : "Error");
       // Only surface this when settings itself loaded; otherwise the
       // settings-fetch error already explains the disconnect.
       if (settingsLoaded) {
-        setSettingsError(
-          (current) =>
-            current ??
-            (err instanceof Error
-              ? t("System status unavailable: {{message}}", {
-                  message: err.message,
-                })
-              : t("System status unavailable.")),
-        );
+        setSettingsError((current) => current ?? t("System status unavailable."));
       }
     }
   }, [
@@ -323,13 +318,17 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
   ]);
   const loadSettingsRef = useRef(loadSettings);
   loadSettingsRef.current = loadSettings;
-  // Paint a stored palette while the server theme is still unknown. A missing
-  // key stays on the placeholder and is not persisted.
+  // Preview browser preferences while the server is unavailable. Do not
+  // persist a fallback reply language: a later retry may supply its own.
   useEffect(() => {
     if (serverThemeLoadedRef.current) return;
     const stored = getStoredThemePreference();
     if (stored) setTheme(stored);
-  }, [serverThemeLoadedRef, setTheme]);
+    if (hasStoredLanguage()) setLanguage(readStoredLanguage());
+    if (hasStoredResponseLanguage() || hasStoredLanguage()) {
+      setResponseLanguage(readStoredResponseLanguage());
+    }
+  }, [serverThemeLoadedRef, setLanguage, setResponseLanguage, setTheme]);
   // A language change recreates loadSettings; it must not close an ongoing test.
   useEffect(() => () => eventSourceRef.current?.close(), [eventSourceRef]);
   useEffect(() => {
