@@ -1201,7 +1201,7 @@
           "prompt_zh": "从冰水混合物的 $0^\\circ\\text{C}$ 到标准大气压下纯水的 $100^\\circ\\text{C}$ 共跨过 ${span}$ 个等距小格。每格对应的温差是多少？",
           "action_zh": "$\\frac{100^\\circ\\text{C}}{ {t100} - ({t0}) } = \\frac{100}{ {span} } = {per_div}^\\circ\\text{C/格}$。",
           "why_zh": "刻度均匀意味着真实温度变化与格数变化成严格线性正比。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_thermal_calorimetry",
           "enforce_target_unit": false,
           "quantity_kind": "temp_diff",
           "unit_suffix": "℃",
@@ -1244,7 +1244,7 @@
           "prompt_zh": "由线性比例 $T_\\text{真} = \\frac{t_\\text{测} - t_0}{t_{100} - t_0} \\times 100^\\circ\\text{C}$，求温水的真实温度（单位：$^\\circ\\text{C}$，填数值）：",
           "action_zh": "$T_\\text{真} = \\frac{ {t_meas} - ({t0}) }{ {span} } \\times 100 = {T_real}^\\circ\\text{C}$。",
           "why_zh": "必须先减去冰水混合物对应的零点示数 $t_0$ 得到有效格数，再乘以每格实际温度。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_thermal_calorimetry",
           "enforce_target_unit": false,
           "quantity_kind": "temp_point",
           "unit_suffix": "℃",
@@ -1919,7 +1919,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_boiling_crystal",
       "angle": "water_bath_heating_analysis_and_crystal_melting_curve",
       "variant_pool": [
         {
@@ -2307,7 +2307,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_thermal_calorimetry",
+      "verifier_checker": "check_boiling_crystal",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2684,7 +2684,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_boiling_crystal",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -3833,7 +3833,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_phase_change",
       "angle": "core_application",
       "variant_pool": [
         {
@@ -4638,7 +4638,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_phase_change",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5015,7 +5015,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_boiling_crystal",
       "angle": "water_boiling_experiment_assembly",
       "variant_pool": [
         {
@@ -5403,7 +5403,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_boiling_crystal",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5780,7 +5780,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_boiling_crystal",
       "angle": "boiling_point_pressure_variation",
       "variant_pool": [
         {
@@ -6208,7 +6208,7 @@
       "tier": "C",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_boiling_crystal",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6596,7 +6596,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_phase_change",
       "angle": "liquefaction_heat_release",
       "variant_pool": [
         {
@@ -6984,7 +6984,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_phase_change",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -7797,7 +7797,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_phase_change",
       "angle": "sublimation_heat_absorption",
       "variant_pool": [
         {
@@ -8975,7 +8975,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_phase_change",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {

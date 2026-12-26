@@ -3787,7 +3787,7 @@
       "kp_type": "concept",
       "tier": "A",
       "proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_gravity_force",
       "recommended_variant_mode": "scenario_cartesian",
       "angle": "gravity_direction_and_misconceptions",
       "variant_pool": [
@@ -4217,7 +4217,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_force_friction_balance",
+      "verifier_checker": "check_gravity_force",
       "angle": "gravity_calculation_and_causal_statement",
       "variant_pool": {
         "mode": "cartesian",
@@ -4298,7 +4298,7 @@
           "prompt_zh": "第二步由 $G = mg$ 计算铜块所受重力大小（单位：$\\text{N}$，填数值）。",
           "action_zh": "质量千克数乘以 g 得重力牛顿数",
           "why_zh": "物体所受重力跟它的质量成正比，比值 $g = G/m$，切勿忘记换算克为千克。",
-          "checker": "physics.check_force_friction_balance",
+          "checker": "physics.check_gravity_force",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -4546,7 +4546,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_force_friction_balance",
+      "verifier_checker": "check_gravity_force",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -4588,7 +4588,7 @@
           "prompt_zh": "先算零件质量 $m = \\rho V$ 并换算为千克（单位：$\\text{kg}$，填数值）：",
           "action_zh": "$m = {rho_gcm3}\\text{ g/cm}^3 \\times {V_cm3}\\text{ cm}^3 = {s1_w1}\\text{ g} = {m_kg}\\text{ kg}$。",
           "why_zh": "代入 $G = mg$ 前必须先将质量换算为国际单位 $\\text{kg}$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "kg",
@@ -4631,7 +4631,7 @@
           "prompt_zh": "取 $g = 10\\text{ N/kg}$，计算零件重力 $G = mg$（单位：$\\text{N}$，填数值）：",
           "action_zh": "$G = mg = {m_kg} \\times 10 = {G_N}\\text{ N}$。",
           "why_zh": "重力与质量成正比，$G = mg = \\rho V g$，单位为牛顿（$\\text{N}$）。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_gravity_force",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -5267,7 +5267,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_inertia_balance",
       "angle": "newton_first_law_core",
       "variant_pool": [
         {
@@ -5695,7 +5695,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_inertia_balance",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6083,7 +6083,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_inertia_balance",
       "angle": "inertia_mass_only",
       "name_zh": "惯性与质量、速度和受力的区别",
       "variant_pool": [
@@ -6511,7 +6511,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_inertia_balance",
       "angle": "inertia_conceptual_analysis",
       "variant_pool": [
         {
@@ -7327,7 +7327,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_inertia_balance",
       "angle": "balance_state_and_two_force_conditions",
       "variant_pool": [
         {
@@ -7755,7 +7755,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_inertia_balance",
       "angle": "action_reaction_vs_balance_force",
       "variant_pool": [
         {
@@ -8198,7 +8198,7 @@
           "prompt_zh": "取 $g = 10\\text{ N/kg}$，计算人伞整体的总重力 $G = mg$（单位：$\\text{N}$，填数值）：",
           "action_zh": "$G = mg = {mass_kg} \\times 10 = {G_N}\\text{ N}$。",
           "why_zh": "重力大小由 $G = mg$ 确定，方向竖直向下。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_gravity_force",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -8241,7 +8241,7 @@
           "prompt_zh": "由竖直方向匀速下降二力平衡条件，求空气阻力 $f$ 的大小（单位：$\\text{N}$，填数值）：",
           "action_zh": "匀速直线下降时重力与空气阻力二力平衡，故 $f = G = {f_N}\\text{ N}$。",
           "why_zh": "匀速下降处于平衡状态，合外力为零，绝非“向下运动所以重力大于阻力”。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_force_friction_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -9629,7 +9629,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_friction_dir",
       "recommended_variant_mode": "scenario_cartesian",
       "variant_pool": [
         {
@@ -10337,7 +10337,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_friction_dir",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -11221,7 +11221,7 @@
           "prompt_zh": "木箱在 $F_1 = {f_N}\\text{ N}$ 水平拉力下匀速直线运动时，滑动摩擦力为多大（单位：$\\text{N}$，填数值）？",
           "action_zh": "匀速直线运动二力平衡，滑动摩擦力 $f = F_1 = {f_N}\\text{ N}$。",
           "why_zh": "水平匀速拉动时滑动摩擦力与拉力平衡相等。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_force_friction_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -11264,7 +11264,7 @@
           "prompt_zh": "当水平拉力增大到 ${F_big}\\text{ N}$ 木箱加速滑行时，木箱受到的滑动摩擦力是多少（单位：$\\text{N}$，填数值）？",
           "action_zh": "压力和接触面粗糙程度均未改变，故滑动摩擦力保持 $f = {f_N}\\text{ N}$ 不变。",
           "why_zh": "按题给滑动摩擦模型，接触面与压力不变并保持相对滑动时，改变拉力不直接改变滑动摩擦力大小。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_force_friction_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -12373,7 +12373,7 @@
           "prompt_zh": "从 $4\\text{–}6\\text{ s}$ 匀速直线运动段读出物块受到的滑动摩擦力 $f_\\text{滑}$（单位：$\\text{N}$，填数值）：",
           "action_zh": "匀速直线运动段二力平衡，滑动摩擦力 $f_\\text{滑} = {f_kin}\\text{ N}$。",
           "why_zh": "在本题匀速直线运动的那一段，木块在水平方向上只受拉力和滑动摩擦力。由平衡条件可读出摩擦力大小。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_force_friction_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -12416,7 +12416,7 @@
           "prompt_zh": "$2\\text{–}4\\text{ s}$ 加速段物块已在滑动，滑动摩擦力不变，求该阶段水平合力 $F_\\text{合} = F_\\text{拉} - f_\\text{滑}$（单位：$\\text{N}$，填数值）：",
           "action_zh": "加速段滑动摩擦力仍为 ${f_kin}\\text{ N}$，故 $F_\\text{合} = {F_acc} - {f_kin} = {F_net}\\text{ N}$。",
           "why_zh": "加速滑动时压力与粗糙程度不变，滑动摩擦力与匀速段相同，合力等于拉力减去滑动摩擦力。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_force_friction_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -12663,7 +12663,7 @@
       "tier": "C",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_friction_dir",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -13092,7 +13092,7 @@
           "prompt_zh": "左右两块夹板与砖块共有两个接触面，求匀速上提时砖块受到的总滑动摩擦力 $f_\\text{总}$（单位：$\\text{N}$，填数值）：",
           "action_zh": "两侧接触面均产生向下的滑动摩擦力，故 $f_\\text{总} = 2 f_\\text{单} = 2 \\times {f_side} = {f_tot}\\text{ N}$。",
           "why_zh": "夹板从左右两侧夹紧砖块，存在两个对称摩擦接触面，且砖块向上滑动时摩擦力均竖直向下。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_force_friction_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -13135,7 +13135,7 @@
           "prompt_zh": "由竖直匀速上提三力平衡 $T = G + f_\\text{总}$，求竖直向上拉力 $T$（单位：$\\text{N}$，填数值）：",
           "action_zh": "$T = G + f_\\text{总} = {G_N} + {f_tot} = {T_N}\\text{ N}$。",
           "why_zh": "匀速上提时拉力既要克服砖块重力，又要克服两侧竖直向下的滑动摩擦力。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_force_friction_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -13382,7 +13382,7 @@
       "tier": "C",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_friction_dir",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {

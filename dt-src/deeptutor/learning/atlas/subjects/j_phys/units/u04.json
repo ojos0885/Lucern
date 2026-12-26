@@ -210,7 +210,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_optics_ray_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -252,7 +252,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_optics_ray_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -294,7 +294,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_optics_ray_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -473,7 +473,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_plane_mirror"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -515,7 +515,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_plane_mirror"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -570,7 +570,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_plane_mirror"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -612,7 +612,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_plane_mirror"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -698,7 +698,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_optics_ray_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -742,7 +742,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_optics_ray_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1039,7 +1039,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_convex_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1308,7 +1308,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_convex_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1394,7 +1394,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_convex_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1481,7 +1481,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_optics_ray_lens"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

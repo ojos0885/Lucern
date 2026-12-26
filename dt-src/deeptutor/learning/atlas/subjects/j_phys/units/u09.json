@@ -292,7 +292,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_specific_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -334,7 +334,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_specific_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -376,7 +376,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_specific_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -419,7 +419,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_specific_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -892,7 +892,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermal_calorimetry"
+        "checker": "check_heat_efficiency"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -936,7 +936,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermal_calorimetry"
+        "checker": "check_heat_efficiency"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1069,7 +1069,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_heat_efficiency"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

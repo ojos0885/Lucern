@@ -2334,7 +2334,7 @@
       "tier": "A",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_specific_heat",
       "angle": "specific_heat_experiment_design",
       "variant_pool": [
         {
@@ -2722,7 +2722,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_specific_heat",
       "angle": "specific_heat_compare_methods",
       "variant_pool": [
         {
@@ -3110,7 +3110,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_specific_heat",
       "angle": "specific_heat_capacity_characteristic",
       "variant_pool": [
         {
@@ -3498,7 +3498,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_specific_heat",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -7254,7 +7254,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_thermal_calorimetry",
+      "verifier_checker": "check_heat_efficiency",
       "angle": "thermal_efficiency_calculation",
       "variant_pool": {
         "mode": "cartesian",
@@ -7336,7 +7336,7 @@
           "prompt_zh": "第二步先算天然气完全燃烧放热 $Q_{\\text{放}} = Vq = {Q_rel}\\text{ J}$，再由 $\\eta = \\frac{Q_{\\text{吸}}}{Q_{\\text{放}}} \\times 100\\%$ 求热效率（单位：$\\%$，填百分号前数值）。",
           "action_zh": "有用吸热除以燃料总放热乘 100%",
           "why_zh": "由于炉灶散热、水壶吸热与烟气带走热量，热效率 $\\eta$ 恒小于 $100\\%$。",
-          "checker": "physics.check_thermal_calorimetry",
+          "checker": "physics.check_heat_efficiency",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "%",
@@ -7581,7 +7581,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_thermal_calorimetry",
+      "verifier_checker": "check_heat_efficiency",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -7629,7 +7629,7 @@
           "prompt_zh": "把车速换成米每秒。牵引力在这段时间做的有用功是多少焦耳？",
           "action_zh": "速度化为 m/s 后用 W有 = F v t 计算有用功",
           "why_zh": "$v = {v_kmh} / 3.6 = {v_mps}\\text{ m/s}$，$W_{\\text{有}} = Fs = Fvt = {W_use}\\text{ J}$。",
-          "checker": "physics.check_thermal_calorimetry",
+          "checker": "physics.check_simple_machine_work_eff",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "J",
@@ -7671,7 +7671,7 @@
           "prompt_zh": "用这段路程的燃料消耗量，求发动机的效率。填百分号前的数值。",
           "action_zh": "有用机械功除以汽油完全燃烧放热乘 100%",
           "why_zh": "效率是同量纲能量（功与热量，单位均为 J）之比，不可拿功率 W 除以热量 J。",
-          "checker": "physics.check_thermal_calorimetry",
+          "checker": "physics.check_heat_efficiency",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "%",
@@ -8691,7 +8691,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_heat_efficiency",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {

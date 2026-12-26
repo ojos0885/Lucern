@@ -32,7 +32,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_solid_pressure"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -86,7 +86,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_solid_liquid_pressure"
+        "checker": "check_solid_pressure"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -128,7 +128,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_solid_liquid_pressure"
+        "checker": "check_solid_pressure"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -171,7 +171,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_symbolic_formula"
+        "checker": "check_solid_pressure"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -255,7 +255,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_solid_liquid_pressure"
+        "checker": "check_solid_pressure"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -480,7 +480,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_hydrostatic_p"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -522,7 +522,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_hydrostatic_p"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -564,7 +564,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_hydrostatic_p"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -609,7 +609,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_hydrostatic_p"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -651,7 +651,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_hydrostatic_p"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -777,7 +777,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_solid_liquid_pressure"
+        "checker": "check_hydrostatic_p"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1208,7 +1208,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_archimedes_vdisp"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1381,7 +1381,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_float_sink"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1552,7 +1552,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_float_sink"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

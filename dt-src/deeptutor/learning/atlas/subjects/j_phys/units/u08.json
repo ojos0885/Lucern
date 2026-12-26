@@ -33,7 +33,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_work_two_cond"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -573,7 +573,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_lever_arm_perp"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -753,7 +753,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_simple_machine_work_eff"
+        "checker": "check_lever_arm_perp"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -934,7 +934,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_lever_arm_perp"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1147,7 +1147,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_pulley_n"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1192,7 +1192,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_simple_machine_work_eff"
+        "checker": "check_pulley_n"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1238,7 +1238,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_simple_machine_work_eff"
+        "checker": "check_pulley_n"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1284,7 +1284,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_simple_machine_work_eff"
+        "checker": "check_pulley_n"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1333,7 +1333,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_mech_eff"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1378,7 +1378,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_simple_machine_work_eff"
+        "checker": "check_mech_eff"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1423,7 +1423,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_mech_eff"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1469,7 +1469,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_simple_machine_work_eff"
+        "checker": "check_mech_eff"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

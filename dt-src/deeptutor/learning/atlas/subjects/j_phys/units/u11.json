@@ -163,7 +163,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -291,7 +291,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -333,7 +333,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -376,7 +376,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -421,7 +421,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -474,7 +474,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -517,7 +517,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -606,7 +606,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1046,7 +1046,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_joule_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1137,7 +1137,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_joule_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1225,7 +1225,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_joule_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1362,7 +1362,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1404,7 +1404,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_circuit_fault_tree"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1447,7 +1447,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1492,7 +1492,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1576,7 +1576,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

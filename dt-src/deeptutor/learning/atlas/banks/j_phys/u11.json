@@ -1001,7 +1001,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2073,7 +2073,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2459,7 +2459,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "rated_power_brightness_series_parallel",
       "variant_pool": {
         "mode": "cartesian",
@@ -2548,7 +2548,7 @@
           "prompt_zh": "第二步代入 $R_1 = {R1}\\ \\Omega$、$R_2 = {R2}\\ \\Omega$ 串联接在 $U_0 = {U0}\\text{ V}$ 电源上，由 $I = \\frac{U_0}{R_1 + R_2}$ 和 $P_{1\\text{实}} = I^2 R_1$ 求出 $L_1$ 的实际电功率（单位：$\\text{W}$，填数值）。",
           "action_zh": "先求串联电流 I = U0/(R1+R2)，再算 P1实 = I^2 * R1",
           "why_zh": "$P_{1\\text{实}} = \\left(\\frac{{U0}}{{R1}+{R2}}\\right)^2 \\times {R1} = {P1_act}\\text{ W} > P_{2\\text{实}} = {P2_act}\\text{ W}$，定量印证 $L_1$ 更亮。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "W",
@@ -2795,7 +2795,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -2839,7 +2839,7 @@
           "prompt_zh": "把两灯按题意串联，电路允许的最大电流是多少？（单位 A，填数值）",
           "action_zh": "串联安全电流取较小额定电流 Imax = min(I1, I2)",
           "why_zh": "串联电流同时通过两只灯。超过较小的额定电流就有一只灯超出题设允许的范围，不能断定刚超出就一定立刻烧坏。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -2881,7 +2881,7 @@
           "prompt_zh": "第二步由 $R_1 = U_1 / I_1 = {R1}\\ \\Omega$、$R_2 = U_2 / I_2 = {R2}\\ \\Omega$，代入 $U_{\\text{串}\\max} = I_{\\max}(R_1 + R_2)$ 求串联最大安全总电压（单位：$\\text{V}$，填数值）。",
           "action_zh": "U串max = min(I1, I2) * (R1 + R2)",
           "why_zh": "$U_{\\text{串}\\max} = {I1} \\times ({R1} + {R2}) = {U_ser_max}\\text{ V}$，此时 $L_1$ 恰正常发光而 $L_2$ 暗于额定状态。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_series_parallel_r",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
@@ -3129,7 +3129,7 @@
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "variant_pool": {
         "mode": "cartesian",
         "params": {
@@ -3165,7 +3165,7 @@
           "prompt_zh": "第一步由 $I_{\\text{额}} = \\frac{P_{\\text{额}}}{U_{\\text{额}}}$ 计算正常工作时的额定电流（单位：$\\text{A}$，填数值）。",
           "action_zh": "I额 = P额 / U额",
           "why_zh": "$I_{\\text{额}} = \\frac{{P_W}}{{U_V}} = {I_A}\\text{ A}$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -3207,7 +3207,7 @@
           "prompt_zh": "第二步由 $R = \\frac{U_{\\text{额}}^2}{P_{\\text{额}}}$（或 $R = \\frac{U_{\\text{额}}}{I_{\\text{额}}}$）计算发热丝电阻 $R$（单位：$\\Omega$，填数值）。",
           "action_zh": "R = U额^2 / P额 = U额 / I额",
           "why_zh": "$R = \\frac{{U_V}^2}{{P_W}} = \\frac{{U_V}}{{I_A}} = {R_ohm}\\ \\Omega$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Ω",
@@ -3453,7 +3453,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "rated_actual_power_lamp_reconnect",
       "variant_pool": {
         "mode": "cartesian",
@@ -3496,7 +3496,7 @@
           "prompt_zh": "计算实际电压与额定电压之比 $k = U_{\\text{实}}/U_{\\text{额}}$。",
           "action_zh": "k = U实 / U额",
           "why_zh": "$k = \\frac{{U_act}}{{U_rated}} = {k_ratio}$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
@@ -3538,7 +3538,7 @@
           "prompt_zh": "第二步由恒阻平方律 $P_{\\text{实}} = \\left(\\frac{U_{\\text{实}}}{U_{\\text{额}}}\\right)^2 P_{\\text{额}}$ 计算灯泡的实际功率（单位：$\\text{W}$，填数值）。",
           "action_zh": "P实 = k^2 * P额",
           "why_zh": "$P = U^2 / R$，恒阻下 $P_{\\text{实}} = ({k_ratio})^2 \\times {P_rated} = {P_act}\\text{ W}$；不要漏平方按线性 $k \\cdot P_{\\text{额}}$ 错算。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "W",
@@ -3783,7 +3783,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -3827,7 +3827,7 @@
           "prompt_zh": "第一步根据该工作点 $(U_L, I)$，计算此时小灯泡的实际灯丝电阻 $R_L = U_L / I$（单位：$\\Omega$，填数值）。",
           "action_zh": "读取工作点瞬时电压电流计算 RL = UL / I",
           "why_zh": "尽管小灯泡电阻随温度非线性变化，但在确定工作点 $(U_L, I)$ 处仍满足 $R_L = \\frac{U_L}{I} = \\frac{{UL}}{{I_A}} = {RL}\\ \\Omega$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_ohm_correspondence",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Ω",
@@ -3869,7 +3869,7 @@
           "prompt_zh": "第二步由 $P_L = U_L I$ 计算此时小灯泡的实际电功率 $P_L$（单位：$\\text{W}$，填小数）。",
           "action_zh": "PL = UL * I",
           "why_zh": "$P_L = {UL} \\times {I_A} = {PL}\\text{ W}$（不要用电源总电压 $U$ 乘 $I$，那是电路总功率）。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "W",
@@ -4446,7 +4446,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -7977,7 +7977,7 @@
       "tier": "A",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_joule_heat",
       "angle": "current_heat_production_factors",
       "variant_pool": [
         {
@@ -8698,7 +8698,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_joule_heat",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -9421,7 +9421,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_joule_heat",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -10474,7 +10474,7 @@
       "tier": "A",
       "kp_type": "memory",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -11178,7 +11178,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -11563,7 +11563,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -12335,7 +12335,7 @@
       "kp_type": "memory",
       "tier": "A",
       "proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "recommended_variant_mode": "scenario_cartesian",
       "variant_pool": [
         {

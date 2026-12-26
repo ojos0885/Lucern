@@ -11,7 +11,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_solid_pressure",
       "angle": "pressure_gravity_conceptual_distinction",
       "variant_pool": [
         {
@@ -400,7 +400,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_solid_pressure",
       "angle": "solid_pressure_calculation",
       "variant_pool": {
         "mode": "cartesian",
@@ -482,7 +482,7 @@
           "prompt_zh": "第二步由 $p = \\frac{F}{S}$ 计算压强 $p$（单位：$\\text{Pa}$，填数值）。",
           "action_zh": "压力除以平方米面积得帕斯卡压强",
           "why_zh": "压力单位为 N、面积单位为 m² 时，商的单位为 Pa（$\\text{N/m}^2$）。",
-          "checker": "physics.check_solid_liquid_pressure",
+          "checker": "physics.check_solid_pressure",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Pa",
@@ -730,7 +730,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_solid_pressure",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -768,7 +768,7 @@
           "prompt_zh": "第一步计算该同学对水平地面的压力 $F = G = mg$（单位：$\\text{N}$，填数值）。",
           "action_zh": "人静止站在水平地面时压力等于重力 G = mg",
           "why_zh": "人双脚站立在水平地面上，对地面的总压力等于人的总重力 $G = mg$。",
-          "checker": "physics.check_solid_liquid_pressure",
+          "checker": "physics.check_gravity_force",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -810,7 +810,7 @@
           "prompt_zh": "求双脚站立时的平均压强，单位为 Pa，非整数时四舍五入到 0.1 Pa。",
           "action_zh": "压力除以双脚总面积 2S1",
           "why_zh": "人双脚站立时受力面积是单只鞋底面积的 2 倍；行走单脚着地时受力面积减半、压强加倍。",
-          "checker": "physics.check_solid_liquid_pressure",
+          "checker": "physics.check_solid_pressure",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Pa",
@@ -1055,7 +1055,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_symbolic_formula",
+      "verifier_checker": "check_solid_pressure",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1980,7 +1980,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_solid_pressure",
       "angle": "core_application",
       "variant_pool": {
         "mode": "cartesian",
@@ -3932,7 +3932,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "u_tube_pressure_gauge",
       "variant_pool": {
         "mode": "cartesian",
@@ -4662,7 +4662,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5047,7 +5047,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6512,7 +6512,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "torricelli_experiment_principle",
       "variant_pool": {
         "mode": "cartesian",
@@ -10527,7 +10527,7 @@
       "kp_type": "design",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_archimedes_vdisp",
       "angle": "buoyancy_displacement_experiment",
       "variant_pool": [
         {
@@ -13400,7 +13400,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_float_sink",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {

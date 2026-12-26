@@ -1173,7 +1173,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_electromagnetism_rules",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1920,7 +1920,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_electromagnetism_rules",
+      "verifier_checker": "check_solenoid_poles",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4224,7 +4224,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_motor_generator",
       "angle": "dc_motor_principle",
       "variant_pool": [
         {
@@ -4611,7 +4611,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_motor_generator",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6163,7 +6163,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_motor_generator",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {

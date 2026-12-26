@@ -213,7 +213,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_relative_motion"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -255,7 +255,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_relative_motion"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -298,7 +298,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_relative_motion"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -343,7 +343,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_avg_velocity"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -628,7 +628,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_avg_velocity"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -773,7 +773,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_avg_velocity"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -862,7 +862,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_avg_velocity"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -907,7 +907,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_avg_velocity"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1082,7 +1082,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_avg_velocity"
+        "checker": "check_relative_motion"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1126,7 +1126,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_avg_velocity"
+        "checker": "check_relative_motion"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1171,7 +1171,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_relative_motion"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

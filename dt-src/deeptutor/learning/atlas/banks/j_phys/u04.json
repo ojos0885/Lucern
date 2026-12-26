@@ -799,7 +799,7 @@
           "prompt_zh": "光传播极快可忽略用时，因此雷声从发生处单程传到人耳的时间就是 ${t_s}\\text{ s}$。计算雷声在 $1\\text{ s}$ 内传播的距离（单位：$\\text{m}$，填数值）：",
           "action_zh": "$15^\\circ\\text{C}$ 空气中声速 $v_\\text{声} = 340\\text{ m/s}$，每秒传播 $340\\text{ m}$。",
           "why_zh": "闪电与雷声同时同地产生，因光速远大于声速才先见闪电后闻雷，此过程是单程传播而非回声往返。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -842,7 +842,7 @@
           "prompt_zh": "由单程公式 $s = v_\\text{声} t$ 求雷电发生处到观测者的距离 $s$（单位：$\\text{m}$，填数值）：",
           "action_zh": "$s = 340 \\times {t_s} = {s_m}\\text{ m}$。",
           "why_zh": "雷声是单程直达人耳，故 $s = v_\\text{声} t$，不要误套回声公式除以 $2$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -1430,7 +1430,7 @@
       "kp_type": "design",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "light_reflection_law_design",
       "variant_pool": [
         {
@@ -1817,7 +1817,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2205,7 +2205,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -3378,7 +3378,7 @@
           "prompt_zh": "法线随镜面同向转过 ${alpha}^\\circ$ 且使入射角增大，求转动后的新入射角 $i'$（单位：$^\\circ$，填数值）：",
           "action_zh": "$i' = i + \\alpha = {theta}^\\circ + {alpha}^\\circ = {i_new}^\\circ$。",
           "why_zh": "法线始终垂直于镜面，镜面转过 $\\alpha$ 角则法线也转过 $\\alpha$ 角。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "°",
@@ -3421,7 +3421,7 @@
           "prompt_zh": "由于反射角始终等于入射角，求反射光线相对原方向偏转的角度 $\\Delta\\beta$（单位：$^\\circ$，填数值）：",
           "action_zh": "入射光线与反射光线夹角从 $2i$ 变为 $2(i+\\alpha)$，故反射光线偏转 $\\Delta\\beta = 2\\alpha = 2 \\times {alpha}^\\circ = {deflect}^\\circ$。",
           "why_zh": "保持入射光线不动，平面镜绕入射点旋转 $\\alpha$ 角，反射光线必同向旋转 $2\\alpha$ 角。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "°",
@@ -3669,7 +3669,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_plane_mirror",
       "recommended_variant_mode": "scenario_cartesian",
       "variant_pool": [
         {
@@ -4073,7 +4073,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_plane_mirror",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4458,7 +4458,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_optics_ray_lens",
+      "verifier_checker": "check_plane_mirror",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4832,7 +4832,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_optics_ray_lens",
+      "verifier_checker": "check_plane_mirror",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -4870,7 +4870,7 @@
           "prompt_zh": "根据平面镜成像“像距等于物距”，视力表的像到平面镜的距离是多少（单位：$\\text{m}$，填数值）？",
           "action_zh": "视力表距镜 $d_1 = {d1}\\text{ m}$，故其像距镜也为 $d_1' = {d1}\\text{ m}$。",
           "why_zh": "平面镜成的虚像与物体关于镜面对称，像到镜面的距离等于物到镜面的距离。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_plane_mirror",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -4913,7 +4913,7 @@
           "prompt_zh": "结合人眼到平面镜距离 $d_2 = {d2}\\text{ m}$，求人眼到视力表像的总距离 $s$（单位：$\\text{m}$，填数值）：",
           "action_zh": "$s = d_1' + d_2 = {d1} + {d2} = {s_img}\\text{ m}$。",
           "why_zh": "视力表的像在镜后 $d_1$ 处，人眼在镜前 $d_2$ 处，故二者相距 $d_1 + d_2$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_plane_mirror",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -5541,7 +5541,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5925,7 +5925,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -7846,7 +7846,7 @@
           "prompt_zh": "先计算物距与焦距之差 $u - f$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$u - f = {u_cm} - {f_cm} = {diff_uf}\\text{ cm} > 0$，说明成实像。",
           "why_zh": "$u > f$ 是凸透镜成实像的必要条件，且 $v = \\frac{uf}{u-f}$ 的分母为 $u - f$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -7889,7 +7889,7 @@
           "prompt_zh": "代入 $v = \\frac{uf}{u-f}$ 求出清晰实像的像距 $v$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$v = \\frac{ {u_cm} \\times {f_cm} }{ {diff_uf} } = {v_cm}\\text{ cm}$。",
           "why_zh": "平行主轴的入射光线折射后经过像方焦点，通过光心的光线方向不变。两条出射线相交于像点。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -8523,7 +8523,7 @@
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_convex_lens",
       "recommended_variant_mode": "scenario_cartesian",
       "variant_pool": [
         {
@@ -10654,7 +10654,7 @@
           "prompt_zh": "先求此时蜡烛到光屏的总距离 $u + v$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$u + v = {u_cm} + {v_cm} = {uv_sum}\\text{ cm}$。",
           "why_zh": "由 $\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v} = \\frac{u+v}{uv}$ 得 $f = \\frac{uv}{u+v}$，分母为物像间距 $u+v$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -10697,7 +10697,7 @@
           "prompt_zh": "代入 $f = \\frac{uv}{u+v}$ 求出凸透镜焦距 $f$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$f = \\frac{ {u_cm} \\times {v_cm} }{ {uv_sum} } = {f_cm}\\text{ cm}$。",
           "why_zh": "焦距总小于成实像时的物距和像距，且 $u+v \\ge 4f$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -10944,7 +10944,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_convex_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -11710,7 +11710,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_convex_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -12135,7 +12135,7 @@
           "prompt_zh": "先计算物距与焦距之差 $u - f$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$u - f = {u_cm} - {f_cm} = {diff_uf}\\text{ cm} > 0$，说明成实像。",
           "why_zh": "$u > f$ 是凸透镜成实像的必要条件，且 $v = \\frac{uf}{u-f}$ 的分母为 $u - f$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -12178,7 +12178,7 @@
           "prompt_zh": "由像距求蜡烛到光屏的总距离（单位为 cm，填数值）。",
           "action_zh": "$L=u+v={u_cm}+{v_cm}={L_cm}\\text{ cm}$。",
           "why_zh": "透镜在物与屏之间。由给定关系得像距 ${v_cm}\\text{ cm}$。光路可逆，交换物距、像距仍能成像。两者相等时，两次位置重合。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -12426,7 +12426,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "camera_model_eye_lens_focusing",
       "variant_pool": [
         {

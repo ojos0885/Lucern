@@ -1174,7 +1174,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_circuit_topology",
       "angle": "series_parallel_circuit_identification",
       "variant_pool": [
         {
@@ -1563,7 +1563,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_dynamic_circuit_rheostat",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -1900,7 +1900,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -3310,7 +3310,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_dynamic_circuit_rheostat",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -3351,7 +3351,7 @@
           "prompt_zh": "第一步由节点电流汇合关系 $I_{12} = I_1 + I_2$，计算通过 $L_1$ 的支路电流 $I_1$（单位：$\\text{A}$，填数值）。",
           "action_zh": "I1 = I12 - I2",
           "why_zh": "$A_2$ 测 $L_1$ 和 $L_2$ 的合电流，$A_3$ 仅测 $L_2$ 支路，故 $I_1 = I_{12} - I_2 = {I_12} - {I_2} = {I_1}\\text{ A}$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_circuit_topology",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -3393,7 +3393,7 @@
           "prompt_zh": "第二步由干路总电流 $I_{\\text{总}} = I_1 + I_2 + I_3 = I_{12} + I_3$，计算通过 $L_3$ 的支路电流 $I_3$（单位：$\\text{A}$，填数值）。",
           "action_zh": "I3 = I总 - I12",
           "why_zh": "$I_{\\text{总}} = I_{12} + I_3$，故 $I_3 = {I_tot} - {I_12} = {I_3}\\text{ A}$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_circuit_topology",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -3640,7 +3640,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_circuit_topology",
       "angle": "series_parallel_current_law",
       "variant_pool": [
         {
@@ -4028,7 +4028,7 @@
       "tier": "A",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4412,7 +4412,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_dynamic_circuit_rheostat",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -4447,7 +4447,7 @@
           "prompt_zh": "两指针偏角相同。先判断量程，再算干路电流表的读数，单位为 A。",
           "action_zh": "干路接大量程，I干 = 5 * I1",
           "why_zh": "并联干路电流大于支路电流，同偏角时 $A_1$ 必为 $0\\text{–}3\\text{ A}$ 量程，故 $I_{\\text{干}} = 5 I_1 = {I_dry}\\text{ A}$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_instrument_reading",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -4489,7 +4489,7 @@
           "prompt_zh": "第二步由并联分流规律 $I_2 = I_{\\text{干}} - I_1$，求通过 $L_2$ 支路的电流 $I_2$（单位：$\\text{A}$，填数值）。",
           "action_zh": "I2 = I干 - I1 = 4 * I1",
           "why_zh": "$I_2 = I_{\\text{干}} - I_1 = {I_dry} - {I1} = {I_2}\\text{ A}$，故两支路电流之比 $I_1 : I_2 = 1 : 4$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_circuit_topology",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -5782,7 +5782,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_circuit_fault_tree",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5836,7 +5836,7 @@
           "prompt_zh": "把理想电表填入空位，应怎样检查新电路？",
           "action_zh": "将电流表视作导线，将电压表所在支路视作开路",
           "why_zh": "先检查供电路径是否完整，再看本应工作的元件有没有被零电阻路径旁路。",
-          "checker": "check_circuit_fault_tree",
+          "checker": "check_circuit_topology",
           "expected_answer": "B",
           "options": {
             "A": "将电流表和电压表都看成开路",
@@ -5883,7 +5883,7 @@
           "prompt_zh": "为满足要求应怎样配置？",
           "action_zh": "{ok}",
           "why_zh": "电流表应和被测路径串接，电压表跨在待测的两个节点上，不能旁路负载或切断应通电的路径。",
-          "checker": "check_circuit_fault_tree",
+          "checker": "check_circuit_topology",
           "expected_answer": "A",
           "options": {
             "A": "{ok}",
@@ -5980,7 +5980,7 @@
             "prompt_zh": "X 的示数是多少？",
             "action_zh": "0.5 A",
             "why_zh": "X 串在支路里，读到的是该电阻上的电流，3 V 除以 6 Ω 为 0.5 A。",
-            "checker": "check_circuit_fault_tree",
+            "checker": "check_circuit_topology",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
@@ -6027,7 +6027,7 @@
             "prompt_zh": "若把 X 移到干路并用导线接回原空位，Y 不动，两表示数怎样？",
             "action_zh": "X 为 1 A，Y 为 3 V",
             "why_zh": "两支路各为 0.5 A，移至干路后测两支路之和。Y 仍跨在恒压源两端。",
-            "checker": "check_circuit_fault_tree",
+            "checker": "check_circuit_topology",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
@@ -6167,7 +6167,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_circuit_topology",
       "angle": "core_application",
       "variant_pool": {
         "mode": "cartesian",
@@ -6254,7 +6254,7 @@
           "prompt_zh": "第二步由 $U_2 = U - U_1$ 计算 $L_2$ 两端的电压（单位：$\\text{V}$，填数值）。",
           "action_zh": "U2 = U - U1",
           "why_zh": "$U_2 = {U} - {U1} = {U2}\\text{ V}$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_circuit_topology",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
@@ -6517,7 +6517,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_dynamic_circuit_rheostat",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -6552,7 +6552,7 @@
           "prompt_zh": "两只表指针偏角相同。根据它们各自测量的对象，判断应使用哪档量程，再求电源电压（单位 V，填数值）。",
           "action_zh": "U总 = 5 * U1",
           "why_zh": "串联电路中 $U_{\\text{总}} = U_1 + U_2 > U_1$，同偏角时 $V_1$ 必为 $0\\text{–}15\\text{ V}$ 大量程（为小量程读数的 $5$ 倍），故 $U_{\\text{总}} = 5 U_1 = {U_tot}\\text{ V}$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_instrument_reading",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
@@ -6594,7 +6594,7 @@
           "prompt_zh": "第二步由 $U_2 = U_{\\text{总}} - U_1$ 求出 $L_2$ 两端的电压 $U_2$（单位：$\\text{V}$，填数值）。",
           "action_zh": "U2 = U总 - U1 = 4 * U1",
           "why_zh": "$U_2 = {U_tot} - {U1} = {U2}\\text{ V}$，两灯电压之比 $U_1 : U_2 = 1 : 4$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_circuit_topology",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
@@ -6841,7 +6841,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_dynamic_circuit_rheostat",
+      "verifier_checker": "check_circuit_topology",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -6884,7 +6884,7 @@
           "prompt_zh": "第一步由串联总电压 $U_{\\text{总}} = U_{12} + U_3$，先求出 $L_3$ 两端的电压 $U_3$（单位：$\\text{V}$，填数值）。",
           "action_zh": "U3 = U总 - U12",
           "why_zh": "$V_1$ 测的是 $L_1$ 与 $L_2$ 电压之和 $U_{12}$，故剩余的 $L_3$ 电压 $U_3 = U_{\\text{总}} - U_{12} = {U_tot} - {U12} = {U3}\\text{ V}$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_circuit_topology",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
@@ -6926,7 +6926,7 @@
           "prompt_zh": "第二步由 $U_{23} = U_2 + U_3$（或容斥关系 $U_2 = U_{12} + U_{23} - U_{\\text{总}}$），求中间灯泡 $L_2$ 两端电压 $U_2$（单位：$\\text{V}$，填数值）。",
           "action_zh": "U2 = U23 - U3 = U12 + U23 - U总",
           "why_zh": "$U_{12} + U_{23} = (U_1 + U_2) + (U_2 + U_3) = U_{\\text{总}} + U_2$，因此 $U_2 = {U12} + {U23} - {U_tot} = {U2}\\text{ V}$。",
-          "checker": "physics.check_dynamic_circuit_rheostat",
+          "checker": "physics.check_circuit_topology",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
@@ -8694,7 +8694,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_dynamic_circuit_rheostat",
+      "verifier_checker": "check_rheostat_dir",
       "angle": "core_application",
       "variant_pool": [
         {
@@ -9423,7 +9423,7 @@
       "tier": "A",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_ohm_correspondence",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -10527,7 +10527,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_ohm_correspondence",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -10912,7 +10912,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_ohm_correspondence",
       "angle": "ohm_law_indexing_and_resistance_measurement",
       "variant_pool": [
         {
@@ -12252,7 +12252,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_ohm_correspondence",
       "angle": "resistance_measurement_average",
       "variant_pool": [
         {
