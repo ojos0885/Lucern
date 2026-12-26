@@ -99,7 +99,13 @@ function MiniSeriesChart({
   const minY = Math.min(...ys);
   const maxY = Math.max(...ys);
   const spanX = maxX - minX || 1;
-  const spanY = maxY - minY || 1;
+  // For an equilibrium, give the constant its own grid line in the middle.
+  // Keep the measured value separate from this visual padding.
+  const constant = minY === maxY;
+  const margin = constant ? Math.max(Math.abs(minY) * 0.1, 0.01) : 0;
+  const lowerY = minY - margin;
+  const upperY = maxY + margin;
+  const spanY = upperY - lowerY;
 
   const w = 640;
   const h = 156;
@@ -110,7 +116,7 @@ function MiniSeriesChart({
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
 
-  // Break polylines at vertical asymptote jumps (> 1.5 * spanY)
+  // Break polylines when one jump covers almost the entire visible range.
   const segments: string[][] = [[]];
   let prevY: number | null = null;
   for (const pt of points) {
@@ -118,7 +124,7 @@ function MiniSeriesChart({
       if (segments[segments.length - 1].length > 0) segments.push([]);
     }
     const px = padL + ((pt.x - minX) / spanX) * plotW;
-    const py = padT + plotH - ((pt.y - minY) / spanY) * plotH;
+    const py = padT + plotH - ((pt.y - lowerY) / spanY) * plotH;
     segments[segments.length - 1].push(`${px.toFixed(1)},${py.toFixed(1)}`);
     prevY = pt.y;
   }
@@ -133,7 +139,12 @@ function MiniSeriesChart({
           <InlineMathText text={formatLabLegendForInline(label || "Reactive Curve")} inlineDisplayMath />
         </span>
         <span className="shrink-0 font-mono text-xs tabular-nums">
-          <InlineMathText text={`$y \\in [${minY.toFixed(2)},\\, ${maxY.toFixed(2)}]$`} inlineDisplayMath />
+          <InlineMathText
+            text={constant
+              ? `$y = ${minY}$`
+              : `$y \\in [${minY.toFixed(2)},\\, ${maxY.toFixed(2)}]$`}
+            inlineDisplayMath
+          />
         </span>
       </div>
       <div className="dt-svg-root">
@@ -151,13 +162,13 @@ function MiniSeriesChart({
           <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} className="dt-lab-axis" strokeWidth={1.1} strokeOpacity={0.5} />
 
           <text x={padL - 7} y={padT} textAnchor="end" className="ts dt-lab-tick-text">
-            {fmtAxis(maxY)}
+            {fmtAxis(upperY)}
           </text>
           <text x={padL - 7} y={padT + plotH / 2} textAnchor="end" className="ts dt-lab-tick-text">
             {fmtAxis(midY)}
           </text>
           <text x={padL - 7} y={padT + plotH} textAnchor="end" className="ts dt-lab-tick-text">
-            {fmtAxis(minY)}
+            {fmtAxis(lowerY)}
           </text>
           <text x={padL} y={h - 6} textAnchor="start" className="ts dt-lab-tick-text">
             {fmtAxis(minX)}
