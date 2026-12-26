@@ -230,8 +230,8 @@ def _build_phys_mech_fbd_lever(params: dict[str, Any]) -> str:
     drawRig(g,n,528,140,8,labText('重物', 'Load'),'pmfl-ah-acc');
     el('count').textContent=labText('承重 ', 'Supports ')+n+labText(' 段', ' strands');
   }
-  [el('n'),el('f')].forEach(function(e){e.addEventListener('input',upd);e.addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){el('f').value='""" + str(push_n) + """';el('n').value='""" + str(n_ropes) + """';upd();});
+  [document.getElementById('ml-n'),document.getElementById('ml-f')].forEach(function(e){e.addEventListener('input',upd);e.addEventListener('change',upd);});
+  document.getElementById('ml-reset').addEventListener('click',function(){el('f').value='""" + str(push_n) + """';el('n').value='""" + str(n_ropes) + """';upd();});
   upd();
 })();"""
     return _lab_document(
@@ -385,8 +385,10 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
     txt('kpi-v',labText('占物体体积的 ', 'Fraction submerged ')+value(100*frac)+'%');
     txt('out',state+labText(' · 测点处水压 ', ' · Gauge pressure ')+100*depth+' Pa');
   }
-  ['h','rho'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){el('rho').value='""" + str(rho_obj) + """';el('h').value='""" + str(depth_cm) + """';upd();});
+  ['hb-h','hb-rho'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('hb-reset').addEventListener('click',function(){el('rho').value='""" + str(rho_obj) + """';el('h').value='""" + str(depth_cm) + """';upd();});
   upd();
 })();"""
     return _lab_document(
@@ -517,8 +519,10 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
     txt('out',labText('变阻器电压 ', 'Rheostat voltage ')+(current*r).toFixed(2)+labText(' V · 电流表量程 0 至 ', ' V · Ammeter range 0 to ')+range+' A');
   }
   _bs('jc-flt',upd);
-  ['r','swap'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){el('r').value='""" + str(r_rh) + """';el('swap').checked=false;_ss('jc-flt','""" + fault + """');upd();});
+  ['jc-r','jc-swap'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('jc-reset').addEventListener('click',function(){el('r').value='""" + str(r_rh) + """';el('swap').checked=false;_ss('jc-flt','""" + fault + """');upd();});
   upd();
 })();"""
     return _lab_document(
@@ -649,13 +653,13 @@ def _build_phys_j_motion_st_vt_graph(
     set('carB','x',track(second(t)));show('carB',chase);
     // Exact quadratic segment and the exact stop time, including the area polygon.
     var end=Math.min(6,stop),finish=p(end,pos(end)),ctrl=p(end/2,v0*end/2);
-    set('stA','d','M56 354 Q'+ctrl.join(' ')+' '+finish.join(' ')+' H294');
-    set('vtA','d','M'+v(0,v0).join(' ')+' L'+v(end,speed(end)).join(' ')+' H590');
-    set('stB','d',chase?'M'+p(0,10).join(' ')+' L'+p(6,second(6)).join(' '):'');
-    set('vtB','d',chase?'M'+v(0,vb).join(' ')+' H590':'');
+    document.getElementById('pjm-stA').setAttribute('d','M56 354 Q'+ctrl.join(' ')+' '+finish.join(' ')+' H294');
+    document.getElementById('pjm-vtA').setAttribute('d','M'+v(0,v0).join(' ')+' L'+v(end,speed(end)).join(' ')+' H590');
+    document.getElementById('pjm-stB').setAttribute('d',chase?'M'+p(0,10).join(' ')+' L'+p(6,second(6)).join(' '):'');
+    document.getElementById('pjm-vtB').setAttribute('d',chase?'M'+v(0,vb).join(' ')+' H590':'');
     show('stB',chase);show('vtB',chase);
     var edge=Math.min(t,stop);
-    set('area','d','M364 354 L'+v(0,v0).join(' ')+' L'+v(edge,speed(edge)).join(' ')+' V354Z');
+    document.getElementById('pjm-area').setAttribute('d','M364 354 L'+v(0,v0).join(' ')+' L'+v(edge,speed(edge)).join(' ')+' V354Z');
     set('pst','cx',pt[0]);set('pst','cy',pt[1]);
     ['pvt','halo-c'].forEach(function(k){set(k,'cx',vt[0]);set(k,'cy',vt[1]);});
     var prev=Math.max(0,t-0.8),left=p(prev,pos(prev));
@@ -667,8 +671,10 @@ def _build_phys_j_motion_st_vt_graph(
     txt('k3',labText('甲的平均速度 ', 'A mean speed ')+(s/t).toFixed(2)+' m/s');
     txt('k4',chase?(meet>0&&meet<=6+1e-9?labText('并排时刻 ', 'Meeting time ')+meet.toFixed(3)+' s':labText('前 6 s 未并排', 'No meeting within 6 s')):(stop<=6?labText('刹停时刻 ', 'Stopping time ')+stop.toFixed(2)+' s':labText('图中时间 0 至 6 s', 'Time 0–6 s')));
   }
-  _bs('pjm-mode',upd);['t','v0','dv'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){
+  _bs('pjm-mode',upd);['pjm-t','pjm-v0','pjm-dv'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pjm-reset').addEventListener('click',function(){
     _ss('pjm-mode','""" + mode + """');el('t').value='""" + str(ti) + """';el('v0').value='""" + str(v0i) + """';el('dv').value='""" + str(dvi) + """';upd();
   });upd();
 })();"""
@@ -800,8 +806,10 @@ def _build_phys_j_energy_work_pulley(
     var pct=(roll?labText('机械能保留 ', 'Mechanical energy retained '):labText('机械效率 ', 'Efficiency '))+eff.toFixed(1)+'%';txt('k4',pct);txt('eta',pct);
   }
   _bs('pjp-mode',upd);
-  ['n','go','gp','h'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){
+  ['pjp-n','pjp-go','pjp-gp','pjp-h'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pjp-reset').addEventListener('click',function(){
     _ss('pjp-mode','""" + mode + """');el('n').value='""" + str(n_v) + """';el('go').value='""" + str(g_obj) + """';
     el('gp').value='""" + str(g_pul) + """';el('h').value='""" + str(hi) + """';upd();
   });upd();
@@ -934,8 +942,10 @@ def _build_phys_j_em_motor_generator(
     txt('k3',zero?(motor?labText('换向瞬间断流', 'Open at commutation'):labText('正过中性面，电流为零', 'Zero current at neutral')):(current>0?labText('橙色边受力向上', 'Orange side pushed up'):labText('橙色边受力向下', 'Orange side pushed down')));
     txt('k4',zero?labText('转动效果为零', 'Zero torque'):(motor?labText('驱动方向 ', 'Drive '):labText('阻碍转动，作用方向 ', 'Opposing torque '))+(current*c>0?labText('逆时针', 'Counterclockwise'):labText('顺时针', 'Clockwise')));
   }
-  _bs('pje-mode',upd);['theta','rev','r'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
+  _bs('pje-mode',upd);['pje-theta','pje-rev','pje-r'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pje-reset').addEventListener('click',function(){_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
 })();"""
     return _lab_document(
         doc_fn, _LAB_TERMS, params, register="blueprint",
@@ -1044,8 +1054,10 @@ def _build_phys_j_thermal_engine(params: dict[str, Any]) -> str:
     set('flow','opacity',flow?1:0.82);set('cycle','opacity',flow?0.76:1);
   }
   _bs('pte-mode',upd);
-  ['st','eff'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){_ss('pte-mode','""" + mode + """');el('st').value='""" + str(stroke) + """';el('eff').value='""" + str(eff_pct) + """';upd();});
+  ['pte-st','pte-eff'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pte-reset').addEventListener('click',function(){_ss('pte-mode','""" + mode + """');el('st').value='""" + str(stroke) + """';el('eff').value='""" + str(eff_pct) + """';upd();});
   upd();
 })();"""
     return _lab_document(
