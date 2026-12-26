@@ -439,14 +439,14 @@ export class SourceRuntime extends EventEmitter {
     await this.group.stop();
   }
 
-  async ownedBackendReady({ retryTimeout = false } = {}) {
+  async ownedBackendReady({ retryTimeout = false, timeoutMs = 2500 } = {}) {
     const owner = this.settlement;
     const child = this.backend;
     if (!owner || !this.group.alive(child)) return false;
     try {
       const nonce = randomUUID();
       const url = `http://127.0.0.1:${owner.port}/health/ready`;
-      const signal = AbortSignal.any([this.controller.signal, AbortSignal.timeout(2500)]);
+      const signal = AbortSignal.any([this.controller.signal, AbortSignal.timeout(timeoutMs)]);
       const response = await fetch(url, {
         headers: { 'x-lucern-health-challenge': nonce }, redirect: 'error', signal,
       });
@@ -473,7 +473,10 @@ export class SourceRuntime extends EventEmitter {
       if (retryTimeout && error?.name === 'TimeoutError' && !this.controller.signal.aborted &&
           this.state.phase === 'ready' && this.settlement === owner && child === this.backend &&
           !this.services.backend.recovering && this.group.alive(child)) {
-        return this.ownedBackendReady();
+        // A repaint under memory pressure can outlast a second ordinary poll.
+        // Keep one retry and the outer handoff deadline. Never reuse a response.
+        this.group.log('Desktop readiness check timed out. Retrying once.\n');
+        return this.ownedBackendReady({ timeoutMs: 7000 });
       }
       return false;
     }

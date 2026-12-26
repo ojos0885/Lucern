@@ -179,6 +179,12 @@ test('handoff retries one late readiness probe on the same live backend only', a
   runtime.backend = { exitCode: null, signalCode: null };
   runtime.frontend = { exitCode: null, signalCode: null };
   const challenges = [];
+  const budgets = [];
+  const timeout = AbortSignal.timeout;
+  t.mock.method(AbortSignal, 'timeout', ms => {
+    budgets.push(ms);
+    return timeout.call(AbortSignal, ms);
+  });
   let mode = 'late';
   t.mock.method(globalThis, 'fetch', async (_url, { headers }) => {
     const nonce = headers['x-lucern-health-challenge'];
@@ -195,6 +201,10 @@ test('handoff retries one late readiness probe on the same live backend only', a
   assert.equal((await runtime.runtimeHealth()).healthy, true);
   assert.equal(challenges.length, 2);
   assert.notEqual(challenges[0], challenges[1]);
+  // A busy desktop can take longer than a normal poll on the second probe.
+  // Only the handoff retry gets extra time, within the existing outer deadline.
+  assert.equal(budgets[0], 2500);
+  assert.ok(budgets[1] > budgets[0] && budgets[1] <= 8000);
   mode = 'invalid';
   assert.equal((await runtime.runtimeHealth()).healthy, false);
   assert.equal(challenges.length, 3);
