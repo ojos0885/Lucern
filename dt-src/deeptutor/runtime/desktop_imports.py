@@ -100,7 +100,16 @@ class DesktopImports:
 
 
 def enable(core):
-    filename = os.path.join(core, "deeptutor", "_desktop_startup.zip")
+    _enable_archive(core, "_desktop_startup.zip")
+
+
+def enable_math(core):
+    """Use the same source, ABI and path checks in short-lived desktop workers."""
+    _enable_archive(core, "_desktop_math.zip")
+
+
+def _enable_archive(core, basename):
+    filename = os.path.join(core, "deeptutor", basename)
     try:
         if os.name == "nt":
             from zipfile import BadZipFile

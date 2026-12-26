@@ -225,7 +225,7 @@ def sources(root, items, *, exclude_core=False):
             yield item
 
 
-def build(core, stdlib, site, *, archive_timestamps=False):
+def build(core, stdlib, site, *, archive_timestamps=False, math_cache=False):
     destination = core / "deeptutor" / "_desktop_startup.zip"
     project = [core / "deeptutor"]
     standard = [
@@ -238,17 +238,27 @@ def build(core, stdlib, site, *, archive_timestamps=False):
         site / name if (site / name).is_dir() else site / (name + ".py")
         for name in HOT_DISTRIBUTIONS
     ]
+    groups = (("stdlib", stdlib, standard), ("site", site, third_party), ("core", core, project))
+    _build_archive(destination, groups, archive_timestamps)
+    if math_cache:
+        # An isolated plot starts a new interpreter with bytecode writes disabled.
+        # Keep this off the normal desktop startup path and inside the signed runtime.
+        math_packages = [site / "mpmath", site / "sympy"]
+        _build_archive(
+            destination.with_name("_desktop_math.zip"),
+            [("site", site, math_packages)],
+            archive_timestamps,
+        )
+
+
+def _build_archive(destination, groups, archive_timestamps):
     index = {}
     with tempfile.TemporaryDirectory() as directory:
         staged = Path(directory) / destination.name
         with zipfile.ZipFile(staged, "w", compression=zipfile.ZIP_STORED) as archive:
             # Order stable stdlib + site bytecode BEFORE volatile app core bytecode
             # so MSIX MakeAppx 64 KiB Deflate blocks stay aligned across minor updates.
-            for kind, root, entries in (
-                ("stdlib", stdlib, standard),
-                ("site", site, third_party),
-                ("core", core, project),
-            ):
+            for kind, root, entries in groups:
                 for source in sorted(sources(root, entries, exclude_core=(kind == "core"))):
                     relative = source.relative_to(root)
                     names = list(relative.with_suffix("").parts)
@@ -333,4 +343,10 @@ if __name__ == "__main__":
         core = args.core
         stdlib = Path(sysconfig.get_path("stdlib"))
         site = Path(sysconfig.get_path("purelib"))
-    build(core.resolve(), stdlib, site, archive_timestamps=args.runtime is not None)
+    build(
+        core.resolve(),
+        stdlib,
+        site,
+        archive_timestamps=args.runtime is not None,
+        math_cache=args.runtime is not None and os.name == "nt",
+    )

@@ -128,3 +128,47 @@ def test_startup_zip_orders_stdlib_before_core_and_excludes_cold_subtrees(tmp_pa
         std_tok_2 = index2["modules"]["std_sample"][5]
         assert std_tok_2 == std_tok
         assert zf.read(std_tok_2 + ".pyc") == std_bytes_1
+
+
+def test_packaged_math_workers_use_an_independent_relocatable_cache(tmp_path, monkeypatch):
+    """SymPy imports count against the same two seconds as the plot itself."""
+    import zipfile
+
+    from deeptutor.runtime import desktop_imports
+
+    compiler = (
+        Path(__file__).resolve().parents[2] / "apps/desktop/scripts/compile-desktop-bytecode.py"
+    )
+    spec = util.spec_from_file_location("_worker_compiler", compiler)
+    module = util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    core, std, site = (tmp_path / item for item in ("core", "stdlib", "site"))
+    package = core / "deeptutor"
+    package.mkdir(parents=True)
+    std.mkdir()
+    for name in ("sympy", "mpmath", "other"):
+        dependency = site / name
+        (dependency / "tests").mkdir(parents=True)
+        (dependency / "__init__.py").write_text("value = 20\n", encoding="utf-8")
+        (dependency / "tests/test_dummy.py").write_text("value = 21\n", encoding="utf-8")
+    module.build(core, std, site, archive_timestamps=True, math_cache=True)
+    with zipfile.ZipFile(package / "_desktop_startup.zip") as startup:
+        assert "sympy" not in json.loads(startup.read("startup-index.json"))["modules"]
+    with zipfile.ZipFile(package / "_desktop_math.zip") as cache:
+        assert set(json.loads(cache.read("startup-index.json"))["modules"]) == {"mpmath", "sympy"}
+
+    monkeypatch.syspath_prepend(str(site))
+    monkeypatch.setattr(desktop_imports.sysconfig, "get_path", lambda _: str(site))
+    monkeypatch.setattr(sys, "meta_path", sys.meta_path.copy())
+    desktop_imports.enable_math(str(core))
+    finder = next(
+        f for f in sys.meta_path if isinstance(f, DesktopImports) and "mpmath" in f.modules
+    )
+    try:
+        found = finder.find_spec("sympy", None)
+        assert found.loader.get_code("sympy").co_filename == str(site / "sympy/__init__.py")
+        (site / "sympy/__init__.py").write_text("value = 3300\n", encoding="utf-8")
+        assert finder.find_spec("sympy", None) is None  # never run stale code
+    finally:
+        if isinstance(finder.archive, _WindowsBytecode):
+            finder.archive.stream.close()

@@ -1382,11 +1382,24 @@ async def run_pure_math_python_async(
         )
 
     package_root = str(Path(__file__).resolve().parents[2])
+    # Only the packaged interpreter uses the adjacent build-time cache. Keep
+    # the original process isolation, import checks, and end-to-end deadline.
+    math_cache = ""
+    if (
+        sys.platform == "win32"
+        and Path(sys.executable).resolve().parent == Path(package_root).parent / "python"
+        and (Path(package_root) / "deeptutor" / "_desktop_math.zip").is_file()
+    ):
+        math_cache = (
+            "from deeptutor.runtime.desktop_imports import enable, enable_math; "
+            "enable(p); enable_math(p); "
+        )
     harness = (
         "import sys; "
         "_o = sys.stdout; sys.stdout = sys.stderr; "
         f"p = {package_root!r}; "
         "sys.path.insert(0, p) if p not in sys.path else None; "
+        f"{math_cache}"
         "from deeptutor.core.pure_math_sandbox import _child_main_from_stdin; "
         "sys.stdout = _o; "
         "_child_main_from_stdin()"
