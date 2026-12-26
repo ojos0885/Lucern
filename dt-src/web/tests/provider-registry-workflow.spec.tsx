@@ -215,9 +215,15 @@ it.each([
   fireEvent.click(screen.getByTestId("providers-quickstart-" + shortcut));
   expect(mocks.settings.draft.connections).toHaveLength(1);
   expect(mocks.settings.draft.connections?.[0]).toMatchObject({ provider: vendor, api_key: "" });
+  expect(screen.queryByText("Active")).toBeNull();
   expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   expect(live.connections).toEqual([]);
   expect(mocks.save).not.toHaveBeenCalled();
+});
+
+it("distinguishes an active saved model from the default editor selection", () => {
+  render(<Harness page="providers" />);
+  expect(screen.getByText("Active")).toBeVisible();
 });
 
 it("keeps network settings accessible for linked models when new language services are disabled", () => {

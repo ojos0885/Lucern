@@ -207,17 +207,18 @@ function findActiveProviderId(
   const llm = draft.services.llm;
   if (llm.active_profile_id) {
     const profile = llm.profiles.find((p) => p.id === llm.active_profile_id);
-    if (profile) {
-      const model =
-        profile.models.find((m) => m.id === llm.active_model_id) ??
-        profile.models[0];
+    if (profile && !profile.provider_only) {
+      const model = llm.active_model_id
+        ? profile.models.find((m) => m.id === llm.active_model_id)
+        : profile.models[0];
+      if (!model) return null;
       const identity = providerIdentity(
         modelProviderRef("llm", profile, model),
       );
       if (sources.some((s) => s.id === identity)) return identity;
     }
   }
-  return sources[0]?.id ?? null;
+  return null;
 }
 
 export function ProvidersWorkspace() {
@@ -241,7 +242,8 @@ export function ProvidersWorkspace() {
   };
 
   const sources = providerRegistry(draft);
-  const activeProviderId = findActiveProviderId(draft, sources);
+  // Selection is editable. Only a saved model can be active.
+  const activeProviderId = findActiveProviderId(catalog, sources);
   const editorRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -355,7 +357,9 @@ export function ProvidersWorkspace() {
       ? urlProviderParam
       : null) ||
     serviceProviderId ||
-    activeProviderId;
+    activeProviderId ||
+    sources[0]?.id ||
+    null;
 
   const options = [
     ...new Map(
