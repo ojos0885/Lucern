@@ -160,7 +160,7 @@ def test_non_admin_settings_catalog_is_forbidden(tmp_path):
 
 @pytest.mark.asyncio
 async def test_personal_settings_drafts_are_private_and_do_not_grant_catalog_access(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, unlocked_test_vault
 ):
     from types import SimpleNamespace
 

@@ -232,8 +232,9 @@ def test_catalog_created_before_collection_colors_gains_the_column(
     root = tmp_path / "reading"
     catalog = ReadingCatalogStore(root=root)
     workspace = catalog.create_workspace("Legacy")
-    database = next(root.rglob("*.sqlite*"))
-    with sqlite3.connect(database) as conn:
+    # A directory walk can return a WAL or SHM sidecar before the database.
+    assert catalog.db_path.is_file()
+    with sqlite3.connect(catalog.db_path) as conn:
         conn.execute("ALTER TABLE reading_workspaces DROP COLUMN color")
 
     reopened = ReadingCatalogStore(root=root)
