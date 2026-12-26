@@ -2199,12 +2199,10 @@ def inequality_hint_note(text: str, language: str) -> str:
     if language.startswith("zh"):
         if why:
             return "讲负因子时，把运算拆成两步。按其绝对值乘除保持大小顺序，负号表示取相反数，这才会交换左右。只谈顺序，不泛称数值都缩小。"
-        return "关注这一步乘数或除数的正负与大小顺序的关系，心里检查即可。"
+        return "只提示学生从乘数或除数的正负思考大小顺序。需要说方向时用“不等号”，别复述尚待核对的式子。"
     if why:
         return "Split the operation: scaling by the positive magnitude preserves relative order. The minus sign swaps left and right. Explain order alone, with no claim that size always decreases."
-    return (
-        "Focus on the sign of the factor or divisor and relative order. Keep verification private."
-    )
+    return "Focus on the sign of the factor or divisor and relative order. Leave the inequality sign and the result for the learner."
 
 
 _DECIMAL_SIGNS = str.maketrans({"−": "-", "﹣": "-", "－": "-", "＋": "+"})

@@ -64,18 +64,30 @@ _HELP = re.compile(
     r"(?P<hint>"
     rf"(?:{_CHECK_ONLY})|"
     r"(?:不要|不想|别|不必|不用|先不)(?:再|就)?(?:直接)?(?:给出?|告诉|说出?|公布|揭晓|看)?(?:我)?(?:最终|完整|正确)?(?:答案|解答|结果|推导|解法)|"
-    r"(?<!别)(?<!不要)(?<!不用)(?:只要|只想要|只需|给|来)(?:我)?(?:一|个|步|条|点|简短的|小){0,4}提示|"
+    r"(?:^|[\s，,。;；！!？?]|请|先)不给(?:出|我)?(?:最终|完整|正确)?(?:答案|解答|结果)|"
+    r"(?<!别)(?<!不要)(?<!不用)(?:只要|只想要|只需|给|来)(?:我)?(?:一|个|步|条|点|句|简短的|小){0,4}提示|"
+    r"(?:^|[\s，,。;；！!？?]|请|只)提示(?:我)?一句|"
     r"\b(?:(?:don['’]t|do not|never|without)\s+(?:give|giving|tell|show|reveal)(?:\s+me)?|not|no)"
     r"\s+(?:the\s+)?(?:full\s+|final\s+)?(?:answer|solution)\b|"
     r"(?:只|仅|就)(?:给|告诉)(?:我)?(?:一[个条点步])?(?:能|可以|让|帮)[^？?，,。！!\n]{0,15}小?提示|"
-    r"\b(?:(?:just|only|want|give me|offer|(?:can|could|may) I (?:have|get))\s+(?:a|one|a single)|one|a single)\s+(?:small\s+)?(?:hint|clue)\b"
-    r")|(?P<full>直接(?:给|告诉|算)|完整(?:推导|解析|解答|答案)|告诉我答案|"
+    r"\b(?:(?:just|only|want|give me|offer|(?:can|could|may) I (?:have|get))\s+(?:a|one|a single)|one|a single)\s+(?:(?:small|short)\s+)?(?:hint|clue)\b"
+    r")|(?P<full>直接(?:给|告诉|算|解答)|完整(?:推导|解析|解答|答案)|告诉我答案|"
     r"\b(?:full (?:solution|answer|derivation)|give me the answer|direct answer)\b)",
     re.IGNORECASE,
 )
+_SENTENCE_LIMIT = re.compile(
+    r"(?:最多|只用|就用|用)[一二两三123]句(?:话)?|"
+    r"\b(?:in (?:at most )?|at most )(?:one|two|three|[123]) sentences?\b",
+    re.IGNORECASE,
+)
 _BRIEF = re.compile(
-    r"(?:很短|简短|最短)的?(?:反例|例子|回答)|(?:最多|只用|就用|用)[一二两三123]句(?:话)?|只给数字|"
-    r"\b(?:in (?:at most )?(?:one|two|three|[123]) sentences?|at most (?:one|two|three|[123]) sentences?|a (?:short|brief) counterexample|just the number)\b",
+    r"(?:很短|简短|最短)的?(?:反例|例子|回答)|只给数字|"
+    r"\b(?:a (?:short|brief) counterexample|just the number)\b",
+    re.IGNORECASE,
+)
+_EXPAND = re.compile(
+    r"详细|展开|多说|具体说|细讲|举例|分步|逐步|完整|"
+    r"\b(?:in detail|elaborate|expand|longer|more detail|examples?|step by step|full)\b",
     re.IGNORECASE,
 )
 _DERIVATION_REQUEST = re.compile(
@@ -114,7 +126,7 @@ def reply_scope(
         return "hint"
     if declines_quiz(text):
         return "explain_only"
-    if _BRIEF.search(text):
+    if _BRIEF.search(text) or _SENTENCE_LIMIT.search(text):
         return "brief"
     if has_explicit_quick_check_request(text):
         return ""
@@ -134,6 +146,16 @@ def reply_scope(
         if not isinstance(prior, str) or prior.strip() == text.strip():
             continue
         prior_scope = reply_scope(prior)
+        if prior_scope == "brief":
+            # A short clarification can inherit a sentence budget, never a
+            # one-off format such as "just the number" or "one counterexample".
+            if (
+                _SENTENCE_LIMIT.search(prior)
+                and _RELATED.search(text.strip())
+                and not _EXPAND.search(text)
+            ):
+                return "brief"
+            return ""
         if prior_scope == "explain_only":
             return "explain_only"
         if prior_scope == "hint":
@@ -189,12 +211,12 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     if checks_own_step(text):
         return (
             "用一小段、至多两句自然的话给出判断。指出这一步成立的依据，或第一个不成立的地方。"
-            "需要鼓励时，把具体做得好的动作融在理由里。只据写出的步骤，不猜理解程度、用时或之前的担忧。"
+            "需要鼓励时，只肯定学生写出的具体动作。把你的验算说成自己的检查，不猜学生的理解、用时或担忧。"
             "说清就停，省去订正后的算式、后续操作和追问。"
             if zh
             else "Give the verdict naturally in one short paragraph, at most two sentences. "
             "Explain what makes the written step valid or where it first goes wrong. "
-            "If encouragement is wanted, let the reason credit a concrete choice. "
+            "When asked for encouragement, credit a visible choice in the work. Own any check you perform. "
             "Avoid labels, guesses about understanding, time spent or earlier worries. "
             "Stop before a corrected equation, another operation or a follow-up question."
         )
@@ -216,12 +238,12 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
         )
     else:
         task = (
-            "只点出最先值得检查的细节，改法和结果留给学生。"
+            "只点出最先值得检查的细节，不复述疑似错解，也不代做。"
             if zh
             else "Point out the first detail worth checking. Keep the correction and result implicit."
         )
     limit = (
-        "只留一句能独立读懂的口语提示，必要的符号放在句内。省去举例、反问和附加推导。"
+        "用一句口语指出一个观察点，必要的符号放在句内。说到这里就停，留给学生自己试。"
         if zh
         else "One self-contained spoken sentence, about 25 words. Keep symbols inline. Stop before examples or further work."
     )

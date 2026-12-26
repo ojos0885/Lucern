@@ -2828,9 +2828,9 @@ class TurnExecutor:
                     )
                 if _reply_scope == "brief":
                     turn_pedagogy_parts.append(
-                        "按用户指定的篇幅和形式回答。短反例只给一个取值和两边的比较，写完就停。避免推广到没有核对的范围。"
+                        "遵守指定的篇幅和形式，紧接的追问保持同样简短。短反例只给取值和比较。说清就停。"
                         if turn_lang.startswith("zh")
-                        else "Respect the requested length and format. For a short counterexample, stop after the values, comparison, and verdict."
+                        else "Keep the requested length and format, including on a brief clarification. For a short counterexample, give just the values and comparison."
                     )
                 if turn_intent == "stuck_hint":
                     for note in (
