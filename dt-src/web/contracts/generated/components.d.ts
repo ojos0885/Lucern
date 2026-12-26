@@ -3538,6 +3538,8 @@ export interface components {
       readonly page_from?: number | null;
       /** Page To */
       readonly page_to?: number | null;
+      /** Recent Pages */
+      readonly recent_pages?: readonly number[] | null;
       /**
        * Scope
        * @enum {string}

@@ -7201,6 +7201,23 @@
             ],
             "title": "Page To"
           },
+          "recent_pages": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 99999.0,
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "maxItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recent Pages"
+          },
           "scope": {
             "enum": [
               "book",

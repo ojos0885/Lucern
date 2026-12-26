@@ -3536,12 +3536,12 @@ export const ChatMessageList = memo(function ChatMessageList({
                       {reasoningExhausted && (
                         <>
                           {" "}
-                          <a
+                          <Link
                             href="/settings/llm"
                             className="font-medium underline underline-offset-2"
                           >
                             {t("Adjust reasoning or output limit")}
-                          </a>
+                          </Link>
                         </>
                       )}
                     </span>

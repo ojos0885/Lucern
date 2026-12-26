@@ -2491,7 +2491,14 @@ async def stream_btw_question(
             if language == "en"
             else "各条数据分别用原段的 [p.N] 标明出处。"
         )
-    elif (
+    if pages.references:
+        system_prompt += (
+            " If evidence is missing, say what the excerpts do not establish. "
+            "Do not infer absence from the whole book. Keep observations distinct from estimates."
+            if language == "en"
+            else "证据不足时只说明所给片段不能确定什么，不把片段缺失说成全书没有。区分实测与估算。"
+        )
+    if (
         material_id
         and not guard_active
         and not has_step_anchor

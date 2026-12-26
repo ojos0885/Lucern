@@ -291,6 +291,11 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
     expect(onJumpToAnchor).toHaveBeenLastCalledWith({
       anchorId: "", materialId: "mat-1", locator: 3, rects: [], quote: "",
     });
+    const inline = screen.getByTestId("fast-ask-inline-source-3");
+    fireEvent.click(inline);
+    expect(onJumpToAnchor).toHaveBeenLastCalledWith(expect.objectContaining({ locator: 3 }));
+    expect(screen.queryByTestId("fast-ask-inline-source-9")).toBeNull();
+    expect(screen.queryByTestId("fast-ask-inline-source-4")).toBeNull();
     expect(screen.queryByTestId("fast-ask-anchor-btn-turn-1-p4")).toBeNull();
     expect(screen.queryByTestId("fast-ask-anchor-btn-turn-1-p9")).toBeNull();
 

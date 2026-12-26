@@ -20,6 +20,15 @@ import {
   type SampleKind,
 } from "./sample-material-helpers";
 
+// Resolve references, not chat history. Only page numbers confirmed by
+// the server and cited in the immediately preceding answer are eligible.
+function citedFollowUpPages(question: string, previous: FastAskTurn | undefined) {
+  if (!previous?.referenceLocators?.length || previous.status !== "ok" || previous.streaming) return [];
+  if (!/(?:[这那][两几]组|[这那]些|两者|二者|它们|上[述面]|刚才|前[者面]|后者|同一(?:时段|组)|\b(?:these|those|the same|the two|both of them|the former|the latter|what if)\b)/i.test(question)) return [];
+  const cited = new Set(Array.from(previous.answer.matchAll(/\[p\.\s*(\d+)\]/gi), (m) => Number(m[1])));
+  return previous.referenceLocators.filter((page) => cited.has(page)).slice(0, 4);
+}
+
 export interface SubmitFastAskOptions {
   question: string;
   includeBook?: boolean;
@@ -189,6 +198,12 @@ export function useReadingFastAsk({
       }
       const seq = ++requestSeqRef.current;
       const targetMaterialId = currentMaterialId;
+      const previous = turnsRef.current.at(-1);
+      const recent = targetMaterialId && activeMaterialRef.current === targetMaterialId &&
+        previous && !replaceId && !opts.anchor && !opts.contextExcerpt && !opts.imageBase64 &&
+        opts.includeBook !== false
+        ? citedFollowUpPages(cleanQuestion, previous)
+        : [];
       activeMaterialRef.current = targetMaterialId;
       const controller = new AbortController();
       abortRef.current = controller;
@@ -262,7 +277,9 @@ export function useReadingFastAsk({
             context_excerpt: opts.contextExcerpt?.trim() || null,
             parent_session_id: parentSessionId || null,
             material_id: opts.includeBook === false ? null : targetMaterialId || null,
-            search_scope: opts.includeBook !== false && targetMaterialId ? { scope: "book" } : undefined,
+            search_scope: opts.includeBook !== false && targetMaterialId
+              ? { scope: "book", ...(recent.length ? { recent_pages: recent } : {}) }
+              : undefined,
             locator: opts.includeBook === false ? null : initialTurn.locator,
             analogy_directive: opts.analogyDirective || null,
             image_base64: opts.imageBase64 || null,
@@ -279,9 +296,11 @@ export function useReadingFastAsk({
                 return {
                   ...item,
                   locator,
-                  referenceLocators: Array.isArray(meta?.reference_locators)
-                    ? meta.reference_locators.filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, 4)
-                    : undefined,
+                  referenceLocators: opts.includeBook === false
+                    ? []
+                    : Array.isArray(meta?.reference_locators)
+                      ? meta.reference_locators.filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, 4)
+                      : undefined,
                   // A rectangle on the original page never belongs to a different page.
                   anchor: item.anchor?.locator === locator ? item.anchor : null,
                   analogyApplied: meta?.analogy_applied ?? item.analogyApplied,

@@ -476,7 +476,7 @@ export function SourceNavigator({
               value={search}
               onChange={(event) => onSearch(event.target.value)}
               placeholder={t("Search materials and contents")}
-              className="min-w-0 flex-1 bg-transparent text-[12px] outline-none focus-visible:outline-none"
+              className="min-w-0 flex-1 rounded-sm bg-transparent text-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ring)]"
             />
           </label>
 

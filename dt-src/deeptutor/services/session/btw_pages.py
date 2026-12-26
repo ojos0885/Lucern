@@ -175,6 +175,13 @@ def read_pages(
             # Do not walk the directory of a long book on every turn. FTS
             # supplies distant candidates. A short handout needs no index.
             numbers = list(range(lo, hi + 1)) if hi - lo < 12 else _indexed(root, mid, question)
+            # A follow-up like "these two observations" carries no names.
+            # Re-read cited locations from THIS material, never answer text.
+            # Explicit pages, selections and current-page questions took the
+            # narrower branches above. A section can never inherit book scope.
+            previous = (scope or {}).get("recent_pages") if kind == "book" else None
+            recent = [p for p in (previous or [])[:_MAX_PAGES] if type(p) is int and lo <= p <= hi]
+            numbers.extend(recent)
             if current and lo <= current <= hi:
                 numbers.append(current)
             snippets = {i: _read(source, i) for i in dict.fromkeys(numbers) if lo <= i <= hi}
@@ -184,6 +191,10 @@ def read_pages(
                 (i for i in weights if weights[i] > 0),
                 key=lambda i: (-weights[i], i != current, i),
             )
+            if recent:
+                # Reserve a slot for the best new match, within the existing
+                # four-page / 3200-character cap.
+                candidates = list(dict.fromkeys([*candidates[:1], *recent, *candidates[1:]]))
             if not candidates and current:
                 candidates = [current] if lo <= current <= hi else []
             return _combine(candidates, snippets, empty)

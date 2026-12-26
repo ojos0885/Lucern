@@ -619,6 +619,8 @@ function tokenizeBoldAcrossInlineMath(
 
 export interface InlineMathTextProps {
   text: string;
+  /** Optional reader annotations in prose. Never applied inside TeX. */
+  renderPlain?: (value: string) => ReactNode;
   className?: string;
   /** Render `$$...$$` display blocks inline (useful inside single-line truncated list rows). */
   inlineDisplayMath?: boolean;
@@ -631,6 +633,7 @@ export interface InlineMathTextProps {
  */
 export const InlineMathText = memo(function InlineMathText({
   text,
+  renderPlain,
   className = "",
   inlineDisplayMath = false,
 }: InlineMathTextProps) {
@@ -641,7 +644,7 @@ export const InlineMathText = memo(function InlineMathText({
 
   const renderNode = (node: InlineRenderNode, key: string | number): ReactNode => {
     if (node.kind === "plain") {
-      return <Fragment key={key}>{node.value}</Fragment>;
+      return <Fragment key={key}>{renderPlain ? renderPlain(node.value) : node.value}</Fragment>;
     }
     if (node.kind === "bold") {
       return (

@@ -145,6 +145,31 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
 
   const backingTurn = node.backing_turn;
   const jumpTargets = readingJumpTargets(node);
+  const renderSourceLinks = (text: string) => {
+    if (!backingTurn?.referenceLocators || !onJumpToAnchor) return text;
+    return text.split(/(\[p\.\s*\d{1,5}\])(?!\()/gi).map((part, index) => {
+      if (index % 2 === 0) return part;
+      const page = Number(part.slice(3, -1).trim());
+      const anchor = jumpTargets.find((candidate) => candidate.locator === page);
+      if (!anchor || !backingTurn.referenceLocators?.includes(page)) {
+        return <span key={index} className="text-xs text-[var(--muted-foreground)]">
+          {t("reader.unverifiedPage", { page })}
+        </span>;
+      }
+      return (
+        <button
+          key={index}
+          type="button"
+          data-testid={"fast-ask-inline-source-" + page}
+          aria-label={t("readingSpeed.fastAsk.openSourcePage", { page })}
+          onClick={() => onJumpToAnchor(anchor)}
+          className="mx-0.5 inline whitespace-nowrap rounded-sm text-[0.9em] font-medium text-[var(--primary)] underline decoration-dotted underline-offset-2 hover:decoration-solid focus-visible:outline focus-visible:outline-2"
+        >
+          {t("reader.inlinePage", { page })}
+        </button>
+      );
+    });
+  };
   const isOffline = node.source === "prebaked_offline";
   const isFocused = focusedNodeId === node.node_id;
   const children = childrenMap.get(node.node_id) ?? [];
@@ -430,7 +455,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
             >
               {displayText.split(/\n{2,}/).map((para, idx) => (
                 <div key={idx} className="whitespace-pre-line">
-                  <InlineMathText text={para.trim()} />
+                  <InlineMathText text={para.trim()} renderPlain={renderSourceLinks} />
                 </div>
               ))}
               {hasPendingMath && node.streaming && (

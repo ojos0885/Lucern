@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -126,6 +126,9 @@ class BtwReadingScope(BaseModel):
     scope: Literal["book", "section"]
     page_from: int | None = Field(default=None, ge=1, le=99999, strict=True)
     page_to: int | None = Field(default=None, ge=1, le=99999, strict=True)
+    recent_pages: list[Annotated[int, Field(ge=1, le=99999, strict=True)]] | None = Field(
+        default=None, max_length=4
+    )
 
 
 class BtwStreamRequest(BtwRequest):

@@ -230,3 +230,56 @@ async def test_sufficiency_check_does_not_replace_estimation(
         else ("先判断能否确定", "缺少的观测", "标注页码", "保留实际过程的各种可能")
     )
     assert all((cue in instruction) is judgment for cue in cues)
+
+
+@pytest.mark.parametrize(
+    "question", ["这两组记录能说明什么？", "What can we infer from these two observations?"]
+)
+def test_followup_rereads_cited_pages_within_the_active_scope(tmp_path, question):
+    from deeptutor.api.contracts.responses.btw import BtwReadingScope
+    from deeptutor.services.session.btw_pages import read_pages
+
+    _book(tmp_path)
+    prior = {"scope": "book", "recent_pages": [2, 3]}
+    result = read_pages(tmp_path, MID, 2, question, prior)
+    assert "石桥站水位" in result.text and "渡口站水位" in result.text
+    assert set(result.references) >= {2, 3}
+    assert BtwReadingScope.model_validate(prior).recent_pages == [2, 3]
+    section = {**prior, "scope": "section", "page_from": 1, "page_to": 2}
+    for result in (
+        read_pages(tmp_path, MID, 2, question, section),
+        read_pages(tmp_path, MID, 2, question, prior, anchored=True),
+        read_pages(tmp_path, MID, 2, "第 2 页的情况？", prior),
+        read_pages(tmp_path, MID, 2, "What about this page?", prior),
+    ):
+        assert 3 not in result.references and "渡口" not in result.text
+    for bad in ([1, 2, 3, 4, 5], [-1], [True], ["2"], [100000]):
+        with pytest.raises(ValueError):
+            BtwReadingScope.model_validate({**prior, "recent_pages": bad})
+
+
+@pytest.mark.asyncio
+async def test_lookup_gap_on_multiple_pages_does_not_license_a_claim_about_the_whole_book(
+    tmp_path, monkeypatch
+):
+    _book(tmp_path)
+    prompts = []
+
+    async def reply(prompt, **kwargs):
+        prompts.append(kwargs["system_prompt"])
+        yield "这两页没有给出中午的读数。"
+
+    monkeypatch.setattr(btw_service, "stream", reply)
+    events = [
+        event
+        async for event in btw_service.stream_btw_question(
+            question="比较第 2、3 页，中午的读数是多少？不要猜。",
+            material_id=MID,
+            locator=1,
+            reading_root=tmp_path,
+            search_scope={"scope": "book"},
+        )
+    ]
+    assert events[0]["data"]["reference_locators"] == [2, 3]
+    assert len(prompts) == 1
+    assert "[p.N]" in prompts[0] and "全书" in prompts[0] and "一句话" in prompts[0]

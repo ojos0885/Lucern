@@ -46,7 +46,12 @@ export interface FastAskStreamPayload {
   context_excerpt?: string | null;
   parent_session_id?: string | null;
   material_id?: string | null;
-  search_scope?: { scope: "book" | "section"; page_from?: number; page_to?: number };
+  search_scope?: {
+    scope: "book" | "section";
+    page_from?: number;
+    page_to?: number;
+    recent_pages?: number[];
+  };
   locator?: string | number | null;
   analogy_directive?: string | null;
   image_base64?: string | null;
