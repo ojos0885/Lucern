@@ -158,7 +158,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_electromagnetism_rules"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -199,7 +199,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_electromagnetism_rules"
+        "checker": "check_solenoid_poles"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -240,7 +240,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_electromagnetism_rules"
+        "checker": "check_solenoid_poles"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -498,7 +498,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_motor_generator"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -542,7 +542,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_motor_generator"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -634,7 +634,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_electromagnetism_rules"
+        "checker": "check_motor_generator"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -723,7 +723,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_motor_generator"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

@@ -155,13 +155,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "砝码和物体互换位置，游码相当于加在天平的哪边？",
+              "prompt_zh": "一块完整金属从教室带到操场，它所含物质的多少会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "随砝码到左侧",
-                "仍在右侧"
+                "会",
+                "不会"
               ],
-              "sub_expected": "仍在右侧",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -312,13 +312,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "砝码和物体互换位置，游码相当于加在天平的哪边？",
+                "prompt_zh": "一本普通教科书的质量更接近几百克还是几百千克？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "随砝码到左侧",
-                  "仍在右侧"
+                  "几百千克",
+                  "几百克"
                 ],
-                "sub_expected": "仍在右侧",
+                "sub_expected": "几百克",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -481,7 +481,7 @@
           "prompt_zh": "利用 $1\\text{ kg} = 1000\\text{ g}$，将 $m_1 = {m_g}\\text{ g}$ 换算为 $\\text{kg}$（填数值）：",
           "action_zh": "$m_1 = {m_g} \\div 1000 = {m1_kg}\\text{ kg}$。",
           "why_zh": "由小单位 $\\text{g}$ 换算为大单位 $\\text{kg}$ 应除以进率 $1000$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "kg",
@@ -495,7 +495,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "相邻质量单位 $\\text{t}, \\text{kg}, \\text{g}, \\text{mg}$ 进率均为 $1000$。"
+              "prompt_zh": "把题涉及的几个单位按大小排好，想想换成大单位后数值怎样变。"
             },
             {
               "level": 2,
@@ -524,7 +524,7 @@
           "prompt_zh": "利用 $1\\text{ t} = 1000\\text{ kg}$ 换算 $m_2 = {m_t}\\text{ t}$，并求两批货物总质量 $m_\\text{总}$（单位：$\\text{kg}$，填数值）：",
           "action_zh": "$m_2 = {m_t} \\times 1000 = {m2_kg}\\text{ kg}$，$m_\\text{总} = {m1_kg} + {m2_kg} = {m_tot}\\text{ kg}$。",
           "why_zh": "由大单位 $\\text{t}$ 换算为 $\\text{kg}$ 应乘以 $1000$，统一单位后再相加。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "kg",
@@ -700,13 +700,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正方形的每条边都扩大三倍，面积变成几倍？",
+                "prompt_zh": "把同一质量从毫克换成千克，数值应变大还是变小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三倍",
-                  "九倍"
+                  "变大",
+                  "变小"
                 ],
-                "sub_expected": "九倍",
+                "sub_expected": "变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1156,7 +1156,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_mass_balance",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1525,7 +1525,7 @@
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_instrument_reading",
+      "verifier_checker": "check_mass_balance",
       "angle": "balance_scale_reading",
       "variant_pool": {
         "mode": "cartesian",
@@ -1566,7 +1566,7 @@
           "prompt_zh": "以游码的读数线为准。游码对应的质量是多少克？",
           "action_zh": "游码读数以左侧边缘所对刻度为准，即 $m_\\text{游} = {m_rider}\\text{ g}$。",
           "why_zh": "调零时游码左端对准零刻度线，故移动后也必须以游码左边缘对齐刻度读数。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_instrument_reading",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g",
@@ -1609,7 +1609,7 @@
           "prompt_zh": "按“左物右码”平衡关系 $m_\\text{物} = m_\\text{码} + m_\\text{游}$，求金属块质量（单位：$\\text{g}$，填数值）：",
           "action_zh": "$m_\\text{物} = {m_weights} + {m_rider} = {m_obj}\\text{ g}$。",
           "why_zh": "游码向右移动等效于向右盘增加砝码，因此规范放置时物体质量等于砝码总质量加游码读数。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_mass_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g",
@@ -1731,18 +1731,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把天平两边列成等式，游码要按实际所在的作用侧计算。"
+                "prompt_zh": "先按空载时的指针判断哪边偏重，再考虑怎样减弱偏重一侧的作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺的分度值控制哪部分读数？",
+                "prompt_zh": "空载调平前应把游码放在哪儿？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "砝码标称值",
-                  "游码"
+                  "标尺的正中央",
+                  "标尺的零刻线处"
                 ],
-                "sub_expected": "游码",
+                "sub_expected": "标尺的零刻线处",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1785,13 +1785,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "砝码和物体互换位置，游码相当于加在天平的哪边？",
+                "prompt_zh": "游码从某个非零位置出发，新增作用对应最后的刻度还是两次刻度之差？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "随砝码到左侧",
-                  "仍在右侧"
+                  "最后的刻度",
+                  "两次刻度之差"
                 ],
-                "sub_expected": "仍在右侧",
+                "sub_expected": "两次刻度之差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1855,7 +1855,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_instrument_reading",
+      "verifier_checker": "check_mass_balance",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -1944,7 +1944,7 @@
           "prompt_zh": "根据真实平衡方程 $m_\\text{码} = m_\\text{物} + m_\\text{游}$，求铁块的真实质量 $m_\\text{物}$（单位：$\\text{g}$，填数值）：",
           "action_zh": "$m_\\text{物} = m_\\text{码} - m_\\text{游} = {m_code} - {m_you} = {m_obj}\\text{ g}$。",
           "why_zh": "物码放反且动用了游码时，真实质量等于砝码质量减去游码读数。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_mass_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g",
@@ -1963,13 +1963,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如果物码放反但恰好没移动游码（$m_\\text{游}=0$），测得结果会出错吗？",
+              "prompt_zh": "物码放反时，游码的等效作用与右盘被测物在同一侧吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会出错，此时 m_物 = m_码",
-                "仍会偏大"
+                "同侧",
+                "不同侧"
               ],
-              "sub_expected": "不会出错，此时 m_物 = m_码",
+              "sub_expected": "同侧",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2071,13 +2071,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只左右交换物体和砝码，游码的等效作用侧改变吗？",
+                "prompt_zh": "若一枚砝码有少量磨损，按照标注值读数会把这枚砝码的质量怎样估计？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "改变"
+                  "高估",
+                  "低估"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "高估",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2120,13 +2120,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "称未知物时调整平衡螺母会改变原来的零点吗？",
+                "prompt_zh": "设想同样一组砝码，其中一组变轻、另一组变重，两次偏差方向会相同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "相同",
+                  "不同"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2191,7 +2191,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_mass_balance",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2411,18 +2411,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分空载调平、称未知物和称指定质量这三种任务。"
+                "prompt_zh": "观察附着锈层后有没有丢失物质，题目怎样规定质量变化？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "目标总质量已设好，指针偏向左侧，应怎样调整粉末？",
+                "prompt_zh": "同一枚砝码表面增加一层附着物后，原来的标称数字会自动改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减去少许",
-                  "加上少许"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "减去少许",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2465,13 +2465,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "称未知物时调整平衡螺母会改变原来的零点吗？",
+                "prompt_zh": "天平平衡时，被测物实际平衡的是砝码的哪一种质量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "一定是标称质量",
+                  "实际质量"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "实际质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2696,13 +2696,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若取原样品的三分之一，质量与体积的比值怎样变？",
+              "prompt_zh": "从同一均匀材料中取走一部分，质量、体积会按同一比例变化吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "减为三分之一",
-                "不变"
+                "不会",
+                "会"
               ],
-              "sub_expected": "不变",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3073,7 +3073,7 @@
         },
         {
           "step_id": "s_matrix_blank",
-          "step_index": 3,
+          "step_index": 2,
           "kc_id": "j_phys.u05.t03.s2",
           "answer_type": "short",
           "prompt_zh": "按 $1\\text{ g/cm}^3 = 1000\\text{ kg/m}^3$ 换算水（$1.0\\text{ g/cm}^3$）与铝（$2.7\\text{ g/cm}^3$）的国际单位制密度（单位 $\\text{kg/m}^3$），补全矩阵：$\\begin{bmatrix}1.0 & {{w1}} \\\\ 2.7 & {{a1}}\\end{bmatrix}$",
@@ -3209,13 +3209,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一立方米含多少升？",
+                "prompt_zh": "把一立方厘米换成以立方米作单位，长度进率要使用几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一百升",
-                  "一千升"
+                  "一次",
+                  "三次"
                 ],
-                "sub_expected": "一千升",
+                "sub_expected": "三次",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3258,13 +3258,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "用克每立方厘米乘立方厘米，结果是什么单位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "克",
+                  "千克"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "克",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3371,7 +3371,7 @@
           "prompt_zh": "由 $\\rho = m / V$ 先求以 $\\text{g/cm}^3$ 为单位的密度（填数值）：",
           "action_zh": "$\\rho = \\frac{ {m_g}\\text{ g} }{ {V_cm3}\\text{ cm}^3 } = {rho_gcm3}\\text{ g/cm}^3$。",
           "why_zh": "克除以立方厘米直接得 $\\text{g/cm}^3$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g/cm^3",
@@ -3385,7 +3385,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直接用质量（$\\text{g}$）除以体积（$\\text{cm}^3$）。"
+              "prompt_zh": "把样品的质量与体积单位分别写出，找到能表示每立方厘米质量的算法。"
             },
             {
               "level": 2,
@@ -3414,7 +3414,7 @@
           "prompt_zh": "利用 $1\\text{ g/cm}^3 = 1.0 \\times 10^3\\text{ kg/m}^3$，换算为 $\\text{kg/m}^3$（填数值）：",
           "action_zh": "$\\rho = {rho_gcm3} \\times 10^3 = {rho_kgm3}\\text{ kg/m}^3$。",
           "why_zh": "$1\\text{ g/cm}^3 = \\frac{10^{-3}\\text{ kg}}{10^{-6}\\text{ m}^3} = 10^3\\text{ kg/m}^3$，换算须乘以 $1000$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "kg/m^3",
@@ -3541,13 +3541,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用密度表比较前，除了单位还需核对什么？",
+                "prompt_zh": "瓶的容积以毫升计，数值可以直接当作多少立方厘米来用吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "物态与温度",
-                  "样品颜色"
+                  "可以",
+                  "不可以"
                 ],
-                "sub_expected": "物态与温度",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3590,13 +3590,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "同一瓶子装满不同液体，若容积相同，密度大者的质量怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "较大",
+                  "较小"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "较大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4076,7 +4076,7 @@
           "prompt_zh": "从总质量中减去纵轴截距（空烧杯质量），求液体净质量 $m_\\text{液}$（单位：$\\text{g}$，填数值）：",
           "action_zh": "$m_\\text{液} = m_\\text{总} - m_\\text{杯} = {m_tot} - {m_cup} = {m_liq}\\text{ g}$。",
           "why_zh": "$m_\\text{总}$-$V_\\text{液}$ 图像不过原点，纵轴截距即空烧杯质量 $m_\\text{杯}$，不要直接用 $m_\\text{总}/V_\\text{液}$ 算密度。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_mass_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g",
@@ -4090,7 +4090,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用总质量减去 $V=0$ 时的空烧杯质量。"
+              "prompt_zh": "把横坐标从右往左看到零，想想此时还有哪些东西放在秤上。"
             },
             {
               "level": 2,
@@ -4119,7 +4119,7 @@
           "prompt_zh": "由图像斜率 $\\rho = \\Delta m / \\Delta V$ 求液体密度并换算为 $\\text{kg/m}^3$（填数值）：",
           "action_zh": "$\\rho = \\frac{ {m_liq}\\text{ g} }{ {V_cm3}\\text{ cm}^3 } \\times 1000 = {rho_kgm3}\\text{ kg/m}^3$。",
           "why_zh": "$m_\\text{总} = m_\\text{杯} + \\rho V_\\text{液}$，图线斜率即为液体密度，乘以 $1000$ 化为 $\\text{kg/m}^3$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "kg/m^3",
@@ -4241,7 +4241,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "让质量和体积单位与所用密度的分子、分母一致。"
+                "prompt_zh": "比较两次称量，列出始终在秤上的部分和后来新增的部分。"
               },
               {
                 "level": 2,
@@ -4295,13 +4295,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "已知液体密度和这次加入的液体体积，可以先从总质量中扣除什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "液体质量",
+                  "总质量"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "液体质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4406,7 +4406,7 @@
           "prompt_zh": "当甲、乙质量相等时，由 $V = m / \\rho$ 求体积比值 $V_1 / V_2$（填数值）：",
           "action_zh": "等质量时体积与密度成反比，$\\frac{V_1}{V_2} = \\frac{\\rho_2}{\\rho_1} = \\frac{ {rho2} }{ {rho1} } = {v_ratio}$。",
           "why_zh": "由 $m = \\rho V$ 知，质量相等时密度越小体积越大，体积比等于密度反比。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
@@ -4450,7 +4450,7 @@
           "prompt_zh": "当甲、乙体积相等时，由 $m = \\rho V$ 求质量比值 $m_2 / m_1$（填数值）：",
           "action_zh": "等体积时质量与密度成正比，$\\frac{m_2}{m_1} = \\frac{\\rho_2}{\\rho_1} = \\frac{ {rho2} }{ {rho1} } = {m_ratio}$。",
           "why_zh": "体积相等时质量与密度成正比，故 $m_2 / m_1 = \\rho_2 / \\rho_1$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
@@ -4627,13 +4627,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只知道三个量满足一个等式，能确定哪个是变化的原因吗？",
+                "prompt_zh": "相除的两个分数都非零，若要把除法改成乘法，应把哪个分数取倒数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "被除数",
+                  "除数"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "除数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4905,18 +4905,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两条带数值的刻线，再看它们之间的间隔数。"
+                "prompt_zh": "把湿石块与干石块放在天平上，比较实际称量的物质。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固体表面附有气泡，排水法测得体积怎样？",
+                "prompt_zh": "石块浸入水里取出后，表面附着的水是否也会压在天平上？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偏大",
-                  "偏小"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "偏大",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4959,13 +4959,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+                "prompt_zh": "当体积不变而称得质量偏大时，单位体积的质量会被怎样估计？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十格",
-                  "九格"
+                  "高估",
+                  "低估"
                 ],
-                "sub_expected": "十格",
+                "sub_expected": "高估",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5056,7 +5056,7 @@
           "rho_gcm3": "round(rho_10 / 10, 1)",
           "rho_kgm3": "rho_10 * 100",
           "s1_w1": "rho_10 * 100",
-          "s1_w2": "round(rho_10 / 10000, 5)",
+          "s1_w2": "round(int(rho_10 * v_ml / 10) * v_ml, 2)",
           "s1_w3": "round(v_ml / int(rho_10 * v_ml / 10), 2)",
           "w1": "round(rho_10 / 10, 1)",
           "w2": "rho_10 * 10",
@@ -5074,15 +5074,15 @@
           "prompt_zh": "因 $1\\text{ mL} = 1\\text{ cm}^3$，先计算金属块密度（单位：$\\text{g/cm}^3$，填数值）：",
           "action_zh": "$\\rho = \\frac{m}{V} = \\frac{ {m_g}\\text{ g} }{ {v_ml}\\text{ cm}^3 } = {rho_gcm3}\\text{ g/cm}^3$。",
           "why_zh": "先测质量再排水测体积可防止金属块沾水使质量偏大；克除以毫升（即立方厘米）直接得 $\\text{g/cm}^3$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g/cm^3",
           "expected_answer": "{rho_gcm3}",
           "distractor_misconceptions": {
             "{s1_w1}": "jp_density_mass_unit_mix",
-            "{s1_w2}": "jp_si_area_vol_unit_err",
-            "{s1_w3}": "jp_density_inverse"
+            "{s1_w2}": "formula_misapplied",
+            "{s1_w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5117,21 +5117,21 @@
           "prompt_zh": "将该密度精确换算为国际单位 $\\text{kg/m}^3$（填数值）：",
           "action_zh": "$\\rho = {rho_gcm3} \\times 10^3 = {rho_kgm3}\\text{ kg/m}^3$（等价于 $\\frac{m(\\text{kg})}{V(\\text{m}^3)} = \\frac{ {m_g} \\times 10^{-3} }{ {v_ml} \\times 10^{-6} }$）。",
           "why_zh": "$1\\text{ cm}^3 = 10^{-6}\\text{ m}^3$ 而 $1\\text{ g} = 10^{-3}\\text{ kg}$，故 $1\\text{ g/cm}^3 = 1000\\text{ kg/m}^3$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "kg/m^3",
           "expected_answer": "{rho_kgm3}",
           "distractor_misconceptions": {
             "{w1}": "jp_density_mass_unit_mix",
-            "{w2}": "jp_si_area_vol_unit_err",
+            "{w2}": "formula_misapplied",
             "{w3}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每次读数里都包括哪些体积？检查是否混入气泡。"
+              "prompt_zh": "把质量和体积两部分各自换算，特别注意体积单位中的三次方。"
             },
             {
               "level": 2,
@@ -5170,7 +5170,7 @@
           "is_correct": false,
           "text_zh": "{w2} kg/m^3",
           "answer_value": "C",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -5242,13 +5242,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "1 mL 等于多少立方厘米？",
+                "prompt_zh": "黏在石块上的气泡也在液面下，会多挤开一部分水吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "1000",
-                  "1"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "1",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5344,7 +5344,7 @@
         {
           "key": "C",
           "text": "{w2} kg/m^3",
-          "misconception_code": "jp_si_area_vol_unit_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -5631,13 +5631,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "密度小于水的蜡块单独放入水中会怎样？",
+                "prompt_zh": "由质量计算蜡块密度时，分母能否包括沉坠的体积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "沉底",
-                  "漂浮"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "漂浮",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5746,7 +5746,7 @@
       "tier": "C",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_symbolic_formula",
+      "verifier_checker": "check_mass_balance",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6190,7 +6190,7 @@
           "prompt_zh": "计算倒入量筒中那部分待测液体的净质量 $m_\\text{倒} = m_1 - m_2$（单位：$\\text{g}$，填数值）：",
           "action_zh": "$m_\\text{倒} = {m1} - {m2} = {m_pour}\\text{ g}$。",
           "why_zh": "差值法只需计算实际倒入量筒中的液体质量，完全消除烧杯内壁挂液带来的系统误差。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_mass_balance",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g",
@@ -6204,18 +6204,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用倒前总质量减去倒后总质量。"
+              "prompt_zh": "列出倒出前和倒出后各自由哪几部分组成。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "差值法能否消除烧杯内壁残留液体引起的误差？",
+              "prompt_zh": "只有倒入量筒的那部分离开杯子，杯壁上残留的液体还在第二次称量中吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能完全消除，因为只研究倒出的那部分液体",
-                "不能消除"
+                "在",
+                "不在"
               ],
-              "sub_expected": "能完全消除，因为只研究倒出的那部分液体",
+              "sub_expected": "在",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6233,7 +6233,7 @@
           "prompt_zh": "由 $\\rho = m_\\text{倒} / V$ 求待测液体密度（单位：$\\text{g/cm}^3$，填数值）：",
           "action_zh": "$\\rho = \\frac{ {m_pour} }{ {V_ml} } = {rho_gcm3}\\text{ g/cm}^3$。",
           "why_zh": "倒出的质量与量筒测得的体积严格一一对应，且 $1\\text{ mL} = 1\\text{ cm}^3$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g/cm^3",
@@ -6409,13 +6409,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取出浸水物体后未擦干就称量，秤上还多了什么？",
+                "prompt_zh": "若质量记录包含挂在杯壁的油，但体积读数不包含它，哪一项相对偏小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "附着的水",
-                  "排开的全部水"
+                  "体积",
+                  "质量"
                 ],
-                "sub_expected": "附着的水",
+                "sub_expected": "体积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6597,13 +6597,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "取出浸水物体后未擦干就称量，秤上还多了什么？",
+              "prompt_zh": "倒出后还把容器和剩余液体一起称量，挂在杯壁上的液体会计入哪次读数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "附着的水",
-                "排开的全部水"
+                "两次都计入",
+                "只计入第一次"
               ],
-              "sub_expected": "附着的水",
+              "sub_expected": "两次都计入",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6754,13 +6754,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "取出浸水物体后未擦干就称量，秤上还多了什么？",
+                "prompt_zh": "倒出后还把容器和剩余液体一起称量，挂在杯壁上的液体会计入哪次读数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "附着的水",
-                  "排开的全部水"
+                  "两次都计入",
+                  "只计入第一次"
                 ],
-                "sub_expected": "附着的水",
+                "sub_expected": "两次都计入",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6857,7 +6857,7 @@
       "tier": "C",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_symbolic_formula",
+      "verifier_checker": "check_mass_balance",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6911,7 +6911,7 @@
           "prompt_zh": "怎样排除瓶子本身的影响？",
           "action_zh": "两次装液总质量分别减空瓶质量",
           "why_zh": "空瓶参与两次称量，单独计算瓶中物质的质量需要扣除这部分。",
-          "checker": "check_symbolic_formula",
+          "checker": "check_mass_balance",
           "expected_answer": "B",
           "options": {
             "A": "两次都直接用总质量",
@@ -6958,7 +6958,7 @@
           "prompt_zh": "待测液体的密度是多少？",
           "action_zh": "{ok}",
           "why_zh": "装至同一刻线时两种液体体积相同，可用水的净质量和密度求容积。",
-          "checker": "check_symbolic_formula",
+          "checker": "check_mass_balance",
           "expected_answer": "A",
           "options": {
             "A": "{ok}",
@@ -7055,7 +7055,7 @@
             "prompt_zh": "两个总质量相差 24 g，对应的物理量是什么？",
             "action_zh": "相同体积的水与油的质量差",
             "why_zh": "相同容器质量相减会消去，留下等体积两种液体的质量差。",
-            "checker": "check_symbolic_formula",
+            "checker": "check_mass_balance",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
@@ -7102,7 +7102,7 @@
             "prompt_zh": "这只瓶的容积和质量是多少？",
             "action_zh": "120 cm³、40 g",
             "why_zh": "每立方厘米质量相差 0.2 g，故容积 120 cm³，空瓶质量为 160 g 减 120 g。",
-            "checker": "check_symbolic_formula",
+            "checker": "check_mass_balance",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
@@ -7283,7 +7283,7 @@
           "prompt_zh": "由 $V_\\text{实} = m / \\rho_\\text{铜}$ 求出该铜球金属部分的实心体积（单位：$\\text{cm}^3$，填数值）：",
           "action_zh": "$V_\\text{实} = \\frac{ {m_g} }{8.9} = {v_solid}\\text{ cm}^3 < V_\\text{球} = {V_tot}\\text{ cm}^3$，故为空心球。",
           "why_zh": "比体积法：若 $V_\\text{实} < V_\\text{球}$ 则球体必为空心。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm^3",
@@ -7297,18 +7297,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用铜球质量除以纯铜密度 $8.9\\text{ g/cm}^3$。"
+              "prompt_zh": "先想象把全部铜料熔成无孔隙的实心块，再找需要的体积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如何用体积法判断金属球是否空心？",
+              "prompt_zh": "质量给定时，要确定金属材料本身的体积，应使用哪一个密度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "若 V_实 < V_球 则为空心",
-                "若 V_实 < V_球 则为实心"
+                "实心材料的密度",
+                "整个空心球的平均密度"
               ],
-              "sub_expected": "若 V_实 < V_球 则为空心",
+              "sub_expected": "实心材料的密度",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7326,7 +7326,7 @@
           "prompt_zh": "求铜球空心部分的体积 $V_\\text{空} = V_\\text{球} - V_\\text{实}$（单位：$\\text{cm}^3$，填数值）：",
           "action_zh": "$V_\\text{空} = {V_tot} - {v_solid} = {v_hole}\\text{ cm}^3$。",
           "why_zh": "球体外观总体积等于实心金属体积与空心腔体体积之和。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm^3",
@@ -7345,13 +7345,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若向该空心腔注满水（$\\rho_\\text{水}=1\\text{ g/cm}^3$），注入水的质量数值上等于？",
+              "prompt_zh": "外部体积不变时，实心材料的体积越小，空腔体积怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等于空心体积 V_空 的克数",
-                "等于球的总体积克数"
+                "越大",
+                "越小"
               ],
-              "sub_expected": "等于空心体积 V_空 的克数",
+              "sub_expected": "越大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7448,7 +7448,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "让质量和体积单位与所用密度的分子、分母一致。"
+                "prompt_zh": "把等质量的材料各自堆成没有空隙的实心块，再按材料密度比较。"
               },
               {
                 "level": 2,
@@ -7502,13 +7502,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "比较外部体积相同的空心球，材料体积越大时空腔怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "越小",
+                  "越大"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "越小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7617,7 +7617,7 @@
           "prompt_zh": "利用 $m_\\text{液} = \\rho_\\text{液} V_\\text{空}$，求注入空心部分的液体质量（单位：$\\text{g}$，填数值）：",
           "action_zh": "$m_\\text{液} = {rho_liq} \\times {v_hole} = {m_liq}\\text{ g}$。",
           "why_zh": "注满时液体体积恰好等于空心腔体体积 $V_\\text{空}$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g",
@@ -7631,18 +7631,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单位已是 $\\text{g/cm}^3$ 和 $\\text{cm}^3$，直接相乘得克。"
+              "prompt_zh": "先分清容器外围的体积和里面能容纳液体的体积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "注满液体时，液体体积等于球的外体积还是空心体积？",
+              "prompt_zh": "求注满时液体质量，要看内部哪一部分原来没有被材料占用？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等于空心部分体积 V_空",
-                "等于球的外体积"
+                "空腔",
+                "球壁"
               ],
-              "sub_expected": "等于空心部分体积 V_空",
+              "sub_expected": "空腔",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7660,7 +7660,7 @@
           "prompt_zh": "求注满液体后金属球与液体的总质量 $m_\\text{总}$（单位：$\\text{g}$，填数值）：",
           "action_zh": "$m_\\text{总} = m_\\text{球} + m_\\text{液} = {m_ball} + {m_liq} = {m_tot}\\text{ g}$。",
           "why_zh": "总质量等于空心球原有金属质量加上注满液体的质量。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "g",
@@ -7787,13 +7787,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "体积混合后缩小时，应使用哪一个体积？",
+                "prompt_zh": "若混合后总体积没有变化，两份等体积材料合起来是其中一份体积的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "混合前体积和",
-                  "实际混合体积"
+                  "一倍",
+                  "两倍"
                 ],
-                "sub_expected": "实际混合体积",
+                "sub_expected": "两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7836,13 +7836,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "等体积的两种材料密度不同，它们有相等的质量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7945,7 +7945,7 @@
           "prompt_zh": "利用 $V_\\text{冰} = m / \\rho_\\text{冰}$，求纯冰熔化前的体积（单位：$\\text{cm}^3$，填数值）：",
           "action_zh": "$V_\\text{冰} = \\frac{ {m_g} }{0.9} = {v_ice}\\text{ cm}^3$。",
           "why_zh": "纯冰密度为 $0.9\\text{ g/cm}^3$，质量除以密度得体积。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm^3",
@@ -7959,18 +7959,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "纯冰密度 $\\rho_\\text{冰} = 0.9\\text{ g/cm}^3$。"
+              "prompt_zh": "先确定计算的是哪一种物态下的体积，选择对应的密度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "冰熔化成水后，质量变不变？体积怎么变？",
+              "prompt_zh": "冰完全变成水且没有损失时，用来计算两次体积的质量需要改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "质量不变，体积减小",
-                "质量变小，体积不变"
+                "不用",
+                "要改变"
               ],
-              "sub_expected": "质量不变，体积减小",
+              "sub_expected": "不用",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7988,7 +7988,7 @@
           "prompt_zh": "熔化后水的体积 $V_\\text{水} = {v_water}\\text{ cm}^3$，求体积减小量 $\\Delta V = V_\\text{冰} - V_\\text{水}$（单位：$\\text{cm}^3$，填数值）：",
           "action_zh": "$\\Delta V = {v_ice} - {v_water} = {delta_v}\\text{ cm}^3$。",
           "why_zh": "冰化成水体积减小原来的 $\\frac{1}{10}$，反之水结成冰体积增大原来的 $\\frac{1}{9}$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_si_dimensions",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm^3",
@@ -8164,13 +8164,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "计算体积比原来增加的百分比时，分母应是哪一个体积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "原来的体积",
+                  "变化后的体积"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "原来的体积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8239,44 +8239,49 @@
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "刚性钢瓶中的气体用去原来质量的一半，余气仍充满整个瓶子",
+          "sc": "刚性钢瓶中的氧气用去原来质量的一半，余气仍充满整个瓶子",
           "ok": "用去一半氧气后，钢瓶内氧气密度减半",
           "w1": "用去一半氧气后，钢瓶内氧气密度不变",
-          "w2": "用去一半氧气后，钢瓶内氧气质量不变",
-          "w3": "用去一半氧气后，钢瓶内氧气体积不变",
-          "p": "钢瓶"
+          "w2": "余气占据钢瓶原容积的一半，质量不变",
+          "w3": "氧气的质量减半，剩余气体的密度变为原来的两倍",
+          "p": "钢瓶",
+          "proof": "瓶内剩余氧气的质量减半，所占体积仍等于瓶的容积。"
         },
         {
-          "sc": "空调装在房间上方",
-          "ok": "空调制冷时，冷空气下沉，热空气上升，形成循环",
-          "w1": "空调制冷时，冷空气上升，热空气下沉，形成循环",
-          "w2": "空调制冷时，冷空气和热空气混合，温度均匀",
-          "w3": "空调制冷时，房间内空气密度不变",
-          "p": "空调"
+          "sc": "房间上部的制冷器使其附近的空气冷却",
+          "ok": "制冷器附近的空气密度变大而下沉，周围较热的空气上升补充",
+          "w1": "冷空气密度较小，因而上升",
+          "w2": "冷空气密度大，是因为每个空气分子的质量变大了",
+          "w3": "只要室内空气总质量不变，任何位置的空气密度就都不会变",
+          "p": "制冷",
+          "proof": "比较同样多的空气，气压近似不变时，受冷收缩，密度增大，易向下运动。"
         },
         {
-          "sc": "暖气装在房间下方",
+          "sc": "房间下部的暖气片加热其附近的空气",
           "ok": "暖气加热时，热空气上升，冷空气下沉，形成循环",
-          "w1": "暖气加热时，热空气下沉，冷空气上升，形成循环",
-          "w2": "暖气加热时，热空气和冷空气混合，温度均匀",
-          "w3": "暖气加热时，房间内空气密度不变",
-          "p": "暖气"
+          "w1": "受热的空气密度变大，因而下沉",
+          "w2": "热空气上升是因为每个空气分子的质量变小了",
+          "w3": "只要房间大小不变，暖气片附近的空气密度就一定不变",
+          "p": "暖气",
+          "proof": "比较同样多的空气，气压近似不变时，受热膨胀，密度减小，易向上运动。"
         },
         {
-          "sc": "风的形成",
-          "ok": "热空气上升，冷空气补充，形成风",
-          "w1": "热空气下沉，冷空气上升，形成风",
-          "w2": "热空气和冷空气混合，温度均匀，不形成风",
-          "w3": "热空气上升，冷空气密度不变，不形成风",
-          "p": "风"
+          "sc": "静风时一小片地面受热较快，使近地面空气局部升温。只考虑温差引起的自然对流",
+          "ok": "受热区域的空气密度减小而上升，周围较冷的空气从侧面补充",
+          "w1": "受热后空气密度增大，热空气下沉，冷空气上升",
+          "w2": "空气受热上升是因为部分空气分子失去了质量",
+          "w3": "各处气压近似相同就能判定各处温度和密度也相同",
+          "p": "局部受热",
+          "proof": "受热处空气膨胀，密度减小。周围较冷、较密的空气补充过来，产生水平气流。"
         },
         {
-          "sc": "将不漏气、容积不变的密封钢瓶从地球移到月球",
+          "sc": "将装有氧气且不漏气、容积不变的密封钢瓶从地球移到月球",
           "ok": "气体质量和所占体积均不变，所以密度不变",
-          "w1": "月球上的钢瓶氧气密度不变，但质量变小",
-          "w2": "月球上的钢瓶氧气密度变小，但质量不变",
-          "w3": "月球上的钢瓶氧气密度变小，质量变小",
-          "p": "月球"
+          "w1": "氧气重力减小，所以即使质量、体积都不变，密度也会变小",
+          "w2": "到达月球后，氧气的质量和密度都因重力减小而变小",
+          "w3": "只要瓶外接近真空，瓶内的氧气密度就降到零",
+          "p": "月球",
+          "proof": "物体所处位置改变，重力可能改变。密封瓶没漏气，容积也没变。"
         }
       ],
       "stem_zh_template": "{sc}。分析{p}涉及的气体密度变化。对流问题假定各处气压近似相同且没有强制送风。",
@@ -8297,28 +8302,28 @@
             "C": "$\\rho = m+V$"
           },
           "distractor_misconceptions": {
-            "B": "jp_formula_causal_reverse",
-            "C": "jp_density_mass_unit_mix"
+            "B": "formula_misapplied",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "密度定义为质量除以体积，而不是质量乘以体积。",
-              "prompt_zh": "比较质量相同的两份物质，哪一份占的空间较大？"
+              "text_zh": "在密度的单位中，表示体积的部分位于分子还是分母？",
+              "prompt_zh": "在密度的单位中，表示体积的部分位于分子还是分母？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "密度与质量的关系是什么？",
-              "sub_expected": "质量越大，体积不变时，密度越大。",
+              "text_zh": "比较相同体积的两份样品，质量较大的那份单位体积质量怎样？",
+              "sub_expected": "较大",
               "sub_checker": "check_closed_choice",
               "sub_answer_type": "choice",
               "sub_options": [
-                "质量越大，体积不变时，密度越大。",
-                "质量越大，密度越小。"
+                "较大",
+                "较小"
               ],
-              "prompt_zh": "密度与质量的关系是什么？"
+              "prompt_zh": "比较相同体积的两份样品，质量较大的那份单位体积质量怎样？"
             },
             {
               "level": 3,
@@ -8333,26 +8338,28 @@
           "step_id": "s2",
           "kc_id": "j_phys.u05.t08.s1",
           "answer_type": "choice",
-          "prompt_zh": "在「{sc}」的场景中，考虑「{p}」的影响，下列关于密度变化的说法正确的是？",
+          "prompt_zh": "结合题设，哪项判断有依据？",
           "action_zh": "{ok}",
-          "why_zh": "密度与质量、体积的变化有关。",
+          "why_zh": "{proof}",
           "checker": "check_closed_choice",
           "expected_answer": "A",
           "options": {
             "A": "{ok}",
             "B": "{w1}",
-            "C": "{w2}"
+            "C": "{w2}",
+            "D": "{w3}"
           },
           "distractor_misconceptions": {
             "B": "jp_formula_causal_reverse",
-            "C": "jp_density_mass_unit_mix"
+            "C": "jp_balance_scale_mass_err",
+            "D": "jp_ctrl_var_uncontrolled"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "先判断容器可用空间有没有跟着气体质量一起变。",
-              "prompt_zh": "先判断容器可用空间有没有跟着气体质量一起变。"
+              "text_zh": "先选取研究的那部分气体。它的质量是否改变？它能占据的空间会不会变？",
+              "prompt_zh": "先选取研究的那部分气体。它的质量是否改变？它能占据的空间会不会变？"
             },
             {
               "level": 2,
@@ -8370,8 +8377,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "密度与质量、体积的变化有关。逐项对照，可得“{ok}”。",
-              "prompt_zh": "密度与质量、体积的变化有关。逐项对照，可得“{ok}”。"
+              "text_zh": "{proof}因此，{ok}。",
+              "prompt_zh": "{proof}因此，{ok}。"
             }
           ],
           "step_index": 2
@@ -8394,13 +8401,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_balance_scale_mass_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ],
       "unseen_transfer": {
@@ -8498,7 +8505,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较气体占据的整个空间与取出后剩余的质量。"
+                "prompt_zh": "将密封气体升温前后的质量和占据的体积，按两种容器分别写出。"
               },
               {
                 "level": 2,
@@ -8601,7 +8608,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_density_mass_unit_mix"
+          "misconception_code": "jp_balance_scale_mass_err"
+        },
+        {
+          "key": "D",
+          "text": "{w3}",
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         }
       ]
     },
@@ -8730,13 +8742,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一毫升对应多少立方厘米？",
+              "prompt_zh": "相同质量的水样密度达到最大时，体积应处于什么状态？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一立方厘米",
-                "一百立方厘米"
+                "最小",
+                "最大"
               ],
-              "sub_expected": "一立方厘米",
+              "sub_expected": "最小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8833,7 +8845,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "让质量和体积单位与所用密度的分子、分母一致。"
+                "prompt_zh": "以淡水密度最大的温度为界，分别比较两边的体积变化。"
               },
               {
                 "level": 2,
@@ -8887,13 +8899,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一毫升对应多少立方厘米？",
+                "prompt_zh": "相同质量的水样密度达到最大时，体积应处于什么状态？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一立方厘米",
-                  "一百立方厘米"
+                  "最小",
+                  "最大"
                 ],
-                "sub_expected": "一立方厘米",
+                "sub_expected": "最小",
                 "sub_checker": "check_closed_choice"
               },
               {

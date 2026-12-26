@@ -163,7 +163,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -289,7 +289,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -330,7 +330,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -371,7 +371,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -416,7 +416,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -467,7 +467,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -509,7 +509,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_heater_joule_power"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -597,7 +597,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_power_formula"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1034,7 +1034,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_joule_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1125,7 +1125,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_joule_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1174,13 +1174,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_em_motor_generator_v1",
+        "template_id": "phys_junior_circuit_em_v1",
         "default_params": {
-          "mode": "joule",
-          "theta": 0,
-          "rev": 1,
-          "r_ohm": 12,
-          "subtitle_zh": "保持两瓶通电时间和电流相同，比较放热量。"
+          "r_rh": 5,
+          "fault": "normal",
+          "subtitle_zh": "在串联模型中比较电源电压与导线上的电压降。把滑动变阻器看成输电线。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1215,7 +1213,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_joule_heat"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1352,7 +1350,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1394,7 +1392,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_circuit_fault_tree"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1437,7 +1435,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1482,7 +1480,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1565,7 +1563,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_household_wiring"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

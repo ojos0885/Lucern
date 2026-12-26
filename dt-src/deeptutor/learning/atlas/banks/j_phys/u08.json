@@ -12,7 +12,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_work_two_cond",
       "angle": "work_zero_perp",
       "variant_pool": [
         {
@@ -432,7 +432,8 @@
           "w_only_W2": "f_N * s_m",
           "w_cross": "G_N * s_m",
           "w_W1_add": "G_N + h_m",
-          "w_W1_div": "round(G_N / h_m, 2)"
+          "w_W1_div": "round(G_N / h_m, 2)",
+          "work_kj": "round(G_N * h_m / 1000, 4)"
         }
       },
       "stem_zh_template": "工人先用竖直向上的力将重 $G = {G_N}\\text{ N}$ 的木箱匀速抬高 $h = {h_m}\\text{ m}$，转移到同高度的水平平台后（不计转移过程），在粗糙平台上用 $F = {f_N}\\text{ N}$ 的水平推力推着同一木箱匀速前进了 $s = {s_m}\\text{ m}$。请先算竖直克服重力做的功 $W_1$，再算两阶段工人所做的总功 $W_{\\text{总}}$（单位：$\\text{J}$）。",
@@ -443,7 +444,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u08.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步计算工人竖直匀速抬高木箱时克服重力所做的功 $W_1 = Gh$（单位：$\\text{J}$，填数值）。",
+          "prompt_zh": "求竖直匀速抬高木箱时工人克服重力所做的功（单位为 J，填数值）。",
           "action_zh": "竖直克服重力做功 W1 = G · h",
           "why_zh": "匀速抬高时竖直拉力等于重力 $G$，沿力的方向移动高度 $h$，故 $W_1 = Gh$。",
           "checker": "physics.check_simple_machine_work_eff",
@@ -452,25 +453,26 @@
           "unit_suffix": "J",
           "expected_answer": "{W1}",
           "distractor_misconceptions": {
-            "{w_W1_add}": "jp_dimension_sum",
-            "{w_W1_div}": "jp_formula_causal_reverse"
+            "{w_W1_add}": "formula_misapplied",
+            "{w_W1_div}": "formula_misapplied",
+            "{work_kj}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用 $W_1 = G \\times h$。"
+              "prompt_zh": "抬起物体时，先在竖直方向把所求的力与对应高度配对。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "功的定义式是什么？",
+              "prompt_zh": "算沿运动方向的恒力做功时，牛与米的乘积对应什么单位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$W = Fs$",
-                "$W = F / s$"
+                "焦耳",
+                "瓦特"
               ],
-              "sub_expected": "$W = Fs$",
+              "sub_expected": "焦耳",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -485,17 +487,17 @@
           "step_index": 2,
           "kc_id": "j_phys.u08.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "再算水平推动阶段工人做的功。两段合起来，工人做了多少焦耳的功？",
+          "prompt_zh": "再考虑水平移动这一段，求两阶段工人所做的总功（单位为 J，填数值）。",
           "action_zh": "分别用各阶段力乘同向距离再求和",
-          "why_zh": "水平运动时重力与位移垂直，工人沿水平方向做功 $W_2=Fs={W2}\\text{ J}$。再加上抬高木箱的功。",
+          "why_zh": "水平推动阶段重力不做功，仅水平推力做功 $W_2 = Fs$，总功为 $W_1 + W_2$。",
           "checker": "physics.check_simple_machine_work_eff",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "J",
           "expected_answer": "{W_tot}",
           "distractor_misconceptions": {
-            "{w_only_W1}": "jp_work_stage_omitted",
-            "{w_only_W2}": "jp_work_stage_omitted",
+            "{w_only_W1}": "jp_work_zero_perp_miss",
+            "{w_only_W2}": "jp_work_zero_perp_miss",
             "{w_cross}": "jp_work_zero_perp_miss"
           },
           "hints": [
@@ -535,13 +537,13 @@
           "is_correct": false,
           "text_zh": "{w_only_W1} J",
           "answer_value": "B",
-          "misconception_code": "jp_work_stage_omitted"
+          "misconception_code": "jp_work_zero_perp_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w_only_W2} J",
           "answer_value": "C",
-          "misconception_code": "jp_work_stage_omitted"
+          "misconception_code": "jp_work_zero_perp_miss"
         },
         {
           "is_correct": false,
@@ -615,13 +617,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沿斜面向上拉，求平行斜面的拉力做功用哪段距离？",
+                "prompt_zh": "小车在水平直路上行驶，重力方向与运动方向约成多少度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "沿斜面走的路程",
-                  "竖直高度"
+                  "九十度",
+                  "零度"
                 ],
-                "sub_expected": "沿斜面走的路程",
+                "sub_expected": "九十度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -664,13 +666,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "手端着书水平走，书有竖直高度变化吗？",
+                "prompt_zh": "若拉力沿行驶方向且恒定，通过的路程加倍，拉力做的功怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "有"
+                  "加倍",
+                  "不变"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "加倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -720,12 +722,12 @@
         {
           "key": "B",
           "text": "{w_only_W1} J",
-          "misconception_code": "jp_work_stage_omitted"
+          "misconception_code": "jp_work_zero_perp_miss"
         },
         {
           "key": "C",
           "text": "{w_only_W2} J",
-          "misconception_code": "jp_work_stage_omitted"
+          "misconception_code": "jp_work_zero_perp_miss"
         },
         {
           "key": "D",
@@ -799,7 +801,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "质量乘以 $g = 10\\text{ N/kg}$。"
+              "prompt_zh": "找出水和桶的总质量，再用当地每千克物体所受重力换算。"
             },
             {
               "level": 2,
@@ -842,18 +844,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "斜面长度和提升高度各适用于哪一个力？"
+              "prompt_zh": "把楼梯和走廊分成两段，分别检查水桶升高了多少。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "提着水桶在水平走廊匀速行走时，手对水桶做功吗？",
+              "prompt_zh": "保持水桶高度不变时，水桶沿竖直方向通过了多少距离？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不做功，因拉力竖直向上与水平移动垂直",
-                "做功，等于 $G \\times s$"
+                "零",
+                "走廊的长度"
               ],
-              "sub_expected": "不做功，因拉力竖直向上与水平移动垂直",
+              "sub_expected": "零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1004,13 +1006,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "手端着书水平走，书有竖直高度变化吗？",
+                "prompt_zh": "若推力沿坡面，推力的作用点走过的是坡长还是坡高？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "有"
+                  "坡长",
+                  "坡高"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "坡长",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1517,7 +1519,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用 $\\text{km/h}$ 数值除以 $3.6$ 得 $\\text{m/s}$。"
+              "prompt_zh": "将一千米和一小时分别写成米和秒，比较换算前后的数值。"
             },
             {
               "level": 2,
@@ -2418,13 +2420,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一辆车在水平路上加快，哪种能量增大？",
+                "prompt_zh": "水洒出后还要把已落在地上的水算在车的总质量里吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "重力势能",
-                  "动能"
+                  "要",
+                  "不用"
                 ],
-                "sub_expected": "动能",
+                "sub_expected": "不用",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2467,13 +2469,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一辆车停在桥上，动能为零时相对桥下还能有重力势能吗？",
+                "prompt_zh": "若速度相同而质量减少，动能会保持不变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2830,7 +2832,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "检查受撞木块和摩擦条件是否相同，再比较移动距离。"
+                "prompt_zh": "两次阻力都已给出，分别把阻力大小与滑行路程配成一组。"
               },
               {
                 "level": 2,
@@ -3455,13 +3457,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "理想单摆从静止释放，到最低点时哪种能量最大？",
+              "prompt_zh": "无阻力的摆球离开最高位置向下摆时，重力势能怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "动能",
-                "重力势能"
+                "减少",
+                "增大"
               ],
-              "sub_expected": "动能",
+              "sub_expected": "减少",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3958,13 +3960,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "球与地面碰撞后发热，主要增加了哪类能量？",
+                "prompt_zh": "匀速下降时，速度大小和相对地面的高度都保持不变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "内能",
-                  "重力势能"
+                  "只有速度大小不变",
+                  "两者都不变"
                 ],
-                "sub_expected": "内能",
+                "sub_expected": "只有速度大小不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4007,13 +4009,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "摆动幅度慢慢变小时，应把周围空气的能量变化也算入总能量吗？",
+                "prompt_zh": "物体克服空气阻力做功，考虑能量守恒时是否需要关注空气的内能变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "应算入",
-                  "不应算入"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "应算入",
+                "sub_expected": "需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4238,13 +4240,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向右运动的物体受向左的合力，会立刻改成向左运动吗？",
+              "prompt_zh": "物体仍向下运动但开始减速时，合力朝哪个方向？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会",
-                "会"
+                "向上",
+                "向下"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "向上",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4346,13 +4348,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "刚绷紧时向上弹力小于重力，合力向哪里？",
+                "prompt_zh": "弹簧保持压缩而压缩量逐渐减小，在弹性限度内弹力大小怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "向上",
-                  "向下"
+                  "增大",
+                  "减小"
                 ],
-                "sub_expected": "向下",
+                "sub_expected": "减小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4395,13 +4397,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "向右运动的物体受向左的合力，会立刻改成向左运动吗？",
+                "prompt_zh": "竖直向上的速度和合力方向相反时，速度大小怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "减小",
+                  "增大"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "减小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4493,7 +4495,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_lever_arm_perp",
       "angle": "lever_elements_recognition",
       "variant_pool": [
         {
@@ -4783,13 +4785,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支点就在作用线上时，垂直距离是多少？",
+                "prompt_zh": "比较两条竖直力的力臂时，要比较从支点到两条作用线的什么距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "整根杆长",
-                  "零"
+                  "竖直距离",
+                  "水平距离"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "水平距离",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5171,13 +5173,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支点就在作用线上时，垂直距离是多少？",
+                "prompt_zh": "在直角三角形中，斜边与任意一条直角边相比，长度怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "整根杆长",
-                  "零"
+                  "较小",
+                  "较大"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "较大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5403,13 +5405,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "支点就在作用线上时，垂直距离是多少？",
+              "prompt_zh": "固定了力的作用线后，要确定转动趋势，还要检查箭头的哪项信息？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "整根杆长",
-                "零"
+                "颜色",
+                "指向"
               ],
-              "sub_expected": "零",
+              "sub_expected": "指向",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5560,13 +5562,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支点就在作用线上时，垂直距离是多少？",
+                "prompt_zh": "固定了力的作用线后，要确定转动趋势，还要检查箭头的哪项信息？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "整根杆长",
-                  "零"
+                  "颜色",
+                  "指向"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "指向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5742,13 +5744,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "固定施力点时，力臂最长对应力和支点连线成几度？",
+              "prompt_zh": "给定施力点时，力臂能长过该点到支点的距离吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "九十度",
-                "零度"
+                "不能",
+                "能"
               ],
-              "sub_expected": "九十度",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5899,13 +5901,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固定施力点时，力臂最长对应力和支点连线成几度？",
+                "prompt_zh": "给定施力点时，力臂能长过该点到支点的距离吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "九十度",
-                  "零度"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "九十度",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6046,7 +6048,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_simple_machine_work_eff",
+      "verifier_checker": "check_lever_arm_perp",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6100,7 +6102,7 @@
           "prompt_zh": "缓慢改变杆的位置时，怎样确定两个力臂？",
           "action_zh": "每个位置都从支点向两力作用线作垂线",
           "why_zh": "力臂是支点到力所在直线的最短距离，杆转动时应重新画出两条作用线。",
-          "checker": "check_simple_machine_work_eff",
+          "checker": "check_lever_arm_perp",
           "expected_answer": "B",
           "options": {
             "A": "两个力臂一直等于各自到支点的杆长",
@@ -6147,7 +6149,7 @@
           "prompt_zh": "根据两力臂的变化，应怎样判断？",
           "action_zh": "{ok}",
           "why_zh": "近似平衡时，两侧力与各自力臂的乘积相等。改变方向可能改变力臂。",
-          "checker": "check_simple_machine_work_eff",
+          "checker": "check_lever_arm_perp",
           "expected_answer": "A",
           "options": {
             "A": "{ok}",
@@ -6244,7 +6246,7 @@
             "prompt_zh": "在后一位置，重力臂多大？",
             "action_zh": "0.3 m",
             "why_zh": "重物挂在中点，水平投影的长度也恰为端点的一半。",
-            "checker": "check_simple_machine_work_eff",
+            "checker": "check_lever_arm_perp",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
@@ -6291,7 +6293,7 @@
             "prompt_zh": "端点拉力如何变化？",
             "action_zh": "始终为 40 N",
             "why_zh": "两力方向都竖直，力臂之比始终为一比二，故拉力是重物重力的一半。",
-            "checker": "check_simple_machine_work_eff",
+            "checker": "check_lever_arm_perp",
             "enforce_target_unit": false,
             "quantity_kind": "default",
             "unit_suffix": null,
@@ -6316,13 +6318,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两力臂之间的比例改变了吗？",
+                "prompt_zh": "两条力臂若都缩短为原来的同一比例，两臂的比怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "改变了"
+                  "不变",
+                  "随之减小"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7262,14 +7264,14 @@
           "prompt_zh": "以 $\\text{N}\\cdot\\text{cm}$ 为单位，计算动力与动力臂的乘积 $F_1 l_1$。",
           "action_zh": "计算 F1 · l1",
           "why_zh": "杠杆平衡条件是 $F_1 l_1 = F_2 l_2$（力与力臂的乘积相等，而非相加相等）。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_lever_arm_perp",
           "enforce_target_unit": true,
           "quantity_kind": "default",
           "unit_suffix": "N*cm",
           "expected_answer": "{M1}",
           "distractor_misconceptions": {
-            "{w_M_add}": "jp_dimension_sum",
-            "{w_M_div}": "jp_lever_balance_torque_err"
+            "{w_M_add}": "formula_misapplied",
+            "{w_M_div}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7301,18 +7303,18 @@
           "step_index": 2,
           "kc_id": "j_phys.u08.t07.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $F_2 = \\frac{F_1 l_1}{l_2}$ 计算阻力 $F_2$（单位：$\\text{N}$，填数值）。",
+          "prompt_zh": "根据两侧力臂与杠杆平衡条件，求阻力的大小（单位为 N，填数值）。",
           "action_zh": "用 F1 l1 除以阻力臂 l2 求 F2",
           "why_zh": "注意两力臂单位统一用 cm 即可直接消去，无需强行换算为 m。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_lever_arm_perp",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
           "expected_answer": "{F2}",
           "distractor_misconceptions": {
             "{w_inv}": "jp_lever_balance_torque_err",
-            "{w_eq}": "jp_lever_equal_force",
-            "{w_add}": "jp_dimension_sum"
+            "{w_eq}": "jp_lever_arm_rod_len",
+            "{w_add}": "formula_misapplied"
           },
           "hints": [
             {
@@ -7357,13 +7359,13 @@
           "is_correct": false,
           "text_zh": "{w_eq} N",
           "answer_value": "C",
-          "misconception_code": "jp_lever_equal_force"
+          "misconception_code": "jp_lever_arm_rod_len"
         },
         {
           "is_correct": false,
           "text_zh": "{w_add} N",
           "answer_value": "D",
-          "misconception_code": "jp_dimension_sum"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -7480,13 +7482,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支点就在作用线上时，垂直距离是多少？",
+                "prompt_zh": "若输入力和输入端移动的距离都比对应的输出量小，得到的输入功会怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "整根杆长",
-                  "零"
+                  "大于输出功",
+                  "小于输出功"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "小于输出功",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7546,12 +7548,12 @@
         {
           "key": "C",
           "text": "{w_eq} N",
-          "misconception_code": "jp_lever_equal_force"
+          "misconception_code": "jp_lever_arm_rod_len"
         },
         {
           "key": "D",
           "text": "{w_add} N",
-          "misconception_code": "jp_dimension_sum"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -7563,7 +7565,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_lever_arm_perp",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -8189,13 +8191,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两边增加同样的力，哪一项决定新增转动效果的差别？",
+                "prompt_zh": "原来平衡时，较短的力臂和较长的力臂分别需要多大的力来配合？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "力臂",
-                  "钩码颜色"
+                  "短臂配较大的力",
+                  "长臂配较大的力"
                 ],
-                "sub_expected": "力臂",
+                "sub_expected": "短臂配较大的力",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8238,13 +8240,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要用两力平衡杠杆，两力造成的转动趋势应怎样？",
+                "prompt_zh": "向平衡的两端各加一个相同钩码，新增的力与各自力臂的乘积必然相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相反",
-                  "相同"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8379,7 +8381,7 @@
           "prompt_zh": "第一步求粗细均匀木杆的重力 $G = mg$（作用在距左端 $L/2$ 的中点处，单位：$\\text{N}$，填数值）。",
           "action_zh": "由 G = mg 求杆重，重心在几何中点",
           "why_zh": "粗细均匀直杆的重心在几何中点，距离支点 O 的阻力臂为 $l_2 = L/2 - d = {l_g}\\text{ cm}$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_gravity_force",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -8392,7 +8394,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "重力 $G = m \\times 10$。"
+              "prompt_zh": "先找木板的重心，把题中质量和每千克所受重力配对。"
             },
             {
               "level": 2,
@@ -8421,7 +8423,7 @@
           "prompt_zh": "第二步由杠杆平衡 $F_1 \\cdot d = G \\cdot (\\frac{L}{2} - d)$ 求左端向下的力 $F_1$（单位：$\\text{N}$，填数值）。",
           "action_zh": "重心到支点距离为 L/2 - d，由 F1 d = G(L/2 - d) 求 F1",
           "why_zh": "不要把重心到支点距离错写成 $L/2$ 或 $L - d$，正确阻力臂是 $L/2 - d = {l_g}\\text{ cm}$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_lever_arm_perp",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -8597,13 +8599,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支点就在作用线上时，垂直距离是多少？",
+                "prompt_zh": "在水平匀质木棒一端作支点时，重心与另一端谁离支点更近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "整根杆长",
-                  "零"
+                  "另一端",
+                  "重心"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "重心",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8891,13 +8893,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标零时应保留平时使用的秤盘吗？",
+                "prompt_zh": "秤砣沾泥后，提纽的位置和原来同一刻线的位置发生变化了吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "去掉",
-                  "保留"
+                  "发生了",
+                  "没有"
                 ],
-                "sub_expected": "保留",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8940,13 +8942,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "支点就在作用线上时，垂直距离是多少？",
+                "prompt_zh": "若力增加但要使力与力臂的乘积不变，力臂应怎样改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "整根杆长",
-                  "零"
+                  "伸长",
+                  "缩短"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "缩短",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9277,18 +9279,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用箭头画出各力单独会让杆朝哪边转。"
+                "prompt_zh": "对照秤砣的标定质量与磨损后的实际质量，画出货物和秤砣的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要找最大称量，应先找秤砣允许的什么位置？",
+                "prompt_zh": "秤砣磨损而刻度未修正，原来标同一读数的力臂变了吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "最远有效刻度",
-                  "零刻度"
+                  "没变",
+                  "变长"
                 ],
-                "sub_expected": "最远有效刻度",
+                "sub_expected": "没变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9331,13 +9333,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要用两力平衡杠杆，两力造成的转动趋势应怎样？",
+                "prompt_zh": "若同一刻线上的秤砣变轻，能平衡的实际货物质量怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相反",
-                  "相同"
+                  "减小",
+                  "增大"
                 ],
-                "sub_expected": "相反",
+                "sub_expected": "减小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9430,7 +9432,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_pulley_n",
       "angle": "pulley_lever_mechanism",
       "variant_pool": [
         {
@@ -9817,7 +9819,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_simple_machine_work_eff",
+      "verifier_checker": "check_pulley_n",
       "angle": "pulley_rope_n_count",
       "variant_pool": {
         "mode": "cartesian",
@@ -9860,7 +9862,7 @@
           "prompt_zh": "第一步由 $s = n h$ 计算绳子自由端移动的距离 $s$（单位：$\\text{m}$，填数值）。",
           "action_zh": "绳端距离 s = 承重绳段数 n × 物高 h",
           "why_zh": "动滑轮上升 $h$ 时，承担动滑轮与重物的 $n$ 段绳子每段都缩短 $h$，故自由端拉出 $s = nh$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_pulley_n",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -9878,13 +9880,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "滑轮组中绳端移动距离 $s$ 与重物上升高度 $h$ 的关系是？",
+              "prompt_zh": "动架上升一米，若有三段竖直承重绳，单独看其中一段缩短多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$s = nh$",
-                "$s = h / n$"
+                "一米",
+                "三米"
               ],
-              "sub_expected": "$s = nh$",
+              "sub_expected": "一米",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9902,7 +9904,7 @@
           "prompt_zh": "第二步由 $v_{\\text{绳}} = \\frac{s}{t} = n v_{\\text{物}}$ 计算绳子自由端移动的速度（单位：$\\text{m/s}$，填数值）。",
           "action_zh": "自由端距离除以时间得绳速",
           "why_zh": "绳端速度是物体上升速度的 $n$ 倍，即 $v_{\\text{绳}} = n v_{\\text{物}} = s / t$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_pulley_n",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m/s",
@@ -9921,13 +9923,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "绳端移动速度是物体速度的几倍？",
+              "prompt_zh": "比较绳端与重物的速度时，两段距离是否对应同一段时间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$n$ 倍",
-                "$1/n$ 倍"
+                "是",
+                "否"
               ],
-              "sub_expected": "$n$ 倍",
+              "sub_expected": "是",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10148,7 +10150,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_simple_machine_work_eff",
+      "verifier_checker": "check_pulley_n",
       "angle": "pulley_with_mass",
       "variant_pool": {
         "mode": "cartesian",
@@ -10190,7 +10192,7 @@
           "prompt_zh": "第一步求承担在 $n$ 段承重绳上的总重力 $G_{\\text{总}} = G_{\\text{物}} + G_{\\text{动}}$（单位：$\\text{N}$，填数值）。",
           "action_zh": "将重物重与动滑轮重相加",
           "why_zh": "动滑轮与重物一起上升，故 $n$ 段承重绳共同承担 $G_{\\text{物}} + G_{\\text{动}}$（不含定滑轮重）。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_pulley_n",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -10203,7 +10205,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把物重和动滑轮重加在一起。"
+              "prompt_zh": "圈出共同升高的部分，检查哪些重力需要由承重绳承担。"
             },
             {
               "level": 2,
@@ -10232,7 +10234,7 @@
           "prompt_zh": "第二步由 $F = \\frac{G_{\\text{物}} + G_{\\text{动}}}{n}$ 计算绳子自由端的拉力 $F$（单位：$\\text{N}$，填数值）。",
           "action_zh": "总重力除以承重绳段数 n",
           "why_zh": "不计绳重和摩擦时，$nF = G_{\\text{物}} + G_{\\text{动}} \\Rightarrow F = (G_{\\text{物}} + G_{\\text{动}})/n$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_pulley_n",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -10408,13 +10410,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只改变方向的定滑轮本身随重物上升吗？",
+                "prompt_zh": "没有更换装置和绕法，负载改变会使承担动架的绳段数改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不随重物上升",
-                  "一起上升"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不随重物上升",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10480,7 +10482,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_simple_machine_work_eff",
+      "verifier_checker": "check_pulley_n",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -10544,13 +10546,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水平滑轮组中自由端拉力是 $f/n$ 还是 $n\\cdot f$？",
+              "prompt_zh": "在本题中沿水平面移动木箱时，重力与移动方向是什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F = f / n$",
-                "$F = n \\cdot f$"
+                "垂直",
+                "平行"
               ],
-              "sub_expected": "$F = f / n$",
+              "sub_expected": "垂直",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10568,7 +10570,7 @@
           "prompt_zh": "第二步由 $F = \\frac{f}{n}$ 计算绳子自由端的水平拉力 $F$（单位：$\\text{N}$，填数值）。",
           "action_zh": "摩擦力除以承重绳段数 n",
           "why_zh": "水平滑轮组 $n$ 段绳共同拉动木箱抵抗摩擦力 $f$，故不计摩擦损耗时 $F = f / n$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_pulley_n",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -10739,18 +10741,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "水平移动和竖直提升所克服的阻力相同吗？"
+                "prompt_zh": "标出木箱本身沿水平地面走过的那一段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只改变方向的定滑轮本身随重物上升吗？",
+                "prompt_zh": "求克服地面摩擦的功应配对地面与谁之间的相对路程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不随重物上升",
-                  "一起上升"
+                  "箱子",
+                  "自由绳端"
                 ],
-                "sub_expected": "不随重物上升",
+                "sub_expected": "箱子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10815,7 +10817,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_mech_eff",
       "angle": "mech_efficiency_work_power_distinction",
       "variant_pool": {
         "mode": "cartesian",
@@ -10864,18 +10866,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将有用功和额外功相加得总功。"
+              "prompt_zh": "把输入的功按用途分成两部分，检查是否遗漏某部分。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "有用功、额外功、总功三者关系是？",
+              "prompt_zh": "若有用功相同，额外功更多时总输入功怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$W_{\\text{总}} = W_{\\text{有}} + W_{\\text{额}}$",
-                "$W_{\\text{有}} = W_{\\text{总}} + W_{\\text{额}}$"
+                "更大",
+                "更小"
               ],
-              "sub_expected": "$W_{\\text{总}} = W_{\\text{有}} + W_{\\text{额}}$",
+              "sub_expected": "更大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10893,7 +10895,7 @@
           "prompt_zh": "第二步由 $\\eta = \\frac{W_{\\text{有}}}{W_{\\text{总}}} \\times 100\\%$ 计算机械效率（单位：$\\%$，填百分号前的数值）。",
           "action_zh": "有用功除以总功再乘 100%",
           "why_zh": "因为实际机械额外功总大于零，故有用功总小于总功，机械效率恒满足 $\\eta < 100\\%$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_mech_eff",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "%",
@@ -11156,7 +11158,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_simple_machine_work_eff",
+      "verifier_checker": "check_mech_eff",
       "angle": "pulley_efficiency_calc",
       "variant_pool": {
         "mode": "cartesian",
@@ -11181,8 +11183,8 @@
           "F_N": "round((G_N + Gd_N) / n, 2)",
           "eta_pct": "round((G_N / (G_N + Gd_N)) * 100, 2)",
           "w_inv": "round(((G_N + Gd_N) / G_N) * 100, 2)",
-          "w_gd": "round((Gd_N / (G_N + Gd_N)) * 100, 2)",
-          "w_no_n": "round((G_N * n / (G_N + Gd_N)) * 100, 2)",
+          "w_gd": "round((Gd_N / G_N) * 100, 2)",
+          "w_no_n": "round((G_N / ((G_N + Gd_N) / n)) * 100, 2)",
           "w_F_no_gd": "round(G_N / n, 2)",
           "w_F_tot": "G_N + Gd_N"
         }
@@ -11195,34 +11197,34 @@
           "step_index": 1,
           "kc_id": "j_phys.u08.t10.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由不计绳重摩擦时的 $F = \\frac{G + G_{\\text{动}}}{n}$ 计算自由端拉力 $F$（单位：$\\text{N}$，填数值）。",
+          "prompt_zh": "不计绳重和摩擦，求自由端拉力的大小（单位为 N，填数值）。",
           "action_zh": "计算自由端拉力 F = (G + G动) / n",
           "why_zh": "不计绳重和摩擦时 $nF = G + G_{\\text{动}}$，因此两种效率公式 $\\frac{G}{nF}$ 与 $\\frac{G}{G+G_{\\text{动}}}$ 严格相等。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_pulley_n",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
           "expected_answer": "{F_N}",
           "distractor_misconceptions": {
-            "{w_F_no_gd}": "jp_pulley_load_omitted",
+            "{w_F_no_gd}": "jp_mech_efficiency_err",
             "{w_F_tot}": "jp_pulley_rope_n_count"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先把物重和动滑轮重相加，再除以承重绳段数 $n$。"
+              "prompt_zh": "给动架和负载一起画受力图，数出竖直向上的各段绳。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不计绳重和摩擦时，自由端拉力公式是什么？",
+              "prompt_zh": "若每段绳的拉力大小相同且竖直向上，动架所受总拉力怎样得到？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F = (G + G_{\\text{动}}) / n$",
-                "$F = G / n$"
+                "把各段拉力相加",
+                "只算最外面一段"
               ],
-              "sub_expected": "$F = (G + G_{\\text{动}}) / n$",
+              "sub_expected": "把各段拉力相加",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11237,16 +11239,16 @@
           "step_index": 2,
           "kc_id": "j_phys.u08.t10.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $\\eta = \\frac{G}{nF} \\times 100\\% = \\frac{G}{G + G_{\\text{动}}} \\times 100\\%$ 计算机械效率（单位：$\\%$，填百分号前数值）。",
+          "prompt_zh": "比较本次提升的有用功与总功，计算机械效率（填百分号前的数值）。",
           "action_zh": "代入 G / (G + G动) × 100% 求机械效率",
           "why_zh": "$\\eta = \\frac{Gh}{Fs} = \\frac{G}{nF} = \\frac{G}{G+G_{\\text{动}}}$，由此可见增大物重 $G$ 或减轻动滑轮重 $G_{\\text{动}}$ 可提高效率，与绳段数 $n$ 和提升高度 $h$ 无关。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_mech_eff",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "%",
           "expected_answer": "{eta_pct}",
           "distractor_misconceptions": {
-            "{w_inv}": "jp_mech_efficiency_err",
+            "{w_inv}": "formula_misapplied",
             "{w_gd}": "jp_mech_efficiency_err",
             "{w_no_n}": "jp_pulley_rope_n_count"
           },
@@ -11259,13 +11261,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不计绳重和摩擦时，提高同一滑轮组机械效率最有效的方法是？",
+              "prompt_zh": "其他损耗忽略且动滑轮有自重时，哪个物体的重力对应额外功？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "增加提升重物的重力 $G$",
-                "增大提升高度 $h$"
+                "动滑轮",
+                "目标货物"
               ],
-              "sub_expected": "增加提升重物的重力 $G$",
+              "sub_expected": "动滑轮",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11287,7 +11289,7 @@
           "is_correct": false,
           "text_zh": "{w_inv}%",
           "answer_value": "B",
-          "misconception_code": "jp_mech_efficiency_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -11466,7 +11468,7 @@
         {
           "key": "B",
           "text": "{w_inv}%",
-          "misconception_code": "jp_mech_efficiency_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -11488,7 +11490,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_mech_eff",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -11873,7 +11875,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_simple_machine_work_eff",
+      "verifier_checker": "check_mech_eff",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -11960,7 +11962,7 @@
           "prompt_zh": "第二步由 $\\eta = \\frac{f s_{\\text{物}}}{F (n s_{\\text{物}})} = \\frac{f}{nF} \\times 100\\%$ 计算机械效率（单位：$\\%$，填百分号前数值）。",
           "action_zh": "代入 η = f / (nF) × 100%",
           "why_zh": "由 $s_{\\text{绳}} = n s_{\\text{物}}$ 消去 $s_{\\text{物}}$ 得 $\\eta = \\frac{f}{nF} \\times 100\\%$，题中存在额外功，所以效率小于 $100\\%$。",
-          "checker": "physics.check_simple_machine_work_eff",
+          "checker": "physics.check_mech_eff",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "%",
@@ -11979,13 +11981,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "计算水平滑轮组效率时，分母要乘绳段数 $n$ 吗？",
+              "prompt_zh": "若已经用实际绳端距离计算输入功，还需再乘一次承重绳段数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "要，因为 $s_{\\text{绳}} = n s_{\\text{物}}$，故 $W_{\\text{总}} = n F s_{\\text{物}}$",
-                "不需要乘 $n$"
+                "不需要",
+                "需要"
               ],
-              "sub_expected": "要，因为 $s_{\\text{绳}} = n s_{\\text{物}}$，故 $W_{\\text{总}} = n F s_{\\text{物}}$",
+              "sub_expected": "不需要",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12136,13 +12138,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一提升任务只减少了摩擦损失，需要的输入功怎样？",
+                "prompt_zh": "有用功和效率都已知，若效率小于一，求得的总功应比有用功怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增加",
-                  "减少"
+                  "更小",
+                  "更大"
                 ],
-                "sub_expected": "减少",
+                "sub_expected": "更大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12266,18 +12268,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算 $W_{\\text{有}} = Gh$ 和 $W_{\\text{总}} = FL$，再相除乘 100%。"
+              "prompt_zh": "标出升高量和沿坡路程，分别找出有用功与总输入功。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "斜面推物时总功等于什么？",
+              "prompt_zh": "沿斜面方向推到顶端时，推力方向上的距离应取什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$W_{\\text{总}} = F L$",
-                "$W_{\\text{总}} = F h$"
+                "斜长",
+                "竖直高度"
               ],
-              "sub_expected": "$W_{\\text{总}} = F L$",
+              "sub_expected": "斜长",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12314,13 +12316,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "匀速把货箱沿斜面向上推时，推力 $F$ 与摩擦力 $f$ 是一对平衡力吗？",
+              "prompt_zh": "斜面上推力已克服了重力的作用，能把全部输入功都算成摩擦损耗吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是。推力要同时克服摩擦力与重力沿斜面向下的分力，故 $f = W_{\\text{额}}/L < F$",
-                "是，匀速运动必有 $f = F$"
+                "不能",
+                "能"
               ],
-              "sub_expected": "不是。推力要同时克服摩擦力与重力沿斜面向下的分力，故 $f = W_{\\text{额}}/L < F$",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12746,7 +12748,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "写下任务的目标，再把输入、有效输出和其他去向分栏。"
+                "prompt_zh": "人受到的支持力能否小于零，绳子允许的最大拉力又是多少？"
               },
               {
                 "level": 2,
@@ -12800,13 +12802,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一提升任务只减少了摩擦损失，需要的输入功怎样？",
+                "prompt_zh": "若人体和平衡条件允许的拉力大于绳子可承受的力，应按哪个上限计算？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增加",
-                  "减少"
+                  "人能达到的上限",
+                  "绳能承受的上限"
                 ],
-                "sub_expected": "减少",
+                "sub_expected": "绳能承受的上限",
                 "sub_checker": "check_closed_choice"
               },
               {

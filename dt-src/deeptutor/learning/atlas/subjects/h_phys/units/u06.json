@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t01",
-      "name_zh": "电荷守恒定律、元电荷 $e=1.6\\times 10^{-19}\\text{ C}$ 与库仑点电荷适用条件",
+      "name_zh": "电荷守恒、元电荷与点电荷近似",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -27,7 +27,8 @@
       ],
       "misconception_codes": [
         "hp_coulomb_field_dir_err",
-        "hp_si_base_unit_mix"
+        "hp_si_base_unit_mix",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -38,9 +39,8 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 4,
-          "eps_r": 4
+          "q_sign": 0,
+          "subtitle_zh": "让场源不变，依次用正、负试探电荷和零电荷观察受力。要研究三个电荷的平衡，还应考虑哪些力？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -50,7 +50,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t01",
-      "name_zh": "库仑定律 $F=k\\frac{q_1 q_2}{r^2}$ 计算及相同金属球接触平分电荷",
+      "name_zh": "库仑力的大小与方向、相同金属球对称接触后的电荷",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -71,7 +71,8 @@
       ],
       "misconception_codes": [
         "hp_coulomb_field_dir_err",
-        "hp_newton_action_pair"
+        "hp_newton_action_pair",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -82,9 +83,8 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 4,
-          "eps_r": 1
+          "q_sign": 1,
+          "subtitle_zh": "让场源不变，依次用正、负试探电荷和零电荷观察受力。要研究三个电荷的平衡，还应考虑哪些力？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -94,7 +94,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t01",
-      "name_zh": "三点电荷共线自由平衡（“两同夹异、两大夹小、近小远大”）求解",
+      "name_zh": "共线三点电荷只受库仑力时的自由平衡条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -127,10 +127,9 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "cap",
-          "conn": "Q_const",
-          "d_mm": 8,
-          "q_sign": -1
+          "mode": "field",
+          "q_sign": -1,
+          "subtitle_zh": "让场源不变，依次用正、负试探电荷和零电荷观察受力。要研究三个电荷的平衡，还应考虑哪些力？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -140,7 +139,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t02",
-      "name_zh": "场强定义式 $E=F/q$（与试探电荷无关）与正试探电荷定向法则",
+      "name_zh": "场强的定义和方向，试探电荷的符号",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -161,7 +160,8 @@
       ],
       "misconception_codes": [
         "hp_coulomb_field_dir_err",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -171,10 +171,9 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "cap",
-          "conn": "Q_const",
-          "d_mm": 4,
-          "eps_r": 1
+          "mode": "field",
+          "q_sign": -1,
+          "subtitle_zh": "比较场强箭头和电场力箭头。要叠加多个场源，可先分别求场。均匀板间场与点电荷场有何区别？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -184,7 +183,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t02",
-      "name_zh": "点电荷场强 $E=kQ/r^2$ 与多电荷场强平行四边形矢量叠加",
+      "name_zh": "真空中点电荷的电场与多个场源的矢量叠加",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -206,7 +205,8 @@
       ],
       "misconception_codes": [
         "hp_coulomb_field_dir_err",
-        "hp_force_parallelogram_err"
+        "hp_force_parallelogram_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -216,10 +216,9 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "cap",
-          "conn": "Q_const",
-          "d_mm": 5,
-          "q_sign": -1
+          "mode": "field",
+          "q_sign": 1,
+          "subtitle_zh": "比较场强箭头和电场力箭头。要叠加多个场源，可先分别求场。均匀板间场与点电荷场有何区别？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -250,7 +249,8 @@
       ],
       "misconception_codes": [
         "hp_coulomb_field_dir_err",
-        "hp_force_parallelogram_err"
+        "hp_force_parallelogram_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -260,10 +260,9 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "cap",
-          "conn": "Q_const",
-          "d_mm": 6,
-          "q_sign": 1
+          "mode": "field",
+          "q_sign": 0,
+          "subtitle_zh": "比较场强箭头和电场力箭头。要叠加多个场源，可先分别求场。均匀板间场与点电荷场有何区别？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -294,7 +293,8 @@
       ],
       "misconception_codes": [
         "hp_coulomb_field_dir_err",
-        "hp_force_parallelogram_err"
+        "hp_force_parallelogram_err",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -306,8 +306,9 @@
         "default_params": {
           "mode": "cap",
           "conn": "Q_const",
-          "d_mm": 10,
-          "q_sign": 1
+          "d_mm": 5,
+          "eps_r": 2,
+          "subtitle_zh": "比较场强箭头和电场力箭头。要叠加多个场源，可先分别求场。均匀板间场与点电荷场有何区别？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -317,7 +318,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t03",
-      "name_zh": "静电平衡导体内部合场强为零（$E_{\\text{感}}=-E_{\\text{外}}$）与等势体特征",
+      "name_zh": "静电平衡时导体材料内部的合场强与等势条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -336,7 +337,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_electrostatic_shield_in_out",
-        "hp_coulomb_field_dir_err"
+        "hp_coulomb_field_dir_err",
+        "hp_force_parallelogram_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -347,9 +349,8 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 6,
-          "q_sign": 1
+          "q_sign": 1,
+          "subtitle_zh": "把图中一点看成将要放入导体材料的位置。达到静电平衡时，感应电荷在该处应产生怎样的附加场？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -359,7 +360,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t03",
-      "name_zh": "空腔导体接地与不接地对内/外电场屏蔽效果（护内 vs 护外）辨析",
+      "name_zh": "封闭壳屏蔽外场及腔内电荷、接地的影响",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -378,7 +379,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_electrostatic_shield_in_out",
-        "hp_coulomb_field_dir_err"
+        "hp_coulomb_field_dir_err",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -389,9 +391,8 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 5,
-          "q_sign": 1
+          "q_sign": -1,
+          "subtitle_zh": "把图中一点看成将要放入导体材料的位置。达到静电平衡时，感应电荷在该处应产生怎样的附加场？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -401,7 +402,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t03",
-      "name_zh": "感应电荷在导体内部某点产生场强的反向等大计算与尖端放电应用",
+      "name_zh": "感应电荷在导体内产生的场与尖端效应",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -431,10 +432,9 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "cap",
-          "conn": "Q_const",
-          "d_mm": 8,
-          "eps_r": 2
+          "mode": "field",
+          "q_sign": 0,
+          "subtitle_zh": "把图中一点看成将要放入导体材料的位置。达到静电平衡时，感应电荷在该处应产生怎样的附加场？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -444,7 +444,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t04",
-      "name_zh": "电场力做功路径无关、沿电场线电势降落及电势与试探电荷无关",
+      "name_zh": "静电力做功的路径无关性与场线方向上的电势变化",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -466,7 +466,8 @@
       ],
       "misconception_codes": [
         "hp_ep_neg_charge_phi_err",
-        "hp_coulomb_field_dir_err"
+        "hp_coulomb_field_dir_err",
+        "hp_work_angle_cos_omitted"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -477,9 +478,8 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 2,
-          "eps_r": 1
+          "q_sign": 1,
+          "subtitle_zh": "在点电荷模式改变距离，再换试探电荷的符号。哪些量由场源决定？负电荷向高电势处移动时势能怎样变？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -510,7 +510,8 @@
       ],
       "misconception_codes": [
         "hp_ep_neg_charge_phi_err",
-        "hp_work_angle_cos_omitted"
+        "hp_work_angle_cos_omitted",
+        "hp_coulomb_field_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -521,9 +522,8 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 2,
-          "eps_r": 4
+          "q_sign": -1,
+          "subtitle_zh": "在点电荷模式改变距离，再换试探电荷的符号。哪些量由场源决定？负电荷向高电势处移动时势能怎样变？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -533,7 +533,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t04",
-      "name_zh": "电场线与等势面处处垂直、等差等势面越密场强越大判别",
+      "name_zh": "等势面的法向与等差等势面的疏密",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -559,16 +559,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_uniform_efield"
+        "checker": "check_electric_field"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 5,
-          "q_sign": -1
+          "mode": "cap",
+          "conn": "U_const",
+          "d_mm": 4,
+          "eps_r": 1,
+          "subtitle_zh": "在点电荷模式改变距离，再换试探电荷的符号。哪些量由场源决定？负电荷向高电势处移动时势能怎样变？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -578,7 +579,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t04",
-      "name_zh": "由带电粒子仅受电场力的弯曲轨迹反推受力、电性、动能与电势能增减",
+      "name_zh": "由粒子在电场中的曲线运动和场方向判断受力、电性与能量转化",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -612,9 +613,8 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 8,
-          "q_sign": -1
+          "q_sign": 0,
+          "subtitle_zh": "先给试探电荷选一个符号。逐次改变它与场源间的距离，核对受力方向和电势能的变化。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -624,7 +624,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t05",
-      "name_zh": "电势差 $U_{AB}=\\varphi_A-\\varphi_B=W_{AB}/q$ 标量定义与零势能面无关性辨析",
+      "name_zh": "电势差的有向下标、正负号与零点选取",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -645,7 +645,8 @@
       ],
       "misconception_codes": [
         "hp_ep_neg_charge_phi_err",
-        "hp_work_angle_cos_omitted"
+        "hp_work_angle_cos_omitted",
+        "hp_equipotential_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -655,10 +656,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 4,
-          "eps_r": 3
+          "mode": "cap",
+          "conn": "U_const",
+          "d_mm": 3,
+          "eps_r": 1,
+          "subtitle_zh": "比较板间电压与场强、板距的乘积。若选两点的连线倾斜，应沿什么方向取投影？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -668,7 +670,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t05",
-      "name_zh": "匀强电场 $U=Ed\\cos\\theta$ 沿场强投影距离（非匀强场定性比大小）",
+      "name_zh": "匀强电场沿位移方向的投影与非匀强场的限制",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -700,10 +702,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "field",
-          "conn": "Q_const",
+          "mode": "cap",
+          "conn": "U_const",
           "d_mm": 4,
-          "q_sign": -1
+          "eps_r": 1,
+          "subtitle_zh": "比较板间电压与场强、板距的乘积。若选两点的连线倾斜，应沿什么方向取投影？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -713,7 +716,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t05",
-      "name_zh": "匀强电场“等分线段找等势点→作垂线定场强方向”几何作图计算",
+      "name_zh": "匀强电场内直线等分、等势线和场强方向",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -746,10 +749,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 2,
-          "q_sign": -1
+          "mode": "cap",
+          "conn": "U_const",
+          "d_mm": 8,
+          "eps_r": 1,
+          "subtitle_zh": "比较板间电压与场强、板距的乘积。若选两点的连线倾斜，应沿什么方向取投影？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -759,7 +763,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t06",
-      "name_zh": "$\\varphi$-$x$ 图像切线斜率对应 $-E_x$（斜率为零处场强为零）",
+      "name_zh": "电势对位置图线的斜率与沿轴场强分量",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -784,16 +788,15 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_uniform_efield"
+        "checker": "check_electric_field"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "cap",
-          "conn": "Q_const",
-          "d_mm": 2,
-          "q_sign": 1
+          "mode": "field",
+          "q_sign": 1,
+          "subtitle_zh": "从点电荷模式取几个不同半径的电势值。自己画图求局部斜率，与沿半径向外的场强分量比较。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -803,7 +806,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t06",
-      "name_zh": "$E$-$x$ 图像与横轴围成面积对应电势差 $U$ 及 $E_p$-$x$ 斜率对应电场力",
+      "name_zh": "场强分量的有向面积和电势能图线的斜率",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -828,16 +831,15 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_uniform_efield"
+        "checker": "check_electric_field"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "field",
-          "conn": "Q_const",
-          "d_mm": 3,
-          "q_sign": -1
+          "q_sign": -1,
+          "subtitle_zh": "从点电荷模式取几个不同半径的电势值。自己画图求局部斜率，与沿半径向外的场强分量比较。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -847,7 +849,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t06",
-      "name_zh": "结合 $\\varphi$-$x$ 或 $E$-$x$ 图像分析粒子往复运动的最高速与折返点",
+      "name_zh": "静电力作用下的可达区间、速率极值与折返点",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -872,16 +874,15 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_uniform_efield"
+        "checker": "check_electric_field"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "cap",
-          "conn": "Q_const",
-          "d_mm": 3,
-          "q_sign": 1
+          "mode": "field",
+          "q_sign": 0,
+          "subtitle_zh": "从点电荷模式取几个不同半径的电势值。自己画图求局部斜率，与沿半径向外的场强分量比较。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -891,7 +892,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t07",
-      "name_zh": "电容定义式 $C=Q/U$（固有属性与 $Q,U$ 无关）与决定式 $C=\\frac{\\varepsilon_r S}{4\\pi kd}$",
+      "name_zh": "线性电容器的电荷电压比与平行板电容",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -912,7 +913,8 @@
       ],
       "misconception_codes": [
         "hp_cap_const_q_vs_u",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_efield_u_ed_proj_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -923,9 +925,10 @@
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
           "mode": "cap",
-          "conn": "Q_const",
+          "conn": "U_const",
           "d_mm": 4,
-          "q_sign": -1
+          "eps_r": 1,
+          "subtitle_zh": "先接通再断开，每次只改变板距或介质其中一项。对照电容、电荷量、电压和场强，找出不变量。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -935,7 +938,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t07",
-      "name_zh": "平行板电容器“恒 $U$（接电源）”vs“恒 $Q$（断开）”两类动态变化及静电计偏角",
+      "name_zh": "恒压和绝缘两种条件下的电容变化、静电计读数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -956,7 +959,8 @@
       ],
       "misconception_codes": [
         "hp_cap_const_q_vs_u",
-        "hp_efield_u_ed_proj_err"
+        "hp_efield_u_ed_proj_err",
+        "hp_ep_neg_charge_phi_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -968,8 +972,9 @@
         "default_params": {
           "mode": "cap",
           "conn": "Q_const",
-          "d_mm": 2,
-          "q_sign": -1
+          "d_mm": 4,
+          "eps_r": 1,
+          "subtitle_zh": "先接通再断开，每次只改变板距或介质其中一项。对照电容、电荷量、电压和场强，找出不变量。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -979,7 +984,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t07",
-      "name_zh": "电容器板间某固定点电势变化（看接地端）及串二极管单向充电动态",
+      "name_zh": "固定点电势与接地极板，串联二极管的导通条件",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1011,10 +1016,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_electrostatic_cap_v1",
         "default_params": {
-          "mode": "field",
+          "mode": "cap",
           "conn": "Q_const",
-          "d_mm": 10,
-          "eps_r": 3
+          "d_mm": 8,
+          "eps_r": 2,
+          "subtitle_zh": "先接通再断开，每次只改变板距或介质其中一项。对照电容、电荷量、电压和场强，找出不变量。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1024,7 +1030,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t08",
-      "name_zh": "【实验#8】充放电回路电流方向反转与电压/电流指数趋稳规律",
+      "name_zh": "电容器充放电的电流方向与指数变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1045,7 +1051,8 @@
       ],
       "misconception_codes": [
         "hp_cap_it_area_q_err",
-        "hp_cap_const_q_vs_u"
+        "hp_cap_const_q_vs_u",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1057,8 +1064,9 @@
         "default_params": {
           "mode": "cap",
           "conn": "Q_const",
-          "d_mm": 4,
-          "q_sign": 1
+          "d_mm": 2,
+          "eps_r": 1,
+          "subtitle_zh": "图中显示稳态。比较接通前后的电荷量。若用传感器记录充电过程，怎样由电流随时间的图像求转移量？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1068,7 +1076,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t08",
-      "name_zh": "【实验#8】利用放电 $I$-$t$ 图像数格法算总面积求 $Q$ 与电容 $C=Q/U$",
+      "name_zh": "放电电流图的有向面积、转移电荷量与电容测量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1103,7 +1111,8 @@
           "mode": "cap",
           "conn": "Q_const",
           "d_mm": 3,
-          "q_sign": -1
+          "eps_r": 1,
+          "subtitle_zh": "图中显示稳态。比较接通前后的电荷量。若用传感器记录充电过程，怎样由电流随时间的图像求转移量？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1113,7 +1122,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t08",
-      "name_zh": "【实验#8】改变放电电阻 $R$ 对峰值电流、放电时长与总面积（不变）影响分析",
+      "name_zh": "放电电阻、初始电流、时间常数和总放电量",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -1148,7 +1157,8 @@
           "mode": "cap",
           "conn": "Q_const",
           "d_mm": 6,
-          "q_sign": -1
+          "eps_r": 1,
+          "subtitle_zh": "图中显示稳态。比较接通前后的电荷量。若用传感器记录充电过程，怎样由电流随时间的图像求转移量？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1158,7 +1168,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t09",
-      "name_zh": "带电粒子直线加速模型（$qU_1=\\frac{1}{2}mv^2$）与是否计重力判别准则",
+      "name_zh": "电势差与带电粒子动能变化、忽略重力的条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1185,15 +1195,16 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_efield_deflection"
+        "checker": "check_electric_field"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
         "default_params": {
           "mode": "proj",
-          "v0": 3.15,
-          "h_or_r": 2.0
+          "v0": 4,
+          "h_or_r": 2,
+          "subtitle_zh": "借平抛图分解运动。改成电场时要重新算加速度并判断方向。出板后若不再受力，轨迹怎样延续？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1203,7 +1214,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t09",
-      "name_zh": "带电粒子垂直射入偏转电场类平抛（侧移 $y$、偏角 $\\tan\\theta$、打屏偏移）",
+      "name_zh": "匀强偏转场内的侧移、出射方向和屏上偏移",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1237,18 +1248,19 @@
         "template_id": "phys_projectile_circle_v1",
         "default_params": {
           "mode": "proj",
-          "v0": 8.0,
-          "h_or_r": 3.0
+          "v0": 6,
+          "h_or_r": 2,
+          "subtitle_zh": "借平抛图分解运动。改成电场时要重新算加速度并判断方向。出板后若不再受力，轨迹怎样延续？"
         }
       },
-      "template_quality": "dedicated_verified"
+      "template_quality": "generic"
     },
     {
       "sub_kc_id": "h_phys.u06.t09.s3",
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t09",
-      "name_zh": "同加速后同偏转 $y=\\frac{U_2 L^2}{4U_1 d}$ 与 $q,m$ 无关推论（轨迹重合但时间不同）",
+      "name_zh": "同电压从静止加速后的轨迹重合条件与历时",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1281,8 +1293,9 @@
         "template_id": "phys_projectile_circle_v1",
         "default_params": {
           "mode": "proj",
-          "v0": 2.46,
-          "h_or_r": 3.0
+          "v0": 8,
+          "h_or_r": 2,
+          "subtitle_zh": "借平抛图分解运动。改成电场时要重新算加速度并判断方向。出板后若不再受力，轨迹怎样延续？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1292,7 +1305,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t09",
-      "name_zh": "示波管亮斑偏转与偏转极板不打板临界电压综合求解",
+      "name_zh": "示波管偏转、板端临界与亮斑位置",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1313,7 +1326,8 @@
       ],
       "misconception_codes": [
         "hp_e_particle_parabola_err",
-        "hp_kinetic_thm_frame_err"
+        "hp_kinetic_thm_frame_err",
+        "hp_projectile_vx_vy_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1324,8 +1338,9 @@
         "template_id": "phys_projectile_circle_v1",
         "default_params": {
           "mode": "proj",
-          "v0": 2.23,
-          "h_or_r": 4.0
+          "v0": 10,
+          "h_or_r": 2,
+          "subtitle_zh": "借平抛图分解运动。改成电场时要重新算加速度并判断方向。出板后若不再受力，轨迹怎样延续？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1335,7 +1350,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t10",
-      "name_zh": "周期性方波交变电场中粒子单向直线加速与往复运动对称性条件判别",
+      "name_zh": "周期方波电场中速度重复和位置重复的条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1369,8 +1384,9 @@
         "template_id": "phys_projectile_circle_v1",
         "default_params": {
           "mode": "proj",
-          "v0": 3.38,
-          "h_or_r": 2.0
+          "v0": 5,
+          "h_or_r": 2,
+          "subtitle_zh": "只借用恒加速度段或竖直圆周图。按合力方向确定等效竖直方向，电场换向时重新分段。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1380,7 +1396,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t10",
-      "name_zh": "重力与匀强电场合成“等效重力场”确定物理最高点与最低点",
+      "name_zh": "重力与匀强电场力的矢量合成和等效高低点",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1407,15 +1423,16 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_efield_deflection"
+        "checker": "check_uniform_efield"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
         "default_params": {
           "mode": "rope",
-          "v0": 2.0,
-          "h_or_r": 2.0
+          "v0": 4,
+          "h_or_r": 3,
+          "subtitle_zh": "只借用恒加速度段或竖直圆周图。按合力方向确定等效竖直方向，电场换向时重新分段。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1425,7 +1442,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u06",
       "topic_id": "h_phys.u06.t10",
-      "name_zh": "等效重力场内轻绳/圆轨道完整圆周运动临界速度与最小拉力求解",
+      "name_zh": "等效重力下的绳球临界速率与约束力",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 11,
@@ -1452,15 +1469,16 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_efield_deflection"
+        "checker": "check_vertical_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
         "default_params": {
           "mode": "rope",
-          "v0": 2.0,
-          "h_or_r": 4.0
+          "v0": 6,
+          "h_or_r": 3,
+          "subtitle_zh": "只借用恒加速度段或竖直圆周图。按合力方向确定等效竖直方向，电场换向时重新分段。"
         }
       },
       "template_quality": "dedicated_verified"

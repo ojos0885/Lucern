@@ -3,14 +3,18 @@
   "provenance": "lucern_original_apache2",
   "subject_id": "h_phys",
   "edition_id": "huke_2019",
-  "edition_name_zh": "沪科版（2019）",
-  "edition_name_en": "Shanghai Science & Technology Press Physics (2019)",
+  "edition_name_zh": "沪科教版（2019）",
+  "edition_name_en": "Shanghai Scientific and Technological Education Publishing House Physics (2019)",
   "publisher_zh": "上海科技教育出版社",
   "is_default": false,
   "aliases": [
     "沪科版",
     "沪科",
-    "上海科技版"
+    "上海科技版",
+    "沪科教版",
+    "沪科教",
+    "上海科技教育版",
+    "上海科技教育出版社"
   ],
   "volumes": [
     {
@@ -19,11 +23,11 @@
       "chapters": [
         {
           "chapter_id": "ch01",
-          "title_zh": "第1—2章 运动的描述与匀变速直线运动",
+          "title_zh": "第1—2章 物体运动的描述与匀变速直线运动的规律",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 质点、参考系、时间与位移（一维矢量正方向）",
+              "title_zh": "第1章 · 质点、参考系、时刻与位移",
               "topic_ids": [
                 "h_phys.u01.t01"
               ],
@@ -35,7 +39,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 平均速度、瞬时速度与加速度概念辨析",
+              "title_zh": "第1章 · 平均速度、瞬时速度和加速度",
               "topic_ids": [
                 "h_phys.u01.t02"
               ],
@@ -47,7 +51,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 必做实验 #1：测量做直线运动物体的瞬时速度",
+              "title_zh": "第1–2章 · 测量直线运动物体的瞬时速度",
               "topic_ids": [
                 "h_phys.u01.t03"
               ],
@@ -59,7 +63,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 探究小车速度随时间变化与逐差法 $\\Delta x=aT^2$",
+              "title_zh": "第2章 · 小车的速度图像与逐差法（含拓展）",
               "topic_ids": [
                 "h_phys.u01.t04"
               ],
@@ -72,7 +76,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 匀变速直线运动三大基本公式与矢量代入规范",
+              "title_zh": "第2章 · 匀变速直线运动的基本关系与分段衔接",
               "topic_ids": [
                 "h_phys.u01.t05"
               ],
@@ -85,7 +89,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 匀变速高频推论（中间时刻/位置、比例与逆向）",
+              "title_zh": "第2章 · 时间中点、位置中点与逆向分析（含拓展）",
               "topic_ids": [
                 "h_phys.u01.t06"
               ],
@@ -97,7 +101,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "1.7 汽车刹车停时越界判别与多阶段匀变速",
+              "title_zh": "第2章 · 制动、停车与多阶段运动（综合）",
               "topic_ids": [
                 "h_phys.u01.t07"
               ],
@@ -109,7 +113,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "1.8 自由落体运动与竖直上抛对称性（含伽利略斜面）",
+              "title_zh": "第2章 · 自由落体与竖直上抛的对称性（含拓展）",
               "topic_ids": [
                 "h_phys.u01.t08"
               ],
@@ -121,7 +125,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "1.9 $x$-$t$、$v$-$t$、$a$-$t$ 与非常规图像斜率面积",
+              "title_zh": "第1–2章 · 运动图像的斜率、截距和有向面积（综合）",
               "topic_ids": [
                 "h_phys.u01.t09"
               ],
@@ -134,7 +138,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "1.10 追及相遇临界模型（共速判据与图像面积法）",
+              "title_zh": "第2章 · 同向追及中的相遇与临界条件（综合）",
               "topic_ids": [
                 "h_phys.u01.t10"
               ],
@@ -148,11 +152,11 @@
         },
         {
           "chapter_id": "ch03",
-          "title_zh": "第3章 相互作用与力的平衡",
+          "title_zh": "第3章 力与相互作用（联系第4章）",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 重力、重心与弹力产生条件及接触面方向判定",
+              "title_zh": "第3章 · 重力、重心、接触条件与弹力方向",
               "topic_ids": [
                 "h_phys.u02.t01"
               ],
@@ -164,7 +168,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 胡克定律 $F=kx$、$F$-$L$ 图像与弹簧串并联",
+              "title_zh": "第3章 · 弹簧的形变量与胡克定律，弹簧组合（含拓展）",
               "topic_ids": [
                 "h_phys.u02.t02"
               ],
@@ -176,7 +180,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 必做实验 #2：探究弹簧弹力与形变量的关系",
+              "title_zh": "第3章 · 探究弹簧弹力与形变量的关系",
               "topic_ids": [
                 "h_phys.u02.t03"
               ],
@@ -188,7 +192,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 静摩擦力与滑动摩擦力界限、方向及突变",
+              "title_zh": "第3章 · 静摩擦力的限度与滑动摩擦力的方向",
               "topic_ids": [
                 "h_phys.u02.t04"
               ],
@@ -201,7 +205,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 牛顿第三定律与相互作用力 vs 平衡力辨析",
+              "title_zh": "§4.4 · 牛顿第三定律与平衡力",
               "topic_ids": [
                 "h_phys.u02.t05"
               ],
@@ -213,7 +217,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 共点力合成平行四边形定则与合力取值范围",
+              "title_zh": "第3章 · 共点力的合成、分解与合力范围",
               "topic_ids": [
                 "h_phys.u02.t06"
               ],
@@ -225,7 +229,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "2.7 必做实验 #3：探究两个互成角度的力的合成规律",
+              "title_zh": "第3章 · 探究互成角度的两个力的合成规律",
               "topic_ids": [
                 "h_phys.u02.t07"
               ],
@@ -237,7 +241,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "2.8 隔离整体受力分析与斜面正交分解（$\\sin/\\cos$ 检验）",
+              "title_zh": "第3章 · 整体法、隔离法与斜面受力分解（综合）",
               "topic_ids": [
                 "h_phys.u02.t08"
               ],
@@ -250,7 +254,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "2.9 轻绳活结/死结、轻杆铰链/固定杆与轻滑轮连接体",
+              "title_zh": "第3章 · 绳结、轻杆、滑轮与约束力（含拓展）",
               "topic_ids": [
                 "h_phys.u02.t09"
               ],
@@ -262,7 +266,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "2.10 共点力三力动态平衡（解析/图解/相似三角形/辅助圆）",
+              "title_zh": "第3章 · 三力动态平衡与最小拉力（含拓展）",
               "topic_ids": [
                 "h_phys.u02.t10"
               ],
@@ -281,7 +285,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 牛顿第一定律、惯性本质与伽利略理想斜面实验",
+              "title_zh": "第4章 · 牛顿第一定律、惯性与伽利略理想斜面",
               "topic_ids": [
                 "h_phys.u03.t01"
               ],
@@ -293,7 +297,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 必做实验 #4：探究加速度与受力、质量的关系",
+              "title_zh": "第4章 · 探究加速度与合力、质量的关系",
               "topic_ids": [
                 "h_phys.u03.t02"
               ],
@@ -306,7 +310,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 牛顿第二定律矢量性、瞬时性、独立性与因果性",
+              "title_zh": "第4章 · 牛顿第二定律与加速度的方向",
               "topic_ids": [
                 "h_phys.u03.t03"
               ],
@@ -318,7 +322,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 力学单位制（SI 基本单位与量纲校验法）",
+              "title_zh": "第4章 · 力学单位制与量纲检验",
               "topic_ids": [
                 "h_phys.u03.t04"
               ],
@@ -330,7 +334,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 动力学两类基本问题（力↔运动桥梁与多过程斜面）",
+              "title_zh": "第4章 · 从合力求运动与由运动反推合力",
               "topic_ids": [
                 "h_phys.u03.t05"
               ],
@@ -343,7 +347,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "3.6 超重、失重与完全失重的加速度本质及电梯模型",
+              "title_zh": "第4章 · 超重、失重与电梯中的视重",
               "topic_ids": [
                 "h_phys.u03.t06"
               ],
@@ -355,7 +359,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "3.7 连接体动力学（整体法求 $a$、隔离法求内力与分配律）",
+              "title_zh": "第4章 · 连接体的整体法、隔离法与约束（综合）",
               "topic_ids": [
                 "h_phys.u03.t07"
               ],
@@ -368,7 +372,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "3.8 瞬时加速度突变模型（轻弹簧 vs 轻绳/轻杆/挡板）",
+              "title_zh": "第4章 · 改变绳、弹簧和接触约束的瞬间（含拓展）",
               "topic_ids": [
                 "h_phys.u03.t08"
               ],
@@ -381,7 +385,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "3.9 传送带滑块动力学（水平/倾斜共速拐点与划痕）",
+              "title_zh": "第4章 · 传送带上的共速、转向与相对滑程（含拓展）",
               "topic_ids": [
                 "h_phys.u03.t09"
               ],
@@ -394,7 +398,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "3.10 板块模型临界相对滑动、共速与 $v$-$t$ 图像耦合",
+              "title_zh": "第4章 · 叠放物块的相对滑动与临界拉力（含拓展）",
               "topic_ids": [
                 "h_phys.u03.t10"
               ],
@@ -414,12 +418,130 @@
       "title_zh": "必修第二册",
       "chapters": [
         {
-          "chapter_id": "ch01",
-          "title_zh": "第1章 抛体运动",
+          "chapter_id": "ch03",
+          "title_zh": "第1章 功和机械能",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 曲线运动条件与运动合成/分解（小船渡河、绳杆关联速度）",
+              "title_zh": "第1章 · 力在位移方向的分量与功的正负",
+              "topic_ids": [
+                "h_phys.u05.t01"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t01.s1",
+                "h_phys.u05.t01.s2",
+                "h_phys.u05.t01.s3",
+                "h_phys.u05.t01.s4"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "第1章 · 平均功率、瞬时功率与机车启动（含拓展）",
+              "topic_ids": [
+                "h_phys.u05.t02"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t02.s1",
+                "h_phys.u05.t02.s2",
+                "h_phys.u05.t02.s3",
+                "h_phys.u05.t02.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "第1章 · 重力势能与弹性势能",
+              "topic_ids": [
+                "h_phys.u05.t03"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t03.s1",
+                "h_phys.u05.t03.s2",
+                "h_phys.u05.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "第1章 · 动能定理与分段合功（圆周运动综合题可后做）",
+              "topic_ids": [
+                "h_phys.u05.t04"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t04.s1",
+                "h_phys.u05.t04.s2",
+                "h_phys.u05.t04.s3",
+                "h_phys.u05.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "第1章 · 机械能守恒的系统边界与条件",
+              "topic_ids": [
+                "h_phys.u05.t05"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t05.s1",
+                "h_phys.u05.t05.s2",
+                "h_phys.u05.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "第1章 · 验证机械能守恒定律",
+              "topic_ids": [
+                "h_phys.u05.t06"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t06.s1",
+                "h_phys.u05.t06.s2",
+                "h_phys.u05.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "第1章 · 理想约束下的能量传递与弹簧储能（圆周运动综合题可后做）",
+              "topic_ids": [
+                "h_phys.u05.t07"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t07.s1",
+                "h_phys.u05.t07.s2",
+                "h_phys.u05.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "第1章 · 滑动摩擦生热与传送带的能量收支（综合）",
+              "topic_ids": [
+                "h_phys.u05.t08"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t08.s1",
+                "h_phys.u05.t08.s2",
+                "h_phys.u05.t08.s3",
+                "h_phys.u05.t08.s4"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "第1章 · 能量随位置的变化与解题方法的选择（综合）",
+              "topic_ids": [
+                "h_phys.u05.t09"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u05.t09.s1",
+                "h_phys.u05.t09.s2",
+                "h_phys.u05.t09.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第2章 抛体运动",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "第2章 · 曲线运动与分运动的独立性，渡河和绳杆约束（含拓展）",
               "topic_ids": [
                 "h_phys.u04.t01"
               ],
@@ -432,7 +554,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 必做实验 #6：探究平抛运动的特点（频闪格点求 $v_0$）",
+              "title_zh": "第2章 · 探究平抛运动的特点",
               "topic_ids": [
                 "h_phys.u04.t02"
               ],
@@ -444,7 +566,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 平抛与斜抛运动规律（偏角推论、斜面与圆弧约束）",
+              "title_zh": "第2章 · 平抛的速度与位移，斜面落点和斜抛（含拓展）",
               "topic_ids": [
                 "h_phys.u04.t03"
               ],
@@ -459,11 +581,11 @@
         },
         {
           "chapter_id": "ch02",
-          "title_zh": "第2章 圆周运动",
+          "title_zh": "第3章 圆周运动",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 圆周运动描述物理量（$v,\\omega,T,f$）与皮带/同轴传动",
+              "title_zh": "第3章 · 描述圆周运动的物理量与传动关系（含拓展）",
               "topic_ids": [
                 "h_phys.u04.t04"
               ],
@@ -475,7 +597,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 向心加速度与向心力本质（合力提供，绝非额外性质力）",
+              "title_zh": "第3章 · 径向合力与向心加速度",
               "topic_ids": [
                 "h_phys.u04.t05"
               ],
@@ -487,7 +609,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 必做实验 #7：探究向心力与半径、角速度、质量的关系",
+              "title_zh": "第3章 · 探究向心力大小与质量、角速度、半径的关系",
               "topic_ids": [
                 "h_phys.u04.t06"
               ],
@@ -499,7 +621,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 水平面圆周运动（圆锥摆、火车转弯、转盘叠块临界）",
+              "title_zh": "第3章 · 水平圆周运动中的支持力、拉力与静摩擦（综合）",
               "topic_ids": [
                 "h_phys.u04.t07"
               ],
@@ -512,7 +634,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 竖直平面圆周运动（轻绳/内轨 vs 轻杆/管状双模型）",
+              "title_zh": "第3章 · 竖直圆周运动中的绳、杆与轨道约束（含拓展）",
               "topic_ids": [
                 "h_phys.u04.t08"
               ],
@@ -526,130 +648,12 @@
           ]
         },
         {
-          "chapter_id": "ch03",
-          "title_zh": "第3章 机械能及其守恒定律",
-          "sections": [
-            {
-              "section_id": "s01",
-              "title_zh": "3.1 恒力做功 $W=Fs\\cos\\theta$、正负功与变力做功",
-              "topic_ids": [
-                "h_phys.u05.t01"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t01.s1",
-                "h_phys.u05.t01.s2",
-                "h_phys.u05.t01.s3",
-                "h_phys.u05.t01.s4"
-              ]
-            },
-            {
-              "section_id": "s02",
-              "title_zh": "3.2 平均/瞬时功率与机车恒功率/恒加速度启动",
-              "topic_ids": [
-                "h_phys.u05.t02"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t02.s1",
-                "h_phys.u05.t02.s2",
-                "h_phys.u05.t02.s3",
-                "h_phys.u05.t02.s4"
-              ]
-            },
-            {
-              "section_id": "s03",
-              "title_zh": "3.3 重力势能、弹性势能与保守力做功",
-              "topic_ids": [
-                "h_phys.u05.t03"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t03.s1",
-                "h_phys.u05.t03.s2",
-                "h_phys.u05.t03.s3"
-              ]
-            },
-            {
-              "section_id": "s04",
-              "title_zh": "3.4 动能与动能定理 $W_{\\text{合}}=\\Delta E_k$（惯性系与全过程）",
-              "topic_ids": [
-                "h_phys.u05.t04"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t04.s1",
-                "h_phys.u05.t04.s2",
-                "h_phys.u05.t04.s3",
-                "h_phys.u05.t04.s4"
-              ]
-            },
-            {
-              "section_id": "s05",
-              "title_zh": "3.5 机械能守恒定律适用条件（单体/系统）与表达式",
-              "topic_ids": [
-                "h_phys.u05.t05"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t05.s1",
-                "h_phys.u05.t05.s2",
-                "h_phys.u05.t05.s3"
-              ]
-            },
-            {
-              "section_id": "s06",
-              "title_zh": "3.6 必做实验 #5：验证机械能守恒定律（纸带与误差）",
-              "topic_ids": [
-                "h_phys.u05.t06"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t06.s1",
-                "h_phys.u05.t06.s2",
-                "h_phys.u05.t06.s3"
-              ]
-            },
-            {
-              "section_id": "s07",
-              "title_zh": "3.7 绳/杆连接体与轻弹簧系统机械能转化（共速极值）",
-              "topic_ids": [
-                "h_phys.u05.t07"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t07.s1",
-                "h_phys.u05.t07.s2",
-                "h_phys.u05.t07.s3"
-              ]
-            },
-            {
-              "section_id": "s08",
-              "title_zh": "3.8 功能关系总表、摩擦生热 $Q=f s_{\\text{相对}}$ 与传送带能量",
-              "topic_ids": [
-                "h_phys.u05.t08"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t08.s1",
-                "h_phys.u05.t08.s2",
-                "h_phys.u05.t08.s3",
-                "h_phys.u05.t08.s4"
-              ]
-            },
-            {
-              "section_id": "s09",
-              "title_zh": "3.9 能量图像斜率意义与力学三大视角选择策略",
-              "topic_ids": [
-                "h_phys.u05.t09"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u05.t09.s1",
-                "h_phys.u05.t09.s2",
-                "h_phys.u05.t09.s3"
-              ]
-            }
-          ]
-        },
-        {
           "chapter_id": "ch04",
-          "title_zh": "第4章 万有引力定律与宇宙航行",
+          "title_zh": "第4—5章 万有引力与航天、经典力学的局限性与相对论初步",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "4.1 开普勒三定律、万有引力定律与中心天体质量/密度估算",
+              "title_zh": "第4章 · 开普勒定律、万有引力与天体质量",
               "topic_ids": [
                 "h_phys.u04.t09"
               ],
@@ -661,7 +665,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "4.2 天体黄金代换、自转重力差异与“高轨低速大周期”",
+              "title_zh": "第4章 · 表面重力、圆轨道运动与相对角速度（综合）",
               "topic_ids": [
                 "h_phys.u04.t10"
               ],
@@ -673,7 +677,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "4.3 三大宇宙速度、同步卫星与卫星变轨（点火加速与能量）",
+              "title_zh": "第4章 · 宇宙速度、同步轨道与两次点火变轨（含拓展）",
               "topic_ids": [
                 "h_phys.u04.t11"
               ],
@@ -685,7 +689,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "4.4 双星/三星系统动力学与相对论时空观/经典力学局限",
+              "title_zh": "第4–5章 · 多星系统与经典力学的适用范围（含拓展）",
               "topic_ids": [
                 "h_phys.u04.t12"
               ],
@@ -705,11 +709,11 @@
       "chapters": [
         {
           "chapter_id": "ch09",
-          "title_zh": "第9—10章 静电场与电场中的能量",
+          "title_zh": "第1—2章 电荷的相互作用、电场的性质",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 电荷守恒、元电荷与库仑定律（三电荷平衡）",
+              "title_zh": "第1章 · 电荷守恒、元电荷与库仑力（含拓展）",
               "topic_ids": [
                 "h_phys.u06.t01"
               ],
@@ -721,7 +725,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 电场强度、电场线与场强矢量叠加（对称/填补法）",
+              "title_zh": "第2章 · 电场强度的方向、叠加与对称性（含拓展）",
               "topic_ids": [
                 "h_phys.u06.t02"
               ],
@@ -734,7 +738,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 静电平衡导体、静电屏蔽与静电应用",
+              "title_zh": "第1–2章 · 静电平衡、屏蔽与感应电荷",
               "topic_ids": [
                 "h_phys.u06.t03"
               ],
@@ -746,7 +750,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 电场力做功、电势能 $E_p=q\\varphi$、电势与等势面",
+              "title_zh": "第2章 · 静电力做功、电势能与等势面",
               "topic_ids": [
                 "h_phys.u06.t04"
               ],
@@ -759,7 +763,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 电势差 $U_{AB}$、匀强电场 $U=Ed$ 投影与等分法",
+              "title_zh": "第2章 · 电势差与匀强电场中的位移投影",
               "topic_ids": [
                 "h_phys.u06.t05"
               ],
@@ -771,7 +775,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 静电场 $\\varphi$-$x$ 与 $E$-$x$ 图像（斜率与面积）",
+              "title_zh": "第2章 · 电势与场强随位置变化的图像（含拓展）",
               "topic_ids": [
                 "h_phys.u06.t06"
               ],
@@ -783,7 +787,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "1.7 平行板电容器决定式与恒 $U$/恒 $Q$ 动态变化",
+              "title_zh": "第2章 · 平行板电容器的恒压和恒电荷量条件（含拓展）",
               "topic_ids": [
                 "h_phys.u06.t07"
               ],
@@ -795,7 +799,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "1.8 必做实验 #8：观察电容器的充、放电现象",
+              "title_zh": "第2章 · 观察电容器的充电与放电",
               "topic_ids": [
                 "h_phys.u06.t08"
               ],
@@ -807,7 +811,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "1.9 带电粒子直线加速与示波管类平抛偏转规律",
+              "title_zh": "第2章 · 带电粒子的加速、电场偏转与示波管",
               "topic_ids": [
                 "h_phys.u06.t09"
               ],
@@ -820,7 +824,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "1.10 交变电场粒子运动与重力-电场复合等效重力场",
+              "title_zh": "第2章 · 交变电场与重力、电场力的合成（含拓展）",
               "topic_ids": [
                 "h_phys.u06.t10"
               ],
@@ -834,11 +838,11 @@
         },
         {
           "chapter_id": "ch11",
-          "title_zh": "第11—12章 电路、闭合电路与电学实验",
+          "title_zh": "第3—4章 电路与闭合电路欧姆定律（联系第6章能源）",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 电流微观式、电阻定律与伏安特性曲线",
+              "title_zh": "第3章 · 电流、电阻定律与伏安特性",
               "topic_ids": [
                 "h_phys.u07.t01"
               ],
@@ -850,7 +854,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 必做实验 #9：长度测量工具（游标卡尺与螺旋测微器）",
+              "title_zh": "第3章 · 使用游标卡尺与螺旋测微器测量长度",
               "topic_ids": [
                 "h_phys.u07.t02"
               ],
@@ -863,7 +867,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 串并联电路规律与电流表/电压表扩程改装",
+              "title_zh": "第3章 · 串并联规律与电表量程改装（含拓展）",
               "topic_ids": [
                 "h_phys.u07.t03"
               ],
@@ -875,7 +879,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 伏安法内外接系统误差与分压/限流电路选型",
+              "title_zh": "第3章 · 伏安法的表阻误差与调节电路的选择（综合）",
               "topic_ids": [
                 "h_phys.u07.t04"
               ],
@@ -888,7 +892,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 必做实验 #10：测量金属丝的电阻率",
+              "title_zh": "第3章 · 测量金属丝的电阻率",
               "topic_ids": [
                 "h_phys.u07.t05"
               ],
@@ -900,7 +904,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 必做实验 #11：用多用电表测量电学物理量",
+              "title_zh": "§3.1 · 使用多用电表与欧姆挡读数",
               "topic_ids": [
                 "h_phys.u07.t06"
               ],
@@ -913,7 +917,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "2.7 电功、焦耳定律、非纯电阻电路与能源可持续发展",
+              "title_zh": "第4、6章 · 电功、焦耳热与能源利用",
               "topic_ids": [
                 "h_phys.u07.t07"
               ],
@@ -926,7 +930,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "2.8 闭合电路欧姆定律、路端 $U$-$I$ 图与电路动态分析",
+              "title_zh": "第4章 · 闭合电路与路端电压随电流的变化",
               "topic_ids": [
                 "h_phys.u07.t08"
               ],
@@ -939,7 +943,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "2.9 电源最大输出功率、效率、等效电源与含容直流电路",
+              "title_zh": "第4章 · 电源输出功率、等效电源与电容稳态（含拓展）",
               "topic_ids": [
                 "h_phys.u07.t09"
               ],
@@ -951,7 +955,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "2.10 必做实验 #12：测量电源的电动势和内阻（误差剖析）",
+              "title_zh": "第4章 · 测量电源的电动势和内阻",
               "topic_ids": [
                 "h_phys.u07.t10"
               ],
@@ -964,7 +968,7 @@
             },
             {
               "section_id": "s11",
-              "title_zh": "2.11 非常规测电阻（半偏法、电桥法、替代法）与故障排查",
+              "title_zh": "第3–4章 · 半偏法、电桥与电路故障判断（含拓展）",
               "topic_ids": [
                 "h_phys.u07.t11"
               ],
@@ -978,11 +982,11 @@
         },
         {
           "chapter_id": "ch13",
-          "title_zh": "第13章 电磁现象与电磁波初步",
+          "title_zh": "第5章 电磁场与电磁波",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 磁场、磁感线、磁通量与电磁波/能量量子化初步",
+              "title_zh": "第5章 · 磁场、磁通量、电磁感应与量子化初步（含拓展）",
               "topic_ids": [
                 "h_phys.u07.t12"
               ],
@@ -1002,11 +1006,11 @@
       "chapters": [
         {
           "chapter_id": "ch01",
-          "title_zh": "第1章 动量与动量守恒",
+          "title_zh": "第1章 碰撞与动量守恒",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 动量、动量变化量 $\\Delta\\vec{p}$ 与冲量（含 $F$-$t$ 面积）",
+              "title_zh": "第1章 · 动量、动量变化与力的冲量",
               "topic_ids": [
                 "h_phys.u08.t01"
               ],
@@ -1018,7 +1022,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 动量定理 $I_{\\text{合}}=\\Delta p$（缓冲、重力冲量与流体冲击）",
+              "title_zh": "第1章 · 动量定理、缓冲与连续冲击（含拓展）",
               "topic_ids": [
                 "h_phys.u08.t02"
               ],
@@ -1031,7 +1035,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 动量守恒定律条件（系统总守恒与单方向守恒）",
+              "title_zh": "第1章 · 系统动量守恒及分方向检验",
               "topic_ids": [
                 "h_phys.u08.t03"
               ],
@@ -1043,7 +1047,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 一维碰撞矢量符号规范与动量守恒标准计算",
+              "title_zh": "第1章 · 一维正碰的符号与可行性检验",
               "topic_ids": [
                 "h_phys.u08.t04"
               ],
@@ -1055,7 +1059,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 必做实验 #13：验证动量守恒定律（平抛斜槽与气垫导轨）",
+              "title_zh": "第1章 · 验证动量守恒定律",
               "topic_ids": [
                 "h_phys.u08.t05"
               ],
@@ -1067,7 +1071,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 弹性碰撞一动碰一静通式、质量比分类与恢复系数",
+              "title_zh": "第1章 · 弹性正碰、质量比与恢复系数（含拓展）",
               "topic_ids": [
                 "h_phys.u08.t06"
               ],
@@ -1080,7 +1084,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "1.7 完全非弹性碰撞最大动能损失、子弹木块与弹簧碰撞",
+              "title_zh": "第1章 · 完全非弹性正碰与弹簧缓冲（含拓展）",
               "topic_ids": [
                 "h_phys.u08.t07"
               ],
@@ -1093,7 +1097,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "1.8 反冲运动、火箭推力与人船模型（平均动量守恒）",
+              "title_zh": "第1章 · 反冲、火箭与人船模型（含拓展）",
               "topic_ids": [
                 "h_phys.u08.t08"
               ],
@@ -1111,7 +1115,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 简谐运动回复力 $F=-kx$、振动方程与图像相位",
+              "title_zh": "第2章 · 简谐运动的回复力、位移和相位",
               "topic_ids": [
                 "h_phys.u09.t01"
               ],
@@ -1123,7 +1127,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 简谐运动对称性、能量与受迫振动/共振",
+              "title_zh": "第2章 · 简谐运动的对称性、能量与共振条件",
               "topic_ids": [
                 "h_phys.u09.t02"
               ],
@@ -1135,7 +1139,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 单摆周期与必做实验 #14：用单摆测量重力加速度",
+              "title_zh": "第2章 · 单摆周期与测量重力加速度（含拓展）",
               "topic_ids": [
                 "h_phys.u09.t03"
               ],
@@ -1148,7 +1152,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 机械波形成、横纵波与波形图判质点振动方向",
+              "title_zh": "第3章 · 机械波的传播与介质质点的振动",
               "topic_ids": [
                 "h_phys.u09.t04"
               ],
@@ -1160,7 +1164,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 振动与波动双图像综合及双向传播/周期多解通式",
+              "title_zh": "第3章 · 振动图与波形图，波速的多解（含拓展）",
               "topic_ids": [
                 "h_phys.u09.t05"
               ],
@@ -1173,7 +1177,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 波的衍射、波的干涉加强/减弱点与多普勒效应",
+              "title_zh": "第3章 · 衍射、干涉和多普勒效应",
               "topic_ids": [
                 "h_phys.u09.t06"
               ],
@@ -1191,7 +1195,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 光的折射定律与必做实验 #15：测量玻璃折射率",
+              "title_zh": "第4章 · 光的折射与测量玻璃折射率",
               "topic_ids": [
                 "h_phys.u09.t07"
               ],
@@ -1204,7 +1208,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 光的全反射条件、临界角与光纤/棱镜/液面光路",
+              "title_zh": "第4章 · 全反射的条件与临界角（含拓展）",
               "topic_ids": [
                 "h_phys.u09.t08"
               ],
@@ -1216,7 +1220,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 光的双缝干涉原理、明暗条纹条件与条纹间距公式",
+              "title_zh": "第4章 · 双缝干涉的明暗条纹与间距",
               "topic_ids": [
                 "h_phys.u09.t09"
               ],
@@ -1228,7 +1232,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 必做实验 #16：用双缝干涉实验测量光的波长",
+              "title_zh": "第4章 · 用双缝干涉测量光的波长",
               "topic_ids": [
                 "h_phys.u09.t10"
               ],
@@ -1240,7 +1244,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 薄膜干涉（增透/劈尖）、光的衍射与偏振/激光",
+              "title_zh": "第4章 · 薄膜干涉、衍射、偏振与激光（含拓展）",
               "topic_ids": [
                 "h_phys.u09.t11"
               ],
@@ -1260,11 +1264,11 @@
       "chapters": [
         {
           "chapter_id": "ch01",
-          "title_zh": "第1章 磁场与安培力、洛伦兹力",
+          "title_zh": "第1章 磁场力与现代科技",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 安培力 $F=BIL\\sin\\theta$、左手定则与有效长度平衡",
+              "title_zh": "第1章 · 通电导线的安培力与有效长度（含拓展）",
               "topic_ids": [
                 "h_phys.u10.t01"
               ],
@@ -1277,7 +1281,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 洛伦兹力方向与永不做功核心性质",
+              "title_zh": "第1章 · 带电粒子所受磁场力的方向和功率",
               "topic_ids": [
                 "h_phys.u10.t02"
               ],
@@ -1289,7 +1293,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 带电粒子在匀强磁场中的圆周半径、周期与运动时间",
+              "title_zh": "第1章 · 匀强磁场中的回旋半径、周期与运动时间",
               "topic_ids": [
                 "h_phys.u10.t03"
               ],
@@ -1302,7 +1306,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 有界匀强磁场几何定圆心与临界（旋转圆/放缩圆/磁聚焦）",
+              "title_zh": "第1章 · 有界磁场的圆心、相切与首次出界（含拓展）",
               "topic_ids": [
                 "h_phys.u10.t04"
               ],
@@ -1315,7 +1319,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 现代电磁仪器（速度选择器/质谱仪/回旋加速器/霍尔效应）",
+              "title_zh": "第1章 · 质谱仪、回旋加速器与电磁测量（含拓展）",
               "topic_ids": [
                 "h_phys.u10.t05"
               ],
@@ -1328,7 +1332,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 带电粒子在组合场与正交复合场（含重力场）综合运动",
+              "title_zh": "第1章 · 组合场、复合场与运动约束（含拓展）",
               "topic_ids": [
                 "h_phys.u10.t06"
               ],
@@ -1343,11 +1347,11 @@
         },
         {
           "chapter_id": "ch02",
-          "title_zh": "第2章 电磁感应",
+          "title_zh": "第2章 电磁感应与现代生活",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 磁通量 $\\Phi=BS\\cos\\theta$ 变化量与电磁感应条件",
+              "title_zh": "第2章 · 线圈磁通量、磁通链与感应条件",
               "topic_ids": [
                 "h_phys.u10.t07"
               ],
@@ -1359,7 +1363,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 必做实验 #17：影响感应电流方向因素与楞次定律/右手定则",
+              "title_zh": "第2章 · 探究感应电流的方向与楞次定律",
               "topic_ids": [
                 "h_phys.u10.t08"
               ],
@@ -1372,7 +1376,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 法拉第电磁感应定律、感生电动势与动生/转动切割",
+              "title_zh": "第2章 · 法拉第定律与平动、转动切割（含拓展）",
               "topic_ids": [
                 "h_phys.u10.t09"
               ],
@@ -1385,7 +1389,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 电磁感应等效电路、电荷量 $q=N\\Delta\\Phi/R_{\\text{总}}$ 与图像",
+              "title_zh": "第2章 · 感应电路、净电荷量与变化图像（综合）",
               "topic_ids": [
                 "h_phys.u10.t10"
               ],
@@ -1397,7 +1401,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 涡流、电磁阻尼/驱动与互感自感（通断电闪亮判据）",
+              "title_zh": "第2章 · 涡流、电磁阻尼与互感、自感",
               "topic_ids": [
                 "h_phys.u10.t11"
               ],
@@ -1409,7 +1413,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 单杆切割动力学、稳态终速、焦耳热与动量定理综合",
+              "title_zh": "第2章 · 单杆的终速、冲量和能量转化（综合）",
               "topic_ids": [
                 "h_phys.u10.t12"
               ],
@@ -1421,7 +1425,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "2.7 双杆切割与含容/含源导轨动量-能量压轴综合",
+              "title_zh": "第2章 · 双杆耦合与含电容器的导轨电路（含拓展）",
               "topic_ids": [
                 "h_phys.u10.t13"
               ],
@@ -1436,11 +1440,11 @@
         },
         {
           "chapter_id": "ch03",
-          "title_zh": "第3—4章 交变电流、电磁波与传感器",
+          "title_zh": "第3—5章 交变电流的产生与输送、电磁振荡与电磁波、传感器与现代社会",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 交变电流的产生（中性面 vs 垂直中性面瞬时规律）",
+              "title_zh": "第3章 · 交变电流的产生与线圈姿态",
               "topic_ids": [
                 "h_phys.u11.t01"
               ],
@@ -1452,7 +1456,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 正弦交变电流“四值”辨析（瞬时/峰/有效/平均）",
+              "title_zh": "第3章 · 瞬时值、峰值、有效值和平均值（含拓展）",
               "topic_ids": [
                 "h_phys.u11.t02"
               ],
@@ -1465,7 +1469,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 非正弦周期交流电有效值与含二极管半波整流",
+              "title_zh": "第3章 · 非正弦波形与半波整流的有效值（含拓展）",
               "topic_ids": [
                 "h_phys.u11.t03"
               ],
@@ -1477,7 +1481,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 必做实验 #18：探究变压器原副线圈电压与匝数关系",
+              "title_zh": "第3章 · 探究变压器电压比与匝数比",
               "topic_ids": [
                 "h_phys.u11.t04"
               ],
@@ -1489,7 +1493,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 理想变压器规律、多副线圈与原线圈含阻等效电阻法",
+              "title_zh": "第3章 · 理想变压器的电流、电压与功率（含拓展）",
               "topic_ids": [
                 "h_phys.u11.t05"
               ],
@@ -1502,7 +1506,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "3.6 远距离高压输电模型与输电线损定量计算",
+              "title_zh": "第3章 · 输电线路的电压降与电能损耗",
               "topic_ids": [
                 "h_phys.u11.t06"
               ],
@@ -1514,7 +1518,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "3.7 LC 电磁振荡周期、能量相位与麦克斯韦电磁场",
+              "title_zh": "第4章 · 电磁振荡、电磁波与信息传送",
               "topic_ids": [
                 "h_phys.u11.t07"
               ],
@@ -1526,7 +1530,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "3.8 常见传感器与必做实验 #19：自动控制装置设计",
+              "title_zh": "第5章 · 传感器与自动控制装置的制作",
               "topic_ids": [
                 "h_phys.u11.t08"
               ],
@@ -1546,11 +1550,11 @@
       "chapters": [
         {
           "chapter_id": "ch01",
-          "title_zh": "第1—2章 分子动理论与固体液体气体",
+          "title_zh": "第1—3章 分子动理论、气体定律、固体液体与新材料",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 分子动理论、阿伏伽德罗微观估算与必做实验 #20：油膜法",
+              "title_zh": "第1章 · 分子动理论与油膜法估测油酸分子大小",
               "topic_ids": [
                 "h_phys.u12.t01"
               ],
@@ -1563,7 +1567,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 分子力/分子势能曲线、温度统计意义与速率分布",
+              "title_zh": "第1章 · 分子间作用、速率分布与内能",
               "topic_ids": [
                 "h_phys.u12.t02"
               ],
@@ -1575,7 +1579,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 气体压强微观解释、液柱平衡与必做实验 #21：玻意耳实验",
+              "title_zh": "第2章 · 气体压强与探究等温变化的规律",
               "topic_ids": [
                 "h_phys.u12.t03"
               ],
@@ -1588,7 +1592,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 理想气体三大实验定律与状态方程 $pV/T=C$",
+              "title_zh": "第2章 · 气体实验定律与理想气体状态方程",
               "topic_ids": [
                 "h_phys.u12.t04"
               ],
@@ -1600,7 +1604,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 气体状态变化图像（$p$-$V$, $p$-$T$, $V$-$T$）与等值线比较",
+              "title_zh": "第2章 · 压强、体积与温度三种图像的转换（综合）",
               "topic_ids": [
                 "h_phys.u12.t05"
               ],
@@ -1612,7 +1616,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 变质量气体（充放气）与关联双气缸/U形管热力综合",
+              "title_zh": "第2章 · 充放气、联动活塞与分段过程（含拓展）",
               "topic_ids": [
                 "h_phys.u12.t06"
               ],
@@ -1625,7 +1629,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "1.7 晶体与非晶体、液晶与液体表面张力/浸润毛细现象",
+              "title_zh": "第3章 · 固体结构、液体界面与饱和汽压",
               "topic_ids": [
                 "h_phys.u12.t07"
               ],
@@ -1639,11 +1643,11 @@
         },
         {
           "chapter_id": "ch03",
-          "title_zh": "第3章 热力学定律",
+          "title_zh": "第4章 热力学定律",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 热力学第一定律正负号规范、$p$-$V$ 功与热力学第二定律",
+              "title_zh": "第4章 · 热力学第一定律、能量守恒与过程方向",
               "topic_ids": [
                 "h_phys.u12.t08"
               ],
@@ -1657,11 +1661,36 @@
         },
         {
           "chapter_id": "ch04",
-          "title_zh": "第4—5章 量子初步、原子与原子核",
+          "title_zh": "第5—7章 原子世界探秘、波粒二象性、原子核与核能",
           "sections": [
             {
+              "section_id": "s04",
+              "title_zh": "第5章 · 电子的发现、粒子散射与原子核（含拓展）",
+              "topic_ids": [
+                "h_phys.u13.t04"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u13.t04.s1",
+                "h_phys.u13.t04.s2",
+                "h_phys.u13.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "第5章 · 氢原子光谱、能级跃迁与电离（联用题可在学过光电效应后做）",
+              "topic_ids": [
+                "h_phys.u13.t05"
+              ],
+              "sub_kc_ids": [
+                "h_phys.u13.t05.s1",
+                "h_phys.u13.t05.s2",
+                "h_phys.u13.t05.s3",
+                "h_phys.u13.t05.s4"
+              ]
+            },
+            {
               "section_id": "s01",
-              "title_zh": "3.1 黑体辐射能量量子化与光电效应四大实验规律",
+              "title_zh": "第6章 · 能量量子化与光电效应规律",
               "topic_ids": [
                 "h_phys.u13.t01"
               ],
@@ -1673,7 +1702,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 爱因斯坦光电效应方程、遏止电压与 $U_c$-$\\nu$ / $I$-$U$ 图像",
+              "title_zh": "第6章 · 光电效应方程与遏止电压（综合）",
               "topic_ids": [
                 "h_phys.u13.t02"
               ],
@@ -1686,7 +1715,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 光的波粒二象性、康普顿效应与德布罗意物质波",
+              "title_zh": "第6章 · 光的波粒二象性、康普顿散射与物质波（含拓展）",
               "topic_ids": [
                 "h_phys.u13.t03"
               ],
@@ -1697,33 +1726,8 @@
               ]
             },
             {
-              "section_id": "s04",
-              "title_zh": "3.4 电子发现、$\\alpha$ 粒子散射与卢瑟福核式结构模型",
-              "topic_ids": [
-                "h_phys.u13.t04"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u13.t04.s1",
-                "h_phys.u13.t04.s2",
-                "h_phys.u13.t04.s3"
-              ]
-            },
-            {
-              "section_id": "s05",
-              "title_zh": "3.5 氢原子光谱与玻尔能级跃迁（群原子 vs 单原子与电离）",
-              "topic_ids": [
-                "h_phys.u13.t05"
-              ],
-              "sub_kc_ids": [
-                "h_phys.u13.t05.s1",
-                "h_phys.u13.t05.s2",
-                "h_phys.u13.t05.s3",
-                "h_phys.u13.t05.s4"
-              ]
-            },
-            {
               "section_id": "s06",
-              "title_zh": "3.6 原子核组成、三种射线、$\\alpha/\\beta$ 衰变配平与半衰期",
+              "title_zh": "第7章 · 原子核、射线、衰变与半衰期",
               "topic_ids": [
                 "h_phys.u13.t06"
               ],
@@ -1735,7 +1739,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "3.7 核力、比结合能、质量亏损质能方程与核裂变/聚变",
+              "title_zh": "第7章 · 核力、结合能、核反应能与粒子探测",
               "topic_ids": [
                 "h_phys.u13.t07"
               ],

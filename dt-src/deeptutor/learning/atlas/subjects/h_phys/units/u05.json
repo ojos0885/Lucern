@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t01",
-      "name_zh": "功的标量性与正负功物理意义（动力做正功、阻力做负功）",
+      "name_zh": "功的正负与力在位移方向的投影",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -27,7 +27,8 @@
       ],
       "misconception_codes": [
         "hp_work_angle_cos_omitted",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -38,9 +39,10 @@
         "template_id": "phys_fbd_incline_v1",
         "default_params": {
           "theta": 28,
-          "mu": 0.22,
           "alpha": 5,
-          "mode": "incline"
+          "mu": 0.22,
+          "mode": "incline",
+          "subtitle_zh": "把初态设为上滑，考虑沿斜面向上的一小段位移。哪些力做正功、负功或不做功？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -104,9 +106,10 @@
         "template_id": "phys_fbd_incline_v1",
         "default_params": {
           "theta": 36,
-          "mu": 0.34,
           "alpha": 20,
-          "mode": "triangle"
+          "mu": 0.34,
+          "mode": "incline",
+          "subtitle_zh": "把初态设为上滑，考虑沿斜面向上的一小段位移。哪些力做正功、负功或不做功？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -116,7 +119,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t01",
-      "name_zh": "一对静摩擦力（总功必为 $0$）与一对滑动摩擦力（总功必负）做功辨析",
+      "name_zh": "一对静摩擦力和一对滑动摩擦力的单方功与总功",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -150,9 +153,10 @@
         "template_id": "phys_fbd_incline_v1",
         "default_params": {
           "theta": 44,
-          "mu": 0.46,
           "alpha": 35,
-          "mode": "incline"
+          "mu": 0.46,
+          "mode": "incline",
+          "subtitle_zh": "把初态设为上滑，考虑沿斜面向上的一小段位移。哪些力做正功、负功或不做功？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -162,7 +166,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t01",
-      "name_zh": "变力做功（$F$-$x$ 图像面积、微元法求圆周阻力功与等大反向转换）",
+      "name_zh": "变力的有向面积与沿曲线路径的功",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -184,7 +188,8 @@
       ],
       "misconception_codes": [
         "hp_xt_vt_slope_area_mix",
-        "hp_work_angle_cos_omitted"
+        "hp_work_angle_cos_omitted",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -195,9 +200,10 @@
         "template_id": "phys_fbd_incline_v1",
         "default_params": {
           "theta": 52,
-          "mu": 0.13,
           "alpha": -10,
-          "mode": "triangle"
+          "mu": 0.13,
+          "mode": "incline",
+          "subtitle_zh": "把初态设为上滑，考虑沿斜面向上的一小段位移。哪些力做正功、负功或不做功？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -239,7 +245,8 @@
       ],
       "misconception_codes": [
         "hp_power_avg_vs_inst_mix",
-        "hp_work_angle_cos_omitted"
+        "hp_work_angle_cos_omitted",
+        "hp_kinematics_avg_v_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -247,13 +254,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "m1": 6.0,
-          "m2": 1.5,
-          "v1": 7.0,
-          "v2": -2.0,
-          "e": 0.25
+          "v0": 1,
+          "vb": 7,
+          "mu": 0.2,
+          "L": 10,
+          "subtitle_zh": "比较滑动时物块和带面的速度。分别求摩擦力对二者的瞬时功率，能直接照搬到恒功率机车吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -263,7 +270,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t02",
-      "name_zh": "机车恒定功率启动（$v_m=P/f$、变加速用动能定理 $Pt-fs=\\Delta E_k$）",
+      "name_zh": "非零初速的恒功率牵引、平衡速率与动能增量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -290,17 +297,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_vehicle_startup"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "m1": 7.0,
-          "m2": 3.5,
-          "v1": 5.0,
-          "v2": 1.0,
-          "e": 0.5
+          "v0": 3,
+          "vb": 6,
+          "mu": 0.2,
+          "L": 10,
+          "subtitle_zh": "比较滑动时物块和带面的速度。分别求摩擦力对二者的瞬时功率，能直接照搬到恒功率机车吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -310,7 +317,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t02",
-      "name_zh": "机车恒定加速度启动两阶段转折速度 $v_1=\\frac{P_{\\text{额}}}{f+ma}$ 与匀加速时间",
+      "name_zh": "匀加速启动达到额定功率的转折速度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -336,17 +343,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_vehicle_startup"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "m1": 2.0,
-          "m2": 5.5,
-          "v1": 3.0,
-          "v2": -2.0,
-          "e": 0.75
+          "v0": 6,
+          "vb": 2,
+          "mu": 0.2,
+          "L": 10,
+          "subtitle_zh": "比较滑动时物块和带面的速度。分别求摩擦力对二者的瞬时功率，能直接照搬到恒功率机车吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -356,7 +363,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t02",
-      "name_zh": "结合 $v$-$t$ 或 $F$-$1/v$ 图像求解机车启动额定功率与阻力",
+      "name_zh": "由速度时间图与牵引力对速度倒数图分析机车启动",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -383,17 +390,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_vehicle_startup"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "m1": 3.0,
-          "m2": 2.5,
-          "v1": 6.0,
-          "v2": 1.0,
-          "e": 1.0
+          "v0": 5,
+          "vb": 8,
+          "mu": 0.3,
+          "L": 10,
+          "subtitle_zh": "比较滑动时物块和带面的速度。分别求摩擦力对二者的瞬时功率，能直接照搬到恒功率机车吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -424,7 +431,8 @@
       ],
       "misconception_codes": [
         "hp_grav_pe_zero_ref_err",
-        "hp_work_angle_cos_omitted"
+        "hp_work_angle_cos_omitted",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -432,13 +440,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "m1": 4.0,
-          "m2": 5.5,
-          "v1": 5.0,
-          "v2": 2.0,
-          "e": 0.25
+          "mode": "proj",
+          "v0": 5,
+          "h_or_r": 3,
+          "subtitle_zh": "保持抛出高度，改变水平初速。分别比较重力势能的减少量和飞行距离，哪一个取决于路径？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -448,7 +455,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t03",
-      "name_zh": "弹性势能 $E_p=\\frac{1}{2}kx^2$（$F$-$x$ 三角形面积推导）与 $W_{\\text{弹}}=-\\Delta E_{p\\text{弹}}$",
+      "name_zh": "线性弹簧储能与形变量平方、弹力做功的关系",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -475,17 +482,16 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_spring_energy"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "m1": 5.0,
-          "m2": 2.5,
-          "v1": 3.0,
-          "v2": -1.0,
-          "e": 0.5
+          "mode": "proj",
+          "v0": 10,
+          "h_or_r": 3,
+          "subtitle_zh": "保持抛出高度，改变水平初速。分别比较重力势能的减少量和飞行距离，哪一个取决于路径？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -516,7 +522,8 @@
       ],
       "misconception_codes": [
         "hp_grav_pe_zero_ref_err",
-        "hp_work_angle_cos_omitted"
+        "hp_work_angle_cos_omitted",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -524,13 +531,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "m1": 6.0,
-          "m2": 4.5,
-          "v1": 6.0,
-          "v2": 2.0,
-          "e": 0.75
+          "mode": "proj",
+          "v0": 15,
+          "h_or_r": 3,
+          "subtitle_zh": "保持抛出高度，改变水平初速。分别比较重力势能的减少量和飞行距离，哪一个取决于路径？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -540,7 +546,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t04",
-      "name_zh": "动能定理适用范围（恒力变力直线曲线皆适用、位移须对惯性系地面）",
+      "name_zh": "动能定理的适用条件与惯性参考系的一致性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -562,21 +568,21 @@
       ],
       "misconception_codes": [
         "hp_kinetic_thm_frame_err",
-        "hp_work_angle_cos_omitted"
+        "hp_work_angle_cos_omitted",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_work_energy_thm"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "m1": 7.0,
-          "m2": 3.5,
-          "v1": 6.0,
-          "v2": -1.0,
-          "e": 0.25
+          "mode": "proj",
+          "v0": 2,
+          "h_or_r": 2,
+          "subtitle_zh": "由平抛的初末速率求单位质量的动能变化，再用竖直落差求单位质量所受重力的功。两条路径一致吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -612,17 +618,16 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_work_energy_thm"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "m1": 2.0,
-          "m2": 5.5,
-          "v1": 4.0,
-          "v2": 2.0,
-          "e": 0.5
+          "mode": "proj",
+          "v0": 6,
+          "h_or_r": 5,
+          "subtitle_zh": "由平抛的初末速率求单位质量的动能变化，再用竖直落差求单位质量所受重力的功。两条路径一致吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -632,7 +637,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t04",
-      "name_zh": "多阶段往复粗糙斜面/曲面滑行全程动能定理求总路程",
+      "name_zh": "粗糙固定轨道的往返总功与路程",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -659,16 +664,16 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_work_energy_thm"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_fbd_incline_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "theta": 48,
-          "mu": 0.42,
-          "alpha": 32,
-          "mode": "incline"
+          "mode": "proj",
+          "v0": 4,
+          "h_or_r": 3,
+          "subtitle_zh": "由平抛的初末速率求单位质量的动能变化，再用竖直落差求单位质量所受重力的功。两条路径一致吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -709,13 +714,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "m1": 4.0,
-          "m2": 4.5,
-          "v1": 5.0,
-          "v2": 2.0,
-          "e": 1.0
+          "mode": "proj",
+          "v0": 9,
+          "h_or_r": 2,
+          "subtitle_zh": "由平抛的初末速率求单位质量的动能变化，再用竖直落差求单位质量所受重力的功。两条路径一致吗？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -725,7 +729,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t05",
-      "name_zh": "机械能守恒两判据（仅重力/系统内弹力做功；无机械能与其他能转化）",
+      "name_zh": "系统边界、外力做功与机械能守恒条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -759,10 +763,11 @@
         "template_id": "phys_connected_pulley_sys_v1",
         "default_params": {
           "mode": "atwood",
-          "m1": 2.0,
-          "m2": 4.0,
-          "mu": 0.25,
-          "theta": 25
+          "m1": 4,
+          "m2": 2,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "观察轻绳两端。若两物体与地球组成系统，绳的两个拉力做功之和是多少？换成单个物体再分析。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -772,7 +777,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t05",
-      "name_zh": "机械能守恒三大等价式（$E_1=E_2$、$\\Delta E_k=-\\Delta E_p$、$\\Delta E_A=-\\Delta E_B$）计算",
+      "name_zh": "机械能守恒的初末总量和各部分增减量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 10,
@@ -804,11 +809,12 @@
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
         "default_params": {
-          "mode": "incline_pulley",
-          "m1": 3.0,
-          "m2": 6.0,
-          "mu": 0.3,
-          "theta": 30
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 5,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "观察轻绳两端。若两物体与地球组成系统，绳的两个拉力做功之和是多少？换成单个物体再分析。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -818,7 +824,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t05",
-      "name_zh": "单物体不守恒而双物体系统守恒的辨析（如轻绳滑轮/轻杆双球）",
+      "name_zh": "单个物体与多物体系统机械能守恒条件的区别",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -839,7 +845,8 @@
       ],
       "misconception_codes": [
         "hp_energy_conserv_noncons",
-        "hp_kinetic_thm_frame_err"
+        "hp_kinetic_thm_frame_err",
+        "hp_live_vs_dead_knot_tension"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -850,10 +857,11 @@
         "template_id": "phys_connected_pulley_sys_v1",
         "default_params": {
           "mode": "atwood",
-          "m1": 4.0,
-          "m2": 8.0,
-          "mu": 0.35,
-          "theta": 35
+          "m1": 4,
+          "m2": 8,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "观察轻绳两端。若两物体与地球组成系统，绳的两个拉力做功之和是多少？换成单个物体再分析。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -863,7 +871,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t06",
-      "name_zh": "【实验#5】重锤选密度大体积小、先通电后释放、无需测质量原理",
+      "name_zh": "落体验证实验中重锤的选择和质量消去",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -883,7 +891,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_exp_meche_use_gt_vel",
-        "hp_energy_conserv_noncons"
+        "hp_energy_conserv_noncons",
+        "hp_ticker_period_count_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -891,13 +900,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_connected_pulley_sys_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "mode": "incline_pulley",
-          "m1": 5.0,
-          "m2": 5.0,
-          "mu": 0.1,
-          "theta": 40
+          "mode": "proj",
+          "v0": 4,
+          "h_or_r": 1,
+          "subtitle_zh": "在模型里比较单位质量的动能增量和重力势能减少量。做落体实验时，如何独立测出速度和落差？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -907,7 +915,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t06",
-      "name_zh": "【实验#5】纸带求 $v_n$（严禁套 $v=gt$ 或 $\\sqrt{2gh}$）并比对 $gh$ 与 $\\frac{1}{2}v^2$",
+      "name_zh": "从纸带独立测速并检验单位质量的能量变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -935,13 +943,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_connected_pulley_sys_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "mode": "atwood",
-          "m1": 6.0,
-          "m2": 7.0,
-          "mu": 0.15,
-          "theta": 45
+          "mode": "proj",
+          "v0": 4,
+          "h_or_r": 2,
+          "subtitle_zh": "在模型里比较单位质量的动能增量和重力势能减少量。做落体实验时，如何独立测出速度和落差？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -951,7 +958,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t06",
-      "name_zh": "【实验#5】空气与纸带阻力致 $\\Delta E_k<\\Delta E_p$ 及 $v^2/2$-$h$ 斜率误差分析",
+      "name_zh": "阻力对动能增量与速率平方对落差图线的影响",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -979,13 +986,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_connected_pulley_sys_v1",
+        "template_id": "phys_projectile_circle_v1",
         "default_params": {
-          "mode": "incline_pulley",
-          "m1": 2.0,
-          "m2": 4.0,
-          "mu": 0.2,
-          "theta": 50
+          "mode": "proj",
+          "v0": 4,
+          "h_or_r": 4,
+          "subtitle_zh": "在模型里比较单位质量的动能增量和重力势能减少量。做落体实验时，如何独立测出速度和落差？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -995,7 +1001,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t07",
-      "name_zh": "绳/杆连接体“单物体不守恒而系统守恒”前提与沿绳速度关联辨析",
+      "name_zh": "理想绳连接中的速度投影与系统机械能",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1028,11 +1034,12 @@
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
         "default_params": {
-          "mode": "atwood",
-          "m1": 3.0,
-          "m2": 6.0,
-          "mu": 0.25,
-          "theta": 20
+          "mode": "incline_pulley",
+          "m1": 6,
+          "m2": 2,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "先沿不可伸长的绳比较两端速度，再设想一段绳换成弹簧。此时储能最大和速率最大的时刻如何判定？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1042,7 +1049,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t07",
-      "name_zh": "轻杆双球转动系统（同 $\\omega$ 异 $v$）机械能守恒与杆做功正负判断",
+      "name_zh": "定轴轻杆双球的线速度关系和功的传递",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -1076,10 +1083,11 @@
         "template_id": "phys_connected_pulley_sys_v1",
         "default_params": {
           "mode": "incline_pulley",
-          "m1": 1.15,
-          "m2": 8.0,
-          "mu": 0.3,
-          "theta": 25
+          "m1": 6,
+          "m2": 4,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "先沿不可伸长的绳比较两端速度，再设想一段绳换成弹簧。此时储能最大和速率最大的时刻如何判定？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1089,7 +1097,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t07",
-      "name_zh": "竖直/斜面弹簧振子-物块系统最大速度点（$a=0$）与最大压缩量求解",
+      "name_zh": "弹簧系统速率最大与压缩量最大的不同条件",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -1116,17 +1124,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_energy_dissipation"
+        "checker": "check_spring_energy"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
         "default_params": {
           "mode": "incline_pulley",
-          "m1": 5.0,
-          "m2": 5.0,
-          "mu": 0.35,
-          "theta": 30
+          "m1": 6,
+          "m2": 6,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "先沿不可伸长的绳比较两端速度，再设想一段绳换成弹簧。此时储能最大和速率最大的时刻如何判定？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1136,7 +1145,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t08",
-      "name_zh": "常见功与对应能量变化总表（除重力弹力外其他力做功 $W_{\\text{其他}}=\\Delta E_{\\text{机}}$）",
+      "name_zh": "各力总功、其他力功与机械能变化",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1169,9 +1178,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "v0": 1.02,
-          "vb": 6.0,
-          "mu": 0.2
+          "v0": 1,
+          "vb": 6,
+          "mu": 0.2,
+          "L": 10,
+          "subtitle_zh": "拖动时间标记，对照物块对地位移和相对滑程。摩擦力对物块做功与系统生热各用哪个长度？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1181,7 +1192,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t08",
-      "name_zh": "滑动摩擦生热 $Q=f\\cdot s_{\\text{相对}}$ 与系统机械能减少量等价证明",
+      "name_zh": "滑动摩擦生热与系统机械能变化的适用条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1214,10 +1225,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "v0": 0.34,
-          "vb": 8.0,
+          "v0": 6,
+          "vb": 2,
           "mu": 0.25,
-          "L": 8.5
+          "L": 10,
+          "subtitle_zh": "拖动时间标记，对照物块对地位移和相对滑程。摩擦力对物块做功与系统生热各用哪个长度？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1227,7 +1239,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t08",
-      "name_zh": "水平传送带电机多消耗电能 $E_{\\text{电}}=\\Delta E_k+Q$（初速为零恰为 $mv^2$）",
+      "name_zh": "水平传送带驱动的额外做功与能耗",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1260,10 +1272,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "v0": 0.0,
-          "vb": 8.0,
+          "v0": 0,
+          "vb": 8,
           "mu": 0.25,
-          "L": 4.6
+          "L": 4.6,
+          "subtitle_zh": "拖动时间标记，对照物块对地位移和相对滑程。摩擦力对物块做功与系统生热各用哪个长度？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1273,7 +1286,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t08",
-      "name_zh": "倾斜传送带与板块多过程动能、势能与摩擦生热总能量账本建模",
+      "name_zh": "传送带和板块模型中分阶段的输入功、储能与生热",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1306,9 +1319,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "v0": 0.17,
-          "vb": 2.0,
-          "mu": 0.25
+          "v0": 2,
+          "vb": 6,
+          "mu": 0.25,
+          "L": 10,
+          "subtitle_zh": "拖动时间标记，对照物块对地位移和相对滑程。摩擦力对物块做功与系统生热各用哪个长度？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1318,7 +1333,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t09",
-      "name_zh": "$E_k$-$x$（斜率为合外力）、$E_p$-$x$、$E_{\\text{机}}$-$x$（斜率为其他力）图像读解",
+      "name_zh": "动能、势能、机械能对位置的图线斜率",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1349,13 +1364,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "m1": 6.0,
-          "m2": 5.5,
-          "v1": 5.0,
-          "v2": -2.0,
-          "e": 0.25
+          "v0": 2,
+          "vb": 4,
+          "mu": 0.25,
+          "L": 10,
+          "subtitle_zh": "在同向滑动的不同位置记录速率，另画动能随位置的图像。与原来的速度时间图相比，斜率各表示什么？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1365,7 +1380,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t09",
-      "name_zh": "由多段能量-位移图像斜率与交点反推摩擦因数、质量与外力",
+      "name_zh": "由能量图的斜率差、交点与其他信息反推力学量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1395,13 +1410,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "m1": 7.0,
-          "m2": 2.5,
-          "v1": 3.0,
-          "v2": 1.0,
-          "e": 0.5
+          "v0": 6,
+          "vb": 2,
+          "mu": 0.25,
+          "L": 10,
+          "subtitle_zh": "在同向滑动的不同位置记录速率，另画动能随位置的图像。与原来的速度时间图相比，斜率各表示什么？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1411,7 +1426,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u05",
       "topic_id": "h_phys.u05.t09",
-      "name_zh": "力学“牛顿动力学 vs 动能定理/功能关系”视角优劣选型决策",
+      "name_zh": "从问题的已知量和目标选择动力学或能量法",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -1442,13 +1457,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
+        "template_id": "phys_conveyor_plank_v1",
         "default_params": {
-          "m1": 2.0,
-          "m2": 4.5,
-          "v1": 6.0,
-          "v2": -2.0,
-          "e": 0.75
+          "v0": 3,
+          "vb": 9,
+          "mu": 0.25,
+          "L": 10,
+          "subtitle_zh": "在同向滑动的不同位置记录速率，另画动能随位置的图像。与原来的速度时间图相比，斜率各表示什么？"
         }
       },
       "template_quality": "dedicated_verified"

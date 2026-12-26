@@ -268,13 +268,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正方形的每条边都扩大三倍，面积变成几倍？",
+                "prompt_zh": "将千瓦时改为焦耳，除了把千瓦改为瓦，还应将小时改成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "三倍",
-                  "九倍"
+                  "分钟",
+                  "秒"
                 ],
-                "sub_expected": "九倍",
+                "sub_expected": "秒",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -488,7 +488,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "记录的是累计电能。某电能表上月底读数窗显示 `0 8 5 6 [2]`，本月底显示 `0 9 7 8 [7]`（方括号为红色小数位），最后一位代表十分之一度。",
+        "stem_zh": "某户电表读数窗在上月底显示 0 8 5 6 [2]，本月底显示 0 9 7 8 [7]。两次都从左向右读，方括号中标红的末位表示十分之一度，期间没有清零或回绕。求本月用量，并说明表中记录的物理量。",
         "expected_answer": "电能，电功，单位 $\\text{kW}\\cdot\\text{h}$",
         "final_answer": "电能，电功，单位 $\\text{kW}\\cdot\\text{h}$",
         "action_zh": "电能，电功，单位 $\\text{kW}\\cdot\\text{h}$",
@@ -523,9 +523,9 @@
             "step_index": 1,
             "kc_id": "j_phys.u11.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "本月该户实际消耗电能是多少度（$\\text{kW}\\cdot\\text{h}$）？",
+            "prompt_zh": "前后读数相差多少度？",
             "action_zh": "$122.5\\text{ kW}\\cdot\\text{h}$，$978.7 - 856.2$",
-            "why_zh": "电能表是累计记录，后一次示值减前一次示值给出这一段的用量。",
+            "why_zh": "末位在小数点后，将两个读数的小数点对齐，用后一次读数减去前一次读数。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
             "quantity_kind": "default",
@@ -546,7 +546,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找两条带数值的刻线，再看它们之间的间隔数。"
+                "prompt_zh": "找出两次记录各自的小数位置，再将相同数位对齐。"
               },
               {
                 "level": 2,
@@ -563,7 +563,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "电能表是累计记录，后一次示值减前一次示值给出这一段的用量。由此可得“$122.5\\text{ kW}\\cdot\\text{h}$，$978.7 - 856.2$”。"
+                "prompt_zh": "末位在小数点后，将两个读数的小数点对齐，用后一次读数减去前一次读数。由此可得“$122.5\\text{ kW}\\cdot\\text{h}$，$978.7 - 856.2$”。"
               }
             ]
           },
@@ -572,7 +572,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u11.t01.s2",
             "answer_type": "choice",
-            "prompt_zh": "电能表直接测量的物理量是电能还是电功率？",
+            "prompt_zh": "这只表累计测量的物理量及单位是什么？",
             "action_zh": "电能，电功，单位 $\\text{kW}\\cdot\\text{h}$",
             "why_zh": "示数差反映用电器消耗的电能，单位含有时间因子，不能只写成功率单位。",
             "checker": "choice.exact_with_misconception",
@@ -595,18 +595,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把前后两次示数按相同的小数位对齐。"
+                "prompt_zh": "想想功率不变时，用电器不断工作，这块表的示数如何变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标尺相邻两条大刻线间有九条内刻线，分成几格？",
+                "prompt_zh": "若功率保持不变，持续工作的时间越长，前后两次累计读数之差怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十格",
-                  "九格"
+                  "增大",
+                  "不变"
                 ],
-                "sub_expected": "十格",
+                "sub_expected": "增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -768,18 +768,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "根据每千瓦时对应的转数或脉冲数还原本次用电量。"
+              "prompt_zh": "上一问求出的用电量要和哪段计时相配，单位怎样统一？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "家庭节能实践中，电视、机顶盒等拔掉插头彻底断电相比长期遥控待机有什么意义？",
+              "prompt_zh": "用千瓦时除以小时，直接得到的功率单位是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "消除待机功率长期累计的隐性耗电",
-                "待机状态完全不消耗任何电能"
+                "千瓦",
+                "瓦"
               ],
-              "sub_expected": "消除待机功率长期累计的隐性耗电",
+              "sub_expected": "千瓦",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -876,18 +876,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别写出任务完成的总量，以及完成任务花费的时间。"
+                "prompt_zh": "把转盘转过的圈数与用电一千瓦时应转的圈数比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把脉冲数换成电能时应查电表哪项数据？",
+                "prompt_zh": "同一块表转过的圈数变为原来的两倍，记录的用电量怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "每千瓦时脉冲数",
-                  "电表外形尺寸"
+                  "变为两倍",
+                  "变为一半"
                 ],
-                "sub_expected": "每千瓦时脉冲数",
+                "sub_expected": "变为两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1001,7 +1001,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1237,18 +1237,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分别写出任务完成的总量，以及完成任务花费的时间。"
+                "prompt_zh": "把题中给出的电流和正常工作时的电压配对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一瓦表示每秒消耗几焦电能？",
+                "prompt_zh": "在题设的纯电阻电路中，伏特乘安培可对应什么单位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一千焦",
-                  "一焦"
+                  "焦耳",
+                  "瓦特"
                 ],
-                "sub_expected": "一焦",
+                "sub_expected": "瓦特",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1286,18 +1286,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较同一时长的能量消耗，再用生活中的用电器估计数量级。"
+                "prompt_zh": "分别列出小型电子设备和加热设备常见的功率数量级。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "完成相同的功，所用时间加倍，平均功率会怎样？",
+                "prompt_zh": "把估计出的瓦数除以一千，所得功率单位是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减半",
-                  "加倍"
+                  "千瓦",
+                  "千瓦时"
                 ],
-                "sub_expected": "减半",
+                "sub_expected": "千瓦",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1598,13 +1598,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知电机实际端电压和输入电流，两者乘积表示什么？",
+                "prompt_zh": "两个电阻并联接到电源上，比较它们的功率可以直接共用哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "输入电功率",
-                  "仅线圈发热功率"
+                  "电源电压",
+                  "干路电流"
                 ],
-                "sub_expected": "输入电功率",
+                "sub_expected": "电源电压",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1791,13 +1791,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "串联时大电阻和小电阻谁的电功率更大？",
+              "prompt_zh": "两个电阻串联且正常通电，其中一个电阻分到的电压较大，同样的电流对它做功怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "大电阻的电功率更大（$P = I^2 R$）",
-                "小电阻的电功率更大"
+                "同样时间内做功较多",
+                "同样时间内做功较少"
               ],
-              "sub_expected": "大电阻的电功率更大（$P = I^2 R$）",
+              "sub_expected": "同样时间内做功较多",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1829,18 +1829,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较同一接法中的两只电阻和比较两种接法的总功率，需要哪些不同信息？"
+              "prompt_zh": "先找出并联支路共同的量，再选择不需要算出电流的功率公式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "并联时大电阻和小电阻谁的电功率更大？",
+              "prompt_zh": "并联支路的电压相同时，电阻越大，支路电流怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "小电阻的电功率更大（$P = U^2 / R$）",
-                "大电阻的电功率更大"
+                "越小",
+                "越大"
               ],
-              "sub_expected": "小电阻的电功率更大（$P = U^2 / R$）",
+              "sub_expected": "越小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1991,13 +1991,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只定值电阻串联，电流和电压中，哪一个在两处一定相同？",
+                "prompt_zh": "为比较两种接法在同一端电压下消耗的总功率，要先看每种接法的哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "功率",
-                  "电流"
+                  "某一只电阻的颜色",
+                  "等效电阻"
                 ],
-                "sub_expected": "电流",
+                "sub_expected": "等效电阻",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2073,7 +2073,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2459,7 +2459,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "rated_power_brightness_series_parallel",
       "variant_pool": {
         "mode": "cartesian",
@@ -2548,7 +2548,7 @@
           "prompt_zh": "第二步代入 $R_1 = {R1}\\ \\Omega$、$R_2 = {R2}\\ \\Omega$ 串联接在 $U_0 = {U0}\\text{ V}$ 电源上，由 $I = \\frac{U_0}{R_1 + R_2}$ 和 $P_{1\\text{实}} = I^2 R_1$ 求出 $L_1$ 的实际电功率（单位：$\\text{W}$，填数值）。",
           "action_zh": "先求串联电流 I = U0/(R1+R2)，再算 P1实 = I^2 * R1",
           "why_zh": "$P_{1\\text{实}} = \\left(\\frac{{U0}}{{R1}+{R2}}\\right)^2 \\times {R1} = {P1_act}\\text{ W} > P_{2\\text{实}} = {P2_act}\\text{ W}$，定量印证 $L_1$ 更亮。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "W",
@@ -2567,13 +2567,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "串联在 $U_0$ 电源上时，两灯实际功率都小于各自额定功率吗？",
+              "prompt_zh": "在本题的串联电路里，求某一盏灯的实际功率能直接用电源的全部电压吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是的，每灯分压都小于 $U_0$，实际功率均小于额定功率",
-                "不是，都会等于额定功率"
+                "不能",
+                "能"
               ],
-              "sub_expected": "是的，每灯分压都小于 $U_0$，实际功率均小于额定功率",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2795,7 +2795,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -2839,7 +2839,7 @@
           "prompt_zh": "把两灯按题意串联，电路允许的最大电流是多少？（单位 A，填数值）",
           "action_zh": "串联安全电流取较小额定电流 Imax = min(I1, I2)",
           "why_zh": "串联电流同时通过两只灯。超过较小的额定电流就有一只灯超出题设允许的范围，不能断定刚超出就一定立刻烧坏。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -2881,7 +2881,7 @@
           "prompt_zh": "第二步由 $R_1 = U_1 / I_1 = {R1}\\ \\Omega$、$R_2 = U_2 / I_2 = {R2}\\ \\Omega$，代入 $U_{\\text{串}\\max} = I_{\\max}(R_1 + R_2)$ 求串联最大安全总电压（单位：$\\text{V}$，填数值）。",
           "action_zh": "U串max = min(I1, I2) * (R1 + R2)",
           "why_zh": "$U_{\\text{串}\\max} = {I1} \\times ({R1} + {R2}) = {U_ser_max}\\text{ V}$，此时 $L_1$ 恰正常发光而 $L_2$ 暗于额定状态。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_series_parallel_r",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "V",
@@ -3057,13 +3057,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "灯泡低于额定电压工作，实际功率还必然等于铭牌值吗？",
+                "prompt_zh": "改为串联时，两灯的电压不一定相同，比较上限时最方便统一用哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "一定"
+                  "允许电流",
+                  "灯座大小"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "允许电流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3129,7 +3129,7 @@
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "variant_pool": {
         "mode": "cartesian",
         "params": {
@@ -3165,7 +3165,7 @@
           "prompt_zh": "第一步由 $I_{\\text{额}} = \\frac{P_{\\text{额}}}{U_{\\text{额}}}$ 计算正常工作时的额定电流（单位：$\\text{A}$，填数值）。",
           "action_zh": "I额 = P额 / U额",
           "why_zh": "$I_{\\text{额}} = \\frac{{P_W}}{{U_V}} = {I_A}\\text{ A}$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "A",
@@ -3178,18 +3178,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用额定功率除以额定电压。"
+              "prompt_zh": "在额定工作点，按电压、电流和功率的单位关系检查所用公式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不要算反成 $U_{\\text{额}} / P_{\\text{额}}$。",
+              "prompt_zh": "瓦特除以伏特得到什么单位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P = UI \\Rightarrow I = P / U$",
-                "$I = U / P$"
+                "安培",
+                "欧姆"
               ],
-              "sub_expected": "$P = UI \\Rightarrow I = P / U$",
+              "sub_expected": "安培",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3207,7 +3207,7 @@
           "prompt_zh": "第二步由 $R = \\frac{U_{\\text{额}}^2}{P_{\\text{额}}}$（或 $R = \\frac{U_{\\text{额}}}{I_{\\text{额}}}$）计算发热丝电阻 $R$（单位：$\\Omega$，填数值）。",
           "action_zh": "R = U额^2 / P额 = U额 / I额",
           "why_zh": "$R = \\frac{{U_V}^2}{{P_W}} = \\frac{{U_V}}{{I_A}} = {R_ohm}\\ \\Omega$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Ω",
@@ -3453,7 +3453,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "rated_actual_power_lamp_reconnect",
       "variant_pool": {
         "mode": "cartesian",
@@ -3496,7 +3496,7 @@
           "prompt_zh": "计算实际电压与额定电压之比 $k = U_{\\text{实}}/U_{\\text{额}}$。",
           "action_zh": "k = U实 / U额",
           "why_zh": "$k = \\frac{{U_act}}{{U_rated}} = {k_ratio}$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": null,
@@ -3514,13 +3514,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "恒阻条件下实际电压变为原来的 $k$ 倍，实际功率变为额定功率的多少倍？",
+              "prompt_zh": "同一只阻值不变的灯泡，计算实际功率与额定功率之比时，电压比的分母用哪个值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$k^2$ 倍",
-                "$k$ 倍"
+                "额定电压",
+                "实际电压"
               ],
-              "sub_expected": "$k^2$ 倍",
+              "sub_expected": "额定电压",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3538,7 +3538,7 @@
           "prompt_zh": "第二步由恒阻平方律 $P_{\\text{实}} = \\left(\\frac{U_{\\text{实}}}{U_{\\text{额}}}\\right)^2 P_{\\text{额}}$ 计算灯泡的实际功率（单位：$\\text{W}$，填数值）。",
           "action_zh": "P实 = k^2 * P额",
           "why_zh": "$P = U^2 / R$，恒阻下 $P_{\\text{实}} = ({k_ratio})^2 \\times {P_rated} = {P_act}\\text{ W}$；不要漏平方按线性 $k \\cdot P_{\\text{额}}$ 错算。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "W",
@@ -3557,13 +3557,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "纸面比较相同材料、截面和温度的两段细丝，较短的一段电阻怎样？",
+              "prompt_zh": "电阻保持不变，电压变为原来的两倍，电流如何改变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "较大",
-                "较小"
+                "减半",
+                "变为两倍"
               ],
-              "sub_expected": "较小",
+              "sub_expected": "变为两倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3783,7 +3783,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_heater_joule_power",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -3827,7 +3827,7 @@
           "prompt_zh": "第一步根据该工作点 $(U_L, I)$，计算此时小灯泡的实际灯丝电阻 $R_L = U_L / I$（单位：$\\Omega$，填数值）。",
           "action_zh": "读取工作点瞬时电压电流计算 RL = UL / I",
           "why_zh": "尽管小灯泡电阻随温度非线性变化，但在确定工作点 $(U_L, I)$ 处仍满足 $R_L = \\frac{U_L}{I} = \\frac{{UL}}{{I_A}} = {RL}\\ \\Omega$。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_ohm_correspondence",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Ω",
@@ -3869,7 +3869,7 @@
           "prompt_zh": "第二步由 $P_L = U_L I$ 计算此时小灯泡的实际电功率 $P_L$（单位：$\\text{W}$，填小数）。",
           "action_zh": "PL = UL * I",
           "why_zh": "$P_L = {UL} \\times {I_A} = {PL}\\text{ W}$（不要用电源总电压 $U$ 乘 $I$，那是电路总功率）。",
-          "checker": "physics.check_heater_joule_power",
+          "checker": "physics.check_power_formula",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "W",
@@ -3991,7 +3991,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先列出材料、长度、横截面积和工作温度，检查哪些在改变。"
+                "prompt_zh": "在同一电流下分别从各条曲线读取电压，再用电源电压检验。"
               },
               {
                 "level": 2,
@@ -4045,13 +4045,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+                "prompt_zh": "求整个串联电路的功率时，公共电流应乘哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "总电压",
+                  "某一只灯的电压"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "总电压",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4219,13 +4219,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不要把 $P = UI$ 算成 $R = U / I$。",
+              "prompt_zh": "若电压用伏特、电流用安培，两者相乘和相除哪一种给出瓦特？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "乘法得电功率，除法得电阻",
-                "除法得电功率"
+                "相乘",
+                "相除"
               ],
-              "sub_expected": "乘法得电功率，除法得电阻",
+              "sub_expected": "相乘",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4376,13 +4376,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "灯泡低于额定电压工作，实际功率还必然等于铭牌值吗？",
+                "prompt_zh": "在高于额定电压的状态下测得的数据能直接作为额定状态记录吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "一定"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4446,7 +4446,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_power_formula",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4664,18 +4664,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先列出材料、长度、横截面积和工作温度，检查哪些在改变。"
+                "prompt_zh": "两种测量中的温度、元件状态是否都保持不变？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "亮度增加时，应比较同一只灯各次的哪种功率？",
+                "prompt_zh": "测同一个定值电阻且保持温度稳定时，能用多次计算的阻值求平均吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "实际功率",
-                  "铭牌额定功率"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "实际功率",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4718,13 +4718,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一恒温定值电阻断开电源，本身的阻值会变为零吗？",
+                "prompt_zh": "若要记录灯的亮度随工作状态的变化，把全部状态的功率只记一个平均值会丢失信息吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5030,18 +5030,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用笔描出从已接固定端到滑片触点的电阻丝。"
+                "prompt_zh": "先用总电压与灯的额定电压确定剩余分压，再找同一状态的电流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若右端是接入电阻丝的固定端，滑片向右移会怎样？",
+                "prompt_zh": "串联的灯与变阻器在同一工作点哪一个量相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "接入值减小",
-                  "接入值增大"
+                  "电流",
+                  "分压必然相同"
                 ],
-                "sub_expected": "接入值减小",
+                "sub_expected": "电流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5084,13 +5084,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "滑片离固定端更远时，接入的电阻丝更长还是更短？",
+                "prompt_zh": "目标量为 3.8 V，而电压表上限为 3 V，能直接用它测该目标量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更短",
-                  "更长"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "更长",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5445,7 +5445,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "若利用干路与支路电流之差求灯的电流，换接测量时能改变原来的工作状态吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -5750,7 +5750,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给电压、电流和电阻写上元件编号和测量时刻。"
+                "prompt_zh": "标出总电流的两个端点，对应的电源电压会变吗？"
               },
               {
                 "level": 2,
@@ -5804,13 +5804,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "要计算定值电阻的功率变化，能否把两次电流的平方差当作电流差的平方？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "可以",
+                  "一般不能"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "一般不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6083,7 +6083,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给电压、电流和电阻写上元件编号和测量时刻。"
+                "prompt_zh": "在图中找到最高点，先认清横坐标表示哪一个元件的阻值。"
               },
               {
                 "level": 2,
@@ -6137,13 +6137,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "当两个正电阻阻值相同且串联时，电源电压中一个电阻占多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "全部",
+                  "一半"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "一半",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6417,7 +6417,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给电压、电流和电阻写上元件编号和测量时刻。"
+                "prompt_zh": "把每次的回路电流与当时的总电阻相乘，找出两个式子间的关系。"
               },
               {
                 "level": 2,
@@ -6471,13 +6471,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "用两次各自的总电阻和电流反算同一恒压电源，理论上结果怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "一定不同",
+                  "相同"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6675,13 +6675,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+              "prompt_zh": "电源电压不变时，要使总功率最小，允许电流应取哪个端点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "最大值",
+                "最小值"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "最小值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6778,7 +6778,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给电压、电流和电阻写上元件编号和测量时刻。"
+                "prompt_zh": "分别看电压表、电流表允许什么范围，再找到能同时满足的端点。"
               },
               {
                 "level": 2,
@@ -6832,13 +6832,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "同一电流通过两只串联正电阻时，哪一只电阻分到的电压较大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "阻值较小的一只",
+                  "阻值较大的一只"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "阻值较大的一只",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7700,7 +7700,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算温升 $\\Delta t = 70 - 20 = 50\\ ^\\circ\\text{C}$，再乘 $c_{\\text{水}} m$。"
+              "prompt_zh": "先在温度计上标出水的初温和末温，检查实际升温多少。"
             },
             {
               "level": 2,
@@ -7749,13 +7749,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "电热效率一定小于 $100\\%$ 吗？",
+              "prompt_zh": "如果壶身也在吸热，水吸收的热量能占到全部输入电能吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是的，因为壶身吸热与散热不可避免",
-                "可以大于 $100\\%$"
+                "不能",
+                "能"
               ],
-              "sub_expected": "是的，因为壶身吸热与散热不可避免",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7906,13 +7906,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从二十摄氏度升到三十摄氏度，温升为多少摄氏度？",
+                "prompt_zh": "已知输入电能且功率恒定，焦耳除以瓦特对应哪个单位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "十",
-                  "三十"
+                  "秒",
+                  "开尔文"
                 ],
-                "sub_expected": "十",
+                "sub_expected": "秒",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7977,7 +7977,7 @@
       "tier": "A",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_joule_heat",
       "angle": "current_heat_production_factors",
       "variant_pool": [
         {
@@ -8213,18 +8213,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两次实验的条件并排写下，圈出发生变化的项目。"
+                "prompt_zh": "先画出分流结点，找出哪一段电流会在两条支路间分配。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "串联两盒中的电阻，可保证哪个电学量相同？",
+                "prompt_zh": "两个相同电阻并联组成一个分流区，流入该区的电流会全部流过其中一个电阻吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "电阻",
-                  "电流"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "电流",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8267,13 +8267,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果两个条件同时改变，能把结果差异归给其中一个吗？",
+                "prompt_zh": "两根等阻值电热丝通电时间相同，哪个量的平方决定了两根电热丝发热量的比值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "电流",
+                  "通电时间"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "电流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8392,10 +8392,10 @@
           "P_W": "I_A * I_A * R_ohm",
           "Q_J": "I_A * I_A * R_ohm * t_s",
           "w_no_sq": "I_A * R_ohm * t_s",
-          "w_no_R": "I_A * I_A * t_s",
-          "w_half": "2 * I_A * I_A * R_ohm * t_s",
           "w_p_lin": "I_A * R_ohm",
-          "w_p_double": "2 * I_A * I_A * R_ohm"
+          "w_heat_instead_power": "I_A * I_A * R_ohm * t_s",
+          "w_power_instead_heat": "I_A * I_A * R_ohm",
+          "w_millijoule": "1000 * I_A * I_A * R_ohm * t_s"
         }
       },
       "stem_zh_template": "一根电炉丝的电阻为 $R = {R_ohm}\\ \\Omega$，通电工作时的电流为 $I = {I_A}\\text{ A}$，持续通电时间 $t = {t_s}\\text{ s}$。请先计算该电炉丝的发热功率 $P$，再由焦耳定律 $Q = I^2 R t$ 计算电炉丝产生的总热量 $Q$（单位：$\\text{J}$）。",
@@ -8406,7 +8406,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u11.t08.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由 $P = I^2 R$ 计算电炉丝的发热功率 $P$（单位：$\\text{W}$，填整数）。",
+          "prompt_zh": "求电炉丝的发热功率（单位为 W，填整数）。",
           "action_zh": "P = I^2 * R",
           "why_zh": "$P = {I_A}^2 \\times {R_ohm} = {P_W}\\text{ W}$；注意电流必须平方。",
           "checker": "physics.check_heater_joule_power",
@@ -8415,8 +8415,8 @@
           "unit_suffix": "W",
           "expected_answer": "{P_W}",
           "distractor_misconceptions": {
-            "{w_p_lin}": "jp_power_series_parallel",
-            "{w_p_double}": "jp_ohm_local_mismatch"
+            "{w_p_lin}": "formula_misapplied",
+            "{w_heat_instead_power}": "jp_power_vs_work_mix"
           },
           "hints": [
             {
@@ -8427,13 +8427,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "电炉丝与连接它的铜导线串联通电，为何电炉丝热得发红而铜导线几乎不发热？",
+              "prompt_zh": "若电流和电阻保持不变，发热功率还要乘通电时间吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "串联电流和通电时间相同，但电炉丝电阻远大于铜导线电阻，由 $Q=I^2Rt$ 知电炉丝产热多得多",
-                "因为通过电炉丝的电流比铜导线大得多"
+                "不需要",
+                "需要"
               ],
-              "sub_expected": "串联电流和通电时间相同，但电炉丝电阻远大于铜导线电阻，由 $Q=I^2Rt$ 知电炉丝产热多得多",
+              "sub_expected": "不需要",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8448,7 +8448,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u11.t08.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由焦耳定律 $Q = I^2 R t = P t$ 计算通电 ${t_s}\\text{ s}$ 产生的热量 $Q$（单位：$\\text{J}$，填整数）。",
+          "prompt_zh": "求电炉丝通电 {t_s} s 产生的热量（单位为 J，填整数）。",
           "action_zh": "Q = P * t = I^2 * R * t",
           "why_zh": "$Q = {P_W} \\times {t_s} = {Q_J}\\text{ J}$。",
           "checker": "physics.check_heater_joule_power",
@@ -8457,15 +8457,15 @@
           "unit_suffix": "J",
           "expected_answer": "{Q_J}",
           "distractor_misconceptions": {
-            "{w_no_sq}": "jp_power_series_parallel",
-            "{w_no_R}": "jp_ohm_local_mismatch",
-            "{w_half}": "jp_series_current_attenuate"
+            "{w_no_sq}": "formula_misapplied",
+            "{w_power_instead_heat}": "jp_power_vs_work_mix",
+            "{w_millijoule}": "jp_si_area_vol_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对照各自的阻值，辨清同一条通路中的哪些量相同。"
+              "prompt_zh": "刚才求的是每秒发热的多少，还是整段时间的发热量？"
             },
             {
               "level": 2,
@@ -8498,19 +8498,19 @@
           "is_correct": false,
           "text_zh": "{w_no_sq} J",
           "answer_value": "B",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_no_R} J",
+          "text_zh": "{w_power_instead_heat} J",
           "answer_value": "C",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_power_vs_work_mix"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_half} J",
+          "text_zh": "{w_millijoule} J",
           "answer_value": "D",
-          "misconception_code": "jp_series_current_attenuate"
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
       "unseen_transfer": {
@@ -8524,17 +8524,17 @@
           {
             "key": "A",
             "text": "因为铜导线比热容极大",
-            "misconception_code": "jp_power_series_parallel"
+            "misconception_code": "jp_specific_heat_compare_err"
           },
           {
             "key": "B",
             "text": "因为电热丝中的电流比铜线大得多",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "jp_series_current_attenuate"
           },
           {
             "key": "C",
             "text": "因为铜导线不是纯电阻",
-            "misconception_code": "jp_series_current_attenuate"
+            "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "D",
@@ -8565,9 +8565,9 @@
               "D": "铜导线没有电流通过"
             },
             "distractor_misconceptions": {
-              "B": "jp_power_series_parallel",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_series_current_attenuate"
+              "B": "jp_series_current_attenuate",
+              "C": "jp_series_current_attenuate",
+              "D": "jp_short_open_state_mix"
             },
             "hints": [
               {
@@ -8614,9 +8614,9 @@
               "D": "两者串联电流 $I$ 和通电时间 $t$ 相同，但电热丝电阻远大于铜导线电阻，由 $Q = I^2 R t$ 知电热丝产热多得多"
             },
             "distractor_misconceptions": {
-              "A": "jp_power_series_parallel",
-              "B": "jp_ohm_local_mismatch",
-              "C": "jp_series_current_attenuate"
+              "A": "jp_specific_heat_compare_err",
+              "B": "jp_series_current_attenuate",
+              "C": "jp_joule_non_pure_r_err"
             },
             "hints": [
               {
@@ -8676,17 +8676,17 @@
         {
           "key": "B",
           "text": "{w_no_sq} J",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
-          "text": "{w_no_R} J",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "text": "{w_power_instead_heat} J",
+          "misconception_code": "jp_power_vs_work_mix"
         },
         {
           "key": "D",
-          "text": "{w_half} J",
-          "misconception_code": "jp_series_current_attenuate"
+          "text": "{w_millijoule} J",
+          "misconception_code": "jp_si_area_vol_unit_err"
         }
       ]
     },
@@ -8698,7 +8698,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_joule_heat",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -9138,7 +9138,7 @@
           "unit_suffix": "A",
           "expected_answer": "{I_A}",
           "distractor_misconceptions": {
-            "{w_i_nokw}": "jp_power_series_parallel",
+            "{w_i_nokw}": "jp_si_area_vol_unit_err",
             "{w_i_u_r}": "jp_ohm_local_mismatch"
           },
           "hints": [
@@ -9181,7 +9181,7 @@
           "expected_answer": "{Q_loss}",
           "distractor_misconceptions": {
             "{w_no_1000}": "jp_si_area_vol_unit_err",
-            "{w_no_sq}": "jp_power_series_parallel",
+            "{w_no_sq}": "formula_misapplied",
             "{w_u2r}": "jp_ohm_local_mismatch"
           },
           "hints": [
@@ -9227,7 +9227,7 @@
           "is_correct": false,
           "text_zh": "{w_no_sq} J",
           "answer_value": "C",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -9247,7 +9247,7 @@
           {
             "key": "A",
             "text": "变为原来的 $1/10$",
-            "misconception_code": "jp_power_series_parallel"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -9257,12 +9257,12 @@
           {
             "key": "C",
             "text": "变为原来的 $100$ 倍",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "变为原来的 $10$ 倍",
-            "misconception_code": "jp_power_series_parallel"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -9288,26 +9288,26 @@
               "D": "保持不变"
             },
             "distractor_misconceptions": {
-              "A": "jp_power_series_parallel",
-              "B": "jp_ohm_local_mismatch",
-              "D": "jp_power_series_parallel"
+              "A": "formula_misapplied",
+              "B": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标清每个功率对应的元件和接法，再找两元件共有的量。"
+                "prompt_zh": "用题设中的输送功率对应两次输电电压，比较输电电流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算输电线发热时应使用哪一个电阻？",
+                "prompt_zh": "若输送功率和电压分别用瓦和伏特表示，二者相除的单位是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "线路电阻",
-                  "用电器总电阻"
+                  "安培",
+                  "欧姆"
                 ],
-                "sub_expected": "线路电阻",
+                "sub_expected": "安培",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9337,9 +9337,9 @@
               "D": "变为原来的 $10$ 倍"
             },
             "distractor_misconceptions": {
-              "A": "jp_power_series_parallel",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_power_series_parallel"
+              "A": "formula_misapplied",
+              "C": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9350,13 +9350,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两只定值电阻串联，电流和电压中，哪一个在两处一定相同？",
+                "prompt_zh": "固定输电线电阻时，线路发热功率随电流本身还是电流的平方成比例？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "功率",
-                  "电流"
+                  "电流本身",
+                  "电流的平方"
                 ],
-                "sub_expected": "电流",
+                "sub_expected": "电流的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9404,7 +9404,7 @@
         {
           "key": "C",
           "text": "{w_no_sq} J",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -9421,7 +9421,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_joule_heat",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -9493,7 +9493,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_joule_non_pure_r_err",
-            "C": "jp_ohm_local_mismatch",
+            "C": "jp_joule_non_pure_r_err",
             "D": "jp_joule_non_pure_r_err"
           },
           "hints": [
@@ -9542,7 +9542,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_joule_non_pure_r_err",
-            "C": "jp_ohm_local_mismatch",
+            "C": "jp_joule_non_pure_r_err",
             "D": "jp_joule_non_pure_r_err"
           },
           "hints": [
@@ -9554,13 +9554,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "电机正常转动并提升负载，线圈发热是否等于全部输入？",
+              "prompt_zh": "纯电阻与带负载转动的电动机相比，哪种模型把全部输入电能用来发热？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "等于",
-                "不等于"
+                "带负载转动的电动机",
+                "纯电阻"
               ],
-              "sub_expected": "不等于",
+              "sub_expected": "纯电阻",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9588,7 +9588,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_joule_non_pure_r_err"
         },
         {
           "is_correct": false,
@@ -9613,7 +9613,7 @@
           {
             "key": "B",
             "text": "$P_{\\text{总}} = 0.5\\text{ W}$，$P_{\\text{热}} = 3.0\\text{ W}$",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "C",
@@ -9650,8 +9650,8 @@
             },
             "distractor_misconceptions": {
               "B": "jp_joule_non_pure_r_err",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_joule_non_pure_r_err"
+              "C": "formula_misapplied",
+              "D": "jp_resistance_depend_ui"
             },
             "hints": [
               {
@@ -9699,7 +9699,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_joule_non_pure_r_err",
-              "B": "jp_ohm_local_mismatch",
+              "B": "jp_joule_non_pure_r_err",
               "C": "jp_joule_non_pure_r_err"
             },
             "hints": [
@@ -9788,7 +9788,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_joule_non_pure_r_err"
         },
         {
           "key": "D",
@@ -9911,13 +9911,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "该电动机的机械效率 $\\eta$ 等于什么？",
+              "prompt_zh": "在只计线圈发热损失的模型中，输入电能分成哪两部分？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\eta = W_{\\text{机}} / W = (U - Ir) / U$",
-                "$\\eta = Q / W$"
+                "机械输出与线圈发热",
+                "两份彼此相等的机械输出"
               ],
-              "sub_expected": "$\\eta = W_{\\text{机}} / W = (U - Ir) / U$",
+              "sub_expected": "机械输出与线圈发热",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10190,8 +10190,8 @@
             "D": "卡死前后电路电流保持不变，发热功率也不变"
           },
           "distractor_misconceptions": {
-            "B": "jp_joule_non_pure_r_err",
-            "C": "jp_ohm_local_mismatch",
+            "B": "jp_resistance_depend_ui",
+            "C": "jp_short_open_state_mix",
             "D": "jp_joule_non_pure_r_err"
           },
           "hints": [
@@ -10234,8 +10234,8 @@
           "expected_answer": "{I_stall}",
           "distractor_misconceptions": {
             "{w_same}": "jp_joule_non_pure_r_err",
-            "{w_zero}": "jp_ohm_local_mismatch",
-            "{w_smaller}": "jp_joule_non_pure_r_err"
+            "{w_zero}": "jp_short_open_state_mix",
+            "{w_smaller}": "formula_misapplied"
           },
           "hints": [
             {
@@ -10280,13 +10280,13 @@
           "is_correct": false,
           "text_zh": "{w_zero} A",
           "answer_value": "C",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w_smaller} A",
           "answer_value": "D",
-          "misconception_code": "jp_joule_non_pure_r_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -10300,7 +10300,7 @@
           {
             "key": "A",
             "text": "$3\\text{ W}$，扩大 $6$ 倍",
-            "misconception_code": "jp_joule_non_pure_r_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -10310,12 +10310,12 @@
           {
             "key": "C",
             "text": "$0.5\\text{ W}$，不变",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "D",
             "text": "$0\\text{ W}$",
-            "misconception_code": "jp_joule_non_pure_r_err"
+            "misconception_code": "jp_short_open_state_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -10342,8 +10342,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_joule_non_pure_r_err",
-              "B": "jp_ohm_local_mismatch",
-              "D": "jp_joule_non_pure_r_err"
+              "B": "jp_short_open_state_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -10390,9 +10390,9 @@
               "D": "$0\\text{ W}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_joule_non_pure_r_err",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_joule_non_pure_r_err"
+              "A": "formula_misapplied",
+              "C": "jp_joule_non_pure_r_err",
+              "D": "jp_short_open_state_mix"
             },
             "hints": [
               {
@@ -10403,13 +10403,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电机正常转动并提升负载，线圈发热是否等于全部输入？",
+                "prompt_zh": "线圈阻值不变，发热功率的变化倍数应与哪一个量的变化倍数相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等于",
-                  "不等于"
+                  "电流本身",
+                  "电流的平方"
                 ],
-                "sub_expected": "不等于",
+                "sub_expected": "电流的平方",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10457,12 +10457,12 @@
         {
           "key": "C",
           "text": "{w_zero} A",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "key": "D",
           "text": "{w_smaller} A",
-          "misconception_code": "jp_joule_non_pure_r_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -10474,36 +10474,36 @@
       "tier": "A",
       "kp_type": "memory",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
-          "sc": "传统教学图中电能表在用户总开关的电源侧，熔断器在其负载侧。辨认四个部分在图中的顺序",
+          "sc": "传统教学图中，进户线给电能表供电，电能表位于用户总开关的电源侧，熔断器位于总开关的负载侧。辨认四个部分的顺序并判断断开总开关的影响",
           "ok": "进户线、电能表、总开关、熔断器，再到各支路。断开总开关也不代表进线端已无电",
-          "w1": "应按进户线 → 电能表 → 保险装置 → 总开关的顺序连接",
-          "w2": "总开关应装在电能表之前以方便绕过电能表用电",
-          "w3": "只要有总开关就可以完全省去保险装置"
+          "w1": "总开关断开后，电能表进线端也全部断电",
+          "w2": "电能表电流线圈与总开关并联，断开总开关后负载仍正常工作",
+          "w3": "熔断器位于各支路之后，只能在断开总开关后才起保护作用"
         },
         {
           "sc": "示意图中，单极开关控制带螺口灯座的白炽灯",
           "ok": "开关必须串联在火线与灯头之间，且火线经开关后接入灯头顶部的尾部中心金属块，灯头侧壁的螺旋套直接接零线",
-          "w1": "开关应接在零线上，火线直接接螺口侧壁螺旋套",
-          "w2": "火线和零线在螺口灯头上的接法可以任意互换不影响安全",
-          "w3": "开关应与灯泡并联连接"
+          "w1": "图中只要开关能控制灯的亮灭，就足以判定它切断了火线",
+          "w2": "灯泡与开关并联时，断开开关能切断流过灯泡的电流",
+          "w3": "只要开关控制火线，螺口侧壁在任何故障下都不会带电"
         },
         {
           "sc": "面对标准单相三孔插座正面，上方单孔，所接Ⅰ类电器有金属外壳",
           "ok": "左孔为零线，右孔为火线，上孔为保护接地。保护接地与相应保护装置配合以降低风险",
-          "w1": "三孔插座按左火右零上接地连接，上孔接零线亦可",
-          "w2": "把三脚插头上最长的接地脚掰断插进两孔插座依然完全安全",
-          "w3": "上孔接地线是为了给洗衣机提供额外工作电流"
+          "w1": "只看插座孔数就足以证明金属外壳有可靠的接地保护",
+          "w2": "保护接地线和用电器串联，断开这根线用电器就必定停止工作",
+          "w3": "保护接地的作用是为洗衣机额外提供工作电流"
         },
         {
           "sc": "观察传统氖管式试电笔的剖面图，分析尾部金属接点与内部高值电阻的作用",
           "ok": "尾部接点属于检测回路，高值电阻用于限流。笔尖是可能带电的端部，不能用手触碰",
-          "w1": "使用试电笔时手绝不能接触笔尾任何金属部分以免触电",
-          "w2": "接触零线时氖管一定比接触火线时更亮",
-          "w3": "试电笔内部串联的是极小阻值的铜丝以增大电流"
+          "w1": "尾部接点只供装饰，与检测回路没有关联",
+          "w2": "高值电阻与氖管并联，作用是分流使氖管更亮",
+          "w3": "只要氖管没有发光，图中任何位置都一定不带电"
         }
       ],
       "stem_zh_template": "只分析教材示意图，市电检查和维修应由专业人员完成。{sc}。判断接线关系或保护原理。",
@@ -10589,13 +10589,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "供电正常时，保护接地线是否用来承担负载工作电流？",
+              "prompt_zh": "只读图时，即使灯丝中没有电流，也要检查灯座是否还与火线相通吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "不是"
+                "不必",
+                "要"
               ],
-              "sub_expected": "不是",
+              "sub_expected": "要",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10744,13 +10744,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "开关目前切断的是哪根线？",
+                "prompt_zh": "要判断灯灭后仍与火线相通的部位，能只看开关符号有没有断开吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零线",
-                  "火线"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "零线",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11178,7 +11178,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -11563,7 +11563,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -12335,7 +12335,7 @@
       "kp_type": "memory",
       "tier": "A",
       "proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_household_wiring",
       "recommended_variant_mode": "scenario_cartesian",
       "variant_pool": [
         {
@@ -12414,7 +12414,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出可能闭合的路径，检查自身是否也可能暴露在危险中。"
+              "prompt_zh": "只在给出的图上追踪电流路径，比较各保护装置能检测的量。"
             },
             {
               "level": 2,

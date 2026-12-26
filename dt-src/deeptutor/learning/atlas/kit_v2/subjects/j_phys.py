@@ -48,8 +48,8 @@ _LAB_TERMS = {
     "展示液体深度压强垂直渐变、矢量力箭 F浮 与 G 及右侧量筒的排水体积": "Pressure increases with depth. The arrows show buoyancy and weight. The scale at right shows displaced volume.",
     "清水 · 密度 1.00 g/cm³": "Water · 1.00 g/cm³", "水面": "Surface", "浮力": "Buoyancy", "排水体积 / mL": "Displaced volume / mL",
     "排水量": "Displaced", "水能流入物块底面": "Water reaches the base",
-    "均匀的 1 L 正方体不吸水，在足量清水中静止。水能进入下表面，忽略支脚排水和接触面积，取 g = 10 N/kg。": "A uniform, nonabsorbent 1 L cube rests in water. Water reaches the underside. Ignore the volume and contact area of the feet. Use g = 10 N/kg.",
-    "左侧测点与物块分开。水产生的压强由测点距自由液面的竖直深度决定，不含大气压。": "The separate probe measures the pressure due to the water at its depth below the free surface. Atmospheric pressure is excluded.",
+    "不吸水的均匀正方体体积为 1 L。密度大于水时用可升降的支脚托住。忽略支脚排水和接触面积，取 g = 10 N/kg。": "Adjustable supports hold the uniform nonabsorbent 1 L cube when it is denser than water. Neglect support volume and contact area. Use g = 10 N/kg.",
+    "水压不含大气压。完全浸没时，方块中心与测点等深。改变深度后再静止，比较水压和排水量。": "Pressure excludes the atmosphere. For full immersion the centre follows the probe. Compare pressure and displacement at rest at different depths.",
     "漂浮或悬浮时，浮力与重力平衡。物块静止在支脚上时，还要计入向上的支持力。向上两力首尾相接表示相加。": "Buoyancy balances weight when the block floats or is neutrally buoyant. On the feet, the block also has an upward support force. Add the upward arrows tip to tail.",
     "改变的是物块密度，物块总体积保持不变。右侧刻度表示排开水的体积。底面若与槽底密合，不能直接套用本图的浮力模型。": "The block volume is fixed. Read the displaced volume on the right. The model requires water to reach the underside and does not apply to a sealed base.",
     # phys_junior_circuit_em_v1
@@ -230,8 +230,8 @@ def _build_phys_mech_fbd_lever(params: dict[str, Any]) -> str:
     drawRig(g,n,528,140,8,labText('重物', 'Load'),'pmfl-ah-acc');
     el('count').textContent=labText('承重 ', 'Supports ')+n+labText(' 段', ' strands');
   }
-  [el('n'),el('f')].forEach(function(e){e.addEventListener('input',upd);e.addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){el('f').value='""" + str(push_n) + """';el('n').value='""" + str(n_ropes) + """';upd();});
+  [document.getElementById('ml-n'),document.getElementById('ml-f')].forEach(function(e){e.addEventListener('input',upd);e.addEventListener('change',upd);});
+  document.getElementById('ml-reset').addEventListener('click',function(){el('f').value='""" + str(push_n) + """';el('n').value='""" + str(n_ropes) + """';upd();});
   upd();
 })();"""
     return _lab_document(
@@ -277,6 +277,17 @@ function drawRig(g,n,c,span,dy,load,marker){
 """
 
 
+_PRESET_READY = """
+window.addEventListener('load',function(){
+  var tag=document.querySelector('meta[name="lucern-kit-nonce"]');
+  if(tag&&window.parent!==window)window.parent.postMessage({
+    type:'lk:ready',v:2,nonce:tag.content,engine:'html_kit_v2',
+    kit_id:document.body.getAttribute('data-kit-id'),capabilities:['set-params']
+  },'*');
+});
+"""
+
+
 def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
     rho_raw = _safe_float(params.get("rho_obj", 0.8), 0.8, lo=0.5, hi=2.0)
     rho_obj = round(rho_raw * 10, 2)
@@ -309,8 +320,8 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
         </linearGradient>
       </defs>
       <g data-s="1">
-        <rect x="80" y="120" width="306" height="210" fill="url(#phb-depth)"/>
-        <polyline points="80,75 80,330 386,330 386,75" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+        <rect x="80" y="120" width="306" height="218" fill="url(#phb-depth)"/>
+        <polyline points="80,75 80,338 386,338 386,75" fill="none" stroke="var(--text)" stroke-width="2.4"/>
         <line x1="80" y1="120" x2="386" y2="120" stroke="var(--info)" stroke-dasharray="6 3" stroke-width="2"/>
         <text class="th" x="230" y="40" text-anchor="middle">清水 · 密度 1.00 g/cm³</text>
         <text class="ts" x="104" y="100">水面</text>
@@ -319,7 +330,7 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
         <text id="hb-hlbl" class="t lk-halo" x="118" y="190">20 cm</text>
       </g>
       <g data-s="2">
-        <path d="M209 330V322 M257 330V322" stroke="var(--text)" stroke-width="2.6"/>
+        <path id="hb-stand" d="M209 338V330 M257 338V330" stroke="var(--text)" stroke-width="2.6"/>
         <rect id="hb-blk" x="203" y="108" width="60" height="60" fill="var(--surface)" fill-opacity="0.72" stroke="var(--text)" stroke-width="2"/>
         <line id="hb-vf" x1="233" x2="233" y1="138" y2="114" stroke="var(--ok)" stroke-width="2.6" marker-end="url(#phb-ah-ok)"/>
         <line id="hb-vg" x1="233" x2="233" y1="138" y2="162" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#phb-ah-acc)"/>
@@ -339,9 +350,9 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>均匀的 1 L 正方体不吸水，在足量清水中静止。水能进入下表面，忽略支脚排水和接触面积，取 g = 10 N/kg。</figcaption>
+  <figcaption><span class="fig-n"></span>不吸水的均匀正方体体积为 1 L。密度大于水时用可升降的支脚托住。忽略支脚排水和接触面积，取 g = 10 N/kg。</figcaption>
   <ol class="ve-cap">
-    <li>左侧测点与物块分开。水产生的压强由测点距自由液面的竖直深度决定，不含大气压。</li>
+    <li>水压不含大气压。完全浸没时，方块中心与测点等深。改变深度后再静止，比较水压和排水量。</li>
     <li>漂浮或悬浮时，浮力与重力平衡。物块静止在支脚上时，还要计入向上的支持力。向上两力首尾相接表示相加。</li>
     <li>改变的是物块密度，物块总体积保持不变。右侧刻度表示排开水的体积。底面若与槽底密合，不能直接套用本图的浮力模型。</li>
   </ol>
@@ -355,9 +366,11 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
   function value(x){return +x.toFixed(3);}
   function upd(){
     var rho=+el('rho').value/10,depth=+el('h').value,frac=Math.min(1,rho),bottom=rho>1;
-    var y=bottom?262:rho===1?190:120-60*(1-frac),cy=y+30;
+    var y=rho>=1?90+6*depth:60+60*frac,cy=y+30;
+    set('stand','d','M209 338V'+(y+60)+' M257 338V'+(y+60));
+    el('stand').style.display=bottom?'inline':'none';
     var weight=10*rho,buoy=10*frac,normal=weight-buoy;
-    var state=bottom?labText('沉底', 'On the bottom'):rho===1?labText('悬浮', 'Neutral buoyancy'):labText('漂浮', 'Floating');
+    var state=bottom?labText('由支脚托住，撤去支脚会沉底', 'Supported, otherwise sinks'):rho===1?labText('悬浮', 'Neutral buoyancy'):labText('漂浮', 'Floating');
     txt('rv',value(rho)+' g/cm³');txt('hv',depth+' cm');
     set('blk','y',y);set('blk','stroke',rho===1?'var(--ok)':'var(--text)');set('blk','stroke-width',rho===1?3:2);
     draw('vf',cy,cy-3*buoy);draw('vg',cy,cy+3*weight);
@@ -372,8 +385,10 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
     txt('kpi-v',labText('占物体体积的 ', 'Fraction submerged ')+value(100*frac)+'%');
     txt('out',state+labText(' · 测点处水压 ', ' · Gauge pressure ')+100*depth+' Pa');
   }
-  ['h','rho'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){el('rho').value='""" + str(rho_obj) + """';el('h').value='""" + str(depth_cm) + """';upd();});
+  ['hb-h','hb-rho'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('hb-reset').addEventListener('click',function(){el('rho').value='""" + str(rho_obj) + """';el('h').value='""" + str(depth_cm) + """';upd();});
   upd();
 })();"""
     return _lab_document(
@@ -381,7 +396,7 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
         title="水中压强与物体浮沉",
         subtitle="改变物体的密度和水中测点的位置，区分排水体积与液体深度。",
         body_html=body,
-        script_js=js,
+        script_js=js + _PRESET_READY,
     )
 
 
@@ -504,8 +519,10 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
     txt('out',labText('变阻器电压 ', 'Rheostat voltage ')+(current*r).toFixed(2)+labText(' V · 电流表量程 0 至 ', ' V · Ammeter range 0 to ')+range+' A');
   }
   _bs('jc-flt',upd);
-  ['r','swap'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){el('r').value='""" + str(r_rh) + """';el('swap').checked=false;_ss('jc-flt','""" + fault + """');upd();});
+  ['jc-r','jc-swap'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('jc-reset').addEventListener('click',function(){el('r').value='""" + str(r_rh) + """';el('swap').checked=false;_ss('jc-flt','""" + fault + """');upd();});
   upd();
 })();"""
     return _lab_document(
@@ -513,7 +530,7 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
         title="串联电路故障与通电线圈",
         subtitle="电源恒为 6 V，定值电阻为 10 Ω。移动滑片，观察两表读数。",
         body_html=body,
-        script_js=js,
+        script_js=js + _PRESET_READY,
     )
 
 
@@ -636,13 +653,13 @@ def _build_phys_j_motion_st_vt_graph(
     set('carB','x',track(second(t)));show('carB',chase);
     // Exact quadratic segment and the exact stop time, including the area polygon.
     var end=Math.min(6,stop),finish=p(end,pos(end)),ctrl=p(end/2,v0*end/2);
-    set('stA','d','M56 354 Q'+ctrl.join(' ')+' '+finish.join(' ')+' H294');
-    set('vtA','d','M'+v(0,v0).join(' ')+' L'+v(end,speed(end)).join(' ')+' H590');
-    set('stB','d',chase?'M'+p(0,10).join(' ')+' L'+p(6,second(6)).join(' '):'');
-    set('vtB','d',chase?'M'+v(0,vb).join(' ')+' H590':'');
+    document.getElementById('pjm-stA').setAttribute('d','M56 354 Q'+ctrl.join(' ')+' '+finish.join(' ')+' H294');
+    document.getElementById('pjm-vtA').setAttribute('d','M'+v(0,v0).join(' ')+' L'+v(end,speed(end)).join(' ')+' H590');
+    document.getElementById('pjm-stB').setAttribute('d',chase?'M'+p(0,10).join(' ')+' L'+p(6,second(6)).join(' '):'');
+    document.getElementById('pjm-vtB').setAttribute('d',chase?'M'+v(0,vb).join(' ')+' H590':'');
     show('stB',chase);show('vtB',chase);
     var edge=Math.min(t,stop);
-    set('area','d','M364 354 L'+v(0,v0).join(' ')+' L'+v(edge,speed(edge)).join(' ')+' V354Z');
+    document.getElementById('pjm-area').setAttribute('d','M364 354 L'+v(0,v0).join(' ')+' L'+v(edge,speed(edge)).join(' ')+' V354Z');
     set('pst','cx',pt[0]);set('pst','cy',pt[1]);
     ['pvt','halo-c'].forEach(function(k){set(k,'cx',vt[0]);set(k,'cy',vt[1]);});
     var prev=Math.max(0,t-0.8),left=p(prev,pos(prev));
@@ -654,8 +671,10 @@ def _build_phys_j_motion_st_vt_graph(
     txt('k3',labText('甲的平均速度 ', 'A mean speed ')+(s/t).toFixed(2)+' m/s');
     txt('k4',chase?(meet>0&&meet<=6+1e-9?labText('并排时刻 ', 'Meeting time ')+meet.toFixed(3)+' s':labText('前 6 s 未并排', 'No meeting within 6 s')):(stop<=6?labText('刹停时刻 ', 'Stopping time ')+stop.toFixed(2)+' s':labText('图中时间 0 至 6 s', 'Time 0–6 s')));
   }
-  _bs('pjm-mode',upd);['t','v0','dv'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){
+  _bs('pjm-mode',upd);['pjm-t','pjm-v0','pjm-dv'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pjm-reset').addEventListener('click',function(){
     _ss('pjm-mode','""" + mode + """');el('t').value='""" + str(ti) + """';el('v0').value='""" + str(v0i) + """';el('dv').value='""" + str(dvi) + """';upd();
   });upd();
 })();"""
@@ -787,8 +806,10 @@ def _build_phys_j_energy_work_pulley(
     var pct=(roll?labText('机械能保留 ', 'Mechanical energy retained '):labText('机械效率 ', 'Efficiency '))+eff.toFixed(1)+'%';txt('k4',pct);txt('eta',pct);
   }
   _bs('pjp-mode',upd);
-  ['n','go','gp','h'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){
+  ['pjp-n','pjp-go','pjp-gp','pjp-h'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pjp-reset').addEventListener('click',function(){
     _ss('pjp-mode','""" + mode + """');el('n').value='""" + str(n_v) + """';el('go').value='""" + str(g_obj) + """';
     el('gp').value='""" + str(g_pul) + """';el('h').value='""" + str(hi) + """';upd();
   });upd();
@@ -921,8 +942,10 @@ def _build_phys_j_em_motor_generator(
     txt('k3',zero?(motor?labText('换向瞬间断流', 'Open at commutation'):labText('正过中性面，电流为零', 'Zero current at neutral')):(current>0?labText('橙色边受力向上', 'Orange side pushed up'):labText('橙色边受力向下', 'Orange side pushed down')));
     txt('k4',zero?labText('转动效果为零', 'Zero torque'):(motor?labText('驱动方向 ', 'Drive '):labText('阻碍转动，作用方向 ', 'Opposing torque '))+(current*c>0?labText('逆时针', 'Counterclockwise'):labText('顺时针', 'Clockwise')));
   }
-  _bs('pje-mode',upd);['theta','rev','r'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
+  _bs('pje-mode',upd);['pje-theta','pje-rev','pje-r'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pje-reset').addEventListener('click',function(){_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
 })();"""
     return _lab_document(
         doc_fn, _LAB_TERMS, params, register="blueprint",
@@ -1031,8 +1054,10 @@ def _build_phys_j_thermal_engine(params: dict[str, Any]) -> str:
     set('flow','opacity',flow?1:0.82);set('cycle','opacity',flow?0.76:1);
   }
   _bs('pte-mode',upd);
-  ['st','eff'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){_ss('pte-mode','""" + mode + """');el('st').value='""" + str(stroke) + """';el('eff').value='""" + str(eff_pct) + """';upd();});
+  ['pte-st','pte-eff'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('pte-reset').addEventListener('click',function(){_ss('pte-mode','""" + mode + """');el('st').value='""" + str(stroke) + """';el('eff').value='""" + str(eff_pct) + """';upd();});
   upd();
 })();"""
     return _lab_document(

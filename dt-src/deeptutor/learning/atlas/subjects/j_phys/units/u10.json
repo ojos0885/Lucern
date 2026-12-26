@@ -157,7 +157,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -199,7 +199,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_dynamic_circuit_rheostat"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -241,7 +241,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -410,7 +410,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_dynamic_circuit_rheostat"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -454,7 +454,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -496,7 +496,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -539,7 +539,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_dynamic_circuit_rheostat"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -710,7 +710,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_circuit_fault_tree"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -753,7 +753,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -796,7 +796,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_dynamic_circuit_rheostat"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -838,7 +838,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_dynamic_circuit_rheostat"
+        "checker": "check_circuit_topology"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1050,7 +1050,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_dynamic_circuit_rheostat"
+        "checker": "check_rheostat_dir"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1138,7 +1138,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_ohm_correspondence"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1265,7 +1265,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_ohm_correspondence"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1494,7 +1494,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_ohm_correspondence"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

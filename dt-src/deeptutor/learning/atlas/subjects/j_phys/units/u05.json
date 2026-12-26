@@ -164,7 +164,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_mass_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -208,7 +208,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_instrument_reading"
+        "checker": "check_mass_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -252,7 +252,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_instrument_reading"
+        "checker": "check_mass_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -296,7 +296,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_mass_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -752,7 +752,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_symbolic_formula"
+        "checker": "check_mass_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -885,7 +885,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_symbolic_formula"
+        "checker": "check_mass_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

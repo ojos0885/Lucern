@@ -30,6 +30,7 @@ J_PHYS_G6_TEMPLATE_IDS: tuple[str, ...] = (
 
 
 _TOPIC_GUIDES = {
+    '在串联模型中比较电源电压与导线上的电压降。把滑动变阻器看成输电线。': 'Compare the supply voltage with the drop across the line, modelled here by the variable resistor in series.',
     '从发电机观察能量转化，沿机械能的来源继续追溯。': 'Trace the energy supplied to the generator back to the source of mechanical work.',
     '从燃料的能量出发，解释有用功以外的能量去向。': 'Start with the energy in the fuel. Where does the energy go besides useful work?',
     '从相同初温开始，区分温度的变化量与末温。': 'Start at the same temperature. Distinguish the temperature change from the final temperature.',
@@ -245,6 +246,8 @@ def _lab_document(
         label = labels.get(html.unescape(match[1]))
         return match[0] + (' data-en-aria="' + html.escape(label) + '"' if label else "")
 
+    if params.get("subtitle_zh") and params.get("subtitle_zh") != subtitle:
+        body_html = f'<p class="kit-model">{html.escape(subtitle)}</p>' + body_html
     body_html = re.sub(
         r'(<span class="fig-n"></span>)([^<>]+)(?=</figcaption>)',
         r'\1<span>\2</span>', body_html,
@@ -255,6 +258,25 @@ def _lab_document(
     heading = labels.get(str(params.get("title_zh") or title))
     terms = """var labEnglish = !!(document.documentElement && document.documentElement.lang === 'en');
 function labText(zh, en) {return labEnglish ? en : zh;}
+document.querySelectorAll('.frame').forEach(function(frame, i) {
+  if (!document.createElement || !frame.parentNode || !frame.querySelector('.ve-svg')) return;
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'lab-zoom';
+  button.id = 'lab-zoom-' + i;
+  frame.parentNode.insertBefore(button, frame);
+  function size(large) {
+    frame.classList.toggle('lab-large', large);
+    button.setAttribute('aria-pressed', large ? 'true' : 'false');
+    button.textContent = large ? (labEnglish ? 'Fit to width' : '适应宽度') :
+      (labEnglish ? 'Enlarge and scroll' : '放大图，左右滑动查看');
+    if (large) frame.setAttribute('tabindex', '0');
+    else { frame.removeAttribute('tabindex'); frame.scrollLeft = 0; }
+  }
+  button.addEventListener('click', function(){size(!frame.classList.contains('lab-large'));});
+  document.querySelectorAll('[data-go="reset"]').forEach(function(b){b.addEventListener('click', function(){size(false);});});
+  size(false);
+});
 if (labEnglish) {
   document.querySelectorAll('[data-en-label]').forEach(function(node) {
     if (!node.firstChild || node.firstChild.nodeType !== 3) {
@@ -271,6 +293,13 @@ if (labEnglish) {
     if caption:
         terms += "  document.querySelector('.kit-sub').textContent = " + _js_str(caption) + ";\n"
     css = """<style>
+.kit-model {font-size:13px;line-height:1.55;margin:0 0 8px;overflow-wrap:anywhere}
+.ve-steps {min-width:0;grid-template-columns:minmax(0,1fr)}
+.lab-zoom {justify-self:start;background:var(--surface);color:var(--text);border:1px solid var(--border);
+  font:inherit;font-size:13px;min-height:36px;padding:6px 12px;border-radius:9px;cursor:pointer}
+.lab-zoom[aria-pressed=true] {color:var(--accent);border-color:currentColor}
+.frame.lab-large {overflow-x:auto;min-width:0;max-width:100%;overscroll-behavior-x:contain}
+.frame.lab-large .ve-svg {min-width:640px;width:135%;max-width:none}
 @media (max-width: 480px) {
   .kit-card, .ve-steps {grid-template-columns:minmax(0,1fr)}
   .ctrl-bar label {max-width:100%;flex-wrap:wrap;gap:4px}
@@ -399,8 +428,9 @@ def _build_phys_measure_thermal_lab(params: dict[str, Any]) -> str:
     }
     el('curve').setAttribute('d',curve);point('dot',x,y);point('halo',x,y);
   }
-  _bs('pm-mode',upd);el('temp').addEventListener('input',upd);el('temp').addEventListener('change',upd);
-  el('reset').addEventListener('click',function(){_ss('pm-mode','""" + mode + """');el('temp').value='""" + str(temp_c) + """';upd();});
+  _bs('pm-mode',upd);var thermometer=document.getElementById('pm-temp');
+  thermometer.addEventListener('input',upd);thermometer.addEventListener('change',upd);
+  document.getElementById('pm-reset').addEventListener('click',function(){_ss('pm-mode','""" + mode + """');el('temp').value='""" + str(temp_c) + """';upd();});
   upd();
 })();"""
     return _lab_document(
@@ -557,7 +587,7 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
     put(arrow,{x1:x,x2:x,y2:y,opacity:opacity});
     put(tip,{points:[x,y,x-w,tail,x+w,tail].join(' '),opacity:opacity});
   }
-  var sl=el('u'),cb=el('cov'),f=""" + str(f_cm) + """;
+  var sl=document.getElementById('ow-u'),cb=document.getElementById('ow-cov'),f=""" + str(f_cm) + """;
   function upd(){
     var u=+sl.value,cover=cb.checked,parallel=u===f;
     var v=parallel?0:f*u/(u-f),m=v/u;
@@ -595,7 +625,7 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
     el('out').textContent=cover?(parallel?labText('遮半镜后通过的光减少，出射光仍平行', 'Less light gets through. The rays remain parallel.'):labText('下半部仍可成完整像，亮度降低', 'The lower half still forms a complete but dimmer image.')):labText('比较经过透镜不同位置的两条光线', 'Compare two rays through different parts of the lens.');
   }
   [sl,cb].forEach(function(node){node.addEventListener('input',upd);node.addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){sl.value='""" + str(u_cm) + """';cb.checked=""" + ("true" if half_cover else "false") + """;upd();});
+  document.getElementById('ow-reset').addEventListener('click',function(){sl.value='""" + str(u_cm) + """';cb.checked=""" + ("true" if half_cover else "false") + """;upd();});
   function ray(x1,y1,x2,y2,m){
     var r=m||0.5;
     return 'M'+x1+' '+y1+' L'+(x1+(x2-x1)*r)+' '+(y1+(y2-y1)*r)+' L'+x2+' '+y2;
@@ -607,8 +637,8 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
   }
   function boundary(){
     var md=_gs('ow-mode','lens'),lens=md==='lens',mir=md==='mirror';
-    el('bench').style.display=lens?'block':'none';
-    el('boundary').style.display=lens?'none':'block';
+    document.getElementById('ow-bench').style.display=lens?'block':'none';
+    document.getElementById('ow-boundary').style.display=lens?'none':'block';
     show(el('glass'),!mir);show(el('plane'),mir);
     show(el('set-depth'),mir);show(el('set-angle'),!mir);show(el('set-media'),!mir);
     var a=el('boundary-a'),b=el('boundary-b'),c=el('boundary-c');
@@ -651,8 +681,10 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
       labText('用单色光和理想平面界面。空气、水和玻璃的折射率分别近似取 1、4/3 和 1.50，读数供比较。', ' Use monochromatic light and a flat interface. Approximate indices are 1 for air, 4/3 for water and 1.50 for glass.');
   }
   _bs('ow-mode',boundary);_bs('ow-medium',boundary);
-  ['angle','depth'].forEach(function(k){el(k).addEventListener('input',boundary);el(k).addEventListener('change',boundary);});
-  el('reset').addEventListener('click',function(){
+  ['ow-angle','ow-depth'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',boundary);input.addEventListener('change',boundary);
+  });
+  document.getElementById('ow-reset').addEventListener('click',function(){
     _ss('ow-mode','lens');_ss('ow-medium','water');el('angle').value=40;el('depth').value=12;boundary();
   });
   boundary();
@@ -811,8 +843,10 @@ def _build_phys_j_vernier_density(params: dict[str, Any]) -> str:
     txt('k3',labText('水中松手后', 'In water · ')+(rho>1?labText('下沉', 'Sinks'):rho<1?labText('上浮后漂浮', 'Rises and floats'):labText('悬浮', 'Neutral buoyancy')));
   }
   _bs('jvd-mode',upd);
-  ['m','v1','v2','length'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){_ss('jvd-mode','""" + mode + """');el('m').value='""" + str(mass_g) + """';el('v1').value='""" + str(v1_ml) + """';el('v2').value='""" + str(v2_ml) + """';el('length').value='175';upd();});upd();
+  ['jvd-m','jvd-v1','jvd-v2','jvd-length'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('jvd-reset').addEventListener('click',function(){_ss('jvd-mode','""" + mode + """');el('m').value='""" + str(mass_g) + """';el('v1').value='""" + str(v1_ml) + """';el('v2').value='""" + str(v2_ml) + """';el('length').value='175';upd();});upd();
 })();"""
     return _lab_document(
         _doc, _LAB_TERMS, params, register="instrument",
@@ -932,15 +966,17 @@ def _build_phys_j_sound_oscilloscope(params: dict[str, Any]) -> str:
       var u=j/720,x=78+u*492,ph=2*Math.PI*f*0.010*u,prefix=(j?'L':'M')+x.toFixed(2)+' ';
       pts.push(prefix+(178-30*a*wave(ph)/peak).toFixed(2));ref.push(prefix+(178-30*a*Math.sin(ph)).toFixed(2));
     }
-    set('path','d',pts.join(' '));set('ref','d',ref.join(' '));set('amp-line','y2',178-30*a);
+    document.getElementById('jso-path').setAttribute('d',pts.join(' '));document.getElementById('jso-ref').setAttribute('d',ref.join(' '));set('amp-line','y2',178-30*a);
     show('ref',mode==='timbre_harmonic');
     txt('tit',instrument+labText('模型 · 相对声压随时间变化', ' · relative pressure'));
     txt('w-lbl',labText('横轴时间 · 纵轴相对声压', 'Time vs relative pressure'));
     txt('foot',mode==='timbre_harmonic'?labText('与同基频正弦参考波比较', 'Compare with a sine at the same frequency'):labText('10 ms 内经过 ', 'In 10 ms ')+(f/100).toFixed(2)+labText(' 个周期', ' cycles'));
   }
   _bs('jso-mode',upd);_bs('jso-tim',upd);
-  ['freq','amp','dist'].forEach(function(k){el(k).addEventListener('input',upd);el(k).addEventListener('change',upd);});
-  el('reset').addEventListener('click',function(){
+  ['jso-freq','jso-amp','jso-dist'].forEach(function(id){
+    var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
+  });
+  document.getElementById('jso-reset').addEventListener('click',function(){
     _ss('jso-mode','""" + mode + """');_ss('jso-tim','""" + timbre + """');el('amp').value='""" + str(amp) + """';
     el('freq').value='""" + str(freq) + """';el('dist').value='""" + str(dist_m) + """';upd();
   });upd();

@@ -39,7 +39,8 @@
           "mode": "chase_const",
           "v0": 9.0,
           "a": 2.0,
-          "d0": 21.0
+          "d0": 21.0,
+          "subtitle_zh": "把两车简化为点。分别站在地面和车上，描述前车相对你的位置变化。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -81,7 +82,8 @@
       ],
       "misconception_codes": [
         "hp_disp_vs_dist_scalar_err",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -94,7 +96,8 @@
           "mode": "chase_const",
           "v0": 14.0,
           "a": 3.0,
-          "d0": 33.0
+          "d0": 33.0,
+          "subtitle_zh": "把两车简化为点。分别站在地面和车上，描述前车相对你的位置变化。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -147,7 +150,8 @@
       ],
       "misconception_codes": [
         "hp_vector_sign_unassigned",
-        "hp_disp_vs_dist_scalar_err"
+        "hp_disp_vs_dist_scalar_err",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -160,7 +164,8 @@
           "mode": "chase_const",
           "v0": 6.0,
           "a": 4.0,
-          "d0": 45.0
+          "d0": 45.0,
+          "subtitle_zh": "把两车简化为点。分别站在地面和车上，描述前车相对你的位置变化。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -214,7 +219,8 @@
           "mode": "chase_accel",
           "v0": 15.0,
           "a": 3.5,
-          "d0": 36.0
+          "d0": 36.0,
+          "subtitle_zh": "选一段时间，比较速度图的斜率、末点纵坐标和有向面积各表示什么。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -224,7 +230,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t02",
-      "name_zh": "加速度定义 $a=\\Delta v/\\Delta t$ 与矢量计算",
+      "name_zh": "平均加速度 $\\bar a=\\Delta v/\\Delta t$ 和速度改变量的方向",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -258,7 +264,8 @@
           "mode": "chase_accel",
           "v0": 7.0,
           "a": 4.5,
-          "d0": 48.0
+          "d0": 48.0,
+          "subtitle_zh": "选一段时间，比较速度图的斜率、末点纵坐标和有向面积各表示什么。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -287,7 +294,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_accel_dir_vel_dir_mix",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_kinematics_avg_v_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -300,7 +308,8 @@
           "mode": "chase_accel",
           "v0": 12.0,
           "a": 5.5,
-          "d0": 19.0
+          "d0": 19.0,
+          "subtitle_zh": "选一段时间，比较速度图的斜率、末点纵坐标和有向面积各表示什么。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -310,7 +319,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t03",
-      "name_zh": "电磁与电火花打点计时器电源规格与打点周期 $0.02\\text{ s}$",
+      "name_zh": "打点计时器的铭牌、频率与原始点时间间隔",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -329,7 +338,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ticker_period_count_err",
-        "hp_disp_vs_dist_scalar_err"
+        "hp_disp_vs_dist_scalar_err",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -342,7 +352,8 @@
           "mode": "chase_accel",
           "v0": 8.0,
           "a": 5.0,
-          "d0": 51.0
+          "d0": 51.0,
+          "subtitle_zh": "在加速段取相等的小时间间隔。哪一时刻的速度与这段时间的平均速度相同？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -352,7 +363,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t03",
-      "name_zh": "纸带计数点时间间隔 $T$ 判定与 $v_n=(x_n+x_{n+1})/(2T)$",
+      "name_zh": "计数点间隔与匀变速直线运动的中间时刻速度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -371,7 +382,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ticker_period_count_err",
-        "hp_kinematics_avg_v_err"
+        "hp_kinematics_avg_v_err",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -384,7 +396,8 @@
           "mode": "chase_accel",
           "v0": 13.0,
           "a": 1.5,
-          "d0": 22.0
+          "d0": 22.0,
+          "subtitle_zh": "在加速段取相等的小时间间隔。哪一时刻的速度与这段时间的平均速度相同？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -427,7 +440,8 @@
           "mode": "chase_accel",
           "v0": 18.0,
           "a": 2.5,
-          "d0": 34.0
+          "d0": 34.0,
+          "subtitle_zh": "在加速段取相等的小时间间隔。哪一时刻的速度与这段时间的平均速度相同？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -437,7 +451,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t04",
-      "name_zh": "纸带判断匀变速直线运动条件（相邻位移差恒定）",
+      "name_zh": "相邻等时段的位移差与匀变速直线运动的检验",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -456,11 +470,12 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_diff_method_odd_drop",
-        "hp_ticker_period_count_err"
+        "hp_ticker_period_count_err",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_uniform_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -469,7 +484,8 @@
           "mode": "chase_accel",
           "v0": 14.0,
           "a": 2.0,
-          "d0": 25.0
+          "d0": 25.0,
+          "subtitle_zh": "沿一条斜直线选相邻等时段。用面积读位移，再比较相邻位移之差。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -498,7 +514,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_diff_method_odd_drop",
-        "hp_ticker_period_count_err"
+        "hp_ticker_period_count_err",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -511,7 +528,8 @@
           "mode": "chase_accel",
           "v0": 6.0,
           "a": 3.0,
-          "d0": 37.0
+          "d0": 37.0,
+          "subtitle_zh": "沿一条斜直线选相邻等时段。用面积读位移，再比较相邻位移之差。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -521,7 +539,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t04",
-      "name_zh": "奇数段舍弃中间段或首尾段与不连续段 $\\Delta x=k aT^2$",
+      "name_zh": "奇数段逐差的配对和跨段时间",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -540,7 +558,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_diff_method_odd_drop",
-        "hp_ticker_period_count_err"
+        "hp_ticker_period_count_err",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -553,7 +572,8 @@
           "mode": "chase_accel",
           "v0": 11.0,
           "a": 4.0,
-          "d0": 49.0
+          "d0": 49.0,
+          "subtitle_zh": "沿一条斜直线选相邻等时段。用面积读位移，再比较相邻位移之差。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -563,7 +583,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t04",
-      "name_zh": "实验数据描点作 $v$-$t$ 拟合直线剔除坏点求斜率",
+      "name_zh": "速度时间图线拟合、斜率和异常点核查",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -587,7 +607,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_kinematic_graphs"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -596,7 +616,8 @@
           "mode": "chase_accel",
           "v0": 16.0,
           "a": 5.0,
-          "d0": 20.0
+          "d0": 20.0,
+          "subtitle_zh": "沿一条斜直线选相邻等时段。用面积读位移，再比较相邻位移之差。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -606,7 +627,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t05",
-      "name_zh": "匀变速三大公式与无 $t$/无 $a$/无 $x$/无 $v$ 选式策略",
+      "name_zh": "匀变速直线运动的基本关系与按已知量选式",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -632,16 +653,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_uniform_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
-          "mode": "chase_const",
+          "mode": "chase_accel",
           "v0": 9.0,
           "a": 4.0,
-          "d0": 45.0
+          "d0": 45.0,
+          "subtitle_zh": "沿时间轴读初速度和速度变化。怎样用一个矩形和一个三角形求这段的位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -651,7 +673,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t05",
-      "name_zh": "$v=v_0+at$ 与 $x=v_0 t+\\frac{1}{2}at^2$ 标准正向求解",
+      "name_zh": "用初速度、加速度和时间求末速度与位移",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -698,16 +720,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_uniform_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
-          "mode": "chase_const",
+          "mode": "chase_accel",
           "v0": 14.0,
           "a": 5.0,
-          "d0": 16.0
+          "d0": 16.0,
+          "subtitle_zh": "沿时间轴读初速度和速度变化。怎样用一个矩形和一个三角形求这段的位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -738,20 +761,22 @@
       ],
       "misconception_codes": [
         "hp_vector_sign_unassigned",
-        "hp_accel_dir_vel_dir_mix"
+        "hp_accel_dir_vel_dir_mix",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_uniform_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
-          "mode": "chase_const",
+          "mode": "brake_trap",
           "v0": 6.0,
           "a": 1.5,
-          "d0": 28.0
+          "d0": 28.0,
+          "subtitle_zh": "沿时间轴读初速度和速度变化。怎样用一个矩形和一个三角形求这段的位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -793,10 +818,11 @@
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
-          "mode": "chase_const",
+          "mode": "brake_trap",
           "v0": 11.0,
           "a": 2.5,
-          "d0": 40.0
+          "d0": 40.0,
+          "subtitle_zh": "沿时间轴读初速度和速度变化。怎样用一个矩形和一个三角形求这段的位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -806,7 +832,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t06",
-      "name_zh": "中间时刻速度 $v_{t/2}=\\frac{v_0+v_t}{2}$ 与中间位置速度 $v_{x/2}$ 大小对比",
+      "name_zh": "单向匀变速运动的时间中点和位置中点速率",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -827,11 +853,12 @@
       ],
       "misconception_codes": [
         "hp_kinematics_avg_v_err",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_uniform_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -840,7 +867,8 @@
           "mode": "chase_accel",
           "v0": 17.0,
           "a": 1.5,
-          "d0": 24.0
+          "d0": 24.0,
+          "subtitle_zh": "比较等分时间轴与等分图下面积所得的分点。它们在什么条件下重合？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -850,7 +878,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t06",
-      "name_zh": "初速度为零的等时位移比 $1:3:5$ 与等位移时间比应用",
+      "name_zh": "匀加速直线运动从静止出发的等时位移比和等位移用时比",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -871,11 +899,12 @@
       ],
       "misconception_codes": [
         "hp_kinematics_avg_v_err",
-        "hp_diff_method_odd_drop"
+        "hp_diff_method_odd_drop",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_uniform_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -884,7 +913,8 @@
           "mode": "chase_accel",
           "v0": 9.0,
           "a": 2.5,
-          "d0": 36.0
+          "d0": 36.0,
+          "subtitle_zh": "比较等分时间轴与等分图下面积所得的分点。它们在什么条件下重合？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -894,7 +924,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t06",
-      "name_zh": "末速度为零匀减速逆向等效为初速为零匀加速巧解",
+      "name_zh": "匀减速至停的逆向等效与剩余位移",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -920,16 +950,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_uniform_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
-          "mode": "chase_accel",
+          "mode": "brake_trap",
           "v0": 14.0,
           "a": 3.5,
-          "d0": 48.0
+          "d0": 48.0,
+          "subtitle_zh": "比较等分时间轴与等分图下面积所得的分点。它们在什么条件下重合？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -939,7 +970,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t07",
-      "name_zh": "单向减速刹车物理不可逆性与停时 $t_{\\text{停}}=v_0/\\lvert a \\rvert$ 判别",
+      "name_zh": "单向匀减速至停的截止时刻与分段条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -974,7 +1005,8 @@
           "mode": "brake_trap",
           "v0": 10.0,
           "a": 3.0,
-          "d0": 39.0
+          "d0": 39.0,
+          "subtitle_zh": "先找速度降为零的时刻。再比较停车与继续受同向恒力两种模型下的后半段运动。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -984,7 +1016,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t07",
-      "name_zh": "汽车刹车越界时间位移与最后 $1\\text{ s}$ 位移标准求解",
+      "name_zh": "停车前最后一秒与跨越停车时刻的位移",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1019,7 +1051,8 @@
           "mode": "brake_trap",
           "v0": 15.0,
           "a": 4.0,
-          "d0": 51.0
+          "d0": 51.0,
+          "subtitle_zh": "先找速度降为零的时刻。再比较停车与继续受同向恒力两种模型下的后半段运动。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1029,7 +1062,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t07",
-      "name_zh": "含反应时间（匀速+刹车减速）安全车距建模",
+      "name_zh": "反应时间、制动距离与防碰撞的简化模型",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -1064,7 +1097,8 @@
           "mode": "brake_trap",
           "v0": 7.0,
           "a": 5.0,
-          "d0": 22.0
+          "d0": 22.0,
+          "subtitle_zh": "先找速度降为零的时刻。再比较停车与继续受同向恒力两种模型下的后半段运动。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1074,7 +1108,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t08",
-      "name_zh": "自由落体条件、伽利略斜面外推科学推理方法",
+      "name_zh": "自由落体的条件与伽利略的斜面实验推理",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1095,7 +1129,8 @@
       ],
       "misconception_codes": [
         "hp_accel_dir_vel_dir_mix",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1108,7 +1143,8 @@
           "mode": "brake_trap",
           "v0": 16.0,
           "a": 4.5,
-          "d0": 54.0
+          "d0": 54.0,
+          "subtitle_zh": "选反向运动，把向右类比为竖直向上。只比较图线的形状，重力加速度另按题设取值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1139,7 +1175,8 @@
       ],
       "misconception_codes": [
         "hp_kinematics_avg_v_err",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1152,7 +1189,8 @@
           "mode": "brake_trap",
           "v0": 8.0,
           "a": 5.5,
-          "d0": 25.0
+          "d0": 25.0,
+          "subtitle_zh": "选反向运动，把向右类比为竖直向上。只比较图线的形状，重力加速度另按题设取值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1197,7 +1235,8 @@
           "mode": "brake_trap",
           "v0": 13.0,
           "a": 2.0,
-          "d0": 37.0
+          "d0": 37.0,
+          "subtitle_zh": "选反向运动，把向右类比为竖直向上。只比较图线的形状，重力加速度另按题设取值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1255,7 +1294,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_kinematic_graphs"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1264,7 +1303,8 @@
           "mode": "chase_const",
           "v0": 9.0,
           "a": 1.5,
-          "d0": 28.0
+          "d0": 28.0,
+          "subtitle_zh": "切到反向运动，分开计算横轴两侧的面积。分别怎样合成路程和位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1300,16 +1340,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_kinematic_graphs"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
-          "mode": "chase_const",
+          "mode": "brake_trap",
           "v0": 14.0,
           "a": 2.5,
-          "d0": 40.0
+          "d0": 40.0,
+          "subtitle_zh": "切到反向运动，分开计算横轴两侧的面积。分别怎样合成路程和位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1345,16 +1386,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_kinematic_graphs"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
-          "mode": "chase_const",
+          "mode": "chase_accel",
           "v0": 6.0,
           "a": 3.5,
-          "d0": 52.0
+          "d0": 52.0,
+          "subtitle_zh": "切到反向运动，分开计算横轴两侧的面积。分别怎样合成路程和位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1364,7 +1406,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t09",
-      "name_zh": "非常规图像（$x/t$-$t$、$v^2$-$x$、$t/x$-$x$）线性化斜率截距反推",
+      "name_zh": "非常规运动图像的坐标变换、斜率与截距",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1385,11 +1427,12 @@
       ],
       "misconception_codes": [
         "hp_xt_vt_slope_area_mix",
-        "hp_kinematics_avg_v_err"
+        "hp_kinematics_avg_v_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_kinematic_multi_stage"
+        "checker": "check_kinematic_graphs"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -1398,7 +1441,8 @@
           "mode": "chase_const",
           "v0": 11.0,
           "a": 4.5,
-          "d0": 23.0
+          "d0": 23.0,
+          "subtitle_zh": "切到反向运动，分开计算横轴两侧的面积。分别怎样合成路程和位移？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1408,7 +1452,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t10",
-      "name_zh": "同向追及“共速时刻 $v_1=v_2$ 取极值间距”临界本质",
+      "name_zh": "同向追及中共速、间距极值与端点比较",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1440,9 +1484,10 @@
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
           "mode": "chase_const",
-          "v0": 17.0,
-          "a": 3.5,
-          "d0": 48.0
+          "v0": 12,
+          "a": 3,
+          "d0": 23,
+          "subtitle_zh": "移动时间标记，先找共速时刻。改变初距，看这一时刻两车是否恰好并排。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1452,7 +1497,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t10",
-      "name_zh": "追及相遇最大/最小距离与恰好不相撞判别（$v$-$t$ 面积/二次判别式）",
+      "name_zh": "相遇和临界接触的图解与相对位移判据",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -1494,9 +1539,10 @@
         "template_id": "phys_kinematics_chase_vt_v1",
         "default_params": {
           "mode": "chase_const",
-          "v0": 9.0,
-          "a": 4.5,
-          "d0": 19.0
+          "v0": 12,
+          "a": 3,
+          "d0": 24,
+          "subtitle_zh": "移动时间标记，先找共速时刻。改变初距，看这一时刻两车是否恰好并排。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1506,7 +1552,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u01",
       "topic_id": "h_phys.u01.t10",
-      "name_zh": "含前车刹车停止的双重越界追及综合建模",
+      "name_zh": "含反应、制动和停止阶段的分段追及",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1539,7 +1585,8 @@
           "mode": "brake_trap",
           "v0": 14.0,
           "a": 5.5,
-          "d0": 31.0
+          "d0": 31.0,
+          "subtitle_zh": "以静止标线为障碍物，先比较制动距离和初距。若停车前还有一段反应时间，怎样修正？"
         }
       },
       "template_quality": "dedicated_verified"

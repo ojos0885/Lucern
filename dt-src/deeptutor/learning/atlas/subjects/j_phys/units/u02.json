@@ -166,7 +166,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_sound_props"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -211,7 +211,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_sound_props"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -255,7 +255,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_sound_props"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -390,7 +390,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_choice"
+        "checker": "check_sound_props"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -572,7 +572,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_avg_velocity"
+        "checker": "check_acoustics_wave"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -618,7 +618,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_avg_velocity"
+        "checker": "check_acoustics_wave"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -664,7 +664,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_avg_velocity"
+        "checker": "check_acoustics_wave"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
@@ -711,7 +711,7 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_avg_velocity"
+        "checker": "check_acoustics_wave"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",

@@ -164,13 +164,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "弹开小球的实验把什么变得容易观察？",
+              "prompt_zh": "远处的同学敲一下鼓，在他停手之前发出的声音是否都已到达人耳？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "声音的颜色",
-                "音叉的振动"
+                "一定",
+                "未必"
               ],
-              "sub_expected": "音叉的振动",
+              "sub_expected": "未必",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -264,13 +264,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "需要计入从长廊另一端返回的时间吗？",
+                "prompt_zh": "同一介质内，传声距离扩大为两倍而声速不变，传播时间怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不需要",
-                  "需要"
+                  "变为两倍",
+                  "变为一半"
                 ],
-                "sub_expected": "不需要",
+                "sub_expected": "变为两倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -680,13 +680,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若想减弱沿底座传声，可加什么？",
+                "prompt_zh": "在闹钟和底座间放软垫，会直接抽走罩内的空气吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "隔振垫",
-                  "刚性金属支架"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "隔振垫",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -729,13 +729,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "即使抽掉容器内的空气，支架还能传递振动吗？",
+                "prompt_zh": "只将空气抽得越来越稀薄，能说已经直接测到了完全真空中的情况吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -894,7 +894,7 @@
           "prompt_zh": "先求声音沿空气传过整根铁管所需的时间 $t_\\text{气} = L / v_\\text{气}$（单位：$\\text{s}$，填数值）：",
           "action_zh": "$t_\\text{气} = \\frac{ {L_m} }{340} = {t_air}\\text{ s}$。",
           "why_zh": "空气声速慢，后听到的声音沿空气传来，传播时间为 $L / 340$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "s",
@@ -908,18 +908,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用管长 $L$ 除以空气声速 $340\\text{ m/s}$。"
+              "prompt_zh": "找出空气通路的实际长度与这一段对应的声速。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "哪一次听到的声音是通过铁管传来的？",
+              "prompt_zh": "同一空气环境下，传声路程越长，用时怎样变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第一次，因为固体声速远大于空气",
-                "第二次，因为铁管阻力大"
+                "越长",
+                "越短"
               ],
-              "sub_expected": "第一次，因为固体声速远大于空气",
+              "sub_expected": "越长",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -937,7 +937,7 @@
           "prompt_zh": "由 $t_\\text{铁} = t_\\text{气} - \\Delta t$ 求出铁管传声时间，再求铁管中声速 $v_\\text{铁} = L / t_\\text{铁}$（单位：$\\text{m/s}$，填数值）：",
           "action_zh": "$t_\\text{铁} = {t_air} - {dt_s} = {t_iron}\\text{ s}$，$v_\\text{铁} = \\frac{ {L_m} }{ {t_iron} } = {v_iron}\\text{ m/s}$。",
           "why_zh": "铁管中声速远大于空气，因此 $t_\\text{铁} = t_\\text{气} - \\Delta t$（不可用加法），求得钢铁中声速约 $5100\\text{ m/s}$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m/s",
@@ -1113,13 +1113,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "即使抽掉容器内的空气，支架还能传递振动吗？",
+                "prompt_zh": "三条等长路径的直达声比较用时，可以只根据什么来排序？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "管壁颜色",
+                  "各自的声速"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "各自的声速",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1184,7 +1184,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_sound_props",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1410,13 +1410,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "频率用什么单位表示？",
+                "prompt_zh": "听众从前排走到后排再停下，声源不变，直接增大了哪段距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "赫兹",
-                  "分贝"
+                  "人与声源的距离",
+                  "声源每次振动的幅度"
                 ],
-                "sub_expected": "赫兹",
+                "sub_expected": "人与声源的距离",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1779,18 +1779,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对瓶口吹气时，是谁在振动发声？水量增多会让这一部分变长还是变短？"
+                "prompt_zh": "把瓶中水和上方空气分别标出，逐项比较哪些条件相同。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若要探究响度与振幅的关系，对着同一只瓶口吹气时应当改变什么？",
+                "prompt_zh": "用完全相同的瓶子，加入的水越多，瓶内剩余空气的体积怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "吹气的力度大小",
-                  "换另一只瓶子"
+                  "越小",
+                  "越大"
                 ],
-                "sub_expected": "吹气的力度大小",
+                "sub_expected": "越小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1825,18 +1825,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "哪项是人为改变的？另一项观察结果和它怎样对应？"
+                "prompt_zh": "注意题中是从瓶口吹气还是敲击瓶身，两种情形主要振动部分有何不同？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果用木棍更用力地敲击同一只装水瓶子，声音改变的是？",
+                "prompt_zh": "若主要振动部分每秒重复的次数增加，哪种听觉特征会随之改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "响度变大，音调不变",
-                  "音调变高"
+                  "音调",
+                  "声源方向"
                 ],
-                "sub_expected": "响度变大，音调不变",
+                "sub_expected": "音调",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1954,7 +1954,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_sound_props",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2240,13 +2240,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在同一室内，声速主要由乐器名称决定吗？",
+                "prompt_zh": "两支乐器演奏同一音高且同样响，波形的轮廓一定一样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不是",
-                  "是"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2478,13 +2478,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "相邻同相位波峰的时间间隔表示什么？",
+              "prompt_zh": "一列正弦波随时间的图中，两个紧邻的波峰间隔几个周期？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "振幅",
-                "周期"
+                "两个",
+                "一个"
               ],
-              "sub_expected": "周期",
+              "sub_expected": "一个",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2819,7 +2819,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分开比较重复的快慢、振幅和波形轮廓。"
+              "prompt_zh": "先分别找到吹气和轻敲时参与振动的部分。"
             },
             {
               "level": 2,
@@ -2873,13 +2873,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把同一录音原速播放，只调大音量，基频会随之加倍吗？",
+              "prompt_zh": "轻敲瓶身时，增加水量会不会改变参与振动的瓶与水的总质量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会",
-                "不会"
+                "不会",
+                "会"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2976,7 +2976,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分开比较重复的快慢、振幅和波形轮廓。"
+                "prompt_zh": "先分别找到吹气和轻敲时参与振动的部分。"
               },
               {
                 "level": 2,
@@ -3030,13 +3030,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把同一录音原速播放，只调大音量，基频会随之加倍吗？",
+                "prompt_zh": "轻敲瓶身时，增加水量会不会改变参与振动的瓶与水的总质量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3128,7 +3128,7 @@
       "tier": "C",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_sound_props",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -3754,13 +3754,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断是否为超声需测什么？",
+                "prompt_zh": "根据返回的波判断目标在哪里，得到的主要是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "频率",
-                  "传播路程"
+                  "探测信息",
+                  "清洗效果"
                 ],
-                "sub_expected": "频率",
+                "sub_expected": "探测信息",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3803,13 +3803,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用回波确定海底的位置，主要提取哪类量？",
+                "prompt_zh": "速度保持不变时，频率增加会使每个完整波所占的长度怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "海水温升",
-                  "传播时间"
+                  "增长",
+                  "缩短"
                 ],
-                "sub_expected": "传播时间",
+                "sub_expected": "缩短",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4146,13 +4146,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "清洗后应主要检查什么？",
+                "prompt_zh": "要定位反射物，需要记录从发射到什么事件的时间？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "回波到达时间",
-                  "表面是否洁净"
+                  "仪器关机",
+                  "收到反射信号"
                 ],
-                "sub_expected": "表面是否洁净",
+                "sub_expected": "收到反射信号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4427,13 +4427,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "即使抽掉容器内的空气，支架还能传递振动吗？",
+              "prompt_zh": "光和无线电波都能穿过真空，它们属于哪类波？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "声波",
+                "电磁波"
               ],
-              "sub_expected": "能",
+              "sub_expected": "电磁波",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4584,13 +4584,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "即使抽掉容器内的空气，支架还能传递振动吗？",
+                "prompt_zh": "光和无线电波都能穿过真空，它们属于哪类波？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "声波",
+                  "电磁波"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "电磁波",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4688,7 +4688,7 @@
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_avg_velocity",
+      "verifier_checker": "check_acoustics_wave",
       "angle": "echo_conditions_and_roundtrip_distance",
       "variant_pool": {
         "mode": "cartesian",
@@ -4710,7 +4710,7 @@
           "s_total": "round(vsound * t_s, 2)",
           "s_m": "round(vsound * t_s / 2, 2)",
           "w_double": "round(vsound * t_s * 2, 2)",
-          "w_quarter": "round(vsound * t_s / 4, 2)"
+          "w_speed_kmh": "round(vsound * 3.6 * t_s / 2, 2)"
         }
       },
       "stem_zh_template": "人对着远处山崖大喊一声，经过 ${t_s}\\text{ s}$ 听到回声。已知声音在空气中传播速度为 ${vsound}\\text{ m/s}$，请分步计算人与山崖之间的单程距离（单位：$\\text{m}$）。",
@@ -4724,14 +4724,14 @@
           "prompt_zh": "第一步计算声音在 ${t_s}\\text{ s}$ 内往返传播的总路程（单位：$\\text{m}$，填数值）。",
           "action_zh": "用 s总 = v·t 求往返总路程",
           "why_zh": "听到回声经历的总时间对应声音从人到山崖再返回人的双程路程。",
-          "checker": "physics.check_avg_velocity",
+          "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
           "expected_answer": "{s_total}",
           "distractor_misconceptions": {
             "{s_m}": "jp_echo_roundtrip_half_miss",
-            "{w_double}": "jp_echo_double_path"
+            "{w_double}": "formula_misapplied"
           },
           "hints": [
             {
@@ -4763,18 +4763,18 @@
           "step_index": 2,
           "kc_id": "j_phys.u02.t05.s1",
           "answer_type": "numeric",
-          "prompt_zh": "声音从人到山崖走了多远？请用米为单位填数值。",
+          "prompt_zh": "从刚才求得的总路程推算人与山崖间的单程距离（单位为 m，填数值）。",
           "action_zh": "往返总路程除以 2 得单程距离",
-          "why_zh": "人在原地，去程和回程同样长。刚才算出的是两段路程的总和，只需要平分一次。",
-          "checker": "physics.check_avg_velocity",
+          "why_zh": "静止声源测距中，障碍物距离等于声音往返总路程的一半。",
+          "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
           "expected_answer": "{s_m}",
           "distractor_misconceptions": {
             "{s_total}": "jp_echo_roundtrip_half_miss",
-            "{w_double}": "jp_echo_double_path",
-            "{w_quarter}": "jp_echo_halved_twice"
+            "{w_double}": "formula_misapplied",
+            "{w_speed_kmh}": "jp_speed_unit_unconverted"
           },
           "hints": [
             {
@@ -4819,13 +4819,13 @@
           "is_correct": false,
           "text_zh": "{w_double} m",
           "answer_value": "C",
-          "misconception_code": "jp_echo_double_path"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
-          "text_zh": "{w_quarter} m",
+          "text_zh": "{w_speed_kmh} m",
           "answer_value": "D",
-          "misconception_code": "jp_echo_halved_twice"
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ],
       "unseen_transfer": {
@@ -4995,12 +4995,12 @@
         {
           "key": "C",
           "text": "{w_double} m",
-          "misconception_code": "jp_echo_double_path"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
-          "text": "{w_quarter} m",
-          "misconception_code": "jp_echo_halved_twice"
+          "text": "{w_speed_kmh} m",
+          "misconception_code": "jp_speed_unit_unconverted"
         }
       ]
     },
@@ -5012,7 +5012,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_avg_velocity",
+      "verifier_checker": "check_acoustics_wave",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -5051,7 +5051,7 @@
           "prompt_zh": "第一步将回波总时间 ${t_ms}\\text{ ms}$ 换算为秒并除以 2，求超声波单程传播时间（单位：$\\text{s}$，填数值）。",
           "action_zh": "先毫秒化秒再除以 2 得单程时间",
           "why_zh": "$1\\text{ s} = 1000\\text{ ms}$，超声波遇障碍物反射返回经历双程时间。",
-          "checker": "physics.check_avg_velocity",
+          "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "s",
@@ -5093,7 +5093,7 @@
           "prompt_zh": "第二步由 $s = v \\cdot t_{\\text{单}}$ 计算车尾到障碍物的距离（单位：$\\text{m}$，填数值）。",
           "action_zh": "声速乘单程时间求障碍物距离",
           "why_zh": "超声波在空气中传播速度与普通声波相同，测距须用单程时间。",
-          "checker": "physics.check_avg_velocity",
+          "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -5107,18 +5107,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比较两次到达时刻，给两条路径分别列出时间。"
+              "prompt_zh": "先看所求距离对应单程还是往返，选取相应时间。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "超声波能用于测月球与地球的距离吗？",
+              "prompt_zh": "声速以米每秒计，乘上单程秒数得到的单位是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能，真空不能传声",
-                "能，超声波可在真空中传播"
+                "米",
+                "毫秒"
               ],
-              "sub_expected": "不能，真空不能传声",
+              "sub_expected": "米",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5215,18 +5215,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将发射、反射、接收三个事件按先后排好，分别标出路径。"
+                "prompt_zh": "沿管壁和沿空气各画一条直达路径，标出各自长度和声速。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "静止倒车测距装置记录的发射到接收时间包含返程吗？",
+                "prompt_zh": "路程相等时，声速较大的一路所需时间怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "包含",
-                  "不包含"
+                  "更少",
+                  "更多"
                 ],
-                "sub_expected": "包含",
+                "sub_expected": "更少",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5269,13 +5269,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "静止收发器面对固定墙，返回路程和去程相同吗？",
+                "prompt_zh": "两声在发出后第 2 秒和第 5 秒到达，到达的时间差是几秒？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "不同"
+                  "3 秒",
+                  "7 秒"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "3 秒",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5340,7 +5340,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_avg_velocity",
+      "verifier_checker": "check_acoustics_wave",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -5380,7 +5380,7 @@
           "prompt_zh": "画出鸣笛与听回声位置图，求 $t = {t_s}\\text{ s}$ 内声波传播路程与汽车行驶路程之和 $s_\\text{声} + s_\\text{车}$（单位：$\\text{m}$，填数值）：",
           "action_zh": "$s_\\text{声} + s_\\text{车} = (340 + {v_car}) \\times {t_s} = {s_sum}\\text{ m}$。",
           "why_zh": "汽车向山崖迎面行驶，声波遇崖反射后与前进的汽车相遇，二者路程之和恰好等于鸣笛处到山崖距离的 $2$ 倍。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_relative_motion",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -5423,7 +5423,7 @@
           "prompt_zh": "由 $2s_0 = s_\\text{声} + s_\\text{车}$，求鸣笛时汽车到山崖的距离 $s_0$（单位：$\\text{m}$，填数值）：",
           "action_zh": "$s_0 = \\frac{ {s_sum} }{2} = {s0}\\text{ m}$。",
           "why_zh": "鸣笛处到山崖距离为 $(v_\\text{声}+v_\\text{车})t/2$，若问听到回声处到山崖距离则为 $(v_\\text{声}-v_\\text{车})t/2$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_acoustics_wave",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -5599,13 +5599,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "静止收发器面对固定墙，返回路程和去程相同吗？",
+                "prompt_zh": "汽车一直背离崖壁行驶，从鸣笛到接收这段时间里车与崖壁的间距怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "不同"
+                  "增大",
+                  "减小"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5670,7 +5670,7 @@
       "tier": "C",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_avg_velocity",
+      "verifier_checker": "check_acoustics_wave",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6211,13 +6211,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "声级计的读数能直接告诉你是哪种乐器吗？",
+              "prompt_zh": "规则的乐音会不会在有人需要安静休息时形成干扰？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "会",
+                "不会"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6319,13 +6319,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乐音的频率通常用什么单位？",
+                "prompt_zh": "把分贝数当成每秒的振动次数，所用单位是否匹配？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "Hz",
-                  "dB"
+                  "不匹配",
+                  "匹配"
                 ],
-                "sub_expected": "Hz",
+                "sub_expected": "不匹配",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7119,13 +7119,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较同一材料封缝前后，哪个因素可以改变？",
+                "prompt_zh": "封缝前后若同时改变扬声器音量，还能只比较封缝效果吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "缝隙",
-                  "材料"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "缝隙",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {

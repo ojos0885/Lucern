@@ -129,7 +129,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "判断发出的光从哪里来，再从物体两端分别画出经过小孔的光线。"
+              "prompt_zh": "分别找出最早发光的物体和将光送入眼睛的物体。"
             },
             {
               "level": 2,
@@ -455,7 +455,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "选物体上、下两个点，各画一条通过小孔的光线。"
+              "prompt_zh": "先画光源与小孔或遮挡边缘之间的光线，再把它们延长到接收面。"
             },
             {
               "level": 2,
@@ -612,18 +612,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "选物体上、下两个点，各画一条通过小孔的光线。"
+                "prompt_zh": "从路灯经过人的头顶向地面画直线，标出能被直接照亮的区域。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "物体上端的光穿过小孔后到达屏的哪一侧？",
+                "prompt_zh": "人的不透明身体让来自路灯的光怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "下侧",
-                  "上侧"
+                  "一部分被挡住",
+                  "全部原样透过"
                 ],
-                "sub_expected": "下侧",
+                "sub_expected": "一部分被挡住",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -666,13 +666,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改变小孔形状但保持它足够小，物体上端发出的光还会穿过小孔吗？",
+                "prompt_zh": "人站得离路灯越远，路灯照向头顶的光线与水平地面夹角怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会",
-                  "不会"
+                  "变小",
+                  "变大"
                 ],
-                "sub_expected": "会",
+                "sub_expected": "变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -799,7 +799,7 @@
           "prompt_zh": "光传播极快可忽略用时，因此雷声从发生处单程传到人耳的时间就是 ${t_s}\\text{ s}$。计算雷声在 $1\\text{ s}$ 内传播的距离（单位：$\\text{m}$，填数值）：",
           "action_zh": "$15^\\circ\\text{C}$ 空气中声速 $v_\\text{声} = 340\\text{ m/s}$，每秒传播 $340\\text{ m}$。",
           "why_zh": "闪电与雷声同时同地产生，因光速远大于声速才先见闪电后闻雷，此过程是单程传播而非回声往返。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -818,13 +818,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "先见闪电后闻雷是单程还是往返？",
+              "prompt_zh": "空气中声速约为每秒几百米，还是每秒几亿米？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "单程传播，不需要除以 2",
-                "往返传播，必须除以 2"
+                "每秒几百米",
+                "每秒几亿米"
               ],
-              "sub_expected": "单程传播，不需要除以 2",
+              "sub_expected": "每秒几百米",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -842,7 +842,7 @@
           "prompt_zh": "由单程公式 $s = v_\\text{声} t$ 求雷电发生处到观测者的距离 $s$（单位：$\\text{m}$，填数值）：",
           "action_zh": "$s = 340 \\times {t_s} = {s_m}\\text{ m}$。",
           "why_zh": "雷声是单程直达人耳，故 $s = v_\\text{声} t$，不要误套回声公式除以 $2$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_avg_velocity",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -861,13 +861,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "为什么不能套用 $s = vt/2$？",
+              "prompt_zh": "雷声到达人耳之前，题目是否给出了反射后再返回的路径？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "雷声从云层单程传到人耳并未折返",
-                "雷声走了一个来回"
+                "没有",
+                "给出了"
               ],
-              "sub_expected": "雷声从云层单程传到人耳并未折返",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1142,13 +1142,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "入射角是哪两条线的夹角？",
+              "prompt_zh": "法线与镜面组成什么角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "入射光线与法线的夹角",
-                "入射光线与镜面的夹角"
+                "直角",
+                "平角"
               ],
-              "sub_expected": "入射光线与法线的夹角",
+              "sub_expected": "直角",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1430,7 +1430,7 @@
       "kp_type": "design",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "light_reflection_law_design",
       "variant_pool": [
         {
@@ -1666,18 +1666,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出光源与观察位置，再想哪一条光线先到达界面。"
+                "prompt_zh": "把从同一片表面到不同观察者的光线画出来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "粗糙纸板能让侧面观察者看见光迹，利用了什么？",
+                "prompt_zh": "若一束平行光在各处的入射点法线方向不同，反射光还一定互相平行吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "光的吸收",
-                  "漫反射"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "漫反射",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1720,13 +1720,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只转动接收反射光的纸板，镜面本身转动了吗？",
+                "prompt_zh": "粗糙面上各个小面所对应的法线一定相互平行吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "转动了"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1817,7 +1817,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1950,13 +1950,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只转动接收反射光的纸板，镜面本身转动了吗？",
+              "prompt_zh": "水面把光集中反射到一个方向，在另一个方向看也一定很亮吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "没有",
-                "转动了"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "没有",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2058,13 +2058,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "反射光若刚好进入眼睛，平静水面通常显得怎样？",
+                "prompt_zh": "判断能否看到明亮的反光，反射光路还要经过哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更暗",
-                  "更亮"
+                  "灯的背面",
+                  "观察者的眼睛"
                 ],
-                "sub_expected": "更亮",
+                "sub_expected": "观察者的眼睛",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2107,13 +2107,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只转动接收反射光的纸板，镜面本身转动了吗？",
+                "prompt_zh": "从不同方向都能看见粗糙地面，说明反射光集中在一条线上吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "转动了"
+                  "没有集中在一条线上",
+                  "只沿一个方向"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "没有集中在一条线上",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2205,7 +2205,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2653,7 +2653,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画法线。镜面夹角 $\\alpha$ 必先用 $90^\\circ - \\alpha$ 换算成入射角 $i$。"
+              "prompt_zh": "找出镜面与法线组成的直角，给它分出的两个角分别标名。"
             },
             {
               "level": 2,
@@ -2864,13 +2864,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平面镜的法线与镜面夹角是多少度？",
+                "prompt_zh": "若知道入射和反射路径，作出夹角的平分线后能确定哪条辅助线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "九十度",
-                  "零度"
+                  "法线",
+                  "光源的运动轨迹"
                 ],
-                "sub_expected": "九十度",
+                "sub_expected": "法线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3083,13 +3083,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "平面镜的法线与镜面夹角是多少度？",
+              "prompt_zh": "前一面镜的反射光到达下一面镜时，它的入射角应相对哪条线量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "九十度",
-                "零度"
+                "下一面镜的法线",
+                "第一面镜的法线"
               ],
-              "sub_expected": "九十度",
+              "sub_expected": "下一面镜的法线",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3240,13 +3240,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平面镜的法线与镜面夹角是多少度？",
+                "prompt_zh": "前一面镜的反射光到达下一面镜时，它的入射角应相对哪条线量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "九十度",
-                  "零度"
+                  "下一面镜的法线",
+                  "第一面镜的法线"
                 ],
-                "sub_expected": "九十度",
+                "sub_expected": "下一面镜的法线",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3378,7 +3378,7 @@
           "prompt_zh": "法线随镜面同向转过 ${alpha}^\\circ$ 且使入射角增大，求转动后的新入射角 $i'$（单位：$^\\circ$，填数值）：",
           "action_zh": "$i' = i + \\alpha = {theta}^\\circ + {alpha}^\\circ = {i_new}^\\circ$。",
           "why_zh": "法线始终垂直于镜面，镜面转过 $\\alpha$ 角则法线也转过 $\\alpha$ 角。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "°",
@@ -3397,13 +3397,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "镜面转过 $\\alpha$ 角时法线转过多大角度？",
+              "prompt_zh": "镜面转动时，法线和镜面的夹角会变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同样转过 α 角",
-                "转过 2α 角"
+                "不会",
+                "会"
               ],
-              "sub_expected": "同样转过 α 角",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3421,7 +3421,7 @@
           "prompt_zh": "由于反射角始终等于入射角，求反射光线相对原方向偏转的角度 $\\Delta\\beta$（单位：$^\\circ$，填数值）：",
           "action_zh": "入射光线与反射光线夹角从 $2i$ 变为 $2(i+\\alpha)$，故反射光线偏转 $\\Delta\\beta = 2\\alpha = 2 \\times {alpha}^\\circ = {deflect}^\\circ$。",
           "why_zh": "保持入射光线不动，平面镜绕入射点旋转 $\\alpha$ 角，反射光线必同向旋转 $2\\alpha$ 角。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "°",
@@ -3669,7 +3669,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_plane_mirror",
       "recommended_variant_mode": "scenario_cartesian",
       "variant_pool": [
         {
@@ -3910,13 +3910,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "人向固定镜面靠近一米，像向镜面靠近多少？",
+                "prompt_zh": "形成平静湖面倒影的光在水面发生了什么现象？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两米",
-                  "一米"
+                  "色散",
+                  "反射"
                 ],
-                "sub_expected": "一米",
+                "sub_expected": "反射",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3959,13 +3959,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把尺子拿远，看起来变小，尺的实际长度是否改变？",
+                "prompt_zh": "同一只鸟距水面高度不变，湖底变深会改变鸟到反射面的距离吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "变短"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4073,7 +4073,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_plane_mirror",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4458,7 +4458,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_optics_ray_lens",
+      "verifier_checker": "check_plane_mirror",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4832,7 +4832,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_optics_ray_lens",
+      "verifier_checker": "check_plane_mirror",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -4870,7 +4870,7 @@
           "prompt_zh": "根据平面镜成像“像距等于物距”，视力表的像到平面镜的距离是多少（单位：$\\text{m}$，填数值）？",
           "action_zh": "视力表距镜 $d_1 = {d1}\\text{ m}$，故其像距镜也为 $d_1' = {d1}\\text{ m}$。",
           "why_zh": "平面镜成的虚像与物体关于镜面对称，像到镜面的距离等于物到镜面的距离。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_plane_mirror",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -4913,7 +4913,7 @@
           "prompt_zh": "结合人眼到平面镜距离 $d_2 = {d2}\\text{ m}$，求人眼到视力表像的总距离 $s$（单位：$\\text{m}$，填数值）：",
           "action_zh": "$s = d_1' + d_2 = {d1} + {d2} = {s_img}\\text{ m}$。",
           "why_zh": "视力表的像在镜后 $d_1$ 处，人眼在镜前 $d_2$ 处，故二者相距 $d_1 + d_2$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_plane_mirror",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "m",
@@ -4932,13 +4932,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "眼睛到像的距离应是 $d_1+d_2$ 还是 $d_1-d_2$？",
+              "prompt_zh": "眼睛到镜面的距离属于反射面哪一边的长度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "d1 + d2",
-                "d1 - d2"
+                "镜前",
+                "镜后"
               ],
-              "sub_expected": "d1 + d2",
+              "sub_expected": "镜前",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5040,13 +5040,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "物到镜面的距离增加半米，人与像的距离增加多少？",
+                "prompt_zh": "镜面的对称关系中，要确定表的像距应先找谁到镜面的距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "半米",
-                  "一米"
+                  "眼睛",
+                  "视力表"
                 ],
-                "sub_expected": "一米",
+                "sub_expected": "视力表",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5089,13 +5089,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把尺子拿远，看起来变小，尺的实际长度是否改变？",
+                "prompt_zh": "镜后那段距离已经知道，要找镜前这一段，应从总长中扣除哪一段？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "变短"
+                  "像到镜面",
+                  "眼睛到地板"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "像到镜面",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5541,7 +5541,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5625,13 +5625,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在平面镜中判断虚像位置，应延长进入眼睛的哪一束光？",
+              "prompt_zh": "要定位水中物体的虚像，应沿进入眼睛的光向前延长还是反向回溯？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "反射光",
-                "入射光"
+                "反向回溯",
+                "向前延长"
               ],
-              "sub_expected": "反射光",
+              "sub_expected": "反向回溯",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5777,7 +5777,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从入射介质画到另一边，用法线作共同基准。"
+                "prompt_zh": "把遮挡、光返回原介质和光穿过界面三种路径分别标上。"
               },
               {
                 "level": 2,
@@ -5925,7 +5925,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6053,7 +6053,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "追踪真正进入眼睛的光线，再看眼睛沿直线向哪里定位。"
+              "prompt_zh": "先后画出各段光线，在每个界面分别标注入射介质和折射介质。"
             },
             {
               "level": 2,
@@ -6166,13 +6166,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "玻璃砖两界面的法线有什么关系？",
+                "prompt_zh": "水面升高时，从碗底斜射进空气的光要通过几个水与空气的分界面？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "必定垂直"
+                  "一个",
+                  "两个"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "一个",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6215,13 +6215,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "按原折射光的反向射回，光路能否逆行？",
+                "prompt_zh": "若按直线反向寻找光线的来处，所得位置一定是水下物体的实际位置吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7183,13 +7183,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一块滤片放在眼睛与光源之间，进入眼中的光经过了哪一步？",
+              "prompt_zh": "肉眼看到荧光材料发出的可见光，可以证明激发它的光肉眼可见吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "透过滤片",
-                "只在背面反射"
+                "不可以",
+                "可以"
               ],
-              "sub_expected": "透过滤片",
+              "sub_expected": "不可以",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7286,18 +7286,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分清光源发出的光、物体反射的光和透过的光。"
+                "prompt_zh": "把仪器、所用光的波段和产生的现象列成三栏，一项项核对。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "热成像设备主要接收哪一波段？",
+                "prompt_zh": "电视遥控时红外信号到达接收器，主要用来传递什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "红外",
-                  "紫外"
+                  "控制信息",
+                  "音箱中的声音"
                 ],
-                "sub_expected": "红外",
+                "sub_expected": "控制信息",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7340,13 +7340,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一块滤片放在眼睛与光源之间，进入眼中的光经过了哪一步？",
+                "prompt_zh": "肉眼看到荧光材料发出的可见光，可以证明激发它的光肉眼可见吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "透过滤片",
-                  "只在背面反射"
+                  "不可以",
+                  "可以"
                 ],
-                "sub_expected": "透过滤片",
+                "sub_expected": "不可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7647,13 +7647,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "哪种情况下光线更早相交？",
+                "prompt_zh": "要判断透镜使光束更早还是更晚相交，两次比较需要怎样的入射光？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "交点远",
-                  "交点近"
+                  "任意不同光束",
+                  "同一束入射光"
                 ],
-                "sub_expected": "交点近",
+                "sub_expected": "同一束入射光",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7846,7 +7846,7 @@
           "prompt_zh": "先计算物距与焦距之差 $u - f$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$u - f = {u_cm} - {f_cm} = {diff_uf}\\text{ cm} > 0$，说明成实像。",
           "why_zh": "$u > f$ 是凸透镜成实像的必要条件，且 $v = \\frac{uf}{u-f}$ 的分母为 $u - f$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -7860,7 +7860,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "计算 $u - f$ 的差值。"
+              "prompt_zh": "在主轴上依次标出物体、物方焦点和光心，再找两段长度之差。"
             },
             {
               "level": 2,
@@ -7889,7 +7889,7 @@
           "prompt_zh": "代入 $v = \\frac{uf}{u-f}$ 求出清晰实像的像距 $v$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$v = \\frac{ {u_cm} \\times {f_cm} }{ {diff_uf} } = {v_cm}\\text{ cm}$。",
           "why_zh": "平行主轴的入射光线折射后经过像方焦点，通过光心的光线方向不变。两条出射线相交于像点。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -8060,18 +8060,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "平行主轴、经过光心这两种入射线要分开画。"
+                "prompt_zh": "对照平行于主轴的光线与经过光心的光线，观察它们与主轴交于何处。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "原来发散的一束光变得较少发散，能说明透镜有会聚作用吗？",
+                "prompt_zh": "光心与物体所在一侧的焦点是同一个点吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不是",
+                  "是"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "不是",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8358,13 +8358,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条正在远离的直线向前延伸会相交吗？",
+                "prompt_zh": "出射光线正逐渐分离，要找到它们看似发出的位置，应该向哪边延长？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会",
-                  "会"
+                  "向后",
+                  "向前"
                 ],
-                "sub_expected": "不会",
+                "sub_expected": "向后",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8523,7 +8523,7 @@
       "kp_type": "procedure",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_convex_lens",
       "recommended_variant_mode": "scenario_cartesian",
       "variant_pool": [
         {
@@ -8667,13 +8667,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+              "prompt_zh": "物体离轴太高而像偏到屏外，只改变屏与透镜的水平距离一定能解决吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行",
-                "在光心会聚"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "平行",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8770,18 +8770,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在主轴上标出光心、一倍和二倍焦距，再放置物体。"
+                "prompt_zh": "标出平行于主轴的光经过透镜后与主轴相交的地方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若清晰像只露出上半部，先排查哪一项？",
+                "prompt_zh": "未到会聚点和越过会聚点时，屏上都可能出现较大的光斑吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "像与屏的相对高度",
-                  "烛蜡颜色"
+                  "都可能",
+                  "只有前者可能"
                 ],
-                "sub_expected": "像与屏的相对高度",
+                "sub_expected": "都可能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8824,13 +8824,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+                "prompt_zh": "怎样看出光斑在向最小位置接近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "在光心会聚"
+                  "直径逐步减小",
+                  "直径逐步增大"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "直径逐步减小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9251,13 +9251,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+                "prompt_zh": "若物与实像互换位置，原来的物距成了什么距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "在光心会聚"
+                  "像距",
+                  "焦距"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "像距",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9384,7 +9384,7 @@
         {
           "sc": "将物体放在距凸透镜 $u = 15\\text{ cm}$ 处（满足 $f < u < 2f$），光屏上承接到清晰像",
           "s1_ok": "因 $f < u < 2f$，故成实像且像距满足 $v > 2f$、$v > u$",
-          "s1_w1": "因 $f < u < 2f$，故成倒立缩小的实像",
+          "s1_w1": "只要能在屏上成像，光屏就必须放在 $v=2f$ 处",
           "s1_w2": "因 $f < u < 2f$，故成正立放大的虚像",
           "s1_w3": "因 $f < u < 2f$，像距满足 $f < v < 2f$",
           "ok": "成倒立、放大的实像，投影仪原理",
@@ -9506,18 +9506,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用透镜所在刻度求两个距离，不要直接拿读数比较。"
+              "prompt_zh": "成实像时，用过光心的光线比较物高和像高，作图要用同一比例。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+              "prompt_zh": "当像距小于物距时，通过光心的光线在像的一侧离主轴会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行",
-                "在光心会聚"
+                "在像处离轴较近",
+                "在像处离轴较远"
               ],
-              "sub_expected": "平行",
+              "sub_expected": "在像处离轴较近",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9614,18 +9614,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在主轴上标出光心、一倍和二倍焦距，再放置物体。"
+                "prompt_zh": "先把透镜所在刻度当作距离的起点，分别找出物体与光屏的位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实像和物等高时，两段距离有什么关系？",
+                "prompt_zh": "移动光具座的刻度零点但不移动器材，物距会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相等",
-                  "相差一倍"
+                  "不变",
+                  "会变"
                 ],
-                "sub_expected": "相等",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9668,13 +9668,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+                "prompt_zh": "物体与其清晰实像分别位于两倍焦距的两侧时，哪一边到光心的距离短？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "在光心会聚"
+                  "一倍与两倍焦距之间",
+                  "两倍焦距以外"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "一倍与两倍焦距之间",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9935,18 +9935,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "遮挡的是物体的一部分，还是每个物点射向透镜的部分光？"
+              "prompt_zh": "把每个物点能通过的光线画出来，对照操作前后光线会聚的位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+              "prompt_zh": "把物和接收清晰实像的光屏互换，原来的光路能否反向追踪？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行",
-                "在光心会聚"
+                "能",
+                "不能"
               ],
-              "sub_expected": "平行",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10043,18 +10043,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在主轴上标出光心、一倍和二倍焦距，再放置物体。"
+                "prompt_zh": "分别从烛焰顶端和底端画出通过透镜不同部位的多条光线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "互换前后有没有改变透镜焦距？",
+                "prompt_zh": "飞虫停在镜面中央，会挡住透镜边缘所有的入射光吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有",
-                  "没有"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "没有",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10097,13 +10097,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+                "prompt_zh": "遮挡发生在透镜上时，判断像还是否完整，要查哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "在光心会聚"
+                  "各物点是否还有光到达相应像点",
+                  "透镜的颜色"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "各物点是否还有光到达相应像点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10654,7 +10654,7 @@
           "prompt_zh": "先求此时蜡烛到光屏的总距离 $u + v$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$u + v = {u_cm} + {v_cm} = {uv_sum}\\text{ cm}$。",
           "why_zh": "由 $\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v} = \\frac{u+v}{uv}$ 得 $f = \\frac{uv}{u+v}$，分母为物像间距 $u+v$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -10697,7 +10697,7 @@
           "prompt_zh": "代入 $f = \\frac{uv}{u+v}$ 求出凸透镜焦距 $f$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$f = \\frac{ {u_cm} \\times {v_cm} }{ {uv_sum} } = {f_cm}\\text{ cm}$。",
           "why_zh": "焦距总小于成实像时的物距和像距，且 $u+v \\ge 4f$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -10873,13 +10873,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+                "prompt_zh": "若两次实验用的是同一片透镜，有一个范围只符合其中一次，可以采用吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "在光心会聚"
+                  "不能采用",
+                  "可以采用"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "不能采用",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10944,7 +10944,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_convex_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -11007,18 +11007,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在主轴上标出光心、一倍和二倍焦距，再放置物体。"
+              "prompt_zh": "把杯子横截面画出，分别标明近物和远物相对焦点的位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "扫码时感光面需要哪一类像？",
+              "prompt_zh": "要分析箭头左右是否反转，应先在哪个截面画光路？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "虚像",
-                "实像"
+                "竖直截面",
+                "水平截面"
               ],
-              "sub_expected": "实像",
+              "sub_expected": "水平截面",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11061,13 +11061,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+              "prompt_zh": "若两条来自物体不同位置的主光线确实交叉，交叉前后它们左右的次序怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行",
-                "在光心会聚"
+                "反过来",
+                "保持原样"
               ],
-              "sub_expected": "平行",
+              "sub_expected": "反过来",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11553,18 +11553,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用直尺通过光心和像点连线。"
+                "prompt_zh": "从物点出发沿透镜中心连到像所在位置，留意主轴。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "这条光线是否经过光心？",
+                "prompt_zh": "在薄透镜近轴模型中，这条过光心的线要在光心处折弯吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不经过",
-                  "经过"
+                  "必须",
+                  "不必"
                 ],
-                "sub_expected": "经过",
+                "sub_expected": "不必",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11710,7 +11710,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_convex_lens",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -12135,7 +12135,7 @@
           "prompt_zh": "先计算物距与焦距之差 $u - f$（单位：$\\text{cm}$，填数值）：",
           "action_zh": "$u - f = {u_cm} - {f_cm} = {diff_uf}\\text{ cm} > 0$，说明成实像。",
           "why_zh": "$u > f$ 是凸透镜成实像的必要条件，且 $v = \\frac{uf}{u-f}$ 的分母为 $u - f$。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -12149,18 +12149,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "计算 $u - f$ 的差值。"
+              "prompt_zh": "用同一长度单位把物距和焦距标在直线上。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "分母 $u - f$ 为正数意味着成实像还是虚像？",
+              "prompt_zh": "若物距大于焦距，两者的差是正还是负？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "成实像",
-                "成虚像"
+                "正",
+                "负"
               ],
-              "sub_expected": "成实像",
+              "sub_expected": "正",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12178,7 +12178,7 @@
           "prompt_zh": "由像距求蜡烛到光屏的总距离（单位为 cm，填数值）。",
           "action_zh": "$L=u+v={u_cm}+{v_cm}={L_cm}\\text{ cm}$。",
           "why_zh": "透镜在物与屏之间。由给定关系得像距 ${v_cm}\\text{ cm}$。光路可逆，交换物距、像距仍能成像。两者相等时，两次位置重合。",
-          "checker": "check_numeric_tolerance",
+          "checker": "physics.check_optics_ray_lens",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "cm",
@@ -12354,13 +12354,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "物体移动时若经过焦点，前后一定都能在屏上成清晰像吗？",
+                "prompt_zh": "透镜在物体和光屏之间，物距和像距是总距离的哪两部分？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定",
-                  "不一定"
+                  "同一段长度",
+                  "透镜两侧的长度"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "透镜两侧的长度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12426,7 +12426,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_optics_ray_lens",
       "angle": "camera_model_eye_lens_focusing",
       "variant_pool": [
         {
@@ -12727,13 +12727,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "目标是使光线更早还是更晚相交？",
+                "prompt_zh": "若光线相交位置在视网膜前面，光线到达视网膜时还在会聚吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更早",
-                  "更晚"
+                  "仍在会聚",
+                  "已经分开"
                 ],
-                "sub_expected": "更晚",
+                "sub_expected": "已经分开",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13073,18 +13073,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出视网膜和未矫正焦点的相对位置。"
+                "prompt_zh": "标出撤去的那一片透镜对光线偏折有什么贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "模拟近视的光具座上，清晰像位于模拟视网膜的哪边？",
+                "prompt_zh": "在空气中，中心比边缘厚的玻璃透镜对平行于主轴的光起什么作用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "后方",
-                  "前方"
+                  "发散",
+                  "会聚"
                 ],
-                "sub_expected": "前方",
+                "sub_expected": "会聚",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13469,7 +13469,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "标出视网膜和未矫正焦点的相对位置。"
+                "prompt_zh": "给移屏前后两个清晰像点作标记，比较附加镜片使交点怎样移动。"
               },
               {
                 "level": 2,
@@ -13523,13 +13523,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一束会聚光通过较弱的凹透镜后仍会聚，交点会比原来早还是晚出现？",
+                "prompt_zh": "凸透镜在成实像范围内，若要减小像距，能把物距继续缩小吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更晚",
-                  "更早"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "更晚",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13738,13 +13738,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+              "prompt_zh": "把目镜当成放大镜，若要得到放大的虚像，中间像应处在目镜物方焦点哪一侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行",
-                "在光心会聚"
+                "靠近目镜一侧",
+                "远离目镜一侧"
               ],
-              "sub_expected": "平行",
+              "sub_expected": "靠近目镜一侧",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13895,13 +13895,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在焦点处发出的近轴光经薄凸透镜后，出射方向彼此怎样？",
+                "prompt_zh": "把目镜当成放大镜，若要得到放大的虚像，中间像应处在目镜物方焦点哪一侧？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行",
-                  "在光心会聚"
+                  "靠近目镜一侧",
+                  "远离目镜一侧"
                 ],
-                "sub_expected": "平行",
+                "sub_expected": "靠近目镜一侧",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14121,13 +14121,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一物体靠近眼睛时，视角一般怎样变？",
+              "prompt_zh": "实物高度不同的两个物体，能否通过改变观察距离使它们看起来一样高？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "减小",
-                "增大"
+                "不能",
+                "能"
               ],
-              "sub_expected": "增大",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {

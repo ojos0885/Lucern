@@ -11,7 +11,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_solid_pressure",
       "angle": "pressure_gravity_conceptual_distinction",
       "variant_pool": [
         {
@@ -301,13 +301,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "四条腿都着地时，哪一面积与地面接触？",
+                "prompt_zh": "同一砖块换个面着地，若总压力不变，比较压强还需比较什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四个脚印面积之和",
-                  "整个桌面的面积"
+                  "接触面积",
+                  "砖的颜色"
                 ],
-                "sub_expected": "四个脚印面积之和",
+                "sub_expected": "接触面积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -400,7 +400,7 @@
       "tier": "A",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_solid_pressure",
       "angle": "solid_pressure_calculation",
       "variant_pool": {
         "mode": "cartesian",
@@ -426,7 +426,8 @@
           "w_100": "round(F_N / (S_cm2 * 1e-2), 2)",
           "w_1000": "round(F_N / (S_cm2 * 1e-3), 2)",
           "w_s100": "round(S_cm2 * 1e-2, 4)",
-          "w_s1000": "round(S_cm2 * 1e-3, 4)"
+          "w_s1000": "round(S_cm2 * 1e-3, 4)",
+          "inv_area": "round(10000 / S_cm2, 4)"
         }
       },
       "stem_zh_template": "某实心物块对水平桌面施加的压力为 $F = {F_N}\\text{ N}$，与桌面的有效接触面积为 $S = {S_cm2}\\text{ cm}^2$。请先将面积换算为国际单位 $\\text{m}^2$，再计算物块对桌面的压强 $p$（单位：$\\text{Pa}$）。",
@@ -446,8 +447,9 @@
           "unit_suffix": "m^2",
           "expected_answer": "{S_m2}",
           "distractor_misconceptions": {
-            "{w_s100}": "jp_area_length_scale",
-            "{w_s1000}": "jp_si_area_vol_unit_err"
+            "{w_s100}": "jp_si_area_vol_unit_err",
+            "{w_s1000}": "jp_si_area_vol_unit_err",
+            "{inv_area}": "formula_misapplied"
           },
           "hints": [
             {
@@ -479,17 +481,17 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t01.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步由 $p = \\frac{F}{S}$ 计算压强 $p$（单位：$\\text{Pa}$，填数值）。",
+          "prompt_zh": "利用给出的压力和换算后的受力面积求压强（单位为 Pa，填数值）。",
           "action_zh": "压力除以平方米面积得帕斯卡压强",
           "why_zh": "压力单位为 N、面积单位为 m² 时，商的单位为 Pa（$\\text{N/m}^2$）。",
-          "checker": "physics.check_solid_liquid_pressure",
+          "checker": "physics.check_solid_pressure",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Pa",
           "expected_answer": "{p_Pa}",
           "distractor_misconceptions": {
             "{w_no_conv}": "jp_solid_pressure_area_err",
-            "{w_100}": "jp_area_length_scale",
+            "{w_100}": "jp_si_area_vol_unit_err",
             "{w_1000}": "jp_si_area_vol_unit_err"
           },
           "hints": [
@@ -535,7 +537,7 @@
           "is_correct": false,
           "text_zh": "{w_100} Pa",
           "answer_value": "C",
-          "misconception_code": "jp_area_length_scale"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "is_correct": false,
@@ -658,13 +660,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "四条腿都着地时，哪一面积与地面接触？",
+                "prompt_zh": "物体悬出凳面的一部分底面和凳子有直接接触吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四个脚印面积之和",
-                  "整个桌面的面积"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "四个脚印面积之和",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -713,7 +715,7 @@
         {
           "key": "C",
           "text": "{w_100} Pa",
-          "misconception_code": "jp_area_length_scale"
+          "misconception_code": "jp_si_area_vol_unit_err"
         },
         {
           "key": "D",
@@ -730,7 +732,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_solid_pressure",
       "angle": "parameterized_mastery",
       "variant_pool": {
         "mode": "cartesian",
@@ -768,7 +770,7 @@
           "prompt_zh": "第一步计算该同学对水平地面的压力 $F = G = mg$（单位：$\\text{N}$，填数值）。",
           "action_zh": "人静止站在水平地面时压力等于重力 G = mg",
           "why_zh": "人双脚站立在水平地面上，对地面的总压力等于人的总重力 $G = mg$。",
-          "checker": "physics.check_solid_liquid_pressure",
+          "checker": "physics.check_gravity_force",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "N",
@@ -781,7 +783,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用 F = G = m × g，g 取 10 N/kg。"
+              "prompt_zh": "沿竖直方向检查人受到了哪两个力，再用相互作用判断地面受力。"
             },
             {
               "level": 2,
@@ -810,7 +812,7 @@
           "prompt_zh": "求双脚站立时的平均压强，单位为 Pa，非整数时四舍五入到 0.1 Pa。",
           "action_zh": "压力除以双脚总面积 2S1",
           "why_zh": "人双脚站立时受力面积是单只鞋底面积的 2 倍；行走单脚着地时受力面积减半、压强加倍。",
-          "checker": "physics.check_solid_liquid_pressure",
+          "checker": "physics.check_solid_pressure",
           "enforce_target_unit": false,
           "quantity_kind": "default",
           "unit_suffix": "Pa",
@@ -1055,7 +1057,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_symbolic_formula",
+      "verifier_checker": "check_solid_pressure",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1134,7 +1136,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "给切割前后各写一行，分别比较剩余重量和底面积。"
+              "prompt_zh": "给每一个物块画出底面，核对几何形状和实际承压面积。"
             },
             {
               "level": 2,
@@ -1183,7 +1185,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把重力写成密度、底面积和高度的乘积，观察能否消项。"
+              "prompt_zh": "把重力写成密度、体积与每千克物体所受重力的乘积，再看底面积如何进入计算。"
             },
             {
               "level": 2,
@@ -1291,7 +1293,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给切割前后各写一行，分别比较剩余重量和底面积。"
+                "prompt_zh": "给每一个物块画出底面，核对几何形状和实际承压面积。"
               },
               {
                 "level": 2,
@@ -1340,7 +1342,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把重力写成密度、底面积和高度的乘积，观察能否消项。"
+                "prompt_zh": "把重力写成密度、体积与每千克物体所受重力的乘积，再看底面积如何进入计算。"
               },
               {
                 "level": 2,
@@ -1862,7 +1864,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将 $F = mg = \\rho Shg$ 代入 $p = F/S$ 约去底面积 $S$。"
+                "prompt_zh": "想想什么条件下既能用底面积表示体积，又能把重力大小当作对地面的压力。"
               },
               {
                 "level": 2,
@@ -1899,18 +1901,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把 $h_0 = 20\\text{ cm} = 0.2\\text{ m}$ 代入 $p = \\rho g h$。"
+                "prompt_zh": "沿竖直方向切去一部分，比较两次的高度与材料密度。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "竖直切去一半后，石块对地面压强会减半吗？",
+                "prompt_zh": "若均匀石块被竖直平分，重力变为原来的多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不会，压强不变",
-                  "会减半"
+                  "一半",
+                  "两倍"
                 ],
-                "sub_expected": "不会，压强不变",
+                "sub_expected": "一半",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1941,7 +1943,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "看切割后哪一个尺寸发生变化，剩余部分怎样与地面接触。"
+                "prompt_zh": "把新旧两块石料叠放后的剖面画出来，看看接触地面的面积和总高度怎样变化。"
               },
               {
                 "level": 2,
@@ -1980,7 +1982,7 @@
       "tier": "C",
       "kp_type": "procedure",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_solid_pressure",
       "angle": "core_application",
       "variant_pool": {
         "mode": "cartesian",
@@ -2242,13 +2244,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "四条腿都着地时，哪一面积与地面接触？",
+                "prompt_zh": "比较上、下两个承压面时，下面的承压面多托住了谁？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "四个脚印面积之和",
-                  "整个桌面的面积"
+                  "下层砖块",
+                  "没有多托住物体"
                 ],
-                "sub_expected": "四个脚印面积之和",
+                "sub_expected": "下层砖块",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2619,13 +2621,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一池中两个点位于同一水平面，池底一侧更深，这两点的深度相同吗？",
+                "prompt_zh": "若水面与坝底的竖直距离增加，靠近坝底的水深怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同",
-                  "相同"
+                  "减少",
+                  "增加"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "增加",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2772,7 +2774,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用总液深减距底高度，再除以 100 化为米。"
+              "prompt_zh": "先在图上标出总深度、待测点到容器底的高度和到液面的深度。"
             },
             {
               "level": 2,
@@ -2977,13 +2979,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一池中两个点位于同一水平面，池底一侧更深，这两点的深度相同吗？",
+                "prompt_zh": "同一深度，海水和淡水产生的压强是否还受液体密度影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同",
-                  "相同"
+                  "不受影响",
+                  "受影响"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "受影响",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3454,7 +3456,7 @@
             "kc_id": "j_phys.u07.t03.s3",
             "prompt_zh": "对液体求容器底压力坚持“先压强后压力”：先用 $p = \\rho g h$ 计算杯底酒精压强（用 Pa 作答，单位栏已标出）：",
             "action_zh": "$h = 0.25\\text{ m}$，故 $p_\\text{底} = 800 \\times 10 \\times 0.25 = 2000\\text{ Pa}$。",
-            "why_zh": "杯底液体压强只取决于液体密度和液面到杯底的竖直深度 $h$。",
+            "why_zh": "只计静止酒精产生的压强，按 $p=\\rho g h$ 算，$h$ 是从液面到底的竖直距离，$g$ 取题给值。",
             "answer_type": "numeric",
             "expected_answer": "2000 Pa",
             "checker": "physics.check_hydrostatic_p",
@@ -3465,12 +3467,12 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先将 $25\\text{ cm}$ 化为 $0.25\\text{ m}$，再乘以酒精密度 $800\\text{ kg/m}^3$ 与 $g=10$。"
+                "prompt_zh": "把酒精的深度与密度换成配套单位，先得到每单位底面积受到的力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水深 $25\\text{ cm}$ 等于多少米？",
+                "prompt_zh": "酒精的液深 $25\\text{ cm}$ 等于多少米？",
                 "sub_answer_type": "numeric",
                 "sub_expected": "0.25 m",
                 "sub_checker": "physics.check_si_dimensions"
@@ -3491,7 +3493,7 @@
             "kc_id": "j_phys.u07.t03.s3",
             "prompt_zh": "再由 $F_\\text{底} = p_\\text{底} S$ 求酒精对杯底的压力（注意 $250\\text{ cm}^2 = 0.025\\text{ m}^2$，用 N 作答，单位栏已标出）：",
             "action_zh": "$F_\\text{底} = 2000\\text{ Pa} \\times 0.025\\text{ m}^2 = 50\\text{ N}$（敞口容器侧壁托住部分液体，故 $F_\\text{底} < G_\\text{液}$）。",
-            "why_zh": "敞口容器侧壁斜向上分担了一部分液重，不要直接把 $G_\\text{液}=60\\text{ N}$ 当成杯底压力。",
+            "why_zh": "杯子上宽下窄，斜壁对酒精有向上的分力，承担了一部分液重。底面受到的压力由底面压强与实际底面积相乘得到。",
             "answer_type": "numeric",
             "expected_answer": "50 N",
             "checker": "physics.check_solid_liquid_pressure",
@@ -3546,7 +3548,7 @@
         ],
         "audit_status": "verified",
         "reference_solver": "ast:str(int(round(800 * 10 * 0.25 * 0.025))) + ' N'",
-        "why_zh": "敞口容器侧壁斜向上分担了一部分液重，不要直接把 $G_\\text{液}=60\\text{ N}$ 当成杯底压力。",
+        "why_zh": "杯子上宽下窄，斜壁对酒精有向上的分力，承担了一部分液重。底面受到的压力由底面压强与实际底面积相乘得到。",
         "action_zh": "$F_\\text{底} = 2000\\text{ Pa} \\times 0.025\\text{ m}^2 = 50\\text{ N}$（敞口容器侧壁托住部分液体，故 $F_\\text{底} < G_\\text{液}$）。"
       },
       "eedi_choices": [],
@@ -3778,7 +3780,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两杯液面到各自底面的竖直距离是多少关系？"
+                "prompt_zh": "把两杯各自的液面和底面标在竖直刻度旁。"
               },
               {
                 "level": 2,
@@ -3932,7 +3934,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "u_tube_pressure_gauge",
       "variant_pool": {
         "mode": "cartesian",
@@ -4031,18 +4033,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将探头置于空气中时是否对零？施压后高度差能否保持？"
+              "prompt_zh": "用指示液两侧的竖直高差思考两边的压强差。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "微小压强计属于连通器吗？",
+              "prompt_zh": "将液柱高差换算为压强差，使用的是管内指示液还是待测液体的密度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不属于，因一端接橡皮膜密封未开口",
-                "属于，因 U 形管底部连通"
+                "管内指示液",
+                "一定是待测液体"
               ],
-              "sub_expected": "不属于，因一端接橡皮膜密封未开口",
+              "sub_expected": "管内指示液",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4144,13 +4146,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "保持按压而高度差逐渐消失，先排查什么？",
+                "prompt_zh": "按住橡皮膜不动，若管内空气仍从接头向外跑，压强差能一直保持不变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "接头漏气",
-                  "尺子颜色"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "接头漏气",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4487,18 +4489,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "根据 $p_\\text{外} = \\rho_\\text{管液} g \\Delta h$，压强相等时 $\\Delta h$ 与管内液体密度成正比还是反比？"
+                "prompt_zh": "用指示液的密度和两侧液面高差来表示同一压强差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把 U 形管内的水换成密度更小的酒精后，测同一深度水压时高度差会？",
+                "prompt_zh": "如果换了管内指示液，被测点的深度和外部液体都未变，被测点的压强会改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变大",
-                  "变小"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "变大",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4662,7 +4664,7 @@
       "tier": "B",
       "kp_type": "design",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5047,7 +5049,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -5131,13 +5133,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两支管粗细不同能单独使这种水面不等高吗？",
+              "prompt_zh": "两管装同一种静止液体且底部相连，上方气压相同，忽略毛细作用，管粗细不同会使水位不同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "会",
+                "不会"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5180,13 +5182,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一端接密闭探头时，两端气压还一定相等吗？",
+              "prompt_zh": "若一侧液面上方气压增大，另一侧不变，两边还能只靠一样高的同种液柱达到平衡吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定",
-                "一定"
+                "不能",
+                "能"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5288,13 +5290,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两支管粗细不同能单独使这种水面不等高吗？",
+                "prompt_zh": "两管装同一种静止液体且底部相连，上方气压相同，忽略毛细作用，管粗细不同会使水位不同吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5337,13 +5339,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一端接密闭探头时，两端气压还一定相等吗？",
+                "prompt_zh": "若一侧液面上方气压增大，另一侧不变，两边还能只靠一样高的同种液柱达到平衡吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "一定"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5629,13 +5631,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连通器要求液体处于什么状态时各液面才保持相平？",
+                "prompt_zh": "上端都通大气的连通器装同一种液体，正在流动时一定等高吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同种液体且静止不流动",
-                  "正在快速放水时"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "同种液体且静止不流动",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5675,13 +5677,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $\\rho_\\text{油} < \\rho_\\text{水}$ 且底部压强相等时，哪一侧的液柱必须更高？",
+                "prompt_zh": "同样高的水柱和油柱中，油密度较小时油柱产生的压强怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "密度更小的煤油一侧",
-                  "密度更大的水一侧"
+                  "比水柱小",
+                  "比水柱大"
                 ],
-                "sub_expected": "密度更小的煤油一侧",
+                "sub_expected": "比水柱小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5848,18 +5850,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "乘以 1000 得 kg/m³。"
+              "prompt_zh": "把一克和一立方厘米分别换成千克和立方米，再求两者的比值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "密度换算进率是多少？",
+              "prompt_zh": "从克每立方厘米到千克每立方米，分母的单位换算要用到几次长度进率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1000$",
-                "$100$"
+                "三次",
+                "一次"
               ],
-              "sub_expected": "$1000$",
+              "sub_expected": "三次",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6053,13 +6055,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一池中两个点位于同一水平面，池底一侧更深，这两点的深度相同吗？",
+                "prompt_zh": "若两液柱产生等大的压强，密度之比与对应高度之比是什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不同",
-                  "相同"
+                  "始终相等",
+                  "互为倒数"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "互为倒数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6128,99 +6130,51 @@
       "angle": "atm_pressure_evidence",
       "variant_pool": [
         {
-          "sc": "两个空心铜半球合紧，抽去内部大部分空气后很难拉开。重新让空气进入，两半球又容易分开",
-          "s1_ok": "外侧气压较大，两半球受到向内的合力",
-          "s1_w1": "内部真空向两侧施加吸力",
-          "s1_w2": "空气只能从上方向下压",
-          "s1_w3": "球内外气压相等，压力相互抵消",
-          "ok": "两侧气压越接近，分开半球越容易",
-          "w1": "真空像胶一样连接两个铜面",
-          "w2": "只有向下拉才容易分开半球",
-          "w3": "只要外界仍有空气，两半球就无法分离",
-          "a_task": "抽气后，是什么让两半球难以分开？",
-          "a_tip": "看铜壳同一小块的内外两个面。",
-          "a_ask": "抽气后，哪一侧的气压降低？",
-          "a_right": "球内",
-          "a_wrong": "球外",
-          "a_reason": "球内气压降低，球外气压几乎没变。外侧的压力占了上风，将两个半球压紧。",
-          "b_task": "由重新进气后的现象，可以支持哪项判断？",
-          "b_tip": "比较重新进气前后发生变化的条件。",
-          "b_ask": "空气重新进入，内外压强差怎样变化？",
-          "b_right": "减小",
-          "b_wrong": "增大",
-          "b_reason": "空气重新进入后，内外两面所受压力趋于抵消。这也解释了铜壳没有改变，分离却容易了。"
+          "sc": "历史上著名的马德堡半球实验：将两个空心铜半球合在一起并抽去内部空气，需多匹马拉才能拉开",
+          "s1_ok": "抽气后球内气压远小于球外大气压，外界大气压把两半球紧紧压在一起",
+          "s1_w1": "半球内部真空产生了巨大的“吸力”把两半球吸住",
+          "s1_w2": "马德堡半球实验第一次精确测出了大气压的具体数值",
+          "s1_w3": "半球受到的重力指向球心，两半球靠重力相互压紧",
+          "ok": "马德堡半球实验有力证明了大气压强的存在且大气压很大，但未测出其精确数值",
+          "w1": "马德堡半球实验精确测出标准大气压为 $1.013\\times 10^5\\text{ Pa}$",
+          "w2": "两半球难以拉开是因为真空产生了强大吸力",
+          "w3": "该实验只说明空气有质量，不能说明存在大气压"
         },
         {
-          "sc": "用吸管从敞口饮料杯中喝饮料时，吸管内的液面升高",
-          "s1_ok": "管内气压降低，杯中液面上方仍通大气",
-          "s1_w1": "嘴直接向上拉管底的饮料",
-          "s1_w2": "空气只能沿吸管向下推饮料",
-          "s1_w3": "杯面和管内的气压同时等量降低",
-          "ok": "杯中液面一侧的气压较大，把饮料压入管内",
-          "w1": "管口产生吸力，将液体从下端拉起",
-          "w2": "大气直接从管口向上托起整根吸管",
-          "w3": "两边气压相等，液面仍会持续自行上升",
-          "a_task": "刚开始吸饮料时，哪项变化首先出现？",
-          "a_tip": "分别找出管内液面和杯中液面上方的空气。",
-          "a_ask": "哪一处能直接从周围得到空气补充？",
-          "a_right": "杯中液面上方",
-          "a_wrong": "被嘴含住的管内",
-          "a_reason": "吸去管内一部分空气后，管内气压降低，敞口杯的液面仍受到大气压作用。",
-          "b_task": "此时液体为什么沿吸管上升？",
-          "b_tip": "沿连通的饮料追踪压强差。",
-          "b_ask": "停止吸气并把管口敞开，最终两处液面会怎样？",
-          "b_right": "回到同一高度",
-          "b_wrong": "仍保持原有高度差",
-          "b_reason": "管内液面升高后，液柱增加的压强逐步抵消气压差。两端都通大气时，两处液面最终等高。"
+          "sc": "用吸管从敞口饮料杯中喝饮料时，液态饮料沿吸管上升进入口中",
+          "s1_ok": "吸气时先排出吸管内部分空气使管内气压减小，外界大气压作用在杯内液面上将饮料压入管中",
+          "s1_w1": "人的口腔产生了直接向上拉饮料的“吸力”",
+          "s1_w2": "仅凭吸管中的液面较高就能断定吸管内外气体压强相同",
+          "s1_w3": "饮料上升时受到的重力朝上",
+          "ok": "吸气使管内液面上方气压降低，外界大气压把饮料沿吸管压上来",
+          "w1": "只要使用吸管，即使管内外液面上方压强相同，饮料也会持续上升",
+          "w2": "人的嘴可以直接隔空把液体拉上来，与内外气压无关",
+          "w3": "在完全真空的太空舱外也能用吸管喝敞口杯饮料"
         },
         {
-          "sc": "玻璃杯装满水，用硬纸片盖住杯口再倒置。纸片保持水平，水没有流出。忽略纸片和杯口间的粘附",
-          "s1_ok": "垂直纸片向上",
-          "s1_w1": "杯中真空隔着水向上吸纸片",
-          "s1_w2": "与重力同向，竖直向下",
-          "s1_w3": "外面空气静止，压力为零",
-          "ok": "向上的支持减弱，纸片容易下落",
-          "w1": "外面出现真空，吸力会把纸片固定得更紧",
-          "w2": "向下的大气压力减小，纸片会向上飞",
-          "w3": "杯内水量相同，纸片受力不会改变",
-          "a_task": "纸片下表面受到的大气压力朝哪个方向？",
-          "a_tip": "画出纸片下表面和接触它的空气。",
-          "a_ask": "静止空气对平面的压力沿哪个方向？",
-          "a_right": "垂直于表面",
-          "a_wrong": "平行于表面",
-          "a_reason": "空气在纸片下方，向上压纸片。压力方向随接触面的方向改变。",
-          "b_task": "在纸片下方把空气抽走，杯内情况暂时不变，纸片会怎样？",
-          "b_tip": "先固定杯内水对纸片的压力。",
-          "b_ask": "抽走下方空气会先减小哪一项力？",
-          "b_right": "下表面受到的向上压力",
-          "b_wrong": "纸片受到的重力",
-          "b_reason": "静止时，下方空气的压力与上方水的压力、纸片重力等作用平衡。减小下方气压会破坏这种平衡。"
+          "sc": "覆杯实验中，玻璃杯装满水，盖上硬纸片并倒置。杯口密封良好，纸片不掉，水不流出。忽略纸片和水之间的黏附力",
+          "s1_ok": "比较纸片上下两侧的压强，纸片下方的大气能对它施加向上的压力",
+          "s1_w1": "水把硬纸片粘在杯口上，与大气压无关",
+          "s1_w2": "只要盖了纸片，即使杯底有孔通气，倒置后水也一定不会流出",
+          "s1_w3": "纸片不掉说明水的重力消失了",
+          "ok": "杯口密封，纸片两侧的压强差使外界空气能够向上托住纸片",
+          "w1": "这说明无论水柱有多高，大气都能托住它",
+          "w2": "只有杯口朝下时才存在大气压，侧放时大气压消失",
+          "w3": "这是因为杯内真空产生了向上的吸力"
         },
         {
-          "sc": "竖直水管下端浸在敞口水池里，管顶为真空。取一个标准大气压为 $101325\\text{ Pa}$，水的密度为 $1000\\text{ kg/m}^3$，$g=9.8\\text{ N/kg}$",
-          "s1_ok": "大气压与水柱压强平衡，$p_0=\\rho gh$",
-          "s1_w1": "管顶真空向上拉水，水柱能无限升高",
-          "s1_w2": "大气只向下压，水面无法升高",
-          "s1_w3": "上端和下端都按标准大气压计算",
-          "ok": "水柱高度约为 $10.3\\text{ m}$",
-          "w1": "增大真空的吸力可使水柱达到 $30\\text{ m}$",
-          "w2": "大气压力向下，管内水面低于池面",
-          "w3": "若管顶也通大气，水柱高度差保持原值",
-          "a_task": "水柱静止时，怎样估算管内外液面高度差 $h$？",
-          "a_tip": "在管内标出与池面等高的点。",
-          "a_ask": "水柱顶端的气压接近多少？",
-          "a_right": "零",
-          "a_wrong": "一个标准大气压",
-          "a_reason": "在池面高度处，管内外压强相等。管顶为真空，管内这一点的压强由水柱提供。",
-          "b_task": "保持管顶真空，哪项判断正确？",
-          "b_tip": "先估一米水柱产生的压强。",
-          "b_ask": "每米水柱的压强约为多少？",
-          "b_right": "$9800\\text{ Pa}$",
-          "b_wrong": "$98\\text{ Pa}$",
-          "b_reason": "用 $101325$ 除以 $9800$，高度约为 $10.3\\text{ m}$。若管顶也通大气，支撑液面差的气压差就消失了。"
+          "sc": "水的密度为 1000 kg/m³，g 取 9.8 N/kg。假定水柱上方为真空，估测标准大气压能托起多高的水柱",
+          "s1_ok": "1 标准大气压等于 101325 Pa，按 $h = p_0 / (\\rho g)$ 估测水柱高",
+          "s1_w1": "1 标准大气压等于 $1.013\\times 10^3\\text{ Pa}$",
+          "s1_w2": "1 标准大气压大约只能托起 $0.76\\text{ m}$ 高的水柱",
+          "s1_w3": "水柱受重力方向向上，和大气对水柱底部的压力同向",
+          "ok": "标准大气压约 $1.013\\times 10^5\\text{ Pa}$，约能支持 $10.3\\text{ m}$ 高的水柱或 $760\\text{ mm}$ 高的水银柱",
+          "w1": "标准大气压约 $1.013\\times 10^5\\text{ Pa}$，只能支持 $0.76\\text{ m}$ 高的水柱",
+          "w2": "标准大气压约 $1000\\text{ Pa}$，能支持 $10\\text{ m}$ 水柱",
+          "w3": "活塞式抽水机靠大气压可以把水直接抽上 $30\\text{ m}$ 高楼"
         }
       ],
-      "stem_zh_template": "{sc}。",
+      "stem_zh_template": "{sc}。怎样解释现象或判断气压大小？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -6228,9 +6182,9 @@
           "step_index": 1,
           "kc_id": "j_phys.u07.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "{a_task}",
+          "prompt_zh": "要比较哪两处的压强，或使用哪个压强基准？",
           "action_zh": "{s1_ok}",
-          "why_zh": "{a_reason}",
+          "why_zh": "吸管或活塞两侧形成压强差时，外界大气压能将水推入管中。标准大气压的定义值为 101325 Pa，粗略估算常取十万帕。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6244,31 +6198,31 @@
           },
           "distractor_misconceptions": {
             "B": "jp_atm_exist_suction_err",
-            "C": "jp_atmosphere_direction",
-            "D": "jp_atmosphere_boundary"
+            "C": "jp_ctrl_var_uncontrolled",
+            "D": "jp_gravity_dir_mass_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "{a_tip}"
+              "prompt_zh": "比较液面两侧的压强，别只盯着抽气的一端。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "{a_ask}",
+              "prompt_zh": "要让管内液面上升，管内上方气压应怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "{a_wrong}",
-                "{a_right}"
+                "升高",
+                "降低"
               ],
-              "sub_expected": "{a_right}",
+              "sub_expected": "降低",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{a_reason}"
+              "prompt_zh": "吸管或活塞两侧形成压强差时，外界大气压能将水推入管中。标准大气压的定义值为 101325 Pa，粗略估算常取十万帕。据此可得，{s1_ok}。"
             }
           ]
         },
@@ -6277,9 +6231,9 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t06.s1",
           "answer_type": "choice",
-          "prompt_zh": "{b_task}",
+          "prompt_zh": "根据题目中的条件，哪项判断成立？",
           "action_zh": "{ok}",
-          "why_zh": "{b_reason}",
+          "why_zh": "外界气压较大，把液体压入管中。一个标准大气压约为十万一千三百帕。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
           "quantity_kind": "default",
@@ -6292,32 +6246,32 @@
             "D": "{w3}"
           },
           "distractor_misconceptions": {
-            "B": "jp_atm_exist_suction_err",
-            "C": "jp_atmosphere_direction",
-            "D": "jp_atmosphere_boundary"
+            "B": "jp_ctrl_var_uncontrolled",
+            "C": "jp_atm_exist_suction_err",
+            "D": "jp_atm_exist_suction_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "{b_tip}"
+              "prompt_zh": "先确定哪两处气压不同，再由压强差判断作用效果。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "{b_ask}",
+              "prompt_zh": "空气被抽走一部分后，是哪一侧的气体压强可能减小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "{b_right}",
-                "{b_wrong}"
+                "被抽气的一侧",
+                "外界大气"
               ],
-              "sub_expected": "{b_right}",
+              "sub_expected": "被抽气的一侧",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{b_reason}"
+              "prompt_zh": "外界气压较大，把液体压入管中。一个标准大气压约为十万一千三百帕。逐项对照，可得“{ok}”。"
             }
           ]
         }
@@ -6333,47 +6287,47 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jp_atm_exist_suction_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_atmosphere_direction"
+          "misconception_code": "jp_atm_exist_suction_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jp_atmosphere_boundary"
+          "misconception_code": "jp_atm_exist_suction_err"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "吸盘挂钩贴在平整的竖直瓷砖墙上，吸盘与墙面间有摩擦。吸盘内气压低于大气压，挂上书包后保持静止。忽略空气浮力。",
-        "expected_answer": "墙面对吸盘向上的静摩擦力",
-        "final_answer": "墙面对吸盘向上的静摩擦力",
-        "action_zh": "墙面对吸盘向上的静摩擦力",
+        "stem_zh": "吸盘挂钩压在平整且有摩擦的竖直瓷砖墙面，内部气压低于大气压，挂物后仍不下滑。哪种作用把吸盘压紧？哪种力平衡重力？",
+        "expected_answer": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
+        "final_answer": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
+        "action_zh": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
         "why_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。",
         "final_options": [
           {
             "key": "A",
             "text": "外界大气压对吸盘竖直向上的压力",
-            "misconception_code": "jp_atmosphere_direction"
+            "misconception_code": "jp_atm_exist_suction_err"
           },
           {
             "key": "B",
             "text": "墙面对吸盘水平向外的支持力",
-            "misconception_code": "jp_static_fric_vs_push"
+            "misconception_code": "jp_action_reaction_vs_balance"
           },
           {
             "key": "C",
-            "text": "墙面对吸盘向下的静摩擦力",
+            "text": "沿墙面向下的静摩擦力",
             "misconception_code": "jp_friction_dir_motion"
           },
           {
             "key": "D",
-            "text": "墙面对吸盘向上的静摩擦力",
+            "text": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
             "is_correct": "true"
           }
         ],
@@ -6385,8 +6339,8 @@
             "step_index": 1,
             "kc_id": "j_phys.u07.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "是什么作用把吸盘压向墙面？",
-            "action_zh": "内外气压差产生的水平压力差",
+            "prompt_zh": "是什么力把吸盘紧紧压在竖直瓷砖墙面上？",
+            "action_zh": "吸盘内外气压差产生的水平压力差",
             "why_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6394,7 +6348,7 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "内外气压差产生的水平压力差",
+              "A": "吸盘内外气压差产生的水平压力差",
               "B": "吸盘内部真空产生的吸引力",
               "C": "墙面对吸盘的重力",
               "D": "书包向下的拉力把吸盘压向墙面"
@@ -6402,30 +6356,30 @@
             "distractor_misconceptions": {
               "B": "jp_atm_exist_suction_err",
               "C": "jp_gravity_dir_mass_mix",
-              "D": "jp_atmosphere_direction"
+              "D": "jp_action_reaction_vs_balance"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先只看与墙面垂直的方向。"
+                "prompt_zh": "在吸盘内外分别画出气压作用在同一面积上的力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "吸盘内外哪一侧的气压更高？",
+                "prompt_zh": "挤出吸盘内的一部分空气，贴紧后外面的空气还有压强吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "内侧",
-                  "外侧"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "外侧",
+                "sub_expected": "有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。由此可得“内外气压差产生的水平压力差”。"
+                "prompt_zh": "吸盘内外有气压差，外界空气把吸盘压在竖直瓷砖上。由此可得“吸盘内外气压差产生的水平压力差”。"
               }
             ]
           },
@@ -6434,8 +6388,8 @@
             "step_index": 2,
             "kc_id": "j_phys.u07.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "把吸盘、挂钩和书包看成一个整体，哪个力平衡了总重力？",
-            "action_zh": "墙面对吸盘向上的静摩擦力",
+            "prompt_zh": "挂上书包后保持吸盘和书包不向下滑落、与总重力平衡的力是什么？",
+            "action_zh": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力",
             "why_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6445,36 +6399,36 @@
             "options": {
               "A": "外界大气压对吸盘竖直向上的压力",
               "B": "墙面对吸盘水平向外的支持力",
-              "C": "墙面对吸盘向下的静摩擦力",
-              "D": "墙面对吸盘向上的静摩擦力"
+              "C": "沿墙面向下的静摩擦力",
+              "D": "竖直瓷砖墙面对吸盘竖直向上的静摩擦力"
             },
             "distractor_misconceptions": {
-              "A": "jp_atmosphere_direction",
-              "B": "jp_static_fric_vs_push",
+              "A": "jp_atm_exist_suction_err",
+              "B": "jp_action_reaction_vs_balance",
               "C": "jp_friction_dir_motion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "想象墙面完全没有摩擦，看看书包会往哪里运动。"
+                "prompt_zh": "把水平方向的挤压与竖直方向的平衡分开。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "没有摩擦时，书包的重力会使整体相对墙面向哪边滑？",
+                "prompt_zh": "要保持竖直方向静止，平衡重力的力应指向哪边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "向下",
-                  "向上"
+                  "向上",
+                  "水平"
                 ],
-                "sub_expected": "向下",
+                "sub_expected": "向上",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。由此可得“墙面对吸盘向上的静摩擦力”。"
+                "prompt_zh": "气压差造成的挤压沿水平方向。吸盘要保持竖直方向的平衡，还需要墙面提供向上的静摩擦力。由此可得“竖直瓷砖墙面对吸盘竖直向上的静摩擦力”。"
               }
             ]
           }
@@ -6522,8 +6476,8 @@
       "template_quality": "dedicated_verified",
       "verified_50_seeds": true,
       "verified_round": 0,
-      "variants_count": 4,
-      "unique_stems": 4,
+      "variants_count": 25,
+      "unique_stems": 25,
       "name_zh": "大气压存在的证据、标准大气压与液柱高度",
       "problem_id": "bank_j_phys_u07_t06_s1",
       "atlas_kc_id": "j_phys.u07.t06.s1",
@@ -6538,17 +6492,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jp_atm_exist_suction_err"
+          "misconception_code": "jp_ctrl_var_uncontrolled"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_atmosphere_direction"
+          "misconception_code": "jp_atm_exist_suction_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jp_atmosphere_boundary"
+          "misconception_code": "jp_atm_exist_suction_err"
         }
       ]
     },
@@ -6560,7 +6514,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "sympy_proved",
-      "verifier_checker": "check_solid_liquid_pressure",
+      "verifier_checker": "check_hydrostatic_p",
       "angle": "torricelli_experiment_principle",
       "variant_pool": {
         "mode": "cartesian",
@@ -6654,7 +6608,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把管内残余气压与液柱产生的压强分别写在同一侧。"
+              "prompt_zh": "读出两液面的竖直高差，核对长度和密度的单位。"
             },
             {
               "level": 2,
@@ -6762,18 +6716,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从两个液面分别画水平线，检查竖直方向上的距离。"
+                "prompt_zh": "在水银柱顶端标明还存在什么压力，沿柱向下叠加液体压强。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用刻度尺测量时应取哪种长度？",
+                "prompt_zh": "管顶若有残余空气，还能把管顶气压按零处理吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "竖直高差",
-                  "沿斜管的长度"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "竖直高差",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6816,13 +6770,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "管子变斜但管内外水平面位置都没变时，竖直高差变化吗？",
+                "prompt_zh": "气压计中液体密度不变且柱顶近似真空，若外界气压变小，液柱需要支持的压强差怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增大",
-                  "不变"
+                  "变大",
+                  "变小"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7769,7 +7723,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出气流或水流被挤窄/高速流动的区域，记住“快则压强小”。"
+              "prompt_zh": "标出流动较快和较慢的区域，核对题设是否允许比较同高位置的静压。"
             },
             {
               "level": 2,
@@ -7903,18 +7857,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较吸管上方高速气流处与烧杯液面处静止空气的流速大小。"
+                "prompt_zh": "先在水平气道上标出宽段与窄段，再比较同一股稳定气流的两个截面。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "空气流速加快时，该位置的压强会变大还是变小？",
+                "prompt_zh": "忽略损耗和密度变化，稳定气流通过水平管道，宽、窄段每秒通过的空气体积一样吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变小",
-                  "变大"
+                  "一样",
+                  "不一样"
                 ],
-                "sub_expected": "变小",
+                "sub_expected": "一样",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7949,18 +7903,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同一高度近似稳定流动时，比较不同位置的流速和静压。"
+                "prompt_zh": "分别标出水面上方、管内液面上方的压强，比较液柱受到的作用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果将烧杯密闭并抽成真空，还能顺利喷出水雾吗？",
+                "prompt_zh": "下端浸入水里，若吸液管上方也一直通大气，忽略毛细作用，水面会自动高出杯中水面吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能，缺少外界大气压推动",
-                  "仍能顺利喷出"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不能，缺少外界大气压推动",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8104,14 +8058,14 @@
           "w3": "安全线仅为了防止列车碰擦行李，与空气流动无关"
         },
         {
-          "sc": "忽略侧风的风洞实验中，旋转足球两侧相同高度处的平均流速不同，假定压差的主要作用沿水平方向",
+          "sc": "风洞中观测到旋转足球两侧相同高度处的气流速度不同，左右两侧中一侧流速普遍较大。忽略侧风和重力对水平偏转的影响，按稳态模型估测松开固定架的瞬间球的侧向运动",
           "s1_ok": "在相对球心的参考系中，对照球两侧速度大小和静压分布",
           "s1_w1": "球两侧流速相同，仅靠重力使球水平转弯",
           "s1_w2": "流速快的一侧压强大，将球推向流速慢的一侧",
           "s1_w3": "球离脚后仍受到脚持续的侧向推力",
           "ok": "球两侧流速不同产生的压强差，可使球向静压较低的一侧偏转",
           "w1": "旋转使球受到向流速慢一侧的侧向压力",
-          "w2": "香蕉球是因为足球受到惯性力转弯",
+          "w2": "球向一侧偏转靠的是低压侧空气把球拉过去，高压侧空气对球没有作用",
           "w3": "在真空球场踢旋转球同样能踢出明显香蕉球"
         },
         {
@@ -8594,18 +8548,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在水平管各段标出流速，再看侧管的液面反映什么。"
+              "prompt_zh": "把压强差与测压管的液面或受力表面对应起来。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "迎风停滞点的空气还保持来流速度吗？",
+              "prompt_zh": "在同一块板两面压强不同且各自均匀时，合力偏向哪一侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "保持",
-                "不保持"
+                "压强较大的一侧",
+                "压强较小的一侧"
               ],
-              "sub_expected": "不保持",
+              "sub_expected": "压强较小的一侧",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8707,13 +8661,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两根静压管读数差反映主流哪一项的差异？",
+                "prompt_zh": "水稳定流过满管的两段且无泄漏，相同时间流过的水量怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "液体密度必然不同",
-                  "静压"
+                  "窄处一定较少",
+                  "相等"
                 ],
-                "sub_expected": "静压",
+                "sub_expected": "相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8756,13 +8710,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "迎风停滞点的空气还保持来流速度吗？",
+                "prompt_zh": "测压管顶部都通大气，管内水柱越高，接口处的静压怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持",
-                  "不保持"
+                  "越小",
+                  "越大"
                 ],
-                "sub_expected": "不保持",
+                "sub_expected": "越大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8916,13 +8870,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "紧埋在河底泥沙中的桥墩受浮力吗？",
+              "prompt_zh": "静水中立方体的侧面竖直，水对这些面的压力有竖直分量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不受浮力，因下表面没有水产生向上压力",
-                "受很大浮力，因为浸在水里很深"
+                "没有",
+                "有"
               ],
-              "sub_expected": "不受浮力，因下表面没有水产生向上压力",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9062,18 +9016,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照图中物体底面和容器之间是否有缝隙或液体。"
+                "prompt_zh": "在木桩剖面上标出哪些表面确实有水能接触。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水对水平下表面的压力朝哪边？",
+                "prompt_zh": "若没有水接触某个面，水能直接在该面上施加压力吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "向下",
-                  "向上"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "向上",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9116,13 +9070,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "石块放在透水支架上，水还可接触下表面吗？",
+                "prompt_zh": "同一水深处，两竖直相对侧面上等大正对的小面积受到的水压力能抵消吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以",
-                  "不可以"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "可以",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9591,7 +9545,7 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如果完全浸没后继续下潜更深（未触底），浮力还变吗？",
+              "prompt_zh": "在同一均匀液体中，刚性物体完全浸没后再下移且不触底，排开体积会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不变",
@@ -9688,7 +9642,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$400\\text{ cm}^3 = 4\\times 10^{-4}\\text{ m}^3$，乘以水密度 $1000\\text{ kg/m}^3$ 和 $g=10$。"
+                "prompt_zh": "全浸时排开的水占多大体积？先按水的密度单位做体积换算。"
               },
               {
                 "level": 2,
@@ -9725,18 +9679,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "盐水密度是清水的 $1.25$ 倍，排开体积相同，浮力也是清水的 $1.25$ 倍。"
+                "prompt_zh": "把浮力公式中两次都不变的量圈出来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "全浸体积不变，改换密度更大的盐水后浮力会？",
+                "prompt_zh": "物块在两种液体中都完全浸没且体积不变，哪一项会因换液而变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变大",
-                  "不变"
+                  "排开液体的质量",
+                  "排开液体的体积"
                 ],
-                "sub_expected": "变大",
+                "sub_expected": "排开液体的质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10341,18 +10295,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "找出示数刚开始下降和刚好不再下降两个拐点。"
+              "prompt_zh": "把已知重力与同体积液体的重力相比较。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "物块密度与液体密度之比等于哪两力之比？",
+              "prompt_zh": "若物体完全浸没且不吸液，排液体积与物体体积之比是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$G / F_{\\text{浮max}}$",
-                "$F_{\\text{浸}} / G$"
+                "一比一",
+                "随深度增大"
               ],
-              "sub_expected": "$G / F_{\\text{浮max}}$",
+              "sub_expected": "一比一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10449,18 +10403,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比较下移前后，流体密度和排开体积有没有改变。"
+                "prompt_zh": "找到测力计示数刚开始减少和结束减少的两个位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "读最大浮力要取哪个量？",
+                "prompt_zh": "水面高度不变时，柱体从下底面触水到上底面恰好没入水中，下降距离是什么长度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个平台的示数差",
-                  "下平台的示数"
+                  "柱高",
+                  "底面直径"
                 ],
-                "sub_expected": "两个平台的示数差",
+                "sub_expected": "柱高",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10503,13 +10457,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "刚性球完全浸没后继续下移，球的体积变吗？",
+                "prompt_zh": "同一体积的金属和水，它们的重力之比可用哪个比表示？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变大",
-                  "不变"
+                  "两次测力计读数之比",
+                  "密度之比"
                 ],
-                "sub_expected": "不变",
+                "sub_expected": "密度之比",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10575,7 +10529,7 @@
       "kp_type": "design",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_archimedes_vdisp",
       "angle": "buoyancy_displacement_experiment",
       "variant_pool": [
         {
@@ -10708,13 +10662,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "木块浮在水上，露出水面部分是否占用水下体积？",
+              "prompt_zh": "若开始水面低于溢水口，量到的溢水量能代表全部排水量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "占",
-                "不占"
+                "能",
+                "不能"
               ],
-              "sub_expected": "不占",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10865,13 +10819,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "木块浮在水上，露出水面部分是否占用水下体积？",
+                "prompt_zh": "物体放入装满的溢水杯后，为比较桌面压力，除了新增物重还要考虑什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "占",
-                  "不占"
+                  "杯子颜色",
+                  "流出杯外的水重"
                 ],
-                "sub_expected": "不占",
+                "sub_expected": "流出杯外的水重",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10992,7 +10946,8 @@
           "w_no_conv": "round(rho_gcm3 * 10 * (v_cm3 * pct / 100), 2)",
           "w_unsub": "round(rho_gcm3 * 1000 * 10 * (v_cm3 * (100 - pct) / 100) * 1e-6, 3)",
           "w_v_full": "v_cm3",
-          "w_v_unsub": "round(v_cm3 * (100 - pct) / 100, 2)"
+          "w_v_unsub": "round(v_cm3 * (100 - pct) / 100, 2)",
+          "pct_integer": "v_cm3 * pct"
         }
       },
       "stem_zh_template": "将总体积为 $V_{\\text{物}} = {v_cm3}\\text{ cm}^3$ 的物体浸入密度为 $\\rho_{\\text{液}} = {rho_gcm3}\\text{ g/cm}^3$ 的液体中，静止时仅有总体积的 ${pct}\\%$ 浸在液面以下（取 $g = 10\\text{ N/kg}$）。请先求排开液体体积 $V_{\\text{排}}$（单位：$\\text{cm}^3$），再求物体受到的浮力 $F_{\\text{浮}}$（单位：$\\text{N}$）。",
@@ -11003,7 +10958,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u07.t09.s2",
           "answer_type": "numeric",
-          "prompt_zh": "先找出排开液体的是物体的哪一部分，再用 $\\text{cm}^3$ 为单位填写排开体积。",
+          "prompt_zh": "按浸入比例求排开液体的体积（单位为 cm³，填数值）。",
           "action_zh": "V排 = V物 × 浸入百分比",
           "why_zh": "阿基米德原理中的 $V_{\\text{排}}$ 是浸在液体中的体积，部分浸入时 $V_{\\text{排}} < V_{\\text{物}}$。",
           "checker": "physics.check_archimedes_vdisp",
@@ -11013,7 +10968,8 @@
           "expected_answer": "{v_disp_cm3}",
           "distractor_misconceptions": {
             "{w_v_full}": "jp_buoyancy_v_disp_mix",
-            "{w_v_unsub}": "jp_buoyancy_dry_fraction"
+            "{w_v_unsub}": "jp_buoyancy_v_disp_mix",
+            "{pct_integer}": "formula_misapplied"
           },
           "hints": [
             {
@@ -11045,7 +11001,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t09.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步统一换算为国际单位（$\\text{kg/m}^3$ 和 $\\text{m}^3$），由 $F_{\\text{浮}} = \\rho_{\\text{液}} g V_{\\text{排}}$ 计算浮力（单位：$\\text{N}$，填数值）。",
+          "prompt_zh": "利用排开液体的体积计算浮力大小（单位为 N，填数值）。",
           "action_zh": "统一 SI 单位代入 F浮 = ρ液 g V排",
           "why_zh": "$1\\text{ g/cm}^3 = 10^3\\text{ kg/m}^3$，$1\\text{ cm}^3 = 10^{-6}\\text{ m}^3$。",
           "checker": "physics.check_archimedes_vdisp",
@@ -11056,13 +11012,13 @@
           "distractor_misconceptions": {
             "{w_full_V}": "jp_buoyancy_v_disp_mix",
             "{w_no_conv}": "jp_si_area_vol_unit_err",
-            "{w_unsub}": "jp_buoyancy_dry_fraction"
+            "{w_unsub}": "jp_buoyancy_v_disp_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从总体积中扣除没有浸入液体的部分。"
+              "prompt_zh": "检查体积单位和密度单位是否匹配，再求排开液体的重力。"
             },
             {
               "level": 2,
@@ -11107,7 +11063,7 @@
           "is_correct": false,
           "text_zh": "{w_unsub} N",
           "answer_value": "D",
-          "misconception_code": "jp_buoyancy_dry_fraction"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         }
       ],
       "unseen_transfer": {
@@ -11219,18 +11175,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从总体积中扣除没有浸入液体的部分。"
+                "prompt_zh": "列出木块在水面自由漂浮时的受力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "木块浮在水上，露出水面部分是否占用水下体积？",
+                "prompt_zh": "漂浮的木块竖直方向有无合力？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "占",
-                  "不占"
+                  "合力向上",
+                  "合力为零"
                 ],
-                "sub_expected": "不占",
+                "sub_expected": "合力为零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11294,7 +11250,7 @@
         {
           "key": "D",
           "text": "{w_unsub} N",
-          "misconception_code": "jp_buoyancy_dry_fraction"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         }
       ]
     },
@@ -11517,13 +11473,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "杯中没有溢水能说明没有排水吗？",
+                "prompt_zh": "气球在空气中受到浮力，是否也可以把空气看成一种流体？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不可以",
+                  "可以"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11566,13 +11522,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "木块浮在水上，露出水面部分是否占用水下体积？",
+                "prompt_zh": "气球外部的整个体积挤开的是哪一种气体？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "占",
-                  "不占"
+                  "球内的氢气",
+                  "周围的空气"
                 ],
-                "sub_expected": "不占",
+                "sub_expected": "周围的空气",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11927,13 +11883,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "木块浮在水上，露出水面部分是否占用水下体积？",
+                "prompt_zh": "一个球露出部分体积而另一个完全浸没，两者有可能排开等体积的水吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "占",
-                  "不占"
+                  "绝对不可能",
+                  "有可能"
                 ],
-                "sub_expected": "不占",
+                "sub_expected": "有可能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12211,18 +12167,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "清水中鸡蛋沉底说明浮力小于重力，盐水中漂浮说明浮力等于重力。"
+                "prompt_zh": "分别画出鸡蛋沉底和漂浮时的全部竖直受力。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "沉底的物体所受浮力与自身重力相比？",
+                "prompt_zh": "鸡蛋压在杯底静止且水能进入下方，杯底是否也会承担一部分重量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "小于重力",
-                  "等于重力"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "小于重力",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12257,18 +12213,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把完全浸入和最终漂稳画成两个状态来比较。"
+                "prompt_zh": "把鸡蛋的水下部分分别画出，再比较没有排开水的部分。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "鸡蛋上浮到最后漂浮静止时，浸入液面以下的体积比全浸时？",
+                "prompt_zh": "分析鸡蛋体积时，题目允许把盐水引起的鸡蛋自身变化忽略吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "更小",
-                  "更大"
+                  "允许",
+                  "不允许"
                 ],
-                "sub_expected": "更小",
+                "sub_expected": "允许",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12440,7 +12396,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算克数 $m = \\rho V$，化为千克再乘 10。"
+              "prompt_zh": "从密度和体积求出质量后，核对它与题给重力常量的单位是否配套。"
             },
             {
               "level": 2,
@@ -12488,13 +12444,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "漂浮物可以直接用 $\\rho_{\\text{水}} g V_{\\text{物}}$ 算浮力吗？",
+              "prompt_zh": "物体已在水面露出一部分，用全部体积算会把排水体积怎样估计？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不可以，漂浮时 $V_{\\text{排}} < V_{\\text{物}}$，应取 $F_{\\text{浮}} = G$",
-                "可以，所有物体都代 $V_{\\text{物}}$"
+                "估大",
+                "估小"
               ],
-              "sub_expected": "不可以，漂浮时 $V_{\\text{排}} < V_{\\text{物}}$，应取 $F_{\\text{浮}} = G$",
+              "sub_expected": "估大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12645,13 +12601,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "浸没时向上运动的物体，最终能否部分露出液面？",
+                "prompt_zh": "石块浸没并压着水底时，水能进入石块下方，重力由哪两种作用共同平衡？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有可能",
-                  "绝无可能"
+                  "浮力和支持力",
+                  "两个方向的摩擦力"
                 ],
-                "sub_expected": "有可能",
+                "sub_expected": "浮力和支持力",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12792,13 +12748,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一物块漂浮且露出一部分时，哪一个体积更大？",
+              "prompt_zh": "一块实心木料若部分露出水面，木料的总体积与浸水体积相比怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "物块总体积",
-                "排开液体的体积"
+                "较大",
+                "较小"
               ],
-              "sub_expected": "物块总体积",
+              "sub_expected": "较大",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12830,7 +12786,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先比较物体平均密度与两种液体的密度。"
+              "prompt_zh": "先核对这块木料在所给液体里静止时的受力状态。"
             },
             {
               "level": 2,
@@ -12992,13 +12948,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "木块浮在水上，露出水面部分是否占用水下体积？",
+                "prompt_zh": "若物体重于同体积的液体，能否仅靠完全浸没时的浮力使它平衡？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "占",
-                  "不占"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "不占",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13448,7 +13404,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_float_sink",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -13931,18 +13887,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在密度计上下标注浸入更深时对应的读数位置。"
+              "prompt_zh": "同一支等截面密度计先后漂浮时，把两次排液质量各用密度、截面积和浸深表示。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "公式中 $h_{\\text{液}}$ 是用 $h_{\\text{水}}$ 除以还是乘以 $\\rho_{\\text{液}}$？",
+              "prompt_zh": "两次液体密度之比应与哪一个比相乘才成为一？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "除以 $\\rho_{\\text{液}}$",
-                "乘以 $\\rho_{\\text{液}}$"
+                "对应的浸深之比",
+                "相同的横截面积之比"
               ],
-              "sub_expected": "除以 $\\rho_{\\text{液}}$",
+              "sub_expected": "对应的浸深之比",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14248,7 +14204,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用石块体积除以容器底面积即可得厘米数。"
+              "prompt_zh": "想象把排开的水铺满容器整个底面，这一层水的体积由哪两个量决定？"
             },
             {
               "level": 2,
@@ -14453,13 +14409,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "木块浮在水上，露出水面部分是否占用水下体积？",
+                "prompt_zh": "若液体密度固定，杯底压强变化直接对应液面到杯底的哪一种距离变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "占",
-                  "不占"
+                  "沿杯壁的任意长度",
+                  "竖直高度"
                 ],
-                "sub_expected": "不占",
+                "sub_expected": "竖直高度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14559,7 +14515,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u07.t12.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第一步由漂浮条件 $F_{\\text{浮}} = G_{\\text{冰}}$ 得 $V_{\\text{排}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{盐}}}$，求熔化前排开溶液的体积（单位：$\\text{cm}^3$，填数值）。",
+          "prompt_zh": "利用熔化前的漂浮条件，求冰块排开溶液的体积（单位为 cm³，填数值）。",
           "action_zh": "由 ρ盐 V排 = m冰 求排开溶液体积",
           "why_zh": "冰块漂浮在溶液中，$\\rho_{\\text{盐}} g V_{\\text{排}} = m_{\\text{冰}} g \\Rightarrow V_{\\text{排}} = m_{\\text{冰}} / \\rho_{\\text{盐}}$。",
           "checker": "physics.check_buoyancy_float_sink",
@@ -14569,24 +14525,24 @@
           "expected_answer": "{v_disp}",
           "distractor_misconceptions": {
             "{v_water}": "jp_ice_melt_level_err",
-            "{w_disp_mul}": "jp_displaced_mass_volume"
+            "{w_disp_mul}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "漂浮时排开溶液的质量等于冰块质量。"
+              "prompt_zh": "冰自由漂浮时，先比较冰块和所排开溶液各自的重力。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "冰块漂浮在溶液中，排开溶液的体积怎么算？",
+              "prompt_zh": "将排开溶液的质量换成体积时，应使用哪一种密度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$V_{\\text{排}} = m_{\\text{冰}} / \\rho_{\\text{盐}}$",
-                "$V_{\\text{排}} = m_{\\text{冰}} / \\rho_{\\text{冰}}$"
+                "溶液密度",
+                "冰的密度"
               ],
-              "sub_expected": "$V_{\\text{排}} = m_{\\text{冰}} / \\rho_{\\text{盐}}$",
+              "sub_expected": "溶液密度",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14601,7 +14557,7 @@
           "step_index": 2,
           "kc_id": "j_phys.u07.t12.s2",
           "answer_type": "numeric",
-          "prompt_zh": "第二步冰块熔化成水后质量不变，化水体积 $V_{\\text{化水}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{水}}} = {v_water}\\text{ cm}^3$，求体积净增量 $\\Delta V = V_{\\text{化水}} - V_{\\text{排}}$（单位：$\\text{cm}^3$，填数值）。",
+          "prompt_zh": "冰熔化成水后，以化成水的体积减去刚才求出的排液体积，结果为多少立方厘米？",
           "action_zh": "ΔV = V化水 - V排 > 0，故液面上升",
           "why_zh": "因为 $\\rho_{\\text{盐}} > \\rho_{\\text{水}}$，所以 $V_{\\text{化水}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{水}}} > V_{\\text{排}} = \\frac{m_{\\text{冰}}}{\\rho_{\\text{盐}}}$，净增体积 $\\Delta V > 0$，液面上升。",
           "checker": "physics.check_buoyancy_float_sink",
@@ -14611,8 +14567,8 @@
           "expected_answer": "{dv}",
           "distractor_misconceptions": {
             "{w_zero}": "jp_ice_melt_level_err",
-            "{w_bad_sub}": "jp_difference_of_volumes",
-            "{w_only_disp}": "jp_ice_melt_level_err"
+            "{w_bad_sub}": "formula_misapplied",
+            "{w_only_disp}": "jp_buoyancy_v_disp_mix"
           },
           "hints": [
             {
@@ -14623,13 +14579,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "纯冰块在纯水与密度较大的水溶液中熔化后液面分别如何变化？",
+              "prompt_zh": "相同质量的清水和浓盐水，哪种所占的体积更大？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "纯水中液面不变，密度较大的水溶液中液面上升",
-                "纯水和密度较大的水溶液中液面都下降"
+                "清水",
+                "浓盐水"
               ],
-              "sub_expected": "纯水中液面不变，密度较大的水溶液中液面上升",
+              "sub_expected": "清水",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14657,21 +14613,21 @@
           "is_correct": false,
           "text_zh": "{w_bad_sub} cm^3",
           "answer_value": "C",
-          "misconception_code": "jp_difference_of_volumes"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w_only_disp} cm^3",
           "answer_value": "D",
-          "misconception_code": "jp_ice_melt_level_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "三杯水中分别漂浮纯冰、冻着小木块的冰、冻着小石子的冰。冰熔化后木块仍漂浮、石子沉底，不计蒸发和溢水。分别判断三杯水面的变化。",
-        "expected_answer": "水面下降",
-        "final_answer": "水面下降",
-        "action_zh": "水面下降",
+        "stem_zh": "三杯水中分别漂浮纯冰、冻着小木块的冰、冻着小石子的冰。冰熔化后木块仍漂浮、石子完全没入水中并沉底。木块和石子都不吸水，忽略蒸发、溢水和温度对密度的影响。分别判断三杯水面的变化。",
+        "expected_answer": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
+        "final_answer": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
+        "action_zh": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
         "why_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。",
         "final_options": [
           {
@@ -14686,12 +14642,12 @@
           },
           {
             "key": "C",
-            "text": "水面下降",
+            "text": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "没有石子的质量，无法比较",
+            "text": "水面下降，因为石子沉底后完全不再排开水",
             "misconception_code": "jp_buoyancy_v_disp_mix"
           }
         ],
@@ -14704,7 +14660,7 @@
             "kc_id": "j_phys.u07.t12.s2",
             "answer_type": "choice",
             "prompt_zh": "对于①纯冰块和②含木块冰块，完全熔化后水面高度如何变化？",
-            "action_zh": "两杯水面都不变",
+            "action_zh": "两杯水面高度均保持不变，因为冰化水体积等于排开水体积且木块仍漂浮",
             "why_zh": "纯冰熔成的水恰能补回它漂浮时排开的水。木块前后都由水承托，按自身重量排水。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -14712,10 +14668,10 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "两杯水面都下降",
-              "B": "①不变，②上升",
+              "A": "两杯水面都下降，因为水比冰更密",
+              "B": "①不变，②上升，因为木块露出水面的部分也要算入排水量",
               "C": "两杯水面都上升",
-              "D": "两杯水面都不变"
+              "D": "两杯水面高度均保持不变，因为冰化水体积等于排开水体积且木块仍漂浮"
             },
             "distractor_misconceptions": {
               "A": "jp_ice_melt_level_err",
@@ -14743,7 +14699,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "纯冰熔成的水恰能补回它漂浮时排开的水。木块前后都由水承托，按自身重量排水。由此可得“两杯水面都不变”。"
+                "prompt_zh": "纯冰熔成的水恰能补回它漂浮时排开的水。木块前后都由水承托，按自身重量排水。由此可得“两杯水面高度均保持不变，因为冰化水体积等于排开水体积且木块仍漂浮”。"
               }
             ]
           },
@@ -14752,8 +14708,8 @@
             "step_index": 2,
             "kc_id": "j_phys.u07.t12.s2",
             "answer_type": "choice",
-            "prompt_zh": "第三杯中，石子沉底后的水面和最初相比怎样变化？",
-            "action_zh": "水面下降",
+            "prompt_zh": "对于③含小石子的冰块，全部熔化后再和初态比较，关于水面的哪项判断及其依据成立？",
+            "action_zh": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
             "why_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -14763,8 +14719,8 @@
             "options": {
               "A": "水面上升",
               "B": "水面保持不变",
-              "C": "水面下降",
-              "D": "没有石子的质量，无法比较"
+              "C": "水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积",
+              "D": "水面下降，因为石子沉底后完全不再排开水"
             },
             "distractor_misconceptions": {
               "A": "jp_float_sink_density_err",
@@ -14775,24 +14731,24 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先把冰的贡献单独扣掉，再看石子。"
+                "prompt_zh": "比较相变前后每一部分对水位的贡献。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "石子随冰漂浮时，它分摊的排水质量与什么相等？",
+                "prompt_zh": "冰融化后若夹带的物体沉底，还能按漂浮算它的排水量吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "石子的质量",
-                  "与石子等体积的水的质量"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "石子的质量",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。由此可得“水面下降”。"
+                "prompt_zh": "石子原来随冰漂浮，按重量分摊排水量，沉底后只按体积排水。石子比水密度大，后一种排水量更小。由此可得“水面下降，因为石子沉底后排开水体积小于冰托浮石子时所排开的水体积”。"
               }
             ]
           }
@@ -14867,12 +14823,12 @@
         {
           "key": "C",
           "text": "{w_bad_sub} cm^3",
-          "misconception_code": "jp_difference_of_volumes"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w_only_disp} cm^3",
-          "misconception_code": "jp_ice_melt_level_err"
+          "misconception_code": "jp_buoyancy_v_disp_mix"
         }
       ]
     },
@@ -15120,18 +15076,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对照图中物体底面和容器之间是否有缝隙或液体。"
+                "prompt_zh": "把外面的测力计和水对于物块的作用画在同一张受力图上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "刚失去接触时首先消失的是哪个力？",
+                "prompt_zh": "物块由外部支架悬挂且不触底，秤盘会直接支承这个支架吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "支持力",
-                  "重力"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "支持力",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15174,13 +15130,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "石块放在透水支架上，水还可接触下表面吗？",
+                "prompt_zh": "物块受到水向上的浮力时，水所受的相互作用力向哪儿？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以",
-                  "不可以"
+                  "向下",
+                  "向上"
                 ],
-                "sub_expected": "可以",
+                "sub_expected": "向下",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15327,7 +15283,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算物块完全浸没受到的浮力 $F_{\\text{浮}} = \\rho_{\\text{水}} g V$。"
+              "prompt_zh": "把物块和杯中水分别作为研究对象，找出它们之间的一对相互作用力。"
             },
             {
               "level": 2,
@@ -15478,18 +15434,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分水对底面、容器壁对水、整杯对桌面这三种力。"
+                "prompt_zh": "比较冰熔化前后，秤盘上有无水或其他物质离开。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断读数前先看支架是否也放在哪个位置？",
+                "prompt_zh": "若没有液体溢出也无蒸发，冰熔化会使杯内物质总量减少吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "秤盘上",
-                  "液面以下"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "秤盘上",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15532,13 +15488,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "斜侧壁给液体的压力能有竖直分量吗？",
+                "prompt_zh": "在比较秤的前后两次示数时，若杯子、水和冰都由秤托住，它们之间的力要额外加一次吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能",
-                  "能"
+                  "需要",
+                  "不用"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "不用",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15682,7 +15638,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "隔离被悬挂的物体，按方向列出竖直受力。"
+              "prompt_zh": "分别找自由漂浮时和全部进入水下时的两组读数。"
             },
             {
               "level": 2,
@@ -15736,13 +15692,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "浸水时细线依然绷紧，线对物体的拉力方向向哪边？",
+              "prompt_zh": "若压入液体的细杆也有部分浸入，排开的水都来自被测物体吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "远离悬点",
-                "向上方悬点"
+                "全是",
+                "不全是"
               ],
-              "sub_expected": "向上方悬点",
+              "sub_expected": "不全是",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -15839,18 +15795,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "隔离被悬挂的物体，按方向列出竖直受力。"
+                "prompt_zh": "将每次读数都与没有瓷碗时比较，看看各次新增了哪些体积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "压入水中主要为了测出木料的哪一项？",
+                "prompt_zh": "碗漂在水面时，排开水的质量能确定瓷碗的哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "漂浮时的重力",
-                  "总体积"
+                  "瓷材料的体积",
+                  "质量"
                 ],
-                "sub_expected": "总体积",
+                "sub_expected": "质量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15893,13 +15849,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "浸水时细线依然绷紧，线对物体的拉力方向向哪边？",
+                "prompt_zh": "浸没时排净气泡，为什么要从最后读数中减去原水体积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "远离悬点",
-                  "向上方悬点"
+                  "只取碗的容量",
+                  "只取瓷材料占去的体积"
                 ],
-                "sub_expected": "向上方悬点",
+                "sub_expected": "只取瓷材料占去的体积",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16177,7 +16133,7 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先求出排开水的体积 $V_\\text{排} = {m_g}/1.0$，再除以截面积 $S={s_cm2}\\text{ cm}^2$。"
+              "prompt_zh": "先用漂浮时排开水的质量确定水下体积，再对照直管形状。"
             },
             {
               "level": 2,
@@ -16225,13 +16181,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "高度差与吸管横截面积 $S$ 是正比还是反比？",
+              "prompt_zh": "取等体积的两份水，分别倒入粗、细两支空直管，哪一支中水柱较高？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "反比",
-                "正比"
+                "细管",
+                "粗管"
               ],
-              "sub_expected": "反比",
+              "sub_expected": "细管",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -16305,7 +16261,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "由漂浮平衡得排开酒精质量等于密度计质量 $3.2\\text{ g}$，再除以酒精密度 $0.80\\text{ g/cm}^3$。"
+                "prompt_zh": "找出酒精密度与排开质量，再核对换算出的体积单位。"
               },
               {
                 "level": 2,
@@ -16346,7 +16302,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用第 1 步得到的 $4\\text{ cm}^3$ 除以横截面积 $0.40\\text{ cm}^2$。"
+                "prompt_zh": "用第一步得到的排液体积和给定截面积，找出浸入部分的长度。"
               },
               {
                 "level": 2,
@@ -16384,18 +16340,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "想想增加配重后，哪一种条件仍需满足。"
+                "prompt_zh": "保持截面不动，分别写出两种液体中的浸深与密度计总质量的关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果大幅减少底部铜丝，吸管甚至可能无法竖直且间距变？",
+                "prompt_zh": "若总质量加倍且仍可漂浮在同一种液体中，需排开液体的体积怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "变小",
-                  "变大"
+                  "加倍",
+                  "不变"
                 ],
-                "sub_expected": "变小",
+                "sub_expected": "加倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16754,13 +16710,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "读数前密度计能否抵着容器底部？",
+                "prompt_zh": "两种液体给定，若两支密度计质量相同，排液体积差相同，粗细会影响水线间的长度差吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -16798,7 +16754,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把相邻两条刻线对应的排液体积差换成长度差。"
+                "prompt_zh": "把同一支密度计换液前后的重量、排液体积与液体密度放在一起比较。"
               },
               {
                 "level": 2,

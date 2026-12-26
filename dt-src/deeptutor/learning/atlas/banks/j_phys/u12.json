@@ -247,18 +247,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把小磁针的北极标出来，区分吸引、排斥与磁化。"
+                "prompt_zh": "分别假定 A 棒或 B 棒是磁体，想一想两端相靠时能观察到什么。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较吸引和排斥，哪一种现象更能排除原来无磁性的软铁？",
+                "prompt_zh": "一根磁体和一根未磁化的铁棒相靠时，铁棒的端部也能被吸引吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "吸引",
-                  "排斥"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "排斥",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -532,13 +532,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水平磁针的指北方向和地图真北在各地都重合吗？",
+              "prompt_zh": "磁感线从磁体一极在外部延伸到另一极后，在内部会断掉吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总是重合",
-                "不都重合"
+                "会",
+                "不会"
               ],
-              "sub_expected": "不都重合",
+              "sub_expected": "不会",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -635,7 +635,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分地理方位、磁针所指方向和磁极的物理极性。"
+                "prompt_zh": "沿闭合磁感线追踪，先标明在条形磁体外部哪一端发出磁感线。"
               },
               {
                 "level": 2,
@@ -689,13 +689,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水平磁针的指北方向和地图真北在各地都重合吗？",
+                "prompt_zh": "在仅受该磁场作用的模型中，小磁针北极在稳定平衡时怎样指向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总是重合",
-                  "不都重合"
+                  "垂直于该点磁场方向",
+                  "沿该点磁场方向"
                 ],
-                "sub_expected": "不都重合",
+                "sub_expected": "沿该点磁场方向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1173,7 +1173,7 @@
       "tier": "A",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_electromagnetism_rules",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -1290,13 +1290,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水平磁针的指北方向和地图真北在各地都重合吗？",
+              "prompt_zh": "同一导线和磁针位置都不变，仅改变通断状态，主要是为了检验哪个因素？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "总是重合",
-                "不都重合"
+                "磁针颜色",
+                "有无电流"
               ],
-              "sub_expected": "不都重合",
+              "sub_expected": "有无电流",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1393,18 +1393,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先区分地理方位、磁针所指方向和磁极的物理极性。"
+                "prompt_zh": "把导线的方向和原来磁针的方向画在同一张俯视图上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在同一位置只反转电流，导线产生的磁场方向怎样？",
+                "prompt_zh": "初始时磁针南北放置，若额外磁场也沿南北线，它会提供明显的横向转动作用吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "反向"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "反向",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1447,13 +1447,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水平磁针的指北方向和地图真北在各地都重合吗？",
+                "prompt_zh": "如果要比较两个导线方向对偏转的影响，是否应该同时改变导线到磁针的距离？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总是重合",
-                  "不都重合"
+                  "应该",
+                  "不应该"
                 ],
-                "sub_expected": "不都重合",
+                "sub_expected": "不应该",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1748,18 +1748,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "异名磁极相互吸引，小磁针 N 极指向螺线管右端，说明螺线管右端是什么极？"
+                "prompt_zh": "把磁针的两极和螺线管最靠近它的一端分别标在图上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在地球地磁场中，地理北极附近实际上是地磁场的哪一极？",
+                "prompt_zh": "小磁针北极在螺线管外的轴线上稳定地指向某端，说明它和该端趋向怎样作用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "地磁南极",
-                  "地磁北极"
+                  "吸引",
+                  "排斥"
                 ],
-                "sub_expected": "地磁南极",
+                "sub_expected": "吸引",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1799,13 +1799,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果误用左手安培定则来比划，正面电流方向会判成？",
+                "prompt_zh": "从正面看线圈和从背面看线圈，画在前侧的会是同一段导线吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相反错误方向（向下）",
-                  "相同正确方向"
+                  "不会",
+                  "会"
                 ],
-                "sub_expected": "相反错误方向（向下）",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1920,7 +1920,7 @@
       "tier": "B",
       "kp_type": "procedure",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_electromagnetism_rules",
+      "verifier_checker": "check_solenoid_poles",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -2544,18 +2544,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确认从哪一端观察，沿线圈画出常规电流的绕行方向。"
+                "prompt_zh": "比较插入铁芯前后线圈中电流的方向，再找题设明确的磁力变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电磁铁吸引上方的磁体时，给磁体的磁力朝哪边？",
+                "prompt_zh": "只在通电线圈中加入铁芯，线圈的电源正负极是否随之对调？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "向上",
-                  "向下"
+                  "对调了",
+                  "没有"
                 ],
-                "sub_expected": "向下",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2598,13 +2598,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只对调直流电源两极，绕线不变，螺线管两端磁极怎样？",
+                "prompt_zh": "若悬挂物又得到一个向上的力且保持平衡，悬线所需的拉力会增大吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "交换"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "交换",
+                "sub_expected": "不会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2813,13 +2813,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "磁铁能否吸引原来没有磁性的铁件？",
+              "prompt_zh": "用吸引的大头针数目表示磁性强弱时，大头针的规格应怎样选择？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "相同",
+                "随意"
               ],
-              "sub_expected": "能",
+              "sub_expected": "相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2916,7 +2916,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把小磁针的北极标出来，区分吸引、排斥与磁化。"
+                "prompt_zh": "从两线圈的接法判断各自通过的电流，再看用什么现象显示强弱。"
               },
               {
                 "level": 2,
@@ -2970,13 +2970,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "磁铁能否吸引原来没有磁性的铁件？",
+                "prompt_zh": "用吸引的大头针数目表示磁性强弱时，大头针的规格应怎样选择？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "相同",
+                  "随意"
                 ],
-                "sub_expected": "能",
+                "sub_expected": "相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3196,13 +3196,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "触点动作主要由什么传递？",
+              "prompt_zh": "触点接通一条支路后，若该支路没有任何供能装置，灯能持续发光吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两电源直接相连",
-                "衔铁运动"
+                "能",
+                "不能"
               ],
-              "sub_expected": "衔铁运动",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3575,13 +3575,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+              "prompt_zh": "判断触点是否连通，应先看哪个部件的位置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "工作电源的外壳",
+                "衔铁"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "衔铁",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3678,18 +3678,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "给电压、电流和电阻写上元件编号和测量时刻。"
+                "prompt_zh": "先看光照对电阻的影响方向，再看通过电磁铁的电流。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从总电阻得到热敏电阻，还要扣除什么？",
+                "prompt_zh": "光敏电阻所在串联回路中总电阻减小，供电电压不变，电流怎样变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "串联固定电阻",
-                  "并联负载功率"
+                  "增大",
+                  "减小"
                 ],
-                "sub_expected": "串联固定电阻",
+                "sub_expected": "增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3732,13 +3732,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把第一次的灯电压和第二次不同状态的灯电流直接配对吗？",
+                "prompt_zh": "判断触点是否连通，应先看哪个部件的位置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "工作电源的外壳",
+                  "衔铁"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "衔铁",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3919,13 +3919,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两者同时反向，原有非零磁场力的方向怎样？",
+              "prompt_zh": "若只把施加的磁场反向，有没有同时改变通电导体内部电流的方向？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "保持原方向",
-                "变成相反方向"
+                "没有",
+                "有"
               ],
-              "sub_expected": "保持原方向",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4076,13 +4076,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两者同时反向，原有非零磁场力的方向怎样？",
+                "prompt_zh": "若只把施加的磁场反向，有没有同时改变通电导体内部电流的方向？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持原方向",
-                  "变成相反方向"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "保持原方向",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4125,13 +4125,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只调换磁极，通电直导线原有非零磁场力的方向如何？",
+                "prompt_zh": "若把可以被磁铁明显吸引的材料用作导体，即使没通电会不会也有磁力作用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "反转",
-                  "不变"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "反转",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4224,7 +4224,7 @@
       "kp_type": "concept",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_motor_generator",
       "angle": "dc_motor_principle",
       "variant_pool": [
         {
@@ -4460,7 +4460,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先画出电流与磁场两个方向，再检查哪一个被反转。"
+                "prompt_zh": "画出线圈到达平衡位置前后的两次受力，检查有没有改变电流的装置。"
               },
               {
                 "level": 2,
@@ -4514,13 +4514,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只调换磁极，通电直导线原有非零磁场力的方向如何？",
+                "prompt_zh": "一圈包括几个半圈？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "反转",
-                  "不变"
+                  "两个",
+                  "一个"
                 ],
-                "sub_expected": "反转",
+                "sub_expected": "两个",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4611,7 +4611,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_motor_generator",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -4744,13 +4744,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只调换磁极，通电直导线原有非零磁场力的方向如何？",
+              "prompt_zh": "线圈靠惯性转过暂时断电的一段，这一段中电流是否反向流动？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "反转",
-                "不变"
+                "没有电流",
+                "有反向电流"
               ],
-              "sub_expected": "反转",
+              "sub_expected": "没有电流",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4789,7 +4789,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "在低压动画中观察，假设阻力较小，半周断电的时段与应停止供电的转角相匹配。某同学自制简易小小直流电动机时，把漆包线线圈两端的绝缘漆全部刮得干干净净，放上通电支架并置于磁铁上方。",
+        "stem_zh": "只观察简易直流电动机的低压动画。漆包线圈两端与支架接触处的绝缘漆都被完全刮去，置于磁场中通电。阻力较小，若改用半周断电模型，断电区间恰好对应不利于继续同向转动的半周。",
         "expected_answer": "一端全刮、另一端只刮半周。绝缘面接触支架时线圈暂时断电，靠惯性转过这段，再次接通才获得推动",
         "final_answer": "一端全刮、另一端只刮半周。绝缘面接触支架时线圈暂时断电，靠惯性转过这段，再次接通才获得推动",
         "action_zh": "一端全刮、另一端只刮半周。绝缘面接触支架时线圈暂时断电，靠惯性转过这段，再次接通才获得推动",
@@ -4847,7 +4847,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先画出电流与磁场两个方向，再检查哪一个被反转。"
+                "prompt_zh": "对照线圈转到两个半周时两端的导电状态，再看转动效果。"
               },
               {
                 "level": 2,
@@ -4901,13 +4901,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只调换磁极，通电直导线原有非零磁场力的方向如何？",
+                "prompt_zh": "线圈靠惯性转过暂时断电的一段，这一段中电流是否反向流动？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "反转",
-                  "不变"
+                  "没有电流",
+                  "有反向电流"
                 ],
-                "sub_expected": "反转",
+                "sub_expected": "没有电流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5132,13 +5132,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "导线切割磁感线但回路一直断开，能有持续环路电流吗？",
+              "prompt_zh": "一段导体在磁场中运动时，沿磁感线移动与横切磁感线的效果一样吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "一样",
+                "不一样"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不一样",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5235,18 +5235,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出导体和回路的位置，检查运动前后的有效穿过面积和方向。"
+                "prompt_zh": "想想指针在零刻度两侧都能偏转，对研究电流有什么帮助。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "导轨回路断开后，还能有持续的环路电流吗？",
+                "prompt_zh": "若要区分很小的电流和没有电流，应该关注仪表的什么特性？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "表壳重量",
+                  "能否显示微小电流"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "能否显示微小电流",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5289,13 +5289,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "导线切割磁感线但回路一直断开，能有持续环路电流吗？",
+                "prompt_zh": "整个线圈在足够大的匀强磁场中保持姿态平移，处在场中的线圈面积会变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "能",
-                  "不能"
+                  "会变",
+                  "不变"
                 ],
-                "sub_expected": "不能",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5577,7 +5577,7 @@
         "supports_unseen_transfer": true,
         "difficulty_b": 0.0,
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "甲装置有电源，闭合开关后，垂直于磁场的金属棒从静止开始滑动。乙装置没有电源，外力使回路中一根棒垂直于棒和磁场运动，闭合回路里的电流计偏转。",
+        "stem_zh": "甲装置有电源，闭合开关后，垂直于磁场的通电金属棒从静止开始滑动。乙装置没有电源，外力使一根棒在磁场中运动，棒的速度方向与棒和磁场都垂直，棒与磁场也垂直，闭合回路的电流计偏转。比较两装置的原理和主要能量转化。",
         "final_answer": "甲通电受力，电能转化为机械能。乙电磁感应，机械能转化为电能",
         "expected_answer": "甲通电受力，电能转化为机械能。乙电磁感应，机械能转化为电能",
         "steps": [
@@ -5587,7 +5587,7 @@
             "kc_id": "j_phys.u12.t05.s2",
             "prompt_zh": "甲、乙分别体现哪种原理？",
             "action_zh": "甲为电动机原理，乙为电磁感应原理",
-            "why_zh": "切勿因导线在磁场里平行磁感线运动而误以为能产生感应电流。",
+            "why_zh": "甲先接通电源，通电的棒在磁场中受力而运动。乙靠外力使棒切割磁感线，闭合回路中出现感应电流。",
             "answer_type": "choice",
             "expected_answer": "C",
             "checker": "choice.exact_with_misconception",
@@ -5599,7 +5599,7 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "记住“有电（电源）才动→电动机；无电（电流表）生电→发电机”。"
+                "prompt_zh": "区分导体棒先有电流再运动，还是需要外力先带动。"
               },
               {
                 "level": 2,
@@ -5616,7 +5616,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "切勿因导线在磁场里平行磁感线运动而误以为能产生感应电流。逐项对照，可得“甲为电动机原理，乙为电磁感应原理”。"
+                "prompt_zh": "甲先接通电源，通电的棒在磁场中受力而运动。乙靠外力使棒切割磁感线，闭合回路中出现感应电流。逐项对照，可得“甲为电动机原理，乙为电磁感应原理”。"
               }
             ],
             "quantity_kind": "default",
@@ -5633,7 +5633,7 @@
             "kc_id": "j_phys.u12.t05.s2",
             "prompt_zh": "两装置的主要能量转化分别是什么？",
             "action_zh": "甲通电受力，电能转化为机械能。乙电磁感应，机械能转化为电能",
-            "why_zh": "明确两装置能流方向相反，换向器改变电流方向而非磁场方向。",
+            "why_zh": "甲从电源取得电能并对外产生机械运动。乙中外力对棒做功，机械能转化为电能。若计入导线电阻，还要考虑发热。",
             "answer_type": "choice",
             "expected_answer": "C",
             "checker": "choice.exact_with_misconception",
@@ -5650,13 +5650,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果既同时把电池接反又把磁极对调，甲图中通电导体棒受力方向会？",
+                "prompt_zh": "乙装置中，外力推动棒运动时，外界首先通过什么方式给装置供能？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "保持不变",
-                  "发生反转"
+                  "机械做功",
+                  "电池放电"
                 ],
-                "sub_expected": "保持不变",
+                "sub_expected": "机械做功",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5713,7 +5713,7 @@
         ],
         "audit_status": "verified",
         "action_zh": "甲通电受力，电能转化为机械能。乙电磁感应，机械能转化为电能",
-        "why_zh": "明确两装置能流方向相反，换向器改变电流方向而非磁场方向。"
+        "why_zh": "甲从电源取得电能并对外产生机械运动。乙中外力对棒做功，机械能转化为电能。若计入导线电阻，还要考虑发热。"
       },
       "diagram_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 286\" role=\"img\" aria-label=\"线圈和外电路。标出哪一部分由外界带动，再判断输入和输出\"><rect x=\"0\" y=\"0\" width=\"480\" height=\"286\" rx=\"10\" fill=\"#FAF8F5\" stroke=\"#D9D2C5\" stroke-width=\"1.4\"/><rect x=\"10\" y=\"10\" width=\"460\" height=\"266\" rx=\"7\" fill=\"#F3EFE8\" stroke=\"#D9D2C5\" stroke-width=\"0.9\" fill-opacity=\"0.45\"/><rect x=\"23.0\" y=\"24.0\" width=\"5.0\" height=\"18.0\" rx=\"2.0\" fill=\"#A84B18\" stroke=\"none\" stroke-width=\"1.6\"/><text x=\"38.0\" y=\"39.0\" text-anchor=\"start\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"17\" font-weight=\"600\" fill=\"#26231F\">线圈和外电路</text><text x=\"453.0\" y=\"38.0\" text-anchor=\"end\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"500\" fill=\"#5E574F\">原理示意</text><line x1=\"24.0\" y1=\"54.0\" x2=\"456.0\" y2=\"54.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><line x1=\"24.0\" y1=\"240.0\" x2=\"456.0\" y2=\"240.0\" stroke=\"#D9D2C5\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><text x=\"240.0\" y=\"263.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#5E574F\">标出哪一部分由外界带动，再判断输入和输出</text><rect x=\"61.0\" y=\"91.0\" width=\"76.0\" height=\"94.0\" rx=\"2.0\" fill=\"#F5E2D2\" stroke=\"#B5322A\" stroke-width=\"1.6\"/><rect x=\"345.0\" y=\"91.0\" width=\"76.0\" height=\"94.0\" rx=\"2.0\" fill=\"#DCEAF4\" stroke=\"#2A5C8A\" stroke-width=\"1.6\"/><text x=\"99.0\" y=\"143.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"18\" font-weight=\"600\" fill=\"#B5322A\">N</text><text x=\"383.0\" y=\"143.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"18\" font-weight=\"600\" fill=\"#2A5C8A\">S</text><line x1=\"149.0\" y1=\"85.0\" x2=\"318.0\" y2=\"85.0\" stroke=\"#5E574F\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><polygon points=\"326.0,85.0 318.0,88.6 318.0,81.4\" fill=\"#5E574F\" stroke=\"#5E574F\" stroke-width=\"0.8\"/><text x=\"238.0\" y=\"76.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#26231F\">B</text><polyline points=\"226.0,185.0 226.0,167.0 171.0,167.0 171.0,107.0 309.0,107.0 309.0,167.0 254.0,167.0 254.0,185.0\" fill=\"none\" stroke=\"#A84B18\" stroke-width=\"3.0\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"240.0\" y=\"141.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#A84B18\">线圈</text><line x1=\"226.0\" y1=\"185.0\" x2=\"174.0\" y2=\"201.0\" stroke=\"#A84B18\" stroke-width=\"2.0\" stroke-linecap=\"round\"/><line x1=\"254.0\" y1=\"185.0\" x2=\"305.0\" y2=\"201.0\" stroke=\"#A84B18\" stroke-width=\"2.0\" stroke-linecap=\"round\"/><circle cx=\"174.0\" cy=\"201.0\" r=\"4.0\" fill=\"#FAF8F5\" stroke=\"#26231F\" stroke-width=\"1.6\"/><circle cx=\"305.0\" cy=\"201.0\" r=\"4.0\" fill=\"#FAF8F5\" stroke=\"#26231F\" stroke-width=\"1.6\"/><text x=\"239.0\" y=\"224.0\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"500\" fill=\"#2A5C8A\">两个引出端</text></svg>",
       "eedi_choices": [
@@ -5908,13 +5908,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "导线切割磁感线但回路一直断开，能有持续环路电流吗？",
+              "prompt_zh": "每秒完成五十个完整周期与每秒改变方向五十次，对正弦交流电来说相同吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "能",
-                "不能"
+                "相同",
+                "不同"
               ],
-              "sub_expected": "不能",
+              "sub_expected": "不同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6011,18 +6011,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "画出导体和回路的位置，检查运动前后的有效穿过面积和方向。"
+                "prompt_zh": "从二极管允许发光的电流方向入手，分开看正、负半周。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "五十赫兹的周期是多少秒？",
+                "prompt_zh": "普通发光二极管在允许的低压范围内正接和反接都能正常发光吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "0.5 秒",
-                  "0.02 秒"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "0.02 秒",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6065,7 +6065,7 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "导线切割磁感线但回路一直断开，能有持续环路电流吗？",
+                "prompt_zh": "两只指示灯反向并联，若电流始终只有一个方向，能让两只交替正常发光吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能",
@@ -6163,7 +6163,7 @@
       "tier": "B",
       "kp_type": "concept",
       "symbolic_proof_mode": "rubric_and_audit",
-      "verifier_checker": "check_closed_choice",
+      "verifier_checker": "check_motor_generator",
       "angle": "parameterized_mastery",
       "variant_pool": [
         {
@@ -6386,13 +6386,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "动圈式话筒和扬声器，哪一个把声音变成电信号？",
+                "prompt_zh": "动能回收阶段，一边制动一边充电，电池在这时是得到还是放出电能？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "扬声器",
-                  "话筒"
+                  "放出",
+                  "得到"
                 ],
-                "sub_expected": "话筒",
+                "sub_expected": "得到",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6544,8 +6544,8 @@
         {
           "sc": "现代宽带网络广泛使用高纯度玻璃光导纤维进行高速光纤通信",
           "ok": "满足全反射条件的光可沿纤芯传播，光在玻璃中的传播速度比在真空中小",
-          "w1": "激光在光纤玻璃中传播速度恒定等于 $c = 3 \\times 10^8\\text{ m/s}$",
-          "w2": "光纤通信是用铜丝传导强电流来传递网络信号",
+          "w1": "同一激光信号传播相同距离，在普通玻璃光纤中比在真空中用时更短",
+          "w2": "沿光纤传播的是玻璃中的声音，光只在接收端产生",
           "w3": "光导纤维只能笔直铺设，一旦弯曲光就无法沿光纤传输"
         },
         {
@@ -6698,30 +6698,30 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "空气中声速约 340 m/s，光在玻璃光纤中的传播速度约为真空光速的三分之二。比较空气中的超声、真空中的无线电信号与玻璃光纤内的激光信号，速度怎样排序？",
-        "expected_answer": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中超声波",
-        "final_answer": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中超声波",
-        "action_zh": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中超声波",
+        "stem_zh": "三条信道分别使用空气中的测距超声脉冲、真空中的无线电信号、玻璃光纤中的激光脉冲。空气中声速约为 340 m/s，光在这种光纤中的传播速度约为真空光速的三分之二。比较三条信道中信号的传播速度。",
+        "expected_answer": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中测距声脉冲",
+        "final_answer": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中测距声脉冲",
+        "action_zh": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中测距声脉冲",
         "why_zh": "按题给近似，真空中的无线电波速度最大，光纤中光信号的速度次之，空气中的声音慢得多。",
         "final_options": [
           {
             "key": "A",
-            "text": "光纤玻璃中激光 $=$ 真空中无线电波 $>$ 空气中超声波",
+            "text": "光纤玻璃中激光 $=$ 真空中无线电波 $>$ 空气中测距声脉冲",
             "misconception_code": "jp_em_wave_medium_comm_err"
           },
           {
             "key": "B",
-            "text": "空气中超声波 $>$ 光纤玻璃中激光 $>$ 真空中无线电波",
+            "text": "空气中测距声脉冲 $>$ 光纤玻璃中激光 $>$ 真空中无线电波",
             "misconception_code": "jp_sound_vacuum_propagate"
           },
           {
             "key": "C",
-            "text": "光纤玻璃中激光 $>$ 真空中无线电波 $>$ 空气中超声波",
+            "text": "光纤玻璃中激光 $>$ 真空中无线电波 $>$ 空气中测距声脉冲",
             "misconception_code": "jp_em_wave_medium_comm_err"
           },
           {
             "key": "D",
-            "text": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中超声波",
+            "text": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中测距声脉冲",
             "is_correct": "true"
           }
         ],
@@ -6733,8 +6733,8 @@
             "step_index": 1,
             "kc_id": "j_phys.u12.t06.s1",
             "answer_type": "choice",
-            "prompt_zh": "分别估算超声波在空气中的速度、激光在光纤玻璃中的速度以及无线电波在真空中的速度：",
-            "action_zh": "超声波在空气中约 $340\\text{ m/s}$；激光在光纤玻璃中约 $2 \\times 10^8\\text{ m/s}$；无线电波在真空中为 $3 \\times 10^8\\text{ m/s}$",
+            "prompt_zh": "分别估算测距声脉冲在空气中的速度、激光在光纤玻璃中的速度以及无线电波在真空中的速度：",
+            "action_zh": "测距声脉冲在空气中约 $340\\text{ m/s}$；激光在光纤玻璃中约 $2 \\times 10^8\\text{ m/s}$；无线电波在真空中为 $3 \\times 10^8\\text{ m/s}$",
             "why_zh": "空气中的声音依靠介质传播。电磁信号能在真空中传播，在光纤中传播的速度要按介质判断。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6742,9 +6742,9 @@
             "unit_suffix": null,
             "expected_answer": "A",
             "options": {
-              "A": "超声波在空气中约 $340\\text{ m/s}$；激光在光纤玻璃中约 $2 \\times 10^8\\text{ m/s}$；无线电波在真空中为 $3 \\times 10^8\\text{ m/s}$",
+              "A": "测距声脉冲在空气中约 $340\\text{ m/s}$；激光在光纤玻璃中约 $2 \\times 10^8\\text{ m/s}$；无线电波在真空中为 $3 \\times 10^8\\text{ m/s}$",
               "B": "激光在光纤中速度等于真空中速度 $3 \\times 10^8\\text{ m/s}$",
-              "C": "超声波速度等于光速 $3 \\times 10^8\\text{ m/s}$",
+              "C": "即使将空气抽尽，声脉冲也能以光速传播，即 $3 \\times 10^8\\text{ m/s}$",
               "D": "无线电波在真空中速度小于光纤中激光速度"
             },
             "distractor_misconceptions": {
@@ -6773,7 +6773,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "空气中的声音依靠介质传播。电磁信号能在真空中传播，在光纤中传播的速度要按介质判断。由此可得“超声波在空气中约 $340\\text{ m/s}$；激光在光纤玻璃中约 $2 \\times 10^8\\text{ m/s}$；无线电波在真空中为 $3 \\times 10^8\\text{ m/s}$”。"
+                "prompt_zh": "空气中的声音依靠介质传播。电磁信号能在真空中传播，在光纤中传播的速度要按介质判断。由此可得“测距声脉冲在空气中约 $340\\text{ m/s}$；激光在光纤玻璃中约 $2 \\times 10^8\\text{ m/s}$；无线电波在真空中为 $3 \\times 10^8\\text{ m/s}$”。"
               }
             ]
           },
@@ -6783,7 +6783,7 @@
             "kc_id": "j_phys.u12.t06.s1",
             "answer_type": "choice",
             "prompt_zh": "选出三者传播速度从大到小的正确排序：",
-            "action_zh": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中超声波",
+            "action_zh": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中测距声脉冲",
             "why_zh": "按题给近似，真空中的无线电波速度最大，光纤中光信号的速度次之，空气中的声音慢得多。",
             "checker": "choice.exact_with_misconception",
             "enforce_target_unit": false,
@@ -6791,10 +6791,10 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "光纤玻璃中激光 $=$ 真空中无线电波 $>$ 空气中超声波",
-              "B": "空气中超声波 $>$ 光纤玻璃中激光 $>$ 真空中无线电波",
-              "C": "光纤玻璃中激光 $>$ 真空中无线电波 $>$ 空气中超声波",
-              "D": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中超声波"
+              "A": "光纤玻璃中激光 $=$ 真空中无线电波 $>$ 空气中测距声脉冲",
+              "B": "空气中测距声脉冲 $>$ 光纤玻璃中激光 $>$ 真空中无线电波",
+              "C": "光纤玻璃中激光 $>$ 真空中无线电波 $>$ 空气中测距声脉冲",
+              "D": "真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中测距声脉冲"
             },
             "distractor_misconceptions": {
               "A": "jp_em_wave_medium_comm_err",
@@ -6822,7 +6822,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "按题给近似，真空中的无线电波速度最大，光纤中光信号的速度次之，空气中的声音慢得多。由此可得“真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中超声波”。"
+                "prompt_zh": "按题给近似，真空中的无线电波速度最大，光纤中光信号的速度次之，空气中的声音慢得多。由此可得“真空中无线电波 $>$ 光纤玻璃中激光 $>$ 空气中测距声脉冲”。"
               }
             ]
           }
@@ -7172,13 +7172,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "声音转成无线电信号后，在真空里传播的还是声波吗？",
+                "prompt_zh": "一吉赫等于多少赫兹？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "不是"
+                  "一百万赫兹",
+                  "十亿赫兹"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "十亿赫兹",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7256,9 +7256,9 @@
         {
           "sc": "我国自主建设的北斗全球卫星导航系统为地面汽车和远洋轮船提供精准定位与短报文通信",
           "ok": "北斗卫星向用户播发导航信号，具备短报文功能的终端还可收发消息，二者均使用电磁波",
-          "w1": "北斗卫星依靠超声波向地面汽车发射定位信号",
-          "w2": "北斗卫星依靠次声波穿透太空到达地球",
-          "w3": "阴雨天大气压改变会使太空中的电磁波速度骤降"
+          "w1": "北斗导航信号只有在稠密空气里才会传播，真空区必须用电缆传输",
+          "w2": "接收机能播报导航语音，说明声音可以从卫星直接穿过真空传到地面",
+          "w3": "卫星信号在真空中的传播速度随短报文的字数增多而降低"
         },
         {
           "sc": "已知某广播电台发射电磁波的频率为 $f = 100\\text{ MHz} = 1 \\times 10^8\\text{ Hz}$，计算该电磁波在真空中的波长 $\\lambda$",
@@ -7268,11 +7268,11 @@
           "w3": "波长 $\\lambda = 0.3\\text{ m}$"
         },
         {
-          "sc": "微波炉利用特定频率的微波加热食物，同时炉门玻璃上附有一层细密金属网屏蔽层",
+          "sc": "微波炉利用特定频率的微波加热食物，炉门带有金属网。网孔远小于微波波长，却远大于可见光波长。从门外还能看到食物",
           "ok": "食物可吸收微波升温。炉门金属网的网孔远小于微波波长，能抑制微波透过，同时允许可见光透过",
-          "w1": "微波炉是利用超声波震动直接把食物震熟的",
-          "w2": "金属网的作用是把可见光完全挡住、让微波透出炉外",
-          "w3": "微波在空气中不能传播，只能在金属内部传播"
+          "w1": "金属网能透过可见光，就一定也能让微波以同样比例透过",
+          "w2": "炉内加热靠的是声音，声音也能穿过真空传递能量",
+          "w3": "微波在空气中不能传播，只能沿金属内部传播"
         }
       ],
       "stem_zh_template": "真空光速近似取 3×10⁸ m/s，下述空气中无线电信号的传播速度可近似取该值。{sc}。判断相关物理解释。",
@@ -7283,7 +7283,7 @@
           "step_index": 1,
           "kc_id": "j_phys.u12.t06.s3",
           "answer_type": "choice",
-          "prompt_zh": "比较两种无线电信号时，哪些量需要分别考虑？",
+          "prompt_zh": "分析无线电信号时，哪组物理量描述不同的性质，因而需要分别考虑？",
           "action_zh": "波传播速度、载波频率和每秒传送的数据量",
           "why_zh": "波在介质中的传播快慢、单次振动所需的时间和每秒传递的信息量描述不同的量。",
           "checker": "choice.exact_with_misconception",
@@ -7466,13 +7466,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "光纤中承载信息的主要是什么？",
+                "prompt_zh": "两种无线电波在同一空气中传播，忽略色散，能只凭频率高就说速度快吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "光信号",
-                  "空气声波"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "光信号",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7515,13 +7515,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "声音转成无线电信号后，在真空里传播的还是声波吗？",
+                "prompt_zh": "两种波速度相同，频率和波长的乘积是否相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "不是"
+                  "不同",
+                  "相同"
                 ],
-                "sub_expected": "不是",
+                "sub_expected": "相同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7891,13 +7891,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "发电机输出的电能经过能量转化了吗？",
+                "prompt_zh": "有些燃料的形成需要极长地质年代，能把这种自然补充当作短期再生吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "没有",
-                  "经过了"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "经过了",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8076,11 +8076,11 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水沸腾一定发生了核反应吗？",
+              "prompt_zh": "纯水受热沸腾这一物态变化本身是否改变了水中元素的原子核？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "没有",
-                "一定发生"
+                "改变了"
               ],
               "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
@@ -8231,13 +8231,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "甲中讨论的是轻核结合还是重核分裂？",
+                "prompt_zh": "判断核反应类型时，应着重比较核反应前后的什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "重核分裂",
-                  "轻核结合"
+                  "装置的外形",
+                  "原子核的组成"
                 ],
-                "sub_expected": "轻核结合",
+                "sub_expected": "原子核的组成",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8530,7 +8530,7 @@
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "对比屋顶上的两类太阳能利用装置：太阳能集热管热水器与硅晶太阳能光伏电池板。",
+        "stem_zh": "先比较屋顶太阳能集热管热水器和硅晶光伏电池板的有用输出。再用汽车制动的例子分析能量转化的方向性，假设没有动能回收装置。",
         "expected_answer": "因为能量的转化和转移具有方向性，不可逆性，虽总量守恒但能量品质降低难以自发复原",
         "final_answer": "因为能量的转化和转移具有方向性，不可逆性，虽总量守恒但能量品质降低难以自发复原",
         "action_zh": "因为能量的转化和转移具有方向性，不可逆性，虽总量守恒但能量品质降低难以自发复原",
@@ -8614,7 +8614,7 @@
             "step_index": 2,
             "kc_id": "j_phys.u12.t07.s3",
             "answer_type": "choice",
-            "prompt_zh": "汽车紧急刹车时轮胎与地面摩擦升温使机械能全部转化为内能，为什么不能把这部分散失的内能自发收回推动汽车再次前进？",
+            "prompt_zh": "汽车紧急制动，部分机械能因摩擦转为内能并逐渐散入环境。为什么不能指望这部分能量自发聚集起来再推动车前进？",
             "action_zh": "因为能量的转化和转移具有方向性，不可逆性，虽总量守恒但能量品质降低难以自发复原",
             "why_zh": "能量在转化和转移中总量守恒，但分散到环境中的内能很难全部恢复到原先易于利用的状态。",
             "checker": "choice.exact_with_misconception",
@@ -8642,13 +8642,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一提升任务只减少了摩擦损失，需要的输入功怎样？",
+                "prompt_zh": "一杯热水在房间里放凉，散入环境的热量能否自发聚回杯里使水重新变热？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增加",
-                  "减少"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "减少",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
