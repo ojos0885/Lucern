@@ -735,7 +735,7 @@ export function ReadingWorkspacePage() {
           canRefreshTextToc={material?.can_refresh_text_toc === true}
           annotationCount={annotations.length}
           unitCount={material?.unit_count ?? 0}
-          open={navigatorOpen} overlay={panels.navigatorOverlay}
+          open={navigatorOpen} overlay={!isDocked || panels.navigatorOverlay}
           onClose={() => setNavigatorOpen(false)}
           onNavigate={(loc, quote) => {
             handleJumpToLocator(loc, quote);

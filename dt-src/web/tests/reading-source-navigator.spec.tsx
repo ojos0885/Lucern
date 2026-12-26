@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -80,12 +80,14 @@ const headings: ReaderHeading[] = [
 
 function renderNavigator({
   pdf = false,
+  overlay = false,
   canRefreshTextToc = false,
   outlineRows = outline,
   pageHeadings = [],
   onNavigateHeading = vi.fn(),
 }: {
   pdf?: boolean
+  overlay?: boolean
   canRefreshTextToc?: boolean
   outlineRows?: OutlineRow[]
   pageHeadings?: ReaderHeading[]
@@ -93,6 +95,8 @@ function renderNavigator({
 } = {}) {
   const onSelectMaterial = vi.fn()
   const onRemoveMaterial = vi.fn()
+  const onClose = vi.fn()
+  const onNavigate = vi.fn()
   render(
     <SourceNavigator
       material={pdf ? { ...materials[0].material, render_mode: 'pdf' } : materials[0].material}
@@ -116,16 +120,37 @@ function renderNavigator({
       annotationCount={0}
       unitCount={2}
       open
-      onClose={vi.fn()}
-      onNavigate={vi.fn()}
+      overlay={overlay}
+      onClose={onClose}
+      onNavigate={onNavigate}
       bookmarks={[]}
       onRemoveBookmark={vi.fn()}
     />
   )
-  return { onSelectMaterial, onRemoveMaterial, onNavigateHeading }
+  return { onSelectMaterial, onRemoveMaterial, onNavigateHeading, onNavigate, onClose }
 }
 
 describe('reading source navigator', () => {
+  it.each([true, false])('uncovers the destination only when the outline overlaps the page (overlay=%s)', async overlay => {
+    const user = userEvent.setup()
+    const { onClose, onNavigate } = renderNavigator({ pdf: true, overlay })
+    const target = screen.getByText('Methods').closest('button')!
+    act(() => target.focus())
+    await user.keyboard('{Enter}')
+    expect(onNavigate).toHaveBeenCalledWith(2)
+    expect(onClose).toHaveBeenCalledTimes(overlay ? 1 : 0)
+  })
+
+  it('uncovers the page after a local heading jump too', async () => {
+    const user = userEvent.setup()
+    const { onClose, onNavigateHeading } = renderNavigator({
+      overlay: true, outlineRows: [], pageHeadings: headings,
+    })
+    await user.click(screen.getByRole('button', { name: 'Local heading' }))
+    expect(onNavigateHeading).toHaveBeenCalledWith(headings[0])
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('refreshes a generated text outline without invoking scanned-page recognition', async () => {
     const user = userEvent.setup()
     smartTocMocks.extractBookSmartToc.mockReset().mockResolvedValue({ ok: false })

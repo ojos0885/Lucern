@@ -61,7 +61,7 @@ export function SourceNavigator({
   outline,
   pageHeadings,
   activeHeadingId,
-  onNavigateHeading,
+  onNavigateHeading: jumpToHeading,
   refs,
   transcript,
   transcriptUnavailable,
@@ -74,7 +74,7 @@ export function SourceNavigator({
   open,
   overlay = false,
   onClose,
-  onNavigate,
+  onNavigate: jumpToPage,
   bookmarks,
   onRemoveBookmark,
   onOpenAnnotation,
@@ -120,6 +120,16 @@ export function SourceNavigator({
   canRefreshTextToc?: boolean;
 }) {
   const { t } = useTranslation();
+  // A docked outline stays available for browsing. A sheet must uncover
+  // the page after the reader activates a destination.
+  const onNavigate = (...args: Parameters<typeof jumpToPage>) => {
+    jumpToPage(...args);
+    if (overlay) onClose();
+  };
+  const onNavigateHeading = (heading: ReaderHeading) => {
+    jumpToHeading(heading);
+    if (overlay) onClose();
+  };
   const chapterRead = useChapterReadState(material?.material_id ?? "unscoped");
   // The document's marks, listed here rather than in a column of the reader:
   // beside the navigator and the companion, a fourth column left the page
@@ -253,7 +263,10 @@ export function SourceNavigator({
     if (mediaSourceOf(material) && material) {
       window.dispatchEvent(new CustomEvent("reading:review-note", { detail: { materialId: material.material_id, annotation } }));
       onClose();
-    } else onOpenAnnotation?.(annotation.locator, annotation.quote || undefined);
+    } else if (onOpenAnnotation) {
+      onOpenAnnotation(annotation.locator, annotation.quote || undefined);
+      if (overlay) onClose();
+    }
   };
   const [collapsedNodes, setCollapsedNodes] = useState<Set<string>>(new Set());
   const [collapsedMaterials, setCollapsedMaterials] = useState<Set<string>>(
