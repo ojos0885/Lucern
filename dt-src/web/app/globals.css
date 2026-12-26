@@ -1310,6 +1310,19 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
     height: 76px;
   }
 }
+/* On Windows the composer sits outside the scrollport. The column already
+   adds a 32px row gap. Reserve the rest at the end marker exactly once so
+   the last check remains in view at 125% zoom. Keep scroll-padding for focus. */
+html[data-desktop-platform="win32"] [data-has-messages="true"] [data-chat-scroll-root="true"] {
+  padding-bottom: 0 !important;
+}
+html[data-desktop-platform="win32"] [data-has-messages="true"] [data-chat-scroll-end="true"] {
+  height: 48px;
+}
+html[data-desktop-platform="win32"] [data-has-messages="true"]
+  [data-chat-message-role]:has(iframe, [data-frameless-svg]) + [data-chat-scroll-end="true"] {
+  height: 80px;
+}
 @media (min-width: 1024px) {
   [data-composer-pet="on"] [data-submission-error="true"] {
     padding-bottom: 68px;
