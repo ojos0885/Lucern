@@ -447,11 +447,12 @@ export function SampleExperienceShowcase({
                       max={350}
                       step={1}
                       aria-label={t("sampleShowcase.plane.price")}
+                      aria-valuetext={flightCurrency.format(simTicketPrice)}
                       value={simTicketPrice}
                       onChange={(e) => setSimTicketPrice(Number(e.target.value))}
                       className="w-full accent-[var(--primary)]"
                     />
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div aria-live="polite" aria-atomic="true" className="flex items-center justify-between text-[11px]">
                       <span className="text-[var(--muted-foreground)]">
                         {t("sampleShowcase.plane.profit")}
                       </span>
@@ -522,6 +523,7 @@ export function SampleExperienceShowcase({
                       max={10}
                       step={0.1}
                       aria-label={t("sampleShowcase.test.rate")}
+                      aria-valuetext={`${simBaseRate.toFixed(1)}%`}
                       value={simBaseRate}
                       onChange={(e) => setSimBaseRate(Number(e.target.value))}
                       className="w-full accent-[var(--primary)]"
@@ -533,7 +535,7 @@ export function SampleExperienceShowcase({
                       const fp = Math.round((100_000 - cases) * 0.01);
                       const post = (tp / (tp + fp)) * 100;
                       return (
-                        <div className="flex items-center justify-between text-[11px]">
+                        <div aria-live="polite" aria-atomic="true" className="flex items-center justify-between gap-2 text-[11px]">
                           <span className="text-[var(--muted-foreground)]">
                             {t("sampleShowcase.test.counts", { truePositive: String(tp), falsePositive: String(fp) })}
                           </span>

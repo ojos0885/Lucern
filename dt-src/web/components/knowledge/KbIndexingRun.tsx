@@ -162,7 +162,7 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
     completed: documents.filter(([, doc]) => doc.status === "completed").length,
     failed: documents.filter(([, doc]) => doc.status === "failed").length,
     unknown: documents.filter(([, doc]) => doc.status === "unknown").length,
-    pending: documents.filter(([, doc]) => ["pending", "parsing", "embedding"].includes(doc.status)).length,
+    pending: documents.filter(([, doc]) => ["pending", "parsing", "parsed", "embedding", "prepared"].includes(doc.status)).length,
     excluded: documents.filter(([, doc]) => doc.status === "excluded").length,
   };
   const hasKnownProgress = Number.isFinite(run?.phase_total) && Number.isFinite(run?.phase_current)
@@ -173,11 +173,13 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
     {open && <div className="max-h-56 space-y-2 overflow-auto py-2">
       {readError === identity && <p role="alert">{t("Could not read indexing state. Refresh and retry.")}</p>}
       {snapshot?.key === identity && snapshot.actionError && (
-        <p role="alert">{snapshot.actionError === "cancel" ? t("kbIndex.cancelUnconfirmed") : t("kbIndex.resumeUnconfirmed")}</p>
+        <p role="alert" className="rounded border-l-2 border-[var(--primary)] bg-[var(--accent)] px-3 py-2 text-[var(--foreground)]">
+          {snapshot.actionError === "cancel" ? t("kbIndex.cancelUnconfirmed") : t("kbIndex.resumeUnconfirmed")}
+        </p>
       )}
       {run ? <>
         {run.state === "running" && <p>{t("You can leave this page. Keep DeepTutor running and return to continue the same task.")}</p>}
-        <p>{t("Run state")}: {t(`indexingState.${run.state}`, { defaultValue: run.state })} · {t("Current phase")}: {t(`indexingPhase.${run.phase}`, { defaultValue: run.phase })}</p>
+        <p className="font-medium text-[var(--foreground)]">{t("Run state")}: {t(`indexingState.${run.state}`, { defaultValue: run.state })} · {t("Current phase")}: {t(`indexingPhase.${run.phase}`, { defaultValue: run.phase })}</p>
         <p>{t("Runtime")}: {Math.max(0, Math.floor((run.finished_at || now) - run.started_at))}s · {t("Since activity")}: {Math.max(0, Math.floor(now - run.last_activity_at))}s · {t("Since measurable progress")}: {Math.max(0, Math.floor(now - run.last_progress_at))}s</p>
         <p>{hasKnownProgress ? `${run.phase_current}/${run.phase_total}` : t("Phase progress is indeterminate.")} {t("Phase completion does not mean the whole index is ready.")}</p>
         {run.current_document && <p className="break-words">{t("Document")}: {run.current_document}</p>}
@@ -187,9 +189,10 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
         {/* T16: each document gets its own line, always, so a batch upload never
             reports one aggregate "done" over a partial failure. */}
         <p data-document-summary={counts.completed}>
-          {t("Document results")}: {t("Completed")} {counts.completed} · {t("Failed")} {counts.failed} · {t("Unknown")} {counts.unknown} · {t("Pending")} {counts.pending} · {t("Excluded")} {counts.excluded}
+          {t("Document results")}: {t("indexingDocument.completed")} {counts.completed} · {t("indexingDocument.failed")} {counts.failed} ·{" "}
+          {t("indexingDocument.unknown")} {counts.unknown} · {t("kbIndex.working")} {counts.pending} · {t("indexingDocument.excluded")} {counts.excluded}
         </p>
-        <ul data-document-results="1">
+        <ul data-document-results="1" className="space-y-1">
           {documents.map(([name, doc]) => (
             <li className="break-words" key={name} data-document-status={doc.status}>
               {name}: {t(`indexingDocument.${doc.status}`, { defaultValue: doc.status })}

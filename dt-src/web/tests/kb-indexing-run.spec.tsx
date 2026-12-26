@@ -1,6 +1,8 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import en from "@/locales/en/app.json";
+import zh from "@/locales/zh/app.json";
 import KbIndexingRun from "@/components/knowledge/KbIndexingRun";
 import { apiFetch } from "@/shared/api/client";
 
@@ -31,6 +33,32 @@ it("reads durable outcomes on mount and opens runs that need attention", async (
   expect(screen.getByText(/bad.pdf/)).toHaveTextContent("invalid_output");
   expect(screen.getByText(/Phase completion does not mean/)).toBeInTheDocument();
   expect(screen.queryByText(/Verified index version/)).not.toBeInTheDocument();
+});
+
+it.each([zh, en])("names every durable state, phase and document status", (locale) => {
+  const labels: Record<string, string> = locale;
+  const groups = {
+    indexingState: "running completed partial failed cancelled interrupted",
+    indexingPhase: "preflight parsing chunking embedding publishing verifying",
+    indexingDocument: "pending parsing parsed embedding prepared completed failed unknown excluded",
+  };
+  for (const [group, names] of Object.entries(groups)) {
+    for (const name of names.split(" ")) {
+      expect(labels[`${group}.${name}`]?.trim()).toBeTruthy();
+    }
+  }
+});
+
+it("counts parsed and staged documents as in progress until publication", async () => {
+  const documents = Object.fromEntries(
+    "pending parsing parsed embedding prepared completed failed unknown excluded".split(" ")
+      .map(status => [status + ".pdf", { status }]),
+  );
+  transport(() => json({ run: { ...run, documents } }));
+  render(<KbIndexingRun kbName="kb" />);
+  const summary = await screen.findByText(/Document results/);
+  expect(summary).toHaveTextContent(/indexingDocument.completed 1.*indexingDocument.failed 1/);
+  expect(summary).toHaveTextContent(/indexingDocument.unknown 1.*kbIndex.working 5.*indexingDocument.excluded 1/);
 });
 
 it("requests cancellation for the displayed owner and keeps it pending until a safe boundary", async () => {

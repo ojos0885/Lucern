@@ -27,10 +27,12 @@ it("uses the printed standby fare on the control and computes the break-even poi
   pick(/approve|accept|sell the seats/i);
   const fare = screen.getByRole("slider") as HTMLInputElement;
   expect(fare).toHaveValue("199");
+  expect(fare).toHaveAttribute("aria-valuetext", "$199");
   expect(fare.validity.stepMismatch).toBe(false);
   expect(fare).toHaveAccessibleName();
   expect(screen.getByText("$1,788")).toBeVisible();
   fireEvent.change(fare, { target: { value: "50" } });
+  expect(fare).toHaveAttribute("aria-valuetext", "$50");
   expect(screen.getByText("$0")).toBeVisible();
   fireEvent.change(fare, { target: { value: "49" } });
   expect(screen.getByText("-$12")).toBeVisible();
@@ -44,6 +46,7 @@ it("keeps the same population and exact counts as the workbook", () => {
   expect(screen.getByText("9.0%")).toBeVisible();
   expect(screen.getByText(/99 true positives.*999 false positives/i)).toBeVisible();
   fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
+  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "1.0%");
   expect(screen.getByText("50.0%")).toBeVisible();
 });
 
@@ -66,4 +69,7 @@ it.each([en, zh])("keeps printed and interactive teaching examples consistent", 
   expect(related).not.toMatch(/1949|Harvard|哈佛|小儿麻痹|50 个假阳性|西克斯/);
   expect(messages["p1Hook.sampleBayes.surprise"]).toContain("1,098");
   expect(messages["p1Hook.sampleMarginal.match"]).toContain("1,788");
+  for (const outcome of ["match", "review"] as const) {
+    expect(messages[`sampleShowcase.test.${outcome}`]).toContain("0.1%");
+  }
 });
