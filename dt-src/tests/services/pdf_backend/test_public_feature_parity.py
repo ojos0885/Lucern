@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 
 import pytest
 
@@ -15,7 +16,9 @@ from deeptutor.reading.ocr_bucket_calibrator import (
 from deeptutor.services.pdf_backend import open_pdf
 
 _ROOT = Path(__file__).resolve().parents[3]
-# Seven unchanged PDF fixtures, 19 pages. The native page hashes were read
+# Seven frozen PDF fixtures, 19 pages. Keep the published v1.4.5 bytes when
+# the workbooks change. The logical path is part of each historical digest.
+# The native page hashes were read
 # independently with the old backend. The classifier now uses the v2 22D
 # artifact (2026.12.v7.s2d) and a corrected legacy isolated-CJK feature.
 _REFERENCES = json.loads(Path(__file__).with_name("public_pages_v2.json").read_text("utf-8"))
@@ -33,6 +36,8 @@ def _digest(records):
 )
 def test_public_native_page_records(reference, expected):
     path = _ROOT / reference
+    if reference.startswith("deeptutor/services/practice/assets/"):
+        path = _ROOT / "tests/fixtures/pdf_backend/v145" / path.name
     assert hashlib.sha256(path.read_bytes()).hexdigest() == expected["source_sha256"]
     pages, records, calibrated = [], [], []
     with open_pdf(path) as document:
@@ -49,11 +54,14 @@ def test_public_native_page_records(reference, expected):
             }
             legacy_text = text
             if reference == "tests/fixtures/lightrag_bridge/original.pdf":
-                # PDFium joins same-row table cells. Require the exact pairings,
-                # then reconstruct just these two legacy cell separators.
+                # PDFium can return same-row cells joined or separated on Windows.
+                # Match exactly one known representation, retaining both independent
+                # historical digests without changing other text or column order.
                 table = "Engine Path\nLightRAG Native"
-                assert text.count(table) == 1
-                legacy_text = text.replace(table, "Engine\nPath\nLightRAG\nNative")
+                cells = "Engine\nPath\nLightRAG\nNative"
+                assert text.count(table) + text.count(cells) == 1
+                legacy_text = text.replace(table, cells)
+                text = raw["text"] = text.replace(cells, table)
             pages.append({**raw, "text": legacy_text})
             options = {"image_area_ratio": 0.15 if has_images else 0.0, "drawings_count": drawings}
             features = extract_ocr_page_features_14d(text, **options)
@@ -77,3 +85,33 @@ def test_public_native_page_records(reference, expected):
     assert [row["bucket"] for row in records] == expected["buckets"]
     assert _digest(records) == expected["features14_sha256"]
     assert _digest(calibrated) == expected["features22_sha256"]
+
+
+@pytest.mark.parametrize(
+    "reference", [name for name in _REFERENCES if name.startswith("deeptutor/")]
+)
+def test_current_workbook_matches_native_pages_and_ocr_contract(reference):
+    """Validate the shipped PDF, its cached reading text and all three review signals."""
+    path = _ROOT / reference
+    cache = json.loads(path.with_suffix(".pages.json").read_text("utf-8"))
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == cache["sha256"]
+    assert len(cache["units"]) == 3
+    buckets = []
+    with open_pdf(path) as document:
+        for i, page in enumerate(document):
+            text = page.extract_text()
+            marker = re.compile(r"(?m)^\[图片 1: image-01\.png\]$")
+            cached = cache["units"][i]
+            assert len(marker.findall(cached)) == int(i == 1)
+            assert bool(page.image_count()) == (i == 1)
+            assert "".join(text.split()) == "".join(marker.sub("", cached).split())
+            buckets.append(
+                classify_page_visual_need(
+                    text, has_images=bool(page.image_count()), drawings_count=page.drawing_count()
+                )
+            )
+    assert buckets == _REFERENCES[reference]["buckets"]
+    for bucket in ("formula_review", "scan_empty", "garbled_text"):
+        assert cache[f"{bucket}_pages"] == [
+            index for index, value in enumerate(buckets, 1) if value == bucket
+        ]
