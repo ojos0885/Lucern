@@ -28,6 +28,34 @@ vi.mock("@/lib/notifications", () => ({
   notify: vi.fn(),
 }));
 
+function sampleExamPlan(): r82Api.ExamTriageResponse {
+  return {
+    exam_date: "2026-12-01",
+    days_left: 5,
+    daily_minutes: 30,
+    total_active_cards: 25,
+    avg_exam_readiness_pct: 61.5,
+    current_study_target: {
+      active_goal_plan_id: null, active_goal_tier: null, active_verification_gate: null,
+      base_retention: 0.9, desired_retention: 0.9, days_to_exam: 5, exam_source: "manual",
+      extra_new_today: 0, overview_only_no_debt: false, require_closed_book_verification: false,
+      require_step_audit: false, tier_governed_retention: false, triage_dr_lock: false,
+    },
+    counts: { critical: 8, at_risk: 7, safe: 10, high_risk_total: 15 },
+    workload: {
+      required_daily_minutes: 42,
+      overload_ratio: 1.4,
+      overloaded: true,
+      recommended_desired_retention: 0.85,
+      recommended_new_cards_per_day: 0,
+      focus_cram_limit: 15,
+    },
+    actions: [{ id: "pause_new_cards", label: "Pause new cards", detail: "Stop overload" }],
+    top_risk_cards: [],
+    zero_token: true,
+  };
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -159,31 +187,7 @@ describe("R82-B1 UI Naming & Core Loop", () => {
         },
       ],
     });
-    vi.mocked(r82Api.analyzeExamTriage).mockResolvedValue({
-      exam_date: "2026-12-01",
-      days_left: 5,
-      daily_minutes: 30,
-      total_active_cards: 25,
-      avg_exam_readiness_pct: 61.5,
-      current_study_target: {
-        active_goal_plan_id: null, active_goal_tier: null, active_verification_gate: null,
-        base_retention: 0.9, desired_retention: 0.9, days_to_exam: 5, exam_source: "manual",
-        extra_new_today: 0, overview_only_no_debt: false, require_closed_book_verification: false,
-        require_step_audit: false, tier_governed_retention: false, triage_dr_lock: false,
-      },
-      counts: { critical: 8, at_risk: 7, safe: 10, high_risk_total: 15 },
-      workload: {
-        required_daily_minutes: 42,
-        overload_ratio: 1.4,
-        overloaded: true,
-        recommended_desired_retention: 0.85,
-        recommended_new_cards_per_day: 0,
-        focus_cram_limit: 15,
-      },
-      actions: [{ id: "pause_new_cards", label: "Pause new cards", detail: "Stop overload" }],
-      top_risk_cards: [],
-      zero_token: true,
-    });
+    vi.mocked(r82Api.analyzeExamTriage).mockResolvedValue(sampleExamPlan());
     vi.mocked(r82Api.buildExamCramQueue).mockResolvedValue({
       exam_date: "2026-12-01",
       days_left: 5,
@@ -212,5 +216,53 @@ describe("R82-B1 UI Naming & Core Loop", () => {
 
     fireEvent.click(screen.getByTestId("exam-triage-launch-cram-btn"));
     await waitFor(() => expect(onStartCram).toHaveBeenCalledWith([101, 102, 103]));
+  });
+
+  it.each([
+    { total: 0, reviewed: 0, estimate: null, focus: 0, section: "empty" },
+    { total: 1, reviewed: 0, estimate: null, focus: 1, section: "first-study" },
+    { total: 2, reviewed: 1, estimate: 86.5, focus: 1, section: "forecast" },
+    { total: 1, reviewed: 1, estimate: 91.2, focus: 0, section: "forecast" },
+  ])("separates $section from practice priority ($total cards)", async ({
+    total, reviewed, estimate, focus, section,
+  }) => {
+    const sample = sampleExamPlan();
+    const plan: r82Api.ExamTriageResponse = {
+      ...sample,
+      total_active_cards: total,
+      reviewed_card_count: reviewed,
+      reviewed_exam_recall_pct: estimate,
+      avg_exam_readiness_pct: total ? 45 : 100,
+      counts: { critical: focus, at_risk: 0, safe: total - focus, high_risk_total: focus },
+      workload: {
+        ...sample.workload,
+        overloaded: false,
+        overload_ratio: 0,
+        focus_cram_limit: focus,
+      },
+      actions: [],
+    };
+    vi.mocked(r82Api.analyzeExamTriage).mockResolvedValue(plan);
+    render(<ExamTriageAndLeechPanel initialExamDate={plan.exam_date} />);
+    fireEvent.click(screen.getByTestId("exam-triage-toggle"));
+    const result = await screen.findByTestId("exam-triage-result");
+    expect(result).not.toHaveTextContent(/45%|100%|高危|Critical/);
+    expect(screen.getByTestId("exam-triage-" + section)).toBeInTheDocument();
+    expect(!!screen.queryByTestId("exam-triage-launch-cram-btn")).toBe(Boolean(focus));
+    expect(screen.queryByTestId("exam-triage-stop-bleeding-btn")).toBeNull();
+  });
+
+  it("removes the previous estimate if the next exam plan cannot load", async () => {
+    const plan = sampleExamPlan();
+    const analyze = vi.mocked(r82Api.analyzeExamTriage);
+    analyze.mockResolvedValueOnce(plan).mockRejectedValueOnce(new Error("offline"));
+    const { rerender } = render(<ExamTriageAndLeechPanel initialExamDate={plan.exam_date} />);
+    fireEvent.click(screen.getByTestId("exam-triage-toggle"));
+    expect(await screen.findByTestId("exam-triage-result")).toBeVisible();
+    rerender(<ExamTriageAndLeechPanel initialExamDate="2026-12-05" />);
+    await waitFor(() => expect(analyze).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("exam-triage-result")).toBeNull();
+    expect(screen.queryByTestId("exam-triage-auto-rescue-banner")).toBeNull();
+    expect(await screen.findByTestId("exam-triage-error")).toBeVisible();
   });
 });

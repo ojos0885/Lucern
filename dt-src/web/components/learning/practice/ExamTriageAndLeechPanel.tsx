@@ -62,6 +62,8 @@ export function ExamTriageAndLeechPanel({
   const [dailyMinutes, setDailyMinutes] = useState(30);
   const [triage, setTriage] = useState<ExamTriageResponse | null>(null);
   const [triageBusy, setTriageBusy] = useState(false);
+  const [triageFailed, setTriageFailed] = useState(false);
+  const [reloadPlan, setReloadPlan] = useState(0);
   const [actionBusy, setActionBusy] = useState(false);
 
   // Unify exam date source on backend study-target (+ initialExamDate prop), zero localStorage prefs.
@@ -120,6 +122,11 @@ export function ExamTriageAndLeechPanel({
   // R84.1 Zero-Click Exam Watchdog: when examDate is known, silently simulate 0-token FSRS-6
   // workload on mount so impending overload surfaces as a 1-click Rescue Strip without 4 manual clicks.
   useEffect(() => {
+    // A date, scope or budget change invalidates the old plan immediately.
+    // Manual retries use the same effect so late responses cannot win.
+    setTriage(null);
+    setTriageFailed(false);
+    setTriageBusy(Boolean(examDate.trim()));
     if (!examDate.trim()) return;
     let alive = true;
     void analyzeExamTriage({
@@ -132,11 +139,16 @@ export function ExamTriageAndLeechPanel({
       .then((res) => {
         if (alive) setTriage(res);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (alive) setTriageFailed(true);
+      })
+      .finally(() => {
+        if (alive) setTriageBusy(false);
+      });
     return () => {
       alive = false;
     };
-  }, [dailyMinutes, examDate, lang, moduleId, subjectId]);
+  }, [dailyMinutes, examDate, lang, moduleId, reloadPlan, subjectId]);
 
   const handleBatchSuspendLeeches = async () => {
     const items = inboxOverview?.leeches || [];
@@ -199,25 +211,6 @@ export function ExamTriageAndLeechPanel({
     }
   };
 
-  const handleAnalyzeTriage = async () => {
-    if (!examDate.trim() || triageBusy) return;
-    setTriageBusy(true);
-    try {
-      const res = await analyzeExamTriage({
-        exam_date: examDate.trim(),
-        daily_minutes: dailyMinutes,
-        language: lang,
-        ...(subjectId ? { subject_id: subjectId } : {}),
-        ...(moduleId ? { module_id: moduleId } : {}),
-      } as Parameters<typeof analyzeExamTriage>[0]);
-      setTriage(res);
-    } catch (err) {
-      notify(err instanceof Error ? err.message : String(err), { tone: "error" });
-    } finally {
-      setTriageBusy(false);
-    }
-  };
-
   const handleStopBleeding = async () => {
     if (!examDate.trim() || actionBusy) return;
     setActionBusy(true);
@@ -266,6 +259,8 @@ export function ExamTriageAndLeechPanel({
   };
 
   const hasExamDate = Boolean(examDate.trim());
+  const reviewed = triage?.reviewed_card_count;
+  const hasPractice = Boolean(triage && triage.workload.focus_cram_limit > 0);
   const hasOverload = Boolean(triage && triage.workload.overload_ratio > 1.25);
   const hasInboxAlerts = Boolean(
     inboxOverview && (inboxOverview.over_daily_soft_cap || inboxOverview.leech_count > 0),
@@ -402,6 +397,7 @@ export function ExamTriageAndLeechPanel({
         <button
           type="button"
           data-testid="exam-triage-toggle"
+          aria-expanded={triageOpen}
           onClick={() => setTriageOpen((o) => !o)}
           className="flex w-full items-center justify-between px-4 py-3 text-left"
         >
@@ -427,6 +423,7 @@ export function ExamTriageAndLeechPanel({
                 <input
                   type="date"
                   data-testid="exam-triage-date-input"
+                  aria-label={t("r82.examTriage.dateLabel")}
                   value={examDate}
                   onChange={(e) => handleExamDateChange(e.target.value)}
                   className="rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-[12.5px]"
@@ -440,6 +437,7 @@ export function ExamTriageAndLeechPanel({
                   type="number"
                   min={5}
                   max={360}
+                  aria-label={t("r82.examTriage.minutesLabel")}
                   value={dailyMinutes}
                   onChange={(e) =>
                     handleDailyMinutesChange(
@@ -453,7 +451,7 @@ export function ExamTriageAndLeechPanel({
                 type="button"
                 data-testid="exam-triage-run-btn"
                 disabled={!examDate.trim() || triageBusy}
-                onClick={() => void handleAnalyzeTriage()}
+                onClick={() => setReloadPlan((n) => n + 1)}
                 className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50"
               >
                 {triageBusy && <Loader2 size={12} className="animate-spin" />}
@@ -461,78 +459,116 @@ export function ExamTriageAndLeechPanel({
               </button>
             </div>
 
+            {triageFailed && (
+              <p role="alert" data-testid="exam-triage-error" className="text-[var(--danger-text)]">
+                {t("r82.examTriage.loadError")}
+              </p>
+            )}
             {triage && (
               <div data-testid="exam-triage-result" className="space-y-3 pt-1">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-[var(--dt-radius-lg)] border border-destructive/25 bg-destructive/10 p-2.5">
-                    <div className="text-[12.5px] text-[var(--danger-text)]">
-                      {t("r82.examTriage.criticalBucket")}
+                {triage.total_active_cards === 0 ? (
+                  <p data-testid="exam-triage-empty" className="text-[var(--muted-foreground)]">
+                    {t("r82.examTriage.noCards")}
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="rounded-[var(--dt-radius-lg)] border border-primary/25 bg-primary/5 p-2.5">
+                        <div className="text-[12.5px] text-[var(--foreground)]">
+                          {t("r82.examTriage.criticalBucket")}
+                        </div>
+                        <div className="mt-0.5 text-[16px] font-bold tabular-nums text-[var(--foreground)]">
+                          {triage.counts.critical}
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-muted/40 p-2.5">
+                        <div className="text-[12.5px] text-[var(--foreground)]">
+                          {t("r82.examTriage.atRiskBucket")}
+                        </div>
+                        <div className="mt-0.5 text-[16px] font-bold tabular-nums text-[var(--foreground)]">
+                          {triage.counts.at_risk}
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--dt-radius-lg)] border border-success/25 bg-success-surface p-2.5">
+                        <div className="text-[12.5px] text-[var(--success-foreground)]">
+                          {t("r82.examTriage.safeBucket")}
+                        </div>
+                        <div className="mt-0.5 text-[16px] font-bold tabular-nums text-[var(--success)]">
+                          {triage.counts.safe}
+                        </div>
+                      </div>
                     </div>
-                    <div className="mt-0.5 text-[16px] font-bold tabular-nums text-[var(--danger-text)]">
-                      {triage.counts.critical}
-                    </div>
-                  </div>
-                  <div className="rounded-[var(--dt-radius-lg)] border border-warning/25 bg-warning-surface p-2.5">
-                    <div className="text-[12.5px] text-[var(--warning-foreground)]">
-                      {t("r82.examTriage.atRiskBucket")}
-                    </div>
-                    <div className="mt-0.5 text-[16px] font-bold tabular-nums text-[var(--warning)]">
-                      {triage.counts.at_risk}
-                    </div>
-                  </div>
-                  <div className="rounded-[var(--dt-radius-lg)] border border-success/25 bg-success-surface p-2.5">
-                    <div className="text-[12.5px] text-[var(--success-foreground)]">
-                      {t("r82.examTriage.safeBucket")}
-                    </div>
-                    <div className="mt-0.5 text-[16px] font-bold tabular-nums text-[var(--success)]">
-                      {triage.counts.safe}
-                    </div>
-                  </div>
-                </div>
 
-                <div className="space-y-1.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-3">
-                  <div className="flex items-center justify-between text-[12.5px] font-medium tabular-nums">
-                    <span>
-                      {t("r82.examTriage.readinessSummary", {
-                        days: triage.days_left,
-                        pct: triage.avg_exam_readiness_pct,
-                      })}
-                    </span>
-                    <span className="text-[var(--muted-foreground)]">
-                      {t("r82.examTriage.requiredMinutes", {
-                        min: triage.workload.required_daily_minutes,
-                      })}
-                    </span>
-                  </div>
-                  {triage.actions.map((act) => (
-                    <div key={act.id} className="text-[12.5px] text-[var(--muted-foreground)]">
-                      <span className="font-semibold text-[var(--foreground)]">{act.label}</span> — {act.detail}
+                    <div className="space-y-2 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-3 text-[13px] leading-relaxed">
+                      {reviewed === 0 ? (
+                        <p data-testid="exam-triage-first-study">{t("r82.examTriage.firstStudy")}</p>
+                      ) : reviewed != null && triage.reviewed_exam_recall_pct != null ? (
+                        <div data-testid="exam-triage-forecast">
+                          <p className="font-medium tabular-nums">
+                            {t("r82.examTriage.readinessSummary", {
+                              reviewed,
+                              pct: triage.reviewed_exam_recall_pct,
+                            })}
+                          </p>
+                          {reviewed < triage.total_active_cards && (
+                            <p className="text-[var(--muted-foreground)]">
+                              {t("r82.examTriage.notEstimated", {
+                                pending: triage.total_active_cards - reviewed,
+                              })}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <p>{t("r82.examTriage.oldEstimate")}</p>
+                      )}
+                      {hasPractice ? (
+                        <p className="tabular-nums text-[var(--muted-foreground)]">
+                          {triage.workload.required_daily_minutes < 1
+                            ? t("r82.examTriage.shortPractice", { days: triage.days_left })
+                            : t("r82.examTriage.requiredMinutes", {
+                                days: triage.days_left,
+                                min: triage.workload.required_daily_minutes,
+                              })}
+                        </p>
+                      ) : (
+                        <p>{t("r82.examTriage.noHighRiskCards")}</p>
+                      )}
+                      {hasPractice && triage.actions.map((act) => (
+                        <p key={act.id} className="text-[var(--muted-foreground)]">
+                          <span className="mr-2 font-medium text-[var(--foreground)]">{act.label}</span>
+                          {act.detail}
+                        </p>
+                      ))}
                     </div>
-                  ))}
-                </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    data-testid="exam-triage-stop-bleeding-btn"
-                    disabled={actionBusy}
-                    onClick={() => void handleStopBleeding()}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--muted)] disabled:opacity-50"
-                  >
-                    <ShieldCheck size={13} className="text-[var(--success)]" />
-                    {t("r82.examTriage.stopBleedingBtn")}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="exam-triage-launch-cram-btn"
-                    disabled={actionBusy || triage.counts.high_risk_total === 0}
-                    onClick={() => void handleLaunchCram()}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50"
-                  >
-                    <Zap size={13} />
-                    {t("r82.examTriage.launchCramBtn", { count: triage.workload.focus_cram_limit })}
-                  </button>
-                </div>
+                    {hasPractice && (
+                      <div className="flex flex-wrap gap-2">
+                        {triage.workload.overloaded && (
+                          <button
+                            type="button"
+                            data-testid="exam-triage-stop-bleeding-btn"
+                            disabled={actionBusy}
+                            onClick={() => void handleStopBleeding()}
+                            className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--muted)] disabled:opacity-50"
+                          >
+                            <ShieldCheck size={13} className="text-[var(--success)]" />
+                            {t("r82.examTriage.stopBleedingBtn")}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          data-testid="exam-triage-launch-cram-btn"
+                          disabled={actionBusy}
+                          onClick={() => void handleLaunchCram()}
+                          className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50"
+                        >
+                          <Zap size={13} />
+                          {t("r82.examTriage.launchCramBtn", { count: triage.workload.focus_cram_limit })}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
