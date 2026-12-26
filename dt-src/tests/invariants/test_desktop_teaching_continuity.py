@@ -191,3 +191,76 @@ def test_no_quiz_keeps_the_requested_length(text, lang, limit):
     assert turn_reply_scope(text) == "explain_only"
     assert limit in explain_only_goal(text, lang)
     assert turn_reply_scope("如果不出题会有什么影响？") != "explain_only"
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "“他在手账第七页写了再见，却迟迟没有合上本子。”只提醒我该对照哪两处文字，结论留给我。",
+        "Analyze the passage “She wrote her name on page 9, then tore it out.” Just point out the two contrasting phrases.",
+        "「课本掉进水里，哥哥却笑了。」请只指出要对比的两个细节，不要帮我下结论。",
+    ],
+)
+def test_quoted_scene_does_not_turn_a_request_for_textual_clues_into_a_page_lookup(request_text):
+    from deeptutor.core.grounding import should_withhold_local_tools, turn_guard_notice
+
+    assert turn_reply_scope(request_text) == "hint"
+    assert turn_guard_notice(user_text=request_text) == ""
+    assert should_withhold_local_tools(user_text=request_text)
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "“她没来。”分析这句话，结合教材第 9 页的例子。",
+        "Analyze “He waited on page 7.” Which page is the quote from?",
+        "请查教材第 8 页。只对照“他没回答”和“他关了门”。",
+        "分析“这是他在第七页写的话”。能核实出处吗？",
+        "Please find page 4 of the textbook.",
+        "“请查第七页”",
+    ],
+)
+def test_real_references_keep_the_missing_book_notice(request_text):
+    from deeptutor.core.grounding import turn_guard_notice
+
+    assert turn_guard_notice(user_text=request_text)
+    assert turn_guard_notice(user_text=request_text, reading_material_id="book") == ""
+
+
+@pytest.mark.parametrize(
+    "request_text,body,continuation",
+    [
+        (
+            "Just one hint.",
+            "Subtract the constant from both sides to keep the balance",
+            ", before you divide by 6.",
+        ),
+        (
+            "Give me one hint.",
+            "Think about how the sides balance",
+            ", then you can simplify both sides.",
+        ),
+        ("只给一个提示。", "先想想哪一个量没有变", "，然后你可以列方程。"),
+        ("请只核对这一步。", "换算的单位和等号两边的值都对", "，接下来继续解出未知数。"),
+    ],
+)
+def test_hint_ends_before_a_second_unsolicited_instruction(request_text, body, continuation):
+    output = body + continuation
+    wanted = body + ("." if request_text.isascii() else "。")
+    for n in range(len(output) + 1):
+        assert _stream_check(request_text, [output[:n], output[n:]]) == wanted
+    assert _stream_check(request_text, list(output)) == wanted
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Before you divide by 3, which operation must come first?",
+        "Check for zero before you divide by this expression.",
+        "Look at how the author uses the phrase “before you divide by 2”.",
+        "先把已知条件写在一边，然后你可以吗？",
+        "In `if x, then you can` the condition starts before the comma.",
+    ],
+)
+def test_hint_preserves_an_integral_caution_example_or_question(body):
+    assert _stream_check("Just one hint.", list(body)) == body

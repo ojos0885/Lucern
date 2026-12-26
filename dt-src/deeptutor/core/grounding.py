@@ -212,6 +212,26 @@ def turn_guard_notice(
         return ""
     text = str(user_text or "")
     strong = is_textbook_lookup_question(text)
+    if strong and _QUOTED_TERM.search(text):
+        # In a passage to analyse, a page number can be *part of the story*.
+        # Keep the original tool restrictions and any actual source request.
+        task = _QUOTED_TERM.sub(" ", text)
+        if (
+            re.search(
+                r"分析|对照|对比|修辞|语气|翻译|措辞|\b(?:analy[sz]e|contrast|translate|wording)\b",
+                task,
+                re.I,
+            )
+            and not is_textbook_lookup_question(task)
+            and not mentions_textbook_weakly(task)
+            and not re.search(
+                r"查找|查证|原书|出处|哪.{0,3}页|第几页|定位|原文在|核实|来源|"
+                r"\b(?:source|find|look up|verify|cite|citation|pages?|where)\b",
+                task,
+                re.I,
+            )
+        ):
+            return ""
     if not strong and not mentions_textbook_weakly(text):
         # Nothing in the message is about a book: stay silent rather than
         # announce the missing textbook to every ordinary chat turn.

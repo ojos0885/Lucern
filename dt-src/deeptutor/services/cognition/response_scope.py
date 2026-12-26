@@ -61,9 +61,15 @@ _CHECK_ONLY = (
     r"(?:只|仅|就)(?:要|需|帮我)?(?:核对|检查|确认|判断|看|告诉我|说)(?:一下)?(?:我(?:的)?)?(?:这|上|第[一二三四五六七八九0-9])一?步|"
     r"\b(?:just|only)\s+(?:check|verify|review)\s+(?:this|my|the last)\s+step\b"
 )
+_EVIDENCE_CUE = (
+    r"(?:只|仅)(?:需|要)?(?:请)?(?:提醒|指出|圈出|标出|告诉)(?:我)?"
+    r"[^。？！\n]{0,26}(?:对比|对照|细节|线索|关键词|哪[一两几]处|文字证据)|"
+    r"\b(?:just|only) (?:point out|identify|highlight|underline) "
+    r"[^.?!\n]{0,36}\b(?:phrases?|clues?|details?|words?|evidence)\b"
+)
 _HELP = re.compile(
     r"(?P<hint>"
-    rf"(?:{_CHECK_ONLY})|"
+    rf"(?:{_CHECK_ONLY})|(?:{_EVIDENCE_CUE})|"
     r"(?:不要|不想|别|不必|不用|先不)(?:再|就)?(?:直接)?(?:给出?|告诉|说出?|公布|揭晓|看)?(?:我)?(?:最终|完整|正确)?(?:答案|解答|结果|推导|解法|解出)|"
     r"(?:^|[\s，,。;；！!？?]|请|先)不给(?:出|我)?(?:最终|完整|正确)?(?:答案|解答|结果)|"
     r"(?<!别)(?<!不)(?<!不要)(?<!不用)(?<!不必)(?<!无需)(?:只要|只想要|只需|我需要|我想要|给|来)(?:我)?"
@@ -258,6 +264,13 @@ def explain_only_goal(text: str, language: str) -> str:
 def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     """Select one job for this turn. A student checking a revision needs a verdict."""
     zh = language.startswith("zh")
+    if re.search(_EVIDENCE_CUE, text, re.I):
+        return (
+            "只从学生给的原话中摘出要求对照的短语，放在一句话里。让学生自己解释含义。"
+            if zh
+            else "Quote only the requested clues from the learner's own passage in one line. "
+            "Leave their meaning for the learner to infer."
+        )
     if checks_own_step(text):
         return (
             "用一句话判断这一步，理由只讲一个，落在学生写出的变化上。"
@@ -292,9 +305,10 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
             else "Point out the first detail worth checking. Keep the correction and result implicit."
         )
     limit = (
-        "只给一句话，一个观察点。必要的符号放在句内。说完就停，留给学生自己试，别追加第二个问题。"
+        "一句话只给一个观察点或一个动作。符号放在句内。后面要做什么留给学生，不预告后续操作。"
         if zh
-        else "One self-contained spoken sentence, about 25 words. Keep symbols inline. Stop before examples or further work."
+        else "One conversational sentence, about 25 words. Give one clue or operation. "
+        "Keep symbols inline and leave later operations unnamed."
     )
     return " ".join(part for part in (start, task, limit) if part)
 
@@ -339,26 +353,50 @@ class HintBodyStream:
         "next, ",
     )
     _LINE_MOVES = _CONTINUATIONS + _INLINE_MOVES
-    _LOOKAHEAD = max(map(len, _LINE_MOVES))
-    _BOUNDARY = re.compile(r"(?:\n+|[;；。！？.!?])[ \t>*#_-]{0,16}")
+    # After a complete hint a comma can introduce a second operation in the
+    # same sentence. Match specific instructions, not temporal clauses in general.
+    _EXTRA_ACTIONS = (
+        "then you can ",
+        "next you can ",
+        "then divide ",
+        "then multiply ",
+        "then subtract ",
+        "然后你可以列",
+        "然后你可以把",
+        "然后你可以用",
+        "然后你可以算",
+        "接下来继续解",
+        "接下来你可以",
+    )
+    _LATER_MATH = ("before you divide by ", "before you multiply by ", "before you subtract ")
+    _LOOKAHEAD = max(map(len, _LINE_MOVES + _EXTRA_ACTIONS + _LATER_MATH))
+    _BOUNDARY = re.compile(r"(?:\n+|[，,;；。！？.!?])[ \t>*#_-]{0,16}")
 
     def __init__(self, question: str):
         self._allow = bool(self._MARKUP.search(question))
         self._review = checks_own_step(question) and not _MORE_HELP.search(question)
+        self._one_move = self._review or (
+            turn_reply_scope(question) == "hint" and not _MORE_HELP.search(question)
+        )
         self.pending = ""
         self.ended = False
 
     def feed(self, piece: str, published: list[str], *, final: bool = False) -> str:
         if self.ended:
             return ""
-        if self._allow or (not self._review and not self.pending and "<" not in piece):
+        if self._allow or (not self._one_move and not self.pending and "<" not in piece):
             return piece
         text = self.pending + piece
         self.pending = ""
-        if self._review:
+        if self._one_move:
             for line in self._BOUNDARY.finditer(text):
                 sep = text[line.start()]
-                moves = self._LINE_MOVES if sep == "\n" else self._INLINE_MOVES
+                if sep in ",，":
+                    moves = self._EXTRA_ACTIONS + self._LATER_MATH
+                elif self._review:
+                    moves = self._LINE_MOVES if sep == "\n" else self._INLINE_MOVES
+                else:
+                    continue
                 suffix = text[line.end() : line.end() + self._LOOKAHEAD].casefold()
                 if not suffix.startswith(moves):
                     if not final and any(key.startswith(suffix) for key in moves):
@@ -367,13 +405,19 @@ class HintBodyStream:
                         break
                     continue
                 before = "".join(published) + text[: line.start()]
+                if suffix.startswith(self._LATER_MATH) and not re.search(
+                    r"\b(?:divide|undo|subtract|multiply|add|isolate|expand|simplify)\b",
+                    before.rsplit("\n", 1)[-1],
+                    re.I,
+                ):
+                    continue
                 if not before.strip() or len(self._FENCE.findall(before)) % 2:
                     continue
                 if before.rsplit("\n", 1)[-1].count("`") % 2:
                     continue
                 self.ended = True
                 self.pending = ""
-                end = {";": ".", "；": "。", "\n": ""}.get(sep, sep)
+                end = {";": ".", ",": ".", "；": "。", "，": "。", "\n": ""}.get(sep, sep)
                 return text[: line.start()].rstrip() + end
         for opening in self._OPEN.finditer(text):
             before = "".join(published) + text[: opening.start()]

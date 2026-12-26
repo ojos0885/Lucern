@@ -1070,7 +1070,7 @@ def _extract_candidate_conclusions(
 
 # Keep a lead-in and the expression it introduces on the same side of a fold.
 _OPEN_LEAD = re.compile(
-    r"(?:[:：]|[，,]\s*(?:得|得到|可得|即)|\b(?:we get|which gives|yielding))\s*$", re.I
+    r"(?:[:：]|[，,]\s*(?:得|得到|可得|即|所以|因此)|\b(?:we get|which gives|yielding))\s*$", re.I
 )
 
 
@@ -1468,6 +1468,52 @@ def _submitted_group(prompt: str) -> str:
     return ""
 
 
+_WRITTEN_ARITHMETIC = re.compile(
+    r"(?<![a-zA-Z0-9.()+*/-])([0-9(][0-9.()+*/-]{1,63}=(-?\d+(?:\.\d+)?))(?![a-zA-Z0-9()+*/-]|\.\d)"
+)
+_UNIT_SUFFIX = re.compile(
+    r"(?:\\(?:text|mathrm)\{)?[A-Za-z\u4e00-\u9fff]{1,5}(?:/[A-Za-z\u4e00-\u9fff]{1,5})?\}?"
+)
+
+
+def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
+    """Recognise a student's own arithmetic with a unit, never a new result."""
+    from deeptutor.services.cognition.response_scope import checks_own_step
+
+    if len(line) > 150 or not checks_own_step(prompt):
+        return False
+    if re.fullmatch(r"(?:可以|没错|成立|不行|valid|that's valid)[。.!！]?", line, re.I):
+        return bool(re.search(r"这步|这一步|这样|step|revision", prompt, re.I))
+    if not re.search(r"单位|量纲|\bunits?\b", prompt, re.I):
+        return False
+
+    def compact(value: str) -> str:
+        clean = re.sub(r"\\(?:left|right)(?=[()])|\\[ ,;!]", "", value)
+        clean = clean.replace(r"\div", "/").replace(r"\times", "*").replace(r"\cdot", "*")
+        return "".join(clean.split()).translate(str.maketrans("÷×−＝（）", "/*-=()"))
+
+    echoed = compact(line).strip("$。.!！")
+    # 千 also prefixes units such as 千克 and 千米.
+    if re.search(r"[零一二三四五六七八九十百萬万]|千(?![克米瓦焦牛伏安赫帕升])", echoed):
+        return False
+    for expression, value in _WRITTEN_ARITHMETIC.findall(compact(prompt)):
+        if not re.search(r"[+*/-]", expression.split("=")[0]):
+            continue
+        if echoed.startswith(expression):
+            suffix = echoed[len(expression) :]
+            if not suffix or _UNIT_SUFFIX.fullmatch(suffix):
+                return True
+        # A separate units sentence can be emitted after the display equation.
+        if re.fullmatch(
+            rf"(?:也就是|即)?每[\u4e00-\u9fff]{{1,3}}{re.escape(value)}[\u4e00-\u9fff]{{1,3}}|"
+            rf"(?:这里的)?{re.escape(value)}的?单位是[「“]?[\u4e00-\u9fffA-Za-z/]{{1,9}}[」”]?"
+            rf"(?:，不是[「“]?[\u4e00-\u9fffA-Za-z/]{{1,5}}[」”]?)?(?:，也不是[「“]?[\u4e00-\u9fffA-Za-z/]{{1,5}}[」”]?)?",
+            echoed,
+        ):
+            return True
+    return False
+
+
 def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     if len(text) > 620 or _step_conclusion(text, user_prompt):
         return False
@@ -1475,6 +1521,13 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     # classifier treats even a short declarative reassurance as a conclusion.
     # Exempt only a standalone, non-quantitative opener with no answer claim.
     line = text.strip()
+    # The streaming gate also inspects adjacent statements together. In that
+    # window both lines must independently match the student's submission.
+    parts = line.splitlines()
+    if 1 <= len(parts) <= 2 and all(
+        _echoes_reviewed_quantity(part.strip(), user_prompt) for part in parts
+    ):
+        return True
     if (
         len(line) <= 120
         and _REASSURANCE_LINE.match(line)

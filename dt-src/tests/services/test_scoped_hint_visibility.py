@@ -397,3 +397,74 @@ def test_grouping_praise_cannot_reveal_a_new_equation():
         text = f"把 $a+2$ 看作一个整体，这一点值得肯定。结果是 {result}。"
         visible = "".join(gate.feed(token) for token in text) + gate.flush()
         assert gate.tripped and result not in visible
+
+
+@pytest.mark.parametrize(
+    "prompt,reply",
+    [
+        ("我改成 3b−2=8，这样可以吗？", "可以。等式两边同时除以了同一个非零数。"),
+        (
+            "我先写 48÷(2+6)=6，只核对这一步和单位。",
+            (
+                "这一步是对的。先把两部分合成总份数，所以\n\n"
+                r"$$48\div(2+6)=6\ \text{枚/份}$$"
+                "\n\n也就是每份 6 枚。这里的 6 单位是“枚/份”。"
+            ),
+        ),
+        ("我先得到 54/9=6。只帮我看这一步的单位。", "对。每包 6 千克。"),
+        ("Just check this step and its units: 45/9=5.", r"Yes. $45\div9=5\ \text{km/h}$."),
+    ],
+)
+@pytest.mark.asyncio
+async def test_review_feedback_can_repeat_the_submitted_calculation_but_cannot_solve(
+    tmp_path, prompt, reply
+):
+    opts = dict(
+        user_prompt=prompt,
+        language="en" if prompt.isascii() else "zh",
+        guidance_policy="guided_flexible",
+        requested_step=True,
+        hold_chars=0,
+    )
+    for size in (1, 3, 17, len(reply)):
+        gate = StreamingSpoilerGate(**opts)
+        out = "".join(gate.feed(reply[n : n + size]) for n in range(0, len(reply), size))
+        out += gate.flush()
+        assert not gate.tripped, (gate.reasons, gate.trip_offset, out)
+        assert out == reply
+        protected = StreamingSpoilerGate(**opts)
+        text = reply + "\n\n$$x=87$$"
+        out = "".join(protected.feed(text[n : n + size]) for n in range(0, len(text), size))
+        out += protected.flush()
+        assert protected.tripped
+        assert "87" not in out and reply in out
+    opts.pop("hold_chars")
+    finalized = await finalize_turn_tutor_guard(
+        tmp_path / "chat.db",
+        turn_id="turn",
+        session_id="s",
+        assistant_message_id=1,
+        assistant_answer=reply,
+        pedagogy_mode="coach",
+        is_first_turn=False,
+        ref_sol={},
+        forced_fold_offset=gate.trip_offset,
+        allow_llm_judge=False,
+        **opts,
+    )
+    assert not finalized["leaked"]
+
+
+@pytest.mark.parametrize(
+    "solution",
+    [
+        r"$$48\div(2+6)=9\ \text{枚/份}$$",
+        r"$$6\times2=12\ \text{枚}$$",
+        r"$$48\div(2+6)=6\ \text{枚/份}\quad x=12$$",
+        r"$$48\div(2+6)=6\ \text{枚/份，答案是十二枚}$$",
+    ],
+)
+def test_annotating_a_unit_does_not_whitelist_a_different_answer(solution):
+    from deeptutor.services.practice.tutor_guard import _bounded_step_feedback
+
+    assert not _bounded_step_feedback(solution, "我得到 48÷(2+6)=6。只核对这一步的单位。")
