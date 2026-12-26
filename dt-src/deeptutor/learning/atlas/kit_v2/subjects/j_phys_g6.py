@@ -246,6 +246,8 @@ def _lab_document(
         label = labels.get(html.unescape(match[1]))
         return match[0] + (' data-en-aria="' + html.escape(label) + '"' if label else "")
 
+    if params.get("subtitle_zh") and params.get("subtitle_zh") != subtitle:
+        body_html = f'<p class="kit-model">{html.escape(subtitle)}</p>' + body_html
     body_html = re.sub(
         r'(<span class="fig-n"></span>)([^<>]+)(?=</figcaption>)',
         r'\1<span>\2</span>', body_html,
@@ -256,6 +258,25 @@ def _lab_document(
     heading = labels.get(str(params.get("title_zh") or title))
     terms = """var labEnglish = !!(document.documentElement && document.documentElement.lang === 'en');
 function labText(zh, en) {return labEnglish ? en : zh;}
+document.querySelectorAll('.frame').forEach(function(frame, i) {
+  if (!frame.querySelector('.ve-svg')) return;
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'lab-zoom';
+  button.id = 'lab-zoom-' + i;
+  frame.parentNode.insertBefore(button, frame);
+  function size(large) {
+    frame.classList.toggle('lab-large', large);
+    button.setAttribute('aria-pressed', large ? 'true' : 'false');
+    button.textContent = large ? (labEnglish ? 'Fit to width' : '适应宽度') :
+      (labEnglish ? 'Enlarge and scroll' : '放大图，左右滑动查看');
+    if (large) frame.setAttribute('tabindex', '0');
+    else { frame.removeAttribute('tabindex'); frame.scrollLeft = 0; }
+  }
+  button.addEventListener('click', function(){size(!frame.classList.contains('lab-large'));});
+  document.querySelectorAll('[data-go="reset"]').forEach(function(b){b.addEventListener('click', function(){size(false);});});
+  size(false);
+});
 if (labEnglish) {
   document.querySelectorAll('[data-en-label]').forEach(function(node) {
     if (!node.firstChild || node.firstChild.nodeType !== 3) {
@@ -272,6 +293,13 @@ if (labEnglish) {
     if caption:
         terms += "  document.querySelector('.kit-sub').textContent = " + _js_str(caption) + ";\n"
     css = """<style>
+.kit-model {font-size:13px;line-height:1.55;margin:0 0 8px;overflow-wrap:anywhere}
+.ve-steps {min-width:0;grid-template-columns:minmax(0,1fr)}
+.lab-zoom {justify-self:start;background:var(--surface);color:var(--text);border:1px solid var(--border);
+  font:inherit;font-size:13px;min-height:36px;padding:6px 12px;border-radius:9px;cursor:pointer}
+.lab-zoom[aria-pressed=true] {color:var(--accent);border-color:currentColor}
+.frame.lab-large {overflow-x:auto;min-width:0;max-width:100%;overscroll-behavior-x:contain}
+.frame.lab-large .ve-svg {min-width:640px;width:135%;max-width:none}
 @media (max-width: 480px) {
   .kit-card, .ve-steps {grid-template-columns:minmax(0,1fr)}
   .ctrl-bar label {max-width:100%;flex-wrap:wrap;gap:4px}
