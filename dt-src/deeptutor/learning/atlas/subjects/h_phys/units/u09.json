@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t01",
-      "name_zh": "简谐运动回复力 $F=-kx$（按效果命名的合力）与平衡位置加速度零判定",
+      "name_zh": "简谐运动的回复力 $F=-kx$ 与切向、法向加速度的区别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -38,7 +38,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":33}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0,
+          "dir": "right",
+          "subtitle_zh": "图中横轴是位置。只跟踪质点 P，逐次改变时刻另画振动图。它的加速度在什么位置换向？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -90,7 +95,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.76}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "right",
+          "subtitle_zh": "图中横轴是位置。只跟踪质点 P，逐次改变时刻另画振动图。它的加速度在什么位置换向？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -131,7 +141,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.84}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.5,
+          "dir": "right",
+          "subtitle_zh": "图中横轴是位置。只跟踪质点 P，逐次改变时刻另画振动图。它的加速度在什么位置换向？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -140,7 +155,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t02",
-      "name_zh": "简谐运动任意 $T/2$ 路程必为 $2A$，而 $T/4$ 路程仅在平衡/端点才等于 $A$",
+      "name_zh": "简谐运动任意半周期的路程与四分之一周期的起点条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -161,7 +176,8 @@
       ],
       "misconception_codes": [
         "hp_shm_phase_quarter_t_err",
-        "hp_disp_vs_dist_scalar_err"
+        "hp_disp_vs_dist_scalar_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -170,7 +186,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.25,"n_idx":1.52}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.125,
+          "dir": "right",
+          "subtitle_zh": "用质点 P 比较从端点和其他位置开始的四分之一周期路程。若换成受迫振子，还应给出哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -179,7 +200,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t02",
-      "name_zh": "简谐运动动能势能交替周期 $T/2$ 及参考圆法求任意位移间用时",
+      "name_zh": "理想振子的动能、势能周期与参考圆法求历时",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -201,7 +222,8 @@
       ],
       "misconception_codes": [
         "hp_shm_phase_quarter_t_err",
-        "hp_energy_conserv_noncons"
+        "hp_energy_conserv_noncons",
+        "hp_elastic_pe_work_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -210,7 +232,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.36}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "right",
+          "subtitle_zh": "用质点 P 比较从端点和其他位置开始的四分之一周期路程。若换成受迫振子，还应给出哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -219,7 +246,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t02",
-      "name_zh": "受迫振动频率等于驱动力频率及共振条件（$f_{\\text{驱}}=f_{\\text{固}}$）",
+      "name_zh": "受迫振动的稳态频率和共振条件，阻尼的影响",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -240,7 +267,8 @@
       ],
       "misconception_codes": [
         "hp_shm_phase_quarter_t_err",
-        "hp_energy_conserv_noncons"
+        "hp_energy_conserv_noncons",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -249,7 +277,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.25,"n_idx":1.28}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.5,
+          "dir": "right",
+          "subtitle_zh": "用质点 P 比较从端点和其他位置开始的四分之一周期路程。若换成受迫振子，还应给出哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -258,7 +291,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t03",
-      "name_zh": "单摆小角度（$\\theta\\le 5^\\circ$）回复力来源及周期 $T=2\\pi\\sqrt{l/g}$（与质量振幅无关）",
+      "name_zh": "小角度单摆的切向回复力与近似周期 $T=2\\pi\\sqrt{L/g}$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -282,12 +315,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_mechanical_wave"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":53}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0,
+          "dir": "right",
+          "subtitle_zh": "只把 P 的振动类比为小角度摆动。标出连续两次同向过平衡位置的时刻，实测摆长要量到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -296,7 +334,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t03",
-      "name_zh": "【实验#14】摆长 $L=l_{\\text{线}}+d/2$、平衡位置计时与 $T=t/n$ 计数误差诊断",
+      "name_zh": "测单摆的有效摆长和周期，计时与计数误差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -316,16 +354,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_pendulum_len_bob_radius",
-        "hp_vernier_est_read_err"
+        "hp_vernier_est_read_err",
+        "hp_ticker_period_count_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_mechanical_wave"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.5,"inc_deg":24}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "right",
+          "subtitle_zh": "只把 P 的振动类比为小角度摆动。标出连续两次同向过平衡位置的时刻，实测摆长要量到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -334,7 +378,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t03",
-      "name_zh": "【实验#14】$T^2$-$L$ 图像斜率 $k=4\\pi^2/g$ 消除球半径系统误差",
+      "name_zh": "周期平方与摆长图像的斜率、截距及固定长度偏差",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -353,16 +397,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_pendulum_len_bob_radius",
-        "hp_xt_vt_slope_area_mix"
+        "hp_xt_vt_slope_area_mix",
+        "hp_shm_phase_quarter_t_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_mechanical_wave"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.75,"inc_deg":22}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.5,
+          "dir": "right",
+          "subtitle_zh": "只把 P 的振动类比为小角度摆动。标出连续两次同向过平衡位置的时刻，实测摆长要量到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -371,7 +421,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t03",
-      "name_zh": "等效重力加速度单摆（加速升降机/光滑斜面/电场等效场与钉子阻挡摆）",
+      "name_zh": "加速系、斜面、匀强电场中的单摆与钉子改变摆长的分段计时",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -396,12 +446,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_mechanical_wave"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":60,"dt":0.75,"dir":"left"}
+        "default_params": {
+          "tab": "wave",
+          "dt": 1,
+          "dir": "right",
+          "subtitle_zh": "只把 P 的振动类比为小角度摆动。标出连续两次同向过平衡位置的时刻，实测摆长要量到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -410,7 +465,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t04",
-      "name_zh": "机械波传播能量与振动形式（质点只在平衡位置振动不随波迁移）",
+      "name_zh": "机械波传递振动和能量，介质质点在平衡位置附近振动",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -431,7 +486,8 @@
       ],
       "misconception_codes": [
         "hp_wave_particle_drift_err",
-        "hp_disp_vs_dist_scalar_err"
+        "hp_disp_vs_dist_scalar_err",
+        "hp_shm_phase_quarter_t_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -440,7 +496,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.25,"n_idx":1.36}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "right",
+          "subtitle_zh": "沿波形找相邻波峰。改变传播方向，比较同一时刻 P 的位移、振动方向和波峰移动方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -449,7 +510,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t04",
-      "name_zh": "波长、周期与波速 $v=\\lambda/T=\\lambda f$（波速由介质定、频率由波源定）",
+      "name_zh": "周期行波的波长、频率和波速 $v=\\lambda/T=\\lambda f$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -470,7 +531,8 @@
       ],
       "misconception_codes": [
         "hp_wave_particle_drift_err",
-        "hp_dim_homogeneity_exp_err"
+        "hp_dim_homogeneity_exp_err",
+        "hp_shm_phase_quarter_t_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -479,7 +541,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.92}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.5,
+          "dir": "right",
+          "subtitle_zh": "沿波形找相邻波峰。改变传播方向，比较同一时刻 P 的位移、振动方向和波峰移动方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -488,7 +555,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t04",
-      "name_zh": "波形图“同侧法 / 上下坡法 / 波形平移法”互判波向与质点振动方向",
+      "name_zh": "单列横波的局部坡度、波向与质点振动方向",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -519,7 +586,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.68}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "left",
+          "subtitle_zh": "沿波形找相邻波峰。改变传播方向，比较同一时刻 P 的位移、振动方向和波峰移动方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -528,7 +600,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t05",
-      "name_zh": "振动图（$y$-$t$ 单质点全过程）与波动图（$y$-$x$ 全质点一瞬间）辨析",
+      "name_zh": "位移随时间的振动图与位移随位置的波形图",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -560,7 +632,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":52}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "right",
+          "subtitle_zh": "先遮住周期信息。由两个时刻的波形求可能的平移量，加上整波长或改成反向传播再检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -569,7 +646,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t05",
-      "name_zh": "振动图与波动图配对定波向（读 $t_0$ 时刻该质点振动方向反推波向）",
+      "name_zh": "同地点同一时刻配对振动图和波形图判断波向",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -600,7 +677,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.0,"n_idx":1.68}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "left",
+          "subtitle_zh": "先遮住周期信息。由两个时刻的波形求可能的平移量，加上整波长或改成反向传播再检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -609,7 +691,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t05",
-      "name_zh": "双向传播与时间周期性多解通式（$\\Delta x=(n+\\alpha)\\lambda$，$v=\\Delta x/\\Delta t$）",
+      "name_zh": "两次快照的平移量、整波长差与双向多解",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -640,7 +722,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.0,"n_idx":1.84}
+        "default_params": {
+          "tab": "wave",
+          "dt": 1.25,
+          "dir": "right",
+          "subtitle_zh": "先遮住周期信息。由两个时刻的波形求可能的平移量，加上整波长或改成反向传播再检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -649,7 +736,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t05",
-      "name_zh": "已知两质点振动图像反求最大波长与可能波速序列综合",
+      "name_zh": "沿波向两质点振动的相位差、最大波长与可能波速",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -680,7 +767,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.75,"n_idx":1.92}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.75,
+          "dir": "right",
+          "subtitle_zh": "先遮住周期信息。由两个时刻的波形求可能的平移量，加上整波长或改成反向传播再检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -689,7 +781,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t06",
-      "name_zh": "明显衍射条件（障碍物/孔径 $\\le \\lambda$）与相干波源条件（同频恒相位差）",
+      "name_zh": "明显衍射的尺度条件与稳定干涉的相干条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -708,7 +800,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_wave_interf_path_diff_err",
-        "hp_wave_particle_drift_err"
+        "hp_wave_particle_drift_err",
+        "hp_wave_multi_sol_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -717,7 +810,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":40,"n_idx":1.84}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0,
+          "dir": "right",
+          "subtitle_zh": "在横波图读出波长。用它估计明显衍射的障碍物尺度和同相波源的相长波程差，再考虑观察者运动。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -726,7 +824,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t06",
-      "name_zh": "同相/反相双波源波程差 $\\Delta r$ 判定加强点（$A_1+A_2$）与减弱点（$\\lvert A_1-A_2 \\rvert$）及数目",
+      "name_zh": "同相和反相波源的加强、减弱与合振幅",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -745,7 +843,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_wave_interf_path_diff_err",
-        "hp_wave_multi_sol_dir_err"
+        "hp_wave_multi_sol_dir_err",
+        "hp_wave_particle_drift_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -754,7 +853,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.0,"n_idx":1.36}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.5,
+          "dir": "right",
+          "subtitle_zh": "在横波图读出波长。用它估计明显衍射的障碍物尺度和同相波源的相长波程差，再考虑观察者运动。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -763,7 +867,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t06",
-      "name_zh": "多普勒效应（波源频率不变，观察者接收频率靠近升高、远离降低）",
+      "name_zh": "无风条件下沿声线运动的多普勒效应",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -782,7 +886,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_wave_particle_drift_err",
-        "hp_wave_multi_sol_dir_err"
+        "hp_wave_multi_sol_dir_err",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -791,7 +896,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":47}
+        "default_params": {
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "left",
+          "subtitle_zh": "在横波图读出波长。用它估计明显衍射的障碍物尺度和同相波源的相长波程差，再考虑观察者运动。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -800,7 +910,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t07",
-      "name_zh": "折射定律 $n=\\frac{\\sin i}{\\sin r}=\\frac{c}{v}$（角必与法线夹角、$n>1$ 随色光频率增而增）",
+      "name_zh": "折射定律 $n_1\\sin i=n_2\\sin r$、折射率和正常色散",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -842,16 +952,22 @@
       ],
       "misconception_codes": [
         "hp_refract_angle_interface_mix",
-        "hp_optics_medium_ray_geom_err"
+        "hp_optics_medium_ray_geom_err",
+        "hp_wave_particle_drift_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":40,"n_idx":1.84,"dt":0.0}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 20,
+          "n_idx": 1.5,
+          "subtitle_zh": "使入射角小于临界角，记录与法线的两个夹角。再从上方入射，对调介质顺序检验光路可逆性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -860,7 +976,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t07",
-      "name_zh": "平行玻璃砖光路不偏折仅侧移及视深公式计算",
+      "name_zh": "平行玻璃砖的侧移、出射方向与近轴视深",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -881,16 +997,22 @@
       ],
       "misconception_codes": [
         "hp_refract_angle_interface_mix",
-        "hp_optics_medium_ray_geom_err"
+        "hp_optics_medium_ray_geom_err",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":40,"dt":0.5,"n_idx":1.84}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 30,
+          "n_idx": 1.5,
+          "subtitle_zh": "使入射角小于临界角，记录与法线的两个夹角。再从上方入射，对调介质顺序检验光路可逆性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -899,7 +1021,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t07",
-      "name_zh": "【实验#15】插针法测玻璃折射率单位圆法处理与梯形砖/平移误差诊断",
+      "name_zh": "插针法测折射率、同圆法和玻璃砖定位误差",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -920,16 +1042,22 @@
       ],
       "misconception_codes": [
         "hp_refract_angle_interface_mix",
-        "hp_optics_medium_ray_geom_err"
+        "hp_optics_medium_ray_geom_err",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":55,"dt":0.5,"n_idx":1.28}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 35,
+          "n_idx": 1.5,
+          "subtitle_zh": "使入射角小于临界角，记录与法线的两个夹角。再从上方入射，对调介质顺序检验光路可逆性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -938,7 +1066,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t07",
-      "name_zh": "半圆柱/球形介质折射光路几何三角形正弦定理定量计算",
+      "name_zh": "半圆形玻璃砖和球形介质的局部法线与折射几何",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -959,16 +1087,22 @@
       ],
       "misconception_codes": [
         "hp_refract_angle_interface_mix",
-        "hp_optics_medium_ray_geom_err"
+        "hp_optics_medium_ray_geom_err",
+        "hp_force_parallelogram_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":60,"dt":0.75,"n_idx":1.36}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 40,
+          "n_idx": 1.5,
+          "subtitle_zh": "使入射角小于临界角，记录与法线的两个夹角。再从上方入射，对调介质顺序检验光路可逆性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -977,7 +1111,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t08",
-      "name_zh": "全反射两必要条件（光密→光疏 且 $i\\ge C$）与临界角 $\\sin C=1/n$",
+      "name_zh": "由光密到光疏的临界角 $\\sin C=n_2/n_1$ 与全反射条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -998,16 +1132,22 @@
       ],
       "misconception_codes": [
         "hp_tir_dense_to_rare_invert",
-        "hp_refract_angle_interface_mix"
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":40,"dt":1.05}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 40,
+          "n_idx": 1.5,
+          "subtitle_zh": "从下方折射率较大的介质入射。先取临界角，再将入射角调小或调大一点，比较折射线的变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1016,7 +1156,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t08",
-      "name_zh": "光导纤维最小折射率/最大入射角、水下点光源照亮圆形面积与色散排序",
+      "name_zh": "直光纤的接收角、水下光源的出射圆域及色散",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1037,16 +1177,22 @@
       ],
       "misconception_codes": [
         "hp_tir_dense_to_rare_invert",
-        "hp_refract_angle_interface_mix"
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":40,"dt":0.5,"dir":"left"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 45,
+          "n_idx": 1.5,
+          "subtitle_zh": "从下方折射率较大的介质入射。先取临界角，再将入射角调小或调大一点，比较折射线的变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1055,7 +1201,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t08",
-      "name_zh": "三棱镜全反射与复合透明体光程传播时间 $t=s/(c/n)$ 综合",
+      "name_zh": "棱镜全反射、光程与无色散介质的分段传播时间",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1077,16 +1223,22 @@
       ],
       "misconception_codes": [
         "hp_tir_dense_to_rare_invert",
-        "hp_refract_angle_interface_mix"
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":60,"dt":0.0,"dir":"left"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 60,
+          "n_idx": 1.5,
+          "subtitle_zh": "从下方折射率较大的介质入射。先取临界角，再将入射角调小或调大一点，比较折射线的变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1095,7 +1247,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t09",
-      "name_zh": "杨氏双缝干涉相干原理与明暗条纹波程差条件（$k\\lambda$ vs $(k+\\frac{1}{2})\\lambda$）",
+      "name_zh": "杨氏双缝的相干条件、偏振与明暗条纹",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1116,16 +1268,22 @@
       ],
       "misconception_codes": [
         "hp_wave_interf_path_diff_err",
-        "hp_optics_medium_ray_geom_err"
+        "hp_optics_medium_ray_geom_err",
+        "hp_wave_multi_sol_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_mechanical_wave"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":40,"n_idx":1.36}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 20,
+          "n_idx": 1.4,
+          "subtitle_zh": "切换到双缝。分别改变波长和缝距，用中央亮纹到第三条同侧亮纹的距离检验间距关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1134,7 +1292,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t09",
-      "name_zh": "条纹间距 $\\Delta x=\\frac{l}{d}\\lambda$ 变量影响及白光双缝干涉彩色条纹特征",
+      "name_zh": "近轴双缝的条纹间距 $\\Delta x=L\\lambda/d$ 和白光条纹",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1160,12 +1318,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":40,"dt":0.0,"dir":"left"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 30,
+          "n_idx": 1.4,
+          "subtitle_zh": "切换到双缝。分别改变波长和缝距，用中央亮纹到第三条同侧亮纹的距离检验间距关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1174,7 +1337,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t09",
-      "name_zh": "介质浸没双缝（$\\lambda_{\\text{介}}=\\lambda_0/n$）与加薄片产生光程差条纹平移",
+      "name_zh": "双缝整体浸没与单缝后加透明薄片的不同影响",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -1201,12 +1364,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":55,"dt":0.5,"dir":"left"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 35,
+          "n_idx": 1.4,
+          "subtitle_zh": "切换到双缝。分别改变波长和缝距，用中央亮纹到第三条同侧亮纹的距离检验间距关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1215,7 +1383,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t10",
-      "name_zh": "【实验#16】光具座元件顺序（光源→滤光片→单缝→双缝→屏）与共轴调节",
+      "name_zh": "用双缝干涉测波长的元件顺序和光路调节",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -1236,16 +1404,22 @@
       ],
       "misconception_codes": [
         "hp_double_slit_dx_count_err",
-        "hp_wave_interf_path_diff_err"
+        "hp_wave_interf_path_diff_err",
+        "hp_optics_medium_ray_geom_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":45,"dt":0.45,"dir":"left"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 15,
+          "n_idx": 1.5,
+          "subtitle_zh": "切换到双缝。数清从第一条亮纹中心到第七条亮纹中心跨过几个间隔，再由总跨度反算波长。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1254,7 +1428,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t10",
-      "name_zh": "【实验#16】测量头螺旋测微器读数及 $n$ 条亮纹间距 $\\Delta x=\\frac{x_n-x_1}{n-1}$（防错除 $n$）",
+      "name_zh": "测量头读数与跨多条同类条纹测平均间距",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1286,7 +1460,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"wave","dir":"right","dt":0.5,"inc_deg":62}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 25,
+          "n_idx": 1.5,
+          "subtitle_zh": "切换到双缝。数清从第一条亮纹中心到第七条亮纹中心跨过几个间隔，再由总跨度反算波长。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1295,7 +1474,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t10",
-      "name_zh": "【实验#16】单缝双缝不平行条纹模糊、滤光片换色对间距影响误差分析",
+      "name_zh": "双缝干涉条纹的清晰度、换色和波长误差",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1316,16 +1495,22 @@
       ],
       "misconception_codes": [
         "hp_double_slit_dx_count_err",
-        "hp_wave_interf_path_diff_err"
+        "hp_wave_interf_path_diff_err",
+        "hp_vernier_est_read_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":55,"dt":0.75,"dir":"right"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 35,
+          "n_idx": 1.5,
+          "subtitle_zh": "切换到双缝。数清从第一条亮纹中心到第七条亮纹中心跨过几个间隔，再由总跨度反算波长。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1334,7 +1519,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t11",
-      "name_zh": "薄膜干涉（前后表面反射光叠加、增透膜最小厚度 $\\lambda_{\\text{膜}}/4$、劈尖检验凹凸）",
+      "name_zh": "薄膜反射相位、增透膜最小厚度的条件及空气劈尖",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1353,16 +1538,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_wave_interf_path_diff_err",
-        "hp_optics_medium_ray_geom_err"
+        "hp_optics_medium_ray_geom_err",
+        "hp_refract_angle_interface_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_mechanical_wave"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":45,"dt":0.45,"n_idx":1.44}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 30,
+          "n_idx": 1.4,
+          "subtitle_zh": "先看界面反射，再切换到双缝，比较两束光叠加的条件。若研究薄膜反射，还要考虑哪种相位变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1371,7 +1562,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t11",
-      "name_zh": "单缝衍射（中央宽亮两侧递减）vs 双缝等间距条纹及泊松亮斑辨析",
+      "name_zh": "单缝衍射、双缝干涉和泊松亮斑",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1391,16 +1582,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_double_slit_dx_count_err",
-        "hp_wave_interf_path_diff_err"
+        "hp_wave_interf_path_diff_err",
+        "hp_optics_medium_ray_geom_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":45,"dt":0.0,"dir":"left"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 40,
+          "n_idx": 1.4,
+          "subtitle_zh": "先看界面反射，再切换到双缝，比较两束光叠加的条件。若研究薄膜反射，还要考虑哪种相位变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1409,7 +1606,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u09",
       "topic_id": "h_phys.u09.t11",
-      "name_zh": "光的偏振证明光是横波、偏振片透射规律与激光三大特性",
+      "name_zh": "偏振、线偏振光透射规律与激光的主要特点",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1429,16 +1626,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_optics_medium_ray_geom_err",
-        "hp_refract_angle_interface_mix"
+        "hp_refract_angle_interface_mix",
+        "hp_wave_interf_path_diff_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wave_optics_shift_v1",
-        "default_params": {"tab":"optics","inc_deg":45,"dt":0.4,"dir":"left"}
+        "default_params": {
+          "tab": "optics",
+          "inc_deg": 50,
+          "n_idx": 1.4,
+          "subtitle_zh": "先看界面反射，再切换到双缝，比较两束光叠加的条件。若研究薄膜反射，还要考虑哪种相位变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

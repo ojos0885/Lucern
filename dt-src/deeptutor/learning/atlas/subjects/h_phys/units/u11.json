@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t01",
-      "name_zh": "中性面（$\\Phi$ 最大、$e=0$、电流换向）vs 垂直中性面（$\\Phi=0$、$e=E_m$）特征",
+      "name_zh": "中性面和磁通量为零的姿态，电动势和电流换向的条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -31,15 +31,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 0.5,
-          "F": 7.0
+          "meter_mode": "ideal",
+          "emf": 2,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选交流实验，读出一个周期的电压。将相位零点对应线圈磁通量取正最大值的时刻，标出电压的过零点。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -49,7 +52,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t01",
-      "name_zh": "矩形线圈匀速转动电动势峰值 $E_m=NBS\\omega$（与轴位置/形状无关）及瞬时式",
+      "name_zh": "平面线圈匀速转动的轴向条件、峰值 $E_m=NBS\\omega$ 与瞬时式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -68,19 +71,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ac_neutral_plane_max_mix",
-        "hp_faraday_turns_n_drop"
+        "hp_faraday_turns_n_drop",
+        "hp_flux_area_proj_angle_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 1.0,
-          "F": 3.0
+          "meter_mode": "ideal",
+          "emf": 4,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选交流实验，读出一个周期的电压。将相位零点对应线圈磁通量取正最大值的时刻，标出电压的过零点。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -90,7 +97,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t01",
-      "name_zh": "由 $e$-$t$ 或 $\\Phi$-$t$ 图像反推线圈转速、任意时刻磁通量与电流方向",
+      "name_zh": "电动势和磁通量图上的周期、转速与符号",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -115,16 +122,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 1.5,
-          "R": 1.8,
-          "F": 8.0
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选交流实验，读出一个周期的电压。将相位零点对应线圈磁通量取正最大值的时刻，标出电压的过零点。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -134,7 +143,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t02",
-      "name_zh": "正弦交流电四值场景铁律（电表/焦耳热/额定→有效值；击穿→峰值；电荷量→平均值）",
+      "name_zh": "交流电瞬时值、峰值、有效值和平均值的选用",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -158,15 +167,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_joule_heat"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 1.0,
-          "F": 11.0
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 6,
+          "subtitle_zh": "选交流实验。移动相位标记，比较瞬时值、峰值、有效值和整周期平均值。计算电阻生热要用哪一个？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -176,7 +188,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t02",
-      "name_zh": "正弦有效值 $U=U_m/\\sqrt{2}$、外电阻发热功率与电容器耐压判定计算",
+      "name_zh": "正弦有效值 $U=U_m/\\sqrt{2}$、电阻热功率与耐压",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -200,15 +212,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_joule_heat"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "cap",
-          "B": 1.0,
-          "R": 9.1
+          "meter_mode": "ideal",
+          "emf": 4,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 6,
+          "subtitle_zh": "选交流实验。移动相位标记，比较瞬时值、峰值、有效值和整周期平均值。计算电阻生热要用哪一个？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -218,7 +233,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t02",
-      "name_zh": "线圈转过 $90^\\circ$/$180^\\circ$ 通过电阻电荷量 $q=N\\Delta\\Phi/R_{\\text{总}}$（禁用有效值算 $q$）",
+      "name_zh": "纯电阻回路的磁通链变化量和有向净电荷量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -243,15 +258,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_joule_heat"
+        "checker": "check_faraday_emf"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 2.0,
-          "R": 4.6
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选交流实验。移动相位标记，比较瞬时值、峰值、有效值和整周期平均值。计算电阻生热要用哪一个？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -261,7 +279,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t02",
-      "name_zh": "感抗（通低频阻高频）与容抗（通高频阻低频、隔直通交）定性分析",
+      "name_zh": "正弦稳态下感抗和容抗的频率特性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -286,16 +304,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_joule_heat"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 1.2,
-          "R": 2.2,
-          "F": 9.0
+          "meter_mode": "ideal",
+          "emf": 9,
+          "r_int": 1,
+          "r1": 8,
+          "r2": 6,
+          "subtitle_zh": "选交流实验。移动相位标记，比较瞬时值、峰值、有效值和整周期平均值。计算电阻生热要用哪一个？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -305,7 +325,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t03",
-      "name_zh": "有效值热效应定义（同一电阻在一个周期 $T$ 内发热量相等）本质理解",
+      "name_zh": "交流有效值的等热定义和均方根",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -324,20 +344,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ac_rms_non_sine_root2",
-        "hp_ac_four_values_heat_charge"
+        "hp_ac_four_values_heat_charge",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_joule_heat"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 0.5,
-          "R": 2.2,
-          "F": 8.0
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选交流实验，比较同一正弦输入在有无半波整流时的负载波形。用一个周期的发热量检验有效值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -347,7 +370,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t03",
-      "name_zh": "分段恒流方波、正弦半波（含理想二极管）有效值分段焦耳热方程求解",
+      "name_zh": "分段恒定波形与理想正弦半波整流的有效值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -366,20 +389,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ac_rms_non_sine_root2",
-        "hp_ac_four_values_heat_charge"
+        "hp_ac_four_values_heat_charge",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_joule_heat"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 0.5,
-          "R": 1.8,
-          "F": 9.0
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选交流实验，比较同一正弦输入在有无半波整流时的负载波形。用一个周期的发热量检验有效值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -389,7 +415,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t03",
-      "name_zh": "正负半周不等幅正弦/交直流叠加波形有效值综合计算",
+      "name_zh": "不等幅半周、交直流叠加和均方值的交叉项",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -413,16 +439,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_joule_heat"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_em_rod_coupled_v1",
+        "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "mode": "pull",
-          "B": 2.0,
-          "R": 1.8,
-          "F": 4.0
+          "meter_mode": "ideal",
+          "emf": 9,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选交流实验，比较同一正弦输入在有无半波整流时的负载波形。用一个周期的发热量检验有效值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -432,7 +460,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t04",
-      "name_zh": "【实验#18】变压器互感原理（必须用低压交流电、直流电副线圈电压为零）",
+      "name_zh": "低压交流实验、互感和空载感应电压",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -452,19 +480,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_trans_dc_or_causal_order",
-        "hp_faraday_turns_n_drop"
+        "hp_faraday_turns_n_drop",
+        "hp_flux_area_proj_angle_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 1.0,
-          "r_int": 3.07
+          "emf": 2,
+          "r_int": 1,
+          "r1": 8,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中选空载，固定低压交流输入，只改副线圈匝数。实测时应怎样选择电表和量程？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -474,7 +506,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t04",
-      "name_zh": "【实验#18】控制变量法测 $U_1,U_2$ 与 $n_1,n_2$ 比值及安全操作（交流挡、低电压）",
+      "name_zh": "探究电压比与匝数比的控制变量及交流测量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -493,20 +525,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_trans_dc_or_causal_order",
-        "hp_faraday_turns_n_drop"
+        "hp_faraday_turns_n_drop",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 18.0,
-          "r_int": 0.8,
-          "r1": 6.5
+          "emf": 4,
+          "r_int": 1,
+          "r1": 8,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中选空载，固定低压交流输入，只改副线圈匝数。实测时应怎样选择电表和量程？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -516,7 +551,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t04",
-      "name_zh": "【实验#18】铁芯未闭合漏磁、铜损铁损导致实测 $U_2/U_1 < n_2/n_1$ 误差分析",
+      "name_zh": "实际变压器的耦合、绕组压降和电压比偏差",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -540,16 +575,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 1.0,
-          "r_int": 0.8,
-          "r2": 8.7
+          "emf": 6,
+          "r_int": 1,
+          "r1": 8,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中选空载，固定低压交流输入，只改副线圈匝数。实测时应怎样选择电表和量程？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -559,7 +596,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t05",
-      "name_zh": "理想变压器因果制约顺序（$U_1\\to U_2$；$P_2\\to P_1$；$I_2\\to I_1$，切勿因果颠倒）",
+      "name_zh": "理想变压器的输入电压、负载和电流约束",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -578,19 +615,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_trans_dc_or_causal_order",
-        "hp_faraday_turns_n_drop"
+        "hp_faraday_turns_n_drop",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 1.82,
-          "r_int": 3.07
+          "emf": 6,
+          "r_int": 1,
+          "r1": 3,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中接纯电阻，固定匝数比改变负载。比较原副线圈的电流和有功功率，再试空载。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -600,7 +641,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t05",
-      "name_zh": "单副线圈与多副线圈功率守恒（$U_1 I_1 = U_2 I_2 + U_3 I_3$）定量计算",
+      "name_zh": "单副和多副绕组的功率平衡及纯电阻条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -624,16 +665,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 12.0,
-          "r_int": 9.01,
-          "r1": 5.0
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中接纯电阻，固定匝数比改变负载。比较原副线圈的电流和有功功率，再试空载。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -643,7 +686,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t05",
-      "name_zh": "原线圈串联定值电阻/灯泡的等效电阻法 $R_{\\text{等}}=(n_1/n_2)^2 R_{\\text{负}}$ 动态分析",
+      "name_zh": "原边串联电阻与副边负载折算 $R'=(n_1/n_2)^2 R$",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -668,17 +711,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 18.0,
-          "r_int": 5.0,
-          "r1": 2.0,
-          "r2": 2.0
+          "emf": 6,
+          "r_int": 1,
+          "r1": 9,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中接纯电阻，固定匝数比改变负载。比较原副线圈的电流和有功功率，再试空载。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -688,7 +732,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t05",
-      "name_zh": "自耦调压变压器与互感器（电流互感器串联少匝、电压互感器并联多匝）综合",
+      "name_zh": "自耦变压器与电流、电压互感器的接法和限制",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -712,16 +756,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 24.0,
-          "r_int": 0.8,
-          "r2": 5.4
+          "emf": 6,
+          "r_int": 1,
+          "r1": 12,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中接纯电阻，固定匝数比改变负载。比较原副线圈的电流和有功功率，再试空载。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -731,7 +777,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t06",
-      "name_zh": "远距离输电“三回路”分解及线损 $\\Delta P=I_{\\text{线}}^2 R_{\\text{线}}=\\frac{\\Delta U^2}{R_{\\text{线}}}$（严禁用 $U_2^2/R_{\\text{线}}$）",
+      "name_zh": "分清三个输电回路与线路压降，线损 $P_{\\mathrm{loss}}=I^2R$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -755,15 +801,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 2.64,
-          "r_int": 3.07
+          "emf": 2,
+          "r_int": 0.5,
+          "r1": 2,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中选正弦和电阻负载。调节匝数比，看如何在输送同样功率时减小电流，线路损耗另按线阻计算。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -773,7 +822,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t06",
-      "name_zh": "升压/降压变压器全链路定量求解输电电流、电压损失、功率损失与用户功率",
+      "name_zh": "升压、线路、降压和用户的电压及功率核算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -797,16 +846,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 12.0,
-          "r_int": 9.01,
-          "r1": 7.0
+          "emf": 4,
+          "r_int": 0.5,
+          "r1": 8,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中选正弦和电阻负载。调节匝数比，看如何在输送同样功率时减小电流，线路损耗另按线阻计算。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -816,7 +867,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t06",
-      "name_zh": "用户负载增多引起输电线损增大、用户端电压下降的动态联动分析",
+      "name_zh": "发送电压固定时并联用户数量对线损和负载电压的影响",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -841,16 +892,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
           "meter_mode": "ideal",
-          "emf": 24.0,
-          "r_int": 0.8,
-          "r1": 6.5
+          "emf": 6,
+          "r_int": 0.5,
+          "r1": 12,
+          "r2": 6,
+          "subtitle_zh": "在交流实验中选正弦和电阻负载。调节匝数比，看如何在输送同样功率时减小电流，线路损耗另按线阻计算。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -860,7 +913,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t07",
-      "name_zh": "LC 振荡电路充放电过程中 $q, u, E_{\\text{电}}$ 与 $i, B, E_{\\text{磁}}$ 同步反相转化规律",
+      "name_zh": "理想电磁振荡中的电荷、电流和两种储能的周期",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -885,16 +938,16 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_circuit_ohm_v1",
+        "template_id": "phys_wave_optics_shift_v1",
         "default_params": {
-          "meter_mode": "ideal",
-          "emf": 15.0,
-          "r_int": 1.2,
-          "r1": 8.7
+          "tab": "wave",
+          "dt": 0,
+          "dir": "right",
+          "subtitle_zh": "借用横波图辨认周期和传播方向，再比较电磁波与机械波。理想谐振回路中哪两种能量周期性转化？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -904,7 +957,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t07",
-      "name_zh": "LC 固有周期公式 $T=2\\pi\\sqrt{LC}$ 调节（改变电容 $d/S/\\varepsilon_r$ 或插铁芯改 $L$）",
+      "name_zh": "理想振荡周期 $T=2\\pi\\sqrt{LC}$ 与电容、电感的调节",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -924,20 +977,21 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_cap_const_q_vs_u",
-        "hp_dim_homogeneity_exp_err"
+        "hp_dim_homogeneity_exp_err",
+        "hp_self_induct_flash_cond_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_ac_transformer"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_circuit_ohm_v1",
+        "template_id": "phys_wave_optics_shift_v1",
         "default_params": {
-          "meter_mode": "ideal",
-          "emf": 18.0,
-          "r_int": 0.8,
-          "r1": 3.2
+          "tab": "wave",
+          "dt": 0.25,
+          "dir": "right",
+          "subtitle_zh": "借用横波图辨认周期和传播方向，再比较电磁波与机械波。理想谐振回路中哪两种能量周期性转化？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -947,7 +1001,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t07",
-      "name_zh": "麦克斯韦电磁场理论、电磁波横波特性与无线电调制解调/电磁波谱应用",
+      "name_zh": "电磁波的横波性质与调制、选频、解调",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -967,20 +1021,21 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_optics_medium_ray_geom_err",
-        "hp_si_base_unit_mix"
+        "hp_si_base_unit_mix",
+        "hp_wave_particle_drift_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_optics_ray_lens"
+        "checker": "check_wave_optics_multi"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_circuit_ohm_v1",
+        "template_id": "phys_wave_optics_shift_v1",
         "default_params": {
-          "meter_mode": "ideal",
-          "emf": 15.0,
-          "r_int": 1.2,
-          "r1": 7.6
+          "tab": "wave",
+          "dt": 0.5,
+          "dir": "right",
+          "subtitle_zh": "借用横波图辨认周期和传播方向，再比较电磁波与机械波。理想谐振回路中哪两种能量周期性转化？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -990,7 +1045,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t08",
-      "name_zh": "常见敏感元件特性（光敏电阻光强增 $R$ 减；NTC 热敏电阻温升 $R$ 减；金属热电阻温升 $R$ 增）",
+      "name_zh": "光敏电阻、热敏电阻与金属热电阻的响应特性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1010,21 +1065,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_sensor_ntc_ldr_dir_swap",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_divider_vs_limiter_choice"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_rheostat_dir"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "emf": 9.0,
-          "r_int": 1.0,
-          "r1": 5.0,
-          "r2": 3.5,
-          "meter_mode": "ideal"
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 0.5,
+          "r1": 2,
+          "r2": 6,
+          "subtitle_zh": "选直流串联，把一个电阻看成传感器。改变其阻值，用支路电流计算另一电阻的电压，判断能否达到动作阈值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1034,7 +1091,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t08",
-      "name_zh": "传感器分压桥路（干簧管/力敏/压敏/热敏）动态电表示数与阈值计算",
+      "name_zh": "传感器分压、桥路电势与动作阈值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1058,17 +1115,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_rheostat_dir"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "emf": 12.0,
-          "r_int": 1.5,
-          "r1": 7.0,
-          "r2": 5.0,
-          "meter_mode": "outer"
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 0.5,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选直流串联，把一个电阻看成传感器。改变其阻值，用支路电流计算另一电阻的电压，判断能否达到动作阈值。"
         }
       },
       "template_quality": "dedicated_verified"
@@ -1078,7 +1136,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u11",
       "topic_id": "h_phys.u11.t08",
-      "name_zh": "【实验#19】光控路灯或温控报警器继电器自动控制电路设计与灵敏度调节",
+      "name_zh": "光控灯和温控报警器的继电器接线及阈值调节",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1102,17 +1160,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_rheostat_dir"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
         "default_params": {
-          "emf": 15.0,
-          "r_int": 2.0,
-          "r1": 9.0,
-          "r2": 6.5,
-          "meter_mode": "inner"
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 0.5,
+          "r1": 10,
+          "r2": 6,
+          "subtitle_zh": "选直流串联，把一个电阻看成传感器。改变其阻值，用支路电流计算另一电阻的电压，判断能否达到动作阈值。"
         }
       },
       "template_quality": "dedicated_verified"

@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t01",
-      "name_zh": "左手定则判安培力方向与通电直导线间“同向相吸、反向相斥”规律",
+      "name_zh": "左手定则判安培力与平行长直导线间的吸引、排斥",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -38,7 +38,8 @@
       ],
       "misconception_codes": [
         "hp_ampere_lhr_angle_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_newton_action_pair"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -46,8 +47,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":92},
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {
+          "mode": "pull",
+          "B": 0.5,
+          "R": 2,
+          "F": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.ampere_force_rail"
       },
@@ -58,7 +64,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t01",
-      "name_zh": "安培力 $F=BIL\\sin\\theta$ 与弯曲导线首尾有效长度计算（闭合线圈合力零）",
+      "name_zh": "匀强磁场中的安培力 $F=BIL\\sin\\theta$ 与弯曲导线的有效长度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -88,8 +94,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":55},
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {
+          "mode": "pull",
+          "B": 1,
+          "R": 2,
+          "F": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.ampere_force_rail"
       },
@@ -131,8 +142,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":110}
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {
+          "mode": "pull",
+          "B": 1.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "把导轨模型的杆单独隔离。标明磁场和电流方向，反转磁场后分别检查电流方向与安培力方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -141,7 +158,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t01",
-      "name_zh": "非匀强磁场下通电线圈移动/转动趋势（电流元法与等效磁针法）",
+      "name_zh": "磁场叠加及通电线圈在非匀强外场中的平动与转动",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -171,8 +188,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":56}
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {
+          "mode": "coast",
+          "B": 2,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "把导轨模型的杆单独隔离。标明磁场和电流方向，反转磁场后分别检查电流方向与安培力方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -181,7 +204,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t02",
-      "name_zh": "洛伦兹力 $f=qvB\\sin\\theta$ 左手定则（四指指正电荷运动方向，负电荷反向）",
+      "name_zh": "磁场力大小 $F_B=\\lvert q\\rvert vB\\sin\\theta$ 及正负电荷的方向判断",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -213,7 +236,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":60},
+        "default_params": {
+          "bound": "single",
+          "mode": "rotate",
+          "alpha": 45,
+          "v_scale": 60
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.lorentz_helix"
       },
@@ -224,7 +252,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t02",
-      "name_zh": "洛伦兹力永不做功核心证明（$\\vec{f}\\perp\\vec{v}\\Rightarrow P=0$，不改动能只改方向）",
+      "name_zh": "磁场力的瞬时功率为零及它对动量方向的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -256,7 +284,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":73},
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 45,
+          "v_scale": 73
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.lorentz_no_work"
       },
@@ -267,7 +300,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t02",
-      "name_zh": "洛伦兹力与电场力宏观对比（运动依赖性、做功与否及动量变化）",
+      "name_zh": "电场力与磁场力的速度依赖、做功和动量变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -299,7 +332,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":53,"v_scale":38},
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 53,
+          "v_scale": 38
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.lorentz_no_work"
       },
@@ -310,7 +348,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t03",
-      "name_zh": "洛伦兹力充当向心力推导 $R=\\frac{mv}{qB}$ 与周期 $T=\\frac{2\\pi m}{qB}$（与速率 $v$ 无关）",
+      "name_zh": "经典回旋半径 $R=mv_\\perp/(\\lvert q\\rvert B)$ 和周期 $T=2\\pi m/(\\lvert q\\rvert B)$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -337,12 +375,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":105},
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 45,
+          "v_scale": 105
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.lorentz_helix"
       },
@@ -353,7 +396,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t03",
-      "name_zh": "不同比荷粒子（质子/氘核/$\\alpha$ 粒子）经同加速电场进磁场 $R$ 与 $T$ 比例计算",
+      "name_zh": "不同比荷的粒子经同电压加速后的半径和周期",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -380,12 +423,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":91}
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 45,
+          "v_scale": 91,
+          "subtitle_zh": "在垂直磁场的平面内，画出首末速度的垂线。怎样由圆心角求一段弧所用的时间？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -394,7 +443,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t03",
-      "name_zh": "速度偏向角等于轨迹圆心角 $\\theta$ 及磁场中运动时间 $t=\\frac{\\theta}{2\\pi}T$ 计算",
+      "name_zh": "平面圆轨道的速度转角、圆心角及历时",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -420,12 +469,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":48},
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 45,
+          "v_scale": 48
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.cyclotron_spiral"
       },
@@ -436,7 +490,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t03",
-      "name_zh": "定圆心双通法（速度垂线交点 / 弦中垂线交点）与弦切角几何反求半径",
+      "name_zh": "用速度的垂线、弦的中垂线和弦切角确定轨迹",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -462,12 +516,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":50}
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 60,
+          "v_scale": 50,
+          "subtitle_zh": "在垂直磁场的平面内，画出首末速度的垂线。怎样由圆心角求一段弧所用的时间？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -476,7 +536,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t04",
-      "name_zh": "有界磁场单边直线对称进出规律与双边平行边界相切临界几何判别",
+      "name_zh": "直线边界的对称进出、有限宽磁场的相切临界",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -502,12 +562,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"parallel","mode":"scale","alpha":53,"v_scale":48}
+        "default_params": {
+          "bound": "parallel",
+          "mode": "scale",
+          "alpha": 30,
+          "v_scale": 48,
+          "subtitle_zh": "分别固定速率和入射角，观察可能的圆心位置。检查与边界相切时粒子是否真的离开磁场。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -516,7 +582,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t04",
-      "name_zh": "圆形有界磁场“径向入射必径向射出”几何定理与磁聚焦/磁发散条件（$R=r$）",
+      "name_zh": "圆形磁场的径向进出与等半径聚焦",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -542,12 +608,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"circle","mode":"scale","alpha":60,"v_scale":57}
+        "default_params": {
+          "bound": "circle",
+          "mode": "rotate",
+          "alpha": 45,
+          "v_scale": 64,
+          "subtitle_zh": "分别固定速率和入射角，观察可能的圆心位置。检查与边界相切时粒子是否真的离开磁场。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -556,7 +628,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t04",
-      "name_zh": "动态圆“放缩圆法”（同向异速求临界）与“旋转圆法”（同速异向求最大覆盖）",
+      "name_zh": "轨迹圆的放缩、旋转及首次出界条件",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -582,12 +654,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"rotate","alpha":37,"v_scale":57}
+        "default_params": {
+          "bound": "single",
+          "mode": "rotate",
+          "alpha": 60,
+          "v_scale": 60,
+          "subtitle_zh": "分别固定速率和入射角，观察可能的圆心位置。检查与边界相切时粒子是否真的离开磁场。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -596,7 +674,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t04",
-      "name_zh": "最小矩形/圆形磁场区域面积覆盖设计（弦长确定最小包络圆）",
+      "name_zh": "给定圆弧的最小矩形与最小圆盘覆盖",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -622,12 +700,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"circle","mode":"scale","alpha":37,"v_scale":50}
+        "default_params": {
+          "bound": "circle",
+          "mode": "scale",
+          "alpha": 30,
+          "v_scale": 55,
+          "subtitle_zh": "分别固定速率和入射角，观察可能的圆心位置。检查与边界相切时粒子是否真的离开磁场。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -636,7 +720,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t05",
-      "name_zh": "速度选择器（$v=E/B$ 择速不择电性、单向进入）与质谱仪分选原理辨析",
+      "name_zh": "速度选择器 $v=E/B$ 的通过条件和质谱仪的分选",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -661,12 +745,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":94}
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 45,
+          "v_scale": 94,
+          "subtitle_zh": "磁分析段只考虑磁场力。比较固定比荷下两种速率对应的半径，进入速度选择器时还需要哪一种场？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -675,7 +765,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t05",
-      "name_zh": "回旋加速器交流同步频率与最大动能 $E_{km}=\\frac{q^2 B^2 R^2}{2m}$（与加速电压 $U$ 无关）",
+      "name_zh": "回旋加速器的经典同步频率与最大动能 $E_{\\max}=q^2B^2R^2/(2m)$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -699,12 +789,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":107},
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 45,
+          "v_scale": 107
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.cyclotron_spiral"
       },
@@ -715,7 +810,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t05",
-      "name_zh": "电磁流量计与磁流体发电机稳定电动势 $E=Bdv$ 及等效内阻电路",
+      "name_zh": "电磁流量计和磁流体发电机的开路电压、带载压降",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -740,12 +835,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":59},
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 60,
+          "v_scale": 59
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.hall_effect_3d"
       },
@@ -756,7 +856,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t05",
-      "name_zh": "霍尔效应载流子正负（金属电子 vs P 型空穴）判上下板电势高低与 $U_H=\\frac{BI}{nqd}$",
+      "name_zh": "单载流子霍尔电压的极性和大小 $\\lvert U_H\\rvert=BI/(n\\lvert q\\rvert d)$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -781,12 +881,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_ampere_force"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":40},
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 60,
+          "v_scale": 40
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.hall_effect_3d"
       },
@@ -797,7 +902,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t06",
-      "name_zh": "组合场（先电后磁 / 先磁后电）交界处速度衔接与运动性质转换判别",
+      "name_zh": "组合场分界处的速度衔接与轨迹变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -822,12 +927,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":53,"v_scale":51}
+        "default_params": {
+          "bound": "parallel",
+          "mode": "scale",
+          "alpha": 53,
+          "v_scale": 51,
+          "subtitle_zh": "图中只开了磁场。另画加上电场和重力后的力图，再判断轨迹是否还能按圆弧处理。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -836,7 +947,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t06",
-      "name_zh": "重力+电场+磁场三场正交匀速直线运动及撤去电场后的匀速圆周运动（$mg=qE$）",
+      "name_zh": "重力、电场力和磁场力平衡与匀速圆周运动的不同条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -861,12 +972,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_fbd_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":74}
+        "default_params": {
+          "bound": "single",
+          "mode": "scale",
+          "alpha": 60,
+          "v_scale": 74,
+          "subtitle_zh": "图中只开了磁场。另画加上电场和重力后的力图，再判断轨迹是否还能按圆弧处理。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -875,7 +992,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t06",
-      "name_zh": "复合场变速率曲线运动“配速法”（分解为匀速直线 + 匀速圆周求最值高度）",
+      "name_zh": "正交场中匀速漂移与相对回旋的合成",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -899,12 +1016,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":37,"v_scale":103}
+        "default_params": {
+          "bound": "single",
+          "mode": "rotate",
+          "alpha": 37,
+          "v_scale": 103,
+          "subtitle_zh": "图中只开了磁场。另画加上电场和重力后的力图，再判断轨迹是否还能按圆弧处理。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -913,7 +1036,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t06",
-      "name_zh": "绝缘杆/斜面套环带电体在磁场中变弹力变摩擦动力学与最大速度分析",
+      "name_zh": "绝缘杆或斜面对带电滑块的约束、变摩擦和速度极限",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -938,12 +1061,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_lorentz_zero_work"
+        "checker": "check_magnetic_circle"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_mag_boundary_circle_v1",
-        "default_params": {"bound":"single","mode":"scale","alpha":37,"v_scale":109}
+        "default_params": {
+          "bound": "parallel",
+          "mode": "scale",
+          "alpha": 37,
+          "v_scale": 109,
+          "subtitle_zh": "图中只开了磁场。另画加上电场和重力后的力图，再判断轨迹是否还能按圆弧处理。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -952,7 +1081,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t07",
-      "name_zh": "磁通量 $\\Phi=BS\\cos\\theta$（有效投影面积、正反面穿入相减、与匝数 $N$ 无关）",
+      "name_zh": "单匝磁通量 $\\Phi=BS\\cos\\theta$、法线角和磁通链",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -973,7 +1102,8 @@
       ],
       "misconception_codes": [
         "hp_flux_area_proj_angle_err",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -982,7 +1112,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"R":9.1},
+        "default_params": {
+          "mode": "pull",
+          "B": 0.5,
+          "R": 2,
+          "F": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.em_flux_coil_3d"
       },
@@ -993,7 +1128,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t07",
-      "name_zh": "线圈翻转 $180^\\circ$ 磁通量变化量 $\\Delta\\Phi=2BS$ 与电磁感应闭合回路条件",
+      "name_zh": "线圈翻面时单匝磁通量的初末值、变化量与姿态",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1014,7 +1149,8 @@
       ],
       "misconception_codes": [
         "hp_flux_area_proj_angle_err",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1023,7 +1159,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"F":8.0},
+        "default_params": {
+          "mode": "pull",
+          "B": 1,
+          "R": 2,
+          "F": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.em_flux_coil_3d"
       },
@@ -1034,7 +1175,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t07",
-      "name_zh": "产生感应电动势（不闭合也可）与产生感应电流（必须闭合）区分",
+      "name_zh": "开路感应电动势与闭合回路感应电流",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1055,7 +1196,8 @@
       ],
       "misconception_codes": [
         "hp_flux_area_proj_angle_err",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_cap_it_area_q_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1064,7 +1206,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":6.0}
+        "default_params": {
+          "mode": "pull",
+          "B": 1.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "对导轨回路选定正法线。分析杆移动时的面积变化，若回路断开，感应电动势和电流各怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1073,7 +1221,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t08",
-      "name_zh": "【实验#17】试触法定电流计指针偏转与电流流向对应关系",
+      "name_zh": "保护灵敏电流计并用已知小电流试触定向",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1094,7 +1242,8 @@
       ],
       "misconception_codes": [
         "hp_lenz_induce_b_dir_err",
-        "hp_flux_area_proj_angle_err"
+        "hp_flux_area_proj_angle_err",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1103,7 +1252,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"R":4.6}
+        "default_params": {
+          "mode": "pull",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "固定杆的运动方向，反转磁场。由磁通量的变化判断感应电流方向，再用安培力检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1112,7 +1267,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t08",
-      "name_zh": "楞次定律“增反减同”四步法判定感应电流方向（严防误判总与原 $B$ 反向）",
+      "name_zh": "楞次定律与感应电流的方向，阻碍磁通量变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1144,16 +1299,23 @@
       ],
       "misconception_codes": [
         "hp_lenz_induce_b_dir_err",
-        "hp_flux_area_proj_angle_err"
+        "hp_flux_area_proj_angle_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_lenz_law"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"R":4.6,"F":3.0}
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "固定杆的运动方向，反转磁场。由磁通量的变化判断感应电流方向，再用安培力检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1162,7 +1324,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t08",
-      "name_zh": "楞次定律能量守恒推论“来拒去留、增缩减扩”快判相对运动与形变趋势",
+      "name_zh": "无源回路的电磁阻力、形变趋势与能量守恒",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1183,16 +1345,23 @@
       ],
       "misconception_codes": [
         "hp_lenz_induce_b_dir_err",
-        "hp_ampere_lhr_angle_err"
+        "hp_ampere_lhr_angle_err",
+        "hp_flux_area_proj_angle_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_lenz_law"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"R":1.9}
+        "default_params": {
+          "mode": "coast",
+          "B": 1.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "固定杆的运动方向，反转磁场。由磁通量的变化判断感应电流方向，再用安培力检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1201,7 +1370,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t08",
-      "name_zh": "右手定则（动生切割定向）与左手定则（安培力定向）“左力右电”联合判别",
+      "name_zh": "右手定则判断动生电流与左手定则判断安培力",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1228,12 +1397,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"R":2.8}
+        "default_params": {
+          "mode": "pull",
+          "B": 1.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "固定杆的运动方向，反转磁场。由磁通量的变化判断感应电流方向，再用安培力检验。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1242,7 +1417,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t09",
-      "name_zh": "法拉第定律 $E=N\\frac{\\Delta\\Phi}{\\Delta t}$（多匝必乘 $N$；区分 $\\Phi, \\Delta\\Phi, \\Delta\\Phi/\\Delta t$）",
+      "name_zh": "法拉第定律 $\\overline{\\mathcal E}=-N\\Delta\\Phi/\\Delta t$ 与瞬时、平均电动势",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1263,7 +1438,8 @@
       ],
       "misconception_codes": [
         "hp_faraday_turns_n_drop",
-        "hp_flux_area_proj_angle_err"
+        "hp_flux_area_proj_angle_err",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1272,7 +1448,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":0.5,"R":9.1}
+        "default_params": {
+          "mode": "pull",
+          "B": 0.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "先由平动杆扫过的面积求电动势。若改为绕一端转动，沿杆各点的切割速度是否相同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1281,7 +1463,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t09",
-      "name_zh": "感生电动势 $E=N S\\frac{\\Delta B}{\\Delta t}$（$S$ 为有磁场有效面积）定量计算",
+      "name_zh": "磁场变化的有效面积、磁通量变化率与感应电动势",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1312,7 +1494,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"F":8.0,"R":3.0}
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "先由平动杆扫过的面积求电动势。若改为绕一端转动，沿杆各点的切割速度是否相同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1321,7 +1509,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t09",
-      "name_zh": "动生平动切割 $E=BLv\\sin\\theta$（有效切割长度与导体棒电源正负极电势高低）",
+      "name_zh": "平动切割的有效长度和导体两端的极性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1348,12 +1536,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"F":4.0,"R":3.0},
+        "default_params": {
+          "mode": "coast",
+          "B": 1.5,
+          "R": 2,
+          "F": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.faraday_rod_cut"
       },
@@ -1364,7 +1557,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t09",
-      "name_zh": "导体棒绕端点转动切割电动势 $E=\\frac{1}{2}BL^2\\omega$（取中点平均线速度）",
+      "name_zh": "直棒绕端点转动切割的电动势大小 $BL^2\\omega/2$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1386,16 +1579,22 @@
       ],
       "misconception_codes": [
         "hp_rot_rod_emf_half_omit",
-        "hp_faraday_turns_n_drop"
+        "hp_faraday_turns_n_drop",
+        "hp_gear_belt_v_omega_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.5,"R":1.8,"F":5.0},
+        "default_params": {
+          "mode": "pull",
+          "B": 2,
+          "R": 2,
+          "F": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.faraday_rod_cut"
       },
@@ -1406,7 +1605,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t10",
-      "name_zh": "切割导体/变化线圈等效电源模型（内阻判定、电动势 $E$ 与路端电压 $U$ 辨析）",
+      "name_zh": "切割棒的等效电源、内压降与变化磁场中的电压测量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1433,12 +1632,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.0,"F":7.0}
+        "default_params": {
+          "mode": "pull",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "给定回路正向，用两个时刻的面积差求磁通量变化。什么条件下能直接由它推算流过截面的净电荷量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1447,7 +1652,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t10",
-      "name_zh": "电磁感应过程流过横截面电荷量 $q=N\\frac{\\Delta\\Phi}{R_{\\text{总}}}$（与快慢无关、须用平均电流）",
+      "name_zh": "闭合恒阻回路的有向净电荷量 $q=-N\\Delta\\Phi/R$ 和适用条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1473,12 +1678,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":2.0,"F":9.0}
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "给定回路正向，用两个时刻的面积差求磁通量变化。什么条件下能直接由它推算流过截面的净电荷量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1487,7 +1698,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t10",
-      "name_zh": "线框匀速进出磁场与变磁场 $i$-$t$、$F$-$t$、$U$-$t$ 图像排除与定量绘制",
+      "name_zh": "线框进出磁场与变磁场中的电流、力和电压图像",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -1519,7 +1730,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.5,"R":1.8,"F":9.0}
+        "default_params": {
+          "mode": "pull",
+          "B": 1.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "给定回路正向，用两个时刻的面积差求磁通量变化。什么条件下能直接由它推算流过截面的净电荷量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1528,7 +1745,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t11",
-      "name_zh": "涡流热效应/电磁阻尼与电磁驱动（同步滞后转动）原理及应用辨析",
+      "name_zh": "涡流发热、阻尼与感应驱动的相对运动",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1547,16 +1764,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_lenz_induce_b_dir_err",
-        "hp_faraday_turns_n_drop"
+        "hp_faraday_turns_n_drop",
+        "hp_energy_conserv_noncons"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_lenz_law"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":7.0}
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "用无外力的杆观察电磁阻尼。图中忽略自感，若加入线圈，电流的变化需要重新怎样分析？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1565,7 +1789,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t11",
-      "name_zh": "自感电动势 $E=L\\frac{\\Delta I}{\\Delta t}$ 与通电延时、断电闪亮条件（$I_L > I_{\\text{灯}}$）",
+      "name_zh": "自感电动势、通电延时与断电后灯泡闪亮的条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1590,12 +1814,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":5.0}
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 4,
+          "F": 4,
+          "subtitle_zh": "用无外力的杆观察电磁阻尼。图中忽略自感，若加入线圈，电流的变化需要重新怎样分析？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1604,7 +1834,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t11",
-      "name_zh": "自感通断电支路电流 $I$-$t$ 图像（含反向衰减判别）与日光灯/互感原理",
+      "name_zh": "自感续流曲线、镇流器与互感",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -1628,12 +1858,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.5,"R":7.0,"F":6.0}
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 6,
+          "F": 4,
+          "subtitle_zh": "用无外力的杆观察电磁阻尼。图中忽略自感，若加入线圈，电流的变化需要重新怎样分析？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1642,7 +1878,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t12",
-      "name_zh": "恒力拉单杆切割“速度增→安培力增→加速度趋零”动态趋稳本质与终速条件",
+      "name_zh": "恒力单杆的安培阻力和终速条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1669,12 +1905,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":8.0},
+        "default_params": {
+          "mode": "pull",
+          "B": 1,
+          "R": 2,
+          "F": 2
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.coupled_double_rod"
       },
@@ -1685,7 +1926,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t12",
-      "name_zh": "单杆切割能量守恒求焦耳热（克服安培力做功 $Q_{\\text{总}}=-W_{\\text{安}}$ 及串并联热分配）",
+      "name_zh": "导轨单杆的机械功、动能和各电阻的焦耳热",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1712,12 +1953,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":0.7,"R":1.8,"F":7.0}
+        "default_params": {
+          "mode": "pull",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "比较恒力拉杆和无外力减速两种情况。跟踪速度图线和焦耳热，分别说明机械能从哪里来、到哪里去。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1726,7 +1973,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t12",
-      "name_zh": "单杆仅凭初速滑动减速用动量定理 $-B^2L^2x/R = m\\Delta v$ 求解总位移与电荷量",
+      "name_zh": "单杆减速过程的安培力冲量、位移与电荷量",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 11,
@@ -1754,12 +2001,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":1.5,"R":1.8,"F":7.0}
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "比较恒力拉杆和无外力减速两种情况。跟踪速度图线和焦耳热，分别说明机械能从哪里来、到哪里去。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1768,7 +2021,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t13",
-      "name_zh": "单杆连电容器导轨充放电电流 $i=CBL a$ 物理本质与匀加速条件辨析",
+      "name_zh": "单杆接电容器的 $i=CBLa$ 与初始匹配和匀加速条件",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 6,
@@ -1795,12 +2048,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"cap","B":1.5,"R":1.8,"F":9.0}
+        "default_params": {
+          "mode": "cap",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "选择双杆和含容模式分别观察。先列回路关系，再看外力冲量和电容器储能是否能忽略。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1809,7 +2068,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t13",
-      "name_zh": "等宽导轨光滑双杆切割系统动量守恒求共速、焦耳热与间距变化量",
+      "name_zh": "等宽导轨双杆的共速极限、焦耳热和间距变化",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1836,12 +2095,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"double","B":1.5,"R":1.8,"F":10.0},
+        "default_params": {
+          "mode": "double",
+          "B": 1,
+          "R": 2,
+          "F": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_phys.u10.coupled_double_rod"
       },
@@ -1852,7 +2116,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t13",
-      "name_zh": "不等宽导轨双杆（合外安培力不为零、改用双杆动量定理消冲量 $B L_1 q, B L_2 q$）",
+      "name_zh": "不等宽双杆的安培力冲量与电动势平衡条件",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1878,12 +2142,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"double","B":2.0,"R":1.8,"F":10.0}
+        "default_params": {
+          "mode": "double",
+          "B": 1.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "选择双杆和含容模式分别观察。先列回路关系，再看外力冲量和电容器储能是否能忽略。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1892,7 +2162,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u10",
       "topic_id": "h_phys.u10.t13",
-      "name_zh": "斜面导轨/线框自由下落进出磁场多过程动能、热能与动量综合设计",
+      "name_zh": "线框下落和斜面导轨中的能量与动量分段核算",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1919,12 +2189,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_faraday_emf"
+        "checker": "check_em_induction_rod"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_em_rod_coupled_v1",
-        "default_params": {"mode":"pull","B":2.0,"R":1.8,"F":8.0}
+        "default_params": {
+          "mode": "pull",
+          "B": 1.5,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "选择双杆和含容模式分别观察。先列回路关系，再看外力冲量和电容器储能是否能忽略。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

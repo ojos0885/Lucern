@@ -35,7 +35,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_fbd_missing_force",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -44,7 +45,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":26}
+        "default_params": {
+          "theta": 45,
+          "alpha": 0,
+          "mu": 0.25,
+          "mode": "incline",
+          "subtitle_zh": "同时调节拉力大小和它与斜面的夹角，看支持力何时消失。接触点的切面决定哪个力的方向？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -74,7 +81,8 @@
       ],
       "misconception_codes": [
         "hp_normal_force_dir_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -83,7 +91,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":-15}
+        "default_params": {
+          "theta": 45,
+          "alpha": 30,
+          "mu": 0.25,
+          "mode": "incline",
+          "subtitle_zh": "同时调节拉力大小和它与斜面的夹角，看支持力何时消失。接触点的切面决定哪个力的方向？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -92,7 +106,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t01",
-      "name_zh": "点面/点曲面/轻绳弹力垂直接触面或沿绳收缩方向作图",
+      "name_zh": "点面与曲面接触的法向弹力、绳张力作图",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 10,
@@ -113,7 +127,8 @@
       ],
       "misconception_codes": [
         "hp_normal_force_dir_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -122,7 +137,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":5}
+        "default_params": {
+          "theta": 60,
+          "alpha": 45,
+          "mu": 0.25,
+          "mode": "incline",
+          "subtitle_zh": "同时调节拉力大小和它与斜面的夹角，看支持力何时消失。接触点的切面决定哪个力的方向？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -152,7 +173,8 @@
       ],
       "misconception_codes": [
         "hp_hooke_x_len_swap",
-        "hp_normal_force_dir_err"
+        "hp_normal_force_dir_err",
+        "hp_disp_vs_dist_scalar_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -161,7 +183,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":4}
+        "default_params": {
+          "mode": "incline",
+          "theta": 37,
+          "mu": 0.25,
+          "alpha": 4,
+          "subtitle_zh": "设拉力来自轻弹簧。沿拉力方向给定一个伸长量，劲度系数改变时，哪个箭头先改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -191,7 +219,8 @@
       ],
       "misconception_codes": [
         "hp_hooke_x_len_swap",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -200,7 +229,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":10,"mu":0.25,"alpha":5}
+        "default_params": {
+          "mode": "incline",
+          "theta": 10,
+          "mu": 0.25,
+          "alpha": 5,
+          "subtitle_zh": "设拉力来自轻弹簧。沿拉力方向给定一个伸长量，劲度系数改变时，哪个箭头先改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -230,7 +265,8 @@
       ],
       "misconception_codes": [
         "hp_hooke_x_len_swap",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_normal_force_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -239,7 +275,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":53,"mu":0.25,"alpha":-10}
+        "default_params": {
+          "mode": "incline",
+          "theta": 53,
+          "mu": 0.25,
+          "alpha": -10,
+          "subtitle_zh": "设拉力来自轻弹簧。沿拉力方向给定一个伸长量，劲度系数改变时，哪个箭头先改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -248,7 +290,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t03",
-      "name_zh": "【实验#2】弹性限度保护与坐标轴描点舍弃弯曲段原则",
+      "name_zh": "弹簧实验的载荷范围、异常值与线性段选择",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -267,7 +309,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_hooke_x_len_swap",
-        "hp_xt_vt_slope_area_mix"
+        "hp_xt_vt_slope_area_mix",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -276,7 +319,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":45,"mu":0.25,"alpha":25}
+        "default_params": {
+          "mode": "incline",
+          "theta": 45,
+          "mu": 0.25,
+          "alpha": 25,
+          "subtitle_zh": "让轻弹簧提供图中的拉力。还要实测哪两个长度，才能把力与形变量配成一组数据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -285,7 +334,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t03",
-      "name_zh": "【实验#2】由 $F$-$L$ 图像求劲度系数 $k$ 与水平/竖直原长 $L_0$",
+      "name_zh": "拉力对长度图线的斜率与零载长度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -304,7 +353,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_hooke_x_len_swap",
-        "hp_xt_vt_slope_area_mix"
+        "hp_xt_vt_slope_area_mix",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -313,7 +363,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":10,"mu":0.25,"alpha":-10}
+        "default_params": {
+          "mode": "incline",
+          "theta": 10,
+          "mu": 0.25,
+          "alpha": -10,
+          "subtitle_zh": "让轻弹簧提供图中的拉力。还要实测哪两个长度，才能把力与形变量配成一组数据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -322,7 +378,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t03",
-      "name_zh": "【实验#2】弹簧自重导致竖直悬挂 $F$-$L$ 图截距偏移而不影响斜率分析",
+      "name_zh": "竖挂弹簧自重对线性段截距的影响",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -351,7 +407,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":30,"mu":0.25,"alpha":15}
+        "default_params": {
+          "mode": "incline",
+          "theta": 30,
+          "mu": 0.25,
+          "alpha": 15,
+          "subtitle_zh": "让轻弹簧提供图中的拉力。还要实测哪两个长度，才能把力与形变量配成一组数据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -360,7 +422,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t04",
-      "name_zh": "摩擦力产生三条件及“阻碍相对运动(趋势)而非运动本身”辨析",
+      "name_zh": "接触面有相对运动或趋势时的摩擦方向",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -402,7 +464,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":21}
+        "default_params": {
+          "mode": "incline",
+          "theta": 37,
+          "mu": 0.25,
+          "alpha": 21,
+          "subtitle_zh": "从静止和从上滑分别开始。逐步增大拉力，比较摩擦力的方向、大小与上限。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -442,7 +510,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":11,"mu":0.25,"alpha":5}
+        "default_params": {
+          "mode": "incline",
+          "theta": 11,
+          "mu": 0.25,
+          "alpha": 5,
+          "subtitle_zh": "从静止和从上滑分别开始。逐步增大拉力，比较摩擦力的方向、大小与上限。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -482,7 +556,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":10}
+        "default_params": {
+          "mode": "incline",
+          "theta": 37,
+          "mu": 0.25,
+          "alpha": 10,
+          "subtitle_zh": "从静止和从上滑分别开始。逐步增大拉力，比较摩擦力的方向、大小与上限。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -491,7 +571,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t04",
-      "name_zh": "静-动摩擦突变与叠块水平/斜面静摩擦方向反推",
+      "name_zh": "静摩擦上限、相对滑动与叠块摩擦方向",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -522,7 +602,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":53,"mu":0.25,"alpha":15}
+        "default_params": {
+          "mode": "incline",
+          "theta": 53,
+          "mu": 0.25,
+          "alpha": 15,
+          "subtitle_zh": "从静止和从上滑分别开始。逐步增大拉力，比较摩擦力的方向、大小与上限。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -531,7 +617,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t05",
-      "name_zh": "牛顿第三定律“等大反向共线同时同性质异体”判别",
+      "name_zh": "牛顿第三定律与相互作用力的识别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -550,16 +636,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_newton_action_pair",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_normal_force_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_newton_third"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":10,"mu":0.25,"alpha":10}
+        "default_params": {
+          "mode": "incline",
+          "theta": 10,
+          "mu": 0.25,
+          "alpha": 10,
+          "subtitle_zh": "图中只画物块所受的力。若改画斜面的受力图，接触处的两个力要怎样画？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -568,7 +661,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t05",
-      "name_zh": "作用力反作用力与二力平衡四维对比及拔河/以卵击石反例",
+      "name_zh": "二力平衡和相互作用力的区别，拔河与碰撞",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -592,12 +685,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_newton_third"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":3}
+        "default_params": {
+          "mode": "incline",
+          "theta": 37,
+          "mu": 0.25,
+          "alpha": 3,
+          "subtitle_zh": "图中只画物块所受的力。若改画斜面的受力图，接触处的两个力要怎样画？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -631,12 +730,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_newton_third"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":11,"mu":0.25,"alpha":-10}
+        "default_params": {
+          "mode": "incline",
+          "theta": 11,
+          "mu": 0.25,
+          "alpha": -10,
+          "subtitle_zh": "图中只画物块所受的力。若改画斜面的受力图，接触处的两个力要怎样画？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -666,16 +771,23 @@
       ],
       "misconception_codes": [
         "hp_force_parallelogram_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_force_superpos"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":37,"mu":0.25,"alpha":25}
+        "default_params": {
+          "theta": 30,
+          "alpha": 0,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "在支持力为正时，把蓝、橙两个箭头首尾相接。改变夹角，合力与重力有什么关系？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -705,16 +817,23 @@
       ],
       "misconception_codes": [
         "hp_force_parallelogram_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_force_superpos"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"triangle","theta":37,"mu":0.25,"alpha":5}
+        "default_params": {
+          "theta": 37,
+          "alpha": -10,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "在支持力为正时，把蓝、橙两个箭头首尾相接。改变夹角，合力与重力有什么关系？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -723,7 +842,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t06",
-      "name_zh": "已知合力与分力条件下的唯一解/双解/无解几何讨论",
+      "name_zh": "已知合力、一分力方向与另一分力大小时的解数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -744,7 +863,8 @@
       ],
       "misconception_codes": [
         "hp_force_parallelogram_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -753,7 +873,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":12,"mu":0.25,"alpha":-10}
+        "default_params": {
+          "theta": 45,
+          "alpha": 20,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "在支持力为正时，把蓝、橙两个箭头首尾相接。改变夹角，合力与重力有什么关系？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -762,7 +888,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t07",
-      "name_zh": "【实验#3】两次拉橡皮筋结点至同一位置 $O$ 的等效替代本质",
+      "name_zh": "用相同结点位置复现橡皮条受力效果",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -781,16 +907,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_force_parallelogram_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_hooke_x_len_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_force_superpos"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":45,"mu":0.25,"alpha":26}
+        "default_params": {
+          "theta": 30,
+          "alpha": -10,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "用图上的三角形预测合力。实际测量时，怎样用同一个结点位置比较两次拉伸的效果？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -799,7 +932,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t07",
-      "name_zh": "【实验#3】理论合力 $F$（平行四边形对角线）与实际单拉力 $F'$（必沿 $AO$）区分",
+      "name_zh": "平行四边形的对角线与实测单拉力",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -818,16 +951,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_force_parallelogram_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_force_superpos"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":13,"mu":0.25,"alpha":-10}
+        "default_params": {
+          "theta": 37,
+          "alpha": 18,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "用图上的三角形预测合力。实际测量时，怎样用同一个结点位置比较两次拉伸的效果？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -836,7 +976,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t07",
-      "name_zh": "【实验#3】弹簧测力计零点校准、贴板面平行与夹角选 $60^\\circ\\text{–}120^\\circ$ 误差设计",
+      "name_zh": "测力计校零、方向标注与夹角选择",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -855,16 +995,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_force_parallelogram_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_hooke_x_len_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_force_superpos"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":10,"mu":0.25,"alpha":15}
+        "default_params": {
+          "theta": 45,
+          "alpha": 15,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "用图上的三角形预测合力。实际测量时，怎样用同一个结点位置比较两次拉伸的效果？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -873,7 +1020,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t08",
-      "name_zh": "“一重二弹三摩擦四场力”按施力物体隔离画受力图（严禁画下滑力）",
+      "name_zh": "按施力物和受力物隔离作图，区分重力和分量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -904,8 +1051,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":4.0,"m2":8.0,"mu":0.3,"theta":25}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 37,
+          "alpha": 0,
+          "mu": 0.2,
+          "mode": "incline",
+          "subtitle_zh": "先选研究对象，再定沿面和法向。减小倾角，检查重力的两个分量怎样变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -944,8 +1097,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":5.0,"m2":5.0,"mu":0.35,"theta":30}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 30,
+          "alpha": 10,
+          "mu": 0.35,
+          "mode": "incline",
+          "subtitle_zh": "先选研究对象，再定沿面和法向。减小倾角，检查重力的两个分量怎样变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1026,8 +1185,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":6.0,"m2":7.0,"mu":0.1,"theta":35}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 53,
+          "alpha": 0,
+          "mu": 0.3,
+          "mode": "incline",
+          "subtitle_zh": "先选研究对象，再定沿面和法向。减小倾角，检查重力的两个分量怎样变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1036,7 +1201,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t08",
-      "name_zh": "粗糙斜面上斜拉/水平推力多力正交平衡及自锁条件 $\\mu\\ge\\tan\\theta$",
+      "name_zh": "斜拉和水平推力作用下的斜面平衡与静摩擦极限",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1067,8 +1232,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":2.0,"m2":4.0,"mu":0.15,"theta":40}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 30,
+          "alpha": -15,
+          "mu": 0.27,
+          "mode": "incline",
+          "subtitle_zh": "先选研究对象，再定沿面和法向。减小倾角，检查重力的两个分量怎样变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1077,7 +1248,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t09",
-      "name_zh": "活结（光滑滑轮/挂钩两侧等张力）与死结（打结两侧张力可不等）辨析",
+      "name_zh": "连续轻绳经过光滑挂钩与固定绳结的张力比较",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1098,7 +1269,8 @@
       ],
       "misconception_codes": [
         "hp_live_vs_dead_knot_tension",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_force_parallelogram_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1107,7 +1279,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":3.0,"m2":6.0,"mu":0.2,"theta":45}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 4,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "沿轻绳追踪张力。若换成固定绳结或刚性支架，图中哪条约束需要重新分析？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1116,7 +1295,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t09",
-      "name_zh": "铰链轻杆（沿杆弹力）与固定硬杆（弹力可不沿杆）受力求解",
+      "name_zh": "两端铰接轻杆与一端固接的杆，轴向力条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1147,7 +1326,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":4.0,"m2":8.0,"mu":0.25,"theta":50}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 3,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "沿轻绳追踪张力。若换成固定绳结或刚性支架，图中哪条约束需要重新分析？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1156,7 +1342,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t09",
-      "name_zh": "晾衣绳活结移动挂点几何不变性与双杆支架承重分析",
+      "name_zh": "连续轻绳滑动挂点的约束与双杆支架",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1187,7 +1373,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":5.0,"m2":5.0,"mu":0.3,"theta":20}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 6,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "沿轻绳追踪张力。若换成固定绳结或刚性支架，图中哪条约束需要重新分析？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1218,7 +1411,8 @@
       ],
       "misconception_codes": [
         "hp_dynamic_eq_tri_err",
-        "hp_force_parallelogram_err"
+        "hp_force_parallelogram_err",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1227,7 +1421,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"triangle","theta":45,"mu":0.25,"alpha":-12}
+        "default_params": {
+          "theta": 45,
+          "alpha": -12,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "固定倾角，转动拉力方向。在能维持接触的范围内，寻找最短的拉力箭头。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1267,7 +1467,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"triangle","theta":53,"mu":0.25,"alpha":-10}
+        "default_params": {
+          "theta": 53,
+          "alpha": -10,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "固定倾角，转动拉力方向。在能维持接触的范围内，寻找最短的拉力箭头。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1276,7 +1482,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t10",
-      "name_zh": "光滑半球/固定杆三力动态平衡相似三角形边力严格平行对应",
+      "name_zh": "三力平衡的相似三角形与边力对应",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1318,7 +1524,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"triangle","theta":53,"mu":0.0,"alpha":-10}
+        "default_params": {
+          "theta": 53,
+          "alpha": 0,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "固定倾角，转动拉力方向。在能维持接触的范围内，寻找最短的拉力箭头。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1327,7 +1539,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u02",
       "topic_id": "h_phys.u02.t10",
-      "name_zh": "两变力夹角恒定辅助圆法与含摩擦圆锥角动态平衡极值",
+      "name_zh": "定角动态平衡的辅助圆与摩擦角限制",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1359,7 +1571,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"triangle","theta":30,"mu":0.25,"alpha":15}
+        "default_params": {
+          "theta": 30,
+          "alpha": 15,
+          "mu": 0,
+          "mode": "triangle",
+          "subtitle_zh": "固定倾角，转动拉力方向。在能维持接触的范围内，寻找最短的拉力箭头。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

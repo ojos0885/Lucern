@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t01",
-      "name_zh": "恒定电流定义 $I=q/t$ 与微观表达式 $I=nqSv$（导体定向移动速率）",
+      "name_zh": "稳恒电流与载流子数密度、漂移速率",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -25,7 +25,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_si_base_unit_mix",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_coulomb_field_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -34,7 +35,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r2":3.2}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 3,
+          "subtitle_zh": "保持两电阻和接法不变，改变电动势，记录电压和电流。怎样识别欧姆元件？非线性元件还要看什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -43,7 +51,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t01",
-      "name_zh": "电阻定律 $R=\\rho L/S$（拉长截面积同比缩小成 $n^2$ 变阻）计算",
+      "name_zh": "均匀导线长度和横截面变化对电阻的影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -103,7 +111,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_circuit_series_parallel_eq_err",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -112,7 +121,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r1":8.7,"r2":2.0}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 3,
+          "subtitle_zh": "保持两电阻和接法不变，改变电动势，记录电压和电流。怎样识别欧姆元件？非线性元件还要看什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -121,7 +137,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t01",
-      "name_zh": "非线性元件（小灯泡/二极管）$I$-$U$ 图像求电阻看割线斜率倒数而非切线",
+      "name_zh": "非线性伏安图的静态电阻与局部斜率",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -140,7 +156,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_xt_vt_slope_area_mix",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -149,7 +166,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":15.0,"r_int":1.2,"r2":3.2}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 9,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 3,
+          "subtitle_zh": "保持两电阻和接法不变，改变电动势，记录电压和电流。怎样识别欧姆元件？非线性元件还要看什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -158,7 +182,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t02",
-      "name_zh": "【实验#9】游标卡尺 10/20/50 分度精确度（$0.1/0.05/0.02\\text{ mm}$）及不估读规范",
+      "name_zh": "常见游标的结构与分度值，按仪器规则读数",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 5,
@@ -175,7 +199,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_vernier_est_read_err",
-        "hp_si_base_unit_mix"
+        "hp_si_base_unit_mix",
+        "hp_ticker_period_count_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -184,7 +209,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":6.0,"r2":5.4}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 2,
+          "r2": 6,
+          "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -193,7 +225,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t02",
-      "name_zh": "【实验#9】游标卡尺主尺整数+对齐格数×分度精确读数（含 cm/mm 换算）",
+      "name_zh": "游标卡尺的主尺、对齐格数与毫米和厘米换算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -212,7 +244,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_vernier_est_read_err",
-        "hp_si_base_unit_mix"
+        "hp_si_base_unit_mix",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -221,7 +254,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r2":6.5,"r1":9.0}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 6,
+          "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -230,7 +270,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t02",
-      "name_zh": "【实验#9】螺旋测微器固定刻度半毫米判别+可动刻度估读至 $0.001\\text{ mm}$",
+      "name_zh": "螺旋测微器的半毫米刻线与估读精度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -249,7 +289,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_micrometer_half_mm_miss",
-        "hp_vernier_est_read_err"
+        "hp_vernier_est_read_err",
+        "hp_si_base_unit_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -258,7 +299,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r2":3.2,"r_int":0.5}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -267,7 +315,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t02",
-      "name_zh": "【实验#9】不同测量对象（金属丝直径/管内径/管深）工具选用与多点平均",
+      "name_zh": "内径、深度、金属丝直径的量具选择和多点读数",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -287,7 +335,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_vernier_est_read_err",
-        "hp_micrometer_half_mm_miss"
+        "hp_micrometer_half_mm_miss",
+        "hp_si_base_unit_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -296,7 +345,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":0.8,"r2":8.7}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 8,
+          "r2": 6,
+          "subtitle_zh": "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -324,16 +380,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_meter_mod_shunt_series_swap",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_series_parallel_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r1":5.4}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 2,
+          "subtitle_zh": "切换两电阻的串并联。把其中一个看作表头，另一个应怎样连接才能分流或分压？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -361,16 +425,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_meter_mod_shunt_series_swap",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_series_parallel_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r1":5.4,"r_int":0.1}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 6,
+          "subtitle_zh": "切换两电阻的串并联。把其中一个看作表头，另一个应怎样连接才能分流或分压？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -379,7 +451,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t03",
-      "name_zh": "双量程电表内部结构分析与改装表偏大/偏小校准电阻调整",
+      "name_zh": "双量程电表的支路识别及附加电阻校准",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -398,16 +470,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_meter_mod_shunt_series_swap",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_series_parallel_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":0.8,"r2":7.6}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 12,
+          "subtitle_zh": "切换两电阻的串并联。把其中一个看作表头，另一个应怎样连接才能分流或分压？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -416,7 +496,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t04",
-      "name_zh": "伏安法内接（电流表分压，测大阻偏大）vs 外接（电压表分流，测小阻偏小）误差根因",
+      "name_zh": "伏安法的电流表内接与外接，分压和分流引起的偏差",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -435,16 +515,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_volt_amp_in_out_bias",
-        "hp_meter_mod_shunt_series_swap"
+        "hp_meter_mod_shunt_series_swap",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_ohm_correspondence"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":100.0,"r_x":90.0,"e_volt":2.5}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "outer",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 3,
+          "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -453,7 +541,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t04",
-      "name_zh": "比值法（$R_x$ vs $\\sqrt{R_A R_V}$）与试触法（$\\frac{\\Delta I}{I}$ vs $\\frac{\\Delta U}{U}$）定内外接",
+      "name_zh": "伏安法的精确偏差、近似分界 $\\sqrt{R_A R_V}$ 和试触的适用条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -472,16 +560,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_volt_amp_in_out_bias",
-        "hp_meter_mod_shunt_series_swap"
+        "hp_meter_mod_shunt_series_swap",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_ohm_correspondence"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":120.0,"r_x":105.0,"e_volt":3.0}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "inner",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 3,
+          "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -490,7 +586,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t04",
-      "name_zh": "滑动变阻器分压（小阻控大阻/从零调/限流超量程）与限流接法选型法则",
+      "name_zh": "滑动变阻器的分压与限流接法，调节范围和安全条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -509,16 +605,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_divider_vs_limiter_choice",
-        "hp_volt_amp_in_out_bias"
+        "hp_volt_amp_in_out_bias",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_rheostat_dir"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":140.0,"r_x":120.0,"e_volt":3.5}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -527,7 +631,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t04",
-      "name_zh": "已知电表内阻时消除系统误差的精准电路设计（电流表当电压表 / 反用）",
+      "name_zh": "利用已知电表内阻修正分压、分流误差",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -552,12 +656,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_ohm_correspondence"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":160.0,"r_x":135.0,"e_volt":4.0}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "outer",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 12,
+          "r2": 12,
+          "subtitle_zh": "把两电阻合看作待测负载。固定负载，在内接和外接下各求一次示数之比，对照真实等效电阻。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -566,7 +677,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t05",
-      "name_zh": "【实验#10】测金属丝电阻率实验原理（$\\rho=\\frac{\\pi d^2 U}{4IL}$）与小阻值外接法选型依据",
+      "name_zh": "测量金属丝的电阻率 $\\rho=\\frac{\\pi d^2 U}{4IL}$，小电阻的接线依据",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -587,16 +698,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_volt_amp_in_out_bias",
-        "hp_micrometer_half_mm_miss"
+        "hp_micrometer_half_mm_miss",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_ohm_correspondence"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"outer","emf":15.0,"r_int":1.2,"r1":8.7}
+        "default_params": {
+          "meter_mode": "outer",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 2,
+          "r2": 2,
+          "subtitle_zh": "把直流负载等效为金属丝，比较不同接法的误差。再选量具，若测得的直径偏大，计算的电阻率会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -605,7 +724,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t05",
-      "name_zh": "【实验#10】器材量程安全/精度（指针偏转 $1/3\\text{–}2/3$）选型与实物连线",
+      "name_zh": "测电阻率的量程选择、接线与读数精度",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -630,12 +749,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_rheostat_dir"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":0.8,"r1":7.6}
+        "default_params": {
+          "meter_mode": "inner",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 2,
+          "r2": 2,
+          "subtitle_zh": "把直流负载等效为金属丝，比较不同接法的误差。再选量具，若测得的直径偏大，计算的电阻率会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -644,7 +770,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t05",
-      "name_zh": "【实验#10】接入长度误测总长、电流过大升温与螺旋测微器零漂误差分析",
+      "name_zh": "接入长度、温升、测微器零偏对电阻率测量的影响",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -673,7 +799,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":0.8,"r2":4.3}
+        "default_params": {
+          "meter_mode": "outer",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 3,
+          "r2": 2,
+          "subtitle_zh": "把直流负载等效为金属丝，比较不同接法的误差。再选量具，若测得的直径偏大，计算的电阻率会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -682,7 +815,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t06",
-      "name_zh": "【实验#11】多用电表结构（红进黑出、欧姆挡黑表笔接内部电源正极）",
+      "name_zh": "指针式多用电表的内部电源和表笔极性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -701,7 +834,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ohmmeter_zero_recal_miss",
-        "hp_meter_mod_shunt_series_swap"
+        "hp_meter_mod_shunt_series_swap",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -710,7 +844,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"ohmmeter","r_var":100.0,"r_x":75.0,"e_volt":2.0}
+        "default_params": {
+          "mode": "ohmmeter",
+          "r_var": 100.0,
+          "r_x": 75.0,
+          "e_volt": 2.0,
+          "subtitle_zh": "模拟欧姆挡，比较短接、断开和接入待测电阻的指针位置。测量前被测电路应处于什么状态？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -719,7 +859,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t06",
-      "name_zh": "【实验#11】机械调零 vs 欧姆调零、换倍率必重调零及刻度盘（均匀/非均匀）读数",
+      "name_zh": "机械调零、欧姆调零及欧姆挡换挡与读数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -738,7 +878,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ohmmeter_zero_recal_miss",
-        "hp_meter_mod_shunt_series_swap"
+        "hp_meter_mod_shunt_series_swap",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -747,7 +888,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"ohmmeter","r_var":120.0,"r_x":90.0,"e_volt":2.5}
+        "default_params": {
+          "mode": "ohmmeter",
+          "r_var": 120.0,
+          "r_x": 90.0,
+          "e_volt": 2.5,
+          "subtitle_zh": "模拟欧姆挡，比较短接、断开和接入待测电阻的指针位置。测量前被测电路应处于什么状态？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -756,7 +903,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t06",
-      "name_zh": "【实验#11】中值电阻等于欧姆表内阻 $R_{\\text{内}}=E/I_g$ 及电池电动势下降误差",
+      "name_zh": "简单串联欧姆表的中值电阻 $r=E/I_g$ 和电池变化的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -775,7 +922,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ohmmeter_zero_recal_miss",
-        "hp_meter_mod_shunt_series_swap"
+        "hp_meter_mod_shunt_series_swap",
+        "hp_circuit_series_parallel_eq_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -784,7 +932,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"ohmmeter","r_var":140.0,"r_x":105.0,"e_volt":3.0}
+        "default_params": {
+          "mode": "ohmmeter",
+          "r_var": 140.0,
+          "r_x": 105.0,
+          "e_volt": 3.0,
+          "subtitle_zh": "模拟欧姆挡，比较短接、断开和接入待测电阻的指针位置。测量前被测电路应处于什么状态？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -793,7 +947,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t06",
-      "name_zh": "【实验#11】用欧姆挡判二极管正反向与探测电学黑箱内部元件",
+      "name_zh": "欧姆挡测二极管极性和无源黑箱的证据",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -812,7 +966,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_ohmmeter_zero_recal_miss",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_meter_mod_shunt_series_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -821,7 +976,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"ohmmeter","r_var":160.0,"r_x":120.0,"e_volt":3.5}
+        "default_params": {
+          "mode": "ohmmeter",
+          "r_var": 160.0,
+          "r_x": 120.0,
+          "e_volt": 3.5,
+          "subtitle_zh": "模拟欧姆挡，比较短接、断开和接入待测电阻的指针位置。测量前被测电路应处于什么状态？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -830,7 +991,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t07",
-      "name_zh": "纯电阻（$W=Q$）与非纯电阻电路（$UI=I^2r+P_{\\text{机}}$，欧姆定律失效）核心辨析",
+      "name_zh": "纯电阻电路与非纯电阻电路的电功和焦耳热",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -880,7 +1041,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_non_pure_r_ohm_misuse",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -889,7 +1051,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r2":9.8}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 3,
+          "subtitle_zh": "先算纯电阻负载的输入功率和发热功率。若改接正在输出机械功的电动机，能量账中还要计入哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -917,7 +1086,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_non_pure_r_ohm_misuse",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -926,7 +1096,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r2":6.5}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "先算纯电阻负载的输入功率和发热功率。若改接正在输出机械功的电动机，能量账中还要计入哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -935,7 +1112,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t07",
-      "name_zh": "电动机卡死（退化为纯电阻）与正常运转状态电流功率突变对比",
+      "name_zh": "简化直流电机堵转和稳定运转时的电流、功率",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -954,7 +1131,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_non_pure_r_ohm_misuse",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -963,7 +1141,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":5.0,"r2":2.1,"r1":2.0}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 9,
+          "subtitle_zh": "先算纯电阻负载的输入功率和发热功率。若改接正在输出机械功的电动机，能量账中还要计入哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -972,7 +1157,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t07",
-      "name_zh": "【必修三 §12.4】能源分类、能量耗散不可逆性与低碳可持续利用效率分析",
+      "name_zh": "能源分类、能量耗散和低碳利用",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -992,7 +1177,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_si_base_unit_mix",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_energy_conserv_noncons"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1001,7 +1187,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":15.0,"r_int":1.2,"r2":4.3}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1,
+          "r1": 6,
+          "r2": 12,
+          "subtitle_zh": "先算纯电阻负载的输入功率和发热功率。若改接正在输出机械功的电动机，能量账中还要计入哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1010,7 +1203,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t08",
-      "name_zh": "电动势物理意义（非静电力做功本领）与闭合电路欧姆定律 $E=U_{\\text{外}}+Ir$",
+      "name_zh": "电动势和向外供电时的闭合电路关系 $E=U+Ir$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1031,7 +1224,8 @@
       ],
       "misconception_codes": [
         "hp_internal_res_omitted",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1040,7 +1234,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":9.0,"r1":8.7}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1.5,
+          "r1": 2,
+          "r2": 6,
+          "subtitle_zh": "固定电源参数，只改负载。记录几组路端电压和总电流。图线的截距与斜率怎样反映电源特性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1070,7 +1271,8 @@
       ],
       "misconception_codes": [
         "hp_internal_res_omitted",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_volt_amp_in_out_bias"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1079,7 +1281,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":10.0,"r1":8.7}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1.5,
+          "r1": 4,
+          "r2": 6,
+          "subtitle_zh": "固定电源参数，只改负载。记录几组路端电压和总电流。图线的截距与斜率怎样反映电源特性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1119,7 +1328,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":9.0,"r2":3.2,"r1":2.0,"r_int":6.0}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1.5,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "固定电源参数，只改负载。记录几组路端电压和总电流。图线的截距与斜率怎样反映电源特性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1128,7 +1344,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t08",
-      "name_zh": "混联电路动态变化（程序法为主、“串反并同”检验）与 $\\lvert \\Delta U/\\Delta I \\rvert$ 比值定值",
+      "name_zh": "混联电路的动态分析及路端电压与总电流的变化量之比",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1159,7 +1375,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":9.0,"r_int":0.8,"r2":5.0,"r1":2.0}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 1.5,
+          "r1": 8,
+          "r2": 6,
+          "subtitle_zh": "固定电源参数，只改负载。记录几组路端电压和总电流。图线的截距与斜率怎样反映电源特性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1168,7 +1391,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t09",
-      "name_zh": "电源输出功率随外电阻变化规律（$R_{\\text{外}}=r$ 极大）与效率 $\\eta=\\frac{R}{R+r}$ 权衡本质",
+      "name_zh": "电源输出功率最大条件和供电效率",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1200,7 +1423,8 @@
       ],
       "misconception_codes": [
         "hp_internal_res_omitted",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1209,7 +1433,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":15.0,"r_int":1.2,"r2":9.8}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 2,
+          "r1": 2,
+          "r2": 2,
+          "subtitle_zh": "用理想表比较不同负载的输出功率。把电容器并在负载两端，稳态时该用哪个电压计算其电荷量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1218,7 +1449,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t09",
-      "name_zh": "含定值电阻串联支路的最大可变电阻功率（等效内阻 $r_{\\text{等}}=r+R_0$ 法）",
+      "name_zh": "与定值电阻串联的可调负载功率和等效内阻 $r_{\\mathrm{eq}}=r+R_0$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1239,7 +1470,8 @@
       ],
       "misconception_codes": [
         "hp_internal_res_omitted",
-        "hp_circuit_series_parallel_eq_err"
+        "hp_circuit_series_parallel_eq_err",
+        "hp_power_avg_vs_inst_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1248,7 +1480,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":2.0,"r2":10.9,"r1":10.0}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 2,
+          "r1": 4,
+          "r2": 4,
+          "subtitle_zh": "用理想表比较不同负载的输出功率。把电容器并在负载两端，稳态时该用哪个电压计算其电荷量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1257,7 +1496,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t09",
-      "name_zh": "含电容器直流电路稳态电压确定与开关通断流过某支路电荷量 $\\Delta Q$",
+      "name_zh": "直流稳态下的电容器电压和开关切换时极板电荷变化",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -1284,12 +1523,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_capacitor_dynamic"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":2.0,"r1":4.0,"r2":6.0}
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 6,
+          "r_int": 2,
+          "r1": 8,
+          "r2": 8,
+          "subtitle_zh": "用理想表比较不同负载的输出功率。把电容器并在负载两端，稳态时该用哪个电压计算其电荷量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1298,7 +1544,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t10",
-      "name_zh": "【实验#12】伏安法测 $E,r$ 原理、$U$-$I$ 图截距/斜率含义与纵轴非零起点判别",
+      "name_zh": "伏安法测电动势和内阻，拟合直线及非零纵轴起点",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1322,12 +1568,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":120.0,"r_x":60.0,"e_volt":1.5}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 2,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1336,7 +1589,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t10",
-      "name_zh": "【实验#12】相对电源外接法（常规电路）等效电源证 $E_{\\text{测}}<E_{\\text{真}}, r_{\\text{测}}<r_{\\text{真}}$",
+      "name_zh": "电流表只测负载电流时的分流误差",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1361,12 +1614,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":140.0,"r_x":75.0,"e_volt":2.0}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "er_out",
+          "emf": 3,
+          "r_int": 2,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1375,7 +1635,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t10",
-      "name_zh": "【实验#12】相对电源内接法等效电源证 $E_{\\text{测}}=E_{\\text{真}}, r_{\\text{测}}=r+R_A>r_{\\text{真}}$",
+      "name_zh": "电流表测总电流时的分压误差",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1399,12 +1659,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":160.0,"r_x":90.0,"e_volt":2.5}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "er_in",
+          "emf": 3,
+          "r_int": 2,
+          "r1": 6,
+          "r2": 6,
+          "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1413,7 +1680,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t10",
-      "name_zh": "【实验#12】安阻法（$1/I$-$R$ 线性化）与伏阻法（$1/U$-$1/R$ 线性化）设计及误差分析",
+      "name_zh": "安阻法与伏阻法的倒数图线及误差",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1437,12 +1704,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":40.0,"r_x":105.0,"e_volt":3.0}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "er_out",
+          "emf": 3,
+          "r_int": 2,
+          "r1": 12,
+          "r2": 6,
+          "subtitle_zh": "分别让电压表跨电源和跨负载。每次改变负载，对比电流表示数与电源总电流，再判断拟合误差。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1451,7 +1725,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t11",
-      "name_zh": "半偏法测电流表（偏小）与电压表（偏大）内阻电路前提与系统误差成因辨析",
+      "name_zh": "电流表并联半偏和电压表串联半偏的条件与偏差",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1476,12 +1750,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_series_parallel_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":60.0,"r_x":120.0,"e_volt":3.5}
+        "default_params": {
+          "mode": "half_deflect",
+          "r_var": 60.0,
+          "r_x": 120.0,
+          "e_volt": 3.5,
+          "subtitle_zh": "比较表头半偏、电桥平衡和电路断开时的电流。指针回到零位能唯一确定故障位置吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1490,7 +1770,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t11",
-      "name_zh": "惠斯通电桥平衡条件（$R_1 R_4=R_2 R_3$）与等效替代法零系统误差测电阻",
+      "name_zh": "惠斯通电桥的平衡条件 $R_1 R_4=R_2 R_3$ 及等效替代的前提",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -1509,16 +1789,23 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_circuit_series_parallel_eq_err",
-        "hp_internal_res_omitted"
+        "hp_internal_res_omitted",
+        "hp_volt_amp_in_out_bias"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"wheatstone","r_var":80.0,"r_x":135.0,"e_volt":4.0}
+        "default_params": {
+          "mode": "wheatstone",
+          "r_var": 80.0,
+          "r_x": 135.0,
+          "e_volt": 4.0,
+          "subtitle_zh": "比较表头半偏、电桥平衡和电路断开时的电流。指针回到零位能唯一确定故障位置吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1527,7 +1814,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t11",
-      "name_zh": "闭合电路断路/短路故障用电压表逐段排查逻辑",
+      "name_zh": "串联电路断路和短接故障的逐段电压诊断",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1546,16 +1833,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_circuit_series_parallel_eq_err",
-        "hp_internal_res_omitted"
+        "hp_internal_res_omitted",
+        "hp_volt_amp_in_out_bias"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_closed_circuit_r"
+        "checker": "check_circuit_experiment"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_wheatstone_halfdeflect_v1",
-        "default_params": {"mode":"half_deflect","r_var":100.0,"r_x":150.0,"e_volt":4.5}
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {
+          "meter_mode": "ideal",
+          "emf": 3,
+          "r_int": 1,
+          "r1": 4,
+          "r2": 8,
+          "subtitle_zh": "选直流串联，先算正常时两电阻的电压。若其中一个断路或被短接，电压表示数将怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1564,7 +1859,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t12",
-      "name_zh": "磁感线闭合特征、安培定则与磁感应强度 $B=F/(IL)$ 比值定义（与 $I,L$ 无关）",
+      "name_zh": "磁感线、安培定则和垂直放置直导线时的 $B=F/(IL)$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1588,12 +1883,18 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_si_dimensions"
+        "checker": "check_ampere_force"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r_int":3.07}
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {
+          "mode": "pull",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "在导轨图上先认出磁场，再找杆中的电流。反转磁场后，电流和磁力的方向各有什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1602,7 +1903,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u07",
       "topic_id": "h_phys.u07.t12",
-      "name_zh": "磁通量 $\\Phi=BS_{\\perp}$ 正负与闭合回路产生感应电流初步条件",
+      "name_zh": "匀强磁场中的有向磁通量与产生感应电流的条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1623,7 +1924,8 @@
       ],
       "misconception_codes": [
         "hp_flux_area_proj_angle_err",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1631,8 +1933,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":12.0,"r_int":9.01}
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {
+          "mode": "coast",
+          "B": 1,
+          "R": 2,
+          "F": 4,
+          "subtitle_zh": "给回路指定法线方向。杆在磁场中沿导轨移动时，磁通量如何变化？把一个条件改掉，使感应电流消失。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1660,16 +1968,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_si_base_unit_mix",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_circuit_ohm_v1",
-        "default_params": {"meter_mode":"ideal","emf":6.0,"r2":2.1}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 7.5,
+          "metal": "Na",
+          "subtitle_zh": "改变频率，只读单个光子的能量。频率加倍时能量之比是多少？金属逸出功在后续课程中研究。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

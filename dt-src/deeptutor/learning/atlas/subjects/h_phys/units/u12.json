@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t01",
-      "name_zh": "布朗运动（固体微粒无规则运动反映液体分子热运动，非分子本身）与扩散辨析",
+      "name_zh": "布朗运动的观察对象、记录点与分子热运动和扩散",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -23,16 +23,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_brownian_thermal_motion_err",
-        "hp_disp_vs_dist_scalar_err"
+        "hp_disp_vs_dist_scalar_err",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isotherm","t_k":240,"v_ratio":1.2}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 0.5,
+          "subtitle_zh": "由一摩尔气体的体积估算平均间距。它能直接代表分子直径吗？再比较单层油膜法依赖的假设。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -41,7 +47,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t01",
-      "name_zh": "阿伏伽德罗常数 $N_A$ 微观估算（固体/液体球体或立方体模型 vs 气体分子间距）",
+      "name_zh": "摩尔体积、凝聚态分子尺度与稀薄气体平均间距的估算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -61,16 +67,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_si_base_unit_mix",
-        "hp_derived_unit_decomp_err"
+        "hp_derived_unit_decomp_err",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isobar","t_k":270,"v_ratio":1.4}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 1,
+          "subtitle_zh": "由一摩尔气体的体积估算平均间距。它能直接代表分子直径吗？再比较单层油膜法依赖的假设。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -79,7 +91,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t01",
-      "name_zh": "【实验#20】油膜法算纯油酸体积 $V_{\\text{纯}}=V_{\\text{一滴}}\\cdot c$、数格求面积与 $d=V_{\\text{纯}}/S$",
+      "name_zh": "油膜法的纯油酸体积、数格面积与等效厚度 $d=cV/S$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -98,16 +110,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_oil_film_pure_vol_conc",
-        "hp_si_base_unit_mix"
+        "hp_si_base_unit_mix",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":300,"v_ratio":1.6}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 1.5,
+          "subtitle_zh": "由一摩尔气体的体积估算平均间距。它能直接代表分子直径吗？再比较单层油膜法依赖的假设。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -116,7 +134,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t01",
-      "name_zh": "【实验#20】油酸未散开/痱子粉过多/滴数误计数致直径 $d$ 偏大偏小误差分析",
+      "name_zh": "未充分铺展、粉末和数滴误差对油膜厚度的影响",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -135,16 +153,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_oil_film_pure_vol_conc",
-        "hp_si_base_unit_mix"
+        "hp_si_base_unit_mix",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"adiabatic","t_k":330,"v_ratio":1.8}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 2,
+          "subtitle_zh": "由一摩尔气体的体积估算平均间距。它能直接代表分子直径吗？再比较单层油膜法依赖的假设。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -153,7 +177,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t02",
-      "name_zh": "分子引斥力同时存在随 $r$ 增均减（斥力减更快）与 $r=r_0$ 合力零、势能最小",
+      "name_zh": "分子引力与斥力、平衡距离和分子势能的极小值",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -177,12 +201,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"carnot","t_k":360,"v_ratio":2.0}
+        "default_params": {
+          "process": "isochore",
+          "t_k": 300,
+          "v_ratio": 0.8,
+          "subtitle_zh": "比较同量理想气体在不同温度下的内能。为什么图上一个确定的温度不能给出每个分子的速率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -191,7 +220,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t02",
-      "name_zh": "温度是分子平均动能唯一标志与麦克斯韦“中间多两头少”高温峰值右移降矮曲线",
+      "name_zh": "经典平衡分子的平均平动动能与麦克斯韦速率分布",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -210,16 +239,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_mol_force_pe_r0_mix",
-        "hp_brownian_thermal_motion_err"
+        "hp_brownian_thermal_motion_err",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isotherm","t_k":390,"v_ratio":2.2}
+        "default_params": {
+          "process": "isochore",
+          "t_k": 300,
+          "v_ratio": 1.2,
+          "subtitle_zh": "比较同量理想气体在不同温度下的内能。为什么图上一个确定的温度不能给出每个分子的速率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -228,7 +263,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t02",
-      "name_zh": "物体内能（所有分子动能+势能总和；理想气体内能仅取决于温度 $T$ 与物质的量）",
+      "name_zh": "内能的微观组成与理想气体内能的温度依赖",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -248,16 +283,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_mol_force_pe_r0_mix",
-        "hp_brownian_thermal_motion_err"
+        "hp_brownian_thermal_motion_err",
+        "hp_energy_conserv_noncons"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isobar","t_k":420,"v_ratio":2.4}
+        "default_params": {
+          "process": "isochore",
+          "t_k": 300,
+          "v_ratio": 1.6,
+          "subtitle_zh": "比较同量理想气体在不同温度下的内能。为什么图上一个确定的温度不能给出每个分子的速率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -266,7 +307,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t03",
-      "name_zh": "气体压强微观决定两因素（分子数密度 $n$ 与分子平均动能 $T$）及开尔文温标 $T=t+273.15$",
+      "name_zh": "理想气体压强的微观解释、绝对温标和温差换算",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -290,12 +331,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":450,"v_ratio":2.6}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 0.5,
+          "subtitle_zh": "保持温度和气体的量不变，记录几组绝对压强与体积。实际测量时，连接管的体积应算在哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -304,7 +350,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t03",
-      "name_zh": "静止/倾斜/加速玻璃管水银柱与气缸活塞受力平衡求封闭气体压强 $p$",
+      "name_zh": "静止、倾斜或加速装置中由液柱和活塞受力求封闭气压",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -361,12 +407,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"adiabatic","t_k":480,"v_ratio":1.2}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 0.75,
+          "subtitle_zh": "保持温度和气体的量不变，记录几组绝对压强与体积。实际测量时，连接管的体积应算在哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -375,7 +426,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t03",
-      "name_zh": "【实验#21】探究等温变化玻意耳定律（缓慢推拉防升温、涂润滑油防漏气、画 $p$-$1/V$ 直线）",
+      "name_zh": "密闭等温实验、绝对压强与总体积倒数的关系",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -399,12 +450,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"carnot","t_k":510,"v_ratio":1.4}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 1.5,
+          "subtitle_zh": "保持温度和气体的量不变，记录几组绝对压强与体积。实际测量时，连接管的体积应算在哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -413,7 +469,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t03",
-      "name_zh": "【实验#21】注射器胶管“死体积 $V_0$”截距修正及漏气/手握升温曲线偏折诊断",
+      "name_zh": "附加体积的截距修正和漏气、温升的诊断",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -437,12 +493,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isotherm","t_k":240,"v_ratio":1.6}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 2,
+          "subtitle_zh": "保持温度和气体的量不变，记录几组绝对压强与体积。实际测量时，连接管的体积应算在哪一项？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -451,7 +512,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t04",
-      "name_zh": "玻意耳/查理/盖-吕萨克三大实验定律适用条件（一定质量、理想气体、热力学温度 $T$）",
+      "name_zh": "玻意耳、查理与盖吕萨克定律的过程条件和绝对温标",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -472,16 +533,22 @@
       ],
       "misconception_codes": [
         "hp_gas_temp_celsius_vs_kelvin",
-        "hp_gas_piston_pressure_sign"
+        "hp_gas_piston_pressure_sign",
+        "hp_xt_vt_slope_area_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":270,"v_ratio":1.8}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 1.5,
+          "subtitle_zh": "依次选择等温、等容和等压。写出各自不变的量，再用同一个状态方程检验初末态。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -511,16 +578,22 @@
       ],
       "misconception_codes": [
         "hp_gas_temp_celsius_vs_kelvin",
-        "hp_gas_piston_pressure_sign"
+        "hp_gas_piston_pressure_sign",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":300,"v_ratio":2.0}
+        "default_params": {
+          "process": "isochore",
+          "t_k": 300,
+          "v_ratio": 1.5,
+          "subtitle_zh": "依次选择等温、等容和等压。写出各自不变的量，再用同一个状态方程检验初末态。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -529,7 +602,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t04",
-      "name_zh": "U形管水银面高度差联动与玻璃管倒置水银是否溢出临界长度判定",
+      "name_zh": "液面联动、气柱长度与倒置后的溢出临界",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -555,12 +628,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"adiabatic","t_k":330,"v_ratio":2.2}
+        "default_params": {
+          "process": "isobar",
+          "t_k": 300,
+          "v_ratio": 1.5,
+          "subtitle_zh": "依次选择等温、等容和等压。写出各自不变的量，再用同一个状态方程检验初末态。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -569,7 +647,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t05",
-      "name_zh": "$p$-$V$ 等温线（远离原点温度高）、$p$-$T$ 等容线与 $V$-$T$ 等压线斜率反比关系",
+      "name_zh": "理想气体的等温曲线、等容线和等压线的比较",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -588,16 +666,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gas_temp_celsius_vs_kelvin",
-        "hp_xt_vt_slope_area_mix"
+        "hp_xt_vt_slope_area_mix",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":360,"v_ratio":2.4}
+        "default_params": {
+          "process": "isochore",
+          "t_k": 360,
+          "v_ratio": 2,
+          "subtitle_zh": "选两个状态点，将它们重画在横轴为开尔文温度的图上。原图面积的意义在新图上还成立吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -606,7 +690,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t05",
-      "name_zh": "不同气体状态图（$p$-$V \\leftrightarrow p$-$T \\leftrightarrow V$-$T$）三态循环互转与温度极值比较",
+      "name_zh": "三种气体状态图之间的变换、温标和状态顺序",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -625,16 +709,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gas_temp_celsius_vs_kelvin",
-        "hp_xt_vt_slope_area_mix"
+        "hp_xt_vt_slope_area_mix",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"carnot","t_k":390,"v_ratio":2.6}
+        "default_params": {
+          "process": "isobar",
+          "t_k": 360,
+          "v_ratio": 2,
+          "subtitle_zh": "选两个状态点，将它们重画在横轴为开尔文温度的图上。原图面积的意义在新图上还成立吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -643,7 +733,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t05",
-      "name_zh": "结合 $p$-$V$ 图上直线过程利用二次函数求气体最高温度 $T_{\\max}$",
+      "name_zh": "压强随体积线性变化时的温度极值及区间边界",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -662,16 +752,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gas_temp_celsius_vs_kelvin",
-        "hp_xt_vt_slope_area_mix"
+        "hp_xt_vt_slope_area_mix",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isobar","t_k":420,"v_ratio":1.2}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 360,
+          "v_ratio": 2,
+          "subtitle_zh": "选两个状态点，将它们重画在横轴为开尔文温度的图上。原图面积的意义在新图上还成立吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -680,7 +776,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t06",
-      "name_zh": "变质量充气/打气/抽气/漏气问题“选整体气体为定质量研究对象”或 $pV/T$ 可加性",
+      "name_zh": "充气、抽气与泄漏时的气体量守恒和系统选择",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -699,16 +795,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_var_mass_gas_state_eq_err",
-        "hp_gas_temp_celsius_vs_kelvin"
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_gas_piston_pressure_sign"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":450,"v_ratio":1.4}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 0.5,
+          "subtitle_zh": "图中气体的量固定。遇到充气、漏气，怎样选取气体才能继续使用同一个状态常量？有止挡时在哪里分段？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -717,7 +819,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t06",
-      "name_zh": "打气筒充气次数、抽气机残留压强等比衰减与高温热气球放气浮力计算",
+      "name_zh": "等量充气、等比例抽气与开放热气球的浮力",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -741,12 +843,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"adiabatic","t_k":480,"v_ratio":1.6}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 2,
+          "subtitle_zh": "图中气体的量固定。遇到充气、漏气，怎样选取气体才能继续使用同一个状态常量？有止挡时在哪里分段？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -755,7 +862,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t06",
-      "name_zh": "关联双气缸（连杆活塞/大小活塞/导热隔板）受力耦合与体积约束联立方程",
+      "name_zh": "联动活塞和隔板的受力、温度与体积约束",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -780,12 +887,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"carnot","t_k":510,"v_ratio":1.8}
+        "default_params": {
+          "process": "isobar",
+          "t_k": 300,
+          "v_ratio": 1.5,
+          "subtitle_zh": "图中气体的量固定。遇到充气、漏气，怎样选取气体才能继续使用同一个状态常量？有止挡时在哪里分段？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -794,7 +906,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t06",
-      "name_zh": "带卡口挡板气缸先等压后等容两阶段转折温度判别综合设计",
+      "name_zh": "止挡限制下的等压与等容过程及转折温度",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -818,12 +930,17 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":240,"v_ratio":2.0}
+        "default_params": {
+          "process": "isochore",
+          "t_k": 300,
+          "v_ratio": 1.2,
+          "subtitle_zh": "图中气体的量固定。遇到充气、漏气，怎样选取气体才能继续使用同一个状态常量？有止挡时在哪里分段？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -832,7 +949,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t07",
-      "name_zh": "单晶体（各向异性+固定熔点）、多晶体（各向同性+固定熔点）与非晶体对比",
+      "name_zh": "单晶、多晶、非晶的结构与熔化、方向性判断",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -851,16 +968,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_brownian_thermal_motion_err",
-        "hp_mol_force_pe_r0_mix"
+        "hp_mol_force_pe_r0_mix",
+        "hp_gas_temp_celsius_vs_kelvin"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isobar","t_k":270,"v_ratio":2.2}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 300,
+          "v_ratio": 0.75,
+          "subtitle_zh": "先看固定量气体的等温线。若容器内同时有液体及其饱和蒸气，缓慢改变体积后还能沿这条曲线读压强吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -869,7 +992,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t07",
-      "name_zh": "液体表面张力微观成因（表面层分子稀疏显引力、趋向最小面积）与毛细升降",
+      "name_zh": "表面收缩、接触角、浸润与毛细升降",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -888,16 +1011,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_mol_force_pe_r0_mix",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_incline_sin_cos_swap"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"isochore","t_k":300,"v_ratio":2.4}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 350,
+          "v_ratio": 0.75,
+          "subtitle_zh": "先看固定量气体的等温线。若容器内同时有液体及其饱和蒸气，缓慢改变体积后还能沿这条曲线读压强吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -906,7 +1035,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t07",
-      "name_zh": "液晶特性、饱和汽压（仅随温度升高增大，与体积无关）与相对湿度概念",
+      "name_zh": "液晶取向、饱和汽压的条件与相对湿度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -926,16 +1055,22 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gas_temp_celsius_vs_kelvin",
-        "hp_mol_force_pe_r0_mix"
+        "hp_mol_force_pe_r0_mix",
+        "hp_brownian_thermal_motion_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"adiabatic","t_k":330,"v_ratio":2.6}
+        "default_params": {
+          "process": "isotherm",
+          "t_k": 400,
+          "v_ratio": 0.75,
+          "subtitle_zh": "先看固定量气体的等温线。若容器内同时有液体及其饱和蒸气，缓慢改变体积后还能沿这条曲线读压强吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -944,7 +1079,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t08",
-      "name_zh": "热力学第一定律 $\\Delta U=W+Q$ 符号铁律（压缩 $W>0$、膨胀 $W<0$；吸热 $Q>0$）",
+      "name_zh": "热力学第一定律 $\\Delta U=Q+W$，外界做功的符号与自由膨胀",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -997,7 +1132,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"carnot","t_k":360,"v_ratio":1.2}
+        "default_params": {
+          "process": "adiabatic",
+          "t_k": 420,
+          "v_ratio": 2,
+          "subtitle_zh": "以外界对气体做功为正。先检验一段过程的能量收支，再选循环，比较净功、净吸热和内能变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1006,7 +1146,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t08",
-      "name_zh": "结合 $p$-$V$ 图像面积求气体膨胀/压缩做功 $W$ 与循环净吸放热 $\\Delta U_{\\text{循环}}=0$",
+      "name_zh": "压强与体积图的有向面积、循环净功和净热量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -1038,7 +1178,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"carnot","t_k":390,"v_ratio":1.4}
+        "default_params": {
+          "process": "carnot",
+          "t_k": 420,
+          "v_ratio": 1.5,
+          "subtitle_zh": "以外界对气体做功为正。先检验一段过程的能量收支，再选循环，比较净功、净吸热和内能变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1047,7 +1192,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u12",
       "topic_id": "h_phys.u12.t08",
-      "name_zh": "热力学第二定律（克劳修斯/开尔文表述、熵增原理与第二类永动机不可能）辨析",
+      "name_zh": "热力学第二定律、孤立系统熵不减与第二类永动机",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 10,
@@ -1068,16 +1213,22 @@
       ],
       "misconception_codes": [
         "hp_thermo_second_law_rev_err",
-        "hp_thermo_first_law_sign"
+        "hp_thermo_first_law_sign",
+        "hp_brownian_thermal_motion_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_thermo_first_law"
+        "checker": "check_thermo_modern"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_thermo_pv_ideal_gas_v1",
-        "default_params": {"process":"carnot","t_k":420,"v_ratio":1.6}
+        "default_params": {
+          "process": "carnot",
+          "t_k": 420,
+          "v_ratio": 0.7,
+          "subtitle_zh": "以外界对气体做功为正。先检验一段过程的能量收支，再选循环，比较净功、净吸热和内能变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

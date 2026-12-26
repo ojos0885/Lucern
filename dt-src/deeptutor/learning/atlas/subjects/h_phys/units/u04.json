@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t01",
-      "name_zh": "曲线运动瞬时速度切线方向与合外力指向轨迹凹侧判别",
+      "name_zh": "速度的切线方向与合力的法向分量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -37,7 +37,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":8.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 8,
+          "h_or_r": 2,
+          "subtitle_zh": "先看落地速度和位移的方向，再将速度沿水平、竖直方向分解。遇到绳杆约束时应沿哪个方向投影？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -77,7 +82,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":8.0,"h_or_r":2.4}
+        "default_params": {
+          "mode": "proj",
+          "v0": 8,
+          "h_or_r": 2.4,
+          "subtitle_zh": "先看落地速度和位移的方向，再将速度沿水平、竖直方向分解。遇到绳杆约束时应沿哪个方向投影？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -86,7 +96,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t01",
-      "name_zh": "小船渡河最短时间（船头垂直河岸）与最短航程双分类计算",
+      "name_zh": "小船渡河的最短时间与最短航程，含等速边界",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -107,7 +117,8 @@
       ],
       "misconception_codes": [
         "hp_boat_river_time_vs_path",
-        "hp_force_parallelogram_err"
+        "hp_force_parallelogram_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -116,7 +127,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":12.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 12,
+          "h_or_r": 3,
+          "subtitle_zh": "先看落地速度和位移的方向，再将速度沿水平、竖直方向分解。遇到绳杆约束时应沿哪个方向投影？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -125,7 +141,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t01",
-      "name_zh": "绳/杆关联速度“沿绳/杆方向分速度相等”合速度分解法则",
+      "name_zh": "直杆两端的速度投影与轻绳的长度约束",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -156,7 +172,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rod","v0":12.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 10,
+          "h_or_r": 3,
+          "subtitle_zh": "先看落地速度和位移的方向，再将速度沿水平、竖直方向分解。遇到绳杆约束时应沿哪个方向投影？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -165,7 +186,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t02",
-      "name_zh": "【实验#6】斜槽末端水平、同一位置静止释放与无需光滑理由",
+      "name_zh": "平抛实验的水平末端、重复释放与坐标原点",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -184,7 +205,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_projectile_vx_vy_mix",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_kinematics_avg_v_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -193,7 +215,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 2,
+          "h_or_r": 3,
+          "subtitle_zh": "固定高度，只改变初速，记录飞行时间和水平距离。能用哪些实测数据检验两个分运动？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -202,7 +229,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t02",
-      "name_zh": "【实验#6】由频闪/方格非抛出点三点 $\\Delta y=gT^2$ 求 $T$ 与 $v_0$",
+      "name_zh": "等时三点求平抛的采样间隔与水平初速度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -222,7 +249,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_projectile_vx_vy_mix",
-        "hp_diff_method_odd_drop"
+        "hp_diff_method_odd_drop",
+        "hp_ticker_period_count_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -231,7 +259,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 6,
+          "h_or_r": 3,
+          "subtitle_zh": "固定高度，只改变初速，记录飞行时间和水平距离。能用哪些实测数据检验两个分运动？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -240,7 +273,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t02",
-      "name_zh": "【实验#6】反求中间点竖直速度 $v_{By}$ 并定位真实抛出点坐标",
+      "name_zh": "由中间时刻的竖直速度定位抛出点",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -259,7 +292,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_projectile_vx_vy_mix",
-        "hp_kinematics_avg_v_err"
+        "hp_kinematics_avg_v_err",
+        "hp_ticker_period_count_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -268,7 +302,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":12.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 12,
+          "h_or_r": 3,
+          "subtitle_zh": "固定高度，只改变初速，记录飞行时间和水平距离。能用哪些实测数据检验两个分运动？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -277,7 +316,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t03",
-      "name_zh": "平抛飞行时间只看高度 $h$、射程 $x=v_0\\sqrt{2h/g}$ 与速度偏角 $\\tan\\theta=2\\tan\\alpha$",
+      "name_zh": "平抛落到水平地面的时间、射程和方向角关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -299,7 +338,8 @@
       ],
       "misconception_codes": [
         "hp_projectile_vx_vy_mix",
-        "hp_vector_sign_unassigned"
+        "hp_vector_sign_unassigned",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -308,7 +348,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":15.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 15,
+          "h_or_r": 2,
+          "subtitle_zh": "延长落地速度的反向射线。它在抛出高度处通过哪一点？初速度有竖直分量时要重新推导。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -349,7 +394,8 @@
       ],
       "misconception_codes": [
         "hp_projectile_vx_vy_mix",
-        "hp_force_parallelogram_err"
+        "hp_force_parallelogram_err",
+        "hp_vector_sign_unassigned"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -358,7 +404,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":15.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 8,
+          "h_or_r": 3,
+          "subtitle_zh": "延长落地速度的反向射线。它在抛出高度处通过哪一点？初速度有竖直分量时要重新推导。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -367,7 +418,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t03",
-      "name_zh": "斜面平抛（落回斜面知位移角 vs 垂直打斜面知速度角）与离斜面最远",
+      "name_zh": "斜面落点、垂直入射与离斜面最远的条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -389,7 +440,8 @@
       ],
       "misconception_codes": [
         "hp_projectile_vx_vy_mix",
-        "hp_incline_sin_cos_swap"
+        "hp_incline_sin_cos_swap",
+        "hp_force_parallelogram_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -398,7 +450,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":15.0,"h_or_r":2.4}
+        "default_params": {
+          "mode": "proj",
+          "v0": 4,
+          "h_or_r": 2.4,
+          "subtitle_zh": "延长落地速度的反向射线。它在抛出高度处通过哪一点？初速度有竖直分量时要重新推导。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -438,7 +495,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":15.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "proj",
+          "v0": 12,
+          "h_or_r": 4,
+          "subtitle_zh": "延长落地速度的反向射线。它在抛出高度处通过哪一点？初速度有竖直分量时要重新推导。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -476,7 +538,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.23,"h_or_r":2.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 8,
+          "h_or_r": 2,
+          "subtitle_zh": "由顶点速率和半径推算瞬时角速度。若要从这一组数据直接求周期，还要补充什么条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -485,7 +552,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t04",
-      "name_zh": "共轴传动（$\\omega$ 同）与皮带/齿轮摩擦传动（边缘 $v$ 同）比值计算",
+      "name_zh": "同轴固定、无滑动带传动与外啮合齿轮",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -504,7 +571,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gear_belt_v_omega_mix",
-        "hp_disp_vs_dist_scalar_err"
+        "hp_disp_vs_dist_scalar_err",
+        "hp_kinematics_avg_v_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -513,7 +581,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":8.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 8,
+          "h_or_r": 4,
+          "subtitle_zh": "由顶点速率和半径推算瞬时角速度。若要从这一组数据直接求周期，还要补充什么条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -522,7 +595,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t04",
-      "name_zh": "周期性多解问题（圆周转盘配平抛或子弹穿圆筒）",
+      "name_zh": "转角的整周不确定性与飞行时间约束",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -542,7 +615,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gear_belt_v_omega_mix",
-        "hp_projectile_vx_vy_mix"
+        "hp_projectile_vx_vy_mix",
+        "hp_ticker_period_count_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -551,7 +625,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":10.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 12,
+          "h_or_r": 3,
+          "subtitle_zh": "由顶点速率和半径推算瞬时角速度。若要从这一组数据直接求周期，还要补充什么条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -560,7 +639,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t05",
-      "name_zh": "向心力是沿半径指向圆心的合外力（绝不作为受力图额外力）",
+      "name_zh": "径向合力与切向合力，受力图的力源",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -582,7 +661,8 @@
       ],
       "misconception_codes": [
         "hp_centripetal_extra_force",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -591,7 +671,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":8.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "rope",
+          "v0": 8,
+          "h_or_r": 2,
+          "subtitle_zh": "先算沿半径所需的合力，再加上各实际力的径向分量作比较。绳松弛时运动轨迹会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -600,7 +685,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t05",
-      "name_zh": "向心加速度 $a_n=v^2/r=\\omega^2 r$ 选式及匀速圆周合力求解",
+      "name_zh": "向心加速度的两种表达与选式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -631,7 +716,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":8.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "rope",
+          "v0": 6,
+          "h_or_r": 3,
+          "subtitle_zh": "先算沿半径所需的合力，再加上各实际力的径向分量作比较。绳松弛时运动轨迹会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -640,7 +730,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t05",
-      "name_zh": "离心运动与近心运动条件（$F_{\\text{合}}<mv^2/r$ 并非受“离心力”）",
+      "name_zh": "径向力与原圆轨迹的偏离条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -661,7 +751,8 @@
       ],
       "misconception_codes": [
         "hp_centripetal_extra_force",
-        "hp_inertia_vel_depend_err"
+        "hp_inertia_vel_depend_err",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -670,7 +761,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":10.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "rope",
+          "v0": 4,
+          "h_or_r": 4,
+          "subtitle_zh": "先算沿半径所需的合力，再加上各实际力的径向分量作比较。绳松弛时运动轨迹会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -679,7 +775,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t06",
-      "name_zh": "【实验#7】向心力演示器控制变量法三组实验方案设计",
+      "name_zh": "向心力实验的三组控制变量",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -698,7 +794,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gear_belt_v_omega_mix",
-        "hp_centripetal_extra_force"
+        "hp_centripetal_extra_force",
+        "hp_dim_homogeneity_exp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -707,7 +804,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":10.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 4,
+          "h_or_r": 1,
+          "subtitle_zh": "这里只演示质量为一千克的情形。保持角速度不变时，改半径要怎样调速？怎样用实物另验质量的影响？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -716,7 +818,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t06",
-      "name_zh": "【实验#7】塔轮半径比反推角速度比及标尺露格数比例校验",
+      "name_zh": "塔轮与球的轨道半径、角速度和测力标尺",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -736,7 +838,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_gear_belt_v_omega_mix",
-        "hp_centripetal_extra_force"
+        "hp_centripetal_extra_force",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -745,7 +848,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 8,
+          "h_or_r": 2,
+          "subtitle_zh": "这里只演示质量为一千克的情形。保持角速度不变时，改半径要怎样调速？怎样用实物另验质量的影响？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -754,7 +862,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t06",
-      "name_zh": "【实验#7】力传感器配光电门数字实验测 $F_n$-$v^2$ 线性斜率",
+      "name_zh": "速率平方与向心力图线的斜率及实验校准",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -783,7 +891,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":12.0,"h_or_r":2.4}
+        "default_params": {
+          "mode": "rod",
+          "v0": 12,
+          "h_or_r": 3,
+          "subtitle_zh": "这里只演示质量为一千克的情形。保持角速度不变时，改半径要怎样调速？怎样用实物另验质量的影响？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -792,7 +905,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t07",
-      "name_zh": "水平面圆锥摆与倾斜圆筒内壁圆心定位（水平圆而非斜面圆）",
+      "name_zh": "圆锥摆与锥面上水平圆运动的受力分解",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -824,7 +937,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.46,"h_or_r":2.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 6,
+          "h_or_r": 2,
+          "subtitle_zh": "借竖直圆周图读出所需向心力的大小。转到水平圆周后，重新画出各力，找出提供水平合力的分量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -833,7 +951,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t07",
-      "name_zh": "火车转弯规定速度 $v_0=\\sqrt{gR\\tan\\theta}$ 与超速/低速轮缘挤压方向",
+      "name_zh": "理想倾斜弯道的设计速度与轮缘挤压方向",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -864,7 +982,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.23,"h_or_r":3.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 8,
+          "h_or_r": 2,
+          "subtitle_zh": "借竖直圆周图读出所需向心力的大小。转到水平圆周后，重新画出各力，找出提供水平合力的分量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -873,7 +996,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t07",
-      "name_zh": "水平转盘单物块临界角速度 $\\omega_c=\\sqrt{\\mu g/r}$ 与静摩擦方向",
+      "name_zh": "水平转盘静摩擦力方向与临界角速度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -905,7 +1028,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.0,"h_or_r":2.4}
+        "default_params": {
+          "mode": "rod",
+          "v0": 10,
+          "h_or_r": 4,
+          "subtitle_zh": "借竖直圆周图读出所需向心力的大小。转到水平圆周后，重新画出各力，找出提供水平合力的分量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -945,7 +1073,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":14.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 12,
+          "h_or_r": 4,
+          "subtitle_zh": "借竖直圆周图读出所需向心力的大小。转到水平圆周后，重新画出各力，找出提供水平合力的分量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -954,7 +1087,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t08",
-      "name_zh": "竖直圆周最高点轻绳/内轨（$v_{\\min}=\\sqrt{gR}$）vs 轻杆/管（$v_{\\min}=0$）核心辨析",
+      "name_zh": "竖直圆周最高点的一侧约束、双侧约束和通过条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -985,7 +1118,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rod","v0":10.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 4,
+          "h_or_r": 2.5,
+          "subtitle_zh": "保持半径和顶点速率相同，切换绳与杆。降低速率时，哪种约束还能向上作用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1025,7 +1163,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rod","v0":4.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "rope",
+          "v0": 5,
+          "h_or_r": 2.5,
+          "subtitle_zh": "保持半径和顶点速率相同，切换绳与杆。降低速率时，哪种约束还能向上作用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1066,7 +1209,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":10.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "rod",
+          "v0": 5,
+          "h_or_r": 2.5,
+          "subtitle_zh": "保持半径和顶点速率相同，切换绳与杆。降低速率时，哪种约束还能向上作用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1075,7 +1223,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t08",
-      "name_zh": "竖直圆周最高点与最低点拉力差 $\\Delta T=6mg$ 及脱轨后斜抛综合",
+      "name_zh": "只有重力做功时的张力差与失去约束后的运动",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1106,7 +1254,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"rope","v0":10.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "rope",
+          "v0": 8,
+          "h_or_r": 2.5,
+          "subtitle_zh": "保持半径和顶点速率相同，切换绳与杆。降低速率时，哪种约束还能向上作用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1115,7 +1268,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t09",
-      "name_zh": "开普勒三定律（轨道、面积速度、$a^3/T^2=k$ 仅与中心天体有关）",
+      "name_zh": "开普勒三定律和忽略绕行天体质量的近似",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1136,7 +1289,8 @@
       ],
       "misconception_codes": [
         "hp_orbit_r_v_energy_err",
-        "hp_centripetal_extra_force"
+        "hp_centripetal_extra_force",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1145,7 +1299,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"orbit","v0":8.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 8.0,
+          "h_or_r": 2.0,
+          "subtitle_zh": "选变轨模型。固定内轨半径和速率，改变半径比，检验两个圆轨道的周期比与半径比的关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1154,7 +1313,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t09",
-      "name_zh": "万有引力定律、卡文迪什扭秤放大法与中心天体质量计算",
+      "name_zh": "万有引力、卡文迪什扭秤和由轨道测中心质量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1185,7 +1344,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"orbit","v0":10.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 10.0,
+          "h_or_r": 3.0,
+          "subtitle_zh": "选变轨模型。固定内轨半径和速率，改变半径比，检验两个圆轨道的周期比与半径比的关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1194,7 +1358,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t09",
-      "name_zh": "贴近表面近地环绕估算天体平均密度 $\\rho=\\frac{3\\pi}{GT^2}$ 与空腔填补法",
+      "name_zh": "近表面圆轨道估算天体平均密度与空腔叠加法",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1215,7 +1379,8 @@
       ],
       "misconception_codes": [
         "hp_orbit_r_v_energy_err",
-        "hp_centripetal_extra_force"
+        "hp_centripetal_extra_force",
+        "hp_derived_unit_decomp_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1224,7 +1389,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"orbit","v0":12.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 12.0,
+          "h_or_r": 4.0,
+          "subtitle_zh": "选变轨模型。固定内轨半径和速率，改变半径比，检验两个圆轨道的周期比与半径比的关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1233,7 +1403,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t10",
-      "name_zh": "黄金代换 $GM=gR^2$ 及考虑自转时两极与赤道重力差异",
+      "name_zh": "表面引力加速度与自转对视重的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1264,7 +1434,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.69,"h_or_r":2.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 8,
+          "h_or_r": 2,
+          "subtitle_zh": "固定同一中心天体的引力参数，比较内外圆轨道的速率与周期。哪颗卫星的角速度大？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1273,7 +1448,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t10",
-      "name_zh": "稳定圆轨道 $v, \\omega, T, a$ 随半径 $r$ 变化规律（高轨低速大周期）",
+      "name_zh": "圆轨道半径对速率、角速度、周期和加速度的影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1294,7 +1469,8 @@
       ],
       "misconception_codes": [
         "hp_orbit_r_v_energy_err",
-        "hp_centripetal_extra_force"
+        "hp_centripetal_extra_force",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1303,7 +1479,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":9.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 9,
+          "h_or_r": 3,
+          "subtitle_zh": "固定同一中心天体的引力参数，比较内外圆轨道的速率与周期。哪颗卫星的角速度大？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1312,7 +1493,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t10",
-      "name_zh": "天体追及相距最近/最远周期计算（$\\Delta\\theta=2\\pi$ 或 $\\pi$）",
+      "name_zh": "同面圆轨道的相对角速度和最近、最远间距",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1344,7 +1525,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"orbit","v0":12.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 12,
+          "h_or_r": 3,
+          "subtitle_zh": "固定同一中心天体的引力参数，比较内外圆轨道的速率与周期。哪颗卫星的角速度大？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1353,7 +1539,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t11",
-      "name_zh": "第一/二/三宇宙速度数值含义（$7.9/11.2/16.7\\text{ km/s}$ 最大环绕最小发射）",
+      "name_zh": "三种宇宙速度的近似条件与发射、环绕的区别",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -1374,7 +1560,8 @@
       ],
       "misconception_codes": [
         "hp_orbit_r_v_energy_err",
-        "hp_si_base_unit_mix"
+        "hp_si_base_unit_mix",
+        "hp_centripetal_extra_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1383,7 +1570,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"orbit","v0":10.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 10,
+          "h_or_r": 2,
+          "subtitle_zh": "沿转移椭圆上半段走一遍。分别在两个切点比较点火前后速率，区分点火和绕行两个过程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1392,7 +1584,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t11",
-      "name_zh": "地球同步卫星“六定”（赤道平面、周期 $24\\text{ h}$、定高定速）及与赤道物体对比",
+      "name_zh": "地球同步轨道与静止轨道、赤道地面点的比较",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1413,7 +1605,8 @@
       ],
       "misconception_codes": [
         "hp_orbit_r_v_energy_err",
-        "hp_centripetal_extra_force"
+        "hp_centripetal_extra_force",
+        "hp_gear_belt_v_omega_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1422,7 +1615,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"orbit","v0":10.0,"h_or_r":2.4}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 10,
+          "h_or_r": 2.4,
+          "subtitle_zh": "沿转移椭圆上半段走一遍。分别在两个切点比较点火前后速率，区分点火和绕行两个过程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1431,7 +1629,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t11",
-      "name_zh": "霍曼转移变轨点火加速/减速方向、切点加速度相等与机械能增减",
+      "name_zh": "霍曼转移点火、引力加速度与机械能的改变",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 11,
@@ -1452,7 +1650,8 @@
       ],
       "misconception_codes": [
         "hp_orbit_r_v_energy_err",
-        "hp_centripetal_extra_force"
+        "hp_centripetal_extra_force",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1461,7 +1660,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":14.0,"h_or_r":4.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 14,
+          "h_or_r": 4,
+          "subtitle_zh": "沿转移椭圆上半段走一遍。分别在两个切点比较点火前后速率，区分点火和绕行两个过程。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1470,7 +1674,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t12",
-      "name_zh": "双星系统等引力、共角速度与质量半径反比 $m_1 r_1=m_2 r_2$ 建模原理",
+      "name_zh": "孤立双星绕共同质心的圆周运动",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -1501,7 +1705,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":12.0,"h_or_r":2.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 12,
+          "h_or_r": 2,
+          "subtitle_zh": "图中固定中心天体，忽略卫星的引力影响。若两颗天体质量相近，圆心要改选在哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1510,7 +1719,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u04",
       "topic_id": "h_phys.u04.t12",
-      "name_zh": "三星系统（共线型与正三角形型）角速度与周期建模",
+      "name_zh": "等质量三星的共线与等边三角形构型",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1541,7 +1750,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":14.0,"h_or_r":3.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 14,
+          "h_or_r": 3,
+          "subtitle_zh": "图中固定中心天体，忽略卫星的引力影响。若两颗天体质量相近，圆心要改选在哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1571,7 +1785,8 @@
       ],
       "misconception_codes": [
         "hp_inertia_vel_depend_err",
-        "hp_orbit_r_v_energy_err"
+        "hp_orbit_r_v_energy_err",
+        "hp_particle_model_ref_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1580,7 +1795,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_projectile_circle_v1",
-        "default_params": {"mode":"proj","v0":2.92,"h_or_r":2.0}
+        "default_params": {
+          "mode": "orbit",
+          "v0": 8,
+          "h_or_r": 4,
+          "subtitle_zh": "图中固定中心天体，忽略卫星的引力影响。若两颗天体质量相近，圆心要改选在哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

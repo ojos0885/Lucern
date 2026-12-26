@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t01",
-      "name_zh": "惯性仅由质量决定与“力是改变而非维持运动原因”辨析",
+      "name_zh": "经典力学中惯性、质量与运动状态的改变",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -49,7 +49,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":2.0,"m2":4.0,"mu":0.1,"theta":20}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 4,
+          "m2": 2,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "把斜面摩擦调为零，再让两侧沿绳的重力分量相抵。若系统已有速度，下一刻会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -58,7 +65,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t01",
-      "name_zh": "伽利略理想斜面实验“可靠事实+逻辑推论”区分",
+      "name_zh": "伽利略理想斜面实验的事实与推论",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -79,7 +86,8 @@
       ],
       "misconception_codes": [
         "hp_inertia_vel_depend_err",
-        "hp_fbd_missing_force"
+        "hp_fbd_missing_force",
+        "hp_accel_dir_vel_dir_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -88,7 +96,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.15,"theta":25}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 6,
+          "m2": 3,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "把斜面摩擦调为零，再让两侧沿绳的重力分量相抵。若系统已有速度，下一刻会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -97,7 +112,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t01",
-      "name_zh": "利用惯性与参考系解释车厢内摆球/气泡/水杯倾角现象",
+      "name_zh": "加速车厢中摆球、气泡和液面的变化与参考系",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -128,7 +143,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":4.0,"m2":8.0,"mu":0.2,"theta":30}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 8,
+          "m2": 4,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "把斜面摩擦调为零，再让两侧沿绳的重力分量相抵。若系统已有速度，下一刻会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -137,7 +159,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t02",
-      "name_zh": "【实验#4】补偿阻力（平衡摩擦力）实质、操作与不过度补偿判据",
+      "name_zh": "补偿阻力的操作条件与过度补偿判据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -162,12 +184,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_instant_accel"
+        "checker": "check_newton_instant_cut"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":5.0,"m2":5.0,"mu":0.25,"theta":35}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 6,
+          "m2": 3,
+          "mu": 0,
+          "theta": 30,
+          "subtitle_zh": "先用小车和悬重的模型比较张力与悬重的重力。在什么条件下能近似用后者表示前者？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -176,7 +205,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t02",
-      "name_zh": "【实验#4】控制变量作 $a$-$F$ 与化曲为直 $a$-$1/M$ 图像数据处理",
+      "name_zh": "控制变量与加速度对合力、质量倒数的图像",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -200,12 +229,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_instant_accel"
+        "checker": "check_newton_instant_cut"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":6.0,"m2":7.0,"mu":0.3,"theta":40}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 8,
+          "m2": 5,
+          "mu": 0,
+          "theta": 30,
+          "subtitle_zh": "先用小车和悬重的模型比较张力与悬重的重力。在什么条件下能近似用后者表示前者？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -214,7 +250,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t02",
-      "name_zh": "【实验#4】未补偿或过度补偿阻力引发的 $a$-$F$ 横/纵轴截距诊断",
+      "name_zh": "残余阻力、过度补偿与测量图线截距",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -238,12 +274,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_instant_accel"
+        "checker": "check_newton_instant_cut"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":2.0,"m2":4.0,"mu":0.35,"theta":45}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 8,
+          "m2": 3,
+          "mu": 0.1,
+          "theta": 25,
+          "subtitle_zh": "先用小车和悬重的模型比较张力与悬重的重力。在什么条件下能近似用后者表示前者？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -252,7 +295,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t02",
-      "name_zh": "【实验#4】$m\\ll M$ 系统误差定量推导（$T=\\frac{M}{M+m}mg$）与力传感器改进",
+      "name_zh": "悬重代替绳张力的近似条件与测力改进",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 8,
@@ -276,12 +319,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_instant_accel"
+        "checker": "check_newton_instant_cut"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":3.0,"m2":6.0,"mu":0.1,"theta":50}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 10,
+          "m2": 1,
+          "mu": 0,
+          "theta": 15,
+          "subtitle_zh": "先用小车和悬重的模型比较张力与悬重的重力。在什么条件下能近似用后者表示前者？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -290,7 +340,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t03",
-      "name_zh": "牛顿第二定律同向性、瞬时性、独立性与因果性（非 $m=F/a$）辨析",
+      "name_zh": "合外力和瞬时加速度的关系与质量测量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -322,7 +372,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":4.0,"m2":8.0,"mu":0.15,"theta":20}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 2,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "对两个物体分别列式。沿约定正向合力为负时，加速度和速度的符号各能否确定？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -363,7 +420,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":5.0,"m2":5.0,"mu":0.2,"theta":25}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 4,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "对两个物体分别列式。沿约定正向合力为负时，加速度和速度的符号各能否确定？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -372,7 +436,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t03",
-      "name_zh": "变力（弹簧/空气阻力）作用下的 $a$-$t$ 与最大速度位置动态分析",
+      "name_zh": "变力作用下合力的符号、速率极值与收尾速度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -404,7 +468,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":6.0,"m2":7.0,"mu":0.25,"theta":30}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 6,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "对两个物体分别列式。沿约定正向合力为负时，加速度和速度的符号各能否确定？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -413,7 +484,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t04",
-      "name_zh": "国际单位制（SI）7 个基本单位及力学 3 基本量（$\\text{kg, m, s}$）识记",
+      "name_zh": "国际单位制七个基本单位和常用力学量",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -444,7 +515,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":30,"mu":0.25,"alpha":37}
+        "default_params": {
+          "mode": "incline",
+          "theta": 30,
+          "mu": 0.25,
+          "alpha": 37,
+          "subtitle_zh": "把图中的力写成质量与加速度的乘积。各分量含有的三角函数会改变力的单位吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -453,7 +530,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t04",
-      "name_zh": "导出单位（$\\text{N, J, W, Pa, T, Wb}$）拆解为 SI 基本单位组合",
+      "name_zh": "牛顿、焦耳、瓦、帕、特斯拉和韦伯的基本单位表示",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -484,7 +561,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":12,"mu":0.25,"alpha":5}
+        "default_params": {
+          "mode": "incline",
+          "theta": 12,
+          "mu": 0.25,
+          "alpha": 5,
+          "subtitle_zh": "把图中的力写成质量与加速度的乘积。各分量含有的三角函数会改变力的单位吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -524,7 +607,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_fbd_incline_v1",
-        "default_params": {"mode":"incline","theta":53,"mu":0.25,"alpha":3}
+        "default_params": {
+          "mode": "incline",
+          "theta": 53,
+          "mu": 0.25,
+          "alpha": 3,
+          "subtitle_zh": "把图中的力写成质量与加速度的乘积。各分量含有的三角函数会改变力的单位吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -533,7 +622,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t05",
-      "name_zh": "动力学两类基本问题“加速度 $a$ 桥梁”建模流程图",
+      "name_zh": "从合力到运动和由运动反求合力",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -563,7 +652,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":8.0,"a":2.0,"d0":40.0}
+        "default_params": {
+          "mode": "chase_accel",
+          "v0": 8.0,
+          "a": 2.0,
+          "d0": 40.0,
+          "subtitle_zh": "用速度图的斜率求单位质量所受合力。若质量加倍，保持同一斜率需要怎样调节合力？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -572,7 +667,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t05",
-      "name_zh": "粗糙斜面上滑减速与下滑加速往返两过程加速度与时间比",
+      "name_zh": "粗糙斜面上的上滑、停留条件和返回时间",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -602,7 +697,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"brake_trap","v0":10.0,"a":2.5,"d0":45.0}
+        "default_params": {
+          "mode": "brake_trap",
+          "v0": 10.0,
+          "a": 2.5,
+          "d0": 45.0,
+          "subtitle_zh": "选速度图中的一段，用斜率反求单位质量所受合力。图线出现折点时，哪些量发生了变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -611,7 +712,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t05",
-      "name_zh": "等时圆模型与斜拉最省力/最大加速度倾角极值（辅助角法）",
+      "name_zh": "光滑直弦等时模型与斜拉方向的极值条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -652,7 +753,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":12.0,"a":3.0,"d0":50.0}
+        "default_params": {
+          "mode": "chase_accel",
+          "v0": 12.0,
+          "a": 3.0,
+          "d0": 50.0,
+          "subtitle_zh": "由斜率求单位质量所受合力。另画一张光滑斜面的受力图，倾角怎样影响这条斜率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -691,7 +798,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":14.0,"a":3.5,"d0":15.0}
+        "default_params": {
+          "mode": "brake_trap",
+          "v0": 14.0,
+          "a": 3.5,
+          "d0": 15.0,
+          "subtitle_zh": "选速度图中的一段，用斜率反求单位质量所受合力。图线出现折点时，哪些量发生了变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -700,7 +813,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t06",
-      "name_zh": "超重（$a$ 向上）与失重（$a$ 向下）本质：看加速度不看速度、实重不变",
+      "name_zh": "由加速度判断超重与失重，区分视重和重力",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -727,12 +840,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_apparent_weight"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":4.0,"m2":8.0,"mu":0.35,"theta":35}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 3,
+          "m2": 2,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "把竖直绳上的张力看作悬挂式测力计的示数。逐渐改变另一端质量，示数如何跨过重力值？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -741,7 +861,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t06",
-      "name_zh": "电梯台秤/弹簧秤示数定量计算与完全失重（$a=g$）临界特征",
+      "name_zh": "秤的示数、共同加速度和接触临界",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -767,12 +887,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_apparent_weight"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":5.0,"m2":5.0,"mu":0.1,"theta":40}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 3,
+          "m2": 3,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "把竖直绳上的张力看作悬挂式测力计的示数。逐渐改变另一端质量，示数如何跨过重力值？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -808,12 +935,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_fbd_balance"
+        "checker": "check_apparent_weight"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":6.0,"m2":7.0,"mu":0.15,"theta":45}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 3,
+          "m2": 6,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "把竖直绳上的张力看作悬挂式测力计的示数。逐渐改变另一端质量，示数如何跨过重力值？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -849,12 +983,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_newton_third"
+        "checker": "check_fbd_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":2.0,"m2":4.0,"mu":0.2,"theta":50}
+        "default_params": {
+          "mode": "stacked",
+          "m1": 2,
+          "m2": 6,
+          "mu": 0.5,
+          "theta": 30,
+          "subtitle_zh": "标出每个物体的正方向。对单个物体和整个系统列式时，哪些力会从方程中消去？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -863,7 +1004,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t07",
-      "name_zh": "接触推拉/轻绳/光滑与同 $\\mu$ 粗糙斜面连接体内力分配律 $F_{\\text{内}}=\\frac{m_2}{m_1+m_2}F$",
+      "name_zh": "接触与绳连接的内力分配和相同单位质量阻力条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -889,12 +1030,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_newton_third"
+        "checker": "check_fbd_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.25,"theta":20}
+        "default_params": {
+          "mode": "stacked",
+          "m1": 2,
+          "m2": 6,
+          "mu": 0.375,
+          "theta": 30,
+          "subtitle_zh": "标出每个物体的正方向。对单个物体和整个系统列式时，哪些力会从方程中消去？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -903,7 +1051,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t07",
-      "name_zh": "跨定滑轮（阿特伍德机）与异加速度斜劈连接体系统牛顿第二定律",
+      "name_zh": "理想定滑轮与可动斜劈的绳长约束",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -929,12 +1077,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_apparent_weight"
+        "checker": "check_fbd_balance"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":1.0,"m2":8.0,"mu":0.3,"theta":25}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 4,
+          "m2": 5,
+          "mu": 0.2,
+          "theta": 30,
+          "subtitle_zh": "标出每个物体的正方向。对单个物体和整个系统列式时，哪些力会从方程中消去？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -943,7 +1098,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t07",
-      "name_zh": "双体分离临界条件（接触弹力 $N=0$ 且加速度相等）建模",
+      "name_zh": "单向接触的分离条件与外力突变",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -969,12 +1124,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_newton_third"
+        "checker": "check_instant_accel"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":5.0,"m2":5.0,"mu":0.35,"theta":30}
+        "default_params": {
+          "mode": "stacked",
+          "m1": 2,
+          "m2": 6,
+          "mu": 0.25,
+          "theta": 30,
+          "subtitle_zh": "标出每个物体的正方向。对单个物体和整个系统列式时，哪些力会从方程中消去？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -983,7 +1145,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t08",
-      "name_zh": "弹簧/橡皮筋（弹力不能突变）vs 轻绳/轻杆/接触面（弹力可瞬间突变）本质",
+      "name_zh": "完好弹簧的形变连续性与理想绳、接触约束的变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -1005,7 +1167,8 @@
       ],
       "misconception_codes": [
         "hp_spring_vs_rope_cut",
-        "hp_hooke_x_len_swap"
+        "hp_hooke_x_len_swap",
+        "hp_fbd_missing_force"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1014,7 +1177,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":6.0,"m2":7.0,"mu":0.1,"theta":35}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4,
+          "m2": 4,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "图中各力对应当前约束。另画一张解除约束后的受力图。若连接件换成完好的轻弹簧，哪些量连续？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1023,7 +1193,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t08",
-      "name_zh": "竖直串联“绳-球-弹簧-球”剪断绳或弹簧瞬时加速度求解",
+      "name_zh": "竖直双球与弹簧连接系统中切换约束的瞬时加速度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1054,7 +1224,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":2.0,"m2":4.0,"mu":0.15,"theta":40}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 3,
+          "m2": 5,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "图中各力对应当前约束。另画一张解除约束后的受力图。若连接件换成完好的轻弹簧，哪些量连续？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1095,7 +1272,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.2,"theta":45}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 6,
+          "m2": 3,
+          "mu": 0.0,
+          "theta": 30,
+          "subtitle_zh": "图中各力对应当前约束。另画一张解除约束后的受力图。若连接件换成完好的轻弹簧，哪些量连续？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1136,7 +1320,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"stacked","m1":4.0,"m2":8.0,"mu":0.25,"theta":50}
+        "default_params": {
+          "mode": "stacked",
+          "m1": 4,
+          "m2": 6,
+          "mu": 0.4,
+          "theta": 30,
+          "subtitle_zh": "图中各力对应当前约束。另画一张解除约束后的受力图。若连接件换成完好的轻弹簧，哪些量连续？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1145,7 +1336,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t09",
-      "name_zh": "传送带共速时刻作为摩擦力方向/性质拐点的动力学判别",
+      "name_zh": "传送带达到共速时的静摩擦需求和滑动判据",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1177,7 +1368,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":0.34,"vb":7.0,"mu":0.25}
+        "default_params": {
+          "v0": 0,
+          "vb": 6,
+          "mu": 0.2,
+          "L": 9,
+          "subtitle_zh": "在水平带上比较共速与到达边缘的先后，再选反向传送。若改成斜带，共速后还要检查什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1186,7 +1383,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t09",
-      "name_zh": "水平传送带同向滑入滑块（含静止/初速 $0\\le v_0<v_{\\text{带}}$）共速时间、对地位移与皮带划痕长度",
+      "name_zh": "水平带同向滑入时的共速时间、对地位移与划痕",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1217,7 +1414,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":3.0,"vb":2.0,"mu":0.3}
+        "default_params": {
+          "v0": 2,
+          "vb": 6,
+          "mu": 0.2,
+          "L": 10,
+          "subtitle_zh": "在水平带上比较共速与到达边缘的先后，再选反向传送。若改成斜带，共速后还要检查什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1258,7 +1461,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":6.0,"vb":2.0,"mu":0.25}
+        "default_params": {
+          "v0": 4,
+          "vb": 6,
+          "mu": 0.2,
+          "L": 10,
+          "subtitle_zh": "在水平带上比较共速与到达边缘的先后，再选反向传送。若改成斜带，共速后还要检查什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1267,7 +1476,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t09",
-      "name_zh": "倾斜传送带（$\\mu\\ge\\tan\\theta$ vs $\\mu<\\tan\\theta$ 分类）共速后加速度突变求解",
+      "name_zh": "倾斜传送带共速后的静摩擦条件与再次滑动",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1299,7 +1508,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":0.0,"vb":9.0,"mu":0.25,"L":13.7}
+        "default_params": {
+          "v0": 0,
+          "vb": 8,
+          "mu": 0.2,
+          "L": 12,
+          "subtitle_zh": "在水平带上比较共速与到达边缘的先后，再选反向传送。若改成斜带，共速后还要检查什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1308,7 +1523,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t10",
-      "name_zh": "板块模型“相对静止假设→隔离求静摩擦→对比 $f_{\\max}$”三步临界法",
+      "name_zh": "相对静止假设下的摩擦力与接触上限",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -1339,8 +1554,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":0.0,"vb":2.0,"mu":0.25}
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {
+          "mode": "stacked",
+          "m1": 2,
+          "m2": 8,
+          "mu": 0.4,
+          "theta": 30,
+          "subtitle_zh": "从下板受拉、地面光滑开始。试临界拉力两侧的数值。若地面也有摩擦，哪条方程要改？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1349,7 +1571,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t10",
-      "name_zh": "光滑地面板块受外力（拉上块 vs 拉下板）恰好相对滑动的临界力 $F_c$",
+      "name_zh": "在光滑地面分别拉上块和下板的临界力",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1379,8 +1601,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":10.0,"vb":2.0,"mu":0.25}
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {
+          "mode": "stacked",
+          "m1": 2,
+          "m2": 8,
+          "mu": 0.3,
+          "theta": 30,
+          "subtitle_zh": "从下板受拉、地面光滑开始。试临界拉力两侧的数值。若地面也有摩擦，哪条方程要改？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1420,8 +1649,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":10.0,"vb":2.0,"mu":0.25,"L":11.3}
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {
+          "mode": "stacked",
+          "m1": 2,
+          "m2": 8,
+          "mu": 0.2,
+          "theta": 30,
+          "subtitle_zh": "从下板受拉、地面光滑开始。试临界拉力两侧的数值。若地面也有摩擦，哪条方程要改？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1430,7 +1666,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u03",
       "topic_id": "h_phys.u03.t10",
-      "name_zh": "粗糙地面双面摩擦板块（$\\mu_1$ 与 $\\mu_2$ 关系）共速后同减/分减及 $v$-$t$ 图像耦合",
+      "name_zh": "粗糙地面上板块共速后的共同减速条件",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1461,8 +1697,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":6.0,"vb":10.0,"mu":0.25}
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {
+          "mode": "stacked",
+          "m1": 2,
+          "m2": 8,
+          "mu": 0.15,
+          "theta": 30,
+          "subtitle_zh": "从下板受拉、地面光滑开始。试临界拉力两侧的数值。若地面也有摩擦，哪条方程要改？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -6,7 +6,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t01",
-      "name_zh": "动量矢量性与动能标量性对比（$p^2=2mE_k$；匀速圆周动量变而动能不变）",
+      "name_zh": "动量的矢量性与动能的标量性，$p^2=2mE_k$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -38,7 +38,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":2.0,"v1":7.0}
+        "default_params": {
+          "m1": 1,
+          "m2": 2,
+          "v1": 6,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "把向右定为正，做一次反弹。将每块滑块的末动量减去初动量。这个差与哪一个力的冲量对应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -78,7 +85,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":2.0,"m2":1.0,"v1":7.0}
+        "default_params": {
+          "m1": 2,
+          "m2": 5,
+          "v1": 7,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "把向右定为正，做一次反弹。将每块滑块的末动量减去初动量。这个差与哪一个力的冲量对应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -114,12 +128,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_impulse_momentum"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":0.9,"m1":2.0,"m2":1.0,"v1":7.0}
+        "default_params": {
+          "m1": 2,
+          "m2": 6,
+          "v1": 7,
+          "v2": 1,
+          "e": 0.9,
+          "subtitle_zh": "把向右定为正，做一次反弹。将每块滑块的末动量减去初动量。这个差与哪一个力的冲量对应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -128,7 +149,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t02",
-      "name_zh": "动量定理 $I_{\\text{合}}=\\Delta p$ 中合外力总冲量（严防竖直碰撞漏算重力冲量）",
+      "name_zh": "动量定理中的合外力冲量与竖直碰撞的重力冲量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -155,12 +176,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_impulse_momentum"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":2.0,"v2":0.0,"v1":7.0}
+        "default_params": {
+          "m1": 2,
+          "m2": 4,
+          "v1": 7,
+          "v2": 0,
+          "e": 0.5,
+          "subtitle_zh": "由动量改变量确定每块滑块受到的合冲量。还缺哪个量才能求平均力？若在竖直方向碰撞，还要计入什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -195,12 +223,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_impulse_momentum"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"v1":7.0,"v2":-4.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 7,
+          "v1": 6,
+          "v2": -4,
+          "e": 1,
+          "subtitle_zh": "由动量改变量确定每块滑块受到的合冲量。还缺哪个量才能求平均力？若在竖直方向碰撞，还要计入什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -209,7 +244,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t02",
-      "name_zh": "连续流体/微粒流（水流/风力/光子流）冲击平面 $\\Delta m=\\rho S v\\Delta t$ 建模",
+      "name_zh": "连续水流与粒子流冲击的动量变化率",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -235,12 +270,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_impulse_momentum"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":2.0,"m2":1.0,"v1":3.0}
+        "default_params": {
+          "m1": 2,
+          "m2": 1,
+          "v1": 4,
+          "v2": -3,
+          "e": 0.75,
+          "subtitle_zh": "由动量改变量确定每块滑块受到的合冲量。还缺哪个量才能求平均力？若在竖直方向碰撞，还要计入什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -249,7 +291,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t02",
-      "name_zh": "多物体系统动量定理 $\\sum \\vec{I}_{\\text{外}}=\\Delta\\vec{p}_1+\\Delta\\vec{p}_2$ 求变加速总时间",
+      "name_zh": "系统动量定理、变加速过程的历时与功和冲量的区别",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -276,12 +318,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_impulse_momentum"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":2.0,"m2":1.0,"v2":1.0,"v1":7.0}
+        "default_params": {
+          "m1": 2,
+          "m2": 1,
+          "v1": 7,
+          "v2": 1,
+          "e": 1,
+          "subtitle_zh": "由动量改变量确定每块滑块受到的合冲量。还缺哪个量才能求平均力？若在竖直方向碰撞，还要计入什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -290,7 +339,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t03",
-      "name_zh": "动量守恒三类条件（合外力零 / 内力远大于外力 / 某方向合外力零）",
+      "name_zh": "动量守恒的整体、分方向与短时近似条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -322,7 +371,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":4.0,"v2":4.0}
+        "default_params": {
+          "m1": 4,
+          "m2": 2,
+          "v1": 4,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "框出两滑块组成的系统。逐个改变质量和恢复系数，检查两滑块的动量改变量之间有什么关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -331,7 +387,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t03",
-      "name_zh": "光滑斜面劈下滑/弧形槽单方向水平动量守恒而竖直不守恒辨析",
+      "name_zh": "活动斜面与弧槽的水平动量守恒条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -363,7 +419,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":1.0}
+        "default_params": {
+          "m1": 5,
+          "m2": 3,
+          "v1": 6,
+          "v2": 1,
+          "e": 1,
+          "subtitle_zh": "框出两滑块组成的系统。逐个改变质量和恢复系数，检查两滑块的动量改变量之间有什么关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -372,7 +435,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t03",
-      "name_zh": "系统动量守恒与系统机械能守恒四象限组合辨析（互不蕴含）",
+      "name_zh": "动量守恒与机械能守恒条件的独立判断",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -398,12 +461,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":0.9,"m1":5.0,"m2":3.0,"v2":1.0}
+        "default_params": {
+          "m1": 5,
+          "m2": 3,
+          "v1": 6,
+          "v2": 1,
+          "e": 0.4,
+          "subtitle_zh": "框出两滑块组成的系统。逐个改变质量和恢复系数，检查两滑块的动量改变量之间有什么关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -412,7 +482,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t04",
-      "name_zh": "一维碰撞先声明正方向、写带符号方程与动量守恒参考系同一性",
+      "name_zh": "一维碰撞中的惯性系选择、正方向和带符号的守恒方程",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -443,7 +513,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":4.0,"m2":8.0}
+        "default_params": {
+          "m1": 4,
+          "m2": 2,
+          "v1": 8,
+          "v2": -1,
+          "e": 1,
+          "subtitle_zh": "先比较两物体初速度判断能否追上。若能相撞，核对末速度的顺序、总动量和动能变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -478,12 +555,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"m2":8.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 2,
+          "v1": 8,
+          "v2": 1,
+          "e": 1,
+          "subtitle_zh": "先比较两物体初速度判断能否追上。若能相撞，核对末速度的顺序、总动量和动能变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -492,7 +576,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t04",
-      "name_zh": "碰撞三原则合理性检验（动量守恒、总动能不增、碰后位置不穿越）",
+      "name_zh": "普通无源正碰的动量、动能和分离条件检验",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -518,12 +602,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":1.0,"m2":1.0,"v2":-1.0,"v1":1.0}
+        "default_params": {
+          "m1": 1,
+          "m2": 3,
+          "v1": 2,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "先比较两物体初速度判断能否追上。若能相撞，核对末速度的顺序、总动量和动能变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -532,7 +623,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t05",
-      "name_zh": "【实验#13】斜槽平抛方案（$m_1>m_2$ 防反弹、末端水平、同一高度释放）",
+      "name_zh": "斜槽平抛验证动量守恒的器材、轨道与释放条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -557,12 +648,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":4.0,"v1":4.0}
+        "default_params": {
+          "m1": 4,
+          "m2": 2,
+          "v1": 4,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "让右块初始静止，选左块碰后仍向右的情形。实际用落点检验时，什么条件允许用水平射程代替速度来比较？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -571,7 +669,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t05",
-      "name_zh": "【实验#13】射程替代速度验证 $m_1\\overline{OP}=m_1\\overline{OM}+m_2\\overline{ON}$ 及弹性碰撞检验",
+      "name_zh": "等高平抛的加权射程 $m_1 x_0=m_1 x_1+m_2 x_2$ 与动能核验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -595,12 +693,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":1.0,"v1":8.0}
+        "default_params": {
+          "m1": 4,
+          "m2": 1,
+          "v1": 8,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "让右块初始静止，选左块碰后仍向右的情形。实际用落点检验时，什么条件允许用水平射程代替速度来比较？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -609,7 +714,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t05",
-      "name_zh": "【实验#13】气垫导轨配光电门与单摆碰撞测速方案迁移设计",
+      "name_zh": "气垫导轨的光电门测速与单摆碰撞的高度法测速",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -629,16 +734,24 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hp_exp_mom_drop_height_err",
-        "hp_momentum_scalar_add"
+        "hp_momentum_scalar_add",
+        "hp_sys_mom_dir_component_miss"
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":6.0,"m2":1.0,"v1":3.0}
+        "default_params": {
+          "m1": 6,
+          "m2": 1,
+          "v1": 3,
+          "v2": 0,
+          "e": 0.9,
+          "subtitle_zh": "让右块初始静止，选左块碰后仍向右的情形。实际用落点检验时，什么条件允许用水平射程代替速度来比较？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -647,7 +760,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t06",
-      "name_zh": "弹性碰撞双守恒联立及“相对接近速度=相对分离速度”等价推论",
+      "name_zh": "一维弹性正碰的动量和动能守恒及相对速度关系",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -674,12 +787,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":-5.0,"v1":8.0}
+        "default_params": {
+          "m1": 5,
+          "m2": 3,
+          "v1": 8,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "恢复系数取一。改变两块的质量比，分别观察速度交换、反弹和同向前进的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -714,12 +834,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"m2":4.0,"v2":-1.0,"v1":8.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 4,
+          "v1": 8,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "恢复系数取一。改变两块的质量比，分别观察速度交换、反弹和同向前进的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -728,7 +855,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t06",
-      "name_zh": "质量比四类情形（$m_1=m_2$ 交换、$m_1\\gg m_2$、$m_1\\ll m_2$ 反弹、多球连续碰）",
+      "name_zh": "弹性正碰中的质量比、速度交换、反弹和多球连续碰撞",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -754,12 +881,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"m2":3.0,"v2":-1.0,"v1":3.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 3,
+          "v1": 3,
+          "v2": 0,
+          "e": 1,
+          "subtitle_zh": "恢复系数取一。改变两块的质量比，分别观察速度交换、反弹和同向前进的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -768,7 +902,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t06",
-      "name_zh": "带初速双动球弹性碰撞（质心系/相对速度巧解）与碰后二次碰撞次数判定",
+      "name_zh": "两球均运动时的弹性碰撞、质心系和再次碰撞条件",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -794,12 +928,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v2":0.0,"v1":8.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 1,
+          "v1": 8,
+          "v2": -2,
+          "e": 1,
+          "subtitle_zh": "恢复系数取一。改变两块的质量比，分别观察速度交换、反弹和同向前进的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -808,7 +949,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t07",
-      "name_zh": "完全非弹性碰撞共速条件、最大动能损失机理与能量转化去向辨析",
+      "name_zh": "完全非弹性正碰的共速、最大动能损失与能量去向",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -840,7 +981,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":0.0,"m1":3.0,"m2":3.0,"v2":-4.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 3,
+          "v1": 6,
+          "v2": -4,
+          "e": 0,
+          "subtitle_zh": "固定初态，逐步把恢复系数降到零。若另换成理想弹簧，共速时减少的动能会转到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -849,7 +997,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t07",
-      "name_zh": "子弹打木块模型（动量守恒求共速 + 功能关系 $fd=\\Delta E_k$ 求打入深度）",
+      "name_zh": "滑块嵌入模型的共同速度与相对滑动距离",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -881,7 +1029,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":0.0,"m1":3.0,"m2":1.0,"v1":7.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 1,
+          "v1": 7,
+          "v2": 0,
+          "e": 0,
+          "subtitle_zh": "固定初态，逐步把恢复系数降到零。若另换成理想弹簧，共速时减少的动能会转到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -890,7 +1045,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t07",
-      "name_zh": "弹簧双体碰撞/弧形槽滑块（共速时刻弹性势能/重力势能最大类完全非弹性）",
+      "name_zh": "弹簧压缩和活动弧槽中的瞬时共速与势能极值",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -917,12 +1072,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_inelastic_collision"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":0.0,"m1":1.0,"m2":1.0,"v1":2.0,"v2":1.0}
+        "default_params": {
+          "m1": 1,
+          "m2": 1,
+          "v1": 2,
+          "v2": -1,
+          "e": 1,
+          "subtitle_zh": "固定初态，逐步把恢复系数降到零。若另换成理想弹簧，共速时减少的动能会转到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -931,7 +1093,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t07",
-      "name_zh": "“板块/弧槽 + 碰撞 + 弹簧”多过程动量与能量双守恒压轴拆解",
+      "name_zh": "滑块、弧槽、碰撞与弹簧的多过程分段分析",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -958,12 +1120,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_momentum_vector"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v2":1.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 1,
+          "v1": 5,
+          "v2": 1,
+          "e": 0.5,
+          "subtitle_zh": "固定初态，逐步把恢复系数降到零。若另换成理想弹簧，共速时减少的动能会转到哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -972,7 +1141,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t08",
-      "name_zh": "爆炸/反冲瞬间动量守恒而总动能必然增加的能量分配比（$E_{k1}:E_{k2}=m_2:m_1$）",
+      "name_zh": "初静止两体的爆炸、反冲和动能分配 $E_{k1}:E_{k2}=m_2:m_1$",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -999,12 +1168,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_inelastic_collision"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"v2":-2.0,"m1":5.0,"m2":6.0}
+        "default_params": {
+          "m1": 1,
+          "m2": 2,
+          "v1": 6,
+          "v2": -3,
+          "e": 1,
+          "subtitle_zh": "选初动量之和为零的正碰，只看分离后两个动量的关系。若换为静止物体爆炸，动能增加来自哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1013,7 +1189,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t08",
-      "name_zh": "人船模型平均动量守恒 $m_1 x_1=m_2 x_2$（对地位移与相对位移 $x_1+x_2=L$ 严分）",
+      "name_zh": "人船模型的有向位移关系和相对位移",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1039,12 +1215,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_impulse_momentum"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"v2":-2.0,"m1":6.0,"m2":3.0}
+        "default_params": {
+          "m1": 2,
+          "m2": 4,
+          "v1": 4,
+          "v2": -2,
+          "e": 1,
+          "subtitle_zh": "选初动量之和为零的正碰，只看分离后两个动量的关系。若换为静止物体爆炸，动能增加来自哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1053,7 +1236,7 @@
       "subject_id": "h_phys",
       "unit_id": "h_phys.u08",
       "topic_id": "h_phys.u08.t08",
-      "name_zh": "斜面劈滑块/圆弧槽滑块组合中类人船水平位移反推与火箭喷气速度变化",
+      "name_zh": "可动斜面与弧槽的水平投影及喷气反冲速度换算",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1080,12 +1263,19 @@
       ],
       "verifier_binding": {
         "plugin": "physics",
-        "checker": "check_impulse_momentum"
+        "checker": "check_collision_conservation"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"v2":-2.0,"m1":3.0,"v1":3.0}
+        "default_params": {
+          "m1": 3,
+          "m2": 6,
+          "v1": 8,
+          "v2": -4,
+          "e": 1,
+          "subtitle_zh": "选初动量之和为零的正碰，只看分离后两个动量的关系。若换为静止物体爆炸，动能增加来自哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     }
