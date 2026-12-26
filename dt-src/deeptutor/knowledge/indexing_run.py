@@ -212,10 +212,6 @@ class IndexingRun:
                 import msvcrt
 
                 self._lock.seek(0)
-                if not self._lock.read(1):
-                    self._lock.write(b"\0")
-                    self._lock.flush()
-                self._lock.seek(0)
                 msvcrt.locking(self._lock.fileno(), msvcrt.LK_NBLCK, 1)
             else:
                 import fcntl

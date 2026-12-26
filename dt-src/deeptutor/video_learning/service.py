@@ -340,10 +340,6 @@ class TimedMediaStore:
         # ``codex_auth.storage`` so importing this module does not break
         # ``deeptutor start`` on Windows (#1140 / #1143).
         with (lock_root / f"{material_id}.lock").open("a+b") as handle:
-            handle.seek(0, os.SEEK_END)
-            if handle.tell() == 0:
-                handle.write(b"\0")
-                handle.flush()
             handle.seek(0)
             if sys.platform == "win32":
                 import msvcrt
@@ -354,6 +350,10 @@ class TimedMediaStore:
 
                 fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
             try:
+                handle.seek(0, os.SEEK_END)
+                if handle.tell() == 0:
+                    handle.write(b"\0")
+                    handle.flush()
                 yield
             finally:
                 handle.seek(0)

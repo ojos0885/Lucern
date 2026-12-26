@@ -33,9 +33,6 @@ def material_lock(root: Path, content_id: str):
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / (content_id + ".lock")
         with path.open("a+b") as handle:
-            if os.fstat(handle.fileno()).st_size == 0:
-                handle.write(b"0")
-                handle.flush()
             deadline = time.monotonic() + 10
             while True:
                 try:
@@ -57,6 +54,9 @@ def material_lock(root: Path, content_id: str):
                     time.sleep(0.01)
             held.add(key)
             try:
+                if os.fstat(handle.fileno()).st_size == 0:
+                    handle.write(b"0")
+                    handle.flush()
                 yield
             finally:
                 held.remove(key)

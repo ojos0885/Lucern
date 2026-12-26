@@ -123,9 +123,6 @@ def _process_lock(root: Path):
         if sys.platform == "win32":  # pragma: no cover - exercised by Windows builds
             import msvcrt
 
-            if handle.tell() == 0:
-                handle.write(b"\0")
-                handle.flush()
             handle.seek(0)
             msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
             try:

@@ -44,10 +44,6 @@ def exclusive_lock(lock_path: Path) -> Iterator[None]:
         elif msvcrt is not None:
             # Without a lock, workers starting together race the WAL switch
             # ("database is locked") and CREATE TRIGGER ("already exists").
-            lock_file.seek(0, 2)
-            if lock_file.tell() == 0:
-                lock_file.write(b"\0")
-                lock_file.flush()
             lock_file.seek(0)
             # LK_LOCK gives up with EDEADLK after about ten seconds, and a
             # one-time upgrade of a large database can take longer than that.

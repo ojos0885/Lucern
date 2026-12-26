@@ -77,9 +77,6 @@ def _publication_lock(kb_dir: Path):
             if os.name == "nt":
                 import msvcrt
 
-                if not handle.tell():
-                    handle.write(b"\0")
-                    handle.flush()
                 handle.seek(0)
                 msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
             else:
