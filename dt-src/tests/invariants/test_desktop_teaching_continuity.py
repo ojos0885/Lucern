@@ -82,6 +82,66 @@ def test_brief_followup_receives_the_actual_budget(first, follow_up, lang, expec
     assert expected not in brief_reply_goal("Give me a short counterexample.", history, lang)
 
 
+@pytest.mark.parametrize(
+    "first,question,language,needed",
+    [
+        (
+            "横轴是水平距离，纵轴是山路的高度。用两句话解释斜率。",
+            "那我在路上站住了呢？",
+            "zh",
+            ("位置不变", "速度为零", "横轴", "时间"),
+        ),
+        (
+            "In two sentences, what is the slope of the position vs time graph of a cart?",
+            "What if the cart comes to a stop?",
+            "en",
+            ("position stays constant", "velocity is zero", "time", "axes"),
+        ),
+        (
+            "",
+            "滑雪者停下时，位置对时间图的斜率怎样？用一句话回答。",
+            "zh",
+            ("位置不变", "速度为零", "横轴", "时间"),
+        ),
+        (
+            "",
+            "Describe the slope of the height vs distance plot if I stop walking. Use two sentences.",
+            "en",
+            ("position stays constant", "velocity is zero", "time", "axes"),
+        ),
+    ],
+)
+def test_motion_graph_uses_the_plotted_variables(first, question, language, needed):
+    from deeptutor.services.cognition.response_scope import brief_reply_goal
+
+    history = [{"role": "user", "content": first}] if first else []
+    assert turn_reply_scope(question, history) == "brief"
+    note = brief_reply_goal(question, history, language)
+    assert all(term in note for term in needed)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "A stop sign is painted on a wall. Explain the slope of its edge in one sentence.",
+        "A 'stop' order on a stock chart. Give the slope in one sentence.",
+        "In two sentences, explain stopping a background job.",
+        "What is the slope at a stationary point of a height curve? Use one sentence.",
+        "The bus is stationary. Explain its ticket price in two sentences.",
+        "另一个问题。停电的原因是什么？用两句话。",
+        "用两句话介绍一下斜率为零的直线。",
+        "How can I stop? Give a short counterexample.",
+    ],
+)
+def test_motion_graph_excludes_other_topics_and_respects_fresh_requests(question):
+    from deeptutor.services.cognition.response_scope import brief_reply_goal
+
+    previous = [{"role": "user", "content": "Explain position vs time slope in two sentences."}]
+    for language in ("en", "zh"):
+        note = brief_reply_goal(question, previous, language)
+        assert "velocity" not in note and "速度" not in note
+
+
 def test_padded_decimal_in_an_everyday_example_is_attributed_to_the_correct_operand():
     from deeptutor.services.practice.math_verifier import decimal_comparison_note
 
@@ -656,6 +716,21 @@ def test_height_difference_alone_does_not_specify_the_direction_of_travel():
     )
     assert "given interval" in generic and "endpoints" not in generic
     assert "给出区间" in brief_reply_goal("已知坡度为 0.2，表示什么？用两句话。", [], "zh")
+
+
+def test_totals_call_for_an_explicit_average_with_no_constant_rate_assumption():
+    from deeptutor.services.cognition.response_scope import brief_reply_goal
+
+    en = "An access road rises 9 m over 300 m of horizontal distance. Explain 9 / 300 in one sentence."
+    zh = "两处车站相隔的水平距离为 2 千米，高度差为 40 米，两者相除是什么含义？两句话解释。"
+    assert turn_reply_scope(zh) == "brief"
+    for example in ("这两句话解释了什么？", "两句话解释得清楚吗？", "两句话的主语是谁？"):
+        assert turn_reply_scope(example) == ""
+    english = brief_reply_goal(en, [], "en")
+    chinese = brief_reply_goal(zh, [], "zh")
+    assert "on average" in english and "constant" in english
+    assert "平均" in chinese and "匀速" not in chinese and "每一段" in chinese
+    assert "on average" not in brief_reply_goal("Explain slope 0.3 in two sentences.", [], "en")
 
 
 def test_average_rate_is_not_a_uniformity_assumption():

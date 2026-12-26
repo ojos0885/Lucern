@@ -90,6 +90,7 @@ _HELP = re.compile(
 )
 _SENTENCE_LIMIT = re.compile(
     r"(?:最多|只用|就用|用)([一二两三123])句(?:话)?|"
+    r"(?:^|[。！？!?；;，,])\s*(?:请)?([一二两三123])句话?(?=(?:解释|说明|回答|概括|说清|讲清)(?!了|得))|"
     r"\b(?:(?:in|use|using|keep it to) (?:at most )?|at most )(one|two|three|[123]) sentences?\b|"
     r"(?:^|[.?!]\s+)(one|two|three|[123]) sentences?(?=\s+(?:for|only|please)\b|[,!.?]|$)",
     re.IGNORECASE,
@@ -261,8 +262,66 @@ def checks_own_step(text: str) -> bool:
     return bool(_CHECK_STEP.search(text))
 
 
+def _stationary_motion_graph(text: str, context: str) -> bool:
+    """An object at rest says something about its motion, not the shape of its path."""
+    return bool(
+        re.search(
+            r"静止|站住|停下|停住|停着|停车|不再移动|不动时|"
+            r"\b(?:stationary(?! point)|at rest|stands? still|comes? to a stop|stops? moving|"
+            r"stops? walking|stops? (?:running|cycling|driving)|stops?(?=[.?!,]|$))\b",
+            text,
+            re.I,
+        )
+        and re.search(r"斜率|坡度|横轴|纵轴|\b(?:slope|gradient|axes|axis)\b", context, re.I)
+        and re.search(
+            r"位置|高度|位移|距离|路面|山路|速度|路程|坡路|"
+            r"\b(?:position|displacement|distance|height|elevation|velocity|speed|road|hill)\b",
+            context,
+            re.I,
+        )
+    )
+
+
+def _brief_graph_note(text: str, context: str, zh: bool) -> str:
+    if _stationary_motion_graph(text, context):
+        if zh:
+            return "先看横轴是不是时间。静止期间位置不变、速度为零。区分运动随时间的变化与路径的形状，按实际两轴判断斜率。"
+        return (
+            " Check whether the horizontal axis is time. At rest, position stays constant and velocity is zero. "
+            "Distinguish motion over time from the shape of the path. Use the actual axes to interpret the slope."
+        )
+    dimensions = re.search(
+        r"高[度差]|升高|上升|下降|\b(?:heights?|rises?|rose|risen|rising|falls?|fell|elevations?)\b",
+        text,
+        re.I,
+    ) and re.search(r"横向|距离|水平|前进|\b(?:horizontal(?:ly)?|distance|run)\b", text, re.I)
+    if dimensions:
+        if zh:
+            return (
+                "若给出区间的总高差和水平距离，用“平均”解释商。没有等坡度条件，不推断每一段都一样。"
+                "若只知高差大小，说清升降方向未知。"
+            )
+        return (
+            " For totals over a given interval, say 'on average'. Do not claim a constant slope unless given. "
+            "A height difference alone gives the magnitude, not the direction."
+        )
+    if not re.search(r"斜率|坡度|\b(?:slope|gradient)\b", text, re.I):
+        return ""
+    if zh:
+        return (
+            "按题中两轴解释变化。"
+            "只有给出区间时才谈这段的平均变化，不假定各处相同。若只知高度差，说每单位水平距离相差多少，不能确定升降方向。"
+        )
+    return (
+        " Use the stated axes. Discuss an average only over a given interval, without assuming uniform change. "
+        "If only a height difference is known, give its magnitude per horizontal unit. "
+        "Its direction (up or down) is unknown."
+    )
+
+
 def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> str:
     """Translate a resolved brief request into an explicit, local sentence budget."""
+    context = text
     match = _SENTENCE_LIMIT.search(text)
     if not match and not _BRIEF.search(text) and reply_scope(text, history) == "brief":
         for item in reversed(history[-7:]):
@@ -271,37 +330,25 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
             prior = item.get("content")
             if isinstance(prior, str) and prior.strip() != text.strip():
                 match = _SENTENCE_LIMIT.search(prior)
+                if match:
+                    context = f"{prior}\n{text}"
                 break
     zh = language.startswith("zh")
     if match:
         word = next(value for value in match.groups() if value).casefold()
         limit = {"一": 1, "one": 1, "二": 2, "两": 2, "two": 2, "三": 3, "three": 3}.get(word, word)
         ceiling = bool(re.search(r"最多|at most", match[0], re.I))
-        slope = re.search(r"斜率|坡度|\b(?:slope|gradient)\b", text, re.I) or (
-            re.search(r"高[度差]|升高|上升|下降|\b(?:heights?|rise|elevations?)\b", text, re.I)
-            and re.search(r"横向|距离|水平|前进|\b(?:horizontal(?:ly)?|distance|run)\b", text, re.I)
-        )
         if zh:
             return (
                 f"{'最多' if ceiling else '用'} {limit} 句话回答，每句只讲一个意思。"
                 "用题里的量和单位说明含义。每句只用一个短句，不用分号串联。省去题外术语、引申和追问。"
-                + (
-                    "按题中两轴解释变化。只有给出区间时才谈这段的平均变化，不假定各处相同。若只知高度差，说每单位水平距离相差多少，不能确定升降方向。"
-                    if slope
-                    else ""
-                )
+                + _brief_graph_note(text, context, zh)
             )
         noun = "sentence" if str(limit) == "1" else "sentences"
         return (
             f"Use {'at most ' if ceiling else ''}{limit} {noun}. One short idea per sentence. "
             "Use the given quantities and units. Skip extra terminology, side topics and follow-up questions."
-            + (
-                " Use the stated axes. Discuss an average only over a given interval, without assuming uniform change. "
-                "If only a height difference is known, give its magnitude per horizontal unit. "
-                "Its direction (up or down) is unknown."
-                if slope
-                else ""
-            )
+            + _brief_graph_note(text, context, zh)
         )
     return (
         "遵守指定的篇幅和形式。短反例只给取值和比较。说清就停。"
