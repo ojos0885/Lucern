@@ -178,6 +178,11 @@ def _effective_anchor(last_review_at: Any, effective_anchor_at: Any) -> float | 
     return None
 
 
+def has_review_history(row: Mapping[str, Any]) -> bool:
+    """Queue priorities are not evidence that a learner has reviewed a card."""
+    return int(row.get("review_count") or 0) > 0 and float(row.get("last_review_at") or 0) > 0
+
+
 def compute_card_retrievability(
     state: dict | None,
     now: float,

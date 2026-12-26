@@ -6285,6 +6285,22 @@
             "title": "Projected Retrievability",
             "type": "number"
           },
+          "reviewed_due_count": {
+            "default": 0,
+            "title": "Reviewed Due Count",
+            "type": "integer"
+          },
+          "reviewed_due_retrievability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed Due Retrievability"
+          },
           "reviewed_today": {
             "title": "Reviewed Today",
             "type": "integer"
@@ -69910,6 +69926,22 @@
             "default": 1.0,
             "title": "Projected Retrievability",
             "type": "number"
+          },
+          "reviewed_due_count": {
+            "default": 0,
+            "title": "Reviewed Due Count",
+            "type": "integer"
+          },
+          "reviewed_due_retrievability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed Due Retrievability"
           },
           "reviewed_today": {
             "title": "Reviewed Today",

@@ -10,6 +10,7 @@ import pytest
 from deeptutor.reading.bilinks import stage_outline_node_to_fsrs_card
 from deeptutor.reading.concept_map import build_material_concept_map
 from deeptutor.reading.store import ReadingStore
+from deeptutor.services.practice.storage import PracticeStore
 from deeptutor.services.session.sqlite_store import SQLiteSessionStore
 
 
@@ -150,3 +151,42 @@ def test_the_plan_honors_the_cram_queue_limit_and_counts_beyond_the_preview(book
     assert empty["reviewed_card_count"] == 0
     assert empty["reviewed_exam_recall_pct"] is None
     assert empty["actions"] == []
+
+
+@pytest.mark.asyncio
+async def test_due_recall_never_reports_a_queue_prior_as_an_observation(book):
+    _, _, db, _ = book
+    store = PracticeStore(db)
+    eid = await _accept(book, "New section")
+    fresh = store.overview("UTC")
+    assert fresh["due"] == 1
+    assert fresh["reviewed_due_count"] == 0
+    assert fresh["reviewed_due_retrievability"] is None
+    now = time.time()
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute(
+            """UPDATE practice_review_state SET review_count=2,
+            last_review_at=?, effective_anchor_at=?, stability=1.0, due_at=? WHERE entry_id=?""",
+            (now - 86400, now - 86400, now - 5, eid),
+        )
+    first = store.overview("UTC", now=now)
+    assert first["reviewed_due_count"] == 1
+    assert first["reviewed_due_retrievability"] == pytest.approx(0.90, abs=0.001)
+    second_id = await _accept(book, "No history")
+    timestamp = time.time() + 1
+    mixed = store.overview("UTC", now=timestamp)
+    assert mixed["due"] == 2
+    assert mixed["reviewed_due_count"] == 1
+    assert mixed["reviewed_due_retrievability"] == pytest.approx(
+        first["reviewed_due_retrievability"], abs=0.001
+    )
+    assert mixed["avg_retrievability"] > mixed["reviewed_due_retrievability"]
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("UPDATE practice_review_state SET suspended=1 WHERE entry_id=?", (eid,))
+        conn.execute(
+            "UPDATE practice_review_state SET review_count=3, last_review_at=NULL WHERE entry_id=?",
+            (second_id,),
+        )
+    incomplete = store.overview("UTC", now=timestamp)
+    assert incomplete["reviewed_due_count"] == 0
+    assert incomplete["reviewed_due_retrievability"] is None

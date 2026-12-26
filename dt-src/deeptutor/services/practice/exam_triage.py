@@ -30,6 +30,7 @@ from deeptutor.services.practice.scheduler import (
     DEFAULT_DESIRED_RETENTION,
     _resolve_stability,
     compute_retrievability,
+    has_review_history,
     load_study_target,
     save_study_target,
 )
@@ -161,13 +162,9 @@ def _load_active_cards_for_triage(
     return [dict(r) for r in rows]
 
 
-def _has_review(row: dict[str, Any]) -> bool:
-    return int(row.get("review_count") or 0) > 0 and float(row.get("last_review_at") or 0) > 0
-
-
 def _predict_card_exam_retrievability(row: dict[str, Any], exam_ts: float, now_ts: float) -> float:
     last_review_at = row.get("last_review_at")
-    if not _has_review(row):
+    if not has_review_history(row):
         # Preserve the existing queue order for unstudied cards and fresh mistakes.
         return 0.35 if int(row.get("is_mistake") or 0) else 0.45
     elapsed_days = max(0.0, (float(exam_ts) - float(last_review_at)) / DAY)
@@ -219,7 +216,7 @@ def analyze_exam_triage(
     for row in cards:
         r_exam = _predict_card_exam_retrievability(row, exam_ts, now)
         r_sum += r_exam
-        if _has_review(row):
+        if has_review_history(row):
             reviewed_count += 1
             reviewed_sum += r_exam
         if r_exam < RISK_CRITICAL_THRESHOLD:

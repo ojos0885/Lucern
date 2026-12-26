@@ -3078,6 +3078,13 @@ export interface components {
        * @default 1
        */
       readonly projected_retrievability?: number;
+      /**
+       * Reviewed Due Count
+       * @default 0
+       */
+      readonly reviewed_due_count?: number;
+      /** Reviewed Due Retrievability */
+      readonly reviewed_due_retrievability?: number | null;
       /** Reviewed Today */
       readonly reviewed_today: number;
       /**
@@ -30595,6 +30602,13 @@ export interface components {
        * @default 1
        */
       readonly projected_retrievability?: number;
+      /**
+       * Reviewed Due Count
+       * @default 0
+       */
+      readonly reviewed_due_count?: number;
+      /** Reviewed Due Retrievability */
+      readonly reviewed_due_retrievability?: number | null;
       /** Reviewed Today */
       readonly reviewed_today: number;
       /**

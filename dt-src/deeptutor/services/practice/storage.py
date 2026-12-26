@@ -31,6 +31,7 @@ from .scheduler import (
     compute_card_retrievability,
     compute_target_pace_ms,
     day_bounds,
+    has_review_history,
     load_study_target,
     schedule,
     validate_review_time,
@@ -907,11 +908,19 @@ class PracticeStore:
         new_cards_per_day = int(target.get("new_cards_per_day", 15))
         extra_new_today = int(target.get("extra_new_today", 0))
         days_to_exam = target["days_to_exam"]
+        reviewed_due: list[float] = []
         if active_due_rows:
             from .fsrs_optimizer_local import get_active_fsrs_weights
 
             weights = get_active_fsrs_weights(self.db_path)
             r_values = [compute_card_retrievability(drow, now, weights=weights) for drow in active_due_rows]
+            # Retain the old priority statistics for API consumers, but report recall
+            # separately. A never-reviewed card gets 1.0 from the scheduler by design.
+            reviewed_due = [
+                value
+                for state, value in zip(active_due_rows, r_values, strict=True)
+                if has_review_history(state)
+            ]
             avg_r = round(sum(r_values) / len(r_values), 3)
             # Rescuing up to `daily_budget` highest-retrievability due cards lifts their retention to ~96%.
             rescued_n = min(len(r_values), daily_budget)
@@ -968,6 +977,10 @@ class PracticeStore:
             "timezone": timezone,
             "avg_retrievability": avg_r,
             "projected_retrievability": proj_r,
+            "reviewed_due_count": len(reviewed_due),
+            "reviewed_due_retrievability": (
+                sum(reviewed_due) / len(reviewed_due) if reviewed_due else None
+            ),
             "exam_date": target["exam_date"],
             "exam_source": target["exam_source"],
             "days_to_exam": days_to_exam,

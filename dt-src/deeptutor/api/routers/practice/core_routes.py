@@ -119,6 +119,13 @@ async def summary(
 
         rows, unavailable = await read_workspace_indexes(read)
         total_due_all = sum(row["due"] for row in rows)
+        # A workspace with no evidence cannot contribute a default 100% estimate.
+        observed = [
+            (int(row["reviewed_due_count"]), float(row["reviewed_due_retrievability"]))
+            for row in rows
+            if row.get("reviewed_due_count") and row.get("reviewed_due_retrievability") is not None
+        ]
+        reviewed_due_count = sum(count for count, _ in observed)
         r_weight_all = sum(
             row["due"] + int(row.get("vacation_suppressed_due_count") or 0) for row in rows
         )
@@ -221,6 +228,12 @@ async def summary(
             "timezone": timezone,
             "avg_retrievability": avg_r_all,
             "projected_retrievability": proj_r_all,
+            "reviewed_due_count": reviewed_due_count,
+            "reviewed_due_retrievability": (
+                sum(count * value for count, value in observed) / reviewed_due_count
+                if reviewed_due_count
+                else None
+            ),
             "exam_date": target_meta["exam_date"],
             "exam_source": target_meta["exam_source"],
             "days_to_exam": days_to_exam,

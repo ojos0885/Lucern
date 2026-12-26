@@ -66,6 +66,8 @@ export interface PracticeSummary {
   timezone: string
   avg_retrievability?: number
   projected_retrievability?: number
+  reviewed_due_count?: number
+  reviewed_due_retrievability?: number | null
   exam_date?: string | null
   exam_source?: string
   days_to_exam?: number | null

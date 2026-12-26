@@ -681,3 +681,31 @@ def test_r26_check_review_distinguishes_assistance_and_starts_next_attempt_clean
     assert client.get(base + "/evidence").json()["state"] == expected
     after = client.get(base + "/hint-state").json()
     assert after["hints"] == {} and after["hint_level_used"] == 0
+
+
+def test_summary_serializes_only_the_due_recall_supported_by_history(bank):
+    import time
+
+    store, repo, client = bank
+    empty = client.get("/practice/summary").json()
+    assert empty["reviewed_due_count"] == 0
+    assert empty["reviewed_due_retrievability"] is None
+    item = seed(store)
+    now = time.time()
+    with repo.connect() as conn:
+        conn.execute(
+            "UPDATE practice_review_state SET due_at=? WHERE entry_id=?", (now - 5, item["id"])
+        )
+    fresh = client.get("/practice/summary").json()
+    assert fresh["due"] == 1
+    assert fresh["reviewed_due_count"] == 0
+    assert fresh["reviewed_due_retrievability"] is None
+    with repo.connect() as conn:
+        conn.execute(
+            """UPDATE practice_review_state SET review_count=1,
+            last_review_at=?, effective_anchor_at=?, stability=1.0 WHERE entry_id=?""",
+            (now - DAY, now - DAY, item["id"]),
+        )
+    rated = client.get("/practice/summary").json()
+    assert rated["reviewed_due_count"] == 1
+    assert rated["reviewed_due_retrievability"] == pytest.approx(0.90, abs=0.001)

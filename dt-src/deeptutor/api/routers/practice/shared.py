@@ -54,6 +54,8 @@ class PracticeSummary(BaseModel):
     timezone: str
     avg_retrievability: float = 1.0
     projected_retrievability: float = 1.0
+    reviewed_due_count: int = 0
+    reviewed_due_retrievability: float | None = None
     exam_date: str | None = None
     exam_source: str = "none"
     days_to_exam: int | None = None
