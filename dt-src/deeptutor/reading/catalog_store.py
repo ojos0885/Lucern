@@ -579,7 +579,7 @@ class ReadingCatalogStore:
         with self._connect() as conn:
             rows = conn.execute(
                 f"SELECT * FROM reading_materials {where} "  # noqa: S608  # nosec B608 - where is built from internal clauses; every value stays bound
-                "ORDER BY updated_at DESC LIMIT ? OFFSET ?",
+                "ORDER BY updated_at DESC, rowid DESC LIMIT ? OFFSET ?",
                 params,
             ).fetchall()
         return [self._material(row) for row in rows]
@@ -930,7 +930,7 @@ class ReadingCatalogStore:
         with self._connect() as conn:
             rows = conn.execute(
                 f"SELECT w.workspace_id FROM reading_workspaces w {where} "  # noqa: S608  # nosec B608 - where is built from internal clauses; every value stays bound
-                "ORDER BY w.updated_at DESC LIMIT ? OFFSET ?",
+                "ORDER BY w.updated_at DESC, w.rowid DESC LIMIT ? OFFSET ?",
                 params,
             ).fetchall()
         results: list[WorkspaceRecord] = []
@@ -1191,10 +1191,12 @@ class ReadingCatalogStore:
         return self._session(row)
 
     def list_sessions(self, workspace_id: str) -> list[ReadingSessionRecord]:
+        # As in the library and workspace lists, break clock ties by insertion
+        # order. Session identifiers are not chronological.
         with self._connect() as conn:
             rows = conn.execute(
                 """SELECT * FROM reading_workspace_sessions
-                   WHERE workspace_id = ? ORDER BY updated_at DESC""",
+                   WHERE workspace_id = ? ORDER BY updated_at DESC, rowid DESC""",
                 (workspace_id,),
             ).fetchall()
         return [self._session(row) for row in rows]

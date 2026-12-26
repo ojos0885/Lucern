@@ -340,11 +340,14 @@ class KnowledgeTaskStreamManager:
                 try:
                     item = await asyncio.wait_for(queue.get(), timeout=self._HEARTBEAT_SECONDS)
                 except TimeoutError:
-                    # SSE comments are ignored by EventSource but keep every
-                    # intermediary proxy from treating an idle indexing phase
-                    # as a dead connection.
-                    yield ": keep-alive\n\n"
-                    continue
+                    # A producer can wake the queue in the same loop tick as
+                    # the heartbeat timeout. Deliver its event before any idle
+                    # marker. Queue.get keeps a cancelled waiter's item queued.
+                    try:
+                        item = queue.get_nowait()
+                    except asyncio.QueueEmpty:
+                        yield ": keep-alive\n\n"
+                        continue
                 yield _format_sse(item["event"], item["payload"])
                 if item["event"] in {"complete", "failed"}:
                     break

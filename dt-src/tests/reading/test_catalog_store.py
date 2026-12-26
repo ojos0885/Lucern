@@ -130,6 +130,27 @@ def test_reading_sessions_and_explicit_historical_links(catalog: ReadingCatalogS
         catalog.link_session(workspace.workspace_id, second.session_id, "missing")
 
 
+def test_same_tick_recency_survives_pagination_and_reopening(catalog, monkeypatch):
+    from types import SimpleNamespace
+
+    from deeptutor.reading import catalog_store
+
+    # Some Windows clocks return the same value to several successive writes.
+    monkeypatch.setattr(catalog_store, "time", SimpleNamespace(time=lambda: 1234.5))
+    entries = [_material(catalog, key * 16, key) for key in ("b", "c", "a")]
+    spaces = [catalog.create_workspace(m.title, [m.material_id]) for m in entries]
+    for name in ("second", "third", "first"):
+        catalog.attach_session(spaces[0].workspace_id, name, title=name)
+    opened = ReadingCatalogStore(root=catalog.db_path.parent)
+    assert [m.title for m in opened.list_materials()] == ["a", "c", "b"]
+    assert [opened.list_workspaces(limit=1, offset=i)[0].title for i in range(3)] == ["a", "c", "b"]
+    assert [s.session_id for s in opened.list_sessions(spaces[0].workspace_id)] == [
+        "first",
+        "third",
+        "second",
+    ]
+
+
 def test_two_catalog_roots_cannot_see_each_other(tmp_path: Path) -> None:
     victim = ReadingCatalogStore(root=tmp_path / "users" / "victim" / "reading")
     attacker = ReadingCatalogStore(root=tmp_path / "users" / "attacker" / "reading")

@@ -52,6 +52,43 @@ async def test_knowledge_task_stream_keeps_idle_sse_connection_alive():
         await stream.aclose()
 
 
+@pytest.mark.asyncio
+async def test_event_queued_at_heartbeat_deadline_wins_over_idle_marker(monkeypatch):
+    from types import SimpleNamespace
+
+    from deeptutor.api.utils import task_log_stream
+
+    manager = KnowledgeTaskStreamManager()
+    manager.ensure_task("deadline")
+    stream = manager.stream("deadline")
+
+    async def queue_at_deadline(waiter, *, timeout):
+        # The consumer times out just as an event reaches the loop. Preserve it
+        # in its original queue, exactly as asyncio.Queue.get does on cancellation.
+        waiter.close()
+        manager.emit_log("deadline", "Already resumed")
+        await asyncio.sleep(0)
+        raise TimeoutError
+
+    monkeypatch.setattr(
+        task_log_stream,
+        "asyncio",
+        SimpleNamespace(
+            Queue=asyncio.Queue,
+            QueueEmpty=asyncio.QueueEmpty,
+            QueueFull=asyncio.QueueFull,
+            get_running_loop=asyncio.get_running_loop,
+            wait_for=queue_at_deadline,
+        ),
+    )
+    try:
+        event = await anext(stream)
+        assert "event: process_log" in event
+        assert "Already resumed" in event
+    finally:
+        await stream.aclose()
+
+
 def test_knowledge_task_stream_emits_structured_failure_metadata():
     manager = KnowledgeTaskStreamManager()
     manager.ensure_task("task-failed")
