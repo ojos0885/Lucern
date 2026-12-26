@@ -105,15 +105,28 @@ async def test_silent_agentic_stream_times_out_and_closes(monkeypatch, measured)
 
 @pytest.mark.asyncio
 async def test_empty_agentic_frames_do_not_extend_deadline(monkeypatch, measured):
-    monkeypatch.setattr(labeled_step, "_STREAM_OPEN_TIMEOUT_S", .04)
+    # Exercise the 40 ms first-output deadline, not the time to initialize
+    # and commit the real usage ledger before a stream has even been opened.
+    monkeypatch.setattr(labeled_step, "_MODEL_PROGRESS_IDLE_TIMEOUT_S", 0.04)
+
     class HeartbeatStream(ProviderStream):
+        frames = 0
+
         async def __anext__(self):
-            await asyncio.sleep(.005)
+            if self.frames:
+                await asyncio.sleep(0.005)
+            self.frames += 1
             return chunk()
+
     provider = HeartbeatStream([])
-    with pytest.raises(asyncio.TimeoutError):
-        await asyncio.wait_for(run_step(provider), .5)
+    # An outer watchdog expiry must fail the test, never satisfy raises().
+    async with asyncio.timeout(0.5):
+        with pytest.raises(asyncio.TimeoutError):
+            await run_step(provider)
+    assert provider.frames > 0
     assert provider.closed
+    collector, _ = measured
+    assert [call["status"] for call in collector.calls] == ["interrupted"]
 
 
 @pytest.mark.asyncio

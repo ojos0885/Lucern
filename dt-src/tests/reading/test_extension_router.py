@@ -4,6 +4,7 @@ import asyncio
 import logging
 from pathlib import Path
 import threading
+import time
 from types import SimpleNamespace
 
 from fastapi import FastAPI
@@ -285,19 +286,31 @@ def test_async_reading_action_runs_on_its_event_loop(material, monkeypatch, use_
 @pytest.mark.parametrize("sync_wrapper", [False, True])
 def test_async_reading_action_can_be_retried_after_timeout(material, monkeypatch, sync_wrapper):
     calls = 0
+    cancelled = False
 
     async def run(*_args):
-        nonlocal calls
+        nonlocal calls, cancelled
         calls += 1
         if calls == 1:
-            await asyncio.sleep(1)
+            try:
+                await asyncio.sleep(1)
+            except asyncio.CancelledError:
+                cancelled = True
+                raise
         return ReadingExtensionResult(type="card")
 
     handler = (lambda *args: run(*args)) if sync_wrapper else run
-    monkeypatch.setattr(reading_extensions, "ACTION_TIMEOUT_S", 0.01)
+    # On Windows 3.12 a 10 ms timer can fire before even the first worker
+    # callback (one monotonic tick is 15.625 ms). Exercise cancellation of
+    # the returned coroutine, not the separate busy-worker rejection path.
+    tick = time.get_clock_info("monotonic").resolution
+    deadline = max(0.01, 4 * tick) if sync_wrapper else 0.01
+    assert deadline < 0.1
+    monkeypatch.setattr(reading_extensions, "ACTION_TIMEOUT_S", deadline)
     client = _client(monkeypatch, _extension(handler))
     url = f"/api/reading/materials/{material.material_id}/extensions/sample/actions/open"
     assert client.post(url, json={"locator": 1}).status_code == 503
+    assert calls == 1 and cancelled
     assert client.post(url, json={"locator": 1}).status_code == 200
     assert calls == 2
 
