@@ -30,138 +30,149 @@ J_PHYS_G6_TEMPLATE_IDS: tuple[str, ...] = (
 
 
 _TOPIC_GUIDES = {
-    '在串联模型中比较电源电压与导线上的电压降。把滑动变阻器看成输电线。': 'Compare the supply voltage with the drop across the line, modelled here by the variable resistor in series.',
-    '从发电机观察能量转化，沿机械能的来源继续追溯。': 'Trace the energy supplied to the generator back to the source of mechanical work.',
-    '从燃料的能量出发，解释有用功以外的能量去向。': 'Start with the energy in the fuel. Where does the energy go besides useful work?',
-    '从相同初温开始，区分温度的变化量与末温。': 'Start at the same temperature. Distinguish the temperature change from the final temperature.',
-    '从路旁和车内分别观察，哪些物体的位置会改变？': 'Which positions change as seen from the roadside and from inside the car?',
-    '从较大的接入阻值开始，关注电表量程变化。': 'Start at high resistance and watch the meter range.',
-    '从部分浸入到全部浸入，比较排水量和浮力。': 'Compare displaced volume and buoyancy from partial to complete immersion.',
-    '从零开始增大推力，观察刚开始滑动前后摩擦力的变化。': 'Raise the push from zero. How does friction change at the onset of sliding?',
-    '从静止开始改变推力。运动状态怎样变化与哪些力有关？': 'Start from rest and vary the push. Which forces determine changes in motion?',
-    '保持两瓶通电时间和电流相同，比较放热量。': 'Keep time and current equal for both flasks. Compare the heat released.',
-    '保持体积不变改变质量，比较物体与水的密度。': 'Vary mass at fixed volume. Compare the density with water.',
-    '保持基频相同，切换音源，比较一个周期内的波形。': 'Switch sources at fixed fundamental frequency. Compare one cycle.',
-    '保持定值电阻不变，调节滑片记录三组电流和电压。': 'Move the slider with the fixed resistor unchanged. Record three voltage and current pairs.',
-    '保持液体不变，只改变测点深度，记录三组读数。': 'Use one liquid. Vary only probe depth and record three readings.',
-    '保持质量不变，改变排开水的体积，观察密度变化。': 'Hold mass fixed and vary displaced volume. Compare densities.',
-    '保持质量相同，比较吸收相同热量时两种材料的温升。': 'Use equal masses and equal heat input. Compare the temperature rises.',
-    '先找电压表两端的节点，比较主电路和电表支路。': 'Identify the voltmeter nodes. Compare its branch with the main circuit.',
-    '先改变动架重，再改变绳段数，比较效率受哪些量影响。': 'Vary the moving block weight, then the strand count. Which changes affect efficiency?',
-    '先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？': 'Compare power in the fixed resistor. What else can change in a filament?',
-    '先用一片透镜作物镜，找出中间像的位置。': 'Use one lens as the objective. Locate the intermediate image.',
-    '先约定向右为正，再比较水平方向两个力的合力。': 'Take right as positive and find the net horizontal force.',
-    '先记录主电路电流，再判断各串联元件中的电流。': 'Read the loop current. What current passes through each series element?',
-    '分别用整条电路和定值电阻两端的数据核算电流。': 'Calculate current using the whole loop and then the fixed resistor.',
-    '分别记录两个质量，模拟用容器总质量的差求液体质量。': 'Simulate two weighings. Subtract the total masses to get the liquid mass.',
-    '分别读取两图的纵坐标。曲线下方的面积各有什么意义？': 'Read the vertical axes. What does the area under each graph represent?',
-    '切到刻度尺估读。先看零点和最小分度，再读木条右端。': 'Select the ruler. Check the zero and smallest division before reading the right end.',
-    '切到反射与折射实验，改变入射角，比较两侧量角的起点。': 'Select reflection and refraction. Vary incidence and identify where angle measurements start.',
-    '切到反射与折射，想一想色散还需要知道什么。': 'Select reflection and refraction. What more would you need to predict dispersion?',
-    '切到反射与折射，更换介质。比较入射光和折射光与法线的夹角。': 'Change the medium. Compare each ray angle with the normal.',
-    '切到反射与折射，观察法线两侧的光线。再设想镜面转动。': 'Inspect the two sides of the normal. Imagine rotating the mirror.',
-    '切到天平。比较物体质量改变前后，砝码和游码各怎样读。': 'Select the balance. Read the weights and rider before and after changing mass.',
-    '切到平面镜，比较像与物体到镜面的距离。': 'Select the plane mirror. Compare object and image distances to the mirror.',
-    '切换发电机转向，比较电流、受力方向和表针偏转。': 'Reverse the generator. Compare current, force and needle deflection.',
-    '区分水产生的压强和测点的总压强。': 'Distinguish water pressure from the total pressure at the probe.',
-    '反接演示线圈，观察正面电流方向和两端磁极。': 'Reverse the coil supply. Check the current at the front and the pole at each end.',
-    '反接电源，比较线圈两边所受磁场力的方向。': 'Reverse the supply and compare magnetic force on both sides of the coil.',
-    '取一根等截面水柱，把它的重力分摊到柱底面积上。': 'For a water column of uniform section, divide its weight by the base area.',
-    '只观察低压模型。实际家庭电路的各用电器要怎样连接？': 'Study the low-voltage model only. How are household appliances connected?',
-    '同步读取电压和电流，比较元件功率与电源输出功率。': 'Read voltage and current together. Compare component power with source power.',
-    '图中是静水。比较流动中的压强时还要控制哪些条件？': 'The water here is still. What else must be controlled in a moving fluid?',
-    '在滑轮组中，拉力、绳端位移、重物位移分别指什么？': 'Identify the pull, free end travel and load travel.',
-    '对比改变内能的途径。图中加热过程对应哪一种？': 'Compare ways of changing internal energy. Which occurs when heating?',
-    '对照两种材料的吸热曲线，估计接触后热量传递的方向。': 'Use the two curves to predict heat flow if the materials touch.',
-    '对照小孔成像，沿光线找出同一介质中的直线传播部分。': 'Compare with a pinhole. Identify straight paths in the same medium.',
-    '对照打点位置，分段读出相同时间内通过的路程。': 'Use the marks to read distances over equal time intervals.',
-    '对照斜面和滑轮组，分别找出有用功与额外功。': 'Compare the ramp with the pulleys. Identify useful and extra work.',
-    '对照正常、断路和短路三个状态，记录两只电表的示数。': 'Record both meter readings in normal, open and shorted states.',
-    '平视液柱顶端，先确认零刻度，比较零上和零下的读数。': 'View the liquid column at eye level. Compare readings above and below zero.',
-    '当作用点固定时，怎样改变力的方向才能增大力臂？': 'At a fixed point of application, which direction increases the moment arm?',
-    '怎样移动物体，才能得到适合投影的像？': 'Where should the object be for projection on a screen?',
-    '想一想潜水艇如何通过改变自身质量调节浮沉。': 'How can a submarine adjust buoyancy relative to weight by changing its mass?',
-    '找出冰在熔化时的水平段，再看冰融尽后温度如何变化。': 'Find the melting plateau. What happens after all the ice melts?',
-    '找出水在自然界中的三种状态，比较各阶段的吸放热。': 'Identify three states of water and compare energy transfers.',
-    '把光屏当作视网膜。物距不变时，怎样改变会聚程度？': 'Use the screen as a retina. At fixed object distance, how can convergence change?',
-    '把同一重物提升到同一高度，若用时不同，该怎样比较功率？': 'The same load rises to the same height in different times. Compare power.',
-    '把定值电阻当作对照，换用小灯泡时需读哪些表？': 'Use the fixed resistor as a control. Which readings are needed for a lamp?',
-    '把温度调到零摄氏度。单凭温度能判断有多少冰吗？': 'Set 0°C. Can temperature alone tell how much ice remains?',
-    '把物块密度调到水的密度附近，观察支持力何时出现。': 'Vary the density near that of water. When does a support force appear?',
-    '把障碍物移远，观察空气中声波传播所用的时间。': 'Move the reflector away. How does travel time change?',
-    '拖动物体，比较焦点和二倍焦距两侧的成像。': 'Compare images on either side of f and 2f.',
-    '按比例改变质量和排水体积，比较两组数据的比值。': 'Scale mass and displaced volume together. Compare the ratios.',
-    '改变初速度，比较相同时间内小车通过的路程。': 'Change initial speed. Compare distances over equal times.',
-    '改变推力，比较平衡与不平衡状态下的水平合力。': 'Change the push. Compare net horizontal force in and out of equilibrium.',
-    '改变杠杆右端的力，在等臂情况下找平衡点。': 'Change the right force to balance the equal-arm lever.',
-    '改变结束时刻，比较全程平均速度和末时刻的速度。': 'Vary the end time. Compare average and final speeds.',
-    '改变障碍距离，读出一次回声经过的路径和时间。': 'Change reflector distance. Trace the echo path and read the round-trip time.',
-    '数动架上的绳段，比较绳端位移和重物位移。': 'Count the strands supporting the moving block. Compare free end and load travel.',
-    '模拟接收位置的声音减弱。保持频率不变，只调小振幅。': 'Model weaker sound at the receiver. Reduce amplitude at fixed frequency.',
-    '模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？': 'Imagine switching the coil on and off. What happens to a relay armature?',
-    '每次只改变一个量，比较振幅、频率和波形的变化。': 'Change one quantity at a time. Compare amplitude, frequency and waveform.',
-    '比较两车的位置，找到间距从减小到零的条件。': 'Compare car positions. What must happen for the gap to shrink to zero?',
-    '比较同一静止液体的等深处，注意自由液面上方的气压。': 'Compare equal depths in a liquid at rest. Check the pressure above the surface.',
-    '比较将动和滑动状态，辨认决定摩擦方向的相对运动趋势。': 'Compare impending and actual sliding. Which relative motion does friction oppose?',
-    '比较推力和摩擦力。测滑动摩擦力还需控制哪种运动状态？': 'Compare push and friction. What motion should be maintained to measure sliding friction?',
-    '比较液体中不同位置的压强，想一想压力还与什么有关。': 'Compare pressure at different points. What else determines the force?',
-    '比较液体在沸点以下和沸点时的汽化位置。': 'Where does vaporization occur below and at the boiling point?',
-    '比较漂浮与沉底时的排水量，检查物块底部是否进水。': 'Compare displaced volumes when floating and on the bottom. Can water reach the underside?',
-    '比较物体的外形体积和排水体积，想一想进水的影响。': 'Compare external volume and displaced volume. What happens if water enters?',
-    '比较电动机与电阻发热，指出输入电能的不同去向。': 'Compare energy transfers in a motor and a heating resistor.',
-    '比较相同电源下串联电阻改变对总功率的影响。': 'At fixed supply voltage, how does series resistance affect total power?',
-    '比较重力和支持力的方向，各由谁施加？': 'Compare weight with the support force. Which object exerts each force?',
-    '比较重复计时和单次计时，想一想读错刻度如何处理。': 'Compare a single timing with repeated trials. What if the scale was misread?',
-    '比较静止时的两对平衡力，找出它们的共同作用对象。': 'Find two pairs of balanced forces at rest. Identify the object each pair acts on.',
-    '比较频率和周期。图中音源在可听声范围内。': 'Compare frequency and period. The source here is audible.',
-    '沿图追踪先熔化再汽化的过程，和直接升华比较。': 'Trace melting followed by vaporization. Compare direct sublimation.',
-    '沿曲线逆向思考，水蒸气液化时向哪里传热？': 'Follow the curve backwards. Where does heat go as steam condenses?',
-    '沿电压表两端连线，判断所测的是哪一段电压。': 'Trace the voltmeter leads. Which voltage does it measure?',
-    '沿电源两极追踪闭合电路，区分电流方向和电子移动方向。': 'Trace the closed circuit. Compare conventional current with electron drift.',
-    '用低压仿真比较不同故障，实际家庭电路不要自行操作。': 'Simulate faults only at low voltage. Do not work on household wiring.',
-    '用声波的周期与频率作类比，区分声波与电磁波传播条件。': 'Compare the period and frequency of waves. Which waves require a medium?',
-    '用漂浮物的浸入比例估算密度，再比较完全浸没的情形。': 'Estimate density from the submerged fraction. Compare full immersion.',
-    '用等臂杠杆作比较。支点偏离杆的重心后还要考虑什么力？': 'Compare the equal-arm lever. Which force matters when the pivot is off centre?',
-    '看一个标准大气压下水加热时的平台，两端各发生了什么？': 'At one standard atmosphere, what happens at the ends of each plateau?',
-    '看中间的杠杆，指出支点到力的作用线的垂距。': 'On the middle lever, find the perpendicular distance from pivot to line of action.',
-    '看清表盘量程，移动滑片，比较指针和数字读数。': 'Check the meter range. Move the slider and compare dial and digital readings.',
-    '看游码的左边缘，调节质量使游码回到零刻度。': 'Use the left edge of the rider. Adjust mass to return the rider to zero.',
-    '看绳子的拉力，想象串接测力计后应如何读数。': 'Look at rope tension. What would a force meter in series read?',
-    '移动水下测点，从自由液面竖直向下量深度。': 'Move the probe. Measure depth vertically from the free surface.',
-    '移动滑片，检查定值电阻与变阻器两端的电压之和。': 'Move the slider. Check the sum of the two voltage drops.',
-    '观察接入电阻丝长度的变化，哪些条件保持不变？': 'Watch the length of wire in use. Which conditions stay the same?',
-    '观察摆球经过不同高度时，两种机械能各怎样变化。': 'Track kinetic and gravitational potential energy at different heights.',
-    '观察温度变化，想一想怎样用大量分子的热运动解释。': 'Observe temperature changes. How do they relate to thermal motion?',
-    '观察线圈通电和断电时的磁极变化，指出外部磁场方向。': 'Observe the coil poles as power changes. Find the external field direction.',
-    '观察车头经过固定位置的时刻。若要让整车通过还要计入什么？': 'Time the front of the car passing a point. What else matters for the whole car?',
-    '观察量筒的两次示数。物体若没有全浸没会怎样？': 'Compare both cylinder readings. What if the object is partly submerged?',
-    '读右边的量筒，用水的密度把体积换算成重力。': 'Read the cylinder. Use water density and gravity to find the displaced weight.',
-    '调节外部电阻，比较定值电阻两端的电压和功率。': 'Change external resistance. Compare voltage and power in the fixed resistor.',
-    '调节效率，观察每一百焦耳输入能量中有多少转化为有用功。': 'Change efficiency. Find the useful work for each 100 J of input.',
-    '跟踪两条光线在透镜前后的方向。试试遮住上半片。': 'Trace two rays on both sides of the lens. Cover the top half.',
-    '跟踪摆球下降时能量柱的变化，找出摩擦耗散的部分。': 'Follow the energy bars as the wheel descends. Identify energy lost to friction.',
-    '跟踪滑片与固定接线柱之间的电阻丝长度。': 'Trace the wire from the slider to the fixed terminal.',
-    '辨认箭头方向、长度和作用对象，注意力的比例尺。': 'Read force direction, length and object. Check the arrow scale.',
-    '选择正常串联。由电源功率估算相同时间内消耗的电能。': 'Select normal series operation. Use source power to estimate energy in a fixed time.',
-    '选正常串联，调节滑片，检查不同电压下测得的电阻。': 'Select series operation. Move the slider and compare resistance at several voltages.',
-    '逐个指出图中方块所受各力的施力物体。': 'For each force on the block, identify the object exerting it.',
-    '逐次切换冲程，对照气门和活塞判断气体对外做功的阶段。': 'Step through the strokes. When does the gas do useful work?',
-    '逐步改变滑片位置，同时核对电流、电压和允许功率。': 'Move the slider in steps. Check current, voltage and allowable power together.',
-    '靠近焦点时跟踪像的位置，再遮住上半片。': 'Track the image near the focus. Then cover the top half.',
+    "在串联模型中比较电源电压与导线上的电压降。把滑动变阻器看成输电线。": "Compare the supply voltage with the drop across the line, modelled here by the variable resistor in series.",
+    "从发电机观察能量转化，沿机械能的来源继续追溯。": "Trace the energy supplied to the generator back to the source of mechanical work.",
+    "从燃料的能量出发，解释有用功以外的能量去向。": "Start with the energy in the fuel. Where does the energy go besides useful work?",
+    "从相同初温开始，区分温度的变化量与末温。": "Start at the same temperature. Distinguish the temperature change from the final temperature.",
+    "从路旁和车内分别观察，哪些物体的位置会改变？": "Which positions change as seen from the roadside and from inside the car?",
+    "从较大的接入阻值开始，关注电表量程变化。": "Start at high resistance and watch the meter range.",
+    "从部分浸入到全部浸入，比较排水量和浮力。": "Compare displaced volume and buoyancy from partial to complete immersion.",
+    "从零开始增大推力，观察刚开始滑动前后摩擦力的变化。": "Raise the push from zero. How does friction change at the onset of sliding?",
+    "从静止开始改变推力。运动状态怎样变化与哪些力有关？": "Start from rest and vary the push. Which forces determine changes in motion?",
+    "保持两瓶通电时间和电流相同，比较放热量。": "Keep time and current equal for both flasks. Compare the heat released.",
+    "保持体积不变改变质量，比较物体与水的密度。": "Vary mass at fixed volume. Compare the density with water.",
+    "保持基频相同，切换音源，比较一个周期内的波形。": "Switch sources at fixed fundamental frequency. Compare one cycle.",
+    "保持定值电阻不变，调节滑片记录三组电流和电压。": "Move the slider with the fixed resistor unchanged. Record three voltage and current pairs.",
+    "保持液体不变，只改变测点深度，记录三组读数。": "Use one liquid. Vary only probe depth and record three readings.",
+    "保持质量不变，改变排开水的体积，观察密度变化。": "Hold mass fixed and vary displaced volume. Compare densities.",
+    "保持质量相同，比较吸收相同热量时两种材料的温升。": "Use equal masses and equal heat input. Compare the temperature rises.",
+    "先找电压表两端的节点，比较主电路和电表支路。": "Identify the voltmeter nodes. Compare its branch with the main circuit.",
+    "先改变动架重，再改变绳段数，比较效率受哪些量影响。": "Vary the moving block weight, then the strand count. Which changes affect efficiency?",
+    "先比较固定电阻的功率。若换成灯丝，还要考虑什么变化？": "Compare power in the fixed resistor. What else can change in a filament?",
+    "先用一片透镜作物镜，找出中间像的位置。": "Use one lens as the objective. Locate the intermediate image.",
+    "先约定向右为正，再比较水平方向两个力的合力。": "Take right as positive and find the net horizontal force.",
+    "先记录主电路电流，再判断各串联元件中的电流。": "Read the loop current. What current passes through each series element?",
+    "分别用整条电路和定值电阻两端的数据核算电流。": "Calculate current using the whole loop and then the fixed resistor.",
+    "分别记录两个质量，模拟用容器总质量的差求液体质量。": "Simulate two weighings. Subtract the total masses to get the liquid mass.",
+    "分别读取两图的纵坐标。曲线下方的面积各有什么意义？": "Read the vertical axes. What does the area under each graph represent?",
+    "切到刻度尺估读。先看零点和最小分度，再读木条右端。": "Select the ruler. Check the zero and smallest division before reading the right end.",
+    "切到反射与折射实验，改变入射角，比较两侧量角的起点。": "Select reflection and refraction. Vary incidence and identify where angle measurements start.",
+    "切到反射与折射，想一想色散还需要知道什么。": "Select reflection and refraction. What more would you need to predict dispersion?",
+    "切到反射与折射，更换介质。比较入射光和折射光与法线的夹角。": "Change the medium. Compare each ray angle with the normal.",
+    "切到反射与折射，观察法线两侧的光线。再设想镜面转动。": "Inspect the two sides of the normal. Imagine rotating the mirror.",
+    "切到天平。比较物体质量改变前后，砝码和游码各怎样读。": "Select the balance. Read the weights and rider before and after changing mass.",
+    "切到平面镜，比较像与物体到镜面的距离。": "Select the plane mirror. Compare object and image distances to the mirror.",
+    "切换发电机转向，比较电流、受力方向和表针偏转。": "Reverse the generator. Compare current, force and needle deflection.",
+    "区分水产生的压强和测点的总压强。": "Distinguish water pressure from the total pressure at the probe.",
+    "反接演示线圈，观察正面电流方向和两端磁极。": "Reverse the coil supply. Check the current at the front and the pole at each end.",
+    "反接电源，比较线圈两边所受磁场力的方向。": "Reverse the supply and compare magnetic force on both sides of the coil.",
+    "取一根等截面水柱，把它的重力分摊到柱底面积上。": "For a water column of uniform section, divide its weight by the base area.",
+    "只观察低压模型。实际家庭电路的各用电器要怎样连接？": "Study the low-voltage model only. How are household appliances connected?",
+    "同步读取电压和电流，比较元件功率与电源输出功率。": "Read voltage and current together. Compare component power with source power.",
+    "图中是静水。比较流动中的压强时还要控制哪些条件？": "The water here is still. What else must be controlled in a moving fluid?",
+    "在滑轮组中，拉力、绳端位移、重物位移分别指什么？": "Identify the pull, free end travel and load travel.",
+    "对比改变内能的途径。图中加热过程对应哪一种？": "Compare ways of changing internal energy. Which occurs when heating?",
+    "对照两种材料的吸热曲线，估计接触后热量传递的方向。": "Use the two curves to predict heat flow if the materials touch.",
+    "对照小孔成像，沿光线找出同一介质中的直线传播部分。": "Compare with a pinhole. Identify straight paths in the same medium.",
+    "对照打点位置，分段读出相同时间内通过的路程。": "Use the marks to read distances over equal time intervals.",
+    "对照斜面和滑轮组，分别找出有用功与额外功。": "Compare the ramp with the pulleys. Identify useful and extra work.",
+    "对照正常、断路和短路三个状态，记录两只电表的示数。": "Record both meter readings in normal, open and shorted states.",
+    "平视液柱顶端，先确认零刻度，比较零上和零下的读数。": "View the liquid column at eye level. Compare readings above and below zero.",
+    "当作用点固定时，怎样改变力的方向才能增大力臂？": "At a fixed point of application, which direction increases the moment arm?",
+    "怎样移动物体，才能得到适合投影的像？": "Where should the object be for projection on a screen?",
+    "想一想潜水艇如何通过改变自身质量调节浮沉。": "How can a submarine adjust buoyancy relative to weight by changing its mass?",
+    "找出冰在熔化时的水平段，再看冰融尽后温度如何变化。": "Find the melting plateau. What happens after all the ice melts?",
+    "找出水在自然界中的三种状态，比较各阶段的吸放热。": "Identify three states of water and compare energy transfers.",
+    "把光屏当作视网膜。物距不变时，怎样改变会聚程度？": "Use the screen as a retina. At fixed object distance, how can convergence change?",
+    "把同一重物提升到同一高度，若用时不同，该怎样比较功率？": "The same load rises to the same height in different times. Compare power.",
+    "把定值电阻当作对照，换用小灯泡时需读哪些表？": "Use the fixed resistor as a control. Which readings are needed for a lamp?",
+    "把温度调到零摄氏度。单凭温度能判断有多少冰吗？": "Set 0°C. Can temperature alone tell how much ice remains?",
+    "把物块密度调到水的密度附近，观察支持力何时出现。": "Vary the density near that of water. When does a support force appear?",
+    "把障碍物移远，观察空气中声波传播所用的时间。": "Move the reflector away. How does travel time change?",
+    "拖动物体，比较焦点和二倍焦距两侧的成像。": "Compare images on either side of f and 2f.",
+    "按比例改变质量和排水体积，比较两组数据的比值。": "Scale mass and displaced volume together. Compare the ratios.",
+    "改变初速度，比较相同时间内小车通过的路程。": "Change initial speed. Compare distances over equal times.",
+    "改变推力，比较平衡与不平衡状态下的水平合力。": "Change the push. Compare net horizontal force in and out of equilibrium.",
+    "改变杠杆右端的力，在等臂情况下找平衡点。": "Change the right force to balance the equal-arm lever.",
+    "改变结束时刻，比较全程平均速度和末时刻的速度。": "Vary the end time. Compare average and final speeds.",
+    "改变障碍距离，读出一次回声经过的路径和时间。": "Change reflector distance. Trace the echo path and read the round-trip time.",
+    "数动架上的绳段，比较绳端位移和重物位移。": "Count the strands supporting the moving block. Compare free end and load travel.",
+    "模拟接收位置的声音减弱。保持频率不变，只调小振幅。": "Model weaker sound at the receiver. Reduce amplitude at fixed frequency.",
+    "模拟通断电。若线圈用来控制继电器，衔铁会怎样变化？": "Imagine switching the coil on and off. What happens to a relay armature?",
+    "每次只改变一个量，比较振幅、频率和波形的变化。": "Change one quantity at a time. Compare amplitude, frequency and waveform.",
+    "比较两车的位置，找到间距从减小到零的条件。": "Compare car positions. What must happen for the gap to shrink to zero?",
+    "比较同一静止液体的等深处，注意自由液面上方的气压。": "Compare equal depths in a liquid at rest. Check the pressure above the surface.",
+    "比较将动和滑动状态，辨认决定摩擦方向的相对运动趋势。": "Compare impending and actual sliding. Which relative motion does friction oppose?",
+    "比较推力和摩擦力。测滑动摩擦力还需控制哪种运动状态？": "Compare push and friction. What motion should be maintained to measure sliding friction?",
+    "比较液体中不同位置的压强，想一想压力还与什么有关。": "Compare pressure at different points. What else determines the force?",
+    "比较液体在沸点以下和沸点时的汽化位置。": "Where does vaporization occur below and at the boiling point?",
+    "比较漂浮与沉底时的排水量，检查物块底部是否进水。": "Compare displaced volumes when floating and on the bottom. Can water reach the underside?",
+    "比较物体的外形体积和排水体积，想一想进水的影响。": "Compare external volume and displaced volume. What happens if water enters?",
+    "比较电动机与电阻发热，指出输入电能的不同去向。": "Compare energy transfers in a motor and a heating resistor.",
+    "比较相同电源下串联电阻改变对总功率的影响。": "At fixed supply voltage, how does series resistance affect total power?",
+    "比较重力和支持力的方向，各由谁施加？": "Compare weight with the support force. Which object exerts each force?",
+    "比较重复计时和单次计时，想一想读错刻度如何处理。": "Compare a single timing with repeated trials. What if the scale was misread?",
+    "比较静止时的两对平衡力，找出它们的共同作用对象。": "Find two pairs of balanced forces at rest. Identify the object each pair acts on.",
+    "比较频率和周期。图中音源在可听声范围内。": "Compare frequency and period. The source here is audible.",
+    "沿图追踪先熔化再汽化的过程，和直接升华比较。": "Trace melting followed by vaporization. Compare direct sublimation.",
+    "沿曲线逆向思考，水蒸气液化时向哪里传热？": "Follow the curve backwards. Where does heat go as steam condenses?",
+    "沿电压表两端连线，判断所测的是哪一段电压。": "Trace the voltmeter leads. Which voltage does it measure?",
+    "沿电源两极追踪闭合电路，区分电流方向和电子移动方向。": "Trace the closed circuit. Compare conventional current with electron drift.",
+    "用低压仿真比较不同故障，实际家庭电路不要自行操作。": "Simulate faults only at low voltage. Do not work on household wiring.",
+    "用声波的周期与频率作类比，区分声波与电磁波传播条件。": "Compare the period and frequency of waves. Which waves require a medium?",
+    "用漂浮物的浸入比例估算密度，再比较完全浸没的情形。": "Estimate density from the submerged fraction. Compare full immersion.",
+    "用等臂杠杆作比较。支点偏离杆的重心后还要考虑什么力？": "Compare the equal-arm lever. Which force matters when the pivot is off centre?",
+    "看一个标准大气压下水加热时的平台，两端各发生了什么？": "At one standard atmosphere, what happens at the ends of each plateau?",
+    "看中间的杠杆，指出支点到力的作用线的垂距。": "On the middle lever, find the perpendicular distance from pivot to line of action.",
+    "看清表盘量程，移动滑片，比较指针和数字读数。": "Check the meter range. Move the slider and compare dial and digital readings.",
+    "看游码的左边缘，调节质量使游码回到零刻度。": "Use the left edge of the rider. Adjust mass to return the rider to zero.",
+    "看绳子的拉力，想象串接测力计后应如何读数。": "Look at rope tension. What would a force meter in series read?",
+    "移动水下测点，从自由液面竖直向下量深度。": "Move the probe. Measure depth vertically from the free surface.",
+    "移动滑片，检查定值电阻与变阻器两端的电压之和。": "Move the slider. Check the sum of the two voltage drops.",
+    "观察接入电阻丝长度的变化，哪些条件保持不变？": "Watch the length of wire in use. Which conditions stay the same?",
+    "观察摆球经过不同高度时，两种机械能各怎样变化。": "Track kinetic and gravitational potential energy at different heights.",
+    "观察温度变化，想一想怎样用大量分子的热运动解释。": "Observe temperature changes. How do they relate to thermal motion?",
+    "观察线圈通电和断电时的磁极变化，指出外部磁场方向。": "Observe the coil poles as power changes. Find the external field direction.",
+    "观察车头经过固定位置的时刻。若要让整车通过还要计入什么？": "Time the front of the car passing a point. What else matters for the whole car?",
+    "观察量筒的两次示数。物体若没有全浸没会怎样？": "Compare both cylinder readings. What if the object is partly submerged?",
+    "读右边的量筒，用水的密度把体积换算成重力。": "Read the cylinder. Use water density and gravity to find the displaced weight.",
+    "调节外部电阻，比较定值电阻两端的电压和功率。": "Change external resistance. Compare voltage and power in the fixed resistor.",
+    "调节效率，观察每一百焦耳输入能量中有多少转化为有用功。": "Change efficiency. Find the useful work for each 100 J of input.",
+    "跟踪两条光线在透镜前后的方向。试试遮住上半片。": "Trace two rays on both sides of the lens. Cover the top half.",
+    "跟踪摆球下降时能量柱的变化，找出摩擦耗散的部分。": "Follow the energy bars as the wheel descends. Identify energy lost to friction.",
+    "跟踪滑片与固定接线柱之间的电阻丝长度。": "Trace the wire from the slider to the fixed terminal.",
+    "辨认箭头方向、长度和作用对象，注意力的比例尺。": "Read force direction, length and object. Check the arrow scale.",
+    "选择正常串联。由电源功率估算相同时间内消耗的电能。": "Select normal series operation. Use source power to estimate energy in a fixed time.",
+    "选正常串联，调节滑片，检查不同电压下测得的电阻。": "Select series operation. Move the slider and compare resistance at several voltages.",
+    "逐个指出图中方块所受各力的施力物体。": "For each force on the block, identify the object exerting it.",
+    "逐次切换冲程，对照气门和活塞判断气体对外做功的阶段。": "Step through the strokes. When does the gas do useful work?",
+    "逐步改变滑片位置，同时核对电流、电压和允许功率。": "Move the slider in steps. Check current, voltage and allowable power together.",
+    "靠近焦点时跟踪像的位置，再遮住上半片。": "Track the image near the focus. Then cover the top half.",
 }
 
 
 _LAB_TERMS = {
     # phys_measure_thermal_lab_v1
-    "切换热学测量与相变比热模式": "Choose a temperature, phase or specific heat experiment", "调节温度": "Set temperature",
-    "重置 Reset": "Reset", "零下温度计与晶体熔沸吸热平台": "Read a thermometer below zero and study phase changes",
+    "切换热学测量与相变比热模式": "Choose a temperature, phase or specific heat experiment",
+    "调节温度": "Set temperature",
+    "重置 Reset": "Reset",
+    "零下温度计与晶体熔沸吸热平台": "Read a thermometer below zero and study phase changes",
     "温度计与加热曲线": "Thermometers and heating curves",
     "观察液面，标记熔化和沸腾区间，比较两种材料的温升。": "Read the liquid level, locate the melting and boiling intervals and compare two temperature rises.",
-    "温度计读数": "Thermometer", "熔沸平台曲线": "Phase changes", "比热容 Q=cmΔt": "Specific heat Q=cmΔt", "温度": "Temperature",
-    "重置": "Reset", "读数: -4℃": "Reading −4°C", "对照温度刻度": "Read the scale",
+    "温度计读数": "Thermometer",
+    "熔沸平台曲线": "Phase changes",
+    "比热容 Q=cmΔt": "Specific heat Q=cmΔt",
+    "温度": "Temperature",
+    "重置": "Reset",
+    "读数: -4℃": "Reading −4°C",
+    "对照温度刻度": "Read the scale",
     "温度计读数、物态变化熔沸平台与比热容对比": "Temperature, phase changes and specific heat",
     "聚焦零下温度读取方向、晶体熔化与液体沸腾恒温吸热平台及比热容温升斜率": "Read negative temperatures, identify constant-temperature plateaus and compare heating curves.",
-    "每小格 5 ℃": "Step 5°C", "冰、水和水蒸气": "Ice, water and steam", "加热阶段": "Heating stage", "熔化": "Melting", "沸腾": "Boiling",
+    "每小格 5 ℃": "Step 5°C",
+    "冰、水和水蒸气": "Ice, water and steam",
+    "加热阶段": "Heating stage",
+    "熔化": "Melting",
+    "沸腾": "Boiling",
     "相变时吸热，温度不变": "Heat in, temperature fixed",
     "相变图按过程分段，横轴不表示各阶段的时长。": "The horizontal axis orders the stages. Segment length does not show duration.",
     "查看要点说明": "Key Takeaways",
@@ -169,57 +180,111 @@ _LAB_TERMS = {
     "相变模式取一个标准大气压下的纯水，忽略过冷和过热。选中 0 ℃ 或 100 ℃ 时，图中标出相变过程的一个状态，单凭温度无法判断两相的比例。汽化完毕后水蒸气可继续升温。": "Use pure water at one standard atmosphere. Ignore supercooling and superheating. At 0°C and 100°C the diagram shows one possible state. Temperature alone cannot determine phase fractions. Steam can heat further after boiling ends.",
     "比热容模式将两份质量均为 1 kg 的材料从 −20 ℃ 开始加热，均不发生相变。甲、乙的比热容分别取 2 和 4 kJ/(kg·℃)。比较吸收相同热量时的温升。": "Start with 1 kg of each material at −20°C. Neither changes phase. Their specific heat capacities are 2 and 4 kJ/(kg·°C) for A and B. Compare temperature rises for the same heat input.",
     # phys_optics_wave_bench_v1
-    "选择光学实验": "Choose an optics experiment", "调整物距 u": "Set object distance u", "遮挡上半透镜": "Cover the upper half",
+    "选择光学实验": "Choose an optics experiment",
+    "调整物距 u": "Set object distance u",
+    "遮挡上半透镜": "Cover the upper half",
     "凸透镜动态光具座": "Ray tracing for a converging lens",
     "移动入射光，负数切换到法线右侧": "Move the ray. Negative angles put the source to the right of the normal.",
-    "选择下方介质": "Choose the lower medium", "改变物体到平面镜的垂直距离": "Set the perpendicular distance to the mirror",
-    "光从空气射向透明介质或平面镜的光路": "Rays from air to a medium or mirror", "光具座、反射与折射": "Lenses, reflection and refraction",
+    "选择下方介质": "Choose the lower medium",
+    "改变物体到平面镜的垂直距离": "Set the perpendicular distance to the mirror",
+    "光从空气射向透明介质或平面镜的光路": "Rays from air to a medium or mirror",
+    "光具座、反射与折射": "Lenses, reflection and refraction",
     "移动物体，观察两条光线相交的位置。尝试遮住半片透镜。": "Move the object and find the intersection of two rays. Try covering half the lens.",
-    "凸透镜": "Converging lens", "反射与折射": "Reflection and refraction", "平面镜": "Plane mirror", "物距": "Object distance",
-    "物距 u / 焦距 f": "Object distance u / focal length f", "像距 v": "Image distance v", "成像规律": "Image",
-    "倒立缩小实像": "Real, inverted, smaller", "凸透镜成像光具座": "Converging lens",
+    "凸透镜": "Converging lens",
+    "反射与折射": "Reflection and refraction",
+    "平面镜": "Plane mirror",
+    "物距": "Object distance",
+    "物距 u / 焦距 f": "Object distance u / focal length f",
+    "像距 v": "Image distance v",
+    "成像规律": "Image",
+    "倒立缩小实像": "Real, inverted, smaller",
+    "凸透镜成像光具座": "Converging lens",
     "横轴标出焦点和二倍焦距，实线表示光线，虚线表示反向延长线。遮住镜片上半部，观察下半部透射的光线。": "Marks show f and 2f. Solid lines are rays. Dashed lines extend them backwards. Cover the top half to trace rays through the lower half.",
-    "物 · 橙色": "Object · orange", "像 · 绿色": "Image · green",
+    "物 · 橙色": "Object · orange",
+    "像 · 绿色": "Image · green",
     "薄凸透镜的近轴模型。物在左侧，光向右传播。虚像的像距记负，虚线表示出射光的反向延长线。": "Paraxial model of a thin converging lens. Light travels right. Negative image distance denotes a virtual image. Dashed lines extend the emergent rays backwards.",
     "把物体从两倍焦距外移向焦点。留意像距、像高和倒正如何变化。横纵比例随画面调整，同一帧内分别比较两段距离和两支箭头的高度。": "Move the object from beyond 2f towards the focus. Compare image distance, height and orientation. The axes use different scales. Compare distances and arrow heights within each frame.",
     "物距等于焦距时，同一物点的出射光线互相平行，有限远的光屏接不到清晰像。": "At the focus, rays from a single object point emerge parallel. No screen at a finite distance can form a sharp image.",
     "假设每个物点都有光通过未遮挡部分。遮挡使通过的光减少，成像位置和大小不变。光线和透镜厚度均为示意。": "Assume light from each point passes through the open half. Less light reaches the image, while its size and position stay the same. Rays and lens thickness are schematic.",
-    "入射方向:": "Ray direction", "水": "Water", "玻璃": "Glass", "空气": "Air", "物距:": "Object distance", "入射角": "Incidence",
-    "反射角": "Reflection", "折射角": "Refraction", "界面处的光路和镜像": "Rays at an interface and a mirror image",
+    "入射方向:": "Ray direction",
+    "水": "Water",
+    "玻璃": "Glass",
+    "空气": "Air",
+    "物距:": "Object distance",
+    "入射角": "Incidence",
+    "反射角": "Reflection",
+    "折射角": "Refraction",
+    "界面处的光路和镜像": "Rays at an interface and a mirror image",
     "改变入射方向和下方介质，或改变物体到竖直镜面的距离。": "Change the incident direction or the lower medium. In mirror mode change the distance to the vertical mirror.",
-    "法线": "Normal", "橙色入射 · 绿色反射 · 蓝色折射": "Orange in · Green reflected · Blue out", "物点": "Object", "镜面": "Mirror",
-    "虚像点": "Image", "虚线为反向延长线": "Dashed lines extend rays",
+    "法线": "Normal",
+    "橙色入射 · 绿色反射 · 蓝色折射": "Orange in · Green reflected · Blue out",
+    "物点": "Object",
+    "镜面": "Mirror",
+    "虚像点": "Image",
+    "虚线为反向延长线": "Dashed lines extend rays",
     # phys_j_vernier_density_v1
-    "选择测量与密度实验模块": "Choose a measurement", "调节物体质量 m": "Set the mass m",
-    "调节量筒初体积 V1": "Change the initial cylinder reading V1", "调节放入物体后体积 V2": "Change the reading V2 after immersion",
+    "选择测量与密度实验模块": "Choose a measurement",
+    "调节物体质量 m": "Set the mass m",
+    "调节量筒初体积 V1": "Change the initial cylinder reading V1",
+    "调节放入物体后体积 V2": "Change the reading V2 after immersion",
     "移动木条右端，估读到 0.01 cm": "Move the right end of the strip and estimate to 0.01 cm",
     "量筒排水测密度、托盘天平游码读数与刻度尺估读台": "Displacement, balance and ruler readings",
     "量筒、天平与刻度尺": "Measuring cylinder, balance and ruler",
     "先称质量，再比较两次体积读数。换到刻度尺试一试估读。": "Weigh the object and compare cylinder readings. Try estimating between ruler marks.",
-    "量筒测密度 ρ=m/V": "Density ρ=m/V", "天平游码读数": "Balance and rider", "刻度尺估读": "Ruler", "物体质量 m:": "Mass m",
-    "初液面 V₁:": "Initial V₁", "末液面 V₂:": "Final V₂", "移动木条右端:": "Move the right end", "估读": "Estimate",
-    "排开体积 ΔV = 20 cm³": "Displaced ΔV = 20 cm³", "密度 ρ = 2.70 g/cm³": "Density ρ = 2.70 g/cm³",
-    "沉浮判据: 下沉 (ρ > 1.0)": "Sinks (ρ > 1.0)", "质量密度测量与刻度尺估读仪": "Measuring mass, density and length",
+    "量筒测密度 ρ=m/V": "Density ρ=m/V",
+    "天平游码读数": "Balance and rider",
+    "刻度尺估读": "Ruler",
+    "物体质量 m:": "Mass m",
+    "初液面 V₁:": "Initial V₁",
+    "末液面 V₂:": "Final V₂",
+    "移动木条右端:": "Move the right end",
+    "估读": "Estimate",
+    "排开体积 ΔV = 20 cm³": "Displaced ΔV = 20 cm³",
+    "密度 ρ = 2.70 g/cm³": "Density ρ = 2.70 g/cm³",
+    "沉浮判据: 下沉 (ρ > 1.0)": "Sinks (ρ > 1.0)",
+    "质量密度测量与刻度尺估读仪": "Measuring mass, density and length",
     "同步展示量筒凹液面平视与沉浮判据、天平左物右码及游码左侧读数、刻度尺估读到分度值下一位": "Read the bottom of the meniscus at eye level. Compare densities, read the left edge of the rider and estimate between ruler marks.",
-    "与水的密度比较": "Compare with water", "虚线为水 · 1.00 g/cm³": "Water · 1.00 g/cm³", "保持全部浸没": "Fully immersed",
-    "左盘 · 物体": "Left · object", "右盘 · 砝码 50 g": "Right · weights 50 g", "游码左边缘 · 4.0 g": "Rider at 4.0 g",
-    "分度值 1 mm": "Division 1 mm", "量筒排水法": "Water displacement", "平视凹液面最低处": "Read the meniscus at eye level",
+    "与水的密度比较": "Compare with water",
+    "虚线为水 · 1.00 g/cm³": "Water · 1.00 g/cm³",
+    "保持全部浸没": "Fully immersed",
+    "左盘 · 物体": "Left · object",
+    "右盘 · 砝码 50 g": "Right · weights 50 g",
+    "游码左边缘 · 4.0 g": "Rider at 4.0 g",
+    "分度值 1 mm": "Division 1 mm",
+    "量筒排水法": "Water displacement",
+    "平视凹液面最低处": "Read the meniscus at eye level",
     "物体不吸水、不溶解。用细杆帮助圆柱形物体全部浸没，不带气泡，不溢水，忽略细杆排水。圆柱端面用弧线示意。密度按设定值计算，显示位数不代表仪器精度。": "The cylinder does not absorb water or dissolve. Keep it fully submerged with a thin rod. Ignore rod volume, bubbles and spillage. Arcs show the faces. Density uses the inputs. Display precision is independent of instrument precision.",
     "先测干燥物体质量。用两次量筒示数之差求体积。若只让物体漂浮，差值仅表示浸入部分的体积。": "Weigh the dry object first. Subtract the initial reading from the final reading. A floating object displaces only the volume of its submerged part.",
     "本天平左盘放物体，右盘放砝码。标尺局部放大，按游码左边缘读数。平衡时物体质量等于砝码总质量加游码示数。": "Place the object on the left and the weights on the right. On the enlarged scale, read the left edge of the rider. Add this reading to the total mass of the weights at balance.",
     "本刻度尺最小分度为 1 mm，左端对准零线。按题设估读到 0.1 mm，并以厘米记录到小数点后两位。": "Ruler divisions are 1 mm. The left end starts at zero. Estimate to 0.1 mm as specified, then record in centimetres to two decimal places.",
     # phys_j_sound_oscilloscope_v1
-    "选择声学示波或回声测距模式": "Choose waveforms or echoes", "选择发声乐器音色": "Select an instrument model",
-    "调节振幅大小": "Change the amplitude", "调节振动频率": "Change the frequency", "调节回声测距距离": "Set the distance to the reflector",
-    "声波示波器三要素波形图与空气中回声测距": "Display a sound signal and measure distance by echo", "声波示波器与回声测距": "Sound waves and echoes",
+    "选择声学示波或回声测距模式": "Choose waveforms or echoes",
+    "选择发声乐器音色": "Select an instrument model",
+    "调节振幅大小": "Change the amplitude",
+    "调节振动频率": "Change the frequency",
+    "调节回声测距距离": "Set the distance to the reflector",
+    "声波示波器三要素波形图与空气中回声测距": "Display a sound signal and measure distance by echo",
+    "声波示波器与回声测距": "Sound waves and echoes",
     "固定时间窗口，比一比波形。切换到回声实验观察声音的往返路程。": "Use a fixed time window to compare waves. Try the echo experiment to trace the round trip.",
-    "振幅与频率": "Amplitude and frequency", "音色与谐波": "Timbre and harmonics", "回声测距 340m/s": "Echo · 340 m/s",
-    "音叉模型": "Tuning fork", "长笛模型": "Flute", "提琴模型": "Violin", "相对振幅 A:": "Relative amplitude A", "基频 f:": "Fundamental f",
-    "障碍距离 d:": "Distance d", "相对振幅 1.5": "Relative amplitude 1.5", "基频 400 Hz": "Fundamental 400 Hz",
-    "回声往返: t = 2.00 s": "Round trip t = 2.00 s", "声波示波器三要素与回声测距实验室": "Sound characteristics and echo ranging",
+    "振幅与频率": "Amplitude and frequency",
+    "音色与谐波": "Timbre and harmonics",
+    "回声测距 340m/s": "Echo · 340 m/s",
+    "音叉模型": "Tuning fork",
+    "长笛模型": "Flute",
+    "提琴模型": "Violin",
+    "相对振幅 A:": "Relative amplitude A",
+    "基频 f:": "Fundamental f",
+    "障碍距离 d:": "Distance d",
+    "相对振幅 1.5": "Relative amplitude 1.5",
+    "基频 400 Hz": "Fundamental 400 Hz",
+    "回声往返: t = 2.00 s": "Round trip t = 2.00 s",
+    "声波示波器三要素与回声测距实验室": "Sound characteristics and echo ranging",
     "横轴表示时间，纵轴表示相对声压。可切换到空气中回声测距。": "Horizontal position represents time. Height represents relative sound pressure. Switch to echo ranging in air.",
-    "收发器": "Transceiver", "单程 340 m": "One way 340 m", "相对声压随时间变化": "Relative pressure over time",
-    "横轴时间 · 纵轴相对声压": "Time vs relative pressure", "比较同样长的时间内的周期数": "Count cycles in equal intervals",
+    "收发器": "Transceiver",
+    "单程 340 m": "One way 340 m",
+    "相对声压随时间变化": "Relative pressure over time",
+    "横轴时间 · 纵轴相对声压": "Time vs relative pressure",
+    "比较同样长的时间内的周期数": "Count cycles in equal intervals",
     "波形取自简化的谐波模型，纵轴按峰值标定。保持接收位置、波形和频率相同，振幅越大，听起来通常越响。": "Harmonic models are scaled to peak amplitude. With receiver position, waveform and frequency fixed, a larger amplitude usually sounds louder.",
     "横轴是同一测点的时间，完整窗口为 10 ms。比较频率时数完整周期，不能在这里量波长。": "The horizontal axis gives 10 ms at one location. Count complete cycles to compare frequency. This graph does not show wavelength.",
     "音色还受起音和衰减等因素影响。比较模型时，蓝虚线为相同基频、相同峰值的正弦参考波，橙线为所选模型。": "Attack and decay also affect timbre. The dashed blue sine has the same fundamental frequency and peak amplitude as the orange model.",
@@ -228,10 +293,18 @@ _LAB_TERMS = {
 
 
 def _lab_document(
-    doc_fn: Callable[..., str], labels: dict[str, str], params: dict[str, Any], *,
-    register: str, title: str, subtitle: str, body_html: str, script_js: str,
+    doc_fn: Callable[..., str],
+    labels: dict[str, str],
+    params: dict[str, Any],
+    *,
+    register: str,
+    title: str,
+    subtitle: str,
+    body_html: str,
+    script_js: str,
 ) -> str:
     """Use subject terminology after the host selects the document language."""
+
     def tag(match: re.Match[str]) -> str:
         head, content = match.groups()
         label = labels.get(html.unescape(content.strip()))
@@ -250,7 +323,8 @@ def _lab_document(
         body_html = f'<p class="kit-model">{html.escape(subtitle)}</p>' + body_html
     body_html = re.sub(
         r'(<span class="fig-n"></span>)([^<>]+)(?=</figcaption>)',
-        r'\1<span>\2</span>', body_html,
+        r"\1<span>\2</span>",
+        body_html,
     )
     body_html = re.sub(r"(<[a-zA-Z][^<>]*)>([^<>]+)(?=<)", tag, body_html)
     body_html = re.sub(r' aria-label="([^"]+)"', aria, body_html)
@@ -289,7 +363,11 @@ if (labEnglish) {
   });
 """
     if heading:
-        terms += "  document.title = document.querySelector('.kit-head h1').textContent = " + _js_str(heading) + ";\n"
+        terms += (
+            "  document.title = document.querySelector('.kit-head h1').textContent = "
+            + _js_str(heading)
+            + ";\n"
+        )
     if caption:
         terms += "  document.querySelector('.kit-sub').textContent = " + _js_str(caption) + ";\n"
     css = """<style>
@@ -308,7 +386,10 @@ if (labEnglish) {
 }
 </style>"""
     return doc_fn(
-        register=register, title=title, subtitle=subtitle, body_html=css + body_html,
+        register=register,
+        title=title,
+        subtitle=subtitle,
+        body_html=css + body_html,
         script_js=terms + "}\n" + script_js,
     )
 
@@ -321,7 +402,11 @@ def _build_phys_measure_thermal_lab(params: dict[str, Any]) -> str:
     seg_mode = _seg_group(
         "pm-mode",
         "切换热学测量与相变比热模式",
-        [("thermometer", "温度计读数"), ("melting_boiling", "熔沸平台曲线"), ("specific_heat", "比热容 Q=cmΔt")],
+        [
+            ("thermometer", "温度计读数"),
+            ("melting_boiling", "熔沸平台曲线"),
+            ("specific_heat", "比热容 Q=cmΔt"),
+        ],
         mode,
     )
     disp_init = temp_c
@@ -367,7 +452,7 @@ def _build_phys_measure_thermal_lab(params: dict[str, Any]) -> str:
       </g>
       <g data-s="2">
         <path d="M226 66V306H597" stroke="var(--text-2)" stroke-width="1.6" fill="none"/>
-        {''.join(f'<text class="ts" x="216" y="{270 - t*1.65}" text-anchor="end">{t}</text><path d="M226 {265 - t*1.65}H584" stroke="var(--border)" stroke-dasharray="4 4"/>' for t in (-20, 0, 50, 100))}
+        {"".join(f'<text class="ts" x="216" y="{270 - t * 1.65}" text-anchor="end">{t}</text><path d="M226 {265 - t * 1.65}H584" stroke="var(--border)" stroke-dasharray="4 4"/>' for t in (-20, 0, 50, 100))}
         <text class="ts" x="206" y="55" text-anchor="middle">t / ℃</text>
         <text class="th" id="pm-gtitle" x="425" y="41" text-anchor="middle">冰、水和水蒸气</text>
         <path id="pm-curve" fill="none" stroke="var(--accent)" stroke-width="3" d="M226 298 L280 265 H351 L462 100 H534 L584 83.5"/>
@@ -391,7 +476,9 @@ def _build_phys_measure_thermal_lab(params: dict[str, Any]) -> str:
     <li>比热容模式将两份质量均为 1 kg 的材料从 −20 ℃ 开始加热，均不发生相变。甲、乙的比热容分别取 2 和 4 kJ/(kg·℃)。比较吸收相同热量时的温升。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(n){return document.getElementById('pm-'+n);}
   function txt(n,v){el(n).textContent=v;}
@@ -430,11 +517,19 @@ def _build_phys_measure_thermal_lab(params: dict[str, Any]) -> str:
   }
   _bs('pm-mode',upd);var thermometer=document.getElementById('pm-temp');
   thermometer.addEventListener('input',upd);thermometer.addEventListener('change',upd);
-  document.getElementById('pm-reset').addEventListener('click',function(){_ss('pm-mode','""" + mode + """');el('temp').value='""" + str(temp_c) + """';upd();});
+  document.getElementById('pm-reset').addEventListener('click',function(){_ss('pm-mode','"""
+        + mode
+        + """');el('temp').value='"""
+        + str(temp_c)
+        + """';upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="温度计与加热曲线",
         subtitle="观察液面，标记熔化和沸腾区间，比较两种材料的温升。",
         body_html=body,
@@ -450,15 +545,24 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
         distance, image = "平行光", "无有限像"
     else:
         distance = f"{f_cm * u_cm / (u_cm - f_cm):.1f} cm"
-        image = ("正立放大虚像" if u_cm < f_cm else "倒立放大实像" if u_cm < 2 * f_cm
-                 else "倒立等大实像" if u_cm == 2 * f_cm else "倒立缩小实像")
+        image = (
+            "正立放大虚像"
+            if u_cm < f_cm
+            else "倒立放大实像"
+            if u_cm < 2 * f_cm
+            else "倒立等大实像"
+            if u_cm == 2 * f_cm
+            else "倒立缩小实像"
+        )
     bench_mode = _seg_group(
-        "ow-mode", "选择光学实验",
+        "ow-mode",
+        "选择光学实验",
         [("lens", "凸透镜"), ("interface", "反射与折射"), ("mirror", "平面镜")],
         "lens",
     )
     media = _seg_group(
-        "ow-medium", "选择下方介质",
+        "ow-medium",
+        "选择下方介质",
         [("water", "水"), ("glass", "玻璃"), ("air", "空气")],
         "water",
     )
@@ -471,7 +575,7 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
   <label for="ow-u">物距 <i>u</i> (<i>f</i>={f_cm}cm): <strong id="ow-uv">{u_cm} cm</strong>
     <input class="lk-slider" id="ow-u" type="range" min="5" max="40" value="{u_cm}" aria-label="调整物距 u">
   </label>
-  <label for="ow-cov"><input id="ow-cov" type="checkbox" aria-label="遮挡上半透镜"{' checked' if half_cover else ''}> 遮挡上半透镜</label>
+  <label for="ow-cov"><input id="ow-cov" type="checkbox" aria-label="遮挡上半透镜"{" checked" if half_cover else ""}> 遮挡上半透镜</label>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
   <div class="lk-kpi"><span>物距 u / 焦距 f</span><strong id="ow-k-u">{u_cm} / {f_cm} cm</strong></div>
@@ -492,7 +596,7 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
         <path id="ow-mask" d="M309 200 A11 108 0 0 1 331 200" fill="url(#ow-g-info)" stroke="var(--text)" stroke-width="2"/>
         <text class="th" x="100" y="31">物 · 橙色</text>
         <text class="th" x="540" y="31">像 · 绿色</text>
-        {''.join(f'<circle id="ow-dot{i}" cx="{320 + 55*m}" cy="200" r="3" fill="var(--text)"/><text class="t" id="ow-mark{i}" x="{320 + 55*m}" y="343" text-anchor="middle">{label}</text>' for i,(m,label) in enumerate([(-2,'2F'),(-1,'F'),(1,'F′'),(2,'2F′')]))}
+        {"".join(f'<circle id="ow-dot{i}" cx="{320 + 55 * m}" cy="200" r="3" fill="var(--text)"/><text class="t" id="ow-mark{i}" x="{320 + 55 * m}" y="343" text-anchor="middle">{label}</text>' for i, (m, label) in enumerate([(-2, "2F"), (-1, "F"), (1, "F′"), (2, "2F′")]))}
       </g>
       <g data-s="2" clip-path="url(#ow-plot-clip)">
         <polyline id="ow-ray1" points="182,150 320,150 412,233" fill="none" stroke="var(--accent)" stroke-width="2.2"></polyline>
@@ -538,7 +642,7 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
       <title>界面处的光路和镜像</title>
       <desc>改变入射方向和下方介质，或改变物体到竖直镜面的距离。</desc>
       <defs>
-        {''.join(f'<marker id="ow-arrow-{i}" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5Z" fill="var(--{tone})"/></marker>' for i,tone in enumerate(('accent','ok','info')))}
+        {"".join(f'<marker id="ow-arrow-{i}" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5Z" fill="var(--{tone})"/></marker>' for i, tone in enumerate(("accent", "ok", "info")))}
       </defs>
       <g id="ow-glass">
         <path id="ow-slab" d="M30 200H610V358H30Z" fill="var(--info)" opacity="0.09"/>
@@ -558,7 +662,7 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
       </g>
       <g id="ow-plane" style="display:none">
         <path d="M320 52V346" stroke="var(--text)" stroke-width="4"/>
-        {''.join(f'<path d="M320 {y}l10 -9" stroke="var(--text-2)" stroke-width="1.5"/>' for y in range(68,347,13))}
+        {"".join(f'<path d="M320 {y}l10 -9" stroke="var(--text-2)" stroke-width="1.5"/>' for y in range(68, 347, 13))}
         <path id="ow-m-axis" stroke="var(--text-2)" fill="none" stroke-dasharray="3 6"/>
         <path id="ow-m-virtual" stroke="var(--ok)" stroke-width="2.4" fill="none" stroke-dasharray="6 5"/>
         <path id="ow-m-in" fill="none" stroke="var(--accent)" stroke-width="3" marker-mid="url(#ow-arrow-0)"/>
@@ -576,7 +680,9 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
   </div>
   <p class="kit-sub" id="ow-explain"></p>
 </div>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('ow-'+k);}
   function put(node,a){Object.keys(a).forEach(function(k){node.setAttribute(k,a[k]);});}
@@ -587,7 +693,9 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
     put(arrow,{x1:x,x2:x,y2:y,opacity:opacity});
     put(tip,{points:[x,y,x-w,tail,x+w,tail].join(' '),opacity:opacity});
   }
-  var sl=document.getElementById('ow-u'),cb=document.getElementById('ow-cov'),f=""" + str(f_cm) + """;
+  var sl=document.getElementById('ow-u'),cb=document.getElementById('ow-cov'),f="""
+        + str(f_cm)
+        + """;
   function upd(){
     var u=+sl.value,cover=cb.checked,parallel=u===f;
     var v=parallel?0:f*u/(u-f),m=v/u;
@@ -625,7 +733,11 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
     el('out').textContent=cover?(parallel?labText('遮半镜后通过的光减少，出射光仍平行', 'Less light gets through. The rays remain parallel.'):labText('下半部仍可成完整像，亮度降低', 'The lower half still forms a complete but dimmer image.')):labText('比较经过透镜不同位置的两条光线', 'Compare two rays through different parts of the lens.');
   }
   [sl,cb].forEach(function(node){node.addEventListener('input',upd);node.addEventListener('change',upd);});
-  document.getElementById('ow-reset').addEventListener('click',function(){sl.value='""" + str(u_cm) + """';cb.checked=""" + ("true" if half_cover else "false") + """;upd();});
+  document.getElementById('ow-reset').addEventListener('click',function(){sl.value='"""
+        + str(u_cm)
+        + """';cb.checked="""
+        + ("true" if half_cover else "false")
+        + """;upd();});
   function ray(x1,y1,x2,y2,m){
     var r=m||0.5;
     return 'M'+x1+' '+y1+' L'+(x1+(x2-x1)*r)+' '+(y1+(y2-y1)*r)+' L'+x2+' '+y2;
@@ -690,8 +802,12 @@ def _build_phys_optics_wave_bench(params: dict[str, Any]) -> str:
   boundary();
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="blueprint",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="光具座、反射与折射",
         subtitle="移动物体，观察两条光线相交的位置。尝试遮住半片透镜。",
         body_html=body,
@@ -745,8 +861,8 @@ def _build_phys_j_vernier_density(params: dict[str, Any]) -> str:
           <rect id="jvd-liq2" x="223" y="195.5" width="50" height="92.5" fill="url(#jvd-wash-i)"/>
           <path id="jvd-men1" d="M88 228.5Q113 236.5 138 228.5" fill="none" stroke="var(--info)" stroke-width="2"/>
           <path id="jvd-men2" d="M223 191.5Q248 199.5 273 191.5" fill="none" stroke="var(--info)" stroke-width="2"/>
-          {''.join(f'<line x1="{x}" y1="{288-i*1.85}" x2="{x+(11 if i%10==0 else 5)}" y2="{288-i*1.85}" stroke="var(--text-2)" stroke-width="1"/>' for x in (140,275) for i in range(0,101,2))}
-          {''.join(f'<text class="ts" x="{x+14}" y="{293-i*1.85}">{i}</text>' for x in (140,275) for i in [0,20,40,60,80,100])}
+          {"".join(f'<line x1="{x}" y1="{288 - i * 1.85}" x2="{x + (11 if i % 10 == 0 else 5)}" y2="{288 - i * 1.85}" stroke="var(--text-2)" stroke-width="1"/>' for x in (140, 275) for i in range(0, 101, 2))}
+          {"".join(f'<text class="ts" x="{x + 14}" y="{293 - i * 1.85}">{i}</text>' for x in (140, 275) for i in [0, 20, 40, 60, 80, 100])}
           <path id="jvd-obj" d="M225 241 Q248 238 271 241V283Q248 286 225 283Z" fill="url(#jvd-wash-a)" stroke="var(--accent)" stroke-width="1.8"/>
           <path id="jvd-hold" d="M248 85V234" stroke="var(--text-2)" stroke-width="1.6"/>
           <line id="jvd-eye1" x1="58" y1="232.5" x2="140" y2="232.5" stroke="var(--info)" stroke-dasharray="4 3" stroke-width="1.5"/>
@@ -770,15 +886,15 @@ def _build_phys_j_vernier_density(params: dict[str, Any]) -> str:
           <text class="ts" x="163" y="87" text-anchor="middle">左盘 · 物体</text>
           <text class="ts" id="jvd-b-r" x="477" y="87" text-anchor="middle">右盘 · 砝码 50 g</text>
           <path d="M120 250H520" stroke="var(--text)" stroke-width="2"/>
-          {''.join(f'<path d="M{120+8*i} 250v{18 if i%10==0 else 13 if i%5==0 else 8}" stroke="var(--text-2)" stroke-width="1.3"/>' for i in range(51))}
-          {''.join(f'<text x="{120+80*i}" y="301" class="ts" text-anchor="middle">{i}</text>' for i in range(6))}
+          {"".join(f'<path d="M{120 + 8 * i} 250v{18 if i % 10 == 0 else 13 if i % 5 == 0 else 8}" stroke="var(--text-2)" stroke-width="1.3"/>' for i in range(51))}
+          {"".join(f'<text x="{120 + 80 * i}" y="301" class="ts" text-anchor="middle">{i}</text>' for i in range(6))}
           <rect id="jvd-rider" x="440" y="227" width="17" height="23" rx="2" fill="url(#jvd-wash-a)" stroke="var(--accent)" stroke-width="2"/>
           <text class="t" id="jvd-b-rd" x="320" y="339" text-anchor="middle">游码左边缘 · 4.0 g</text>
         </g>
         <g id="jvd-g-rul" style="display:none" data-s="3">
           <rect x="92" y="176" width="456" height="58" rx="3" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
-          {''.join(f'<path d="M{120+i*10} 176v{24 if i%10==0 else 17 if i%5==0 else 11}" stroke="var(--text)" stroke-width="1.4"/>' for i in range(41))}
-          {''.join(f'<text class="ts" x="{120+i*100}" y="220" text-anchor="middle">{i} cm</text>' for i in range(5))}
+          {"".join(f'<path d="M{120 + i * 10} 176v{24 if i % 10 == 0 else 17 if i % 5 == 0 else 11}" stroke="var(--text)" stroke-width="1.4"/>' for i in range(41))}
+          {"".join(f'<text class="ts" x="{120 + i * 100}" y="220" text-anchor="middle">{i} cm</text>' for i in range(5))}
           <rect id="jvd-block" x="120" y="132" width="175" height="44" rx="0" fill="url(#jvd-wash-i)" stroke="var(--info)" stroke-width="2"/>
           <path id="jvd-rline" d="M295 191v-72m-6 47 6 10 6-10" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
           <text class="th" id="jvd-r-lbl" x="412" y="273" text-anchor="middle">分度值 1 mm</text>
@@ -795,7 +911,9 @@ def _build_phys_j_vernier_density(params: dict[str, Any]) -> str:
     <li>本刻度尺最小分度为 1 mm，左端对准零线。按题设估读到 0.1 mm，并以厘米记录到小数点后两位。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('jvd-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -846,10 +964,22 @@ def _build_phys_j_vernier_density(params: dict[str, Any]) -> str:
   ['jvd-m','jvd-v1','jvd-v2','jvd-length'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('jvd-reset').addEventListener('click',function(){_ss('jvd-mode','""" + mode + """');el('m').value='""" + str(mass_g) + """';el('v1').value='""" + str(v1_ml) + """';el('v2').value='""" + str(v2_ml) + """';el('length').value='175';upd();});upd();
+  document.getElementById('jvd-reset').addEventListener('click',function(){_ss('jvd-mode','"""
+        + mode
+        + """');el('m').value='"""
+        + str(mass_g)
+        + """';el('v1').value='"""
+        + str(v1_ml)
+        + """';el('v2').value='"""
+        + str(v2_ml)
+        + """';el('length').value='175';upd();});upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="量筒、天平与刻度尺",
         subtitle="先称质量，再比较两次体积读数。换到刻度尺试一试估读。",
         body_html=body,
@@ -871,7 +1001,11 @@ def _build_phys_j_sound_oscilloscope(params: dict[str, Any]) -> str:
     seg_mode = _seg_group(
         "jso-mode",
         "选择声学示波或回声测距模式",
-        [("wave_3factors", "振幅与频率"), ("timbre_harmonic", "音色与谐波"), ("echo_sonar", "回声测距 340m/s")],
+        [
+            ("wave_3factors", "振幅与频率"),
+            ("timbre_harmonic", "音色与谐波"),
+            ("echo_sonar", "回声测距 340m/s"),
+        ],
         mode,
     )
     seg_tim = _seg_group(
@@ -931,7 +1065,9 @@ def _build_phys_j_sound_oscilloscope(params: dict[str, Any]) -> str:
     <li>收发器和反射面均静止，空气中声速取 340 m/s。经过时间是往返用时。0.1 s 是本例采用的分辨时间估计，实际还与声音的强度和时长等有关。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('jso-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -977,12 +1113,26 @@ def _build_phys_j_sound_oscilloscope(params: dict[str, Any]) -> str:
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
   document.getElementById('jso-reset').addEventListener('click',function(){
-    _ss('jso-mode','""" + mode + """');_ss('jso-tim','""" + timbre + """');el('amp').value='""" + str(amp) + """';
-    el('freq').value='""" + str(freq) + """';el('dist').value='""" + str(dist_m) + """';upd();
+    _ss('jso-mode','"""
+        + mode
+        + """');_ss('jso-tim','"""
+        + timbre
+        + """');el('amp').value='"""
+        + str(amp)
+        + """';
+    el('freq').value='"""
+        + str(freq)
+        + """';el('dist').value='"""
+        + str(dist_m)
+        + """';upd();
   });upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="声波示波器与回声测距",
         subtitle="固定时间窗口，比一比波形。切换到回声实验观察声音的往返路程。",
         body_html=body,

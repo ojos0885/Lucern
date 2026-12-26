@@ -8,174 +8,305 @@ import random
 from . import KcSpecFn, KcTemplateSpec, fmt_frac, kc_spec
 
 
-def _ul_m1_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m1_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        d = rng.choice((3,5,7))
-        a = 2*d
-        b = 3*d
-        c = 6*d
+        d = rng.choice((3, 5, 7))
+        a = 2 * d
+        b = 3 * d
+        c = 6 * d
         answers = (rf"${a}$", rf"$-{a}$", rf"${c}$", rf"${b}$")
         return kc_spec(
             stem_zh=rf"三阶矩阵 $A$ 满足 $\det A={d}$。先将第三列乘 $-2$，再交换前两列，最后将第一列的三倍加到第二列。新行列式是多少？",
             stem_en=rf"A matrix of order three has $\det A={d}$. Multiply column three by $-2$, swap the first two columns, then add three times the first column to the second. Find the new determinant.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_det_perm_inv_sign', 'ul_det_scalar_power_drop', 'ul_det_cofactor_sign'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_det_perm_inv_sign", "ul_det_scalar_power_drop", "ul_det_cofactor_sign"),
             explanation_zh=rf"前两次分别乘 $-2$ 与 $-1$，最后一次列倍加不改变行列式，得 ${a}$。",
             explanation_en=rf"The first two changes multiply the determinant by $-2$ and $-1$. Column addition leaves the result ${a}$ unchanged.",
         )
     d = rng.choice([3, 5, 7])
-    return kc_spec(stem_zh=f'已知三阶行列式 $\\det(A) = {d}$，若先交换 $A$ 的第 $1$ 行与第 $3$ 行，再将第 $2$ 行的 $4$ 倍加到第 $1$ 行，所得新矩阵的行列式为：', stem_en=f'If $\\det(A)={d}$ ($3\\times 3$), we swap rows $1$ and $3$, then add $4\\times$ row $2$ to row $1$. New determinant:', correct_zh=f'${-d}$', correct_en=f'${-d}$', distractors_zh=[f'${d}$', f'${-4 * d}$', f'${4 * d}$'], distractors_en=[f'${d}$', f'${-4 * d}$', f'${4 * d}$'], explanation_zh=f'交换两行行列式反号变为 $-{d}$；把一行的倍数加到另一行不改变行列式的值，故仍为 $-{d}$。', explanation_en=f'Swapping two rows negates the determinant to $-{d}$; row replacement leaves it unchanged.', misc_codes=('ul_det_perm_inv_sign', 'ul_det_scalar_power_drop', 'ul_det_cofactor_sign'))
+    return kc_spec(
+        stem_zh=f"已知三阶行列式 $\\det(A) = {d}$，若先交换 $A$ 的第 $1$ 行与第 $3$ 行，再将第 $2$ 行的 $4$ 倍加到第 $1$ 行，所得新矩阵的行列式为：",
+        stem_en=f"If $\\det(A)={d}$ ($3\\times 3$), we swap rows $1$ and $3$, then add $4\\times$ row $2$ to row $1$. New determinant:",
+        correct_zh=f"${-d}$",
+        correct_en=f"${-d}$",
+        distractors_zh=[f"${d}$", f"${-4 * d}$", f"${4 * d}$"],
+        distractors_en=[f"${d}$", f"${-4 * d}$", f"${4 * d}$"],
+        explanation_zh=f"交换两行行列式反号变为 $-{d}$；把一行的倍数加到另一行不改变行列式的值，故仍为 $-{d}$。",
+        explanation_en=f"Swapping two rows negates the determinant to $-{d}$; row replacement leaves it unchanged.",
+        misc_codes=("ul_det_perm_inv_sign", "ul_det_scalar_power_drop", "ul_det_cofactor_sign"),
+    )
 
 
-def _ul_m1_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m1_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        d = rng.choice((4,6))
-        a = 3*d
-        b = 2*d
+        d = rng.choice((4, 6))
+        a = 3 * d
+        b = 2 * d
         answers = (rf"${a}$", rf"${d}$", rf"$-{b}$", "$0$")
         return kc_spec(
             stem_zh=rf"设三阶阵 $A$ 的行列式为 ${d}$，$C_{{ij}}$ 为代数余子式。求 $\sum_{{j=1}}^3(3a_{{2j}}-2a_{{1j}})C_{{2j}}$。",
             stem_en=rf"A matrix $A$ of order three has determinant ${d}$ and cofactors $C_{{ij}}$. Find $\sum_{{j=1}}^3(3a_{{2j}}-2a_{{1j}})C_{{2j}}$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_det_cofactor_sign', 'ul_det_perm_inv_sign', 'ul_det_scalar_power_drop'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_det_cofactor_sign", "ul_det_perm_inv_sign", "ul_det_scalar_power_drop"),
             explanation_zh=rf"第二行自身的展开贡献 $3\det A$，第一行与第二行余子式的交叉和为零。结果为 ${a}$。",
             explanation_en=rf"Expansion along row two contributes $3\det A$. The cross sum repeats row one and vanishes. The result is ${a}$.",
         )
-    return kc_spec(stem_zh='设 $A = (a_{ij})_{3\\times 3}$ 的代数余子式为 $A_{ij}$，其中$\\det A\\ne0$，第 $1$ 行为 $(2, -1, 3)$，第 $2$ 行元素的代数余子式分别为 $A_{21}, A_{22}, A_{23}$，则 $2A_{21} - A_{22} + 3A_{23}$ 等于：', stem_en='In a $3\\times 3$ invertible matrix $A$, row $1$ is $(2, -1, 3)$ and cofactors of row $2$ are $A_{21}, A_{22}, A_{23}$. Compute $2A_{21} - A_{22} + 3A_{23}$:', correct_zh='$0$', correct_en='$0$', distractors_zh=['$\\det(A)$', '$-\\det(A)$', '$2\\det(A)$'], distractors_en=['$\\det(A)$', '$-\\det(A)$', '$2\\det(A)$'], explanation_zh='将第 $1$ 行元素与第 $2$ 行代数余子式相乘相加，等价于把第 $2$ 行替换为与第 $1$ 行完全相同的行，两行相等行列式为 $0$。', explanation_en='Replacing row $2$ by row $1$ gives two identical rows, so the determinant is $0$.', misc_codes=('ul_det_cofactor_sign', 'ul_det_perm_inv_sign', 'ul_det_scalar_power_drop'))
+    return kc_spec(
+        stem_zh="设 $A = (a_{ij})_{3\\times 3}$ 的代数余子式为 $A_{ij}$，其中$\\det A\\ne0$，第 $1$ 行为 $(2, -1, 3)$，第 $2$ 行元素的代数余子式分别为 $A_{21}, A_{22}, A_{23}$，则 $2A_{21} - A_{22} + 3A_{23}$ 等于：",
+        stem_en="In a $3\\times 3$ invertible matrix $A$, row $1$ is $(2, -1, 3)$ and cofactors of row $2$ are $A_{21}, A_{22}, A_{23}$. Compute $2A_{21} - A_{22} + 3A_{23}$:",
+        correct_zh="$0$",
+        correct_en="$0$",
+        distractors_zh=["$\\det(A)$", "$-\\det(A)$", "$2\\det(A)$"],
+        distractors_en=["$\\det(A)$", "$-\\det(A)$", "$2\\det(A)$"],
+        explanation_zh="将第 $1$ 行元素与第 $2$ 行代数余子式相乘相加，等价于把第 $2$ 行替换为与第 $1$ 行完全相同的行，两行相等行列式为 $0$。",
+        explanation_en="Replacing row $2$ by row $1$ gives two identical rows, so the determinant is $0$.",
+        misc_codes=("ul_det_cofactor_sign", "ul_det_perm_inv_sign", "ul_det_scalar_power_drop"),
+    )
 
 
-def _ul_m1_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m1_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((2,3,4))
-        k = rng.choice((2,3))
-        d = rng.choice((2,3,5))
+        n = rng.choice((2, 3, 4))
+        k = rng.choice((2, 3))
+        d = rng.choice((2, 3, 5))
         p = k**n
-        a = d*p
-        b = k*a
-        c = k*d
+        a = d * p
+        b = k * a
+        c = k * d
         answers = (rf"${d}$", rf"${a}$", rf"${b}$", rf"${c}$")
         return kc_spec(
             stem_zh=rf"实矩阵 $A$ 的阶数为 ${n}$，且 $\det({k} A)={a}$。求 $\det A$。",
             stem_en=rf"A real matrix $A$ has order ${n}$ and $\det({k} A)={a}$. Find $\det A$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_det_scalar_power_drop', 'ul_det_perm_inv_sign', 'ul_det_cofactor_sign'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_det_scalar_power_drop", "ul_det_perm_inv_sign", "ul_det_cofactor_sign"),
             explanation_zh=rf"每行均乘了 ${k}$，须把 ${a}$ 除以 ${k}^{{{n}}}={p}$，得到 ${d}$。",
             explanation_en=rf"Each row has been multiplied by ${k}$. Divide ${a}$ by ${k}^{{{n}}}={p}$ to obtain ${d}$.",
         )
     n = rng.choice([2, 3, 4])
     k = rng.choice([2, 3])
     d = rng.choice([2, 3, 5])
-    ans = k ** n * d
+    ans = k**n * d
     d_vals = [k * d, k ** (n - 1) * d if n > 2 else d, (k * d) ** n]
-    return kc_spec(stem_zh=f'设 $A$ 为 ${n}$ 阶方阵且 $\\det(A) = {d}$，则行列式 $\\det({k}A)$ 等于：', stem_en=f'Let $A$ be a ${n}\\times {n}$ matrix with $\\det(A)={d}$. Compute $\\det({k}A)$:', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${v}$' for v in d_vals], distractors_en=[f'${v}$' for v in d_vals], explanation_zh=f'${n}$ 阶方阵每行均乘 ${k}$，由行列式多线性性质得 $\\det({k}A) = {k}^{{{n}}}\\det(A) = {ans}$。', explanation_en=f'Scaling all ${n}$ rows by ${k}$ multiplies the determinant by ${k}^{{{n}}}$: ${ans}$.', misc_codes=('ul_det_scalar_power_drop', 'ul_det_perm_inv_sign', 'ul_det_cofactor_sign'))
+    return kc_spec(
+        stem_zh=f"设 $A$ 为 ${n}$ 阶方阵且 $\\det(A) = {d}$，则行列式 $\\det({k}A)$ 等于：",
+        stem_en=f"Let $A$ be a ${n}\\times {n}$ matrix with $\\det(A)={d}$. Compute $\\det({k}A)$:",
+        correct_zh=f"${ans}$",
+        correct_en=f"${ans}$",
+        distractors_zh=[f"${v}$" for v in d_vals],
+        distractors_en=[f"${v}$" for v in d_vals],
+        explanation_zh=f"${n}$ 阶方阵每行均乘 ${k}$，由行列式多线性性质得 $\\det({k}A) = {k}^{{{n}}}\\det(A) = {ans}$。",
+        explanation_en=f"Scaling all ${n}$ rows by ${k}$ multiplies the determinant by ${k}^{{{n}}}$: ${ans}$.",
+        misc_codes=("ul_det_scalar_power_drop", "ul_det_perm_inv_sign", "ul_det_cofactor_sign"),
+    )
 
 
-def _ul_m1_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m1_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        a = rng.choice((2,3))
-        b = rng.choice((4,5))
-        c = a*b
-        d = a+b
+        a = rng.choice((2, 3))
+        b = rng.choice((4, 5))
+        c = a * b
+        d = a + b
         answers = (rf"$-{c}$", rf"${c}$", rf"$-{d}$", "$0$")
         return kc_spec(
             stem_zh=rf"$A$ 为三阶阵，$B$ 为一阶阵，$\det A={a},\det B={b}$。求分块阵 $\begin{{pmatrix}}0&A\\B&C\end{{pmatrix}}$ 的行列式。",
             stem_en=rf"$A$ has order three and $B$ has order one, with $\det A={a},\det B={b}$. Find the determinant of $\begin{{pmatrix}}0&A\\B&C\end{{pmatrix}}$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_det_cofactor_sign', 'ul_det_scalar_power_drop', 'ul_det_perm_inv_sign'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_det_cofactor_sign", "ul_det_scalar_power_drop", "ul_det_perm_inv_sign"),
             explanation_zh=rf"将最后一行移至最前要交换三次。所得分块上三角阵行列式为 ${c}$，故原值为 $-{c}$。",
             explanation_en=rf"Moving the last row to the top requires three swaps. The resulting block triangular matrix has determinant ${c}$, so the original determinant is $-{c}$.",
         )
     a = rng.choice([2, 3])
     b = rng.choice([4, 5])
-    return kc_spec(stem_zh=f'已知分块上三角矩阵 $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$，其中 $\\det(A)={a},\\; \\det(B)={b}$，则 $\\det(M)$ 的值为：', stem_en=f'For block upper-triangular $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$ with $\\det(A)={a}, \\det(B)={b}$, find $\\det(M)$:', correct_zh=f'${a * b}$', correct_en=f'${a * b}$', distractors_zh=[f'${a + b}$', f'${-a * b}$', f'${a * a * b}$'], distractors_en=[f'${a + b}$', f'${-a * b}$', f'${a * a * b}$'], explanation_zh=f'拉普拉斯分块展开：分块上（下）三角矩阵的行列式等于主对角线各子块行列式之积：$\\det(A)\\det(B)={a}\\times {b}={a * b}$。', explanation_en=f'Determinant of a block triangular matrix is $\\det(A)\\det(B) = {a}\\cdot {b} = {a * b}$.', misc_codes=('ul_det_cofactor_sign', 'ul_det_scalar_power_drop', 'ul_det_perm_inv_sign'))
+    return kc_spec(
+        stem_zh=f"已知分块上三角矩阵 $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$，其中 $\\det(A)={a},\\; \\det(B)={b}$，则 $\\det(M)$ 的值为：",
+        stem_en=f"For block upper-triangular $M = \\begin{{pmatrix}} A & C \\\\ O & B \\end{{pmatrix}}$ with $\\det(A)={a}, \\det(B)={b}$, find $\\det(M)$:",
+        correct_zh=f"${a * b}$",
+        correct_en=f"${a * b}$",
+        distractors_zh=[f"${a + b}$", f"${-a * b}$", f"${a * a * b}$"],
+        distractors_en=[f"${a + b}$", f"${-a * b}$", f"${a * a * b}$"],
+        explanation_zh=f"拉普拉斯分块展开：分块上（下）三角矩阵的行列式等于主对角线各子块行列式之积：$\\det(A)\\det(B)={a}\\times {b}={a * b}$。",
+        explanation_en=f"Determinant of a block triangular matrix is $\\det(A)\\det(B) = {a}\\cdot {b} = {a * b}$.",
+        misc_codes=("ul_det_cofactor_sign", "ul_det_scalar_power_drop", "ul_det_perm_inv_sign"),
+    )
 
 
-def _ul_m1_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m1_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        k = rng.choice((2,3,4))
-        a = 3*k+1
-        b = 3*k
-        c = b-1
+        k = rng.choice((2, 3, 4))
+        a = 3 * k + 1
+        b = 3 * k
+        c = b - 1
         answers = (rf"${a}$", rf"${b}$", rf"${c}$", rf"$-{a}$")
         return kc_spec(
             stem_zh=rf"齐次方程组的系数阵为 $\begin{{pmatrix}}a-1&{k}\\3&1\end{{pmatrix}}$。若解空间恰为一维，求 $a$。",
             stem_en=rf"For which $a$ does the matrix $\begin{{pmatrix}}a-1&{k}\\3&1\end{{pmatrix}}$ have nullity one?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_cramer_det_zero_case', 'ul_det_cofactor_sign', 'ul_det_scalar_power_drop'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_cramer_det_zero_case",
+                "ul_det_cofactor_sign",
+                "ul_det_scalar_power_drop",
+            ),
             explanation_zh=rf"第二行非零，秩为一恰好要求 $a-1-3\cdot {k}=0$。故 $a={a}$。",
             explanation_en=rf"The second row is nonzero. Rank one is equivalent to $a-1-3\cdot {k}=0$, giving $a={a}$.",
         )
     k = rng.choice([2, 3, 4])
     a_ok = 2 * k
-    return kc_spec(stem_zh=f'若齐次线性方程组 $\\begin{{pmatrix}} 1 & {k} \\\\ 2 & a \\end{{pmatrix}} \\begin{{pmatrix}} x_1 \\\\ x_2 \\end{{pmatrix}} = 0$ 存在非零解，则参数 $a$ 等于：', stem_en=f'Find $a$ so $\\begin{{pmatrix}} 1 & {k} \\\\ 2 & a \\end{{pmatrix}} x = 0$ has a nontrivial solution:', correct_zh=f'${a_ok}$', correct_en=f'${a_ok}$', distractors_zh=[f'${-a_ok}$', f'${k}$', '$-1$'], distractors_en=[f'${-a_ok}$', f'${k}$', '$-1$'], explanation_zh=f'齐次方阵方程有非零解当且仅当系数行列式 $\\det = a - 2\\cdot {k} = 0 \\implies a = {a_ok}$。令迹为零不能判定是否存在非零解。', explanation_en=f'Nontrivial solution exists iff determinant $a - 2({k}) = 0 \\implies a = {a_ok}$.', misc_codes=('ul_cramer_det_zero_case', 'ul_det_cofactor_sign', 'ul_det_scalar_power_drop'))
+    return kc_spec(
+        stem_zh=f"若齐次线性方程组 $\\begin{{pmatrix}} 1 & {k} \\\\ 2 & a \\end{{pmatrix}} \\begin{{pmatrix}} x_1 \\\\ x_2 \\end{{pmatrix}} = 0$ 存在非零解，则参数 $a$ 等于：",
+        stem_en=f"Find $a$ so $\\begin{{pmatrix}} 1 & {k} \\\\ 2 & a \\end{{pmatrix}} x = 0$ has a nontrivial solution:",
+        correct_zh=f"${a_ok}$",
+        correct_en=f"${a_ok}$",
+        distractors_zh=[f"${-a_ok}$", f"${k}$", "$-1$"],
+        distractors_en=[f"${-a_ok}$", f"${k}$", "$-1$"],
+        explanation_zh=f"齐次方阵方程有非零解当且仅当系数行列式 $\\det = a - 2\\cdot {k} = 0 \\implies a = {a_ok}$。令迹为零不能判定是否存在非零解。",
+        explanation_en=f"Nontrivial solution exists iff determinant $a - 2({k}) = 0 \\implies a = {a_ok}$.",
+        misc_codes=("ul_cramer_det_zero_case", "ul_det_cofactor_sign", "ul_det_scalar_power_drop"),
+    )
 
 
-def _ul_m2_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m2_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$2(AB+BA)$", "$4AB$", "$4BA$", "$2(A^2+B^2)$")
         return kc_spec(
             stem_zh=r"设 $A,B$ 为同阶实方阵且 $AB\ne BA$。哪一项恒等于 $(A+B)^2-(A-B)^2$？",
             stem_en=r"For real square matrices of the same order with $AB\ne BA$, which expression always equals $(A+B)^2-(A-B)^2$?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_matmul_commute_assume', 'ul_zero_divisor_cancel', 'ul_matmul_dim_mismatch'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_matmul_commute_assume",
+                "ul_zero_divisor_cancel",
+                "ul_matmul_dim_mismatch",
+            ),
             explanation_zh="分别展开，平方项相消，两个次序的交叉项都留下两次。",
             explanation_en="Expansion cancels the pure squares and leaves two copies of each ordered cross product.",
         )
-    return kc_spec(stem_zh='设 $A,B,C$ 是 $n$ 阶实方阵，$n\\ge2$，关于矩阵乘法的代数规律，下列说法中恒成立的是：', stem_en='For general $n\\times n$ real matrices $A,B,C$ with $n\\ge2$, which matrix identity always holds?', correct_zh='$(AB)^T = B^T A^T$', correct_en='$(AB)^T = B^T A^T$', distractors_zh=['$(A + B)^2 = A^2 + 2AB + B^2$', '若 $AB = O$，则必有 $A = O$ 或 $B = O$', '若 $AB = AC$ 且 $A \\neq O$，则必有 $B = C$'], distractors_en=['$(A + B)^2 = A^2 + 2AB + B^2$', 'If $AB = O$, then $A = O$ or $B = O$', 'If $AB = AC$ and $A \\neq O$, then $B = C$'], explanation_zh='一般矩阵不能随意交换或消去非零因子。按元素验证转置反序，得 $(AB)^T = B^T A^T$。', explanation_en='Matrix multiplication is non-commutative and has zero divisors, while transpose reverses order: $(AB)^T = B^T A^T$.', misc_codes=('ul_matmul_commute_assume', 'ul_zero_divisor_cancel', 'ul_matmul_dim_mismatch'))
+    return kc_spec(
+        stem_zh="设 $A,B,C$ 是 $n$ 阶实方阵，$n\\ge2$，关于矩阵乘法的代数规律，下列说法中恒成立的是：",
+        stem_en="For general $n\\times n$ real matrices $A,B,C$ with $n\\ge2$, which matrix identity always holds?",
+        correct_zh="$(AB)^T = B^T A^T$",
+        correct_en="$(AB)^T = B^T A^T$",
+        distractors_zh=[
+            "$(A + B)^2 = A^2 + 2AB + B^2$",
+            "若 $AB = O$，则必有 $A = O$ 或 $B = O$",
+            "若 $AB = AC$ 且 $A \\neq O$，则必有 $B = C$",
+        ],
+        distractors_en=[
+            "$(A + B)^2 = A^2 + 2AB + B^2$",
+            "If $AB = O$, then $A = O$ or $B = O$",
+            "If $AB = AC$ and $A \\neq O$, then $B = C$",
+        ],
+        explanation_zh="一般矩阵不能随意交换或消去非零因子。按元素验证转置反序，得 $(AB)^T = B^T A^T$。",
+        explanation_en="Matrix multiplication is non-commutative and has zero divisors, while transpose reverses order: $(AB)^T = B^T A^T$.",
+        misc_codes=("ul_matmul_commute_assume", "ul_zero_divisor_cancel", "ul_matmul_dim_mismatch"),
+    )
 
 
-def _ul_m2_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m2_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        d = rng.choice((2,3,5))
-        n = rng.choice((3,4))
-        a = d**(n-1)
+        d = rng.choice((2, 3, 5))
+        n = rng.choice((3, 4))
+        a = d ** (n - 1)
         b = d**n
-        answers = (rf"$\frac{{1}}{{{a}}}$", rf"${a}$", rf"$\frac{{1}}{{{b}}}$", rf"$\frac{{1}}{{{d}}}$")
+        answers = (
+            rf"$\frac{{1}}{{{a}}}$",
+            rf"${a}$",
+            rf"$\frac{{1}}{{{b}}}$",
+            rf"$\frac{{1}}{{{d}}}$",
+        )
         return kc_spec(
             stem_zh=rf"对 ${n}$ 阶实可逆矩阵 $A$，已知 $\det A={d}$，$A^*$ 表示经典伴随阵。求 $\det((A^*)^{{-1}})$。",
             stem_en=rf"Let $A$ be an invertible real matrix of order ${n}$ with $\det A={d}$. If $A^*$ denotes the adjugate, find $\det((A^*)^{{-1}})$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_adjugate_trans_err', 'ul_det_scalar_power_drop', 'ul_matmul_dim_mismatch'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_adjugate_trans_err",
+                "ul_det_scalar_power_drop",
+                "ul_matmul_dim_mismatch",
+            ),
             explanation_zh=rf"由 $AA^*=(\det A)I$ 得 $\det A^*={d}^{{{n}-1}}={a}$。取逆后行列式为其倒数。",
             explanation_en=rf"Use $AA^*=(\det A)I$ to get $\det A^*={d}^{{{n}-1}}={a}$. Inversion takes the reciprocal.",
         )
     d = rng.choice([2, 3, 5])
     n = rng.choice([3, 4])
     ans = d ** (n - 1)
-    return kc_spec(stem_zh=f'设 $A$ 为 ${n}$ 阶可逆矩阵且 $\\det(A) = {d}$，则其伴随矩阵 $A^*$ 的行列式 $\\det(A^*)$ 等于：', stem_en=f'Let $A$ be a ${n}\\times {n}$ invertible matrix with $\\det(A)={d}$. Compute $\\det(A^*)$ (adjugate):', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${d ** n}$', f'${d}$', f'${fmt_frac(Fraction(1, d))}$'], distractors_en=[f'${d ** n}$', f'${d}$', f'${fmt_frac(Fraction(1, d))}$'], explanation_zh=f'由 $A A^* = |A|I$ 两边取行列式得 $|A||A^*| = |A|^{{{n}}} \\implies |A^*| = |A|^{{{n - 1}}} = {ans}$。', explanation_en=f'Taking determinants of $A\\,\\text{{adj}}(A) = \\det(A)I$ gives $\\det(A^*) = (\\det A)^{{{n}-1}} = {ans}$.', misc_codes=('ul_adjugate_trans_err', 'ul_det_scalar_power_drop', 'ul_matmul_dim_mismatch'))
+    return kc_spec(
+        stem_zh=f"设 $A$ 为 ${n}$ 阶可逆矩阵且 $\\det(A) = {d}$，则其伴随矩阵 $A^*$ 的行列式 $\\det(A^*)$ 等于：",
+        stem_en=f"Let $A$ be a ${n}\\times {n}$ invertible matrix with $\\det(A)={d}$. Compute $\\det(A^*)$ (adjugate):",
+        correct_zh=f"${ans}$",
+        correct_en=f"${ans}$",
+        distractors_zh=[f"${d**n}$", f"${d}$", f"${fmt_frac(Fraction(1, d))}$"],
+        distractors_en=[f"${d**n}$", f"${d}$", f"${fmt_frac(Fraction(1, d))}$"],
+        explanation_zh=f"由 $A A^* = |A|I$ 两边取行列式得 $|A||A^*| = |A|^{{{n}}} \\implies |A^*| = |A|^{{{n - 1}}} = {ans}$。",
+        explanation_en=f"Taking determinants of $A\\,\\text{{adj}}(A) = \\det(A)I$ gives $\\det(A^*) = (\\det A)^{{{n}-1}} = {ans}$.",
+        misc_codes=("ul_adjugate_trans_err", "ul_det_scalar_power_drop", "ul_matmul_dim_mismatch"),
+    )
 
 
-def _ul_m2_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m2_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$(B^{-1})^TA$", "$A(B^{-1})^T$", "$B^TA$", "$(B^{-1})^TA^{-1}$")
         return kc_spec(
             stem_zh="对任意同阶可逆实阵 $A,B$，化简 $(A^{-1}B^T)^{-1}$。",
             stem_en="For arbitrary invertible real matrices $A,B$ of the same order, simplify $(A^{-1}B^T)^{-1}$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_inv_trans_order_keep', 'ul_matmul_commute_assume', 'ul_matmul_dim_mismatch'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_inv_trans_order_keep",
+                "ul_matmul_commute_assume",
+                "ul_matmul_dim_mismatch",
+            ),
             explanation_zh="逆乘积时先颠倒因子次序，再分别求逆。所得 $(B^{-1})^TA$ 与原式内的矩阵相乘得单位阵。",
             explanation_en="Reverse the factors and invert each. Multiplication of $(B^{-1})^TA$ by $A^{-1}B^T$ gives the identity.",
         )
-    return kc_spec(stem_zh='设 $A, B$ 均为同阶可逆矩阵。以下哪个公式对任意阶数都成立，给出 $(AB)^{-1}$？', stem_en='If $A$ and $B$ are invertible $n\\times n$ matrices, which formula for $(AB)^{-1}$ holds in all dimensions?', correct_zh='$B^{-1} A^{-1}$', correct_en='$B^{-1} A^{-1}$', distractors_zh=['$A^{-1} B^{-1}$', '$B^{-1} A$', '$A^T B^T$'], distractors_en=['$A^{-1} B^{-1}$', '$B^{-1} A$', '$A^T B^T$'], explanation_zh='验证 $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = I$，即矩阵求逆遵循反序律。', explanation_en='Check $(AB)(B^{-1}A^{-1}) = A I A^{-1} = I$, reversing the product order.', misc_codes=('ul_inv_trans_order_keep', 'ul_matmul_commute_assume', 'ul_matmul_dim_mismatch'))
+    return kc_spec(
+        stem_zh="设 $A, B$ 均为同阶可逆矩阵。以下哪个公式对任意阶数都成立，给出 $(AB)^{-1}$？",
+        stem_en="If $A$ and $B$ are invertible $n\\times n$ matrices, which formula for $(AB)^{-1}$ holds in all dimensions?",
+        correct_zh="$B^{-1} A^{-1}$",
+        correct_en="$B^{-1} A^{-1}$",
+        distractors_zh=["$A^{-1} B^{-1}$", "$B^{-1} A$", "$A^T B^T$"],
+        distractors_en=["$A^{-1} B^{-1}$", "$B^{-1} A$", "$A^T B^T$"],
+        explanation_zh="验证 $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = I$，即矩阵求逆遵循反序律。",
+        explanation_en="Check $(AB)(B^{-1}A^{-1}) = A I A^{-1} = I$, reversing the product order.",
+        misc_codes=(
+            "ul_inv_trans_order_keep",
+            "ul_matmul_commute_assume",
+            "ul_matmul_dim_mismatch",
+        ),
+    )
 
 
-def _ul_m3_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m3_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$(2,3)$", "$(3,2)$", "$(6,2)$", "$(3,4)$")
         return kc_spec(
             stem_zh="对方程 $x+2y=8$ 交换系数列后，写成 $2u+v=8$。新解 $(u,v)=(3,2)$ 对应的原解是什么？",
             stem_en="After the coefficient columns of $x+2y=8$ are swapped, the equation is $2u+v=8$. Which original solution corresponds to $(u,v)=(3,2)$?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_row_col_ops_mixed', 'ul_elem_mat_left_right', 'ul_rank_ineq_dir_err'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_row_col_ops_mixed", "ul_elem_mat_left_right", "ul_rank_ineq_dir_err"),
             explanation_zh="列交换也交换未知量的角色，故 $x=v=2$，$y=u=3$。代回得 $2+6=8$。",
             explanation_en="Swapping columns interchanges the variables. Thus $x=v=2$ and $y=u=3$, which give $2+6=8$.",
         )
@@ -184,23 +315,33 @@ def _ul_m3_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         stem_en=r"When solving with $[A\mid b]$ or inverting with $[A\mid I]$, which method works in general without changing variables or tracking column permutations?",
         correct_zh="对整个增广阵做初等行变换",
         correct_en="Apply elementary row operations to the whole augmented matrix",
-        distractors_zh=["任意交替使用行列变换", "只对系数列做变换而保持右端不动", "将常数列与主元列交换且照原编号读解"],
-        distractors_en=["Mix row and column operations freely", "Transform just the coefficient columns and leave the right side unchanged", "Swap the last column with a pivot column and read the original coordinates"],
-        misc_codes=('ul_row_col_ops_mixed', 'ul_elem_mat_left_right', 'ul_rank_ineq_dir_err'),
+        distractors_zh=[
+            "任意交替使用行列变换",
+            "只对系数列做变换而保持右端不动",
+            "将常数列与主元列交换且照原编号读解",
+        ],
+        distractors_en=[
+            "Mix row and column operations freely",
+            "Transform just the coefficient columns and leave the right side unchanged",
+            "Swap the last column with a pivot column and read the original coordinates",
+        ],
+        misc_codes=("ul_row_col_ops_mixed", "ul_elem_mat_left_right", "ul_rank_ineq_dir_err"),
         explanation_zh="初等行变换同时左乘同一可逆矩阵。列操作则可能改变未知量含义，必须另行追踪。",
         explanation_en="Row operations act by invertible left multiplication on both blocks. Column operations may change the variables and require extra bookkeeping.",
     )
 
 
-def _ul_m3_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m3_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$3$", "$4$", "$7$", "$12$")
         return kc_spec(
             stem_zh=r"设 $A$ 为 $6\times4$ 列满秩矩阵，$B$ 为 $4\times7$ 矩阵且秩为三。求 $r(AB)$。",
             stem_en=r"$A$ has size $6\times4$ and full column rank. $B$ has size $4\times7$ and rank three. Find the rank of $AB$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_rank_ineq_dir_err', 'ul_row_col_ops_mixed', 'ul_elem_mat_left_right'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_rank_ineq_dir_err", "ul_row_col_ops_mixed", "ul_elem_mat_left_right"),
             explanation_zh="$A$ 单射，限制在 $B$ 的像空间上仍单射，像的三维独立方向均得到保留。",
             explanation_en="Since $A$ is injective, it preserves the dimension of the image of $B$, namely three.",
         )
@@ -208,79 +349,129 @@ def _ul_m3_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     return kc_spec(
         stem_zh=r"实矩阵 $A$ 为 $4\times3$ 且秩二，$B$ 为 $3\times5$ 且秩三。求 $AB$ 的秩与核维数，按此顺序作答。",
         stem_en=r"Real matrices $A,B$ have sizes $4\times3,3\times5$ and ranks two and three respectively. Give the rank and nullity of $AB$, in that order.",
-        correct_zh=answers[0], correct_en=answers[0],
-        distractors_zh=answers[1:], distractors_en=answers[1:],
-        misc_codes=('ul_rank_ineq_dir_err', 'ul_row_col_ops_mixed', 'ul_elem_mat_left_right'),
+        correct_zh=answers[0],
+        correct_en=answers[0],
+        distractors_zh=answers[1:],
+        distractors_en=answers[1:],
+        misc_codes=("ul_rank_ineq_dir_err", "ul_row_col_ops_mixed", "ul_elem_mat_left_right"),
         explanation_zh="$B$ 满行秩，故 $AB$ 与 $A$ 的像相同，秩为二。乘积有五列，核维数为三。",
         explanation_en="Full row rank of $B$ gives $AB$ the same image as $A$. The product has rank two and five columns, so its nullity is three.",
     )
 
 
-def _ul_m4_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m4_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$4$", "$0$", "$3$", "$7$")
         return kc_spec(
             stem_zh="七个三维列向量组成的矩阵秩为三。使七个向量的线性组合为零的系数向量构成几维空间？",
             stem_en="Seven column vectors in three dimensions form a matrix of rank three. What is the dimension of the space of coefficient vectors giving the zero combination?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_lin_indep_comb_err', 'ul_cramer_det_zero_case', 'ul_basis_trans_mat_dir'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_lin_indep_comb_err",
+                "ul_cramer_det_zero_case",
+                "ul_basis_trans_mat_dir",
+            ),
             explanation_zh="按列排成矩阵，求系数相当于求核，有七个未知量和三个主元，核维数为四。",
             explanation_en="There are seven unknown coefficients and three pivots. Rank-nullity gives dimension four.",
         )
-    return kc_spec(stem_zh='在 $\\mathbb{R}^3$ 中，任意 $4$ 个三维列向量构成的向量组 $\\alpha_1, \\alpha_2, \\alpha_3, \\alpha_4$ 满足：', stem_en='Any set of $4$ vectors in $\\mathbb{R}^3$ must be:', correct_zh='线性相关', correct_en='Linearly dependent', distractors_zh=['线性无关', '恰好构成 $\\mathbb{R}^3$ 的一组基', '其中至少有一个零向量'], distractors_en=['Linearly independent', 'A basis of $\\mathbb{R}^3$', 'Guaranteed to contain the zero vector'], explanation_zh='三维向量组秩不超过 $3 < 4$，故向量个数超过空间维数时必线性相关。', explanation_en='Maximum rank in $\\mathbb{R}^3$ is $3 < 4$, so $4$ vectors cannot be linearly independent.', misc_codes=('ul_lin_indep_comb_err', 'ul_cramer_det_zero_case', 'ul_basis_trans_mat_dir'))
+    return kc_spec(
+        stem_zh="在 $\\mathbb{R}^3$ 中，任意 $4$ 个三维列向量构成的向量组 $\\alpha_1, \\alpha_2, \\alpha_3, \\alpha_4$ 满足：",
+        stem_en="Any set of $4$ vectors in $\\mathbb{R}^3$ must be:",
+        correct_zh="线性相关",
+        correct_en="Linearly dependent",
+        distractors_zh=["线性无关", "恰好构成 $\\mathbb{R}^3$ 的一组基", "其中至少有一个零向量"],
+        distractors_en=[
+            "Linearly independent",
+            "A basis of $\\mathbb{R}^3$",
+            "Guaranteed to contain the zero vector",
+        ],
+        explanation_zh="三维向量组秩不超过 $3 < 4$，故向量个数超过空间维数时必线性相关。",
+        explanation_en="Maximum rank in $\\mathbb{R}^3$ is $3 < 4$, so $4$ vectors cannot be linearly independent.",
+        misc_codes=("ul_lin_indep_comb_err", "ul_cramer_det_zero_case", "ul_basis_trans_mat_dir"),
+    )
 
 
-def _ul_m4_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m4_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$(1,1,1)^T$", "$(1,1,2)^T$", "$(2,-1,1)^T$", "$(0,0,0)^T$")
         return kc_spec(
             stem_zh=r"在 $\mathbb R^3$ 中，$v_1=(1,0,1)^T$，$v_2=(0,1,1)^T$。下列哪个向量能将二者补成一组基？",
             stem_en=r"In $\mathbb R^3$, which vector completes $v_1=(1,0,1)^T$ and $v_2=(0,1,1)^T$ to a basis?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_basis_trans_mat_dir', 'ul_subspace_zero_closure', 'ul_lin_indep_comb_err'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_basis_trans_mat_dir",
+                "ul_subspace_zero_closure",
+                "ul_lin_indep_comb_err",
+            ),
             explanation_zh="两个已知向量线性无关，张成平面 $z=x+y$。仅 $(1,1,1)^T$ 在平面外。",
             explanation_en="The two independent vectors span the plane $z=x+y$. Only $(1,1,1)^T$ lies outside it.",
         )
-    return kc_spec(stem_zh='下列哪组三维向量组能够构成三维向量空间 $\\mathbb{R}^3$ 的一组基？', stem_en='Which set of $3$ vectors forms a basis of $\\mathbb{R}^3$?', correct_zh='$(1, 0, 0)^T,\\; (1, 1, 0)^T,\\; (1, 1, 1)^T$', correct_en='$(1, 0, 0)^T,\\; (1, 1, 0)^T,\\; (1, 1, 1)^T$', distractors_zh=['$(1, 2, 3)^T,\\; (2, 4, 6)^T,\\; (0, 0, 1)^T$', '$(1, 0, 0)^T,\\; (0, 1, 0)^T,\\; (1, 1, 0)^T$', '$(1, 1, 1)^T,\\; (0, 0, 0)^T,\\; (0, 1, 1)^T$'], distractors_en=['$(1, 2, 3)^T,\\; (2, 4, 6)^T,\\; (0, 0, 1)^T$', '$(1, 0, 0)^T,\\; (0, 1, 0)^T,\\; (1, 1, 0)^T$', '$(1, 1, 1)^T,\\; (0, 0, 0)^T,\\; (0, 1, 1)^T$'], explanation_zh='上三角列向量组行列式为 $1\\cdot 1\\cdot 1 = 1 \\neq 0$，线性无关且数目等于维数 $3$，故为基；其余各组分别成比例、共面或含零向量。', explanation_en='The triangular columns have determinant $1 \\neq 0$, so they are $3$ linearly independent vectors in $\\mathbb{R}^3$.', misc_codes=('ul_basis_trans_mat_dir', 'ul_subspace_zero_closure', 'ul_lin_indep_comb_err'))
+    return kc_spec(
+        stem_zh="下列哪组三维向量组能够构成三维向量空间 $\\mathbb{R}^3$ 的一组基？",
+        stem_en="Which set of $3$ vectors forms a basis of $\\mathbb{R}^3$?",
+        correct_zh="$(1, 0, 0)^T,\\; (1, 1, 0)^T,\\; (1, 1, 1)^T$",
+        correct_en="$(1, 0, 0)^T,\\; (1, 1, 0)^T,\\; (1, 1, 1)^T$",
+        distractors_zh=[
+            "$(1, 2, 3)^T,\\; (2, 4, 6)^T,\\; (0, 0, 1)^T$",
+            "$(1, 0, 0)^T,\\; (0, 1, 0)^T,\\; (1, 1, 0)^T$",
+            "$(1, 1, 1)^T,\\; (0, 0, 0)^T,\\; (0, 1, 1)^T$",
+        ],
+        distractors_en=[
+            "$(1, 2, 3)^T,\\; (2, 4, 6)^T,\\; (0, 0, 1)^T$",
+            "$(1, 0, 0)^T,\\; (0, 1, 0)^T,\\; (1, 1, 0)^T$",
+            "$(1, 1, 1)^T,\\; (0, 0, 0)^T,\\; (0, 1, 1)^T$",
+        ],
+        explanation_zh="上三角列向量组行列式为 $1\\cdot 1\\cdot 1 = 1 \\neq 0$，线性无关且数目等于维数 $3$，故为基；其余各组分别成比例、共面或含零向量。",
+        explanation_en="The triangular columns have determinant $1 \\neq 0$, so they are $3$ linearly independent vectors in $\\mathbb{R}^3$.",
+        misc_codes=("ul_basis_trans_mat_dir", "ul_subspace_zero_closure", "ul_lin_indep_comb_err"),
+    )
 
 
-def _ul_m5_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m5_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((8,9))
-        r = rng.choice((2,3))
-        a = n-r
-        b = 7-r
-        c = n+r
-        d = 7-a
+        n = rng.choice((8, 9))
+        r = rng.choice((2, 3))
+        a = n - r
+        b = 7 - r
+        c = n + r
+        d = 7 - a
         answers = (rf"$({a},{d})$", rf"$({r},{b})$", rf"$({a},{r})$", rf"$({b},{r})$")
         return kc_spec(
             stem_zh=rf"设矩阵 $A$ 有七行、${n}$ 列，齐次方程组基础解系含 ${r}$ 个向量。求 $A$ 的秩和左零空间维数。",
             stem_en=rf"A matrix $A$ has seven rows and ${n}$ columns. Its null space has a basis of ${r}$ vectors. Find the rank and left nullity of $A$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_rank_nullity_miss', 'ul_lin_indep_comb_err', 'ul_nonhomog_compat_rank'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_rank_nullity_miss", "ul_lin_indep_comb_err", "ul_nonhomog_compat_rank"),
             explanation_zh=rf"核维数为 ${r}$，用列数减去核维数可得秩为 ${a}$。转置有七列，左零空间维数为 ${d}$。",
             explanation_en=rf"Subtract the nullity ${r}$ from the column count to get rank ${a}$. Subtract this from seven to get left nullity ${d}$.",
         )
-    n = rng.choice((5,6))
-    r = rng.choice((1,2))
-    a = n-r
-    b = 3-r
+    n = rng.choice((5, 6))
+    r = rng.choice((1, 2))
+    a = n - r
+    b = 3 - r
     answers = (rf"$({a},{b})$", rf"$({b},{a})$", rf"$({r},{r})$", rf"$({n},3)$")
     return kc_spec(
         stem_zh=rf"实矩阵 $A$ 有三行、${n}$ 列，秩为 ${r}$。依次求 $Ax=0$ 和 $A^Ty=0$ 的基础解系所含向量数。",
         stem_en=rf"A real matrix $A$ has three rows, ${n}$ columns and rank ${r}$. Find the nullities of $A$ and $A^T$ in that order.",
-        correct_zh=answers[0], correct_en=answers[0],
-        distractors_zh=answers[1:], distractors_en=answers[1:],
-        misc_codes=('ul_rank_nullity_miss', 'ul_lin_indep_comb_err', 'ul_nonhomog_compat_rank'),
+        correct_zh=answers[0],
+        correct_en=answers[0],
+        distractors_zh=answers[1:],
+        distractors_en=answers[1:],
+        misc_codes=("ul_rank_nullity_miss", "ul_lin_indep_comb_err", "ul_nonhomog_compat_rank"),
         explanation_zh=rf"原阵和转置秩相同。分别用列数减去秩，得到 ${n}-{r}={a}$ 和 $3-{r}={b}$。",
         explanation_en=rf"The two ranks agree. Subtract the rank from each column count to get ${n}-{r}={a}$ and $3-{r}={b}$.",
     )
 
 
-def _ul_m5_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m5_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         return kc_spec(
             stem_zh=r"实矩阵 $A$ 有四行、五列，$r(A)=r([A\mid b])=3$。$Ax=b$ 的解有何特点？",
@@ -288,194 +479,483 @@ def _ul_m5_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             correct_zh="有无穷多解，含两个自由参数",
             correct_en="Infinitely many solutions with two free parameters",
             distractors_zh=["无解", "唯一解", "有无穷多解，含一个自由参数"],
-            distractors_en=["No solution", "A unique solution", "Infinitely many solutions with one free parameter"],
-            misc_codes=('ul_nonhomog_compat_rank', 'ul_cramer_det_zero_case', 'ul_rank_nullity_miss'),
+            distractors_en=[
+                "No solution",
+                "A unique solution",
+                "Infinitely many solutions with one free parameter",
+            ],
+            misc_codes=(
+                "ul_nonhomog_compat_rank",
+                "ul_cramer_det_zero_case",
+                "ul_rank_nullity_miss",
+            ),
             explanation_zh="两秩相等保证相容，五个未知数中三个主元，余下两个自由。",
             explanation_en="The equal ranks ensure consistency. Three pivots among five variables leave two free parameters.",
         )
-    return kc_spec(stem_zh='对于非齐次线性方程组 $Ax = b$（$A$ 为 $m\\times n$ 矩阵），其有唯一解的充要条件是：', stem_en='For $Ax = b$ ($A$ is $m\\times n$), what is necessary and sufficient for a unique solution?', correct_zh='$r(A) = r(A \\mid b) = n$', correct_en='$\\text{rank}(A) = \\text{rank}(A \\mid b) = n$', distractors_zh=['$r(A) = r(A \\mid b) < n$', '$r(A) = m$ 且 $m = n$', '$r(A) < r(A \\mid b)$'], distractors_en=['$\\text{rank}(A) = \\text{rank}(A \\mid b) < n$', '$\\text{rank}(A) = m$ and $m=n$', '$\\text{rank}(A) < \\text{rank}(A \\mid b)$'], explanation_zh='$r(A)=r(A\\mid b)$ 保证方程组相容有解，再要求 $r(A)=n$（无自由未知量）保证解唯一。', explanation_en='$\\text{rank}(A)=\\text{rank}(A\\mid b)$ ensures consistency and $= n$ ensures zero free variables.', misc_codes=('ul_nonhomog_compat_rank', 'ul_cramer_det_zero_case', 'ul_rank_nullity_miss'))
+    return kc_spec(
+        stem_zh="对于非齐次线性方程组 $Ax = b$（$A$ 为 $m\\times n$ 矩阵），其有唯一解的充要条件是：",
+        stem_en="For $Ax = b$ ($A$ is $m\\times n$), what is necessary and sufficient for a unique solution?",
+        correct_zh="$r(A) = r(A \\mid b) = n$",
+        correct_en="$\\text{rank}(A) = \\text{rank}(A \\mid b) = n$",
+        distractors_zh=[
+            "$r(A) = r(A \\mid b) < n$",
+            "$r(A) = m$ 且 $m = n$",
+            "$r(A) < r(A \\mid b)$",
+        ],
+        distractors_en=[
+            "$\\text{rank}(A) = \\text{rank}(A \\mid b) < n$",
+            "$\\text{rank}(A) = m$ and $m=n$",
+            "$\\text{rank}(A) < \\text{rank}(A \\mid b)$",
+        ],
+        explanation_zh="$r(A)=r(A\\mid b)$ 保证方程组相容有解，再要求 $r(A)=n$（无自由未知量）保证解唯一。",
+        explanation_en="$\\text{rank}(A)=\\text{rank}(A\\mid b)$ ensures consistency and $= n$ ensures zero free variables.",
+        misc_codes=("ul_nonhomog_compat_rank", "ul_cramer_det_zero_case", "ul_rank_nullity_miss"),
+    )
 
 
-def _ul_m6_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m6_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        answers = (r"$\{(x,y):xy=0\}$", r"$\{(x,y):x=y\}$", r"$\{(x,y):x+y=1\}$", r"$\{(x,y):x\ge0\}$")
+        answers = (
+            r"$\{(x,y):xy=0\}$",
+            r"$\{(x,y):x=y\}$",
+            r"$\{(x,y):x+y=1\}$",
+            r"$\{(x,y):x\ge0\}$",
+        )
         return kc_spec(
             stem_zh=r"在 $\mathbb R^2$ 中，哪个集合含零向量且对实数乘法封闭，却不对加法封闭？",
             stem_en=r"Which subset of $\mathbb R^2$ contains zero and is closed under real scalar multiplication but not addition?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_subspace_zero_closure', 'ul_nonhomog_sol_struct', 'ul_sim_mat_order_inv'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_subspace_zero_closure",
+                "ul_nonhomog_sol_struct",
+                "ul_sim_mat_order_inv",
+            ),
             explanation_zh="两条坐标轴的并对数乘封闭，但两个标准基向量的和不在轴上。",
             explanation_en="The union of the coordinate axes is closed under scaling, but the sum of the two standard basis vectors lies on neither axis.",
         )
-    return kc_spec(stem_zh='判断下列 $\\mathbb{R}^3$ 的子集中，哪一个构成 $\\mathbb{R}^3$ 的线性子空间？', stem_en='Which subset of $\\mathbb{R}^3$ is a linear subspace?', correct_zh='$W_1 = \\{(x_1, x_2, x_3)^T \\mid x_1 + 2x_2 - x_3 = 0\\}$', correct_en='$W_1 = \\{(x_1, x_2, x_3)^T \\mid x_1 + 2x_2 - x_3 = 0\\}$', distractors_zh=['$W_2 = \\{(x_1, x_2, x_3)^T \\mid x_1 + x_2 + x_3 = 1\\}$', '$W_3 = \\{(x_1, x_2, x_3)^T \\mid x_1^2 + x_2^2 = x_3^2\\}$', '$W_4 = \\{(x_1, x_2, x_3)^T \\mid x_1 \\ge 0\\}$'], distractors_en=['$W_2 = \\{(x_1, x_2, x_3)^T \\mid x_1 + x_2 + x_3 = 1\\}$', '$W_3 = \\{(x_1, x_2, x_3)^T \\mid x_1^2 + x_2^2 = x_3^2\\}$', '$W_4 = \\{(x_1, x_2, x_3)^T \\mid x_1 \\ge 0\\}$'], explanation_zh='子空间必须含零向量且对加法、数乘封闭：$W_2$ 不含 $(0,0,0)$，$W_3$ 对加法不封闭，$W_4$ 对负标量数乘不封闭。', explanation_en='$W_1$ is a homogeneous plane containing $0$ and closed under addition and scalar multiplication.', misc_codes=('ul_subspace_zero_closure', 'ul_nonhomog_sol_struct', 'ul_sim_mat_order_inv'))
+    return kc_spec(
+        stem_zh="判断下列 $\\mathbb{R}^3$ 的子集中，哪一个构成 $\\mathbb{R}^3$ 的线性子空间？",
+        stem_en="Which subset of $\\mathbb{R}^3$ is a linear subspace?",
+        correct_zh="$W_1 = \\{(x_1, x_2, x_3)^T \\mid x_1 + 2x_2 - x_3 = 0\\}$",
+        correct_en="$W_1 = \\{(x_1, x_2, x_3)^T \\mid x_1 + 2x_2 - x_3 = 0\\}$",
+        distractors_zh=[
+            "$W_2 = \\{(x_1, x_2, x_3)^T \\mid x_1 + x_2 + x_3 = 1\\}$",
+            "$W_3 = \\{(x_1, x_2, x_3)^T \\mid x_1^2 + x_2^2 = x_3^2\\}$",
+            "$W_4 = \\{(x_1, x_2, x_3)^T \\mid x_1 \\ge 0\\}$",
+        ],
+        distractors_en=[
+            "$W_2 = \\{(x_1, x_2, x_3)^T \\mid x_1 + x_2 + x_3 = 1\\}$",
+            "$W_3 = \\{(x_1, x_2, x_3)^T \\mid x_1^2 + x_2^2 = x_3^2\\}$",
+            "$W_4 = \\{(x_1, x_2, x_3)^T \\mid x_1 \\ge 0\\}$",
+        ],
+        explanation_zh="子空间必须含零向量且对加法、数乘封闭：$W_2$ 不含 $(0,0,0)$，$W_3$ 对加法不封闭，$W_4$ 对负标量数乘不封闭。",
+        explanation_en="$W_1$ is a homogeneous plane containing $0$ and closed under addition and scalar multiplication.",
+        misc_codes=("ul_subspace_zero_closure", "ul_nonhomog_sol_struct", "ul_sim_mat_order_inv"),
+    )
 
 
-def _ul_m6_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m6_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$P^{-1}v$", "$Pv$", "$P^Tv$", "$v$")
         return kc_spec(
             stem_zh=r"若 $B=P^{-1}AP$，$P$ 可逆且 $Av=3v$，$v\ne0$，以下哪个向量对所有这类矩阵都必是 $B$ 对应于三的特征向量？",
             stem_en=r"Suppose $B=P^{-1}AP$, $P$ is invertible and $Av=3v$ with $v\ne0$. Which vector must always be an eigenvector of $B$ for three?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_sim_mat_order_inv', 'ul_quad_congruence_vs_sim', 'ul_subspace_zero_closure'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_sim_mat_order_inv",
+                "ul_quad_congruence_vs_sim",
+                "ul_subspace_zero_closure",
+            ),
             explanation_zh="左乘 $P^{-1}$ 并插入单位阵得 $B(P^{-1}v)=3P^{-1}v$。可逆性保证新向量非零。",
             explanation_en="Insert the identity to obtain $B(P^{-1}v)=3P^{-1}v$. The transformed vector is nonzero because $P$ is invertible.",
         )
-    return kc_spec(stem_zh='若 $n$ 阶矩阵 $A$ 与 $B$ 相似（存在可逆阵 $P$ 使 $P^{-1}AP = B$），则以下哪项可能不相等？', stem_en='If $A$ and $B$ are similar ($B = P^{-1}AP$), which quantity can differ between $A$ and $B$?', correct_zh='特征向量本身', correct_en='The eigenvectors themselves', distractors_zh=['特征多项式与全部特征值', '矩阵的迹 $\\mathrm{tr}(A)$ 与行列式 $\\det(A)$', '矩阵的秩 $r(A)$'], distractors_en=['Characteristic polynomial and eigenvalues', 'Trace and determinant', 'Matrix rank'], explanation_zh='相似矩阵拥有相同的特征多项式、特征值、迹、行列式和秩；但特征向量满足 $v_B = P^{-1}v_A$，通常不同。', explanation_en='Similar matrices share eigenvalues, trace, determinant, and rank, whereas eigenvectors transform by $P^{-1}$.', misc_codes=('ul_sim_mat_order_inv', 'ul_quad_congruence_vs_sim', 'ul_subspace_zero_closure'))
+    return kc_spec(
+        stem_zh="若 $n$ 阶矩阵 $A$ 与 $B$ 相似（存在可逆阵 $P$ 使 $P^{-1}AP = B$），则以下哪项可能不相等？",
+        stem_en="If $A$ and $B$ are similar ($B = P^{-1}AP$), which quantity can differ between $A$ and $B$?",
+        correct_zh="特征向量本身",
+        correct_en="The eigenvectors themselves",
+        distractors_zh=[
+            "特征多项式与全部特征值",
+            "矩阵的迹 $\\mathrm{tr}(A)$ 与行列式 $\\det(A)$",
+            "矩阵的秩 $r(A)$",
+        ],
+        distractors_en=[
+            "Characteristic polynomial and eigenvalues",
+            "Trace and determinant",
+            "Matrix rank",
+        ],
+        explanation_zh="相似矩阵拥有相同的特征多项式、特征值、迹、行列式和秩；但特征向量满足 $v_B = P^{-1}v_A$，通常不同。",
+        explanation_en="Similar matrices share eigenvalues, trace, determinant, and rank, whereas eigenvectors transform by $P^{-1}$.",
+        misc_codes=(
+            "ul_sim_mat_order_inv",
+            "ul_quad_congruence_vs_sim",
+            "ul_subspace_zero_closure",
+        ),
+    )
 
 
-def _ul_m7_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m7_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        a = rng.choice((2,3,4))
-        b = rng.choice((5,6,7))
-        d = a*b
-        t = b-a+1
-        h = b-a
+        a = rng.choice((2, 3, 4))
+        b = rng.choice((5, 6, 7))
+        d = a * b
+        t = b - a + 1
+        h = b - a
         answers = (rf"$-{d}$", rf"${d}$", rf"${h}$", rf"$-{a}$")
         return kc_spec(
             stem_zh=rf"三阶方阵有两个特征值 $-{a},{b}$，且迹为 ${t}$。求行列式。",
             stem_en=rf"A matrix of order three has two eigenvalues $-{a},{b}$ and trace ${t}$. Find its determinant.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_eigen_char_sign', 'ul_det_cofactor_sign', 'ul_diag_geom_mult_miss'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_eigen_char_sign", "ul_det_cofactor_sign", "ul_diag_geom_mult_miss"),
             explanation_zh=rf"特征值总和为迹，缺少的根是 ${t}+{a}-{b}=1$。三根乘积为 $-{d}$。",
             explanation_en=rf"The missing root is ${t}+{a}-{b}=1$ by the trace. Multiplying the three roots gives $-{d}$.",
         )
     l1 = rng.choice([2, 3, 4])
     l2 = rng.choice([5, 6, 7])
-    return kc_spec(stem_zh=f'已知三阶矩阵 $A$ 的特征值为 $1, {l1}, {l2}$，则 $A$ 的迹 $\\mathrm{{tr}}(A)$ 与行列式 $\\det(A)$ 分别是：', stem_en=f'A $3\\times 3$ matrix $A$ has eigenvalues $1, {l1}, {l2}$. Find $\\text{{tr}}(A)$ and $\\det(A)$:', correct_zh=f'$\\mathrm{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {l1 * l2}$', correct_en=f'$\\text{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {l1 * l2}$', distractors_zh=[f'$\\mathrm{{tr}}(A) = {l1 * l2},\\; \\det(A) = {1 + l1 + l2}$', f'$\\mathrm{{tr}}(A) = {l1 + l2},\\; \\det(A) = {l1 * l2}$', f'$\\mathrm{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {-l1 * l2}$'], distractors_en=[f'$\\text{{tr}}(A) = {l1 * l2},\\; \\det(A) = {1 + l1 + l2}$', f'$\\text{{tr}}(A) = {l1 + l2},\\; \\det(A) = {l1 * l2}$', f'$\\text{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {-l1 * l2}$'], explanation_zh=f'矩阵迹等于全部特征值之和 ${1}+{l1}+{l2}={1 + l1 + l2}$，行列式等于全部特征值之积 $1\\cdot {l1}\\cdot {l2}={l1 * l2}$。', explanation_en=f'Trace is sum of eigenvalues ($1+{l1}+{l2}$), determinant is their product ($1\\cdot{l1}\\cdot{l2}$).', misc_codes=('ul_eigen_char_sign', 'ul_det_cofactor_sign', 'ul_diag_geom_mult_miss'))
+    return kc_spec(
+        stem_zh=f"已知三阶矩阵 $A$ 的特征值为 $1, {l1}, {l2}$，则 $A$ 的迹 $\\mathrm{{tr}}(A)$ 与行列式 $\\det(A)$ 分别是：",
+        stem_en=f"A $3\\times 3$ matrix $A$ has eigenvalues $1, {l1}, {l2}$. Find $\\text{{tr}}(A)$ and $\\det(A)$:",
+        correct_zh=f"$\\mathrm{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {l1 * l2}$",
+        correct_en=f"$\\text{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {l1 * l2}$",
+        distractors_zh=[
+            f"$\\mathrm{{tr}}(A) = {l1 * l2},\\; \\det(A) = {1 + l1 + l2}$",
+            f"$\\mathrm{{tr}}(A) = {l1 + l2},\\; \\det(A) = {l1 * l2}$",
+            f"$\\mathrm{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {-l1 * l2}$",
+        ],
+        distractors_en=[
+            f"$\\text{{tr}}(A) = {l1 * l2},\\; \\det(A) = {1 + l1 + l2}$",
+            f"$\\text{{tr}}(A) = {l1 + l2},\\; \\det(A) = {l1 * l2}$",
+            f"$\\text{{tr}}(A) = {1 + l1 + l2},\\; \\det(A) = {-l1 * l2}$",
+        ],
+        explanation_zh=f"矩阵迹等于全部特征值之和 ${1}+{l1}+{l2}={1 + l1 + l2}$，行列式等于全部特征值之积 $1\\cdot {l1}\\cdot {l2}={l1 * l2}$。",
+        explanation_en=f"Trace is sum of eigenvalues ($1+{l1}+{l2}$), determinant is their product ($1\\cdot{l1}\\cdot{l2}$).",
+        misc_codes=("ul_eigen_char_sign", "ul_det_cofactor_sign", "ul_diag_geom_mult_miss"),
+    )
 
 
-def _ul_m7_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m7_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        a = rng.choice((3,4,5))
+        a = rng.choice((3, 4, 5))
         return kc_spec(
             stem_zh=rf"矩阵 $\begin{{pmatrix}}2&0&{a}\\0&2&0\\0&0&5\end{{pmatrix}}$ 能否相似对角化？请选择结论和理由都正确的一项。",
             stem_en=rf"Can $\begin{{pmatrix}}2&0&{a}\\0&2&0\\0&0&5\end{{pmatrix}}$ be diagonalized? Select the correct conclusion and reason.",
             correct_zh="可以，根二的特征空间为二维",
             correct_en="Yes, the eigenspace for two has dimension two",
-            distractors_zh=["不可以，有重复特征值", "不可以，因为它不对称", "可以，因为任一可逆阵都能对角化"],
-            distractors_en=["No, an eigenvalue is repeated", "No, the matrix is not symmetric", "Yes, because every invertible matrix is diagonalizable"],
-            misc_codes=('ul_diag_geom_mult_miss', 'ul_sim_mat_order_inv', 'ul_eigen_char_sign'),
+            distractors_zh=[
+                "不可以，有重复特征值",
+                "不可以，因为它不对称",
+                "可以，因为任一可逆阵都能对角化",
+            ],
+            distractors_en=[
+                "No, an eigenvalue is repeated",
+                "No, the matrix is not symmetric",
+                "Yes, because every invertible matrix is diagonalizable",
+            ],
+            misc_codes=("ul_diag_geom_mult_miss", "ul_sim_mat_order_inv", "ul_eigen_char_sign"),
             explanation_zh="减去 $2I$ 后只有第三列非零，核为二维。另一个单根提供第三个独立方向。",
             explanation_en="Subtracting $2I$ leaves one nonzero column, hence nullity two. The simple root provides a third independent direction.",
         )
-    return kc_spec(stem_zh='判断 $3$ 阶方阵 $A = \\begin{pmatrix} 2 & 1 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{pmatrix}$ 能否相似对角化，正确的结论与依据是：', stem_en='Can $A = \\begin{pmatrix} 2 & 1 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{pmatrix}$ be diagonalized? Choose the conclusion with a valid justification.', correct_zh='不能，重特征值几何重数 $1 < 2$', correct_en='No, $\\lambda=2$ has geometric multiplicity $1 < 2$', distractors_zh=['能，因为 $A$ 是上三角矩阵且主对角元非零', '能，因为矩阵只有两个不同特征值 $2$ 和 $3$', '不能，因为任一非零的非对角元都阻碍对角化'], distractors_en=['Yes, because $A$ is upper triangular and invertible', 'Yes, because $A$ has just two distinct eigenvalues $2$ and $3$', 'No, because any nonzero off-diagonal entry prevents diagonalization'], explanation_zh='特征值 $\\lambda=2$ 代数重数为 $2$，但 $2I - A = \\begin{pmatrix}0 & -1 & 0\\\\0 & 0 & 0\\\\0 & 0 & -1\\end{pmatrix}$ 的秩为 $2$，几何重数 $3-2=1 < 2$，故不可对角化。', explanation_en='Algebraic multiplicity of $\\lambda=2$ is $2$, while $\\text{nullity}(2I-A) = 3 - 2 = 1 < 2$, so $A$ is defective.', misc_codes=('ul_diag_geom_mult_miss', 'ul_sim_mat_order_inv', 'ul_eigen_char_sign'))
+    return kc_spec(
+        stem_zh="判断 $3$ 阶方阵 $A = \\begin{pmatrix} 2 & 1 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{pmatrix}$ 能否相似对角化，正确的结论与依据是：",
+        stem_en="Can $A = \\begin{pmatrix} 2 & 1 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{pmatrix}$ be diagonalized? Choose the conclusion with a valid justification.",
+        correct_zh="不能，重特征值几何重数 $1 < 2$",
+        correct_en="No, $\\lambda=2$ has geometric multiplicity $1 < 2$",
+        distractors_zh=[
+            "能，因为 $A$ 是上三角矩阵且主对角元非零",
+            "能，因为矩阵只有两个不同特征值 $2$ 和 $3$",
+            "不能，因为任一非零的非对角元都阻碍对角化",
+        ],
+        distractors_en=[
+            "Yes, because $A$ is upper triangular and invertible",
+            "Yes, because $A$ has just two distinct eigenvalues $2$ and $3$",
+            "No, because any nonzero off-diagonal entry prevents diagonalization",
+        ],
+        explanation_zh="特征值 $\\lambda=2$ 代数重数为 $2$，但 $2I - A = \\begin{pmatrix}0 & -1 & 0\\\\0 & 0 & 0\\\\0 & 0 & -1\\end{pmatrix}$ 的秩为 $2$，几何重数 $3-2=1 < 2$，故不可对角化。",
+        explanation_en="Algebraic multiplicity of $\\lambda=2$ is $2$, while $\\text{nullity}(2I-A) = 3 - 2 = 1 < 2$, so $A$ is defective.",
+        misc_codes=("ul_diag_geom_mult_miss", "ul_sim_mat_order_inv", "ul_eigen_char_sign"),
+    )
 
 
-def _ul_m7_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m7_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = (r"$(2v-u)/\sqrt{3}$", "$v-u/2$", r"$(2v+u)/\sqrt{3}$", "$v$")
         return kc_spec(
             stem_zh="实对称阵 $A$ 对同一特征值有两个独立的单位特征向量 $u,v$，且 $u^Tv=1/2$。怎样得到与 $u$ 正交的另一个单位特征向量？",
             stem_en="Unit eigenvectors $u,v$ of a real symmetric matrix for the same eigenvalue satisfy $u^Tv=1/2$. Which vector is a unit eigenvector perpendicular to $u$?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_symm_orthog_eigvec', 'ul_gram_schmidt_proj_err', 'ul_eigen_char_sign'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_symm_orthog_eigvec", "ul_gram_schmidt_proj_err", "ul_eigen_char_sign"),
             explanation_zh=r"$2v-u$ 与 $u$ 的内积为零，长度平方为三。除以 $\sqrt3$ 后仍在同一特征空间。",
             explanation_en="The vector $2v-u$ has zero dot product with $u$ and squared norm three. Normalizing preserves the eigenspace.",
         )
-    return kc_spec(stem_zh='关于实对称矩阵 $A$（满足 $A^T = A$）的特征值与正交对角化性质，下列说法正确的是：', stem_en='Which property holds for every real symmetric matrix $A$ ($A^T = A$)?', correct_zh='特征值全为实数，不同特征值对应的特征向量必正交，且必可正交相似对角化', correct_en='Real eigenvalues, orthogonal eigenspaces for distinct eigenvalues, and an orthogonal diagonalization', distractors_zh=['实对称矩阵的特征值可能出现非实共轭根', '只有当实对称矩阵满秩时才能对角化', '一旦有重特征值就不能对角化'], distractors_en=['Eigenvalues may include nonreal conjugate pairs', 'Diagonalizable only when $A$ has full rank', 'Cannot be diagonalized if eigenvalues repeat'], explanation_zh='实对称矩阵谱定理：任何实对称矩阵均存在正交阵 $Q$ 使 $Q^T A Q = \\Lambda$（即使有重特征值也能选出正交特征基）。', explanation_en='By the Spectral Theorem, every real symmetric matrix has real eigenvalues and an orthonormal eigenbasis.', misc_codes=('ul_symm_orthog_eigvec', 'ul_gram_schmidt_proj_err', 'ul_eigen_char_sign'))
+    return kc_spec(
+        stem_zh="关于实对称矩阵 $A$（满足 $A^T = A$）的特征值与正交对角化性质，下列说法正确的是：",
+        stem_en="Which property holds for every real symmetric matrix $A$ ($A^T = A$)?",
+        correct_zh="特征值全为实数，不同特征值对应的特征向量必正交，且必可正交相似对角化",
+        correct_en="Real eigenvalues, orthogonal eigenspaces for distinct eigenvalues, and an orthogonal diagonalization",
+        distractors_zh=[
+            "实对称矩阵的特征值可能出现非实共轭根",
+            "只有当实对称矩阵满秩时才能对角化",
+            "一旦有重特征值就不能对角化",
+        ],
+        distractors_en=[
+            "Eigenvalues may include nonreal conjugate pairs",
+            "Diagonalizable only when $A$ has full rank",
+            "Cannot be diagonalized if eigenvalues repeat",
+        ],
+        explanation_zh="实对称矩阵谱定理：任何实对称矩阵均存在正交阵 $Q$ 使 $Q^T A Q = \\Lambda$（即使有重特征值也能选出正交特征基）。",
+        explanation_en="By the Spectral Theorem, every real symmetric matrix has real eigenvalues and an orthonormal eigenbasis.",
+        misc_codes=("ul_symm_orthog_eigvec", "ul_gram_schmidt_proj_err", "ul_eigen_char_sign"),
+    )
 
 
-def _ul_m8_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m8_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = (r"$-\frac{1}{2}$", r"$\frac{1}{2}$", "$-1$", "$0$")
         return kc_spec(
             stem_zh="对 $u=(1,-1,0)$ 与 $v=(0,1,1)$，求夹角余弦。",
             stem_en="Find the cosine of the angle between $u=(1,-1,0)$ and $v=(0,1,1)$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_gram_schmidt_proj_err', 'ul_least_squares_norm_eq', 'ul_matmul_dim_mismatch'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_gram_schmidt_proj_err",
+                "ul_least_squares_norm_eq",
+                "ul_matmul_dim_mismatch",
+            ),
             explanation_zh=r"内积为负一，两长度均为 $\sqrt{2}$。除以长度之积得 $-1/2$。",
             explanation_en=r"The dot product is minus one and both lengths are $\sqrt{2}$. Divide by their product to get $-1/2$.",
         )
-    return kc_spec(stem_zh='已知向量 $\\vec{u} = (1, 2, 2)$ 与 $\\vec{v} = (2, -2, 1)$，利用内积求两向量的夹角 $\\theta$ 及其是否正交：', stem_en='Given $\\vec{u} = (1, 2, 2)$ and $\\vec{v} = (2, -2, 1)$, find their inner product and angle $\\theta$:', correct_zh='内积 $\\vec{u}\\cdot\\vec{v} = 0$，两向量相互正交（$\\theta = 90^\\circ$）', correct_en='$\\vec{u}\\cdot\\vec{v} = 0$, so they are orthogonal ($\\theta = 90^\\circ$)', distractors_zh=['内积 $\\vec{u}\\cdot\\vec{v} = 4$，夹角为锐角', '内积 $\\vec{u}\\cdot\\vec{v} = -4$，夹角为钝角', '两向量共线平行（$\\theta = 0^\\circ$）'], distractors_en=['$\\vec{u}\\cdot\\vec{v} = 4$, an acute angle', '$\\vec{u}\\cdot\\vec{v} = -4$, an obtuse angle', 'Vectors are collinear ($\\theta = 0^\\circ$)'], explanation_zh='$\\vec{u}\\cdot\\vec{v} = 1\\times 2 + 2\\times(-2) + 2\\times 1 = 2 - 4 + 2 = 0$，故夹角为 $90^\\circ$（正交）。', explanation_en='$1(2) + 2(-2) + 2(1) = 0$, so $\\vec{u} \\perp \\vec{v}$.', misc_codes=('ul_gram_schmidt_proj_err', 'ul_least_squares_norm_eq', 'ul_matmul_dim_mismatch'))
+    return kc_spec(
+        stem_zh="已知向量 $\\vec{u} = (1, 2, 2)$ 与 $\\vec{v} = (2, -2, 1)$，利用内积求两向量的夹角 $\\theta$ 及其是否正交：",
+        stem_en="Given $\\vec{u} = (1, 2, 2)$ and $\\vec{v} = (2, -2, 1)$, find their inner product and angle $\\theta$:",
+        correct_zh="内积 $\\vec{u}\\cdot\\vec{v} = 0$，两向量相互正交（$\\theta = 90^\\circ$）",
+        correct_en="$\\vec{u}\\cdot\\vec{v} = 0$, so they are orthogonal ($\\theta = 90^\\circ$)",
+        distractors_zh=[
+            "内积 $\\vec{u}\\cdot\\vec{v} = 4$，夹角为锐角",
+            "内积 $\\vec{u}\\cdot\\vec{v} = -4$，夹角为钝角",
+            "两向量共线平行（$\\theta = 0^\\circ$）",
+        ],
+        distractors_en=[
+            "$\\vec{u}\\cdot\\vec{v} = 4$, an acute angle",
+            "$\\vec{u}\\cdot\\vec{v} = -4$, an obtuse angle",
+            "Vectors are collinear ($\\theta = 0^\\circ$)",
+        ],
+        explanation_zh="$\\vec{u}\\cdot\\vec{v} = 1\\times 2 + 2\\times(-2) + 2\\times 1 = 2 - 4 + 2 = 0$，故夹角为 $90^\\circ$（正交）。",
+        explanation_en="$1(2) + 2(-2) + 2(1) = 0$, so $\\vec{u} \\perp \\vec{v}$.",
+        misc_codes=(
+            "ul_gram_schmidt_proj_err",
+            "ul_least_squares_norm_eq",
+            "ul_matmul_dim_mismatch",
+        ),
+    )
 
 
-def _ul_m8_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m8_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = (r"$1,\ \{i,-i\}$", r"$-1,\ \{1,-1\}$", r"$1,\ \{1,1\}$", r"$-1,\ \{i,-i\}$")
         return kc_spec(
             stem_zh="将平面向量 $(2,3)^T$ 变成 $(-3,2)^T$ 的逆时针直角旋转矩阵 $Q$，其行列式和复特征值分别是什么？",
             stem_en="A quarter turn counterclockwise sends $(2,3)^T$ to $(-3,2)^T$. What are its determinant and complex eigenvalues?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_symm_orthog_eigvec', 'ul_inv_trans_order_keep', 'ul_gram_schmidt_proj_err'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_symm_orthog_eigvec",
+                "ul_inv_trans_order_keep",
+                "ul_gram_schmidt_proj_err",
+            ),
             explanation_zh="两列为 $(0,1)^T,(-1,0)^T$，行列式为一。特征多项式为 $t^2+1$。",
             explanation_en="The columns are $(0,1)^T,(-1,0)^T$. The determinant is one and the characteristic polynomial is $t^2+1$.",
         )
-    return kc_spec(stem_zh='若 $n$ 阶实矩阵 $Q$ 满足 $Q^T Q = I$（正交矩阵），则以下关于 $Q$ 的性质正确的是：', stem_en='If $Q$ is a real orthogonal matrix ($Q^T Q = I$), which property holds?', correct_zh='$Q^{-1} = Q^T$，且 $\\det(Q) = \\pm 1$、保持向量内积与长度不变', correct_en='$Q^{-1} = Q^T$, $\\det(Q) = \\pm 1$, and $Q$ preserves inner products and lengths', distractors_zh=['$Q$ 必定是对称矩阵且 $\\det(Q) = 1$', '$Q$ 在复数域中的特征值也必须全为实数，且只能取正负一', '$Q$ 的各列向量之间互相正交但模长可以不为 $1$'], distractors_en=['$Q$ must be symmetric with $\\det(Q) = 1$', 'All eigenvalues of $Q$ must be real $\\pm 1$', 'Columns of $Q$ are orthogonal but need not be unit vectors'], explanation_zh='$Q^T Q=I \\implies Q^{-1}=Q^T$，取行列式 $(\\det Q)^2 = 1 \\implies \\det Q = \\pm 1$；$(Qx)^T(Qy) = x^T Q^T Q y = x^T y$ 保内积。', explanation_en='$Q^T Q = I$ implies $Q^{-1}=Q^T$, $\\det(Q)=\\pm 1$, and $\\|Qx\\| = \\|x\\|$.', misc_codes=('ul_symm_orthog_eigvec', 'ul_inv_trans_order_keep', 'ul_gram_schmidt_proj_err'))
+    return kc_spec(
+        stem_zh="若 $n$ 阶实矩阵 $Q$ 满足 $Q^T Q = I$（正交矩阵），则以下关于 $Q$ 的性质正确的是：",
+        stem_en="If $Q$ is a real orthogonal matrix ($Q^T Q = I$), which property holds?",
+        correct_zh="$Q^{-1} = Q^T$，且 $\\det(Q) = \\pm 1$、保持向量内积与长度不变",
+        correct_en="$Q^{-1} = Q^T$, $\\det(Q) = \\pm 1$, and $Q$ preserves inner products and lengths",
+        distractors_zh=[
+            "$Q$ 必定是对称矩阵且 $\\det(Q) = 1$",
+            "$Q$ 在复数域中的特征值也必须全为实数，且只能取正负一",
+            "$Q$ 的各列向量之间互相正交但模长可以不为 $1$",
+        ],
+        distractors_en=[
+            "$Q$ must be symmetric with $\\det(Q) = 1$",
+            "All eigenvalues of $Q$ must be real $\\pm 1$",
+            "Columns of $Q$ are orthogonal but need not be unit vectors",
+        ],
+        explanation_zh="$Q^T Q=I \\implies Q^{-1}=Q^T$，取行列式 $(\\det Q)^2 = 1 \\implies \\det Q = \\pm 1$；$(Qx)^T(Qy) = x^T Q^T Q y = x^T y$ 保内积。",
+        explanation_en="$Q^T Q = I$ implies $Q^{-1}=Q^T$, $\\det(Q)=\\pm 1$, and $\\|Qx\\| = \\|x\\|$.",
+        misc_codes=("ul_symm_orthog_eigvec", "ul_inv_trans_order_keep", "ul_gram_schmidt_proj_err"),
+    )
 
 
-def _ul_m8_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m8_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        a = rng.choice((3,5,7))
-        b = a+4
-        c = a+2
-        d = a+b
+        a = rng.choice((3, 5, 7))
+        b = a + 4
+        c = a + 2
+        d = a + b
         answers = (rf"${c}$", rf"${a}$", rf"${b}$", rf"${d}$")
         return kc_spec(
             stem_zh=rf"两次观测为 ${a},{b}$。用同一个实数 $x$ 等权拟合两次观测，最小二乘解是多少？",
             stem_en=rf"Fit a common real value $x$ to observations ${a},{b}$ with equal weights. What is the least-squares estimate?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_least_squares_norm_eq', 'ul_gram_schmidt_proj_err', 'ul_matmul_dim_mismatch'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_least_squares_norm_eq",
+                "ul_gram_schmidt_proj_err",
+                "ul_matmul_dim_mismatch",
+            ),
             explanation_zh=rf"常数列为 $(1,1)^T$。正规方程是 $2x={d}$，故拟合值为 ${c}$。",
             explanation_en=rf"The design column is $(1,1)^T$. The normal equation $2x={d}$ gives $x={c}$.",
         )
-    return kc_spec(stem_zh='当线性方程组 $Ax = b$ 无解时，最小二乘法寻求使误差范数的平方 $\\|Ax - b\\|_2^2$ 最小的实数域近似解 $\\hat{x}$，其所满足的正规方程（法方程）是：', stem_en='For a real system, when $Ax = b$ is inconsistent, the least-squares minimizer $\\hat{x}$ of $\\|Ax - b\\|_2^2$ satisfies the normal equations:', correct_zh='$A^T A \\hat{x} = A^T b$', correct_en='$A^T A \\hat{x} = A^T b$', distractors_zh=['$A A^T \\hat{x} = b$', '$A^T \\hat{x} = A b$', '$A \\hat{x} = A^T b$'], distractors_en=['$A A^T \\hat{x} = b$', '$A^T \\hat{x} = A b$', '$A \\hat{x} = A^T b$'], explanation_zh='残差 $b - A\\hat{x}$ 正交于列空间 $\\mathrm{Col}(A)$，即 $A^T(b - A\\hat{x}) = 0 \\implies A^T A \\hat{x} = A^T b$。', explanation_en='Orthogonality of residual $b - A\\hat{x}$ to $\\text{Col}(A)$ gives $A^T(b - A\\hat{x}) = 0 \\implies A^T A \\hat{x} = A^T b$.', misc_codes=('ul_least_squares_norm_eq', 'ul_gram_schmidt_proj_err', 'ul_matmul_dim_mismatch'))
+    return kc_spec(
+        stem_zh="当线性方程组 $Ax = b$ 无解时，最小二乘法寻求使误差范数的平方 $\\|Ax - b\\|_2^2$ 最小的实数域近似解 $\\hat{x}$，其所满足的正规方程（法方程）是：",
+        stem_en="For a real system, when $Ax = b$ is inconsistent, the least-squares minimizer $\\hat{x}$ of $\\|Ax - b\\|_2^2$ satisfies the normal equations:",
+        correct_zh="$A^T A \\hat{x} = A^T b$",
+        correct_en="$A^T A \\hat{x} = A^T b$",
+        distractors_zh=["$A A^T \\hat{x} = b$", "$A^T \\hat{x} = A b$", "$A \\hat{x} = A^T b$"],
+        distractors_en=["$A A^T \\hat{x} = b$", "$A^T \\hat{x} = A b$", "$A \\hat{x} = A^T b$"],
+        explanation_zh="残差 $b - A\\hat{x}$ 正交于列空间 $\\mathrm{Col}(A)$，即 $A^T(b - A\\hat{x}) = 0 \\implies A^T A \\hat{x} = A^T b$。",
+        explanation_en="Orthogonality of residual $b - A\\hat{x}$ to $\\text{Col}(A)$ gives $A^T(b - A\\hat{x}) = 0 \\implies A^T A \\hat{x} = A^T b$.",
+        misc_codes=(
+            "ul_least_squares_norm_eq",
+            "ul_gram_schmidt_proj_err",
+            "ul_matmul_dim_mismatch",
+        ),
+    )
 
 
-def _ul_m9_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m9_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        a = rng.choice((3,5,7))
-        b = 2*a
-        c = 4*a
+        a = rng.choice((3, 5, 7))
+        b = 2 * a
+        c = 4 * a
         answers = (rf"$-{b}$", rf"$-{a}$", rf"${b}$", rf"$-{c}$")
         return kc_spec(
             stem_zh=rf"矩阵 $A=\begin{{pmatrix}}1&-{a}\\-{a}&2\end{{pmatrix}}$，二次型 $x^TAx$ 中 $x_1x_2$ 的系数是多少？",
             stem_en=rf"For $A=\begin{{pmatrix}}1&-{a}\\-{a}&2\end{{pmatrix}}$, find the coefficient of $x_1x_2$ in $x^TAx$.",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_quad_form_offdiag_half', 'ul_quad_congruence_vs_sim', 'ul_pos_def_sylvester_err'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_quad_form_offdiag_half",
+                "ul_quad_congruence_vs_sim",
+                "ul_pos_def_sylvester_err",
+            ),
             explanation_zh=rf"交叉项由两个非对角元各贡献一次，系数为 $-{a}-{a}=-{b}$。",
             explanation_en=rf"The two off-diagonal entries each contribute once. Their sum is $-{b}$.",
         )
     c = rng.choice([4, 6, 8])
-    return kc_spec(stem_zh=f'二次型 $f(x_1, x_2) = x_1^2 + {c}x_1 x_2 + 2x_2^2$ 对应的实对称矩阵中，非对角元 $a_{{12}}$ 的值为：', stem_en=f'In the symmetric matrix for quadratic form $x_1^2 + {c}x_1 x_2 + 2x_2^2$, find off-diagonal entry $a_{{12}}$:', correct_zh=f'${c // 2}$', correct_en=f'${c // 2}$', distractors_zh=[f'${c}$', f'${-c // 2}$', f'${2 * c}$'], distractors_en=[f'${c}$', f'${-c // 2}$', f'${2 * c}$'], explanation_zh=f'交叉项系数 ${c}$ 由对称矩阵两个非对角元 $a_{{12}}+a_{{21}}=2a_{{12}}$ 分担，故 $a_{{12}} = {c}/2 = {c // 2}$。', explanation_en=f'Split cross-term ${c}$ equally between $a_{{12}}$ and $a_{{21}}$, giving $a_{{12}} = {c // 2}$.', misc_codes=('ul_quad_form_offdiag_half', 'ul_quad_congruence_vs_sim', 'ul_pos_def_sylvester_err'))
+    return kc_spec(
+        stem_zh=f"二次型 $f(x_1, x_2) = x_1^2 + {c}x_1 x_2 + 2x_2^2$ 对应的实对称矩阵中，非对角元 $a_{{12}}$ 的值为：",
+        stem_en=f"In the symmetric matrix for quadratic form $x_1^2 + {c}x_1 x_2 + 2x_2^2$, find off-diagonal entry $a_{{12}}$:",
+        correct_zh=f"${c // 2}$",
+        correct_en=f"${c // 2}$",
+        distractors_zh=[f"${c}$", f"${-c // 2}$", f"${2 * c}$"],
+        distractors_en=[f"${c}$", f"${-c // 2}$", f"${2 * c}$"],
+        explanation_zh=f"交叉项系数 ${c}$ 由对称矩阵两个非对角元 $a_{{12}}+a_{{21}}=2a_{{12}}$ 分担，故 $a_{{12}} = {c}/2 = {c // 2}$。",
+        explanation_en=f"Split cross-term ${c}$ equally between $a_{{12}}$ and $a_{{21}}$, giving $a_{{12}} = {c // 2}$.",
+        misc_codes=(
+            "ul_quad_form_offdiag_half",
+            "ul_quad_congruence_vs_sim",
+            "ul_pos_def_sylvester_err",
+        ),
+    )
 
 
-def _ul_m9_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m9_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$(1,1,-1,0)$", "$(1,-1,-1,0)$", "$(1,1,1,-1)$", "$(1,1,0,0)$")
         return kc_spec(
             stem_zh="某四元二次型经可逆实换元化为 $-3y_1^2+2y_2^2+7y_3^2$。另一对角标准形可能有哪些系数？",
             stem_en="An invertible real substitution reduces a four-variable quadratic form to $-3y_1^2+2y_2^2+7y_3^2$. Which list of diagonal coefficients is possible after another invertible real change?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_quad_congruence_vs_sim', 'ul_quad_form_offdiag_half', 'ul_pos_def_sylvester_err'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_quad_congruence_vs_sim",
+                "ul_quad_form_offdiag_half",
+                "ul_pos_def_sylvester_err",
+            ),
             explanation_zh="两正、一负、一个零必须保留。对三个非零方向按系数绝对值开方缩放并重排即可。",
             explanation_en="Preserve two positive, one negative and one zero coefficient. Rescale the three nonzero directions and reorder them.",
         )
-    return kc_spec(stem_zh='设 $n$ 元实二次型经不同的可逆线性替换 $x = Cy$ 化为标准形 $d_1 y_1^2 + \\dots + d_n y_n^2$，惯性定理表明保持不变的量是：', stem_en="For a real quadratic form reduced to diagonal form by an invertible real substitution $x=Cy$, Sylvester's Law of Inertia guarantees invariance of:", correct_zh='正、负惯性指数 $p$ 与 $q$', correct_en='The counts of positive ($p$) and negative ($q$) diagonal terms', distractors_zh=['标准形中各平方项系数的具体数值大小', '矩阵的特征值大小本身', '标准形中非零系数的绝对值之积'], distractors_en=['The exact numerical coefficients of the squares', 'The matrix eigenvalues themselves', 'The product of the absolute values of the nonzero coefficients'], explanation_zh='一般合同变换可能改变特征值的大小，但正、负特征值个数（正负惯性指数）在任何实可逆合同变换下绝对不变。', explanation_en='Congruence $C^T A C$ can change the magnitudes of eigenvalues while preserving the counts of positive, negative, and zero eigenvalues.', misc_codes=('ul_quad_congruence_vs_sim', 'ul_quad_form_offdiag_half', 'ul_pos_def_sylvester_err'))
+    return kc_spec(
+        stem_zh="设 $n$ 元实二次型经不同的可逆线性替换 $x = Cy$ 化为标准形 $d_1 y_1^2 + \\dots + d_n y_n^2$，惯性定理表明保持不变的量是：",
+        stem_en="For a real quadratic form reduced to diagonal form by an invertible real substitution $x=Cy$, Sylvester's Law of Inertia guarantees invariance of:",
+        correct_zh="正、负惯性指数 $p$ 与 $q$",
+        correct_en="The counts of positive ($p$) and negative ($q$) diagonal terms",
+        distractors_zh=[
+            "标准形中各平方项系数的具体数值大小",
+            "矩阵的特征值大小本身",
+            "标准形中非零系数的绝对值之积",
+        ],
+        distractors_en=[
+            "The exact numerical coefficients of the squares",
+            "The matrix eigenvalues themselves",
+            "The product of the absolute values of the nonzero coefficients",
+        ],
+        explanation_zh="一般合同变换可能改变特征值的大小，但正、负特征值个数（正负惯性指数）在任何实可逆合同变换下绝对不变。",
+        explanation_en="Congruence $C^T A C$ can change the magnitudes of eigenvalues while preserving the counts of positive, negative, and zero eigenvalues.",
+        misc_codes=(
+            "ul_quad_congruence_vs_sim",
+            "ul_quad_form_offdiag_half",
+            "ul_pos_def_sylvester_err",
+        ),
+    )
 
 
-def _ul_m9_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
+def _ul_m9_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         answers = ("$t=12$", "$t>12$", "$t=6$", "$t=0$")
         return kc_spec(
             stem_zh=r"实对称矩阵 $\begin{pmatrix}3&-6\\-6&t\end{pmatrix}$ 何时半正定但不正定？",
             stem_en=r"For which $t$ is $\begin{pmatrix}3&-6\\-6&t\end{pmatrix}$ positive semidefinite but not positive definite?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_pos_def_sylvester_err', 'ul_det_perm_inv_sign', 'ul_quad_form_offdiag_half'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=(
+                "ul_pos_def_sylvester_err",
+                "ul_det_perm_inv_sign",
+                "ul_quad_form_offdiag_half",
+            ),
             explanation_zh="配方得 $3(x-2y)^2+(t-12)y^2$。第二项系数必须恰为零。",
             explanation_en="Complete the square to get $3(x-2y)^2+(t-12)y^2$. The second coefficient must be zero.",
         )
-    return kc_spec(stem_zh='对于实对称矩阵 $A = \\begin{pmatrix} 2 & 2 \\\\ 2 & k \\end{pmatrix}$，使其对应的二次型正定的实数 $k$ 的取值范围是：', stem_en='For what values of $k$ is $A = \\begin{pmatrix} 2 & 2 \\\\ 2 & k \\end{pmatrix}$ positive definite?', correct_zh='$k > 2$', correct_en='$k > 2$', distractors_zh=['$k \\ge 2$', '$k > 0$', '$k < 2$'], distractors_en=['$k \\ge 2$', '$k > 0$', '$k < 2$'], explanation_zh='由西尔维斯特顺序主子式判据：$\\Delta_1 = 2 > 0$，要求 $\\Delta_2 = 2k - 4 > 0 \\implies k > 2$。', explanation_en='Leading principal minors require $\\Delta_1 = 2 > 0$ and $\\Delta_2 = 2k - 4 > 0 \\implies k > 2$.', misc_codes=('ul_pos_def_sylvester_err', 'ul_det_perm_inv_sign', 'ul_quad_form_offdiag_half'))
+    return kc_spec(
+        stem_zh="对于实对称矩阵 $A = \\begin{pmatrix} 2 & 2 \\\\ 2 & k \\end{pmatrix}$，使其对应的二次型正定的实数 $k$ 的取值范围是：",
+        stem_en="For what values of $k$ is $A = \\begin{pmatrix} 2 & 2 \\\\ 2 & k \\end{pmatrix}$ positive definite?",
+        correct_zh="$k > 2$",
+        correct_en="$k > 2$",
+        distractors_zh=["$k \\ge 2$", "$k > 0$", "$k < 2$"],
+        distractors_en=["$k \\ge 2$", "$k > 0$", "$k < 2$"],
+        explanation_zh="由西尔维斯特顺序主子式判据：$\\Delta_1 = 2 > 0$，要求 $\\Delta_2 = 2k - 4 > 0 \\implies k > 2$。",
+        explanation_en="Leading principal minors require $\\Delta_1 = 2 > 0$ and $\\Delta_2 = 2k - 4 > 0 \\implies k > 2$.",
+        misc_codes=(
+            "ul_pos_def_sylvester_err",
+            "ul_det_perm_inv_sign",
+            "ul_quad_form_offdiag_half",
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -485,12 +965,14 @@ def _ul_m9_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 
 def _ul_u01_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if not unseen:
-        perm, inv, parity_zh, parity_en = rng.choice([
-            ("2, 4, 1, 3", 3, "奇排列", "odd permutation"),
-            ("3, 1, 4, 2", 3, "奇排列", "odd permutation"),
-            ("4, 2, 1, 3", 4, "偶排列", "even permutation"),
-            ("3, 4, 1, 2", 4, "偶排列", "even permutation"),
-        ])
+        perm, inv, parity_zh, parity_en = rng.choice(
+            [
+                ("2, 4, 1, 3", 3, "奇排列", "odd permutation"),
+                ("3, 1, 4, 2", 3, "奇排列", "odd permutation"),
+                ("4, 2, 1, 3", 4, "偶排列", "even permutation"),
+                ("3, 4, 1, 2", 4, "偶排列", "even permutation"),
+            ]
+        )
         other_par_zh = "偶排列" if parity_zh == "奇排列" else "奇排列"
         other_par_en = "even permutation" if parity_en == "odd permutation" else "odd permutation"
         s_zh = rf"计算 $4$ 阶排列 $({perm})$ 的逆序数 $\tau$ 并判断其奇偶性："
@@ -533,10 +1015,15 @@ def _ul_u01_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ex_zh = rf"每对换一次，排列奇偶性翻转。${k}$ 次对换可以两两配对，最终奇偶性与对应项符号均不变。"
             ex_en = rf"Each transposition reverses parity. The ${k}$ transpositions pair off, so the original parity and the sign of the corresponding term are preserved."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_perm_inv_nonadj_miss', 'ul_det_perm_inv_sign', 'sign_inversion'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_perm_inv_nonadj_miss", "ul_det_perm_inv_sign", "sign_inversion"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（明晰定义）：逆序数统计所有满足前大后小的序对（含非相邻）。",
             r"第2步（对换定理）：每作一次对换，排列奇偶性必反转一次。",
@@ -550,7 +1037,7 @@ def _ul_u01_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         n = rng.choice([3, 4])
         k = rng.choice([2, 3])
         d = rng.choice([2, 3, 5])
-        ans = (k ** n) * d
+        ans = (k**n) * d
         d_vals = [k * d, -d]
         s_zh = rf"设 ${n}$ 阶方阵 $D$ 满足 $\det(D) = {d}$，将 $D$ 先转置，再将整个矩阵乘 ${k}$，并交换第 $1$、$2$ 行后将第 $3$ 行加到第 $1$ 行，所得矩阵行列式为："
         s_en = rf"For ${n}\times {n}$ matrix $D$ with $\det(D)={d}$, compute $\det$ after transposing $D$, scaling by ${k}$, swapping rows $1,2$, and adding row $3$ to row $1$:"
@@ -570,17 +1057,26 @@ def _ul_u01_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c_zh = rf"${sign_ans}$"
         c_en = rf"${sign_ans}$"
         alt1 = -k * d
-        alt2 = k ** n * d if sign_ans < 0 else -(k ** n * d)
+        alt2 = k**n * d if sign_ans < 0 else -(k**n * d)
         alt3 = d
         d_zh = [rf"${alt1}$", rf"${alt2}$", rf"${alt3}$"]
         d_en = [rf"${alt1}$", rf"${alt2}$", rf"${alt3}$"]
         ex_zh = rf"每列各提出一个公因子 $-{k}$ 共提 ${n}$ 次：$\det(-{k}A) = (-{k})^{n}\det(A) = {sign_ans}$。"
-        ex_en = rf"Factoring $-{k}$ from each of ${n}$ columns gives $(-{k})^{n}\det(A) = {sign_ans}$."
+        ex_en = (
+            rf"Factoring $-{k}$ from each of ${n}$ columns gives $(-{k})^{n}\det(A) = {sign_ans}$."
+        )
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_det_scalar_power_drop', 'ul_det_perm_inv_sign', 'ul_det_row_add_scale_err') if unseen else ('ul_det_perm_inv_sign', 'ul_det_scalar_power_drop', 'ul_det_row_add_scale_err'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_det_scalar_power_drop", "ul_det_perm_inv_sign", "ul_det_row_add_scale_err")
+        if unseen
+        else ("ul_det_perm_inv_sign", "ul_det_scalar_power_drop", "ul_det_row_add_scale_err"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（转置不变性）：$\det(D^T) = \det(D)$。",
             r"第2步（数乘提幂次）：$n$ 阶矩阵 $\det(kA) = k^n\det(A)$。",
@@ -624,13 +1120,26 @@ def _ul_u01_t10_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             r"Zero vector is still the unique solution",
             r"Ratio $0/0$ implies a unique nontrivial solution",
         ]
-        ex_zh = r"齐次方阵系统 $Ax=0$ 必有零解；$|A|=0$ 等价于 $r(A)<n$，故必有自由变量从而存在非零解。"
+        ex_zh = (
+            r"齐次方阵系统 $Ax=0$ 必有零解；$|A|=0$ 等价于 $r(A)<n$，故必有自由变量从而存在非零解。"
+        )
         ex_en = r"Homogeneous $Ax=0$ is always consistent; $\det(A)=0$ means rank $<n$, guaranteeing nontrivial solutions."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_cramer_det_zero_case', 'converse_confusion', 'ul_cramer_col_replace_or_nonsq') if unseen else ('ul_cramer_col_replace_or_nonsq', 'ul_cramer_det_zero_case', 'converse_confusion'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_cramer_det_zero_case",
+            "converse_confusion",
+            "ul_cramer_col_replace_or_nonsq",
+        )
+        if unseen
+        else ("ul_cramer_col_replace_or_nonsq", "ul_cramer_det_zero_case", "converse_confusion"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（核查方阵前提）：方程数必须等于未知数个数才能定义 $\det(A)$。",
             r"第2步（校验 $\det(A)\neq 0$）：非零行列式保证唯一解 $x_j = D_j/D$。",
@@ -663,7 +1172,9 @@ def _ul_u02_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         m, k, n = rng.choice([(2, 3, 4), (3, 4, 2), (4, 2, 5)])
         s_zh = rf"若 $A$ 为 ${m}\times {k}$ 矩阵、$B$ 为 ${k}\times {n}$ 矩阵，用列向量线性组合视角解释乘积 $AB$ 的第 $j$ 列与尺寸："
         s_en = rf"If $A$ is ${m}\times {k}$ and $B$ is ${k}\times {n}$, describe the size of $AB$ and its $j$-th column:"
-        c_zh = rf"尺寸为 ${m}\times {n}$，第 $j$ 列等于 $A$ 各列以 $B$ 第 $j$ 列元素为权重的线性组合"
+        c_zh = (
+            rf"尺寸为 ${m}\times {n}$，第 $j$ 列等于 $A$ 各列以 $B$ 第 $j$ 列元素为权重的线性组合"
+        )
         c_en = rf"Size ${m}\times {n}$; col $j$ is the linear combination of columns of $A$ weighted by col $j$ of $B$"
         d_zh = [
             rf"尺寸为 ${k}\times {k}$，每个元素直接将两阵同位置的元素相乘",
@@ -678,10 +1189,17 @@ def _ul_u02_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"$A({m}\times {k}) B({k}\times {n})$ 内维相等即可乘，结果尺寸为 ${m}\times {n}$，且 $AB$ 的每列都是 $A$ 的列向量的线性组合。"
         ex_en = rf"Inner dimensions match (${k}={k}$), giving ${m}\times {n}$, and column $j$ of $AB$ equals $A(B_{{:,j}})$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_matmul_hadamard_entrywise', 'formula_misapplied', 'ul_matmul_dim_mismatch') if unseen else ('ul_matmul_hadamard_entrywise', 'ul_matmul_dim_mismatch', 'formula_misapplied'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_matmul_hadamard_entrywise", "formula_misapplied", "ul_matmul_dim_mismatch")
+        if unseen
+        else ("ul_matmul_hadamard_entrywise", "ul_matmul_dim_mismatch", "formula_misapplied"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（查内维匹配）：$A$ 的列数必须等于 $B$ 的行数。",
             r"第2步（行乘列点积）：$(AB)_{ij} = \sum_r a_{ir} b_{rj}$。",
@@ -728,10 +1246,17 @@ def _ul_u02_t04_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"取 $A$ 为首个坐标轴上的投影，$B$ 为第二轴上的投影，$C=O$。此时 $AB=AC=O$ 而 $B\ne C$，非零不能代替可逆。"
         ex_en = r"Take the projections $A,B$ onto the first two distinct coordinate axes and $C=O$. Both products vanish but $B\ne C$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('formula_misapplied', 'ul_matmul_commute_assume', 'ul_matmul_dim_mismatch') if unseen else ('ul_matmul_commute_assume', 'formula_misapplied', 'ul_matmul_dim_mismatch'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("formula_misapplied", "ul_matmul_commute_assume", "ul_matmul_dim_mismatch")
+        if unseen
+        else ("ul_matmul_commute_assume", "formula_misapplied", "ul_matmul_dim_mismatch"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（逐项分配）：保留乘积左右顺序展开 $(A+B)(A+B)$。",
             r"第2步（禁止硬并项）：未给出 $AB=BA$ 时绝不可把 $AB+BA$ 合并为 $2AB$。",
@@ -778,10 +1303,15 @@ def _ul_u02_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"先转置反序得 ${c}(B^{{-1}})^T A^T$，再求逆反序得 $\frac{{1}}{{{c}}}(A^T)^{{-1}}((B^{{-1}})^T)^{{-1}} = \frac{{1}}{{{c}}}(A^{{-1}})^T B^T$。"
         ex_en = rf"Transpose reverses order to ${c}(B^{{-1}})^T A^T$, then inversion reverses again to $\frac{{1}}{{{c}}}(A^{{-1}})^T B^T$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_inv_trans_order_keep', 'formula_misapplied', 'ul_matmul_commute_assume'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_inv_trans_order_keep", "formula_misapplied", "ul_matmul_commute_assume"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（标量倒数）：$(kM)^{-1} = \frac{1}{k}M^{-1}$，注意不可漏取倒数。",
             r"第2步（逆与转置反序律）：$(XY)^{-1} = Y^{-1}X^{-1}$ 且 $(XY)^T = Y^T X^T$。",
@@ -825,13 +1355,20 @@ def _ul_u03_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"$E_{{21}}(1)\, E_2({c})\, A = B$",
             rf"$A\, E_{{12}}(1)\, E_2({c}) = B$",
         ]
-        ex_zh = r"行变换初等阵必须左乘在 $A$ 左边，列变换初等阵必须右乘在 $A$ 右边（简称左行右列）。"
+        ex_zh = (
+            r"行变换初等阵必须左乘在 $A$ 左边，列变换初等阵必须右乘在 $A$ 右边（简称左行右列）。"
+        )
         ex_en = r"Elementary row matrices multiply on the left and elementary column matrices multiply on the right."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_elem_mat_left_right', 'ul_inv_trans_order_keep', 'ul_matmul_dim_mismatch'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_elem_mat_left_right", "ul_inv_trans_order_keep", "ul_matmul_dim_mismatch"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（识别左乘）：$P_1 A$ 对 $A$ 实施初等行变换。",
             r"第2步（识别右乘）：$A P_2$ 对 $A$ 实施初等列变换。",
@@ -842,14 +1379,16 @@ def _ul_u03_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 def _ul_u03_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        m = rng.choice((2,3,4))
+        m = rng.choice((2, 3, 4))
         answers = ("$A^{-1}$", "$A^T$", "$A$", "$I$")
         return kc_spec(
             stem_zh=rf"对 ${m}$ 阶可逆阵 $A$，把 $[A\mid I]$ 两个块都同步右乘可逆矩阵 $Q$，使 $AQ=I$。下列哪一项对任意这样的 $A$ 都等于所得右块？",
             stem_en=rf"Right-multiply both blocks of $[A\mid I]$ by the same invertible $Q$, where $A$ has order ${m}$ and $AQ=I$. What is the resulting right block for general $A$?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('ul_row_col_ops_mixed', 'ul_elem_mat_left_right', 'ul_matmul_dim_mismatch'),
+            correct_zh=answers[0],
+            correct_en=answers[0],
+            distractors_zh=answers[1:],
+            distractors_en=answers[1:],
+            misc_codes=("ul_row_col_ops_mixed", "ul_elem_mat_left_right", "ul_matmul_dim_mismatch"),
             explanation_zh="左块从 $A$ 变成 $AQ=I$，右块从 $I$ 变成 $Q=A^{-1}$。这是两块同步的列变换。任意混列不保证同一结果。",
             explanation_en="The left block is $AQ=I$ and the right one is $IQ=Q=A^{-1}$. This requires coordinated column operations within both blocks.",
             steps_zh=(
@@ -858,14 +1397,16 @@ def _ul_u03_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "将右块与原矩阵按两个次序乘回。",
             ),
         )
-    n = rng.choice((3,4,5))
+    n = rng.choice((3, 4, 5))
     answers = ("$x=Qy$", "$x=Q^{-1}y$", "$x=Q^Ty$", "$x=y$")
     return kc_spec(
         stem_zh=rf"对 ${n}$ 元实方程组 $Ax=b$，若系数列按可逆矩阵 $Q$ 作变换 $A\mapsto AQ$，再解 $AQy=b$，给定新解 $y$，哪种变量对应关系对任意可逆 $Q$ 都成立？",
         stem_en=rf"For a real system $Ax=b$ in ${n}$ variables, replace $A$ by $AQ$ with $Q$ invertible. After solving $AQy=b$, which variable map recovers an original solution for every invertible $Q$?",
-        correct_zh=answers[0], correct_en=answers[0],
-        distractors_zh=answers[1:], distractors_en=answers[1:],
-        misc_codes=('ul_row_col_ops_mixed', 'ul_elem_mat_left_right', 'ul_matmul_dim_mismatch'),
+        correct_zh=answers[0],
+        correct_en=answers[0],
+        distractors_zh=answers[1:],
+        distractors_en=answers[1:],
+        misc_codes=("ul_row_col_ops_mixed", "ul_elem_mat_left_right", "ul_matmul_dim_mismatch"),
         explanation_zh="代入 $x=Qy$ 即得原方程。列变换要记录变量对应关系。整个增广阵做可逆行变换则不必另行换元。",
         explanation_en="Substitute $x=Qy$ into the original equation. Column operations require tracking the variable map. Invertible row operations on both blocks leave the variables unchanged.",
         steps_zh=(
@@ -917,10 +1458,15 @@ def _ul_u03_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"由秩不等式 $r(A)+r(B)-n \le r(AB) \le \min(r(A),r(B))$，下界为 ${ra}+{rb}-{n}={lb}$。取 $A$ 投影到前 ${ra}$ 个坐标，$B$ 投影到后 ${rb}$ 个坐标，重叠部分可取到下界。"
         ex_en = rf"Sylvester's inequality gives $\mathrm{{rank}}(AB) \ge {ra}+{rb}-{n} = {lb}$. Project onto the first ${ra}$ and last ${rb}$ coordinates to attain the bound."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_rank_sum_ineq_swap', 'ul_rank_ineq_dir_err', 'formula_misapplied'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_rank_sum_ineq_swap", "ul_rank_ineq_dir_err", "formula_misapplied"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（分块阵界）：$\max(r(A), r(B)) \le r(A, B) \le r(A) + r(B)$。",
             r"第2步（乘积阵界）：$r(A)+r(B)-n \le r(AB) \le \min(r(A), r(B))$。",
@@ -967,10 +1513,17 @@ def _ul_u04_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"取一个非零系数，移项后除以它即可表出对应向量。以标准基向量构造 $e_1,2e_1,e_2$，其中 $e_2$ 无法由前两项表出。"
         ex_en = r"Isolate a term with a nonzero coefficient and divide. In the list $e_1,2e_1,e_2$ of multiples of coordinate vectors, the first two cannot generate the last."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_vec_rep_unique_vs_exist', 'ul_lin_indep_comb_err', 'converse_confusion') if unseen else ('ul_lin_indep_comb_err', 'ul_vec_rep_unique_vs_exist', 'converse_confusion'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_vec_rep_unique_vs_exist", "ul_lin_indep_comb_err", "converse_confusion")
+        if unseen
+        else ("ul_lin_indep_comb_err", "ul_vec_rep_unique_vs_exist", "converse_confusion"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（立齐次方程）：给定 $m$ 个向量，令 $k_1\alpha_1 + \dots + k_m\alpha_m = 0$。",
             r"第2步（判量词边界）：「存在不全为零」即相关（部分为 $0$ 亦可）；「仅有全零解」即无关。",
@@ -1017,10 +1570,19 @@ def _ul_u04_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"因 $PA=R$ 且 $P$ 可逆，由 $R$ 的第 $3$ 列等于 ${c}e_1 - e_2$ 可反推 $\alpha_3 = {c}\alpha_1 - \alpha_2$。"
         ex_en = rf"Row reduction preserves column linear dependencies exactly: col $3$ of $R$ is ${c}e_1 - e_2$, so $\alpha_3 = {c}\alpha_1 - \alpha_2$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=("ul_row_ops_row_vs_col_rel", "ul_max_indep_pick_rref_rows", "ul_row_col_ops_mixed"),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_row_ops_row_vs_col_rel",
+            "ul_max_indep_pick_rref_rows",
+            "ul_row_col_ops_mixed",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（化行最简形）：对列向量排成的矩阵 $A$ 只做初等行变换得 $R$。",
             r"第2步（读主元与系数）：$R$ 中主元列位置与非主元列的线性表示系数与原组完全相同。",
@@ -1067,10 +1629,21 @@ def _ul_u04_t09_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"两个正交二维平面拼接后张成前四个坐标方向的子空间，故 $r(A,B)=4 \neq 2$，两空间正交，交集只有零向量，维数为零。"
         ex_en = r"Concatenating $e_1, e_2, e_3, e_4$ yields rank $4 \neq 2$, and the intersection has dimension zero."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_vec_equiv_rank_only_trap', 'ul_row_ops_row_vs_col_rel', 'ul_rank_sum_ineq_swap') if unseen else ('ul_vec_equiv_rank_only_trap', 'ul_rank_sum_ineq_swap', 'ul_row_ops_row_vs_col_rel'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_vec_equiv_rank_only_trap",
+            "ul_row_ops_row_vs_col_rel",
+            "ul_rank_sum_ineq_swap",
+        )
+        if unseen
+        else ("ul_vec_equiv_rank_only_trap", "ul_rank_sum_ineq_swap", "ul_row_ops_row_vs_col_rel"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（排误区）：向量组等价 $\iff$ 互相线性表出，绝不等价于 $r(A)=r(B)$。",
             r"第2步（单向表出）：$B$ 可由 $A$ 表出 $\iff r(A) = r(A, B)$。",
@@ -1118,10 +1691,21 @@ def _ul_u05_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"基础解系向量个数等于自由未知量个数 $n - r(A) = {n} - {r} = {nullity}$。若基础解系为 $\xi_i$，则 $x=\sum_{{i=1}}^{{{nullity}}}k_i\xi_i$，各系数任取实数。"
         ex_en = rf"By rank-nullity, the nullspace dimension is $n - \mathrm{{rank}}(A) = {n} - {r} = {nullity}$. For basis vectors $\xi_i$, write $x=\sum_{{i=1}}^{{{nullity}}}k_i\xi_i$ with arbitrary real coefficients."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_rank_nullity_miss', 'ul_pivot_var_sign_flip_miss', 'ul_free_var_unit_basis_err') if unseen else ('ul_pivot_var_sign_flip_miss', 'ul_free_var_unit_basis_err', 'ul_rank_nullity_miss'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_rank_nullity_miss",
+            "ul_pivot_var_sign_flip_miss",
+            "ul_free_var_unit_basis_err",
+        )
+        if unseen
+        else ("ul_pivot_var_sign_flip_miss", "ul_free_var_unit_basis_err", "ul_rank_nullity_miss"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（定自由变量数）：$n - r(A)$ 即基础解系所含解向量个数。",
             r"第2步（移项反号）：将自由变量移到等号右侧写出主变量表达式。",
@@ -1168,10 +1752,17 @@ def _ul_u05_t06_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"$[0,\dots,0\mid 1]$ 对应矛盾方程 $0 = 1$，使 $r(A\mid b) = r(A)+1$，系统必无解。"
         ex_en = r"The row $[0,\dots,0\mid 1]$ represents $0 = 1$, forcing $\mathrm{rank}(A\mid b) > \mathrm{rank}(A)$ and inconsistency."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_rank_nullity_miss', 'ul_nonhomog_compat_rank', 'ul_cramer_det_zero_case') if unseen else ('ul_nonhomog_compat_rank', 'ul_cramer_det_zero_case', 'ul_rank_nullity_miss'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_rank_nullity_miss", "ul_nonhomog_compat_rank", "ul_cramer_det_zero_case")
+        if unseen
+        else ("ul_nonhomog_compat_rank", "ul_cramer_det_zero_case", "ul_rank_nullity_miss"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（比两秩判相容）：$r(A) < r(A\mid b)$ 直接判无解。",
             r"第2步（秩等判自由度）：$r(A) = r(A\mid b) = n$ 为唯一解。",
@@ -1218,10 +1809,19 @@ def _ul_u05_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"由线性性，$A(\eta_2-\eta_1) = b - b = 0$，又因零空间维数为一，非零差向量就张成它。通解是特解加此差向量的任意倍数，两特解的系数之和必须为一。"
         ex_en = r"$A(\eta_2-\eta_1) = b - b = 0$, so their nonzero difference spans the 1D nullspace; general solution is $\eta_1 + k(\eta_2-\eta_1)$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_homog_sol_omit_particular', 'ul_pivot_var_sign_flip_miss', 'ul_row_col_ops_mixed'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_homog_sol_omit_particular",
+            "ul_pivot_var_sign_flip_miss",
+            "ul_row_col_ops_mixed",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（找特解）：从 $[A\mid b]$ 行最简形令自由未知量为 $0$ 得特解 $\eta^*$。",
             r"第2步（求齐次基础解）：由齐次部分移项反号得基础解系 $\xi_i$。",
@@ -1240,16 +1840,16 @@ def _ul_u06_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c_zh = rf"$\lVert \alpha \rVert = {norm}$，$e = \left(\frac{{1}}{{3}}, \frac{{2}}{{3}}, \frac{{2}}{{3}}\right)^T$"
         c_en = rf"$\|\alpha\| = {norm}$, $e = (1/3, 2/3, 2/3)^T$"
         d_zh = [
-            rf"$\lVert \alpha \rVert = {norm * norm}$，$e = \left(\frac{{1}}{{{9*k}}}, \frac{{2}}{{{9*k}}}, \frac{{2}}{{{9*k}}}\right)^T$",
+            rf"$\lVert \alpha \rVert = {norm * norm}$，$e = \left(\frac{{1}}{{{9 * k}}}, \frac{{2}}{{{9 * k}}}, \frac{{2}}{{{9 * k}}}\right)^T$",
             rf"$\lVert \alpha \rVert = {x + y + z}$，$e = \left(\frac{{1}}{{5}}, \frac{{2}}{{5}}, \frac{{2}}{{5}}\right)^T$",
             rf"$\lVert \alpha \rVert = {norm}$，保持原向量 $({x}, {y}, {z})^T$ 不需除范数",
         ]
         d_en = [
-            rf"$\|\alpha\| = {norm * norm}$, $e = (1/{9*k}, 2/{9*k}, 2/{9*k})^T$",
+            rf"$\|\alpha\| = {norm * norm}$, $e = (1/{9 * k}, 2/{9 * k}, 2/{9 * k})^T$",
             rf"$\|\alpha\| = {x + y + z}$, $e = (1/5, 2/5, 2/5)^T$",
             rf"$\|\alpha\| = {norm}$, $e = ({x}, {y}, {z})^T$",
         ]
-        ex_zh = rf"$\lVert \alpha\rVert = \sqrt{{{x}^2 + {y}^2 + {z}^2}} = \sqrt{{{norm*norm}}} = {norm}$，单位化各分量除以 ${norm}$ 得 $(1/3, 2/3, 2/3)^T$。"
+        ex_zh = rf"$\lVert \alpha\rVert = \sqrt{{{x}^2 + {y}^2 + {z}^2}} = \sqrt{{{norm * norm}}} = {norm}$，单位化各分量除以 ${norm}$ 得 $(1/3, 2/3, 2/3)^T$。"
         ex_en = rf"$\|\alpha\| = \sqrt{{{x}^2+{y}^2+{z}^2}} = {norm}$, so $\alpha/\|\alpha\| = (1/3, 2/3, 2/3)^T$."
     else:
         c = rng.choice([2, 3, 4])
@@ -1270,10 +1870,25 @@ def _ul_u06_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"$(\alpha,\beta) = {c}$，$\lVert\alpha\rVert = \sqrt{{2}}$，$\lVert\beta\rVert = {c}\sqrt{{2}}$，故 $\cos\theta = \frac{{{c}}}{{\sqrt{{2}}\cdot {c}\sqrt{{2}}}} = \frac{{1}}{{2}}$。"
         ex_en = rf"$(\alpha,\beta)={c}$, $\|\alpha\|=\sqrt{{2}}$, $\|\beta\|={c}\sqrt{{2}}$, hence $\cos\theta = {c}/(2\cdot {c}) = 1/2$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_orthog_vec_norm_not_unit', 'ul_matmul_dim_mismatch', 'ul_inner_prod_vec_vs_scalar') if unseen else ('ul_inner_prod_vec_vs_scalar', 'ul_matmul_dim_mismatch', 'ul_orthog_vec_norm_not_unit'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_orthog_vec_norm_not_unit",
+            "ul_matmul_dim_mismatch",
+            "ul_inner_prod_vec_vs_scalar",
+        )
+        if unseen
+        else (
+            "ul_inner_prod_vec_vs_scalar",
+            "ul_matmul_dim_mismatch",
+            "ul_orthog_vec_norm_not_unit",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（算内积）：$(\alpha, \beta) = \alpha^T \beta$（结果为标量）。",
             r"第2步（求范数）：$\|\alpha\| = \sqrt{(\alpha,\alpha)}$，不可漏开方。",
@@ -1321,10 +1936,25 @@ def _ul_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"沿两条正交方向的投影分别是 $(1/2,1/2,0)^T$ 和 $(1/2,-1/2,0)^T$。系数须除以各自的长度平方，减去两项后得 $(0,0,1)^T$。"
         ex_en = r"Divide each dot product by the squared norm of its direction. Subtract $(1/2,1/2,0)^T$ and $(1/2,-1/2,0)^T$ to get $(0,0,1)^T$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_gs_proj_onto_raw_alpha', 'ul_orthog_vec_norm_not_unit', 'ul_gram_schmidt_proj_err') if unseen else ('ul_gram_schmidt_proj_err', 'ul_orthog_vec_norm_not_unit', 'ul_gs_proj_onto_raw_alpha'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_gs_proj_onto_raw_alpha",
+            "ul_orthog_vec_norm_not_unit",
+            "ul_gram_schmidt_proj_err",
+        )
+        if unseen
+        else (
+            "ul_gram_schmidt_proj_err",
+            "ul_orthog_vec_norm_not_unit",
+            "ul_gs_proj_onto_raw_alpha",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（盯准正交基）：投影方向必须取已正交化的 $\beta_1,\dots,\beta_{k-1}$。",
             r"第2步（保留分母）：未单位化前投影系数为 $\frac{(\alpha_k,\beta_i)}{(\beta_i,\beta_i)}$。",
@@ -1371,10 +2001,19 @@ def _ul_u06_t06_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"正交变换保持长度不变：$\lVert Qx\rVert^2 = x^T Q^T Q x = \lVert x\rVert^2 = {a}^2$；而 $\det(Q)=\pm 1 \implies \det(Q^2)=1$。"
         ex_en = rf"Orthogonal maps preserve norms ($\|Qx\|=\|x\|={a}$), and $\det(Q)^2 = (\pm 1)^2 = 1$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_orthog_det_only_plus1', 'ul_orthog_vec_norm_not_unit', 'ul_inv_trans_order_keep'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_orthog_det_only_plus1",
+            "ul_orthog_vec_norm_not_unit",
+            "ul_inv_trans_order_keep",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（定义等价）：$Q^T Q = I \iff Q^{-1} = Q^T \iff Q Q^T = I$。",
             r"第2步（正交标准基）：列向量组与行向量组同时标准正交（缺单位长不可）。",
@@ -1386,7 +2025,9 @@ def _ul_u06_t06_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 def _ul_u07_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if not unseen:
         lam = rng.choice([2, 3, -4, 0])
-        s_zh = rf"实方阵 $A$ 有特征值 $\lambda={lam}$。下列哪项正确描述了实特征向量 $v$ 及其像 $Av$："
+        s_zh = (
+            rf"实方阵 $A$ 有特征值 $\lambda={lam}$。下列哪项正确描述了实特征向量 $v$ 及其像 $Av$："
+        )
         s_en = rf"A real matrix $A$ has eigenvalue $\lambda={lam}$. Which statement describes a corresponding real eigenvector $v$ and its image $Av$?"
         c_zh = r"$v\ne0$，$Av$ 落在 $v$ 张成的直线上，允许 $Av=0$ 的情形是 $\lambda=0$"
         c_en = r"$v\ne0$ and $Av$ is in the span of $v$, with $Av=0$ exactly when $\lambda=0$"
@@ -1421,10 +2062,17 @@ def _ul_u07_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"$Av = {c}v$ 说明 $Av$ 与 $v$ 共线（保持所在直线不变）；因特征值 ${c} > 0$ 沿同向拉伸 ${c}$ 倍（若 $\lambda < 0$ 则反向共线）。"
         ex_en = rf"$Av = {c}v$ keeps $v$'s line invariant; since ${c} > 0$ it scales along the same direction by ${c}$ (negative $\lambda$ reverses direction)."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_matmul_commute_assume', 'ul_eigvec_zero_accepted', 'ul_matmul_dim_mismatch') if unseen else ('ul_eigvec_zero_accepted', 'ul_matmul_commute_assume', 'ul_matmul_dim_mismatch'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_matmul_commute_assume", "ul_eigvec_zero_accepted", "ul_matmul_dim_mismatch")
+        if unseen
+        else ("ul_eigvec_zero_accepted", "ul_matmul_commute_assume", "ul_matmul_dim_mismatch"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（几何本质）：实特征向量的像仍在它张成的直线上，可能反向或落到原点。",
             r"第2步（非零条件）：$v = 0$ 永不是特征向量（否则任何 $\lambda$ 都成立）。",
@@ -1453,7 +2101,9 @@ def _ul_u07_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"$\mathrm{{tr}}(A) = {tr},\; \det(A) = {-det}$",
         ]
         ex_zh = rf"矩阵迹 $\mathrm{{tr}}(A) = \sum \lambda_i = {l1}+({l2})+({l3}) = {tr}$，行列式 $\det(A) = \prod \lambda_i = {det}$。"
-        ex_en = rf"$\mathrm{{tr}}(A) = \sum \lambda_i = {tr}$ and $\det(A) = \prod \lambda_i = {det}$."
+        ex_en = (
+            rf"$\mathrm{{tr}}(A) = \sum \lambda_i = {tr}$ and $\det(A) = \prod \lambda_i = {det}$."
+        )
     else:
         a, b = rng.choice([(2, 5), (3, 4), (1, 7)])
         l3 = 9 - a - b
@@ -1464,12 +2114,21 @@ def _ul_u07_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         d_zh = [rf"${9 + a + b}$", rf"${-l3}$", rf"${a + b}$"]
         d_en = [rf"${9 + a + b}$", rf"${-l3}$", rf"${a + b}$"]
         ex_zh = rf"由特征值之和等于主对角线之和（迹）$\lambda_1 + \lambda_2 + \lambda_3 = \mathrm{{tr}}(A) = 9$，得 $\lambda_3 = 9 - {a} - {b} = {l3}$。"
-        ex_en = rf"Since $\sum \lambda_i = \mathrm{{tr}}(A) = 9$, $\lambda_3 = 9 - {a} - {b} = {l3}$."
+        ex_en = (
+            rf"Since $\sum \lambda_i = \mathrm{{tr}}(A) = 9$, $\lambda_3 = 9 - {a} - {b} = {l3}$."
+        )
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_eigen_char_sign', 'ul_det_cofactor_sign', 'domain_boundary_omitted') if unseen else ('ul_eigen_char_sign', 'domain_boundary_omitted', 'ul_det_cofactor_sign'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_eigen_char_sign", "ul_det_cofactor_sign", "domain_boundary_omitted")
+        if unseen
+        else ("ul_eigen_char_sign", "domain_boundary_omitted", "ul_det_cofactor_sign"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（迹等于和）：$\sum_{i=1}^n \lambda_i = \mathrm{tr}(A) = \sum_{i=1}^n a_{ii}$。",
             r"第2步（行列式等于积）：$\prod_{i=1}^n \lambda_i = \det(A)$。",
@@ -1497,8 +2156,8 @@ def _ul_u07_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"$\lambda_1 = {d},\; \lambda_2 = {d}$",
             rf"$\lambda_1 = {l1},\; \lambda_2 = {d}$",
         ]
-        ex_zh = rf"$|\lambda E - A| = (\lambda - {d})^2 - 1 = (\lambda - {l1})(\lambda - {l2}) = 0$，得 ${l1}, {l2}$，两根之和为 ${2*d}$，积为 ${d*d-1}$，分别等于迹和行列式。"
-        ex_en = rf"$(\lambda - {d})^2 - 1 = (\lambda - {l1})(\lambda - {l2}) = 0$, verified by trace ${2*d}$ and det ${l1*l2}$."
+        ex_zh = rf"$|\lambda E - A| = (\lambda - {d})^2 - 1 = (\lambda - {l1})(\lambda - {l2}) = 0$，得 ${l1}, {l2}$，两根之和为 ${2 * d}$，积为 ${d * d - 1}$，分别等于迹和行列式。"
+        ex_en = rf"$(\lambda - {d})^2 - 1 = (\lambda - {l1})(\lambda - {l2}) = 0$, verified by trace ${2 * d}$ and det ${l1 * l2}$."
     else:
         c = rng.choice([2, 3, 5])
         s_zh = rf"对分块三角三阶矩阵 $A = \begin{{pmatrix}} {c} & 0 & 0 \\ 4 & 1 & 2 \\ 0 & 2 & 1 \end{{pmatrix}}$ 求特征方程 $\lvert \lambda E - A\rvert = 0$ 并作迹/行列式双验，全部特征值为："
@@ -1515,13 +2174,20 @@ def _ul_u07_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"$1,\; 3,\; {c}$",
             rf"$-1,\; 2,\; {c}$",
         ]
-        ex_zh = rf"按第 $1$ 行展开特征行列式得 $(\lambda - {c})\left[(\lambda-1)^2 - 4\right] = (\lambda - {c})(\lambda-3)(\lambda+1) = 0$。三个根之和 ${c+2}$ 等于迹，积 ${-3*c}$ 等于行列式。"
-        ex_en = rf"Expanding along row $1$ factors into $(\lambda - {c})(\lambda - 3)(\lambda + 1) = 0$. Their sum is ${c+2}$ and product is ${-3*c}$, matching the trace and determinant."
+        ex_zh = rf"按第 $1$ 行展开特征行列式得 $(\lambda - {c})\left[(\lambda-1)^2 - 4\right] = (\lambda - {c})(\lambda-3)(\lambda+1) = 0$。三个根之和 ${c + 2}$ 等于迹，积 ${-3 * c}$ 等于行列式。"
+        ex_en = rf"Expanding along row $1$ factors into $(\lambda - {c})(\lambda - 3)(\lambda + 1) = 0$. Their sum is ${c + 2}$ and product is ${-3 * c}$, matching the trace and determinant."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_eigen_char_sign', 'ul_det_cofactor_sign', 'ul_char_poly_det_expand_err') if unseen else ('ul_eigen_char_sign', 'ul_char_poly_det_expand_err', 'ul_det_cofactor_sign'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_eigen_char_sign", "ul_det_cofactor_sign", "ul_char_poly_det_expand_err")
+        if unseen
+        else ("ul_eigen_char_sign", "ul_char_poly_det_expand_err", "ul_det_cofactor_sign"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（列特征行列式）：注意主对角元符号 $\lambda - a_{ii}$ 与非对角元 $-a_{ij}$。",
             r"第2步（行/列消元分解）：优先凑行和相等或按零元多行展开直接提公因式。",
@@ -1568,10 +2234,19 @@ def _ul_u07_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"主变量移项反号 $x_1 = -{b}x_2 + x_3$，让自由变量依次取两个标准基向量就得到一组基；线性组合需排除 $k_1=k_2=0$（零向量非特征向量）。"
         ex_en = rf"Solving for the pivot variable gives $x_1 = -{b}x_2 + x_3$; all nonzero linear combinations ($k_1, k_2$ not both zero) are eigenvectors."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=("ul_eigvec_zero_accepted", "ul_pivot_var_sign_flip_miss", "ul_free_var_unit_basis_err"),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_eigvec_zero_accepted",
+            "ul_pivot_var_sign_flip_miss",
+            "ul_free_var_unit_basis_err",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（代值列齐次阵）：代入特征值写出 $(\lambda_i E - A)x = 0$。",
             r"第2步（行变换求基础解系）：化 RREF 并对自由变量轮流赋单位向量。",
@@ -1618,10 +2293,17 @@ def _ul_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"$A(2\eta_1-3\eta_2) = 2A\eta_1 - 3A\eta_2 = 2({c}\eta_1) - 3({c}\eta_2) = {c}(2\eta_1-3\eta_2)$ 且 $v\neq 0$，仍属 $\lambda={c}$。"
         ex_en = rf"By linearity, $A(2\eta_1-3\eta_2) = {c}(2\eta_1-3\eta_2)$ and $v\neq 0$, so it remains in the eigenspace for ${c}$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_eigvec_sum_diff_eigval', 'ul_lin_indep_comb_err', 'ul_eigvec_zero_accepted') if unseen else ('ul_eigvec_sum_diff_eigval', 'ul_eigvec_zero_accepted', 'ul_lin_indep_comb_err'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_eigvec_sum_diff_eigval", "ul_lin_indep_comb_err", "ul_eigvec_zero_accepted")
+        if unseen
+        else ("ul_eigvec_sum_diff_eigval", "ul_eigvec_zero_accepted", "ul_lin_indep_comb_err"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（区分同异特征值）：先看两特征向量是否对应同一个 $\lambda$。",
             r"第2步（同根封闭）：同特征值的特征向量做线性组合，所得向量非零时仍为该 $\lambda$ 的特征向量。",
@@ -1668,10 +2350,17 @@ def _ul_u07_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"相似矩阵对任意 $\lambda$ 均保持 $r(\lambda E-A)=r(\lambda E-B)$；此处重根仅二重，其几何重数为一或二，分别对应一个二阶块或两个一阶块。另一根是单根，故核对重根处的秩即可。"
         ex_en = r"Similarity preserves $\mathrm{rank}(\lambda E - A)$ for every $\lambda$. At the double root the nullity distinguishes one block of size two from two scalar blocks. The remaining root is simple."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_rank_minor_partial_check', 'ul_sim_mat_order_inv', 'ul_rank_nullity_miss') if unseen else ('ul_sim_mat_order_inv', 'ul_rank_nullity_miss', 'ul_rank_minor_partial_check'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_rank_minor_partial_check", "ul_sim_mat_order_inv", "ul_rank_nullity_miss")
+        if unseen
+        else ("ul_sim_mat_order_inv", "ul_rank_nullity_miss", "ul_rank_minor_partial_check"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（排必要误区）：特征值、迹、行列式、秩全同仍未必相似（仅必要）。",
             r"第2步（查特征阵秩）：对比重特征值处 $r(\lambda E - A)$ 与 $r(\lambda E - B)$。",
@@ -1718,10 +2407,21 @@ def _ul_u07_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"由列严格对齐构造对角化关系，两边左乘 $P$ 得 $AP = P\Lambda \implies (A\alpha_1, A\alpha_2) = ({a}\alpha_1, {b}\alpha_2)$。"
         ex_en = rf"Left-multiplying by $P$ gives $AP = P\Lambda$, i.e., $A\alpha_1 = {a}\alpha_1$ and $A\alpha_2 = {b}\alpha_2$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_eigvec_col_lambda_misalign', 'ul_mat_eq_side_swap', 'ul_eigvec_zero_accepted') if unseen else ('ul_eigvec_col_lambda_misalign', 'ul_eigvec_zero_accepted', 'ul_mat_eq_side_swap'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_eigvec_col_lambda_misalign",
+            "ul_mat_eq_side_swap",
+            "ul_eigvec_zero_accepted",
+        )
+        if unseen
+        else ("ul_eigvec_col_lambda_misalign", "ul_eigvec_zero_accepted", "ul_mat_eq_side_swap"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（按列写关系）：$P^{-1}AP = \Lambda \iff AP = P\Lambda$。",
             r"第2步（列严格对齐）：$P$ 的第 $j$ 列必是 $\Lambda$ 第 $j$ 个特征值对应的特征向量。",
@@ -1769,10 +2469,17 @@ def _ul_u07_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"几何重数是零度 $n - r(\lambda E-B) = 3 - 1 = 2$，恰好等于代数重数 $m_a=2$，单根自动满足 $m_g=1$，故 $B$ 可相似对角化。"
         ex_en = rf"Geometric multiplicity is $3 - \mathrm{{rank}}({lam}E-B) = 2 = m_a$, plus $m_g=1$ for the simple root, giving $3$ independent eigenvectors."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_rank_nullity_miss', 'ul_diag_geom_mult_miss', 'ul_sim_mat_order_inv') if unseen else ('ul_sim_mat_order_inv', 'ul_diag_geom_mult_miss', 'ul_rank_nullity_miss'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_rank_nullity_miss", "ul_diag_geom_mult_miss", "ul_sim_mat_order_inv")
+        if unseen
+        else ("ul_sim_mat_order_inv", "ul_diag_geom_mult_miss", "ul_rank_nullity_miss"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（找重特征值）：先确认特征多项式在所给数域上分裂。单根必有 $m_g = m_a = 1$，只需检验重根。",
             r"第2步（算秩定重数）：分裂后，可对角化当且仅当每个特征值都满足 $n - r(\lambda E - A) = m_a(\lambda)$。",
@@ -1819,10 +2526,21 @@ def _ul_u07_t08_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"${c}E-A = \begin{{pmatrix}} 0 & -a & -b \\ 0 & 0 & 0 \\ 0 & 0 & {c}-1 \end{{pmatrix}}$：因 ${c}-1\neq 0$，第 $1$ 行 $-b$ 必可消去；要使秩为 $1$ 充要条件是 $a = 0$，$b$ 任意。"
         ex_en = rf"Since ${c}-1 \neq 0$, entry $-b$ is eliminated by row $3$; rank equals $1$ iff $a = 0$ regardless of $b$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_diag_geom_mult_miss', 'ul_param_row_div_zero_branch', 'ul_rank_nullity_miss') if unseen else ('ul_param_row_div_zero_branch', 'ul_rank_nullity_miss', 'ul_diag_geom_mult_miss'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_diag_geom_mult_miss",
+            "ul_param_row_div_zero_branch",
+            "ul_rank_nullity_miss",
+        )
+        if unseen
+        else ("ul_param_row_div_zero_branch", "ul_rank_nullity_miss", "ul_diag_geom_mult_miss"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（定目标秩）：重根代数重数为 $m_a$ 时要求 $r(\lambda E - A) = n - m_a$。",
             r"第2步（消元看独立行）：用非零主元消去含参列，避免盲目除以参数。",
@@ -1869,10 +2587,17 @@ def _ul_u07_t08_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"要使 $\lambda={c}$ 三重根几何重数为 $2$，需 $r({c}E-A)=3-2=1$，将主对角线取为该根，主对角线上方紧邻的两个位置只放一个 $1$，其余位置均填零即可。"
         ex_en = rf"Geometric multiplicity $2$ requires $\mathrm{{rank}}({c}E-A)=3-2=1$, achieved by a single superdiagonal $1$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_rank_nullity_miss', 'ul_diag_geom_mult_miss', 'ul_sim_mat_order_inv') if unseen else ('ul_diag_geom_mult_miss', 'ul_sim_mat_order_inv', 'ul_rank_nullity_miss'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_rank_nullity_miss", "ul_diag_geom_mult_miss", "ul_sim_mat_order_inv")
+        if unseen
+        else ("ul_diag_geom_mult_miss", "ul_sim_mat_order_inv", "ul_rank_nullity_miss"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（定对角特征值）：将指定特征值放在上三角矩阵主对角线上。",
             r"第2步（控几何重数）：由 $m_g = n - r(\lambda E - A)$ 反推所需秩 $r$。",
@@ -1919,10 +2644,21 @@ def _ul_u07_t09_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"正交对角化的充要条件是实对称矩阵：$A^T = (Q\Lambda Q^T)^T = Q\Lambda^T Q^T = Q\Lambda Q^T = A$。"
         ex_en = r"Orthogonal real diagonalizability characterizes real symmetric matrices: $(Q\Lambda Q^T)^T = Q\Lambda Q^T$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_orthog_sim_symmetric_only', 'ul_symm_orthog_eigvec', 'ul_diag_geom_mult_miss') if unseen else ('ul_orthog_sim_symmetric_only', 'ul_diag_geom_mult_miss', 'ul_symm_orthog_eigvec'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_orthog_sim_symmetric_only",
+            "ul_symm_orthog_eigvec",
+            "ul_diag_geom_mult_miss",
+        )
+        if unseen
+        else ("ul_orthog_sim_symmetric_only", "ul_diag_geom_mult_miss", "ul_symm_orthog_eigvec"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（谱定理）：实对称矩阵 $\implies$ 全实特征值 + 异根正交 + $m_g=m_a$ + 正交对角化。",
             r"第2步（正交逆对称）：$Q^TAQ=\Lambda \iff A = Q\Lambda Q^T$ 必为实对称阵。",
@@ -1969,10 +2705,21 @@ def _ul_u07_t09_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"$\beta_2 = \xi_2 - \frac{(\xi_2,\beta_1)}{(\beta_1,\beta_1)}\beta_1 = (1,0,1)^T - \frac{1}{2}(1,1,0)^T = (\frac{1}{2}, -\frac{1}{2}, 1)^T$。"
         ex_en = r"$\beta_2 = (1,0,1)^T - \frac{1}{2}(1,1,0)^T = (1/2, -1/2, 1)^T$, which is orthogonal to $(1,1,0)^T$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_orthog_vec_norm_not_unit', 'ul_gram_schmidt_proj_err', 'ul_symm_orthog_eigvec') if unseen else ('ul_symm_orthog_eigvec', 'ul_gram_schmidt_proj_err', 'ul_orthog_vec_norm_not_unit'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_orthog_vec_norm_not_unit",
+            "ul_gram_schmidt_proj_err",
+            "ul_symm_orthog_eigvec",
+        )
+        if unseen
+        else ("ul_symm_orthog_eigvec", "ul_gram_schmidt_proj_err", "ul_orthog_vec_norm_not_unit"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（警觉重根内积）：相同特征值的两基向量内积常非零。",
             r"第2步（只对重根施密特）：令 $\beta_1=\xi_1$，在同一特征空间内取 $\beta_2 = \xi_2 - \frac{(\xi_2,\beta_1)}{(\beta_1,\beta_1)}\beta_1$。",
@@ -1984,8 +2731,8 @@ def _ul_u07_t09_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 def _ul_u07_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if not unseen:
         a = rng.choice([2, 3, 4])
-        s_zh = rf"将含二重根的三阶实对称阵 $A = \begin{{pmatrix}} {a} & 0 & 0 \\ 0 & {a} & 0 \\ 0 & 0 & {a+3} \end{{pmatrix}}$ 或其正交相似阵正交对角化得 $Q^T A Q = \Lambda$，下列哪项给出了正确的最终核验要求："
-        s_en = rf"When orthogonally diagonalizing a $3\times 3$ symmetric matrix with repeated $\lambda={a}$ and $\lambda={a+3}$ to $Q^T A Q = \Lambda$, what must the final check confirm?"
+        s_zh = rf"将含二重根的三阶实对称阵 $A = \begin{{pmatrix}} {a} & 0 & 0 \\ 0 & {a} & 0 \\ 0 & 0 & {a + 3} \end{{pmatrix}}$ 或其正交相似阵正交对角化得 $Q^T A Q = \Lambda$，下列哪项给出了正确的最终核验要求："
+        s_en = rf"When orthogonally diagonalizing a $3\times 3$ symmetric matrix with repeated $\lambda={a}$ and $\lambda={a + 3}$ to $Q^T A Q = \Lambda$, what must the final check confirm?"
         c_zh = r"$Q$ 的三列两两正交、长度均为一，且各列的特征值顺序与 $\Lambda$ 一致"
         c_en = r"All three columns form an orthonormal eigenbasis ordered to match $\Lambda$"
         d_zh = [
@@ -2019,10 +2766,21 @@ def _ul_u07_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"第 $3$ 个特征值为 ${lam2}$，对应向量 $(1,1,1)^T$ 范数 $\sqrt{{3}}$，单位化得 $q_3 = \frac{{1}}{{\sqrt{{3}}}}(1,1,1)^T$。其相反向量也合格，选项中只给出一个方向。"
         ex_en = rf"Third eigenvalue is ${lam2}$ with eigenvector $(1,1,1)^T$ of norm $\sqrt{{3}}$, yielding $q_3 = \frac{{1}}{{\sqrt{{3}}}}(1,1,1)^T$. Its negative is also valid but is not among the options."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_orthog_vec_norm_not_unit', 'ul_gram_schmidt_proj_err', 'ul_symm_orthog_eigvec') if unseen else ('ul_symm_orthog_eigvec', 'ul_orthog_vec_norm_not_unit', 'ul_gram_schmidt_proj_err'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_orthog_vec_norm_not_unit",
+            "ul_gram_schmidt_proj_err",
+            "ul_symm_orthog_eigvec",
+        )
+        if unseen
+        else ("ul_symm_orthog_eigvec", "ul_orthog_vec_norm_not_unit", "ul_gram_schmidt_proj_err"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（求特征根）：分解 $|\lambda E - A|=0$ 得全部实特征值（含二重根）。",
             r"第2步（重根施密特）：二重根子空间选取正交基，必要时可用施密特法。",
@@ -2061,22 +2819,33 @@ def _ul_u07_t11_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c_zh = rf"$B$ 特征值为 ${b1}, {b2}, {b3}$；$A^T$ 与 $A$ 特征值完全相同"
         c_en = rf"$B$ has eigenvalues ${b1}, {b2}, {b3}$; $A^T$ shares the exact same eigenvalues as $A$"
         d_zh = [
-            rf"$B$ 特征值为 ${l1*l1 - l1}, {l2*l2 - l2}, {l3*l3 - l3}$",
+            rf"$B$ 特征值为 ${l1 * l1 - l1}, {l2 * l2 - l2}, {l3 * l3 - l3}$",
             r"$A^T$ 与 $A$ 不仅特征值相同，连特征向量也必然完全相同",
             rf"$B$ 特征值为 ${b1}, {b2}, {b3}$；$A^T$ 特征值为倒数 $1/{l1}, 1/{l2}, 1/{l3}$",
         ]
         d_en = [
-            rf"$B$ has eigenvalues ${l1*l1-l1}, {l2*l2-l2}, {l3*l3-l3}$",
+            rf"$B$ has eigenvalues ${l1 * l1 - l1}, {l2 * l2 - l2}, {l3 * l3 - l3}$",
             r"$A^T$ shares identical eigenvectors with $A$",
             rf"$A^T$ has reciprocal eigenvalues $1/{l1}, 1/{l2}, 1/{l3}$",
         ]
         ex_zh = r"$f(A)v = f(\lambda)v$（注意常数项 $2E \to +2$）；$|\lambda E - A^T| = |(\lambda E - A)^T| = |\lambda E - A|$ 故特征值相同但特征向量一般改变。"
         ex_en = r"$f(A)$ transforms $\lambda \mapsto f(\lambda)$ (including $+2E \mapsto +2$); $A^T$ preserves eigenvalues via identical characteristic polynomial."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_mat_poly_identity_drop', 'ul_eigen_char_sign', 'ul_abstract_eigval_adj_inv_mix') if unseen else ('ul_abstract_eigval_adj_inv_mix', 'ul_eigen_char_sign', 'ul_mat_poly_identity_drop'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_mat_poly_identity_drop",
+            "ul_eigen_char_sign",
+            "ul_abstract_eigval_adj_inv_mix",
+        )
+        if unseen
+        else ("ul_abstract_eigval_adj_inv_mix", "ul_eigen_char_sign", "ul_mat_poly_identity_drop"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（保特征向量）：若 $Av=\lambda v$ 且 $v\ne0$，则 $v$ 也是 $f(A)$ 的特征向量。反向未必成立，例如 $f(A)=E$。当 $A$ 可逆时，$v$ 也是 $A^{-1}$ 与伴随阵的特征向量。",
             r"第2步（特征值映射）：当 $A$ 可逆时，逆阵、伴随阵及多项式对应 $\lambda \mapsto 1/\lambda,\; |A|/\lambda,\; f(\lambda)$（常数阵 $cE$ 映射为 $c$）。",
@@ -2113,20 +2882,27 @@ def _ul_u07_t12_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         d_zh = [
             rf"$P^{{-1}}\,\mathrm{{diag}}(1, {2**m})$",
             rf"$\mathrm{{diag}}(1, {2**m})\, P$",
-            rf"$P\,\mathrm{{diag}}(1, {2*m})$",
+            rf"$P\,\mathrm{{diag}}(1, {2 * m})$",
         ]
         d_en = [
             rf"$P^{{-1}}\,\mathrm{{diag}}(1, {2**m})$",
             rf"$\mathrm{{diag}}(1, {2**m})\, P$",
-            rf"$P\,\mathrm{{diag}}(1, {2*m})$",
+            rf"$P\,\mathrm{{diag}}(1, {2 * m})$",
         ]
         ex_zh = rf"由 $A^{{{m}}} = P\Lambda^{{{m}}}P^{{-1}}$ 右乘 $P$ 直接得 $A^{{{m}}}P = P\Lambda^{{{m}}} = P\,\mathrm{{diag}}(1, {2**m})$。"
         ex_en = rf"$A^{{{m}}} P = (P\Lambda^{{{m}}} P^{{-1}}) P = P\Lambda^{{{m}}} = P\,\mathrm{{diag}}(1, {2**m})$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_inv_trans_order_keep', 'ul_mat_eq_side_swap', 'ul_mat_power_diag_order') if unseen else ('ul_mat_power_diag_order', 'ul_inv_trans_order_keep', 'ul_mat_eq_side_swap'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_inv_trans_order_keep", "ul_mat_eq_side_swap", "ul_mat_power_diag_order")
+        if unseen
+        else ("ul_mat_power_diag_order", "ul_inv_trans_order_keep", "ul_mat_eq_side_swap"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（定起始式）：由特征向量列对齐写出 $AP = P\Lambda$。",
             r"第2步（反解 $A$）：两边右乘 $P^{-1}$ 得 $A = P\Lambda P^{-1}$（注意 $P$ 在左、$P^{-1}$ 在右）。",
@@ -2177,10 +2953,21 @@ def _ul_u07_t13_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"利用 $A = \sum \lambda_i q_i q_i^T$，重根 $\lambda=0$ 贡献为零，仅剩 ${b} \cdot \frac{{1}}{{2}}(1,0,1)^T(1,0,1)$。"
         ex_en = rf"By spectral decomposition $A = {b} q_1 q_1^T$, where $q_1 = \frac{{1}}{{\sqrt{{2}}}}(1,0,1)^T$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_symm_orthog_eigvec', 'ul_mat_power_diag_order', 'ul_eigvec_col_lambda_misalign') if unseen else ('ul_mat_power_diag_order', 'ul_eigvec_col_lambda_misalign', 'ul_symm_orthog_eigvec'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_symm_orthog_eigvec",
+            "ul_mat_power_diag_order",
+            "ul_eigvec_col_lambda_misalign",
+        )
+        if unseen
+        else ("ul_mat_power_diag_order", "ul_eigvec_col_lambda_misalign", "ul_symm_orthog_eigvec"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（列出还原式）：由 $P^{-1}AP=\Lambda$ 反向得 $A = P\Lambda P^{-1}$（实对称阵为 $Q\Lambda Q^T$）。",
             r"第2步（严格列对齐）：$P$ 或 $Q$ 中列向量顺序须与 $\Lambda$ 对角元一一对齐。",
@@ -2206,8 +2993,8 @@ def _ul_u08_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"$a_{{12}} = {-a // 2},\; a_{{23}} = {-b // 2},\; a_{{13}} = 0$",
             rf"$a_{{12}} = {a // 2},\; a_{{23}} = 0,\; a_{{13}} = {b // 2}$",
         ]
-        ex_zh = rf"二次型对称矩阵 $A$ 中主对角元直接取平方项系数 $(1,2,3)$，非对角元均分交叉项系数：$a_{{12}}={a}/2={a//2},\; a_{{23}}={b}/2={b//2}$，没有 $x_1x_3$ 项，故 $a_{{13}}=0$。"
-        ex_en = rf"Diagonal entries match squared coefficients $(1,2,3)$, while off-diagonal entries halve the cross terms: $a_{{12}}={a//2}, a_{{23}}={b//2},a_{{13}}=0$."
+        ex_zh = rf"二次型对称矩阵 $A$ 中主对角元直接取平方项系数 $(1,2,3)$，非对角元均分交叉项系数：$a_{{12}}={a}/2={a // 2},\; a_{{23}}={b}/2={b // 2}$，没有 $x_1x_3$ 项，故 $a_{{13}}=0$。"
+        ex_en = rf"Diagonal entries match squared coefficients $(1,2,3)$, while off-diagonal entries halve the cross terms: $a_{{12}}={a // 2}, a_{{23}}={b // 2},a_{{13}}=0$."
     else:
         k = rng.choice([2, 3, 5])
         s_zh = rf"已知三元二次型 $f(x_1, x_2, x_3) = (x_1 + {k}x_2)^2 + (x_2 - x_3)^2$ 对应的对称矩阵为 $A$，求 $A$ 的秩及使 $(t,1,1)^T$ 落在其零空间中的 $t$："
@@ -2215,22 +3002,31 @@ def _ul_u08_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c_zh = rf"$r(A) = 2,\; t = -{k}$"
         c_en = rf"$\mathrm{{rank}}(A) = 2,\; t = -{k}$"
         d_zh = [
-            rf"$r(A) = 3,\; t = 0$",
+            r"$r(A) = 3,\; t = 0$",
             rf"$r(A) = 1,\; t = -{k}$",
             rf"$r(A) = 2,\; t = {k}$",
         ]
         d_en = [
-            rf"$\mathrm{{rank}}(A) = 3,\; t = 0$",
+            r"$\mathrm{rank}(A) = 3,\; t = 0$",
             rf"$\mathrm{{rank}}(A) = 1,\; t = -{k}$",
             rf"$\mathrm{{rank}}(A) = 2,\; t = {k}$",
         ]
         ex_zh = rf"令 $y_1 = x_1 + {k}x_2,\; y_2 = x_2 - x_3,\; y_3 = x_3$ 构成可逆线性替换，化为 $y_1^2 + y_2^2$ 含 $2$ 个非零平方项，故 $r(A)=2$。两项同时为零给出 $x_1=-{k}x_2$ 与 $x_2=x_3$，取后两分量为一得 $t=-{k}$。"
         ex_en = rf"The two squared forms are independent, so $\mathrm{{rank}}(A)=2$. Their common kernel requires $x_1=-{k}x_2$ and $x_2=x_3$, giving $t=-{k}$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_quad_form_offdiag_half', 'ul_rank_minor_partial_check', 'ul_mat_transpose_entry_err'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_quad_form_offdiag_half",
+            "ul_rank_minor_partial_check",
+            "ul_mat_transpose_entry_err",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（定对角元）：$a_{ii}$ 等于 $x_i^2$ 的系数。",
             r"第2步（对半拆分）：$a_{ij} = a_{ji}$ 等于交叉项 $x_i x_j$ 系数的一半。",
@@ -2263,7 +3059,9 @@ def _ul_u08_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c = rng.choice([2, 3, 5])
         s_zh = rf"某三元二次型经正交变换 $x = Qy$ 化为标准形 $f = {c}y_1^2 + {c}y_2^2 + 7y_3^2$，则关于对应矩阵 $A$ 与正交变换 $Q$ 的判断正确的是："
         s_en = rf"If $f$ reduces under orthogonal $x=Qy$ to ${c}y_1^2 + {c}y_2^2 + 7y_3^2$, what holds for $A$ and $Q$?"
-        c_zh = rf"$A$ 的特征值为 ${c}, {c}, 7$。$Q$ 的前两列须构成相应二重根特征空间的一组标准正交基"
+        c_zh = (
+            rf"$A$ 的特征值为 ${c}, {c}, 7$。$Q$ 的前两列须构成相应二重根特征空间的一组标准正交基"
+        )
         c_en = rf"$A$ has eigenvalues ${c}, {c}, 7$. The first two columns of $Q$ must form an orthonormal basis for the eigenspace of $\lambda={c}$"
         d_zh = [
             r"标准形系数仅决定正负惯性指数，与 $A$ 的特征值无关",
@@ -2278,10 +3076,19 @@ def _ul_u08_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"因 $Q^T=Q^{{-1}}$，这里的合同变换也是相似变换，故标准形系数恰好为特征值 ${c},{c},7$；任取重根空间的标准正交基作为前两列即可。"
         ex_en = rf"Orthogonal $Q$ ensures $Q^TAQ = Q^{{-1}}AQ = \Lambda$, so diagonal coefficients equal eigenvalues ${c},{c},7$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_quad_form_offdiag_half', 'ul_symm_orthog_eigvec', 'ul_orthog_vec_norm_not_unit'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_quad_form_offdiag_half",
+            "ul_symm_orthog_eigvec",
+            "ul_orthog_vec_norm_not_unit",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（写对称阵）：由二次型正确写 $A$（交叉项除 $2$）。",
             r"第2步（正交对角化）：求特征值与特征向量，重根处取正交基，必要时用施密特法，再将各列单位化。",
@@ -2328,12 +3135,19 @@ def _ul_u08_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             r"Negative definite because $\Delta_3 < 0$",
         ]
         ex_zh = rf"主对角元全正和前两阶主子式大于零都不充分！此处 $\Delta_3 = {c}(1-4) = {-3 * c} < 0$，故不正定。取 $e_1$ 与 $e_2-e_3$ 时二次型值一正一负，实为不定。"
-        ex_en = rf"Positive diagonal entries and $\Delta_1,\Delta_2>0$ are insufficient; $\Delta_3 = {-3*c} < 0$ rules out positive definiteness."
+        ex_en = rf"Positive diagonal entries and $\Delta_1,\Delta_2>0$ are insufficient; $\Delta_3 = {-3 * c} < 0$ rules out positive definiteness."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_pos_def_diag_only_suff', 'ul_pos_def_sylvester_err', 'ul_det_cofactor_sign') if unseen else ('ul_pos_def_sylvester_err', 'ul_pos_def_diag_only_suff', 'ul_det_cofactor_sign'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=("ul_pos_def_diag_only_suff", "ul_pos_def_sylvester_err", "ul_det_cofactor_sign")
+        if unseen
+        else ("ul_pos_def_sylvester_err", "ul_pos_def_diag_only_suff", "ul_det_cofactor_sign"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（逐阶算主子式）：写出左上角 $1\times 1, 2\times 2, 3\times 3$ 顺序主子式 $\Delta_1, \Delta_2, \Delta_3$。",
             r"第2步（严格大于零）：正定充要条件是所有 $\Delta_k > 0$（不可用 $\ge 0$ 或仅看对角元）。",
@@ -2377,13 +3191,22 @@ def _ul_u09_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             r"Valid, since $\det(A) \neq 0$",
             r"Valid, and $Ax = 0$ has only the zero solution",
         ]
-        ex_zh = rf"${m}\times {n}$  矩阵行满秩，零空间的维数是 ${n}-{m}={n-m}>0$，可以有右逆，不能有左逆。"
+        ex_zh = rf"${m}\times {n}$  矩阵行满秩，零空间的维数是 ${n}-{m}={n - m}>0$，可以有右逆，不能有左逆。"
         ex_en = rf"For ${m}\times {n}$ ($m<n$), full row rank gives nullity exactly ${n - m} > 0$ and no two-sided inverse exists."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=("ul_invertible_chain_non_square", "ul_eigen_zero_rank_confusion", "ul_zero_divisor_cancel"),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_invertible_chain_non_square",
+            "ul_eigen_zero_rank_confusion",
+            "ul_zero_divisor_cancel",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（锁定方阵前提）：先核查行数是否等于列数（长方阵直接排除）。",
             r"第2步（串联等价命题）：对 $n$ 阶方阵，$\det(A)\neq 0\iff r(A)=n$，等价于全部特征值非零，也等价于每个 $b$ 对应的 $Ax=b$ 有唯一解。",
@@ -2430,10 +3253,21 @@ def _ul_u09_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"等价看秩（同为 $3$）；实对称阵合同看正负惯性指数（同为 $p=2, q=1$）；相似看特征值（不相等故不相似）。"
         ex_en = r"Same rank ($3$) gives equivalence; same positive/negative inertia $(2,1)$ gives congruence; different eigenvalue multisets rule out similarity."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_quad_congruence_vs_sim', 'ul_equiv_implies_sim_converse', 'ul_sim_mat_order_inv') if unseen else ('ul_equiv_implies_sim_converse', 'ul_sim_mat_order_inv', 'ul_quad_congruence_vs_sim'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_quad_congruence_vs_sim",
+            "ul_equiv_implies_sim_converse",
+            "ul_sim_mat_order_inv",
+        )
+        if unseen
+        else ("ul_equiv_implies_sim_converse", "ul_sim_mat_order_inv", "ul_quad_congruence_vs_sim"),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（判等价）：同型矩阵 $A \cong B \iff r(A) = r(B)$。",
             r"第2步（判合同）：同阶实对称阵 $A \simeq B \iff$ 正、负惯性指数 $(p,q)$ 全同。",
@@ -2445,8 +3279,8 @@ def _ul_u09_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 def _ul_u09_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if not unseen:
         a = rng.choice([2, 3, 4])
-        s_zh = rf"已知 $3$ 阶实对称矩阵 $A$ 满足多项式关系 $A^2 - {a+1}A + {a}E = O$，且 $\mathrm{{tr}}(A) = {2*a + 1}$，求 $A$ 的特征值、二次型的实合同规范形（系数为 $0$ 或 $\pm1$）和正定性："
-        s_en = rf"A $3\times 3$ real symmetric matrix $A$ satisfies $A^2 - {a+1}A + {a}E = O$ with $\mathrm{{tr}}(A) = {2*a + 1}$. Find its eigenvalues, canonical form under real congruence (coefficients $0,\pm1$), and definiteness:"
+        s_zh = rf"已知 $3$ 阶实对称矩阵 $A$ 满足多项式关系 $A^2 - {a + 1}A + {a}E = O$，且 $\mathrm{{tr}}(A) = {2 * a + 1}$，求 $A$ 的特征值、二次型的实合同规范形（系数为 $0$ 或 $\pm1$）和正定性："
+        s_en = rf"A $3\times 3$ real symmetric matrix $A$ satisfies $A^2 - {a + 1}A + {a}E = O$ with $\mathrm{{tr}}(A) = {2 * a + 1}$. Find its eigenvalues, canonical form under real congruence (coefficients $0,\pm1$), and definiteness:"
         c_zh = rf"特征值为 ${a}, {a}, 1$；合同规范形为 $y_1^2 + y_2^2 + y_3^2$；$A$ 为正定矩阵"
         c_en = rf"Eigenvalues ${a}, {a}, 1$; congruent canonical form $y_1^2 + y_2^2 + y_3^2$; $A$ is positive definite"
         d_zh = [
@@ -2459,8 +3293,8 @@ def _ul_u09_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"Congruent canonical form must be ${a}y_1^2 + {a}y_2^2 + y_3^2$",
             r"Even with the given polynomial, the trace cannot settle multiplicities or definiteness",
         ]
-        ex_zh = rf"特征值 $\lambda$ 满足 $\lambda^2 - {a+1}\lambda + {a} = 0 \implies \lambda \in \{{1, {a}\}}$；结合迹 ${2*a+1} = {a}+{a}+1$ 唯一锁定特征值为 ${a},{a},1$ 全正，故 $A$ 正定且合同规范形为三平方和。"
-        ex_en = rf"The polynomial restricts the possible eigenvalues to $1, {a}$; trace ${2*a+1}$ forces eigenvalues ${a}, {a}, 1 > 0$, so $A$ is positive definite and congruent to $I$."
+        ex_zh = rf"特征值 $\lambda$ 满足 $\lambda^2 - {a + 1}\lambda + {a} = 0 \implies \lambda \in \{{1, {a}\}}$；结合迹 ${2 * a + 1} = {a}+{a}+1$ 唯一锁定特征值为 ${a},{a},1$ 全正，故 $A$ 正定且合同规范形为三平方和。"
+        ex_en = rf"The polynomial restricts the possible eigenvalues to $1, {a}$; trace ${2 * a + 1}$ forces eigenvalues ${a}, {a}, 1 > 0$, so $A$ is positive definite and congruent to $I$."
     else:
         k = rng.choice([3, 4, 5])
         s_zh = rf"设 $3$ 阶实对称矩阵 $A$ 满足 $A^2 = {k}A$ 且 $r(A) = 2$，则 $A$ 的特征值及二次型 $x^T A x$ 的正负惯性指数 $(p, q)$ 分别为："
@@ -2480,10 +3314,25 @@ def _ul_u09_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = rf"$\lambda^2 = {k}\lambda \implies \lambda \in \{{0, {k}\}}$；实对称阵秩等于非零特征值个数 $2$，故特征值为 ${k}, {k}, 0$，$(p,q)=(2,0)$。"
         ex_en = rf"Eigenvalues lie in $\{{0, {k}\}}$; since symmetric rank $2$ equals the count of nonzero eigenvalues, spectrum is ${k}, {k}, 0$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_quad_congruence_vs_sim', 'ul_abstract_eigval_adj_inv_mix', 'ul_pos_def_sylvester_err') if unseen else ('ul_abstract_eigval_adj_inv_mix', 'ul_quad_congruence_vs_sim', 'ul_pos_def_sylvester_err'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_quad_congruence_vs_sim",
+            "ul_abstract_eigval_adj_inv_mix",
+            "ul_pos_def_sylvester_err",
+        )
+        if unseen
+        else (
+            "ul_abstract_eigval_adj_inv_mix",
+            "ul_quad_congruence_vs_sim",
+            "ul_pos_def_sylvester_err",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（多项式定谱集）：$p(A)=O \implies p(\lambda)=0$ 锁定特征值候选。",
             r"第2步（秩与迹定重数）：这里的实对称阵可对角化，秩等于非零特征值个数（计重数）。本题只有两个候选值，可结合秩或迹解出重数。",
@@ -2509,7 +3358,9 @@ def _ul_u10_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             r"Yes, it is a $2$-dimensional subspace",
             r"Contains $0$ and is closed under addition, failing only negative scaling",
         ]
-        ex_zh = rf"线性子空间必须包含零向量 $0$；非齐次平面 $x_1 + {c}x_2 = 1$ 不过原点，不是子空间。"
+        ex_zh = (
+            rf"线性子空间必须包含零向量 $0$；非齐次平面 $x_1 + {c}x_2 = 1$ 不过原点，不是子空间。"
+        )
         ex_en = rf"Any subspace must contain the zero vector; $0 + {c}(0) = 0 \neq 1$, so $W$ is only an affine plane."
     else:
         n = rng.choice([2, 3, 4])
@@ -2530,10 +3381,19 @@ def _ul_u10_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ex_zh = r"这里是两个坐标超平面 $x_1=0$ 与 $x_2=0$ 的并，包含零向量且对数乘封闭。标准基向量 $e_1,e_2$ 都在 $S$ 中，但其和的前两个分量之积为一，故加法不封闭。"
         ex_en = r"This union of two coordinate hyperplanes contains zero and is closed under scaling. Addition fails because $e_1, e_2 \in S$ while $e_1+e_2$ has $x_1 x_2 = 1 \neq 0$."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=('ul_subspace_zero_closure', 'ul_homog_sol_omit_particular', 'ul_nonhomog_sol_struct'),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_subspace_zero_closure",
+            "ul_homog_sol_omit_particular",
+            "ul_nonhomog_sol_struct",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（查零元）：首先代入 $0$ 验证是否满足集合条件。",
             r"第2步（查加法封闭）：任取 $u,v \in W$，检 $u+v \in W$。两个子空间有包含关系时，它们的并仍是子空间。",
@@ -2577,13 +3437,22 @@ def _ul_u10_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"$\begin{{pmatrix}} {c} & 0 & 0 \\ 0 & {2 * c} & 0 \\ 0 & 0 & 0 \end{{pmatrix}}$",
             rf"$\begin{{pmatrix}} 0 & {c} & 0 \\ 0 & 0 & {c} \\ 0 & 0 & 0 \end{{pmatrix}}$",
         ]
-        ex_zh = rf"$D(1)=0$、$D(x)={c}$、$D(x^2)={2*c}x$。三个像的坐标分别是 $(0,0,0)^T$、$({c},0,0)^T$、$(0,{2*c},0)^T$，按列拼成严格上三角矩阵。"
-        ex_en = rf"The images are $D(1)=0$, $D(x)={c}$, and $D(x^2)={2*c}x$. Their coordinate columns form the strictly upper triangular matrix."
+        ex_zh = rf"$D(1)=0$、$D(x)={c}$、$D(x^2)={2 * c}x$。三个像的坐标分别是 $(0,0,0)^T$、$({c},0,0)^T$、$(0,{2 * c},0)^T$，按列拼成严格上三角矩阵。"
+        ex_en = rf"The images are $D(1)=0$, $D(x)={c}$, and $D(x^2)={2 * c}x$. Their coordinate columns form the strictly upper triangular matrix."
     return kc_spec(
-        stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
-        distractors_zh=d_zh, distractors_en=d_en,
-        misc_codes=("ul_lin_map_mat_col_vs_row", "ul_basis_coord_row_col_mix", "ul_poly_space_dim_deg_off1"),
-        explanation_zh=ex_zh, explanation_en=ex_en,
+        stem_zh=s_zh,
+        stem_en=s_en,
+        correct_zh=c_zh,
+        correct_en=c_en,
+        distractors_zh=d_zh,
+        distractors_en=d_en,
+        misc_codes=(
+            "ul_lin_map_mat_col_vs_row",
+            "ul_basis_coord_row_col_mix",
+            "ul_poly_space_dim_deg_off1",
+        ),
+        explanation_zh=ex_zh,
+        explanation_en=ex_en,
         steps_zh=(
             r"第1步（逐基作用）：依次计算 $T(\alpha_1), T(\alpha_2), \dots, T(\alpha_n)$。",
             r"第2步（基下展开）：写出每个像在该基下的列坐标向量。",

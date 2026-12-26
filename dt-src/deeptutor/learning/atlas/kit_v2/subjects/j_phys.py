@@ -10,7 +10,6 @@ from ..shell import (
     _defs_4layer,
     _defs_4layer_extra,
     _doc,
-    _js_str,
     _safe_float,
     _safe_int,
     _safe_str,
@@ -18,65 +17,112 @@ from ..shell import (
     _seg_group_extra,
     _slider,
 )
-from .j_phys_g6 import (
-    _build_phys_measure_thermal_lab as _build_phys_measure_thermal_lab,
-    _build_phys_optics_wave_bench as _build_phys_optics_wave_bench,
-    _lab_document,
-)
+from .j_phys_g6 import _build_phys_measure_thermal_lab as _build_phys_measure_thermal_lab
+from .j_phys_g6 import _build_phys_optics_wave_bench as _build_phys_optics_wave_bench
+from .j_phys_g6 import _lab_document
 
 _LAB_TERMS = {
     # phys_mech_fbd_lever_v1
-    "调整水平推力": "Set horizontal force", "调整动滑轮承重股数": "Change the number of supporting rope strands", "重置 Reset": "Reset",
-    "水平受力、杠杆和滑轮组": "Horizontal forces, lever and pulleys", "摩擦、杠杆和滑轮组": "Friction, levers and pulleys",
+    "调整水平推力": "Set horizontal force",
+    "调整动滑轮承重股数": "Change the number of supporting rope strands",
+    "重置 Reset": "Reset",
+    "水平受力、杠杆和滑轮组": "Horizontal forces, lever and pulleys",
+    "摩擦、杠杆和滑轮组": "Friction, levers and pulleys",
     "尝试 0 N、15 N 和 16 N，再沿绳子数一数有几段托住动架。": "Try 0 N, 15 N and 16 N. Trace the rope and count how many strands support the moving block.",
-    "力的大小": "Force", "承重绳段数": "Supporting strands", "重置": "Reset", "推力 10 N": "Push 10 N", "杠杆转向": "Lever motion",
-    "绳端移动 3h": "Free end 3h", "推力、摩擦和杠杆转向": "Push, friction and lever motion",
+    "力的大小": "Force",
+    "承重绳段数": "Supporting strands",
+    "重置": "Reset",
+    "推力 10 N": "Push 10 N",
+    "杠杆转向": "Lever motion",
+    "绳端移动 3h": "Free end 3h",
+    "推力、摩擦和杠杆转向": "Push, friction and lever motion",
     "展示竖直向下重力 G、垂直作用线力臂 l 与滑轮承重段数 n": "The panels show weight G, perpendicular moment arm l and supporting strands n.",
-    "从静止开始推": "Start from rest", "支持力": "Support", "重力": "Weight", "摩擦": "Friction", "推力": "Push", "静止": "At rest",
-    "等臂杠杆": "Equal arms", "支点": "Pivot", "左端下沉": "Left drops", "绕绳与位移": "Rope travel", "承重绳段": "Supports",
+    "从静止开始推": "Start from rest",
+    "支持力": "Support",
+    "重力": "Weight",
+    "摩擦": "Friction",
+    "推力": "Push",
+    "静止": "At rest",
+    "等臂杠杆": "Equal arms",
+    "支点": "Pivot",
+    "左端下沉": "Left drops",
+    "绕绳与位移": "Rope travel",
+    "承重绳段": "Supports",
     "左、中是两个独立的实验，推力和杠杆右端的力共用数值。右图标出一根绳的绕法。": "The push at left and the force on the right of the lever have equal magnitudes in separate experiments. The final panel shows a single rope.",
     "查看要点说明": "Key Takeaways",
     "左图只研究平动，将各力平移到同一点示意。每次从静止开始，最大静摩擦力和滑动摩擦力均取 15 N。推力为零，水平力箭头消失。": "To study translation, draw the forces from one point. Start each trial from rest. Maximum static and sliding friction are both 15 N. Horizontal arrows disappear at zero push.",
     "中图中轻杆刚要由水平状态释放，竖直力到支点的垂距相同。比较两力，预测哪端下沉。": "The light bar starts horizontal. The vertical forces act at equal perpendicular distances from the pivot. Compare the forces to predict which end drops.",
     "绳长不变，张紧的承重段都竖直。动架升高 h，自由端下移 nh。若绳头系在动架上，该段也承重。": "The rope is taut and its length is fixed. All supporting sections are vertical. A rise of h lowers the free end by nh. Count a rope end attached to the moving block.",
     # phys_hydro_buoyancy_v1
-    "调节物块密度": "Adjust the density of the block", "调节左侧水中测点的深度": "Set the depth of the pressure probe at left",
-    "液体压强自由液面深度与浮沉水槽": "Pressure below the surface and buoyancy tank", "水中压强与物体浮沉": "Water pressure and buoyancy",
+    "调节物块密度": "Adjust the density of the block",
+    "调节左侧水中测点的深度": "Set the depth of the pressure probe at left",
+    "液体压强自由液面深度与浮沉水槽": "Pressure below the surface and buoyancy tank",
+    "水中压强与物体浮沉": "Water pressure and buoyancy",
     "改变物体的密度和水中测点的位置，区分排水体积与液体深度。": "Vary the block density and the probe depth. Compare the displaced volume with the depth below the surface.",
-    "物块密度 ρ": "Block density ρ", "物": "block", "测点深度": "Probe depth", "水产生的压强 2000 Pa": "Gauge pressure 2000 Pa",
+    "物块密度 ρ": "Block density ρ",
+    "物": "block",
+    "测点深度": "Probe depth",
+    "水产生的压强 2000 Pa": "Gauge pressure 2000 Pa",
     "排开水的体积": "Displaced volume",
     "展示液体深度压强垂直渐变、矢量力箭 F浮 与 G 及右侧量筒的排水体积": "Pressure increases with depth. The arrows show buoyancy and weight. The scale at right shows displaced volume.",
-    "清水 · 密度 1.00 g/cm³": "Water · 1.00 g/cm³", "水面": "Surface", "浮力": "Buoyancy", "排水体积 / mL": "Displaced volume / mL",
-    "排水量": "Displaced", "水能流入物块底面": "Water reaches the base",
+    "清水 · 密度 1.00 g/cm³": "Water · 1.00 g/cm³",
+    "水面": "Surface",
+    "浮力": "Buoyancy",
+    "排水体积 / mL": "Displaced volume / mL",
+    "排水量": "Displaced",
+    "水能流入物块底面": "Water reaches the base",
     "不吸水的均匀正方体体积为 1 L。密度大于水时用可升降的支脚托住。忽略支脚排水和接触面积，取 g = 10 N/kg。": "Adjustable supports hold the uniform nonabsorbent 1 L cube when it is denser than water. Neglect support volume and contact area. Use g = 10 N/kg.",
     "水压不含大气压。完全浸没时，方块中心与测点等深。改变深度后再静止，比较水压和排水量。": "Pressure excludes the atmosphere. For full immersion the centre follows the probe. Compare pressure and displacement at rest at different depths.",
     "漂浮或悬浮时，浮力与重力平衡。物块静止在支脚上时，还要计入向上的支持力。向上两力首尾相接表示相加。": "Buoyancy balances weight when the block floats or is neutrally buoyant. On the feet, the block also has an upward support force. Add the upward arrows tip to tail.",
     "改变的是物块密度，物块总体积保持不变。右侧刻度表示排开水的体积。底面若与槽底密合，不能直接套用本图的浮力模型。": "The block volume is fixed. Read the displaced volume on the right. The model requires water to reach the underside and does not apply to a sealed base.",
     # phys_junior_circuit_em_v1
-    "调节滑动变阻器": "Adjust the rheostat", "切换虚拟故障": "Select a simulated fault",
-    "反接独立演示线圈的电源": "Reverse the separate coil supply", "定值电阻、变阻器和理想电表": "Fixed resistor, rheostat and ideal meters",
+    "调节滑动变阻器": "Adjust the rheostat",
+    "切换虚拟故障": "Select a simulated fault",
+    "反接独立演示线圈的电源": "Reverse the separate coil supply",
+    "定值电阻、变阻器和理想电表": "Fixed resistor, rheostat and ideal meters",
     "串联电路故障与通电线圈": "Series faults and a current-carrying coil",
     "电源恒为 6 V，定值电阻为 10 Ω。移动滑片，观察两表读数。": "The source is 6 V and the fixed resistor is 10 Ω. Move the slider and compare both meters.",
-    "接入阻值": "Rheostat", "正常串联": "Series", "R0 断路": "R0 open", "R0 短路": "R0 shorted", "反接演示线圈": "Reverse coil",
-    "干路电流 I": "Current I", "电压表 U₀": "Voltage U₀", "电源输出功率 P": "Source power P", "串联电路故障与电流示意": "Series faults and current",
+    "接入阻值": "Rheostat",
+    "正常串联": "Series",
+    "R0 断路": "R0 open",
+    "R0 短路": "R0 shorted",
+    "反接演示线圈": "Reverse coil",
+    "干路电流 I": "Current I",
+    "电压表 U₀": "Voltage U₀",
+    "电源输出功率 P": "Source power P",
+    "串联电路故障与电流示意": "Series faults and current",
     "电压表跨接定值电阻，电流表测回路电流。另一幅图演示相同大小的电流通过线圈时的磁极。": "The voltmeter spans the fixed resistor. The ammeter measures loop current. A separate coil carries a current of the same magnitude.",
-    "恒压电源 6 V": "Supply 6 V", "接入 10 Ω": "In use 10 Ω", "线圈正面电流": "Front current", "右手判断磁极": "Right-hand rule",
+    "恒压电源 6 V": "Supply 6 V",
+    "接入 10 Ω": "In use 10 Ω",
+    "线圈正面电流": "Front current",
+    "右手判断磁极": "Right-hand rule",
     "只在仿真中改变故障。电表理想，表盘自动换挡。线圈为独立示意，电流大小与左图相同，不参与左图分压。": "Simulate faults only. The meters are ideal and auto-ranging. The coil shows the same current magnitude independently and does not share the supply voltage.",
     "电压表跨接在定值电阻位置，电流表串在主回路。移动滑片时，观察两表读数的变化方向。": "The voltmeter spans the fixed resistor and the ammeter is in series. Move the slider. Do the readings change in the same direction?",
     "断路时电流为零，断点两端仍可有电压。短路旁路了定值电阻。若再把变阻器调至零，理想恒压电源模型失效，不能给出有限电流。": "Current is zero across an open circuit but there may be a voltage. Shorting bypasses the fixed resistor. Setting the rheostat to zero then invalidates the ideal source model. No finite current can be predicted.",
     "仅考虑线圈本身的磁场。右手四指沿电流环绕方向弯曲，拇指指向北极。把线圈两端交换，观察磁极的变化。": "Use only the field of the coil. Curl your right fingers with the current. Your thumb points to the north pole. Reverse the supply and observe the ends.",
     # phys_j_motion_st_vt_graph_v1
-    "选择运动学图像模式": "Select a motion graph", "滑动时间 t 观测频闪轨迹与图像": "Move the time slider to inspect the strobe trail and graphs",
-    "调整初速度 v0": "Change initial speed v0", "调整甲车每秒的速度变化": "Set the change in speed per second for car A",
+    "选择运动学图像模式": "Select a motion graph",
+    "滑动时间 t 观测频闪轨迹与图像": "Move the time slider to inspect the strobe trail and graphs",
+    "调整初速度 v0": "Change initial speed v0",
+    "调整甲车每秒的速度变化": "Set the change in speed per second for car A",
     "运动小车频闪直道与 x-t v-t 双图面积斜率联动": "Compare strobe marks, the position graph and area under the velocity graph",
     "小车的频闪记录和运动图像": "Strobe marks and motion graphs",
-    "对照位置与速度两张图，在同一时刻读取甲车的运动状态。": "Read position and velocity at the same instant for car A.", "匀速直线运动": "Constant speed",
-    "变速与刹停": "Variable speed and braking", "双车追及相遇": "Two cars", "时间": "Time", "初速": "Initial speed",
-    "甲每秒速度变化:": "Change in speed of A per second", "甲走过的路程 = 0.0 m": "Distance of A = 0.0 m",
-    "瞬时速度 v = 0.0 m/s": "Speed v = 0.0 m/s", "平均速度 v̄ = 0.0 m/s": "Mean speed = 0.0 m/s",
-    "图像关系: v-t 面积 = s": "Area under v–t = s", "频闪运动小车与 x-t 斜率、v-t 面积等价实时联动": "Car positions, slope and area",
+    "对照位置与速度两张图，在同一时刻读取甲车的运动状态。": "Read position and velocity at the same instant for car A.",
+    "匀速直线运动": "Constant speed",
+    "变速与刹停": "Variable speed and braking",
+    "双车追及相遇": "Two cars",
+    "时间": "Time",
+    "初速": "Initial speed",
+    "甲每秒速度变化:": "Change in speed of A per second",
+    "甲走过的路程 = 0.0 m": "Distance of A = 0.0 m",
+    "瞬时速度 v = 0.0 m/s": "Speed v = 0.0 m/s",
+    "平均速度 v̄ = 0.0 m/s": "Mean speed = 0.0 m/s",
+    "图像关系: v-t 面积 = s": "Area under v–t = s",
+    "频闪运动小车与 x-t 斜率、v-t 面积等价实时联动": "Car positions, slope and area",
     "上部直道标尺显示小车频闪残影，下部并列 x-t 与 v-t 图像实时同步斜率与面积": "The strobe trail is above the position and velocity graphs. Read the slope and the area at the same instant.",
-    "频闪间隔 1.0 s": "Strobe every 1.0 s", "位置变化看两点之差": "Position change = difference", "面积 s = 0.0 m": "Area s = 0.0 m",
+    "频闪间隔 1.0 s": "Strobe every 1.0 s",
+    "位置变化看两点之差": "Position change = difference",
+    "面积 s = 0.0 m": "Area s = 0.0 m",
     "v-t 面积 = 甲的路程": "Area gives distance here",
     "以地面为参照物，向右为正。甲车从原点出发，刹停后保持静止。可按每秒的行程读左图，右图为速度随时间的变化。": "Use the ground frame with right positive. A starts from the origin and stays at rest after stopping. Compare successive positions on the left with velocity on the right.",
     "甲车每隔 1 s 留下一处标记。匀速时间距相等，减速时间距缩小。橙色是甲，蓝色是乙。": "A leaves a mark every second. Equal spacing indicates constant speed. Closer marks show slowing. A is orange and B is blue.",
@@ -84,19 +130,31 @@ _LAB_TERMS = {
     "追及时，乙在前方 10 m 处出发，其匀速速度比甲的初速度大 0.6 m/s。两车在平行车道上行驶，左图两线相交表示两车并排。": "B starts 10 m ahead at a constant speed 0.6 m/s above the initial speed of A. The cars use parallel lanes. Intersections on the position graph mean they are side by side.",
     # phys_j_energy_work_pulley_v1
     "选择功与机械能装置模式": "Choose a device for the work and energy experiment",
-    "切换承担物重的有效绳段数 n": "Change the number n of supporting rope segments", "调整重物重力大小": "Set the weight of the load",
+    "切换承担物重的有效绳段数 n": "Change the number n of supporting rope segments",
+    "调整重物重力大小": "Set the weight of the load",
     "调节动架重、摩擦力或损耗比例": "Adjust moving block weight, friction or energy loss",
     "调整提升高度或下落高度 h": "Change the lift or drop height h",
     "滑轮组有效绳段计数、斜面效率与滚摆机械能条图": "Count pulley strands and compare work and energy on the ramp and wheel",
     "滑轮组、斜面与滚摆": "Pulleys, ramps and a descending wheel",
     "追踪输入功和能量去向。柱高按本次的总功或初始能量归一。": "Trace the input work and energy transfers. Bars are scaled to total work or initial energy for each run.",
-    "滑轮组绕线 n=2..4": "Pulley · n = 2 to 4", "斜面省力与效率": "Ramp efficiency", "滚摆动能势能转化": "Wheel energy",
-    "绳段数": "Supporting segments", "物重": "Load weight", "动架重": "Moving block weight", "提升高度": "Lift height",
-    "拉力 F = 25.0 N": "Pull F = 25.0 N", "绳端移动 s = nh = 7.5 m": "Free end s = nh = 7.5 m",
-    "有用功 W_有 = 150 J": "Useful work = 150 J", "机械效率 η = 80.0%": "Efficiency η = 80.0%",
+    "滑轮组绕线 n=2..4": "Pulley · n = 2 to 4",
+    "斜面省力与效率": "Ramp efficiency",
+    "滚摆动能势能转化": "Wheel energy",
+    "绳段数": "Supporting segments",
+    "物重": "Load weight",
+    "动架重": "Moving block weight",
+    "提升高度": "Lift height",
+    "拉力 F = 25.0 N": "Pull F = 25.0 N",
+    "绳端移动 s = nh = 7.5 m": "Free end s = nh = 7.5 m",
+    "有用功 W_有 = 150 J": "Useful work = 150 J",
+    "机械效率 η = 80.0%": "Efficiency η = 80.0%",
     "机械功、滑轮组绕线绳段数 n 与动能势能实时转化条形图": "Pulley rig and energy bars",
     "左侧展示滑轮绕线/斜面/滚摆装置受力与运动，右侧展示有用功、额外功与机械能实时柱状分布": "Forces and motion appear at left. The bars compare useful work, extra work and mechanical energy.",
-    "有效承重绳段 n = 3": "Supporting strands n = 3", "能量分布 / J": "Energy / J", "有用": "Useful", "总功": "Total", "额外": "Extra",
+    "有效承重绳段 n = 3": "Supporting strands n = 3",
+    "能量分布 / J": "Energy / J",
+    "有用": "Useful",
+    "总功": "Total",
+    "额外": "Extra",
     "忽略绳重和摩擦。匀速提升时，承重绳段共同承担物重和动架重。": "Ignore friction and rope weight. At constant speed the supporting strands carry both the load and the moving block.",
     "绳长不变。动架升高 h 时，自由端下移 nh，拉力等于物重与动架重之和除以 n。提升动架也要做功。": "The rope length is fixed. When the moving block rises h, the free end descends nh. Divide the combined weight by n to find the pull. Lifting the block also takes work.",
     "斜面长为高度的两倍。沿斜面向上匀速拉动时，输入功等于物体增加的重力势能和克服摩擦做的功之和。摩擦很大时未必省力。": "The slope length is twice the rise. At constant uphill speed, input work equals the gain in gravitational potential energy plus work against friction. With high friction the pull may exceed the weight.",
@@ -109,30 +167,58 @@ _LAB_TERMS = {
     "电动机通电转动、发电机电磁感应与焦耳定律实验台": "Motor forces, generator induction and Joule heating",
     "电动机、发电机与焦耳热": "Motors, generators and Joule heating",
     "改变转角，核对磁场、线圈电流和受力。切换到双瓶实验比较电热量。": "Turn the coil to compare the field, current and force. Switch to the two flasks to compare heat transfer.",
-    "电动机·通电受力": "Motor force", "发电机·电磁感应": "Generator induction", "焦耳定律双瓶对比": "Joule heating", "线圈转角 θ:": "Coil angle θ",
-    "反转:": "Reverse", "正向": "Forward", "电阻": "Resistance", "模式: 电动机 (电能→机械能)": "Motor (electrical → mechanical)",
-    "外电路: 直流电源供电": "DC supply", "转角 θ = 45°": "Angle θ = 45°", "橙色边受力向上": "Orange side pushed up",
+    "电动机·通电受力": "Motor force",
+    "发电机·电磁感应": "Generator induction",
+    "焦耳定律双瓶对比": "Joule heating",
+    "线圈转角 θ:": "Coil angle θ",
+    "反转:": "Reverse",
+    "正向": "Forward",
+    "电阻": "Resistance",
+    "模式: 电动机 (电能→机械能)": "Motor (electrical → mechanical)",
+    "外电路: 直流电源供电": "DC supply",
+    "转角 θ = 45°": "Angle θ = 45°",
+    "橙色边受力向上": "Orange side pushed up",
     "电动机与发电机结构对比及焦耳定律产热实验台": "Motor, generator and Joule heating",
     "对比有电源电动机与无电源发电机外电路差异，转动线圈观察受力与电流方向周期变化": "Compare a motor fed by a supply with an externally driven generator. Rotate the coil to track current and force.",
-    "沿转轴观察 · 箭头示受力": "End view · Force arrows", "点向外，叉向内，空圈无电流": "Dot out, cross in, ring off", "直流电源": "DC supply",
-    "橙色边的相对电流": "Orange side · relative current", "电能 → 机械能": "Electrical → mechanical", "左瓶 R": "Left R", "右瓶 R": "Right R",
-    "串联电阻的产热比": "Heat ratio in series", "直流电动机 · 换向器": "DC motor · commutator",
+    "沿转轴观察 · 箭头示受力": "End view · Force arrows",
+    "点向外，叉向内，空圈无电流": "Dot out, cross in, ring off",
+    "直流电源": "DC supply",
+    "橙色边的相对电流": "Orange side · relative current",
+    "电能 → 机械能": "Electrical → mechanical",
+    "左瓶 R": "Left R",
+    "右瓶 R": "Right R",
+    "串联电阻的产热比": "Heat ratio in series",
+    "直流电动机 · 换向器": "DC motor · commutator",
     "从轴端看，橙色边在正右方时转角为零，向上转为正。电流离开纸面为正。": "Viewed along the axis, the orange side starts at the right. Counterclockwise is positive. Positive current points out of the page.",
     "电动机采用单线圈、理想换向器和恒定电流大小的模型。在 90°、270° 换向瞬间按断流处理，已转动的线圈靠惯性越过该位置。": "An ideal commutator reverses the current in a single coil. Its magnitude is constant except at 90° and 270°, where the circuit opens briefly and inertia carries the coil through.",
     "发电机由外力匀速带动，正向为逆时针。回路闭合、总电阻不变，忽略自感。感应电流的磁场力阻碍转动。直流电动机与交流发电机要从能量流向和工作过程区分。": "The generator turns at constant speed, counterclockwise by default. The resistive circuit is closed and self-inductance is negligible. Magnetic forces oppose rotation. Follow the energy flow to distinguish motor and generator.",
     "焦耳热模式下两电阻串联，电流恒为 1 A，通电 10 s。比较等时间的电热量，不把柱高当成实际温度。": "In heating mode the series current is 1 A for 10 s. Bar height shows heat produced, not temperature.",
     # phys_j_thermal_engine_v1
-    "切换四冲程循环与热机效率分析": "Choose the four-stroke cycle or efficiency", "切换四冲程": "Select a stroke",
-    "调节热机效率百分比": "Adjust the efficiency as a percentage", "内燃机四冲程与热机效率能流图": "Four-stroke cycle and energy flow",
+    "切换四冲程循环与热机效率分析": "Choose the four-stroke cycle or efficiency",
+    "切换四冲程": "Select a stroke",
+    "调节热机效率百分比": "Adjust the efficiency as a percentage",
+    "内燃机四冲程与热机效率能流图": "Four-stroke cycle and energy flow",
     "汽油机的四个冲程与效率": "Gasoline engine cycle and efficiency",
     "观察气门、活塞和曲轴，再把燃料放热量分为有用功和其他能量。": "Watch the valves, piston and crankshaft. Trace fuel energy into useful work and other forms.",
-    "四冲程气缸": "Four strokes", "热机效率 η": "Efficiency η", "冲程步进:": "Stroke", "3-做功(内→机)": "3 – Power",
-    "热机效率 η:": "Efficiency η", "当前冲程": "Stroke", "冲程特点": "Energy or gas flow", "内能 → 机械能": "Internal → mechanical",
-    "循环换算": "Cycle", "4冲程 = 飞轮2转 = 做功1次": "4 strokes, 2 turns, 1 power stroke",
+    "四冲程气缸": "Four strokes",
+    "热机效率 η": "Efficiency η",
+    "冲程步进:": "Stroke",
+    "3-做功(内→机)": "3 – Power",
+    "热机效率 η:": "Efficiency η",
+    "当前冲程": "Stroke",
+    "冲程特点": "Energy or gas flow",
+    "内能 → 机械能": "Internal → mechanical",
+    "循环换算": "Cycle",
+    "4冲程 = 飞轮2转 = 做功1次": "4 strokes, 2 turns, 1 power stroke",
     "内燃机四冲程原理与热机效率实验台": "Four-stroke cycle and efficiency",
     "观察单缸四冲程汽油机各冲程的活塞运动方向、气门开闭和同一循环的能量分配": "Track piston motion, valve positions and energy transfers during one cycle of a single-cylinder gasoline engine.",
-    "进气门": "Intake", "排气门": "Exhaust", "做功 · 活塞下行": "Power · piston down", "热机总燃料放热 Q": "Fuel energy Q", "放": "in",
-    "有用机械功 W=35%": "Useful work 35%", "其他能量占比 65%": "Other energy 65%",
+    "进气门": "Intake",
+    "排气门": "Exhaust",
+    "做功 · 活塞下行": "Power · piston down",
+    "热机总燃料放热 Q": "Fuel energy Q",
+    "放": "in",
+    "有用机械功 W=35%": "Useful work 35%",
+    "其他能量占比 65%": "Other energy 65%",
     "每缸每循环有一次做功冲程": "One power stroke per cylinder per cycle",
     "理想化的单缸四冲程汽油机。箭头表示活塞运动方向，进、排气门下移表示开启。右图按燃料完全燃烧放出的热量计算效率。": "A simplified single-cylinder engine. The arrow indicates piston motion. A lowered valve is open. Efficiency uses the energy released by complete combustion.",
     "吸气时进气门开，活塞下行。压缩时两门关，活塞上行，混合气体内能增大。压缩末期点火。": "The intake valve opens as the piston moves down. Both valves close during compression. The piston rises, increasing the internal energy of the mixture. Ignition occurs near the end of compression.",
@@ -210,7 +296,9 @@ def _build_phys_mech_fbd_lever(params: dict[str, Any]) -> str:
     <li>绳长不变，张紧的承重段都竖直。动架升高 h，自由端下移 nh。若绳头系在动架上，该段也承重。</li>
   </ol>
 </figure>"""
-    js = _PULLEY_RIG_JS + """
+    js = (
+        _PULLEY_RIG_JS
+        + """
 (function(){
   function el(k){return document.getElementById('ml-'+k);}
   function arrow(k,len){
@@ -231,16 +319,25 @@ def _build_phys_mech_fbd_lever(params: dict[str, Any]) -> str:
     el('count').textContent=labText('承重 ', 'Supports ')+n+labText(' 段', ' strands');
   }
   [document.getElementById('ml-n'),document.getElementById('ml-f')].forEach(function(e){e.addEventListener('input',upd);e.addEventListener('change',upd);});
-  document.getElementById('ml-reset').addEventListener('click',function(){el('f').value='""" + str(push_n) + """';el('n').value='""" + str(n_ropes) + """';upd();});
+  document.getElementById('ml-reset').addEventListener('click',function(){el('f').value='"""
+        + str(push_n)
+        + """';el('n').value='"""
+        + str(n_ropes)
+        + """';upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="blueprint",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="摩擦、杠杆和滑轮组",
         subtitle="尝试 0 N、15 N 和 16 N，再沿绳子数一数有几段托住动架。",
         body_html=body,
         script_js=js,
     )
+
 
 # One continuous, inextensible rope. Alternating upper and lower sheaves
 # give exactly n supporting legs, including a tie on the block for odd n.
@@ -342,8 +439,8 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
       <g data-s="3">
         <path d="M435 113V330H554V113" fill="none" stroke="var(--text)" stroke-width="2.2"/>
         <rect id="hb-cup-fill" x="437" y="180" width="115" height="148" fill="url(#phb-g-info)"/>
-        {''.join(f'<path d="M535 {328-i*19}H554" stroke="var(--text-2)" stroke-width="1.4"/>' for i in range(11))}
-        {''.join(f'<text class="ts" x="565" y="{333-i*19}">{i*100}</text>' for i in [0,5,10])}
+        {"".join(f'<path d="M535 {328 - i * 19}H554" stroke="var(--text-2)" stroke-width="1.4"/>' for i in range(11))}
+        {"".join(f'<text class="ts" x="565" y="{333 - i * 19}">{i * 100}</text>' for i in [0, 5, 10])}
         <text class="th" x="515" y="89" text-anchor="middle">排水体积 / mL</text>
         <text id="hb-cup-lbl" class="t" x="495" y="365" text-anchor="middle">排水量</text>
         <text class="th" x="224" y="385" text-anchor="middle">水能流入物块底面</text>
@@ -357,7 +454,8 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
     <li>改变的是物块密度，物块总体积保持不变。右侧刻度表示排开水的体积。底面若与槽底密合，不能直接套用本图的浮力模型。</li>
   </ol>
 </figure>"""
-    js = """
+    js = (
+        """
 (function(){
   function el(k){return document.getElementById('hb-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -388,11 +486,19 @@ def _build_phys_hydro_buoyancy(params: dict[str, Any]) -> str:
   ['hb-h','hb-rho'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('hb-reset').addEventListener('click',function(){el('rho').value='""" + str(rho_obj) + """';el('h').value='""" + str(depth_cm) + """';upd();});
+  document.getElementById('hb-reset').addEventListener('click',function(){el('rho').value='"""
+        + str(rho_obj)
+        + """';el('h').value='"""
+        + str(depth_cm)
+        + """';upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="水中压强与物体浮沉",
         subtitle="改变物体的密度和水中测点的位置，区分排水体积与液体深度。",
         body_html=body,
@@ -467,7 +573,7 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
         <text class="th" id="jc-amp-t" x="519" y="193" text-anchor="middle">0.30 A</text>
         <text class="ts" x="519" y="240" text-anchor="middle">线圈正面电流</text>
         <rect x="459" y="263" width="120" height="60" rx="12" fill="url(#jc-g-info)" stroke="var(--info)" stroke-width="1.4"/>
-        {''.join(f'<line id="jc-coil{i}" x1="{x}" x2="{x}" y1="320" y2="266" stroke="var(--info)" stroke-width="2" marker-end="url(#jc-ah-info)"/>' for i,x in enumerate([477,498,519,540,561]))}
+        {"".join(f'<line id="jc-coil{i}" x1="{x}" x2="{x}" y1="320" y2="266" stroke="var(--info)" stroke-width="2" marker-end="url(#jc-ah-info)"/>' for i, x in enumerate([477, 498, 519, 540, 561]))}
         <text id="jc-left" x="442" y="299" class="th" text-anchor="middle">N</text>
         <text id="jc-right" x="596" y="299" class="th" text-anchor="middle">S</text>
         <text id="jc-polar" class="ts" x="519" y="357" text-anchor="middle">右手判断磁极</text>
@@ -482,7 +588,9 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
   </ol>
 </figure>
 <div class="readout"><span class="pill" id="jc-out">正常串联</span></div>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(n){return document.getElementById('jc-'+n);}
   function txt(n,s){el(n).textContent=s;}
@@ -522,11 +630,19 @@ def _build_phys_junior_circuit_em(params: dict[str, Any]) -> str:
   ['jc-r','jc-swap'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('jc-reset').addEventListener('click',function(){el('r').value='""" + str(r_rh) + """';el('swap').checked=false;_ss('jc-flt','""" + fault + """');upd();});
+  document.getElementById('jc-reset').addEventListener('click',function(){el('r').value='"""
+        + str(r_rh)
+        + """';el('swap').checked=false;_ss('jc-flt','"""
+        + fault
+        + """');upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="串联电路故障与通电线圈",
         subtitle="电源恒为 6 V，定值电阻为 10 Ω。移动滑片，观察两表读数。",
         body_html=body,
@@ -621,7 +737,9 @@ def _build_phys_j_motion_st_vt_graph(
     <li>追及时，乙在前方 10 m 处出发，其匀速速度比甲的初速度大 0.6 m/s。两车在平行车道上行驶，左图两线相交表示两车并排。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('pjm-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -675,11 +793,23 @@ def _build_phys_j_motion_st_vt_graph(
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
   document.getElementById('pjm-reset').addEventListener('click',function(){
-    _ss('pjm-mode','""" + mode + """');el('t').value='""" + str(ti) + """';el('v0').value='""" + str(v0i) + """';el('dv').value='""" + str(dvi) + """';upd();
+    _ss('pjm-mode','"""
+        + mode
+        + """');el('t').value='"""
+        + str(ti)
+        + """';el('v0').value='"""
+        + str(v0i)
+        + """';el('dv').value='"""
+        + str(dvi)
+        + """';upd();
   });upd();
 })();"""
+    )
     return _lab_document(
-        doc_fn, _LAB_TERMS, params, register="instrument",
+        doc_fn,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="小车的频闪记录和运动图像",
         subtitle="对照位置与速度两张图，在同一时刻读取甲车的运动状态。",
         body_html=body,
@@ -733,7 +863,7 @@ def _build_phys_j_energy_work_pulley(
         <rect id="pjp-bar1" x="438" y="130" width="36" height="166" rx="4" fill="var(--info)"/>
         <rect id="pjp-bar2" x="490" y="110" width="36" height="186" rx="4" fill="var(--accent)"/>
         <rect id="pjp-bar3" x="542" y="236" width="36" height="60" rx="4" fill="var(--text-2)"/>
-        {''.join(f'<text class="ts" id="pjp-val{i}" x="{456+i*52}" y="95" text-anchor="middle">0</text>' for i in range(3))}
+        {"".join(f'<text class="ts" id="pjp-val{i}" x="{456 + i * 52}" y="95" text-anchor="middle">0</text>' for i in range(3))}
         <text class="ts" id="pjp-bl1" x="456" y="318" text-anchor="middle">有用</text>
         <text class="ts" id="pjp-bl2" x="508" y="318" text-anchor="middle">总功</text>
         <text class="ts" id="pjp-bl3" x="560" y="318" text-anchor="middle">额外</text>
@@ -748,7 +878,10 @@ def _build_phys_j_energy_work_pulley(
     <li>滚摆从静止开始下降，最低点为零势能面。指定减少的势能中有一部分转化为内能，其余转化为平动与转动动能。改变损耗比例，比较三项之和。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + _PULLEY_RIG_JS + """
+    js = (
+        _JS_SEG_HELPER
+        + _PULLEY_RIG_JS
+        + """
 (function(){
   function el(k){return document.getElementById('pjp-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -810,12 +943,26 @@ def _build_phys_j_energy_work_pulley(
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
   document.getElementById('pjp-reset').addEventListener('click',function(){
-    _ss('pjp-mode','""" + mode + """');el('n').value='""" + str(n_v) + """';el('go').value='""" + str(g_obj) + """';
-    el('gp').value='""" + str(g_pul) + """';el('h').value='""" + str(hi) + """';upd();
+    _ss('pjp-mode','"""
+        + mode
+        + """');el('n').value='"""
+        + str(n_v)
+        + """';el('go').value='"""
+        + str(g_obj)
+        + """';
+    el('gp').value='"""
+        + str(g_pul)
+        + """';el('h').value='"""
+        + str(hi)
+        + """';upd();
   });upd();
 })();"""
+    )
     return _lab_document(
-        doc_fn, _LAB_TERMS, params, register="blueprint",
+        doc_fn,
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="滑轮组、斜面与滚摆",
         subtitle="追踪输入功和能量去向。柱高按本次的总功或初始能量归一。",
         body_html=body,
@@ -904,7 +1051,9 @@ def _build_phys_j_em_motor_generator(
     <li>焦耳热模式下两电阻串联，电流恒为 1 A，通电 10 s。比较等时间的电热量，不把柱高当成实际温度。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('pje-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -945,10 +1094,22 @@ def _build_phys_j_em_motor_generator(
   _bs('pje-mode',upd);['pje-theta','pje-rev','pje-r'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('pje-reset').addEventListener('click',function(){_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
+  document.getElementById('pje-reset').addEventListener('click',function(){_ss('pje-mode','"""
+        + mode
+        + """');el('theta').value='"""
+        + str(theta_v)
+        + """';el('rev').value='"""
+        + str(rev_v)
+        + """';el('r').value='"""
+        + str(r_v)
+        + """';upd();});upd();
 })();"""
+    )
     return _lab_document(
-        doc_fn, _LAB_TERMS, params, register="blueprint",
+        doc_fn,
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="电动机、发电机与焦耳热",
         subtitle="改变转角，核对磁场、线圈电流和受力。切换到双瓶实验比较电热量。",
         body_html=body,
@@ -1026,7 +1187,9 @@ def _build_phys_j_thermal_engine(params: dict[str, Any]) -> str:
     <li>每循环曲轴转两圈。若转速是 1200 r/min，每秒转 20 圈，单缸每秒做功 10 次。废气、散热、摩擦等使有用功小于燃料放热量。</li>
   </ol>
 </figure>"""
-    js = _JS_SEG_HELPER + """
+    js = (
+        _JS_SEG_HELPER
+        + """
 (function(){
   function el(k){return document.getElementById('pte-'+k);}
   function txt(k,v){el(k).textContent=v;}
@@ -1057,11 +1220,21 @@ def _build_phys_j_thermal_engine(params: dict[str, Any]) -> str:
   ['pte-st','pte-eff'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('pte-reset').addEventListener('click',function(){_ss('pte-mode','""" + mode + """');el('st').value='""" + str(stroke) + """';el('eff').value='""" + str(eff_pct) + """';upd();});
+  document.getElementById('pte-reset').addEventListener('click',function(){_ss('pte-mode','"""
+        + mode
+        + """');el('st').value='"""
+        + str(stroke)
+        + """';el('eff').value='"""
+        + str(eff_pct)
+        + """';upd();});
   upd();
 })();"""
+    )
     return _lab_document(
-        _doc, _LAB_TERMS, params, register="instrument",
+        _doc,
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="汽油机的四个冲程与效率",
         subtitle="观察气门、活塞和曲轴，再把燃料放热量分为有用功和其他能量。",
         body_html=body,

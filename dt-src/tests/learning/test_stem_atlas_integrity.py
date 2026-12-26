@@ -1130,6 +1130,8 @@ def test_full_v2_10_subjects_university_closure_integrity() -> None:
             req_tracks = set(kc.kaoyan_tracks) & {"M1", "M2", "M3"}
             for code in kc.misconception_codes:
                 ptr = str((MISCONCEPTION_TAXONOMY.get(code) or {}).get("prerequisite_atlas_id") or "")
+                if not ptr and code in UNIVERSAL_MISCONCEPTION_CODES:
+                    continue
                 assert ptr in kc_order, (kc.atlas_kc_id, code, ptr)
                 assert kc_order[ptr] <= kc_order[kc.atlas_kc_id], (kc.atlas_kc_id, code, ptr)
                 assert req_tracks <= set(kc_by_id[ptr].kaoyan_tracks), (kc.atlas_kc_id, code, ptr)

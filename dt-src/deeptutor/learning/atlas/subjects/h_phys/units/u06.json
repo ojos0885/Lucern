@@ -1253,7 +1253,7 @@
           "subtitle_zh": "借平抛图分解运动。改成电场时要重新算加速度并判断方向。出板后若不再受力，轨迹怎样延续？"
         }
       },
-      "template_quality": "generic"
+      "template_quality": "dedicated_verified"
     },
     {
       "sub_kc_id": "h_phys.u06.t09.s3",

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
+import json
 from typing import Any
 
 from ..shell import (
@@ -169,7 +169,7 @@ _LAB_HEADINGS = {
     "写出左右两种乘积，用秩、迹和行列式检查它们的非零特征值。乘积本身是否相同？": "Write the two products in opposite orders. Use rank, trace and determinant to check their nonzero eigenvalues. Are the products identical?",
     "用当前矩阵与其平方作一对可交换矩阵。沿同一组主轴，平方后的特征值如何变化？": "Use this matrix and its square as a commuting pair. Along their common principal axes, what happens to the eigenvalues after squaring?",
     "先将此正定型合同化为单位型。第二个实对称型要用怎样的变换才能在保持单位型的同时对角化？": "First reduce the positive definite form to the identity by congruence. What change of basis will diagonalize the second real symmetric form while preserving the identity?",
-    "把原正定型作为内积。比较欧氏标准正交列和一般合同得到的列，哪一组对这个度量归一？": "Use the original positive definite form as an inner product. Compare a Euclidean orthonormal basis with the columns that reduce the form to the identity. Which set is normalized in this metric?"
+    "把原正定型作为内积。比较欧氏标准正交列和一般合同得到的列，哪一组对这个度量归一？": "Use the original positive definite form as an inner product. Compare a Euclidean orthonormal basis with the columns that reduce the form to the identity. Which set is normalized in this metric?",
 }
 
 
@@ -242,7 +242,12 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
     seg_mode = _seg_group(
         "lt-mode",
         "选择线性变换与行列式视图",
-        [("2d_det", "2D 有向面积"), ("3d_cube", "3D 体积倍率"), ("ab_ba", "AB vs BA"), ("svd", "SVD 分解")],
+        [
+            ("2d_det", "2D 有向面积"),
+            ("3d_cube", "3D 体积倍率"),
+            ("ab_ba", "AB vs BA"),
+            ("svd", "SVD 分解"),
+        ],
         mode,
     )
     body = f"""<section class="ctrl-bar">
@@ -401,41 +406,41 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
             lesson=params,
             labels=["View", "a", "b", "c", "d"],
             texts={
-                'head title, .kit-head h1': "Linear maps, oriented area and the SVD",
-                '.kit-sub': "Change the entries of A and compare orientation, grid deformation and scaling by a scalar.",
+                "head title, .kit-head h1": "Linear maps, oriented area and the SVD",
+                ".kit-sub": "Change the entries of A and compare orientation, grid deformation and scaling by a scalar.",
                 '#lt-mode [data-val="2d_det"]': "Signed area",
                 '#lt-mode [data-val="3d_cube"]': "Volume scale",
                 '#lt-mode [data-val="svd"]': "SVD",
-                '#lt-reset': "Reset",
-                '.lk-kpi > span': [
+                "#lt-reset": "Reset",
+                ".lk-kpi > span": [
                     "Determinant det(A)",
                     "Rank r(A)",
                     "Orientation",
                 ],
-                'svg title': "A linear map, its determinant and the SVD",
-                'desc': "The image of the unit square shows area and orientation. Compare AB with BA or inspect the ellipse obtained from the unit circle.",
+                "svg title": "A linear map, its determinant and the SVD",
+                "desc": "The image of the unit square shows area and orientation. Compare AB with BA or inspect the ellipse obtained from the unit circle.",
                 'text[x="42"][y="34"]': "Dashed unit square",
-                '#lt-l1': "Column 1",
-                '#lt-l2': "Column 2",
-                '#lt-rtitle': "Signed area",
-                'figcaption': "The columns are images of the standard basis vectors. On the common scale at left, signed area is multiplied by det(A). The zero matrix maps the plane to one point. A rank-one matrix maps it to a line.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "#lt-l1": "Column 1",
+                "#lt-l2": "Column 2",
+                "#lt-rtitle": "Signed area",
+                "figcaption": "The columns are images of the standard basis vectors. On the common scale at left, signed area is multiplied by det(A). The zero matrix maps the plane to one point. A rank-one matrix maps it to a line.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "Positive determinant preserves orientation and negative determinant reverses it. Any nonzero determinant, however small, implies invertibility.",
                     "The inset uses its own uniform scale. In 3D take M = diag(A, 1). Let B swap the two coordinates. Compare the solid image of the first basis vector under AB with the dashed image under BA.",
                     "The SVD view maps the unit circle. Both orthogonal factors may include a reflection. The semiaxes are the singular values. The ellipse can collapse to a segment or a point.",
                 ],
-                '#lt-rank': "Rank r(A) = —",
-                '#lt-orient': "Orientation —",
+                "#lt-rank": "Rank r(A) = —",
+                "#lt-orient": "Orientation —",
             },
             aria={
-                '#lt-mode': "Choose a transformation or determinant view",
-                '#lt-a': "Change entry a",
-                '#lt-b': "Change entry b",
-                '#lt-c': "Change entry c",
-                '#lt-d': "Change entry d",
-                '#lt-reset': "Reset",
-                'svg.ve-svg': "Column space, oriented area and the singular value decomposition",
+                "#lt-mode": "Choose a transformation or determinant view",
+                "#lt-a": "Change entry a",
+                "#lt-b": "Change entry b",
+                "#lt-c": "Change entry c",
+                "#lt-d": "Change entry d",
+                "#lt-reset": "Reset",
+                "svg.ve-svg": "Column space, oriented area and the singular value decomposition",
             },
         ),
     )
@@ -446,7 +451,12 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
     if mode not in ("solve_ab", "inv_ae"):
         mode = "solve_ab"
     step = _safe_int(params.get("step"), 2, 0, 5)
-    seg_mode = _seg_group("lg-mode", "选择增广矩阵求解或初等行变换求逆", [("solve_ab", "[A|b] 行消元"), ("inv_ae", "[A|E]→[E|A⁻¹] 行求逆")], mode)
+    seg_mode = _seg_group(
+        "lg-mode",
+        "选择增广矩阵求解或初等行变换求逆",
+        [("solve_ab", "[A|b] 行消元"), ("inv_ae", "[A|E]→[E|A⁻¹] 行求逆")],
+        mode,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   <button type="button" id="lg-prev" aria-label="上一步消元">上一步</button>
@@ -558,39 +568,39 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
             lesson=params,
             labels=["Step"],
             texts={
-                'head title, .kit-head h1': "Gaussian elimination to reduced row echelon form",
-                '.kit-sub': "Track left multiplication by elementary matrices, pivot and free columns and row reduction of [A | E] to [E | A⁻¹].",
+                "head title, .kit-head h1": "Gaussian elimination to reduced row echelon form",
+                ".kit-sub": "Track left multiplication by elementary matrices, pivot and free columns and row reduction of [A | E] to [E | A⁻¹].",
                 '#lg-mode [data-val="solve_ab"]': "Solve [A | b]",
                 '#lg-mode [data-val="inv_ae"]': "Invert [A | E]",
-                '#lg-prev': "Previous",
-                '#lg-next': "Next",
-                '#lg-reset': "Reset",
-                '#lg-step-r': "Step 2 / 5",
-                '#lg-op': "Operation",
-                '#lg-cols': "Pivot and free columns",
-                '#lg-rank': "Rank r(A) = 2",
-                'svg title': "Gaussian elimination to reduced row echelon form",
-                'desc': "Elementary matrices multiply on the left. In the linear system, green marks pivot columns and amber marks free columns.",
+                "#lg-prev": "Previous",
+                "#lg-next": "Next",
+                "#lg-reset": "Reset",
+                "#lg-step-r": "Step 2 / 5",
+                "#lg-op": "Operation",
+                "#lg-cols": "Pivot and free columns",
+                "#lg-rank": "Rank r(A) = 2",
+                "svg title": "Gaussian elimination to reduced row echelon form",
+                "desc": "Elementary matrices multiply on the left. In the linear system, green marks pivot columns and amber marks free columns.",
                 'text[x="111"][y="72"]': "Left factor Eₖ",
-                '#lg-guard': "Keep variable order",
-                '#lg-mtitle': "Reducing [A | b]",
-                '#lg-stage': "Operation",
-                '#lg-pivinfo': "Pivot and free columns",
-                'figcaption': "Multiplying the entire augmented matrix on the left by an invertible matrix preserves the solution set. Column operations on the coefficient block require tracking and undoing the change of variables.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "#lg-guard": "Keep variable order",
+                "#lg-mtitle": "Reducing [A | b]",
+                "#lg-stage": "Operation",
+                "#lg-pivinfo": "Pivot and free columns",
+                "figcaption": "Multiplying the entire augmented matrix on the left by an invertible matrix preserves the solution set. Column operations on the coefficient block require tracking and undoing the change of variables.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "In echelon form, the number of pivots in the coefficient block equals r(A). A pivot in the last column b makes the system inconsistent.",
                     "Scale pivots to one and clear the other entries in their columns to obtain the unique reduced echelon form. In a consistent system, every nonpivot coefficient column corresponds to a free variable.",
                     "Use row operations on [A | E] to obtain [E | A⁻¹]. A zero row on the left means A is singular.",
                 ],
             },
             aria={
-                '#lg-mode': "Choose row reduction to solve a system or find an inverse",
-                '#lg-prev': "Previous operation",
-                '#lg-step': "Choose an elimination step",
-                '#lg-next': "Next operation",
-                '#lg-reset': "Reset",
-                'svg.ve-svg': "Row reduction from REF to RREF",
+                "#lg-mode": "Choose row reduction to solve a system or find an inverse",
+                "#lg-prev": "Previous operation",
+                "#lg-step": "Choose an elimination step",
+                "#lg-next": "Next operation",
+                "#lg-reset": "Reset",
+                "svg.ve-svg": "Row reduction from REF to RREF",
             },
         ),
     )
@@ -603,7 +613,12 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
     m_v = _safe_int(params.get("m"), 3, 2, 4)
     n_v = _safe_int(params.get("n"), 3, 2, 4)
     r_v = _safe_int(params.get("r"), 2, 1, min(4, m_v, n_v))
-    seg_view = _seg_group("lf-view", "选择四基本子空间或三维张成视图", [("strang", "Strang 四空间"), ("span_3d", "三维坐标投影")], view)
+    seg_view = _seg_group(
+        "lf-view",
+        "选择四基本子空间或三维张成视图",
+        [("strang", "Strang 四空间"), ("span_3d", "三维坐标投影")],
+        view,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_view}
   <label for="lf-m">行数 <i class="lk-var">m</i>: <strong id="lf-mv">{m_v}</strong>
@@ -690,7 +705,9 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
         "zd=document.getElementById('lf-zero-dot'),zl=document.getElementById('lf-zero-lbl'),gs=document.getElementById('lf-g-strang'),g3=document.getElementById('lf-g-3d'),"
         "s3p=document.getElementById('lf-3d-span'),v32=document.getElementById('lf-3d-v2'),v33=document.getElementById('lf-3d-v3'),l3d=document.getElementById('lf-3d-lbl'),"
         "pj=document.getElementById('lf-proj'),o1=document.getElementById('lf-rowcol'),o2=document.getElementById('lf-null'),"
-        "o3=document.getElementById('lf-nullt'),o4=document.getElementById('lf-orth'),btn=document.getElementById('lf-reset'),vw='" + view + "';"
+        "o3=document.getElementById('lf-nullt'),o4=document.getElementById('lf-orth'),btn=document.getElementById('lf-reset'),vw='"
+        + view
+        + "';"
         "function sup(d){return ({1:'¹',2:'²',3:'³',4:'⁴'})[d]||String(d);}"
         "function upd(){var m=sm?+sm.value:3,n=sn?+sn.value:3,rRaw=sr?+sr.value:2;"
         "var r=Math.max(1,Math.min(rRaw,m,n));"
@@ -729,33 +746,33 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
             lesson=params,
             labels=["Rows m", "Columns n", "Target rank r"],
             texts={
-                'head title, .kit-head h1': "The four fundamental subspaces and orthogonal projection",
-                '.kit-sub': "Change the dimensions and rank to see how the column space, null space and least-squares residual are related.",
+                "head title, .kit-head h1": "The four fundamental subspaces and orthogonal projection",
+                ".kit-sub": "Change the dimensions and rank to see how the column space, null space and least-squares residual are related.",
                 '#lf-view [data-val="strang"]': "Four spaces",
                 '#lf-view [data-val="span_3d"]': "3D projection",
-                '#lf-reset': "Reset",
-                '#lf-orth': "Residual e ⊥ Col(A)",
-                'svg title': "Four fundamental subspaces of a matrix",
-                'desc': "The boxes show the decompositions of the domain and codomain. Read the numerical dimensions. A dashed box denotes a trivial kernel.",
-                '#lf-in': "Domain",
-                '#lf-out': "Codomain",
-                '#lf-3d-lbl': "Column space example",
-                '#lf-proj': "Least squares · e = b − Ax̂ ⊥ Col(A)",
-                'figcaption': "The row space and kernel are orthogonal complements in the domain, as are the column space and left kernel in the codomain. Rank is capped at the smaller matrix dimension. Use the numbers to read dimensions, since the boxes only group the spaces.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "#lf-reset": "Reset",
+                "#lf-orth": "Residual e ⊥ Col(A)",
+                "svg title": "Four fundamental subspaces of a matrix",
+                "desc": "The boxes show the decompositions of the domain and codomain. Read the numerical dimensions. A dashed box denotes a trivial kernel.",
+                "#lf-in": "Domain",
+                "#lf-out": "Codomain",
+                "#lf-3d-lbl": "Column space example",
+                "#lf-proj": "Least squares · e = b − Ax̂ ⊥ Col(A)",
+                "figcaption": "The row space and kernel are orthogonal complements in the domain, as are the column space and left kernel in the codomain. Rank is capped at the smaller matrix dimension. Use the numbers to read dimensions, since the boxes only group the spaces.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "Every x splits uniquely as xᵣ + xₙ with xᵣ in Row(A) and xₙ in Null(A), so Axₙ = 0.",
                     "Even in an inconsistent system, the least-squares residual b − Ax̂ lies in Null(Aᵀ), giving the normal equations AᵀAx̂ = Aᵀb.",
                     "Full column rank gives uniqueness for consistent systems. Full row rank gives existence for every right side. The example spans the first r standard vectors and plots the first three coordinates in oblique projection, padding with zeros as needed.",
                 ],
             },
             aria={
-                '#lf-view': "Choose four spaces or a projection into three coordinates",
-                '#lf-m': "Change the row count",
-                '#lf-n': "Change the column count",
-                '#lf-r': "Change the target rank",
-                '#lf-reset': "Reset",
-                'svg.ve-svg': "The four fundamental subspaces and orthogonal projection",
+                "#lf-view": "Choose four spaces or a projection into three coordinates",
+                "#lf-m": "Change the row count",
+                "#lf-n": "Change the column count",
+                "#lf-r": "Change the target rank",
+                "#lf-reset": "Reset",
+                "svg.ve-svg": "The four fundamental subspaces and orthogonal projection",
             },
         ),
     )
@@ -770,7 +787,12 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
     seg_preset = _seg_group(
         "le-preset",
         "选择二维矩阵特征结构预设",
-        [("sym_ortho", "对称阵正交轴"), ("oblique", "一般斜轴"), ("shear_defective", "Jordan 缺陷"), ("complex_rot", "复特征旋转")],
+        [
+            ("sym_ortho", "对称阵正交轴"),
+            ("oblique", "一般斜轴"),
+            ("shear_defective", "Jordan 缺陷"),
+            ("complex_rot", "复特征旋转"),
+        ],
         preset,
     )
     body = f"""<section class="ctrl-bar">
@@ -912,43 +934,43 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
             lesson=params,
             labels=["Matrix", "Input θ", "Power k"],
             texts={
-                'head title, .kit-head h1': "Eigenvectors and power iteration",
-                '.kit-sub': "Rotate a unit vector to find Av = λv. Compare orthogonal and oblique eigenlines, a Jordan block and a quarter-turn.",
+                "head title, .kit-head h1": "Eigenvectors and power iteration",
+                ".kit-sub": "Rotate a unit vector to find Av = λv. Compare orthogonal and oblique eigenlines, a Jordan block and a quarter-turn.",
                 '#le-preset [data-val="sym_ortho"]': "Symmetric",
                 '#le-preset [data-val="oblique"]': "Oblique",
                 '#le-preset [data-val="shear_defective"]': "Jordan block",
                 '#le-preset [data-val="complex_rot"]': "Quarter-turn",
-                '#le-play': "Advance +1",
-                '#le-reset': "Reset",
-                '.lk-kpi > span': [
+                "#le-play": "Advance +1",
+                "#le-reset": "Reset",
+                ".lk-kpi > span": [
                     "Structure",
                     "Angle ∠(v, Av)",
                     "Spectrum",
                 ],
-                'svg title': "Invariant lines and the directions of successive powers",
-                'desc': "Compare v with its image Av. Repeated normalization may yield alignment or continued rotation.",
-                '#le-snap': "Test for an eigenline",
+                "svg title": "Invariant lines and the directions of successive powers",
+                "desc": "Compare v with its image Av. Repeated normalization may yield alignment or continued rotation.",
+                "#le-snap": "Test for an eigenline",
                 'text[x="505"][y="92"]': "Normalized iterates",
-                '#le-tmsg': "Current direction",
-                'figcaption': "An eigenvector v is nonzero and satisfies Av = λv. Positive and negative eigenvalues preserve and reverse direction, respectively. A zero eigenvalue gives the zero image. Eigenvectors of a real symmetric matrix with distinct eigenvalues are orthogonal.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "#le-tmsg": "Current direction",
+                "figcaption": "An eigenvector v is nonzero and satisfies Av = λv. Positive and negative eigenvalues preserve and reverse direction, respectively. A zero eigenvalue gives the zero image. Eigenvectors of a real symmetric matrix with distinct eigenvalues are orthogonal.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "The two vectors on the left share a scale. A small angle need not mean exact alignment. A zero image needs a separate test. All four matrices here are invertible.",
                     "The Jordan block has a single eigenline. A quarter-turn has eigenvalues ±i and no real eigenline. A half-turn preserves every line through the origin.",
                     "The right panel normalizes at each step. For a diagonalizable matrix, convergence to a dominant eigenline is guaranteed if the leading eigenvalue is unique in modulus and the starting vector has a nonzero component there. A negative leading eigenvalue alternates the orientation.",
                 ],
-                '#le-type': "Type —",
-                '#le-ang-r': "Input θ = 45°",
-                '#le-diff': "Angle ∠(v, Av) = —",
-                '#le-lams': "Spectrum —",
+                "#le-type": "Type —",
+                "#le-ang-r": "Input θ = 45°",
+                "#le-diff": "Angle ∠(v, Av) = —",
+                "#le-lams": "Spectrum —",
             },
             aria={
-                '#le-preset': "Choose a matrix with a particular eigenstructure",
-                '#le-ang': "Rotate the input vector",
-                '#le-k': "Change the iteration count",
-                '#le-play': "Advance by one iteration",
-                '#le-reset': "Reset",
-                'svg.ve-svg': "Eigenvector alignment and power iteration",
+                "#le-preset": "Choose a matrix with a particular eigenstructure",
+                "#le-ang": "Rotate the input vector",
+                "#le-k": "Change the iteration count",
+                "#le-play": "Advance by one iteration",
+                "#le-reset": "Reset",
+                "svg.ve-svg": "Eigenvector alignment and power iteration",
             },
         ),
     )
@@ -973,14 +995,14 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
     <input id="lq-a22" class="lk-slider" type="range" min="-30" max="30" value="{i22}" aria-label="调整二次型系数 a22">
   </label>
   <div id="lq-tx" class="lk-seg" role="radiogroup" aria-label="变换类型">
-    <button type="button" id="lq-ortho" value="ortho" data-val="ortho" aria-pressed="{'true' if tx_mode == 'ortho' else 'false'}" aria-label="正交旋转变换">正交旋转 x=Qy</button>
-    <button type="button" id="lq-cong" value="congruence" data-val="congruence" aria-pressed="{'true' if tx_mode == 'congruence' else 'false'}" aria-label="一般合同变换">一般合同 x=Cy</button>
+    <button type="button" id="lq-ortho" value="ortho" data-val="ortho" aria-pressed="{"true" if tx_mode == "ortho" else "false"}" aria-label="正交旋转变换">正交旋转 x=Qy</button>
+    <button type="button" id="lq-cong" value="congruence" data-val="congruence" aria-pressed="{"true" if tx_mode == "congruence" else "false"}" aria-label="一般合同变换">一般合同 x=Cy</button>
   </div>
   <button type="button" id="lq-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar">
   <span class="lk-kpi" id="lq-a12-r">矩阵元 a₁₂ (交叉项/2) = {a12:.1f}</span>
-  <span class="lk-kpi" id="lq-minors">顺序主子式 Δ₁={a11:.1f}, Δ₂={a11*a22-a12*a12:.2f}</span>
+  <span class="lk-kpi" id="lq-minors">顺序主子式 Δ₁={a11:.1f}, Δ₂={a11 * a22 - a12 * a12:.2f}</span>
   <span class="lk-kpi" id="lq-lams">特征值</span>
   <span class="lk-kpi" id="lq-inertia">惯性指数</span>
 </div>
@@ -1104,39 +1126,39 @@ def _build_linalg_quad_conic_axes(params: dict[str, Any]) -> str:
             lesson=params,
             labels=["a₁₁", "a₁₂", "a₂₂"],
             texts={
-                'head title, .kit-head h1': "Principal axes and inertia of quadratic forms",
-                '.kit-sub': "Compare preservation of eigenvalues by orthogonal similarity with preservation of inertia by congruence.",
-                '#lq-ortho': "Rotation x=Qy",
-                '#lq-cong': "Congruence x=Cy",
-                '#lq-reset': "Reset",
-                '#lq-a12-r': "a₁₂ = 1.0",
-                '#lq-minors': "Leading minors Δ₁=2.0, Δ₂=3.00",
-                '#lq-lams': "Eigenvalues",
-                '#lq-inertia': "Inertia",
-                'svg title': "Principal axes and inertia",
-                'desc': "Level sets and principal axes, with bars showing signed eigenvalues",
-                '#lq-expr': "Quadratic form",
-                '#lq-def': "Classification",
-                '#lq-mtitle': "Rotation x = Qy",
-                '#lq-c1': "Diagonal form",
-                '#lq-c2': "Inertia",
-                'figcaption': "For a symmetric matrix the off-diagonal entry is half the cross coefficient. The left panel shows levels of magnitude 0.6, 1 and 2. Use negative levels for negative definite or rank-one negative semidefinite forms, and positive levels otherwise. For the zero form the entire plane is the zero level set.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "head title, .kit-head h1": "Principal axes and inertia of quadratic forms",
+                ".kit-sub": "Compare preservation of eigenvalues by orthogonal similarity with preservation of inertia by congruence.",
+                "#lq-ortho": "Rotation x=Qy",
+                "#lq-cong": "Congruence x=Cy",
+                "#lq-reset": "Reset",
+                "#lq-a12-r": "a₁₂ = 1.0",
+                "#lq-minors": "Leading minors Δ₁=2.0, Δ₂=3.00",
+                "#lq-lams": "Eigenvalues",
+                "#lq-inertia": "Inertia",
+                "svg title": "Principal axes and inertia",
+                "desc": "Level sets and principal axes, with bars showing signed eigenvalues",
+                "#lq-expr": "Quadratic form",
+                "#lq-def": "Classification",
+                "#lq-mtitle": "Rotation x = Qy",
+                "#lq-c1": "Diagonal form",
+                "#lq-c2": "Inertia",
+                "figcaption": "For a symmetric matrix the off-diagonal entry is half the cross coefficient. The left panel shows levels of magnitude 0.6, 1 and 2. Use negative levels for negative definite or rank-one negative semidefinite forms, and positive levels otherwise. For the zero form the entire plane is the zero level set.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "A real symmetric 2 by 2 matrix is positive definite exactly when both leading principal minors are positive. If its determinant vanishes, distinguish positive or negative semidefiniteness from the zero form.",
                     "The right panel uses a level of magnitude 1 with the same sign. Each plot has its own uniform scale. Q rotates to eigenvector coordinates. The bars show relative eigenvalue magnitudes, with negative values extending left.",
                     "For each nonzero eigenvalue, divide the corresponding column of Q by the square root of its absolute value. The resulting C is invertible. The new coefficients are 1, −1 or 0 and the inertia is unchanged.",
                 ],
             },
             aria={
-                '#lq-a11': "Adjust entry a₁₁",
-                '#lq-a12': "Adjust entry a₁₂",
-                '#lq-a22': "Adjust entry a₂₂",
-                '#lq-tx': "Change of variables",
-                '#lq-ortho': "Rotate the axes",
-                '#lq-cong': "Use a general congruence",
-                '#lq-reset': "Reset",
-                'svg.ve-svg': "Level sets, orthogonal axes and inertia of a quadratic form",
+                "#lq-a11": "Adjust entry a₁₁",
+                "#lq-a12": "Adjust entry a₁₂",
+                "#lq-a22": "Adjust entry a₂₂",
+                "#lq-tx": "Change of variables",
+                "#lq-ortho": "Rotate the axes",
+                "#lq-cong": "Use a general congruence",
+                "#lq-reset": "Reset",
+                "svg.ve-svg": "Level sets, orthogonal axes and inertia of a quadratic form",
             },
         ),
     )
@@ -1254,39 +1276,39 @@ def _build_linalg_det_cofactor_volume(
             lesson=params,
             labels=["Shear k", "Scale c", "Row i"],
             texts={
-                'head title, .kit-head h1': "Signed area, volume, shear and cofactors",
-                '.kit-sub': "Compare area under shear and orientation reversal with a 3 by 3 row expansion.",
+                "head title, .kit-head h1": "Signed area, volume, shear and cofactors",
+                ".kit-sub": "Compare area under shear and orientation reversal with a 3 by 3 row expansion.",
                 '#ldv-mode [data-val="volume"]': "Signed volume",
                 '#ldv-mode [data-val="shear"]': "Shear",
                 '#ldv-mode [data-val="cofactor"]': "Row expansion",
-                '#ldv-reset': "Reset",
-                '#ldv-k2': "Volume scale |det| = —",
-                '#ldv-k3': "Orientation —",
-                '#ldv-k4': "Row i —",
-                'svg title': "Volume under shear and Laplace expansion",
-                'desc': "The left panel shows a parallelogram or a unit-height prism in projection. The right highlights a cofactor expansion along row i.",
-                '#ldv-det-lbl': "Signed area",
-                '#ldv-scale': "Dashed unit square",
+                "#ldv-reset": "Reset",
+                "#ldv-k2": "Volume scale |det| = —",
+                "#ldv-k3": "Orientation —",
+                "#ldv-k4": "Row i —",
+                "svg title": "Volume under shear and Laplace expansion",
+                "desc": "The left panel shows a parallelogram or a unit-height prism in projection. The right highlights a cofactor expansion along row i.",
+                "#ldv-det-lbl": "Signed area",
+                "#ldv-scale": "Dashed unit square",
                 'text[x="474"][y="62"]': "Row expansion",
-                '#ldv-exp1': "Signs",
-                '#ldv-exp2': "Determinant",
-                '#ldv-exp3': "Cofactors",
-                '#ldv-exp4': "Three products",
-                'figcaption': "Two columns span the parallelogram on the left. The independent example on the right has a determinant giving the signed volume scale of a unit cube. The top line follows the selected mode.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "#ldv-exp1": "Signs",
+                "#ldv-exp2": "Determinant",
+                "#ldv-exp3": "Cofactors",
+                "#ldv-exp4": "Three products",
+                "figcaption": "Two columns span the parallelogram on the left. The independent example on the right has a determinant giving the signed volume scale of a unit cube. The top line follows the selected mode.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "Under shear, the left columns are (c, 0) and (k, 1). The top edge slides without changing the height, so the determinant stays c. Row expansion keeps this plot for comparison.",
                     "In volume mode the base columns are (c, 0) and (1, k), and the prism height is 1. Its determinant ck reverses orientation when negative and gives zero volume when zero.",
                     "Each row shows signs, cofactors and products. Every row gives the same determinant. Pairing the cofactors with the entries of a different row gives a sum of zero.",
                 ],
             },
             aria={
-                '#ldv-mode': "Select a geometry or expansion mode",
-                '#ldv-k': "Adjust the shear or height parameter k",
-                '#ldv-c': "Change the row scale c",
-                '#ldv-row': "Select a row for Laplace expansion",
-                '#ldv-reset': "Reset",
-                'svg.ve-svg': "Signed area, shear and row expansion",
+                "#ldv-mode": "Select a geometry or expansion mode",
+                "#ldv-k": "Adjust the shear or height parameter k",
+                "#ldv-c": "Change the row scale c",
+                "#ldv-row": "Select a row for Laplace expansion",
+                "#ldv-reset": "Reset",
+                "svg.ve-svg": "Signed area, shear and row expansion",
             },
         ),
     )
@@ -1360,8 +1382,9 @@ def _build_linalg_block_matrix_inverse(
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var ss=document.getElementById('lbm-step'),sv=document.getElementById('lbm-sv'),"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + "var ss=document.getElementById('lbm-step'),sv=document.getElementById('lbm-sv'),"
         "lt1=document.getElementById('lbm-lt1'),lt2=document.getElementById('lbm-lt2'),lt3=document.getElementById('lbm-lt3'),lt4=document.getElementById('lbm-lt4'),"
         "rt1=document.getElementById('lbm-rt1'),rt2=document.getElementById('lbm-rt2'),rt3=document.getElementById('lbm-rt3'),rt4=document.getElementById('lbm-rt4'),"
         "a1=document.getElementById('lbm-arc1'),a2=document.getElementById('lbm-arc2'),mdTxt=document.getElementById('lbm-mid'),ft=document.getElementById('lbm-foot'),"
@@ -1395,30 +1418,30 @@ def _build_linalg_block_matrix_inverse(
             lesson=params,
             labels=["Step"],
             texts={
-                'head title, .kit-head h1': "Block multiplication, inverses and the adjugate",
-                '.kit-sub': "Compare the swap in an anti-diagonal inverse with the adjugate identity AA* = det(A) E.",
+                "head title, .kit-head h1": "Block multiplication, inverses and the adjugate",
+                ".kit-sub": "Compare the swap in an anti-diagonal inverse with the adjugate identity AA* = det(A) E.",
                 '#lbm-mode [data-val="mul"]': "Multiply",
                 '#lbm-mode [data-val="diag_inv"]': "Diagonal",
                 '#lbm-mode [data-val="anti_inv"]': "Anti-diagonal",
                 '#lbm-mode [data-val="adj"]': "Adjugate",
-                '#lbm-reset': "Reset",
-                'svg title': "Two by two block layouts and inverse matrices",
-                'desc': "Follow each block through a product, inversion or adjugate identity.",
-                '#lbm-mid': "Swap the off-diagonal blocks",
-                '#lbm-foot': "Multiply to check",
-                'figcaption': "The steps highlight the four positions in the right panel in row order. In multiplication mode, the right panel shows the product of the left matrix with the matrix whose rows are X, Y and Z, W.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "#lbm-reset": "Reset",
+                "svg title": "Two by two block layouts and inverse matrices",
+                "desc": "Follow each block through a product, inversion or adjugate identity.",
+                "#lbm-mid": "Swap the off-diagonal blocks",
+                "#lbm-foot": "Multiply to check",
+                "figcaption": "The steps highlight the four positions in the right panel in row order. In multiplication mode, the right panel shows the product of the left matrix with the matrix whose rows are X, Y and Z, W.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "Each block-column width on the left must match the corresponding block-row height on the right. Preserve factor order.",
                     "For both inverses, A and B are invertible square matrices, possibly of different sizes. Invert diagonal blocks in place. Invert and swap anti-diagonal blocks. Check the diagonal of the product.",
                     "The adjugate example uses a 2 by 2 matrix A of scalars. The right panel shows the classical adjugate A*. Even singular matrices satisfy AA* = det(A) E. The scalar swapping formula does not extend to arbitrary blocks.",
                 ],
             },
             aria={
-                '#lbm-mode': "Choose a block operation or the adjugate",
-                '#lbm-step': "Highlight the next block",
-                '#lbm-reset': "Reset",
-                'svg.ve-svg': "Block multiplication, inversion and adjugates",
+                "#lbm-mode": "Choose a block operation or the adjugate",
+                "#lbm-step": "Highlight the next block",
+                "#lbm-reset": "Reset",
+                "svg.ve-svg": "Block multiplication, inversion and adjugates",
             },
         ),
     )
@@ -1527,31 +1550,31 @@ def _build_linalg_gram_schmidt_proj(
             lesson=params,
             labels=["Angle θ", "Step 1→3", "Target bᵧ"],
             texts={
-                'head title, .kit-head h1': "Gram–Schmidt and least squares",
-                '.kit-sub': "Subtract a projection, then compare orthogonal vectors with a least-squares residual.",
+                "head title, .kit-head h1": "Gram–Schmidt and least squares",
+                ".kit-sub": "Subtract a projection, then compare orthogonal vectors with a least-squares residual.",
                 '#lgs-mode [data-val="gs"]': "Gram–Schmidt",
                 '#lgs-mode [data-val="lstsq"]': "Least squares",
-                '#lgs-reset': "Reset",
-                'svg title': "Orthogonalization and the residual e ⊥ Col(A)",
-                'desc': "Remove the parallel component or project the target onto the column space.",
-                '#lgs-lb2': "Normal part",
-                '#lgs-lproj': "Projection",
-                '#lgs-tag': "Orthogonal projection",
-                'figcaption': "Both modes project onto the line spanned by α₁ = (19/11, 0). For Gram–Schmidt take α₂ = 1.5(cos θ, sin θ). For least squares, A has only the first column and b = (1.5 cos θ, bᵧ). Here θ controls only the horizontal coordinate.",
-                'summary': "Key ideas",
-                '.ve-cap > li': [
+                "#lgs-reset": "Reset",
+                "svg title": "Orthogonalization and the residual e ⊥ Col(A)",
+                "desc": "Remove the parallel component or project the target onto the column space.",
+                "#lgs-lb2": "Normal part",
+                "#lgs-lproj": "Projection",
+                "#lgs-tag": "Orthogonal projection",
+                "figcaption": "Both modes project onto the line spanned by α₁ = (19/11, 0). For Gram–Schmidt take α₂ = 1.5(cos θ, sin θ). For least squares, A has only the first column and b = (1.5 cos θ, bᵧ). Here θ controls only the horizontal coordinate.",
+                "summary": "Key ideas",
+                ".ve-cap > li": [
                     "Compute p = kα₁ by dividing the inner product of the target and α₁ by the squared norm of α₁. Subtract p, then normalize or check the normal equations.",
                     "For Gram–Schmidt, β₂ = α₂ − p. Normalize only nonzero vectors. The angle range excludes collinearity. The dashed circle has radius 1.",
                     "The least-squares solution k gives e = b − p with Aᵀe = 0. There is an exact solution when bᵧ is zero, and the zero residual then has no direction.",
                 ],
             },
             aria={
-                '#lgs-mode': "Choose orthogonalization or least squares",
-                '#lgs-theta': "Change the angle parameter",
-                '#lgs-step': "Inspect projection, subtraction and normalization",
-                '#lgs-by': "Adjust the height of the target vector",
-                '#lgs-reset': "Reset",
-                'svg.ve-svg': "Gram–Schmidt and orthogonal projection",
+                "#lgs-mode": "Choose orthogonalization or least squares",
+                "#lgs-theta": "Change the angle parameter",
+                "#lgs-step": "Inspect projection, subtraction and normalization",
+                "#lgs-by": "Adjust the height of the target vector",
+                "#lgs-reset": "Reset",
+                "svg.ve-svg": "Gram–Schmidt and orthogonal projection",
             },
         ),
     )

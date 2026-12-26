@@ -13,22 +13,35 @@ from ..shell import (
 )
 from .h_phys_b import _experiment
 
-
 _LAB_TERMS = {
     # phys_fbd_incline_v1
     "斜面受力与动态平衡三力封闭三角形": "Forces on a slope and the equilibrium triangle",
     "力用重力作单位。改变初态和拉力，看摩擦方向能否改变。再切换到光滑面寻找平衡。": "Use weight as the force unit. Change the initial motion and pull, and watch the friction direction. Then find equilibrium on a smooth slope.",
-    "倾角 θ": "Slope θ", "拉力偏角 α": "Pull angle α", "动态平衡三力封闭三角形": "Equilibrium triangle", "拉力": "Pull", "摩擦因数 μ": "Friction μ",
-    "初态设为上滑": "Initially moving up", "重置": "Reset", "斜面上的受力分析": "Forces on the block",
-    "橙色拉力与蓝色支持力均可变，绿色箭头表示接触面的摩擦力。": "Orange is pull and blue is normal force. Green is friction at the contact.", "重力分解": "Resolve weight",
+    "倾角 θ": "Slope θ",
+    "拉力偏角 α": "Pull angle α",
+    "动态平衡三力封闭三角形": "Equilibrium triangle",
+    "拉力": "Pull",
+    "摩擦因数 μ": "Friction μ",
+    "初态设为上滑": "Initially moving up",
+    "重置": "Reset",
+    "斜面上的受力分析": "Forces on the block",
+    "橙色拉力与蓝色支持力均可变，绿色箭头表示接触面的摩擦力。": "Orange is pull and blue is normal force. Green is friction at the contact.",
+    "重力分解": "Resolve weight",
     "真实受力": "Forces",
     "α 从沿斜面向上方向量起，离开斜面为正。蓝色为支持力，绿色为摩擦力，橙色为拉力。": "Measure α from uphill along the slope, positive away from the surface. Blue is the normal force, green friction and orange the pull.",
     "先给定拉力或取零。设最大静摩擦力等于滑动摩擦力。由静止释放时，比较所需静摩擦力与上限。": "Set the pull, including zero. Assume the static limit equals sliding friction. On release from rest compare the required friction to that limit.",
     "若物块已经上滑，摩擦力沿斜面向下。重力分解图里的分力不能和重力一起重复计算。": "If already moving uphill, friction acts downhill. When resolving weight, count its components only once.",
     "切换到光滑面。保持倾角不变，拉力垂直于支持力时，维持平衡所需的拉力最小。若计算需要负支持力，三力不能闭合。": "On a smooth slope with fixed angle, the smallest pull for equilibrium acts perpendicular to the normal force. A negative required normal force rules out three-force balance.",
-    "沿斜面分力": "Parallel component", "支持力": "Normal force", "运动条件": "Conditions of motion", "平衡判据": "Equilibrium test",
-    "调整斜面倾角": "Vary slope angle", "调整拉力偏角": "Set pull angle", "切换动态平衡三力封闭三角形": "Switch to the force triangle for equilibrium",
-    "改变以重力为单位的拉力": "Set pull in units of weight", "调整摩擦因数": "Vary coefficient of friction", "重置 Reset": "Reset",
+    "沿斜面分力": "Parallel component",
+    "支持力": "Normal force",
+    "运动条件": "Conditions of motion",
+    "平衡判据": "Equilibrium test",
+    "调整斜面倾角": "Vary slope angle",
+    "调整拉力偏角": "Set pull angle",
+    "切换动态平衡三力封闭三角形": "Switch to the force triangle for equilibrium",
+    "改变以重力为单位的拉力": "Set pull in units of weight",
+    "调整摩擦因数": "Vary coefficient of friction",
+    "重置 Reset": "Reset",
     "真实受力与重力分解的对照": "Compare forces and weight components",
     "同时调节拉力大小和它与斜面的夹角，看支持力何时消失。接触点的切面决定哪个力的方向？": "Vary the pull and its angle. When does the normal force vanish? Which force is perpendicular to the contact surface?",
     "设拉力来自轻弹簧。沿拉力方向给定一个伸长量，劲度系数改变时，哪个箭头先改变？": "Imagine that a light spring provides the pull. At fixed extension, which force changes directly with the stiffness?",
@@ -44,32 +57,63 @@ _LAB_TERMS = {
     # phys_circuit_ohm_v1
     "闭合电路与电表内阻": "Closed circuits and meter resistance",
     "先看电压表跨在哪两个接点，再比较两表示数和电源的实际输出。": "Find the two voltmeter terminals. Compare the meter readings with the actual output of the source.",
-    "并联": "Parallel", "理想电表": "Ideal meters", "伏安外接": "A outside V", "伏安内接": "A inside V", "测电源，V 跨电源": "Source, V across cell",
-    "测电源，V 跨负载": "Source, V across load", "负载等效电阻": "Load resistance", "电流表示数": "Ammeter", "电压表示数": "Voltmeter",
+    "并联": "Parallel",
+    "理想电表": "Ideal meters",
+    "伏安外接": "A outside V",
+    "伏安内接": "A inside V",
+    "测电源，V 跨电源": "Source, V across cell",
+    "测电源，V 跨负载": "Source, V across load",
+    "负载等效电阻": "Load resistance",
+    "电流表示数": "Ammeter",
+    "电压表示数": "Voltmeter",
     "电表与负载的连接": "Meter and load connections",
     "沿导线找电流分支和电压表两接点。长极板为正，短极板为负。": "Trace the branches and voltage taps. The long line marks the positive terminal, the short line the negative terminal.",
     "电流表内阻 0.5 Ω，电压表内阻 200 Ω。理想模式忽略表阻影响。图下绿条表示路端电压占电动势的比例。": "The ammeter has 0.5 Ω resistance and the voltmeter 200 Ω. Ideal mode ignores both effects. The green bar shows terminal voltage as a fraction of emf.",
     "电源总电流要计入电压表支路。电源电动势等于路端电压与内阻电压降之和。": "Source current includes the voltmeter branch. Add the voltage drop across the internal resistance to the terminal voltage to obtain emf.",
     "测负载时，内接把电流表内阻算入测量值。外接把电压表电流算入读数，测得的是并联等效电阻。": "With the ammeter inside the voltage taps, the measured resistance includes its resistance. Outside, the ammeter counts voltmeter current and the result is a parallel resistance.",
     "测电源时，固定电源和接法，改变负载得到多组读数。电压表示数对电流表示数作图，截距和斜率绝对值给出电动势和内阻的测量值。": "Keep the source and wiring fixed, then vary the load. Plot the voltmeter reading against the ammeter reading. The intercept estimates emf and the slope magnitude estimates internal resistance.",
-    "含表外阻": "External resistance with meters", "电源总电流": "Source current", "路端电压": "Terminal voltage",
+    "含表外阻": "External resistance with meters",
+    "电源总电流": "Source current",
+    "路端电压": "Terminal voltage",
     "直流电路、交流与量具": "DC, AC and precision measurement",
-    "请选择直流、交流或量具。各实验独立，读数只用于演示。": "Select DC, AC or measuring tools. These are independent examples.", "选择实验": "Choose experiment",
-    "直流": "DC", "交流": "AC", "量具": "Measuring tools", "副边负载": "Secondary load", "电阻": "Resistor", "半波整流": "Half-wave rectifier",
-    "空载": "Open circuit", "原线圈电压有效值": "Primary rms voltage", "副线圈匝数": "Secondary turns", "负载电阻": "Load resistance", "相位": "Phase",
-    "副边端电压": "Secondary rms", "电阻电压": "Resistor rms", "有功功率": "Real power",
-    "副边正弦电压与负载波形": "Sine voltage across the secondary and load waveform", "理想变压器与整流": "Ideal transformer and rectification",
+    "请选择直流、交流或量具。各实验独立，读数只用于演示。": "Select DC, AC or measuring tools. These are independent examples.",
+    "选择实验": "Choose experiment",
+    "直流": "DC",
+    "交流": "AC",
+    "量具": "Measuring tools",
+    "副边负载": "Secondary load",
+    "电阻": "Resistor",
+    "半波整流": "Half-wave rectifier",
+    "空载": "Open circuit",
+    "原线圈电压有效值": "Primary rms voltage",
+    "副线圈匝数": "Secondary turns",
+    "负载电阻": "Load resistance",
+    "相位": "Phase",
+    "副边端电压": "Secondary rms",
+    "电阻电压": "Resistor rms",
+    "有功功率": "Real power",
+    "副边正弦电压与负载波形": "Sine voltage across the secondary and load waveform",
+    "理想变压器与整流": "Ideal transformer and rectification",
     "纵轴为电压，单位伏。蓝虚线是副边电压，橙线是电阻电压，绿虚线标出所观察波形的有效值。空载只观察副边。": "The vertical scale is volts. Dashed blue is the secondary voltage, orange is the resistor voltage and dashed green marks the rms level. Observe the secondary alone for open circuit.",
     "理想变压器原线圈 200 匝，输入 50 Hz 正弦电压。匝数比决定原副边电压比。只使用模拟电源。": "A 50 Hz sinusoidal voltage drives 200 primary turns. For this ideal transformer the turns ratio sets the voltage ratio. Use the simulated supply only.",
     "半波模式在副边串联理想二极管和电阻，不加滤波。负半周二极管截止，电阻两端电压为零。副边端电压仍是正弦波。": "Half-wave mode uses an ideal diode in series with the load and no filter. The resistor has zero voltage on negative half-cycles. The winding voltage remains sinusoidal.",
     "副边端电压和电流均显示有效值。平均功率等于电阻电压有效值的平方除以电阻。电流为半波时，不能直接用副边电压与电流的有效值相乘求有功功率。": "The secondary voltage and currents use rms values. The square of the rms resistor voltage divided by resistance gives average power. With a half-wave current, rms winding voltage times rms current gives apparent power.",
-    "螺旋测微器": "Micrometer", "移动量爪或测杆": "Move jaw or spindle", "改变开口大小": "Change the opening", "零点示值": "Zero reading",
-    "调整零点偏差": "Set zero error", "游标对齐或测微器读数示意图": "Vernier alignment or micrometer reading", "借助刻度估计长度": "Length measurement using scales",
+    "螺旋测微器": "Micrometer",
+    "移动量爪或测杆": "Move jaw or spindle",
+    "改变开口大小": "Change the opening",
+    "零点示值": "Zero reading",
+    "调整零点偏差": "Set zero error",
+    "游标对齐或测微器读数示意图": "Vernier alignment or micrometer reading",
+    "借助刻度估计长度": "Length measurement using scales",
     "上方数字选择游标格数。读出游标零线左边的整毫米数（含恰好对齐），加上对齐格数乘分度值。蓝色标出对齐位置。示意图将读数吸附到最近刻度。": "Select a vernier count above. Read whole millimetres up to the vernier zero and add the aligned mark number times the resolution. Blue shows alignment. Readings snap to the nearest division.",
     "螺旋测微器每转前进半毫米，鼓轮 50 格。先读出左边露出的整毫米与半毫米，再沿基准线读鼓轮，估读到千分之一毫米。": "The micrometer advances half a millimetre per turn, with 50 divisions. Read the exposed whole and half millimetres, then interpolate the thimble at the index line to 0.001 mm.",
     "测前检查零点。校正读数等于测量示值减去带正负号的零点示值。多次测量不能消除固定零偏。": "Check zero first. Subtract the signed zero reading from the indicated length. Repeating the measurement cannot remove a fixed offset.",
-    "调整电阻一": "Vary resistor 1", "调整电阻二": "Vary resistor 2", "电源电动势": "Source emf", "电源内阻": "Internal resistance of source",
-    "切换串并联": "Switch series and parallel", "伏安法内外接与测E,r表阻开关": "Select meter wiring and measurement",
+    "调整电阻一": "Vary resistor 1",
+    "调整电阻二": "Vary resistor 2",
+    "电源电动势": "Source emf",
+    "电源内阻": "Internal resistance of source",
+    "切换串并联": "Switch series and parallel",
+    "伏安法内外接与测E,r表阻开关": "Select meter wiring and measurement",
     "实际测量电路和路端电压占比": "Meter circuit and terminal voltage fraction",
     "保持两电阻和接法不变，改变电动势，记录电压和电流。怎样识别欧姆元件？非线性元件还要看什么？": "Keep both resistors and their connections fixed. Vary the emf and record voltage and current. How would you identify an ohmic or a nonlinear element?",
     "选择量具，比较三种游标和螺旋测微器的读数。试着改变零点示值，判断金属丝直径要怎样校正。": "Select Measuring tools. Compare three verniers and the micrometer. Change the zero reading and correct the wire diameter.",
@@ -91,16 +135,31 @@ _LAB_TERMS = {
     # phys_conveyor_plank_v1
     "水平传送带的相对滑程与生热": "Slip and heating on a horizontal conveyor",
     "物块质量 1 kg，重力加速度取 10 m/s²。调节恒定带速，拖动进度观察到达端点前的运动。": "Block mass is 1 kg and g is 10 m/s². Choose a constant belt speed, then drag the time control to follow the block to the edge.",
-    "物块初速": "Block speed", "传送带速": "Belt speed", "带": "belt", "摩擦因数 μ:": "Friction μ", "带长": "Length", "反向传送": "Reverse belt",
-    "过程进度": "Progress", "滑动阶段": "Slip duration", "总相对滑程": "Total slip", "总生热": "Total heat", "传送带滑动过程": "Sliding on a conveyor",
+    "物块初速": "Block speed",
+    "传送带速": "Belt speed",
+    "带": "belt",
+    "摩擦因数 μ:": "Friction μ",
+    "带长": "Length",
+    "反向传送": "Reverse belt",
+    "过程进度": "Progress",
+    "滑动阶段": "Slip duration",
+    "总相对滑程": "Total slip",
+    "总生热": "Total heat",
+    "传送带滑动过程": "Sliding on a conveyor",
     "蓝线是带速，橙线是物块速度。观察竖线随进度变化时两线之间的面积。": "Blue is belt velocity, orange is block velocity. Watch the area between the lines as the time marker moves.",
-    "滑动结束或到达端点": "Speed match or edge", "全程时间": "Total time",
+    "滑动结束或到达端点": "Speed match or edge",
+    "全程时间": "Total time",
     "向右为正。橙线表示物块速度，蓝线表示带速。着色面积表示截至当前的相对滑程，带面重复接触也要累计。": "Right is positive. Orange is block velocity and blue is belt velocity. The shaded area measures accumulated slip, including repeated contact with the same belt section.",
     "物块视作质点，从左端放上。观察到首次抵达右端或返回左端为止，恰在右端停下也停止计时。": "Treat the block as a particle placed at the left edge. Stop timing on first reaching the right edge or returning to the left, even if it comes to rest at the right edge.",
     "先比较共速与到边界的时刻。反向运行时，物块可能先向右减速再向左加速。共速后无其他水平作用，摩擦力为零。": "Compare speed match time with time to an edge. A reversed belt can slow the block and then accelerate it to the left. Once velocities match, no other horizontal force acts and friction vanishes.",
     "生热用滑动摩擦力大小乘相对滑程。对物块做功用力沿水平轴的分量乘滑动阶段的有向对地位移。": "Multiply kinetic friction magnitude by relative sliding distance for heat. For work on the block multiply the signed horizontal force by its ground displacement during slip.",
-    "时刻和位置": "Time and position", "累计热量": "Heat so far", "调整物块初速": "Set initial block speed", "调整传送带速度": "Set belt speed",
-    "调整动摩擦因数": "Set kinetic friction coefficient", "调整传送带长度": "Set belt length", "沿全程改变观察时刻": "Change observation time during motion",
+    "时刻和位置": "Time and position",
+    "累计热量": "Heat so far",
+    "调整物块初速": "Set initial block speed",
+    "调整传送带速度": "Set belt speed",
+    "调整动摩擦因数": "Set kinetic friction coefficient",
+    "调整传送带长度": "Set belt length",
+    "沿全程改变观察时刻": "Change observation time during motion",
     "水平传送带和有向速度随时间变化图": "Horizontal conveyor and signed velocity against time",
     "在水平带上比较共速与到达边缘的先后，再选反向传送。若改成斜带，共速后还要检查什么？": "On a level belt compare matching speeds with reaching the edge. Reverse the belt. On a slope, what else must be checked once velocities match?",
     "比较滑动时物块和带面的速度。分别求摩擦力对二者的瞬时功率，能直接照搬到恒功率机车吗？": "While sliding, compare the speeds of the block and belt. Find the power of friction on each. What changes for constant-power traction?",
@@ -109,16 +168,32 @@ _LAB_TERMS = {
     # phys_projectile_circle_v1
     "平抛、竖直圆周与卫星变轨": "Projectiles, vertical circles and orbital transfer",
     "平抛和绳杆模型取 g = 10 m/s²。变轨模型单独用引力定律。": "Use g = 10 m/s² for the projectile, string and rod. The transfer model uses Newtonian gravitation separately.",
-    "平抛": "Projectile", "轻绳": "String", "轻杆": "Rod", "卫星变轨": "Orbit", "初速": "Initial velocity", "高度": "Height", "外内半径比": "Radius ratio",
-    "取 √(gR)": "Set √(gR)", "当前模型": "Model", "落地速率": "Impact speed", "飞行时间": "Flight time", "观察速度与受力的几何关系": "Velocity and force geometry",
+    "平抛": "Projectile",
+    "轻绳": "String",
+    "轻杆": "Rod",
+    "卫星变轨": "Orbit",
+    "初速": "Initial velocity",
+    "高度": "Height",
+    "外内半径比": "Radius ratio",
+    "取 √(gR)": "Set √(gR)",
+    "当前模型": "Model",
+    "落地速率": "Impact speed",
+    "飞行时间": "Flight time",
+    "观察速度与受力的几何关系": "Velocity and force geometry",
     "平抛时比较速度与位移斜率。绳杆只标约束力方向。椭圆转移中标出两次切向点火。": "Compare velocity and displacement slopes. Only the direction of the constraint force is shown. The transfer marks both tangential burns.",
-    "杆力或绳力": "Constraint", "向下取正": "Down positive", "两次顺行点火": "Two prograde burns",
+    "杆力或绳力": "Constraint",
+    "向下取正": "Down positive",
+    "两次顺行点火": "Two prograde burns",
     "平抛图中速度与水平线的夹角为 θ，位移与水平线的夹角为 α。": "Velocity and displacement make angles θ and α with the horizontal.",
     "平抛忽略空气阻力。水平匀速，竖直从静止自由下落。把落地速度反向延长，它在初始高度处通过水平位移的中点。": "Neglect drag. Horizontal velocity is constant. Vertical motion starts from rest under gravity. Extend the impact velocity backward to launch height. It crosses halfway along the horizontal range.",
     "质量取 1 kg。最高点向下为正，重力和约束力之和提供向心力。轻绳只能拉，刚性轻杆能推能拉。杆端能在最高点静止，恰好静止不会自行越过。": "Mass is 1 kg. Take down as positive at the top. Weight and constraint provide the centripetal force. A string can only pull. A rigid rod can push or pull and support rest at the top. Exact rest does not carry the ball over.",
     "点质量引力场中，两共面同向圆轨道用半椭圆连接。用内轨速率和半径指定引力参数，保持两者不变再调外轨。较高圆轨道的速率更小，周期更长。": "In a point-mass field, join coplanar circular orbits in the same direction by half an ellipse. The inner speed and radius specify GM. Hold them fixed when varying the outer radius. The higher circular orbit is slower with a longer period.",
-    "运动参数": "Motion data", "边界条件": "Boundary conditions", "切换平抛圆周与卫星变轨模型": "Choose projectile, circle or orbit", "调整速率": "Set speed",
-    "调整高度或半径": "Set height or radius", "调整外内轨道半径比": "Set the ratio of orbital radii",
+    "运动参数": "Motion data",
+    "边界条件": "Boundary conditions",
+    "切换平抛圆周与卫星变轨模型": "Choose projectile, circle or orbit",
+    "调整速率": "Set speed",
+    "调整高度或半径": "Set height or radius",
+    "调整外内轨道半径比": "Set the ratio of orbital radii",
     "平抛偏向角、竖直圆周和圆轨道间转移": "Horizontal launch, vertical circle and transfer between circular orbits",
     "先看落地速度和位移的方向，再将速度沿水平、竖直方向分解。遇到绳杆约束时应沿哪个方向投影？": "Compare the impact velocity and displacement. Resolve the velocity horizontally and vertically. Which projection matters for a string or rod?",
     "固定高度，只改变初速，记录飞行时间和水平距离。能用哪些实测数据检验两个分运动？": "At fixed height, vary the launch speed. Record the flight time and range. What would you measure to test each component?",
@@ -140,16 +215,26 @@ _LAB_TERMS = {
     # phys_collision_mom_energy_v1
     "一维正碰中的动量和动能": "Momentum and energy in a head-on collision",
     "假设水平导轨足够长，滑块间有初始间距。先判断能否相撞，再比较速度和动能。": "The horizontal track is long and the blocks start apart. Decide whether they will collide before comparing velocities and energies.",
-    "质量": "Mass", "恢复系数": "Restitution", "末速度": "Final velocities", "总动能减少量": "Kinetic energy lost", "物体二所受冲量": "Impulse on block 2",
+    "质量": "Mass",
+    "恢复系数": "Restitution",
+    "末速度": "Final velocities",
+    "总动能减少量": "Kinetic energy lost",
+    "物体二所受冲量": "Impulse on block 2",
     "气垫导轨上两个滑块的速度变化": "Velocities of two air-track gliders",
     "对照两行速度箭头，再比较动量条的方向和长度。最下方两行动能条等比例。": "Compare the two rows of velocity arrows and the directions and lengths of the momentum bars. Both energy bars use one scale.",
-    "初始": "Start", "碰后": "After", "碰撞类型": "Collision type",
+    "初始": "Start",
+    "碰后": "After",
+    "碰撞类型": "Collision type",
     "向右为正。滑块分栏比较速度，不标实际间距。动量条从虚线零点起算。绿色是末动能，红色是减少量 Δ。": "Right is positive. The gliders occupy separate columns for comparison. The gap is schematic. Momentum starts at the dashed zero. Green shows final kinetic energy and red shows loss Δ.",
     "初始时 1 在 2 左侧，两者有间距。只有 1 的速度大于 2，距离才会缩短。否则没有碰撞冲量。": "Block 1 starts to the left of 2 with a gap. The gap closes only if the velocity of 1 exceeds that of 2. Otherwise there is no collision impulse.",
     "取两滑块为系统，水平外力冲量忽略不计。动量守恒。正碰后的分离速率等于接近速率乘恢复系数 e。": "Treat the blocks as one system. External horizontal impulse is negligible, so momentum is conserved. The separation speed equals e times the approach speed.",
     "固定初态，e 为 1 时动能守恒，e 为 0 时两者共速，动能损失最大。第二个滑块初始静止且弹性正碰时，较轻的第一个滑块会反弹。": "For a fixed initial state, kinetic energy is conserved at e = 1. At e = 0, both blocks share one velocity and the loss is maximal. In an elastic impact with a heavier stationary block, the lighter block rebounds.",
-    "初末动能": "Initial and final kinetic energies", "相对运动": "Relative motion", "调整质量 m1": "Set mass m1", "调整质量 m2": "Set mass m2",
-    "调整初速 v1": "Set initial velocity of block 1", "调整初速 v2": "Set initial velocity of block 2",
+    "初末动能": "Initial and final kinetic energies",
+    "相对运动": "Relative motion",
+    "调整质量 m1": "Set mass m1",
+    "调整质量 m2": "Set mass m2",
+    "调整初速 v1": "Set initial velocity of block 1",
+    "调整初速 v2": "Set initial velocity of block 2",
     "调整碰撞恢复系数 e": "Set coefficient of restitution e",
     "正碰前后速度、总动量和动能对比": "Velocities, total momentum and kinetic energy in a head-on collision",
     "把向右定为正，做一次反弹。将每块滑块的末动量减去初动量。这个差与哪一个力的冲量对应？": "Take right as positive and produce a rebound. Subtract initial from final momentum for each block. Which impulse equals that difference?",
@@ -177,7 +262,7 @@ def _build_phys_fbd_incline(params: dict[str, Any]) -> str:
     <input class="lk-slider" id="inc-theta" type="range" min="10" max="60" value="{theta}" aria-label="调整斜面倾角"></label>
   <label for="inc-alpha">拉力偏角 α <strong id="inc-alpha-v">{alpha}°</strong>
     <input class="lk-slider" id="inc-alpha" type="range" min="-20" max="60" value="{alpha}" aria-label="调整拉力偏角"></label>
-  <button type="button" id="inc-tri-btn" class="tab-btn{' is-on' if mode == 'triangle' else ''}" aria-pressed="{'true' if mode == 'triangle' else 'false'}" aria-label="切换动态平衡三力封闭三角形">动态平衡三力封闭三角形</button>
+  <button type="button" id="inc-tri-btn" class="tab-btn{" is-on" if mode == "triangle" else ""}" aria-pressed="{"true" if mode == "triangle" else "false"}" aria-label="切换动态平衡三力封闭三角形">动态平衡三力封闭三角形</button>
   <label id="inc-pull-row" for="inc-pull">拉力 <strong id="inc-pull-v">0 mg</strong>
     <input class="lk-slider" id="inc-pull" type="range" min="0" max="120" value="{35 if alpha else 0}" aria-label="改变以重力为单位的拉力"></label>
   <label id="inc-mu-row" for="inc-mu">摩擦因数 μ <strong id="inc-mu-v">{mu:.2f}</strong>
@@ -310,7 +395,9 @@ def _build_phys_fbd_incline(params: dict[str, Any]) -> str:
   controls('inc-theta inc-mu inc-alpha inc-pull','inc-reset',render,function(){triangle=original;moving=false;});
 """
     return _experiment(
-        _LAB_TERMS, params, register="blueprint",
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="斜面受力与动态平衡三力封闭三角形",
         subtitle="力用重力作单位。改变初态和拉力，看摩擦方向能否改变。再切换到光滑面寻找平衡。",
         body_html=body,
@@ -339,10 +426,16 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
         meter_mode,
     )
     study = _seg_group(
-        "cir-study", "选择实验", [("dc", "直流"), ("ac", "交流"), ("gauge", "量具")], "dc",
+        "cir-study",
+        "选择实验",
+        [("dc", "直流"), ("ac", "交流"), ("gauge", "量具")],
+        "dc",
     )
     wiring = _seg_group(
-        "ac-load", "副边负载", [("sine", "电阻"), ("half", "半波整流"), ("open", "空载")], "sine",
+        "ac-load",
+        "副边负载",
+        [("sine", "电阻"), ("half", "半波整流"), ("open", "空载")],
+        "sine",
     )
     body = f"""<section class="ctrl-bar">
   {study}
@@ -352,7 +445,7 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
 <section class="ctrl-bar">
   {wiring}
   <label for="ac-u">U₁ <strong id="ac-u-v"></strong>
-    <input class="lk-slider" id="ac-u" type="range" min="1" max="12" step="0.5" value="{min(12,round(2*emf)/2)}" aria-label="原线圈电压有效值"></label>
+    <input class="lk-slider" id="ac-u" type="range" min="1" max="12" step="0.5" value="{min(12, round(2 * emf) / 2)}" aria-label="原线圈电压有效值"></label>
   <label for="ac-n">N₂ <strong id="ac-n-v"></strong>
     <input class="lk-slider" id="ac-n" type="range" min="40" max="400" step="20" value="100" aria-label="副线圈匝数"></label>
   <label id="ac-res" for="ac-r">R <strong id="ac-r-v"></strong>
@@ -406,7 +499,7 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
 </div>
 <div id="cir-gauge" style="display:none">
 <section class="ctrl-bar">
-  {_seg_group("g-rule","量具", [("10","10"),("20","20"),("50","50"),("screw","螺旋测微器")], "20")}
+  {_seg_group("g-rule", "量具", [("10", "10"), ("20", "20"), ("50", "50"), ("screw", "螺旋测微器")], "20")}
   <label for="g-span">移动量爪或测杆 <input class="lk-slider" id="g-span" type="range" min="2300" max="21000" step="1" value="7246" aria-label="改变开口大小"></label>
   <label for="g-err">零点示值 <strong id="g-err-v"></strong>
     <input class="lk-slider" id="g-err" type="range" min="-2" max="2" step="1" value="0" aria-label="调整零点偏差"></label>
@@ -419,7 +512,7 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
       <path id="g-main" fill="none" stroke="var(--text)" stroke-width="1.8"></path>
       <path id="g-move" fill="none" stroke="var(--accent)" stroke-width="1.8"></path>
       <path id="g-sight" fill="none" stroke="var(--info)" stroke-width="2.5"></path>
-      {''.join(f'<text id="g-n{j}" class="t" text-anchor="middle"></text>' for j in range(25))}
+      {"".join(f'<text id="g-n{j}" class="t" text-anchor="middle"></text>' for j in range(25))}
       <text id="g-index" class="th" x="320" y="327" text-anchor="middle"></text>
     </svg>
   </div>
@@ -642,7 +735,9 @@ def _build_phys_circuit_ohm(params: dict[str, Any]) -> str:
   });
 """
     return _experiment(
-        _LAB_TERMS, params, register="blueprint",
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="直流电路、交流与量具",
         subtitle="请选择直流、交流或量具。各实验独立，读数只用于演示。",
         body_html=body,
@@ -759,7 +854,9 @@ def _build_phys_conveyor_plank(params: dict[str, Any]) -> str:
   controls('cp-v0 cp-vb cp-mu cp-len cp-p','cp-reset',render,function(){rev=false;});
 """
     return _experiment(
-        _LAB_TERMS, params, register="instrument",
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="水平传送带的相对滑程与生热",
         subtitle="物块质量 1 kg，重力加速度取 10 m/s²。调节恒定带速，拖动进度观察到达端点前的运动。",
         body_html=body,
@@ -911,7 +1008,9 @@ def _build_phys_projectile_circle(params: dict[str, Any]) -> str:
   controls('pc-v pc-hr pc-ratio','pc-reset',render,modes.reset);
 """
     return _experiment(
-        _LAB_TERMS, params, register="blueprint",
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="平抛、竖直圆周与卫星变轨",
         subtitle="平抛和绳杆模型取 g = 10 m/s²。变轨模型单独用引力定律。",
         body_html=body,
@@ -1032,7 +1131,9 @@ def _build_phys_collision_mom_energy(params: dict[str, Any]) -> str:
   controls('cm-m1 cm-m2 cm-v1 cm-v2 cm-e','cm-reset',render);
 """
     return _experiment(
-        _LAB_TERMS, params, register="instrument",
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="一维正碰中的动量和动能",
         subtitle="假设水平导轨足够长，滑块间有初始间距。先判断能否相撞，再比较速度和动能。",
         body_html=body,

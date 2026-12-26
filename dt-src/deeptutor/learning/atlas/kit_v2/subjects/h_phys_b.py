@@ -16,7 +16,6 @@ from ..shell import (
     _seg_group,
 )
 
-
 _CONTROLS = """
 (function() {
   var en=document.documentElement.lang==='en';
@@ -78,10 +77,17 @@ _CONTROLS = """
 
 
 def _experiment(
-    labels: dict[str, str], params: dict[str, Any], *,
-    register: str, title: str, subtitle: str, body_html: str, script_js: str,
+    labels: dict[str, str],
+    params: dict[str, Any],
+    *,
+    register: str,
+    title: str,
+    subtitle: str,
+    body_html: str,
+    script_js: str,
 ) -> str:
     """Keep physics controls and readouts usable in a narrow study panel."""
+
     def tag(match: re.Match[str]) -> str:
         head, content = match.groups()
         label = labels.get(html.unescape(content.strip()))
@@ -101,7 +107,8 @@ def _experiment(
         body_html = f'<p class="lab-conditions">{html.escape(subtitle)}</p>' + body_html
     body_html = re.sub(
         r'(<span class="fig-n"></span>)([^<>]+)(?=</figcaption>)',
-        r'\1<span>\2</span>', body_html,
+        r"\1<span>\2</span>",
+        body_html,
     )
     body_html = re.sub(r"(<[a-zA-Z][^<>]*)>([^<>]+)(?=<)", tag, body_html)
     body_html = re.sub(r' aria-label="([^"]+)"', aria, body_html)
@@ -139,7 +146,11 @@ if (labEnglish) {
   });
 """
     if heading:
-        terms += "  document.title = document.querySelector('.kit-head h1').textContent = " + _js_str(heading) + ";\n"
+        terms += (
+            "  document.title = document.querySelector('.kit-head h1').textContent = "
+            + _js_str(heading)
+            + ";\n"
+        )
     if caption:
         terms += "  document.querySelector('.kit-sub').textContent = " + _js_str(caption) + ";\n"
     responsive = """<style>
@@ -162,7 +173,10 @@ if (labEnglish) {
 }
 </style>"""
     return _doc(
-        register=register, title=title, subtitle=subtitle, body_html=responsive + body_html,
+        register=register,
+        title=title,
+        subtitle=subtitle,
+        body_html=responsive + body_html,
         script_js=terms + "}\n" + _CONTROLS + script_js + "\n})();",
     )
 
@@ -171,9 +185,21 @@ _LAB_TERMS = {
     # phys_mag_boundary_circle_v1
     "有界磁场中的圆弧与出口": "Orbits and exits in bounded fields",
     "固定电荷量大小与磁感应强度。改变半径、入射角或方向，观察转向和飞行时间。": "Hold charge magnitude and magnetic flux density fixed. Change radius, incidence or orientation to compare curvature and flight time.",
-    "单边直线": "Half-plane", "双边平行": "Strip", "圆形磁场": "Disk", "放缩圆": "Vary radius", "旋转圆": "Vary angle", "轨道半径 R": "Orbit radius R",
-    "入射角 α": "Incidence α", "条带宽度": "Strip width", "调至相切": "Set tangency", "负电荷": "Negative charge", "磁场向外": "Field out", "重置": "Reset",
-    "圆心角与飞行时间": "Sweep and flight time", "出射边界": "Exit boundary", "用速度的垂线确定圆心": "Use the normal to velocity to locate the center",
+    "单边直线": "Half-plane",
+    "双边平行": "Strip",
+    "圆形磁场": "Disk",
+    "放缩圆": "Vary radius",
+    "旋转圆": "Vary angle",
+    "轨道半径 R": "Orbit radius R",
+    "入射角 α": "Incidence α",
+    "条带宽度": "Strip width",
+    "调至相切": "Set tangency",
+    "负电荷": "Negative charge",
+    "磁场向外": "Field out",
+    "重置": "Reset",
+    "圆心角与飞行时间": "Sweep and flight time",
+    "出射边界": "Exit boundary",
+    "用速度的垂线确定圆心": "Use the normal to velocity to locate the center",
     "蓝箭头为入射速度，绿箭头为出射速度。磁场只画在指定区域内。": "Blue shows entry velocity, green exit velocity. Field symbols appear only within the region.",
     "轨迹圆心角": "Angle swept",
     "蓝箭头从左边界入射，方向与水平向右的夹角为 α，0° 表示正入射。绿色为出射速度。橙色实线为轨迹，虚线补全圆。× 向里，点向外。": "The blue arrow enters from the left at angle α above the horizontal. At 0° it enters normally. Green marks exit velocity. Orange traces the path and the dashed line closes the circle. Crosses point in, dots out.",
@@ -182,8 +208,13 @@ _LAB_TERMS = {
     "圆形磁场半径 120 mm": "Field radius 120 mm",
     "相切时若边界仍有磁场，粒子沿弧线返回。圆形磁场中，可从两圆的第二个交点作切线找到出射方向。": "If the field includes the boundary, a grazing path curves back. For a circular field draw the tangent at the second intersection of the circles to find the exit direction.",
     "速度转过的角度等于半径转过的角度。取与所经弧对应的弦切角时，圆心角是该角的两倍。": "Velocity and radius turn together. The angle at the centre is twice the angle between the chord and the tangent corresponding to the arc traversed.",
-    "几何关系": "Geometry", "选择有界磁场边界形状": "Select magnetic field boundary", "切换放缩圆与旋转圆": "Select varying radius or launch direction",
-    "调整速率对应的半径": "Set orbital radius through speed", "改变入射角": "Set incidence angle", "改变平行线间距": "Change strip width", "重置 Reset": "Reset",
+    "几何关系": "Geometry",
+    "选择有界磁场边界形状": "Select magnetic field boundary",
+    "切换放缩圆与旋转圆": "Select varying radius or launch direction",
+    "调整速率对应的半径": "Set orbital radius through speed",
+    "改变入射角": "Set incidence angle",
+    "改变平行线间距": "Change strip width",
+    "重置 Reset": "Reset",
     "有界匀强磁场中带电粒子圆弧与速度方向": "Particle arcs and velocities in a bounded uniform field",
     "切换到正入射（α 为零），独立改变条带宽度和轨道半径。演示数据与题干分开。": "Set α to zero for normal entry, then vary the strip width and orbit radius independently. This is a separate example.",
     "将 α 调到零。比较不同轨道半径下，入口与第一次出口间的距离。": "Set α to zero. Compare the distance from entry to first exit at different orbit radii.",
@@ -197,18 +228,34 @@ _LAB_TERMS = {
     # phys_em_rod_coupled_v1
     "电磁感应导轨的动力学与能量": "Motion and energy on conducting rails",
     "水平向右为正。切换电路或反转磁场，拖动时刻观察杆的运动和能量转化。": "Right is positive. Switch circuits or reverse the magnetic field. Drag the time control to follow the motion and energy transfers.",
-    "恒力拉单杆": "Constant pull", "初速减速": "Coasting", "含容导轨": "Capacitor", "双杆耦合": "Two rods", "磁感应强度": "Flux density", "总电阻": "Resistance",
-    "外力": "Applied force", "时刻": "Time", "右杆速度": "Right rod speed", "累计通过电荷": "Charge transferred",
+    "恒力拉单杆": "Constant pull",
+    "初速减速": "Coasting",
+    "含容导轨": "Capacitor",
+    "双杆耦合": "Two rods",
+    "磁感应强度": "Flux density",
+    "总电阻": "Resistance",
+    "外力": "Applied force",
+    "时刻": "Time",
+    "右杆速度": "Right rod speed",
+    "累计通过电荷": "Charge transferred",
     "从切割运动到电路和安培力反馈": "Motional emf, current and magnetic force",
     "左边是导轨连接和电流方向，右边是杆的速度曲线和当前时刻点。": "Rail connections and current direction appear at left. The graph shows rod velocities and the selected instant.",
-    "回路": "Circuit", "速度标尺": "Speed scale", "时间标尺": "Time scale", "稳态或过程特征": "Limiting behavior",
+    "回路": "Circuit",
+    "速度标尺": "Speed scale",
+    "时间标尺": "Time scale",
+    "稳态或过程特征": "Limiting behavior",
     "俯视图只示连接和方向。绿色为外力，红色为安培力，蓝色为电流，逆时针计正。橙线表示右杆速度，蓝线表示左杆速度。切换参数后注意标尺。": "The plan shows connections and directions only. Green shows applied force, red magnetic force and blue current. Counterclockwise current is positive. Orange and blue curves show the right and left rods. Check the scales after each change.",
     "水平光滑平行导轨足够长，间距 1 m。每杆质量 1 kg。匀强磁场垂直导轨平面。忽略自感，电阻模式只计总电阻 R。": "Smooth, long horizontal rails are 1 m apart. Each rod has mass 1 kg. The uniform magnetic field is normal to the rails. Neglect self-inductance and use total circuit resistance R.",
     "恒力从静止拉杆，速度趋近 FR/(B²L²)。只给定初速时，杆逐渐减速，焦耳热来自动能。等质量双杆回路总动量守恒，速度逐渐相同。": "A constant pull from rest gives limiting speed FR/(B²L²). A coasting rod slows as kinetic energy becomes heat. Two equal rods conserve total momentum and approach the same velocity.",
     "含容模式用初始不带电的理想电容代替电阻。全回路电阻为零，电流为 CBLa，恒力做功转为杆的动能和电场能。": "Replace the resistor with an uncharged ideal capacitor. Circuit resistance is zero and current is CBLa. Work by the constant force becomes kinetic energy and electric field energy.",
-    "电流和运动": "Current and motion", "外力功和能量": "Work and energy", "初始条件": "Initial conditions",
-    "切换电磁感应单双杆模型": "Select induction model with one or two rods", "调整磁感应强度": "Set flux density", "调整总电阻": "Set total resistance",
-    "调整恒定外力": "Set applied force", "从初态移动到图示末时刻": "Select time from start to end of graph",
+    "电流和运动": "Current and motion",
+    "外力功和能量": "Work and energy",
+    "初始条件": "Initial conditions",
+    "切换电磁感应单双杆模型": "Select induction model with one or two rods",
+    "调整磁感应强度": "Set flux density",
+    "调整总电阻": "Set total resistance",
+    "调整恒定外力": "Set applied force",
+    "从初态移动到图示末时刻": "Select time from start to end of graph",
     "俯视导轨和速度时间曲线": "Top view of rails and velocity against time",
     "在导轨图上先认出磁场，再找杆中的电流。反转磁场后，电流和磁力的方向各有什么变化？": "Identify the field and the rod current. Reverse the field and compare changes in current and force directions.",
     "给回路指定法线方向。杆在磁场中沿导轨移动时，磁通量如何变化？把一个条件改掉，使感应电流消失。": "Choose a loop normal. How does flux change when the rod moves along the rails? Change one condition to eliminate induced current.",
@@ -222,21 +269,46 @@ _LAB_TERMS = {
     "选择双杆和含容模式分别观察。先列回路关系，再看外力冲量和电容器储能是否能忽略。": "Try the two-rod and capacitor cases separately. Write the circuit relation before deciding whether external impulse and stored electric energy matter.",
     # phys_wave_optics_shift_v1
     "横波、界面光路、双缝干涉与等温线": "Traveling waves, refraction, double slits and isotherms",
-    "切换实验，先辨认横纵坐标的物理意义，再读图判断方向、间距或面积。": "Select a panel. Identify both axes before inferring direction, spacing or area.", "横波": "Wave",
-    "折射与全反射": "Refraction", "双缝": "Slits", "等温线": "Isotherm", "向左传播": "Travel left", "时间差": "Interval", "入射角": "Incidence",
-    "介质折射率": "Medium index", "从上方入射": "Enter from above", "取临界角": "Set critical angle", "波长": "Wavelength", "缝距": "Separation",
-    "温度": "Temperature", "末体积": "Final volume", "传播方向": "Travel", "方向": "Direction", "位移": "Displacement", "振动速度": "Transverse velocity",
+    "切换实验，先辨认横纵坐标的物理意义，再读图判断方向、间距或面积。": "Select a panel. Identify both axes before inferring direction, spacing or area.",
+    "横波": "Wave",
+    "折射与全反射": "Refraction",
+    "双缝": "Slits",
+    "等温线": "Isotherm",
+    "向左传播": "Travel left",
+    "时间差": "Interval",
+    "入射角": "Incidence",
+    "介质折射率": "Medium index",
+    "从上方入射": "Enter from above",
+    "取临界角": "Set critical angle",
+    "波长": "Wavelength",
+    "缝距": "Separation",
+    "温度": "Temperature",
+    "末体积": "Final volume",
+    "传播方向": "Travel",
+    "方向": "Direction",
+    "位移": "Displacement",
+    "振动速度": "Transverse velocity",
     "对照时刻、方向和坐标轴": "Compare time, directions and axes",
     "横波图固定质点的横坐标。光路以法线为角度基准。双缝标出亮纹中心。等温线下的面积给出功的大小。": "A particle keeps its x coordinate in the transverse wave. Angles are measured from the normal. Slit marks locate bright fringes. The area under an isotherm gives the magnitude of work.",
-    "P 的振动方向": "Motion of P", "折射情况": "Refraction", "横跨六个间隔": "Six gaps", "等温过程": "Isothermal",
+    "P 的振动方向": "Motion of P",
+    "折射情况": "Refraction",
+    "横跨六个间隔": "Six gaps",
+    "等温过程": "Isothermal",
     "橙色虚线表示当前波形。": "Dashed orange gives the current wave profile.",
     "波长 4 m，周期 1 s，向上为正。由两张波形图反推波速时，若不知道周期，还要考虑沿传播方向多走整数个波长。": "Wavelength is 4 m and period 1 s. Up is positive. If period is unknown, two snapshots allow extra whole wavelengths of travel in the direction of propagation.",
     "从折射率大的介质射向折射率小的介质才有全反射临界角。临界时折射角极限为直角，超过临界角后没有传播到另一侧的折射光。": "Only light passing from higher to lower index has a critical angle for total internal reflection. The limiting refraction angle is 90°. Above critical incidence there is no propagating refracted ray.",
     "双缝等强同相，忽略单缝包络。屏距 2 m。小角度近似下，亮纹间距约为屏距乘波长除以缝距。": "The slits are coherent, in phase and equally bright. Ignore the diffraction envelope. The screen is 2 m away. At small angles, spacing is approximately screen distance times wavelength divided by slit separation.",
     "固定量理想气体准静态等温变化。阴影面积为体积功大小。按外界对气体做功为正记 W，内能不变，吸热量 Q = −W。": "A fixed amount of ideal gas changes volume quasistatically at constant temperature. Shading gives the magnitude of work. Take W as work on the gas. Internal energy is constant, so heat absorbed is Q = −W.",
-    "过程和条件": "Conditions", "读图结果": "Graph reading", "切换波动光学热学面板": "Select wave, optics or gas panel", "调整时间差": "Set time interval",
-    "改变与法线的夹角": "Change the angle to the normal", "调整下方介质折射率": "Set index of the lower medium", "调整光的波长": "Set wavelength of light",
-    "调整双缝间距": "Set slit separation", "调整过程温度": "Set process temperature", "调整末体积": "Set final volume",
+    "过程和条件": "Conditions",
+    "读图结果": "Graph reading",
+    "切换波动光学热学面板": "Select wave, optics or gas panel",
+    "调整时间差": "Set time interval",
+    "改变与法线的夹角": "Change the angle to the normal",
+    "调整下方介质折射率": "Set index of the lower medium",
+    "调整光的波长": "Set wavelength of light",
+    "调整双缝间距": "Set slit separation",
+    "调整过程温度": "Set process temperature",
+    "调整末体积": "Set final volume",
     "横波传播、界面光路、双缝亮纹和等温过程": "Transverse waves, refraction, bright fringes and isothermal processes",
     "图中横轴是位置。只跟踪质点 P，逐次改变时刻另画振动图。它的加速度在什么位置换向？": "The horizontal axis is position. Follow point P alone over time to plot its oscillation. At which position does its acceleration change direction?",
     "用质点 P 比较从端点和其他位置开始的四分之一周期路程。若换成受迫振子，还应给出哪些条件？": "Compare how far P moves over a quarter period from an extreme and from another position. What more would you need for a driven oscillator?",
@@ -253,17 +325,34 @@ _LAB_TERMS = {
     # phys_electrostatic_cap_v1
     "平行板电容器与点电荷电场": "Parallel plates and point-charge fields",
     "对照接通和断开时的电学量，再比较场源、试探电荷换号时的场强和受力。": "Compare connected and disconnected plates. Then change the signs of the source and test charges and compare field and force.",
-    "电容器动态": "Capacitor", "点电荷等势面": "Point charge", "接通 4 V 电源": "Connect 4 V", "板距": "Separation", "相对介电常数": "Relative permittivity",
-    "到场源距离": "Distance", "负场源": "Negative source", "负试探电荷": "Negative test charge", "试探电荷取零": "Zero test charge", "约束条件": "Constraint",
-    "恒量": "Constant", "电容": "Capacitance", "场强": "Field", "区分电场、电势和试探电荷的受力": "Distinguish field, potential and electric force",
+    "电容器动态": "Capacitor",
+    "点电荷等势面": "Point charge",
+    "接通 4 V 电源": "Connect 4 V",
+    "板距": "Separation",
+    "相对介电常数": "Relative permittivity",
+    "到场源距离": "Distance",
+    "负场源": "Negative source",
+    "负试探电荷": "Negative test charge",
+    "试探电荷取零": "Zero test charge",
+    "约束条件": "Constraint",
+    "恒量": "Constant",
+    "电容": "Capacitance",
+    "场强": "Field",
+    "区分电场、电势和试探电荷的受力": "Distinguish field, potential and electric force",
     "电容器的四条柱形图各自有固定标尺。点电荷图圆环为等势面截线，比较场强和受力方向。": "Each capacitor bar has a fixed scale. The rings are sections of equipotential surfaces. Compare the directions of field and force.",
-    "恒量与变量": "Constants and variables", "场强方向": "Field direction", "受力方向": "Force direction",
+    "恒量与变量": "Constants and variables",
+    "场强方向": "Field direction",
+    "受力方向": "Force direction",
     "比较同一物理量在不同状态的读数。": "Compare one quantity at different settings.",
     "正对面积 0.04 m²，板间均匀填满介质，忽略边缘效应。取真空介电常数 8.85 pF/m，C = ε₀εᵣS/d。若初始断开，预置电荷量为 354 pC。": "The overlapping area is 0.04 m². A uniform dielectric fills the gap. Neglect fringing. Use 8.85 pF/m for vacuum permittivity and C = ε₀εᵣS/d. If initially disconnected, the charge starts at 354 pC.",
     "接通后电压恒为 4 V。断开时保留当时的电荷量。若只改板距，断开时板间场强不变。改变介质则应重新计算。": "While connected, voltage stays at 4 V. Disconnect to retain the charge at that instant. Then changing only separation leaves the field unchanged. Recalculate if the dielectric changes.",
     "真空中点电荷场取无穷远电势为零，k 取 9 × 10⁹ N·m²/C²。试探电荷足够小，忽略它对场源的影响。负电荷电势能随电势降低而增大。": "In vacuum let the potential approach zero as distance grows without bound. Use k = 9 × 10⁹ N·m²/C². The test charge has negligible influence on the source. A negative charge gains potential energy as potential falls.",
-    "电荷与能量": "Charge and energy", "做功与条件": "Work and constraints", "切换电容器与静电场模式": "Select a capacitor or point charge",
-    "调整电容器板间距": "Set plate separation", "调节相对介电常数": "Set relative permittivity", "调整到场源的距离": "Set distance from the source",
+    "电荷与能量": "Charge and energy",
+    "做功与条件": "Work and constraints",
+    "切换电容器与静电场模式": "Select a capacitor or point charge",
+    "调整电容器板间距": "Set plate separation",
+    "调节相对介电常数": "Set relative permittivity",
+    "调整到场源的距离": "Set distance from the source",
     "平行板电容器和点电荷的等势面": "Parallel plates and equipotential surfaces of a point charge",
     "让场源不变，依次用正、负试探电荷和零电荷观察受力。要研究三个电荷的平衡，还应考虑哪些力？": "Keep the source fixed. Compare the force on positive, negative and zero charges. Which other forces matter for three free charges in equilibrium?",
     "比较场强箭头和电场力箭头。要叠加多个场源，可先分别求场。均匀板间场与点电荷场有何区别？": "Compare field and force arrows. Evaluate each source separately before adding fields. How does a uniform plate field differ from a point-charge field?",
@@ -436,7 +525,9 @@ def _build_phys_mag_boundary_circle(params: dict[str, Any]) -> str:
   controls('mb-a mb-v mb-d','mb-reset',render,function(){metres=neg=out=false;edges.reset();family.reset();});
 """
     return _experiment(
-        _LAB_TERMS, params, register="blueprint",
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="有界磁场中的圆弧与出口",
         subtitle="固定电荷量大小与磁感应强度。改变半径、入射角或方向，观察转向和飞行时间。",
         body_html=body,
@@ -454,7 +545,12 @@ def _build_phys_em_rod_coupled(params: dict[str, Any]) -> str:
     seg_mode = _seg_group(
         "em-mode",
         "切换电磁感应单双杆模型",
-        [("pull", "恒力拉单杆"), ("coast", "初速减速"), ("cap", "含容导轨"), ("double", "双杆耦合")],
+        [
+            ("pull", "恒力拉单杆"),
+            ("coast", "初速减速"),
+            ("cap", "含容导轨"),
+            ("double", "双杆耦合"),
+        ],
         mode,
     )
     body = f"""<section class="ctrl-bar">
@@ -592,7 +688,9 @@ def _build_phys_em_rod_coupled(params: dict[str, Any]) -> str:
   controls('em-b em-r em-f em-time','em-reset',render,function(){reverse=false;modes.reset();});
 """
     return _experiment(
-        _LAB_TERMS, params, register="instrument",
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="电磁感应导轨的动力学与能量",
         subtitle="水平向右为正。切换电路或反转磁场，拖动时刻观察杆的运动和能量转化。",
         body_html=body,
@@ -618,7 +716,7 @@ def _build_phys_wave_optics_shift(params: dict[str, Any]) -> str:
     )
     body = f"""<section class="ctrl-bar">
   {seg_tab}
-  <button type="button" id="wo-dir" aria-pressed="{'true' if wdir == 'left' else 'false'}">向左传播</button>
+  <button type="button" id="wo-dir" aria-pressed="{"true" if wdir == "left" else "false"}">向左传播</button>
   <label id="wo-dt-lbl" for="wo-dt">时间差 <strong id="wo-dtv">{dt:g} s</strong>
     <input class="lk-slider" id="wo-dt" type="range" min="0" max="150" step="any" value="{dt * 100}" aria-label="调整时间差"></label>
   <label id="wo-inc-lbl" for="wo-inc">入射角 <strong id="wo-iv">{inc_deg}°</strong>
@@ -809,7 +907,9 @@ def _build_phys_wave_optics_shift(params: dict[str, Any]) -> str:
   });
 """
     return _experiment(
-        _LAB_TERMS, params, register="paper",
+        _LAB_TERMS,
+        params,
+        register="paper",
         title="横波、界面光路、双缝干涉与等温线",
         subtitle="切换实验，先辨认横纵坐标的物理意义，再读图判断方向、间距或面积。",
         body_html=body,
@@ -827,10 +927,15 @@ def _build_phys_electrostatic_cap(params: dict[str, Any]) -> str:
     d_mm = _safe_int(params.get("d_mm", 4), 4, lo=2, hi=10)
     eps_r = _safe_int(params.get("eps_r", 1), 1, lo=1, hi=5)
     q_sign = _safe_int(params.get("q_sign", -1), -1, lo=-10, hi=10)
-    seg_mode = _seg_group("ec-mode", "切换电容器与静电场模式", [("cap", "电容器动态"), ("field", "点电荷等势面")], mode)
+    seg_mode = _seg_group(
+        "ec-mode",
+        "切换电容器与静电场模式",
+        [("cap", "电容器动态"), ("field", "点电荷等势面")],
+        mode,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
-  <button type="button" id="ec-conn" aria-pressed="{'true' if conn == 'U_const' else 'false'}">接通 4 V 电源</button>
+  <button type="button" id="ec-conn" aria-pressed="{"true" if conn == "U_const" else "false"}">接通 4 V 电源</button>
   <label id="ec-dctl" for="ec-d">板距 <strong id="ec-dv">{d_mm} mm</strong>
     <input class="lk-slider" id="ec-d" type="range" min="2" max="10" value="{d_mm}" aria-label="调整电容器板间距"></label>
   <label id="ec-ectl" for="ec-eps">相对介电常数 <strong id="ec-ev">{eps_r}</strong>
@@ -838,8 +943,8 @@ def _build_phys_electrostatic_cap(params: dict[str, Any]) -> str:
   <label id="ec-rctl" for="ec-r">到场源距离 <strong id="ec-rv">2 m</strong>
     <input class="lk-slider" id="ec-r" type="range" min="100" max="400" value="200" aria-label="调整到场源的距离"></label>
   <button type="button" id="ec-source" aria-pressed="false">负场源</button>
-  <button type="button" id="ec-qsign" aria-pressed="{'true' if q_sign < 0 else 'false'}">负试探电荷</button>
-  <button type="button" id="ec-zero" aria-pressed="{'true' if q_sign == 0 else 'false'}">试探电荷取零</button>
+  <button type="button" id="ec-qsign" aria-pressed="{"true" if q_sign < 0 else "false"}">负试探电荷</button>
+  <button type="button" id="ec-zero" aria-pressed="{"true" if q_sign == 0 else "false"}">试探电荷取零</button>
   <button type="button" id="ec-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
@@ -952,7 +1057,9 @@ def _build_phys_electrostatic_cap(params: dict[str, Any]) -> str:
   });
 """
     return _experiment(
-        _LAB_TERMS, params, register="blueprint",
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="平行板电容器与点电荷电场",
         subtitle="对照接通和断开时的电学量，再比较场源、试探电荷换号时的场强和受力。",
         body_html=body,

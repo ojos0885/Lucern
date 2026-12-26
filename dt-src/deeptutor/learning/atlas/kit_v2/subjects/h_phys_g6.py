@@ -15,7 +15,6 @@ from ..shell import (
     _safe_str,
     _seg_group,
 )
-
 from .h_phys_b import _experiment
 
 H_PHYS_G6_TEMPLATE_IDS: tuple[str, ...] = (
@@ -29,18 +28,33 @@ _LAB_TERMS = {
     # phys_connected_pulley_sys_v1
     "连接体与摩擦临界": "Connected bodies and the onset of sliding",
     "从静止释放，取 g = 10 m/s²。静摩擦上限和滑动摩擦力大小均按 μN 计算。": "Release from rest with g = 10 m/s². Both limiting static friction and sliding friction have magnitude μN.",
-    "阿特伍德机": "Atwood", "斜面定滑轮": "Ramp", "板块叠加临界": "Stacked", "倾角": "Incline", "拉力": "Pull", "取临界拉力": "Set limiting pull", "重置": "Reset",
-    "物体一加速度": "Acceleration of block 1", "绳张力或摩擦力": "Tension or friction", "运动状态": "Motion",
+    "阿特伍德机": "Atwood",
+    "斜面定滑轮": "Ramp",
+    "板块叠加临界": "Stacked",
+    "倾角": "Incline",
+    "拉力": "Pull",
+    "取临界拉力": "Set limiting pull",
+    "重置": "Reset",
+    "物体一加速度": "Acceleration of block 1",
+    "绳张力或摩擦力": "Tension or friction",
+    "运动状态": "Motion",
     "从约束和最大静摩擦力判断运动": "Use the constraint and the static friction limit to predict motion",
     "左侧表示装置和外拉力，右侧两条柱形图表示有符号的加速度。": "The apparatus and applied pull are on the left. Bars on the right show signed accelerations.",
-    "标尺": "Scale", "加速度的正方向": "Positive acceleration",
+    "标尺": "Scale",
+    "加速度的正方向": "Positive acceleration",
     "绳始终拉紧。对 1 取向上或沿斜面向上为正，对 2 取向下为正。叠放时对两物体均取水平向右为正。": "The string stays taut. Take upward or up the ramp as positive for 1 and downward as positive for 2. For stacked blocks take right as positive for both.",
     "轻绳不可伸长，定滑轮质量和摩擦忽略不计。阿特伍德机两端质量相等时静止，张力等于任一物体的重力。": "The light string cannot stretch. The fixed pulley is frictionless and massless. Equal masses on the Atwood machine stay at rest, with tension equal to either weight.",
     "斜面上先假设静止，求出维持静止所需的摩擦力。只有其大小超过最大静摩擦力时才起滑。": "First find the friction needed to keep the block on the slope at rest. Sliding begins only if this exceeds the maximum static friction.",
     "下板与地面光滑。比较整体加速时上块所需的摩擦力与最大静摩擦力，若超过上限，就分别对上下两物体列方程。": "The floor is smooth. Compare the friction needed to accelerate the top block with the board to the maximum static value. If it exceeds the limit, apply Newton’s second law to each body separately.",
-    "物体二加速度": "Acceleration of block 2", "静摩擦余量": "Static friction margin", "选择连接体动力学模型": "Choose a connected-body model",
-    "调节物块一质量": "Set mass of block 1", "调节物块二质量": "Set mass of block 2", "调节摩擦因数": "Set friction coefficient", "调节斜面倾角": "Set slope angle",
-    "调节下板所受水平力": "Set horizontal force on the board", "重置 Reset": "Reset",
+    "物体二加速度": "Acceleration of block 2",
+    "静摩擦余量": "Static friction margin",
+    "选择连接体动力学模型": "Choose a connected-body model",
+    "调节物块一质量": "Set mass of block 1",
+    "调节物块二质量": "Set mass of block 2",
+    "调节摩擦因数": "Set friction coefficient",
+    "调节斜面倾角": "Set slope angle",
+    "调节下板所受水平力": "Set horizontal force on the board",
+    "重置 Reset": "Reset",
     "阿特伍德机、斜面定滑轮和叠加板块": "Atwood machine, ramp with pulley and stacked blocks",
     "沿轻绳追踪张力。若换成固定绳结或刚性支架，图中哪条约束需要重新分析？": "Trace the tension along a light string. Which constraint would change with a fixed knot or a rigid support?",
     "把斜面摩擦调为零，再让两侧沿绳的重力分量相抵。若系统已有速度，下一刻会怎样？": "Set friction to zero and balance the components of weight along the string. What if the system is already moving?",
@@ -55,18 +69,36 @@ _LAB_TERMS = {
     # phys_kinematics_chase_vt_v1
     "追及、刹停与反向运动": "Pursuit, braking and reversal",
     "上图用速度随时间变化的图线表示运动，图下标出纵横轴的正向满刻度。拖动时刻，比较下方两点的位置。": "Read velocity against time. The scales below the graph give the positive limits of the vertical and horizontal axes. Drag the time slider to compare positions.",
-    "匀速追加速": "Steady chaser", "加速追匀速": "Accelerating chaser", "刹停": "Brake", "持续反向加速": "Reverse", "初速度": "Initial speed",
-    "加速度大小": "Acceleration", "初距": "Initial gap", "时刻": "Time", "看速度相等时": "Equal velocities", "特征时刻": "Event time", "面积": "Area",
-    "相遇判据": "Meeting test", "共速、相遇和变向": "Equal velocities, meetings and reversal",
+    "匀速追加速": "Steady chaser",
+    "加速追匀速": "Accelerating chaser",
+    "刹停": "Brake",
+    "持续反向加速": "Reverse",
+    "初速度": "Initial speed",
+    "加速度大小": "Acceleration",
+    "初距": "Initial gap",
+    "时刻": "Time",
+    "看速度相等时": "Equal velocities",
+    "特征时刻": "Event time",
+    "面积": "Area",
+    "相遇判据": "Meeting test",
+    "共速、相遇和变向": "Equal velocities, meetings and reversal",
     "速度图用虚线标记共速时刻，用实线标记当前时刻。下方用两个点比较位置。": "Dashed vertical marks equal velocities and solid marks the selected time. Compare positions using the two dots below.",
-    "速度时间图": "Velocity over time", "读图标尺": "Axis limits", "有向位置差": "Signed gap",
+    "速度时间图": "Velocity over time",
+    "读图标尺": "Axis limits",
+    "有向位置差": "Signed gap",
     "两物体沿平行直线运动，位置相同记一次相遇。": "Bodies move on parallel tracks. They meet at matching positions.",
     "取向右为正。追及时 A 从原点出发，B 在前方。匀速者取设定初速度，加速者从静止开始。两者可以相互超越。": "Take right as positive. A starts at the origin and B ahead. The steady body has the selected speed. The accelerating body starts from rest. Both may pass each other.",
     "橙色阴影的面积表示从开始到共速时两物体的位移差大小。结合初距判断位置关系。速度相等时不一定相遇。": "Orange area gives the magnitude of the displacement difference up to equal velocities. Use the initial gap to decide relative positions. Equal velocities need not mean a meeting.",
     "另两种模式中 B 是固定标线。制动到静止后不再运动。若加速度始终向左，A 会反向运动。轴下蓝色面积对位移贡献为负，对路程贡献为正。": "In the other modes B is a fixed marker. After braking to rest, A stays stopped. Sustained leftward acceleration reverses A. Blue area below the axis counts negatively toward displacement and positively toward distance.",
-    "当前位置": "Position now", "当前速度和路程": "Velocity and distance now", "相遇时刻": "Meeting times",
-    "选择追及相遇或刹车陷阱模型": "Choose pursuit, braking or reversal", "调节初速度": "Set initial speed", "调节加速度大小": "Set acceleration magnitude",
-    "调节初始间距": "Set initial gap", "改变读图时刻": "Select observation time", "追及相遇和制动的速度时间图": "Velocity against time for pursuit and braking",
+    "当前位置": "Position now",
+    "当前速度和路程": "Velocity and distance now",
+    "相遇时刻": "Meeting times",
+    "选择追及相遇或刹车陷阱模型": "Choose pursuit, braking or reversal",
+    "调节初速度": "Set initial speed",
+    "调节加速度大小": "Set acceleration magnitude",
+    "调节初始间距": "Set initial gap",
+    "改变读图时刻": "Select observation time",
+    "追及相遇和制动的速度时间图": "Velocity against time for pursuit and braking",
     "把两车简化为点。分别站在地面和车上，描述前车相对你的位置变化。": "Treat each car as a point. Describe the car ahead first from the ground, then from the other car.",
     "选一段时间，比较速度图的斜率、末点纵坐标和有向面积各表示什么。": "Pick a time interval. What do the slope, final ordinate and signed area of the velocity graph measure?",
     "在加速段取相等的小时间间隔。哪一时刻的速度与这段时间的平均速度相同？": "Choose short equal intervals during acceleration. When does the instantaneous velocity equal the average over one interval?",
@@ -84,17 +116,34 @@ _LAB_TERMS = {
     # phys_thermo_pv_ideal_gas_v1
     "理想气体的过程与卡诺循环": "Ideal gases and the Carnot cycle",
     "用压强体积图核对体积功，再比较热量、内能与外界做功。蓝色虚线表示初温的等温线。": "Use the pressure-volume plot to find work and compare heat with internal energy change. Dashed blue is the initial isotherm.",
-    "等温": "Isothermal", "等压": "Isobaric", "等容": "Isochoric", "绝热": "Adiabatic", "卡诺循环": "Carnot", "初温": "Initial T", "体积比": "Volume ratio",
-    "冷热温度比": "Cold/hot T", "比值取 1": "Set ratio to 1", "内能变化": "Internal energy change", "外界的功": "Work on gas", "吸热量": "Heat absorbed",
+    "等温": "Isothermal",
+    "等压": "Isobaric",
+    "等容": "Isochoric",
+    "绝热": "Adiabatic",
+    "卡诺循环": "Carnot",
+    "初温": "Initial T",
+    "体积比": "Volume ratio",
+    "冷热温度比": "Cold/hot T",
+    "比值取 1": "Set ratio to 1",
+    "内能变化": "Internal energy change",
+    "外界的功": "Work on gas",
+    "吸热量": "Heat absorbed",
     "理想气体的过程和循环": "Ideal gas processes and cycles",
     "左边阴影表示功的大小，右边柱形从中线向上表示正，向下表示负。": "Left shading shows the magnitude of work. On the right, bars above the baseline are positive and bars below are negative.",
-    "压强与体积标尺": "Pressure and volume scales", "理想气体过程": "Ideal gas", "过程特征": "Process",
+    "压强与体积标尺": "Pressure and volume scales",
+    "理想气体过程": "Ideal gas",
+    "过程特征": "Process",
     "蓝点为初态，橙点为第一段末态。左上标尺对应纵、横轴的刻度。按人教版的正负号约定，把外界对气体做的功 W 记作输入功 W内，ΔU = W内 + Q。气体对外做功 W外 = −W内。能量柱共用标尺，零线上方为正。": "Blue marks the start and orange the end of the first leg. The upper left scales mark the vertical and horizontal ticks. Following the PEP convention, W is work on the gas and ΔU = W + Q. Work by the gas is Wext = −W. All bars share a scale with positive values above zero.",
     "取 1 mol 单原子理想气体，R 取 8.31 J/(mol·K)，初体积 20 L。ΔU 等于 1.5R 乘温度变化量，Q 为气体吸收的净热量。": "Take 1 mol of a monatomic ideal gas, R = 8.31 J/(mol·K), starting at 20 L. The internal energy change is 1.5R times the temperature change. Q is net heat absorbed.",
     "过程均准静态，只计体积功。等温时内能不变，等容时不做功。可逆绝热时 Q 为零，绝热指数取 5/3。压强用 kPa，体积用 L，面积的单位就是 J。": "All processes are quasistatic and only volume work is counted. Constant temperature gives constant internal energy. Constant volume gives zero work. For reversible adiabatic motion Q is zero and γ is 5/3. One kPa·L equals one joule.",
     "卡诺循环先走高温等温线，再经绝热、低温等温、绝热回到初态。高温段膨胀为热机，压缩则反向运行，净功大小等于围成的面积。": "Start on the hot isotherm. An adiabat, the cold isotherm and another adiabat close the Carnot cycle. Expansion on the hot leg drives an engine. Compression reverses the cycle. The enclosed area measures net work magnitude.",
-    "状态": "State", "过程数据": "State data", "热交换": "Heat transfer", "选择理想气体热力学过程": "Choose ideal-gas process",
-    "调节热力学温度": "Set absolute temperature", "调整所选过程的比值": "Adjust the selected ratio", "调整低温与高温之比": "Set the cold-to-hot temperature ratio",
+    "状态": "State",
+    "过程数据": "State data",
+    "热交换": "Heat transfer",
+    "选择理想气体热力学过程": "Choose ideal-gas process",
+    "调节热力学温度": "Set absolute temperature",
+    "调整所选过程的比值": "Adjust the selected ratio",
+    "调整低温与高温之比": "Set the cold-to-hot temperature ratio",
     "气体压强体积图及内能、热和功的有向柱形图": "Pressure and volume with signed energy bars",
     "由一摩尔气体的体积估算平均间距。它能直接代表分子直径吗？再比较单层油膜法依赖的假设。": "Estimate the mean spacing from the volume of a mole of gas. Is it the molecular diameter? Compare the assumptions behind a monolayer estimate.",
     "比较同量理想气体在不同温度下的内能。为什么图上一个确定的温度不能给出每个分子的速率？": "Compare the internal energy of a fixed amount of ideal gas at different temperatures. Why does one temperature not specify each molecular speed?",
@@ -107,17 +156,33 @@ _LAB_TERMS = {
     # phys_modern_photoelectric_v1
     "光电效应、氢能级与半衰期": "Photoelectric effect, hydrogen and half-life",
     "比较光子能量与逸出功，辨认能级差，再看衰变概率随时间的变化。": "Compare photon energy to the work function, read energy gaps and follow survival over time.",
-    "光电效应": "Photoelectric effect", "氢原子能级": "Hydrogen", "半衰期": "Half-life", "频率": "Frequency", "相对光强": "Intensity",
-    "取截止频率": "Set threshold", "上能级 n": "Upper level n", "经过的半衰期数": "Half-lives elapsed", "光子能量": "Photon energy", "动能": "Kinetic energy",
+    "光电效应": "Photoelectric effect",
+    "氢原子能级": "Hydrogen",
+    "半衰期": "Half-life",
+    "频率": "Frequency",
+    "相对光强": "Intensity",
+    "取截止频率": "Set threshold",
+    "上能级 n": "Upper level n",
+    "经过的半衰期数": "Half-lives elapsed",
+    "光子能量": "Photon energy",
+    "动能": "Kinetic energy",
     "阈值、能级差与衰变统计": "Threshold, energy gaps and decay statistics",
     "光电效应图上直线始于阈值。氢原子谱线按光子能量定位。衰变曲线表示未衰变的概率。": "The energy line starts at threshold. Spectral lines mark photon energies. The decay curve shows survival probability.",
-    "阴极": "Cathode", "截止频率": "Threshold frequency", "当前状态": "Current state", "读图时注意横纵轴物理量。": "Check what each axis measures.",
+    "阴极": "Cathode",
+    "截止频率": "Threshold frequency",
+    "当前状态": "Current state",
+    "读图时注意横纵轴物理量。": "Check what each axis measures.",
     "金属逸出功取示例值。普通弱光、单光子模型中取 h = 4.136 × 10⁻¹⁵ eV·s。超过阈值后，固定频率和量子效率，饱和光电流随光强成比例变化，最大初动能不变。": "Work functions are illustrative. For weak light use the single-photon model and h = 4.136 × 10⁻¹⁵ eV·s. Above threshold at fixed frequency and quantum efficiency, saturation current scales with intensity and maximum kinetic energy stays unchanged.",
     "按玻尔模型忽略精细结构和选择定则。大量氢原子从同一上能级退激时可以出现多种频率。单个原子一次退激过程最多逐级发出 n−1 个光子。": "Use the Bohr model without fine structure or selection rules. Many atoms starting at the same level can emit a range of frequencies. One atom can emit at most n−1 photons as it steps down.",
     "半衰期描述统计规律。不能预言哪个核会在何时衰变。未衰变核数的期望值可以是小数，实际计数只能是整数。": "Half-life is statistical. It cannot predict a particular decay time. The expected number of surviving nuclei may be fractional, but actual counts are integers.",
-    "模型条件": "Assumptions", "反例与边界": "Counterexamples and limits", "选择近代物理模块": "Choose a modern physics topic",
-    "选择金属阴极逸出功": "Choose a cathode work function", "调节入射光频率": "Select incident frequency", "改变相对光强": "Change relative intensity",
-    "调节上能级": "Set upper level", "调节衰变时间与半衰期之比": "Set elapsed time in half-lives",
+    "模型条件": "Assumptions",
+    "反例与边界": "Counterexamples and limits",
+    "选择近代物理模块": "Choose a modern physics topic",
+    "选择金属阴极逸出功": "Choose a cathode work function",
+    "调节入射光频率": "Select incident frequency",
+    "改变相对光强": "Change relative intensity",
+    "调节上能级": "Set upper level",
+    "调节衰变时间与半衰期之比": "Set elapsed time in half-lives",
     "光电效应、氢原子跃迁和半衰期曲线": "Photoemission, hydrogen transitions and radioactive decay",
     "改变频率，只读单个光子的能量。频率加倍时能量之比是多少？金属逸出功在后续课程中研究。": "Change frequency and read the energy per photon. What is the ratio if frequency doubles? Work functions are covered later.",
     "固定金属，依次选低于、恰达和超过阈值的频率。各次只改光强，分别记录发射与最大初动能的变化。": "Use one metal. Test frequencies below, at and above threshold. At each frequency vary intensity alone. What changes in emission and maximum kinetic energy?",
@@ -130,17 +195,35 @@ _LAB_TERMS = {
     # phys_wheatstone_halfdeflect_v1
     "半偏法、电桥与欧姆表": "Half deflection, Wheatstone bridge and ohmmeter",
     "使用理想电源和导线。改变电阻或接线，核对表针的方向和大小。": "Use ideal leads and source. Change resistance or wiring to check needle direction and deflection.",
-    "半偏法": "Half scale", "惠斯通电桥": "Bridge", "欧姆表": "Ohmmeter", "分流电阻": "Shunt", "表头内阻": "Meter resistance", "断开分流": "Open shunt",
-    "反接电源": "Reverse source", "调至半偏": "Set half-scale", "短接表笔": "Short probes", "断开表笔": "Open probes", "检流计电流": "Meter current",
-    "平衡状态": "Balance", "表针位置": "Needle", "电流表半偏、电桥平衡和欧姆刻度": "Half deflection, bridge balance and resistance scale",
+    "半偏法": "Half scale",
+    "惠斯通电桥": "Bridge",
+    "欧姆表": "Ohmmeter",
+    "分流电阻": "Shunt",
+    "表头内阻": "Meter resistance",
+    "断开分流": "Open shunt",
+    "反接电源": "Reverse source",
+    "调至半偏": "Set half-scale",
+    "短接表笔": "Short probes",
+    "断开表笔": "Open probes",
+    "检流计电流": "Meter current",
+    "平衡状态": "Balance",
+    "表针位置": "Needle",
+    "电流表半偏、电桥平衡和欧姆刻度": "Half deflection, bridge balance and resistance scale",
     "切换模式可比较三种不同的接线。刻度中央分别表示半偏、零电流、欧姆档中值电阻。": "Compare three circuits. Center means half deflection, zero bridge current or the mid-scale resistance.",
-    "中值": "Mid-scale", "偏转": "Deflection", "测量条件": "Measurement", "理想电源，导线电阻不计。": "Assume ideal leads and source.",
+    "中值": "Mid-scale",
+    "偏转": "Deflection",
+    "测量条件": "Measurement",
+    "理想电源，导线电阻不计。": "Assume ideal leads and source.",
     "半偏法先断开分流支路，调节串联电阻使表头满偏。再保持串联电阻不变，接入并调节分流电阻至半偏。此时干路电流增大，用分流电阻估计表头内阻会偏小。": "Open the shunt and adjust the series resistor to full scale. Keep it fixed, close the shunt and adjust it to half scale. Total current rises, so the shunt value underestimates the meter resistance.",
     "电桥上两臂均取 100 Ω，桥中检流计内阻 100 Ω。检流计示零时两中点等势，与检流计内阻大小无关。非平衡时要计入检流计分流。": "Both upper arms and the galvanometer are 100 Ω each. At null, the midpoints have equal potential for any finite meter resistance. Away from balance include current through the meter.",
     "欧姆档采用串联模型，R内含表头和调零电阻。短接调零后右端为 0 Ω，左端为无穷大。相同电阻增量在大电阻端对应的角度变化较小。": "The series ohmmeter includes the movement and zero control in its internal resistance. After zeroing with shorted leads, the right end is 0 Ω and the left end is infinite. Equal resistance increments give closer ticks at the high-resistance end.",
-    "表头读数": "Meter reading", "测量误差": "Measurement error", "选择电学实验测电阻模式": "Choose a resistance measurement",
-    "调节电阻箱或欧姆表内阻": "Set resistance box or ohmmeter resistance", "调节内阻真值或待测电阻": "Set meter resistance or unknown resistance",
-    "调节电动势": "Set source emf", "半偏法、电桥与欧姆表的接线和表针": "Wiring and meter deflection for three resistance experiments",
+    "表头读数": "Meter reading",
+    "测量误差": "Measurement error",
+    "选择电学实验测电阻模式": "Choose a resistance measurement",
+    "调节电阻箱或欧姆表内阻": "Set resistance box or ohmmeter resistance",
+    "调节内阻真值或待测电阻": "Set meter resistance or unknown resistance",
+    "调节电动势": "Set source emf",
+    "半偏法、电桥与欧姆表的接线和表针": "Wiring and meter deflection for three resistance experiments",
     "模拟欧姆挡，比较短接、断开和接入待测电阻的指针位置。测量前被测电路应处于什么状态？": "On the resistance range compare the needle with shorted probes, open probes and a test resistor. How should the circuit be prepared before measurement?",
     "比较表头半偏、电桥平衡和电路断开时的电流。指针回到零位能唯一确定故障位置吗？": "Compare currents at half deflection, at bridge balance and in an open circuit. Can a zero reading alone locate a fault?",
 }
@@ -287,7 +370,9 @@ def _build_phys_connected_pulley_sys(params: dict[str, Any]) -> str:
   controls('cps-m1 cps-m2 cps-mu cps-th cps-f','cps-reset',render,modes.reset);
 """
     return _experiment(
-        _LAB_TERMS, params, register="blueprint",
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="连接体与摩擦临界",
         subtitle="从静止释放，取 g = 10 m/s²。静摩擦上限和滑动摩擦力大小均按 μN 计算。",
         body_html=body,
@@ -306,7 +391,12 @@ def _build_phys_kinematics_chase_vt(params: dict[str, Any]) -> str:
     seg_mode = _seg_group(
         "kcv-mode",
         "选择追及相遇或刹车陷阱模型",
-        [("chase_const", "匀速追加速"), ("chase_accel", "加速追匀速"), ("brake_trap", "刹停"), ("reverse", "持续反向加速")],
+        [
+            ("chase_const", "匀速追加速"),
+            ("chase_accel", "加速追匀速"),
+            ("brake_trap", "刹停"),
+            ("reverse", "持续反向加速"),
+        ],
         mode,
     )
     body = f"""<section class="ctrl-bar">
@@ -423,7 +513,9 @@ def _build_phys_kinematics_chase_vt(params: dict[str, Any]) -> str:
   controls('kcv-v0 kcv-a kcv-d0 kcv-t','kcv-reset',render,modes.reset);
 """
     return _experiment(
-        _LAB_TERMS, params, register="instrument",
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="追及、刹停与反向运动",
         subtitle="上图用速度随时间变化的图线表示运动，图下标出纵横轴的正向满刻度。拖动时刻，比较下方两点的位置。",
         body_html=body,
@@ -441,7 +533,13 @@ def _build_phys_thermo_pv_ideal_gas(params: dict[str, Any]) -> str:
     seg_proc = _seg_group(
         "tpv-proc",
         "选择理想气体热力学过程",
-        [("isotherm", "等温"), ("isobar", "等压"), ("isochore", "等容"), ("adiabatic", "绝热"), ("carnot", "卡诺循环")],
+        [
+            ("isotherm", "等温"),
+            ("isobar", "等压"),
+            ("isochore", "等容"),
+            ("adiabatic", "绝热"),
+            ("carnot", "卡诺循环"),
+        ],
         process,
     )
     body = f"""<section class="ctrl-bar">
@@ -566,7 +664,9 @@ def _build_phys_thermo_pv_ideal_gas(params: dict[str, Any]) -> str:
   controls('tpv-tk tpv-vr tpv-cold','tpv-reset',render,modes.reset);
 """
     return _experiment(
-        _LAB_TERMS, params, register="instrument",
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="理想气体的过程与卡诺循环",
         subtitle="用压强体积图核对体积功，再比较热量、内能与外界做功。蓝色虚线表示初温的等温线。",
         body_html=body,
@@ -584,8 +684,23 @@ def _build_phys_modern_photoelectric(params: dict[str, Any]) -> str:
         metal = "Na"
     n_upper = _safe_int(params.get("n_upper"), 4, lo=2, hi=6)
 
-    seg_mode = _seg_group("mpe-mode", "选择近代物理模块", [("photoelectric", "光电效应"), ("bohr", "氢原子能级"), ("decay", "半衰期")], mode)
-    seg_met = _seg_group("mpe-met", "选择金属阴极逸出功", [("Cs", "Cs (1.9 eV)"), ("Na", "Na (2.3 eV)"), ("Zn", "Zn (4.3 eV)"), ("Pt", "Pt (5.6 eV)")], metal)
+    seg_mode = _seg_group(
+        "mpe-mode",
+        "选择近代物理模块",
+        [("photoelectric", "光电效应"), ("bohr", "氢原子能级"), ("decay", "半衰期")],
+        mode,
+    )
+    seg_met = _seg_group(
+        "mpe-met",
+        "选择金属阴极逸出功",
+        [
+            ("Cs", "Cs (1.9 eV)"),
+            ("Na", "Na (2.3 eV)"),
+            ("Zn", "Zn (4.3 eV)"),
+            ("Pt", "Pt (5.6 eV)"),
+        ],
+        metal,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   {seg_met}
@@ -733,7 +848,9 @@ def _build_phys_modern_photoelectric(params: dict[str, Any]) -> str:
   controls('mpe-freq mpe-n mpe-time mpe-power','mpe-reset',render,function(){modes.reset();metals.reset();});
 """
     return _experiment(
-        _LAB_TERMS, params, register="blueprint",
+        _LAB_TERMS,
+        params,
+        register="blueprint",
         title="光电效应、氢能级与半衰期",
         subtitle="比较光子能量与逸出功，辨认能级差，再看衰变概率随时间的变化。",
         body_html=body,
@@ -749,7 +866,12 @@ def _build_phys_wheatstone_halfdeflect(params: dict[str, Any]) -> str:
     r_x = _safe_float(params.get("r_x"), 100.0, 10.0, 200.0)
     e_volt = _safe_float(params.get("e_volt"), 3.0, 1.5, 6.0)
 
-    seg_mode = _seg_group("whd-mode", "选择电学实验测电阻模式", [("half_deflect", "半偏法"), ("wheatstone", "惠斯通电桥"), ("ohmmeter", "欧姆表")], mode)
+    seg_mode = _seg_group(
+        "whd-mode",
+        "选择电学实验测电阻模式",
+        [("half_deflect", "半偏法"), ("wheatstone", "惠斯通电桥"), ("ohmmeter", "欧姆表")],
+        mode,
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   <label for="whd-rv"><span id="whd-label">分流电阻</span> <strong id="whd-rvv">{r_var:g} Ω</strong>
@@ -909,7 +1031,9 @@ def _build_phys_wheatstone_halfdeflect(params: dict[str, Any]) -> str:
   });
 """
     return _experiment(
-        _LAB_TERMS, params, register="instrument",
+        _LAB_TERMS,
+        params,
+        register="instrument",
         title="半偏法、电桥与欧姆表",
         subtitle="使用理想电源和导线。改变电阻或接线，核对表针的方向和大小。",
         body_html=body,

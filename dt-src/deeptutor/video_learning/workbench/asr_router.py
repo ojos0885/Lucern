@@ -142,7 +142,10 @@ class WhisperSidecarSupervisor:
                 logger.warning("Whisper worker did not exit after kill")
         finally:
             if wav is not None:
-                wav.unlink(missing_ok=True)
+                try:
+                    wav.unlink(missing_ok=True)
+                except OSError:
+                    pass
         return True
 
     @staticmethod
