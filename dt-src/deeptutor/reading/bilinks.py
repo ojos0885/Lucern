@@ -694,9 +694,12 @@ def stage_outline_node_to_fsrs_card(
         explanation = f"原文 · {src_label}" if zh else f"Source · {src_label}"
     if source_doc_id:
         explanation += f" · /co-writer/{source_doc_id}"
+    from deeptutor.services.practice.learner_model import outline_topic_tag
+
     staged = stage_card_to_inbox(
         db_path,
         question=question,
+        knowledge_point_id=outline_topic_tag(clean_heading, material_title),
         correct_answer=answer[:500],
         explanation=explanation[:800],
         source_excerpt=verified_quote,

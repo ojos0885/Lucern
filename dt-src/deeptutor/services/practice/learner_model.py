@@ -774,6 +774,23 @@ def is_machine_kc_label(label: str) -> bool:
     )
 
 
+def outline_topic_tag(heading: str, material_title: str) -> str:
+    """Supply a human topic for the normal staged-card resolver, never a stored KC id."""
+    label = " ".join(heading.split())
+    # Staging accepts up to 120 characters. Avoid accidentally joining two long headings
+    # by a clipped common prefix, or using a bare page, filename or machine identifier.
+    if (
+        not label
+        or len(label) > 120
+        or label.casefold().startswith(("kc_", "kc:", "kp_", "kp-", "sample."))
+        or is_machine_kc_label(label)
+        or _GENERIC_SECTION_RE.fullmatch(label)
+        or _is_noise_or_filename_tag(label, material_title)
+    ):
+        return ""
+    return label
+
+
 def humanize_machine_kc_label(
     raw_label: str,
     *,

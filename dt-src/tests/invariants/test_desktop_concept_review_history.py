@@ -190,3 +190,46 @@ async def test_due_recall_never_reports_a_queue_prior_as_an_observation(book):
     incomplete = store.overview("UTC", now=timestamp)
     assert incomplete["reviewed_due_count"] == 0
     assert incomplete["reviewed_due_retrievability"] is None
+
+
+@pytest.mark.asyncio
+async def test_outline_card_preserves_distinct_topics_from_one_book_and_dedupes(book):
+    _, mid, db, sessions = book
+    title = "A teacher's handbook of strategies for reading and retention"
+    headings = [
+        "The role of spacing in long-term retention",
+        "Interleave short worked examples with novel problems that students have to solve",
+        "从观察到结论的证据",
+    ]
+    for page, heading in enumerate(headings, 1):
+        draft = stage_outline_node_to_fsrs_card(
+            db, heading=heading, material_title=title, material_id=mid, locator=page
+        )
+        await sessions.decide_staged_card(draft["draft_id"], "accept")
+        duplicate = stage_outline_node_to_fsrs_card(
+            db, heading=heading, material_title=title, material_id=mid, locator=page
+        )
+        assert duplicate["deduplicated"] and duplicate["draft_id"] == draft["draft_id"]
+    with closing(sqlite3.connect(db)) as conn:
+        rows = conn.execute(
+            """SELECT n.section_title, k.kc_id, k.display_name, r.review_count
+                 FROM notebook_entries n JOIN cognitive_kcs k ON n.knowledge_point_id=k.kc_id
+                 JOIN practice_review_state r ON n.id=r.entry_id ORDER BY n.id"""
+        ).fetchall()
+    assert len(rows) == len(headings)
+    assert len({r[1] for r in rows}) == len(headings)
+    assert [r[2] for r in rows] == headings
+    assert [(r[0], r[3]) for r in rows] == [("p.1", 0), ("p.2", 0), ("p.3", 0)]
+
+
+@pytest.mark.parametrize("heading", ["Section 6", "p.34", "kc_012345678901", "paper:ref:result"])
+def test_non_topic_outline_headings_are_not_trusted_as_canonical_ids(book, heading):
+    _, mid, db, _ = book
+    draft = stage_outline_node_to_fsrs_card(
+        db, heading=heading, material_title="Signals and systems", material_id=mid, locator=1
+    )
+    with closing(sqlite3.connect(db)) as conn:
+        assert not conn.execute(
+            "SELECT knowledge_point_id FROM practice_staged_cards WHERE draft_id=?",
+            (draft["draft_id"],),
+        ).fetchone()[0]
