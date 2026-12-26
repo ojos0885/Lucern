@@ -1,6 +1,7 @@
 """Audit 6. A partial write must not destroy unrelated or newer state."""
 
 from concurrent.futures import ThreadPoolExecutor
+import errno
 import json
 import multiprocessing
 import os
@@ -69,6 +70,61 @@ def test_unreadable_document_never_becomes_a_write_base(tmp_path, monkeypatch, k
         assert [c.name for c in courses.list_courses()] == ["Existing", "Added"]
     else:
         assert json.loads(target.read_bytes()) == {"theme": "dark", "language": "zh"}
+
+
+def test_preferences_survive_a_reader_during_replacement(tmp_path, monkeypatch):
+    target = tmp_path / "interface.json"
+    target.write_text('{"language":"en"}', encoding="utf-8")
+    replace = os.replace
+    attempts = []
+    mutations = []
+
+    def update(current):
+        mutations.append(current.copy())
+        return {**current, "theme": "dark"}
+
+    with target.open("rb") as reader:
+
+        def replace_then_release(src, dst, *args, **kwargs):
+            if Path(dst) != target:
+                return replace(src, dst, *args, **kwargs)
+            attempts.append(src)
+            try:
+                return replace(src, dst, *args, **kwargs)
+            finally:
+                if not reader.closed:
+                    assert json.load(reader) == {"language": "en"}
+                    reader.close()
+
+        # Windows denies replacing this file while the reader is open.
+        monkeypatch.setattr(os, "replace", replace_then_release)
+        saved = atomic_update(target, update)
+
+    assert mutations == [{"language": "en"}]
+    assert len(attempts) == (2 if os.name == "nt" else 1)
+    assert len(set(map(Path, attempts))) == 1
+    assert json.loads(target.read_bytes()) == saved == {"language": "en", "theme": "dark"}
+
+
+def test_preferences_do_not_retry_disk_errors_or_discard_the_old_file(tmp_path, monkeypatch):
+    target = tmp_path / "interface.json"
+    before = b'{"language":"en"}'
+    target.write_bytes(before)
+    attempts = []
+
+    def full_disk(src, dst, *args, **kwargs):
+        assert Path(dst) == target
+        attempts.append(Path(src))
+        raise OSError(errno.ENOSPC, "disk full")
+
+    monkeypatch.setattr(os, "replace", full_disk)
+    with pytest.raises(AccessError) as error:
+        atomic_update(target, lambda current: {**current, "theme": "dark"})
+
+    assert error.value.status_code == 503
+    assert len(attempts) == 1
+    assert not attempts[0].exists()
+    assert target.read_bytes() == before
 
 
 def _deny_read(*args, **kwargs):

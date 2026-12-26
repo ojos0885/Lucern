@@ -26,7 +26,7 @@ from pydantic import ConfigDict  # noqa: F401
 
 from deeptutor.core.errors import AccessError
 from deeptutor.response_languages import SUPPORTED_RESPONSE_LANGUAGES
-from deeptutor.services.file_io import file_write_lock
+from deeptutor.services.file_io import _atomic_replace, file_write_lock
 from deeptutor.services.path_service import get_path_service
 from deeptutor.tools.builtin import USER_TOGGLEABLE_TOOL_NAMES
 
@@ -704,7 +704,9 @@ def atomic_update(
                 f.write("\n")
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(temp_path, settings_file)
+            # A Windows reader can briefly deny the rename. Retry only this
+            # same fsynced file, under the writer lock, without replaying mutate.
+            _atomic_replace(temp_path, settings_file)
         finally:
             temp_path.unlink(missing_ok=True)
         if settings_file.name == "interface.json":
