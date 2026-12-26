@@ -496,6 +496,8 @@ export function LabWorkspaceShell({
 
       {mode === "pyodide" && (
         <PyodideLabMode
+          key={resetNonce}
+          result={lastPyResult}
           code={pyodideCode}
           onCodeChange={setPyodideCode}
           pressureLevel={pressureLevel}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Play,
@@ -14,7 +14,6 @@ import {
   DEFAULT_PYODIDE_INDEX_URL,
   FASTLY_PYODIDE_INDEX_URL,
   LOCAL_PYODIDE_INDEX_URL,
-  abortCurrentPyodideRun,
   detectRequiredPyodidePackages,
   getPyodideIndexUrl,
   getPyodideKernelState,
@@ -47,7 +46,8 @@ export interface PyodideLabModeProps {
   onCodeChange: (code: string) => void;
   pressureLevel?: LabRuntimePressureLevel;
   onSwitchToMathMode?: () => void;
-  onResultChange?: (result: PyodideRunResult | null) => void;
+  result: PyodideRunResult | null;
+  onResultChange: (result: PyodideRunResult | null) => void;
   /** Optional Phase 2 offline SymPy check hook rendered inline when available. */
   offlineSympySlot?: React.ReactNode;
 }
@@ -57,6 +57,7 @@ export default function PyodideLabMode({
   onCodeChange,
   pressureLevel = "NORMAL",
   onSwitchToMathMode,
+  result,
   onResultChange,
   offlineSympySlot,
 }: PyodideLabModeProps) {
@@ -64,7 +65,7 @@ export default function PyodideLabMode({
   const zh = String(i18n?.language || "zh").toLowerCase().startsWith("zh");
 
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<PyodideRunResult | null>(null);
+  const [stopped, setStopped] = useState(false);
   const [stageEvent, setStageEvent] = useState<PyodideStageEvent | null>(null);
   const [showColdChecklist, setShowColdChecklist] = useState(false);
   const [mirrorUrl, setMirrorUrl] = useState<string>(() => getPyodideIndexUrl());
@@ -76,6 +77,25 @@ export default function PyodideLabMode({
   const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => subscribePyodideKernelState(setKernelState), []);
+  useLayoutEffect(() => () => abortControllerRef.current?.abort(), []);
+
+  // The console, snapshot and tutor must agree on the last explicitly run script.
+  // Only cancel this editor's job. The runtime may be shared by other activities.
+  const cancelRun = useCallback(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setBusy(false);
+    setStageEvent(null);
+    setShowColdChecklist(false);
+  }, []);
+
+  function editScript(next: string) {
+    if (next === code) return;
+    cancelRun();
+    setStopped(false);
+    onResultChange(null);
+    onCodeChange(next);
+  }
 
   const detectedPackages = useMemo(() => detectRequiredPyodidePackages(code), [code]);
 
@@ -100,7 +120,8 @@ export default function PyodideLabMode({
       detectedPackages.some((pkg) => !prevKernel.loadedPackages.includes(pkg));
 
     setBusy(true);
-    setResult(null);
+    setStopped(false);
+    onResultChange(null);
     setShowColdChecklist(isCold);
     setStageEvent(
       isCold
@@ -121,33 +142,31 @@ export default function PyodideLabMode({
         pressureLevel,
         signal: controller.signal,
         onStage: (ev) => {
+          if (controller.signal.aborted) return;
           if (isCold || ev.stage === "paused" || ev.stage === "error") {
             setShowColdChecklist(true);
             setStageEvent(ev);
           }
         },
       });
-      setResult(res);
-      onResultChange?.(res);
+      if (!controller.signal.aborted) onResultChange(res);
     } finally {
-      abortControllerRef.current = null;
-      setBusy(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+        setBusy(false);
+      }
     }
   }, [busy, code, detectedPackages, mirrorUrl, onResultChange, pressureLevel]);
 
   const handleStop = useCallback(() => {
-    abortControllerRef.current?.abort();
-    abortCurrentPyodideRun(t("lab.pyodide.stoppedByUser"));
-    setBusy(false);
-  }, [t]);
+    cancelRun();
+    setStopped(true);
+  }, [cancelRun]);
 
   const handleResetMemory = useCallback(() => {
-    abortControllerRef.current?.abort();
+    cancelRun();
     resetPyodideWorker();
-    setBusy(false);
-    setStageEvent(null);
-    setShowColdChecklist(false);
-  }, []);
+  }, [cancelRun]);
 
   const handleChecklistAction = useCallback(
     (action: ProgressRecoveryActionKind) => {
@@ -202,7 +221,7 @@ export default function PyodideLabMode({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => onCodeChange(tpl.code)}
+                onClick={() => editScript(tpl.code)}
                 className={`dt-lab-preset-tab dt-lab-pressable inline-flex min-h-[32px] items-center whitespace-nowrap px-2.5 pb-2 pt-0.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
                   active
                     ? "font-semibold text-[var(--foreground)]"
@@ -346,7 +365,7 @@ export default function PyodideLabMode({
 
           <textarea
             value={code}
-            onChange={(e) => onCodeChange(e.target.value)}
+            onChange={(e) => editScript(e.target.value)}
             rows={13}
             spellCheck={false}
             aria-label={t("lab.pyodide.editorLabel")}
@@ -391,7 +410,11 @@ export default function PyodideLabMode({
 
             {!result ? (
               <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-                {busy ? t("lab.pyodide.awaitingOutput") : t("lab.pyodide.outputEmptyHint")}
+                {busy
+                  ? t("lab.pyodide.awaitingOutput")
+                  : stopped
+                    ? t("lab.pyodide.stoppedByUser")
+                    : t("lab.pyodide.outputEmptyHint")}
               </p>
             ) : (
               <>
