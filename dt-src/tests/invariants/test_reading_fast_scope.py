@@ -283,3 +283,40 @@ async def test_lookup_gap_on_multiple_pages_does_not_license_a_claim_about_the_w
     assert events[0]["data"]["reference_locators"] == [2, 3]
     assert len(prompts) == 1
     assert "[p.N]" in prompts[0] and "全书" in prompts[0] and "一句话" in prompts[0]
+
+
+@pytest.mark.parametrize(
+    "question,subject,absent,unrelated",
+    [
+        (
+            "请问晚上七点的风速是多少？不要猜。",
+            "风速",
+            "没有记录晚间风速。",
+            "没有记录风向。",
+        ),
+        (
+            "Evening pressure? Do not guess.",
+            "Pressure",
+            "Pressure was never measured at night.",
+            "Humidity was never measured at night.",
+        ),
+    ],
+)
+def test_source_lookup_prefers_a_matching_measurement_gap_only_among_equal_matches(
+    tmp_path, question, subject, absent, unrelated
+):
+    from deeptutor.services.session.btw_pages import read_pages
+
+    pages = _book(tmp_path, 6)
+    for n, text in enumerate([subject] * 4 + [f"{subject}.\n{unrelated}", absent], 1):
+        (pages / f"{n:04d}.txt").write_text(text, encoding="utf-8")
+    result = read_pages(tmp_path, MID, 2, question, {"scope": "book"})
+    assert len(result.references) == 4
+    assert 6 in result.references and absent in result.text
+    assert 5 not in result.references
+    assert result.references[0] == 2
+    plain = read_pages(tmp_path, MID, 2, subject, {"scope": "book"})
+    assert 6 not in plain.references
+    local = {"scope": "section", "page_from": 1, "page_to": 5}
+    assert 6 not in read_pages(tmp_path, MID, 2, question, local).references
+    assert read_pages(tmp_path, MID, 2, question, local, anchored=True).references == (2,)

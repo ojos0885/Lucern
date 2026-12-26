@@ -29,6 +29,16 @@ from deeptutor.utils.reading_pages import extract_mentioned_pages
 logger = logging.getLogger(__name__)
 _MAX_PAGES = 4
 _MAX_CHARS = 3200
+_SOURCE_ONLY = re.compile(
+    r"不要猜|只据文献|只看原文|不要推断|\b(?:do not guess|without guessing|no speculation)\b",
+    re.I,
+)
+_MISSING_OBSERVATION = re.compile(
+    r"(?:未(?:曾|能)?|没有|未予|并未|不曾)(?:明确)?(?:记录|测量|提供|给出|报告|测得|列出|观察)|"
+    r"\b(?:not|never)\s+(?:been\s+)?(?:recorded|measured|observed|provided|reported|listed)\b|"
+    r"\bno\s+(?:data|measurement|observation|record)s?\b",
+    re.I,
+)
 _CURRENT_ONLY = re.compile(
     r"(?:本页|当前页|这一?页|这[段句行]|划线处|\b(?:this|current) (?:page|passage|sentence)\b)",
     re.I,
@@ -123,6 +133,18 @@ def _terms(text: str) -> set[str]:
     return tokens
 
 
+def source_only_lookup(question: str) -> bool:
+    return bool(_SOURCE_ONLY.search(question))
+
+
+def _matching_gap(text: str, terms: set[str]) -> bool:
+    # A limitation on a different subject, even on the same page, is not evidence.
+    return any(
+        _MISSING_OBSERVATION.search(sentence) and bool(_terms(sentence) & terms)
+        for sentence in re.split(r"[。！？!?\n]|[.](?=\s|$)", text)
+    )
+
+
 def _read(source: _Source, page: int) -> str:
     file = source.units / f"{page:04d}.txt"
     if not file.is_file() or not file.resolve().is_relative_to(source.units.resolve()):
@@ -187,9 +209,18 @@ def read_pages(
             snippets = {i: _read(source, i) for i in dict.fromkeys(numbers) if lo <= i <= hi}
             terms = _terms(question)
             weights = {i: len(_terms(s) & terms) for i, s in snippets.items() if s}
+            # For source-only lookups, keep explicit data gaps ahead of equally
+            # relevant passing mentions. Never override a stronger match or the open page.
+            lookup = source_only_lookup(question)
+            topic = terms - {"the", "is", "of", "in", "at", "on", "to", "was", "no", "not", "do"}
             candidates = sorted(
                 (i for i in weights if weights[i] > 0),
-                key=lambda i: (-weights[i], i != current, i),
+                key=lambda i: (
+                    -weights[i],
+                    i != current,
+                    lookup and not _matching_gap(snippets[i], topic),
+                    i,
+                ),
             )
             if recent:
                 # Reserve a slot for the best new match, within the existing

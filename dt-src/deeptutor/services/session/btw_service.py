@@ -48,7 +48,7 @@ from deeptutor.services.practice.step_scaffold_runtime import (
     _resolve_choice_selection,
 )
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
-from deeptutor.services.session.btw_pages import PageSet, read_pages
+from deeptutor.services.session.btw_pages import PageSet, read_pages, source_only_lookup
 from deeptutor.services.storage.sqlite_conn import connect_sqlite
 
 logger = logging.getLogger(__name__)
@@ -2502,16 +2502,14 @@ async def stream_btw_question(
         material_id
         and not guard_active
         and not has_step_anchor
-        and re.search(
-            r"不要猜|只据文献|只看原文|不要推断|\b(?:do not guess|without guessing|no speculation)\b",
-            clean_question,
-            re.I,
-        )
+        and source_only_lookup(clean_question)
     ):
         system_prompt += (
-            " Answer this lookup with the requested fact and source. If absent, mention only the gap and page."
+            " Give the requested fact and page. If a passage explicitly says it was not recorded, "
+            "cite that passage directly in one sentence. Otherwise limit any gap to the excerpts."
             if language == "en"
-            else "这是原文查找题。给出所问事实和页码。找不到就用一句话说明缺项和依据，省去其他时段的计算。"
+            else "给出所问事实和页码。原文明说缺项时，一句话引用该句及页码即可。"
+            "若只是片段未提及，限定在这些片段内回答。略去无关读数和计算。"
         )
     user_prompt = _build_user_prompt(
         question=clean_question,
