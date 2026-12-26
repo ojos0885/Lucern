@@ -146,6 +146,86 @@ it("hides reference answers, waits for the server, and only counts saved reviews
   );
 });
 
+it("confirms a focused drill without claiming a regular schedule update", async () => {
+  render(<PracticeSession ids={[8]} cramOnly onClose={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("radio", { name: "B Atlantic" }));
+  fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Mastered · Next question" }));
+  await screen.findByText("Practice complete");
+  expect(api.savePracticeReview).toHaveBeenCalledWith(
+    8,
+    expect.objectContaining({ cram_only: true, rating: "good" }),
+    undefined,
+  );
+  expect(screen.getByText("Ratings saved: 1")).toBeInTheDocument();
+  expect(screen.getByText(/Your regular review schedule is unchanged/)).toBeInTheDocument();
+  expect(screen.queryByText(/Next review:|dates have been updated/)).not.toBeInTheDocument();
+});
+
+it("does not claim any schedule changes after skipping the entire session", async () => {
+  render(<PracticeSession ids={[8]} onClose={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
+  await screen.findByText("Practice complete");
+  expect(api.savePracticeReview).not.toHaveBeenCalled();
+  expect(screen.getByText("Ratings saved: 0")).toBeInTheDocument();
+  expect(screen.getByText("Skipped: 1")).toBeInTheDocument();
+  expect(screen.queryByText(/Next review:|dates have been updated/)).not.toBeInTheDocument();
+});
+
+it("drops a date from the recap when the user undoes that rating and skips instead", async () => {
+  render(<PracticeSession ids={[8]} onClose={vi.fn()} />);
+  fireEvent.click(await screen.findByTestId("practice-skip-familiar-btn"));
+  await screen.findByText("Practice complete");
+  expect(screen.getByText(/^Next review:/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Undo this review" }));
+  await screen.findByText(/Review undone/);
+  fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
+  await screen.findByText("Practice complete");
+  expect(screen.queryByText(/^Next review:/)).not.toBeInTheDocument();
+  expect(screen.getByText("Ratings saved: 0")).toBeInTheDocument();
+});
+
+it("keeps the other workspace's date when two cards share an ID", async () => {
+  const earlier = 900000;
+  vi.mocked(api.savePracticeReview).mockResolvedValueOnce({
+    ...reviewedCard, due_at: earlier, is_mistake: false, correct: true, rating: "good",
+  });
+  render(<PracticeSession questions={[
+    { id: 8, content_workspace_id: "" }, { id: 8, content_workspace_id: "other" },
+  ]} onClose={vi.fn()} />);
+  fireEvent.click(await screen.findByTestId("practice-skip-familiar-btn"));
+  await waitFor(() => expect(api.getPracticeQuestion).toHaveBeenLastCalledWith(8, "other"));
+  fireEvent.click(await screen.findByTestId("practice-skip-familiar-btn"));
+  await screen.findByText("Practice complete");
+  fireEvent.click(screen.getByRole("button", { name: "Undo this review" }));
+  await screen.findByText(/Review undone/);
+  fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
+  await screen.findByText("Practice complete");
+  expect(screen.getByText("Ratings saved: 1")).toBeInTheDocument();
+  expect(screen.getByText("Next review: " + new Date(earlier * 1000).toLocaleDateString())).toBeInTheDocument();
+});
+
+it("returns to the earlier date after undoing a second attempt on the same card", async () => {
+  const earlier = 900000;
+  vi.mocked(api.checkPracticeAnswer).mockResolvedValueOnce({ correct: false });
+  vi.mocked(api.savePracticeReview).mockResolvedValueOnce({
+    ...reviewedCard, due_at: earlier, is_mistake: true, correct: false, rating: "again",
+  });
+  render(<PracticeSession ids={[8]} onClose={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("radio", { name: "A Pacific" }));
+  fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Practice again" }));
+  await waitFor(() => expect(api.getPracticeQuestion).toHaveBeenCalledTimes(2));
+  fireEvent.click(await screen.findByTestId("practice-skip-familiar-btn"));
+  await screen.findByText("Practice complete");
+  fireEvent.click(screen.getByRole("button", { name: "Undo this review" }));
+  await screen.findByText(/Review undone/);
+  fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
+  await screen.findByText("Practice complete");
+  expect(screen.getByText("Ratings saved: 1")).toBeInTheDocument();
+  expect(screen.getByText("Next review: " + new Date(earlier * 1000).toLocaleDateString())).toBeInTheDocument();
+});
+
 it("keeps a failed save retryable with the same submission ID", async () => {
   vi.mocked(api.savePracticeReview).mockRejectedValueOnce(new Error("Network interrupted"));
   render(<PracticeSession ids={[8]} onClose={vi.fn()} />);
@@ -196,6 +276,7 @@ it("keeps forgotten questions in the round and removes only mastered questions",
   expect(screen.queryByText("Practice complete")).not.toBeInTheDocument();
   fireEvent.click(await screen.findByTestId("practice-skip-familiar-btn"));
   expect(await screen.findByText("Practice complete")).toBeInTheDocument();
+  expect(screen.getByText("Ratings saved: 2")).toBeInTheDocument();
   expect(api.savePracticeReview).toHaveBeenLastCalledWith(8, expect.objectContaining({ self_report: true, rating: "good" }), "source-a");
   expect(screen.getByText("0 remaining")).toBeInTheDocument();
 });

@@ -148,6 +148,12 @@ export function usePracticeQueueController({
         if (attempts.length) wsOutcomes.set(lastSavedToast.entryId, attempts)
         else wsOutcomes.delete(lastSavedToast.entryId)
       }
+      // Undo only this workspace's latest rating. An earlier pass of
+      // the same card can still have a valid due date in this round.
+      const dueKey = JSON.stringify([lastSavedToast.workspaceId, lastSavedToast.entryId])
+      if (lastSavedToast.previousDue === undefined) dueDates.current.delete(dueKey)
+      else dueDates.current.set(dueKey, lastSavedToast.previousDue)
+      setNextDue(dueDates.current.size ? Math.min(...dueDates.current.values()) : null)
       if (lastSavedToast.appendedAgain) {
         setQueue(curr => curr.slice(0, -1))
         setRoundAgainCount(v => Math.max(0, v - 1))

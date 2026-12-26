@@ -20,12 +20,14 @@ const QuestionAttemptDrawer = dynamic(
 export function PracticeCompletion({
   againCount,
   backLabel,
+  cramOnly,
   mode,
   nextDue,
   onClose,
   phase2NewLesson,
   recapFailed,
   retryMistakes,
+  roundAgainCount,
   roundRecaps,
   saved,
   sessionRunId,
@@ -38,6 +40,7 @@ export function PracticeCompletion({
   | "againCount"
   | "backLabel"
   | "complete"
+  | "cramOnly"
   | "mode"
   | "nextDue"
   | "onClose"
@@ -45,6 +48,7 @@ export function PracticeCompletion({
   | "questions"
   | "recapFailed"
   | "retryMistakes"
+  | "roundAgainCount"
   | "roundRecaps"
   | "saved"
   | "sessionRunId"
@@ -82,21 +86,24 @@ export function PracticeCompletion({
           {t("Practice complete")}
         </h2>
         <p className="mt-3 text-[14px] text-[var(--muted-foreground)]">
-          {t("{{count}} reviews saved. Your next review dates have been updated.", {
-            count: saved,
-          })}
+          {t("reviewWorkbench.recap.savedRatings", { count: saved + roundAgainCount })}
         </p>
+        {cramOnly && (
+          <p className="mt-2 text-[14px] text-[var(--muted-foreground)]">
+            {t("reviewWorkbench.recap.focusedPractice")}
+          </p>
+        )}
         {skipped > 0 && (
           <p className="mt-2 text-[14px] text-[var(--muted-foreground)]">
-            {t("{{count}} skipped questions remain due.", { count: skipped })}
+            {t("reviewWorkbench.recap.skipped", { count: skipped })}
           </p>
         )}
         {againCount > 0 && (
           <p className="mt-2 text-[14px] text-[var(--muted-foreground)]">
-            {t("{{count}} questions marked for another pass later.", { count: againCount })}
+            {t("reviewWorkbench.recap.markedAgain", { count: againCount })}
           </p>
         )}
-        {nextDue && (
+        {!cramOnly && nextDue != null && (
           <p className="mt-2 text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
             {t("Next review: {{date}}", {
               date: new Date(nextDue * 1000).toLocaleDateString(),

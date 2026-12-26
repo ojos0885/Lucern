@@ -780,6 +780,8 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
           kcLabel="方差 $\\mathrm{Var}(X)$"
         />
         <PracticeCompletion
+          cramOnly={false}
+          roundAgainCount={0}
           againCount={0}
           backLabel={undefined}
           complete

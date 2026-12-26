@@ -25,6 +25,7 @@ export interface LastSavedToast extends SavedToastMeta {
   queueIndex: number
   appendedAgain: boolean
   wasFixedAgain: boolean
+  previousDue?: number
 }
 
 export interface RestoredTurnState {

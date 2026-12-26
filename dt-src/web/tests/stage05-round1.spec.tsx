@@ -304,7 +304,8 @@ describe('Stage 0.5 fixed-round queue & practice keyboard flow', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Mastered · Next question' }))
 
     expect(await screen.findByText('Practice complete')).toBeInTheDocument()
-    expect(screen.getByText('1 questions marked for another pass later.')).toBeInTheDocument()
+    expect(screen.getByText('Marked for another pass: 1')).toBeInTheDocument()
+    expect(screen.getByText('Ratings saved: 3')).toBeInTheDocument()
   })
 
   it('supports H hint hotkey, 1-4 rating hotkeys, and Enter to submit/advance', async () => {

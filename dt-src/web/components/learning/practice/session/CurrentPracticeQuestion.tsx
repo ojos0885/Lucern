@@ -197,18 +197,17 @@ export function CurrentPracticeQuestion({
           } else {
             setSaved(value => value + 1)
           }
-          if (due !== null) {
-            dueDates.current.set(
-              JSON.stringify([queue[index].content_workspace_id, queue[index].id]),
-              due
-            )
-            setNextDue(Math.min(...dueDates.current.values()))
-          }
+          const dueKey = JSON.stringify([questionWorkspaceId, queue[index].id])
+          const previousDue = dueDates.current.get(dueKey)
+          if (due === null) dueDates.current.delete(dueKey)
+          else dueDates.current.set(dueKey, due)
+          setNextDue(dueDates.current.size ? Math.min(...dueDates.current.values()) : null)
           setRestoredTurn(null)
           if (toastMeta) {
             setToastError('')
             setLastSavedToast({
               ...toastMeta,
+              previousDue,
               entryId: queue[index].id,
               workspaceId: questionWorkspaceId,
               queueIndex: index,

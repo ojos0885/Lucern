@@ -611,6 +611,8 @@ describe("M8-Review Workbench Frontend", () => {
     const retryMistakes = vi.fn();
     render(
       <PracticeCompletion
+        cramOnly={false}
+        roundAgainCount={0}
         againCount={1}
         backLabel={undefined}
         complete
