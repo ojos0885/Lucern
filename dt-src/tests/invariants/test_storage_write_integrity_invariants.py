@@ -245,6 +245,26 @@ def _save_in_separate_process(root, field, start):
     atomic_update(root / "interface.json", lambda old: {**old, field: True})
 
 
+@pytest.mark.skipif(os.name != "nt", reason="mandatory byte-range locking on Windows")
+def test_first_writers_lock_the_empty_file_without_a_racy_initial_write(tmp_path):
+    import msvcrt
+
+    from deeptutor.services.file_io import file_write_lock
+
+    document = tmp_path / "interface.json"
+    lock = document.with_suffix(".lock")
+    with file_write_lock(document), lock.open("r+b") as contender:
+        # The very first write must already be protected. Two processes can
+        # both observe an empty file, then one flushes over a locked byte.
+        assert lock.stat().st_size == 0
+        with pytest.raises(OSError):
+            msvcrt.locking(contender.fileno(), msvcrt.LK_NBLCK, 1)
+
+    with lock.open("r+b") as contender:
+        msvcrt.locking(contender.fileno(), msvcrt.LK_NBLCK, 1)
+        msvcrt.locking(contender.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 def test_process_local_locks_are_not_the_only_write_guard(tmp_path, yaml_paths):
     context = multiprocessing.get_context("spawn")
     start = context.Barrier(2, timeout=20)

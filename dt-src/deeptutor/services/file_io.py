@@ -145,14 +145,8 @@ def file_write_lock(path: Path):
         if sys.platform == "win32":
             import msvcrt
 
-            # Size the file instead of reading it: Windows locks are
-            # mandatory, so reading byte 0 while another process holds it
-            # fails with PermissionError instead of letting LK_LOCK wait.
-            handle.seek(0, 2)
-            if handle.tell() == 0:
-                handle.write(b"\0")
-                handle.flush()
-            handle.seek(0)
+            # Windows permits locking a range past EOF. Writing a sentinel
+            # before locking races the first holder's mandatory byte lock.
             msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
         else:
             import fcntl
