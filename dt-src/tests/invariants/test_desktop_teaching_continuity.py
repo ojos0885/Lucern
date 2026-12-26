@@ -145,6 +145,7 @@ def _stream_check(question, pieces):
     [
         ("只核对这一步。", "括号里的项保留对了。", "；", "后面只需要两边除以 7。"),
         ("只帮我检查这一步。", "这里加错了。", "。", "接下来，你可以先移项。"),
+        ("请只核对这一步。", "乘回去结果与原式相符。", "。", "下一步需要解出未知数。"),
         ("这一步可以吗？", "对，两边同乘了正数。", "。\n\n", "接下来，除去系数。"),
         ("Just check this step.", "You're right.", ". ", "Now you can divide both sides by 3."),
         ("Is this step valid?", "The sign is correct.", "; ", "then you can solve for it."),
@@ -635,6 +636,16 @@ def test_direct_english_sentence_limits_preempt_warmup(request_text):
     assert turn_reply_scope("Explain the two sentences in this paragraph.") != "brief"
 
 
+def test_height_difference_alone_does_not_specify_the_direction_of_travel():
+    from deeptutor.services.cognition.response_scope import brief_reply_goal, explain_only_goal
+
+    zh = "两端相差 30 厘米，水平相距 3 米。高度差除以距离是什么意思？用两句话。"
+    en = "Two ends differ in height by 30 cm over 3 m of horizontal distance. Use two sentences."
+    assert "方向" in brief_reply_goal(zh, [], "zh")
+    assert "direction" in explain_only_goal(en, "en")
+    assert "direction" not in brief_reply_goal("Define distance in one sentence.", [], "en")
+
+
 def test_average_rate_is_not_a_uniformity_assumption():
     from deeptutor.services.cognition.response_scope import brief_reply_goal, explain_only_goal
 
@@ -684,3 +695,107 @@ def test_preserve_the_verified_model_check_without_its_unasked_appendix():
     assert wrong.checked_reply(
         "你保留了括号整体。代回去 5×15=75，和 20 不符。", "zh", review=True
     ).startswith("你保留")
+
+
+@pytest.mark.parametrize(
+    "question,language,model,good,math",
+    [
+        (
+            "我压力好大，想听一句鼓励。我把 5(y+1)=20 改写成 y+1=15。只检查这一步，好吗？",
+            "zh",
+            "这一步不成立。把 15 代回，5×15=75，与原来的 20 对不上。",
+            "整体",
+            "75",
+        ),
+        (
+            "I'm exhausted. I turned 3(x−2)=9 into x−2=3. Please just check this step. I could use a little encouragement.",
+            "en",
+            "Yes, that step is right. I checked it by multiplying back: 3 × 3 = 9.",
+            "group",
+            "9",
+        ),
+        (
+            "能鼓励我一下吗？我把 −2(3g−1)=12 改写成 3g−1=6。只检查这一步。",
+            "zh",
+            "结果不对。",
+            "整体",
+            "-12",
+        ),
+        (
+            "Encourage me, but only check this step. I rewrote 7(4y+3)=35 as 4y+3=28.",
+            "en",
+            "That is incorrect.",
+            "group",
+            "196",
+        ),
+    ],
+)
+def test_requested_encouragement_points_to_a_real_choice(question, language, model, good, math):
+    from deeptutor.services.cognition.response_scope import HintBodyStream
+
+    for n in range(len(model) + 1):
+        stream = HintBodyStream(question, group_language=language)
+        before = stream.feed(model[:n], []) + stream.feed(model[n:], [])
+        assert not before
+        answer = stream.feed("", [], final=True)
+        assert good in answer and math in answer
+        assert all(s not in answer for s in ("坚持了", "after a long", "genius", "聪明", "y+1=4"))
+        assert stream.ended
+
+
+def test_avoid_replacing_genuine_feedback_or_adding_unrequested_praise():
+    from deeptutor.services.cognition.response_scope import HintBodyStream
+
+    def reply(q, answer):
+        flow = HintBodyStream(q, group_language="en")
+        return flow.feed(answer, []) + flow.feed("", [], final=True)
+
+    question = "I turned 3(x−2)=9 into x−2=3. Just check this step."
+    response = "Correct. The reverse check is 3 × 3 = 9."
+    for extra in (
+        "",
+        " Please don't encourage me.",
+        " No praise, please.",
+        " No need to give me any encouragement.",
+    ):
+        assert reply(question + extra, response) == response
+    asked = question + " Please encourage me."
+    actual = (
+        "You kept the entire bracket together. Multiplying back gives 9, so this step is correct."
+    )
+    assert reply(asked, actual) == actual
+    assert reply(question.replace("x−2=3", "y+2=3") + " Encourage me.", response) == response
+
+
+@pytest.mark.parametrize(
+    "task,lang,unit,one,two",
+    [
+        (
+            "我想问个可能很蠢的问题，0.4 为什么比 0.35 大？只用一个生活例子，不要出题。",
+            "zh",
+            "厘米",
+            "40",
+            "35",
+        ),
+        ("Compare 0.68 and 0.7 in a real-life example.", "en", "cm", "68", "70"),
+        ("用一个生活例子说明 0.035 和 0.12 谁大。", "zh", "毫米", "35", "120"),
+    ],
+)
+def test_decimal_example_has_a_quantity_per_count(task, lang, unit, one, two):
+    from deeptutor.services.practice.math_verifier import decimal_comparison_note
+
+    note = decimal_comparison_note(task, [], lang)
+    assert f"{one} {unit}" in note and f"{two} {unit}" in note
+    assert ("同一单位" if lang == "zh" else "same unit") in note
+
+
+def test_no_invented_length_for_money_negative_values_or_unrequested_analogies():
+    from deeptutor.services.practice.math_verifier import decimal_comparison_note
+
+    for task in (
+        "0.8 和 0.75 哪个大？用钱举个生活例子。",
+        "−0.3 和 0.51 谁大？给个生活例子。",
+        "0.4 为什么比 0.35 大？不要生活例子。",
+        "0.4 和 0.35 哪个大？",
+    ):
+        assert "厘米" not in decimal_comparison_note(task, [], "zh")

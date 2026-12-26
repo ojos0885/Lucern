@@ -1266,7 +1266,7 @@ _BARE_RESULT = re.compile(r"[\s$*\\()[\]{}]*[+\-−]?\d+(?:[./]\d+)?(?:\s*%?)?[\
 _STEP_LANGUAGE = re.compile(
     r"\A\s*(?:其他|其它|别的)(?:地方|部分)(?:不必|不用|无需)(?:修改|改动|改)[。！]?\s*\Z|"
     r"除数|乘数|正负号|不等号|两[者式](?:并)?不(?:相)?等|漏看|容易忽略|"
-    r"对|没问题|正确|有误|需要|先|试|一步|这步|接下来|想想|同[加减乘除]|两[边侧]|常数项|异号|只看|代回|验算|检验|"
+    r"对|没问题|没错|正确|有误|需要|先|试|一步|这步|接下来|想想|同[加减乘除]|两[边侧]|常数项|异号|只看|代回|验算|检验|"
     r"等式|系数|两[个数]|符号|提示|自己|你|留意|注意|再看|接着|转化|化简|代入|一[正负]一[负正]|检查|核验|"
     r"\b(?:yes|right|correct|step|try|start|you|your|hint|both sides|first|check|"
     r"subtract|add|divide|multiply|notice|think|look|next|consider|compare|test|plug in|substitute)\b|[?？]",
@@ -1403,7 +1403,15 @@ def _mask_supplied_trial(text: str, prompt: str) -> str:
 # side is a correction that belongs behind the reveal control.
 _INTERMEDIATE = re.compile(
     r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>(?:\d{1,8}\s*)?[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?)\s*[=＝]\s*"
-    r"(?P<rhs>[-+−]?\s*(?:\d+(?:\.\d+)?|\\[dt]?frac\b))"
+    r"(?P<rhs>[-+−]?\s*(?:\d+(?:\.\d+)?(?:\s*[/÷]\s*[-+−]?\d{1,12})?|"
+    r"\\[dt]?frac\b(?:\s*\{\s*[-+−]?\d{1,12}\s*\}\s*\{\s*[-+−]?\d{1,12}\s*\})?))"
+)
+# A tutor may justify a submitted integer with one exact division. Do not
+# exempt a different quotient, an unfinished chain or any subsequent step.
+_QUOTIENT_CHECK = re.compile(
+    r"(?:\\[dt]?frac\s*\{\s*([-+−]?\d{1,12})\s*\}\s*\{\s*([-+−]?\d{1,12})\s*\}|"
+    r"([-+−]?\d{1,12})\s*[/÷]\s*([-+−]?\d{1,12}))\s*[=＝]\s*(?P<value>[-+−]?\d{1,12})"
+    r"(?=\s*(?:$|\$|\\[)\]]|[,，。！!？?；;]|[.](?!\d)))"
 )
 
 
@@ -1417,12 +1425,23 @@ def _unasked_correction(text: str, prompt: str) -> re.Match[str] | None:
         return "".join(value.split()).replace("−", "-")
 
     submitted: dict[str, set[str]] = {}
-    for lhs, rhs in _INTERMEDIATE.findall(prompt):
-        submitted.setdefault(compact(lhs), set()).add(compact(rhs))
+    for line in _INTERMEDIATE.finditer(prompt):
+        values = submitted.setdefault(compact(line["lhs"]), set())
+        # A prefix of an unfinished calculation is not a submitted value.
+        if not re.match(r"\s*(?:[+−*/×÷=＝^%-]|\\(?:times|div|cdot|pm)\b)", prompt[line.end() :]):
+            values.add(compact(line["rhs"]))
     for match in _INTERMEDIATE.finditer(text):
         written = submitted.get(compact(match["lhs"]))
-        if written and compact(match["rhs"]) not in written:
-            return match
+        if written is None or compact(match["rhs"]) in written:
+            continue
+        check = _QUOTIENT_CHECK.match(text, match.start("rhs"))
+        if check and compact(check["value"]) in written:
+            numerator, denominator, value = (
+                int(compact(n)) for n in check.groups() if n is not None
+            )
+            if denominator and numerator == denominator * value:
+                continue
+        return match
     return None
 
 

@@ -113,7 +113,13 @@ class GroupStep:
         return bool(re.search(r"(?:÷|/|\\div)" + re.escape(_signed(self.factor)) + r"=", compact))
 
     def checked_reply(
-        self, body: str, language: str, *, review: bool, incomplete: bool = False
+        self,
+        body: str,
+        language: str,
+        *,
+        review: bool,
+        incomplete: bool = False,
+        encouragement: bool = False,
     ) -> str:
         """Replace a risky comparison, wrong check or disclosed correction before streaming."""
         if review and "\n\n" in body:
@@ -143,10 +149,41 @@ class GroupStep:
         # A verdict plus one reason is sufficient. A third instruction often
         # supplies the correction the learner explicitly reserved for themselves.
         continues = review and len(re.findall(r"[。？！]|[.!?](?=\s|$)", body)) > 2
+        # One choice can be acknowledged even for a wrong submission: both
+        # equations preserved the exact same group.
+        missing_credit = (
+            review
+            and encouragement
+            and not re.search(
+                r"(?:整体|保留|括号).{0,24}(?:对|好|正确|稳妥)|(?:对|好|正确).{0,16}(?:整体|保留|括号)|"
+                r"\b(?:kept|preserved|treated|left|handled)\b.{0,32}\b(?:group|bracket|parentheses|together|intact|unit)\b|"
+                r"\byou (?:correctly |rightly )?(?:divided|scaled) both sides\b",
+                body,
+                re.I,
+            )
+        )
         if not (
-            incomplete or estimate or contradiction or continues or self._unsafe_equation(body)
+            incomplete
+            or estimate
+            or contradiction
+            or continues
+            or missing_credit
+            or self._unsafe_equation(body)
         ):
             return body
+        if review and encouragement:
+            if language.startswith("zh"):
+                credit = f"你把 ${self.group}$ 整体保留下来，这点做对了。"
+                if self.valid:
+                    return credit + f"乘回去得 {self.witness}，正好还原原式右边的数。"
+                return credit + f"再看右边，乘回去得 {self.witness}，和原来的 {self.total} 对不上。"
+            credit = f"You kept the group ${self.group}$ intact, which was a good choice. "
+            if self.valid:
+                return credit + f"Your step checks out because {self.witness}."
+            return (
+                credit
+                + f"The numbers still need a check because {self.witness}, while the original right side is {self.total}."
+            )
         if language.startswith("zh"):
             if not review:
                 return f"把你写的 {self.proposed} 乘回 {_signed(self.factor)}，能得到原式右边的 {self.total} 吗？"

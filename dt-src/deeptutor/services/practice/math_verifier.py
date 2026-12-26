@@ -2284,12 +2284,35 @@ def decimal_comparison_note(text: str, history: Sequence[Mapping], language: str
             if zh
             else f"Write {term} as {aligned}. Only the padded number has the added zero. "
         )
-    if re.search(r"生活(?:中|里)?的?(?:例子|场景)|(?:real[- ]life|everyday) example", text, re.I):
+    everyday = re.search(
+        r"生活(?:中|里)?的?(?:例子|场景)|(?:real[- ]life|everyday) example", text, re.I
+    )
+    if everyday and not re.search(
+        r"(?:不要|不用|不必|无需|别|不想).{0,8}生活|\b(?:no|without|avoid|skip)\b.{0,12}\b(?:everyday|real[- ]life)",
+        text,
+        re.I,
+    ):
         context += (
-            "用一个生活例子直接说明同一整体里的两份数量，例子本身就是解释。"
+            "用一个生活例子，两个量换算成同一单位。保持每份一样大，只比较份数。"
             if zh
-            else "Explain with one everyday example comparing two amounts of the same whole. "
+            else "Use one everyday example. Keep the same unit size and compare the counts. "
         )
+        # A length model makes both conversions explicit. Never overwrite a
+        # requested context or turn negative numbers into physical lengths.
+        if digits in (2, 3) and min(a_count, b_count) >= 0 and max(a_count, b_count) <= 10**digits:
+            small = ("厘米" if digits == 2 else "毫米") if zh else ("cm" if digits == 2 else "mm")
+            if not re.search(
+                r"钱|币|元|分[钱币]|价格|重量|温度|水|糖|蛋糕|巧克力|\$|"
+                r"\b(?:money|coins?|price|cents?|dollars?|weight|degrees?|water|candy|cake|chocolate)\b",
+                text,
+                re.I,
+            ):
+                context += (
+                    f"如果学生未指定场景，可比较两段绳子，{left} 米是 {a_count} {small}，{right} 米是 {b_count} {small}。"
+                    if zh
+                    else f"Unless a different setting was requested, compare two ribbons: "
+                    f"{left} m is {a_count} {small}, and {right} m is {b_count} {small}. "
+                )
     if language.startswith("zh"):
         unit = {1: "十分之一", 2: "百分之一", 3: "千分之一", 4: "万分之一"}.get(
             digits, f"1/{10**digits}"

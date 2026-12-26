@@ -278,14 +278,19 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
             return (
                 f"{'最多' if ceiling else '用'} {limit} 句话回答，每句只讲一个意思。"
                 "用题里的量和单位说明含义。每句只用一个短句，不用分号串联。省去题外术语、引申和追问。"
-                + ("用两端数据算出的是这段的平均变化率，不要求中间笔直或匀速。" if slope else "")
+                + (
+                    "用两端数据算出的是这段的平均变化率，不要求中间笔直或匀速。只有高度差而未给方向时，说每单位水平距离相差多少，别猜升降。"
+                    if slope
+                    else ""
+                )
             )
         noun = "sentence" if str(limit) == "1" else "sentences"
         return (
             f"Use {'at most ' if ceiling else ''}{limit} {noun}. One short idea per sentence. "
             "Use the given quantities and units. Skip extra terminology, side topics and follow-up questions."
             + (
-                "Rates from two endpoints are averages. Do not assume a straight path or a constant speed."
+                " Rates from two endpoints are averages. Do not assume a straight path or a constant speed. "
+                "If only the height difference is given, report its size per horizontal unit without assuming a direction."
                 if slope
                 else ""
             )
@@ -309,6 +314,25 @@ def explain_only_goal(text: str, language: str) -> str:
     return goal
 
 
+def _asks_for_encouragement(question: str) -> bool:
+    """A request to check correctness alone does not imply a desire for praise."""
+    if re.search(
+        r"(?:不想|不要|不必|不用|不需|无需|别|免).{0,10}(?:鼓励|夸|表扬)|"
+        r"\b(?:no|without|skip|do not|don['’]t|not looking for)\b[^.!?\n]{0,34}\b(?:encourage(?:ment)?|praise)\b",
+        question,
+        re.I,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"鼓励(?:一下)?我|夸(?:夸|一下)?我|(?:想听|给我|想要|需要)(?:一句|一点|点|一些)?鼓励|"
+            r"\b(?:(?:encourage|praise) me|(?:use|like|need|want|give me) (?:a little |some )?encouragement)\b",
+            question,
+            re.I,
+        )
+    )
+
+
 def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     """Select one job for this turn. A student checking a revision needs a verdict."""
     zh = language.startswith("zh")
@@ -320,6 +344,15 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
             "Leave their meaning for the learner to infer."
         )
     if checks_own_step(text):
+        if _asks_for_encouragement(text):
+            return (
+                "学生还希望听到一句鼓励。先点出改写中真正保留对的部分，再用一个依据核对整步。"
+                "只评价写出来的动作，不猜测努力程度或用时。两句内停下，把订正留给学生。"
+                if zh
+                else "They also asked for encouragement. Name a specific choice they made well, "
+                "then give a verdict on this step with one check. No guesses about time spent or effort. "
+                "Stop within two sentences before giving a correction."
+            )
         return (
             "用一两句短话核对学生写出的这一步。直接判断，给一个可当场检验的理由，算式写在句内。"
             "学生主动要鼓励时，点出做对的具体动作。别推测用时、掌握程度或情绪。说到这里就停，订正留给学生。"
@@ -443,6 +476,7 @@ class HintBodyStream:
         "后面只需",
         "下一步，",
         "下一步就",
+        "下一步需要",
         "订正的话",
         "要订正",
         "要拿掉",
@@ -503,6 +537,7 @@ class HintBodyStream:
         )
         self._group = None
         self._group_language = group_language
+        self._encouragement = self._review and _asks_for_encouragement(question)
         if group_language and self._one_move and not self._allow and "(" in question:
             from deeptutor.services.practice.signed_step import grouped_step
 
@@ -534,6 +569,7 @@ class HintBodyStream:
                     self._group_language,
                     review=self._review,
                     incomplete=not final,
+                    encouragement=self._encouragement,
                 )
             else:
                 checked = _literal_pair(body, self._passage)
