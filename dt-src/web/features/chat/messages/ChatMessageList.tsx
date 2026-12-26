@@ -2431,14 +2431,16 @@ function ReadingPassageQuote({ quote, href }: { quote: string; href?: string }) 
   );
 }
 
-type RecoveryKind = "auth" | "network" | "rate" | "balance" | "free" | null;
+type RecoveryKind = "auth" | "permission" | "service" | "network" | "rate" | "balance" | "free" | null;
 
 // Match status fields first. A duration such as "429 ms" is not an HTTP response.
 function terminalRecovery(raw: string, status?: number, code?: string): RecoveryKind {
-  const httpStatus = status ?? Number(raw.match(/\b(?:http(?:\/[\d.]+)?|status(?:_code)?|error code)[:=\s]+(401|403|402|429)\b/i)?.[1] || 0);
-  if (httpStatus === 401 || httpStatus === 403) return "auth";
+  const httpStatus = status ?? Number(raw.match(/\b(?:http(?:\/[\d.]+)?|status(?:_code)?|error code)[:=\s]+(401|403|402|429|502|503|504)\b/i)?.[1] || 0);
+  if (httpStatus === 401) return "auth";
+  if (httpStatus === 403) return "permission";
   if (httpStatus === 402) return "balance";
-  if (httpStatus >= 502) return "network";
+  // An upstream server replied. Local proxy changes are for connection failures.
+  if (httpStatus === 502 || httpStatus === 503 || httpStatus === 504) return "service";
   if (code === "free_rate_limit" || /free_upstream.*429|kilo.*429|local_rate_limit/i.test(raw)) return "free";
   if (code === "insufficient_balance" || code === "insufficient_quota") return "balance";
   if (code === "rate_limit") return "rate";
@@ -2461,7 +2463,7 @@ function ErrorSelfHealActions({
   const { t } = useTranslation();
   const [healing, setHealing] = useState<"" | "direct" | "proxy">("");
   const [healNote, setHealNote] = useState("");
-  const isAuthError = kind === "auth";
+  const isAuthError = kind === "auth" || kind === "permission";
   const isRateLimitOrQuotaError = kind === "rate" || kind === "balance";
   const isNetworkError = kind === "network";
 
@@ -2577,7 +2579,6 @@ function ErrorSelfHealActions({
           <KeyRound size={12} aria-hidden="true" />
           {t("Switch model")}
         </Link>
-
       )}
       {isAuthError && (
         <Link
@@ -2586,7 +2587,9 @@ function ErrorSelfHealActions({
           className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-background px-2 py-0.5 text-xs font-medium text-destructive hover:bg-destructive/10"
         >
           <KeyRound size={12} aria-hidden="true" />
-          {t("Update API key", { defaultValue: "原地去换 API Key" })}
+          {kind === "permission"
+            ? t("chat.checkModelAccess")
+            : t("Update API key", { defaultValue: "原地去换 API Key" })}
         </Link>
       )}
       {healNote && (
@@ -3497,31 +3500,36 @@ export const ChatMessageList = memo(function ChatMessageList({
                 emptyResponse &&
                 hitLengthLimit &&
                 (costSummary?.reasoning_tokens ?? 0) > 0;
-              const alertMessage = recovery === "free"
-                ? errMeta.retry_after_seconds && errMeta.retry_after_seconds > 0
-                  ? t("Free model is temporarily busy. Retry after {{seconds}}s.", {
-                      seconds: Math.ceil(errMeta.retry_after_seconds),
-                    })
-                  : t("Free model is temporarily busy.")
-                : recovery === "rate"
-                  ? errMeta.retry_after_seconds && errMeta.retry_after_seconds > 0
-                    ? t("Model service rate limit reached (429). Retry after {{seconds}}s.", {
-                        seconds: Math.ceil(errMeta.retry_after_seconds),
-                        defaultValue: `模型服务请求过快（429），建议 ${Math.ceil(errMeta.retry_after_seconds)} 秒后重试。`,
-                      })
-                    : t("Model service rate limit reached (429). Please wait a moment and retry.", {
-                        defaultValue: "模型服务请求频率超限（429），请稍等片刻后重试。",
-                      })
-                  : recovery === "balance"
-                    ? t("chat.providerBalanceHint")
-                  : isBrokenStream
-                    ? t("Response reception was interrupted.")
-                    : reasoningExhausted
-                      ? t("Output token limit was spent on reasoning.")
-                      : terminalError?.content ||
-                        (terminalError
-                          ? t("The turn was interrupted.")
-                          : t("No response was generated. Please try again."));
+              const seconds = Math.ceil(errMeta.retry_after_seconds ?? 0);
+              const hasWait = Number.isFinite(seconds) && seconds > 0;
+              const alertMessage = (() => {
+                switch (recovery) {
+                  case "free":
+                    return hasWait
+                      ? t("Free model is temporarily busy. Retry after {{seconds}}s.", { seconds })
+                      : t("Free model is temporarily busy.");
+                  case "rate":
+                    return hasWait
+                      ? t("Model service rate limit reached (429). Retry after {{seconds}}s.", { seconds })
+                      : t("Model service rate limit reached (429). Please wait a moment and retry.");
+                  case "balance":
+                    return t("chat.providerBalanceHint");
+                  case "service":
+                    return hasWait
+                      ? t("chat.providerUnavailableRetryHint", { seconds })
+                      : t("chat.providerUnavailableHint");
+                  case "auth":
+                    return t("chat.providerAuthHint");
+                  case "permission":
+                    return t("chat.providerAccessHint");
+                }
+                if (isBrokenStream) return t("Response reception was interrupted.");
+                if (reasoningExhausted) return t("Output token limit was spent on reasoning.");
+                return terminalError?.content ||
+                  (terminalError
+                    ? t("The turn was interrupted.")
+                    : t("No response was generated. Please try again."));
+              })();
               const retryCallback = showRegenerate
                 ? () => onRegenerateMessage()
                 : showResend

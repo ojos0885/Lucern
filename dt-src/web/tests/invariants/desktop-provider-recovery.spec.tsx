@@ -68,7 +68,33 @@ describe("terminal provider errors", () => {
     const { alert } = failure(text, code, reason);
     expect(alert.queryByTestId("chat-error-switch-model-link")).toBeNull();
     expect(alert.queryByText(/model service rate limit reached/i)).toBeNull();
-    if (code === 503) expect(alert.getByRole("button", { name: /direct/i })).toBeVisible();
+    if (code === 503) expect(alert.queryByRole("button", { name: /direct/i })).toBeNull();
+    if (text.startsWith("No connection")) {
+      expect(alert.getByRole("button", { name: /direct/i })).toBeVisible();
+      expect(alert.getByRole("button", { name: /local proxy/i })).toBeVisible();
+    }
     if (code === 401) expect(alert.getByTestId("chat-error-update-key-link")).toBeVisible();
+  });
+
+  it.each([
+    ["upstream unavailable", 503],
+    ["Gateway failure", 502],
+    ["HTTP 504: gateway timeout", undefined],
+  ] as const)("does not recommend changing the local network on %s", (text, status) => {
+    const { alert } = failure(text, status);
+    expect(alert.getByText(/temporarily unavailable.*12s/i)).toBeVisible();
+    expect(alert.queryByRole("button", { name: /direct|proxy/i })).toBeNull();
+    expect(alert.getAllByRole("button", { name: "Retry" })).toHaveLength(1);
+  });
+
+  it.each([
+    [401, /check the api key/i, "Update API key"],
+    [403, /request was denied.*check.*access/i, "Check model access"],
+  ] as const)("gives actionable guidance without echoing provider input on %s", (status, hint, label) => {
+    const { alert } = failure("Connection rejected: private diagnostic", status);
+    expect(alert.queryByText(/private diagnostic/i)).toBeNull();
+    expect(alert.getByText(hint)).toBeVisible();
+    expect(alert.getByRole("link", { name: label })).toHaveAttribute("href", "/settings/llm");
+    expect(alert.queryByRole("button", { name: /direct|proxy/i })).toBeNull();
   });
 });
