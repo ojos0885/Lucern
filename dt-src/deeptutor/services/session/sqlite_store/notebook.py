@@ -612,16 +612,16 @@ class SQLiteNotebookMixin:
                 item = {**item, "attempt_count": count}
                 attempt = {**attempt, "attempt_count": count}
             latest = conn.execute(
-                "SELECT occurred_at, attempt_id FROM assessment_attempts "
+                "SELECT occurred_at FROM assessment_attempts "
                 "WHERE origin_type = ? AND origin_ref = ? AND turn_id = ? AND question_id = ? "
-                "ORDER BY occurred_at DESC, attempt_id DESC LIMIT 1",
+                "ORDER BY occurred_at DESC LIMIT 1",
                 (origin_type, origin_ref, turn_id, question_id),
             ).fetchone()
             occurred_at = float(attempt.get("occurred_at") or time.time())
-            is_latest = latest is None or (occurred_at, attempt_id) >= (
-                float(latest["occurred_at"]),
-                str(latest["attempt_id"]),
-            )
+            # BEGIN IMMEDIATE serializes new attempts. Within one clock tick the
+            # new row follows existing rows (the same tie-break as the history
+            # view). Replays have already returned above. IDs are not clocks.
+            is_latest = latest is None or occurred_at >= float(latest["occurred_at"])
             conn.execute(
                 """
                 INSERT INTO assessment_attempts (
@@ -714,7 +714,7 @@ class SQLiteNotebookMixin:
                 "SELECT assessment_json FROM assessment_attempts WHERE linked_applied = 0 "
                 "AND mastery_path_id != '' AND knowledge_point_id != '' "
                 "AND source != 'mastery_path' AND result NOT IN ('ungraded', 'voided') "
-                "ORDER BY occurred_at, attempt_id"
+                "ORDER BY occurred_at, rowid"
             ).fetchall()
         return [
             value

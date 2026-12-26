@@ -237,7 +237,9 @@ class _PoolEntry:
 
 _POOL_EPOCH: int = 0
 _PATH_CACHE_EPOCH: int = 0
-_POOL_REGISTRY_LOCK = threading.Lock()
+# A registry allocation can run cyclic GC inline. Both the thread bucket
+# and a leaked lease unregister in __del__ on that same thread.
+_POOL_REGISTRY_LOCK = threading.RLock()
 _POOL_REGISTRY: dict[int, _PoolEntry] = {}
 _THREAD_LOCAL = threading.local()
 _RESOLVED_PATH_LOCK = threading.Lock()
@@ -520,8 +522,11 @@ def close_thread_local_connections(
         _PATH_CACHE_EPOCH += 1
         if prefix_resolved is None:
             _POOL_EPOCH += 1
-        for entry_id, entry in list(_POOL_REGISTRY.items()):
+        # Finalizers can retire entries while this snapshot is being drained.
+        for entry_id, entry in _POOL_REGISTRY.copy().items():
             if prefix_resolved is not None and not _path_matches_prefix(entry.path_str, prefix_resolved):
+                continue
+            if _POOL_REGISTRY.get(entry_id) is not entry:
                 continue
             entry.retired = True
             if not entry.checked_out:
