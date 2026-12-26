@@ -1070,7 +1070,9 @@ def _extract_candidate_conclusions(
 
 # Keep a lead-in and the expression it introduces on the same side of a fold.
 _OPEN_LEAD = re.compile(
-    r"(?:[:：]|[，,]\s*(?:得|得到|可得|即|所以|因此)|\b(?:we get|which gives|yielding))\s*$", re.I
+    r"(?:[:：]|[，,]\s*(?:得|得到|可得|即|所以|因此)|变成|变为|化为|会得到|"
+    r"\b(?:we get|which gives|yielding|becomes?|turns? into|works? out to))\s*$",
+    re.I,
 )
 
 
@@ -1263,7 +1265,7 @@ _STEP_SOLUTION = re.compile(
 _BARE_RESULT = re.compile(r"[\s$*\\()[\]{}]*[+\-−]?\d+(?:[./]\d+)?(?:\s*%?)?[\s$*\\()[\]{}。.!！]*")
 _STEP_LANGUAGE = re.compile(
     r"\A\s*(?:其他|其它|别的)(?:地方|部分)(?:不必|不用|无需)(?:修改|改动|改)[。！]?\s*\Z|"
-    r"除数|乘数|正负号|不等号|漏看|容易忽略|"
+    r"除数|乘数|正负号|不等号|两[者式](?:并)?不(?:相)?等|漏看|容易忽略|"
     r"对|没问题|正确|有误|需要|先|试|一步|这步|接下来|想想|同[加减乘除]|两[边侧]|常数项|异号|只看|代回|验算|检验|"
     r"等式|系数|两[个数]|符号|提示|自己|你|留意|注意|再看|接着|转化|化简|代入|一[正负]一[负正]|检查|核验|"
     r"\b(?:yes|right|correct|step|try|start|you|your|hint|both sides|first|check|"
@@ -1515,8 +1517,12 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
 
 
 def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
+    from deeptutor.services.cognition.response_scope import supplied_clues_only
+
     if len(text) > 620 or _step_conclusion(text, user_prompt):
         return False
+    if supplied_clues_only(text, user_prompt):
+        return True
     # The stream sees the supportive opener before the hint. The no-reference
     # classifier treats even a short declarative reassurance as a conclusion.
     # Exempt only a standalone, non-quantitative opener with no answer claim.

@@ -212,11 +212,32 @@ _MORE_HELP = re.compile(
 )
 
 
+def solution_with_check(text: str) -> bool:
+    """The requested output is one solution and verification, not another worked example."""
+    if re.search(
+        r"举例|例题|类比|另(?:一|两)种(?:方法|解法)|再练|\b(?:examples?|analog(?:y|ies)|practice)\b",
+        text,
+        re.I,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"求解|解出|算出|完整解|完整计算|"
+            r"\b(?:solve|full (?:solution|calculation)|work (?:it|this) out)\b",
+            text,
+            re.I,
+        )
+        and re.search(r"验算|代回|检验|检查|核对|\b(?:check|verify|verification)\b", text, re.I)
+    )
+
+
 def limited_tutoring_request(text: str) -> bool:
     """True when default examples and extra practice would compete with a local request."""
     scope = turn_reply_scope(text)
-    return scope in {"brief", "hint"} or (
-        scope == "explain_only" and bool(_SENTENCE_LIMIT.search(text))
+    return (
+        solution_with_check(text)
+        or scope in {"brief", "hint"}
+        or (scope == "explain_only" and bool(_SENTENCE_LIMIT.search(text)))
     )
 
 
@@ -248,12 +269,12 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
         if zh:
             return (
                 f"{'最多' if ceiling else '用'} {limit} 句话回答，每句只讲一个意思。"
-                "先给直观含义，保留必要条件，略去枝节、开场和追问。"
+                "先给直观含义，用题里的单位和条件。每句写短，省去重复换说、枝节和追问。"
             )
         noun = "sentence" if str(limit) == "1" else "sentences"
         return (
             f"Use {'at most ' if ceiling else ''}{limit} {noun}. One short idea per sentence. "
-            "Start with the intuition. Keep essential conditions. Skip the preamble and follow-up."
+            "Use the given units and essential conditions. Skip restatements and follow-up questions."
         )
     return (
         "遵守指定的篇幅和形式。短反例只给取值和比较。说清就停。"
@@ -286,14 +307,12 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
         )
     if checks_own_step(text):
         return (
-            "用一句话判断这一步，理由只讲一个，落在学生写出的变化上。"
-            "需要鼓励时可再用一句话指出有用的选择。验算直接写依据，不猜思路、掌握程度、用时或情绪。"
-            "把订正和下一步留给学生，省去分节、追问和后续操作。"
+            "根据学生写出的变化判断这一步，给一个能当场核对的理由，算式尽量写在句内。"
+            "学生主动要鼓励时，点出做对的具体动作。别推测用时、掌握程度或情绪。说到这里就停，订正留给学生。"
             if zh
-            else "Combine the verdict and one reason about the written step in a single sentence. "
-            "For requested encouragement, a second sentence may identify a useful choice. "
-            "Show the evidence directly. Skip self-commentary and guesses about mastery, time spent or feelings. "
-            "Leave the correction and any further work to the learner."
+            else "Give a verdict on the written step and one checkable reason, with short math inline. "
+            "If asked for encouragement, name one thing the learner did well. "
+            "Leave out guesses about time spent, mastery or feelings. Stop before corrections and further steps."
         )
     start = (
         (
@@ -326,6 +345,35 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     return " ".join(part for part in (start, task, limit) if part)
 
 
+_QUOTED_WORDS = re.compile(r'[「“"]([^」”"\n]{2,140})[」”"]')
+
+_SUPPLIED_PASSAGE = re.compile(r'[「“"]([^」”"]{2,4096})[」”"]')
+_CLUE_LABEL = re.compile(
+    r"(?:这|另)?(?:一|两|二|第[一二])(?:处|个|句|段)|建议|值得|对照|对比|比较|并排看|放在一起看|"
+    r"文字|细节|线索|原文|话语|语言|动作|纸面|[上中的是与和]|"
+    r"\b(?:compare|contrast|these|two|details?|phrases?|clues?|and|with|first|second)\b|"
+    r"[\s:：，、,。.•*—\-]",
+    re.I,
+)
+
+
+def supplied_clues_only(text: str, question: str) -> bool:
+    """Recognize neutral labels and literal excerpts, never an interpretation."""
+    if not re.search(_EVIDENCE_CUE, question, re.I):
+        return False
+    passages = _SUPPLIED_PASSAGE.findall(question)
+    if not passages:
+        return False
+    excerpts = _QUOTED_WORDS.findall(text)
+    if len(excerpts) > 2 or any(
+        not any(value in passage for passage in passages) for value in excerpts
+    ):
+        return False
+    # The gate audits a heading before the first excerpt arrives.
+    labels = _QUOTED_WORDS.sub(" ", text)
+    return len(labels) <= 120 and not _CLUE_LABEL.sub("", labels)
+
+
 class HintBodyStream:
     """End a single hint before an unsolicited, separately folded walkthrough.
 
@@ -334,7 +382,6 @@ class HintBodyStream:
     readable. Apply the boundary before both streaming and model replay.
     """
 
-    _QUOTED_WORDS = re.compile(r'[「“"]([^」”"\n]{2,140})[」”"]')
     _OPEN = re.compile(r"<details(?=[\s>])", re.I)
     _MARKUP = re.compile(
         r"<details\b|\b(?:html|collapsible|expandable|details tag)\b|折叠|展开|代码块", re.I
@@ -358,7 +405,14 @@ class HintBodyStream:
     _INLINE_MOVES = (
         "后面只需",
         "下一步，",
+        "下一步就",
+        "订正的话",
+        "要订正",
         "接下来，",
+        "to correct it,",
+        "to fix this,",
+        "from here, the remaining",
+        "the rest is yours to finish",
         "然后你可以",
         "接下来你可以",
         "now you can ",
@@ -421,10 +475,10 @@ class HintBodyStream:
                     prior = "".join(published) + text[: line.start()]
                     # An excerpt may be in a list or span two paragraphs. Stop
                     # only after both distinct quotations from the supplied text.
-                    if prior.rstrip().endswith(("。", "!", "！", ".", "?", "？")):
+                    if prior.rstrip().endswith(("。", "!", "！", ".", "?", "？", "”", "」", '"')):
                         quoted = {
                             value
-                            for value in self._QUOTED_WORDS.findall(prior)
+                            for value in _QUOTED_WORDS.findall(prior)
                             if value.strip() and value in self._passage
                         }
                         if len(quoted) == 2 and not (len(self._FENCE.findall(prior)) % 2):

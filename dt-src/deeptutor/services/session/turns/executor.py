@@ -2281,27 +2281,6 @@ class TurnExecutor:
             )
             pedagogy_policy_base = interaction_policy.prompt_block.snapshot_base
 
-            # Apply T12 answer bands formatting respecting InteractionPolicy.
-            answer_bands = _format_answer_bands(
-                has_material=bool(
-                    payload.get("knowledge_bases") or book_references or reading_references
-                ),
-                user_text=raw_user_content,
-                language=turn_lang,
-                enable_details_fold=interaction_policy.enable_answer_bands_details_fold,
-                suppress_all=(
-                    interaction_policy.effective_band == "research_pro"
-                    or material_kind == "paper"
-                    or is_page_lookup_stage1
-                ),
-            )
-            if answer_bands:
-                sidebar_system_context = (
-                    sidebar_system_context + "\n\n" + answer_bands
-                    if sidebar_system_context
-                    else answer_bands
-                )
-
             _pedagogy_stage = "direct"
             _affective_state = "none"
             _plain_talk_mode = False
@@ -3155,6 +3134,28 @@ class TurnExecutor:
                         image_data_url=_first_img_data_url,
                         extracted_text=_attachment_extracted_text,
                     )
+                )
+
+            # Resolve this after the turn limit, including a follow-up to a hint.
+            answer_bands = _format_answer_bands(
+                has_material=bool(
+                    payload.get("knowledge_bases") or book_references or reading_references
+                ),
+                user_text=raw_user_content,
+                language=turn_lang,
+                resolved_reply_scope=_reply_scope,
+                enable_details_fold=interaction_policy.enable_answer_bands_details_fold,
+                suppress_all=(
+                    interaction_policy.effective_band == "research_pro"
+                    or material_kind == "paper"
+                    or is_page_lookup_stage1
+                ),
+            )
+            if answer_bands:
+                sidebar_system_context = (
+                    sidebar_system_context + "\n\n" + answer_bands
+                    if sidebar_system_context
+                    else answer_bands
                 )
 
             # SQLite returns integer rowids; PocketBase returns its string
@@ -4435,6 +4436,7 @@ def _format_answer_bands(
     language: str,
     enable_details_fold: bool = True,
     suppress_all: bool = False,
+    resolved_reply_scope: str | None = None,
 ) -> str:
     """Deterministic per-turn instruction for T12 (原文 / 推导 / 补充 三分).
 
@@ -4460,6 +4462,27 @@ def _format_answer_bands(
     )
     zh = not str(language or "en").lower().startswith("en")
     if not has_material and not theorem:
+        from deeptutor.services.cognition.response_scope import (
+            solution_with_check,
+            turn_reply_scope,
+        )
+
+        scope = turn_reply_scope(text) if resolved_reply_scope is None else resolved_reply_scope
+        check_solution = solution_with_check(text)
+        if scope or check_solution:
+            no_book = (
+                "未挂载教材时不要编造 [原文] 标签或页码。"
+                if zh
+                else "Never invent [原文] excerpts or page citations without a book."
+            )
+            if scope in {"hint", "quiz_only", "brief"} or not check_solution:
+                return no_book
+            return no_book + (
+                "只解这一题。按题设单位推算，代回原条件验算后结束。同一过程只写一次。"
+                if zh
+                else " Solve only this problem. Preserve the given units. Show the work once, "
+                "verify it against the original conditions and stop."
+            )
         if not enable_details_fold:
             return (
                 "自然短段直接讲解（每段 2–3 句），关键公式用独立 `$$ ... $$` 块并紧随一句白话解释；"

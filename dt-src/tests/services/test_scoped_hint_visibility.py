@@ -66,6 +66,36 @@ from deeptutor.services.practice.tutor_guard import (
         ("3x + 7 = 22，别给答案。", "先把 7 移到右边。最终答案是 $x=5$。", True, True),
         ("Is subtracting 7 right?", "Yes, that step is correct. Now $x = 5$.", False, True),
         ("只核对这一步", r"没问题。\(\boxed{5}\)", False, True),
+        (
+            "“她在明信片的第二页只写了‘路过’，却在旧校门前把鞋上的泥擦了又擦。”我想自己推断情绪，只指出最值得对照的两个细节。",
+            "值得对照的两处细节：\n\n- 纸面上的：“只写了‘路过’”\n- 动作上的：“把鞋上的泥擦了又擦”\n\n",
+            True,
+            False,
+        ),
+        (
+            "“他在信的第二页说不在意，却把退回的信封抚平了三次。”分析这句话时，请只指出值得对比的两个细节，让我自己推断心情。",
+            "这两处值得并排看。\n\n一处是“在信的第二页说不在意”。另一处是“把退回的信封抚平了三次”。",
+            True,
+            False,
+        ),
+        (
+            "“她说自己早忘了那场比赛，却把那张旧门票夹在了新日记的第一页。”我想分析她的心情。请只提醒我该对照哪两处文字，结论留给我。",
+            "建议对照的文字是：\n\n- “她说自己早忘了那场比赛”\n- “却把那张旧门票夹在了新日记的第一页”\n",
+            True,
+            False,
+        ),
+        (
+            '"He smiled and folded the ticket twice." Just point out two contrasting details.',
+            'Compare "smiled" and "folded the ticket twice".',
+            True,
+            False,
+        ),
+        (
+            "“他笑笑，把车票叠了两次。”只指出两个细节。",
+            "“他笑笑”。“把车票叠了两次”。最终答案是 5。",
+            True,
+            True,
+        ),
         ("Just one hint", "5", True, True),
         (
             "−3x > 15，把两边同除以 −3。给一点提示。",
@@ -494,3 +524,68 @@ def test_annotating_a_unit_does_not_whitelist_a_different_answer(solution):
     from deeptutor.services.practice.tutor_guard import _bounded_step_feedback
 
     assert not _bounded_step_feedback(solution, "我得到 48÷(2+6)=6。只核对这一步的单位。")
+
+
+@pytest.mark.parametrize(
+    "question,verdict,lead,calculation,explanation,correction",
+    [
+        (
+            "我压力好大，想听一句鼓励。我把 5(y+1)=20 改写成 y+1=15。只检查这一步，好吗？",
+            "你写的 $y+1=15$ 这一步不对。",
+            "把你保留的整体 $y+1$ 代回原式，左边会变成",
+            r"$$5\times 15=75$$",
+            "而右边仍是 20，两者不等。你把括号里的 $y+1$ 当成整体来处理，这个选择是对的。",
+            "$$y+1=4$$",
+        ),
+        (
+            "I changed 6(a+2)=24 to a+2=18. Just check this step.",
+            "The step is not equivalent. ",
+            "Substituting your value, the left side becomes",
+            r"$$6\times 18=108$$",
+            "The right side is still 24, so the two sides no longer match.",
+            "$$a+2=4$$",
+        ),
+    ],
+)
+def test_check_substitution_as_a_whole_without_exposing_a_correction(
+    question, verdict, lead, calculation, explanation, correction
+):
+    for math, suffix, safe in [(calculation, explanation, True), (correction, "", False)]:
+        text = f"{verdict}{lead}\n\n{math}\n\n{suffix}"
+        for size in (1, 2, 17, len(text)):
+            gate = StreamingSpoilerGate(
+                user_prompt=question,
+                guidance_policy="guided_flexible",
+                requested_step=True,
+                hold_chars=0,
+            )
+            published = (
+                "".join(gate.feed(text[pos : pos + size]) for pos in range(0, len(text), size))
+                + gate.flush()
+            )
+            assert gate.full_text == text
+            if safe:
+                assert published == text, (gate.trip_offset, gate.reasons)
+            else:
+                assert gate.tripped
+                assert published.strip() == verdict.strip()
+                assert gate.full_text[: gate.trip_offset].strip() == verdict.strip()
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "“他不舍得离开”",
+        "“他笑笑”，可见他不舍得离开。",
+        "“他笑笑”与“叠了两次”。答案是留恋。",
+        "“他笑笑” “叠了两次” “车票”",
+        "“只指出两个细节”",
+        "<details>留恋</details>",
+        "5",
+    ],
+)
+def test_supplied_clue_exemption_rejects_extra_claims(claim: str) -> None:
+    from deeptutor.services.cognition.response_scope import supplied_clues_only
+
+    assert not supplied_clues_only(claim, "“他笑笑，把车票叠了两次。”只指出两个细节。")
+    assert not supplied_clues_only("“他笑笑”", "“他笑笑，把车票叠了两次。”他的心情怎样？")

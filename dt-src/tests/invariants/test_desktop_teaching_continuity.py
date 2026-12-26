@@ -274,6 +274,9 @@ def test_hint_preserves_an_integral_caution_example_or_question(body):
         ("横轴是距离，纵轴是高度。请用两句话说明斜率。", "zh"),
         ("I am stuck. Just one clue about where to start, please.", "en"),
         ("Why does it feel colder? Two sentences for a beginner, without a quiz.", "en"),
+        ("现在请完整解出 a 并代回检查。", "zh"),
+        ("Now solve for a and check by substitution.", "en"),
+        ("Now show the full calculation and check the result in the original situation.", "en"),
     ],
 )
 def test_short_requests_do_not_compete_with_default_novice_expansion(prompt, language):
@@ -338,3 +341,87 @@ def test_leave_an_inference_to_the_learner_after_quoting_both_requested_clues(
     separated = complete.replace("和", "\n\n和").replace(" and ", "\n\nand ")
     assert _stream_check(question, list(separated)) == separated
     assert _stream_check("How do those details fit together?", list(body)) == body
+
+
+@pytest.mark.parametrize(
+    "question,check,extra",
+    [
+        (
+            "我把 8(x-2)=40 改成 x-2=32。只检查这一步。",
+            "把等式左边看成一个整体是对的。代回去，左边是 256，和 40 不相等。",
+            "订正的话，只要两边同时除以 8。",
+        ),
+        (
+            "I replaced 3(y+1)=12 with y+1=9. Just check this step.",
+            "The equation no longer balances because the left side is now 27.",
+            "To correct it, divide both sides by three.",
+        ),
+    ],
+)
+def test_an_unrequested_correction_after_a_complete_step_check(question, check, extra):
+    response = check + "\n\n" + extra
+    for cut in range(len(response) + 1):
+        assert _stream_check(question, [response[:cut], response[cut:]]).strip() == check
+    assert _stream_check(question, list(response)).strip() == check
+    assert _stream_check("I also need the solution.", list(response)) == response
+
+
+@pytest.mark.parametrize(
+    "language,question",
+    [
+        ("zh", "我写成 x+1=15，帮我看看。只检查这一步。"),
+        ("en", "Just one hint about the sign."),
+        ("zh", "只用两句话说清楚。"),
+        ("en", "Why does this happen? Two sentences for a beginner, without a quiz."),
+        ("en", "Show the full solution, including a check."),
+        ("zh", "算出来，用总数和比例各核对一次。"),
+    ],
+)
+def test_scoped_answers_do_not_inherit_a_second_walkthrough(language, question):
+    from deeptutor.services.session.turns.executor import _format_answer_bands
+
+    guidance = _format_answer_bands(has_material=False, user_text=question, language=language)
+    assert "<details>" not in guidance
+    assert "2–3" not in guidance
+    assert "[原文]" in guidance
+    assert "页码" in guidance or "page" in guidance
+
+
+def test_task_scope_wins_over_optional_examples_but_not_over_citations():
+    from deeptutor.services.cognition.response_scope import limited_tutoring_request
+    from deeptutor.services.session.turns.executor import _format_answer_bands
+
+    check = "Please solve this and check by substitution."
+    assert limited_tutoring_request(check)
+    assert not limited_tutoring_request("How should I check an invoice?")
+    assert not limited_tutoring_request(check + " Include a second worked example.")
+    grounded = _format_answer_bands(has_material=True, user_text=check, language="en")
+    assert "[原文]" in grounded and "citation" in grounded
+
+
+@pytest.mark.parametrize(
+    "question,clues",
+    [
+        (
+            "“嘴上说已经忘了，却把旧票根压平。”只圈出值得对照的两个细节。",
+            "- “已经忘了”\n- “把旧票根压平”",
+        ),
+        (
+            "Just identify two clues in ‘A folded map and a torn ticket’.",
+            '1. "folded map"\n2. "torn ticket"',
+        ),
+    ],
+)
+def test_quoted_list_stops_even_without_sentence_punctuation(question, clues):
+    reply = clues + "\n\n" + "Here is what they mean."
+    for cut in range(len(reply) + 1):
+        assert _stream_check(question, [reply[:cut], reply[cut:]]).strip() == clues
+    assert _stream_check(question, list(reply)).strip() == clues
+
+
+def test_no_extra_steering_when_the_learner_requests_a_verdict_only():
+    check = "Correct. Subtracting the flat fee leaves only the cost of the visits."
+    continuation = " From here, the remaining question is how many blocks of five fit."
+    reply = check + continuation
+    assert _stream_check("Just check this step.", list(reply)).strip() == check
+    assert _stream_check("Just check this step and give me the next step.", list(reply)) == reply
