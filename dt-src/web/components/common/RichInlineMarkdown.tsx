@@ -8,6 +8,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeTaggedMath from "@/lib/rehype-tagged-math";
 import rehypeTexSource from "@/lib/rehype-tex-source";
+import { protectMathDollarsForRemark } from "@/lib/latex-normalize";
 import { createKatexOptions } from "@/lib/katex-config";
 import { processLatexContent } from "@/lib/latex";
 import { MathErrorRescueCard } from "@/shared/ui/MathErrorRescueCard";
@@ -100,7 +101,7 @@ export default function RichInlineMarkdown({ content }: { content: string }) {
       rehypePlugins={REHYPE_PLUGINS}
       components={COMPONENTS as any}
     >
-      {processLatexContent(content)}
+      {protectMathDollarsForRemark(processLatexContent(content))}
     </ReactMarkdown>
   );
 }

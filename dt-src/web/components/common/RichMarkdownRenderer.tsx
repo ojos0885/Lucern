@@ -9,6 +9,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { useTranslation } from "react-i18next";
 import "katex/dist/katex.min.css";
+import { protectMathDollarsForRemark } from "@/lib/latex-normalize";
 import { rehypeSafeHtml } from "@/lib/rehype-safe-html";
 import rehypeTaggedMath from "@/lib/rehype-tagged-math";
 import {
@@ -108,11 +109,14 @@ export default function RichMarkdownRenderer({
     // for scroll sync. So when `trackSourceLines` is on we render the raw
     // markdown verbatim and rely on standard fences (` ```mermaid `, `$$`).
     if (trackSourceLines) {
-      return enableMath ? resolveDocumentEquationRefs(normalizedContent) : normalizedContent;
+      return enableMath
+        ? protectMathDollarsForRemark(resolveDocumentEquationRefs(normalizedContent))
+        : normalizedContent;
     }
-    return enableMath || enableMermaid
+    const processed = enableMath || enableMermaid
       ? processMarkdownContent(normalizedContent, { isStreaming })
       : normalizedContent;
+    return enableMath ? protectMathDollarsForRemark(processed) : processed;
   }, [enableMath, enableMermaid, isStreaming, normalizedContent, trackSourceLines]);
 
   const isStreamingRef = useRef(isStreaming);

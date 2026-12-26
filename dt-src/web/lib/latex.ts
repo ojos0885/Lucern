@@ -10,6 +10,7 @@ import { mapMarkdownProse } from "./markdown-fences";
 import { normalizeAtxHeadings } from "./markdown-display";
 import { resolveDocumentEquationRefs } from "./math-equation-refs";
 import {
+  bufferStreamingInlineMath,
   hasBareAsciiMathTrigger,
   hasBareLatexTrigger,
   hasInlineMathCandidate,
@@ -442,6 +443,7 @@ export function processMarkdownContent(
   result = convertEditorMdFences(result);
   result = injectEditorMdTableOfContents(result);
   result = resolveDocumentEquationRefs(result);
+  if (options?.isStreaming) result = bufferStreamingInlineMath(result);
   result = normalizeMathMarkup(result);
   if (options?.isStreaming) {
     result = maskStreamingUnclosedMath(result);

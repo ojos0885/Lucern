@@ -983,6 +983,48 @@ function maskUnclosedDisplayFences(text: string): Mask {
  */
 type MathPlaceholders = { inline: string; display: string };
 
+/**
+ * Hold the active inline expression before bare-TeX recovery can turn one
+ * unfinished equation into several spans. A plain price like $5 stays visible.
+ */
+export function bufferStreamingInlineMath(content: string): string {
+  const last = content.slice(content.lastIndexOf("\n") + 1);
+  if (!last.includes("$") || !last.includes("\\") || last.includes("`")) return content;
+  const pending = /(?<![\\$])\$(?![\s$])((?:[^\\$\n]|\\[^\n])*\\?)$/.exec(last);
+  if (!pending) return content;
+  const body = pending[1];
+  const firstSlash = body.indexOf("\\");
+  if (firstSlash < 0) return content;
+  const beforeCommand = body.slice(0, firstSlash);
+  if (!body.startsWith("\\$") && (/\p{L}{2}/u.test(beforeCommand) || !hasTriggerCommand(body))) {
+    return content;
+  }
+  return mapMarkdownProse(content, (text) =>
+    text.endsWith(last) ? text.slice(0, -pending[0].length) + "…" : text,
+  );
+}
+
+/**
+ * micromark closes a math span on a dollar run matching its opener, even
+ * for a TeX currency symbol (\$). A two-dollar inline fence lets the inner
+ * single dollar reach KaTeX. Matching spaces are stripped by the parser
+ * and keep a trailing literal dollar separate from the closing fence.
+ * Apply only at render time so storage, copy and source lines stay intact.
+ */
+export function protectMathDollarsForRemark(content: string): string {
+  if (!content.includes("\\$")) return content;
+  return mapMarkdownProse(content, (text) => {
+    const code = maskSpans(text, INLINE_CODE_SPAN_RE, "CODE");
+    const safe = code.masked.replace(MATH_SPAN_RE, (span) => {
+      if (span.startsWith("$$")) return span;
+      const body = span.slice(1, -1);
+      if (!body.includes("\\$") || !plausibleMathBody(body, true)) return span;
+      return "$$ " + body + " $$";
+    });
+    return code.restore(safe);
+  });
+}
+
 function escapeStrayDollars(text: string, placeholders?: MathPlaceholders): string {
   let out = "";
   let i = 0;
