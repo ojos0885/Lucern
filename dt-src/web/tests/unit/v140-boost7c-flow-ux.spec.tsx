@@ -772,6 +772,25 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
     expect(receipt.textContent).not.toContain("NaN");
     expect(screen.getByTestId("letterpress-key-metrics").className).toContain("grid-cols-2");
     expect(screen.getByTestId("letterpress-bar-zero").style.width).toBe("0%");
-    expect(screen.getByTestId("letterpress-kp-stamp").textContent).toContain("拉格朗日中值定理");
+    expect(screen.queryByTestId("letterpress-kp-stamp")).toBeNull();
+  });
+
+  it("keeps each bar proportional to its labeled share of the full bank", () => {
+    render(
+      <LetterpressStudyReceiptCard
+        distribution={[
+          { id: "minority", label: "Flagged", value: 1 },
+          { id: "other", label: "Other items", value: 99 },
+        ]}
+      />,
+    );
+    expect(screen.getByTestId("letterpress-bar-minority").style.width).toBe("1%");
+    expect(screen.getByTestId("letterpress-bar-other").style.width).toBe("99%");
+    expect(screen.queryByTestId("letterpress-key-metrics")).toBeNull();
+  });
+
+  it("omits a learning receipt without any actual activity", () => {
+    render(<LetterpressStudyReceiptCard />);
+    expect(screen.queryByTestId("letterpress-study-receipt-card")).toBeNull();
   });
 });

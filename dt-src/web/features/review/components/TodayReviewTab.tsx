@@ -177,6 +177,18 @@ export interface TodayReviewTabProps {
   activeModuleId?: string;
 }
 
+function reviewDayLabel(summary: PracticeSummary): string | undefined {
+  if (!Number.isFinite(summary.day_end) || summary.day_end <= 0) return undefined;
+  // Attribute a receipt to the study day the server counted, including UTC boundaries.
+  try {
+    return new Intl.DateTimeFormat("sv-SE", {
+      timeZone: summary.timezone, year: "numeric", month: "2-digit", day: "2-digit",
+    }).format(new Date(summary.day_end * 1000 - 1));
+  } catch {
+    return undefined;
+  }
+}
+
 export function TodayReviewTab({
   scope,
   workspaces,
@@ -286,6 +298,12 @@ export function TodayReviewTab({
       ? Math.max(1, Math.round((remainingQuestions * 45) / 60))
       : 0;
   const reviewedToday = summary?.reviewed_today ?? 0;
+  const reviewedDue = summary?.reviewed_due_count;
+  const recall = summary?.reviewed_due_retrievability;
+  const hasRecall =
+    typeof reviewedDue === "number" && Number.isInteger(reviewedDue) &&
+    reviewedDue > 0 && reviewedDue <= (summary?.due ?? 0) &&
+    typeof recall === "number" && recall >= 0 && recall <= 1;
   const emptyStudySet =
     summary?.total === 0 && reviewedToday === 0 && remainingQuestions === 0 &&
     totalTodayDue === 0 && !isVacationActive && !isGentleNoDebtView;
@@ -808,7 +826,7 @@ export function TodayReviewTab({
                   </span>
                 </div>
 
-                {summary.due > 0 && typeof summary.avg_retrievability === "number" && (
+                {summary.due > 0 && !summary.vacation_suppressed_due_count && (
                   <div
                     data-testid="review-fsrs-forecast"
                     className="inline-flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-md)] bg-primary/10 px-3 py-1.5 text-[12.5px] text-[var(--foreground)]"
@@ -817,12 +835,12 @@ export function TodayReviewTab({
                       {t("closedLoop.fsrsForecastLabel")}
                     </span>
                     <span className="tabular-nums text-[var(--muted-foreground)]">
-                      {t("closedLoop.fsrsForecastMetrics", {
-                        current: Math.round(summary.avg_retrievability * 100),
-                        projected: Math.round(
-                          (summary.projected_retrievability ?? summary.avg_retrievability) * 100,
-                        ),
-                      })}
+                      {hasRecall
+                        ? t("closedLoop.fsrsForecastMetrics", {
+                            cards: reviewedDue,
+                            current: Math.round(recall * 100),
+                          })
+                        : t("closedLoop.fsrsForecastUnavailable")}
                     </span>
                   </div>
                 )}
@@ -1131,7 +1149,8 @@ export function TodayReviewTab({
         </div>
 
         {unifiedQueue &&
-          (unifiedQueue.breakdown.mastery > 0 ||
+          ((unifiedQueue.breakdown.course_study ?? 0) > 0 ||
+            unifiedQueue.breakdown.mastery > 0 ||
             unifiedQueue.breakdown.sprint > 0 ||
             visibleKcMasterySummary.length > 0) && (
             <div
@@ -1145,6 +1164,7 @@ export function TodayReviewTab({
                 <span className="tabular-nums text-[var(--muted-foreground)]">
                   {t("closedLoop.unifiedQueueBreakdown", {
                     practice: unifiedQueue.breakdown.practice,
+                    course: unifiedQueue.breakdown.course_study ?? 0,
                     mastery: unifiedQueue.breakdown.mastery,
                     sprint: unifiedQueue.breakdown.sprint,
                     budget: unifiedQueue.daily_budget,
@@ -1179,12 +1199,17 @@ export function TodayReviewTab({
                     .slice(0, 5)
                     .map((kc) => {
                       const displayLabel = formatReadableKcLabel(kc.label, t);
+                      const measured =
+                        kc.verified_attempts > 0 && Number.isFinite(kc.p_mastery) &&
+                        kc.p_mastery >= 0 && kc.p_mastery <= 1;
                       return (
                         <span
                           key={kc.kc_id}
                           title={displayLabel}
                           className={`inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[12px] leading-snug tabular-nums ${
-                            kc.status === "mastered"
+                            !measured
+                              ? "text-[var(--muted-foreground)]"
+                              : kc.status === "mastered"
                               ? "text-[var(--success)]"
                               : kc.status === "in_progress"
                                 ? "text-[var(--primary)]"
@@ -1194,7 +1219,11 @@ export function TodayReviewTab({
                           <span className="break-words">
                             <InlineMathText text={displayLabel} inlineDisplayMath />
                           </span>
-                          <strong>{`${Math.round(kc.p_mastery * 100)}%`}</strong>
+                          <strong>
+                            {measured
+                              ? `${Math.round(kc.p_mastery * 100)}%`
+                              : t("closedLoop.kcAwaitingEvidence")}
+                          </strong>
                         </span>
                       );
                     })}
@@ -1294,7 +1323,7 @@ export function TodayReviewTab({
 
       {summary && summary.reviewed_today > 0 ? (
         <LazyLetterpressStudyReceiptCard
-          dateLabel={new Date().toISOString().slice(0, 10)}
+          dateLabel={reviewDayLabel(summary)}
           metrics={[
             {
               id: "reviewed",
@@ -1303,37 +1332,31 @@ export function TodayReviewTab({
               unit: t("boost7c.receipt.unitCards"),
             },
             {
-              id: "retention",
-              label: t("boost7c.receipt.metricRetention"),
-              value: `${Math.round((summary.avg_retrievability ?? 0.9) * 100)}%`,
-            },
-            {
               id: "due",
               label: t("boost7c.receipt.barRevisit"),
               value: String(Math.max(0, summary.due)),
               unit: t("boost7c.receipt.unitCards"),
             },
           ]}
-          distribution={[
-            {
-              id: "steady",
-              label: t("boost7c.receipt.barSteady"),
-              value: Math.max(0, summary.total - summary.due),
-              tone: "sage",
-            },
-            {
-              id: "growing",
-              label: t("boost7c.receipt.barGrowing"),
-              value: summary.reviewed_today,
-              tone: "ochre",
-            },
-            {
-              id: "revisit",
-              label: t("boost7c.receipt.barRevisit"),
-              value: Math.max(0, summary.due),
-              tone: "terracotta",
-            },
-          ]}
+          distributionTitle={t("boost7c.receipt.bankTitle")}
+          distribution={
+            summary.total > 0 && summary.mistakes >= 0 && summary.mistakes <= summary.total
+              ? [
+                  {
+                    id: "flagged",
+                    label: t("boost7c.receipt.barFlagged"),
+                    value: summary.mistakes,
+                    tone: "terracotta",
+                  },
+                  {
+                    id: "other",
+                    label: t("boost7c.receipt.barOther"),
+                    value: summary.total - summary.mistakes,
+                    tone: "sage",
+                  },
+                ]
+              : []
+          }
         />
       ) : null}
 

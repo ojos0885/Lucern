@@ -66,7 +66,7 @@ function safeBarValue(value: number): number {
  */
 export function LetterpressStudyReceiptCard({
   dateLabel,
-  receiptNumber = "NO. 0140",
+  receiptNumber,
   metrics,
   distributionTitle,
   distribution,
@@ -79,86 +79,21 @@ export function LetterpressStudyReceiptCard({
 
   const resolvedDate = dateLabel || formatLocalIsoDate();
 
-  const defaultMetrics: ReceiptKeyMetric[] = [
-    {
-      id: "reviewed",
-      label: t("boost7c.receipt.metricReviewed", {
-        defaultValue: isEn ? "Reviewed" : "今日复习",
-      }),
-      value: "15",
-      unit: t("boost7c.receipt.unitCards", {
-        defaultValue: isEn ? "cards" : "张",
-      }),
-    },
-    {
-      id: "focus",
-      label: t("boost7c.receipt.metricFocus", {
-        defaultValue: isEn ? "Focus flow" : "心流时长",
-      }),
-      value: "18",
-      unit: t("boost7c.receipt.unitMin", {
-        defaultValue: isEn ? "min" : "分钟",
-      }),
-    },
-    {
-      id: "retention",
-      label: t("boost7c.receipt.metricRetention", {
-        defaultValue: isEn ? "Recall rate" : "稳固率",
-      }),
-      value: "91%",
-    },
-  ];
-
-  const defaultDistribution: ReceiptDistributionBar[] = [
-    {
-      id: "steady",
-      label: t("boost7c.receipt.barSteady", {
-        defaultValue: isEn ? "Solid" : "稳固",
-      }),
-      value: 10,
-      tone: "sage",
-    },
-    {
-      id: "growing",
-      label: t("boost7c.receipt.barGrowing", {
-        defaultValue: isEn ? "Consolidating" : "巩固中",
-      }),
-      value: 4,
-      tone: "ochre",
-    },
-    {
-      id: "revisit",
-      label: t("boost7c.receipt.barRevisit", {
-        defaultValue: isEn ? "Revisit" : "待回看",
-      }),
-      value: 1,
-      tone: "terracotta",
-    },
-  ];
-
-  // Hard editorial budget: strictly <= 3 key metrics, 1 compact distribution group
-  const visibleMetrics = (metrics && metrics.length > 0 ? metrics : defaultMetrics).slice(0, 3);
+  const visibleMetrics = (metrics ?? []).slice(0, 3);
   const metricsGridColsClass =
     visibleMetrics.length === 1
       ? "grid-cols-1"
       : visibleMetrics.length === 2
         ? "grid-cols-2"
         : "grid-cols-3";
-  const visibleBars = (distribution && distribution.length > 0 ? distribution : defaultDistribution).slice(0, 6);
-  const maxBarValue = Math.max(1, ...visibleBars.map((b) => safeBarValue(b.value)));
+  const visibleBars = (distribution ?? []).slice(0, 6);
   const totalBarValue = visibleBars.reduce((acc, b) => acc + safeBarValue(b.value), 0);
 
-  const cleanedKnowledgePoints = (litKnowledgePoints ?? [])
+  const stamps = (litKnowledgePoints ?? [])
     .map((kp) => kp.trim())
-    .filter(Boolean);
-  const stamps =
-    cleanedKnowledgePoints.length > 0
-      ? cleanedKnowledgePoints.slice(0, 3)
-      : [
-          t("boost7c.receipt.defaultStampKp", {
-            defaultValue: isEn ? "Mean Value Theorem" : "拉格朗日中值定理",
-          }),
-        ];
+    .filter(Boolean)
+    .slice(0, 3);
+  if (!visibleMetrics.length && !visibleBars.length && !stamps.length) return null;
 
   const brandHeading = t("boost7c.receipt.heading", {
     defaultValue: isEn ? "LUCERN STUDY RECEIPT" : "澄灯 · 学习手账小票",
@@ -193,9 +128,11 @@ export function LetterpressStudyReceiptCard({
           <h2 className="font-serif text-base font-semibold tracking-wide text-foreground">
             {brandHeading}
           </h2>
-          <span className="font-mono text-xs tabular-nums text-muted-foreground">
-            {receiptNumber}
-          </span>
+          {receiptNumber && (
+            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+              {receiptNumber}
+            </span>
+          )}
         </div>
         <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
           {resolvedDate}
@@ -204,104 +141,110 @@ export function LetterpressStudyReceiptCard({
 
       <div className="space-y-4 px-5 py-4">
         {/* 1. Up to 3 key metrics */}
-        <dl
-          data-testid="letterpress-key-metrics"
-          className={`grid ${metricsGridColsClass} gap-2 border-b border-dashed border-border pb-4`}
-        >
-          {visibleMetrics.map((item) => (
-            <div
-              key={item.id}
-              data-testid={`letterpress-metric-${item.id}`}
-              className="rounded-lg bg-card px-2.5 py-2 text-center border border-border"
-            >
-              <dt className="truncate text-xs text-muted-foreground">{item.label}</dt>
-              <dd className="mt-1 flex items-baseline justify-center gap-0.5 font-serif text-lg font-semibold tabular-nums text-foreground">
-                <span>{item.value}</span>
-                {item.unit ? (
-                  <span className="font-sans text-xs font-normal text-muted-foreground">
-                    {item.unit}
-                  </span>
-                ) : null}
-              </dd>
-            </div>
-          ))}
-        </dl>
-
-        {/* 2. Strictly 1 low-saturation terracotta / ochre / sage thin bar distribution */}
-        <div
-          data-testid="letterpress-distribution-chart"
-          className="space-y-2 border-b border-dashed border-border pb-4"
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-xs font-medium text-foreground">{distHeading}</h3>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
-              {totalBarValue}
-            </span>
-          </div>
-          <ul className="space-y-2" role="list">
-            {visibleBars.map((bar, idx) => {
-              const safeVal = safeBarValue(bar.value);
-              const widthPct = safeVal > 0 ? Math.max(6, Math.round((safeVal / maxBarValue) * 100)) : 0;
-              const sharePct = totalBarValue > 0 ? Math.round((safeVal / totalBarValue) * 100) : 0;
-              const tone = bar.tone ?? TONE_CYCLE[idx % TONE_CYCLE.length];
-              return (
-                <li key={bar.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">{bar.label}</span>
-                    <span className="font-mono tabular-nums text-foreground">
-                      {`${safeVal} (${sharePct}%)`}
+        {visibleMetrics.length > 0 && (
+          <dl
+            data-testid="letterpress-key-metrics"
+            className={`grid ${metricsGridColsClass} gap-2 border-b border-dashed border-border pb-4`}
+          >
+            {visibleMetrics.map((item) => (
+              <div
+                key={item.id}
+                data-testid={`letterpress-metric-${item.id}`}
+                className="rounded-lg bg-card px-2.5 py-2 text-center border border-border"
+              >
+                <dt className="truncate text-xs text-muted-foreground">{item.label}</dt>
+                <dd className="mt-1 flex items-baseline justify-center gap-0.5 font-serif text-lg font-semibold tabular-nums text-foreground">
+                  <span>{item.value}</span>
+                  {item.unit ? (
+                    <span className="font-sans text-xs font-normal text-muted-foreground">
+                      {item.unit}
                     </span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-                    <div
-                      data-testid={`letterpress-bar-${bar.id}`}
-                      data-bar-tone={tone}
-                      className="h-full rounded-full transition-[width] duration-medium motion-reduce:transition-none"
-                      style={{
-                        width: `${widthPct}%`,
-                        backgroundColor: BAR_TONE_CSS[tone],
-                      }}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                  ) : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {/* 2. One distribution, only when data is available */}
+        {visibleBars.length > 0 && (
+          <div
+            data-testid="letterpress-distribution-chart"
+            className="space-y-2 border-b border-dashed border-border pb-4"
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="text-xs font-medium text-foreground">{distHeading}</h3>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                {totalBarValue}
+              </span>
+            </div>
+            <ul className="space-y-2" role="list">
+              {visibleBars.map((bar, idx) => {
+                const safeVal = safeBarValue(bar.value);
+                const widthPct = totalBarValue > 0 ? (safeVal / totalBarValue) * 100 : 0;
+                const sharePct = widthPct > 0 && widthPct < 1 ? "<1" : Math.round(widthPct);
+                const tone = bar.tone ?? TONE_CYCLE[idx % TONE_CYCLE.length];
+                return (
+                  <li key={bar.id} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">{bar.label}</span>
+                      <span className="font-mono tabular-nums text-foreground">
+                        {`${safeVal} (${sharePct}%)`}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+                      <div
+                        data-testid={`letterpress-bar-${bar.id}`}
+                        data-bar-tone={tone}
+                        className="h-full rounded-full transition-[width] duration-medium motion-reduce:transition-none"
+                        style={{
+                          width: `${widthPct}%`,
+                          backgroundColor: BAR_TONE_CSS[tone],
+                        }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
 
         {/* 3. Today's lit knowledge-point letterpress ink chop */}
-        <div
-          data-testid="letterpress-kp-stamp"
-          className="flex flex-wrap items-center justify-between gap-3"
-        >
-          <div className="min-w-0 flex-1 space-y-1">
-            <span className="block text-xs text-muted-foreground">{stampSectionTitle}</span>
-            <div className="flex flex-wrap gap-1.5">
-              {stamps.map((kp, idx) => (
-                <span
-                  key={`${kp}-${idx}`}
-                  className="inline-flex items-center rounded-md border border-border bg-card px-2 py-0.5 font-serif text-xs font-medium text-foreground"
-                >
-                  {kp}
-                </span>
-              ))}
+        {stamps.length > 0 && (
+          <div
+            data-testid="letterpress-kp-stamp"
+            className="flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="min-w-0 flex-1 space-y-1">
+              <span className="block text-xs text-muted-foreground">{stampSectionTitle}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {stamps.map((kp, idx) => (
+                  <span
+                    key={`${kp}-${idx}`}
+                    className="inline-flex items-center rounded-md border border-border bg-card px-2 py-0.5 font-serif text-xs font-medium text-foreground"
+                  >
+                    {kp}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div
+              aria-label={t("boost7c.receipt.stampSealAria", {
+                defaultValue: isEn ? "Letterpress completion stamp" : "活字点亮印章",
+              })}
+              className="inline-flex shrink-0 flex-col items-center justify-center rounded-lg border-2 border-double border-primary bg-accent px-2.5 py-1.5 text-accent-foreground"
+            >
+              <Stamp size={14} aria-hidden="true" className="text-primary" />
+              <span className="mt-0.5 font-serif text-xs font-semibold tracking-wider text-primary">
+                {t("boost7c.receipt.stampSealText", {
+                  defaultValue: isEn ? "LIT" : "已点亮",
+                })}
+              </span>
             </div>
           </div>
-
-          <div
-            aria-label={t("boost7c.receipt.stampSealAria", {
-              defaultValue: isEn ? "Letterpress completion stamp" : "活字点亮印章",
-            })}
-            className="inline-flex shrink-0 flex-col items-center justify-center rounded-lg border-2 border-double border-primary bg-accent px-2.5 py-1.5 text-accent-foreground"
-          >
-            <Stamp size={14} aria-hidden="true" className="text-primary" />
-            <span className="mt-0.5 font-serif text-xs font-semibold tracking-wider text-primary">
-              {t("boost7c.receipt.stampSealText", {
-                defaultValue: isEn ? "LIT" : "已点亮",
-              })}
-            </span>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Perforated receipt footer */}

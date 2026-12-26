@@ -81,6 +81,8 @@ function makeSummary(overrides: Partial<PracticeSummary> = {}): PracticeSummary 
     timezone: "UTC",
     avg_retrievability: 0.84,
     projected_retrievability: 0.91,
+    reviewed_due_count: 8,
+    reviewed_due_retrievability: 0.76,
     exam_date: "2026-12-20",
     exam_source: "mastery_path",
     days_to_exam: 12,
@@ -181,6 +183,61 @@ describe("E2 T4: TodayReviewTab Hero, Honest-R Vacation Protection & Unified Exa
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  it("separates due cards from measured recall and hides mastery priors", () => {
+    const fresh = makeSummary({
+      total: 1, mistakes: 0, due: 1, overdue: 0, reviewed_today: 0,
+      avg_retrievability: 1, projected_retrievability: 1,
+      reviewed_due_count: 0, reviewed_due_retrievability: null,
+    });
+    const concept = {
+      kc_id: "spacing", label: "Spaced practice", card_count: 1, due_count: 1,
+      status: "in_progress", verified_attempts: 0, avg_retrievability: 1,
+      p_mastery: 0.25, next_review_at: null,
+    };
+    const queue = makeUnifiedQueue({ total_due: 1, kc_mastery_summary: [concept] });
+    const mount = (summary: PracticeSummary, unifiedQueue = queue) => (
+      <TodayReviewTab {...makeTodayTabProps({ summary, unifiedQueue })} />
+    );
+    const { rerender } = render(mount(fresh));
+    expect(screen.getByTestId("review-fsrs-forecast").textContent).not.toContain("%");
+    const pills = screen.getByTestId("kc-mastery-pills");
+    expect(pills).toHaveTextContent("Spaced practice");
+    expect(pills.textContent).not.toContain("25%");
+    // An older server only provided the scheduling prior.
+    rerender(mount({ ...fresh, reviewed_due_count: undefined, reviewed_due_retrievability: undefined }));
+    expect(screen.getByTestId("review-fsrs-forecast").textContent).not.toContain("%");
+    rerender(mount(makeSummary(), {
+      ...queue, kc_mastery_summary: [{ ...concept, verified_attempts: 2, p_mastery: 0.57 }],
+    }));
+    const forecast = screen.getByTestId("review-fsrs-forecast");
+    expect(forecast).toHaveTextContent("76%");
+    expect(forecast).toHaveTextContent("8");
+    expect(forecast.textContent).not.toMatch(/84%|91%/);
+    expect(screen.getByTestId("kc-mastery-pills")).toHaveTextContent("57%");
+    rerender(mount({ ...fresh, reviewed_due_count: 1, reviewed_due_retrievability: 0 }));
+    expect(screen.getByTestId("review-fsrs-forecast")).toHaveTextContent("0%");
+    rerender(mount({ ...fresh, vacation_active: true, due: 0 }));
+    expect(screen.queryByTestId("review-fsrs-forecast")).toBeNull();
+  });
+
+  it("records a single reviewed item once, without an unrelated award or default recall", async () => {
+    const summary = makeSummary({
+      total: 1, reviewed_today: 1, due: 0, overdue: 0, mistakes: 0,
+      day_end: Date.UTC(2026, 11, 26, 16) / 1000, timezone: "Asia/Shanghai",
+      avg_retrievability: 1, projected_retrievability: 1,
+      reviewed_due_count: 0, reviewed_due_retrievability: null,
+    });
+    render(<TodayReviewTab {...makeTodayTabProps({ summary })} />);
+    const receipt = await screen.findByTestId("letterpress-study-receipt-card");
+    expect(receipt).toHaveTextContent("2026-12-26");
+    expect(receipt.textContent).not.toMatch(/0140|拉格朗日|Mean Value Theorem|50%/);
+    expect(screen.queryByTestId("letterpress-metric-retention")).toBeNull();
+    expect(screen.queryByTestId("letterpress-kp-stamp")).toBeNull();
+    expect(screen.getByTestId("letterpress-metric-reviewed")).toHaveTextContent("1");
+    expect(screen.getByTestId("letterpress-bar-other").closest("li")).toHaveTextContent("1 (100%)");
+    expect(screen.getByTestId("letterpress-bar-flagged").closest("li")).toHaveTextContent("0 (0%)");
   });
 
   it("vacation-api sends typed POST payloads to /study-target/vacation and /resume with workspace scoping", async () => {
