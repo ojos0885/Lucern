@@ -60,3 +60,33 @@ def test_short_hint_cues_do_not_open_the_solution_or_a_quiz(text):
 )
 def test_hint_cues_do_not_override_an_explicit_solution_request(text):
     assert turn_reply_scope(text) != "hint"
+
+
+@pytest.mark.parametrize(
+    "first,follow_up,lang,expected",
+    [
+        ("用两句话解释斜率。", "那我停下来呢？", "zh", "2 句"),
+        ("Explain in one sentence.", "What if it rains?", "en", "1 sentence"),
+        ("最多3句。", "那为什么呢？", "zh", "3 句"),
+        ("Use at most three sentences.", "Then what if it stops?", "en", "3 sentences"),
+    ],
+)
+def test_brief_followup_receives_the_actual_budget(first, follow_up, lang, expected):
+    from deeptutor.services.cognition.response_scope import brief_reply_goal
+
+    history = [{"role": "user", "content": first}, {"role": "assistant", "content": "…"}]
+    assert turn_reply_scope(follow_up, history) == "brief"
+    assert expected in brief_reply_goal(first, [], lang)
+    assert expected in brief_reply_goal(follow_up, history, lang)
+    assert "1 句" in brief_reply_goal("只用一句话", history, "zh")
+    assert expected not in brief_reply_goal("Give me a short counterexample.", history, lang)
+
+
+def test_padded_decimal_in_an_everyday_example_is_attributed_to_the_correct_operand():
+    from deeptutor.services.practice.math_verifier import decimal_comparison_note
+
+    note = decimal_comparison_note("0.4 为什么比 0.35 大？只用一个生活例子。", [])
+    assert "0.4 写成 0.40" in note and "生活例子" in note
+    note = decimal_comparison_note("Compare 0.68 and 0.7 in a real-life example.", [], "en")
+    assert "0.7 as 0.70" in note and "example" in note
+    assert not decimal_comparison_note("Compare 0.68 and 0.7 in feet.", [], "en")

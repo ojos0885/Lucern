@@ -2214,6 +2214,7 @@ _DECIMAL_LEFT_EXPR = re.compile(
 _DECIMAL_END = re.compile(
     r"$|\.(?!\d)|[，,。；;？！?!：:“”\"'、\n]|(?:哪|比较|谁|孰|是否|是不是|为什么|为何|怎么|谁的|"
     r"也一样|还是|都是|一样|相同|相反|更[大小高低]|较[大小高低]|[大小高低](?=[，,。；;？！?!呢吗些]|$)|比|的大小)|"
+    r"in (?:a|one) (?:real[- ]life|everyday) example\b|"
     r"(?:is|are|was|which|what|why|who|how|bigger|smaller|larger|greater|less|the\s+same)\b",
     re.I,
 )
@@ -2274,23 +2275,38 @@ def decimal_comparison_note(text: str, history: Sequence[Mapping], language: str
     a, a_count = expand(left)
     b, b_count = expand(right)
     checked = f"{previous} → {current}" if previous else current
+    zh = language.startswith("zh")
+    context = ""
+    if left != a or right != b:
+        term, aligned = (left, a) if left != a else (right, b)
+        context = (
+            f"把 {term} 写成 {aligned}，新增的末尾零只用于对齐。"
+            if zh
+            else f"Write {term} as {aligned}. Only the padded number has the added zero. "
+        )
+    if re.search(r"生活(?:中|里)?的?(?:例子|场景)|(?:real[- ]life|everyday) example", text, re.I):
+        context += (
+            "用一个生活例子直接说明同一整体里的两份数量，例子本身就是解释。"
+            if zh
+            else "Explain with one everyday example comparing two amounts of the same whole. "
+        )
     if language.startswith("zh"):
         unit = {1: "十分之一", 2: "百分之一", 3: "千分之一", 4: "万分之一"}.get(
             digits, f"1/{10**digits}"
         )
         return (
-            f"本题已核对 {checked}。对齐后 {a} 是 {a_count} 个{unit}，{b} 是 {b_count} 个{unit}。"
-            "用这个单位解释大小，末尾补零不改变数值。除非另有要求，两句话内讲完，只用一种方法，"
+            f"本题已核对 {checked}。{context}对齐后 {a} 是 {a_count} 个{unit}，{b} 是 {b_count} 个{unit}。"
+            "用这个单位解释大小。除非另有要求，两句话内讲完，只用一种方法，"
             "无需调用工具、列小标题、讲前例或补充推导。"
         )
     unit = {1: "tenths", 2: "hundredths", 3: "thousandths", 4: "ten-thousandths"}.get(
         digits, f"units of 1/{10**digits}"
     )
     return (
-        f"Checked decimals: {checked}. At the same precision, {a} is {a_count} {unit} "
+        f"Checked decimals: {checked}. {context}At the same precision, {a} is {a_count} {unit} "
         f"and {b} is {b_count} {unit}. Use exactly that scale for both counts. "
         "Unless the learner asked for more, answer in at most two sentences with that single "
-        "comparison and why trailing zeros preserve value. No tool, heading, second method, or derivation."
+        "comparison. No tool, heading, second method, or derivation."
     )
 
 

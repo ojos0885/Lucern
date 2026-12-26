@@ -1454,6 +1454,20 @@ _REASSURANCE_LINE = re.compile(
 )
 
 
+def _submitted_group(prompt: str) -> str:
+    """Return only a group that the learner copied from parentheses into their own step."""
+    from deeptutor.services.cognition.response_scope import review_only
+
+    if not review_only(prompt):
+        return ""
+    compact = "".join(prompt.split()).replace("−", "-")
+    for lhs, _ in _INTERMEDIATE.findall(prompt):
+        term = "".join(lhs.split()).replace("−", "-")
+        if f"({term})" in compact:
+            return term
+    return ""
+
+
 def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     if len(text) > 620 or _step_conclusion(text, user_prompt):
         return False
@@ -1468,6 +1482,18 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
         and re.fullmatch(r"[a-zA-Z\u4e00-\u9fff，,、 '’—-]+[。.!！]?", line)
     ):
         return True
+    # A learner may have kept a whole group intact even if their arithmetic
+    # is wrong. Let that specific observation through without a new value.
+    if (
+        len(line) <= 120
+        and re.search(r"整体|as (?:a|one) (?:group|unit|whole)\b", line, re.I)
+        and not _CONFIRMS_RESULT.search(line)
+        and (group := _submitted_group(user_prompt))
+    ):
+        compact = "".join(line.split()).replace("−", "-")
+        before, found, after = compact.partition(group)
+        if found and re.fullmatch(r"[a-zA-Z\u4e00-\u9fff$，,、'’—-]+[。.!！]?", before + after):
+            return True
     # A display-math line is scanned separately from its introduction.
     # An equation with a pending operation on the unknown is still a step.
     unsolved_lhs = re.search(
@@ -2296,6 +2322,12 @@ async def finalize_turn_tutor_guard(
                         "回看两边同乘或同除的那一步，留意这个数的正负和不等号的方向。"
                         if zh
                         else "Check the sign of the multiplier or divisor and how it affects the inequality sign."
+                    )
+                elif _submitted_group(user_prompt):
+                    followup = (
+                        "保留括号里的整体很有用。把你写的值代回原式，看看两边能不能对上。"
+                        if zh
+                        else "Keeping the group together helps. Substitute your value for that group in the original equation and compare the two sides."
                     )
                 else:
                     followup = (

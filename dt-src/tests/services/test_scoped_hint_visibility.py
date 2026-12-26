@@ -44,6 +44,25 @@ from deeptutor.services.practice.tutor_guard import (
             False,
             False,
         ),
+        (
+            "我压力好大，想听一句鼓励。我把 5(y+1)=20 改写成 y+1=15。只检查这一步，好吗？",
+            "压力上来了，还能把 $y+1$ 留在括号里当成一个整体、不乱拆，这份稳当很值得记一笔。\n\n"
+            r"我自己代回去查了一下：$5\times15=75$，和原式的 20 对不上，问题卡在 15 这个地方。",
+            True,
+            False,
+        ),
+        (
+            "帮我只检查这一步：把 6(a−2)=42 写成了 a−2=7。对吗？",
+            "能把 $a-2$ 看作一个整体，这一点值得肯定。代回后两边都是 42。",
+            True,
+            False,
+        ),
+        (
+            "Please just check this step. I rewrote 3(p+2)=12 as p+2=9.",
+            "Keeping $p+2$ together as one group was a good choice. But multiplying back gives 27, not 12.",
+            True,
+            False,
+        ),
         ("3x + 7 = 22，别给答案。", "先把 7 移到右边。最终答案是 $x=5$。", True, True),
         ("Is subtracting 7 right?", "Yes, that step is correct. Now $x = 5$.", False, True),
         ("只核对这一步", r"没问题。\(\boxed{5}\)", False, True),
@@ -327,3 +346,54 @@ def test_step_feedback_must_not_unfold_an_earlier_solution_or_open_math():
         assert gate.tripped
         assert unsafe not in emitted
         assert "y+1=4" not in emitted
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question,answer,check",
+    [
+        ("我把 6(a+3)=42 写成 a+3=36。只检查这一步。", "$a+3=7$，所以 $a=4$。", "代回"),
+        (
+            "I changed 4(n-3)=24 to n-3=20. Just check this step.",
+            "$n-3=6$, so $n=9$.",
+            "substitute",
+        ),
+    ],
+)
+async def test_hidden_correction_still_offers_a_concrete_check(tmp_path, question, answer, check):
+    options = dict(
+        user_prompt=question,
+        language="en" if question.isascii() else "zh",
+        guidance_policy="guided_flexible",
+        requested_step=True,
+    )
+    gate = StreamingSpoilerGate(**options)
+    assert not (gate.feed(answer) + gate.flush()).strip()
+    result = await finalize_turn_tutor_guard(
+        tmp_path / "chat.db",
+        turn_id="t",
+        session_id="s",
+        assistant_message_id=1,
+        assistant_answer=answer,
+        pedagogy_mode="coach",
+        is_first_turn=True,
+        ref_sol={},
+        forced_fold_offset=gate.trip_offset,
+        allow_llm_judge=False,
+        **options,
+    )
+    assert result["leaked"]
+    assert check in result["followup_question"].lower()
+    assert not any(ch.isdigit() for ch in result["followup_question"])
+
+
+def test_grouping_praise_cannot_reveal_a_new_equation():
+    for result in ("$a+2=4$", "$a=2$", r"\boxed{2}"):
+        gate = StreamingSpoilerGate(
+            user_prompt="把 7(a+2)=28 改写成了 a+2=21。只检查这一步。",
+            guidance_policy="guided_flexible",
+            requested_step=True,
+        )
+        text = f"把 $a+2$ 看作一个整体，这一点值得肯定。结果是 {result}。"
+        visible = "".join(gate.feed(token) for token in text) + gate.flush()
+        assert gate.tripped and result not in visible

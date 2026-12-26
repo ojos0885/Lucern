@@ -168,7 +168,7 @@ def grounded_encouragement(language: str) -> str:
             "没有可肯定的步骤时，指出具体可改之处即可。不猜学习时长、作息和能力。"
         )
     return (
-        "Give a verdict on the submitted step. Credit a specific choice the learner actually made, "
+        "Give a verdict on the submitted step without false praise. Credit a choice the learner made, "
         "without attributing your own verification to them or asking for correct work to be redone. "
         "Use only facts from this message. Avoid guesses about time spent, schedule or ability."
     )

@@ -76,8 +76,8 @@ _HELP = re.compile(
     re.IGNORECASE,
 )
 _SENTENCE_LIMIT = re.compile(
-    r"(?:最多|只用|就用|用)[一二两三123]句(?:话)?|"
-    r"\b(?:in (?:at most )?|at most )(?:one|two|three|[123]) sentences?\b",
+    r"(?:最多|只用|就用|用)([一二两三123])句(?:话)?|"
+    r"\b(?:in (?:at most )?|at most )(one|two|three|[123]) sentences?\b",
     re.IGNORECASE,
 )
 _BRIEF = re.compile(
@@ -205,18 +205,46 @@ def checks_own_step(text: str) -> bool:
     return bool(_CHECK_STEP.search(text))
 
 
+def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> str:
+    """Translate a resolved brief request into an explicit, local sentence budget."""
+    match = _SENTENCE_LIMIT.search(text)
+    if not match and not _BRIEF.search(text) and reply_scope(text, history) == "brief":
+        for item in reversed(history[-7:]):
+            if not isinstance(item, Mapping) or item.get("role") != "user":
+                continue
+            prior = item.get("content")
+            if isinstance(prior, str) and prior.strip() != text.strip():
+                match = _SENTENCE_LIMIT.search(prior)
+                break
+    zh = language.startswith("zh")
+    if match:
+        word = (match[1] or match[2]).casefold()
+        limit = {"一": 1, "one": 1, "二": 2, "两": 2, "two": 2, "三": 3, "three": 3}.get(word, word)
+        return (
+            f"本轮只用 {limit} 句话，先直接回答，再在句数内说明理由。省去额外例子、追问和练习。"
+            if zh
+            else f"Use at most {limit} sentence{'' if str(limit) == '1' else 's'} in this reply. "
+            "Answer directly and fit the reason inside that limit. No extra examples, questions or exercises."
+        )
+    return (
+        "遵守指定的篇幅和形式。短反例只给取值和比较。说清就停。"
+        if zh
+        else "Keep the requested length and format. For a short counterexample give only values and comparison."
+    )
+
+
 def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     """Select one job for this turn. A student checking a revision needs a verdict."""
     zh = language.startswith("zh")
     if checks_own_step(text):
         return (
-            "用一小段、至多两句自然的话给出判断。指出这一步成立的依据，或第一个不成立的地方。"
-            "需要鼓励时，只肯定学生写出的具体动作。把你的验算说成自己的检查，不猜学生的理解、用时或担忧。"
+            "先判断这一步是否成立，再用简短依据说明哪里做对了或哪里要改，至多两句。"
+            "需要鼓励时，肯定学生写出的具体动作，说明它为什么有用。把你的验算说成自己的检查，不猜学生的理解、用时或担忧。"
             "说清就停，省去订正后的算式、后续操作和追问。"
             if zh
             else "Give the verdict naturally in one short paragraph, at most two sentences. "
             "Explain what makes the written step valid or where it first goes wrong. "
-            "When asked for encouragement, credit a visible choice in the work. Own any check you perform. "
+            "When asked for encouragement, name a visible choice and its benefit. Own any check you perform. "
             "Avoid labels, guesses about understanding, time spent or earlier worries. "
             "Stop before a corrected equation, another operation or a follow-up question."
         )
@@ -243,7 +271,7 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
             else "Point out the first detail worth checking. Keep the correction and result implicit."
         )
     limit = (
-        "用一句口语指出一个观察点，必要的符号放在句内。说到这里就停，留给学生自己试。"
+        "只给一句话，一个观察点。必要的符号放在句内。说完就停，留给学生自己试，别追加第二个问题。"
         if zh
         else "One self-contained spoken sentence, about 25 words. Keep symbols inline. Stop before examples or further work."
     )

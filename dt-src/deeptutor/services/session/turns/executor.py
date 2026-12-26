@@ -2827,10 +2827,12 @@ class TurnExecutor:
                         else "Explain as requested and stop. No questions, warmup, exercises or teach-back."
                     )
                 if _reply_scope == "brief":
+                    from deeptutor.services.cognition.response_scope import brief_reply_goal
+
                     turn_pedagogy_parts.append(
-                        "遵守指定的篇幅和形式，紧接的追问保持同样简短。短反例只给取值和比较。说清就停。"
-                        if turn_lang.startswith("zh")
-                        else "Keep the requested length and format, including on a brief clarification. For a short counterexample, give just the values and comparison."
+                        brief_reply_goal(
+                            raw_user_content, history_result.conversation_history, turn_lang
+                        )
                     )
                 if turn_intent == "stuck_hint":
                     for note in (
