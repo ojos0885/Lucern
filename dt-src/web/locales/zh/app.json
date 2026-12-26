@@ -8164,6 +8164,8 @@
   "kbHandoff.conceptMatrixPrompt": "请梳理知识库「{{name}}」各文档之间的脉络关联，并用对比表格总结最容易混淆的核心概念、适用边界与典型反例，注明页码出处。",
   "kbHandoff.diagnosticQuizPrompt": "请基于知识库「{{name}}」的核心重难点出 5 道由浅入深的诊断自测题（覆盖概念辨析与关键推导），逐题标注出处并等我作答后再给解析。",
   "kbHandoff.studyGuidePrompt": "请基于知识库「{{name}}」梳理一份结构化考前复习指南与核心公式/定义速查表，标注对应出处页码，并点出最高频的易错前提条件。",
+  "kbIndex.cancelUnconfirmed": "未能确认取消请求，索引可能仍在运行。请核对进度后重试。",
+  "kbIndex.resumeUnconfirmed": "未能确认是否已从断点继续。请核对进度后重试。",
   "kc.lecturePoint": "精讲要点",
   "kc.paperAspect.context": "论文 · 研究脉络",
   "kc.paperAspect.contribution": "论文 · 核心贡献",

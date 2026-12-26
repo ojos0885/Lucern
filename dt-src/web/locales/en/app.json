@@ -8164,6 +8164,8 @@
   "kbHandoff.conceptMatrixPrompt": "Map the connections across documents in knowledge base \"{{name}}\" and produce a comparison table of easily confused concepts, boundary conditions, and counterexamples with page citations.",
   "kbHandoff.diagnosticQuizPrompt": "Create a 5-question progressive diagnostic quiz from the core concepts and derivations in knowledge base \"{{name}}\", citing source pages and waiting for my answers before revealing explanations.",
   "kbHandoff.studyGuidePrompt": "Using knowledge base \"{{name}}\", build a structured study guide and key-formula/definition cheatsheet with page citations, highlighting the most common pitfalls and preconditions.",
+  "kbIndex.cancelUnconfirmed": "Cancellation was not confirmed. Indexing may still be running. Check progress before retrying.",
+  "kbIndex.resumeUnconfirmed": "Could not confirm that indexing resumed. Check progress before retrying.",
   "kc.lecturePoint": "Lecture Key Point",
   "kc.paperAspect.context": "Paper · Research Context",
   "kc.paperAspect.contribution": "Paper · Core Contribution",

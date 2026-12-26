@@ -38,13 +38,17 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
   const busy = useRef(new Set<string>());
   const revealed = useRef<string | undefined>(undefined);
   const [open, setOpen] = useState(false);
-  const [snapshot, setSnapshot] = useState<{ key: string; run: Run | null }>();
-  const [error, setError] = useState<{ key: string; taskId?: string }>();
+  const [snapshot, setSnapshot] = useState<{
+    key: string;
+    run: Run | null;
+    actionError?: "cancel" | "resume";
+  }>();
+  const [readError, setReadError] = useState<string>();
   const [now, setNow] = useState(Date.now() / 1000);
   const [cancelling, setCancelling] = useState<string>();
   const [resuming, setResuming] = useState<string>();
   const run = snapshot?.key === identity ? snapshot.run : undefined;
-  const runKey = JSON.stringify([workspace, kbName, run?.task_id]);
+  const runKey = JSON.stringify([identity, run?.task_id]);
   // Poll live runs even when details are collapsed. A failed read is unknown,
   // never "no run", and a stale reply cannot undo accepted cancellation.
   useEffect(() => {
@@ -65,13 +69,18 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
         if (controller.signal.aborted) return;
         if (!("run" in data)) throw new Error("Missing run receipt");
         live = data.run?.state === "running";
-        setSnapshot(previous => ({ key: identity, run: data.run && {
-          ...data.run,
-          cancel_requested: data.run.cancel_requested || Boolean(
-            previous?.key === identity && previous.run?.task_id === data.run.task_id && previous.run.cancel_requested
-          ),
-        } }));
-        setError(undefined);
+        setSnapshot(previous => {
+          const current = data.run;
+          if (!current) return { key: identity, run: null };
+          const sameTask = previous?.key === identity && previous.run?.task_id === current.task_id;
+          const pending = current.cancel_requested || Boolean(sameTask && previous.run?.cancel_requested);
+          // Reading status successfully does not acknowledge an earlier command.
+          // Preserve that failure until retry, a state transition or a new task.
+          const actionError = sameTask && previous.run?.state === current.state &&
+            !(previous.actionError === "cancel" && pending) ? previous.actionError : undefined;
+          return { key: identity, run: { ...current, cancel_requested: pending }, actionError };
+        });
+        setReadError(undefined);
         setNow(Date.now() / 1000);
         const runIdentity = JSON.stringify([identity, data.run?.task_id]);
         if (revealed.current !== runIdentity && (live || (data.run && (["interrupted", "partial", "failed", "cancelled"].includes(data.run.state)
@@ -80,7 +89,7 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
           setOpen(true);
         }
       } catch {
-        if (!controller.signal.aborted) { setError({ key: identity }); setOpen(true); }
+        if (!controller.signal.aborted) { setReadError(identity); setOpen(true); }
         live = true; // retry the state read, never the indexing job
       } finally {
         clearTimeout(timeout);
@@ -108,6 +117,15 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
       return await response.json();
     } finally { clearTimeout(timeout); }
   };
+  const reportActionFailure = (action: "cancel" | "resume") => {
+    if (!run) return;
+    setSnapshot(previous =>
+      previous?.key === identity && previous.run?.task_id === run.task_id &&
+        previous.run.state === run.state && !(action === "cancel" && previous.run.cancel_requested)
+        ? { ...previous, actionError: action }
+        : previous
+    );
+  };
   const cancel = async () => {
     if (!run || busy.current.has(runKey)) return;
     busy.current.add(runKey);
@@ -116,9 +134,9 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
       const receipt = await mutate("cancel");
       if (receipt.cancel_requested !== true) throw new Error("Cancellation not acknowledged");
       setSnapshot(previous => previous?.key === identity && previous.run?.task_id === run.task_id
-        ? { ...previous, run: { ...previous.run, cancel_requested: true } }
+        ? { ...previous, actionError: undefined, run: { ...previous.run, cancel_requested: true } }
         : previous);
-    } catch { setError({ key: identity, taskId: run.task_id }); }
+    } catch { reportActionFailure("cancel"); }
     finally { busy.current.delete(runKey); setCancelling(previous => previous === runKey ? undefined : previous); }
   };
   const resume = async () => {
@@ -135,7 +153,7 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
               : previous.run,
           }
         : previous);
-    } catch { setError({ key: identity, taskId: run.task_id }); }
+    } catch { reportActionFailure("resume"); }
     finally { busy.current.delete(runKey); setResuming(previous => previous === runKey ? undefined : previous); }
   };
   const documents = run ? Object.entries(run.documents || {}) : [];
@@ -153,7 +171,10 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
   return <details open={open} className="shrink-0 border-b border-[var(--border)] px-6 py-2 text-xs" data-indexing-run={run?.state || ""}>
     <summary className="cursor-pointer" onClick={(event) => { event.preventDefault(); setOpen((value) => !value); }}>{t("Indexing recovery details")}</summary>
     {open && <div className="max-h-56 space-y-2 overflow-auto py-2">
-      {error?.key === identity && (!error.taskId || error.taskId === run?.task_id) && <p role="alert">{t("Could not read indexing state. Refresh and retry.")}</p>}
+      {readError === identity && <p role="alert">{t("Could not read indexing state. Refresh and retry.")}</p>}
+      {snapshot?.key === identity && snapshot.actionError && (
+        <p role="alert">{snapshot.actionError === "cancel" ? t("kbIndex.cancelUnconfirmed") : t("kbIndex.resumeUnconfirmed")}</p>
+      )}
       {run ? <>
         {run.state === "running" && <p>{t("You can leave this page. Keep DeepTutor running and return to continue the same task.")}</p>}
         <p>{t("Run state")}: {t(`indexingState.${run.state}`, { defaultValue: run.state })} · {t("Current phase")}: {t(`indexingPhase.${run.phase}`, { defaultValue: run.phase })}</p>
@@ -192,7 +213,7 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
           </button>
         )}
         {!readOnly && run.state === "running" && <button className="underline" disabled={cancelling === runKey || run.cancel_requested} onClick={() => void cancel()}>{run.cancel_requested ? t("Cancellation pending at a safe boundary") : t("Cancel indexing")}</button>}
-      </> : error?.key === identity ? null : <p>{run === null ? t("No durable indexing run recorded yet.") : t("Loading...")}</p>}
+      </> : readError === identity ? null : <p>{run === null ? t("No durable indexing run recorded yet.") : t("Loading...")}</p>}
     </div>}
   </details>;
 }

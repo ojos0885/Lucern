@@ -128,6 +128,52 @@ it("elapsed time advances during a failed poll and remount restores the same pen
   expect(vi.mocked(apiFetch).mock.calls.every(([, init]) => !init?.method)).toBe(true);
 });
 
+it("keeps a failed cancellation visible across successful status polls until retry is acknowledged", async () => {
+  vi.useFakeTimers();
+  let accepted = false;
+  transport(() => json({ run }), () => accepted ? json({ cancel_requested: true }) : new Response("", { status: 401 }));
+  await act(async () => { render(<KbIndexingRun kbName="kb" />); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cancel indexing" })); });
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+  await act(async () => { await vi.advanceTimersByTimeAsync(6500); });
+  expect(screen.getByRole("alert")).toHaveTextContent("kbIndex.cancelUnconfirmed");
+  accepted = true;
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cancel indexing" })); });
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Cancellation pending at a safe boundary" })).toBeDisabled();
+});
+
+it("a late rejected checkpoint resume does not taint the replacement task", async () => {
+  vi.useFakeTimers();
+  let latest = { ...run, state: "interrupted" };
+  let finish!: (reply: Response) => void;
+  const delayed = new Promise<Response>(resolve => { finish = resolve; });
+  vi.mocked(apiFetch).mockImplementation(async (url, init) => {
+    if (init?.method === "POST" && String(url).includes("/owned/resume")) return delayed;
+    return json({ run: latest });
+  });
+  await act(async () => { render(<KbIndexingRun kbName="kb" />); });
+  const retry = screen.getByRole("button", { name: /Continue from the checkpoint/ });
+  fireEvent.click(retry);
+  expect(retry).toBeDisabled();
+  latest = { ...run, task_id: "replacement" };
+  await act(async () => { await vi.advanceTimersByTimeAsync(3100); });
+  await act(async () => { finish(new Response("", { status: 503 })); });
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Cancel indexing" })).toBeEnabled();
+});
+
+it("distinguishes a failed checkpoint resume from a failed status read", async () => {
+  vi.useFakeTimers();
+  vi.mocked(apiFetch).mockImplementation(async (_, init) =>
+    init?.method === "POST" ? new Response("", { status: 503 }) : json({ run: { ...run, state: "interrupted" } }));
+  await act(async () => { render(<KbIndexingRun kbName="kb" />); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Continue from the checkpoint/ })); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(3500); });
+  expect(screen.getByRole("alert")).toHaveTextContent("kbIndex.resumeUnconfirmed");
+  expect(screen.getByRole("button", { name: /Continue from the checkpoint/ })).toBeEnabled();
+});
+
 it("a rejected cancellation never pretends that the job stopped or was accepted", async () => {
   transport(() => json({ run }), () => new Response("", { status: 401 }));
   render(<KbIndexingRun kbName="kb" />);
