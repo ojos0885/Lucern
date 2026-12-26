@@ -41,7 +41,7 @@ const SYMBOL_LATEX_MAP: Readonly<Record<string, string>> = {
   m21: "a_{21}",
   m22: "a_{22}",
   t_star: "t^*",
-  max_dN: "\\max\\,\\mathrm{d}N",
+  max_dN: "N'(t^*)",
   se: "\\mathrm{SE}",
   margin: "\\mathrm{margin}",
   inf: "\\infty",

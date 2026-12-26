@@ -192,6 +192,24 @@ export const MATH_LAB_PRESETS: readonly MathLabPreset[] = [
   },
 ];
 
+// A 1 V step into a series RLC at rest. With D = w0² - alpha² the
+// transient is exp(-alpha*t)/L times sin(w*t)/w, t, or sinh(w*t)/w,
+// respectively, for D positive, zero, or negative. The safe expression
+// language evaluates all operands. At the repeated root use t / 1.
+const criticalRoot = "(1-sign(abs(w0^2-alpha^2)))";
+const stepCurrent =
+  "exp(-alpha*t)/L*(sin(t*sqrt(max(0,w0^2-alpha^2)))" +
+  "+sinh(t*sqrt(max(0,alpha^2-w0^2)))+t*" + criticalRoot +
+  ")/(sqrt(abs(w0^2-alpha^2))+" + criticalRoot + ")";
+
+// For N0 >= K/2 the largest |dN/dt| on t >= 0 occurs at the start,
+// including decay from above K. Keep the sign of the rate in the readout.
+const fastestTime = "ln(max(1, (K - N0) / N0)) / r";
+const fastestRate = "r * max(K / 2, N0) * (1 - max(K / 2, N0) / K)";
+
+// -sum(p_i ln p_i) = ln Z - sum(p_i z_i) / tau (natural units).
+const classEntropy = "ln(Z) - (z1 * exp(z1/tau) + 0.8 * exp(0.8/tau) - 0.4 * exp(-0.4/tau)) / (tau * Z)";
+
 export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
   {
     id: "ci_sample",
@@ -270,7 +288,7 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
     titleKey: "lab.presets.reactive.rlc.title",
     payload: {
       title: "RLC Damped Harmonic Oscillator",
-      summary: "Explore underdamped vs overdamped transient response as $R$, $L$, and $C$ vary.",
+      summary: "Start with an uncharged capacitor and zero current. Apply a 1 V step. As you increase $R$, when does the current stop changing sign?",
       controls: [
         { name: "R", label: "$R$ ($\\Omega$)", min: 0.5, max: 12, step: 0.25, initial: 2.0, unit: "Ω" },
         { name: "L", label: "$L$ (H)", min: 0.5, max: 5, step: 0.1, initial: 1.0, unit: "H" },
@@ -295,7 +313,7 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
         },
         {
           id: "decay",
-          title: "Envelope Attenuation $\\alpha$",
+          title: "Damping coefficient $\\alpha$",
           code: "alpha = R / (2 * L)",
           outputVar: "alpha",
           expr: "R / (2 * L)",
@@ -304,16 +322,16 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
             varName: "t",
             xMin: 0,
             xMax: 8,
-            steps: 64,
-            expr: "exp(-alpha * t) * cos(w0 * t)",
-            label: "$i(t) \\approx e^{-\\alpha t}\\cos(\\omega_0 t)$",
+            steps: 80,
+            expr: stepCurrent,
+            label: "Current $i(t)$ (A)",
           },
         },
       ],
     },
     zhPayload: {
       title: "RLC 阻尼谐振子暂态响应",
-      summary: "调节电阻 $R$、电感 $L$ 与电容 $C$，对比欠阻尼、临界阻尼与过阻尼暂态响应。",
+      summary: "电容未充电，初始电流为零。串联电路接通 1 V 直流电源后，逐渐增大 $R$，观察电流何时不再反向。",
       controls: [
         { name: "R", label: "电阻 $R$（$\\Omega$）", min: 0.5, max: 12, step: 0.25, initial: 2.0, unit: "Ω" },
         { name: "L", label: "电感 $L$（$\\mathrm{H}$）", min: 0.5, max: 5, step: 0.1, initial: 1.0, unit: "H" },
@@ -338,7 +356,7 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
         },
         {
           id: "decay",
-          title: "包络衰减系数 $\\alpha$",
+          title: "阻尼系数 $\\alpha$",
           code: "alpha = R / (2 * L)",
           outputVar: "alpha",
           expr: "R / (2 * L)",
@@ -347,9 +365,9 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
             varName: "t",
             xMin: 0,
             xMax: 8,
-            steps: 64,
-            expr: "exp(-alpha * t) * cos(w0 * t)",
-            label: "$i(t) \\approx e^{-\\alpha t}\\cos(\\omega_0 t)$",
+            steps: 80,
+            expr: stepCurrent,
+            label: "电流 $i(t)$（A）",
           },
         },
       ],
@@ -370,17 +388,19 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
       cells: [
         {
           id: "t_half",
-          title: "Inflection Time $t^*$",
-          code: "t_star = ln((K - N0) / N0) / r",
+          title: "Time of fastest change $t^*$",
+          note: "For $N_0 < K/2$ the curve reaches its inflection at $t^*$. Otherwise the fastest change starts at $t=0$.",
+          code: "t_star = " + fastestTime,
           outputVar: "t_star",
-          expr: "ln((K - N0) / N0) / r",
+          expr: fastestTime,
         },
         {
           id: "max_rate",
-          title: "Peak Growth Rate",
-          code: "max_dN = r * K / 4",
+          title: "Rate of change at $t^*$",
+          note: "A negative rate means the population is declining. At $N_0=K$ the population stays constant.",
+          code: "max_dN = " + fastestRate,
           outputVar: "max_dN",
-          expr: "r * K / 4",
+          expr: fastestRate,
           series: {
             varName: "t",
             xMin: 0,
@@ -403,17 +423,19 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
       cells: [
         {
           id: "t_half",
-          title: "拐点时刻 $t^*$",
-          code: "t_star = ln((K - N0) / N0) / r",
+          title: "变化最快的时刻 $t^*$",
+          note: "若 $N_0 < K/2$，种群达到 $K/2$ 时变化最快。若一开始就达到或超过一半，取起点 $t^*=0$。",
+          code: "t_star = " + fastestTime,
           outputVar: "t_star",
-          expr: "ln((K - N0) / N0) / r",
+          expr: fastestTime,
         },
         {
           id: "max_rate",
-          title: "峰值增长速率",
-          code: "max_dN = r * K / 4",
+          title: "$t^*$ 时的变化率",
+          note: "负号表示种群在减少。若初始种群正好等于环境容量，数量始终不变。",
+          code: "max_dN = " + fastestRate,
           outputVar: "max_dN",
-          expr: "r * K / 4",
+          expr: fastestRate,
           series: {
             varName: "t",
             xMin: 0,
@@ -435,7 +457,7 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
       summary: "Inspect how temperature $\\tau$ sharpens or flattens a 3-class logit distribution.",
       controls: [
         { name: "tau", label: "Temperature $\\tau$", min: 0.2, max: 3.0, step: 0.05, initial: 1.0 },
-        { name: "z1", label: "Top logit $z_1$", min: 0, max: 4, step: 0.1, initial: 2.0 },
+        { name: "z1", label: "Class 1 logit $z_1$", min: 0, max: 4, step: 0.1, initial: 2.0 },
       ],
       cells: [
         {
@@ -446,8 +468,17 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
           expr: "exp(z1 / tau) + exp(0.8 / tau) + exp(-0.4 / tau)",
         },
         {
+          id: "entropy",
+          title: "Entropy $H$",
+          code: "H = " + classEntropy,
+          outputVar: "H",
+          expr: classEntropy,
+          unit: "nat",
+          note: "The larger $H$ is, the more evenly the probabilities are spread. Compare $z_1$ with the other scores, $0.8$ and $-0.4$.",
+        },
+        {
           id: "p1",
-          title: "Top-Class Probability $p_1$",
+          title: "Class 1 probability $p_1$",
           code: "p1 = exp(z1 / tau) / Z",
           outputVar: "p1",
           expr: "exp(z1 / tau) / Z",
@@ -467,7 +498,7 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
       summary: "观察温度系数 $\\tau$ 如何使三分类 Logit 概率分布更尖锐或更平滑。",
       controls: [
         { name: "tau", label: "温度系数 $\\tau$", min: 0.2, max: 3.0, step: 0.05, initial: 1.0 },
-        { name: "z1", label: "最高类别 Logit $z_1$", min: 0, max: 4, step: 0.1, initial: 2.0 },
+        { name: "z1", label: "第一类得分 $z_1$", min: 0, max: 4, step: 0.1, initial: 2.0 },
       ],
       cells: [
         {
@@ -478,8 +509,17 @@ export const REACTIVE_LAB_PRESETS: readonly ReactiveLabPreset[] = [
           expr: "exp(z1 / tau) + exp(0.8 / tau) + exp(-0.4 / tau)",
         },
         {
+          id: "entropy",
+          title: "信息熵 $H$",
+          code: "H = " + classEntropy,
+          outputVar: "H",
+          expr: classEntropy,
+          unit: "nat",
+          note: "熵越大，三类的概率越接近。另两类的得分固定为 $0.8$ 和 $-0.4$，第一类不一定最高。",
+        },
+        {
           id: "p1",
-          title: "最高类别概率 $p_1$",
+          title: "第一类概率 $p_1$",
           code: "p1 = exp(z1 / tau) / Z",
           outputVar: "p1",
           expr: "exp(z1 / tau) / Z",
