@@ -264,3 +264,77 @@ def test_hint_ends_before_a_second_unsolicited_instruction(request_text, body, c
 )
 def test_hint_preserves_an_integral_caution_example_or_question(body):
     assert _stream_check("Just one hint.", list(body)) == body
+
+
+@pytest.mark.parametrize(
+    "prompt,language",
+    [
+        ("有点不好意思。我写了 x > -5。只给一点提示，不要答案。", "zh"),
+        ("只指出对照的两个细节，结论留给我。", "zh"),
+        ("横轴是距离，纵轴是高度。请用两句话说明斜率。", "zh"),
+        ("I am stuck. Just one clue about where to start, please.", "en"),
+        ("Why does it feel colder? Two sentences for a beginner, without a quiz.", "en"),
+    ],
+)
+def test_short_requests_do_not_compete_with_default_novice_expansion(prompt, language):
+    from deeptutor.services.cognition.pedagogy_policy import (
+        ContextOverrideSignal,
+        TopicMasterySignal,
+        compile_interaction_policy,
+    )
+
+    def policy(text):
+        return compile_interaction_policy(
+            context=ContextOverrideSignal(user_text=text, recent_error_or_stuck=True),
+            topic_mastery=TopicMasterySignal(level="novice"),
+            base_pedagogy="coach",
+            language=language,
+        )
+
+    guided, normal = policy(prompt), policy("Explain conservation of energy.")
+    assert "EXPAND:" in normal.prompt_block.turn_delta
+    assert "EXPAND:" not in guided.prompt_block.turn_delta
+    assert not guided.prefer_worked_example and not guided.append_closing_probe
+    assert not guided.require_analogy_with_boundary and not guided.analogy_bridge_enabled
+    assert guided.enable_spoiler_gate == normal.enable_spoiler_gate
+    assert guided.prompt_block.snapshot_base == normal.prompt_block.snapshot_base
+
+
+def test_sentence_request_and_ceiling_are_different_and_do_not_match_an_object_of_study():
+    from deeptutor.services.cognition.response_scope import brief_reply_goal, explain_only_goal
+
+    assert "最多" not in brief_reply_goal("用两句话说。", (), "zh")
+    assert "最多 2 句" in brief_reply_goal("最多两句。", (), "zh")
+    assert "2 sentences" in explain_only_goal("Why? Two sentences for a beginner, no quiz.", "en")
+    assert "at most 2" in brief_reply_goal("At most two sentences.", (), "en")
+    assert "at most" not in brief_reply_goal("Explain in two sentences.", (), "en")
+    assert turn_reply_scope("Two sentences are grammatically incorrect. Identify both.") == ""
+    assert turn_reply_scope("他写了两句话。为什么顺序会影响含义？") == ""
+
+
+@pytest.mark.parametrize(
+    "question,complete,extra",
+    [
+        (
+            "“她说不在乎，却把票根收进信封里。”只指出值得对照的两个细节，让我自己解释。",
+            "对照「说不在乎」和「把票根收进信封里」。",
+            "\n\n前一句说的是态度，后一句表明她其实很在意。",
+        ),
+        (
+            "Just identify the two phrases in ‘I forgot it, but kept her ticket’.",
+            "Compare “I forgot it” and “kept her ticket”.",
+            "\n\nThis shows that she still cares.",
+        ),
+    ],
+)
+def test_leave_an_inference_to_the_learner_after_quoting_both_requested_clues(
+    question, complete, extra
+):
+    for cut in range(len(complete + extra) + 1):
+        body = complete + extra
+        assert _stream_check(question, [body[:cut], body[cut:]]).strip() == complete
+    assert _stream_check(question, list(body)).strip() == complete
+    # An introductory sentence followed by the second quotation must survive.
+    separated = complete.replace("和", "\n\n和").replace(" and ", "\n\nand ")
+    assert _stream_check(question, list(separated)) == separated
+    assert _stream_check("How do those details fit together?", list(body)) == body

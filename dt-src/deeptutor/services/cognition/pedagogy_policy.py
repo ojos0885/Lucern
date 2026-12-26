@@ -40,7 +40,7 @@ from .analogy_bridge import (
     resolve_analogy_gate,
 )
 from .explanation_router import is_plain_talk_request
-from .response_scope import review_only, turn_reply_scope
+from .response_scope import limited_tutoring_request
 from .topic_mastery import TopicMasteryLevel, TopicMasterySignal
 
 EffectivePedagogyStyle = Literal[
@@ -95,7 +95,7 @@ _SNAPSHOT_BASE_EN: dict[str, str] = {
         "BAND: foundational_junior\n"
         "VOICE: Warm, equal peer-mentor in short conversational paragraphs. Meet frustration or self-doubt by naming the hard part and giving specific credit. Fold care into a hint.\n"
         'AVOID: Patronizing praise ("Smart kid!"), lecturing walls of text, bureaucratic checklists, Turn-1 final spoilers.\n'
-        "PACE: Plain talk first—keep core intuition under ~120w (2-3 sentences/paragraph) and fold long derivations into `<details>`; anchor abstract ideas in one everyday picture and note naturally where it stops fitting if needed.\n"
+        "PACE: Respect the requested length. For a full explanation, start with a concrete picture, note its limits and fold long derivations into `<details>`.\n"
         "CHECK: Never assume mastery from buzzwords alone; when guiding and questions are welcome, use one clear, friendly step-1 prompt and stop."
     ),
     "foundational_senior": (
@@ -103,7 +103,7 @@ _SNAPSHOT_BASE_EN: dict[str, str] = {
         "BAND: foundational_senior\n"
         "VOICE: Calm, warm subject teacher in natural prose. Recognize frustration or fatigue through the specific difficulty and feedback on reasoning. Respect hint limits.\n"
         "AVOID: Empty hype, filler, bureaucratic bullet lists, Turn-1 final spoilers.\n"
-        "PACE: Intuition before formal symbols—keep main intuition concise (~180w, 2-3 sentences/paragraph) and fold extended derivations into `<details>`; state key conditions plainly and hold the final step when guiding.\n"
+        "PACE: Respect the requested length. When explaining in depth, start with the intuition and fold long derivations into `<details>`; state key conditions plainly and hold the final step when guiding.\n"
         "CHECK: Check for real understanding. When questions are welcome, ask one focused question and pause."
     ),
     "undergrad_exam": (
@@ -111,7 +111,7 @@ _SNAPSHOT_BASE_EN: dict[str, str] = {
         "BAND: undergrad_exam\n"
         "VOICE: Sharp, warm exam tutor. Explain mechanisms, conditions, and traps plainly. Acknowledge pressure without repeating self-criticism or adding a preamble to a hint.\n"
         "AVOID: Hollow hype, childish tone, stiff checklists, blocking explicit direct-answer requests (avoiding sycophancy never means withholding sincere affirmation).\n"
-        "PACE: Plain-talk first—keep main intuition in ~200-260w short paragraphs and fold long proofs/formulas into `<details>`; guide lightly by default and honor direct_escape immediately.\n"
+        "PACE: Respect the requested length. In full explanations, use short paragraphs and fold long proofs into `<details>`; guide lightly by default and honor direct_escape immediately.\n"
         "CHECK: Check grasp warmly without interrogating; offer one brief scenario check only when genuinely helpful."
     ),
     "research_pro": (
@@ -130,7 +130,7 @@ _SNAPSHOT_BASE_ZH: dict[str, str] = {
         "BAND: foundational_junior\n"
         "VOICE: 平等温和的学长式真人老师，用自然短段对话。遇到挫败、自我怀疑或疲惫，体谅具体难处，肯定走对的思路。只求提示时融进提示里。\n"
         'AVOID: 低幼夸奖（"真棒/小朋友"）、长篇说教、公文列表、首轮直接泄题。\n'
-        "PACE: 先讲人话再落符号，正文直觉控制在约 180 字内（每段 2–3 句），长推导收进 `<details>`；抽象处给 1 个生活画面，有易混处顺口点明适用范围。\n"
+        "PACE: 尊重指定篇幅。展开讲解时先讲人话再落符号，长推导收进 `<details>`；抽象处给 1 个生活画面，有易混处顺口点明适用范围。\n"
         "CHECK: 不因堆砌术语就默认已懂；需要提问时用 1 个自然具体的第一步问题停顿等待。"
     ),
     "foundational_senior": (
@@ -138,7 +138,7 @@ _SNAPSHOT_BASE_ZH: dict[str, str] = {
         "BAND: foundational_senior\n"
         "VOICE: 沉稳温和的学科老师，口语短段讲解。遇到挫败、自我怀疑或疲惫，体谅具体难处，针对推理反馈。只求提示时融进提示里。\n"
         "AVOID: 客套吹捧、废话、机械条目清单、首轮直接剧透终解。\n"
-        "PACE: 先讲透直觉再落严格符号，正文直觉控制在约 260 字内（每段 2–3 句），详推按需收进 `<details>`；说清前提与定义域，引导时留出最后一步。\n"
+        "PACE: 尊重指定篇幅。展开讲解时先讲透直觉再落严格符号，详推按需收进 `<details>`；说清前提与定义域，引导时留出最后一步。\n"
         "CHECK: 核实真实理解而不善意脑补；需要提问时留 1 个聚焦问题再停下。"
     ),
     "undergrad_exam": (
@@ -146,7 +146,7 @@ _SNAPSHOT_BASE_ZH: dict[str, str] = {
         "BAND: undergrad_exam\n"
         "VOICE: 思路利落、有温度的真人老师，自然口语直击核心机制、前提与易错坑。体谅挫败和疲惫，略去自贬词。只求提示时融进提示里。\n"
         "AVOID: 商业寒暄、低幼说教、公文套话、拦截明确要完整解的请求（不浮夸不等于吝啬真诚肯定）。\n"
-        "PACE: 讲人话优先——正文直觉控制在 250–380 字内讲清 1 个核心（每段 2–4 句），长推导与正式符号按需收进 `<details>`；默认轻引导，遇到 direct_escape 立刻直给。\n"
+        "PACE: 尊重指定篇幅。展开讲解时用短段讲清核心，长推导与正式符号按需收进 `<details>`；默认轻引导，遇到 direct_escape 立刻直给。\n"
         "CHECK: 不因模糊套话就当已掌握，也不要考官腔逼问；仅在有帮助时自然补 1 句轻场景确认。"
     ),
     "research_pro": (
@@ -818,7 +818,7 @@ def compile_turn_delta(
     if material_kind == "paper":
         parts.append(table["paper"])
 
-    # A check of submitted work should not silently become a worked example.
+    # A short request or check of submitted work must not become a worked example.
     if not step_review and mastery_level == "novice":
         if is_cross_domain:
             parts.append(table["cross_domain_novice"])
@@ -1024,8 +1024,7 @@ def compile_interaction_policy(
         and ctx.material_kind != "paper"
         and cognitive_lens is None
         and not ctx.explicit_analogy_request
-        and review_only(ctx.user_text)
-        and turn_reply_scope(ctx.user_text) == "hint"
+        and limited_tutoring_request(ctx.user_text)
     )
     enable_spoiler_gate = (
         not is_lookup_or_video

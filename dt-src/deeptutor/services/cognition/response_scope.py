@@ -86,7 +86,8 @@ _HELP = re.compile(
 )
 _SENTENCE_LIMIT = re.compile(
     r"(?:最多|只用|就用|用)([一二两三123])句(?:话)?|"
-    r"\b(?:in (?:at most )?|at most )(one|two|three|[123]) sentences?\b",
+    r"\b(?:in (?:at most )?|at most )(one|two|three|[123]) sentences?\b|"
+    r"(?:^|[.?!]\s+)(one|two|three|[123]) sentences?(?=\s+(?:for|only|please)\b|[,!.?]|$)",
     re.IGNORECASE,
 )
 _BRIEF = re.compile(
@@ -211,6 +212,14 @@ _MORE_HELP = re.compile(
 )
 
 
+def limited_tutoring_request(text: str) -> bool:
+    """True when default examples and extra practice would compete with a local request."""
+    scope = turn_reply_scope(text)
+    return scope in {"brief", "hint"} or (
+        scope == "explain_only" and bool(_SENTENCE_LIMIT.search(text))
+    )
+
+
 def review_only(text: str) -> bool:
     """A request to check one written line is narrower than a request for a hint."""
     return bool(_REVIEW_ONLY.search(text) and not _MORE_HELP.search(text))
@@ -233,14 +242,18 @@ def brief_reply_goal(text: str, history: Sequence[Mapping], language: str) -> st
                 break
     zh = language.startswith("zh")
     if match:
-        word = (match[1] or match[2]).casefold()
+        word = next(value for value in match.groups() if value).casefold()
         limit = {"一": 1, "one": 1, "二": 2, "两": 2, "two": 2, "三": 3, "three": 3}.get(word, word)
+        ceiling = bool(re.search(r"最多|at most", match[0], re.I))
+        if zh:
+            return (
+                f"{'最多' if ceiling else '用'} {limit} 句话回答，每句只讲一个意思。"
+                "先给直观含义，保留必要条件，略去枝节、开场和追问。"
+            )
+        noun = "sentence" if str(limit) == "1" else "sentences"
         return (
-            f"本轮最多 {limit} 句话，写成一小段。把判断和理由连在一句里。"
-            "只保留问题要求的内容，省去单独的开场、重复总结和追问。"
-            if zh
-            else f"Use at most {limit} sentence{'' if str(limit) == '1' else 's'} in this reply. "
-            "Use one paragraph. Put the answer and the reason together. Skip any preamble, recap or question."
+            f"Use {'at most ' if ceiling else ''}{limit} {noun}. One short idea per sentence. "
+            "Start with the intuition. Keep essential conditions. Skip the preamble and follow-up."
         )
     return (
         "遵守指定的篇幅和形式。短反例只给取值和比较。说清就停。"
@@ -266,7 +279,7 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
     zh = language.startswith("zh")
     if re.search(_EVIDENCE_CUE, text, re.I):
         return (
-            "只从学生给的原话中摘出要求对照的短语，放在一句话里。让学生自己解释含义。"
+            "直接并列学生要求的原文短语，每处加引号。写完引文就停，保留解读空间。"
             if zh
             else "Quote only the requested clues from the learner's own passage in one line. "
             "Leave their meaning for the learner to infer."
@@ -305,7 +318,7 @@ def single_hint_goal(text: str, language: str, *, self_doubt: bool) -> str:
             else "Point out the first detail worth checking. Keep the correction and result implicit."
         )
     limit = (
-        "一句话只给一个观察点或一个动作。符号放在句内。后面要做什么留给学生，不预告后续操作。"
+        "只写一句简短提示，约 35 字。选一个观察点或一个动作，符号放在句内，说完就停。"
         if zh
         else "One conversational sentence, about 25 words. Give one clue or operation. "
         "Keep symbols inline and leave later operations unnamed."
@@ -321,6 +334,7 @@ class HintBodyStream:
     readable. Apply the boundary before both streaming and model replay.
     """
 
+    _QUOTED_WORDS = re.compile(r'[「“"]([^」”"\n]{2,140})[」”"]')
     _OPEN = re.compile(r"<details(?=[\s>])", re.I)
     _MARKUP = re.compile(
         r"<details\b|\b(?:html|collapsible|expandable|details tag)\b|折叠|展开|代码块", re.I
@@ -378,6 +392,18 @@ class HintBodyStream:
         self._one_move = self._review or (
             turn_reply_scope(question) == "hint" and not _MORE_HELP.search(question)
         )
+        self._passage = (
+            question
+            if self._one_move
+            and re.search(_EVIDENCE_CUE, question, re.I)
+            and not re.search(
+                r"(?:并|再|然后|也)(?:请)?(?:解释|分析)|\band (?:explain|analy[sz]e)\b",
+                question,
+                re.I,
+            )
+            and re.search(r"两(?:处|个|句|段)|\btwo\b", question, re.I)
+            else ""
+        )
         self.pending = ""
         self.ended = False
 
@@ -391,6 +417,19 @@ class HintBodyStream:
         if self._one_move:
             for line in self._BOUNDARY.finditer(text):
                 sep = text[line.start()]
+                if self._passage and sep == "\n":
+                    prior = "".join(published) + text[: line.start()]
+                    # An excerpt may be in a list or span two paragraphs. Stop
+                    # only after both distinct quotations from the supplied text.
+                    if prior.rstrip().endswith(("。", "!", "！", ".", "?", "？")):
+                        quoted = {
+                            value
+                            for value in self._QUOTED_WORDS.findall(prior)
+                            if value.strip() and value in self._passage
+                        }
+                        if len(quoted) == 2 and not (len(self._FENCE.findall(prior)) % 2):
+                            self.ended = True
+                            return text[: line.start()].rstrip()
                 if sep in ",，":
                     moves = self._EXTRA_ACTIONS + self._LATER_MATH
                 elif self._review:

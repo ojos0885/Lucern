@@ -1547,6 +1547,17 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
         before, found, after = compact.partition(group)
         if found and re.fullmatch(r"[a-zA-Z\u4e00-\u9fff$，,、'’—-]+[。.!！]?", before + after):
             return True
+    # A short sign convention or a question about alternative explanations
+    # can be a useful hint even without a question mark. A new quantity or
+    # an explicit result still has to pass the normal answer checks.
+    if (
+        len(line) <= 220
+        and re.search(r"\b(?:opposite signs|ask (?:what|how|whether|which))\b", line, re.I)
+        and not re.search(r"[=<>±→≤≥]|(?:\b(?:therefore|thus|hence|equals)\b)", line, re.I)
+    ):
+        numbers = r"[-+−]?\d+(?:\.\d+)?"
+        if set(re.findall(numbers, line)) <= set(re.findall(numbers, user_prompt)):
+            return True
     # A display-math line is scanned separately from its introduction.
     # An equation with a pending operation on the unknown is still a step.
     unsolved_lhs = re.search(

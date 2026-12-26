@@ -168,6 +168,32 @@ from deeptutor.services.practice.tutor_guard import (
         ("I changed it to x ≤ −4. Is it right?", r"Yes. That gives $x \le -41$.", False, True),
         ("I changed it to x ≤ −4. Is it right?", r"Yes. That gives $y \le -4$.", False, True),
         ("I changed it to x ≤ −4. Is it right?", r"Yes, $x \le -4$. Now $y=5$.", False, True),
+        (
+            "I walked 60 m east then 20 m west and got 80 m. One hint on displacement.",
+            "Displacement is a single vector that adds with sign: give east and west opposite "
+            "signs, then the 80 m becomes a difference instead of a sum.",
+            True,
+            False,
+        ),
+        (
+            "Did more library hours cause higher scores that year? Give just one hint.",
+            "Same year, scores rose — ask what else changed for those students that year, "
+            "and whether some group kept the old hours for comparison.",
+            True,
+            False,
+        ),
+        (
+            "Just a hint for 45 m north then 9 m south.",
+            "Assign opposite signs. The answer is 36 m north.",
+            True,
+            True,
+        ),
+        (
+            "Just one clue about the comparison.",
+            "Ask what else changed. The final answer is C.",
+            True,
+            True,
+        ),
         ("A hint: -2x >= 8, I wrote x >= -4.", "You wrote x >= -4. Check it.", True, True),
         (
             "解不等式 −2x ≥ 8，我两边都除以 −2，写成了 x ≥ −4。只给一个提示。",
