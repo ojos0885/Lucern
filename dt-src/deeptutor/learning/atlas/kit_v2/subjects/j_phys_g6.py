@@ -30,6 +30,7 @@ J_PHYS_G6_TEMPLATE_IDS: tuple[str, ...] = (
 
 
 _TOPIC_GUIDES = {
+    '在串联模型中比较电源电压与导线上的电压降。把滑动变阻器看成输电线。': 'Compare the supply voltage with the drop across the line, modelled here by the variable resistor in series.',
     '从发电机观察能量转化，沿机械能的来源继续追溯。': 'Trace the energy supplied to the generator back to the source of mechanical work.',
     '从燃料的能量出发，解释有用功以外的能量去向。': 'Start with the energy in the fuel. Where does the energy go besides useful work?',
     '从相同初温开始，区分温度的变化量与末温。': 'Start at the same temperature. Distinguish the temperature change from the final temperature.',

@@ -8415,8 +8415,8 @@
           "unit_suffix": "W",
           "expected_answer": "{P_W}",
           "distractor_misconceptions": {
-            "{w_p_lin}": "jp_power_series_parallel",
-            "{w_p_double}": "jp_ohm_local_mismatch"
+            "{w_p_lin}": "formula_misapplied",
+            "{w_p_double}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8457,9 +8457,9 @@
           "unit_suffix": "J",
           "expected_answer": "{Q_J}",
           "distractor_misconceptions": {
-            "{w_no_sq}": "jp_power_series_parallel",
-            "{w_no_R}": "jp_ohm_local_mismatch",
-            "{w_half}": "jp_series_current_attenuate"
+            "{w_no_sq}": "formula_misapplied",
+            "{w_no_R}": "formula_misapplied",
+            "{w_half}": "formula_misapplied"
           },
           "hints": [
             {
@@ -8498,19 +8498,19 @@
           "is_correct": false,
           "text_zh": "{w_no_sq} J",
           "answer_value": "B",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w_no_R} J",
           "answer_value": "C",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w_half} J",
           "answer_value": "D",
-          "misconception_code": "jp_series_current_attenuate"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -8524,17 +8524,17 @@
           {
             "key": "A",
             "text": "因为铜导线比热容极大",
-            "misconception_code": "jp_power_series_parallel"
+            "misconception_code": "jp_specific_heat_compare_err"
           },
           {
             "key": "B",
             "text": "因为电热丝中的电流比铜线大得多",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "jp_series_current_attenuate"
           },
           {
             "key": "C",
             "text": "因为铜导线不是纯电阻",
-            "misconception_code": "jp_series_current_attenuate"
+            "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "D",
@@ -8565,9 +8565,9 @@
               "D": "铜导线没有电流通过"
             },
             "distractor_misconceptions": {
-              "B": "jp_power_series_parallel",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_series_current_attenuate"
+              "B": "jp_series_current_attenuate",
+              "C": "jp_series_current_attenuate",
+              "D": "jp_short_open_state_mix"
             },
             "hints": [
               {
@@ -8614,9 +8614,9 @@
               "D": "两者串联电流 $I$ 和通电时间 $t$ 相同，但电热丝电阻远大于铜导线电阻，由 $Q = I^2 R t$ 知电热丝产热多得多"
             },
             "distractor_misconceptions": {
-              "A": "jp_power_series_parallel",
-              "B": "jp_ohm_local_mismatch",
-              "C": "jp_series_current_attenuate"
+              "A": "jp_specific_heat_compare_err",
+              "B": "jp_series_current_attenuate",
+              "C": "jp_joule_non_pure_r_err"
             },
             "hints": [
               {
@@ -8676,17 +8676,17 @@
         {
           "key": "B",
           "text": "{w_no_sq} J",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w_no_R} J",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w_half} J",
-          "misconception_code": "jp_series_current_attenuate"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -9138,7 +9138,7 @@
           "unit_suffix": "A",
           "expected_answer": "{I_A}",
           "distractor_misconceptions": {
-            "{w_i_nokw}": "jp_power_series_parallel",
+            "{w_i_nokw}": "jp_si_area_vol_unit_err",
             "{w_i_u_r}": "jp_ohm_local_mismatch"
           },
           "hints": [
@@ -9181,7 +9181,7 @@
           "expected_answer": "{Q_loss}",
           "distractor_misconceptions": {
             "{w_no_1000}": "jp_si_area_vol_unit_err",
-            "{w_no_sq}": "jp_power_series_parallel",
+            "{w_no_sq}": "formula_misapplied",
             "{w_u2r}": "jp_ohm_local_mismatch"
           },
           "hints": [
@@ -9227,7 +9227,7 @@
           "is_correct": false,
           "text_zh": "{w_no_sq} J",
           "answer_value": "C",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -9247,7 +9247,7 @@
           {
             "key": "A",
             "text": "变为原来的 $1/10$",
-            "misconception_code": "jp_power_series_parallel"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -9257,12 +9257,12 @@
           {
             "key": "C",
             "text": "变为原来的 $100$ 倍",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
             "text": "变为原来的 $10$ 倍",
-            "misconception_code": "jp_power_series_parallel"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -9288,9 +9288,9 @@
               "D": "保持不变"
             },
             "distractor_misconceptions": {
-              "A": "jp_power_series_parallel",
-              "B": "jp_ohm_local_mismatch",
-              "D": "jp_power_series_parallel"
+              "A": "formula_misapplied",
+              "B": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9337,9 +9337,9 @@
               "D": "变为原来的 $10$ 倍"
             },
             "distractor_misconceptions": {
-              "A": "jp_power_series_parallel",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_power_series_parallel"
+              "A": "formula_misapplied",
+              "C": "formula_misapplied",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9404,7 +9404,7 @@
         {
           "key": "C",
           "text": "{w_no_sq} J",
-          "misconception_code": "jp_power_series_parallel"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -9493,7 +9493,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_joule_non_pure_r_err",
-            "C": "jp_ohm_local_mismatch",
+            "C": "jp_joule_non_pure_r_err",
             "D": "jp_joule_non_pure_r_err"
           },
           "hints": [
@@ -9542,7 +9542,7 @@
           },
           "distractor_misconceptions": {
             "B": "jp_joule_non_pure_r_err",
-            "C": "jp_ohm_local_mismatch",
+            "C": "jp_joule_non_pure_r_err",
             "D": "jp_joule_non_pure_r_err"
           },
           "hints": [
@@ -9588,7 +9588,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_joule_non_pure_r_err"
         },
         {
           "is_correct": false,
@@ -9613,7 +9613,7 @@
           {
             "key": "B",
             "text": "$P_{\\text{总}} = 0.5\\text{ W}$，$P_{\\text{热}} = 3.0\\text{ W}$",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "C",
@@ -9650,8 +9650,8 @@
             },
             "distractor_misconceptions": {
               "B": "jp_joule_non_pure_r_err",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_joule_non_pure_r_err"
+              "C": "formula_misapplied",
+              "D": "jp_resistance_depend_ui"
             },
             "hints": [
               {
@@ -9699,7 +9699,7 @@
             },
             "distractor_misconceptions": {
               "A": "jp_joule_non_pure_r_err",
-              "B": "jp_ohm_local_mismatch",
+              "B": "jp_joule_non_pure_r_err",
               "C": "jp_joule_non_pure_r_err"
             },
             "hints": [
@@ -9788,7 +9788,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_joule_non_pure_r_err"
         },
         {
           "key": "D",
@@ -10190,8 +10190,8 @@
             "D": "卡死前后电路电流保持不变，发热功率也不变"
           },
           "distractor_misconceptions": {
-            "B": "jp_joule_non_pure_r_err",
-            "C": "jp_ohm_local_mismatch",
+            "B": "jp_resistance_depend_ui",
+            "C": "jp_short_open_state_mix",
             "D": "jp_joule_non_pure_r_err"
           },
           "hints": [
@@ -10234,8 +10234,8 @@
           "expected_answer": "{I_stall}",
           "distractor_misconceptions": {
             "{w_same}": "jp_joule_non_pure_r_err",
-            "{w_zero}": "jp_ohm_local_mismatch",
-            "{w_smaller}": "jp_joule_non_pure_r_err"
+            "{w_zero}": "jp_short_open_state_mix",
+            "{w_smaller}": "formula_misapplied"
           },
           "hints": [
             {
@@ -10280,13 +10280,13 @@
           "is_correct": false,
           "text_zh": "{w_zero} A",
           "answer_value": "C",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w_smaller} A",
           "answer_value": "D",
-          "misconception_code": "jp_joule_non_pure_r_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "unseen_transfer": {
@@ -10300,7 +10300,7 @@
           {
             "key": "A",
             "text": "$3\\text{ W}$，扩大 $6$ 倍",
-            "misconception_code": "jp_joule_non_pure_r_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -10310,12 +10310,12 @@
           {
             "key": "C",
             "text": "$0.5\\text{ W}$，不变",
-            "misconception_code": "jp_ohm_local_mismatch"
+            "misconception_code": "jp_joule_non_pure_r_err"
           },
           {
             "key": "D",
             "text": "$0\\text{ W}$",
-            "misconception_code": "jp_joule_non_pure_r_err"
+            "misconception_code": "jp_short_open_state_mix"
           }
         ],
         "symbolic_proof_mode": "rubric_and_audit",
@@ -10342,8 +10342,8 @@
             },
             "distractor_misconceptions": {
               "A": "jp_joule_non_pure_r_err",
-              "B": "jp_ohm_local_mismatch",
-              "D": "jp_joule_non_pure_r_err"
+              "B": "jp_short_open_state_mix",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -10390,9 +10390,9 @@
               "D": "$0\\text{ W}$"
             },
             "distractor_misconceptions": {
-              "A": "jp_joule_non_pure_r_err",
-              "C": "jp_ohm_local_mismatch",
-              "D": "jp_joule_non_pure_r_err"
+              "A": "formula_misapplied",
+              "C": "jp_joule_non_pure_r_err",
+              "D": "jp_short_open_state_mix"
             },
             "hints": [
               {
@@ -10457,12 +10457,12 @@
         {
           "key": "C",
           "text": "{w_zero} A",
-          "misconception_code": "jp_ohm_local_mismatch"
+          "misconception_code": "jp_short_open_state_mix"
         },
         {
           "key": "D",
           "text": "{w_smaller} A",
-          "misconception_code": "jp_joule_non_pure_r_err"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
