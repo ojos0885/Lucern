@@ -561,19 +561,20 @@ export const PYODIDE_LAB_PRESETS: readonly PyodideLabPreset[] = [
     id: "native_plot_demo",
     labelKey: "lab.presets.pyodide.nativePlot.label",
     descriptionKey: "lab.presets.pyodide.nativePlot.desc",
-    code: `# 0 MB native SVG plot & structured table (no Matplotlib download needed!)
-import math
+    code: `import math
 
-xs = [i * 0.1 for i in range(-40, 41)]
-ys = [math.sin(x) / x if abs(x) > 1e-6 else 1.0 for x in xs]
+def sinc(x):
+    # lim sin(x)/x = 1 as x → 0
+    return 1.0 if x == 0 else math.sin(x) / x
 
-lucern_plot(xs, ys, label="sinc(x) = sin(x)/x", x_label="x", y_label="sinc(x)", color="c-blue")
-lucern_table(
-    ["x", "sinc(x)"],
-    [[f"{x:.1f}", f"{(math.sin(x)/x if abs(x) > 1e-6 else 1.0):.4f}"] for x in [0.0, 1.0, 2.0, 3.1416, 4.5]],
-    title="Sampled sinc(x) values",
-)
-print("Plotted", len(xs), "points with 0 MB extra packages.")`,
+xs = [i / 10 for i in range(-40, 41)]
+ys = [sinc(x) for x in xs]
+lucern_plot(xs, ys, label="sinc(x)", x_label="x (rad)", y_label="sinc(x)", color="c-blue")
+
+samples = [0, 1, 2, 3.1, math.pi, 4]
+rows = [["π" if x == math.pi else str(x), f"{sinc(x):.4f}"] for x in samples]
+lucern_table(["x (rad)", "sinc(x)"], rows, title="sinc(x)")
+print(f"sinc(3.1) ≈ {sinc(3.1):.4f}    sinc(π) = 0")`,
   },
   {
     id: "sympy_calculus",
