@@ -26,11 +26,12 @@ export function PracticeHintsAndSources({
   question,
   reference,
   reveal,
+  revealed,
   solvedChallenges,
   sourceMaterialHref,
   t,
   workspaceId,
-}: Pick<PracticeTurnState, 'entryMaterialId' | 'examMode' | 'feedbackMode' | 'hasSourceContext' | 'id' | 'lectureSourceAnchor' | 'onChallengeSolved' | 'question' | 'reference' | 'reveal' | 'solvedChallenges' | 'sourceMaterialHref' | 't' | 'workspaceId'> & { entry: NonNullable<PracticeTurnState['entry']> }) {
+}: Pick<PracticeTurnState, 'entryMaterialId' | 'examMode' | 'feedbackMode' | 'hasSourceContext' | 'id' | 'lectureSourceAnchor' | 'onChallengeSolved' | 'question' | 'reference' | 'reveal' | 'revealed' | 'solvedChallenges' | 'sourceMaterialHref' | 't' | 'workspaceId'> & { entry: NonNullable<PracticeTurnState['entry']> }) {
   const cleanSessionTitle = sanitizePracticeSourceLabel(entry.session_title)
   const cleanSourceTitle = displayPracticeMaterialTitle(
     entry.material_title,
@@ -81,8 +82,13 @@ export function PracticeHintsAndSources({
             </div>
           </details>
         )}
-        <EvidenceBadge key={`evidence-${id}`} questionId={id} workspaceId={workspaceId} />
-        <HintPanel key={id} questionId={id} workspaceId={workspaceId} />
+        {/* Once the answer is open, ReviewRatings owns the current verdict and next step. */}
+        {!revealed && (
+          <>
+            <EvidenceBadge key={`evidence-${id}`} questionId={id} workspaceId={workspaceId} />
+            <HintPanel key={id} questionId={id} workspaceId={workspaceId} />
+          </>
+        )}
         {feedbackMode && feedbackMode !== 'pure' && (() => {
           const solvedCount = [
             `step_audit:${id}`,

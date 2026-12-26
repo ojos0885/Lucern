@@ -1329,13 +1329,13 @@ export function TodayReviewTab({
               id: "reviewed",
               label: t("boost7c.receipt.metricReviewed"),
               value: String(summary.reviewed_today),
-              unit: t("boost7c.receipt.unitCards"),
+              unit: summary.reviewed_today === 1 ? t("boost7c.receipt.unitCard") : t("boost7c.receipt.unitCards"),
             },
             {
               id: "due",
               label: t("boost7c.receipt.barRevisit"),
               value: String(Math.max(0, summary.due)),
-              unit: t("boost7c.receipt.unitCards"),
+              unit: summary.due === 1 ? t("boost7c.receipt.unitCard") : t("boost7c.receipt.unitCards"),
             },
           ]}
           distributionTitle={t("boost7c.receipt.bankTitle")}

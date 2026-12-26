@@ -235,7 +235,8 @@ describe("E2 T4: TodayReviewTab Hero, Honest-R Vacation Protection & Unified Exa
     expect(receipt.textContent).not.toMatch(/0140|拉格朗日|Mean Value Theorem|50%/);
     expect(screen.queryByTestId("letterpress-metric-retention")).toBeNull();
     expect(screen.queryByTestId("letterpress-kp-stamp")).toBeNull();
-    expect(screen.getByTestId("letterpress-metric-reviewed")).toHaveTextContent("1");
+    expect(screen.getByTestId("letterpress-metric-reviewed")).toHaveTextContent(/1\s*card$/);
+    expect(screen.getByTestId("letterpress-metric-due")).toHaveTextContent(/0\s*cards$/);
     expect(screen.getByTestId("letterpress-bar-other").closest("li")).toHaveTextContent("1 (100%)");
     expect(screen.getByTestId("letterpress-bar-flagged").closest("li")).toHaveTextContent("0 (0%)");
   });

@@ -30,7 +30,7 @@ export function QuestionPrompt({
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        {practiceStage !== 'draft' && (
+        {practiceStage !== 'draft' && !(practiceStage === 'graded' && correct === null) && (
           <span className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
             {practiceStage === 'appealed'
               ? t('Submitted')
